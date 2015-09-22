@@ -43,8 +43,8 @@
 #include <SBL/CSB/Molecular_structure_traits.hpp>
 #endif
 
-#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
-#include <SBL/GT/Union_of_balls_volume_3.hpp>
+#ifndef _SBL_GT_UNION_OF_BALLS_SURFACE_VOLUME_3_HPP_
+#include <SBL/GT/Union_of_balls_surface_volume_3.hpp>
 #endif
 
 #ifndef _STL_MAP_
@@ -80,12 +80,12 @@ namespace SBL
     class T_Buried_surface_area_without_label;
 
     /**
-       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_with_labels, 
+       \sbl_add_package_main_class{Buried_surface_area, T_Buried_surface_area_with_labels, 
        Compute the buried surface area of two given partners,
 
        \details Compute the buried surface area of two given partners
 
-       \tparam ParticleWithSystemLabelTraits Model of the concept \refPackage{ParticleTraits} where each particle has a system's label.
+       \tparam ParticleWithSystemLabelTraits Model of the concept \sbl_ref_package{ParticleTraits} where each particle has a system's label.
 
        \tparam FT Number type used for representing the buried surface area (default is intervals of double).
 
@@ -116,11 +116,9 @@ namespace SBL
 
       typedef typename Molecular_structure_traits::Partner_labels_forest           Partner_labels_forest;
 
-      typedef typename Molecular_structure_traits::Particle                        Particle;
+      typedef typename Molecular_structure_traits::Particle_vertex_handle                 Particle_vertex_handle;
 
-      typedef typename Molecular_structure_traits::Particle_handle                 Particle_handle;
-
-      typedef typename Molecular_structure_traits::Particle_handle_with_order      Particle_handle_with_order;
+      typedef typename Molecular_structure_traits::Particle_vertex_handle_with_order      Particle_vertex_handle_with_order;
 
       typedef typename Alpha_complex::Triangulation_of_molecular_model             Triangulation;
 
@@ -133,11 +131,11 @@ namespace SBL
 				       Algebraic_kernel_for_spheres_2_3>           Spherical_kernel_3;
 #endif
 
-      typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>     Union_of_balls_volume_3;
+      typedef GT::T_Union_of_balls_surface_volume_3<Alpha_complex, Spherical_kernel_3>     Union_of_balls_surface_volume_3;
 
       typedef std::map<Partner_label, FT>                                          Partner_surfaces_map;
 
-      typedef std::map<Particle_handle_with_order, Particle_handle>                Particles_map;
+      typedef std::map<Particle_vertex_handle_with_order, Particle_vertex_handle>                Particles_map;
 
       //! \name Attributes
       //! @{
@@ -148,7 +146,7 @@ namespace SBL
     
       Alpha_complex*             m_alpha_complex;
 
-      Union_of_balls_volume_3*   m_volume;
+      Union_of_balls_surface_volume_3*   m_volume;
 
       Partner_surfaces_map       m_partner_surfaces;
 
@@ -178,7 +176,7 @@ namespace SBL
     private:
 
       inline FT compute_buried_surface_area(Partner_label partner,
-					    Union_of_balls_volume_3& volume_partner, 
+					    Union_of_balls_surface_volume_3& volume_partner, 
 					    const Particles_map& particles_map_partner)const;
 
       inline void build_for_partner(Partner_label partner);
@@ -190,12 +188,12 @@ namespace SBL
     };//end class T_Buried_surface_area_with_labels
 
     /**
-       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_without_label,
+       \sbl_add_package_main_class{Buried_surface_area, T_Buried_surface_area_without_label,
        Compute the buried surface area of two given partners,
 
        \details Compute the buried surface area of two given partners
 
-       \tparam ParticleTraits Model of the concept \refPackage{ParticleTraits}.
+       \tparam ParticleTraits Model of the concept \sbl_ref_package{ParticleTraits}.
 
        \tparam FT Number type used for representing the buried surface area (default is intervals of double).
 
@@ -214,12 +212,12 @@ namespace SBL
 
     private:
 
-      typedef typename Alpha_complex::Particle_handle                           Particle_handle;
+      typedef typename Alpha_complex::Particle_vertex_handle                    Particle_vertex_handle;
 
       typedef typename Alpha_complex::Triangulation_of_molecular_model          Triangulation;
       
       typedef typename GT::template T_Triangulation_extension_3
-      <Alpha_complex>::Vertex_handle_with_order                                 Particle_handle_with_order;
+      <Alpha_complex>::Vertex_handle_with_order                                 Particle_vertex_handle_with_order;
 
 #ifndef NDEBUG
       typedef CGAL::Exact_spherical_kernel_3                                    Spherical_kernel_3;
@@ -230,15 +228,15 @@ namespace SBL
 				       Algebraic_kernel_for_spheres_2_3>        Spherical_kernel_3;
 #endif
 
-      typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>  Union_of_balls_volume_3;
+      typedef GT::T_Union_of_balls_surface_volume_3<Alpha_complex, Spherical_kernel_3>  Union_of_balls_surface_volume_3;
 
-      typedef std::map<Particle_handle_with_order, Particle_handle>             Particles_map;
+      typedef std::map<Particle_vertex_handle_with_order, Particle_vertex_handle>             Particles_map;
 
     private:
     
       Alpha_complex*             m_alpha_complex;
 
-      Union_of_balls_volume_3*   m_volume;
+      Union_of_balls_surface_volume_3*   m_volume;
 
       bool                       m_is_internal_alpha_complex;
 
@@ -247,7 +245,7 @@ namespace SBL
       inline T_Buried_surface_area_without_label(Alpha_complex& alpha_complex);
 
       template<class InputIterator>
-      inline T_Buried_surface_area_without_label(InputIterator begin, InputIterator end, const typename Alpha_complex::FT& added_weight = 0, const typename Alpha_complex::FT& alpha = 0);
+      inline T_Buried_surface_area_without_label(InputIterator begin, InputIterator end, const typename Alpha_complex::FT& alpha = 0);
 
       inline ~T_Buried_surface_area_without_label(void);
 
@@ -269,7 +267,7 @@ namespace SBL
     T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
     T_Buried_surface_area_with_labels(Alpha_complex& alpha_complex)
       : m_alpha_complex(&alpha_complex),
-	m_volume(new Union_of_balls_volume_3(alpha_complex))
+	m_volume(new Union_of_balls_surface_volume_3(alpha_complex))
     {
       this->build();
     }
@@ -304,18 +302,18 @@ namespace SBL
     FT
     T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
     compute_buried_surface_area(Partner_label partner, 
-				Union_of_balls_volume_3& volume_partner, 
+				Union_of_balls_surface_volume_3& volume_partner, 
 				const Particles_map& particles_map_partner)const
     {
       FT area = 0;
       for(typename Alpha_complex::Finite_vertices_iterator 
 	    it = volume_partner.get_alpha_complex().finite_vertices_begin(); 
 	  it != volume_partner.get_alpha_complex().finite_vertices_end(); it++)
-	if((*it).is_partner() && (*it).get_partner_label() == partner)
+	if((*it).get_particle().is_partner() && (*it).get_particle().get_partner_label() == partner)
 	  {
-	    Particle_handle v = it;
+	    Particle_vertex_handle v = it;
 	    assert(particles_map_partner.find(v) != particles_map_partner.end());
-	    Particle_handle v_all = particles_map_partner.find(v)->second;
+	    Particle_vertex_handle v_all = particles_map_partner.find(v)->second;
 	    area += volume_partner.area(v) - this->m_volume->area(v_all);
 	  }
     
@@ -331,22 +329,21 @@ namespace SBL
 
       //Compute the alpha complex of all particles labeled partner.
       Triangulation T_partner;
-      T_partner.set_added_radius(this->m_alpha_complex->get_added_radius());
       Particles_map particles_map_partner;
       for(typename Alpha_complex::Finite_vertices_iterator it = this->m_alpha_complex->finite_vertices_begin();
 	  it != this->m_alpha_complex->finite_vertices_end(); it++)
-	if((*it).is_partner() &&  ((*it).get_partner_label() == partner ||
-				   this->m_partner_forest.is_ancestor(partner, (*it).get_partner_label())))
+	if((*it).get_particle().is_partner() &&  ((*it).get_particle().get_partner_label() == partner ||
+				   this->m_partner_forest.is_ancestor(partner, (*it).get_particle().get_partner_label())))
 	  {
-	    Particle_handle v = T_partner.insert(*it);
-	    v->set_partner_label((*it).get_partner_label());
+	    Particle_vertex_handle v = T_partner.insert((*it).get_particle());
+	    v->get_particle().set_partner_label((*it).get_particle().get_partner_label());
 	    particles_map_partner.insert(std::make_pair(v, it));
 	  }
       //case of a mediator that is not interfacial: we add these
       //mediators to the partner since it does not count for the bsa
-	else if((*it).is_mediator())
+	else if((*it).get_particle().is_mediator())
 	  {
-	    Particle_handle u = it;
+	    Particle_vertex_handle u = it;
 	    std::vector<typename Alpha_complex::Edge> edges;
 	    this->m_alpha_complex->incident_edges(u, std::back_inserter(edges));
 	    bool is_adjacent_partner = false;
@@ -354,33 +351,33 @@ namespace SBL
 	    for(unsigned i = 0; i < edges.size(); i++)
 	      if(this->m_alpha_complex->classify(edges[i]) != Alpha_complex::EXTERIOR)
 		{
-		  Particle_handle v = edges[i].first->vertex(edges[i].second);
+		  Particle_vertex_handle v = edges[i].first->vertex(edges[i].second);
 		  if(v == u)
 		    v = edges[i].first->vertex(edges[i].third);
 		
-		  if(v->is_partner() && (v->get_partner_label() == partner ||
-					 this->m_partner_forest.is_ancestor(partner, v->get_partner_label())))
+		  if(v->get_particle().is_partner() && (v->get_particle().get_partner_label() == partner ||
+					 this->m_partner_forest.is_ancestor(partner, v->get_particle().get_partner_label())))
 		    is_adjacent_partner = true;
-		  if(v->is_partner() && (v->get_partner_label() != partner &&
-					 !this->m_partner_forest.is_ancestor(partner, v->get_partner_label())))
+		  if(v->get_particle().is_partner() && (v->get_particle().get_partner_label() != partner &&
+					 !this->m_partner_forest.is_ancestor(partner, v->get_particle().get_partner_label())))
 		    is_adjacent_other_partner = true;
 		}
 	    if(is_adjacent_partner && !is_adjacent_other_partner)
 	      {
-		Particle_handle v = T_partner.insert(*it);
-		v->set_mediator_label((*it).get_mediator_label());
+		Particle_vertex_handle v = T_partner.insert((*it).get_particle());
+		v->get_particle().set_mediator_label((*it).get_particle().get_mediator_label());
 	      }
 	  }
       //case of extra particle: we add these particles to the partner
       //since it does not count for the bsa
-	else if((*it).is_extra())
+	else if((*it).get_particle().is_extra())
 	  {
-	    Particle_handle v = T_partner.insert(*it);
-	    v->set_extra_label((*it).get_extra_label());
+	    Particle_vertex_handle v = T_partner.insert((*it).get_particle());
+	    v->get_particle().set_extra_label((*it).get_particle().get_extra_label());
 	  }
 
       Alpha_complex alpha_complex_partner(T_partner, this->m_alpha_complex->get_alpha());
-      Union_of_balls_volume_3 volume_partner(alpha_complex_partner);
+      Union_of_balls_surface_volume_3 volume_partner(alpha_complex_partner);
 
       //For each primitive label having partner as ancestor, compute its bsa.
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator 
@@ -405,7 +402,7 @@ namespace SBL
     T_Buried_surface_area_without_label<ParticleWithSystemLabelTraits, FT>::
     T_Buried_surface_area_without_label(Alpha_complex& alpha_complex)
       : m_alpha_complex(&alpha_complex),
-	m_volume(new Union_of_balls_volume_3(alpha_complex)),
+	m_volume(new Union_of_balls_surface_volume_3(alpha_complex)),
 	m_is_internal_alpha_complex(false)
     {
     }
@@ -414,18 +411,16 @@ namespace SBL
     template<class InputIterator>
     T_Buried_surface_area_without_label<ParticleTraits, FT>::
     T_Buried_surface_area_without_label(InputIterator begin, InputIterator end, 
-					const typename Alpha_complex::FT& added_weight, 
 					const typename Alpha_complex::FT& alpha)
       : m_alpha_complex(NULL),
 	m_volume(NULL),
 	m_is_internal_alpha_complex(true)
     {
       Triangulation T;
-      T.set_added_radius(added_weight);
       for(InputIterator it = begin; it != end; it++)
 	T.insert(*it);
       this->m_alpha_complex = new Alpha_complex(T, alpha);
-      this->m_volume = new Union_of_balls_volume_3(*this->m_alpha_complex);
+      this->m_volume = new Union_of_balls_surface_volume_3(*this->m_alpha_complex);
     }
 
     template <class ParticleTraits, class FT>
@@ -456,31 +451,31 @@ namespace SBL
     compute_buried_surface_area(const IsInPartner& is_in_partner)const
     {
       Triangulation T_partner;
-      T_partner.set_added_radius(this->m_alpha_complex->get_added_radius());
       Particles_map particles_map_partner;
 
       for(typename Alpha_complex::Finite_vertices_iterator it = this->m_alpha_complex->finite_vertices_begin();
 	  it != this->m_alpha_complex->finite_vertices_end(); it++)
-	if(is_in_partner(it))
-	  {
-	    Particle_handle v = T_partner.insert(*it);
-	    particles_map_partner.insert(std::make_pair(v, it));
-	  }
+	if((*it).has_particle())
+	  if(is_in_partner((*it).get_particle()))
+	    {
+	      Particle_vertex_handle v = T_partner.insert((*it).get_particle());
+	      particles_map_partner.insert(std::make_pair(v, it));
+	    }
 
       Alpha_complex alpha_complex_partner(T_partner, this->m_alpha_complex->get_alpha());
       if(alpha_complex_partner.number_of_vertices() == 0)
 	return 0;
 	
-      Union_of_balls_volume_3 volume_partner(alpha_complex_partner);
+      Union_of_balls_surface_volume_3 volume_partner(alpha_complex_partner);
 
       FT area = 0;
       for(typename Alpha_complex::Finite_vertices_iterator 
 	    it = volume_partner.get_alpha_complex().finite_vertices_begin(); 
 	  it != volume_partner.get_alpha_complex().finite_vertices_end(); it++)
 	{
-	  Particle_handle v = it;
+	  Particle_vertex_handle v = it;
 	  assert(particles_map_partner.find(v) != particles_map_partner.end());
-	  Particle_handle v_all = particles_map_partner.find(v)->second;
+	  Particle_vertex_handle v_all = particles_map_partner.find(v)->second;
 	  CGAL::Uncertain<bool> b = volume_partner.area(v) >= this->m_volume->area(v_all);
 	  assert(!b.is_certain() || b);
 	  area += volume_partner.area(v) - this->m_volume->area(v_all);

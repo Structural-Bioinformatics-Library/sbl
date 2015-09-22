@@ -62,14 +62,14 @@ namespace SBL
     template <class ModuleTraits> class T_Alpha_complex_of_molecular_model_module;
 
     /**
-       \addModule{Alpha_complex_of_molecular_model, T_Alpha_complex_of_molecular_model_module,
+       \sbl_add_module{Alpha_complex_of_molecular_model, T_Alpha_complex_of_molecular_model_module,
        Module building the alpha-complex of an input set of particles.,
 
        \details It is designed such that the input can be either a
        collection of 3D spheres representing the particles\, or a
        collection of particles with the type derived from
-       \refPackage{ParticleTraits}\, depending on the type of the
-       output \eql{\alpha}-complex:
+       \sbl_ref_package{ParticleTraits}\, depending on the type of the
+       output \sbl_eql{\alpha}-complex:
 
        \li <a
        href="http://doc.cgal.org/latest/Alpha_shapes_3/classCGAL_1_1Alpha__shape__3.html">Alpha_shape_3</a>
@@ -83,20 +83,20 @@ namespace SBL
        3D sphere).
 
        \li
-       SBL::CSB::T_Alpha_complex_of_molecular_model<\refPackage{ParticleTraits}>:
+       SBL::CSB::T_Alpha_complex_of_molecular_model<\sbl_ref_package{ParticleTraits}>:
        the input is a collection of particles represented by the class
-       Particle_base defined in \refPackage{ParticleTraits}.
+       Particle_base defined in \sbl_ref_package{ParticleTraits}.
 
        The input collection of particles can be set using the method
        T_Alpha_complex_of_molecular_model_module::get_particles\, that
        return a reference over the container of particles. Note also
        that the 3D triangulation underlying the output
-       \eql{\alpha}-complex can be parametrized using the method
+       \sbl_eql{\alpha}-complex can be parametrized using the method
        T_Alpha_complex_of_molecular_model_module::get_triangulation. This
        is particularly useful when an additional radius has to be set
        to all the particles when using the class
        SBL::CSB::T_Alpha_complex_of_molecular_model\, for example in
-       the case of the \refdef{def-SAS-model\,solvent accessible model}.
+       the case of the \sbl_ref{def-SAS-model\,solvent accessible model}.
       
 
        \tparam ModuleTraits Traits class defining the types
@@ -129,11 +129,11 @@ namespace SBL
       //! \li <a
       //!     href="http://doc.cgal.org/latest/Triangulation_2/classCGAL_1_1Weighted__point.html">Weighted_point</a>
       //! \li the Particle_base structure defined in
-      //!     \refPackage{ParticleTraits}.
+      //!     \sbl_ref_package{ParticleTraits}.
       typedef typename ModuleTraits::Particles_container        Particles_container;
 
 
-      //! \brief Representation of the output \eql{\alpha}-complex.
+      //! \brief Representation of the output \sbl_eql{\alpha}-complex.
       //! \details Its type is partially determined by the type of particles:
       //! \li when using <a
       //!     href="http://doc.cgal.org/latest/Triangulation_2/classCGAL_1_1Weighted__point.html">Weighted_point</a>,
@@ -142,7 +142,7 @@ namespace SBL
       //!     or <a
       //!     href="http://doc.cgal.org/latest/Alpha_shapes_3/classCGAL_1_1Fixed__alpha__shape__3.html">Fixed_alpha_shape_3</a>
       //! \li when using the Particle_base structure defined in
-      //!     \refPackage{ParticleTraits}, it should be the class
+      //!     \sbl_ref_package{ParticleTraits}, it should be the class
       //!     SBL::CSB::T_Alpha_complex_of_molecular_model
       typedef typename ModuleTraits::Alpha_complex              Alpha_complex;
 
@@ -152,12 +152,12 @@ namespace SBL
 
     public:
 
-      //! Underlaying triangulation of the \eql{\alpha}-complex.
+      //! Underlaying triangulation of the \sbl_eql{\alpha}-complex.
       typedef typename Alpha_complex::Triangulation             Triangulation;
       
     private:
 
-      //! Functor computing the Betti numbers of the union of 3D balls from their \eql{\alpha}-complex.
+      //! Functor computing the Betti numbers of the union of 3D balls from their \sbl_eql{\alpha}-complex.
       typedef SBL::GT::T_Betti_numbers_2<Alpha_complex>         Betti_numbers_2;
 
       //! @}
@@ -167,16 +167,16 @@ namespace SBL
     private:
 
       //! Input container of particles.
-      Particles_container                          m_particles;
+      Particles_container*                         m_particles;
 
-      //! Underlaying triangulation of the \eql{\alpha}-complex.
+      //! Underlaying triangulation of the \sbl_eql{\alpha}-complex.
       Triangulation                                m_triangulation;
 
       //! Output alpha-complex.
       Alpha_complex*                               m_alpha_complex;
 
-      //! Parameter \eql{\alpha} of the \eql{\alpha}-complex (default is 0).
-      typename Alpha_complex::FT                   m_alpha;
+      //! Parameter \sbl_eql{\alpha} of the \sbl_eql{\alpha}-complex (default is 0).
+      static typename Alpha_complex::FT            s_alpha;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -192,7 +192,7 @@ namespace SBL
       //! Constructs the module by cloning the parameters but not the input / output.
       inline T_Alpha_complex_of_molecular_model_module(const Self& other);
 
-      //! Destructs the \eql{\alpha}-complex.
+      //! Destructs the \sbl_eql{\alpha}-complex.
       inline ~T_Alpha_complex_of_molecular_model_module(void);
 
       //! \endcond
@@ -204,9 +204,9 @@ namespace SBL
     public:
 
       //! Reference to the input particles container.
-      inline Particles_container& get_particles(void);
+      inline Particles_container*& get_particles(void);
 
-      //! Reference to the underlying triangulation of the output \eql{\alpha}-complex.
+      //! Reference to the underlying triangulation of the output \sbl_eql{\alpha}-complex.
       inline Triangulation& get_triangulation(void);
 
       //! @}
@@ -215,10 +215,10 @@ namespace SBL
     
     public:
 
-      //! Const reference to the output \eql{\alpha}-complex.
+      //! Const reference to the output \sbl_eql{\alpha}-complex.
       inline const Alpha_complex& get_alpha_complex(void)const;
 
-      //! Reference to the output \eql{\alpha}-complex.
+      //! Reference to the output \sbl_eql{\alpha}-complex.
       inline Alpha_complex& get_alpha_complex(void);
 
       //! @}
@@ -248,11 +248,7 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -269,10 +265,10 @@ namespace SBL
     
     private:
 
-      //! \brief Builds the \eql{\alpha}-complex from the input triangulation.
+      //! \brief Builds the \sbl_eql{\alpha}-complex from the input triangulation.
       inline void run(Triangulation& T);
 
-      //! \brief Builds the \eql{\alpha}-complex of the particles in between [begin, end).
+      //! \brief Builds the \sbl_eql{\alpha}-complex of the particles in between [begin, end).
       //! \pre There is at least one particle.
       template <class InputIterator>
       inline void run(InputIterator begin, InputIterator end, Triangulation& T);
@@ -286,24 +282,24 @@ namespace SBL
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits>
+    typename T_Alpha_complex_of_molecular_model_module<ModuleTraits>::Alpha_complex::FT
+    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::s_alpha = 0;
+
+    template <class ModuleTraits>
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     T_Alpha_complex_of_molecular_model_module(void)
-      : Base("Alpha-complex"),
-	m_alpha_complex(NULL),
-	m_alpha(0)
+      : Base(),
+	m_alpha_complex(NULL)
     {
-      this->get_options()->add_options()
-	("alpha",
-	 boost::program_options::value<typename Alpha_complex::FT>(&this->m_alpha)->default_value(0), "alpha value for the alpha-complex");
     }
 
     template <class ModuleTraits>
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     T_Alpha_complex_of_molecular_model_module(const Self& other)
       : Base(),
-	m_alpha_complex(NULL),
-	m_alpha(((Self&)other).m_alpha)
-	
+	m_particles(other.m_particles),
+	m_triangulation(other.m_triangulation),
+	m_alpha_complex(other.m_alpha_complex)	
     {
     }
   
@@ -319,7 +315,7 @@ namespace SBL
     //! \endcond
 
     template <class ModuleTraits>
-    typename T_Alpha_complex_of_molecular_model_module<ModuleTraits>::Particles_container&
+    typename T_Alpha_complex_of_molecular_model_module<ModuleTraits>::Particles_container*&
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     get_particles(void)
     {
@@ -360,7 +356,7 @@ namespace SBL
       if(this->get_triangulation().number_of_vertices() > 0)
 	this->run(this->get_triangulation());
       else
-	this->run(this->get_particles().begin(), this->get_particles().end(), this->get_triangulation());
+	this->run(this->get_particles()->begin(), this->get_particles()->end(), this->get_triangulation());
     }
 
     template <class ModuleTraits>
@@ -368,7 +364,7 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return this->m_triangulation.number_of_vertices() > 0 || !this->m_particles.empty();
+      return true;
     }
 
     template <class ModuleTraits>
@@ -430,23 +426,19 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Alpha_complex_of_molecular_model_module";
+      return "Alpha_complex_of_molecular_model";
     }
 
     template <class ModuleTraits>
-    const boost::program_options::options_description*
+    boost::program_options::options_description
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    get_options(void)const
+    add_options(void)const
     {
-      return Base::get_options();
-    }
-
-    template <class ModuleTraits>
-    boost::program_options::options_description*&
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    get_options(void)
-    {
-      return Base::get_options();
+      boost::program_options::options_description options("Alpha-complex");
+      options.add_options()
+	("alpha",
+	 boost::program_options::value<typename Alpha_complex::FT>(&Self::s_alpha)->default_value(0), "alpha value for the alpha-complex");
+      return options;
     }
 
     template <class ModuleTraits>
@@ -462,14 +454,14 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     get_output_prefix(void)const
     {
-      if(this->get_options() == NULL)
+      if(!Base::has_options())
 	return "";
       else
 	{
 	  std::ostringstream oss;
-	  oss << this->m_alpha;
+	  oss << Self::s_alpha;
 	  std::string alpha = oss.str();
-	  int i = alpha.find_first_of('.');
+	  unsigned i = alpha.find_first_of('.');
 	  if(i != std::string::npos)
 	    alpha = alpha.replace(i, 1, "_dot_");
 	  return "_alpha_"  + alpha + "_";
@@ -493,7 +485,7 @@ namespace SBL
 	delete this->m_alpha_complex;
       this->m_alpha_complex = NULL;
 
-      this->m_alpha_complex = new Alpha_complex(T, this->m_alpha);
+      this->m_alpha_complex = new Alpha_complex(T, Self::s_alpha);
     }
 
     template <class ModuleTraits>

@@ -40,6 +40,11 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
 #ifndef _CSB_LEAST_RMSD_CARTESIAN_HPP_
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #endif
@@ -58,10 +63,12 @@ typedef K::Point_d                                           Point_d;
 
 typedef Point_d                                              Conformation;
 
-typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
+typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>       LRMSD;
 
-template <class FileLoader>
-void parse_command_line(int argc, char*argv[], FileLoader& loader, bool& list_values)
+typedef SBL::GT::T_Point_cloud_rigid_registration_3<FT>      Registration_3;
+ 
+template <class MolecularGeometryLoader>
+void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, bool& list_values, bool& save_registered_conformations)
 {
   try
     {
@@ -69,10 +76,13 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, bool& list_va
       desc.add_options()
 	("help,h","Print this help message.")
 	("list,l", 
-	 boost::program_options::value<bool>(&list_values)->default_value(true),
-	 "List individual lrmsd values");
+	 boost::program_options::value<bool>(&list_values)->default_value(false)->implicit_value(true),
+	 "List individual lrmsd values")
+	("registered-conformations,r", 
+	 boost::program_options::value<bool>(&save_registered_conformations)->default_value(false)->implicit_value(true),
+	 "Save in a file the registered conformations");
 
-      desc.add(*loader.get_options());
+      desc.add(loader.add_options());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
@@ -102,8 +112,50 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, bool& list_va
 
 }
 
-template <class FileLoader>
-void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold)
+template <class MolecularGeometryLoader>
+void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, bool& list_values)
+{
+  try
+    {
+      boost::program_options::options_description desc("Options");
+      desc.add_options()
+	("help,h","Print this help message.")
+	("list,l", 
+	 boost::program_options::value<bool>(&list_values)->default_value(true),
+	 "List individual lrmsd values");
+
+      desc.add(loader.add_options());
+      boost::program_options::variables_map vm;        
+      boost::program_options::command_line_parser parser(argc,argv);
+      parser.allow_unregistered().options(desc);
+      boost::program_options::parsed_options parsed=parser.run();
+      boost::program_options::store(parsed, vm);
+      boost::program_options::notify(vm); // recognized options
+      
+      if(vm.count("help"))
+	{
+	  std::cerr << "Compute the least-RMSD between the first given conformation and all other ones." << std::endl;
+	  std::cerr << desc << std::endl;
+	  exit(EXIT_SUCCESS);
+	}  
+      
+      std::string message;
+      if(!loader.check_options(message))
+	{
+	  std::cerr << message << std::endl;
+	  exit(EXIT_FAILURE);
+	}  
+    }
+  catch(std::exception& e) 
+    {
+      std::cerr << "Program options error: " << e.what() << std::endl;
+      std::exit(1);
+    }
+
+}
+
+template <class MolecularGeometryLoader>
+void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, FT& threshold)
 {
   try
     {
@@ -114,7 +166,7 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold
 	 boost::program_options::value<double>(&threshold)->default_value(0.00001),
 	 "Set a threshold for the lrmsd when comparing conformations.");
 
-      desc.add(*loader.get_options());
+      desc.add(loader.add_options());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
@@ -258,7 +310,7 @@ void compute_bounding_box(InputIterator begin, InputIterator end)
   // make sure that 
   if(dim %3 == 0){
     int n_atoms = dim/3;
-    std::cout << "\nAssuming that the number of particles is the dimensin / 3 i.e. " << n_atoms << std::endl;
+    std::cout << "\nAssuming that the number of particles is the dimension / 3 i.e. " << n_atoms << std::endl;
     
     std::cout << "min length in bounding box normlized by sqrt(num_atoms): " << lengths.begin()->first/sqrt(1.*n_atoms) << std::endl;
     std::cout << "median length in bounding box normlized by sqrt(num_atoms): " << median->first/sqrt(1.*n_atoms) << std::endl;
@@ -269,26 +321,50 @@ void compute_bounding_box(InputIterator begin, InputIterator end)
   //todo: compute the bounding box using CGAL
 }
 
-template <class InputIterator>
-void run_first_against_others(InputIterator begin, InputIterator end, bool list_values)
+template <class Conformation, class InputIterator>
+void run_first_against_others(const Conformation& ref, InputIterator begin, InputIterator end, bool list_values, bool save_registered_conformations)
 {
   LRMSD lrmsd;
-  if(begin == end)    return;
+  if(begin == end) return;
 
-  boost::progress_display show_progress(std::distance(begin, end));
+  boost::progress_display* show_progress = NULL;
+  if(!list_values)
+    show_progress = new boost::progress_display(std::distance(begin, end));
+    
   
   // first structure is the reference one
   InputIterator it = begin; it++;
-  
+
+  std::ofstream* out = NULL;
+
   std::multiset<double> distances;
   double sum = 0.;
   for(unsigned i = 1; it != end; i++, it++){
-    double d = lrmsd(*begin, *it); sum += d;
+    double d = lrmsd(ref, *it); sum += d;
     if (list_values)
-      std::cout << "LRMSD between first and " << (i+1) << "th conformations: " << d << std::endl;
-    else ++show_progress;
+      std::cout << "LRMSD between ref and " << (i+1) << "th conformations: " << d << std::endl;
+    else 
+      ++(*show_progress);
+    if(save_registered_conformations)
+      {
+	if(out == NULL)
+	  out = new std::ofstream("registered_conformations.txt");
+	std::vector<FT> points_registered;
+	Registration_3()(ref.cartesian_begin(), ref.cartesian_end(),
+			 (*it).cartesian_begin(), (*it).cartesian_end(), std::back_inserter(points_registered));
+	*out << points_registered.size();
+	for(unsigned j = 0; j < points_registered.size(); j++)
+	  *out << " " << points_registered[j];
+	*out << std::endl;
+      }
     distances.insert(d);
   }
+
+  if(out != NULL)
+    delete out;
+  if(show_progress != NULL)
+    delete show_progress;
+
   typename std::multiset<double>::const_iterator median = distances.begin();
   std::advance(median, distances.size() / 2);
 

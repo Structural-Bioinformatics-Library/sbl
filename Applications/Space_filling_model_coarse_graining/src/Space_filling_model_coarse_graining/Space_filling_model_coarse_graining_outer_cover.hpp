@@ -54,16 +54,60 @@
 #include <CGAL/squared_distance_3.h>
 #endif
 
-#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
-#include <SBL/GT/Union_of_balls_volume_3.hpp>
+#ifndef _SBL_GT_UNION_OF_BALLS_SURFACE_VOLUME_3_HPP_
+#include <SBL/GT/Union_of_balls_surface_volume_3.hpp>
 #endif   
 
 /**
-   \addPackageInternalComponent{Space_filling_model_coarse_graining, 
+   \sbl_add_package_internal_class{Space_filling_model_coarse_graining, 
 
    \class T_Space_filling_model_coarse_graining_outer_cover
 
    \brief Engine computing the outer cover of a set of balls from its inner cover.
+
+   \details Let \sbl_eql{\calO} be an input family of 3D balls\,
+   \sbl_eql{\domainO} the domain of their union\, and
+   \sbl_eql{\domainOB} the boundary of the domain. We make the
+   following assumptions:
+
+   \li \sbl_eql{\domainOB} has been meshed -- see package
+   \sbl_ref_package{Union_of_balls_mesh_3}\, resulting on a point cloud
+   \sbl_eql{\domainOP}\,
+
+   \li an inner approximation \sbl_eql{\calS} of \sbl_eql{\domainO}
+   has been computed -- see section \ref sec-ballcovor-algos-inner of
+   user manual of
+   \sbl_ref_package{Space_filling_model_coarse_graining}\,
+
+   \li for some \sbl_eql{\eps_M > 0}\, the one-sided Hausdorff
+distance between the boundary and the samples satisfies
+\sbl_eql{\HDist{\domainOB}{\domainOP} \leq \eps_M}.
+
+To solve the outer problem\, we enlarge the balls from the set
+\sbl_eql{\calS}\, so as to cover the portion of \sbl_eql{\domainOB} <em>
+sticking out</em> from \sbl_eql{\domainS}. 
+
+Let \sbl_eql{C_p\subset \domainOP} be a point set initially consisting of the
+points from the sampled boundary not covered by \sbl_eql{\domainS}.
+\sbl_comment{%%}
+Let \sbl_eql{C_B} be the set of balls to be expanded\, initialized as the
+subset of balls from the selection contributing to \sbl_eql{\domainSB}.
+\sbl_comment{%%}
+For a given ball \sbl_eql{B_i\in C_B}\, we proceed in two stages. First\, the
+point in \sbl_eql{C_p \cap \vorCellApo{B_i}} maximizing \sbl_eql{\delta_i(p)} is
+computed. 
+\sbl_comment{%%}
+To account for the discretization\, the corresponding additive distance
+is increased by \sbl_eql{\eps_M}.
+\sbl_comment{%%}
+Second\, the ball \sbl_eql{B_i} is removed from \sbl_eql{C_B}\, and all points
+in \sbl_eql{C_p\cap \vorCellApo{B_i}} are removed from \sbl_eql{C_p}. The process is
+iterated until exhaustion of \sbl_eql{C_p}.
+
+Note that the previous algorithm does not require computing
+\sbl_eql{\vorCellApo{B_i}}\, since the assignment of a point to its Apollonius
+Voronoi cell only requires computing its additive distances to all
+balls in \sbl_eql{C_B}.
 
    \tparam AlphaComplex3 Model of an alpha-complex used for computing the volume of the different covers.
    }
@@ -120,7 +164,7 @@ private:
   typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<CGAL::Interval_nt<false> > , AK> SK;
 
   //! Computation of surface area and volume of a set of 3D balls.
-  typedef SBL::GT::T_Union_of_balls_volume_3<AlphaComplex3, SK>                            Union_of_balls_volume_3;
+  typedef SBL::GT::T_Union_of_balls_surface_volume_3<AlphaComplex3, SK>                            Union_of_balls_surface_volume_3;
 
   //! \name Constructors
   //! @{
@@ -344,7 +388,7 @@ sort_apollonius_cells_with_volume_increment(std::vector<Apollonius_cell*>& apoll
   std::vector<Sphere_3> spheres;
   for(unsigned i = 0; i < apollonius_cells.size(); i++)
     spheres.push_back(apollonius_cells[i]->get_sphere());
-  Union_of_balls_volume_3 volume(spheres.begin(), spheres.end());
+  Union_of_balls_surface_volume_3 volume(spheres.begin(), spheres.end());
   FT total = 0;
   for(unsigned i = 0; i < apollonius_cells.size(); i++)
     {

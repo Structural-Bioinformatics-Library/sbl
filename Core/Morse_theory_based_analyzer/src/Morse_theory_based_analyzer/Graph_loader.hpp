@@ -42,7 +42,7 @@
 */
 
 #ifndef _SBL_MODULE_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -76,14 +76,14 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{FileLoader, T_Graph_loader,
+       \sbl_add_package_main_class{MolecularGeometryLoader, T_Graph_loader,
        Loader for one or more txt files listing weights,
 
        \tparam FT  Representation of a weight.
        }
     */
     template <class GraphType, class FT>
-    class T_Graph_loader : public SBL::Modules::Loader_base
+    class T_Graph_loader : public SBL::IO::Loader_base
     {
 
       //Types
@@ -92,7 +92,7 @@ namespace SBL
   
       typedef T_Graph_loader<GraphType, FT>                              Self;
 
-      typedef SBL::Modules::Loader_base                                  Base;
+      typedef SBL::IO::Loader_base                                  Base;
 
       typedef typename boost::graph_traits<GraphType>::vertex_descriptor Vertex;
 
@@ -105,13 +105,13 @@ namespace SBL
 
     private:
 
+      static std::string                          s_vertex_weights_file_name;
+
+      static std::string                          s_edges_file_name;
+
+      static std::string                          s_edge_weights_file_name;
+
       GraphType                                   m_graph;
-
-      std::string                                 m_vertex_weights_file_name;
-
-      std::string                                 m_edges_file_name;
-
-      std::string                                 m_edge_weights_file_name;
 
       //! @}
       //! \name Constructors
@@ -152,6 +152,8 @@ namespace SBL
     
     public:
 
+      inline boost::program_options::options_description add_options(void)const;
+
       //! Container of weights (use only if one input file was provided) (const).
       inline const GraphType& get_graph(void)const;
 
@@ -171,17 +173,35 @@ namespace SBL
     //Implementation
 
     template <class GraphType, class FT>
+    std::string T_Graph_loader<GraphType, FT>::s_vertex_weights_file_name = "";
+
+    template <class GraphType, class FT>
+    std::string T_Graph_loader<GraphType, FT>::s_edges_file_name = "";
+
+    template <class GraphType, class FT>
+    std::string T_Graph_loader<GraphType, FT>::s_edge_weights_file_name = "";
+
+    template <class GraphType, class FT>
     T_Graph_loader<GraphType, FT>::
     T_Graph_loader(void)
-      : Base("Graph loader")
+      : Base()
     {
-      Base::get_options()->add_options()
+    }
+
+    template <class GraphType, class FT>
+    boost::program_options::options_description
+    T_Graph_loader<GraphType, FT>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Graph loader");
+      options.add_options()
 	("vertex-weights-file",
-	 boost::program_options::value<std::string>(&this->m_vertex_weights_file_name), "Weights over the vertices")
+	 boost::program_options::value<std::string>(&Self::s_vertex_weights_file_name), "Weights over the vertices")
 	("edges-file",
-	 boost::program_options::value<std::string>(&this->m_edges_file_name), "List of pairs of vertices")
+	 boost::program_options::value<std::string>(&Self::s_edges_file_name), "List of pairs of vertices")
 	("edge-weights-file",
-	 boost::program_options::value<std::string>(&this->m_edge_weights_file_name), "Weights over the edges");
+	 boost::program_options::value<std::string>(&Self::s_edge_weights_file_name), "Weights over the edges");
+      return options;
     }
 
     template <class GraphType, class FT>
@@ -206,32 +226,32 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
-      if(this->m_vertex_weights_file_name.compare("") != 0)
+      if(Self::s_vertex_weights_file_name.compare("") != 0)
 	{
-	  int i = this->m_vertex_weights_file_name.find_last_of('/');
+	  int i = Self::s_vertex_weights_file_name.find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  int j = this->m_vertex_weights_file_name.find_last_of('.');
-	  if(j == std::string::npos)  j = this->m_vertex_weights_file_name.size();
-	  std::string sub_file_name = this->m_vertex_weights_file_name.substr(i, j - i);
+	  int j = Self::s_vertex_weights_file_name.find_last_of('.');
+	  if(j == std::string::npos)  j = Self::s_vertex_weights_file_name.size();
+	  std::string sub_file_name = Self::s_vertex_weights_file_name.substr(i, j - i);
 	  prefix_oss << "_vertex_weights_" << sub_file_name << "_";
 	}
-      if(this->m_edge_weights_file_name.compare("") != 0)
+      if(Self::s_edge_weights_file_name.compare("") != 0)
 	{
-	  int i = this->m_edge_weights_file_name.find_last_of('/');
+	  int i = Self::s_edge_weights_file_name.find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  int j = this->m_edge_weights_file_name.find_last_of('.');
-	  if(j == std::string::npos)  j = this->m_edge_weights_file_name.size();
-	  std::string sub_file_name = this->m_edge_weights_file_name.substr(i, j - i);
+	  int j = Self::s_edge_weights_file_name.find_last_of('.');
+	  if(j == std::string::npos)  j = Self::s_edge_weights_file_name.size();
+	  std::string sub_file_name = Self::s_edge_weights_file_name.substr(i, j - i);
 	  prefix_oss << "_edge_weights_" << sub_file_name << "_";
 	}
-      int i = this->m_edges_file_name.find_last_of('/');
+      int i = Self::s_edges_file_name.find_last_of('/');
       if(i == std::string::npos) i = 0;
       else i+=1;
-      int j = this->m_edges_file_name.find_last_of('.');
-      if(j == std::string::npos)  j = this->m_edges_file_name.size();
-      std::string sub_file_name = this->m_edges_file_name.substr(i, j - i);
+      int j = Self::s_edges_file_name.find_last_of('.');
+      if(j == std::string::npos)  j = Self::s_edges_file_name.size();
+      std::string sub_file_name = Self::s_edges_file_name.substr(i, j - i);
       prefix_oss << "_edges_" << sub_file_name << "_";
   
 
@@ -246,41 +266,41 @@ namespace SBL
       std::ostringstream oss;
       oss << "Error: ";
 
-      if(this->m_edges_file_name.compare("") == 0)
+      if(Self::s_edges_file_name.compare("") == 0)
 	{
 	  oss << "You have to provide a file for the edges.";
 	  message = oss.str();
 	  return false;
 	}
       
-      if(this->m_vertex_weights_file_name.compare("") != 0)
+      if(Self::s_vertex_weights_file_name.compare("") != 0)
 	{
-	  std::ifstream in(this->m_vertex_weights_file_name.c_str());
+	  std::ifstream in(Self::s_vertex_weights_file_name.c_str());
 	  if(!in.is_open())
 	    {
-	      oss << "Cannot open " << this->m_vertex_weights_file_name << " .";
+	      oss << "Cannot open " << Self::s_vertex_weights_file_name << " .";
 	      message = oss.str();
 	      return false;
 	    }
 	  in.close();
 	}
       
-      if(this->m_edge_weights_file_name.compare("") != 0)
+      if(Self::s_edge_weights_file_name.compare("") != 0)
 	{
-	  std::ifstream in(this->m_edge_weights_file_name.c_str());
+	  std::ifstream in(Self::s_edge_weights_file_name.c_str());
 	  if(!in.is_open())
 	    {
-	      oss << "Cannot open " << this->m_edge_weights_file_name << " .";
+	      oss << "Cannot open " << Self::s_edge_weights_file_name << " .";
 	      message = oss.str();
 	      return false;
 	    }
 	  in.close();
 	}
       
-      std::ifstream in(this->m_edges_file_name.c_str());
+      std::ifstream in(Self::s_edges_file_name.c_str());
       if(!in.is_open())
 	{
-	  oss << "Cannot open " << this->m_edges_file_name << " .";
+	  oss << "Cannot open " << Self::s_edges_file_name << " .";
 	  message = oss.str();
 	  return false;
 	}
@@ -296,23 +316,29 @@ namespace SBL
     {
       this->m_graph.clear();
 
-      if(this->m_vertex_weights_file_name.compare("") != 0)
+      if(Self::s_vertex_weights_file_name.compare("") != 0)
 	{
-	  std::ifstream in(this->m_vertex_weights_file_name.c_str());
+	  std::ifstream in(Self::s_vertex_weights_file_name.c_str());
 	  while(!in.eof())
 	    {
 	      FT w;
 	      in >> w;
+	      if(in.eof())
+		continue;
 	      boost::add_vertex(w, this->m_graph);
 	    }
 	  in.close();
 	}
       
-      std::ifstream in(this->m_edges_file_name.c_str());
+      std::ifstream in(Self::s_edges_file_name.c_str());
       while(!in.eof())
 	{
 	  Vertex u, v;
 	  in >> u >> v;
+	  if(in.eof())
+	    continue;
+	  if(u == v)
+	    continue;
 	  while(boost::num_vertices(this->m_graph) <= std::max(u, v))
 	    boost::add_vertex(this->m_graph);
 	  
@@ -320,14 +346,16 @@ namespace SBL
 	}
       in.close();
 
-      if(this->m_edge_weights_file_name.compare("") != 0)
+      if(Self::s_edge_weights_file_name.compare("") != 0)
 	{
-	  std::ifstream in(this->m_edge_weights_file_name.c_str());
+	  std::ifstream in(this->s_edge_weights_file_name.c_str());
 	  Edges_iterator it = boost::edges(this->m_graph).first;
 	  while(!in.eof() && it != boost::edges(this->m_graph).second)
 	    {
 	      FT w;
 	      in >> w;
+	      if(in.eof())
+		continue;
 	      boost::put(boost::edge_weight, this->m_graph, *it, w);
 	      it++;
 	    }

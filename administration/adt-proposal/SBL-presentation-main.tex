@@ -1,7 +1,7 @@
 
 \paragraph{The Structural Bioinformatics Library (SBL): overview.}
 The Structural Bioinformatics Library (\sbl) is a generic C++/python
-library that providing combinatorial, geometric and topological tools
+library providing combinatorial, geometric and topological tools
 to solve problems in computational structural biology (CSB).
 %%
 Its design is meant to accommodate both the variety of models coding
@@ -9,14 +9,16 @@ the physical and chemical properties of macro-molecular systems, and
 the variety of operations undertaken on these models.
 %%
 The models supported either consist of unions of balls (van der Waals
-models, solvent accessible models), or representations based on
-Cartesian or internal coordinates (distances and angles between the
-atoms).
+models, solvent accessible models), or representations of
+conformations based on Cartesian or internal coordinates (distances
+and angles between the atoms).
 %%
-The operations revolve around the problem of understanding the
-relationship between the structure and the function of macro-molecules
-and their complexes, and deal with complementary aspects, namely
-geometric, topological, and combinatorial aspects.
+The operations provided revolve around the problem of understanding
+the relationship between the structure and the function of
+macro-molecules and their complexes, and deal with complementary
+aspects, namely geometric, topological, and combinatorial methods are
+used to foster our understanding of bio-physical and biological
+properties.
 %%
 Software development in this context is especially challenging due to
 the interactions between these complex models and operations.
@@ -96,7 +98,7 @@ a handful of python lines away.
 \end{itemize}
 
 \paragraph{The \sbl for developers.}
-Development with the \sbl can occur at two levels.
+Development with the \sbl may occur at two levels.
 \medskip
 
 %%\td{into four subsections: in fact, five with the modules}
@@ -118,8 +120,8 @@ is organized into into four sub-sections:
 \item IO : Input / Output.
 \end{itemize}
 %%
-It should be stressed that these packages implement algorithms not
-available elsewhere, or available in non-generic guise. Due to the
+It should also be stressed that these packages implement algorithms not
+available elsewhere, or available in a non-generic guise. Due to the
 modular structure of the library, should valuable implementations be
 made available outside the \sbl (e.g. in CGAL or boost), a
 substitution may occur.
@@ -160,11 +162,11 @@ The \sbl will be released  under a proprietary open source licence.
 % (\url{https://www.rosettacommons.org/}).
 %%
 In a nutshell, academic users can use and modify the code at their
-discretion, for private purposes. But distributing these changes or
-doing business is forbidden.
+discretion, for private purposes. But distributing these changes, or
+doing business with the \sbl is forbidden.
 %%
 However, novel capabilities matching the design choices of the library
-will be welcome.
+will be welcome, and may be integrated.
 
 
 The source code will be distributed from

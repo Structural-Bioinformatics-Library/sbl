@@ -52,8 +52,8 @@
 #include <SBL/CADS/Disconnectivity_forest_with_persistence_traits.hpp>
 #endif
 
-#ifndef _SBL_IO_PERSISTENCE_DIAGRAM_DRAWER_EPS_HPP_
-#include <SBL/IO/Persistence_diagram_drawer_eps.hpp>
+#ifndef _SBL_IO_PERSISTENCE_DIAGRAM_VIEWER_EPS_HPP_
+#include <SBL/IO/Persistence_diagram_viewer_eps.hpp>
 #endif
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_

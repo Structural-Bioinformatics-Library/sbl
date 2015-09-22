@@ -1,8 +1,12 @@
 /**
-\newGTPackage{Triangulations_extensions_3, Supplemental predicates and constructions for the CGAL Triangulations}
+\sbl_new_GT_package{Triangulations_extensions_3, F. Cazals and T. Dreyfu, Data structures and algorithms enriching the 3D Triangulations of CGAL}
 */
 /**
-\startPackageUserManual{Triangulations_extensions_3}
+\sbl_start_package_user_manual{Triangulations_extensions_3}
+
+\sbl_add_logo_legend{Triangulations_extensions_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
 
 \tableofcontents
 
@@ -84,35 +88,35 @@ See the \ref sec-triangulations-extensions_3-examples-regular section for an exa
   class defining the functors corresponding to the different
   constructions and predicates:
 
-\li SBL::GT::T_Triangulation_extension_3<\TParam{Triangulation3}>, where the
-  template parameter corresponds to the \TParam{Triangulation3} concept of
+\li SBL::GT::T_Triangulation_extension_3<\sbl_tparam{Triangulation3}>, where the
+  template parameter corresponds to the \sbl_tparam{Triangulation3} concept of
   CGAL.
 
-\li SBL::GT::T_Delaunay_triangulation_extension_3<\TParam{DelaunayTriangulation3}>,
+\li SBL::GT::T_Delaunay_triangulation_extension_3<\sbl_tparam{DelaunayTriangulation3}>,
   where the template parameter corresponds to the
- \TParam{DelaunayTriangulation3} concept of CGAL.
+ \sbl_tparam{DelaunayTriangulation3} concept of CGAL.
 
-\li SBL::GT::T_Regular_triangulation_extension_3<\TParam{RegularTriangulation3}>,
+\li SBL::GT::T_Regular_triangulation_extension_3<\sbl_tparam{RegularTriangulation3}>,
   where the template parameter corresponds to the
-  \TParam{RegularTriangulation3} concept of CGAL.
+  \sbl_tparam{RegularTriangulation3} concept of CGAL.
 
   Furthermore, there data structures allowing to serialize in an
   archive, or to print in a VMD file format, the simplices of:
 
   \li a 3D Triangulation:
-  SBL::GT::T_Triangulation_3_serialization_output_traits<\TParam{Triangulation3}>
+  SBL::GT::T_Triangulation_3_serialization_output_traits<\sbl_tparam{Triangulation3}>
   and
-  SBL::GT::T_Triangulation_3_VMD_output_traits<\TParam{Triangulation3}>,
+  SBL::GT::T_Triangulation_3_VMD_output_traits<\sbl_tparam{Triangulation3}>,
 
   \li a 3D Delaunay Triangulation:
-  SBL::GT::T_Delaunay_triangulation_3_serialization_output_traits<\TParam{DelaunayTriangulation3}>
+  SBL::GT::T_Delaunay_triangulation_3_serialization_output_traits<\sbl_tparam{DelaunayTriangulation3}>
   and
-  SBL::GT::T_Delaunay_triangulation_3_VMD_output_traits<\TParam{DelaunayTriangulation3}>,
+  SBL::GT::T_Delaunay_triangulation_3_VMD_output_traits<\sbl_tparam{DelaunayTriangulation3}>,
 
   \li a 3D Regular Triangulation:
-  SBL::GT::T_Regular_triangulation_3_serialization_output_traits<\TParam{RegularTriangulation3}>
+  SBL::GT::T_Regular_triangulation_3_serialization_output_traits<\sbl_tparam{RegularTriangulation3}>
   and
-  SBL::GT::T_Regular_triangulation_3_VMD_output_traits<\TParam{RegularTriangulation3}>.
+  SBL::GT::T_Regular_triangulation_3_VMD_output_traits<\sbl_tparam{RegularTriangulation3}>.
 
 \subsection sec-triangulations-extensions_3-implementation-dependencies Dependencies
 
@@ -137,7 +141,7 @@ are using this package.
 
 \subsection sec-triangulations-extensions_3-examples-triangulation Triangulation_extension_3 Example
 
-The following example shows how to use the class
+The following example presents the class
 SBL::GT::T_Triangulation_extension_3 with a simple triangulation from
 CGAL. It reads a file containing three dimensional points and insert
 them in the triangulation. Then, it stores and sorts all the facets of
@@ -149,7 +153,7 @@ facet.
 
 \subsection sec-triangulations-extensions_3-examples-delaunay Delaunay_triangulation_extension_3 Example
 
-The following example shows how to use the class
+The following example presents the class
 SBL::GT::T_Delaunay_triangulation_extension_3 with a Delaunay triangulation
 from CGAL. It reads a file containing three dimensional points and
 insert them in the triangulation. Then, it compute the area of the
@@ -159,14 +163,14 @@ dual of all finite edges in the triangulation.
 
 \subsection sec-triangulations-extensions_3-examples-regular Regular_triangulation_extension Example
 
-The following example shows how to use the class
+The following example presents the class
 SBL::GT::T_Regular_triangulation_extension_3 with a 3D regular
 triangulation from CGAL. It reads a file containing three dimensional
 spheres and insert them in a weighted \f$\alpha\f$-complex. Then, for
 each finite cell with a regular or singular facet, it checks the
 orientation of this facet.
 
-\include "Triangulations_extensions_3/example_regular_triangulation_3_VMD_draw.cpp"
+\include "Triangulations_extensions_3/example_regular_triangulation_3_VMD_view.cpp"
 
-\endPackageUserManual{Triangulations_extensions_3}
+\sbl_end_package_user_manual{Triangulations_extensions_3}
 */

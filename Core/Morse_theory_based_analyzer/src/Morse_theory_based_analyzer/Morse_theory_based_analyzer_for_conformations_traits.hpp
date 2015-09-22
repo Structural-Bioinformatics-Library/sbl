@@ -28,9 +28,11 @@
 
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/CADS/ANN_metric_space_LAESA.hpp>
 
 #include <boost/serialization/utility.hpp>
 #include <boost/graph/adjacency_list.hpp>
+#include <SBL/IO/Index_wrapper.hpp>
 
 //List of classes
 template <class Kernel, class DistanceBase, template <class Graph> class TMorseFunction>
@@ -52,17 +54,25 @@ struct T_Morse_theory_based_analyzer_for_conformations_traits
   typedef DistanceBase Nearest_neighbors_distance;
 
   template <class DistanceType>
-  class Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
+  class Nearest_neighbors_query : public SBL::CADS::T_ANN_metric_space_LAESA<DistanceType>
   {
   public:
-    inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
+    inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_metric_space_LAESA<DistanceType>(dist){}
   };//end class Nearest_neighbors_query 
+
+  // template <class DistanceType>
+  // class Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
+  // {
+  // public:
+  //   inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
+  // };//end class Nearest_neighbors_query 
 
   class Distance_graph_function
   {
   public:
     typedef typename Kernel::FT FT;
-    typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
+    typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Vertex;
+    typedef typename SBL::IO::T_Index_wrapper<Vertex>                                Point;
   private:
     const Nearest_neighbors_graph* m_graph;
   public:
@@ -73,7 +83,7 @@ struct T_Morse_theory_based_analyzer_for_conformations_traits
     }
     inline FT operator()(const Point& u, const Point& v)const
     {
-      return Nearest_neighbors_distance()((*this->m_graph)[u], (*this->m_graph)[v]);
+      return Nearest_neighbors_distance()((*this->m_graph)[u.index()], (*this->m_graph)[v.index()]);
     } 
   };
 

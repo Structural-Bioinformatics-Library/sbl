@@ -15,7 +15,7 @@ if(SBL_FOUND)
     file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/data/${PARTNERS_FILE}" PDB_PARTNERS)
     list(GET PDB_PARTNERS 0 PDB_PARTNER_A)
     list(GET PDB_PARTNERS 1 PDB_PARTNER_B)
-    add_test(test_union_of_balls_boundary_patch_shelling_3_module_${f}_${PDB_PARTNER_A}_{PDB_PARTNER_B} test_union_of_balls_boundary_patch_shelling_3_module.exe -f "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" -P "${PDB_PARTNER_A}" -P "${PDB_PARTNER_B}" -v -o -l)
+    add_test(test_union_of_balls_boundary_patch_shelling_3_module_${f}_${PDB_PARTNER_A}_${PDB_PARTNER_B} test_union_of_balls_boundary_patch_shelling_3_module.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
   endforeach()
 
   include(CTest)

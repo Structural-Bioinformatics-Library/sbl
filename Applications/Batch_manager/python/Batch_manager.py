@@ -7,7 +7,27 @@ import sys
 #os depedent
 import os
 
-##\addPackageComponent{Batch_manager, BM_Dataset ,
+#just return the real path of a program
+def which(program):
+        def is_exe(fpath):
+                return os.path.isfile(fpath) and os.access(fpath, os.X_OK)
+
+        fpath, fname = os.path.split(program)
+        if fpath:
+                if is_exe(program):
+                        return program
+        else:
+                if os.path.isfile(os.path.abspath(program)):
+                        return os.path.abspath(program)
+                for path in os.environ["PATH"].split(os.pathsep):
+                        path = path.strip('"')
+                        exe_file = os.path.join(path, program)
+                        if is_exe(exe_file):
+                                return exe_file
+
+        return None
+
+##\sbl_add_package_main_class{Batch_manager, BM_Dataset ,
 ##                     Data structure representing a dataset\, i.e a collection of files.,
 ##                     The existence of each file added to the dataset is tested.
 ##                       }
@@ -57,7 +77,7 @@ class BM_Dataset:
                                 if re.search(file_name_re, item):
                                         self._add_data(directory + "/" + item)  
                         elif recursive and os.path.isdir(os.path.join(directory, item)):
-                                self.load_from_directory(os.path.join(directory, item), file_name_re, recursive)
+                                self._load_from_directory_recursive(os.path.join(directory, item), file_name_re, recursive)
 
         ##Add all file names in an input directory matching the input regular expression (default is all) with a possible recursive rule (default is False).
         ##\details The directory must exist.
@@ -113,7 +133,7 @@ class BM_Dataset:
         ## @}
 
 
-##\addPackageComponent{Batch_manager, BM_Database ,
+##\sbl_add_package_main_class{Batch_manager, BM_Database ,
 ##                     Data structure representing a set of datasets.,
 ##                     The datasets can be added one by one\, or from specification file.
 ##                       }
@@ -203,7 +223,7 @@ class BM_Database:
         ## @}
 
 
-##\addPackageInternalComponent{Batch_manager, 
+##\sbl_add_package_internal_class{Batch_manager, 
 ##                             \class BM_Dataset_association_rules 
 ##                             \brief Associate a rule between files of a dataset.
 ##                       }
@@ -469,7 +489,7 @@ class BM_Dataset_association_rules:
         ## @}
 
 
-##\addPackageComponent{Batch_manager, BM_Run_specification_tuple ,
+##\sbl_add_package_main_class{Batch_manager, BM_Run_specification_tuple ,
 ##                     A list of name-value-pairs to specify one run.,
 ##                     A list of name-value-pairs to specify one run.
 ##                       }
@@ -481,15 +501,14 @@ class BM_Run_specification_tuple:
 	##Initialize a run specification with possibly the executable path.
 	def __init__(self, executable_path = ""):
 
+                print executable_path
                 if not isinstance(executable_path, str):
                         print "Error at BM_Run_specification_tuple::__init__ Entry is not a string"
                         exit(1)
 
-                if executable_path != "" and not os.path.isfile(executable_path):
-                        print "Error at BM_Run_specification_tuple::__init__ Input executable is not a file"
-                        exit(1)
-
-                self.executable_path = os.path.abspath(executable_path)
+                self.executable_path = ""
+                if executable_path != "":
+                        self.set_executable_path(executable_path)
                 self.nvp_list = []
 
 	##Return the number of options in the specification.
@@ -509,11 +528,15 @@ class BM_Run_specification_tuple:
         ##Set the executable file path.
         def set_executable_path(self, executable_path):
 
-                if not os.path.isfile(executable_path):
-                        print "Error at BM_Run_specification_tuple::set_executable_path File does not exists: " + executable_path
+                try:
+                        p = which(executable_path)
+		except:
+                        print "Error at BM_Run_specification_tuple::__init__ Input executable is not a file: %s" % executable_path
                         exit(1)
-
-                self.executable_path = os.path.abspath(executable_path)
+                if p == None:
+                        print "Error at BM_Run_specification_tuple::__init__ Input executable is not a file: %s" % executable_path
+                        exit(1)
+                self.executable_path = os.path.abspath(p)
 
         ## @}
         ## \name Options Management
@@ -556,7 +579,7 @@ class BM_Run_specification_tuple:
         ## @}
 
 
-##\addPackageComponent{Batch_manager, BM_Run_specification_ensemble,
+##\sbl_add_package_main_class{Batch_manager, BM_Run_specification_ensemble,
 ##                     A list of run specifications.,
 ##                     It manages also the start of the runs\, in particular when several instances of the same run are required.
 ##                       }
@@ -642,7 +665,7 @@ class BM_Run_specification_ensemble:
 
 
 
-##\addPackageInternalComponent{Batch_manager,
+##\sbl_add_package_internal_class{Batch_manager,
 ##                             \class BM_NFO_set
 ##                             \brief Set of non-file options with multiple values.
 ##                     
@@ -723,7 +746,7 @@ class BM_NFO_set:
 
         ##Parse a string for determining the name of the option and its values
         def _add_option_from_string(self, string):
-                name_rem = re.search(r'^\s*(\w+)\s*$', string)
+                name_rem = re.search(r'^\s*([\-\w]+)\s*$', string)
                 nvp_rem = re.search(r'^\s*([^\(\)\s]+)\s+(.*)', string)
                 coupled_nvp_rem = re.search(r'^\s*\(([^\(\)]+)\)\s+(.*)', string)
                 if name_rem:
@@ -803,7 +826,7 @@ class BM_NFO_set:
         ## @}
 
 
-##\addPackageInternalComponent{Batch_manager,
+##\sbl_add_package_internal_class{Batch_manager,
 ##                     \class BM_IFO_set
 ##                     \brief Set of input file options with multiple values.
 ##                     \details This data structure provides the method get_options_list allowing to return all possible tuples of input files for a run.
@@ -865,7 +888,7 @@ class BM_IFO_set:
         ## @}
 
 
-##\addPackageComponent{Batch_manager, BM_Batch,
+##\sbl_add_package_main_class{Batch_manager, BM_Batch,
 ##                     Definition of a batch with a data set\, and specification of runs.,
 ##                     The functionnality are :
 ##                     \li loading the batch from a couple (dataset\, specification_file)\,
@@ -978,7 +1001,7 @@ class BM_Batch:
                                 IFO_rem = re.search(r'\s*IFO\s+(\S+)\s*\n', line)
                                 NFO_rem = re.search(r'\s*NFO\s+(.+)\n', line)
                                 if EXECUTABLE_rem:
-                                        self.executable_path = os.path.abspath(EXECUTABLE_rem.group(1))
+                                        self.executable_path = which(EXECUTABLE_rem.group(1))
                                         short_name_rem = re.search(r'/([^/]+)\.', self.executable_path)
                                         if self.dataset.get_directory() != None:
                                                 short_dir_rem = re.search(r'/([^/]+)$', self.dataset.get_directory())
@@ -1214,6 +1237,10 @@ class BM_Batch:
         def get_output_directory(self):
 
                 return self.output_directory
+
+        def set_output_directory(self, output_directory):
+
+                self.output_directory = output_directory
 
         ##\brief Simple access to the run specification of each run.
         def get_run_commands(self):

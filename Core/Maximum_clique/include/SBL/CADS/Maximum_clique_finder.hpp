@@ -80,10 +80,8 @@ namespace SBL
     class T_Maximum_clique_finder;
 
     /**
-       \addPackageComponent{Maximum_clique,
-       \class T_Maximum_clique_finder
-     
-       \brief Functor returning the vertices of a maximum clique of an input graph.
+       \sbl_add_package_main_class{Maximum_clique, T_Maximum_clique_finder,
+       Functor returning the vertices of a maximum clique of an input graph.,
 
        \details  Given a boost graph\, will find a maximum cardinality clique using P.R.J Ostergard algorithm.
          

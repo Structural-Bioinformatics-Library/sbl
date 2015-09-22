@@ -74,10 +74,9 @@ namespace SBL
     template<class RandomizedANN, class IsLowerPoint> class T_ANN_meta;
 
     /**
-       \addPackageComponent{Spatial_search,
-       \class T_ANN_meta
-     
-       \brief Nearest neighbor engine designed for metric spaces.
+       \sbl_add_package_main_class{Spatial_search, T_ANN_meta,
+       Nearest neighbor engine designed for metric spaces.,
+       \details ...
        }
     */
     template<class RandomizedANN, class IsLowerPoint = std::less<typename RandomizedANN::Point> >
@@ -98,8 +97,8 @@ namespace SBL
 
       enum ANN_query_type
 	{
-	  ANN_BY_K,
-	  ANN_BY_RANGE
+	  ANN_BY_K = RandomizedANN::ANN_BY_K,
+	  ANN_BY_RANGE = RandomizedANN::ANN_BY_RANGE
 	};
 
     private:
@@ -237,6 +236,7 @@ namespace SBL
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     insert(const Point& p)
     {
+#pragma omp parallel for
       for(unsigned i = 0; i < this->m_anns.size(); i++)
 	this->m_anns[i]->insert(p);
     }
@@ -247,6 +247,7 @@ namespace SBL
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     insert(InputIterator begin, InputIterator end)
     {
+#pragma omp parallel for
       for(unsigned i = 0; i < this->m_anns.size(); i++)
 	this->m_anns[i]->insert(begin, end);
     }
@@ -275,15 +276,8 @@ namespace SBL
     set_query_type(ANN_query_type query_type)
     {
       this->m_query_type = query_type;
-      Randomized_ANN_query_type rquery_type;
-      switch(this->m_query_type)
-	{
-	case ANN_BY_K    : rquery_type = RandomizedANN::ANN_BY_K; break;
-	case ANN_BY_RANGE: rquery_type = RandomizedANN::ANN_BY_RANGE; break;
-	default          : assert(false);
-	}
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	this->m_anns[i]->set_query_type(rquery_type);
+	this->m_anns[i]->set_query_type((Randomized_ANN_query_type)this->m_query_type);
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -360,6 +354,7 @@ namespace SBL
     {
       //a set for eliminating redudancy. Note that the Point type needs a less comparator
       std::set<Point, IsLowerPoint> results;
+#pragma omp parallel for
       for(unsigned i = 0; i < this->m_anns.size(); i++)
 	(*this->m_anns[i])(p, std::inserter(results, results.begin()));
 

@@ -28,7 +28,7 @@
 /**
    \file Space_filling_model_shelling_diagram_surface_encoding_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Space_filling_model_shelling_diagram_surface_encoding} for reading the command line options of the applications and running the calculations.
+   \brief Generic workflow of \sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding} for reading the command line options of the applications and running the calculations.
 
    \author Frederic Cazals and Tom Dreyfus
 
@@ -38,6 +38,10 @@
 
 #ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
 #include <SBL/Modules/Module_based_workflow.hpp>
+#endif
+
+#ifndef _SBL_MODULES_MODULES_COLLECTION_HPP_
+#include <SBL/Modules/Modules_collection.hpp>
 #endif
 
 #ifndef _SBL_MODULES_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MODULE_HPP_
@@ -56,12 +60,12 @@
 #include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
 #endif
 
-#ifndef _SBL_MODELS_SYSTEM_LABELS_LOOP_SPECIFIER_HPP_
-#include <SBL/Models/System_labels_loop_specifier.hpp>
+#ifndef _SBL_MODULES_UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
+#include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
 #endif
 
-#ifndef _SBL_MODELS_BICOLOR_INTERFACE_LABELS_LOOP_SPECIFIER_HPP_
-#include <SBL/Models/Bicolor_interface_labels_loop_specifier.hpp>
+#ifndef _SPACE_FILLING_MODEL_PACKING_MODULE_HPP_
+#include "Space_filling_model_packing_module.hpp"
 #endif
 
 
@@ -71,16 +75,16 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow;
 
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_workflow,
-   Generic workflow of \refPackage{Space_filling_model_shelling_diagram_surface_encoding} for reading the command line options of the applications and running the calculations.,
+   \sbl_add_package_main_class{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_workflow,
+   Generic workflow of \sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding} for reading the command line options of the applications and running the calculations.,
 
    This workflow instantiates two loaders and four modules:
 
-    \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::File_loader : loads the input particles from a given file.
+    \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Molecular_geometry_loader : loads the input particles from a given file.
 
     \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Labels_loader: sets the partners'\, mediators' and extras labels.
 
-    \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Alpha_complex_module: builds the \eql{\alpha}-complex of the input particles.
+    \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Alpha_complex_module: builds the \sbl_eql{\alpha}-complex of the input particles.
 
     \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Structure_classifier_module: classifies the particles following their system's labels.
 
@@ -89,7 +93,7 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow;
     \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Shelling_patch_module: computes the shelling forest of particles in a binding patch.
 
 
-    \tparam Traits Traits class defining the types used in the applications of \refPackage{Space_filling_model_shelling_diagram_surface_encoding} (see T_Space_filling_model_shelling_diagram_surface_encoding_traits).  
+    \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding} (see T_Space_filling_model_shelling_diagram_surface_encoding_traits).  
    } 
 */
 template <class Traits>
@@ -100,14 +104,11 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow
 
 public:
 
-  //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::File_loader  
-  typedef typename Traits::File_loader                                            File_loader;
+  //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Molecular_geometry_loader  
+  typedef typename Traits::Molecular_geometry_loader                       Molecular_geometry_loader;
 
-  //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Annotations_loader  
-  typedef typename Traits::Annotations_loader                                     Annotations_loader;
-
-  //! \copydoc SBL::Modules::T_Module_conjunction
-  typedef SBL::Modules::T_Module_conjunction<Annotations_loader, File_loader>     Annotations_and_molecule_module;
+  //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Particle_annotator  
+  typedef typename Traits::Particle_annotator                                     Particle_annotator;
 
   //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Labels_loader  
   typedef typename Traits::Labels_loader                                          Labels_loader;
@@ -115,22 +116,63 @@ public:
   //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module
   typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>         Alpha_complex_module;
 
-  //! \copydoc SBL::Modules::T_Module_conjunction
-  typedef SBL::Modules::T_Module_conjunction<Labels_loader,
-					     Alpha_complex_module>                Labels_and_alpha_complex_module;
+  //! \copydoc SBL::Modules::T_Union_of_balls_surface_volume_3_module
+  typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>          Surface_volume_module;
 
   //! \copydoc SBL::Modules::T_Molecular_structure_classifier_module
   typedef SBL::Modules::T_Molecular_structure_classifier_module<Traits>           Structure_classifier_module;
 
+  class Set_individual_particles_container_for_alpha_complex;
+
+  typedef SBL::Modules::T_Modules_collection<Alpha_complex_module,
+					     Set_individual_particles_container_for_alpha_complex> Alpha_complex_modules_collection;
+
   //! \copydoc SBL::Modules::T_Union_of_balls_boundary_3_module
   typedef SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>                Boundary_module;
 
+  class Set_individual_alpha_complex_for_boundary;
+
+  typedef SBL::Modules::T_Modules_collection<Boundary_module,
+					     Set_individual_alpha_complex_for_boundary> Boundary_modules_collection;
+
   //! \copydoc SBL::Modules::T_Module_conjunction
   typedef SBL::Modules::T_Module_conjunction<Structure_classifier_module,
-					     Boundary_module>                     Structure_classifier_and_boundary_module;
+					     Boundary_modules_collection>         Structure_classifier_and_boundary_module;
 
   //! \copydoc SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module
   typedef SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits> Shelling_patch_module;
+
+  struct Individual_shelling_patch_input
+  {
+    typename Traits::Union_of_balls_boundary_3*      boundary;
+    typename Traits::Molecular_structure_classifier* classifier;
+    typename Traits::Partner_labels_traits::Label    first_partner_label;
+    typename Traits::Partner_labels_traits::Label    second_partner_label;
+  };
+
+  class Set_individual_boundary_for_shelling;
+
+  typedef SBL::Modules::T_Modules_collection<Shelling_patch_module,
+					     Set_individual_boundary_for_shelling> Shelling_patch_modules_collection;
+
+  //! \copydoc SBL::Modules::T_Module_conjunction
+  typedef SBL::Modules::T_Module_conjunction<Surface_volume_module,
+					     Shelling_patch_modules_collection>    Volume_and_shelling_module;
+
+  typedef SBL::Modules::T_Space_filling_model_packing_module
+  <Traits,
+   typename Shelling_patch_module::Ball_shelling_forest,
+   typename Surface_volume_module::Union_of_balls_surface_volume_3>               Packing_module;
+
+  struct Individual_packing_input
+  {
+    Shelling_patch_module* shelling_module;
+  };
+
+  class Set_individual_shelling_for_packing;
+
+  typedef SBL::Modules::T_Modules_collection<Packing_module,
+					     Set_individual_shelling_for_packing> Packing_modules_collection;
 
 private:
 
@@ -146,14 +188,14 @@ private:
   //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Is_in_patch
   typedef typename Traits::Is_in_patch                                            Is_in_patch;
 
-  //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Particle_handle
-  typedef typename Traits::Molecular_structure_classifier::Particle_handle        Particle_handle;
+  //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Particle_vertex_handle
+  typedef typename Traits::Molecular_structure_classifier::Particle_vertex_handle        Particle_vertex_handle;
 
   //! List of particles, used in Set_particles_for_acomplex_of_partner.
-  typedef typename std::list<Particle_handle>                                     Particle_handle_list;
+  typedef typename std::list<Particle_vertex_handle>                                     Particle_vertex_handle_list;
 
   //! Iterator over a list of particles, used in Set_particles_for_acomplex_of_partner.
-  typedef typename Particle_handle_list::iterator                                 Particle_handles_iterator;
+  typedef typename Particle_vertex_handle_list::iterator                                 Particle_vertex_handles_iterator;
 
   //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -171,6 +213,16 @@ private:
 
   //! Instance of the workflow representing this generic application.
   SBL::Modules::Module_based_workflow         m_workflow;
+
+  Particle_annotator*                         m_annotator;
+
+  Molecular_geometry_loader*           m_molecule_loader;
+
+  Labels_loader*                              m_labels_loader;
+
+  Workflow_vertex                             m_alpha_complex_vertex;
+
+  Workflow_vertex                             m_classifier_vertex;
 
   //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -196,51 +248,73 @@ public:
   
 private:
 
-  //! Sets the loaded annotations of the input particles of the alpha-complex.
-  static inline void set_annotated_molecule_for_acomplex(SBL::Modules::Module_base& module_in, 
-							 SBL::Modules::Module_base& module_out);
+  //! Sets the labels classifier and the \sbl_eql{\alpha}-complex for the structure classifier.
+  static inline void set_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
-  //! Sets the labels classifier and the \eql{\alpha}-complex for the structure classifier.
-  static inline void set_labels_and_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_particles_for_acomplex_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
-  //! Sets the \eql{\alpha}-complex of a partner for the boundary.
+  //! Sets the \sbl_eql{\alpha}-complex of a partner for the boundary.
   static inline void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
-  //! Initializes the workflow by adding loaders, modules, and flows.
+  static inline void set_is_in_patch_for_shelling_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
+  //! Sets the \sbl_eql{\alpha}-complex of a partner for the volume.
+  static inline void set_alpha_complex_for_volume(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
+  //! Sets the volume and the shelling forest of the packing module.
+  static inline void set_volume_and_shelling_forest_for_packing(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
+  //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
 
-};//end struct Workflow
+  //! Extra method for dumping the binding patches as PDB files
+  inline void finalize(void);
+
+  //! Initializes the workflow by adding loaders, modules, and flows.
+  inline void build(void);
+
+};//end class Workflow
 
 //Implementation
 
 //! \cond INTERNAL_PUBLIC_METHODS
 
-//! \brief Module loop iterating over the partners for updating the input of the \eql{\alpha}-complex of one partner.
-//! \detail It fills the input particles container of the
-//! \eql{\alpha}-complex module, assign the correct label to all the
-//! input particles and sets the associated water probe radius for the
-//! \eql{\alpha}-complex.
 template <class Traits>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-  Set_particles_for_acomplex_of_partner : SBL::Models::T_System_labels_loop_specifier<Alpha_complex_module, Partner_labels_traits>
+class T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+  Set_individual_particles_container_for_alpha_complex
 {
-  inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+public:
+  void operator()(Alpha_complex_module& alpha_complex_module, const std::vector<typename Traits::Alpha_complex::Particle_vertex_handle>& particles)const
   {
-    Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
-    Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_out;
-
-    alpha_complex_module.get_triangulation().set_added_radius
-      (classifier_module.get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
-
-    Particle_handle_list particles;
-    classifier_module.get_classifier().get_particles(this->get_system_label(), std::back_inserter(particles));
-    for(Particle_handles_iterator it = particles.begin(); it != particles.end(); it++)
+    alpha_complex_module.get_triangulation().clear();
+      alpha_complex_module.get_particles() = new typename Alpha_complex_module::Particles_container();
+      for(unsigned i = 0; i < particles.size(); i++)
       {
-	typename Traits::Alpha_complex::Vertex_handle v = alpha_complex_module.get_triangulation().insert(**it);
-	v->set_partner_label((*it)->get_partner_label());
+	typename Traits::Alpha_complex::Vertex_handle v = alpha_complex_module.get_triangulation().insert(particles[i]->get_particle());
+	v->get_particle().set_partner_label(particles[i]->get_particle().get_partner_label());
       }    
+    typename Traits::Partner_labels_traits::Label root = particles[0]->get_particle().get_partner_label();
+    while(Traits::Partner_labels_traits::get_parent_of(root) != root)
+      root = Traits::Partner_labels_traits::get_parent_of(root);
+    alpha_complex_module.set_module_instance_name(Traits::Partner_labels_traits::to_string(root));
   }
-};//end struct Set_particles_for_acomplex_of_partner
+};
+
+template <class Traits>
+class T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+  Set_individual_alpha_complex_for_boundary
+{
+public:
+  void operator()(Boundary_module& boundary_module, typename Traits::Alpha_complex* alpha_complex)const
+  {
+    boundary_module.get_alpha_complex() = alpha_complex;
+
+    typename Traits::Partner_labels_traits::Label root = alpha_complex->finite_vertices_begin()->get_particle().get_partner_label();
+    while(Traits::Partner_labels_traits::get_parent_of(root) != root)
+      root = Traits::Partner_labels_traits::get_parent_of(root);
+    boundary_module.set_module_instance_name(Traits::Partner_labels_traits::to_string(root));
+  }
+};
 
 //! \brief Module loop iterating over the bicolor interfaces for assigning which patch should be examined in the shelling module.
 //! \detail It sets the Is_in_patch predicate of the shelling module
@@ -248,22 +322,32 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>:
 //! partner containing the patch, and the second label determines the
 //! partner interacting with the patch.
 template <class Traits>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-  Set_is_in_patch_for_shelling_of_partner : SBL::Models::T_Bicolor_interface_labels_loop_specifier<Shelling_patch_module, Partner_labels_traits>
-{ 
-  inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+class T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+  Set_individual_boundary_for_shelling
+{
+public:
+  void operator()(Shelling_patch_module& shelling_module, Individual_shelling_patch_input& individual_input)const
   {
-    Structure_classifier_and_boundary_module& and_module = (Structure_classifier_and_boundary_module&)module_in;
-    Shelling_patch_module& shelling_module = (Shelling_patch_module&)module_out;
-
-    shelling_module.get_is_in_patch() = new Is_in_patch(&and_module.get_conjunction_1()->get_classifier(), 
-							this->get_first_partner_label(),
-							this->get_second_partner_label());  
-    shelling_module.get_boundary() = &and_module.get_conjunction_2()->get_boundary();  
+    shelling_module.get_is_in_patch() = new Is_in_patch(individual_input.classifier, 
+							individual_input.first_partner_label,
+							individual_input.second_partner_label);
+    shelling_module.get_boundary() = individual_input.boundary;
+    shelling_module.set_module_instance_name(Traits::Partner_labels_traits::to_string(individual_input.first_partner_label) + 
+					     Traits::Partner_labels_traits::to_string(individual_input.second_partner_label));
   }
-
-};//end Set_is_in_patch_for_shelling_of_partner
-
+};
+  
+template <class Traits>
+class T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+  Set_individual_shelling_for_packing
+{
+public:
+  void operator()(Packing_module& packing_module, Individual_packing_input& individual_input)const
+  {
+    packing_module.get_ball_shelling_forest() = &individual_input.shelling_module->get_ball_shelling_forest();
+    packing_module.set_module_instance_name(individual_input.shelling_module->get_module_instance_name());
+  }
+};
   
 template <class Traits>
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
@@ -272,7 +356,7 @@ T_Space_filling_model_shelling_diagram_surface_encoding_workflow(const std::stri
 {
   this->m_workflow.add_helper(helper);
 
-  this->initialize();
+  this->build();
 }
 
 //! \endcond
@@ -282,39 +366,43 @@ void
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
 start(int argc, char *argv[])
 {
-  this->m_workflow.parse_command_line(argc, argv);  
-  this->m_workflow.start();  
+  this->m_workflow.parse_command_line(argc, argv);   
+  this->m_workflow.load(); 
+  this->initialize();
+  this->m_workflow.start(); 
+  this->finalize();
 }
 
 template <class Traits>
 void
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-set_annotated_molecule_for_acomplex(SBL::Modules::Module_base& module_in, 
-				    SBL::Modules::Module_base& module_out)
+set_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
-  Annotations_and_molecule_module& and_module = (Annotations_and_molecule_module&)module_in;
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_out;
-
-  Particles_builder()(and_module.get_conjunction_2()->get_data().get_model(and_module.get_conjunction_2()->get_model_number()),
-		      std::back_inserter(alpha_complex_module.get_particles()));
-  alpha_complex_module.get_triangulation().set_added_radius(and_module.get_conjunction_2()->get_radius_of_water_probe());
-
-  for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
-    (*and_module.get_conjunction_1())(alpha_complex_module.get_particles()[i]);
-}
-
-template <class Traits>
-void
-T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-set_labels_and_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  Labels_and_alpha_complex_module& and_module = (Labels_and_alpha_complex_module&)module_in;
+  Alpha_complex_module& acomplex = (Alpha_complex_module&)module_in;
   Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_out;
 
-  classifier_module.get_partner_classifier() = &and_module.get_conjunction_1()->get_partner_classifier();
-  classifier_module.get_mediator_classifier() = &and_module.get_conjunction_1()->get_mediator_classifier();
-  classifier_module.get_extra_classifier() = &and_module.get_conjunction_1()->get_extra_classifier();
-  classifier_module.get_molecular_model() = &and_module.get_conjunction_2()->get_alpha_complex();
+
+  classifier_module.get_molecular_model() = &acomplex.get_alpha_complex();
+}
+
+template <class Traits>
+void T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+set_particles_for_acomplex_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
+  Alpha_complex_modules_collection& alpha_complex_modules = (Alpha_complex_modules_collection&)module_out;
+
+
+  std::list<std::vector<typename Traits::Alpha_complex::Particle_vertex_handle> > all_particles;
+
+  SBL::CSB::T_Hierarchical_labels_forest<typename Traits::Partner_labels_traits> forest;
+  for(typename SBL::CSB::T_Hierarchical_labels_forest<typename Traits::Partner_labels_traits>::Root_labels_iterator 
+	it = forest.root_labels_begin(); it!= forest.root_labels_end(); it++)
+    {
+      all_particles.push_back(std::vector<typename Traits::Alpha_complex::Particle_vertex_handle>());
+      classifier_module.get_classifier().get_particles(*it, std::back_inserter(all_particles.back()));
+    }
+  alpha_complex_modules.set_individual_inputs(all_particles.begin(), all_particles.end());
 }
 
 template <class Traits>
@@ -322,121 +410,164 @@ void
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
 set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_in;
-  Boundary_module& boundary_module = (Boundary_module&)module_out;
+  Alpha_complex_modules_collection& alpha_complex_modules = (Alpha_complex_modules_collection&)module_in;
+  Boundary_modules_collection& boundary_modules = (Boundary_modules_collection&)module_out;
 
-  boundary_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
+  std::vector<typename Traits::Alpha_complex*> alpha_complexes;
+  for(unsigned i = 0; i < alpha_complex_modules.get_number_of_modules(); i++)
+    alpha_complexes.push_back(&alpha_complex_modules.get_module(i)->get_alpha_complex());
+  boundary_modules.set_individual_inputs(alpha_complexes.begin(), alpha_complexes.end());
 }
+
+template <class Traits>
+void T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+set_is_in_patch_for_shelling_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Structure_classifier_and_boundary_module& and_module = (Structure_classifier_and_boundary_module&)module_in;
+  Shelling_patch_modules_collection& shelling_modules = (Shelling_patch_modules_collection&)module_out;
+
+  std::list<Individual_shelling_patch_input> individual_inputs;
+
+  for(unsigned i = 0; i < and_module.get_conjunction_2()->get_number_of_modules(); i++)
+    for(unsigned j = 0; j < and_module.get_conjunction_2()->get_number_of_modules(); j++)
+      if(i != j)
+	{
+	  individual_inputs.push_back(Individual_shelling_patch_input());
+	  individual_inputs.back().boundary = &and_module.get_conjunction_2()->get_module(i)->get_boundary();
+	  individual_inputs.back().classifier = &and_module.get_conjunction_1()->get_classifier();
+
+	  typename Traits::Partner_labels_traits::Label root_i = and_module.get_conjunction_2()->get_module(i)->get_boundary().get_alpha_complex().finite_vertices_begin()->get_particle().get_partner_label();
+	  while(Traits::Partner_labels_traits::get_parent_of(root_i) != root_i)
+	    root_i = Traits::Partner_labels_traits::get_parent_of(root_i);
+	  individual_inputs.back().first_partner_label = root_i;
+
+	  typename Traits::Partner_labels_traits::Label root_j = and_module.get_conjunction_2()->get_module(j)->get_boundary().get_alpha_complex().finite_vertices_begin()->get_particle().get_partner_label();
+	  while(Traits::Partner_labels_traits::get_parent_of(root_j) != root_j)
+	    root_j = Traits::Partner_labels_traits::get_parent_of(root_j);
+	  individual_inputs.back().second_partner_label = root_j;	    
+	}
+  shelling_modules.set_individual_inputs(individual_inputs.begin(), individual_inputs.end()); 
+}
+
+template <class Traits>
+void
+T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+set_alpha_complex_for_volume(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_in;
+  Surface_volume_module& volume_module = (Surface_volume_module&)module_out;
+
+  volume_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
+}
+
+template <class Traits>
+void
+T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+set_volume_and_shelling_forest_for_packing(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Volume_and_shelling_module& and_module = (Volume_and_shelling_module&)module_in;
+  Packing_modules_collection& packing_modules = (Packing_modules_collection&)module_out;
+
+  packing_modules.get_template_module()->get_volume() = &and_module.get_conjunction_1()->get_surface_volume();
+
+
+  std::list<Individual_packing_input> individual_inputs;
+  for(unsigned i = 0; i < and_module.get_conjunction_2()->get_number_of_modules(); i++)
+    {
+      individual_inputs.push_back(Individual_packing_input());
+      individual_inputs.back().shelling_module = and_module.get_conjunction_2()->get_module(i);
+    }
+  packing_modules.set_individual_inputs(individual_inputs.begin(), individual_inputs.end()); 
+}
+
 
 template <class Traits>
 void
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
 initialize(void)
 {
-  Workflow_vertex annotations_loader = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
-  Workflow_vertex mol_loader = this->m_workflow.template register_loader<File_loader>("Molecule File Loader");
+  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)this->m_workflow.get_module(this->m_alpha_complex_vertex);
 
-  Workflow_vertex annotations_and_mol = this->m_workflow.template make_conjunction<Annotations_loader, File_loader>(annotations_loader, mol_loader);
+  alpha_complex_module.get_particles() = new typename Alpha_complex_module::Particles_container();
+  Particles_builder()(this->m_molecule_loader->get_geometric_model(),
+ 		      std::back_inserter(*alpha_complex_module.get_particles()));
+  for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
+    (*this->m_annotator)((*alpha_complex_module.get_particles())[i]); 
 
-  Workflow_vertex labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
+  Structure_classifier_module& classifier_module = (Structure_classifier_module&)this->m_workflow.get_module(this->m_classifier_vertex);
+  classifier_module.get_partner_classifier()  = &this->m_labels_loader->get_partner_classifier();
+  classifier_module.get_mediator_classifier() = &this->m_labels_loader->get_mediator_classifier();
+  classifier_module.get_extra_classifier()    = &this->m_labels_loader->get_extra_classifier();
 
-  Workflow_vertex acomplex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
-  this->m_workflow.make_module_flow(annotations_and_mol, acomplex, &set_annotated_molecule_for_acomplex, "annotated molecule");
-
-  Workflow_vertex labels_and_alpha_complex = this->m_workflow.template make_conjunction<Labels_loader, Alpha_complex_module>(labels_loader, acomplex);
-
-  Workflow_vertex sclassifier = this->m_workflow.template register_module<Structure_classifier_module>("Structure Classifier");
-  this->m_workflow.make_module_flow(labels_and_alpha_complex, sclassifier, &set_labels_and_geometric_model_for_structure_classifier, "labels and molecular model");
-
-  Workflow_vertex acomplexp = this->m_workflow.copy_module(acomplex, "Alpha Complex of Partner");
-  this->m_workflow.make_module_loop_flow(sclassifier, acomplexp, Set_particles_for_acomplex_of_partner(), "root partners");
-
-  Workflow_vertex boundaryp = this->m_workflow.template register_module<Boundary_module>("Boundary of Partner");
-  this->m_workflow.make_module_flow(acomplexp, boundaryp, &set_acomplex_for_boundary, "alpha-complex of partner");
-
-  Workflow_vertex classifier_and_boundary = this->m_workflow.template make_conjunction<Structure_classifier_module, Boundary_module>(sclassifier, boundaryp);
-    
-  Workflow_vertex shellingp = this->m_workflow.template register_module<Shelling_patch_module>("Shelling of Patch at Interface");
-  this->m_workflow.make_module_loop_flow(classifier_and_boundary, shellingp, Set_is_in_patch_for_shelling_of_partner(), "boundary and interfaces");
-
-  this->m_workflow.set_end_module(shellingp);
 }
 
 
+template <class Traits>
+void
+T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+finalize(void)
+{
+  Structure_classifier_module& classifier_module = (Structure_classifier_module&)this->m_workflow.get_module(this->m_classifier_vertex);
+  typename Traits::Molecular_structure_classifier& classifier = classifier_module.get_classifier();
+  typename Traits::Molecular_structure_classifier::Partner_labels_forest forest;
+  for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator it = forest.labels_begin(); it != forest.labels_end(); it++)
+    for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator jt = forest.labels_begin(); jt != forest.labels_end(); jt++)
+      if(it != jt && !forest.is_ancestor(*it, *jt) && !forest.is_ancestor(*jt, *it))
+	{
+	  std::vector<typename Traits::Molecular_structure_classifier::Particle_vertex_handle> interface;
+	  classifier.get_particles_at_interface(*it, *jt, std::inserter(interface, interface.begin()));
+	  for(unsigned i = 1; i <= Traits::Molecular_structure_classifier::Mediator_labels_traits::get_number_of_primitive_labels(); i++)
+	    classifier.get_particles_at_interface(*it, *jt, typename Traits::Molecular_structure_classifier::Mediator_labels_traits::Label(i),
+						  std::inserter(interface, interface.begin()));
+	  
+	  std::ofstream out((this->m_workflow.get_output_prefix() + "_interface_" + Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*it) + Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*jt) + ".pdb").c_str());
+	  for(unsigned i = 0; i < interface.size(); i++)
+	    out << interface[i]->get_particle().to_pdb() << std::endl;
+	  out.close();
+	}
+}
+
+template <class Traits>
+void
+T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+build(void)
+{
+  this->m_annotator = this->m_workflow.template register_loader<Particle_annotator>("Particle Annotator");
+  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
+  this->m_labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
+
+  this->m_alpha_complex_vertex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
+  this->m_workflow.set_start_module(this->m_alpha_complex_vertex);
+
+  this->m_classifier_vertex = this->m_workflow.template register_module<Structure_classifier_module>("Structure Classifier");
+  this->m_workflow.make_module_flow(this->m_alpha_complex_vertex, this->m_classifier_vertex, &set_geometric_model_for_structure_classifier, "labels and molecular model");
+
+  Workflow_vertex acomplexps = this->m_workflow.template register_module<Alpha_complex_modules_collection>("Alpha Complex (loop over root partner labels)");
+  this->m_workflow.make_module_flow(this->m_classifier_vertex, acomplexps, &set_particles_for_acomplex_of_partner, "root partners");
+
+  Workflow_vertex boundaryps = this->m_workflow.template register_module<Boundary_modules_collection>("Boundary of Partner (loop over alpha-complexes)");
+  this->m_workflow.make_module_flow(acomplexps, boundaryps, &set_acomplex_for_boundary, "alpha-complex of partner");
+
+  Workflow_vertex classifier_and_boundary = this->m_workflow.template make_conjunction<Structure_classifier_module, Boundary_modules_collection>(this->m_classifier_vertex, boundaryps);
+    
+  Workflow_vertex shellingps = this->m_workflow.template register_module<Shelling_patch_modules_collection>("Shelling of Patch at Interface (loop over pairs of boundaries)");
+  this->m_workflow.make_module_flow(classifier_and_boundary, shellingps, &set_is_in_patch_for_shelling_of_partner, "boundary and interfaces");
 
 
+  Workflow_vertex volume = this->m_workflow.template register_module<Surface_volume_module>("Surface / Volume");
+  this->m_workflow.make_module_flow(this->m_alpha_complex_vertex, volume, &set_alpha_complex_for_volume, "alpha-complex");
+  
+  Workflow_vertex volume_and_shelling = this->m_workflow.template make_conjunction<Surface_volume_module, Shelling_patch_modules_collection>(volume, shellingps);
 
+  Workflow_vertex packingp = this->m_workflow.template register_module<Packing_modules_collection>("Packing of Patch at Interface");
+  this->m_workflow.make_module_flow(volume_and_shelling, packingp, &set_volume_and_shelling_forest_for_packing, "molecule's volume and ball shelling forest of partner");
 
+  this->m_workflow.make_optional_module(volume, "volume", "Run computation of the volume of partners (for packing properties)");
+  this->m_workflow.make_optional_module(packingp, "packing", "Run computation of packing properties of interface atoms");
 
-
-
-//TODO INCORPORATE VISU PYMOL ????
-
-// template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
-// void T_Space_filling_model_shelling_diagram_surface_encoding_workflow<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-// write_pymol_partners(std::ostream& out)
-// { 
-//   std::string file_name = this->m_file_loader.get_input_file_name();
-//   int i = file_name.find_last_of('/');
-//   if(i == std::string::npos) i = 0;
-//   else i+=1;
-//   int j = file_name.find_last_of('.');
-//   if(j == std::string::npos)  j = file_name.size();
-//   std::string sub_file_name = file_name.substr(i, j - i);
-
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_new_molecule_from_pdb(this->m_file_loader.get_input_file_name(), out);
-
-
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_chains_selection("partnerA", this->m_partners[0], this->m_file_loader.is_loaded_hydrogen(), out);
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_representation_color("partnerA", "blue", out);
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_new_cartoon_representation("partnerA", out);
-
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_chains_selection("partnerB", this->m_partners[1], this->m_file_loader.is_loaded_hydrogen(), out);
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_representation_color("partnerB", "red", out);
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_new_cartoon_representation("partnerB", out);
-
-
-//   std::list<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier::Particle_handle> particles;
-//   this->m_structure_classifier->get_particles_at_interface(SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Mediator_labels_traits::W_LABEL, 
-// 							   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::A_LABEL, 
-// 							   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::B_LABEL,
-// 							   std::back_inserter(particles));
-//   if(!particles.empty())
-//     { 
-//       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_atom_selection("InterfacialWater", particles.begin(), particles.end(), out);
-//       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_representation_color("InterfacialWater", "gray", out);
-//       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_new_VDW_representation("InterfacialWater", out);
-//     }
-// }
-
-// template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
-// void T_Space_filling_model_shelling_diagram_surface_encoding_workflow<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-// write_pymol_atom_shelling_tree(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Atom_shelling_forest& atom_shelling,
-// 			       typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex&  alpha_complex,
-// 			       typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label,
-// 			       std::ostream& out)
-// { 
-//   unsigned index = 0;
-//   std::list<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier::Particle_handle> all_particles;
-//   for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Atom_shelling_forest::Shells_iterator 
-//   	it = atom_shelling.shells_begin(); it != atom_shelling.shells_end(); it++, index++)
-//     {
-//       typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Atom_shelling_forest::Shell s = *it;
-//       std::list<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier::Particle_handle> particles;
-//       for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Atom_shelling_forest::Cells_of_shell_iterator
-//        	    jt = atom_shelling.cells_begin(s); jt != atom_shelling.cells_end(s); jt++)
-//   	{
-//   	  particles.push_back(jt->particle);
-//   	  all_particles.push_back(jt->particle);
-//   	}
-
-//       std::ostringstream oss;
-//       oss << "Shell" << SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::to_string(label) << index;
-//       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_atom_selection(oss.str(), particles.begin(), particles.end(), out);
-//       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_new_VDW_representation(oss.str(), out);
-//       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_representation_color(oss.str(), atom_shelling.get_color_of_shell(s), out);
-//     }
-// }
-
+  this->m_workflow.set_end_module(shellingps);
+  this->m_workflow.set_end_module(volume);
+  this->m_workflow.set_end_module(packingp);
+}
 
 #endif

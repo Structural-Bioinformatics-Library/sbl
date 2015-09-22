@@ -1,15 +1,16 @@
 /**
-\newCADSPackage{Elevated_graph_traits, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Elevated_graph_traits, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Elevated_graph_traits}
+\sbl_start_package_user_manual{Elevated_graph_traits}
 
-\addLogoLegend{Elevated_graph_traits}
+\sbl_add_logo_legend{Elevated_graph_traits}
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+Here, you should provide the user manual of your package.
 
-\endPackageUserManual{Elevated_graph_traits}
+\sbl_end_package_user_manual{Elevated_graph_traits}
 */

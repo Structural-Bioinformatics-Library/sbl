@@ -10,7 +10,6 @@ for b in  batch_data.split_per_NFO():
     #Record the directory name of the dataset.
     output_dirs.append(b.get_output_directory())
 
-exit(1)  
 
 #2) For each generated output directory, create a batch computing the volume of files generated in this output directory.
 batches = []

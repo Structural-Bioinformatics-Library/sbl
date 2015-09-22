@@ -1,11 +1,13 @@
 /**
-\newGTPackage{Morse_Smale_Witten_chain_complex, Here you should put an abstract of your package}
+\sbl_new_GT_package{Morse_Smale_Witten_chain_complex, F. Cazals and T. Dreyfus and C. Roth, Data structure and algorithms for building the Morse Smale Witten Chain Complex from an elevated graph.}
 */
 
 /**
-\startPackageUserManual{Morse_Smale_Witten_chain_complex}
+\sbl_start_package_user_manual{Morse_Smale_Witten_chain_complex}
 
-\addLogoLegend{Morse_Smale_Witten_chain_complex}
+
+\sbl_add_logo_legend{Morse_Smale_Witten_chain_complex}
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
 
 data structures and algorithms:
 
@@ -50,18 +52,18 @@ Morse Coalescence Forest
 
 -> 
 
--> has the possibility to run union find until a threshold for returning the sublevelsets.
+-> has the possibility to run Union Find until a threshold for returning the sublevelsets.
 
--> has the possibility to run union find with a persistence threshold for returning a stable manifold partition ???
+-> has the possibility to run Union Find with a persistence threshold for returning a stable manifold partition ???
 
 \tableofcontents
 
 \section msw-goal Goals
 
-Let \eql{G = (V, E)} be a graph, and let \eql{f(V) = \cal E} be a
-height function over the vertices of \eql{G}: the Morse Smale Witten
+Let \sbl_eql{G = (V, E)} be a graph, and let \sbl_eql{f(V) = \cal E} be a
+height function over the vertices of \sbl_eql{G}: the Morse Smale Witten
 chain complex is a topological complex representing the critical
-points of \eql{f}. This package provides a data structure representing
+points of \sbl_eql{f}. This package provides a data structure representing
 such a complex, and algorithms for constructing it from different
 other data structures such as an elevated nearest neighbor graph, or a
 edge-weighted graph.
@@ -75,15 +77,15 @@ it.
 
 The class SBL::GT::T_Morse_Smale_Witten_chain_complex has two template parameters:
 
-\li \TParam{HeightFunction} : it is a functor representing the height
-function \eql{f}. In particular, it takes as input a point of type
+\li \sbl_tparam{HeightFunction} : it is a functor representing the height
+function \sbl_eql{f}. In particular, it takes as input a point of type
 <em> Point </em>, and returns a value of type <em> FT </em>. These two
 types are required to be defined in the model of the
-\TParam{HeightFunction}
+\sbl_tparam{HeightFunction}
 
-\li \TParam{StableManifoldTraits} : it is a class defining types and
+\li \sbl_tparam{StableManifoldTraits} : it is a class defining types and
 static methods related to the stable manifolds associated to the
-critical points of \eql{f}. It has to define the type <em>
+critical points of \sbl_eql{f}. It has to define the type <em>
 Stable_manifold</em>, that represents the stable manifold it self. In
 addition, three static methods are required for manipulating the
 stable manifold: <em> add_point(const Point& p, Stable_manifold&
@@ -95,15 +97,15 @@ that moves all the points from man_1 to man_2. This is designed in
 this way since most of the applications will represent the stable
 manifolds discretely rather than analytically. However, this does not
 prevent from having an analytic data structure An example model of
-\TParam{StableManifoldTraits} is provided as
-SBL::GT::T_Stable_manifold_as_list_traits<\TParam{PointType}>, where a
+\sbl_tparam{StableManifoldTraits} is provided as
+SBL::GT::T_Stable_manifold_as_list_traits<\sbl_tparam{PointType}>, where a
 stable manifold is just a list of points, allowing to add a point or
 to merge stable manifolds in constant time.
 
 The class SBL::GT::T_Morse_Smale_Witten_chain_complex itself is
 represented as a directed acyclic graph where the vertices are the
-critical points of \eql{f}. Given an index \eql{k}, all critical
-points of this index are put together in a \eql{k}-layer. We use the
+critical points of \sbl_eql{f}. Given an index \sbl_eql{k}, all critical
+points of this index are put together in a \sbl_eql{k}-layer. We use the
 class SBL::CADS::T_Directed_acyclic_graph_with_layers for representing
 this DAG. It follows that three information are stored for each vertex
 of the DAG:
@@ -340,7 +342,13 @@ Simplification:
    cancel_pair(Critical_vertex u, Critical_vertex v) : remove u and v
    from the complex, and add the stable manifolds to the corresponding
    stable manifold. It also connect the critical vertices that should
-   be connected.
+   be connected. Note that after this operation, it is possible that
+   there are remaining 1-saddles are connected to a unique
+   minimum. For example, if 2 minima have two common incident
+   1-saddles, removing a pair (minimum, 1-saddle) will lead to a
+   remaining 1-saddle connected to only one minimum. In such a case,
+   those 1-saddles cannot be part of a pair (minimum, 1-saddle), so
+   that we can remove them safely, that is what we do.
 
 -- OutputIterator
    cancel_pairs(InputIterator begin, InputIterator end,
@@ -584,5 +592,5 @@ keywords: critical point, index, stable manifold, face, coface.
 
 Goal:
 
-\endPackageUserManual{Morse_Smale_Witten_chain_complex}
+\sbl_end_package_user_manual{Morse_Smale_Witten_chain_complex}
 */

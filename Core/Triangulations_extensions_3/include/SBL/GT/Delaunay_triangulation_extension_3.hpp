@@ -98,11 +98,8 @@ namespace SBL
     template <class DelaunayTriangulation3>  class T_Delaunay_triangulation_extension_3;
     
     /**
-       \addPackageComponent{Triangulations_extensions_3,
-    
-       \class T_Delaunay_triangulation_extension_3
-     
-       \brief Defines simple predicates and constructions structure over a triangulation.
+       \sbl_add_package_main_class{Triangulations_extensions_3, T_Delaunay_triangulation_extension_3,
+       Defines simple predicates and constructions structure over a triangulation.,
 
        \tparam DelaunayTriangulation3 A Model of the 3D Triangulation from the CGAL Library.
        }
@@ -450,8 +447,6 @@ namespace SBL
       {
 	assert(!this->m_t_ptr->is_infinite(facet.first) ||
 	       !this->m_t_ptr->is_infinite(facet.first->neighbor(facet.second)));
-	Cell_handle c_1 = facet.first;
-	Cell_handle c_2 = facet.first->neighbor(facet.second);
 	CGAL::Object O = this->m_t_ptr->dual(facet);
 	Dual_type D;
 	is_infinite = !CGAL::assign(D.segment, O);

@@ -1,4 +1,3 @@
-residue_and_name
 UNKC   Cali
 UNKO   Ohbd
 UNKN   Nhbd

@@ -81,7 +81,7 @@ namespace SBL
     class T_Tricolor_interface_oserialization;
     
     /**
-       \addPackageInternalComponent{Molecular_interfaces,
+       \sbl_add_package_internal_class{Molecular_interfaces,
      
        \class T_Molecular_interface_connected_component_oserialization
 
@@ -105,10 +105,7 @@ namespace SBL
       
     private:
 
-      //! Representation of a particle in the molecular interface.
-      typedef typename MolecularInterface::Particle                      Particle;
-
-      typedef typename MolecularInterface::Particle_handle               Particle_handle;
+      typedef typename MolecularInterface::Particle_vertex_handle               Particle_vertex_handle;
 
       typedef typename MolecularInterface::Contact                       Contact;
 
@@ -166,7 +163,7 @@ namespace SBL
     };//end class T_Molecular_interface_connected_component_oserialization
     
     /**
-       \addPackageInternalComponent{Molecular_interfaces,
+       \sbl_add_package_internal_class{Molecular_interfaces,
      
        \class T_Molecular_interface_oserialization
 
@@ -238,11 +235,8 @@ namespace SBL
     };// end class T_Molecular_interface_oserialization
         
     /**
-       \addPackageComponent{Molecular_interfaces,
-     
-       \class T_Bicolor_interface_oserialization
-
-       \brief Serialization of a bicolor interface.
+       \sbl_add_package_main_class{Molecular_interfaces, T_Bicolor_interface_oserialization,
+       Serialization of a bicolor interface.,
 
        \tparam BicolorInterface Model of a bicolor interface.
        }
@@ -296,11 +290,8 @@ namespace SBL
     };// end class T_Bicolor_interface_oserialization
         
     /**
-       \addPackageComponent{Molecular_interfaces,
-     
-       \class T_Mediated_interface_oserialization
-
-       \brief Serialization of a mediated interface.
+       \sbl_add_package_main_class{Molecular_interfaces, T_Mediated_interface_oserialization,
+       Serialization of a mediated interface.,
 
        \tparam MediatedInterface Model of a mediated interface.
        }
@@ -354,11 +345,8 @@ namespace SBL
     };// end class T_Mediated_interface_oserialization
         
     /**
-       \addPackageComponent{Molecular_interfaces,
-     
-       \class T_Tricolor_interface_oserialization
-
-       \brief Serialization of a tricolor interface.
+       \sbl_add_package_main_class{Molecular_interfaces, T_Tricolor_interface_oserialization,
+       Serialization of a tricolor interface.,
 
        \tparam TricolorInterface Model of a tricolor interface.
        }
@@ -436,8 +424,8 @@ namespace SBL
       template<class Archive>
       void save(Archive& ar, const unsigned version)const
       {
-	ar << boost::serialization::make_nvp("particle_1", *this->m_contact.get<0>());
-	ar << boost::serialization::make_nvp("particle_2", *this->m_contact.get<1>());
+	ar << boost::serialization::make_nvp("particle_1", boost::get<0>(this->m_contact)->get_particle());
+	ar << boost::serialization::make_nvp("particle_2", boost::get<1>(this->m_contact)->get_particle());
       }
     
       template<class Archive>
@@ -475,9 +463,9 @@ namespace SBL
       template<class Archive>
       void save(Archive& ar, const unsigned version)const
       {
-	ar << boost::serialization::make_nvp("particle_1", *this->m_contact_order_3.get<0>());
-	ar << boost::serialization::make_nvp("particle_2", *this->m_contact_order_3.get<1>());
-	ar << boost::serialization::make_nvp("particle_3", *this->m_contact_order_3.get<2>());
+	ar << boost::serialization::make_nvp("particle_1", boost::get<0>(this->m_contact_order_3)->get_particle());
+	ar << boost::serialization::make_nvp("particle_2", boost::get<1>(this->m_contact_order_3)->get_particle());
+	ar << boost::serialization::make_nvp("particle_3", boost::get<2>(this->m_contact_order_3)->get_particle());
       }
     
       template<class Archive>
@@ -520,7 +508,7 @@ namespace SBL
 	for(typename MolecularInterface::Particles_iterator 
 	      it = this->m_interface->particles_begin(); 
 	    it != this->m_interface->particles_end(); it++)
-	  ar << boost::serialization::make_nvp("particle", **it);
+	  ar << boost::serialization::make_nvp("particle", (*it)->get_particle());
       }
     
       template<class Archive>

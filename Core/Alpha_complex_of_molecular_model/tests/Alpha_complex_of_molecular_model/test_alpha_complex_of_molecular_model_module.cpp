@@ -1,71 +1,63 @@
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+#include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
+#include <SBL/Models/PDB_file_loader.hpp>
 #include <iostream>
 
-//Load a PDB file
-#include <SBL/Models/PDB_file_loader.hpp>
-
-//Annotations as radius
-#include <SBL/Models/Particle_annotator_collector.hpp>
-#include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
-#include <SBL/Models/Name_annotator_for_atoms.hpp>
-
-//Particles definition: a simple atom
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
-//Alpha-complex for particles
-#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
-//Modules
+//Module
 #include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
-#include <SBL/Modules/Module_based_workflow.hpp>
 
-//Traits and Modules
-class Traits
+//Traits class defining the particle types
+typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>               Particle_traits;
+typedef Particle_traits::Annotator_default                                                Particle_annotator;
+typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                 Molecular_geometry_loader;
+
+//Module Traits
+class Module_traits
 {
 public:
-  typedef SBL::Models::Default_annotated_atom_with_epick_traits                       Particle_traits;
 
-typedef SBL::Models::T_Name_annotator_for_atoms<>                                              Name_annotator;
-typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Particle_traits::FT> Radius_annotator;
-typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>          Annotations_loader;
+  //Requirements of the alpha-complex module
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                  Alpha_complex;
 
-  typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> File_loader;
-  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits, 
-						       CGAL::Alpha_shape_vertex_base_3, 
-						       CGAL::Alpha_shape_cell_base_3,
-						       CGAL::Alpha_shape_3>     Alpha_complex;
-  typedef std::vector<Particle_traits::Particle_base>                       Particles_container;
+  class Particles_container
+  {
+  public:
+    //iteration over atoms of the input model
+    Particle_traits::Molecular_system::Model* model;
+    Particle_traits::Molecular_system::Model::Atoms_iterator begin(void){return this->model->atoms_begin();}
+    Particle_traits::Molecular_system::Model::Atoms_iterator end(void){return this->model->atoms_end();}
+  };//end class Particles_container
 };
-typedef SBL::Modules::T_Module_conjunction<Traits::File_loader, Traits::Annotations_loader>     Molecule_and_annotations_module;
-typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>            Alpha_complex_module;
 
-//Joints
-void set_annotated_particles(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  Molecule_and_annotations_module& and_module = (Molecule_and_annotations_module&)module_in;
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_out;
-  
-  std::copy(and_module.get_conjunction_1()->get_data().get_model(and_module.get_conjunction_1()->get_model_number()).atoms_begin(),
-	    and_module.get_conjunction_1()->get_data().get_model(and_module.get_conjunction_1()->get_model_number()).atoms_end(),
-	    std::back_inserter(alpha_complex_module.get_particles()));
-  
-  alpha_complex_module.get_triangulation().set_added_radius(and_module.get_conjunction_1()->get_radius_of_water_probe());    
-
-  for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
-    (*and_module.get_conjunction_2())(alpha_complex_module.get_particles()[i]);
-}
+//Alpha-complex module
+typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Module_traits>          Alpha_complex_module;
 
 int main(int argc, char *argv[]){
 
-  SBL::Modules::Module_based_workflow workflow;
-  SBL::Modules::Module_based_workflow::Vertex file_loader = workflow.register_loader<Traits::File_loader>("File Loader");
-  SBL::Modules::Module_based_workflow::Vertex annotations_loader = workflow.register_loader<Traits::Annotations_loader>("Annotations Loader");
-  SBL::Modules::Module_based_workflow::Vertex file_and_annotations = workflow.make_conjunction<Traits::File_loader, Traits::Annotations_loader>(file_loader, annotations_loader);
+  if(argc < 2)
+      return -1;
+  
+  //Loads a PDB file.
+  Molecular_geometry_loader loader;
+  loader.add_input_file_name(argv[1]);
+  loader.load(true, std::cout);
 
-  SBL::Modules::Module_based_workflow::Vertex alpha_complex_module = workflow.register_module<Alpha_complex_module>("Alpha Complex");
-  workflow.make_module_flow(file_and_annotations, alpha_complex_module, &set_annotated_particles, "annotated particles");
+  //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
+  Particle_annotator annotator;
+  annotator.load(true, std::cout);
+  Module_traits::Particles_container atoms;
+  atoms.model =  &loader.get_geometric_model();
+  for(Particle_traits::Molecular_system::Model::Atoms_iterator it = atoms.begin(); it != atoms.end(); it++)
+    annotator(*it);
 
-  workflow.set_end_module(alpha_complex_module);
+  Alpha_complex_module module;
 
-  workflow.parse_command_line(argc, argv);
-  workflow.start();
+  //initialize the module with the loaded atoms
+  module.get_particles() = &atoms;
+
+  //run the module and print statistics
+  module.run(true, std::cout);
+  module.statistics(std::cout);
 
   return 0;
 }

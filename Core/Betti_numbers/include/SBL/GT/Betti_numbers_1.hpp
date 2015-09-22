@@ -26,7 +26,7 @@
 #define _SBL_GT_BETTI_NUMBERS_1_HPP_
 
 /** \file Betti_numbers_1.hpp
-   \brief Compute the Betti numbers of a 3D Cell Complex from its alpha-complex.
+   \brief Compute the Betti numbers of a Graph.
    \author Tom Dreyfus
    \details 
    <b>Namespace</b>: GT\n
@@ -75,13 +75,10 @@ namespace SBL
     template <class GraphType>  class T_Betti_numbers_1;
     
     /**
-       \addPackageComponent{Betti_numbers,
-     
-       \class T_Betti_numbers_1
-     
-       \brief Compute the Betti numbers of a 3D Cell Complex from its alpha-complex.
+       \sbl_add_package_main_class{Betti_numbers, T_Betti_numbers_1,
+       Compute the Betti numbers of a Graph.,
 
-       \tparam GraphType A Model of the 3D Weighted \f$\alpha\f$-complex of the CGAL Library.
+       \tparam GraphType A Model of a Boost graph.
        }
      
     */
@@ -93,6 +90,7 @@ namespace SBL
 
       typedef T_Betti_numbers_1 <GraphType>            Self;
 
+      //! Boost tuple (Betti_0, Betti_1)
       typedef boost::tuple<unsigned, unsigned>         result_type;
 
     private:
@@ -110,7 +108,7 @@ namespace SBL
 
     public:
 
-      //! \brief Return the Betti numbers of G.
+      //! \brief Returns the Betti numbers of G as a tuple.
       inline result_type operator()(const GraphType& G)const;
 
       //! @}

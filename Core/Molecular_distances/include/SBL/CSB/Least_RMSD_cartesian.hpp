@@ -63,8 +63,10 @@ namespace SBL
     class T_Least_RMSD_cartesian_with_chirality;
 
     /**
-       \addPackageComponent{Molecular_distances, T_Least_RMSD_cartesian,
+       \sbl_add_package_main_class{Molecular_distances, T_Least_RMSD_cartesian,
        Model of Distances for defining distance between two conformations,
+
+       \details
 
        NT: should be (double\, float\, or even complex)
 
@@ -122,11 +124,10 @@ namespace SBL
     };//end class T_Least_RMSD_cartesian
 
     /**
-       \addPackageComponent{Molecular_distances,
+       \sbl_add_package_main_class{Molecular_distances, T_Least_RMSD_cartesian_with_chirality,
+       Model of Distances for defining distance between two conformations,
 
-       \class T_Least_RMSD_cartesian_with_chirality
-
-       \brief  Model of Distances for defining distance between two conformations
+       \details 
 
        NT: should be (double\, float\, or even complex)
 
@@ -212,7 +213,7 @@ namespace SBL
       assert(p.dimension() == q.dimension());
       assert(p.dimension() % 3 == 0);
     
-      int n = p.dimension() / 3;
+      unsigned n = p.dimension() / 3;
 
       std::vector<Particle_rep> points_1(n);
       for(unsigned i = 0; i < n; i++)
@@ -221,7 +222,19 @@ namespace SBL
       std::vector<Particle_rep> points_2(n);
       for(unsigned i = 0; i < n; i++)
 	points_2[(*this->m_alignment)(i)] = (*this->m_get_particle)(q, i);
-      return this->m_registration(points_1, points_2);
+
+      std::vector<FT> points_2_mapped;
+      this->m_registration(points_1, points_2, std::back_inserter(points_2_mapped));
+      FT d = 0;
+      for(unsigned i = 0; i < n; i++)
+	{
+	  unsigned dim = points_1[i].dimension();
+	  for(unsigned j = 0; j < dim; j++)
+	    d += (points_1[i][j] - points_2_mapped[3*i + j])*(points_1[i][j] - points_2_mapped[3*i + j]);
+	}
+      
+      return CGAL::sqrt(d/n);
+	
     }
   
     template <class Conformation, class GetParticle, class MolecularAlignment>

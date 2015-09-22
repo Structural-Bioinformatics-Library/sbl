@@ -122,7 +122,7 @@ namespace SBL
     
 
     /**
-       \addPackageInternalComponent{Union_of_balls_medial_axis_3,
+       \sbl_add_package_internal_class{Union_of_balls_medial_axis_3,
      
        \class T_Union_of_balls_medial_axis_3_vertex
      
@@ -201,7 +201,7 @@ namespace SBL
     };//end class T_Union_of_balls_medial_axis_3_vertex
     
     /**
-       \addPackageInternalComponent{Union_of_balls_medial_axis_3,
+       \sbl_add_package_internal_class{Union_of_balls_medial_axis_3,
      
        \class T_Union_of_balls_medial_axis_3_halfedge
      
@@ -259,7 +259,7 @@ namespace SBL
     };//end class T_Union_of_balls_medial_axis_3_halfedge
 
     /**
-       \addPackageInternalComponent{Union_of_balls_medial_axis_3,
+       \sbl_add_package_internal_class{Union_of_balls_medial_axis_3,
      
        \class T_Union_of_balls_medial_axis_3_face
      
@@ -353,7 +353,7 @@ namespace SBL
     };//end class T_Union_of_balls_medial_axis_3_face
 
     /**
-       \addPackageInternalComponent{Union_of_balls_medial_axis_3,
+       \sbl_add_package_internal_class{Union_of_balls_medial_axis_3,
      
        \class T_Union_of_balls_medial_axis_3_items
      
@@ -411,11 +411,8 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Union_of_balls_medial_axis_3,
-     
-       \class T_Union_of_balls_medial_axis_3_data_structure
-     
-       \brief Representation of the medial-axis of the union of balls.
+       \sbl_add_package_main_class{Union_of_balls_medial_axis_3, T_Union_of_balls_medial_axis_3_data_structure,
+       Representation of the medial-axis of the union of balls.,
 
        \details For the moment\, I just link the halfedges to the
        bounding vertices. In the future\, it may be important to set the
@@ -428,8 +425,12 @@ namespace SBL
        }
      
     */
-    template<class WeightedAlphaComplex3, 
+    template<class WeightedAlphaComplex3,
+#ifndef NDEBUG
+	     class NTBoundary = typename CGAL::Exact_predicates_exact_constructions_kernel_with_sqrt::FT,
+#else
 	     class NTBoundary = CGAL::Interval_nt<false>,
+#endif
 	     class HalfedgeDSBase = 
 	     CGAL::HalfedgeDS_default<T_Delaunay_triangulation_spherical_traits_3
 				      <NTBoundary, typename WeightedAlphaComplex3::Vertex_handle>,
@@ -793,7 +794,17 @@ namespace SBL
 	      p.add_sphere(it->get_dual_simplex().first->
 			   vertex((it->get_dual_simplex().second + 3) % 4));
 	      unsigned n = this->m_Delaunay.number_of_vertices();
-	      typename Delaunay_triangulation_3::Vertex_handle v = this->m_Delaunay.insert(p);
+	      typename Delaunay_triangulation_3::Vertex_handle v;
+	      try
+		{
+		  v = this->m_Delaunay.insert(p);
+		}
+	      catch(CGAL::Uncertain_conversion_exception e)
+		{
+		  //if the point already exists in the Delaunay and cannot be inserted, find the vertex
+		  v = this->m_Delaunay.nearest_vertex(p);
+		}
+
 	      //if the point already exists in the Delaunay, add the spheres to the existing vertex.
 	      if(n == this->m_Delaunay.number_of_vertices())
 		{

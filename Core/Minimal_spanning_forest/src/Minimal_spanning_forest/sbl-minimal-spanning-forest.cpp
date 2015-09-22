@@ -1,0 +1,113 @@
+//! \sbl_add_program_to_Core{sbl-minimal-spanning-forest.exe, From two dD point clouds, constructs a bipartite graph where the edges are weighted by the distances between the points, and computes the MSF, Minimal_spanning_forest}
+
+#include <CGAL/Cartesian_d.h>
+#include <SBL/Models/Points_d_file_loader.hpp>
+#include <SBL/CADS/Minimal_spanning_forest_Boruvka.hpp>
+#include <boost/graph/adjacency_list.hpp>
+
+typedef double                                      FT;
+typedef CGAL::Cartesian_d<FT>                       K;
+typedef K::Point_d                                  Point;
+
+typedef SBL::Models::T_Points_d_file_loader<Point>  Points_loader;
+
+typedef K::Squared_distance_d                       Distance;
+
+typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
+			      Point, 
+			      boost::property<boost::edge_weight_t, FT> >   Graph;
+
+typedef boost::graph_traits<Graph>::vertex_descriptor                       Vertex;
+
+typedef boost::graph_traits<Graph>::edge_descriptor                         Edge;
+
+typedef SBL::CADS::T_Minimal_spanning_forest_Boruvka<Graph>                 MSF_builder;
+
+void parse_command_line(int argc, char*argv[], Points_loader& loader)
+{
+  try
+    {
+      boost::program_options::options_description desc("Options");
+      desc.add_options()
+	("help,h","Print this help message.");
+
+      desc.add(loader.add_options());
+      boost::program_options::variables_map vm;        
+      boost::program_options::command_line_parser parser(argc,argv);
+      parser.allow_unregistered().options(desc);
+      boost::program_options::parsed_options parsed=parser.run();
+      boost::program_options::store(parsed, vm);
+      boost::program_options::notify(vm); // recognized options
+      
+      if(vm.count("help"))
+	{
+	  std::cerr << "Compute the least-RMSD between the first given conformation and all other ones." << std::endl;
+	  std::cerr << desc << std::endl;
+	  exit(EXIT_SUCCESS);
+	}  
+      
+      std::string message;
+      if(!loader.check_options(message))
+	{
+	  std::cerr << message << std::endl;
+	  exit(EXIT_FAILURE);
+	}  
+    }
+  catch(std::exception& e) 
+    {
+      std::cerr << "Program options error: " << e.what() << std::endl;
+      std::exit(1);
+    }
+
+}
+
+template <class InputIterator>
+void create_bipartite_graph(InputIterator begin_1, InputIterator end_1, InputIterator begin_2, InputIterator end_2, Graph& G)
+{
+  //add the vertices
+  for(InputIterator it = begin_1; it != end_1; it++)
+    boost::add_vertex(*it, G);
+  unsigned nb_first_vertices = boost::num_vertices(G);
+  for(InputIterator it = begin_2; it != end_2; it++)
+    boost::add_vertex(*it, G);
+
+  //add the edges
+  for(unsigned i = 0; i < nb_first_vertices; i++)
+    for(unsigned j = nb_first_vertices; j < boost::num_vertices(G); j++)
+      boost::put(boost::edge_weight, G, boost::add_edge(i, j, G).first, Distance()(G[i], G[j]));
+}
+
+int main(int argc, char *argv[])
+{
+  Points_loader loader;
+  
+  parse_command_line(argc, argv, loader);
+
+  loader.load(true, std::cout);
+  assert(loader.get_number_of_loaded_geometric_models() == 2);
+
+  Graph G;
+  create_bipartite_graph(loader.get_geometric_model(0).begin(),loader.get_data(0).end(),
+			 loader.get_geometric_model(1).begin(),loader.get_data(1).end(),
+			 G);
+
+  std::vector<Edge> msf;
+  MSF_builder builder;
+  builder(G, std::back_inserter(msf));
+
+  std::ofstream out("msf.txt");
+  unsigned nb_first_vertices = loader.get_geometric_model(0).size();
+  for(unsigned i = 0; i < msf.size(); i++)
+    {
+      unsigned index_1 = boost::source(msf[i], G);
+      if(index_1 >= nb_first_vertices)
+	index_1 -= nb_first_vertices;
+      unsigned index_2 = boost::target(msf[i], G);
+      if(index_2 >= nb_first_vertices)
+	index_2 -= nb_first_vertices;
+      out << index_1 << " " << index_2 << " " << boost::get(boost::edge_weight, G, msf[i]) << std::endl;
+    }
+  out.close();
+
+  return 0;
+}

@@ -1,4 +1,3 @@
-annotated_name
 Cali 1.87
 Caro 1.76
 Cpep 1.76

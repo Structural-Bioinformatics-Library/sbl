@@ -22,7 +22,7 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_CSB_GET_PARTICLE_DEFAULT_HPP__
+#ifndef _SBL_CSB_GET_PARTICLE_DEFAULT_HPP_
 #define _SBL_CSB_GET_PARTICLE_DEFAULT_HPP_
 
 /** \file Get_particle_default.hpp
@@ -54,7 +54,7 @@ namespace SBL
     class T_Get_particle_default;
 
     /**
-       \addPackageComponent{Molecular_distances, T_Get_particle_default,
+       \sbl_add_package_main_class{Molecular_distances, T_Get_particle_default,
        Model of Distance for defining distance between two conformations,
 
        NT: should be (double\, float\, or even complex)
@@ -88,8 +88,9 @@ namespace SBL
     T_Get_particle_default<Conformation, ParticleRep>::
     operator()(const Conformation& p, unsigned i)const
     {
-      assert(p.dimension() % 3 == 0);
-      assert(i < p.dimension() / 3);
+      unsigned dim = p.dimension();
+      assert(dim % 3 == 0);
+      assert(i < dim / 3);
     
       return ParticleRep(p[i*3], p[i*3 + 1], p[i*3 + 2]);
     }

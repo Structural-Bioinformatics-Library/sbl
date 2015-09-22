@@ -31,7 +31,7 @@
    \details 
    <b>Namespace</b>: None\n
 
-   <b>Dependency level</b>: 0\n
+   <b>Dependency level</b>: 1\n
 
    <b>Dependency list</b>: None\n
  
@@ -44,8 +44,8 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -67,10 +67,10 @@ namespace SBL
 
     //List of classes
     template <class ParticleAnnotator1, class ParticleAnnotator2>
-    struct T_Particle_annotator_collector;
+    class T_Particle_annotator_collector;
 
     /**
-       \addPackageComponent{ParticleAnnotator, T_Particle_annotator_collector,
+       \sbl_add_package_main_class{ParticleAnnotator, T_Particle_annotator_collector,
        Collector for models of ParticleAnnotator.,
        
        \tparam ParticleAnnotator1 Annotator that will be called in first.
@@ -79,14 +79,14 @@ namespace SBL
        }
     */
     template <class ParticleAnnotator1, class ParticleAnnotator2>
-    struct T_Particle_annotator_collector : public SBL::Modules::Loader_base
+    class T_Particle_annotator_collector : public SBL::IO::Loader_base
     {
 
     public:
 
       typedef T_Particle_annotator_collector<ParticleAnnotator1, ParticleAnnotator2> Self;
 
-      typedef SBL::Modules::Loader_base                                              Base;
+      typedef SBL::IO::Loader_base                                              Base;
 
     private:
 
@@ -97,20 +97,58 @@ namespace SBL
     public:
 
       inline T_Particle_annotator_collector(void)
-	: Base("Particle Annotator")
+	: Base()
       {
-	this->set_options(*Base::get_options());
+	Base::set_loader_instance_name("Particle Annotator");
       }
 
       inline ~T_Particle_annotator_collector(void)
       {
       }
 
-      inline bool set_options(boost::program_options::options_description& options)
+      //! Returns the first annotator of this collector.
+      inline ParticleAnnotator1& get_first_annotator(void)
+      {
+	return this->m_annotator_1;
+      }
+
+      //! Returns the second annotator of this collector.
+      inline ParticleAnnotator2& get_second_annotator(void)
+      {
+	return this->m_annotator_2;
+      }
+
+      //! Returns the annotator in the collector whose instance name is the input name, or the NULL pointer if there is none.
+      inline Base* get_annotator(const std::string& name)
+      {
+	Base* annotator = NULL;
+	if(Base::get_loader_instance_name().c_str().compare(name) == 0)
+	  return this;
+	else
+	  {
+	    annotator = this->m_annotator_1.get_annotator(name);
+	    if(annotator != NULL)
+	      return annotator;
+	    annotator = this->m_annotator_2.get_annotator(name);
+	    if(annotator != NULL)
+	      return annotator;
+	  }
+
+	return annotator;
+      }
+
+      inline bool set_options(boost::program_options::options_description& options)const
       {
 	bool b1 = this->m_annotator_1.set_options(options);
 	bool b2 = this->m_annotator_2.set_options(options);
 	return b1 || b2;
+      }
+
+      inline boost::program_options::options_description add_options(void)const
+      {
+	boost::program_options::options_description options(Base::get_loader_instance_name().c_str());
+	this->set_options(options);
+	return options;
       }
 
       inline bool check_options(std::string& message)const

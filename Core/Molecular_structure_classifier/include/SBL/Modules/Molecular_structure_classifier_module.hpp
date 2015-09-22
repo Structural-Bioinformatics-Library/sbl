@@ -43,6 +43,25 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+#ifndef _BOOST_SERIALIZATION_MAP_HPP_
+#include <boost/serialization/map.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_VECTOR_HPP_
+#include <boost/serialization/vector.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_LIST_HPP_
+#include <boost/serialization/list.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_UTILITY_HPP_
+#include <boost/serialization/utility.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -54,24 +73,24 @@ namespace SBL
     class T_Molecular_structure_classifier_module;
 
     /**
-       \addModule{Molecular_structure_classifier, T_Molecular_structure_classifier_module,
+       \sbl_add_module{Molecular_structure_classifier, T_Molecular_structure_classifier_module,
        Module classifying the particles of a molecular structure following their system's labels.,
 
        \details Classifying atoms and contacts between atoms has two aspects:       
 
        \li the geometric models level: one wishes to find all the
        contacts in a molecular model. The
-       \refPackage{Molecular_model_classifier} provides different
+       \sbl_ref_package{Molecular_geometric_model_classifier} provides different
        geometric model classifiers. In particular\, the
-       SBL::CSB::T_Molecular_model_classifier_for_alpha_complex class
-       is used when the geometric model is an \eql{\alpha}-complex.
+       SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex class
+       is used when the geometric model is an \sbl_eql{\alpha}-complex.
 
        \li the systems level: one wishes to find all the particles
        belonging to a given partner\, or all contacts between particles of
        two different partners. The
-       \refPackage{Molecular_structure_classifier} provides the
-       SBL::CSB::T_Molecular_structure_classifier<\TParam{ParticleWithSystemLabelTraits}\,
-       \TParam{MolecularModelClassifier}> class to classify the particles
+       \sbl_ref_package{Molecular_structure_classifier} provides the
+       SBL::CSB::T_Molecular_structure_classifier<\sbl_tparam{ParticleWithSystemLabelTraits}\,
+       \sbl_tparam{MolecularModelClassifier}> class to classify the particles
        endowed with a partner's label. The second template parameter
        is a model classifier used to classify the contacts in the
        molecular model.
@@ -90,7 +109,7 @@ namespace SBL
        and
        T_Molecular_structure_classifier_module::get_extra_classifier
        . For moredetails on these primitive labels classifier\, see
-       \refPackage{MolecularSystemLabelsTraits}.
+       \sbl_ref_package{MolecularSystemLabelsTraits}.
 
 
        \tparam ModuleTraits Traits class defining the type
@@ -123,11 +142,11 @@ namespace SBL
 
     public:
 
-      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model_classifier
-      typedef typename Molecular_structure_classifier::Molecular_model_classifier          Molecular_model_classifier;
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_geometric_model_classifier
+      typedef typename Molecular_structure_classifier::Molecular_geometric_model_classifier          Molecular_geometric_model_classifier;
 
       //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model
-      typedef typename Molecular_model_classifier::Molecular_model                         Molecular_model;
+      typedef typename Molecular_geometric_model_classifier::Molecular_model                         Molecular_model;
 
       //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Partner_label_classifier
       typedef typename Molecular_structure_classifier::Partner_label_classifier            Partner_label_classifier;
@@ -157,7 +176,7 @@ namespace SBL
       Extra_label_classifier*         m_extra_classifier;
 
       //! Output model classifier.
-      Molecular_model_classifier*     m_model_classifier;
+      Molecular_geometric_model_classifier*     m_model_classifier;
 
       //! Output structure classifier.
       Molecular_structure_classifier* m_structure_classifier;
@@ -237,12 +256,6 @@ namespace SBL
       //! @{
     
     public:
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -367,11 +380,7 @@ namespace SBL
     T_Molecular_structure_classifier_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return
-	this->m_molecular_model != NULL &&
-	this->m_partner_classifier != NULL &&
-	this->m_mediator_classifier != NULL &&
-	this->m_extra_classifier != NULL;
+      return true;
     }
 
     template <class ModuleTraits>
@@ -403,10 +412,10 @@ namespace SBL
 		unsigned nb_contacts_with_mediator = 
 		  this->m_structure_classifier->get_number_of_contacts_at_interface(*it, *jt, *kt)
 		  + this->m_structure_classifier->get_number_of_contacts_at_interface(*jt, *it, *kt);
-		std::set<typename Molecular_structure_classifier::Particle_handle_with_order> partner_1_interface;
+		std::set<typename Molecular_structure_classifier::Particle_vertex_handle_with_order> partner_1_interface;
 		this->m_structure_classifier->get_particles_at_interface(*it, *jt, std::inserter(partner_1_interface, partner_1_interface.begin()));
 		this->m_structure_classifier->get_particles_at_interface(*it, *jt, *kt, std::inserter(partner_1_interface, partner_1_interface.begin()));
-		std::set<typename Molecular_structure_classifier::Particle_handle_with_order> partner_2_interface;
+		std::set<typename Molecular_structure_classifier::Particle_vertex_handle_with_order> partner_2_interface;
 		this->m_structure_classifier->get_particles_at_interface(*jt, *it, std::inserter(partner_2_interface, partner_2_interface.begin()));
 		this->m_structure_classifier->get_particles_at_interface(*jt, *it, *kt, std::inserter(partner_2_interface, partner_2_interface.begin()));
 		unsigned nb_mediators = 
@@ -439,23 +448,7 @@ namespace SBL
     T_Molecular_structure_classifier_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Molecular_structure_classifier_module";
-    }
-
-    template <class ModuleTraits>
-    const boost::program_options::options_description*
-    T_Molecular_structure_classifier_module<ModuleTraits>::
-    get_options(void)const
-    {
-      return Base::get_options();
-    }
-
-    template <class ModuleTraits>
-    boost::program_options::options_description*&
-    T_Molecular_structure_classifier_module<ModuleTraits>::
-    get_options(void)
-    {
-      return Base::get_options();
+      return "Molecular_structure_classifier";
     }
 
     template <class ModuleTraits>
@@ -479,7 +472,35 @@ namespace SBL
     T_Molecular_structure_classifier_module<ModuleTraits>::
     report(const std::string& prefix)
     {
-      Base::report(prefix);
+
+      std::list<std::pair<std::string, std::list<typename Molecular_structure_classifier::Particle_traits::Particle_type*> > > particles_by_label;
+
+      for (typename Molecular_structure_classifier::Partner_labels_forest::Primitive_labels_iterator 
+	     it = this->m_structure_classifier->get_partners_forest().primitive_labels_begin();
+	   it !=  this->m_structure_classifier->get_partners_forest().primitive_labels_end();
+	   ++it)
+	{
+	  particles_by_label.push_back(std::pair<std::string, std::list<typename Molecular_structure_classifier::Particle_traits::Particle_type*> >());
+	  typename Molecular_structure_classifier::Partner_labels_traits::Label label = *it;
+	  particles_by_label.back().first = Molecular_structure_classifier::Partner_labels_traits::to_string(label);
+	  std::vector<typename Molecular_structure_classifier::Particle_vertex_handle> particles;
+	  this->m_structure_classifier->get_particles(label, std::back_inserter(particles));
+	  for(unsigned i = 0; i < particles.size(); i++)
+	    particles_by_label.back().second.push_back(&particles[i]->get_particle());
+	    
+	}
+
+      // output
+      std::stringstream fss;
+      fss << prefix << "_structure_classifier.xml";
+      std::ofstream ofs(fss.str().c_str());
+      assert(ofs.good());
+      // scope to close the archive before the file handle
+      {
+	boost::archive::xml_oarchive oa(ofs);
+	oa << boost::serialization::make_nvp("particles_by_label", particles_by_label);
+      }
+      ofs.close();
     }
 
     template <class ModuleTraits>
@@ -490,7 +511,7 @@ namespace SBL
     {
       if(this->m_model_classifier != NULL)
 	delete this->m_model_classifier;
-      this->m_model_classifier = new Molecular_model_classifier(model);
+      this->m_model_classifier = new Molecular_geometric_model_classifier(model);
 
       if(this->m_structure_classifier != NULL)
 	delete this->m_structure_classifier;

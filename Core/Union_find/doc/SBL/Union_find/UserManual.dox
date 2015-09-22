@@ -1,12 +1,12 @@
 /**
-\newCADSPackage{Union_find, Enriched Union-Find data structure for maintaining the number of connected components of a set of data}
+\sbl_new_CADS_package{Union_find, F. Cazals and T. Dreyfus, Enriched Union-Find data structure for maintaining the number of connected components of a set of data}
 */
 
 /**
-\startPackageUserManual{Union_find}
+\sbl_start_package_user_manual{Union_find}
 
-\addAuthors{F. Cazals and T. Dreyfus}
-\addLogoLegend{Union_find}
+\sbl_add_logo_legend{Union_find}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 
@@ -60,8 +60,10 @@ possibly triggering a union_set operation.
 the two vertices of each edge.
 
   \li given a predicate, iterate over all edges, and call a union_set
-\toblue{on the two vertices of each edge evaluated to True by the
-predicate.}
+   \sbl_begin{blue}
+    on the two vertices of each edge evaluated to True by the
+    predicate.
+    \sbl_end{blue}
 
 An example scenario using these functionalities is given in the \ref
   subsec-union-find-example-specializes section.
@@ -78,9 +80,11 @@ Storing the leaders allows :
 
 \li iterating over the leaders without considering the other vertices.
 
-\toblue{Scenarios using this functionality} are given in section \ref
-  subsec-union-find-example-contains section and \ref
-  subsec-union-find-example-default.
+\sbl_begin{blue}
+Scenarios using this functionality
+\sbl_end{blue}
+are given in section \ref subsec-union-find-example-contains section
+  and \ref subsec-union-find-example-default.
 
 \subsection subsec-union-find-intro-set-iterators Independent set iterators
 
@@ -96,8 +100,8 @@ allows visiting its independent set.
 Combining this functionality with the iteration on leaders allows
 visiting the whole Union-Find data structure.
 
-\toblue{A scenario using this} functionality is given in the \ref
-  subsec-union-find-example-contains section.
+\sbl_begin{blue} A scenario using this \sbl_end{blue} functionality is
+given in the \ref subsec-union-find-example-contains section.
 
 
 
@@ -129,21 +133,21 @@ ways to represent an attribute in the Union-Find data structure:
   structure implementing a default vertex data structure. See the \ref
   subsec-union-find-example-default section for an example.
 
-\li The vertex contains an attribute of type \TParam{T}: one can use
-  SBL::CADS::T_Union_find_contains <\TParam{T}> implementing a vertex data
+\li The vertex contains an attribute of type \sbl_tparam{T}: one can use
+  SBL::CADS::T_Union_find_contains <\sbl_tparam{T}> implementing a vertex data
   structure containing the data (accessible with the method
   data()). Note that if one wishes to issue union_set calls, a
   mechanism (e.g. a map) mapping an attribute to its vertex is
   required. The class SBL::CADS::T_Union_find_contains_with_map
-  <\TParam{T}, \TParam{LessT}> has a built-in map allowing to use the
+  <\sbl_tparam{T}, \sbl_tparam{LessT}> has a built-in map allowing to use the
   Union-Find algorithms as if the data were the vertices. The
-  \TParam{LessT} parameter is a less comparator between objects of
-  type \TParam{T} (default one is std::less<\TParam{T}>). See the \ref
+  \sbl_tparam{LessT} parameter is a less comparator between objects of
+  type \sbl_tparam{T} (default one is std::less<\sbl_tparam{T}>). See the \ref
   subsec-union-find-example-contains and \ref
   subsec-union-find-example-contains-with-map sections for an example.
 
-\li The vertex inherits from an attribute of type \TParam{T}: one can
-  use SBL::CADS::T_Union_find_specializes <\TParam{T}> implementing a
+\li The vertex inherits from an attribute of type \sbl_tparam{T}: one can
+  use SBL::CADS::T_Union_find_specializes <\sbl_tparam{T}> implementing a
   vertex data structure derived from the data type. Note that the
   previous limitation does not apply. However, inheritance cannot be
   used for pointer or primitive types (int, float, etc). See the \ref
@@ -155,15 +159,15 @@ ways to represent an attribute in the Union-Find data structure:
 
 The three mentioned Union-Find vertex data structures are used for
   defining the three different Union-Find data structures. All of them
-  inherit from a base class SBL::CADS::T_Union_find_base <\TParam{T},
-  \TParam{Vertex}, \TParam{InternalVertexTag}>, implementing the basic
+  inherit from a base class SBL::CADS::T_Union_find_base <\sbl_tparam{T},
+  \sbl_tparam{Vertex}, \sbl_tparam{InternalVertexTag}>, implementing the basic
   Union-Find data structure. Its three template parameters are:
 
-\li \TParam{T}: the attribute type.
+\li \sbl_tparam{T}: the attribute type.
 
-\li \TParam{Vertex}: the vertex type.
+\li \sbl_tparam{Vertex}: the vertex type.
 
-\li \TParam{InternalVertexTag}: a boolean specifying whether the
+\li \sbl_tparam{InternalVertexTag}: a boolean specifying whether the
   vertices are constructed internally or not. More precisely, when the
   vertex type inherits from the data type, the vertices are
   constructed outside of the Union-Find data structure, and then added to
@@ -172,18 +176,18 @@ The three mentioned Union-Find vertex data structures are used for
 Then, the three Union-Find data structures specialize the template
 parameters of SBL::CADS::T_Union_find_base:
 
-\li SBL::CADS::Union_find_default : \TParam{T} is arbitrary set to a
-  boolean type, \TParam{Vertex} is set to
+\li SBL::CADS::Union_find_default : \sbl_tparam{T} is arbitrary set to a
+  boolean type, \sbl_tparam{Vertex} is set to
   SBL::CADS::Union_find_vertex_data_structure_base and
-  \TParam{InternalVertexTag} is set to true.
+  \sbl_tparam{InternalVertexTag} is set to true.
 
-\li SBL::CADS::T_Union_find_contains <\TParam{T}>: \TParam{Vertex} is set
-  to SBL::CADS::T_Union_find_vertex_data_structure_contains <\TParam{T}>
-  and \TParam{InternalVertexTag} is set to true.
+\li SBL::CADS::T_Union_find_contains <\sbl_tparam{T}>: \sbl_tparam{Vertex} is set
+  to SBL::CADS::T_Union_find_vertex_data_structure_contains <\sbl_tparam{T}>
+  and \sbl_tparam{InternalVertexTag} is set to true.
 
-\li SBL::CADS::T_Union_find_specializes <\TParam{T}>: \TParam{Vertex} is
+\li SBL::CADS::T_Union_find_specializes <\sbl_tparam{T}>: \sbl_tparam{Vertex} is
   set to SBL::CADS::T_Union_find_vertex_data_structure_specializes
-  <\TParam{T}> and \TParam{InternalVertexTag} is set to false.
+  <\sbl_tparam{T}> and \sbl_tparam{InternalVertexTag} is set to false.
 
 \image html "union-find-implementation-flow.jpg"
 
@@ -195,7 +199,7 @@ This package has no internal nor external dependency.
 
 \subsection subsec-union-find-example-default SBL::CADS::Union_find_default
 
-This example shows how to use the SBL::CADS::Union_find_default class, with
+This example presents the SBL::CADS::Union_find_default class, with
 a graph encoded in a file. In particular, when the n vertices of the
 graph are represented by the n first not negative integers , the
 vertices of the graph can be used as the vertices of the UF DS.
@@ -207,7 +211,7 @@ with the size of their independent set.
 
 \subsection subsec-union-find-example-contains SBL::CADS::T_Union_find_contains
 
-This example shows how to use the SBL::CADS::T_Union_find_contains class,
+This example presents the SBL::CADS::T_Union_find_contains class,
 using the Rewind functionality. It fills the Union-Find data structure
 with n vertices representing proteins, makes an arbitrary union of
 them, rewinds the Union-Find data structure to the last insertion, and
@@ -224,7 +228,7 @@ data).
 
 \subsection subsec-union-find-example-contains-with-map SBL::CADS::T_Union_find_contains_with_map
 
-This example shows how to use the SBL::CADS::T_Union_find_contains_with_map
+This example presents the SBL::CADS::T_Union_find_contains_with_map
 class. It uses the last example, but uses directly the data as input
 of Union-Find methods.
 
@@ -232,7 +236,7 @@ of Union-Find methods.
 
 \subsection subsec-union-find-example-specializes SBL::CADS::T_Union_find_specializes
 
-This example shows how to use the the SBL::CADS::T_Union_find_specializes class.
+This example presents the the SBL::CADS::T_Union_find_specializes class.
 
 Consider a set of proteins with a set of known contacts between
 them. First, we use the Union-Find data structure for maintaining the
@@ -251,5 +255,5 @@ type: this way, the data are not copied.
 
 \include "Union_find/example_union_find_specializes.cpp"
 
-\endPackageUserManual{Union_find}
+\sbl_end_package_user_manual{Union_find}
 */

@@ -56,12 +56,17 @@ public:
   int htm_discarded;
   int hoh_discarded;
   int h_discarded;
+  std::vector<std::string> atoms_not_full_occupancy;
+  int atoms_null_occupancy;
+  std::set<char>           altlocs;
+  char                     selected_altloc;
+
 private:
 
   template <class Occupancy_handler,class Ifstream>
   bool read_stream(Ifstream& input,Occupancy_handler occupancy,char default_altloc=char(' ')){
     int nblines=0;
-
+    selected_altloc= default_altloc;
     while ( ! input.eof() ){
       std::string line;
       getline(input,line);
@@ -69,25 +74,44 @@ private:
       
       
       Line_format line_format(line);
-      
-      int system_index=line_selector.keep(line_format,line,occupancy);
+      int system_index = RMK;
 
-      if (system_index!=DISCARD){
-        //TODO warning Put inside selector: we could think of a different policy
-        char altloc=line_format.get_alternate_location(line);
-        if (altloc!=' '){
-          if (default_altloc==' ')
-            default_altloc=altloc;
-          else
-            if (altloc!=default_altloc) 
+      //TODO warning Put inside selector: we could think of a different policy
+      if(line_format.record_type()==PDB::ATOM || line_format.record_type()==PDB::HETATM)
+	{
+	  char altloc=line_format.get_alternate_location(line);
+	  double occupancy=line_format.get_occupancy(line);
+
+	  if(occupancy < 1 && altloc == ' ')
+	    atoms_not_full_occupancy.push_back(line);
+	  if(occupancy == 0)
+	    atoms_null_occupancy++;
+	    
+	  if (altloc!=' '){
+	    altlocs.insert(altloc);
+	    if (default_altloc==' ')
 	      {
-		continue;
+		default_altloc=altloc;
+		selected_altloc=default_altloc;
 	      }
-        }
-        
-        builder.interpret_line(line_format,line,system_index);
-        ++nblines;        
-      }
+	    else
+	      if (altloc!=default_altloc) 
+		{
+		  system_index = DISCARD;
+		}
+	  }
+	}
+
+      if(system_index != DISCARD)
+	system_index = line_selector.keep(line_format,line,occupancy);
+
+      
+      if(system_index != DISCARD)
+	{
+	  builder.interpret_line(line_format,line,system_index);
+	  ++nblines;        
+	}
+      
       //if discarded, what is discarded ?
       else if((line_format.record_type()==PDB::ATOM or line_format.record_type()==PDB::HETATM) && is_hydrogen(std::make_pair(line_format,line)))
 	h_discarded++;
@@ -99,7 +123,9 @@ private:
 	htm_discarded++;
     }
     
-    nblines+=occupancy.finalize(builder);
+    int finally_added = occupancy.finalize(builder);
+    nblines += finally_added;
+    atm_discarded -= finally_added;
     builder.create_systems(default_altloc);
     
     #ifndef NDEBUG
@@ -110,7 +136,7 @@ private:
   
 public:
   /** Constructor.*/
-  Line_reader_with_info(Line_selector& line_selector, Builder& builder):line_selector(line_selector),builder(builder),atm_discarded(0),htm_discarded(0),hoh_discarded(0),h_discarded(0){}
+  Line_reader_with_info(Line_selector& line_selector, Builder& builder):line_selector(line_selector),builder(builder),atm_discarded(0),htm_discarded(0),hoh_discarded(0),h_discarded(0),atoms_null_occupancy(0){}
   
   
   //template parameter Occupancy_handler tells what to do with atoms with occupancy !=1 (when no altloc present)

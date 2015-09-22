@@ -50,18 +50,18 @@ private:
 private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
+  Points_d_loader*                            m_points_loader;
+  NNG_module   *                              m_nng_module;
 
 public:
 
-  static inline void set_points_for_graph(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+  inline void set_points_for_graph(void)
   {
-    Points_d_loader& points_loader = (Points_d_loader&)loader;
-    NNG_module& nng_module = (NNG_module&)module;
-    if(points_loader.get_number_of_data() == 0)
+    if(this->m_points_loader->get_number_of_loaded_geometric_model_ensembles() == 0)
       return;
-    nng_module.get_points() = new typename NNG_module::Points_vector();
-    for(unsigned i = 0; i != points_loader.get_data(0).size(); i++)
-      nng_module.get_points()->push_back(points_loader.get_data(0)[i]);
+    this->m_nng_module->get_points() = new typename NNG_module::Points_vector();
+    for(unsigned i = 0; i != this->m_points_loader->get_geometric_model_ensemble(0).size(); i++)
+      this->m_nng_module->get_points()->push_back(this->m_points_loader->get_geometric_model_ensemble(0)[i]);
   }
 
   static inline void set_NNG(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
@@ -79,10 +79,11 @@ public:
   {
     this->m_workflow.add_helper(application_name + " is an application to make clusters of points from a computed NNG.\n" + specific_help);
 
-    Workflow_vertex points_loader = this->m_workflow.template register_loader<Points_d_loader>("D-points Loader");
+    m_points_loader = this->m_workflow.template register_loader<Points_d_loader>("D-points Loader");
     
     Workflow_vertex nng = this->m_workflow.template register_module<NNG_module>("Nearest Neighbors Graph");
-    this->m_workflow.make_loader_flow(points_loader, nng, &set_points_for_graph, "D-points");
+    m_nng_module = (NNG_module*)&this->m_workflow.get_module(nng);
+    this->m_workflow.set_start_module(nng);
     
     Workflow_vertex MSW = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
     this->m_workflow.make_module_flow(nng, MSW, &set_NNG, "elevated NNG");
@@ -93,7 +94,9 @@ public:
   
   inline void start(int argc, char *argv[])
   {
-    this->m_workflow.parse_command_line(argc, argv);  
+    this->m_workflow.parse_command_line(argc, argv);   
+    this->m_workflow.load();  
+    this->set_points_for_graph(); 
     this->m_workflow.start();  
   }
 };//end Workflow

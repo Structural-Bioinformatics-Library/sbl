@@ -1,11 +1,12 @@
 /**
-\newGTPackage{Morse_theory_based_analyzer, Here you should put an abstract of your package}
+\sbl_new_GT_package{Morse_theory_based_analyzer, F. Cazals and T. Dreyfus and C. Roth, Algorithms for analyzing an elevated graph using Morse theory tools.}
 */
 
 /**
-\startPackageUserManual{Morse_theory_based_analyzer}
+\sbl_start_package_user_manual{Morse_theory_based_analyzer}
 
-\addLogoLegend{Morse_theory_based_analyzer}
+\sbl_add_logo_legend{Morse_theory_based_analyzer}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 
@@ -15,7 +16,7 @@
 
 
 \section sec-mtba-intro Introduction
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 This package offers a set of topological analysis inspired by Morse
@@ -76,7 +77,7 @@ be carried out.
 
 
 \section sec-mtba-archi Architecture
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 There are two main packages :
 
@@ -92,11 +93,11 @@ from a NNG or a WG.
 
 The class SBL::GT::T_Morse_Smale_Witten_chain_complex has exactly two template parameters:
 
-\li the \TParam{MorseFunction} : it is a functor taking a point and returning a
+\li the \sbl_tparam{MorseFunction} : it is a functor taking a point and returning a
 value. It defines two types : the point type (Point) and the value
 type (FT).
 
-\li the \TParam{StableManifoldTraits} : it is a traits class defining the
+\li the \sbl_tparam{StableManifoldTraits} : it is a traits class defining the
 Stable_manifold type and static methods for manipulating them. In
 particular, one needs to know how to add a point to a stable manifold
 (method add_point_to_stable_manifold(p, manifold)), and how to merge
@@ -122,24 +123,24 @@ In addition to this data structure, two classes implement algorithms
 constructing the MSW chain complex:
 
 \li
-SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder\<\TParam{GraphType},
-\TParam{MorseFunction}, \TParam{DistanceFunction},
-\TParam{StableManifoldTraits}\> : it provides the algorithm for
+SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder\<\sbl_tparam{GraphType},
+\sbl_tparam{MorseFunction}, \sbl_tparam{DistanceFunction},
+\sbl_tparam{StableManifoldTraits}\> : it provides the algorithm for
 building the MSW chain complex from a NNG by constructing its pseudo
 gradient graph, finding the minima and 1-saddles, and constructing the
 stable manifolds. Note that the template parameter
-\TParam{DistanceFunction} as a default type corresponding to the Euler
+\sbl_tparam{DistanceFunction} as a default type corresponding to the Euler
 distance (1 if the vertices share an edge, 0 otherwise), and
-\TParam{StableManifoldTraits}\> as a default type where the stable
+\sbl_tparam{StableManifoldTraits}\> as a default type where the stable
 manifolds are simple chained lists of vertices of the NNG.
 
 \li
-SBL::GT::T_Morse_Smale_Witten_chain_complex_from_WG_builder\<\TParam{GraphType},
-\TParam{MorseFunction}, \TParam{StableManifoldTraits}\> : it provides
+SBL::GT::T_Morse_Smale_Witten_chain_complex_from_WG_builder\<\sbl_tparam{GraphType},
+\sbl_tparam{MorseFunction}, \sbl_tparam{StableManifoldTraits}\> : it provides
 the algorithm for building the MSW chain complex from a WG by building
 one minimum per vertex and one 1-saddle per edge. The Morse function
 values are given by the weights on the vertices / edges. Note that the
-template parameter \TParam{StableManifoldTraits}\> as a default type
+template parameter \sbl_tparam{StableManifoldTraits}\> as a default type
 where the stable manifolds are simple chained lists of vertices of the
 NNG.
 
@@ -152,7 +153,7 @@ disambiguate that.
 \subsection morse-analyzer-architecture-analyzer Morse_theory_based_analyzer
 
 The class SBL::GT::T_Morse_theory_based_analyzer has only one template
-parameter, that is \TParam{MorseSmaleWittenChainComplex}, a
+parameter, that is \sbl_tparam{MorseSmaleWittenChainComplex}, a
 representation of the MSW chain complex. Its constructor takes a MSW
 chain complex and constructs the following objects:
 
@@ -211,10 +212,10 @@ only difference between these two modules).
 
 
 \section sec-mtba-exples Examples
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 
 
-\endPackageUserManual{Morse_theory_based_analyzer}
+\sbl_end_package_user_manual{Morse_theory_based_analyzer}
 */
