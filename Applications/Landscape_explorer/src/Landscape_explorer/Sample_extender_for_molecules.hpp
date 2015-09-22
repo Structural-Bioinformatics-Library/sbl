@@ -28,19 +28,17 @@
 #ifndef _SAMPLE_EXTENDER_FOR_MOLECULES_HPP_
 #define _SAMPLE_EXTENDER_FOR_MOLECULES_HPP_
 
-#include <SBL/Modules/Module_base.hpp>
-
 #include <boost/format.hpp>
 
 #include <boost/serialization/nvp.hpp>
 
-#include <SBL/Models/Sample_manipulators.hpp>
-
-#include <BLN/MC_toolbox.hpp>
-
 #include <boost/random.hpp>
 
 #include <boost/generator_iterator.hpp>
+
+#include <boost/math/distributions/normal.hpp>
+
+#include "boost/date_time/posix_time/posix_time.hpp"
 
 #include <limits>
 
@@ -124,6 +122,8 @@ namespace SBL
 
       typedef typename LandscapeExplorerDataStructure::FT             FT;
 
+      typedef boost::mt19937                                          RNG_type;
+      
       //Attributes
 
     private:
@@ -132,11 +132,20 @@ namespace SBL
 
       Distance                                m_distance;
 
-      MC_toolbox                              m_mc_toolbox;
-
       unsigned                                m_nb_attempts;
 
       unsigned                                m_nb_fails_delta;
+
+      //Random Number Generator
+      RNG_type                                m_rng;
+
+      //Distribution for the random numbers
+      boost::uniform_real<>                   m_distribution_uniform;
+      boost::normal_distribution<>            m_distribution_normal;
+
+      //Dice to roll random numbers
+      boost::variate_generator<RNG_type, boost::uniform_real<> > m_dice_uniform;
+      boost::variate_generator<RNG_type, boost::normal_distribution<> > m_dice_normal;
 
       //Parameters
 
@@ -170,6 +179,12 @@ namespace SBL
 
       inline FT get_new_displace_delta(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters)const;
 
+      template <class OutputIterator>
+      inline OutputIterator make_uniform_displace(const FT& delta, EL_sample_type* s, OutputIterator out);
+
+      template <class OutputIterator>
+      inline OutputIterator make_uniform_displace_on_sphere(const FT& delta, EL_sample_type* s, OutputIterator out);
+      
       inline EL_sample_type* get_moveset_atomic(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, EL_sample_rep s);
 
       inline EL_sample_type* get_moveset_interpolation(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, EL_sample_rep s);
@@ -205,9 +220,13 @@ namespace SBL
     T_Sample_extender_for_molecules(void)
       : m_extended_samples(),
 	m_distance(),
-	m_mc_toolbox(),
 	m_nb_attempts(0),
-	m_nb_fails_delta(0)
+	m_nb_fails_delta(0),
+	m_rng(std::time(NULL)),
+	m_distribution_uniform(boost::uniform_real<>(0,1)),
+	m_distribution_normal(),
+	m_dice_uniform(boost::variate_generator<RNG_type, boost::uniform_real<> >(this->m_rng, this->m_distribution_uniform)),
+	m_dice_normal(boost::variate_generator<RNG_type, boost::normal_distribution<> >(this->m_rng, this->m_distribution_normal))
     {
     }
     
@@ -352,23 +371,55 @@ namespace SBL
     }
  
     template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
+    template <class OutputIterator>
+    OutputIterator
+    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
+    make_uniform_displace(const FT& delta, EL_sample_type* s, OutputIterator out)
+    {
+      for(unsigned i = 0; i < s->dimension()/3; i++)
+	{
+	  FT u1 = this->m_dice_uniform();
+	  FT u2 = this->m_dice_uniform();
+	  FT z = 2*u1 - 1;
+
+	  *out = (*s)[3*i]   + delta*(CGAL::sqrt(1 - z*z) * std::cos(2*CGAL_PI*u2));
+	  *out = (*s)[3*i+1] + delta*(CGAL::sqrt(1 - z*z) * std::sin(2*CGAL_PI*u2));
+	  *out = (*s)[3*i+2] + z;
+	}
+
+      return out;
+    }
+ 
+    template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
+    template <class OutputIterator>
+    OutputIterator
+    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
+    make_uniform_displace_on_sphere(const FT& delta, EL_sample_type* s, OutputIterator out)
+    {
+      std::vector<FT> displaces;
+      for(unsigned i = 0; i < s->dimension(); i++)
+	displaces.push_back(this->m_dice_normal());
+
+      FT squared_norm = 0;
+      for(unsigned i = 0; i < s->dimension(); i++)
+	squared_norm += displaces[i]*displaces[i];
+      
+      FT norm = CGAL::sqrt(squared_norm);
+
+      for(unsigned i = 0; i < s->dimension(); i++)
+	*out = (*s)[i] + delta * displaces[i]/norm;
+	
+      return out;
+    }
+    
+    template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
     typename T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::EL_sample_type*
     T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
     get_moveset_atomic(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, EL_sample_rep s)
     {
-      FT p_arr[landscape.get_sample(s)->dimension()];
-
-      for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
-	p_arr[i] = (*landscape.get_sample(s))[i];
-
-      this->m_mc_toolbox.uniform_displace(parameters.get_displace_delta(landscape), p_arr, landscape.get_sample(s)->dimension()/3);
-
-      //reconvert to match constructor of point_d                                                           
-      std::vector<FT> coords;
-      for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++) 
-	coords.push_back(p_arr[i]) ;
-
-      this->m_extended_samples.push_back(new EL_sample_type(coords.size(), coords.begin() ,coords.end()));
+      std::vector<FT> coordinates;
+      this->make_uniform_displace(parameters.get_displace_delta(landscape), landscape.get_sample(s), std::back_inserter(coordinates));
+      this->m_extended_samples.push_back(new EL_sample_type(coordinates.size(), coordinates.begin() ,coordinates.end()));
       return this->m_extended_samples.back();
     }
 
@@ -386,7 +437,11 @@ namespace SBL
 	return this->get_moveset_global(landscape, parameters, s);
       else
 	{
-	  //direction = this->get_last_generated_sample_for_selection(????);
+#ifdef LANDSCAPE_EXPLORER_WITH_GENERATED_SAMPLE
+	  direction = landscape->get_generated_sample_for_this_selection(s);
+#else
+	  return this->get_moveset_global(landscape, parameters, s);
+#endif
 	}
 
       FT distance = this->m_distance(landscape.get_sample(s), direction);
@@ -403,19 +458,9 @@ namespace SBL
     T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
     get_moveset_global(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, EL_sample_rep s)
     {
-      FT p_arr[landscape.get_sample(s)->dimension()];
-      std::vector<FT> coords;
-
-      //transform coords in appropriate format in order to perform uniform displace                                                     
-      for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
-	p_arr[i] = (*landscape.get_sample(s))[i];
-
-      this->m_mc_toolbox.uniform_displace_on_sphere(parameters.get_displace_delta(landscape), p_arr, landscape.get_sample(s)->dimension()/3);
-      //reconvert to match constructor of point_d                                                                                     
-      for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
-	coords.push_back(p_arr[i]);
-
-      this->m_extended_samples.push_back(new EL_sample_type(coords.size(), coords.begin(), coords.end()));
+      std::vector<FT> coordinates;
+      this->make_uniform_displace_on_sphere(parameters.get_displace_delta(landscape), landscape.get_sample(s), std::back_inserter(coordinates));
+      this->m_extended_samples.push_back(new EL_sample_type(coordinates.size(), coordinates.begin(), coordinates.end()));
       return this->m_extended_samples.back();
     }
 
