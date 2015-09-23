@@ -4,7 +4,8 @@
 #include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
 //#include "Landscape_explorer_basins_hopping.hpp"
-#include "Landscape_explorer_TRRT.hpp"
+//#include "Landscape_explorer_TRRT.hpp"
+#include "Landscape_explorer_TRRT_with_quench.hpp"
 #include "Landscape_explorer_parameters.hpp"
 #include "Landscape_explorer_distances.hpp"
 #include "Sample_quencher.hpp"
@@ -70,14 +71,19 @@ typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>     ANN_proximity
 typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_sample> Search_engine;
 
 
-// typedef T_Sample_quencher<EL_sample_type,
-// 			  T_BLN_energy_evaluator<FT>,
-// 			  T_BLN_gradient_evaluator<FT> >          Quencher;
+ typedef T_Sample_quencher<EL_sample_type,
+			   T_BLN_energy_evaluator<FT>,
+			   T_BLN_gradient_evaluator<FT> >          Quencher;
 
-typedef T_Landscape_explorer_TRRT<EL_sample_type,
-				  Sample_random_generator,
-				  Search_engine,
-				  Is_lower_sample>                Sampled_landscape_data_structure;
+typedef T_Landscape_explorer_TRRT_with_quench<EL_sample_type,
+					      Sample_random_generator,
+					      Search_engine,
+					      Is_lower_sample,
+					      Quencher>             Sampled_landscape_data_structure;
+// typedef T_Landscape_explorer_TRRT<EL_sample_type,
+// 				  Sample_random_generator,
+// 				  Search_engine,
+// 				  Is_lower_sample>                Sampled_landscape_data_structure;
 // typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
 // 					    Quencher,
 //                                          Sample_random_generator>             Sampled_landscape_data_structure;
