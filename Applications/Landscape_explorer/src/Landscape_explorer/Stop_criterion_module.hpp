@@ -190,7 +190,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose = true, std::ostream& out = std::cout);
+      inline void run(unsigned verbose = 0, std::ostream& out = std::cout);
 
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);

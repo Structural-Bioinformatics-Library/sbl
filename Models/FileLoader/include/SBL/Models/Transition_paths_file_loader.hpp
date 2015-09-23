@@ -161,7 +161,7 @@ namespace SBL
       inline bool build(void);
 
       //! Print high level statistics on the loaded points.
-      inline void statistics(std::ostream& out, unsigned verbose = true)const;
+      inline void statistics(std::ostream& out, unsigned verbose = 0)const;
 
       //! @}
 
