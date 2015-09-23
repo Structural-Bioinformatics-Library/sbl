@@ -60,7 +60,7 @@ public:
   FT operator()(const BLNSample& p)
   {
     assert(p.dimension() / 3 == NATOMS);
-    double q[3*NATOMS]; 
+    double* q = new double[3*NATOMS]; 
 
     //fill in the array of coordinates (internal)
     for(unsigned i = 0; i < 3*NATOMS; i++ ) 

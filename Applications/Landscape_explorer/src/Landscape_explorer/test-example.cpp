@@ -7,11 +7,9 @@
 #include "Landscape_explorer_parameters.hpp"
 #include "Landscape_explorer_distances.hpp"
 #include "Sample_quencher.hpp"
+#include <SBL/Models/Sample_as_point_d.hpp>
 
-#include <BLN/BLN_energy_evaluator.hpp>
-#include <BLN/BLN_gradient_evaluator.hpp>
-#include <BLN/BLN_toolbox.hpp>
-#include <SBL/Models/BLN_conformation.hpp>
+#include "Example_height_functions.hpp"
 
 #include "Landscape_explorer_workflow.hpp"
 #include "Landscape_explorer_traits.hpp"
@@ -20,14 +18,19 @@ typedef double                                                    FT;
 
 typedef CGAL::Cartesian_d<FT>                                     K;
 
-typedef T_BLN_conformation<K>                                     Sample_type;
+typedef SBL::Models::T_Sample_as_point_d<FT>                      Sample_type;
+
+typedef T_Himmelblau_function_traits<FT>                          Polynomial_function_traits;
+
+typedef Polynomial_function_traits::Get_height                    Get_height;
+
+typedef Polynomial_function_traits::Get_gradient                  Get_gradient;
 
 typedef SBL::Models::T_Elevated_sample_with_implicit_height
-<T_BLN_energy_evaluator<FT>, Sample_type>                         EL_sample_type;
+<Get_height, Sample_type>                         EL_sample_type;
 
 typedef T_Sample_quencher<EL_sample_type,
-			  T_BLN_energy_evaluator<FT>,
-			  T_BLN_gradient_evaluator<FT> >          Quencher;
+			  Get_height, Get_gradient>               Quencher;
 
 typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
 					    Quencher>             Sampled_landscape_data_structure;
@@ -39,26 +42,27 @@ typedef T_Landscape_explorer_parameters_with_memory<FT,
   
 class Sample_random_generator
 {
+    boost::mt19937 rng;
+    boost::uniform_real<>  distribution;
+    boost::variate_generator<boost::mt19937, boost::uniform_real<> > dice;
 public:
-  inline EL_sample_type operator()(void)const
+  Sample_random_generator()
+    : rng(std::time(NULL)),
+      distribution(boost::uniform_real<>(-100,100)),
+      dice(boost::variate_generator<boost::mt19937, boost::uniform_real<> >(rng, distribution))
   {
-    BLN_toolbox bln_toolbox;
-    // cartesian coords
-    double q[BLN_DIMENSION];
-    // internal coords
-    double myga_ic[BLN_DIMENSION];
-      
-    bln_toolbox.get_randombln(myga_ic, q);
+  }
+  inline EL_sample_type operator()(void)
+  {
     std::vector<FT> coords;
-    for(unsigned i = 0; i < BLN_DIMENSION; i++ ) { 
-      coords.push_back(q[i]);
+    for(unsigned i = 0; i < Polynomial_function_traits::dimension; i++ ) { 
+      coords.push_back(dice());
     }
     return EL_sample_type(coords.size(), coords.begin(), coords.end());
   }
 };
 
-//typedef T_Euclidean_distance<EL_sample_type, FT>            Distance;
-typedef T_Lrmsd_distance<EL_sample_type, FT>                Distance;
+typedef T_Euclidean_distance<EL_sample_type, FT>            Distance;
 
 typedef SBL::Models::T_Sample_extender_for_molecules
 <Sampled_landscape_data_structure,

@@ -21,17 +21,19 @@ namespace SBL
   {
 
     //List of classes
-    template <class FT> class T_Sample_as_point_d;
+    template <class NumberType> class T_Sample_as_point_d;
 
-    template <class FT = double>
-    class T_Sample_as_point_d : public CGAL::Cartesian_d<FT>::Point_d
+    template <class NumberType = double>
+    class T_Sample_as_point_d : public CGAL::Cartesian_d<NumberType>::Point_d
     {
 
 
     public:
 
-      typedef T_Sample_as_point_d<FT>                       Self; 
+      typedef T_Sample_as_point_d<NumberType>               Self; 
 
+      typedef NumberType                                    FT;
+      
       typedef typename CGAL::Cartesian_d<FT>::Point_d       Base;
 
       typedef CGAL::Cartesian_d<FT>                         Kernel;
@@ -53,6 +55,11 @@ namespace SBL
 
     public:
 
+      const Base& get_point(void)const
+      {
+	return *this;
+      }
+
       bool operator<(const Self& other)const
       {
 	return this->m_index < other.m_index;
@@ -67,26 +74,26 @@ namespace SBL
 
     //Implementation
 
-    template <class FT>
-    unsigned T_Sample_as_point_d<FT>::s_count = 0;
+    template <class NumberType>
+    unsigned T_Sample_as_point_d<NumberType>::s_count = 0;
 
-    template <class FT>
-    T_Sample_as_point_d<FT>::
+    template <class NumberType>
+    T_Sample_as_point_d<NumberType>::
     T_Sample_as_point_d(void)
       : Base()
     {
     }
 
-    template <class FT>
-    T_Sample_as_point_d<FT>::
+    template <class NumberType>
+    T_Sample_as_point_d<NumberType>::
     T_Sample_as_point_d(const Base& other)
       : Base(other)
     {
     }
 
-    template <class FT>
+    template <class NumberType>
     template <class InputIterator>
-    T_Sample_as_point_d<FT>::
+    T_Sample_as_point_d<NumberType>::
     T_Sample_as_point_d(unsigned dim, InputIterator begin, InputIterator end)
       : Base(dim, begin, end),
 	m_index(s_count++)
@@ -103,8 +110,8 @@ namespace boost
   namespace serialization
   {
     
-    template <class Archive, class FT>
-    inline void save(Archive& ar, const SBL::Models::T_Sample_as_point_d<FT>& p, typename boost::serialization::version_type flags)
+    template <class Archive, class NumberType>
+    inline void save(Archive& ar, const SBL::Models::T_Sample_as_point_d<NumberType>& p, typename boost::serialization::version_type flags)
     {
       if(!SBL::IO::is_main_archive(ar))
 	{
@@ -113,19 +120,19 @@ namespace boost
 	}
     }
 
-    template <class Archive, class FT>
-    inline void load(Archive& ar,  SBL::Models::T_Sample_as_point_d<FT>& p, typename boost::serialization::version_type flags)
+    template <class Archive, class NumberType>
+    inline void load(Archive& ar,  SBL::Models::T_Sample_as_point_d<NumberType>& p, typename boost::serialization::version_type flags)
     {
       if(!SBL::IO::is_main_archive(ar))
 	{
 	  std::list<double> coords;
 	  ar & boost::serialization::make_nvp("coordinates", coords);
-	  p =  SBL::Models::T_Sample_as_point_d<FT>(coords.size(), coords.begin(), coords.end());
+	  p =  SBL::Models::T_Sample_as_point_d<NumberType>(coords.size(), coords.begin(), coords.end());
 	}
     }
 
-    template<class Archive, class FT>
-    inline void serialize(Archive& ar,  SBL::Models::T_Sample_as_point_d<FT>& p, typename boost::serialization::version_type flags)
+    template<class Archive, class NumberType>
+    inline void serialize(Archive& ar,  SBL::Models::T_Sample_as_point_d<NumberType>& p, typename boost::serialization::version_type flags)
     {
       split_free(ar, p, flags); 
     }

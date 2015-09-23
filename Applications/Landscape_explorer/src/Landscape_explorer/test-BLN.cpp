@@ -8,6 +8,10 @@
 #include "Landscape_explorer_distances.hpp"
 #include "Sample_quencher.hpp"
 
+#ifndef IS_SAMPLE_MOLECULE
+#define IS_SAMPLE_MOLECULE
+#endif
+
 #include <BLN/BLN_energy_evaluator.hpp>
 #include <BLN/BLN_gradient_evaluator.hpp>
 #include <BLN/BLN_toolbox.hpp>

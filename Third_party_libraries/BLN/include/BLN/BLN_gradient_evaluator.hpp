@@ -31,7 +31,7 @@ public:
 
   double* operator()(double* q)const
   {
-    double fq[3*NATOMS];
+    double* fq = new double[3*NATOMS];
     Self::s_bln_toolbox.get_gradient_c(q, fq);
     return fq;
   }
