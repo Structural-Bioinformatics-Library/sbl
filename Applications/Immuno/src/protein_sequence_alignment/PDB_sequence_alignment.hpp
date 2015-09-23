@@ -51,6 +51,9 @@ private:
   // three letters code to one letter code
   const static std::map<std::string, char> _t_to_o;
 
+  // proportion of matches
+  double match_proportion;
+
 private:
   void _get_sequences_from_PDB(std::vector<std::string> &sequences);
   void _match_residues_and_atoms(std::vector<std::string> &aligned_sequences);
@@ -110,7 +113,7 @@ public:
 
   void write_atom_matchings(void);
   void write_residue_matchings(void);
-  double identity_proportion(void);
+  double get_match_proportion(void);
 
   // accessors
   const std::vector<char> get_chain_ids(void) const{return this->chain_ids;}
@@ -220,6 +223,7 @@ T_PDB_sequence_alignment<Alignment_traits>::align(void)
   this->align_loader.read_alignment_and_statistics(aligned_sequences, stats);
   this->_match_residues_and_atoms(aligned_sequences);
   this->aligner->clean_temporary_files();
+  this->match_proportion = this->get_match_proportion();
 
   // DEBUG
   // for (unsigned i = 0; i < aligned_sequences.size(); i++)
@@ -238,7 +242,7 @@ T_PDB_sequence_alignment<Alignment_traits>::write_atom_matchings(void)
   std::ofstream atoms_ofs(atom_matchings_filename.c_str());
   assert(atoms_ofs.good);
 
-  atoms_ofs << "# Identity: " <<  this->identity_proportion() << std::endl;
+  atoms_ofs << "# Identity: " <<  this->match_proportion << std::endl;
   atoms_ofs << std::endl << "# Atom matches" << std::endl;
 
   for (unsigned i = 0; i < this->atom_matches.size(); i++)
@@ -254,17 +258,19 @@ void
 T_PDB_sequence_alignment<Alignment_traits>::write_residue_matchings(void)
 {
   std::stringstream ss;
-  ss << outdir_and_prefix << "residue_matchings.txt";
+  ss << outdir_and_prefix << "_residue_matchings.txt";
   std::string residue_matchings_filename = ss.str();
   std::ofstream residues_ofs(residue_matchings_filename.c_str());
   assert(residues_ofs.good);
 
-  // residues_ofs << "# Identity: " <<  this->identity_proportion() << std::endl;
-  residues_ofs << "# chains " << this->chain_ids[0] << " " << this->chain_ids[1]  << std::endl; 
+  residues_ofs << "# Identity: " <<  this->match_proportion << std::endl;
+  residues_ofs << "# chains " << this->chain_ids[0] << " " << this->chain_ids[1]  << std::endl;
 
-  for (unsigned i = 0; i < this->residue_matches.size(); i++)
+  residues_ofs << std::endl << "# Residue matches" << std::endl;
+
+  for (unsigned i = 0; i < this->residue_seq_pos_matches.size(); i++)
     {
-      std::pair<char, char> p = this->residue_matches[i];
+      std::pair<std::string, std::string> p = this->residue_seq_pos_matches[i];
       residues_ofs << p.first << " " << p.second  << std::endl;
     }
   residues_ofs.close();
@@ -272,7 +278,7 @@ T_PDB_sequence_alignment<Alignment_traits>::write_residue_matchings(void)
 
 template <class Alignment_traits>    
 double
-T_PDB_sequence_alignment<Alignment_traits>::identity_proportion(void)
+T_PDB_sequence_alignment<Alignment_traits>::get_match_proportion(void)
 {
   unsigned match = this->residue_matches.size();
   unsigned mismatch = this->residue_mismatches.size();
@@ -308,12 +314,12 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<
   // checks
   if (this->file_loader->get_number_of_loaded_geometric_models() != 2)
     {
-      std::cout << "error: exactly two files should be provided" << std::endl;
+      std::cerr << "error: exactly two files should be provided" << std::endl;
       exit(EXIT_FAILURE);
     }  
   if (this->chain_ids.size() != 2)
     {
-      std::cout << "error: exactly two chains IDs should be provided" << std::endl;
+      std::cerr << "error: exactly two chains IDs should be provided" << std::endl;
       exit(EXIT_FAILURE);
     }
 
