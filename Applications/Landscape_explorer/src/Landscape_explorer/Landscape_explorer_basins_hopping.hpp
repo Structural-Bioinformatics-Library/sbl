@@ -18,12 +18,12 @@
 #include <boost/filesystem.hpp>
 #endif
 
-template <class ELSampleType, class Quencher>
+template <class ELSampleType, class Quencher, class SampleRandomGenerator>
 class T_Landscape_explorer_basins_hopping
 {
 public:
 
-  typedef T_Landscape_explorer_basins_hopping<ELSampleType, Quencher> Self;
+  typedef T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleRandomGenerator> Self;
   
   class Sample_selector;
 
@@ -40,6 +40,15 @@ private:
   Samples_container m_samples;
 
   Quencher          m_quencher;
+  
+  SampleRandomGenerator m_generator;
+  
+private:
+  
+  inline EL_sample_type generate(void)
+  {
+    return this->m_generator();
+  }
   
 public:
   
@@ -112,21 +121,19 @@ public:
 	  message = oss.str();
 	  return false;
 	}
-      if(Sample_selector::s_init_filename.compare("") == 0)
+      if(Sample_selector::s_init_filename.compare("") != 0)
 	{
-	  message = "Error: init file with one sample is necessary for selecting the first sample.";
-	  return false;
-	}
-      try
-	{
-	  std::ifstream in(Sample_selector::s_init_filename.c_str());
-	  in.close();
-	}
-      catch(std::exception e)
-	{
-	  std::ostringstream oss;
-	  oss << "Error: cannot open this init file with a sample: " << Sample_selector::s_init_filename;
-	  return false;	  
+	  try
+	    {
+	      std::ifstream in(Sample_selector::s_init_filename.c_str());
+	      in.close();
+	    }
+	  catch(std::exception e)
+	    {
+	      std::ostringstream oss;
+	      oss << "Error: cannot open this init file with a sample: " << Sample_selector::s_init_filename;
+	      return false;	  
+	    }
 	}
 
       return true;
@@ -149,7 +156,16 @@ public:
     EL_sample_rep operator()(Self& landscape, ExplorerParameters& parameters)const
     {
       if(landscape.get_number_of_samples() == 0)
-	this->load_init_point(landscape, parameters);
+	{
+	  if(Sample_selector::s_init_filename.compare("") != 0)
+	    this->load_init_point(landscape, parameters);
+	  else
+	    {
+	      EL_sample_type* g = new EL_sample_type(landscape.generate());
+	      g->set_height();
+	      landscape.insert(parameters, g);
+	    }
+	}
       
       return landscape.get_last_sample();
     }
@@ -175,12 +191,12 @@ public:
 
 };
 
-template <class ELSampleType, class Quencher>
-std::string T_Landscape_explorer_basins_hopping<ELSampleType, Quencher>::Sample_selector::s_init_filename = "";
+template <class ELSampleType, class Quencher, class SampleRandomGenerator>
+std::string T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleRandomGenerator>::Sample_selector::s_init_filename = "";
 
-template <class ELSampleType, class Quencher>
-typename T_Landscape_explorer_basins_hopping<ELSampleType, Quencher>::FT
-T_Landscape_explorer_basins_hopping<ELSampleType, Quencher>::Sample_selector::s_height_epsilon = 0.001;
+template <class ELSampleType, class Quencher, class SampleRandomGenerator>
+typename T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleRandomGenerator>::FT
+T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleRandomGenerator>::Sample_selector::s_height_epsilon = 0.001;
 
 
 #endif

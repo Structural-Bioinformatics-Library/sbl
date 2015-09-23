@@ -40,15 +40,6 @@ public:
     return p->get_height() < q->get_height();
   }
 };
-
-typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
-					    Quencher>             Sampled_landscape_data_structure;
-
-//typedef T_Landscape_explorer_parameters_default<FT>               Landscape_explorer_parameters;
-//typedef T_Landscape_explorer_parameters_with_reinit<FT>           Landscape_explorer_parameters;
-typedef T_Landscape_explorer_parameters_with_memory<FT,
-						    Sampled_landscape_data_structure::EL_sample_rep>  Landscape_explorer_parameters;
-  
 class Sample_random_generator
 {
     boost::mt19937 rng;
@@ -71,15 +62,21 @@ public:
   }
 };
 
-typedef T_Euclidean_distance<EL_sample_type, FT>            Distance;
+typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
+					    Quencher,
+					    Sample_random_generator>             Sampled_landscape_data_structure;
 
-typedef SBL::Models::T_Sample_extender_for_molecules
-<Sampled_landscape_data_structure,
- Landscape_explorer_parameters, Distance>                   Sample_extender;
+//typedef T_Landscape_explorer_parameters_default<FT>               Landscape_explorer_parameters;
+//typedef T_Landscape_explorer_parameters_with_reinit<FT>           Landscape_explorer_parameters;
+typedef T_Landscape_explorer_parameters_with_memory<FT,
+						    Sampled_landscape_data_structure::EL_sample_rep>  Landscape_explorer_parameters;
+  
+
+typedef T_Euclidean_distance<EL_sample_type, FT>            Distance;
 
 typedef T_Landscape_explorer_traits<Sampled_landscape_data_structure,
 				    Landscape_explorer_parameters,
-				    Sample_extender,
+				    Distance,
 				    Is_lower_sample>                  Traits;
 typedef T_Landscape_explorer_workflow<Traits>                         Workflow;
 

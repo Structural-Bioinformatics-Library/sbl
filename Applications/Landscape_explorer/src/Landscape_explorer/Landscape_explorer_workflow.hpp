@@ -1,7 +1,6 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 
 #include "Sample_selector_module.hpp"
-#include "Sample_extender_for_molecules.hpp"
 #include "Sample_extender_module.hpp"
 #include "Acceptance_test_module.hpp"
 #include "Stop_criterion_module.hpp"
