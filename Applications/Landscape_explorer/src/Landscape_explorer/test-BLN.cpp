@@ -79,20 +79,17 @@ typedef T_Landscape_explorer_TRRT<EL_sample_type,
 				  Search_engine,
 				  Is_lower_sample>                Sampled_landscape_data_structure;
 // typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
-// 					    Quencher>             Sampled_landscape_data_structure;
+// 					    Quencher,
+//                                          Sample_random_generator>             Sampled_landscape_data_structure;
 
 typedef T_Landscape_explorer_parameters_default<FT>               Landscape_explorer_parameters;
 //typedef T_Landscape_explorer_parameters_with_reinit<FT>           Landscape_explorer_parameters;
 //typedef T_Landscape_explorer_parameters_with_memory<FT,
 //						    Sampled_landscape_data_structure::EL_sample_rep>  Landscape_explorer_parameters;
 
-typedef SBL::Models::T_Sample_extender_for_molecules
-<Sampled_landscape_data_structure,
- Landscape_explorer_parameters, Distance>                   Sample_extender;
-
 typedef T_Landscape_explorer_traits<Sampled_landscape_data_structure,
 				    Landscape_explorer_parameters,
-				    Sample_extender,
+				    Distance,
 				    Is_lower_sample>                  Traits;
 typedef T_Landscape_explorer_workflow<Traits>                         Workflow;
 

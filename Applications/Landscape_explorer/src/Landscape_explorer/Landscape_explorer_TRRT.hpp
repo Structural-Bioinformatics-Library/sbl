@@ -12,6 +12,10 @@
 #include <boost/program_options.hpp>
 #endif
 
+#ifndef _SBL_CADS_UNION_FIND_HPP_
+#include <SBL/CADS/Union_find.hpp>
+#endif
+
 
 #ifndef _BOOST_FILESYSTEM_HPP_
 #define _BOOST_FILESYSTEM_HPP_
@@ -52,9 +56,13 @@ public:
 
   typedef std::map<EL_sample_type*, EL_sample_rep>          EL_sample_type_to_rep_map;
 
+  typedef SBL::CADS::Union_find_default                     Union_find;
+
 private:
   
   Tree          m_tree;
+
+  bool          m_has_selection;
 
   EL_sample_rep m_selection;
 
@@ -66,10 +74,13 @@ private:
 
   EL_sample_type_to_rep_map m_type_to_rep_map;
 
+  Union_find            m_ufe;
+
 public:
   
   inline T_Landscape_explorer_TRRT(void)
-    : m_generated_sample(NULL)
+    : m_has_selection(false),
+      m_generated_sample(NULL)
   {
   }
   
@@ -88,6 +99,7 @@ private:
   }
   inline void set_selection(EL_sample_rep s)
   {
+    this->m_has_selection = true;
     this->m_selection = s;
   }
   
@@ -103,7 +115,7 @@ private:
   
   inline FT get_distance(EL_sample_type* p, EL_sample_type* q)
   {
-    this->m_search_engine.get_distance(p, q);
+    return this->m_search_engine.get_distance(p, q);
   }
   inline EL_sample_rep get_sample_rep(EL_sample_type* s)
   {
@@ -127,24 +139,34 @@ public:
 
   inline unsigned get_number_of_connected_components(void)const
   {
-    std::vector<int> component(boost::num_vertices(this->m_tree));
-    return boost::connected_components(this->m_tree, &component[0]);
+    return this->m_ufe.get_number_of_independent_sets();
   }
 
   template <class Parameters>
   inline void insert(Parameters& parameters, EL_sample_type* s)
   {
-    if(Sample_selector::are_identical(*this, s, this->get_sample(this->m_selection)))
+    if(this->m_has_selection && Sample_selector::are_identical(*this, s, this->get_sample(this->m_selection)))
       return;
     
     EL_sample_rep u = boost::add_vertex(s, this->m_tree);
+    this->m_ufe.make_set();
     this->m_type_to_rep_map.insert(std::make_pair(s, u));
-    boost::add_edge(this->get_selection(), u, this->m_tree);
-    EL_sample_rep v = this->get_sample_rep(this->find_nearest_sample(s));
-    if(v != this->get_selection())
-      boost::add_edge(v, u, this->m_tree);
+
+    if(this->m_has_selection)
+      {
+	boost::add_edge(this->get_selection(), u, this->m_tree);
+	this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[this->get_selection()]);
+	
+	EL_sample_rep v = this->get_sample_rep(this->find_nearest_sample(s));
+	if(v != this->get_selection())
+	  {
+	    boost::add_edge(v, u, this->m_tree);
+	    this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[v]);
+	  }
+      }
     this->m_search_engine.insert(s);
     parameters.update_after_insertion(*this, this->get_last_sample());
+     
   }
 
   inline EL_sample_type* get_last_generated_sample(void)
@@ -188,21 +210,19 @@ public:
 	  message = oss.str();
 	  return false;
 	}
-      if(Sample_selector::s_init_filename.compare("") == 0)
+      if(Sample_selector::s_init_filename.compare("") != 0)
 	{
-	  message = "Error: init file with at least one sample is necessary for selecting the first sample.";
-	  return false;
-	}
-      try
-	{
-	  std::ifstream in(Sample_selector::s_init_filename.c_str());
-	  in.close();
-	}
-      catch(std::exception e)
-	{
-	  std::ostringstream oss;
-	  oss << "Error: cannot open this init file with a sample: " << Sample_selector::s_init_filename;
-	  return false;	  
+	  try
+	    {
+	      std::ifstream in(Sample_selector::s_init_filename.c_str());
+	      in.close();
+	    }
+	  catch(std::exception e)
+	    {
+	      std::ostringstream oss;
+	      oss << "Error: cannot open this init file with a sample: " << Sample_selector::s_init_filename;
+	      return false;	  
+	    }
 	}
 
       return true;
@@ -226,9 +246,19 @@ public:
     EL_sample_rep operator()(Self& landscape, ExplorerParameters& parameters)const
     {
       if(landscape.get_number_of_samples() == 0)
-	this->load_init_point(landscape, parameters);
+	{
+	  if(Sample_selector::s_init_filename.compare("") != 0)
+	    this->load_init_point(landscape, parameters);
+	  else
+	    {
+	      EL_sample_type* g = new EL_sample_type(landscape.generate());
+	      g->set_height();
+	      landscape.insert(parameters, g);
+	    }
+	}
 
       EL_sample_type* g = new EL_sample_type(landscape.generate());
+      g->set_height();
       if(landscape.m_generated_sample != NULL)
 	delete landscape.m_generated_sample;
       landscape.m_generated_sample = g;
@@ -240,7 +270,7 @@ public:
     static bool are_identical(Self& landscape, EL_sample_type* p, EL_sample_type* q)
     {
       if(CGAL::abs(q->get_height() - p->get_height()) >= Sample_selector::s_height_epsilon)
-	return false;
+      	return false;
 
       return landscape.get_distance(p, q) < Sample_selector::s_distance_epsilon;
     }
@@ -255,8 +285,13 @@ public:
 	{
 	  EL_sample_type* s = new EL_sample_type();
 	  in >> *s;
-	  s->set_height();
-	  landscape.insert(parameters, s);
+	  if(in.eof() || s->dimension() == 0)
+	    delete s;
+	  else
+	    {
+	      s->set_height();
+	      landscape.insert(parameters, s);
+	    }
 	}
       in.close();
     }
