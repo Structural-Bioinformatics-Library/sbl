@@ -342,6 +342,8 @@ namespace SBL
 
       bool                                                              m_is_colored_log;
 
+      bool                                                              m_report_at_end;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -917,7 +919,8 @@ namespace SBL
 	m_is_uid_prefix(false),
 	m_uid_prefix(""),
 	m_output_directory("."),
-      m_is_colored_log(false)
+	m_is_colored_log(false),
+	m_report_at_end(false)
 
     {
       this->make_start_vertex();
@@ -993,19 +996,21 @@ namespace SBL
 	    out << "\x1b[0m";
 	  out << std::endl;
 	}
-      if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && this->is_to_be_reported(u))
-	{
-	  if(verbose)
-	    {
-	      if(this->m_is_colored_log)
-		out << "\x1b[34m";
-	      out << "Report";
-	      if(this->m_is_colored_log)
-		out << "\x1b[0m" << "\x1b[0m";
-	      out << "..."  << std::endl << std::endl;
-	    }
-	  this->get_module(u).report(this->get_output_prefix());
-	}
+      
+      if(!this->m_report_at_end)
+	if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && this->is_to_be_reported(u))
+	  {
+	    if(verbose)
+	      {
+		if(this->m_is_colored_log)
+		  out << "\x1b[34m";
+		out << "Report";
+		if(this->m_is_colored_log)
+		  out << "\x1b[0m" << "\x1b[0m";
+		out << "..."  << std::endl << std::endl;
+	      }
+	    this->get_module(u).report(this->get_output_prefix());
+	  }
     }
 
     template <class Dummy>
@@ -1059,6 +1064,22 @@ namespace SBL
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m";
 	  out << std::endl << std::endl;
+	}
+      if(this->m_report_at_end)
+	{
+	  for(typename std::set<Vertex>::const_iterator it = this->m_reports.begin(); it != this->m_reports.end(); it++)
+	    {
+	      if(verbose)
+		{
+		  if(this->m_is_colored_log)
+		    out << "\x1b[34m";
+		  out << "Report " << this->get_step_name(*it);
+		  if(this->m_is_colored_log)
+		    out << "\x1b[0m" << "\x1b[0m";
+		  out << "..."  << std::endl << std::endl;
+		}
+	      this->get_module(*it).report(this->get_output_prefix());
+	    }
 	}
     }
     
@@ -1333,7 +1354,10 @@ namespace SBL
 	 "Add a unique identifier to file prefixes based on local time.")
 	("indices-from-1",
 	 boost::program_options::value<bool>(&SBL::IO::T_Index_wrapper<>::is_starting_at_1())->default_value(false)->implicit_value(true), 
-	 "Printed indices start from 1 rather than 0.");
+	 "Printed indices start from 1 rather than 0.")
+	("report-at-end",
+	 boost::program_options::value<bool>(&this->m_report_at_end)->default_value(false)->implicit_value(true), 
+	 "Make all reports at the end rather than at each step.");
       
     }
 

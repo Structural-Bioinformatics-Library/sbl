@@ -272,7 +272,7 @@ namespace SBL
 
     template <class ModuleTraits>
     typename T_Acceptance_test_module<ModuleTraits>::FT
-    T_Acceptance_test_module<ModuleTraits>::s_lambda_Tmf = 1;
+    T_Acceptance_test_module<ModuleTraits>::s_lambda_Tmf = 0.95;
 
     template <class ModuleTraits>
     unsigned
@@ -423,7 +423,7 @@ namespace SBL
       options.add_options()
 	("acceptance-mode", boost::program_options::value<Acceptance_test_mode>(&Self::s_accept_mode)->default_value(METROPOLIS_WITH_TEMPERATURE_TUNING), "Accept mode:\n   -- default\n   -- energy-range")
         ("Boltzmann-constant", boost::program_options::value<FT>(&Self::s_Boltz_K)->default_value(1), "Boltzmann constant for computing Metropolis criterion (default is 1, i.e ignored).")
-	("lambda-Tmf", boost::program_options::value<FT>(&Self::s_lambda_Tmf)->default_value(1), "Multiplicative factor for adjusting the temperature.");
+	("lambda-Tmf", boost::program_options::value<FT>(&Self::s_lambda_Tmf)->default_value(0.95), "Multiplicative factor for adjusting the temperature.");
 
       return options;
     }
