@@ -18,66 +18,138 @@
 #include <boost/filesystem.hpp>
 #endif
 
-template <class ELSampleType, class Quencher>
+#ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#include<boost/graph/adjacency_list.hpp>
+#endif
+
+#ifndef _BOOST_GRAPH_CONNECTED_COMPONENTS_HPP_
+#define _BOOST_GRAPH_CONNECTED_COMPONENTS_HPP_
+#include <boost/graph/connected_components.hpp>
+#endif
+
+template <class ELSampleType, class SampleRandomGenerator, class SearchEngine, class IsLowerSample>
 class T_Landscape_explorer_TRRT
 {
 public:
 
-  typedef T_Landscape_explorer_TRRT<ELSampleType, Quencher> Self;
+  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine, IsLowerSample> Self;
 
-  typedef ELSampleType                                                EL_sample_type;
+  class Sample_selector;
 
-  typedef typename ELSampleType::FT                                   FT;
+  typedef ELSampleType                                      EL_sample_type;
 
-  typedef std::vector<EL_sample_type*>                                Samples_container;
+  typedef typename ELSampleType::FT                         FT;
 
-  typedef unsigned                                                    EL_sample_rep;
+  typedef boost::adjacency_list<boost::vecS,
+				boost::vecS,
+				boost::undirectedS,
+				EL_sample_type*>            Tree;
+
+  typedef boost::graph_traits<Tree>                         Tree_traits;
+  
+  typedef typename Tree_traits::vertex_descriptor           EL_sample_rep;
+
+  typedef std::map<EL_sample_type*, EL_sample_rep>          EL_sample_type_to_rep_map;
 
 private:
   
-  Samples_container m_samples;
+  Tree          m_tree;
 
-  Quencher          m_quencher;
+  EL_sample_rep m_selection;
+
+  EL_sample_type* m_generated_sample;
   
+  SampleRandomGenerator m_generator;
+
+  SearchEngine          m_search_engine;
+
+  EL_sample_type_to_rep_map m_type_to_rep_map;
+
+public:
+  
+  inline T_Landscape_explorer_TRRT(void)
+    : m_generated_sample(NULL)
+  {
+  }
+  
+  inline ~T_Landscape_explorer_TRRT(void)
+  {
+    if(this->m_generated_sample != NULL)
+      delete this->m_generated_sample;
+    this->m_generated_sample = NULL;
+  }
+  
+private:
+  
+  inline EL_sample_rep get_selection(void)const
+  {
+    return this->m_selection;
+  }
+  inline void set_selection(EL_sample_rep s)
+  {
+    this->m_selection = s;
+  }
+  
+  inline EL_sample_type generate(void)
+  {
+    return this->m_generator();
+  }
+  
+  inline EL_sample_type* find_nearest_sample(EL_sample_type* s)
+  {
+    return this->m_search_engine(s, true);
+  }
+  
+  inline FT get_distance(EL_sample_type* p, EL_sample_type* q)
+  {
+    this->m_search_engine.get_distance(p, q);
+  }
+  inline EL_sample_rep get_sample_rep(EL_sample_type* s)
+  {
+    return this->m_type_to_rep_map[s];
+  }
+
 public:
   
   inline unsigned get_number_of_samples(void)const
   {
-    return this->m_samples.size();
+    return boost::num_vertices(this->m_tree);
   }
   inline EL_sample_rep get_last_sample(void)const
   {
-    return this->m_samples.size() - 1;
+    return boost::num_vertices(this->m_tree) - 1;
   }
   inline EL_sample_type* get_sample(EL_sample_rep s)
   {
-    return this->m_samples[s];
-  }
-  inline EL_sample_type* get_quenched_sample(EL_sample_type* s)
-  {
-    std::pair<bool, EL_sample_type*> p = this->m_quencher(s);
-    if(p.first)
-      {
-	p.second->set_height();
-	return p.second;
-      }
-    else
-      return NULL;
+    return this->m_tree[s];
   }
 
   inline unsigned get_number_of_connected_components(void)const
   {
-    return 1;
+    std::vector<int> component(boost::num_vertices(this->m_tree));
+    return boost::connected_components(this->m_tree, &component[0]);
   }
 
   template <class Parameters>
   inline void insert(Parameters& parameters, EL_sample_type* s)
   {
-    EL_sample_type* q = NULL;
-    while(q == NULL)
-      q = this->get_quenched_sample(s);
-    this->m_samples.push_back(q);
+    if(Sample_selector::are_identical(*this, s, this->get_sample(this->m_selection)))
+      return;
+    
+    EL_sample_rep u = boost::add_vertex(s, this->m_tree);
+    this->m_type_to_rep_map.insert(std::make_pair(s, u));
+    boost::add_edge(this->get_selection(), u, this->m_tree);
+    EL_sample_rep v = this->get_sample_rep(this->find_nearest_sample(s));
+    if(v != this->get_selection())
+      boost::add_edge(v, u, this->m_tree);
+    this->m_search_engine.insert(s);
     parameters.update_after_insertion(*this, this->get_last_sample());
+  }
+
+  inline EL_sample_type* get_last_generated_sample(void)
+  {
+    return this->m_generated_sample;
   }
 
   class Sample_selector
@@ -89,13 +161,16 @@ public:
     
     static FT          s_height_epsilon;
     
+    static FT          s_distance_epsilon;
+    
   public:
     
     void add_options(boost::program_options::options_description& options)const
     {
       options.add_options()
-	("init-sample", boost::program_options::value<std::string>(&Sample_selector::s_init_filename), "File listing one initial sample.")
-	("height-epsilon", boost::program_options::value<FT>(&Sample_selector::s_height_epsilon)->default_value(0.001), "Epsilon value on the height under which two samples are considered to be identical.");
+	("init-sample", boost::program_options::value<std::string>(&Sample_selector::s_init_filename), "File listing the initial samples.")
+	("height-epsilon", boost::program_options::value<FT>(&Sample_selector::s_height_epsilon)->default_value(0.001), "Epsilon value on the height under which two samples are considered to be identical.")
+	("distance-epsilon", boost::program_options::value<FT>(&Sample_selector::s_distance_epsilon)->default_value(0.001), "Second epsilon value on the distance under which two samples are considered to be identical.");
     }
     
     bool check_options(std::string& message)const
@@ -107,9 +182,15 @@ public:
 	  message = oss.str();
 	  return false;
 	}
+      if(Sample_selector::s_distance_epsilon <= 0)
+	{
+	  oss << "Error: Epsilon value should be strictely positive but is set to " << Sample_selector::s_distance_epsilon << " !";
+	  message = oss.str();
+	  return false;
+	}
       if(Sample_selector::s_init_filename.compare("") == 0)
 	{
-	  message = "Error: init file with one sample is necessary for selecting the first sample.";
+	  message = "Error: init file with at least one sample is necessary for selecting the first sample.";
 	  return false;
 	}
       try
@@ -132,6 +213,7 @@ public:
       std::ostringstream oss;
       oss << "_init_file_" << boost::filesystem::path(Sample_selector::s_init_filename).stem().string() << "_";
       oss << "_epsh_" << Sample_selector::s_height_epsilon << "_";
+      oss << "_epsd_" << Sample_selector::s_distance_epsilon << "_";
 
       std::string prefix = oss.str();
       while(prefix.find_first_of('.') != std::string::npos)
@@ -145,13 +227,22 @@ public:
     {
       if(landscape.get_number_of_samples() == 0)
 	this->load_init_point(landscape, parameters);
-      
-      return landscape.get_last_sample();
+
+      EL_sample_type* g = new EL_sample_type(landscape.generate());
+      if(landscape.m_generated_sample != NULL)
+	delete landscape.m_generated_sample;
+      landscape.m_generated_sample = g;
+      EL_sample_rep s = landscape.get_sample_rep(landscape.find_nearest_sample(g));
+      landscape.set_selection(s);
+      return s;
     }
     
-    static bool are_identical(EL_sample_type* p, EL_sample_type* q)
+    static bool are_identical(Self& landscape, EL_sample_type* p, EL_sample_type* q)
     {
-      return CGAL::abs(q->get_height() - p->get_height()) < Sample_selector::s_height_epsilon;
+      if(CGAL::abs(q->get_height() - p->get_height()) >= Sample_selector::s_height_epsilon)
+	return false;
+
+      return landscape.get_distance(p, q) < Sample_selector::s_distance_epsilon;
     }
 
   private:
@@ -160,22 +251,29 @@ public:
     void load_init_point(Self& landscape, ExplorerParameters& parameters)const
     {
       std::ifstream in(Sample_selector::s_init_filename.c_str());
-      EL_sample_type* s = new EL_sample_type();
-      in >> *s;
+      while(!in.eof())
+	{
+	  EL_sample_type* s = new EL_sample_type();
+	  in >> *s;
+	  s->set_height();
+	  landscape.insert(parameters, s);
+	}
       in.close();
-      s->set_height();
-      landscape.insert(parameters, s);
     }
   };
 
 };
 
-template <class ELSampleType, class Quencher>
-std::string T_Landscape_explorer_TRRT<ELSampleType, Quencher>::Sample_selector::s_init_filename = "";
+template <class ELSampleType, class SampleRandomGenerator, class SearchEngine, class IsLowerSample>
+std::string T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine, IsLowerSample>::Sample_selector::s_init_filename = "";
 
-template <class ELSampleType, class Quencher>
-typename T_Landscape_explorer_TRRT<ELSampleType, Quencher>::FT
-T_Landscape_explorer_TRRT<ELSampleType, Quencher>::Sample_selector::s_height_epsilon = 0.001;
+template <class ELSampleType, class SampleRandomGenerator, class SearchEngine, class IsLowerSample>
+typename T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine, IsLowerSample>::FT
+T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine, IsLowerSample>::Sample_selector::s_height_epsilon = 0.001;
+
+template <class ELSampleType, class SampleRandomGenerator, class SearchEngine, class IsLowerSample>
+typename T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine, IsLowerSample>::FT
+T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine, IsLowerSample>::Sample_selector::s_distance_epsilon = 0.001;
 
 
 #endif

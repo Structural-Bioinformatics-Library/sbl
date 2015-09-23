@@ -3,7 +3,8 @@
 #include <CGAL/Cartesian.h>
 #include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
-#include "Landscape_explorer_basins_hopping.hpp"
+//#include "Landscape_explorer_basins_hopping.hpp"
+#include "Landscape_explorer_TRRT.hpp"
 #include "Landscape_explorer_parameters.hpp"
 #include "Landscape_explorer_distances.hpp"
 #include "Sample_quencher.hpp"
@@ -11,6 +12,9 @@
 #ifndef IS_SAMPLE_MOLECULE
 #define IS_SAMPLE_MOLECULE
 #endif
+
+#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/CADS/ANN_meta.hpp>
 
 #include <BLN/BLN_energy_evaluator.hpp>
 #include <BLN/BLN_gradient_evaluator.hpp>
@@ -28,18 +32,6 @@ typedef T_BLN_conformation<K>                                     Sample_type;
 
 typedef SBL::Models::T_Elevated_sample_with_implicit_height
 <T_BLN_energy_evaluator<FT>, Sample_type>                         EL_sample_type;
-
-typedef T_Sample_quencher<EL_sample_type,
-			  T_BLN_energy_evaluator<FT>,
-			  T_BLN_gradient_evaluator<FT> >          Quencher;
-
-typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
-					    Quencher>             Sampled_landscape_data_structure;
-
-typedef T_Landscape_explorer_parameters_default<FT>               Landscape_explorer_parameters;
-//typedef T_Landscape_explorer_parameters_with_reinit<FT>           Landscape_explorer_parameters;
-//typedef T_Landscape_explorer_parameters_with_memory<FT,
-//						    Sampled_landscape_data_structure::EL_sample_rep>  Landscape_explorer_parameters;
   
 class Sample_random_generator
 {
@@ -64,14 +56,44 @@ public:
 //typedef T_Euclidean_distance<EL_sample_type, FT>            Distance;
 typedef T_Lrmsd_distance<EL_sample_type, FT>                Distance;
 
+
+class Is_lower_sample
+{
+public:
+  inline bool operator()(EL_sample_type* p, EL_sample_type* q)const
+  {
+    return p->get_height() < q->get_height();
+  }
+};
+
+typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>     ANN_proximity_tree;
+typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_sample> Search_engine;
+
+
+// typedef T_Sample_quencher<EL_sample_type,
+// 			  T_BLN_energy_evaluator<FT>,
+// 			  T_BLN_gradient_evaluator<FT> >          Quencher;
+
+typedef T_Landscape_explorer_TRRT<EL_sample_type,
+				  Sample_random_generator,
+				  Search_engine,
+				  Is_lower_sample>                Sampled_landscape_data_structure;
+// typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
+// 					    Quencher>             Sampled_landscape_data_structure;
+
+typedef T_Landscape_explorer_parameters_default<FT>               Landscape_explorer_parameters;
+//typedef T_Landscape_explorer_parameters_with_reinit<FT>           Landscape_explorer_parameters;
+//typedef T_Landscape_explorer_parameters_with_memory<FT,
+//						    Sampled_landscape_data_structure::EL_sample_rep>  Landscape_explorer_parameters;
+
 typedef SBL::Models::T_Sample_extender_for_molecules
 <Sampled_landscape_data_structure,
  Landscape_explorer_parameters, Distance>                   Sample_extender;
 
 typedef T_Landscape_explorer_traits<Sampled_landscape_data_structure,
 				    Landscape_explorer_parameters,
-				    Sample_random_generator,
-				    Sample_extender>                  Traits;
+				    Sample_extender,
+				    Is_lower_sample>                  Traits;
 typedef T_Landscape_explorer_workflow<Traits>                         Workflow;
 
 int main(int argc, char *argv[])

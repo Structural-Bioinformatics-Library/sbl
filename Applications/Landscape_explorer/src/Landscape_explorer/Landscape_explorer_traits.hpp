@@ -4,7 +4,7 @@
 #include <stdlib.h>     /* srand, rand */
 #include <time.h> 
 
-template <class SampleLandscapeDataStructure, class LandscapeExplorerParameters, class SampleRandomGenerator, class SampleExtender>
+template <class SampleLandscapeDataStructure, class LandscapeExplorerParameters, class SampleExtender, class IsLowerSample>
 class T_Landscape_explorer_traits
 {
 public:
@@ -13,9 +13,9 @@ public:
 
   typedef LandscapeExplorerParameters                            Landscape_explorer_parameters;
   
-  typedef SampleRandomGenerator                                  Sample_random_generator;
-    
   typedef SampleExtender                                         Sample_extender;
+
+  typedef IsLowerSample                                          Is_lower_sample;
 
   typedef typename SampleLandscapeDataStructure::FT              FT;
 
@@ -24,15 +24,6 @@ public:
   typedef typename SampleLandscapeDataStructure::EL_sample_rep   EL_sample_rep;
 
   typedef typename SampleLandscapeDataStructure::Sample_selector Sample_selector;
-
-  class Is_lower_sample
-  {
-  public:
-    inline bool operator()(EL_sample_type* p, EL_sample_type* q)const
-    {
-      return p->get_height() < q->get_height();
-    }
-  };
 };
 
 

@@ -32,6 +32,15 @@ typedef SBL::Models::T_Elevated_sample_with_implicit_height
 typedef T_Sample_quencher<EL_sample_type,
 			  Get_height, Get_gradient>               Quencher;
 
+class Is_lower_sample
+{
+public:
+  inline bool operator()(EL_sample_type* p, EL_sample_type* q)const
+  {
+    return p->get_height() < q->get_height();
+  }
+};
+
 typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
 					    Quencher>             Sampled_landscape_data_structure;
 
@@ -70,8 +79,8 @@ typedef SBL::Models::T_Sample_extender_for_molecules
 
 typedef T_Landscape_explorer_traits<Sampled_landscape_data_structure,
 				    Landscape_explorer_parameters,
-				    Sample_random_generator,
-				    Sample_extender>                  Traits;
+				    Sample_extender,
+				    Is_lower_sample>                  Traits;
 typedef T_Landscape_explorer_workflow<Traits>                         Workflow;
 
 int main(int argc, char *argv[])
