@@ -981,7 +981,10 @@ namespace SBL
     {
       assert(this->is_module_vertex(u) && this->get_module(u).is_runnable());
 
-      this->get_module(u).run(verbose, out);
+      if(verbose == 2)
+	this->get_module(u).run(0, out);
+      else
+	this->get_module(u).run(verbose, out);
 
       if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && verbose > 1)
 	{
@@ -1535,7 +1538,7 @@ namespace SBL
     void
     T_Module_based_workflow<Dummy>::print_time_summary(void)
     {
-      this->log() << "Times elapsed for computations (in seconds):" << std::endl;
+      this->log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
       for(typename Workflow_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
 	  it != boost::vertices(this->m_graph).second; it++)
 	if(!this->is_logical_module_vertex(*it) && !this->is_condition_module_vertex(*it) && !this->is_start_vertex(*it) && !this->is_end_vertex(*it))
