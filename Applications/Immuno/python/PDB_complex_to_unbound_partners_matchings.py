@@ -48,20 +48,20 @@ class PDB_complex_to_unbound_partners_matcher(object):
         self._verbose = verb
         #
         if pdbxp is None:
-            self._pdb_sequence_alignment_executable_path = os.environ["SBL_BIN_DIR"] + \
-                                                           "/align_PDB_sequences.exe"
+            self._pdb_sequence_alignment_executable_path = os.path.join(os.environ["SBL_BIN_DIR"],
+                                                                        "align_PDB_sequences.exe")
         else:
             self._pdb_sequence_alignment_executable_path = pdbxp
         #
         if enxp is None:
-            self._emboss_needle_executable_path = os.environ["SBL_DIR"] + \
-                                                  "/Third_party_libraries/EMBOSS-6.6.0/emboss/needle"
+            self._emboss_needle_executable_path = os.path.join(os.environ["SBL_DIR"],
+                                                               "Third_party_libraries/EMBOSS-6.6.0/emboss/needle")
         else:
             self._emboss_needle_executable_path = enxp
         #
         if ensmp is None:
-            self._emboss_needle_scoring_matrix_path = os.environ["SBL_DIR"] + \
-                                                      "/Applications/Immuno/src/protein_sequence_alignment/data/id_matrix.txt"
+            self._emboss_needle_scoring_matrix_path = os.path.join(os.environ["SBL_DIR"],
+                                                                   "Applications/Immuno/src/protein_sequence_alignment/data/id_matrix.txt")
         else:
             self._emboss_needle_scoring_matrix_path = ensmp
 
