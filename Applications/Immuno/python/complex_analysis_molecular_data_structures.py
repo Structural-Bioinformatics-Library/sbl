@@ -39,7 +39,7 @@ class Atom_data(object):
         
     def _compute_packing(self):
         assert(self._volume is not None and self._radius is not None)
-        self._packing = self._volume / (4.0/3 * math.pi * 
+        self._packing = self._volume / (4.0 / 3 * math.pi * 
                         (self._radius + self._sas_expansion_radius) ** 3)
     
     # Identification properties
@@ -532,7 +532,7 @@ for cc in connected_components:
         # Ugly way to get the relevant sub-directories. Maybe there's
         # another, cleaner, way
         file_and_dir_names = os.listdir(self._results_directory)
-        file_and_dir_paths = [self._results_directory + "/" +  x for x in file_and_dir_names]
+        file_and_dir_paths = [os.path.join(self._results_directory, x) for x in file_and_dir_names]
         potential_dirs = filter(os.path.isdir, file_and_dir_paths)
         #
         for pdb_id in self._unbound_pdb_ids:
