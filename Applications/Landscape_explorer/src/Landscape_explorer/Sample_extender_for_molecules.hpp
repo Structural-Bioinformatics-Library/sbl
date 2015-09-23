@@ -182,7 +182,7 @@ namespace SBL
 
     private:
 
-      inline bool are_identical(EL_sample_type* p, EL_sample_type* q)const;
+      inline bool are_identical(LandscapeExplorerDataStructure& landscape, EL_sample_type* p, EL_sample_type* q)const;
 
       inline FT get_new_displace_delta(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters)const;
 
@@ -279,7 +279,7 @@ namespace SBL
 	      if(q == NULL)
 		continue;
 
-	      if(this->are_identical(landscape.get_sample(s), q))
+	      if(this->are_identical(landscape, landscape.get_sample(s), q))
 		{
 		  delete q;
 		  q = NULL;
@@ -371,9 +371,9 @@ namespace SBL
     template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
     bool
     T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
-    are_identical(EL_sample_type* p, EL_sample_type* q)const
+    are_identical(LandscapeExplorerDataStructure& landscape, EL_sample_type* p, EL_sample_type* q)const
     {
-      return LandscapeExplorerDataStructure::Sample_selector::are_identical(p, q);
+      return LandscapeExplorerDataStructure::Sample_selector::are_identical(landscape, p, q);
     }
     
     template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
@@ -462,7 +462,7 @@ namespace SBL
       else
 	{
 #ifdef LANDSCAPE_EXPLORER_WITH_GENERATED_SAMPLE
-	  direction = landscape->get_generated_sample_for_this_selection(s);
+	  direction = landscape.get_last_generated_sample();
 #else
 	  return this->get_moveset_global(landscape, parameters, s);
 #endif

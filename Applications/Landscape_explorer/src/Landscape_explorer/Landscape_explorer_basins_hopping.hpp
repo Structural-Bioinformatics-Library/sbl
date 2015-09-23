@@ -24,6 +24,8 @@ class T_Landscape_explorer_basins_hopping
 public:
 
   typedef T_Landscape_explorer_basins_hopping<ELSampleType, Quencher> Self;
+  
+  class Sample_selector;
 
   typedef ELSampleType                                                EL_sample_type;
 
@@ -73,6 +75,9 @@ public:
   template <class Parameters>
   inline void insert(Parameters& parameters, EL_sample_type* s)
   {
+    if(Sample_selector::are_identical(*this, s, this->get_sample(this->get_last_sample())))
+      return;
+    
     EL_sample_type* q = NULL;
     while(q == NULL)
       q = this->get_quenched_sample(s);
@@ -149,7 +154,7 @@ public:
       return landscape.get_last_sample();
     }
     
-    static bool are_identical(EL_sample_type* p, EL_sample_type* q)
+    static bool are_identical(Self& landscape, EL_sample_type* p, EL_sample_type* q)
     {
       return CGAL::abs(q->get_height() - p->get_height()) < Sample_selector::s_height_epsilon;
     }
