@@ -158,11 +158,11 @@ public:
   void updateBoolean_for_candidate_edges();
   void updateBooleanStar_for_candidate_edges();
   //void init_static_masses();
-  void init_graph_related_DS(std::ostream& out, unsigned verbose = true);
+  void init_graph_related_DS(std::ostream& out, unsigned verbose = 0);
   void compute_flow_unit_costs();
   void initialize_internal_machinery();
   //void run_greedy_main(bool star, int edge_selection_version);
-  void run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion_mode rec_mode, std::ostream& out = std::cout, unsigned verbose = true);
+  void run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion_mode rec_mode, std::ostream& out = std::cout, unsigned verbose = 0);
   //void _run_greedy(bool star, int edge_selection_version, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
   //void _run_greedy(Algorithm_type algo_type, Edge_selection_strategy est, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
   void _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);

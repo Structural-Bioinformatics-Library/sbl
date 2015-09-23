@@ -99,9 +99,9 @@ public:
   //void set_LP(std::list<Vertex_info>& source, std::list<Vertex_info>& demand);
   // void compute_flow_unit_costs();
   // void dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostream& out_stats, unsigned verbose);
-  void dump_LP_into_MPS_file(std::string ofname, std::ostream& out_stats = std::cout, unsigned verbose = true);
-  void solve_LP(std::string mps_fname, std::ostream& out_stats = std::cout, unsigned verbose = true);
-  void process_with_lp_solve(std::string ifname, std::ostream& out_stats = std::cout, unsigned verbose = true);
+  void dump_LP_into_MPS_file(std::string ofname, std::ostream& out_stats = std::cout, unsigned verbose = 0);
+  void solve_LP(std::string mps_fname, std::ostream& out_stats = std::cout, unsigned verbose = 0);
+  void process_with_lp_solve(std::string ifname, std::ostream& out_stats = std::cout, unsigned verbose = 0);
   
   // class serialization
   template<class Archive>
@@ -123,7 +123,7 @@ public:
 // NB: the source and demand nodes are identified by their indices
 template<class VertexInfoAccessor, class DistanceBetweenVertices>
 void T_Earth_mover_distance<VertexInfoAccessor,DistanceBetweenVertices>::
-// dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostream& out_stats = std::cout, unsigned verbose = true)
+// dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostream& out_stats = std::cout, unsigned verbose = 0)
 dump_LP_into_MPS_file(std::string ofname, std::ostream& out_stats, unsigned verbose)
 {
   Vertex_iterator   sib, sie, dib, die; // iterator on the vertices of the source and demand
