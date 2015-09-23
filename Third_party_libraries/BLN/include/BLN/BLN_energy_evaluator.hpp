@@ -35,13 +35,9 @@ private:
 
 public:
 
-  template <class BLNSample>
-  FT operator()(const BLNSample& p)
+  double operator()(double* q)
   {
-    assert(p.dimension() / 3 == NATOMS);
-
     // Chain conformation variables
-    double q[3*NATOMS]; 
     double radii[NATOMS][NATOMS];
     double dist_prev[NATOMS];
     //double x_prod[NATOMS]; 
@@ -49,11 +45,6 @@ public:
     double costor[NATOMS];// double sinbond[NATOMS];
       
     // Calculate energy
-
-
-    //fill in the array of coordinates (internal)
-    for(unsigned i = 0; i < 3*NATOMS; i++ ) 
-      q[i] = CGAL::to_double(p.cartesian(i));
     
     //get the internal coordinates
     Self::s_bln_toolbox.get_int_coords(q, dist_prev, bond_angle, tor_angle, radii, costor);
@@ -63,6 +54,19 @@ public:
     Self::s_bln_toolbox.get_energy(bond_angle, tor_angle, radii, costor, Self::s_rk_r, Self::s_rk_theta, energy);
 
     return FT(energy);
+  }
+
+  template <class BLNSample>
+  FT operator()(const BLNSample& p)
+  {
+    assert(p.dimension() / 3 == NATOMS);
+    double q[3*NATOMS]; 
+
+    //fill in the array of coordinates (internal)
+    for(unsigned i = 0; i < 3*NATOMS; i++ ) 
+      q[i] = CGAL::to_double(p.cartesian(i));
+
+    return FT(Self::operator()(q));
   }
 };
 
