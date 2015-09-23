@@ -1,8 +1,8 @@
-#ifndef _SBL_MODELS_GENERIC_QUENCHER_HPP_
-#define _SBL_MODELS_GENERIC_QUENCHER_HPP_
+#ifndef _SBL_MODELS_SAMPLE_QUENCHER_HPP_
+#define _SBL_MODELS_SAMPLE_QUENCHER_HPP_
 
-/** \file Generic_quencher.hpp
-   \brief Model of SamplerQuencher using Ipopt for quenching samples.
+/** \file Sample_quencher.hpp
+   \brief Model of SampleQuencher using Ipopt for quenching samples.
    \author A. Roth and T. Dreyfus
    \details 
    <b>Namespace</b>: None\n
@@ -32,30 +32,30 @@ namespace SBL
 
     //List of classes
     template <class HeightFunction, class GradientFunction>
-    class T_Generic_quencher_parameters_without_constraint;                                                                                 
+    class T_Sample_quencher_parameters_without_constraint;                                                                                 
     template <class HeightFunction, class GradientFunction>
-    class T_Generic_quencher_parameters_with_spherical_constraint;                                                                       
+    class T_Sample_quencher_parameters_with_spherical_constraint;                                                                       
     template <class HeightFunction, class GradientFunction>
-    class T_Generic_quencher_parameters_with_atomistic_constraint;
+    class T_Sample_quencher_parameters_with_atomistic_constraint;
 
     template <class HeightFunction, class GradientFunction>
-    class T_Generic_quencher;
+    class T_Sample_quencher;
 
     /**
-       \addPackageInternalComponent{SampleQuencher, 
+       \addPackageInternalComponent{Landscape_explorer, 
 
-       \class T_Generic_quencher_parameters_without_constraint
+       \class T_Sample_quencher_parameters_without_constraint
 
        \brief Parameters for the Polynomials quencher without constraint
        }
     */                                                     
     template <class HeightFunction, class GradientFunction>
-    class T_Generic_quencher_parameters_without_constraint : public Ipopt::TNLP
+    class T_Sample_quencher_parameters_without_constraint : public Ipopt::TNLP
     {
 
     public:
       
-      typedef T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction> Self;
+      typedef T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction> Self;
 
       typedef Ipopt::TNLP                                                                          Base;
 
@@ -70,7 +70,7 @@ namespace SBL
     public:
 
       /** constructor initializing the init point */
-      inline T_Generic_quencher_parameters_without_constraint(EL_sample_type* init_sample);
+      inline T_Sample_quencher_parameters_without_constraint(EL_sample_type* init_sample);
 
       inline EL_sample_type* get_quenched_sample(void);
 
@@ -135,17 +135,17 @@ namespace SBL
        *  
        */
       //@{
-      //  Generic_quencher_parameters_without_constraint(void);
-      T_Generic_quencher_parameters_without_constraint(const Self&);
+      //  Sample_quencher_parameters_without_constraint(void);
+      T_Sample_quencher_parameters_without_constraint(const Self&);
       Self& operator=(const Self&);
       //@}
 
 
-    };//end class T_Generic_quencher_parameters_without_constraint
+    };//end class T_Sample_quencher_parameters_without_constraint
 
 
     /**
-       \addPackageComponent{SampleQuencher, Generic_quencher,
+       \addPackageComponent{Landscape_explorer, Sample_quencher,
 
        Functor for the Polynomials quencher without constraint,
    
@@ -154,7 +154,7 @@ namespace SBL
     */
 
     template <class HeightFunction, class GradientFunction>
-    class T_Generic_quencher
+    class T_Sample_quencher
     {
 
     public:
@@ -174,14 +174,14 @@ namespace SBL
       inline std::pair<bool, EL_sample_type*> operator()(EL_sample_type* s)const;
 
 
-    };//end class T_Generic_quencher
+    };//end class T_Sample_quencher
 
 
     //Implementation
 
     template <class HeightFunction, class GradientFunction>
-    T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
-    T_Generic_quencher_parameters_without_constraint(EL_sample_type* init_sample)
+    T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
+    T_Sample_quencher_parameters_without_constraint(EL_sample_type* init_sample)
       : Base(),
 	m_init_sample(init_sample),
 	m_quenched_sample(NULL)
@@ -189,8 +189,8 @@ namespace SBL
     }
 
     template <class HeightFunction, class GradientFunction>
-    typename T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::EL_sample_type*    
-    T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
+    typename T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::EL_sample_type*    
+    T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
     get_quenched_sample(void)
     {
       return this->m_quenched_sample;
@@ -198,11 +198,11 @@ namespace SBL
 
     template <class HeightFunction, class GradientFunction>
     bool 
-    T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
+    T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
     get_nlp_info(Ipopt::Index& n, Ipopt::Index& m, Ipopt::Index& nnz_jac_g,
 		 Ipopt::Index& nnz_h_lag, IndexStyleEnum& index_style)
     {
-      // The problem described in Generic_quencher.hpp has 3*m variables corresponding to the internal coordinates of a Polynomials protein model
+      // The problem described in Sample_quencher.hpp has 3*m variables corresponding to the internal coordinates of a Polynomials protein model
       n = this->m_init_sample->dimension();
 
       // m equality constraint,
@@ -222,7 +222,7 @@ namespace SBL
 
     template <class HeightFunction, class GradientFunction>
     bool 
-    T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
+    T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
     get_bounds_info(Ipopt::Index n, Ipopt::Number* x_l, Ipopt::Number* x_u,
 		    Ipopt::Index m, Ipopt::Number* g_l, Ipopt::Number* g_u)
     {
@@ -237,7 +237,7 @@ namespace SBL
     
     template <class HeightFunction, class GradientFunction>
     bool 
-    T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
+    T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
     get_starting_point(Ipopt::Index n, bool init_x, Ipopt::Number* x,
 		       bool init_z, Ipopt::Number* z_L, Ipopt::Number* z_U,
 		       Ipopt::Index m, bool init_lambda,
@@ -259,7 +259,7 @@ namespace SBL
   
     template <class HeightFunction, class GradientFunction>
     bool
-    T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
+    T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
     eval_f(Ipopt::Index n, const Ipopt::Number* x, bool new_x, Ipopt::Number& obj_value)
     {
       //attention x represents a vector internal coordinates that will be processed in bln toolbox in order to get the energy
@@ -269,7 +269,7 @@ namespace SBL
 
     template <class HeightFunction, class GradientFunction>
     bool
-    T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
+    T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
     eval_grad_f(Ipopt::Index n, const Ipopt::Number* x, bool new_x, Ipopt::Number* grad_f)
     {
       // return the gradient of the objective function grad_{x} f(x)
@@ -279,7 +279,7 @@ namespace SBL
 
     template <class HeightFunction, class GradientFunction>
     bool 
-    T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
+    T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
     eval_g(Ipopt::Index n, const Ipopt::Number* x, bool new_x, Ipopt::Index m, Ipopt::Number* g)
     {
       return true;
@@ -287,7 +287,7 @@ namespace SBL
     
     template <class HeightFunction, class GradientFunction>
     bool 
-    T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
+    T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
     eval_jac_g(Ipopt::Index n, const Ipopt::Number* x, bool new_x,
 	       Ipopt::Index m, Ipopt::Index nele_jac, Ipopt::Index* iRow, Ipopt::Index *jCol,
 	       Ipopt::Number* values)
@@ -297,7 +297,7 @@ namespace SBL
     
     template <class HeightFunction, class GradientFunction>
     void 
-    T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
+    T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction>::
     finalize_solution(Ipopt::SolverReturn status,
 		      Ipopt::Index n, const Ipopt::Number* x, const Ipopt::Number* z_L, const Ipopt::Number* z_U,
 		      Ipopt::Index m, const Ipopt::Number* g, const Ipopt::Number* lambda,
@@ -319,14 +319,14 @@ namespace SBL
       }
 
     template <class HeightFunction, class GradientFunction>
-    std::pair<bool, typename T_Generic_quencher<HeightFunction, GradientFunction>::EL_sample_type*>
-    T_Generic_quencher<HeightFunction, GradientFunction>::operator()(EL_sample_type* s, Constraint_type ct)const
+    std::pair<bool, typename T_Sample_quencher<HeightFunction, GradientFunction>::EL_sample_type*>
+    T_Sample_quencher<HeightFunction, GradientFunction>::operator()(EL_sample_type* s, Constraint_type ct)const
     {
       switch(ct)
 	{
-	case UNCONSTRAINED : return Self::template operator()<T_Generic_quencher_parameters_without_constraint<HeightFunction, GradientFunction> >(s); break;
-	case ATOMISTIC     : return Self::template operator()<T_Generic_quencher_parameters_with_atomistic_constraint<HeightFunction, GradientFunction> >(s); break;
-        case SPHERICAL     : return Self::template operator()<T_Generic_quencher_parameters_with_spherical_constraint<HeightFunction, GradientFunction> >(s); break;
+	case UNCONSTRAINED : return Self::template operator()<T_Sample_quencher_parameters_without_constraint<HeightFunction, GradientFunction> >(s); break;
+	case ATOMISTIC     : return Self::template operator()<T_Sample_quencher_parameters_with_atomistic_constraint<HeightFunction, GradientFunction> >(s); break;
+        case SPHERICAL     : return Self::template operator()<T_Sample_quencher_parameters_with_spherical_constraint<HeightFunction, GradientFunction> >(s); break;
 	default : assert(false);
 	}
 
@@ -335,8 +335,8 @@ namespace SBL
     
     template <class HeightFunction, class GradientFunction>
     template <class QuencherParameters>
-    std::pair<bool, typename T_Generic_quencher<HeightFunction, GradientFunction>::EL_sample_type*> 
-    T_Generic_quencher<HeightFunction, GradientFunction>::operator()(EL_sample_type* s)const
+    std::pair<bool, typename T_Sample_quencher<HeightFunction, GradientFunction>::EL_sample_type*> 
+    T_Sample_quencher<HeightFunction, GradientFunction>::operator()(EL_sample_type* s)const
     {
       // Create a new instance of your nlp
       //  (use a SmartPtr, not raw)
