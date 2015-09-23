@@ -216,6 +216,7 @@ initialize(void)
   ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_landscape_explorer_parameters() = this->m_parameters;
   ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_sampled_landscape() = &this->m_landscape;
   
+  ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_landscape_explorer_parameters() = this->m_parameters;
   ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_sampled_landscape() = &this->m_landscape;
 }
 

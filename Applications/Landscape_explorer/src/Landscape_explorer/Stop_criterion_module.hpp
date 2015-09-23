@@ -128,6 +128,8 @@ namespace SBL
       typedef SBL::Modules::Module_base                                Base;
       
       typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
+      
+      typedef typename ModuleTraits::Landscape_explorer_parameters     Landscape_explorer_parameters;
 
       typedef typename Sampled_landscape_data_structure::EL_sample_rep EL_sample_rep;
       
@@ -162,10 +164,16 @@ namespace SBL
       
       Sampled_landscape_data_structure* m_landscape;
 
+      Landscape_explorer_parameters*    m_parameters;
+
       //Output
 
       bool                        m_has_to_stop;
 
+      //Internal
+      
+      bool                        m_is_first_print;
+      
     public:
 
       inline T_Stop_criterion_module(void);
@@ -180,6 +188,8 @@ namespace SBL
     public:
 
       inline Sampled_landscape_data_structure*& get_sampled_landscape(void);
+
+      inline Landscape_explorer_parameters*& get_landscape_explorer_parameters(void);
 
       inline bool has_to_stop(void)const;
 
@@ -264,7 +274,9 @@ namespace SBL
 	  m_check_points(),
 	  m_nb_visited_check_points(0),
 	  m_landscape(NULL),
-	  m_has_to_stop(false)
+	  m_parameters(NULL),
+	  m_has_to_stop(false),
+	  m_is_first_print(true)
       {
       }
 
@@ -274,7 +286,9 @@ namespace SBL
 	m_check_points(),
 	m_nb_visited_check_points(0),
 	m_landscape(other.m_landscape),
-	m_has_to_stop(false)
+	m_parameters(other.m_parameters),
+	m_has_to_stop(false),
+	m_is_first_print(true)
     {
     }
 
@@ -284,6 +298,13 @@ namespace SBL
     get_sampled_landscape(void)
     {
       return this->m_landscape;
+    }
+    template <class ModuleTraits>
+    typename T_Stop_criterion_module<ModuleTraits>::Landscape_explorer_parameters*&
+    T_Stop_criterion_module<ModuleTraits>::
+    get_landscape_explorer_parameters(void)
+    {
+      return this->m_parameters;
     }
     template <class ModuleTraits>
     bool
@@ -307,6 +328,45 @@ namespace SBL
 #endif
         case STOP_CRITERION_CONNECTED : this->m_has_to_stop = this->is_stoping_by_connected(); break;
 	default: assert(false);
+	}
+      
+      if(verbose == 1)
+	{
+	  std::ostringstream oss;
+	  switch(Self::s_stop_mode)
+	    {
+	    case STOP_CRITERION_NUMBER_OF_SAMPLES : oss << (Self::s_nb_samples - this->m_landscape->get_number_of_samples()) << " remaining samples"; break;
+	    case STOP_CRITERION_CHECK_POINTS : oss << (this->m_check_points.size()) << " remaining check points"; break;
+#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
+	    case STOP_CRITERION_CHECK_POINTS_QUENCHED :  oss << (this->m_check_points.size()) << " remaining check points"; break;  
+#endif
+	    case STOP_CRITERION_CONNECTED : oss << (this->m_landscape->get_number_of_connected_components()) << " connected components"; break;
+	    default: assert(false);
+	    }
+	  if(out == std::cout)
+	    {
+	      if(this->m_is_first_print)
+		{
+		  out << "#samples | last energy | temperature | displace delta | stop criterion :" << std::endl;
+		  this->m_is_first_print = false;
+		}
+	      out << "\33[2K\r#" << this->m_landscape->get_number_of_samples();
+	      out << " | E: " << this->m_landscape->get_sample(this->m_landscape->get_last_sample())->get_height();
+	      out << " | T: " << this->m_parameters->get_temperature(this->m_landscape)
+		  << " | D: " << this->m_parameters->get_displace_delta(this->m_landscape)
+		  << " | " << oss.str()
+		  << std::flush;
+	    }
+	  else
+	    {
+	      out << "#samples: " << this->m_landscape->get_number_of_samples();
+	      if(this->m_landscape->get_number_of_samples() > 0)
+		out << ", last energy: " << this->m_landscape->get_sample(this->m_landscape->get_last_sample())->get_height();
+	      out << ", temperature: " << this->m_parameters->get_temperature(this->m_landscape)
+		  << ", displace delta: " << this->m_parameters->get_displace_delta(this->m_landscape)
+		  << ", " << oss.str()
+		  << std::endl;
+	    }
 	}
 
     }
