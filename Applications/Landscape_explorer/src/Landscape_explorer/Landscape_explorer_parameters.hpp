@@ -39,8 +39,8 @@ public:
       boost::program_options::options_description options("Landscape Explorer Parameters (Default)");
 
       options.add_options()
-	("temperature", boost::program_options::value<FT>(&Self::s_temperature_init)->default_value(0), "Initial temperature to start with.")
-	("displace-delta", boost::program_options::value<FT>(&Self::s_displace_delta_init)->default_value(1), "Radius of the sphere from which a sample is extended.");
+	("temperature", boost::program_options::value<FT>(&Self::s_temperature_init)->default_value(2), "Initial temperature to start with.")
+	("displace-delta", boost::program_options::value<FT>(&Self::s_displace_delta_init)->default_value(0.2), "Radius of the sphere from which a sample is extended.");
 
       return options;
   }
@@ -123,10 +123,10 @@ public:
 //Implementation
 
 template <class FT>
-FT T_Landscape_explorer_parameters_default<FT>::s_temperature_init = 0;
+FT T_Landscape_explorer_parameters_default<FT>::s_temperature_init = 2;
 
 template <class FT>
-FT T_Landscape_explorer_parameters_default<FT>::s_displace_delta_init = 1;
+FT T_Landscape_explorer_parameters_default<FT>::s_displace_delta_init = 0.2;
 
 
 
@@ -160,8 +160,8 @@ public:
       boost::program_options::options_description options("Landscape Explorer Parameters (With Default Reinit)");
 
       options.add_options()
-	("temperature", boost::program_options::value<FT>(&Self::s_temperature_init)->default_value(0), "Initial temperature to start with.")
-	("displace-delta", boost::program_options::value<FT>(&Self::s_displace_delta_init)->default_value(1), "Radius of the sphere from which a sample is extended.")
+	("temperature", boost::program_options::value<FT>(&Self::s_temperature_init)->default_value(2), "Initial temperature to start with.")
+	("displace-delta", boost::program_options::value<FT>(&Self::s_displace_delta_init)->default_value(0.2), "Radius of the sphere from which a sample is extended.")
 	("reinit-number", boost::program_options::value<unsigned>(&Self::s_reinit_number)->default_value(0), "Reinitialize all the parameters to their initial value each N samples (0 means never).");
 
       return options;
@@ -252,10 +252,10 @@ public:
 //Implementation
 
 template <class FT>
-FT T_Landscape_explorer_parameters_with_reinit<FT>::s_temperature_init = 0;
+FT T_Landscape_explorer_parameters_with_reinit<FT>::s_temperature_init = 2;
 
 template <class FT>
-FT T_Landscape_explorer_parameters_with_reinit<FT>::s_displace_delta_init = 1;
+FT T_Landscape_explorer_parameters_with_reinit<FT>::s_displace_delta_init = 0.2;
 
 template <class FT>
 unsigned T_Landscape_explorer_parameters_with_reinit<FT>::s_reinit_number = 0;
@@ -296,7 +296,7 @@ public:
       boost::program_options::options_description options("Landscape Explorer Parameters (With Memory)");
 
       options.add_options()
-	("temperature", boost::program_options::value<FT>(&Self::s_temperature_init)->default_value(0), "Initial temperature to start with.")
+	("temperature", boost::program_options::value<FT>(&Self::s_temperature_init)->default_value(2), "Initial temperature to start with.")
 	("displace-delta", boost::program_options::value<FT>(&Self::s_displace_delta_init)->default_value(0.2), "Radius of the sphere from which a sample is extended.");
 
       return options;
@@ -384,7 +384,7 @@ public:
 //Implementation
 
 template <class FT, class ELSampleRep>
-FT T_Landscape_explorer_parameters_with_memory<FT, ELSampleRep>::s_temperature_init = 0;
+FT T_Landscape_explorer_parameters_with_memory<FT, ELSampleRep>::s_temperature_init = 2;
 
 template <class FT, class ELSampleRep>
 FT T_Landscape_explorer_parameters_with_memory<FT, ELSampleRep>::s_displace_delta_init = 0.2;
