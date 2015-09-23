@@ -172,7 +172,7 @@ namespace SBL
 	  return prefix;
 	}
 
-	inline bool load(bool verbose, std::ostream& out)
+	inline bool load(unsigned verbose, std::ostream& out)
 	{
 	  if(verbose)
 	    {

@@ -167,7 +167,7 @@ namespace SBL
       inline Molecular_geometric_model_ensemble& get_geometric_model_ensemble(void);
 
       //! Once the command line options were parsed, build the containers of points from the input files.
-      inline bool load(bool verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
 
       //! Print high level statistics on the loaded points.
       inline void statistics(std::ostream& out)const;
@@ -305,7 +305,7 @@ namespace SBL
     template <class PointD>
     bool
     T_Points_d_file_loader<PointD>::
-    load(bool verbose, std::ostream& out)
+    load(unsigned verbose, std::ostream& out)
     {
       this->m_points.clear();
       for(unsigned i = 0; i < Self::s_file_names.size(); i++)

@@ -174,7 +174,7 @@ namespace SBL
       inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::IO::Loader_base::load
-      inline bool load(bool verbose, std::ostream& out);
+      inline bool load(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::IO::Loader_base::check_options
       inline bool check_options(std::string& message)const;
@@ -282,7 +282,7 @@ namespace SBL
     template <class Sphere3, class Point3>
     bool
     T_Spheres_3_file_loader<Sphere3, Point3>::
-    load(bool verbose, std::ostream& out)
+    load(unsigned verbose, std::ostream& out)
     {
       this->m_spheres.clear();
       for(unsigned i = 0; i < Self::s_file_names.size(); i++)

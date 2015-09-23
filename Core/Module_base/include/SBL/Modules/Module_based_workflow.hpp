@@ -365,7 +365,7 @@ namespace SBL
 
       inline std::string get_name(void)const;
 
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       inline bool is_runnable(void)const;
 
@@ -572,22 +572,22 @@ namespace SBL
 
     private:
 
-      inline void run_loader(IO::Loader_base& loader, bool verbose, std::ostream& out);
+      inline void run_loader(IO::Loader_base& loader, unsigned verbose, std::ostream& out);
 
-      inline void run_module(Vertex u, bool verbose, std::ostream& out);
+      inline void run_module(Vertex u, unsigned verbose, std::ostream& out);
 
-      inline void run_vertex(Vertex u, bool verbose, std::ostream& out);
+      inline void run_vertex(Vertex u, unsigned verbose, std::ostream& out);
 
       inline void update_stack(Edge e, std::deque<Vertex>& vertices);
 
-      inline void finalize_run(bool verbose, std::ostream& out);
+      inline void finalize_run(unsigned verbose, std::ostream& out);
 
       //! Checks that the workflow is connected from start to end vertex
       inline bool is_connected_workflow(unsigned& n)const;
 
     public:
 
-      inline bool is_valid_workflow(bool verbose, std::ostream& out)const;
+      inline bool is_valid_workflow(unsigned verbose, std::ostream& out)const;
 
       //! Parses the command line options and store the values of the options: the check_options method is called for all loaders and all modules.
       inline void parse_command_line(int argc, char *argv[]);
@@ -956,9 +956,9 @@ namespace SBL
     }
 
     template <class Dummy>
-    void T_Module_based_workflow<Dummy>::run_loader(IO::Loader_base& loader, bool verbose, std::ostream& out)
+    void T_Module_based_workflow<Dummy>::run_loader(IO::Loader_base& loader, unsigned verbose, std::ostream& out)
     {
-      if(verbose)
+      if(verbose > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[32;4m";
@@ -968,7 +968,7 @@ namespace SBL
 	  out << ":"  << std::endl;
 	}
       loader.load(verbose, out);
-      if(verbose)
+      if(verbose > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m";
@@ -977,13 +977,13 @@ namespace SBL
     }
 
     template <class Dummy>
-    void T_Module_based_workflow<Dummy>::run_module(Vertex u, bool verbose, std::ostream& out)
+    void T_Module_based_workflow<Dummy>::run_module(Vertex u, unsigned verbose, std::ostream& out)
     {
       assert(this->is_module_vertex(u) && this->get_module(u).is_runnable());
 
       this->get_module(u).run(verbose, out);
 
-      if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && verbose)
+      if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && verbose > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[32;4m";
@@ -1000,7 +1000,7 @@ namespace SBL
       if(!this->m_report_at_end)
 	if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && this->is_to_be_reported(u))
 	  {
-	    if(verbose)
+	    if(verbose > 1)
 	      {
 		if(this->m_is_colored_log)
 		  out << "\x1b[34m";
@@ -1014,7 +1014,7 @@ namespace SBL
     }
 
     template <class Dummy>
-    void T_Module_based_workflow<Dummy>::run_vertex(Vertex u, bool verbose, std::ostream& out)
+    void T_Module_based_workflow<Dummy>::run_vertex(Vertex u, unsigned verbose, std::ostream& out)
     {
       //run the module in the vertex, dump statistics, and report if necessary
       this->step_begin(u);
@@ -1054,9 +1054,9 @@ namespace SBL
     }
 
     template <class Dummy>
-    void T_Module_based_workflow<Dummy>::finalize_run(bool verbose, std::ostream& out)
+    void T_Module_based_workflow<Dummy>::finalize_run(unsigned verbose, std::ostream& out)
     {
-      if(verbose)
+      if(verbose > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[31;1m";
@@ -1069,7 +1069,7 @@ namespace SBL
 	{
 	  for(typename std::set<Vertex>::const_iterator it = this->m_reports.begin(); it != this->m_reports.end(); it++)
 	    {
-	      if(verbose)
+	      if(verbose > 1)
 		{
 		  if(this->m_is_colored_log)
 		    out << "\x1b[34m";
@@ -1084,7 +1084,7 @@ namespace SBL
     }
     
     template <class Dummy>
-    void T_Module_based_workflow<Dummy>::run(bool verbose, std::ostream& out)
+    void T_Module_based_workflow<Dummy>::run(unsigned verbose, std::ostream& out)
     {
       //Init the stack
       std::deque<Vertex> vertices;
@@ -1133,7 +1133,7 @@ namespace SBL
     void  
     T_Module_based_workflow<Dummy>::statistics(std::ostream& out)
     {   
-      if(this->verbose())
+      if(this->verbose() > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[32;4m";
@@ -1141,7 +1141,11 @@ namespace SBL
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m\x1b[32m";
 	  out << ":"  << std::endl;
-	  this->print_time_summary();
+	}
+      if(this->verbose())
+	this->print_time_summary();
+      if(this->verbose() > 1)
+	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m";
 	  out << std::endl;
@@ -1338,8 +1342,8 @@ namespace SBL
 	 boost::program_options::value<bool>(&this->m_is_log)->implicit_value(true)->default_value(false), 
 	 "Put the log in a file.")
 	("verbose,v", 
-	 boost::program_options::value<unsigned>(&this->m_verbose)->implicit_value(1)->default_value(0), 
-	 "Dumps high level statistics.")
+	 boost::program_options::value<unsigned>(&this->m_verbose)->implicit_value(3)->default_value(0), 
+	 "Dumps high level statistics:\n   -- 0 : nothing\n   -- 1 : run\n   -- 2 : statistics\n   -- 3 : all.")
 	("colored-log,c", 
 	 boost::program_options::value<bool>(&this->m_is_colored_log)->implicit_value(1)->default_value(0), 
 	 "Color the log (red for module and loader names, green for statistics, blue for report).")
@@ -1458,7 +1462,7 @@ namespace SBL
     void 
     T_Module_based_workflow<Dummy>::step_begin(Vertex u)
     {
-      if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
+      if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && this->verbose() > 1 && !this->is_start_vertex(u) && !this->is_end_vertex(u))
 	{
 	  if(this->m_is_colored_log)
 	    this->log() << "\x1b[31;1m";
@@ -1855,7 +1859,7 @@ namespace SBL
     template <class Dummy>    
     bool
     T_Module_based_workflow<Dummy>::
-    is_valid_workflow(bool verbose, std::ostream& out)const
+    is_valid_workflow(unsigned verbose, std::ostream& out)const
     {
       unsigned n;
       if(!this->is_connected_workflow(n))
@@ -1964,7 +1968,7 @@ namespace SBL
       //First, load the data
       for(unsigned i = 0; i < this->get_number_of_loaders(); i++)
 	{
-	  if(this->verbose())
+	  if(this->verbose() > 1)
 	    {
 	      if(this->m_is_colored_log)
 		this->log() << "\x1b[31;1m";

@@ -112,7 +112,7 @@ public:
 
   }
 
-  inline void set_log(bool verbose, std::ostream& log)
+  inline void set_log(unsigned verbose, std::ostream& log)
   {
     m_verbose = verbose;
     m_log = &log;

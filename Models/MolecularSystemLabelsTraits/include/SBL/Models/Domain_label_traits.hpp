@@ -522,7 +522,7 @@ namespace SBL
 	  return prefix_oss.str();
 	}
 
-	inline bool load(bool verbose, std::ostream& out)
+	inline bool load(unsigned verbose, std::ostream& out)
 	{
 	  this->load_labels_from_file(Primitive_label_classifier::s_labels_file_name);
 	  if(verbose)

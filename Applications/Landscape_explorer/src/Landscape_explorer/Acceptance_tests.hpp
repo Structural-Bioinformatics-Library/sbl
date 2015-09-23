@@ -37,7 +37,7 @@ std::ostream* m_log;
 
 public:
 
-inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+inline void set_log(unsigned verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
 template <class ELSample> inline bool operator()(const ELSample& p, const ELSample& q){return true;}
 
@@ -155,7 +155,7 @@ public:
     return false;
   }
 
-  inline void set_log(bool verbose, std::ostream& log)
+  inline void set_log(unsigned verbose, std::ostream& log)
   {
     this->m_test_1.set_log(verbose, log);  
     this->m_test_2.set_log(verbose, log);
@@ -374,7 +374,7 @@ public:
     return true;
   }
 
-  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
   
 
   inline std::string get_name(void)const
@@ -557,7 +557,7 @@ public:
     return true;
   }
 
-  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline std::string get_name(void)const
   {
@@ -756,7 +756,7 @@ public:
     return true;
   }
 
-  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline std::string get_name(void)const
   {
@@ -877,7 +877,7 @@ public:
     delete dice;
   }
 
-  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
 
   inline void set_options(boost::program_options::options_description& options)const

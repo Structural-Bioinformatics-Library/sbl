@@ -100,7 +100,7 @@ namespace SBL
     public:
 
       //! Loads the data.
-      virtual bool load(bool verbose, std::ostream& out) = 0;
+      virtual bool load(unsigned verbose, std::ostream& out) = 0;
 
       //! Checks that the input options' values are coherent.
       virtual bool check_options(std::string& message)const = 0;

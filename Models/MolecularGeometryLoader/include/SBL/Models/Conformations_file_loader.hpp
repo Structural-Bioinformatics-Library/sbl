@@ -270,7 +270,7 @@ namespace SBL
     
     public:
 
-      inline bool load(bool verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
 
       inline std::string get_output_prefix(void)const;
 
@@ -776,7 +776,7 @@ namespace SBL
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     bool
     T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    load(bool verbose, std::ostream& out)
+    load(unsigned verbose, std::ostream& out)
     {
       std::string message;
       if(!this->check_options(message))

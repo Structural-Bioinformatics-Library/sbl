@@ -79,7 +79,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
@@ -160,7 +160,7 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       std::list<Matrix> matrices;
       this->compute_registered_matrices(this->m_conformations->begin(), this->m_conformations->end(), std::back_inserter(matrices));

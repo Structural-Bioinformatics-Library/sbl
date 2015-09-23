@@ -126,7 +126,7 @@ namespace SBL
       inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
@@ -157,9 +157,9 @@ namespace SBL
       //! @{    
     
     private:
-      inline void load_landmarks(bool verbose, std::ostream& out);
+      inline void load_landmarks(unsigned verbose, std::ostream& out);
 
-      inline void build_edge_weights(bool verbose, std::ostream& out);
+      inline void build_edge_weights(unsigned verbose, std::ostream& out);
 
       //! @}
 
@@ -268,7 +268,7 @@ namespace SBL
     template<class ModuleTraits>
     void
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       this->m_paths.clear();
       if(this->m_is_landmark != NULL)
@@ -391,7 +391,7 @@ namespace SBL
     template<class ModuleTraits>
     void
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
-    load_landmarks(bool verbose, std::ostream& out)
+    load_landmarks(unsigned verbose, std::ostream& out)
     {
       if(verbose)
 	out << "Loading the landmark's indices..." << std::endl;
@@ -407,7 +407,7 @@ namespace SBL
     template<class ModuleTraits>
     void
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
-    build_edge_weights(bool verbose, std::ostream& out)
+    build_edge_weights(unsigned verbose, std::ostream& out)
     {
       if(verbose)
 	{

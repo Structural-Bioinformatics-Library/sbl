@@ -74,7 +74,7 @@ namespace SBL
       inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
@@ -113,7 +113,7 @@ namespace SBL
       template <class InputIterator1, class InputIterator2, class OutputIterator>
       inline OutputIterator collect_common_conformations(InputIterator1 begin1, InputIterator1 end1,
 							 InputIterator2 begin2, InputIterator2 end2,
-							 OutputIterator out, bool verbose, std::ostream& log);
+							 OutputIterator out, unsigned verbose, std::ostream& log);
 
       //! @}
 
@@ -172,7 +172,7 @@ namespace SBL
     template<class ModuleTraits>
     void
     T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       assert(this->m_source != NULL && this->m_target != NULL);
       this->m_matches.clear();
@@ -255,7 +255,7 @@ namespace SBL
     T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::
     collect_common_conformations(InputIterator1 begin1, InputIterator1 end1,
 				 InputIterator2 begin2, InputIterator2 end2,
-				 OutputIterator out, bool verbose, std::ostream& log)
+				 OutputIterator out, unsigned verbose, std::ostream& log)
     {
       typename ModuleTraits::Distance lrmsd;
       std::vector<std::vector<double> > lrmsd_map;

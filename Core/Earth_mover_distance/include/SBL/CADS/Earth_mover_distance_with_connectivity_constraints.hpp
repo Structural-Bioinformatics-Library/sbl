@@ -158,11 +158,11 @@ public:
   void updateBoolean_for_candidate_edges();
   void updateBooleanStar_for_candidate_edges();
   //void init_static_masses();
-  void init_graph_related_DS(std::ostream& out, bool verbose = true);
+  void init_graph_related_DS(std::ostream& out, unsigned verbose = true);
   void compute_flow_unit_costs();
   void initialize_internal_machinery();
   //void run_greedy_main(bool star, int edge_selection_version);
-  void run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion_mode rec_mode, std::ostream& out = std::cout, bool verbose = true);
+  void run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion_mode rec_mode, std::ostream& out = std::cout, unsigned verbose = true);
   //void _run_greedy(bool star, int edge_selection_version, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
   //void _run_greedy(Algorithm_type algo_type, Edge_selection_strategy est, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
   void _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
@@ -431,7 +431,7 @@ void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenV
 
 template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
 void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
-run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion_mode rec_mode, std::ostream& out, bool verbose)
+run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion_mode rec_mode, std::ostream& out, unsigned verbose)
 {
   this->algorithm_type = algo_type;
   this->edge_selection_strategy = est;
@@ -595,7 +595,7 @@ void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenV
 */
 
 template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::init_graph_related_DS(std::ostream& out, bool verbose)
+void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::init_graph_related_DS(std::ostream& out, unsigned verbose)
 {
   // compute total production and demand
   this->info_source.init(&g_source);

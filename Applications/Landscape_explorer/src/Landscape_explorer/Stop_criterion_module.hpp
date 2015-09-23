@@ -190,7 +190,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose = true, std::ostream& out = std::cout);
+      inline void run(unsigned verbose = true, std::ostream& out = std::cout);
 
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
@@ -296,7 +296,7 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Stop_criterion_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       switch(Self::s_stop_mode)
 	{

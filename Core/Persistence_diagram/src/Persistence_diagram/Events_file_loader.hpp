@@ -183,7 +183,7 @@ namespace SBL
       inline Weighted_edge_vector& get_union_events(void);
 
       //! Once the command line options were parsed, build the containers of events from the input files.
-      inline bool load(bool verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
 
       //! Print high level statistics on the loaded events.
       inline void statistics(std::ostream& out)const;
@@ -337,7 +337,7 @@ namespace SBL
     template <class IndexType, class FT>
     bool
     T_Events_file_loader<IndexType, FT>::
-    load(bool verbose, std::ostream& out)
+    load(unsigned verbose, std::ostream& out)
     {
       this->m_union_events.clear();
       this->m_new_events.clear();

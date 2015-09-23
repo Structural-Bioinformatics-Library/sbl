@@ -128,7 +128,7 @@ namespace SBL
       inline std::string get_name(void)const;
       
       //! run the model following the input options.
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! @}
       //! \name Access
@@ -181,7 +181,7 @@ namespace SBL
 
     template <class ModuleTraits>
     void T_Enriched_nearest_neighbors_graph_builder_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       Base::run(verbose, out);
       

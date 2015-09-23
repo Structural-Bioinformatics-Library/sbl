@@ -59,7 +59,7 @@ public:
   }
 
   // Third, re-implement the required functions, which are virtual in the base class
-  void run(bool verbose, std::ostream& out)
+  void run(unsigned verbose, std::ostream& out)
   {
     if(m_number < 0)
       m_number =  T_Factorial_module<Dummy>::s_number;

@@ -127,7 +127,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose = true, std::ostream& out = std::cout);
+      inline void run(unsigned verbose = 0, std::ostream& out = std::cout);
 
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
@@ -213,7 +213,7 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Sample_selector_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       this->m_selected_sample = this->m_sample_selector(*this->m_landscape, *this->m_parameters);
       this->m_parameters->update_after_selection(*this->m_landscape, this->m_selected_sample);

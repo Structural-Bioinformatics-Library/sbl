@@ -193,7 +193,7 @@ namespace SBL
       inline std::string get_name(void)const;
 
       //! Once the command line options were parsed, build the containers of spheres from the input files.
-      inline bool load(bool verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
 
       //! Print high level statistics on the loaded spheres.
       inline void statistics(std::ostream& out);
@@ -352,7 +352,7 @@ namespace SBL
     template <class InputArchive, class SerializedData>
     bool
     T_Archive_file_loader<InputArchive, SerializedData>::
-    load(bool verbose, std::ostream& out)
+    load(unsigned verbose, std::ostream& out)
     {
       for(unsigned i = 0; i < this->m_data.size(); i++)
 	delete this->m_data[i];

@@ -348,7 +348,7 @@ public:
 public:
 
   //! \copydoc SBL::Modules::Module_base::run
-  inline void run(bool verbose, std::ostream& out);
+  inline void run(unsigned verbose, std::ostream& out);
 
   //! \copydoc SBL::Modules::Module_base::is_runnable
   inline bool is_runnable(void)const;
@@ -647,7 +647,7 @@ get_interfaces_graph(void)
 template <class ModuleTraits>
 void
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
-run(bool verbose, std::ostream& out)
+run(unsigned verbose, std::ostream& out)
 {
   this->m_graph.clear();
   this->run(this->m_particles->begin(), this->m_particles->end(), this->m_graph, Self::s_threshold);

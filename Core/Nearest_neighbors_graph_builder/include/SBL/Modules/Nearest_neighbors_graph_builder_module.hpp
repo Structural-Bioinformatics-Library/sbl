@@ -202,7 +202,7 @@ namespace SBL
       inline bool is_runnable(void)const;
 
       //! run the model following the input options.
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       inline void reset(void);
 
@@ -241,10 +241,10 @@ namespace SBL
       inline void load_nng(void);
 
       template <class InputIterator>
-      inline void build_nn_query(InputIterator begin, InputIterator end, bool verbose, std::ostream& out);
+      inline void build_nn_query(InputIterator begin, InputIterator end, unsigned verbose, std::ostream& out);
 
       template <class InputIterator>
-      inline void build_nng(InputIterator begin, InputIterator end, bool verbose, std::ostream& out);
+      inline void build_nng(InputIterator begin, InputIterator end, unsigned verbose, std::ostream& out);
     
     public:
 
@@ -444,7 +444,7 @@ namespace SBL
 
     template <class ModuleTraits>
     void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       if(Self::s_number_of_neighbors <= 0 && Self::s_range_of_neighbors <= 0  && Self::s_graph_file_name.compare("") == 0)
 	return;
@@ -630,7 +630,7 @@ namespace SBL
     template <class ModuleTraits>
     template <class InputIterator>
     void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
-    build_nn_query(InputIterator begin, InputIterator end, bool verbose, std::ostream& out)
+    build_nn_query(InputIterator begin, InputIterator end, unsigned verbose, std::ostream& out)
     {
       if(this->m_is_full_nn_query)
 	return;
@@ -654,7 +654,7 @@ namespace SBL
     template <class ModuleTraits>
     template <class InputIterator>
     void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
-    build_nng(InputIterator begin, InputIterator end, bool verbose, std::ostream& out)
+    build_nng(InputIterator begin, InputIterator end, unsigned verbose, std::ostream& out)
     {
       if(verbose)
 	out << "Constructing the vertices..."<< std::endl;

@@ -45,7 +45,7 @@ public:
       return options;
   }
 
-  inline bool load(bool verbose, std::ostream& out)
+  inline bool load(unsigned verbose, std::ostream& out)
   {
     this->m_temperature = Self::s_temperature_init;
     this->m_displace_delta = Self::s_displace_delta_init;
@@ -167,7 +167,7 @@ public:
       return options;
   }
 
-  inline bool load(bool verbose, std::ostream& out)
+  inline bool load(unsigned verbose, std::ostream& out)
   {
     this->m_temperature = Self::s_temperature_init;
     this->m_displace_delta = Self::s_displace_delta_init;
@@ -302,7 +302,7 @@ public:
       return options;
   }
 
-  inline bool load(bool verbose, std::ostream& out)
+  inline bool load(unsigned verbose, std::ostream& out)
   {
     this->m_temperature = Self::s_temperature_init;
     this->m_displace_delta = Self::s_displace_delta_init;

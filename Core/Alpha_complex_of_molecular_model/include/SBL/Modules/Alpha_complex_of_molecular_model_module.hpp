@@ -228,7 +228,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
@@ -351,7 +351,7 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       if(this->get_triangulation().number_of_vertices() > 0)
 	this->run(this->get_triangulation());

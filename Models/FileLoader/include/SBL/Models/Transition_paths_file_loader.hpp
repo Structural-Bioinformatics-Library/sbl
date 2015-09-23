@@ -161,7 +161,7 @@ namespace SBL
       inline bool build(void);
 
       //! Print high level statistics on the loaded points.
-      inline void statistics(std::ostream& out, bool verbose = true)const;
+      inline void statistics(std::ostream& out, unsigned verbose = true)const;
 
       //! @}
 
@@ -338,7 +338,7 @@ namespace SBL
     template <class SampleRep>
     void
     T_Transition_paths_file_loader<SampleRep>::
-    statistics(std::ostream& out, bool verbose)const
+    statistics(std::ostream& out, unsigned verbose)const
     {
       out << "Number of loaded data: " << this->m_paths.size() << std::endl;
       for(unsigned i = 0; i < this->m_paths.size(); i++)

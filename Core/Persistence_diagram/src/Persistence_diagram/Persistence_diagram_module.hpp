@@ -209,9 +209,9 @@ namespace SBL
       inline OutputIterator filter_edges(InputIterator begin, InputIterator end, OutputIterator out);
 
       template <class InputIterator1, class InputIterator2>
-      inline void run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, Disconnectivity_forest& forest, bool verbose, std::ostream& out);
+      inline void run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, Disconnectivity_forest& forest, unsigned verbose, std::ostream& out);
 
-      inline void run(Module_input& input, bool verbose, std::ostream& out);
+      inline void run(Module_input& input, unsigned verbose, std::ostream& out);
 
       //! @}
 
@@ -326,7 +326,7 @@ namespace SBL
     template <class InputIterator1, class InputIterator2>
     void
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
-    run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, Disconnectivity_forest& forest, bool verbose, std::ostream& out)
+    run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, Disconnectivity_forest& forest, unsigned verbose, std::ostream& out)
     {
       forest.clear();
       this->m_cc_sizes.clear();
@@ -400,7 +400,7 @@ namespace SBL
     template <class ModuleInput, class ModuleTraits>
     void
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
-    run(Module_input& input, bool verbose, std::ostream& out)
+    run(Module_input& input, unsigned verbose, std::ostream& out)
     {
 
       Disconnectivity_forest_traits::set_persistence_threshold(this->m_persistence_threshold, this->m_forest);

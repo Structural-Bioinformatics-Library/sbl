@@ -44,7 +44,7 @@ public:
   {
   }
 
-  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
 
   inline void set_options(boost::program_options::options_description& options)const
   {
@@ -125,7 +125,7 @@ public:
   {
   }
 
-  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
 
   inline void set_options(boost::program_options::options_description& options)const
   {
@@ -229,7 +229,7 @@ public:
   {
   }
 
-  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
 
   inline void set_options(boost::program_options::options_description& options)const
   {
