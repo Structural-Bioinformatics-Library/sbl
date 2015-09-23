@@ -90,7 +90,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
@@ -199,7 +199,7 @@ namespace SBL
     template<class ModuleTraits>
     void
     T_Landscape_explorer_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       this->m_accept.set_log(verbose, out);
       this->m_stop.set_log(verbose, out);

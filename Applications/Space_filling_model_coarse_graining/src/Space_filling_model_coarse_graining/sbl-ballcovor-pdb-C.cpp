@@ -78,7 +78,7 @@ public:
     return false;
   }
 
-  inline bool load(bool verbose, std::ostream& out)
+  inline bool load(unsigned verbose, std::ostream& out)
   {
     bool b = Molecular_geometry_loader_base::load(verbose, out);
 

@@ -96,7 +96,7 @@ public:
       delete m_quenches_file;
   }
 
-  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline void set_prefix(const std::string& prefix){m_prefix = prefix;}
 

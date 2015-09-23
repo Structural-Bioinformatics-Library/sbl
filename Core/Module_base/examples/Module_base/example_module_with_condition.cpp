@@ -34,7 +34,7 @@ public:
   }
 
   // Third, re-implement the required functions, which are virtual in the base class
-  void run(bool verbose, std::ostream& out)
+  void run(unsigned verbose, std::ostream& out)
   {
     if(this->m_number < 0)
       {

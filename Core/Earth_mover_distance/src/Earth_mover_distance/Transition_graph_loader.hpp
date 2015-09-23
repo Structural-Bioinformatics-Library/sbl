@@ -159,7 +159,7 @@ namespace SBL
       inline typename TransitionGraphTraits::Graph& get_data(void);
 
       //! Once the command line options were parsed, build the containers of spheres from the input files.
-      inline bool load(bool verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
 
       //! Print high level statistics on the loaded spheres.
       inline void statistics(std::ostream& out)const;
@@ -287,7 +287,7 @@ namespace SBL
     template <class InputArchive, class TransitionGraphTraits>
     bool
     T_Transition_graph_loader<InputArchive, TransitionGraphTraits>::
-    load(bool verbose, std::ostream& out)
+    load(unsigned verbose, std::ostream& out)
     {
       this->m_data.clear();
       for(unsigned i = 0; i < this->m_file_names.size(); i++)

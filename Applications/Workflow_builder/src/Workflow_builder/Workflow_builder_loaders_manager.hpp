@@ -234,7 +234,7 @@ public slots:
     out << "      //Mandatory Requirements" << std::endl << std::endl;
     out << "    public:" << std::endl << std::endl;
 
-    out << "      inline void load(bool verbose, std::ostream& out)" << std::endl;
+    out << "      inline void load(unsigned verbose, std::ostream& out)" << std::endl;
     out << "      {" << std::endl;
     out << content.load_content << std::endl;
     out << "      }//sbl-tag end method" << std::endl << std::endl;

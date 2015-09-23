@@ -75,7 +75,7 @@ namespace SBL
       inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
@@ -167,7 +167,7 @@ namespace SBL
     template<class ModuleTraits>
     void
     T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {    
       this->m_distances_from_source.clear();
       if(Self::s_one_sided)

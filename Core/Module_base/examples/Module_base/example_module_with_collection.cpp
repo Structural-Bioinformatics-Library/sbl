@@ -26,7 +26,7 @@ public:
   const std::vector<unsigned>& get_numbers(void)const { return this->m_numbers;  }
 
   //Reimplement the load method of the base class
-  bool load(bool verbose, std::ostream& out){
+  bool load(unsigned verbose, std::ostream& out){
     std::ifstream in(Numbers_file_loader::s_file_name.c_str());
     std::copy(std::istream_iterator<unsigned>(in), std::istream_iterator<unsigned>(), 
 	      std::back_inserter(this->m_numbers));

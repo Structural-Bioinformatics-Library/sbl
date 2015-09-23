@@ -165,7 +165,7 @@ namespace SBL
     public:
 
       //! Runs the module following the input options.
-      void run(bool verbose = true, std::ostream& out = std::cout)
+      void run(unsigned verbose = 0, std::ostream& out = std::cout)
       {
 	if(!this->m_is_initialized)
 	  return;

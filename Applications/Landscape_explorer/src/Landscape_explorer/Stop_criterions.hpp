@@ -19,7 +19,7 @@ private:
 
 public:
 
-  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline bool operator ()(){return false;}
   inline void set_options(boost::program_options::options_description& options)const{}
@@ -130,7 +130,7 @@ public:
   }
 
 
-  inline void set_log(bool verbose, std::ostream& log)
+  inline void set_log(unsigned verbose, std::ostream& log)
   {
     this->m_criterion_1.set_log(verbose, log);
     this->m_criterion_2.set_log(verbose, log);
@@ -239,7 +239,7 @@ public:
   inline void set_options(boost::program_options::options_description& options)const{}
   inline bool check_options(std::string& message)const{ return true;}
 
-  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
 
   inline std::string get_name(void)const
@@ -327,7 +327,7 @@ public:
   {
   }
 
-  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline void set_options(boost::program_options::options_description& options)const
   {
@@ -488,7 +488,7 @@ public:
   {
   }
 
-  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline void set_options(boost::program_options::options_description& options)const
   {
@@ -632,7 +632,7 @@ public:
   inline Stop_connected_tree_criterion(void): m_connected(false), m_current_nb_samples(0) {}
     inline ~Stop_connected_tree_criterion(void){}
 
-  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+  inline void set_log(unsigned verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline void set_options(boost::program_options::options_description& options)const
   {

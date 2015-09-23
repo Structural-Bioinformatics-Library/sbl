@@ -113,7 +113,7 @@ namespace SBL
     
     public:
 
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       inline void statistics(std::ostream& out);
 
@@ -263,7 +263,7 @@ namespace SBL
     template <class ModuleTraits, class BallShellingForest, class Volume>
     void
     T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
     }
 

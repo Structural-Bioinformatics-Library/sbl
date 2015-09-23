@@ -123,7 +123,7 @@ namespace SBL
 	  return "";
 	}
 
-	inline bool load(bool verbose, std::ostream& out)
+	inline bool load(unsigned verbose, std::ostream& out)
 	{
 	  return true;
 	}

@@ -127,7 +127,7 @@ public:
   //! @{
     
 
-  bool load(bool verbose, std::ostream& out);
+  bool load(unsigned verbose, std::ostream& out);
 
   void load_nb_samples(const std::string& str);
 
@@ -343,7 +343,7 @@ void Parameters_loader_for_TRRT<NumberType>::load_prefix(const std::string& str)
 }
 
 template <class NumberType>
-bool Parameters_loader_for_TRRT<NumberType>::load(bool verbose, std::ostream& out)
+bool Parameters_loader_for_TRRT<NumberType>::load(unsigned verbose, std::ostream& out)
 {
   std::ifstream in(Self::s_config_file_name.c_str());
 
@@ -461,7 +461,7 @@ public:
     
 public:
 
-  inline bool load(bool verbose, std::ostream& out)
+  inline bool load(unsigned verbose, std::ostream& out)
   {
     for(unsigned i = 0; i < Self::s_config_file_names.size(); i++)
       {
@@ -731,7 +731,7 @@ public:
   //! @{
     
 
-  bool load(bool verbose, std::ostream& out);
+  bool load(unsigned verbose, std::ostream& out);
 
   void load_nb_samples(const std::string& str);
 
@@ -962,7 +962,7 @@ void Parameters_loader_for_BH<NumberType>::load_prefix(const std::string& str)
 }
 
 template <class NumberType>
-bool Parameters_loader_for_BH<NumberType>::load(bool verbose, std::ostream& out)
+bool Parameters_loader_for_BH<NumberType>::load(unsigned verbose, std::ostream& out)
 {
   std::ifstream in(Self::s_config_file_name.c_str());
 

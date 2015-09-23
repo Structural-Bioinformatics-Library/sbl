@@ -66,7 +66,7 @@ public:
     SBL::Models::delete_sample(m_init_point);
   }
 
-  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
+  inline void set_log(unsigned verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
 
   inline void set_options(boost::program_options::options_description& options)const
   {
@@ -324,7 +324,7 @@ public:
     m_sample_selectors.clear();
   }
 
-  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
+  inline void set_log(unsigned verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
 
 
   inline FT get_delta(){
@@ -440,7 +440,7 @@ public:
     SBL::Models::delete_sample(m_last_sample);
   }
 
-  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
+  inline void set_log(unsigned verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
 
 
   inline void set_sample_gen(Sample_generator& sample_gen){
@@ -539,7 +539,7 @@ public:
   T_Sample_selector_for_RRT_BH(): m_current_mode(BH), m_nb_select_bh(0)  {
   }
 
-  inline void set_log(bool verbose, std::ostream& log) {Base_BH::set_log(verbose, log); Base_RRT::set_log(verbose, log);}
+  inline void set_log(unsigned verbose, std::ostream& log) {Base_BH::set_log(verbose, log); Base_RRT::set_log(verbose, log);}
 
   inline void update_query(EL_sample& p){
     Base_RRT::update_query(p);
@@ -692,7 +692,7 @@ public:
 //     m_sample_selectors.clear();
 //   }
 
-//   inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
+//   inline void set_log(unsigned verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
 
 
 //   inline FT get_delta(){

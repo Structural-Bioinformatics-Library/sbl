@@ -93,7 +93,7 @@ namespace SBL
 
       public:
 
-	inline bool load(bool verbose, std::ostream& out){return true;}
+	inline bool load(unsigned verbose, std::ostream& out){return true;}
 
 	inline bool set_options(boost::program_options::options_description& options)const{return false;}
 
@@ -101,7 +101,7 @@ namespace SBL
 
 	inline std::string get_output_prefix(void)const{return "";}
 
-	inline bool statistics(bool verbose, std::ostream& out){return true;}
+	inline bool statistics(unsigned verbose, std::ostream& out){return true;}
 
 	template <class Particle>
 	std::pair<bool, Label> operator()(const Particle& p)const{return std::make_pair(true, A_LABEL);}
