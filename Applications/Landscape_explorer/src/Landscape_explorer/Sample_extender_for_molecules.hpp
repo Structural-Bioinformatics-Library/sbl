@@ -55,7 +55,9 @@ namespace SBL
 
     enum Sample_extender_mode
       {
+#ifdef IS_SAMPLE_MOLECULE
 	EXTENDER_ATOMIC,
+#endif
         EXTENDER_INTERPOLATION,
 	EXTENDER_GLOBAL
       };
@@ -68,9 +70,12 @@ namespace std
   {
     std::string s;
     in >> s;
+#ifdef IS_SAMPLE_MOLECULE
     if(s.compare("atomic") == 0)
       extender_mode = SBL::Models::EXTENDER_ATOMIC;
-    else if(s.compare("interpolation") == 0)
+    else
+      #endif
+      if(s.compare("interpolation") == 0)
       extender_mode = SBL::Models::EXTENDER_INTERPOLATION;
     else if(s.compare("global") == 0)
       extender_mode = SBL::Models::EXTENDER_GLOBAL;
@@ -84,7 +89,9 @@ namespace std
   {
     switch(extender_mode)
       {
+#ifdef IS_SAMPLE_MOLECULE
       case SBL::Models::EXTENDER_ATOMIC : out << "atomic"; break;
+#endif
       case SBL::Models::EXTENDER_INTERPOLATION : out << "interpolation"; break;
       case SBL::Models::EXTENDER_GLOBAL : out << "global"; break;
       default : assert(false);
@@ -185,8 +192,10 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator make_uniform_displace_on_sphere(const FT& delta, EL_sample_type* s, OutputIterator out);
       
+#ifdef IS_SAMPLE_MOLECULE
       inline EL_sample_type* get_moveset_atomic(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, EL_sample_rep s);
-
+#endif
+      
       inline EL_sample_type* get_moveset_interpolation(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, EL_sample_rep s);
 
       inline EL_sample_type* get_moveset_global(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, EL_sample_rep s);
@@ -201,7 +210,12 @@ namespace SBL
 
     template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
     Sample_extender_mode 
-    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::s_extender_mode = EXTENDER_ATOMIC;
+    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
+#ifdef IS_SAMPLE_MOLECULE
+    s_extender_mode = EXTENDER_ATOMIC;
+#else
+    s_extender_mode = EXTENDER_GLOBAL;    
+#endif
 
     template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
     unsigned
@@ -289,7 +303,11 @@ namespace SBL
     add_options(boost::program_options::options_description& options)const
     {
       options.add_options()
+#ifdef IS_SAMPLE_MOLECULE
 	("extender-mode", boost::program_options::value<Sample_extender_mode>(&Self::s_extender_mode)->default_value(EXTENDER_ATOMIC), "Extender mode:\n   -- atomic\n   -- interpolation\n   -- global")
+#else
+	("extender-mode", boost::program_options::value<Sample_extender_mode>(&Self::s_extender_mode)->default_value(EXTENDER_GLOBAL), "Extender mode:\n   -- global\n   -- interpolation")
+#endif
 	("adaptative-stepsize", boost::program_options::value<unsigned>(&Self::s_adaptative_stepsize)->default_value(0)->implicit_value(30), "Adapt the step size each N fails to extend (default is 0, i.e no adaptation).")
 	("proba-stepsize", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.8), "Probability to change the step size each N fails to extend.")
 	("tau-Dmf", boost::program_options::value<FT>(&Self::s_tau_Dmf)->default_value(0.95), "Multiplicative factor when changing the step size.");
@@ -322,7 +340,11 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::ostringstream oss;
+#ifdef IS_SAMPLE_MOLECULE
       if(Self::s_extender_mode != EXTENDER_ATOMIC)
+#else
+      if(Self::s_extender_mode != EXTENDER_GLOBAL)
+#endif
 	oss << "_emode_" << Self::s_extender_mode << "_";
       if(Self::s_adaptative_stepsize > 0)
 	oss << "_stepsize_" << Self::s_adaptative_stepsize << "_";
@@ -412,6 +434,7 @@ namespace SBL
       return out;
     }
     
+#ifdef IS_SAMPLE_MOLECULE
     template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
     typename T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::EL_sample_type*
     T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
@@ -422,6 +445,7 @@ namespace SBL
       this->m_extended_samples.push_back(new EL_sample_type(coordinates.size(), coordinates.begin() ,coordinates.end()));
       return this->m_extended_samples.back();
     }
+#endif
 
     template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
     typename T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::EL_sample_type*
@@ -471,7 +495,9 @@ namespace SBL
     {
       switch(Self::s_extender_mode)
 	{
+#ifdef IS_SAMPLE_MOLECULE
 	case EXTENDER_ATOMIC        : return this->get_moveset_atomic(landscape, parameters, s); break;
+#endif
 	case EXTENDER_GLOBAL        : return this->get_moveset_global(landscape, parameters, s); break;
 	case EXTENDER_INTERPOLATION : return this->get_moveset_interpolation(landscape, parameters, s); break;
 	default                     : assert(false);
