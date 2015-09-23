@@ -7,7 +7,8 @@ if (SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
 
-  create_sbl_application(test)
+  create_sbl_application(test-BLN)
+  create_sbl_application(test-poly)
 
 endif()
 

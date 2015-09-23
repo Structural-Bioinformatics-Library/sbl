@@ -1,0 +1,78 @@
+//Geometry
+#include <CGAL/Cartesian_d.h>
+#include <CGAL/Cartesian.h>
+#include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
+#include <SBL/Models/Sample_manipulators.hpp>
+#include "Landscape_explorer_basins_hopping.hpp"
+#include "Landscape_explorer_parameters.hpp"
+#include "Landscape_explorer_distances.hpp"
+#include "Sample_quencher.hpp"
+
+#include <BLN/BLN_energy_evaluator.hpp>
+#include <BLN/BLN_gradient_evaluator.hpp>
+#include <BLN/BLN_toolbox.hpp>
+#include <SBL/Models/BLN_conformation.hpp>
+
+#include "Landscape_explorer_workflow.hpp"
+#include "Landscape_explorer_traits.hpp"
+
+typedef double                                                    FT;
+
+typedef CGAL::Cartesian_d<FT>                                     K;
+
+typedef T_BLN_conformation<K>                                     Sample_type;
+
+typedef SBL::Models::T_Elevated_sample_with_implicit_height
+<T_BLN_energy_evaluator<FT>, Sample_type>                         EL_sample_type;
+
+typedef T_Sample_quencher<EL_sample_type,
+			  T_BLN_energy_evaluator<FT>,
+			  T_BLN_gradient_evaluator<FT> >          Quencher;
+
+typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
+					    Quencher>             Sampled_landscape_data_structure;
+
+//typedef T_Landscape_explorer_parameters_default<FT>               Landscape_explorer_parameters;
+//typedef T_Landscape_explorer_parameters_with_reinit<FT>           Landscape_explorer_parameters;
+typedef T_Landscape_explorer_parameters_with_memory<FT,
+						    Sampled_landscape_data_structure::EL_sample_rep>  Landscape_explorer_parameters;
+  
+class Sample_random_generator
+{
+public:
+  inline EL_sample_type operator()(void)const
+  {
+    BLN_toolbox bln_toolbox;
+    // cartesian coords
+    double q[BLN_DIMENSION];
+    // internal coords
+    double myga_ic[BLN_DIMENSION];
+      
+    bln_toolbox.get_randombln(myga_ic, q);
+    std::vector<FT> coords;
+    for(unsigned i = 0; i < BLN_DIMENSION; i++ ) { 
+      coords.push_back(q[i]);
+    }
+    return EL_sample_type(coords.size(), coords.begin(), coords.end());
+  }
+};
+
+//typedef T_Euclidean_distance<EL_sample_type, FT>            Distance;
+typedef T_Lrmsd_distance<EL_sample_type, FT>                Distance;
+
+typedef SBL::Models::T_Sample_extender_for_molecules
+<Sampled_landscape_data_structure,
+ Landscape_explorer_parameters, Distance>                   Sample_extender;
+
+typedef T_Landscape_explorer_traits<Sampled_landscape_data_structure,
+				    Landscape_explorer_parameters,
+				    Sample_random_generator,
+				    Sample_extender>                  Traits;
+typedef T_Landscape_explorer_workflow<Traits>                         Workflow;
+
+int main(int argc, char *argv[])
+{
+  Workflow workflow("landscape-explorer", "Explorer bla bla bla");
+  workflow.start(argc, argv);
+  return 0;
+}
