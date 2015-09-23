@@ -1,15 +1,17 @@
 //Geometry
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
-#include <BLN/BLN_energy_evaluator.hpp>
-#include <SBL/Models/BLN_conformation.hpp>
 #include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
-#include <BLN/BLN_toolbox.hpp>
 #include "Landscape_explorer_basins_hopping.hpp"
 #include "Landscape_explorer_parameters.hpp"
 #include "Landscape_explorer_distances.hpp"
-#include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
+#include "Sample_quencher.hpp"
+
+#include <BLN/BLN_energy_evaluator.hpp>
+#include <BLN/BLN_gradient_evaluator.hpp>
+#include <BLN/BLN_toolbox.hpp>
+#include <SBL/Models/BLN_conformation.hpp>
 
 #include "Landscape_explorer_workflow.hpp"
 #include "Landscape_explorer_traits.hpp"
@@ -23,7 +25,9 @@ typedef T_BLN_conformation<K>                                     Sample_type;
 typedef SBL::Models::T_Elevated_sample_with_implicit_height
 <T_BLN_energy_evaluator<FT>, Sample_type>                         EL_sample_type;
 
-typedef SBL::Models::BLN_quencher_with_unconstrained_optimization Quencher;
+typedef T_Sample_quencher<EL_sample_type,
+			  T_BLN_energy_evaluator<FT>,
+			  T_BLN_gradient_evaluator<FT> >          Quencher;
 
 typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
 					    Quencher>             Sampled_landscape_data_structure;
