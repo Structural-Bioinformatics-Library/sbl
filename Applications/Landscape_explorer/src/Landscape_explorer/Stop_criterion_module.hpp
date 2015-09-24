@@ -56,9 +56,7 @@ namespace SBL
       {
 	STOP_CRITERION_NUMBER_OF_SAMPLES,
 	STOP_CRITERION_CHECK_POINTS,
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
 	STOP_CRITERION_CHECK_POINTS_QUENCHED,
-#endif
 	STOP_CRITERION_CONNECTED
       };
   }
@@ -75,10 +73,8 @@ namespace std
       stop_mode = SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES;
     else if(s.compare("check-points") == 0)
       stop_mode = SBL::Modules::STOP_CRITERION_CHECK_POINTS;
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
     else if(s.compare("quenched") == 0)
       stop_mode = SBL::Modules::STOP_CRITERION_CHECK_POINTS_QUENCHED;
-#endif
     else if(s.compare("connected") == 0)
       stop_mode = SBL::Modules::STOP_CRITERION_CONNECTED;
     else
@@ -93,9 +89,7 @@ namespace std
       {
       case SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES : out << "nb-samples"; break;
       case SBL::Modules::STOP_CRITERION_CHECK_POINTS : out << "check-points"; break;
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
       case SBL::Modules::STOP_CRITERION_CHECK_POINTS_QUENCHED : out << "quenched"; break;
-#endif
       case SBL::Modules::STOP_CRITERION_CONNECTED : out << "connected"; break;
       default : assert(false);
       }
@@ -130,6 +124,8 @@ namespace SBL
       typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
       
       typedef typename ModuleTraits::Landscape_explorer_parameters     Landscape_explorer_parameters;
+      
+      typedef typename ModuleTraits::Quencher                          Quencher;
 
       typedef typename Sampled_landscape_data_structure::EL_sample_rep EL_sample_rep;
       
@@ -173,6 +169,8 @@ namespace SBL
       //Internal
       
       bool                        m_is_first_print;
+
+      Quencher                    m_quencher;
       
     public:
 
@@ -244,9 +242,8 @@ namespace SBL
 
       inline bool is_stoping_by_check_points(void);
 
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
       inline bool is_stoping_by_check_points_quenched(void);
-#endif
+
       inline bool is_stoping_by_connected(void);
 
 
@@ -323,9 +320,7 @@ namespace SBL
 	{
 	case STOP_CRITERION_NUMBER_OF_SAMPLES : this->m_has_to_stop = this->is_stoping_by_nb_samples(); break;
         case STOP_CRITERION_CHECK_POINTS : this->m_has_to_stop = this->is_stoping_by_check_points(); break;
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
-        case STOP_CRITERION_CHECK_POINTS_QUENCHED : this->m_has_to_stop = this->is_stoping_by_check_points_quenched(); break;	  
-#endif
+        case STOP_CRITERION_CHECK_POINTS_QUENCHED : this->m_has_to_stop = this->is_stoping_by_check_points_quenched(); break;	
         case STOP_CRITERION_CONNECTED : this->m_has_to_stop = this->is_stoping_by_connected(); break;
 	default: assert(false);
 	}
@@ -337,9 +332,7 @@ namespace SBL
 	    {
 	    case STOP_CRITERION_NUMBER_OF_SAMPLES : oss << (Self::s_nb_samples - this->m_landscape->get_number_of_samples()) << " remaining samples"; break;
 	    case STOP_CRITERION_CHECK_POINTS : oss << (this->m_check_points.size()) << " remaining check points"; break;
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
 	    case STOP_CRITERION_CHECK_POINTS_QUENCHED :  oss << (this->m_check_points.size()) << " remaining check points"; break;  
-#endif
 	    case STOP_CRITERION_CONNECTED : oss << (this->m_landscape->get_number_of_connected_components()) << " connected components"; break;
 	    default: assert(false);
 	    }
@@ -525,7 +518,6 @@ namespace SBL
       return this->m_check_points.empty();
     }
 
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
     template <class ModuleTraits>
     bool
     T_Stop_criterion_module<ModuleTraits>::
@@ -533,12 +525,12 @@ namespace SBL
     {
       if(this->m_check_points.empty())
 	this->load_check_points();
-      EL_sample_type* s = this->m_landscape->get_quenched_sample(this->m_landscape->get_sample(this->m_landscape->get_last_sample()));
-      if(this->m_check_points.find(s) != this->m_check_points.end())
-	this->m_check_points.erase(s);
+      std::pair<bool, EL_sample_type*> s(this->m_quencher(this->m_landscape->get_sample(this->m_landscape->get_last_sample())));
+      if(s.first && this->m_check_points.find(s.second) != this->m_check_points.end())
+	this->m_check_points.erase(s.second);
+      delete s.second;
       return this->m_check_points.empty();
     }
-#endif
 
     template <class ModuleTraits>
     bool
