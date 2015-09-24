@@ -58,6 +58,8 @@ public:
 
   typedef std::map<EL_sample_type*, EL_sample_rep>          EL_sample_type_to_rep_map;
 
+  typedef std::set<EL_sample_type*, IsLowerSample>          EL_sample_type_set;
+
   typedef SBL::CADS::Union_find_default                     Union_find;
 
 private:
@@ -80,6 +82,8 @@ private:
 
   Union_find            m_ufe;
 
+  EL_sample_type_set    m_minima;
+  
 public:
   
   inline T_Landscape_explorer_TRRT_with_quench(void)
@@ -181,7 +185,38 @@ public:
       }
     this->m_search_engine.insert(s);
     parameters.update_after_insertion(*this, this->get_last_sample());
-     
+
+    //Quench the inserted sample and record the minimum if successfuly
+    //quenched and not already existing.
+    
+    EL_sample_type* q = this->get_quenched_sample(s);
+    if(q == NULL)
+      return;
+    q->set_height();
+    
+    std::pair<typename EL_sample_type_set::const_iterator, typename EL_sample_type_set::const_iterator>
+      equal_range = this->m_minima.equal_range(q);
+
+    //If an element has been found equal to q, we pass
+    if(equal_range.first != equal_range.second)
+      return;
+    
+    //If there is an element that is strictely larger, we check that it is not identical to q
+    if(equal_range.first != this->m_minima.end())
+      {
+	if(Sample_selector::are_identical(*this, q, *equal_range.first))
+	  return;
+      }
+    //If there is a lower element, we also check that it is not identical to q
+    if(equal_range.first != this->m_minima.begin())
+      {
+	equal_range.first--;
+	if(Sample_selector::are_identical(*this, q, *equal_range.first))
+	  return;
+      }
+
+    //Otherwise, q is definitively not found in the minima, we insert it.
+    this->m_minima.insert(q); 
   }
 
   inline EL_sample_type* get_last_generated_sample(void)
