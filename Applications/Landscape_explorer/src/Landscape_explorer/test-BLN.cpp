@@ -96,6 +96,7 @@ typedef T_Landscape_explorer_parameters_default<FT>               Landscape_expl
 typedef T_Landscape_explorer_traits<Sampled_landscape_data_structure,
 				    Landscape_explorer_parameters,
 				    Distance,
+				    Quencher,
 				    Is_lower_sample>                  Traits;
 typedef T_Landscape_explorer_workflow<Traits>                         Workflow;
 
