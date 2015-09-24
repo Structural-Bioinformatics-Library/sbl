@@ -77,6 +77,7 @@ typedef T_Euclidean_distance<EL_sample_type, FT>            Distance;
 typedef T_Landscape_explorer_traits<Sampled_landscape_data_structure,
 				    Landscape_explorer_parameters,
 				    Distance,
+				    Quencher,
 				    Is_lower_sample>                  Traits;
 typedef T_Landscape_explorer_workflow<Traits>                         Workflow;
 

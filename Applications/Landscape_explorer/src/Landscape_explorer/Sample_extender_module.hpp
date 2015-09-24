@@ -140,6 +140,8 @@ namespace SBL
       
       typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
       
+      typedef typename ModuleTraits::Quencher                          Quencher;
+      
       typedef typename ModuleTraits::Distance_function                 Distance;
 
       typedef typename Sampled_landscape_data_structure::EL_sample_rep EL_sample_rep;
@@ -173,11 +175,11 @@ namespace SBL
 
       Distance                                m_distance;
 
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
+      Quencher                                m_quencher;
+
       unsigned                                m_nb_attempts;
 
       unsigned                                m_nb_fails_delta;
-#endif
 
       //Random Number Generator
       RNG_type                                m_rng;
@@ -194,13 +196,11 @@ namespace SBL
 
       static Sample_extender_mode       s_extender_mode;
 
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
       static unsigned                   s_adaptative_stepsize;
 
       static FT                         s_target_proba_min;
 
       static FT                         s_tau_Dmf;
-#endif
 
     public:
 
@@ -266,11 +266,9 @@ namespace SBL
 
     private:
 
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
       inline bool are_identical(EL_sample_type* p, EL_sample_type* q)const;
 
       inline FT get_new_displace_delta()const;
-#endif
 
       template <class OutputIterator>
       inline OutputIterator make_uniform_displace(const FT& delta, OutputIterator out);
@@ -300,7 +298,6 @@ namespace SBL
     Sample_extender_mode 
     T_Sample_extender_module<ModuleTraits>::s_extender_mode = EXTENDER_GLOBAL;
 
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
     template <class ModuleTraits>
     unsigned
     T_Sample_extender_module<ModuleTraits>::s_adaptative_stepsize = 0;
@@ -312,7 +309,6 @@ namespace SBL
     template <class ModuleTraits>
     typename T_Sample_extender_module<ModuleTraits>::FT
     T_Sample_extender_module<ModuleTraits>::s_tau_Dmf = 0.95;
-#endif
 
     template <class ModuleTraits>
     T_Sample_extender_module<ModuleTraits>::T_Sample_extender_module(void)
@@ -323,10 +319,9 @@ namespace SBL
 	  m_extended_sample(),
 	  m_extended_samples(),
 	  m_distance(),
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
+	  m_quencher(),
 	  m_nb_attempts(0),
 	  m_nb_fails_delta(0),
-#endif
 	  m_rng(std::time(NULL)),
 	  m_distribution_uniform(boost::uniform_real<>(0,1)),
 	  m_distribution_normal(),
@@ -344,10 +339,9 @@ namespace SBL
 	m_extended_sample(NULL),
 	m_extended_samples(),
 	m_distance(),
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
+	m_quencher(),
 	m_nb_attempts(0),
 	m_nb_fails_delta(0),
-#endif
 	m_rng(std::time(NULL)),
 	m_distribution_uniform(boost::uniform_real<>(0,1)),
 	m_distribution_normal(),
@@ -405,25 +399,23 @@ namespace SBL
     {
       EL_sample_type* e;
 	
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
       if(Self::s_adaptative_stepsize > 0)
 	{
-	  EL_sample_type* q = NULL;
-	  while(q == NULL)
+	  std::pair<bool, EL_sample_type*> q(false, NULL);
+	  while(!q.first)
 	    {
 	      e = this->get_moveset();
-	      q = this->m_landscape->get_quenched_sample(e);
-	      q = e;
+	      q = this->m_quencher(e);
 
 	      this->m_nb_attempts++;
 	      
-	      if(q == NULL)
+	      if(!q.first)
 		continue;
 
-	      if(this->are_identical(this->m_landscape->get_sample(this->m_selected_sample), q))
+	      if(this->are_identical(this->m_landscape->get_sample(this->m_selected_sample), q.second))
 		{
-		  delete q;
-		  q = NULL;
+		  delete q.second;
+		  q.second = NULL;
 		  this->m_nb_fails_delta++;
 		  this->m_parameters->set_displace_delta(*this->m_landscape, this->get_new_displace_delta());
 		}
@@ -431,7 +423,6 @@ namespace SBL
 	  
 	}
       else
-#endif
 	{
 	  e = this->get_moveset();
 	}
@@ -482,12 +473,9 @@ namespace SBL
       
       options.add_options()      
 	("extender-mode", boost::program_options::value<Sample_extender_mode>(&Self::s_extender_mode)->default_value(EXTENDER_GLOBAL), extend_mode_helper.c_str())
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
 	("adaptative-stepsize", boost::program_options::value<unsigned>(&Self::s_adaptative_stepsize)->default_value(0)->implicit_value(30), "Adapt the step size each N fails to extend (default is 0, i.e no adaptation).")
 	("proba-stepsize", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.8), "Probability to change the step size each N fails to extend.")
-	("tau-Dmf", boost::program_options::value<FT>(&Self::s_tau_Dmf)->default_value(0.95), "Multiplicative factor when changing the step size.")
-#endif
-	;
+	("tau-Dmf", boost::program_options::value<FT>(&Self::s_tau_Dmf)->default_value(0.95), "Multiplicative factor when changing the step size.");
       return options;
     }
 
@@ -497,7 +485,6 @@ namespace SBL
     check_options(std::string& message)const
     {
       std::ostringstream oss;
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
       if(Self::s_target_proba_min < 0 || Self::s_target_proba_min > 1)
 	{
 	  oss << "Error: probability of changing step size should be in [0, 1] but is set to " << Self::s_target_proba_min << " !";
@@ -510,7 +497,6 @@ namespace SBL
 	  message = oss.str();
 	  return false;
 	}
-#endif
       return true;
     }
 
@@ -522,14 +508,12 @@ namespace SBL
       std::ostringstream oss;
       if(Self::s_extender_mode != EXTENDER_GLOBAL)
 	oss << "_emode_" << Self::s_extender_mode << "_";
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
       if(Self::s_adaptative_stepsize > 0)
 	oss << "_stepsize_" << Self::s_adaptative_stepsize << "_";
       if(Self::s_target_proba_min != 0.8)
 	oss << "_proba_stepsize_" << Self::s_target_proba_min << "_";
       if(Self::s_tau_Dmf != 0.95)
 	oss << "_tau_Dmf_" << Self::s_tau_Dmf << "_";
-#endif
 
       std::string prefix = oss.str();
       while(prefix.find_first_of('.') != std::string::npos)
@@ -553,7 +537,6 @@ namespace SBL
       return true;
     }
     
-#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
     template <class ModuleTraits>
     bool
     T_Sample_extender_module<ModuleTraits>::
@@ -577,7 +560,6 @@ namespace SBL
 	}
       return this->m_parameters->get_displace_delta(*this->m_landscape);
     }
-#endif
  
     template <class ModuleTraits>
     template <class OutputIterator>
