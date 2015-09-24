@@ -1,0 +1,71 @@
+
+http://www.wordle.net/create
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Layout used:
+* mostly horizontal
+* rounder edges
+
+* color: kindled / shooting star / moss
+* font: coolvetica (/ gnuolame free / chunk five)
+
+For~Biologists
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+For~Biologists
+For~Biologists
+For~Biologists
+
+integrated~in~silico~environment
+reproducible~results
+carefully~specified~software
+multi-scale~models
+multi-modal~models
+space~filling~models
+crystal~structures
+conformational~ensembles
+energy~landscapes
+large~assemblies
+mass~spectrometry 
+binding~affinity
+
+For~developers/bioinformaticians
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+For~developers
+For~developers
+For~developers
+
+rich~software~environment
+concepts~and~models
+biophysical~models
+biological~models
+advanced~algorithms
+workflow~and~pipelines
+data~management
+data~analysis
+code~reusability
+
+
+For computer~scientists
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+For~computer~scientists
+For~computer~scientists
+For~computer~scientists
+
+modular~software~architecture
+C++~generic~programming
+C++~templates
+~concept~and~models
+combinatorial~algorithms
+geometric~algorithms
+topological~algorithms
+union~of~balls
+Voronoi~diagrams
+alpha-shapes
+topological~persistence
+connectivity~inference
+tree~edit~distance
+ 
