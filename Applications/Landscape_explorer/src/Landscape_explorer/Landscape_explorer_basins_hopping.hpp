@@ -37,15 +37,6 @@ private:
 
   Quencher          m_quencher;
   
-  SampleRandomGenerator m_generator;
-  
-private:
-  
-  inline EL_sample_type generate(void)
-  {
-    return this->m_generator();
-  }
-  
 public:
   
   inline unsigned get_number_of_samples(void)const
@@ -98,6 +89,8 @@ public:
     static std::string s_init_filename;
     
     static FT          s_height_epsilon;
+  
+    SampleRandomGenerator m_generator;
     
   public:
     
@@ -149,7 +142,7 @@ public:
     }
     
     template <class ExplorerParameters>
-    EL_sample_rep operator()(Self& landscape, ExplorerParameters& parameters)const
+    EL_sample_rep operator()(Self& landscape, ExplorerParameters& parameters)
     {
       if(landscape.get_number_of_samples() == 0)
 	{
@@ -157,7 +150,7 @@ public:
 	    this->load_init_point(landscape, parameters);
 	  else
 	    {
-	      EL_sample_type* g = new EL_sample_type(landscape.generate());
+	      EL_sample_type* g = new EL_sample_type(this->m_generator());
 	      g->set_height();
 	      landscape.insert(parameters, g);
 	    }

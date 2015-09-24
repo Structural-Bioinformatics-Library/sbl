@@ -3,9 +3,10 @@
 #include <CGAL/Cartesian.h>
 #include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
-//#include "Landscape_explorer_basins_hopping.hpp"
+#include "Landscape_explorer_basins_hopping.hpp"
 //#include "Landscape_explorer_TRRT.hpp"
 #include "Landscape_explorer_TRRT_with_quench.hpp"
+#include "Landscape_explorer_hybrid.hpp"
 #include "Landscape_explorer_parameters.hpp"
 #include "Landscape_explorer_distances.hpp"
 #include "Sample_quencher.hpp"
@@ -85,8 +86,12 @@ typedef T_Landscape_explorer_TRRT_with_quench<EL_sample_type,
 // 				  Search_engine,
 // 				  Is_lower_sample>                Sampled_landscape_data_structure;
 // typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
-// 					    Quencher,
-//                                          Sample_random_generator>             Sampled_landscape_data_structure;
+//  					    Quencher,
+// 					    Sample_random_generator>             Sampled_landscape_data_structure_hybrid;
+
+// typedef T_Landscape_explorer_hybrid<Sampled_landscape_data_structure_main,
+// 				    Sampled_landscape_data_structure_hybrid> Sampled_landscape_data_structure;
+
 
 typedef T_Landscape_explorer_parameters_default<FT>               Landscape_explorer_parameters;
 //typedef T_Landscape_explorer_parameters_with_reinit<FT>           Landscape_explorer_parameters;

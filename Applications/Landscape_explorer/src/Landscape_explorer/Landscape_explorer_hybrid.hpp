@@ -20,7 +20,7 @@ public:
   typedef T_Landscape_explorer_hybrid<LandscapeExplorerMain, LandscapeExplorerHybridizer> Self;
 
   typedef LandscapeExplorerMain                                                           Base;
-  
+
   //We have to hybridize the selectors and to factorize the selectors
   class Sample_selector
   {
