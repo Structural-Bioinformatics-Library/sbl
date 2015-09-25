@@ -53,6 +53,7 @@ run_alignment(std::vector<std::string> &sequences)
       ofh.close();
     }
   // build the command line
+  // TODO: find a way to redirect the output in a system-independent way
   std::string command(this->executable_path + 
 		      " -asequence " + tmp_fnames[0] + 
 		      " -bsequence " + tmp_fnames[1] + 
