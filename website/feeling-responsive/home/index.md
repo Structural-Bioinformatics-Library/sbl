@@ -26,12 +26,12 @@ widget3:
 permalink: /index.html
 slider:
   - image: /images/sbl-architecture.jpg
-  - images/wordle/for-biologists.png
+  - image: /images/wordle/for-biologists.png
   - image: /images/sbl-logo-space-filling-models.png
-  - images/wordle/for-developers.png
+  - image: /images/wordle/for-developers.png
   - image: /images/sbl-logo-large-assemblies.png
   - image: /images/sbl-logo-conformational-analysis.png
-  - images/wordle/for-computer-scientists.png	
+  - image: /images/wordle/for-computer-scientists.png	
 ---
 
 
