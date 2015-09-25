@@ -13,9 +13,9 @@ For~Biologists
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 
-For~Biologists
-For~Biologists
-For~Biologists
+For~biologists
+For~biologists
+For~biologists
 
 integrated~in~silico~environment
 reproducible~results
