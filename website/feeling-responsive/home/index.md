@@ -30,8 +30,8 @@ slider:
   - image: /images/sbl-logo-space-filling-models.png
   - image: /images/wordle/for-developers.png
   - image: /images/sbl-logo-large-assemblies.png
+  - image: /images/wordle/for-computer-scientists.png
   - image: /images/sbl-logo-conformational-analysis.png
-  - image: /images/wordle/for-computer-scientists.png	
 ---
 
 
