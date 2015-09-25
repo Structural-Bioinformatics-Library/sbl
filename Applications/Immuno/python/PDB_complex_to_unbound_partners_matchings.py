@@ -30,7 +30,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
                  rmfs="_residue_matchings.txt",
                  occ=1, mn1=1, mn2=1,
                  tod = "_tmp_matchings_dir",
-                 cm={}, verb=True):
+                 cm={}, verb=False):
         #
         self._bound_pdb_file_path = bpfp
         self._unbound_pdb_file_path = upfp
@@ -115,7 +115,9 @@ class PDB_complex_to_unbound_partners_matcher(object):
                             "--output-dir-and-prefix", os.path.join(self._base_dir, out_dir, prefix),
                             "-p ", str(self._occupancy_policy_index),
                             "--model-number1", str(self._model_number1),
-                            "--model-number2", str(self._model_number2)])
+                            "--model-number2", str(self._model_number2),
+                            "-v" if self._verbose else ""])
+        
         if self._verbose:
             print("PDB_complex_to_unbound_partners_matcher::_write_one_to_one_matchings(): Running < %s >\n\n" % command)
         try:
@@ -166,8 +168,6 @@ class PDB_complex_to_unbound_partners_matcher(object):
                     break
             # DEBUG
             assert(match_props_sorted != [])
-            # print(match_props_sorted)
-            # print("MATCHED CHAINS: %s " % max_atom_fpath)
 
             max_residue_fpath = max_atom_fpath.replace("atom", "residue")
             

@@ -18,48 +18,9 @@ these parameters and selects the most accurate ones. } */
 \section sec-Binding_affinity_prediction-goals  Goals: Generating and evaluating predictive models for binding affinity.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Consider a protein - protein complex AB consisting in two partners A
-and B bound together.  The strength of this association is quantified
-by the free energy:
-
-\sbl_eql{\Delta G = -kT ln(K_D)}
-
-where \sbl_eql{K_D = [A][B]/[AB]} is the ratio between the
-concentration of individual partners and bound partners. \sbl_eql{k}
-is Boltzmann's constant and \sbl_eql{T} is the temperature.
-
-This can also be written \sbl_eql{\Delta G = H - T \Delta S} where
-\sbl_eql{H} is the internal energy and \sbl_eql{\Delta S} is the
-entropy change of the system.
-
-Physical potentials often approximate \sbl_eql{H} while ignoring
-\sbl_eql{\Delta S} because of its small contribution in the case of
-rigid partners, and of how difficult it is to estimate. Moreover,
-since both quantities are functions of the heat capacity, the subtle
-effect of enthalpy / entropy compensation come into play, making the
-prediction difficult with static data only.
-
-
-Using the geometric constructions of
-\sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding},
-and
-\sbl_ref_package{Space_filling_model_surface_volume},
-twelve variables describing entropic and enthalpic parameters involved
-in protein - protein binding are computed.
-
-Linear models using various combinations of these variables are then
-generated and evaluated using repeated cross-validation, and the best
-performers are extracted.
-
 
 \section sec-Binding_affinity_prediction-using  Using Binding_affinity_prediction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-The workflow provided by this package consists in three main steps:
-
-\li Run the SBL applications on the complexes
-\li Compile this information and compute the relevant variables for each complex
-\li Generate and evaluate the models using these variables
 
 
 \subsection sec-Binding_affinity_prediction-using-prereqs Pre-requisites
@@ -67,47 +28,6 @@ The workflow provided by this package consists in three main steps:
 
 \subsection sec-Binding_affinity_prediction-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The first step of the workflow can be run like so:
-
-\verbatim
-> ./run_sbl_for_affinity.py -i data/PDB_stucture_MAP_reordered_modif.tsv -p data/structures -s data/eisenberg_solvation_parameters.txt
-\endverbatim
-
-\sbl_begin{options}
-\sbl_program_options_header{run_sbl_for_affinity.py}
-\sbl_program_option_string{-i,File containing the PDB ids and chains of the
-			      complexes and unbound partners}
-\sbl_program_option_string{-p,Directory containing the PDB files}
-\sbl_program_option_string{-s,Annotation file for the atomic solvation parameters}
-\sbl_end{options}
-
-
-For the first step of the workflow, there are four requirements: three
-path must be given as command-line arguments and one environment
-variables must be set.
-
-\li The path to the file containing the PDB ids and chains of the
-    complexes and unbound partners.
-    This file should follow the following format:
-    \verbatim
-#complex_pdb	chainsA	StructureA	chainsB	StructureB	Type	UnboundPDB	chainsUA	StructureA	UnboundPDB	chainsUB	StructureB
-1a2k	AB	1A2K_r_b.pdb	C	1A2K_l_b.pdb	OG	1OUN	AB	1A2K_r_u.pdb	1QG4	A	1A2K_l_u.pdb
-1acb	E	1ACB_r_b.pdb	I	1ACB_l_b.pdb	EI	4CHA	A	1ACB_r_u.pdb	1EGL	A	1ACB_l_u.pdb
-    ...
-    \endverbatim
-    \todo{Maybe serialize it to XML and get a more generic parser?}
-
-\li The path to the directory were the corresponding PDB files can be
-    found.
-
-\li The path to an annotation file, readable by
-    \sbl_ref_package{Space_filling_model_surface_volume} containing
-    atomic solvation parameters.
-
-\li The environment variable $SBL_BIN_DIR must be set and contain the
-    path to a directory containing the SBL binaries.
-
 
 \subsection sec-Binding_affinity_prediction-using-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

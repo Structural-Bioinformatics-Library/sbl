@@ -18,11 +18,12 @@ run_alignment(std::vector<std::string> &sequences)
     }
 
   std::stringstream params_ss;
-  params_ss << " -gapopen "    <<  this->gapopen    << 
-               " -gapextend "  <<  this->gapextend  << 
-               " -outfile "    <<  this->output_alignment_file_path << 
-               " -aformat_outfile markx10 -aglobal_outfile ";
-
+  params_ss <<
+    " -gapopen "    <<  this->gapopen    << 
+    " -gapextend "  <<  this->gapextend  << 
+    " -outfile "    <<  this->output_alignment_file_path << 
+    " -aformat_outfile markx10 -aglobal_outfile ";
+  
   if (this->score_matrix_path != "default")
     params_ss << " -datafile " <<  this->score_matrix_path;
 
@@ -55,15 +56,18 @@ run_alignment(std::vector<std::string> &sequences)
   std::string command(this->executable_path + 
 		      " -asequence " + tmp_fnames[0] + 
 		      " -bsequence " + tmp_fnames[1] + 
-		      params);
+		      params +
+		      " &>  _needle_tmp_output.txt");
   // DEBUG
-  std::cerr << "Emboss_needle_alignment_wrapper::run_alignment(): Running < " << command << " >" << std::endl;
+  if (this->verbose)
+    std::cout << "Emboss_needle_alignment_wrapper::run_alignment(): Running < " << command << " >" << std::endl;
   // run the commands line
   // DEBUG
   // std::cout <<"PATH:::::::::::::::::::: " << boost::filesystem::current_path() << std::endl;
   system(command.c_str());
   // DEBUG
-  std::cerr << "Emboss_needle_alignment_wrapper::run_alignment(): Done < " << command << " >" << std::endl << std::endl;
+  if (this->verbose)
+    std::cout << "Emboss_needle_alignment_wrapper::run_alignment(): Done < " << command << " >" << std::endl << std::endl;
 }
 
 void

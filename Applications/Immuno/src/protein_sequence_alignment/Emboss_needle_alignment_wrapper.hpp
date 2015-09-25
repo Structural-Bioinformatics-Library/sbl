@@ -23,6 +23,7 @@ private:
   std::string tmp_sequence_file_prefix, tmp_sequence_file_extension;
   std::string output_directory;
   float gapopen, gapextend;
+  bool verbose;
   
 
 public:
@@ -31,7 +32,8 @@ public:
 					   std::string output_alignment_file_path_ =  "_tmp_align.txt",
 					   std::string tmp_sequence_file_prefix_ = "_tmp_sequence_file_", 
 					   std::string tmp_sequence_file_extension_ = ".fa",
-					   float gapopen_ = 10, float gapextend_ = 0.5
+					   float gapopen_ = 10, float gapextend_ = 0.5,
+					   bool verbose_ = false
 					   ):
     options(boost::program_options::options_description("Emboss Needle alignment options")),
     executable_path(executable_path_),
@@ -40,7 +42,8 @@ public:
     tmp_sequence_file_prefix(tmp_sequence_file_prefix_),
     tmp_sequence_file_extension(tmp_sequence_file_extension_),
     gapopen(gapopen_),
-    gapextend(gapextend_)
+    gapextend(gapextend_),
+    verbose(verbose_)
   {
     this->options.add_options()
       ("exec-path,x", 
@@ -66,6 +69,10 @@ public:
       ("seq-file-prefix", 
        boost::program_options::value<std::string>(&this->tmp_sequence_file_prefix)->default_value("_tmp_sequence_file"), 
        "Prefix of the temporary files containing the sequences to be aligned")
+
+      ("verbose,v",
+       boost::program_options::value<bool>(&this->verbose)->default_value(false)->implicit_value(true),
+       "Verbose output");
       
       ("seq-file-ext", 
        boost::program_options::value<std::string>(&this->tmp_sequence_file_extension)->default_value(".fa"), 

@@ -29,6 +29,7 @@ private:
   SBL::Models::T_PDB_file_loader<> *file_loader;
   std::vector<char> chain_ids;
   std::string outdir_and_prefix;
+  bool verbose;
 
   // take care of running and parsing the alignment
   Alignment_algorithm *aligner;
@@ -69,7 +70,8 @@ public:
 			   Alignment_loader align_loader_ = Alignment_loader(),
 			   char gap_symbol_ = '-',
 			   unsigned mn1_= 1,
-			   unsigned mn2_ = 1
+			   unsigned mn2_ = 1,
+			   bool verbose_ = false
 			   ):
     options(boost::program_options::options_description("General options")),
     file_loader(file_loader_),
@@ -83,7 +85,8 @@ public:
     residue_seq_pos_matches(std::vector<std::pair<std::string, std::string> >()), 
     residue_mismatches(std::vector<std::pair<char, char> >()),
     residue_gap_mismatches(std::vector<std::pair<char, char> >()),
-    atom_matches(std::vector<std::pair<unsigned, unsigned> >())
+    atom_matches(std::vector<std::pair<unsigned, unsigned> >()),
+    verbose(verbose_)
   {
     
     this->options.add_options()
@@ -99,7 +102,11 @@ public:
       
       ("model-number2",
        boost::program_options::value<unsigned>(&this->model_number2)->default_value(1),
-       "Model number to be used for the second file");
+       "Model number to be used for the second file")
+
+      ("verbose,v",
+       boost::program_options::value<bool>(&this->verbose)->default_value(false)->implicit_value(true),
+       "Verbose output");
   }
   
   ~T_PDB_sequence_alignment(void)
@@ -356,7 +363,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecula
 {
   assert(rit1->residue_name() == rit2->residue_name());
 
-  if (rit1->number_of_atoms() != rit2->number_of_atoms())
+  if (this->verbose && rit1->number_of_atoms() != rit2->number_of_atoms())
     {
       std::cerr << "WARNING: Number of atoms mismatch between residues " 
 		<< rit1->residue_sequence_number() << " and " 
