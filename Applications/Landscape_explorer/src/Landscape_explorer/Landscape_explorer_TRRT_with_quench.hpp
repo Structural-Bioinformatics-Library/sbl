@@ -6,13 +6,13 @@
 #endif
 
 template <class ELSampleType, class SampleRandomGenerator, class SearchEngine, class IsLowerSample, class Quencher>
-class T_Landscape_explorer_TRRT_with_quench : public T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine, IsLowerSample>
+class T_Landscape_explorer_TRRT_with_quench : public T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine>
 {
 public:
 
   typedef T_Landscape_explorer_TRRT_with_quench<ELSampleType, SampleRandomGenerator, SearchEngine, IsLowerSample, Quencher> Self;
 
-  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine, IsLowerSample>                       Base;
+  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine>                                      Base;
 
   typedef std::set<typename Base::EL_sample_type*, IsLowerSample>                                                           EL_sample_type_set;
 
@@ -64,7 +64,7 @@ public:
     //If there is an element that is strictely larger, we check that it is not identical to q
     if(equal_range.first != this->m_minima.end())
       {
-	if(Base::Sample_selector::are_identical(*this, q, *equal_range.first))
+	if(parameters.are_identical(q, *equal_range.first))
 	  {
 	    delete q;
 	    return;
@@ -74,7 +74,7 @@ public:
     if(equal_range.first != this->m_minima.begin())
       {
 	equal_range.first--;
-	if(Base::Sample_selector::are_identical(*this, q, *equal_range.first))
+	if(parameters.are_identical(q, *equal_range.first))
 	  {
 	    delete q;
 	    return;

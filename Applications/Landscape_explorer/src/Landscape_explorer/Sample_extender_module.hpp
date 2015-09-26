@@ -266,8 +266,6 @@ namespace SBL
 
     private:
 
-      inline bool are_identical(EL_sample_type* p, EL_sample_type* q)const;
-
       inline FT get_new_displace_delta()const;
 
       template <class OutputIterator>
@@ -412,7 +410,7 @@ namespace SBL
 	      if(!q.first)
 		continue;
 
-	      if(this->are_identical(this->m_landscape->get_sample(this->m_selected_sample), q.second))
+	      if(this->m_parameters->are_identical(this->m_landscape->get_sample(this->m_selected_sample), q.second))
 		{
 		  delete q.second;
 		  q.second = NULL;
@@ -538,14 +536,6 @@ namespace SBL
     }
     
     template <class ModuleTraits>
-    bool
-    T_Sample_extender_module<ModuleTraits>::
-    are_identical(EL_sample_type* p, EL_sample_type* q)const
-    {
-      return Sampled_landscape_data_structure::Sample_selector::are_identical(*this->m_landscape, p, q);
-    }
-    
-    template <class ModuleTraits>
     typename T_Sample_extender_module<ModuleTraits>::FT
     T_Sample_extender_module<ModuleTraits>::
     get_new_displace_delta(void)const
@@ -631,7 +621,7 @@ namespace SBL
 	return this->get_moveset_global();
       else
 	{
-	  direction = this->m_landscape->get_last_generated_sample();
+	  direction = Sampled_landscape_data_structure::Sample_selector::get_last_generated_sample();
 	}
 
       FT distance = this->m_distance(this->m_landscape->get_sample(this->m_selected_sample), direction);

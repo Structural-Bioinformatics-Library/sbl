@@ -36,8 +36,28 @@ private:
   Samples_container m_samples;
 
   Quencher          m_quencher;
+
+  bool              m_has_selection;
+  
+  EL_sample_rep     m_selection;
   
 public:
+  
+  inline T_Landscape_explorer_basins_hopping(void)
+    : m_has_selection(false)
+  {
+  }
+
+  inline EL_sample_rep get_selection(void)const
+  {
+    return this->m_selection;
+  }
+
+  inline void set_selection(EL_sample_rep s)
+  {
+    this->m_has_selection = true;
+    this->m_selection = s;
+  }       
   
   inline unsigned get_number_of_samples(void)const
   {
@@ -71,7 +91,7 @@ public:
   template <class Parameters>
   inline void insert(Parameters& parameters, EL_sample_type* s)
   {
-    if(Sample_selector::are_identical(*this, s, this->get_sample(this->get_last_sample())))
+    if(parameters.are_identical(s, this->get_sample(this->get_last_sample())))
       return;
     
     EL_sample_type* q = NULL;
@@ -87,29 +107,21 @@ public:
   private:
 
     static std::string s_init_filename;
-    
-    static FT          s_height_epsilon;
-  
+
     SampleRandomGenerator m_generator;
     
   public:
+
     
     void add_options(boost::program_options::options_description& options)const
     {
       options.add_options()
-	("init-sample", boost::program_options::value<std::string>(&Sample_selector::s_init_filename), "File listing one initial sample.")
-	("height-epsilon", boost::program_options::value<FT>(&Sample_selector::s_height_epsilon)->default_value(0.001), "Epsilon value on the height under which two samples are considered to be identical.");
+	("init-sample", boost::program_options::value<std::string>(&Sample_selector::s_init_filename), "File listing one initial sample.");
     }
     
     bool check_options(std::string& message)const
     {
       std::ostringstream oss;
-      if(Sample_selector::s_height_epsilon <= 0)
-	{
-	  oss << "Error: Epsilon value should be strictely positive but is set to " << Sample_selector::s_height_epsilon << " !";
-	  message = oss.str();
-	  return false;
-	}
       if(Sample_selector::s_init_filename.compare("") != 0)
 	{
 	  try
@@ -132,7 +144,6 @@ public:
     {
       std::ostringstream oss;
       oss << "_init_file_" << boost::filesystem::path(Sample_selector::s_init_filename).stem().string() << "_";
-      oss << "_epsh_" << Sample_selector::s_height_epsilon << "_";
 
       std::string prefix = oss.str();
       while(prefix.find_first_of('.') != std::string::npos)
@@ -155,15 +166,11 @@ public:
 	      landscape.insert(parameters, g);
 	    }
 	}
-      
+
+      landscape.set_selection(landscape.get_last_sample());
       return landscape.get_last_sample();
     }
     
-    static bool are_identical(Self& landscape, EL_sample_type* p, EL_sample_type* q)
-    {
-      return CGAL::abs(q->get_height() - p->get_height()) < Sample_selector::s_height_epsilon;
-    }
-
   private:
     
     template <class ExplorerParameters>
@@ -182,10 +189,5 @@ public:
 
 template <class ELSampleType, class Quencher, class SampleRandomGenerator>
 std::string T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleRandomGenerator>::Sample_selector::s_init_filename = "";
-
-template <class ELSampleType, class Quencher, class SampleRandomGenerator>
-typename T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleRandomGenerator>::FT
-T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleRandomGenerator>::Sample_selector::s_height_epsilon = 0.001;
-
 
 #endif

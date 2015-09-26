@@ -1,26 +1,22 @@
-#ifndef _LANDSCAPE_EXPLORER_HYBRID_HPP_
-#define _LANDSCAPE_EXPLORER_HYBRID_HPP_
+#ifndef _LANDSCAPE_EXPLORER_BH_WITH_HYBRID_SELECTOR_HPP_
+#define _LANDSCAPE_EXPLORER_BH_WITH_HYBRID_SELECTOR_HPP_
 
-#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
-#define _BOOST_PROGRAM_OPTIONS_HPP_
-#include <boost/program_options.hpp>
+#ifndef _LANDSCAPE_EXPLORER_BASINS_HOPPING_HPP_
+#include "Landscape_explorer_basins_hopping.hpp"
 #endif
 
-#ifndef _BOOST_FILESYSTEM_HPP_
-#define _BOOST_FILESYSTEM_HPP_
-#include <boost/filesystem.hpp>
-#endif
-
-
-template <class LandscapeExplorerMain, class LandscapeExplorerHybridizer>
-class T_Landscape_explorer_hybrid : public LandscapeExplorerMain
+template <class ELSampleType, class Quencher, class SampleRandomGenerator, class LandscapeExplorerHybridizer>
+class T_Landscape_explorer_BH_with_hybrid_selector : public T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleRandomGenerator>
 {
 public:
 
-  typedef T_Landscape_explorer_hybrid<LandscapeExplorerMain, LandscapeExplorerHybridizer> Self;
+  typedef T_Landscape_explorer_BH_with_hybrid_selector<ELSampleType, Quencher, SampleRandomGenerator, LandscapeExplorerHybridizer> Self;
 
-  typedef LandscapeExplorerMain                                                           Base;
+  typedef T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleRandomGenerator> Base;
 
+  typedef typename LandscapeExplorerHybridizer::Sample_selector Sample_selector;
+  
+  /*
   //We have to hybridize the selectors and to factorize the selectors
   class Sample_selector
   {
@@ -115,14 +111,6 @@ public:
       return s;
     }
     
-    static bool are_identical(Self& landscape, EL_sample_type* p, EL_sample_type* q)
-    {
-      if(CGAL::abs(q->get_height() - p->get_height()) >= Sample_selector::s_height_epsilon)
-      	return false;
-
-      return landscape.get_distance(p, q) < Sample_selector::s_distance_epsilon;
-    }
-
   private:
     
     template <class ExplorerParameters>
@@ -143,20 +131,21 @@ public:
 	}
       in.close();
     }
-  };
+    };*/
 
 };
 
+/*
 template <class LandscapeExplorerMain, class LandscapeExplorerHybridizer, class Quencher>
-std::string T_Landscape_explorer_hybrid<LandscapeExplorerMain, LandscapeExplorerHybridizer, Quencher>::Sample_selector::s_init_filename = "";
+std::string T_Landscape_explorer_BH_with_hybrid_selector<LandscapeExplorerMain, LandscapeExplorerHybridizer, Quencher>::Sample_selector::s_init_filename = "";
 
 template <class LandscapeExplorerMain, class LandscapeExplorerHybridizer, class Quencher>
-typename T_Landscape_explorer_hybrid<LandscapeExplorerMain, LandscapeExplorerHybridizer, Quencher>::FT
-T_Landscape_explorer_hybrid<LandscapeExplorerMain, LandscapeExplorerHybridizer, Quencher>::Sample_selector::s_height_epsilon = 0.001;
+typename T_Landscape_explorer_BH_with_hybrid_selector<LandscapeExplorerMain, LandscapeExplorerHybridizer, Quencher>::FT
+T_Landscape_explorer_BH_with_hybrid_selector<LandscapeExplorerMain, LandscapeExplorerHybridizer, Quencher>::Sample_selector::s_height_epsilon = 0.001;
 
 template <class LandscapeExplorerMain, class LandscapeExplorerHybridizer, class Quencher>
-typename T_Landscape_explorer_hybrid<LandscapeExplorerMain, LandscapeExplorerHybridizer, Quencher>::FT
-T_Landscape_explorer_hybrid<LandscapeExplorerMain, LandscapeExplorerHybridizer, Quencher>::Sample_selector::s_distance_epsilon = 0.001;
-
+typename T_Landscape_explorer_BH_with_hybrid_selector<LandscapeExplorerMain, LandscapeExplorerHybridizer, Quencher>::FT
+T_Landscape_explorer_BH_with_hybrid_selector<LandscapeExplorerMain, LandscapeExplorerHybridizer, Quencher>::Sample_selector::s_distance_epsilon = 0.001;
+*/
 
 #endif
