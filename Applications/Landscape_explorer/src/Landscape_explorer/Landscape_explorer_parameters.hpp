@@ -56,7 +56,7 @@ public:
 
   inline boost::program_options::options_description add_options(void)const
   {
-      boost::program_options::options_description options("Landscape Explorer Parameters (Default)");
+      boost::program_options::options_description options("Landscape Explorer Parameters");
 
       options.add_options()
 	("temperature", boost::program_options::value<FT>(&Self::s_temperature_init)->default_value(2), "Initial temperature to start with.")
