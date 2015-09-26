@@ -6,7 +6,7 @@
 #include "Landscape_explorer_basins_hopping.hpp"
 //#include "Landscape_explorer_TRRT.hpp"
 #include "Landscape_explorer_TRRT_with_quench.hpp"
-#include "Landscape_explorer_hybrid.hpp"
+#include "Landscape_explorer_BH_with_hybrid_selector.hpp"
 #include "Landscape_explorer_parameters.hpp"
 #include "Landscape_explorer_distances.hpp"
 #include "Sample_quencher.hpp"
@@ -58,51 +58,44 @@ public:
 //typedef T_Euclidean_distance<EL_sample_type, FT>            Distance;
 typedef T_Lrmsd_distance<EL_sample_type, FT>                Distance;
 
-
-class Is_lower_sample
-{
-public:
-  inline bool operator()(EL_sample_type* p, EL_sample_type* q)const
-  {
-    return p->get_height() < q->get_height();
-  }
-};
+typedef T_Landscape_explorer_parameters_default<FT, Distance>               Landscape_explorer_parameters_base;
 
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>     ANN_proximity_tree;
-typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_sample> Search_engine;
+typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree, Landscape_explorer_parameters_base::Is_lower_sample> Search_engine;
 
 
- typedef T_Sample_quencher<EL_sample_type,
-			   T_BLN_energy_evaluator<FT>,
-			   T_BLN_gradient_evaluator<FT> >          Quencher;
+typedef T_Sample_quencher<EL_sample_type,
+			  T_BLN_energy_evaluator<FT>,
+			  T_BLN_gradient_evaluator<FT> >          Quencher;
 
 typedef T_Landscape_explorer_TRRT_with_quench<EL_sample_type,
 					      Sample_random_generator,
 					      Search_engine,
-					      Is_lower_sample,
-					      Quencher>             Sampled_landscape_data_structure;
+					      Quencher,
+					      Landscape_explorer_parameters_base::Is_lower_sample>             Sampled_landscape_hybridizer;
 // typedef T_Landscape_explorer_TRRT<EL_sample_type,
 // 				  Sample_random_generator,
-// 				  Search_engine,
-// 				  Is_lower_sample>                Sampled_landscape_data_structure;
-// typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
+// 				  Search_engine>                Sampled_landscape_data_structure;
+//typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
 //  					    Quencher,
-// 					    Sample_random_generator>             Sampled_landscape_data_structure_hybrid;
+// 					    Sample_random_generator>             Sampled_landscape_data_structure_main;
 
-// typedef T_Landscape_explorer_hybrid<Sampled_landscape_data_structure_main,
-// 				    Sampled_landscape_data_structure_hybrid> Sampled_landscape_data_structure;
+typedef T_Landscape_explorer_BH_with_hybrid_selector<EL_sample_type,
+						     Quencher,
+						     Sample_random_generator,
+						     Sampled_landscape_hybridizer>     Sampled_landscape_data_structure;
 
 
-typedef T_Landscape_explorer_parameters_default<FT>               Landscape_explorer_parameters;
-//typedef T_Landscape_explorer_parameters_with_reinit<FT>           Landscape_explorer_parameters;
-//typedef T_Landscape_explorer_parameters_with_memory<FT,
-//						    Sampled_landscape_data_structure::EL_sample_rep>  Landscape_explorer_parameters;
+//typedef T_Landscape_explorer_parameters_with_reinit<Landscape_explorer_parameters_base>           Landscape_explorer_parameters;
+//typedef T_Landscape_explorer_parameters_with_memory<Landscape_explorer_parameters_base,
+//                                                  Sampled_landscape_data_structure::EL_sample_rep>  Landscape_explorer_parameters;
+typedef T_Landscape_explorer_parameters_with_sample_map
+<Landscape_explorer_parameters_base, EL_sample_type, Sampled_landscape_data_structure::EL_sample_rep> Landscape_explorer_parameters;   
 
 typedef T_Landscape_explorer_traits<Sampled_landscape_data_structure,
 				    Landscape_explorer_parameters,
 				    Distance,
-				    Quencher,
-				    Is_lower_sample>                  Traits;
+				    Quencher>                         Traits;
 typedef T_Landscape_explorer_workflow<Traits>                         Workflow;
 
 int main(int argc, char *argv[])

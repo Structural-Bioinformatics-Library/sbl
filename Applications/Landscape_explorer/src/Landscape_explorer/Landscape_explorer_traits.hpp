@@ -4,7 +4,7 @@
 #include <stdlib.h>     /* srand, rand */
 #include <time.h> 
 
-template <class SampleLandscapeDataStructure, class LandscapeExplorerParameters, class DistanceFunction, class QuencherSample, class IsLowerSample>
+template <class SampleLandscapeDataStructure, class LandscapeExplorerParameters, class DistanceFunction, class QuencherSample>
 class T_Landscape_explorer_traits
 {
 public:
@@ -17,7 +17,7 @@ public:
 
   typedef QuencherSample                                         Quencher;
 
-  typedef IsLowerSample                                          Is_lower_sample;
+  typedef typename Landscape_explorer_parameters::Is_lower_sample Is_lower_sample;
 
   typedef typename SampleLandscapeDataStructure::FT              FT;
 
