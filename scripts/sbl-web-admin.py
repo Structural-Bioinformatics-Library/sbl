@@ -63,11 +63,11 @@ class Project:
         cmd += "sudo nohup /srv/www/feeling-responsive/_run_jekyll < /dev/null > ~/jekyll_out 2> ~/jekyll_err;"
 
         #update symbolic links
-        #cmd += "sudo ln -s /srv/www/bugzilla /srv/www/_site/bugzilla;"
-        #cmd += "sudo ln -s /srv/www/doc /srv/www/_site/doc;"
-        #cmd += "sudo ln -s /srv/www/demos /srv/www/_site/demos;"
-        #cmd += "sudo ln -s /srv/www/fig /srv/www/_site/fig;"
-        #cmd += "sudo ln -s /srv/www/git /srv/www/_site/git;"    
+        cmd += "sudo ln -s /srv/www/bugzilla /srv/www/_site/bugzilla;"
+        cmd += "sudo ln -s /srv/www/doc /srv/www/_site/doc;"
+        cmd += "sudo ln -s /srv/www/demos /srv/www/_site/demos;"
+        cmd += "sudo ln -s /srv/www/fig /srv/www/_site/fig;"
+        cmd += "sudo ln -s /srv/www/git /srv/www/_site/git;"    
 
         cmd += "'"
         os.system(cmd)
