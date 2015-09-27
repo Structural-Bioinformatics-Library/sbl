@@ -26,7 +26,7 @@ public:
     
   private:
 
-    Selector_hybrid_mode m_selector_hybrid_mode;
+    static Selector_hybrid_mode s_selector_hybrid_mode;
 
     static std::string   s_init_filename;  
 
@@ -43,8 +43,7 @@ public:
   public:
 
     inline Sample_selector(void)
-      : m_selector_hybrid_mode(SELECTOR_MAIN),
-	m_nb_selection(0),
+      : m_nb_selection(0),
 	m_main_selector(),
 	m_hybrid_selector()
     {
@@ -118,31 +117,41 @@ public:
 	    this->load_init_point(landscape, parameters);
 	}
       
-      switch(this->m_selector_hybrid_mode)
+      switch(Sample_selector::s_selector_hybrid_mode)
 	{
 	case SELECTOR_MAIN   : s = this->m_main_selector(landscape, parameters); break;
 	case SELECTOR_HYBRID : s = this->m_hybrid_selector(landscape, parameters); break;
 	}
       this->m_nb_selection++;
-      switch(this->m_selector_hybrid_mode)
+      switch(Sample_selector::s_selector_hybrid_mode)
 	{
 	case SELECTOR_MAIN   :
 	  if(Sample_selector::s_nb_main_selector == this->m_nb_selection)
 	    {
 	      this->m_nb_selection = 0;
-	      this->m_selector_hybrid_mode = SELECTOR_HYBRID;
+	      Sample_selector::s_selector_hybrid_mode = SELECTOR_HYBRID;
 	    }
 	  break;
 	case SELECTOR_HYBRID :
 	  if(Sample_selector::s_nb_hybrid_selector == this->m_nb_selection)
 	    {
 	      this->m_nb_selection = 0;
-	      this->m_selector_hybrid_mode = SELECTOR_MAIN;
+	      Sample_selector::s_selector_hybrid_mode = SELECTOR_MAIN;
 	    }
 	  break;                  
 	}                   
       
       return s;
+    }
+
+    static inline typename Base::EL_sample_type* get_last_generated_sample(void)
+    {
+      switch(Sample_selector::s_selector_hybrid_mode)
+	{
+	case SELECTOR_MAIN   : return Base::Sample_selector::get_last_generated_sample(); break;
+	case SELECTOR_HYBRID : return LandscapeExplorerHybridizer::Sample_selector::get_last_generated_sample(); break;
+	default              : assert(false);
+	}   
     }
     
   private:
@@ -172,6 +181,11 @@ public:
 
 template <class ELSampleType, class Quencher, class SampleRandomGenerator, class LandscapeExplorerHybridizer> 
 std::string T_Landscape_explorer_BH_with_hybrid_selector<ELSampleType, Quencher, SampleRandomGenerator, LandscapeExplorerHybridizer>::Sample_selector::s_init_filename = "";
+
+template <class ELSampleType, class Quencher, class SampleRandomGenerator, class LandscapeExplorerHybridizer>
+typename T_Landscape_explorer_BH_with_hybrid_selector<ELSampleType, Quencher, SampleRandomGenerator, LandscapeExplorerHybridizer>::Sample_selector::Selector_hybrid_mode
+T_Landscape_explorer_BH_with_hybrid_selector<ELSampleType, Quencher, SampleRandomGenerator, LandscapeExplorerHybridizer>::Sample_selector::
+s_selector_hybrid_mode = T_Landscape_explorer_BH_with_hybrid_selector<ELSampleType, Quencher, SampleRandomGenerator, LandscapeExplorerHybridizer>::Sample_selector::SELECTOR_MAIN;
 
 template <class ELSampleType, class Quencher, class SampleRandomGenerator, class LandscapeExplorerHybridizer>
 unsigned T_Landscape_explorer_BH_with_hybrid_selector<ELSampleType, Quencher, SampleRandomGenerator, LandscapeExplorerHybridizer>::Sample_se\

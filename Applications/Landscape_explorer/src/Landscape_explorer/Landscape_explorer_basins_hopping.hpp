@@ -1,8 +1,6 @@
 #ifndef _LANDSCAPE_EXPLORER_BASINS_HOPPING_HPP_
 #define _LANDSCAPE_EXPLORER_BASINS_HOPPING_HPP_
 
-//No generation : LANDSCAPE_EXPLORER_WITH_GENERATED_SAMPLE
-
 #ifndef _BOOST_PROGRAM_OPTIONS_HPP_
 #define _BOOST_PROGRAM_OPTIONS_HPP_
 #include <boost/program_options.hpp>
@@ -170,6 +168,13 @@ public:
       landscape.set_selection(landscape.get_last_sample());
       return landscape.get_last_sample();
     }
+
+
+    //requirement but no last generated: return NULL
+    static inline EL_sample_type* get_last_generated_sample(void)
+    {
+      return NULL;
+    }                                   
     
   private:
     
