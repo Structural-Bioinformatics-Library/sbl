@@ -7,7 +7,7 @@ from optparse import OptionParser
 import pdb
 
 import py_compile
-py_compile.compile("%s/sbl_doc_manager.py" % os.path.dirname(os.path.abspath(__file__)), "/tmp/sbl_doc_manager.pyc")
+py_compile.compile("%s/sbl-doc-manager.py" % os.path.dirname(os.path.abspath(__file__)), "/tmp/sbl_doc_manager.pyc")
 import imp
 sbl_doc_manager = imp.load_compiled("sbl_doc_manager", "/tmp/sbl_doc_manager.pyc")
 
