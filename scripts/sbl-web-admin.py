@@ -58,7 +58,7 @@ class Project:
 
         #some sleep for the process to be really killed
         cmd += "sudo killall ruby-mri; sudo sleep 5;"        
-        cmd += "sudo rm -rf /srv/www/feeling-responsive;"
+        cmd += "sudo rm -rf /srv/www/feeling-responsive /srv/www/_site;"
         cmd += "sudo mv ~/feeling-responsive /srv/www/feeling-responsive;"
         cmd += "sudo nohup /srv/www/feeling-responsive/_run_jekyll < /dev/null > ~/jekyll_out 2> ~/jekyll_err;"
 
