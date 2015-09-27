@@ -5,16 +5,16 @@
 #include "Landscape_explorer_TRRT.hpp"
 #endif
 
-template <class ELSampleType, class SampleRandomGenerator, class SearchEngine, class IsLowerSample, class Quencher>
-class T_Landscape_explorer_TRRT_with_quench : public T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine>
+template <class ELSampleType, class SampleSelector, class IsLowerSample, class Quencher>
+class T_Landscape_explorer_TRRT_with_quench : public T_Landscape_explorer_TRRT<ELSampleType, SampleSelector>
 {
 public:
 
-  typedef T_Landscape_explorer_TRRT_with_quench<ELSampleType, SampleRandomGenerator, SearchEngine, IsLowerSample, Quencher> Self;
+  typedef T_Landscape_explorer_TRRT_with_quench<ELSampleType, SampleSelector, IsLowerSample, Quencher> Self;
 
-  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine>                                      Base;
+  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleSelector>                                      Base;
 
-  typedef std::set<typename Base::EL_sample_type*, IsLowerSample>                                                           EL_sample_type_set;
+  typedef std::set<typename Base::EL_sample_type*, IsLowerSample>                                      EL_sample_type_set;
 
 private:
 
@@ -84,6 +84,13 @@ public:
     //Otherwise, q is definitively not found in the minima, we insert it.
     this->m_minima.insert(q); 
   }
+
+  template <class OutputIterator>
+  inline OutputIterator get_minima(OutputIterator out)const
+  {
+    return std::copy(this->m_minima.begin(), this->m_minima.end(), out);
+  }
+  
 };
 
 #endif

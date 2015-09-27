@@ -26,15 +26,15 @@
 #include <boost/graph/connected_components.hpp>
 #endif
 
-template <class ELSampleType, class SampleRandomGenerator, class SearchEngine>
+template <class ELSampleType, class SampleSelector>
 class T_Landscape_explorer_TRRT
 {
 public:
 
-  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine> Self;
+  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleSelector> Self;
 
-  class Sample_selector;
-
+  typedef SampleSelector Sample_selector;
+  
   typedef ELSampleType                                      EL_sample_type;
 
   typedef typename ELSampleType::FT                         FT;
@@ -54,14 +54,16 @@ public:
 
 private:
   
-  Tree          m_tree;
+  Tree            m_tree;
 
-  bool          m_has_selection;
+  bool            m_has_selection;
 
-  EL_sample_rep m_selection;
+  EL_sample_rep   m_selection;
 
-  Union_find            m_ufe;
+  Union_find      m_ufe;
 
+  Sample_selector m_selector;
+  
 public:
   
   inline T_Landscape_explorer_TRRT(void)
@@ -72,8 +74,11 @@ public:
   inline ~T_Landscape_explorer_TRRT(void)
   {
   }
-  
-private:
+
+  inline Sample_selector& get_selector(void)
+  {
+    return this->m_selector;
+  }
   
   inline EL_sample_rep get_selection(void)const
   {
@@ -84,13 +89,6 @@ private:
     this->m_has_selection = true;
     this->m_selection = s;
   }
-  
-  inline FT get_distance(EL_sample_type* p, EL_sample_type* q)
-  {
-    return Sample_selector::s_search_engine.get_distance(p, q);
-  }
-
-public:
   
   inline unsigned get_number_of_samples(void)const
   {
@@ -124,137 +122,163 @@ public:
 	boost::add_edge(this->get_selection(), u, this->m_tree);
 	this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[this->get_selection()]);
 	
-	EL_sample_rep v = parameters.get_sample_rep(Sample_selector::find_nearest_sample(s));
+	EL_sample_rep v = parameters.get_sample_rep(this->get_selector().find_nearest_sample(s));
 	if(v != this->get_selection())
 	  {
 	    boost::add_edge(v, u, this->m_tree);
 	    this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[v]);
 	  }
       }
-    Sample_selector::s_search_engine.insert(s);
     parameters.update_after_insertion(*this, this->get_last_sample());
      
   }
 
-  class Sample_selector
+  template <class OutputIterator>
+  inline OutputIterator get_samples(OutputIterator out)const
   {
-    friend class T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine>;
+    for(typename Tree_traits::vertex_iterator it = boost::vertices(this->m_tree).first; it != boost::vertices(this->m_tree).second; it++)
+      *out = this->m_tree[*it];
+    return out;
+  }
 
-  private:
+  template <class OutputIterator>
+  inline OutputIterator get_minima(OutputIterator out)const
+  {
+    return out;
+  }
+};
 
-    static std::string s_init_filename;
-    
-    static EL_sample_type* s_last_generated_sample;
+template <class ELSampleType, class SampleRandomGenerator, class SearchEngine>
+class T_Sample_selector_for_TRRT
+{
+
+public:
+
+  typedef T_Sample_selector_for_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine> Self;
+
+  typedef ELSampleType                                                                   EL_sample_type;
   
-    SampleRandomGenerator m_generator;
+private:
+  
+  static std::string s_init_filename;
+  
+  EL_sample_type* m_last_generated_sample;
+  
+  SampleRandomGenerator m_generator;
 
-    static SearchEngine   s_search_engine;
+  SearchEngine   m_search_engine;
     
   public:
-    
-    void add_options(boost::program_options::options_description& options)const
-    {
-      options.add_options()
-	("init-sample", boost::program_options::value<std::string>(&Sample_selector::s_init_filename), "File listing the initial samples.");
-    }
-    
-    bool check_options(std::string& message)const
-    {
-      std::ostringstream oss;
-      if(Sample_selector::s_init_filename.compare("") != 0)
-	{
-	  try
-	    {
-	      std::ifstream in(Sample_selector::s_init_filename.c_str());
-	      in.close();
-	    }
-	  catch(std::exception e)
-	    {
-	      std::ostringstream oss;
-	      oss << "Error: cannot open this init file with a sample: " << Sample_selector::s_init_filename;
-	      return false;	  
-	    }
-	}
 
-      return true;
-    }
-    
-    std::string get_output_prefix(void)const
-    {
-      std::ostringstream oss;
-      oss << "_init_file_" << boost::filesystem::path(Sample_selector::s_init_filename).stem().string() << "_";
-      return oss.str();
-    }
-    
-    template <class LandscapeExplorer, class ExplorerParameters>
-    typename LandscapeExplorer::EL_sample_rep operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters)const
-    {
-      if(landscape.get_number_of_samples() == 0)
-	{
-	  if(Sample_selector::s_init_filename.compare("") != 0)
-	    this->load_init_point(landscape, parameters);
-	  else
-	    {
-	      EL_sample_type* g = new EL_sample_type(this->m_generator());
-	      g->set_height();
-	      landscape.insert(parameters, g);
-	    }
-	}
+  inline T_Sample_selector_for_TRRT(void)
+    : m_last_generated_sample(NULL)
+  {
+  }
 
-      if(Sample_selector::s_last_generated_sample != NULL)
-	delete Sample_selector::s_last_generated_sample;
-      Sample_selector::s_last_generated_sample = new EL_sample_type(this->m_generator());
-      Sample_selector::s_last_generated_sample->set_height();
-      typename LandscapeExplorer::EL_sample_rep s = parameters.get_sample_rep(Sample_selector::find_nearest_sample(Sample_selector::s_last_generated_sample));
+  inline ~T_Sample_selector_for_TRRT(void)
+  {
+    if(this->m_last_generated_sample != NULL)
+      delete this->m_last_generated_sample;
+  }
+  
+  template <class LandscapeExplorer>
+  void update(LandscapeExplorer& explorer, typename LandscapeExplorer::EL_sample_rep s)
+  {
+    this->m_search_engine.insert(explorer.get_sample(s));
+  }
+    
+  void add_options(boost::program_options::options_description& options)const
+  {
+    options.add_options()
+      ("init-sample", boost::program_options::value<std::string>(&Self::s_init_filename), "File listing the initial samples.");
+  }
+    
+  bool check_options(std::string& message)const
+  {
+    std::ostringstream oss;
+    if(Self::s_init_filename.compare("") != 0)
+      {
+	try
+	  {
+	    std::ifstream in(Self::s_init_filename.c_str());
+	    in.close();
+	  }
+	catch(std::exception e)
+	  {
+	    std::ostringstream oss;
+	    oss << "Error: cannot open this init file with a sample: " << Self::s_init_filename;
+	    return false;	  
+	  }
+      }
+    
+    return true;
+  }
+    
+  std::string get_output_prefix(void)const
+  {
+    std::ostringstream oss;
+    oss << "_init_file_" << boost::filesystem::path(Self::s_init_filename).stem().string() << "_";
+    return oss.str();
+  }
+  
+  template <class LandscapeExplorer, class ExplorerParameters>
+  typename LandscapeExplorer::EL_sample_rep operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters)
+  {
+    if(landscape.get_number_of_samples() == 0)
+      {
+	if(Self::s_init_filename.compare("") != 0)
+	  this->load_init_point(landscape, parameters);
+	else
+	  {
+	    EL_sample_type* g = new EL_sample_type(this->m_generator());
+	    g->set_height();
+	    landscape.insert(parameters, g);
+	  }
+      }
+
+      if(this->m_last_generated_sample != NULL)
+	delete this->m_last_generated_sample;
+      this->m_last_generated_sample = new EL_sample_type(this->m_generator());
+      this->m_last_generated_sample->set_height();
+      typename LandscapeExplorer::EL_sample_rep s = parameters.get_sample_rep(this->find_nearest_sample(this->get_last_generated_sample()));
       landscape.set_selection(s);
       return s;
     }
 
 
-    static inline EL_sample_type* get_last_generated_sample(void)
-    {
-      return Sample_selector::s_last_generated_sample;
-    }                                 
-    
-  private:
-  
-    static inline EL_sample_type* find_nearest_sample(EL_sample_type* s)
-    {
-      return Sample_selector::s_search_engine(s, true);
-    }
-    
-    template <class LandscapeExplorer, class ExplorerParameters>
-    void load_init_point(LandscapeExplorer& landscape, ExplorerParameters& parameters)const
-    {
-      std::ifstream in(Sample_selector::s_init_filename.c_str());
-      while(!in.eof())
-	{
-	  EL_sample_type* s = new EL_sample_type();
-	  in >> *s;
-	  if(in.eof() || s->dimension() == 0)
-	    delete s;
-	  else
-	    {
-	      s->set_height();
-	      landscape.insert(parameters, s);
-	    }
-	}
-      in.close();
-    }
-  };
+  inline EL_sample_type* get_last_generated_sample(void)
+  {
+    return this->m_last_generated_sample;
+  }                                 
+     
+  inline EL_sample_type* find_nearest_sample(EL_sample_type* s)
+  {
+    return this->m_search_engine(s, true);
+  }
 
+private:
+  
+  template <class LandscapeExplorer, class ExplorerParameters>
+  void load_init_point(LandscapeExplorer& landscape, ExplorerParameters& parameters)const
+  {
+    std::ifstream in(Self::s_init_filename.c_str());
+    while(!in.eof())
+      {
+	EL_sample_type* s = new EL_sample_type();
+	in >> *s;
+	if(in.eof() || s->dimension() == 0)
+	  delete s;
+	else
+	  {
+	    s->set_height();
+	    landscape.insert(parameters, s);
+	  }
+      }
+    in.close();
+  }
 };
 
 template <class ELSampleType, class SampleRandomGenerator, class SearchEngine>
-std::string T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine>::Sample_selector::s_init_filename = "";
-
-template <class ELSampleType, class SampleRandomGenerator, class SearchEngine>
-ELSampleType*
-T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine>::Sample_selector::s_last_generated_sample = NULL;
-
-
-template <class ELSampleType, class SampleRandomGenerator, class SearchEngine>
-SearchEngine
-T_Landscape_explorer_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine>::Sample_selector::s_search_engine;
+std::string T_Sample_selector_for_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine>::s_init_filename = "";
 
 #endif

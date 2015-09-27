@@ -57,9 +57,10 @@ public:
 
 typedef T_Euclidean_distance<EL_sample_type, FT>                            Distance;                                     
 typedef T_Landscape_explorer_parameters_default<FT, Distance>               Landscape_explorer_parameters_base;
+typedef T_Sample_selector_for_BH<EL_sample_type, Sample_random_generator> Sample_selector;
 typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
 					    Quencher,
-					    Sample_random_generator>             Sampled_landscape_data_structure;
+					    Sample_selector>             Sampled_landscape_data_structure;
 
 //typedef T_Landscape_explorer_parameters_with_reinit
 //<Landscape_explorer_parameters_base>           Landscape_explorer_parameters;

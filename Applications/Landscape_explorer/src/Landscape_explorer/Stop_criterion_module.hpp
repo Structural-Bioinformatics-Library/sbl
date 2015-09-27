@@ -246,6 +246,8 @@ namespace SBL
 
       inline bool is_stoping_by_connected(void);
 
+      template <class InputIterator>
+      inline void report_samples(InputIterator begin, InputIterator end, std::ofstream& out)const;
 
       //! @}
 
@@ -472,7 +474,25 @@ namespace SBL
     void
     T_Stop_criterion_module<ModuleTraits>::
     report(const std::string& prefix)
-    {      
+    {
+      std::list<EL_sample_type*> minima;
+      this->m_landscape->get_minima(std::back_inserter(minima));
+      if(!minima.empty())
+	{                                        
+	  std::ofstream out_minima((prefix + "_minima.txt").c_str());
+	  this->report_samples(minima.begin(), minima.end(), out_minima);
+	  out_minima.close();
+	}
+
+
+      std::list<EL_sample_type*> samples;
+      this->m_landscape->get_samples(std::back_inserter(samples));
+      if(!samples.empty())                                  
+	{
+	  std::ofstream out_samples((prefix + "_samples.txt").c_str());
+	  this->report_samples(samples.begin(), samples.end(), out_samples);
+	  out_samples.close();
+	}
     }
 
     template <class ModuleTraits>
@@ -541,6 +561,15 @@ namespace SBL
       return this->m_landscape->get_number_of_connected_components() == 1;
     }
 
+    template <class ModuleTraits>
+    template <class InputIterator>        
+    void
+    T_Stop_criterion_module<ModuleTraits>::        
+    report_samples(InputIterator begin, InputIterator end, std::ofstream& out)const
+    {
+      for(InputIterator it = begin; it != end; it++)
+	out << **it << std::endl;
+    }
 
 
   }//end namespace Modules

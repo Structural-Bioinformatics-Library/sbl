@@ -99,7 +99,7 @@ namespace SBL
 
       //Internal
 
-      Sample_selector                   m_sample_selector;
+      Sample_selector*                  m_sample_selector;
 
     public:
 
@@ -107,13 +107,14 @@ namespace SBL
 
       inline T_Sample_selector_module(const Self& other);
       
-
       //! @}
       //! \name Accessors 
       //! @{
 
     public:
 
+      inline void set_selector(Sample_selector& selector);
+      
       inline Landscape_explorer_parameters*& get_landscape_explorer_parameters(void);
 
       inline Sampled_landscape_data_structure*& get_sampled_landscape(void);
@@ -170,8 +171,7 @@ namespace SBL
 	: Base(),
 	  m_parameters(NULL),
 	  m_landscape(NULL),
-	  m_selected_sample(),
-	  m_sample_selector()
+	  m_selected_sample()
       {
       }
 
@@ -180,10 +180,17 @@ namespace SBL
       : Base(other),
 	m_parameters(other.m_parameters),
 	m_landscape(other.m_landscape),
-	m_selected_sample(),
-	m_sample_selector()
+	m_selected_sample()
     {
     }
+
+    template <class ModuleTraits>
+    void
+    T_Sample_selector_module<ModuleTraits>::
+    set_selector(Sample_selector& selector)
+    {
+      this->m_sample_selector = &selector;
+    }      
 
     template <class ModuleTraits>
     typename T_Sample_selector_module<ModuleTraits>::Landscape_explorer_parameters*&
@@ -215,7 +222,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      this->m_selected_sample = this->m_sample_selector(*this->m_landscape, *this->m_parameters);
+      this->m_selected_sample = (*this->m_sample_selector)(*this->m_landscape, *this->m_parameters);
       this->m_parameters->update_after_selection(*this->m_landscape, this->m_selected_sample);
     }
 
@@ -249,7 +256,7 @@ namespace SBL
     add_options(void)const
     {
       boost::program_options::options_description options("Sample Selector");
-      this->m_sample_selector.add_options(options);
+      this->m_sample_selector->add_options(options);
       return options;
     }
 
@@ -258,7 +265,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     check_options(std::string& message)const
     {
-      return this->m_sample_selector.check_options(message);
+      return this->m_sample_selector->check_options(message);
     }
 
     template <class ModuleTraits>
@@ -266,7 +273,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     get_output_prefix(void)const
     {
-      return this->m_sample_selector.get_output_prefix();
+      return this->m_sample_selector->get_output_prefix();
     }
     
     template <class ModuleTraits>

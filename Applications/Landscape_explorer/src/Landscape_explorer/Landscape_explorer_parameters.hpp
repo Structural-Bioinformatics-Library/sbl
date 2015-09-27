@@ -10,6 +10,8 @@
 //List of classes
 template <class FT, class Distance>
 class T_Landscape_explorer_parameters_default;
+template <class FT, class Distance>
+class T_Landscape_explorer_parameters_with_layers;
 template <class LandscapeExplorerParametersBase>
 class T_Landscape_explorer_parameters_with_reinit;
 template <class LandscapeExplorerParametersBase, class ELSampleRep>
@@ -117,7 +119,7 @@ ue on the distance under which two samples are considered to be identical.");
   template <class SampledLandscapeDS>
   inline void update_after_selection(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
   {
-    //no update
+    landscape.get_selector().update(landscape, s);
   }
 
   template <class SampledLandscapeDS>
@@ -208,6 +210,253 @@ FT T_Landscape_explorer_parameters_default<FT, Distance>::s_distance_epsilon = 0
 
 template <class FT, class Distance>
 Distance T_Landscape_explorer_parameters_default<FT, Distance>::s_distance;
+
+template <class NumberType, class Distance>
+class T_Landscape_explorer_parameters_with_layers : public SBL::IO::Loader_base
+{
+
+public:
+
+  typedef NumberType                                            FT;
+
+  typedef T_Landscape_explorer_parameters_with_layers<FT, Distance> Self;
+
+  typedef SBL::IO::Loader_base                                  Base;
+
+    class Is_lower_sample
+    {
+    public:
+      inline bool operator()(const typename Distance::Point& p, const typename Distance::Point& q)const
+      {
+	return Self::is_lower(p, q);
+      }
+    };
+
+private:
+
+  static unsigned            s_nb_layers;
+
+  static std::vector<FT>     s_temperature_inits;
+
+  static std::vector<FT>     s_displace_delta_inits;
+
+  static std::vector<FT>     s_height_epsilons;
+
+  static std::vector<FT>     s_distance_epsilons;
+
+  static Distance s_distance;
+
+  std::vector<FT>            m_temperatures;
+
+  std::vector<FT>            m_displace_deltas;
+
+public:
+
+  inline boost::program_options::options_description add_options(void)const
+  {
+    boost::program_options::options_description options("Landscape Explorer Parameters");
+
+    options.add_options()
+      ("nb-layers", boost::program_options::value<unsigned>(&Self::s_nb_layers)->default_value(2), "Number of layers.")
+      ("temperature", boost::program_options::value<std::vector<FT> >(&Self::s_temperature_inits), "Initial temperatures to start with.")
+      ("displace-delta", boost::program_options::value<std::vector<FT> >(&Self::s_displace_delta_inits), "Radii of the sphere from whic\
+h a sample is extended.")
+      ("height-epsilon", boost::program_options::value<std::vector<FT> >(&Self::s_height_epsilons), "Epsilon values on the h\           
+eight under which two samples are considered to be identical.")
+      ("distance-epsilon", boost::program_options::value<std::vector<FT> >(&Self::s_distance_epsilons), "Second epsilons val\           
+ue on the distance under which two samples are considered to be identical.");
+
+    return options;
+  }
+
+  inline bool load(unsigned verbose, std::ostream& out)
+  {
+    FT init = Self::s_temperature_inits.back();
+    while(Self::s_temperature_inits.size() < Self::s_nb_layers)
+      Self::s_temperature_inits.push_back(init);
+    init = Self::s_displace_delta_inits.back();
+    while(Self::s_displace_delta_inits.size() < Self::s_nb_layers)
+      Self::s_displace_delt_inits.push_back(init);
+    init = Self::s_height_epsilons.back();
+    while(Self::s_height_epsilons.size() < Self::s_nb_layers)
+      Self::s_height_epsilons.push_back(init);
+    init = Self::s_distance_epsilons.back();
+    while(Self::s_distance_epsilons.size() < Self::s_nb_layers)
+      Self::s_distance_epsilons.push_back(init);
+    
+    for(unsigned i = 0; i < Self::s_nb_layers; i++)
+      {
+	this->m_temperatures.push_back(Self::s_temperature_inits[i]);
+	this->m_displace_deltas.push_back(Self::s_displace_delta_inits[i]);
+      }
+    return true;
+  }
+
+  inline bool check_options(std::string& message)const
+  {
+    std::ostringstream oss;
+
+    if(Self::s_nb_layers < 2)
+      {
+	oss << "Error: at least 2 layers are required." << std::endl;
+	return false;
+      }           
+    if(Self::s_temperature_inits.empty() || Self::s_temperature_inits.size() > Self::s_nb_layers)
+      {
+	oss << "Error: at least 1 but less than " << Self::s_nb_layers << " displace delta should be specified." << std::endl;
+	return false;
+      }               
+    if(Self::s_displace_delta_inits.empty() || Self::s_displace_delta_inits.size() > Self::s_nb_layers)
+      {
+	oss << "Error: at least 1 but less than " << Self::s_nb_layers << " displace delta should be specified." << std::endl;
+	return false;
+      }
+    if(Self::s_height_epsilons.empty() || Self::s_height_epsilons.size() > Self::s_nb_layers)
+      {
+	oss << "Error: at least 1 but less than " << Self::s_nb_layers << " displace delta should be specified." << std::endl;
+	return false;
+      }
+
+    if(Self::s_distance_epsilons.empty() || Self::s_distance_epsilons.size() > Self::s_nb_layers)
+      {
+	oss << "Error: at least 1 but less than " << Self::s_nb_layers << " displace delta should be specified." << std::endl;
+	return false;
+      }
+    
+    for(unsigned i = 0; i < Self::s_displace_delta_inits.size(); i++)
+      if(Self::s_displace_delta_inits[i] <= 0)
+	{
+	  oss << "Error: " << i << "th displace delta should be strictely positive but is " << Self::s_displace_delta_init << std::endl;
+	  return false;
+	}
+    for(unsigned i = 0; i < Self::s_height_epsilons.size(); i++)
+    if(Self::s_height_epsilons[i] <= 0)
+      {
+	oss << "Error: " << i << "th epsilon value should be strictely positive but is set to " << Self::s_height_epsilon << " !";
+        message = oss.str();
+	return false;
+      }
+    return true;
+  }
+
+  inline std::string get_name(void)const
+  {
+    return "Landscape_explorer";
+  }
+
+  inline std::string get_output_prefix(void)const
+  {
+    std::ostringstream oss;
+    for(unsigned i = 0; i < Self::s_temperature_inits.size(); i++)
+      oss << "_temp_" << Self::s_temperature_inits[i] << "_";
+    for(unsigned i = 0; i < Self::s_displace_delta_inits.size(); i++)
+      oss << "_delta_" << Self::s_displace_delta_inits[i] << "_";
+    for(unsigned i = 0; i < Self::s_height_epsilons.size(); i++)
+      oss << "_epsh_" << Self::s_height_epsilons[i] << "_";
+    for(unsigned i = 0; i < Self::s_distance_espilons.size(); i++)
+      if(Self::s_distance_epsilons[i] > 0)
+	oss << "_epsd_" << Self::s_distance_epsilons[i] << "_";
+    std::string prefix = oss.str();
+    while(prefix.find_first_of('.') != std::string::npos)
+      prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
+    return prefix;
+  }
+
+  template <class SampledLandscapeDS>
+  inline void update_after_selection(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  {
+    landscape.get_selector().update(landscape, s);
+  }
+
+  template <class SampledLandscapeDS>
+  inline void update_after_insertion(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  {
+    //no update
+  }
+
+  template <class SampledLandscapeDS>
+  inline void update_after_acceptance_test(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  {
+    //no update
+  }
+  static inline bool is_lower(const typename Distance::Point& p, const typename Distance::Point& q)
+  {
+    return p->get_height() + Self::s_height_epsilons[0] < q->get_height();
+  }
+  static inline bool are_identical(const typename Distance::Point& p, const typename Distance::Point& q)
+  {
+    if(CGAL::abs(q->get_height() - p->get_height()) >= Self::s_height_epsilons[0])
+      return false;
+
+    if(Self::s_distance_epsilons[0] <= 0)
+      return true;
+    else
+      return Self::s_distance(p, q) < Self::s_height_epsilons[0];
+  }
+
+  template <class SampledLandscapeDS>
+  inline const FT& get_initial_temperature(SampledLandscapeDS& landscape)const
+  {
+    return Self::s_temperature_inits[landscape.get_current_layer()];
+  }
+  template <class SampledLandscapeDS>
+  inline const FT& get_initial_displace_delta(SampledLandscapeDS& landscape)const
+  {
+    return Self::s_displace_delta_inits[landscape.get_current_layer()];
+  }
+  template <class SampledLandscapeDS>
+  inline const FT& get_temperature(SampledLandscapeDS& landscape)const
+  {
+    return this->m_temperatures[landscape.get_current_layer()];
+  }
+  template <class SampledLandscapeDS>
+  inline void set_temperature(SampledLandscapeDS& landscape, const FT& temperature)
+  {
+    this->m_temperatures[landscape.get_current_layer()] = temperature;
+  }
+  template <class SampledLandscapeDS>
+  inline const FT& get_displace_delta(SampledLandscapeDS& landscape)const
+  {
+    return this->m_displace_deltas[landscape.get_current_layer()];
+  }
+  template <class SampledLandscapeDS>
+  inline void set_displace_delta(SampledLandscapeDS& landscape, const FT& displace_delta)
+  {
+    this->m_displace_deltas[landscape.get_current_layer()] = displace_delta;
+  }
+  template <class SampledLandscapeDS>
+  inline const FT& get_epsilon_height(SampledLandscapeDS& landscape)const
+  {
+    return Self::s_height_epsilons[landscape.get_current_layer()];
+  }
+  template <class SampledLandscapeDS>
+  inline const FT& get_epsilon_distance(SampledLandscapeDS& landscape)const
+  {
+    return Self::s_distance_epsilons[landscape.get_current_layer()];
+  }
+
+};//end class T_Landscape_explorer_parameters_with_layers
+
+//Implementation
+
+template <class FT, class Distance>
+unsigned T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_nb_layers;
+
+template <class FT, class Distance>
+std::vector<FT> T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_temperature_inits;
+
+template <class FT, class Distance>
+std::vector<FT> T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_displace_delta_inits;
+
+template <class FT, class Distance>
+std::ector<FT> T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_height_epsilons;
+
+template <class FT, class Distance>
+std::vector<FT> T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_distance_epsilons;
+
+template <class FT, class Distance>
+Distance T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_distance;
+
 
 template <class LandscapeExplorerParametersBase>
 class T_Landscape_explorer_parameters_with_reinit : public LandscapeExplorerParametersBase
