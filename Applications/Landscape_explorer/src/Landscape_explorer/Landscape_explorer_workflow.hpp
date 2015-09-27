@@ -46,7 +46,7 @@ private:
   Sampled_landscape_data_structure            m_landscape;
 
   Landscape_explorer_parameters*              m_parameters;
-  
+
   Workflow_vertex                             m_selector;
   
   Workflow_vertex                             m_extender;
@@ -105,7 +105,9 @@ public:
 template <class Traits>
 T_Landscape_explorer_workflow<Traits>::
 T_Landscape_explorer_workflow(const std::string& application_name, const std::string& specific_help)
-  : m_workflow(application_name)
+  : m_workflow(application_name),
+    m_landscape(),
+    m_parameters(NULL)
 {
   this->m_workflow.add_helper(specific_help);
   this->build();
@@ -178,6 +180,7 @@ build(void)
   this->m_parameters = this->m_workflow.template register_loader<Landscape_explorer_parameters>("Parameters Loader");
   
   this->m_selector = this->m_workflow.template register_module<Sample_selector_module>("Selector");
+  ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).set_selector(this->m_landscape.get_selector());
   this->m_extender = this->m_workflow.template register_module<Sample_extender_module>("Extender");
   this->m_acceptance_test = this->m_workflow.template register_module<Acceptance_test_module>("Acceptance Test");
   this->m_stop_criterion = this->m_workflow.template register_module<Stop_criterion_module>("Stop Criterion");

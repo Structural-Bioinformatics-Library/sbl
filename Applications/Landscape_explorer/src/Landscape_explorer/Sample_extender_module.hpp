@@ -410,7 +410,8 @@ namespace SBL
 		  this->m_parameters->set_displace_delta(*this->m_landscape, this->get_new_displace_delta());
 		}
 	    }
-	  
+
+	  e = q.second;	  
 	}
       else
 	{
@@ -639,7 +640,7 @@ namespace SBL
 	case EXTENDER_ATOMIC        : return this->get_moveset_atomic(); break;
 #endif
 	case EXTENDER_GLOBAL        : return this->get_moveset_global(); break;
-	case EXTENDER_INTERPOLATION : return this->get_moveset_interpolation(Sampled_landscape_data_structure::Sample_selector::get_last_generated_sample()); break;
+	case EXTENDER_INTERPOLATION : return this->get_moveset_interpolation(this->m_landscape->get_selector().get_last_generated_sample()); break;
 	default                     : assert(false);
 	}
     }

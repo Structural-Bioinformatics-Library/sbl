@@ -12,14 +12,14 @@
 #include <boost/filesystem.hpp>
 #endif
 
-template <class ELSampleType, class Quencher, class SampleRandomGenerator>
+template <class ELSampleType, class Quencher, class SampleSelector>
 class T_Landscape_explorer_basins_hopping
 {
 public:
 
-  typedef T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleRandomGenerator> Self;
-  
-  class Sample_selector;
+  typedef T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleSelector> Self;
+
+  typedef SampleSelector Sample_selector;
 
   typedef ELSampleType                                                EL_sample_type;
 
@@ -38,12 +38,19 @@ private:
   bool              m_has_selection;
   
   EL_sample_rep     m_selection;
+
+  Sample_selector   m_sample_selector;
   
 public:
   
   inline T_Landscape_explorer_basins_hopping(void)
     : m_has_selection(false)
   {
+  }
+
+  inline Sample_selector& get_selector(void)
+  {
+    return this->m_sample_selector;
   }
 
   inline EL_sample_rep get_selection(void)const
@@ -99,67 +106,91 @@ public:
     parameters.update_after_insertion(*this, this->get_last_sample());
   }
 
-  class Sample_selector
+  template <class OutputIterator>
+  inline OutputIterator get_samples(OutputIterator out)const
   {
+    return out;
+  }
 
-  private:
+  template <class OutputIterator>
+  inline OutputIterator get_minima(OutputIterator out)const
+  {
+    return std::copy(this->m_samples.begin(), this->m_samples.end(), out);
+  }
 
-    static std::string s_init_filename;
+};
 
-    SampleRandomGenerator m_generator;
+template <class ELSampleType, class SampleRandomGenerator>
+class T_Sample_selector_for_BH
+{
+public:
+  
+  typedef T_Sample_selector_for_BH<ELSampleType, SampleRandomGenerator> Self;
+
+  typedef ELSampleType EL_sample_type;
+  
+private:
+  
+  static std::string s_init_filename;
+  
+  SampleRandomGenerator m_generator;
+  
+public:
+
+  template <class LandscapeExplorer>
+  void update(LandscapeExplorer& landscape, typename LandscapeExplorer::EL_sample_rep s)
+  {
+  }
     
-  public:
+  void add_options(boost::program_options::options_description& options)const
+  {
+    options.add_options()
+      ("init-sample", boost::program_options::value<std::string>(&Self::s_init_filename), "File listing one initial sample.");
+  }
+  
+  bool check_options(std::string& message)const
+  {
+    std::ostringstream oss;
+    if(Self::s_init_filename.compare("") != 0)
+      {
+	try
+	  {
+	    std::ifstream in(Self::s_init_filename.c_str());
+	    in.close();
+	  }
+	catch(std::exception e)
+	  {
+	    std::ostringstream oss;
+	    oss << "Error: cannot open this init file with a sample: " << Self::s_init_filename;
+	    return false;	  
+	  }
+      }
+    
+    return true;
+  }
+  
+  std::string get_output_prefix(void)const
+  {
+    std::ostringstream oss;
+    oss << "_init_file_" << boost::filesystem::path(Self::s_init_filename).stem().string() << "_";
 
+    std::string prefix = oss.str();
+    while(prefix.find_first_of('.') != std::string::npos)
+      prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
     
-    void add_options(boost::program_options::options_description& options)const
-    {
-      options.add_options()
-	("init-sample", boost::program_options::value<std::string>(&Sample_selector::s_init_filename), "File listing one initial sample.");
-    }
-    
-    bool check_options(std::string& message)const
-    {
-      std::ostringstream oss;
-      if(Sample_selector::s_init_filename.compare("") != 0)
-	{
-	  try
-	    {
-	      std::ifstream in(Sample_selector::s_init_filename.c_str());
-	      in.close();
-	    }
-	  catch(std::exception e)
-	    {
-	      std::ostringstream oss;
-	      oss << "Error: cannot open this init file with a sample: " << Sample_selector::s_init_filename;
-	      return false;	  
-	    }
-	}
-
-      return true;
-    }
-    
-    std::string get_output_prefix(void)const
-    {
-      std::ostringstream oss;
-      oss << "_init_file_" << boost::filesystem::path(Sample_selector::s_init_filename).stem().string() << "_";
-
-      std::string prefix = oss.str();
-      while(prefix.find_first_of('.') != std::string::npos)
-	prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
-      
-      return prefix;
-    }
-    
-    template <class ExplorerParameters>
-    EL_sample_rep operator()(Self& landscape, ExplorerParameters& parameters)
-    {
+    return prefix;
+  }
+  
+  template <class LandscapeExplorer, class ExplorerParameters>
+  typename LandscapeExplorer::EL_sample_rep operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters)
+  {
       if(landscape.get_number_of_samples() == 0)
 	{
-	  if(Sample_selector::s_init_filename.compare("") != 0)
+	  if(Self::s_init_filename.compare("") != 0)
 	    this->load_init_point(landscape, parameters);
 	  else
 	    {
-	      EL_sample_type* g = new EL_sample_type(this->m_generator());
+	      ELSampleType* g = new ELSampleType(this->m_generator());
 	      g->set_height();
 	      landscape.insert(parameters, g);
 	    }
@@ -171,28 +202,26 @@ public:
 
 
     //requirement but no last generated: return NULL
-    static inline EL_sample_type* get_last_generated_sample(void)
+    static inline ELSampleType* get_last_generated_sample(void)
     {
       return NULL;
     }                                   
     
   private:
     
-    template <class ExplorerParameters>
-    void load_init_point(Self& landscape, ExplorerParameters& parameters)const
-    {
-      std::ifstream in(Sample_selector::s_init_filename.c_str());
-      EL_sample_type* s = new EL_sample_type();
-      in >> *s;
-      in.close();
-      s->set_height();
-      landscape.insert(parameters, s);
-    }
-  };
-
+  template <class LandscapeExplorer, class ExplorerParameters>
+  void load_init_point(LandscapeExplorer& landscape, ExplorerParameters& parameters)const
+  {
+    std::ifstream in(Self::s_init_filename.c_str());
+    ELSampleType* s = new ELSampleType();
+    in >> *s;
+    in.close();
+    s->set_height();
+    landscape.insert(parameters, s);
+  }
 };
 
-template <class ELSampleType, class Quencher, class SampleRandomGenerator>
-std::string T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleRandomGenerator>::Sample_selector::s_init_filename = "";
+template <class ELSampleType, class SampleRandomGenerator>
+std::string T_Sample_selector_for_BH<ELSampleType, SampleRandomGenerator>::s_init_filename = "";
 
 #endif

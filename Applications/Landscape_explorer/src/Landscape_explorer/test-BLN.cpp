@@ -4,7 +4,8 @@
 #include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
 #include "Landscape_explorer_basins_hopping.hpp"
-//#include "Landscape_explorer_TRRT.hpp"
+#include "Landscape_explorer_TRRT.hpp"
+#include "Landscape_explorer_stratified.hpp"
 #include "Landscape_explorer_TRRT_with_quench.hpp"
 #include "Landscape_explorer_BH_with_hybrid_selector.hpp"
 #include "Landscape_explorer_parameters.hpp"
@@ -58,33 +59,31 @@ public:
 //typedef T_Euclidean_distance<EL_sample_type, FT>            Distance;
 typedef T_Lrmsd_distance<EL_sample_type, FT>                Distance;
 
-typedef T_Landscape_explorer_parameters_default<FT, Distance>               Landscape_explorer_parameters_base;
+//typedef T_Landscape_explorer_parameters_default<FT, Distance>               Landscape_explorer_parameters_base;
+typedef T_Landscape_explorer_parameters_with_layers<FT, Distance>               Landscape_explorer_parameters_base;
 
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>     ANN_proximity_tree;
 typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree, Landscape_explorer_parameters_base::Is_lower_sample> Search_engine;
 
+//typedef T_Sample_selector_for_TRRT<EL_sample_type, Sample_random_generator, Search_engine> Sample_selector;
+typedef T_Sample_selector_for_BH<EL_sample_type, Sample_random_generator> Sample_selector_main;
+typedef T_Sample_selector_for_TRRT<EL_sample_type, Sample_random_generator, Search_engine> Sample_selector_hybridizer;
+typedef T_Sample_selector_hybrid_for_BH<Sample_selector_main, Sample_selector_hybridizer> Sample_selector;
 
 typedef T_Sample_quencher<EL_sample_type,
 			  T_BLN_energy_evaluator<FT>,
 			  T_BLN_gradient_evaluator<FT> >          Quencher;
 
 typedef T_Landscape_explorer_TRRT_with_quench<EL_sample_type,
-					      Sample_random_generator,
-					      Search_engine,
-					      Quencher,
-					      Landscape_explorer_parameters_base::Is_lower_sample>             Sampled_landscape_hybridizer;
-// typedef T_Landscape_explorer_TRRT<EL_sample_type,
-// 				  Sample_random_generator,
-// 				  Search_engine>                Sampled_landscape_data_structure;
+					      Sample_selector,
+					      Landscape_explorer_parameters_base::Is_lower_sample,
+					      Quencher>             Sampled_landscape_data_structure_base;
+//typedef T_Landscape_explorer_TRRT<EL_sample_type,
+// 				  Sample_selector>                Sampled_landscape_data_structure;
 //typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
 //  					    Quencher,
-// 					    Sample_random_generator>             Sampled_landscape_data_structure_main;
-
-typedef T_Landscape_explorer_BH_with_hybrid_selector<EL_sample_type,
-						     Quencher,
-						     Sample_random_generator,
-						     Sampled_landscape_hybridizer>     Sampled_landscape_data_structure;
-
+// 					    Sample_selector>        Sampled_landscape_data_structure;
+typedef T_Landscape_explorer_stratified<Sampled_landscape_data_structure_base, Quencher> Sampled_landscape_data_structure;
 
 //typedef T_Landscape_explorer_parameters_with_reinit<Landscape_explorer_parameters_base>           Landscape_explorer_parameters;
 //typedef T_Landscape_explorer_parameters_with_memory<Landscape_explorer_parameters_base,
