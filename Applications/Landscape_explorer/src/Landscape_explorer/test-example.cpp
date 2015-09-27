@@ -32,14 +32,6 @@ typedef SBL::Models::T_Elevated_sample_with_implicit_height
 typedef T_Sample_quencher<EL_sample_type,
 			  Get_height, Get_gradient>               Quencher;
 
-class Is_lower_sample
-{
-public:
-  inline bool operator()(EL_sample_type* p, EL_sample_type* q)const
-  {
-    return p->get_height() < q->get_height();
-  }
-};
 class Sample_random_generator
 {
     boost::mt19937 rng;
@@ -62,23 +54,22 @@ public:
   }
 };
 
+
+typedef T_Euclidean_distance<EL_sample_type, FT>                            Distance;                                     
+typedef T_Landscape_explorer_parameters_default<FT, Distance>               Landscape_explorer_parameters_base;
 typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
 					    Quencher,
 					    Sample_random_generator>             Sampled_landscape_data_structure;
 
-//typedef T_Landscape_explorer_parameters_default<FT>               Landscape_explorer_parameters;
-//typedef T_Landscape_explorer_parameters_with_reinit<FT>           Landscape_explorer_parameters;
-typedef T_Landscape_explorer_parameters_with_memory<FT,
+//typedef T_Landscape_explorer_parameters_with_reinit
+//<Landscape_explorer_parameters_base>           Landscape_explorer_parameters;
+typedef T_Landscape_explorer_parameters_with_memory<Landscape_explorer_parameters_base,
 						    Sampled_landscape_data_structure::EL_sample_rep>  Landscape_explorer_parameters;
   
-
-typedef T_Euclidean_distance<EL_sample_type, FT>            Distance;
-
 typedef T_Landscape_explorer_traits<Sampled_landscape_data_structure,
 				    Landscape_explorer_parameters,
 				    Distance,
-				    Quencher,
-				    Is_lower_sample>                  Traits;
+				    Quencher>                         Traits;
 typedef T_Landscape_explorer_workflow<Traits>                         Workflow;
 
 int main(int argc, char *argv[])

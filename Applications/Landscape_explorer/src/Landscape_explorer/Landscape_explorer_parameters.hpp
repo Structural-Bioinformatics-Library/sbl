@@ -17,11 +17,13 @@ class T_Landscape_explorer_parameters_with_memory;
 template <class LandscapeExplorerParametersBase, class ELSampleType, class ELSampleRep>
 class T_Landscape_explorer_parameters_with_sample_map;
 
-template <class FT, class Distance>
+template <class NumberType, class Distance>
 class T_Landscape_explorer_parameters_default : public SBL::IO::Loader_base
 {
 
 public:
+
+  typedef NumberType                                            FT;
 
   typedef T_Landscape_explorer_parameters_default<FT, Distance> Self;
 

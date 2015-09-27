@@ -60,9 +60,7 @@ namespace SBL
 #ifdef IS_SAMPLE_MOLECULE
 	EXTENDER_ATOMIC,
 #endif
-#ifdef LANDSCAPE_EXPLORER_WITH_GENERATED_SAMPLE
         EXTENDER_INTERPOLATION,
-#endif
 	EXTENDER_GLOBAL
       };
   }
@@ -78,12 +76,10 @@ namespace std
     if(s.compare("atomic") == 0)
       extender_mode = SBL::Modules::EXTENDER_ATOMIC;
     else
-      #endif
-#ifdef LANDSCAPE_EXPLORER_WITH_GENERATED_SAMPLE
+#endif
       if(s.compare("interpolation") == 0)
       extender_mode = SBL::Modules::EXTENDER_INTERPOLATION;
     else
-#endif
       if(s.compare("global") == 0)
       extender_mode = SBL::Modules::EXTENDER_GLOBAL;
     else
@@ -99,9 +95,7 @@ namespace std
 #ifdef IS_SAMPLE_MOLECULE
       case SBL::Modules::EXTENDER_ATOMIC : out << "atomic"; break;
 #endif
-#ifdef LANDSCAPE_EXPLORER_WITH_GENERATED_SAMPLE
       case SBL::Modules::EXTENDER_INTERPOLATION : out << "interpolation"; break;
-#endif
       case SBL::Modules::EXTENDER_GLOBAL : out << "global"; break;
       default : assert(false);
       }
@@ -278,9 +272,7 @@ namespace SBL
       inline EL_sample_type* get_moveset_atomic(void);
 #endif
       
-#ifdef LANDSCAPE_EXPLORER_WITH_GENERATED_SAMPLE
-      inline EL_sample_type* get_moveset_interpolation(void);
-#endif
+      inline EL_sample_type* get_moveset_interpolation(EL_sample_type* direction);
       
       inline EL_sample_type* get_moveset_global(void);
 
@@ -465,9 +457,7 @@ namespace SBL
 #ifdef IS_SAMPLE_MOLECULE
       extend_mode_helper += "\n   -- atomic";
 #endif
-#ifdef LANDSCAPE_EXPLORER_WITH_GENERATED_SAMPLE
       extend_mode_helper += "\n   -- interpolation";
-#endif
       
       options.add_options()      
 	("extender-mode", boost::program_options::value<Sample_extender_mode>(&Self::s_extender_mode)->default_value(EXTENDER_GLOBAL), extend_mode_helper.c_str())
@@ -606,23 +596,17 @@ namespace SBL
     }
 #endif
 
-#ifdef LANDSCAPE_EXPLORER_WITH_GENERATED_SAMPLE
     template <class ModuleTraits>
     typename T_Sample_extender_module<ModuleTraits>::EL_sample_type*
     T_Sample_extender_module<ModuleTraits>::
-    get_moveset_interpolation(void)
+    get_moveset_interpolation(EL_sample_type* direction)
     {
       //for the first iteration, there is no last generated sample,                                                                      
       //but it is not necessary since we can extend in any direction                                                                       
       //because we have only the initial point. We have to treat this                                                                      
       //special case.
-      EL_sample_type* direction;
-      if(this->m_extended_samples.empty())
+      if(direction == NULL)
 	return this->get_moveset_global();
-      else
-	{
-	  direction = Sampled_landscape_data_structure::Sample_selector::get_last_generated_sample();
-	}
 
       FT distance = this->m_distance(this->m_landscape->get_sample(this->m_selected_sample), direction);
       assert(distance > 0);
@@ -632,7 +616,6 @@ namespace SBL
       this->m_extended_samples.push_back(new EL_sample_type(interpolated.dimension(), interpolated.cartesian_begin(), interpolated.cartesian_end()));
       return this->m_extended_samples.back();
     }
-#endif
     
     template <class ModuleTraits>
     typename T_Sample_extender_module<ModuleTraits>::EL_sample_type*
@@ -656,9 +639,7 @@ namespace SBL
 	case EXTENDER_ATOMIC        : return this->get_moveset_atomic(); break;
 #endif
 	case EXTENDER_GLOBAL        : return this->get_moveset_global(); break;
-#ifdef LANDSCAPE_EXPLORER_WITH_GENERATED_SAMPLE
-	case EXTENDER_INTERPOLATION : return this->get_moveset_interpolation(); break;
-#endif
+	case EXTENDER_INTERPOLATION : return this->get_moveset_interpolation(Sampled_landscape_data_structure::Sample_selector::get_last_generated_sample()); break;
 	default                     : assert(false);
 	}
     }
