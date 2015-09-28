@@ -259,12 +259,9 @@ public:
     options.add_options()
       ("nb-layers", boost::program_options::value<unsigned>(&Self::s_nb_layers)->default_value(2), "Number of layers.")
       ("temperature", boost::program_options::value<std::vector<FT> >(&Self::s_temperature_inits), "Initial temperatures to start with.")
-      ("displace-delta", boost::program_options::value<std::vector<FT> >(&Self::s_displace_delta_inits), "Radii of the sphere from whic\
-h a sample is extended.")
-      ("height-epsilon", boost::program_options::value<std::vector<FT> >(&Self::s_height_epsilons), "Epsilon values on the h\           
-eight under which two samples are considered to be identical.")
-      ("distance-epsilon", boost::program_options::value<std::vector<FT> >(&Self::s_distance_epsilons), "Second epsilons val\           
-ue on the distance under which two samples are considered to be identical.");
+      ("displace-delta", boost::program_options::value<std::vector<FT> >(&Self::s_displace_delta_inits), "Radii of the sphere from which a sample is extended.")
+      ("height-epsilon", boost::program_options::value<std::vector<FT> >(&Self::s_height_epsilons), "Epsilon values on the height under which two samples are considered to be identical.")
+      ("distance-epsilon", boost::program_options::value<std::vector<FT> >(&Self::s_distance_epsilons), "Second epsilons value on the distance under which two samples are considered to be identical.");
 
     return options;
   }
@@ -449,7 +446,7 @@ template <class FT, class Distance>
 std::vector<FT> T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_displace_delta_inits;
 
 template <class FT, class Distance>
-std::ector<FT> T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_height_epsilons;
+std::vector<FT> T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_height_epsilons;
 
 template <class FT, class Distance>
 std::vector<FT> T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_distance_epsilons;
