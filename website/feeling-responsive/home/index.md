@@ -33,6 +33,3 @@ slider:
   - image: /images/wordle/for-computer-scientists.png
   - image: /images/sbl-logo-conformational-analysis.png
 ---
-
-
-
