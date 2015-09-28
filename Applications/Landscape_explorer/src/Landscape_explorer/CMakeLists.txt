@@ -7,8 +7,12 @@ if (SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
 
-  create_sbl_application(test-BLN)
-  create_sbl_application(test-example)
+  create_sbl_application(sbl-landexp-BH-BLN)
+  create_sbl_application(sbl-landexp-TRRT-BLN)
+  create_sbl_application(sbl-landexp-hybrid-BH-TRRT-BLN)
+  #create_sbl_application(sbl-landexp-stratified-TRRT-BLN)
+  create_sbl_application(sbl-landexp-TRRT-Himmelblau)
+
 
 endif()
 
