@@ -396,11 +396,11 @@ namespace SBL
 	      if(!q.first)
 		continue;
 
+	      std::cout << std::endl <<this->m_nb_attempts << " " << e->get_height() << std::endl;
 	      if(this->m_parameters->are_identical(this->m_landscape->get_sample(this->m_selected_sample), q.second))
 		{
-		  delete q.second;
-		  q.second = NULL;
 		  q.first = false;
+		  delete q.second;
 		  this->m_nb_fails_delta++;
 		  this->m_parameters->set_displace_delta(*this->m_landscape, this->get_new_displace_delta());
 		}
@@ -542,7 +542,7 @@ namespace SBL
 	  FT dx = delta*CGAL::sqrt(1 - r*r) * std::cos(alpha);
 	  FT dy = delta*CGAL::sqrt(1 - r*r) * std::sin(alpha);
 	  FT dz = delta*r;
-	  
+
 	  *out = (*this->m_landscape->get_sample(this->m_selected_sample))[3*i  ] + dx;
 	  *out = (*this->m_landscape->get_sample(this->m_selected_sample))[3*i+1] + dy;
 	  *out = (*this->m_landscape->get_sample(this->m_selected_sample))[3*i+2] + dz;
