@@ -44,7 +44,11 @@ private:
 
   static FT     s_temperature_init;
 
+  static FT     s_lambda_Tmf;
+
   static FT     s_displace_delta_init;
+
+  static FT     s_tau_Dmf;
 
   static FT     s_height_epsilon;
 
@@ -64,7 +68,9 @@ public:
 
       options.add_options()
 	("temperature", boost::program_options::value<FT>(&Self::s_temperature_init)->default_value(2), "Initial temperature to start with.")
+	("lambda-Tmf", boost::program_options::value<FT>(&Self::s_lambda_Tmf)->default_value(0.95), "Multiplicative factor for adjusting the temperature.")
 	("displace-delta", boost::program_options::value<FT>(&Self::s_displace_delta_init)->default_value(0.2), "Radius of the sphere from which a sample is extended.")
+	("tau-Dmf", boost::program_options::value<FT>(&Self::s_tau_Dmf)->default_value(0.95), "Multiplicative factor when changing the dispalce delta.")
 	("height-epsilon", boost::program_options::value<FT>(&Self::s_height_epsilon)->default_value(0.001), "Epsilon value on the h\
 eight under which two samples are considered to be identical.")
 	("distance-epsilon", boost::program_options::value<FT>(&Self::s_distance_epsilon)->default_value(0.001), "Second epsilon val\
@@ -83,6 +89,17 @@ ue on the distance under which two samples are considered to be identical.");
   inline bool check_options(std::string& message)const
   {
     std::ostringstream oss;
+    if(Self::s_lambda_Tmf <= 0 || Self::s_lambda_Tmf > 1)
+      {
+	oss << "Error: lambda Tmf should be in (0, 1] but is " << Self::s_lambda_Tmf << std::endl;
+	return false;
+      }
+    if(Self::s_tau_Dmf <= 0 || Self::s_tau_Dmf > 1)
+      {
+	oss << "Error: tau Dmf should be in (0, 1] but is set to " << Self::s_tau_Dmf << " !";
+	message = oss.str();
+	return false;
+      }
     if(Self::s_displace_delta_init <= 0)
       {
 	oss << "Error: displace delta should be strictely positive but is " << Self::s_displace_delta_init << std::endl;
@@ -106,7 +123,11 @@ ue on the distance under which two samples are considered to be identical.");
   {
     std::ostringstream oss;
     oss << "_temp_" << Self::s_temperature_init << "_";
+    if(Self::s_lambda_Tmf != 0.95)
+      oss << "_lambda_Tmf_" << Self::s_lambda_Tmf << "_";
     oss << "_delta_" << Self::s_displace_delta_init << "_";
+    if(Self::s_tau_Dmf != 0.95)
+      oss << "_tau_Dmf_" << Self::s_tau_Dmf << "_";
     oss << "_epsh_" << Self::s_height_epsilon << "_";
     if(Self::s_distance_epsilon > 0)
       oss << "_epsd_" << Self::s_distance_epsilon << "_";                
@@ -172,6 +193,11 @@ ue on the distance under which two samples are considered to be identical.");
     this->m_temperature = temperature;
   }
   template <class SampledLandscapeDS>
+  inline const FT& get_lambda_Tmf(SampledLandscapeDS& landscape)const
+  {
+    return Self::s_lambda_Tmf;
+  }
+  template <class SampledLandscapeDS>
   inline const FT& get_displace_delta(SampledLandscapeDS& landscape)const
   {
     return this->m_displace_delta;
@@ -180,6 +206,11 @@ ue on the distance under which two samples are considered to be identical.");
   inline void set_displace_delta(SampledLandscapeDS& landscape, const FT& displace_delta)
   {
     this->m_displace_delta = displace_delta;
+  }
+  template <class SampledLandscapeDS>
+  inline const FT& get_tau_Dmf(SampledLandscapeDS& landscape)const
+  {
+    return Self::s_tau_Dmf;
   }
   template <class SampledLandscapeDS>
   inline const FT& get_epsilon_height(SampledLandscapeDS& landscape)const
@@ -200,7 +231,13 @@ template <class FT, class Distance>
 FT T_Landscape_explorer_parameters_default<FT, Distance>::s_temperature_init = 2;
 
 template <class FT, class Distance>
+FT T_Landscape_explorer_parameters_default<FT, Distance>::s_lambda_Tmf = 0.95;
+
+template <class FT, class Distance>
 FT T_Landscape_explorer_parameters_default<FT, Distance>::s_displace_delta_init = 0.2;
+    
+template <class FT, class Distance>
+FT T_Landscape_explorer_parameters_default<FT, Distance>::s_tau_Dmf = 0.95;
 
 template <class FT, class Distance>
 FT T_Landscape_explorer_parameters_default<FT, Distance>::s_height_epsilon = 0.001;

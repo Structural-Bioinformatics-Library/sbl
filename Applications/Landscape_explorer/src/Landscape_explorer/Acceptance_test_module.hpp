@@ -137,8 +137,6 @@ namespace SBL
       //Boltzmann constant for acceptance rate in metropolis test.
       static FT                   s_Boltz_K;
 
-      static FT                   s_lambda_Tmf;
-
       //Number of consecutive rejects before tuning the temperature.
       static unsigned             s_nb_consecutive_rejects_max;
 
@@ -269,10 +267,6 @@ namespace SBL
     template <class ModuleTraits>
     typename T_Acceptance_test_module<ModuleTraits>::FT
     T_Acceptance_test_module<ModuleTraits>::s_Boltz_K = 1;
-
-    template <class ModuleTraits>
-    typename T_Acceptance_test_module<ModuleTraits>::FT
-    T_Acceptance_test_module<ModuleTraits>::s_lambda_Tmf = 0.95;
 
     template <class ModuleTraits>
     unsigned
@@ -422,8 +416,7 @@ namespace SBL
 
       options.add_options()
 	("acceptance-mode", boost::program_options::value<Acceptance_test_mode>(&Self::s_accept_mode)->default_value(METROPOLIS_WITH_TEMPERATURE_TUNING), "Accept mode:\n   -- default\n   -- energy-range")
-        ("Boltzmann-constant", boost::program_options::value<FT>(&Self::s_Boltz_K)->default_value(1), "Boltzmann constant for computing Metropolis criterion (default is 1, i.e ignored).")
-	("lambda-Tmf", boost::program_options::value<FT>(&Self::s_lambda_Tmf)->default_value(0.95), "Multiplicative factor for adjusting the temperature.");
+        ("Boltzmann-constant", boost::program_options::value<FT>(&Self::s_Boltz_K)->default_value(1), "Boltzmann constant for computing Metropolis criterion (default is 1, i.e ignored).");
 
       return options;
     }
@@ -440,11 +433,6 @@ namespace SBL
 	  message = oss.str();
 	  return false;
 	}
-    if(Self::s_lambda_Tmf <= 0 || Self::s_lambda_Tmf > 1)
-      {
-	oss << "Error: lambda Tmf should be in (0, 1] but is " << Self::s_lambda_Tmf << std::endl;
-	return false;
-      }
       return true;
     }
 
@@ -458,7 +446,6 @@ namespace SBL
 	oss << "_amode_" << Self::s_accept_mode << "_";
       if(Self::s_Boltz_K != 1)
 	oss << "_BoltzK_" << Self::s_Boltz_K << "_";
-      oss << "_lambda_Tmf_" << Self::s_lambda_Tmf << "_";
       std::string prefix = oss.str();
       while(prefix.find_first_of('.') != std::string::npos)
        	prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
@@ -532,7 +519,7 @@ namespace SBL
         {
         case METROPOLIS_WITH_TEMPERATURE_TUNING :
           {
-            factor = 1./Self::s_lambda_Tmf;
+            factor = 1./this->m_parameters->get_lambda_Tmf(*this->m_landscape);
             break;
           }
         case METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE:
@@ -548,7 +535,7 @@ namespace SBL
 		factor = std::pow(2., cost_var);
 	      }
 	    else
-	      factor = std::pow(2., Self::s_lambda_Tmf);
+	      factor = std::pow(2., this->m_parameters->get_lambda_Tmf(*this->m_landscape));
             break;
           }
         default:
