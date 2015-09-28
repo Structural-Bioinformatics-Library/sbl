@@ -352,7 +352,6 @@ namespace SBL
       //If the energy of the new sample is leq than the energy of the reference sample, we just accept
       if(this->m_landscape->get_sample(this->m_selected_sample)->get_height() >= this->m_extended_sample->get_height())
 	this->m_is_accepted = true;
-
       //Otherwise, we test Metropolis and tune the parameters
       this->m_is_accepted = this->accept_Metropolis_criterion(this->m_landscape->get_sample(this->m_selected_sample)->get_height(),
 							      this->m_extended_sample->get_height());
@@ -479,7 +478,6 @@ namespace SBL
       FT delta = energy_new - energy_ref;
       FT expo = delta / (Self::s_Boltz_K*this->m_parameters->get_temperature(*this->m_landscape));
       FT metro = std::exp(-expo);
-
       assert(metro >= 0 && metro <= 1);
       return metro;
     }
