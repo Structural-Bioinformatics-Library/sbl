@@ -53,22 +53,18 @@ run_alignment(std::vector<std::string> &sequences)
       ofh.close();
     }
   // build the command line
-  // TODO: find a way to redirect the output in a system-independent way
   std::string command(this->executable_path + 
 		      " -asequence " + tmp_fnames[0] + 
 		      " -bsequence " + tmp_fnames[1] + 
-		      params +
-		      " &>  _needle_tmp_output.txt");
+		      params);
   // DEBUG
-  if (this->verbose)
-    std::cout << "Emboss_needle_alignment_wrapper::run_alignment(): Running < " << command << " >" << std::endl;
+  // std::cout << "Emboss_needle_alignment_wrapper::run_alignment(): Running < " << command << " >" << std::endl;
   // run the commands line
   // DEBUG
   // std::cout <<"PATH:::::::::::::::::::: " << boost::filesystem::current_path() << std::endl;
   system(command.c_str());
   // DEBUG
-  if (this->verbose)
-    std::cout << "Emboss_needle_alignment_wrapper::run_alignment(): Done < " << command << " >" << std::endl << std::endl;
+  // std::cout << "Emboss_needle_alignment_wrapper::run_alignment(): Done < " << command << " >" << std::endl << std::endl;
 }
 
 void

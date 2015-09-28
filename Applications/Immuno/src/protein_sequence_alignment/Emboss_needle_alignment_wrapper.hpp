@@ -70,10 +70,6 @@ public:
        boost::program_options::value<std::string>(&this->tmp_sequence_file_prefix)->default_value("_tmp_sequence_file"), 
        "Prefix of the temporary files containing the sequences to be aligned")
 
-      ("verbose,v",
-       boost::program_options::value<bool>(&this->verbose)->default_value(false)->implicit_value(true),
-       "Verbose output");
-      
       ("seq-file-ext", 
        boost::program_options::value<std::string>(&this->tmp_sequence_file_extension)->default_value(".fa"), 
        "Extension of the temporary files containing the sequences to be aligned");
