@@ -26,9 +26,13 @@ public:
 
   typedef typename LandscapeExplorerBase::EL_sample_rep          EL_sample_rep;
 
-  typedef typename LandscapeExplorerBase::FT                     FT
+  typedef typename LandscapeExplorerBase::FT                     FT;
 
-  typedef std::vector<LandscapeExplorerBase*>               Landscape_explorers_stratified;
+  typedef std::vector<LandscapeExplorerBase*>                    Landscape_explorers_stratified;
+
+  class Sample_selector
+  {
+  };
 
 private:
 
@@ -37,6 +41,8 @@ private:
   Quencher                       m_quencher;
   
   unsigned                       m_current_layer;
+
+  Sample_selector                m_selector;
   
 public:
   
@@ -74,6 +80,11 @@ private:
   
 public:
 
+  inline Sample_selector& get_selector(void)
+  {
+    return this->m_selector;
+  }
+
   inline EL_sample_rep get_selection(void)const
   {
     return this->get_explorer().get_selection();
@@ -100,7 +111,7 @@ public:
   inline unsigned get_number_of_connected_components(void)const
   {
     unsigned cc = 0;
-    for(unsignd i = 0; i < this->m_explorers.size(); i++)
+    for(unsigned i = 0; i < this->m_explorers.size(); i++)
       if(this->m_explorers[i].get_number_of_connected_components() > cc)
 	cc = this->m_explorers[i].get_number_of_connected_components();
     return cc;
