@@ -400,6 +400,7 @@ namespace SBL
 		{
 		  delete q.second;
 		  q.second = NULL;
+		  q.first = false;
 		  this->m_nb_fails_delta++;
 		  this->m_parameters->set_displace_delta(*this->m_landscape, this->get_new_displace_delta());
 		}
@@ -456,7 +457,7 @@ namespace SBL
       
       options.add_options()      
 	("extender-mode", boost::program_options::value<Sample_extender_mode>(&Self::s_extender_mode)->default_value(EXTENDER_GLOBAL), extend_mode_helper.c_str())
-	("adaptative-stepsize", boost::program_options::value<unsigned>(&Self::s_adaptative_stepsize)->default_value(0)->implicit_value(30), "Adapt the step size each N fails to extend (default is 0, i.e no adaptation).")
+	("adaptative-stepsize", boost::program_options::value<unsigned>(&Self::s_adaptative_stepsize)->default_value(0), "Adapt the step size each N fails to extend (default is 0, i.e no adaptation).")
 	("proba-stepsize", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.8), "Probability to change the step size each N fails to extend.");
       return options;
     }
@@ -535,13 +536,16 @@ namespace SBL
     {
       for(unsigned i = 0; i < this->m_landscape->get_sample(this->m_selected_sample)->dimension()/3; i++)
 	{
-	  FT u1 = this->m_dice_uniform();
-	  FT u2 = this->m_dice_uniform();
-	  FT z = 2*u1 - 1;
-
-	  *out = (*this->m_landscape->get_sample(this->m_selected_sample))[3*i]   + delta*(CGAL::sqrt(1 - z*z) * std::cos(2*CGAL_PI*u2));
-	  *out = (*this->m_landscape->get_sample(this->m_selected_sample))[3*i+1] + delta*(CGAL::sqrt(1 - z*z) * std::sin(2*CGAL_PI*u2));
-	  *out = (*this->m_landscape->get_sample(this->m_selected_sample))[3*i+2] + z;
+	  FT alpha = 2*CGAL_PI*this->m_dice_uniform();
+	  FT r  = 2*this->m_dice_uniform() - 1;
+	  
+	  FT dx = delta*CGAL::sqrt(1 - r*r) * std::cos(alpha);
+	  FT dy = delta*CGAL::sqrt(1 - r*r) * std::sin(alpha);
+	  FT dz = delta*r;
+	  
+	  *out = (*this->m_landscape->get_sample(this->m_selected_sample))[3*i  ] + dx;
+	  *out = (*this->m_landscape->get_sample(this->m_selected_sample))[3*i+1] + dy;
+	  *out = (*this->m_landscape->get_sample(this->m_selected_sample))[3*i+2] + dz;
 	}
 
       return out;
