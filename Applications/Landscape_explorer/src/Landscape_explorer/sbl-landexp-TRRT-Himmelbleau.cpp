@@ -1,0 +1,99 @@
+//2D Models
+#include "Example_height_functions.hpp"
+
+//Geometry
+#include <CGAL/Cartesian_d.h>
+#include <CGAL/Cartesian.h>
+
+#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/CADS/ANN_meta.hpp>
+
+//Explorer
+#include <SBL/Models/Sample_as_point_d.hpp>
+#include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
+#include "Landscape_explorer_TRRT_with_quench.hpp"
+#include "Landscape_explorer_parameters.hpp"
+#include "Landscape_explorer_distances.hpp"
+#include "Sample_quencher.hpp"
+
+//Workflow
+#include "Landscape_explorer_workflow.hpp"
+#include "Landscape_explorer_traits.hpp"
+
+typedef double                                                    FT;
+typedef CGAL::Cartesian_d<FT>                                     K;
+typedef T_BLN_conformation<K>                                     Sample_type;
+
+typedef T_Himmelblau_function_traits<FT>                          Polynomial_function_traits;
+
+typedef Polynomial_function_traits::Get_height                    Get_height;
+
+typedef Polynomial_function_traits::Get_gradient                  Get_gradient;
+
+typedef SBL::Models::T_Elevated_sample_with_implicit_height
+<Get_height, Sample_type>                                         EL_sample_type;
+
+typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
+
+//Quench a 2D point
+typedef T_Sample_quencher<EL_sample_type,Get_height,Get_gradient> Quencher;
+
+//Generation of a random 2D point
+class Sample_random_generator
+{
+    boost::mt19937 rng;
+    boost::uniform_real<>  distribution;
+    boost::variate_generator<boost::mt19937, boost::uniform_real<> > dice;
+public:
+  Sample_random_generator()
+    : rng(std::time(NULL)),
+      distribution(boost::uniform_real<>(-100,100)),
+      dice(boost::variate_generator<boost::mt19937, boost::uniform_real<> >(rng, distribution))
+  {
+  }
+  inline EL_sample_type operator()(void)
+  {
+    std::vector<FT> coords;
+    for(unsigned i = 0; i < Polynomial_function_traits::dimension; i++ ) { 
+      coords.push_back(dice());
+    }
+    return EL_sample_type(coords.size(), coords.begin(), coords.end());
+  }
+};
+
+//Base parameters used for exploring
+typedef T_Landscape_explorer_parameters_default<FT, Distance>             Landscape_explorer_parameters_base;
+
+//Base selector for TRRT
+typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>            ANN_proximity_tree;
+typedef SBL::CADS::T_ANN_meta
+<ANN_proximity_tree, Landscape_explorer_parameters_base::Is_lower_sample> Search_engine;
+
+typedef T_Sample_selector_for_TRRT<EL_sample_type,
+				   Sample_random_generator,
+				   Search_engine>                         Sample_selector;
+
+//Data structure for algorithm TRRT with quench
+typedef T_Landscape_explorer_TRRT_with_quench
+<EL_sample_type, Sample_selector,
+ Landscape_explorer_parameters_base::Is_lower_sample, Quencher>           Landscape_explorer;
+
+//Advanced parameters used for exploring (requirement of a map from
+//sample types to sample reps for finding the nearest neighbor in the
+//explorer data structure)
+typedef T_Landscape_explorer_parameters_with_sample_map
+<Landscape_explorer_parameters_base,
+ EL_sample_type, Landscape_explorer::EL_sample_rep>                       Landscape_explorer_parameters;  
+
+typedef T_Landscape_explorer_traits<Landscape_explorer,
+				    Landscape_explorer_parameters,
+				    Distance,
+				    Quencher>                             Traits;
+typedef T_Landscape_explorer_workflow<Traits>                             Workflow;
+
+int main(int argc, char *argv[])
+{
+  Workflow workflow("sbl-landexp-TRRT-Himmelbleau", "Explorer bla bla bla");
+  workflow.start(argc, argv);
+  return 0;
+}
