@@ -330,7 +330,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<
       exit(EXIT_FAILURE);
     }
 
-  // for each (of the two mandatory) file(s)?
+  // for each file
   for (unsigned i = 0; i < this->file_loader->get_number_of_loaded_geometric_models(); i++)
     {
       std::stringstream ss;

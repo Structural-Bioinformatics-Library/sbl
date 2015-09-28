@@ -1,13 +1,5 @@
 // file main.cpp
 
-#include <iostream>
-#include <fstream>
-#include <sstream>
-
-#include <cstdlib>
-
-#include <boost/filesystem.hpp>
-
 #include "PDB_sequence_alignment.hpp"
 
 int main (int argc, char **argv)
