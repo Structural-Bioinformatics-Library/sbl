@@ -27,7 +27,8 @@ typedef T_BLN_conformation<K>                                     Sample_type;
 typedef SBL::Models::T_Elevated_sample_with_implicit_height
 <T_BLN_energy_evaluator<FT>, Sample_type>                         EL_sample_type;
 
-typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;
+//typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;
+typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 
 //Quench a conformation of BLN69
 typedef T_Sample_quencher<EL_sample_type,

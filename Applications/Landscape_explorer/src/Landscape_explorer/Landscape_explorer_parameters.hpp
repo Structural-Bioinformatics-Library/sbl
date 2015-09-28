@@ -71,7 +71,7 @@ public:
 	("lambda-Tmf", boost::program_options::value<FT>(&Self::s_lambda_Tmf)->default_value(0.95), "Multiplicative factor for adjusting the temperature.")
 	("displace-delta", boost::program_options::value<FT>(&Self::s_displace_delta_init)->default_value(0.2), "Radius of the sphere from which a sample is extended.")
 	("tau-Dmf", boost::program_options::value<FT>(&Self::s_tau_Dmf)->default_value(0.95), "Multiplicative factor when changing the dispalce delta.")
-	("height-epsilon", boost::program_options::value<FT>(&Self::s_height_epsilon)->default_value(0.001), "Epsilon value on the height under which two samples are considered to be identical.")
+	("height-epsilon", boost::program_options::value<FT>(&Self::s_height_epsilon)->default_value(0.01), "Epsilon value on the height under which two samples are considered to be identical.")
 	("distance-epsilon", boost::program_options::value<FT>(&Self::s_distance_epsilon)->default_value(0), "Second epsilon value on the distance under which two samples are considered to be identical (if not positive, not used).");
 
       return options;
@@ -238,7 +238,7 @@ template <class FT, class Distance>
 FT T_Landscape_explorer_parameters_default<FT, Distance>::s_tau_Dmf = 0.95;
 
 template <class FT, class Distance>
-FT T_Landscape_explorer_parameters_default<FT, Distance>::s_height_epsilon = 0.001;
+FT T_Landscape_explorer_parameters_default<FT, Distance>::s_height_epsilon = 0.01;
 
 template <class FT, class Distance>
 FT T_Landscape_explorer_parameters_default<FT, Distance>::s_distance_epsilon = 0;

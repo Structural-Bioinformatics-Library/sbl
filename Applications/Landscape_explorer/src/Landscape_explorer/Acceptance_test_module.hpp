@@ -140,6 +140,8 @@ namespace SBL
       //Number of consecutive rejects before tuning the temperature.
       static unsigned             s_nb_consecutive_rejects_max;
 
+      static FT                    s_target_proba_min;
+      
       //Input
 
       Landscape_explorer_parameters*    m_parameters;
@@ -167,6 +169,10 @@ namespace SBL
 
       //Number of consecutive rejects
       unsigned                    m_nb_consecutive_rejects;
+
+      unsigned                    m_nb_tests;
+
+      unsigned                    m_nb_rejects;
       
       bool                        m_is_initialized_energies;
 
@@ -248,8 +254,11 @@ namespace SBL
 
       inline FT get_multiplicative_factor(void)const;
 
-      //Update temperature and delta if necessary depending on the results of acceptance test.
-      inline void update_parameters(void);
+      //Update temperature so as to maintain a probability to accept samples.
+      inline void update_parameters_from_probability(void);
+      
+      //Update temperature if necessary depending on the results of acceptance test.
+      inline void update_parameters_default(void);
 
       //Update maximum and minimum energy for energy range mode.
       inline void update_energy_bounds(const FT& energy);
@@ -270,7 +279,11 @@ namespace SBL
 
     template <class ModuleTraits>
     unsigned
-    T_Acceptance_test_module<ModuleTraits>::s_nb_consecutive_rejects_max = 10;
+    T_Acceptance_test_module<ModuleTraits>::s_nb_consecutive_rejects_max = 30;
+    
+    template <class ModuleTraits>
+    typename T_Acceptance_test_module<ModuleTraits>::FT
+    T_Acceptance_test_module<ModuleTraits>::s_target_proba_min = 0;
 
     template <class ModuleTraits>
     T_Acceptance_test_module<ModuleTraits>::T_Acceptance_test_module(void)
@@ -283,6 +296,8 @@ namespace SBL
 	  m_distribution(boost::uniform_real<>(0,1)),
 	  m_dice(boost::variate_generator<RNG_type, boost::uniform_real<> >(this->m_rng, this->m_distribution)),
 	  m_nb_consecutive_rejects(0),
+	  m_nb_tests(0),
+	  m_nb_rejects(0),
 	  m_is_initialized_energies(false),
 	  m_minimum_energy(0),
 	  m_maximum_energy(0)
@@ -352,14 +367,23 @@ namespace SBL
       //If the energy of the new sample is leq than the energy of the reference sample, we just accept
       if(this->m_landscape->get_sample(this->m_selected_sample)->get_height() >= this->m_extended_sample->get_height())
 	this->m_is_accepted = true;
-      //Otherwise, we test Metropolis and tune the parameters
-      this->m_is_accepted = this->accept_Metropolis_criterion(this->m_landscape->get_sample(this->m_selected_sample)->get_height(),
-							      this->m_extended_sample->get_height());
-
+      else
+	{
+	  this->m_nb_tests++;
+	  //Otherwise, we test Metropolis and tune the parameters
+	  this->m_is_accepted = this->accept_Metropolis_criterion(this->m_landscape->get_sample(this->m_selected_sample)->get_height(),
+								  this->m_extended_sample->get_height());
+	}
+      
       if(this->m_is_accepted)
 	this->m_landscape->insert(*this->m_parameters, this->m_extended_sample);
-      
-      this->update_parameters();
+      else
+	this->m_nb_rejects++;
+
+      if(Self::s_target_proba_min > 0)
+	this->update_parameters_from_probability();
+      else
+	this->update_parameters_default();
 
       if(this->m_is_accepted)
 	this->update_energy_bounds(this->m_extended_sample->get_height());
@@ -415,7 +439,9 @@ namespace SBL
 
       options.add_options()
 	("acceptance-mode", boost::program_options::value<Acceptance_test_mode>(&Self::s_accept_mode)->default_value(METROPOLIS_WITH_TEMPERATURE_TUNING), "Accept mode:\n   -- default\n   -- energy-range")
-        ("Boltzmann-constant", boost::program_options::value<FT>(&Self::s_Boltz_K)->default_value(1), "Boltzmann constant for computing Metropolis criterion (default is 1, i.e ignored).");
+	("nb-reject-max", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_rejects_max)->default_value(30), "Number of consecutive rejects before updating the temperature.")
+	("proba-accept", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0), "Probability to accept a sample (if not positive, use a default method for updating the temperature).")
+	("Boltzmann-constant", boost::program_options::value<FT>(&Self::s_Boltz_K)->default_value(1), "Boltzmann constant for computing Metropolis criterion (default is 1, i.e ignored).");
 
       return options;
     }
@@ -547,9 +573,26 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Acceptance_test_module<ModuleTraits>::
-    update_parameters(void)
-    {
+    update_parameters_from_probability(void)
+    {      
+      if(this->m_nb_tests > 0 && this->m_nb_tests % Self::s_nb_consecutive_rejects_max == 0)
+	{
+	  FT factor = this->get_multiplicative_factor();
+	  FT p = (FT)(this->m_nb_tests - this->m_nb_rejects)/(FT)this->m_nb_tests;
+	  if(p > Self::s_target_proba_min)
+	    this->m_parameters->set_temperature(*this->m_landscape, this->m_parameters->get_temperature(*this->m_landscape) / factor);
+	  else
+	    this->m_parameters->set_temperature(*this->m_landscape, this->m_parameters->get_temperature(*this->m_landscape) * factor);
+	}
+    }
+
+    template <class ModuleTraits>
+    void
+    T_Acceptance_test_module<ModuleTraits>::
+    update_parameters_default(void)
+    {	
       FT factor = this->get_multiplicative_factor();
+      	
       //If accepted, we decrease the temperature:
       if(this->m_is_accepted)
 	{
