@@ -29,11 +29,37 @@ format: blog-index
 </div><!-- /.row -->
 
 {% if page.slider %}
-<ul class="bxslider">
-  {% for slides in page.slider %}
-  <li><img src="{{ slides.image }}"></li>
-  {% endfor %}
-</ul>
+<table style="width:100%">
+  <tr>
+    <td style="width:60%">
+      <ul class="bxslider">
+	{% for slides in page.slider %}
+	<li><img src="{{ slides.image }}"></li>
+	{% endfor %}
+      </ul>
+    </td>
+    <td>
+</br>
+      <b><i><font size="7"> Why adopt the SBL ?</font></i></b></br></br>
+	<b><i><font size="6" color="#FF8C00">For Biologists:</font></i></b>
+	<font size="4" color="#19A347">
+	  <ul>
+	    <li>comprehensive in silico environment providing applications,</li>
+	    <li>answering complex bio-physical problems,</li>
+	    <li>in a robust, fast and reproducible way.</li>
+	  </ul>
+	</font>
+	<b><i><font size="6" color="#FF8C00">For Developers:</font></i></b>
+	<font size="4" color="#19A347">
+	  <ul>
+	    <li>broad C++/python toolbox,</li>
+	    <li>with modular design and carefull specifications,</li>
+	    <li>fostering the development of complex applications.</li>
+	  </ul>
+	</font>
+    </td>
+  </tr>
+</table> 
 {% endif %}
 <script src="/assets/js/bxslider-init.js"></script>
 
