@@ -194,8 +194,6 @@ namespace SBL
 
       static FT                         s_target_proba_min;
 
-      static FT                         s_tau_Dmf;
-
     public:
 
       inline T_Sample_extender_module(void);
@@ -295,10 +293,6 @@ namespace SBL
     template <class ModuleTraits>
     typename T_Sample_extender_module<ModuleTraits>::FT
     T_Sample_extender_module<ModuleTraits>::s_target_proba_min = 0.8;
-    
-    template <class ModuleTraits>
-    typename T_Sample_extender_module<ModuleTraits>::FT
-    T_Sample_extender_module<ModuleTraits>::s_tau_Dmf = 0.95;
 
     template <class ModuleTraits>
     T_Sample_extender_module<ModuleTraits>::T_Sample_extender_module(void)
@@ -463,8 +457,7 @@ namespace SBL
       options.add_options()      
 	("extender-mode", boost::program_options::value<Sample_extender_mode>(&Self::s_extender_mode)->default_value(EXTENDER_GLOBAL), extend_mode_helper.c_str())
 	("adaptative-stepsize", boost::program_options::value<unsigned>(&Self::s_adaptative_stepsize)->default_value(0)->implicit_value(30), "Adapt the step size each N fails to extend (default is 0, i.e no adaptation).")
-	("proba-stepsize", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.8), "Probability to change the step size each N fails to extend.")
-	("tau-Dmf", boost::program_options::value<FT>(&Self::s_tau_Dmf)->default_value(0.95), "Multiplicative factor when changing the step size.");
+	("proba-stepsize", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.8), "Probability to change the step size each N fails to extend.");
       return options;
     }
 
@@ -477,12 +470,6 @@ namespace SBL
       if(Self::s_target_proba_min < 0 || Self::s_target_proba_min > 1)
 	{
 	  oss << "Error: probability of changing step size should be in [0, 1] but is set to " << Self::s_target_proba_min << " !";
-	  message = oss.str();
-	  return false;
-	}
-      if(Self::s_tau_Dmf <= 0 || Self::s_tau_Dmf > 1)
-	{
-	  oss << "Error: tau Dmf should be in (0, 1] but is set to " << Self::s_tau_Dmf << " !";
 	  message = oss.str();
 	  return false;
 	}
@@ -501,8 +488,6 @@ namespace SBL
 	oss << "_stepsize_" << Self::s_adaptative_stepsize << "_";
       if(Self::s_target_proba_min != 0.8)
 	oss << "_proba_stepsize_" << Self::s_target_proba_min << "_";
-      if(Self::s_tau_Dmf != 0.95)
-	oss << "_tau_Dmf_" << Self::s_tau_Dmf << "_";
 
       std::string prefix = oss.str();
       while(prefix.find_first_of('.') != std::string::npos)
@@ -535,9 +520,9 @@ namespace SBL
 	{
 	  FT proba = 1 - (double)this->m_nb_fails_delta / (double) this->m_nb_attempts;
 	  if(proba < Self::s_target_proba_min)
-	    return this->m_parameters->get_displace_delta(*this->m_landscape) / Self::s_tau_Dmf;
+	    return this->m_parameters->get_displace_delta(*this->m_landscape) /  this->m_parameters->get_tau_Dmf(*this->m_landscape);
 	  else
-	    return this->m_parameters->get_displace_delta(*this->m_landscape) * Self::s_tau_Dmf;
+	    return this->m_parameters->get_displace_delta(*this->m_landscape) * this->m_parameters->get_tau_Dmf(*this->m_landscape);
 	}
       return this->m_parameters->get_displace_delta(*this->m_landscape);
     }

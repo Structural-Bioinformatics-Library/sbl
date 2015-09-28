@@ -1,6 +1,16 @@
 #ifndef _EXAMPLE_HEIGHT_FUNCTIONS_HPP_
 #define _EXAMPLE_HEIGHT_FUNCTIONS_HPP_
 
+#ifndef _CMATH_
+#define _CMATH_
+#include <cmath>
+#endif
+
+#ifndef _CGAL_NUMBER_TYPE_CONFIG_H_
+#define _CGAL_NUMBER_TYPE_CONFIG_H_
+#include <CGAL/number_type_config.h>
+#endif
+
 //List of classes
 template <class NumberType> class T_Himmelblau_function_traits;
 template <class NumberType> class T_Rastrigin_function_traits;
