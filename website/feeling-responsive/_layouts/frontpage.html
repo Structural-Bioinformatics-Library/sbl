@@ -33,8 +33,28 @@ format: blog-index
   <tr>
     <td style="width:60%">
       <ul class="bxslider">
-	{% for slides in page.slider %}
-	<li><img src="{{ slides.image }}"></li>
+	{% for slide in page.slider %}
+	<li>
+	  {% if slide.image %}
+	<img src="{{ slide.image }}">
+	{% else slide.mosaic %}
+	<center>
+	  <table>
+	{% for rows in slide.mosaic %}
+	<tr>
+	  {% for images in rows.row %}
+	  <td>
+	    <a href="{{ images.image.url }}">
+	      <img src="{{ images.image.source }}" width="250" height="250">
+	    </a>
+	  </td>
+	  {% endfor %}
+	</tr>
+	{% endfor %}
+	  </table>
+	</center>
+	{% endif %}
+	</li>
 	{% endfor %}
       </ul>
     </td>

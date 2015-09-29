@@ -27,6 +27,27 @@ permalink: /index.html
 slider:
   - image: /images/sbl-architecture.jpg
   - image: /images/wordle/for-biologists.png
+  - mosaic:
+    - row:
+      - image:
+          source: /images/space-filling-models/Space_filling_model_interface_finder_logo.png
+          url: http://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html
+      - image:
+          source: /images/space-filling-models/Space_filling_model_coarse_graining_logo.png
+          url: http://sbl.inria.fr/doc/Space_filling_model_coarse_graining-user-manual.html
+      - image:
+          source: /images/space-filling-models/Space_filling_model_shelling_diagram_surface_encoding_logo.png
+          url: http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_surface_encoding-user-manual.html
+    - row:
+      - image:
+          source: /images/space-filling-models/Space_filling_model_interface_logo.png
+          url: http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html
+      - image:
+          source: /images/space-filling-models/Space_filling_model_surface_volume_logo.png
+          url: http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html
+      - image:
+          source: /images/space-filling-models/Space_filling_model_shelling_diagram_comparison_logo.png
+          url: http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_comparison-user-manual.html
   - image: /images/sbl-logo-space-filling-models.png
   - image: /images/wordle/for-developers.png
   - image: /images/sbl-logo-large-assemblies.png
