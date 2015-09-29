@@ -3,8 +3,6 @@
 MARKETING: about the Why
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- wordle de SFM
-
 -- Edit the wiki pages:
 
 * https://en.wikipedia.org/wiki/Structural_biology etc
@@ -73,10 +71,10 @@ DONE * Contact: nos noms
 DONE * virer le footer noir 
 
 
-Slogans:
+Done * Slogans:
 
-SFM: Geometric interface between molecules
+Done * SFM: Geometric interface between molecules
 
-CA:  Sampled Energy Landscape  of molecular conformations
+Done * CA:  Sampled Energy Landscape  of molecular conformations
 
-LA:  Connectivity inference of large protein assemblies
+Done * LA:  Connectivity inference of large protein assemblies
