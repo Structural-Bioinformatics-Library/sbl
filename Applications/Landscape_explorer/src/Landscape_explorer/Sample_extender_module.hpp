@@ -396,7 +396,7 @@ namespace SBL
 	      if(!q.first)
 		continue;
 
-	      std::cout << std::endl <<this->m_nb_attempts << " " << e->get_height() << std::endl;
+	      q.second->set_height();
 	      if(this->m_parameters->are_identical(this->m_landscape->get_sample(this->m_selected_sample), q.second))
 		{
 		  q.first = false;
@@ -582,6 +582,7 @@ namespace SBL
       std::vector<FT> coordinates;
       this->make_uniform_displace(this->m_parameters->get_displace_delta(this->m_landscape), std::back_inserter(coordinates));
       this->m_extended_samples.push_back(new EL_sample_type(coordinates.size(), coordinates.begin() ,coordinates.end()));
+      this->m_extended_samples.back()->set_height();
       return this->m_extended_samples.back();
     }
 #endif
@@ -604,6 +605,7 @@ namespace SBL
       typename CGAL::Cartesian_d<FT>::Point_d  interpolated = this->m_landscape->get_sample(this->m_selected_sample)->get_point() + v;
 
       this->m_extended_samples.push_back(new EL_sample_type(interpolated.dimension(), interpolated.cartesian_begin(), interpolated.cartesian_end()));
+      this->m_extended_samples.back()->set_height();
       return this->m_extended_samples.back();
     }
     
@@ -615,6 +617,7 @@ namespace SBL
       std::vector<FT> coordinates;
       this->make_uniform_displace_on_sphere(this->m_parameters->get_displace_delta(this->m_landscape), std::back_inserter(coordinates));
       this->m_extended_samples.push_back(new EL_sample_type(coordinates.size(), coordinates.begin(), coordinates.end()));
+      this->m_extended_samples.back()->set_height();
       return this->m_extended_samples.back();
     }
 
