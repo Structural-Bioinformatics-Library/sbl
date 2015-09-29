@@ -50,6 +50,15 @@ format: blog-index
 	  </td>
 	  {% endfor %}
 	</tr>
+	<tr>
+	  {% for images in rows.row %}
+	  <td class="caption">
+	    <center><a href="{{ images.image.url }}">
+		<font size="5">{{ images.image.caption }}</font>
+	    </a></center>
+	  </td>
+	  {% endfor %}
+	</tr>
 	{% endfor %}
 	  </table>
 	</center>
