@@ -1838,10 +1838,10 @@ ALIASES                += "sbl_end_package_user_manual{1}="
 ALIASES                += "sbl_add_authors{1}=<b>Authors:</b> <em>\1</em>"
 
 #Adds the logo of the input package
-ALIASES                += "sbl_add_logo{1}=<img src=\"\1_logo.png\" title=\"\1\" height=300 weight=300/>"
+ALIASES                += "sbl_add_logo{1}=<img src=\"../fig/\1_logo.png\" title=\"\1\" height=300 weight=300/>"
 
 #Adds the logo of the input package with the name of the package as legend
-ALIASES                += "sbl_add_logo_legend{1}=<img src=\"\1_logo.png\" title=\"\1\" height=300 weight=300/><center><H1>\1</H1></center>"
+ALIASES                += "sbl_add_logo_legend{1}=<img src=\"../fig/\1_logo.png\" title=\"\1\" height=300 weight=300/><center><H1>\1</H1></center>"
 
 #####################################
 # (PRIVATE) REFERENCE MANUAL DOC BUILDING
