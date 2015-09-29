@@ -38,14 +38,14 @@ mosaic:
     - name: "Large Assemblies"
     - row:
       - image:
-          source: /images/space-filling-models/Connectivity_inference_logo.png
+          source: /images/large-assemblies/Connectivity_inference_logo.png
           url: http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html
           caption: Connectivity inference
   - group:
     - name: "Data Analysis"
     - row:
       - image:
-          source: /images/space-filling-models/PALSE_logo.png
+          source: /images/data-analysis/PALSE_logo.png
           url: http://sbl.inria.fr/doc/PALSE-user-manual.html
           caption: XML data parsing and analysis
 ---
