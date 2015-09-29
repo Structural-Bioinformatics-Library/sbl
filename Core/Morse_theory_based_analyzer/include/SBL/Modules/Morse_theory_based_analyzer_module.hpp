@@ -1178,9 +1178,9 @@ namespace SBL
 	  it != this->m_analyzer->get_persistence_diagram().rend(); it++)
 	out << this->m_analyzer->get_point((*it).first)
 	    << " "
-	    << this->m_analyzer->get_Morse_function_value((*it).second)  
-	    << " "
 	    << this->m_analyzer->get_Morse_function_value((*it).first)
+	    << " "
+	    << this->m_analyzer->get_Morse_function_value((*it).second)  
 	    << std::endl;
       out.close();
 
@@ -1259,7 +1259,7 @@ namespace SBL
 
       if(show)
 	{
-	  std::string cmd = "ps2pdf " + prefix + "_disconnectivity_forest.eps; xpdf " + prefix + "_disconnectivity_forest.pdf&" ;
+	  std::string cmd = "convert " + prefix + "_disconnectivity_forest.eps " + prefix + "_disconnectivity_forest.pdf; xpdf " + prefix + "_disconnectivity_forest.pdf&" ;
 	  std::system(cmd.c_str());
 	}
     }
