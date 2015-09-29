@@ -3,8 +3,6 @@
 MARKETING: about the Why
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- Mosaic
-
 -- wordle de SFM
 
 -- Edit the wiki pages:

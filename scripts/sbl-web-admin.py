@@ -73,6 +73,7 @@ class Project:
         os.system(cmd)
 
     def start_local_server(self):
+        os.chdir("%s/website/feeling-responsive" % getenv_or_die("SBL_DIR"))
         cmd = "jekyll serve --detach --config %s/website/feeling-responsive/_config.yml,%s/website/feeling-responsive/_config_dev.yml --destination /tmp/_site" % (getenv_or_die("SBL_DIR"), getenv_or_die("SBL_DIR"))
         os.system(cmd)
 
