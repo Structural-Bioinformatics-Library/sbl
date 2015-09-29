@@ -7,8 +7,6 @@ MARKETING: about the Why
 
 -- wordle de SFM
 
--- Todo: virer "Description / motivations" at the end of a corner (eg SFM); a minima: kill "Motivations"
-
 -- Edit the wiki pages:
 
 * https://en.wikipedia.org/wiki/Structural_biology etc
