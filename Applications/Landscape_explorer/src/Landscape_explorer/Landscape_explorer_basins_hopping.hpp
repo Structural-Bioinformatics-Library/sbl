@@ -96,8 +96,8 @@ public:
   template <class Parameters>
   inline void insert(Parameters& parameters, EL_sample_type* s)
   {
-    if(this->get_number_of_samples() > 0 && parameters.are_identical(s, this->get_sample(this->get_last_sample())))
-      return;
+    // if(this->get_number_of_samples() > 0 && parameters.are_identical(s, this->get_sample(this->get_last_sample())))
+    //   return;
     
     EL_sample_type* q = NULL;
     while(q == NULL)
