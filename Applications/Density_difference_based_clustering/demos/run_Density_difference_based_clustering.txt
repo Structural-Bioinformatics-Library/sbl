@@ -1,0 +1,53 @@
+
+Dependencies:
+
+xml.etree.ElementTree 
+numpy 
+pandas
+matplotlib
+sklearn
+
+Ellipses:
+
+feedback.py -f ellipse_w_2_h_10_n_1000__X.dat  -g ellipse_w_2_h_10_n_1000__Y.dat  --theta0 0.5  --kofn-power  0.66 -B 1
+
+plot2D.py -f ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y
+
+sbl-Morse-theory-based-analyzer-nng-euclid.exe --points-file ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim --heights-file ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv --perturb-heights --num-neighbors 6  -v  
+
+sbl-Morse-theory-based-analyzer-nng-euclid.exe --points-file ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim --heights-file ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv --perturb-heights --num-neighbors 6 -v --persistence-threshold 0.1 --sublevelset-threshold \-0.1 
+
+
+clusterPlots.py -f ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices -p ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints
+
+
+Gaussians:
+
+feedback.py -f ~/mols_archives/feedback3/gaussian6/gaussianMixture6__d_2_n_2000_X.dat -g ~/mols_archives/feedback3/gaussian6/gaussianMixture6__d_2_n_2000_Y.dat --theta0 0.5 
+--kofn-power  0.66 
+-B 1
+
+
+plot2D.py -f gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y
+
+sbl-Morse-theory-based-analyzer-nng-euclid.exe --points-file gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.pointsWdim  --heights-file gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.heightDiv  --num-neighbors 6 -v --perturb-heights
+
+sbl-Morse-theory-based-analyzer-nng-euclid.exe --points-file gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.pointsWdim  --heights-file gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.heightDiv  --num-neighbors 6 -v --perturb-heights --persistence-threshold 0.1
+
+sbl-Morse-theory-based-analyzer-nng-euclid.exe --points-file gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.pointsWdim  --heights-file gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.heightDiv  --num-neighbors 6 -v --perturb-heights --persistence-threshold 0.1 --sublevelset-threshold \-0.24
+
+clusterPlots.py -f gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.vertices -p gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.2Dpoints
+
+Digits:
+
+feedback.py -f mnist368_100_500_1000_X.dat  -g mnist368_1000_500_100_Y.dat   --theta0 0.5  --kofn-power  0.66 -B 1
+
+plot2D.py -f mnist368_100_500_1000_X_mnist368_1000_500_100_Y 
+
+sbl-Morse-theory-based-analyzer-nng-euclid.exe --points-file mnist368_100_500_1000_X_mnist368_1000_500_100_Y.pointsWdim --heights-file mnist368_100_500_1000_X_mnist368_1000_500_100_Y.heightDiv --num-neighbors 30 -v --perturb-heights
+
+sbl-Morse-theory-based-analyzer-nng-euclid.exe --points-file mnist368_100_500_1000_X_mnist368_1000_500_100_Y.pointsWdim --heights-file mnist368_100_500_1000_X_mnist368_1000_500_100_Y.heightDiv --num-neighbors 30 -v --perturb-heights --persistence-threshold 0.1
+
+sbl-Morse-theory-based-analyzer-nng-euclid.exe --points-file mnist368_100_500_1000_X_mnist368_1000_500_100_Y.pointsWdim --heights-file mnist368_100_500_1000_X_mnist368_1000_500_100_Y.heightDiv --num-neighbors 30 -v --perturb-heights --persistence-threshold 0.1 --sublevelset-threshold \-0.32
+
+clusterPlots.py -f mnist368_100_500_1000_X_mnist368_1000_500_100_Y.vertices -p mnist368_100_500_1000_X_mnist368_1000_500_100_Y.2Dpoints
