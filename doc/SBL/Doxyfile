@@ -1152,7 +1152,7 @@ PAPER_TYPE             = a4
 # packages that should be included in the LaTeX output.
 
 #"formulas" 
-EXTRA_PACKAGES         = comment amssymb amsmath xspace xparse "../macros-symbols" "../macros-code" "../macros-SBL" "../macros-space-filling-models" "../macros-connectivity-inference" "../macros-probas-stats-information-theory"
+EXTRA_PACKAGES         = comment amssymb amsmath xspace xparse nicefrac "../macros-symbols" "../macros-code" "../macros-SBL" "../macros-space-filling-models" "../macros-connectivity-inference" "../macros-probas-stats-information-theory" "../macros-data-analysis" "../macros-conformational-analysis"
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for
 # the generated latex document. The header should contain everything until
