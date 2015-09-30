@@ -108,7 +108,7 @@ cluster.</li>
 <b>(F)</b>
 </td>
 </tr>
-<tr><td class="caption"> 
+<tr><td colspan=2 class="caption"> 
 <b> Method: input and main output.</b>
 <b>(A)</b>
 Point clouds--here uniformly sampling two ellipsis.
@@ -258,7 +258,7 @@ For a given estimation fold, we denote \eql{n' \leq n_0+n_1} the number of
 samples selected by the random multiplexer. The regressor used to
 estimate the discrepancy uses these \eql{n'} samples only. On the other hand,
 using this model, the discrepancy is estimated on all \eql{n=n_0+n_1} samples. See also Fig.
-\ref fig-workflow for the articulation between the three steps.
+\ref fig-workflow-ddbc for the articulation between the three steps.
 \sbl_end{remark}
 
 \subsubsection sec-Density_difference_based_clustering-using-prereqs-step-2 Step 2
@@ -388,20 +388,14 @@ embeddings:
 </ul>
   
 
-\sbl_begin_fig{workflow-with-colors.png, Method: workflow., fig-workflow}
-In blue: the parameters.
-\sbl_end_fig
-
-
-
-\sbl_begin_fig{random-gadget.png, Random multiplexer  generating pairs (label\, position)., fig-random-gadget}
+\sbl_begin_fig{random-gadget.png, Random multiplexer  generating pairs (label\, position)., fig-random-gadget, 200}
 \sbl_end_fig
 
 \subsection sec-Density_difference_based_clustering-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the sequel, we specify the main steps and the options offered, see
-also Fig. \ref fig-workflow .
+also Fig. \ref fig-workflow-ddbc .
 
 
 <p><b>Step 1.</b> The first step is carried out by the python program \latex{\feedback}, whose main options are:
@@ -579,6 +573,10 @@ The persistence can then be run on the graph of critical points only
 
 \section sec-Density_difference_based_clustering-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_begin_fig{workflow-with-colors.png, Method: workflow., fig-workflow-ddbc}
+In blue: the parameters.
+\sbl_end_fig
 
 \section sec-Density_difference_based_clustering-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
