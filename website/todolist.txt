@@ -3,6 +3,9 @@
 MARKETING: about the Why
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+-- (fc) all catchy images, format 19/9 ie 400x711
+add more material if needed
+
 -- Edit the wiki pages:
 
 * https://en.wikipedia.org/wiki/Structural_biology etc
