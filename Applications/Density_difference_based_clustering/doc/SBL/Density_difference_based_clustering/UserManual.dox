@@ -57,7 +57,7 @@ cluster.</li>
 </ul>
 
 
-\a fig-ellipsis-in-out
+\anchor fig-ellipsis-in-out
 <center>
 <table  border="1" class="image">
 <tr>
@@ -136,7 +136,7 @@ the contribution of each cluster to the effect size.
 
 \fc{Tom: Fig  \ref fig-ellipsis-in-out , PD illisible}
 
-\section sec-Density_difference_based_clustering-using  Using \latex{\feedback}
+\section sec-Density_difference_based_clustering-using  Using feedback.py
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Density_difference_based_clustering-using-prereqs Pre-requisites
@@ -161,20 +161,19 @@ given a position versus the global unconditional label distribution.
 <p> <b>Divergence measures between distributions.</b>
 To define our discrepancy measure, recall that the Kullback-Leibler
 divergence (KLD) between two probability densities \eql{f} and \eql{g} defined as
-\eqlc{\divKL{f}{g} \equiv \int_{-\infty}^\infty f(x) \log \frac{f(x)}{g(x)} dx,}
+\sbl_eqlc{\divKL{f}{g} \equiv \int_{-\infty}^\infty f(x) \log \frac{f(x)}{g(x)} dx}
 with the conventions \eql{0 \log 0 = 0} and \eql{0 \log \frac{0}{0}=0}.
 
 For two discrete distributions \eql{P} and \eql{Q} over a finite set \eql{\alphabet}, the
 the Kullback-Leibler divergence is defined by:
 
-\eqlc{\divKL{P}{Q} \equiv \sum_{\rvl\in\alphabet} P(\rvl) \log \frac{P(\rvl)}{Q(\rvl)}}
+\sbl_eqlc{\divKL{P}{Q} \equiv \sum_{\rvl\in\alphabet} P(\rvl) \log \frac{P(\rvl)}{Q(\rvl)}}
 
 The Jensen-Shannon divergence (JSD) \cite lin1991divergence allows 
 one to symmetrize and smooth the KLD by taking the average KLD of \eql{\densdX} 
 and \eql{\densdY} to the average density \eql{\dens}, that is:
-\a eq-JSD
-\eqlc{\JSD{\densdX}{\densdY} &\equiv 
-\frac{1}{2}\left(\divKL{\densdX}{\dens} + \divKL{\densdY}{\dens}\right)}
+\anchor eq-JSD
+\sbl_eqlc{\JSD{\densdX}{\densdY} \equiv \frac{1}{2}\left(\divKL{\densdX}{\dens} + \divKL{\densdY}{\dens}\right)}
 
 <p><b>Discrepancy measure.</b>
 In taking the  average in Eq. (\ref eq-JSD), two random variables are
@@ -185,32 +184,30 @@ label \eql{\rvL} that indicates from which original density (i.e.
 Formally, considering the alphabet \eql{\mathcal{A} = \{\labelX,\labelY\}} and 
 \eql{X\sim F_X,Y\sim F_Y},
 the following pair of random variables is defined:
-\a eq-pair-LZ
-\eqlc{(\rvL,\rvP)= \begin{cases} (\labelX,X) & \text{ with prob. } \frac{1}{2} \\
+\anchor eq-pair-LZ
+\sbl_eqlc{(\rvL\,\rvP)= \begin{cases} (\labelX\,X) & \text{ with prob. } \frac{1}{2} \\ (\labelY,Y) & \text{ with prob. }  \frac{1}{2} \end{cases}}
 In the sequel, we will consider the conditional and unconditional mass 
 functions \eql{\pmflz=\probaCond{\rvL=\rvl}{\rvP=\rvp}} and 
 \eql{\pmfl=\proba{\rvL=\rvl}=\frac{1}{2}} respectively, as well as the joint 
 probability density \eql{\densdLZ}. We will also use the notation \eql{\densd{\rvl}} to 
-denote \eql{\densdX} (resp.~\eql{\densdY) when \eql{\rvl=\labelX} (resp.~\eql{\rvl=\labelY}). 
-\medskip
+denote \eql{\densdX} (resp.~\eql{\densdY}) when \eql{\rvl=\labelX} (resp.~\eql{\rvl=\labelY}). 
 
 The connexion between the JS divergence and the previous (conditional)
 mass functions is given by \cite cazals2015beyond :
-\a lem-JSD
+\anchor lem-JSD
 \sbl_begin{lemma}
 One has:
-\eqlc{\JSD{\densdX}{\densdY}  = \int_{\R^d} \densdZ{z}  
-\divKL{\cpmf[\cdot][\rvp]}{\cpmf[\cdot]} dz}
+\sbl_eqlc{\JSD{\densdX}{\densdY}  = \int_{\R^d} \densdZ{z}  \divKL{\cpmf[\cdot][\rvp]}{\cpmf[\cdot]} dz}
 \sbl_end{lemma}
 
 The previous lemma shows that the JSD can be seen as the average, over 
 \eql{z\in\R^d}, of the KLD between the conditional and
 unconditional distribution of labels. More formally, we define:
-\a eq-discrepancy
-\a eq-KL-labels
+\anchor eq-discrepancy
+\anchor eq-KL-labels
 \sbl_begin{definition}
 The discrepancy at location \eql{z}  is defined as the KL divergence:
- \eqlc{\deltaz  \equiv \divKL{\cpmf[\cdot][\rvp]}{\cpmf[\cdot]}.}
+ \sbl_eqlc{\deltaz  \equiv \divKL{\cpmf[\cdot][\rvp]}{\cpmf[\cdot]}.}
 \sbl_end{definition}
 
 The following comments are in order:
@@ -225,12 +222,12 @@ In the sequel, such an estimator is denoted \eql{\cestimi{n}{\rvl}{\rvp}}.</li>
 </ul>
 
 Taking for granted such an estimator (see section
-\ref{sec:pre-methods-pre-reqs} for its effective calculation), we
+\ref sec-Density_difference_based_clustering-algos-discrepancy for its effective calculation), we
 finally obtain an estimator for \eql{\deltaz} :
-\a eq-deltaz
-\eqlc{\deltazestim{n} \equiv  \divKL{\cestimi{n}{\cdot}{\rvp}}{\cpmf[\cdot]}}
+\anchor eq-deltaz
+\sbl_eqlc{\deltazestim{n} \equiv  \divKL{\cestimi{n}{\cdot}{\rvp}}{\cpmf[\cdot]}}
 In practice, this estimate is computed using a regressor based on
-nearest neighbors, see section \ref{sec:pre-methods-pre-reqs}.
+nearest neighbors, see section \ref sec-Density_difference_based_clustering-algos-discrepancy .
 The number of neighbors used for each samples is set to \eql{n^{\kofnpower}},
 with  \eql{\kofnpower} a user defined parameter.
 
@@ -244,7 +241,7 @@ unbalanced, which would not be compatible with Eq. (\ref eq-pair-LZ).
 To ensure that balanced data sets are used in the estimation, we
 resort to random multiplexer generating samples \eql{(L,Z)}, using a
 Bernoulli distribution to pick from the two data sets
-(Fig. \ref{fig-random-gadget}; see also details
+(Fig. \ref fig-random-gadget ; see also details
 in \cite cazals2015beyond ).
 
 The multiplexer halts when the data on one of the two data sets has
@@ -261,7 +258,7 @@ For a given estimation fold, we denote \eql{n' \leq n_0+n_1} the number of
 samples selected by the random multiplexer. The regressor used to
 estimate the discrepancy uses these \eql{n'} samples only. On the other hand,
 using this model, the discrepancy is estimated on all \eql{n=n_0+n_1} samples. See also Fig.
-\ref{fig-workflow} for the articulation between the three steps.
+\ref fig-workflow for the articulation between the three steps.
 \sbl_end{remark}
 
 \subsubsection sec-Density_difference_based_clustering-using-prereqs-step-2 Step 2
@@ -269,12 +266,11 @@ using this model, the discrepancy is estimated on all \eql{n=n_0+n_1} samples. S
 To describe the second step in simple terms--see
 \cite cazals2015beyond for the details, we refer to the so-called
 watershed transform used in image processing or topographical analysis,
-see  \url{https://en.wikipedia.org/wiki/Watershed_%28image_processing%29}
-  and \url{https://en.wikipedia.org/wiki/Drainage_basin}.
+see  <a href="https://en.wikipedia.org/wiki/Watershed_%28image_processing%29">Watershed image processing</a>
+  and <a href="https://en.wikipedia.org/wiki/Drainage_basin">Drainage basin</a>.
 In a nutshell, given a height function, called the <em> landscape</em> for
 short in the sequel, the watershed transform partitions its into its
 <em> catchment basins</em>, with one basin for each local minimum.
-\medskip
 
 To transpose these notions in our setting, we proceed in two
 steps. First, we build a nearest neighbor graph connecting the
@@ -284,8 +280,7 @@ coordinate to each sample, namely its estimated discrepancy. This
 lifted graph provides a discrete representation for the aforementioned
 landscape.
 We now describe our method using this landscape
-(Fig. \ref{fig-samples-to-height-function}).
-\medskip
+(Fig. \ref fig-samples-to-height-function ).
 
 On the landscape, we focus on samples whose estimated discrepancy is
 less than \eql{-\deltaMax}, with \eql{\deltaMax} a user defined threshold. The
@@ -304,8 +299,6 @@ the persistence of a local minimum is the height difference to the
 lowest saddle connecting this local minimum to a deeper local
 minimum. We retain local minima whose persistence is above a threshold
 \eql{\rho}.
-\medskip
-
 
 To recap,  our analysis aims at:
 <ul>
@@ -334,12 +327,11 @@ points.
 \subsubsection sec-Density_difference_based_clustering-using-prereqs-step-3 Step 3
 
 This step consists of adding up the discrepancies on a per sample basis in a cluster \eql{C}:
-\eqlc{\JSDi{C}{\densdX}{\densdY} \equiv \frac{1}{n}\sum_{z \in \seqLS{z}{n} \cap C}\deltazestim{n}}
+\sbl_eqlc{\JSDi{C}{\densdX}{\densdY} \equiv \frac{1}{n}\sum_{z \in \seqLS{z}{n} \cap C}\deltazestim{n}}
 
 \subsubsection sec-Density_difference_based_clustering-using-prereqs-plots Plots
-\label{sec:plots}
 
-Putting everything together, the program \feedback performs the following plots:
+Putting everything together, the program \latex{\feedback} performs the following plots:
 <ul>
 <li> <em> Feedback plot???????:</em> Upon sorting the samples by decreasing 
   \eql{\deltazestim{n}} , this plot displays the feedback per point by
@@ -371,7 +363,6 @@ elevation is the negative estimated discrepancy.</li>
    total JSD and its color corresponds to the proportion of samples
    \eql{\labelX} in the cluster.</li>
 </ul>
-\medskip
 
 
 \fc{below: we should offer 2D or 3D?}
@@ -403,17 +394,17 @@ In blue: the parameters.
 
 
 
-\sbl_begin_fig{random-gadget.png, Random multiplexer  generating pairs (label, position)., fig-random-gadget}
+\sbl_begin_fig{random-gadget.png, Random multiplexer  generating pairs (label\, position)., fig-random-gadget}
 \sbl_end_fig
 
 \subsection sec-Density_difference_based_clustering-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the sequel, we specify the main steps and the options offered, see
-also Fig. \ref{fig-workflow}.
+also Fig. \ref fig-workflow .
 
 
-<p><b>Step 1.</b> The first step is carried out by the python program \feedback, whose main options are:
+<p><b>Step 1.</b> The first step is carried out by the python program \latex{\feedback}, whose main options are:
 
 <ul>
 <li> Input files: the two input files are assume. Each file has the
@@ -430,8 +421,7 @@ used to estimate the discrepancy of each sample.</li>
 
 
 <p><b>Step 2.</b> The second step is carried out using the executable 
-\sblMTBAnngeuclid
-\sblMTBAnngeuclid, from the SBL.
+\latex{\sblMTBAnngeuclid}, from the SBL.
 The main parameters are:
 <ul>
 <li> the threshold \eql{\deltaMax} used to select samples with a significant discrepancy.</li>
@@ -442,7 +432,7 @@ The main parameters are:
 \subsection sec-Density_difference_based_clustering-using-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{must be consistent with section \ref{sec:plots}}
+\fc{must be consistent with section \ref sec-Density_difference_based_clustering-using-prereqs-plots }
 
 We report:
 <ul>
@@ -459,10 +449,10 @@ We report:
 \fc{Alix: can we have the spec of Gaussians here?}
 
 An example illsutrating the processing on a mixture of 6 Gaussians is provided on Fig.
-\ref{fig-gaussians-in-out}.
+\ref fig-gaussians-in-out .
 
 
-\a fig-gaussians-in-out
+\anchor fig-gaussians-in-out
 <center>
 <table  border="1" class="image">
 <tr>
@@ -515,7 +505,7 @@ An example illsutrating the processing on a mixture of 6 Gaussians is provided o
 </tr>
 <tr><td class="caption"> 
 <b> Processing a mixture of Gaussians.</b>
-The  panels are identical to those if Fig. \ref{fig-ellipsis-in-out}.
+The  panels are identical to those if Fig. \ref fig-ellipsis-in-out .
 The following values were used: 
 persistence simplification at threshold \eql{\rho=0.1};
 clustering with \eql{\deltaMax=-0.18}.}
@@ -536,7 +526,7 @@ Eq. (\ref eq-deltaz), using the framework of regression
 \sbl_begin{definition}
 Given a random vector \eql{(Z, R)}, where \eql{Z\in\Rd} and the response
 variable \eql{R\in\R}, the \latex{\emph{regression function}} is defined as
-\eqlc{m(z)=\condexpecd{R}{Z=z}.}
+\sbl_eqlc{m(z)=\condexpecd{R}{Z=z}.}
 \sbl_end{definition}
 
 In the regression problem, the goal is to build an estimator
@@ -545,17 +535,16 @@ of \eql{(Z,R)}.
 
 In order to apply this framework to our problem, note that the correspondence  
 \eql{R=L}  yields
-\eqlc{m(\rvp)=\cpmf[1][\rvp].}
+\sbl_eqlc{m(\rvp)=\cpmf[1][\rvp].}
 Then, we can use the following estimator for \eql{\pmflz}
-\a eq-estim-pmflz
-\eqlc{\cestimi{n}{\rvl}{\rvp} \equiv | 1 - \rvl - m_n(\rvp) |.}
+\anchor eq-estim-pmflz
+\sbl_eqlc{\cestimi{n}{\rvl}{\rvp} \equiv | 1 - \rvl - m_n(\rvp) |.}
 Note that it is required that \eql{0\leq
 m_n(\rvp) \leq 1}, since we aim at estimating a conditional probability, and 
 that it is satisfied by the \eql{k_n}-nearest neighbor regressor. 
 
 Using Eq. (\ref eq-estim-pmflz), we finally obtain an estimator for \eql{\deltaz} :
-\a eq-deltaz
-\eqlc{\deltazestim{n} \equiv  \divKL{\cestimi{n}{\cdot}{\rvp}}{\cpmf[\cdot]}}
+\sbl_eqlc{\deltazestim{n} \equiv  \divKL{\cestimi{n}{\cdot}{\rvp}}{\cpmf[\cdot]}}
 
 \subsection sec-Density_difference_based_clustering-algos-persistence Persistence analysis
 
@@ -588,11 +577,11 @@ The persistence can then be run on the graph of critical points only
 
 </ul>
 
-\sbl_section sec-Density_difference_based_clustering-code  Programmer's Workflow
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-Density_difference_based_clustering-code  Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_section sec-Density_difference_based_clustering-depend  External dependencies
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-Density_difference_based_clustering-depend  External dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_end_package_user_manual{Density_difference_based_clustering}
 */
