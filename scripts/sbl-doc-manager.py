@@ -56,7 +56,7 @@ class SBL_package_doc_manager:
         output_fig = "fig"
         files = os.listdir(output_fig)
         for filename in files:
-            if re.search(r'.+_logo\.jpg', filename):
+            if re.search(r'.+_logo\.png', filename):
                 os.system("cp fig/%s html" % filename)
 
         files = os.listdir(output_html)
@@ -68,7 +68,7 @@ class SBL_package_doc_manager:
                     rem_package_name = re.search(r'memdesc:group\_\_(.+)\-package', line)
                     if rem_package_name:
                         package_name = re.sub("__", "_", rem_package_name.group(1))
-                        new_line = re.sub("<td class=\"mdescLeft\">", "<td class=\"mdescLeft\"><img src=\"%s_logo.jpg\" height=150 width=150/>" % package_name, line)
+                        new_line = re.sub("<td class=\"mdescLeft\">", "<td class=\"mdescLeft\"><img src=\"%s_logo.png\" height=150 width=150/>" % package_name, line)
                     else:
                         new_line = line
                     new_html_group_file.write(new_line)

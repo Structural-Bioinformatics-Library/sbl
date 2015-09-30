@@ -63,3 +63,43 @@ format: post
 	</div><!-- /.medium-4.columns -->
 	{% endif %}
 </div><!-- /.row -->
+
+<div class="row t60">
+  {% if page.mosaic %}
+  <i><center><h1>Applications: Direct Access</h1></center></i>
+  {% for groups in page.mosaic %}
+  
+  {% for names in groups.group %}
+  {% if names.name %}
+  <br/><h2>{{names.name}}:</h2>
+  {% endif %}
+  {% endfor %}
+  
+  <center>
+    <table>
+      {% for rows in groups.group %}
+      <tr>
+	{% for images in rows.row %}
+	<td>
+	  <center><a href="{{ images.image.url }}">
+	    <img src="{{ images.image.source }}" width="200" height="200">
+	  </a></center>
+	</td>
+	{% endfor %}
+      </tr>
+      <tr>
+	{% for images in rows.row %}
+	<td class="caption">
+	  <center><a href="{{ images.image.url }}">
+	      <font size="4">{{ images.image.caption }}</font>
+	  </a></center>
+	</td>
+	{% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+  </center>
+  
+  {% endfor %}
+{% endif %}
+</div><!-- /.row -->

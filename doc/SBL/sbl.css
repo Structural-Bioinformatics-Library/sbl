@@ -2,6 +2,7 @@ body {
         counter-reset: remark;
 	counter-reset: example;
 	counter-reset: definition;
+	counter-reset: lemma;
 	counter-reset: problem;
 	counter-reset: equation;
 	counter-reset: figure;
@@ -87,6 +88,18 @@ h3 {
 	font-weight: bold;
 	text-decoration: underline;
 	content: "Definition " counter(definition) ".";
+}
+
+.lemma {
+        counter-increment: lemma;
+	font-weight: italic;
+	background-color: silver;
+}
+
+.lemma:before {
+	font-weight: bold;
+	text-decoration: underline;
+	content: "Lemma " counter(lemma) ".";
 }
 
 .example {
