@@ -14,6 +14,11 @@ PENDING
 -- avoid duplication of figures (pick them from documentation instead
    of feeling-responsive/images)
 
+Note : not easy to do since the location of figures is not the same on
+local and on website
+
+
+
 -- (td+fc) logos:
 
 * sbl-logo-space-filling-models.png:      add interface 
