@@ -162,8 +162,6 @@ elementary topological operations.
 
 \brief Applications dealing with molecular geometric models defined by union of balls.
 
-\section sec-sbl-applications-sfm-motivations Motivations
-
 \defgroup sbl-applications-conf Conformational Analysis
 
 \brief Applications dealing with molecular flexibility.
