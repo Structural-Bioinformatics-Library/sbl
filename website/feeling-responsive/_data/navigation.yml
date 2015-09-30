@@ -25,7 +25,7 @@
   dropdown:
   - title: "Online Documentation"
     url: "http://sbl.inria.fr/doc/"
-  - title: "Intallation Guide"
+  - title: "Installation Guide"
     url: "http://sbl.inria.fr/doc/sbl-installation-guide.html"
   - title: "End-User Tutorial"
     url: "http://sbl.inria.fr/doc/sbl-end-user-tutorial.html"
