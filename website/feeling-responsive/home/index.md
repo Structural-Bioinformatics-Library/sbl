@@ -25,11 +25,11 @@ widget3:
   text: 'An online documentation is available, with user-friendly manuals, detailed reference manuals and tutorials.'
 permalink: /index.html
 slider:
-  - image: /images/sbl-architecture.jpg
   - image: /images/wordle/wordle-space-filling-models.png
   - image: /images/sbl-logo-space-filling-models.png
   - image: /images/sbl-logo-large-assemblies.png
   - image: /images/sbl-logo-conformational-analysis.png
+  - image: /images/sbl-architecture.jpg
 mosaic:
   - group:
     - name: "Space Filling Models"
