@@ -57,7 +57,7 @@ class Project:
         cmd += "ssh -t -oStrictHostKeyChecking=no sbl.inria.fr '"
 
         #some sleep for the process to be really killed
-        cmd += "sudo killall ruby-mri; sudo sleep 5;"        
+        cmd += "sudo killall ruby-mri; sudo sleep 10;"        
         cmd += "sudo rm -rf /srv/www/feeling-responsive /srv/www/_site;"
         cmd += "sudo mv ~/feeling-responsive /srv/www/feeling-responsive;"
         cmd += "sudo nohup /srv/www/feeling-responsive/_run_jekyll < /dev/null > ~/jekyll_out 2> ~/jekyll_err;"
@@ -73,6 +73,7 @@ class Project:
         os.system(cmd)
 
     def start_local_server(self):
+        os.chdir("%s/website/feeling-responsive" % getenv_or_die("SBL_DIR"))
         cmd = "jekyll serve --detach --config %s/website/feeling-responsive/_config.yml,%s/website/feeling-responsive/_config_dev.yml --destination /tmp/_site" % (getenv_or_die("SBL_DIR"), getenv_or_die("SBL_DIR"))
         os.system(cmd)
 

@@ -33,8 +33,10 @@ format: blog-index
   <tr>
     <td style="width:60%">
       <ul class="bxslider">
-	{% for slides in page.slider %}
-	<li><img src="{{ slides.image }}"></li>
+	{% for slide in page.slider %}
+	<li>
+	  <img src="{{ slide.image }}">
+	</li>
 	{% endfor %}
       </ul>
     </td>
@@ -83,7 +85,6 @@ format: blog-index
 		{% include frontpage-widget widget=page.widget3 %}
 	{% endif %}
 </div><!-- /.row -->
-
 
 {% comment %}
 *

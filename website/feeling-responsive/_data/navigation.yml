@@ -6,6 +6,10 @@
   url: "/what-is-the-sbl/"
   side: left
 
+- title: Applications
+  url: "/applications/"
+  side: left
+
 - title: Getting the SBL
   url: "/getting-the-sbl/"
   side: left
