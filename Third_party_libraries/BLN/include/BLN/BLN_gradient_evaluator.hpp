@@ -35,6 +35,11 @@ public:
     Self::s_bln_toolbox.get_gradient_c(q, fq);
     return fq;
   }
+
+  void operator()(double* q, double* grad)const
+  {
+    Self::s_bln_toolbox.get_gradient_c(q, grad);
+  }
 };
 
 template <class NumberType> 

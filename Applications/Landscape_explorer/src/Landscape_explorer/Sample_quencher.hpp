@@ -267,7 +267,7 @@ T_Sample_quencher_parameters_without_constraint<ELSampleType, HeightFunction, Gr
 eval_grad_f(Ipopt::Index n, const Ipopt::Number* x, bool new_x, Ipopt::Number* grad_f)
 {
   // return the gradient of the objective function grad_{x} f(x)
-  grad_f = GradientFunction()(const_cast<Ipopt::Number*>(x));
+  GradientFunction()(const_cast<Ipopt::Number*>(x), grad_f);
   return true;
 }
 
