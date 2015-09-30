@@ -1,0 +1,200 @@
+#!/usr/bin/python
+__author__ = 'alheriti'
+
+
+import xml.etree.ElementTree as ET
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.colors as colors
+import math
+
+
+# By Jake VanderPlas
+# License: BSD-style
+def discrete_cmap(N, base_cmap=None):
+    """Create an N-bin discrete colormap from the specified input map"""
+
+    # Note that if base_cmap is a string or None, you can simply do
+    #    return plt.cm.get_cmap(base_cmap, N)
+    # The following works for string, None, or a colormap instance:
+
+    base = plt.cm.get_cmap(base_cmap)
+    color_list = base(np.linspace(0, 1, N))
+    cmap_name = base.name + str(N)
+    return base.from_list(cmap_name, color_list, N)
+
+## from stackoverflow
+def shiftedColorMap(cmap, start=0, midpoint=0.5, stop=1.0, name='shiftedcmap'):
+    '''
+    Function to offset the "center" of a colormap. Useful for
+    data with a negative min and positive max and you want the
+    middle of the colormap's dynamic range to be at zero
+
+    Input
+    -----
+      cmap : The matplotlib colormap to be altered
+      start : Offset from lowest point in the colormap's range.
+          Defaults to 0.0 (no lower ofset). Should be between
+          0.0 and `midpoint`.
+      midpoint : The new center of the colormap. Defaults to
+          0.5 (no shift). Should be between 0.0 and 1.0. In
+          general, this should be  1 - vmax/(vmax + abs(vmin))
+          For example if your data range from -15.0 to +5.0 and
+          you want the center of the colormap at 0.0, `midpoint`
+          should be set to  1 - 5/(5 + 15)) or 0.75
+      stop : Offset from highets point in the colormap's range.
+          Defaults to 1.0 (no upper ofset). Should be between
+          `midpoint` and 1.0.
+    '''
+    cdict = {
+        'red': [],
+        'green': [],
+        'blue': [],
+        'alpha': []
+    }
+
+    # regular index to compute the colors
+    reg_index = np.linspace(start, stop, 257)
+
+    # shifted index to match the data
+    shift_index = np.hstack([
+        np.linspace(0.0, midpoint, 128, endpoint=False),
+        np.linspace(midpoint, 1.0, 129, endpoint=True)
+    ])
+
+    for ri, si in zip(reg_index, shift_index):
+        r, g, b, a = cmap(ri)
+
+        cdict['red'].append((si, r, r))
+        cdict['green'].append((si, g, g))
+        cdict['blue'].append((si, b, b))
+        cdict['alpha'].append((si, a, a))
+
+    newcmap = colors.LinearSegmentedColormap(name, cdict)
+    plt.register_cmap(cmap=newcmap)
+
+    return newcmap
+
+
+def readCC(xmlFname = 'sbl-Morse-theory-based-analyzer-nng-euclid__sublevelsets_connected_components.xml'):
+
+    tree = ET.parse(xmlFname)
+    root = tree.getroot()
+
+    basins = root.findall('.//sublevelsets_connected_components/item')
+
+    itemsPerBasin = [ [int(x.text) for x in b.findall('./item/index')] for b in basins]
+
+    cc = range(len(itemsPerBasin))
+
+    cc = [[c]*len(l) for c,l in zip(cc,itemsPerBasin)]
+    cc = [item for sublist in cc for item in sublist]
+
+    indices = [item for sublist in itemsPerBasin for item in sublist]
+
+
+    indCC = np.column_stack([indices,cc])
+
+    return indCC
+
+
+def max_div(theta0):
+    return -math.log(min(theta0,1-theta0),2)
+
+#indCC is the object returned by readCC
+#fromZero must be the opposite of --indices-from-1 of sbl-Morse-theory-based-analyzer-nng-euclid.exe
+def makeBarPlot(verticesFname, indCC, theta0 , fromZero=True):
+    vertices = np.loadtxt(verticesFname)
+    n = vertices.shape[0]
+
+
+    #indCC may not contain all the indices/vertices, so we need to add the missing ones and assign them to cluster N+1
+    if indCC.shape[0]<n:
+        #full range of indices/vertices
+        if fromZero:
+            full = set(range(n))
+        else:
+            full = set(range(1,n+1))
+        missing = list(full - set(indCC[:,0]))
+        missing = np.column_stack([missing,[max(indCC[:,1])+1]*len(missing)])
+        indCC = np.concatenate((indCC,missing))
+
+    indCC = pd.DataFrame(indCC)
+
+    #array version of the full range
+    if fromZero:
+        full = np.arange(n)
+    else:
+        full = np.arange(1,n+1)
+
+
+    vertices = pd.DataFrame(np.column_stack((full,vertices)))
+    indCC.columns = ['id','cc']
+    vertices.columns = ['id','pop','div']
+
+    indCC = indCC.merge(vertices, on='id')
+
+    summ = indCC.groupby('cc').agg({'cc':'count','pop':'sum','div':'sum'}).rename(columns={'cc':'n_of_cc'})
+    summ['div'] /= n
+    summ['theta'] = 1. - summ['pop']/summ['n_of_cc']
+    summ['width'] = summ['n_of_cc']/n
+    summ['left'] = summ['width'].cumsum(axis=0) - summ['width']
+    # height is such that area is proportional to JSD contribution
+    summ['height'] = summ['div'] / summ['width']
+
+    cmap = plt.cm.get_cmap('bwr_r')
+
+    cmap = shiftedColorMap(cmap, midpoint=theta0,  name='shiftedcmap')
+
+    plt.bar(left=summ['left'],height=summ['height'],width=summ['width'],color=cmap(summ['theta']))
+
+    maxDiv =  max_div(theta0)
+    totalDiv = sum(summ['div'])
+
+    plt.plot([0, 1], [maxDiv, maxDiv], 'k-')
+    plt.plot([0, 1], [totalDiv, totalDiv], 'k--')
+
+
+
+#twoDFname has an index from 0 to n-1 in the first column (used for subsampling)
+def make2DcoloredPlot(indCC, twoDFname, fromZero=True):
+    points2d = np.loadtxt(twoDFname)
+    plt.scatter(points2d[:,1],points2d[:,2], color='gray')
+
+    if not fromZero:
+        indCC[:,0] -= 1
+
+    indCC = pd.DataFrame(indCC)
+    points2d = pd.DataFrame(points2d)
+
+    indCC = indCC.merge(points2d, how='inner', left_on=0, right_on=0 )
+
+    #colored2dPoints = points2d[indCC[:,0],:]
+    N = len(np.unique(indCC.ix[:,1]))
+    plt.scatter(indCC.ix[:,2],indCC.ix[:,3],c=indCC.ix[:,1], cmap=discrete_cmap(N, 'jet'),lw = 0)
+    plt.colorbar(ticks=range(N))
+    plt.clim(-0.5, N - 0.5)
+
+
+
+if __name__ == "__main__":
+    from optparse import OptionParser
+
+    parser = OptionParser()
+    parser.add_option('-f', '--vertices-file', dest='verticesFname', help='vertices filename', default=None)
+    parser.add_option('-p', '--2Dpoints-file', dest='twoDFname', help='.2Dpoints filename', default=None)
+    parser.add_option('-c', '--connected-comp-file', dest='xmlFname', help='connected components filename  [default: %default]',
+                      default='sbl-Morse-theory-based-analyzer-nng-euclid__sublevelsets_connected_components.xml')
+    parser.add_option('-t', '--theta0', dest='theta0', type='float',
+                      help='theta0 used in the random sampler [default: %default]', default=0.5)
+
+    (options, args) = parser.parse_args()
+
+    indCC = readCC(options.xmlFname)
+    plt.figure(1)
+    makeBarPlot(options.verticesFname, indCC, options.theta0)
+    if options.twoDFname is not None:
+        plt.figure(2)
+        make2DcoloredPlot(indCC,options.twoDFname)
+    plt.show()
