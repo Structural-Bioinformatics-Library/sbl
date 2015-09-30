@@ -12,34 +12,48 @@
 
 namespace bnu = boost::numeric::ublas;
 
-template <class Sequence>
-class T_nw{
+template <class Sequence=std::string, typename Symbol=char>
+class T_needleman_wunsch{
 
   enum direction {MIS_LEFT, MIS_UP, MATCH};
+
+public:
+  typedef typename bnu::matrix<double> D_matrix;
+  typedef typename bnu::matrix<direction> E_matrix;
+  typedef typename std::map<std::pair<Symbol, Symbol>, double> Scoring_map;
+  typedef typename std::pair<std::string, std::string> Aligned_sequences;
 
 private:
   Sequence m_s1;
   Sequence m_s2;
-  std::map<std::pair<char, char>, double> m_scoring_map;
-  double m_gap_open;
-  double m_gap_extend;
+  Scoring_map m_scoring_map;
+  double m_gap_open,  m_gap_extend;
   bool m_count_end_gaps;
   
-  unsigned m_n1;
-  unsigned m_n2;
-  bnu::matrix<double> m_align_matrix;
-  bnu::matrix<double> m_backtrack_matrix;
-  std::pair<std::string, std::string> m_aligned_sequences;
+  unsigned m_n1, m_n2;
+  D_matrix m_align_matrix;
+  E_matrix m_backtrack_matrix;
+  
+  Aligned_sequences m_aligned_sequences;
   std::string m_match_string;
+ 
   double m_score;
   double m_identity;
   double m_gap_proportion;
   double m_length;
 
+private:
+  template <class Matrix_vect>
+  void _max_from_vector(double* max_score, unsigned* max_index,
+		       Matrix_vect &vect);
+  
 public:
-
-  T_nw(Sequence s1_, Sequence s2_,  std::map<std::pair<char, char>, double> scoring_map_,
-       double gap_open_=-10, double gap_extend_=-1, bool count_end_gaps=false):
+  // Default parameters as specified by EMBOSS for a BLOSUM62 scoring
+  // matrix. By default semi-global alignment.
+  T_needleman_wunsch(Sequence s1_, Sequence s2_,
+		     Scoring_map scoring_map_,
+		     double gap_open_=-10, double gap_extend_=-0.5,
+		     bool count_end_gaps=false):
     m_s1(s1_),
     m_s2(s2_),
     m_scoring_map(scoring_map_),    
@@ -49,19 +63,16 @@ public:
   {
     this->m_n1 = this->m_s1.size();
     this->m_n2 = this->m_s2.size();
-    this->m_align_matrix = bnu::matrix<double>(this->m_n1 + 1, this->m_n2 + 1);
-    this->m_backtrack_matrix = bnu::matrix<double>(this->m_n1 + 1, this->m_n2 + 1);
+    this->m_align_matrix = D_matrix(this->m_n1 + 1, this->m_n2 + 1);
+    this->m_backtrack_matrix = E_matrix(this->m_n1 + 1, this->m_n2 + 1);
   }
 
-
-  void _get_max_from_vector(double* max_score, unsigned* max_index,
-			   bnu::matrix_vector_range<bnu::matrix<double> >* vect);
   void align(void);
   void fill_matrices(void);
   void backtrack(unsigned indx1, unsigned indx2);
 
   // accessors
-  std::pair<std::string, std::string> aligned_sequences(void){return this->m_aligned_sequences;}
+  Aligned_sequences aligned_sequences(void){return this->m_aligned_sequences;}
   std::string match_string(void){return this->m_match_string;}
   double score(void){return this->m_score;}
   double identity(void){return this->m_identity;}
@@ -70,16 +81,17 @@ public:
 };
 
 
-template <class Sequence>
+template <class Sequence, typename Symbol>
+template <class Matrix_vect>
 void
-T_nw<Sequence>::_get_max_from_vector(double* max_score, unsigned* max_index,
-				    bnu::matrix_vector_range<bnu::matrix<double> >* vect)
+T_needleman_wunsch<Sequence, Symbol>::_max_from_vector(double* max_score, unsigned* max_index,
+				    Matrix_vect &vect)
 {
-  double max_val = (*vect)(0);
+  double max_val = vect(0);
   unsigned max_indx;
-  for (unsigned i = 1; i < vect->size(); i++)
+  for (unsigned i = 1; i < vect.size(); i++)
     {
-      double val = (*vect)(i);
+      double val = vect(i);
       if (max_val < val)
 	{
 	  max_val = val;
@@ -90,62 +102,60 @@ T_nw<Sequence>::_get_max_from_vector(double* max_score, unsigned* max_index,
     }
 }
 
+// Implementation
+//i===============================================================================
 
-// TODO: fix. How can we compute the max of a matrix_row or
-// matrix_column indifferently adn without copying to a vector?
-template <class Sequence>
+template <class Sequence, typename Symbol>
 void
-T_nw<Sequence>::align(void)
+T_needleman_wunsch<Sequence, Symbol>::align(void)
 {
   this->fill_matrices();
 
+  // Global alignment
   if (this->m_count_end_gaps)
     {
-      this->m_score = this->m_align_matrix(this->m_n1, this->m_n2);
       this->backtrack(this->m_n1, this->m_n2);
+      this->m_score = this->m_align_matrix(this->m_n1, this->m_n2);
     }
+  // Semi-global alignment: ignore starting and ending gaps.
+  // Start backtracking from the max of the last row/column depending
+  // on which sequence is the longest
   else
     {
-      bool n1_gt_n2 = this->m_n1 > this->m_n2;
       double max_score;
       unsigned max_index;
-      bnu::vector_expression<> vect;
 
-      // std::cout << bnu::norm_inf(row(this->m_align_matrix, this->m_n1)) << std::endl;
-      
-      if (n1_gt_n2) // last row
-	// vect = bnu::matrix_row<bnu::matrix<double> >(this->m_align_matrix, this->m_n1);
-	vect = row(this->m_align_matrix, this->m_n1);
-      else // last column
-	// vect = bnu::matrix_column<bnu::matrix<double> >(this->m_align_matrix, this->m_n2);
-	vect = column(this->m_align_matrix, this->m_n2);     
-
-      exit(0);
-      
-      // _get_max_from_vector(&max_score, &max_index, vect);
-
-      this->m_score = max_score;
-
-      if(n1_gt_n2)
-	this->backtrack(this->m_n1, max_index);
+      // Take the max from last row
+      if (this->m_n1 < this->m_n2) 
+	{
+	  bnu::matrix_row<D_matrix> vect(this->m_align_matrix, this->m_n1);
+	  _max_from_vector<bnu::matrix_row<D_matrix> >(&max_score, &max_index, vect);
+	  this->backtrack(this->m_n1, max_index);
+	}
+      // Take the max from last column
       else
-	this->backtrack(max_index, this->m_n2);
+	{
+	  bnu::matrix_column<D_matrix> vect(this->m_align_matrix, this->m_n2);
+	  _max_from_vector<bnu::matrix_column<D_matrix> >(&max_score, &max_index, vect);
+	  this->backtrack(max_index, this->m_n2);
+	}
+      this->m_score = max_score;
     }
 }
 
-template <class Sequence>
+
+template <class Sequence, typename Symbol>
 void
-T_nw<Sequence>::fill_matrices(void)
+T_needleman_wunsch<Sequence, Symbol>::fill_matrices(void)
 {
   assert(this->m_n1 > 0 && this->m_n2 > 0);
-  typename Sequence::const_iterator it1 = this->m_s1.begin();
-  typename Sequence::const_iterator it2 = this->m_s2.begin();
-  unsigned indx1 = 0, indx2 = 0;
+  unsigned indx1 = 1; // skip the first row
 
-  // initialize the first row/column: all gaps
+  // Initialize the start position
   this->m_align_matrix(0, 0) = 0;
   this->m_backtrack_matrix(0, 0) = MATCH;
 
+  // Initialize the first row
   if (this->m_count_end_gaps)
     this->m_align_matrix(1, 0) = this->m_gap_open;
   else
@@ -161,6 +171,7 @@ T_nw<Sequence>::fill_matrices(void)
       this->m_backtrack_matrix(i, 0) = MIS_UP;
     }
 
+  // Initialize the first column
   if (this->m_count_end_gaps)
     this->m_align_matrix(0, 1) = this->m_gap_open;
   else
@@ -174,19 +185,18 @@ T_nw<Sequence>::fill_matrices(void)
 	this->m_align_matrix(0, i) = 0;
       this->m_backtrack_matrix(0, i) = MIS_LEFT;
     }
-
-  // skip first row
-  indx1++;
  
-  for (;it1 != this->m_s1.end(); ++it1)
+  for (typename Sequence::const_iterator it1 = this->m_s1.begin(); it1 != this->m_s1.end(); ++it1)
     {
-      // skip first column
-      indx2 = 1;
-      for (it2 = this->m_s2.begin(); it2 != this->m_s2.end(); ++it2)
+      // skip the first column
+      unsigned indx2 = 1;
+      
+      for (typename Sequence::const_iterator it2 = this->m_s2.begin(); it2 != this->m_s2.end(); ++it2)
 	{
-	  double match_score = this->m_align_matrix(indx1 - 1, indx2 - 1) + this->m_scoring_map.at(std::make_pair(*it1, *it2));
+	  double match_score = this->m_align_matrix(indx1 - 1, indx2 - 1) +
+	                       this->m_scoring_map.at(std::make_pair(*it1, *it2));
+	  
 	  double mis_up_score;
-
 	  if (this->m_backtrack_matrix(indx1 - 1, indx2) == MIS_UP)
 	    mis_up_score = this->m_align_matrix(indx1 - 1, indx2) + this->m_gap_extend;
 	  else
@@ -198,49 +208,74 @@ T_nw<Sequence>::fill_matrices(void)
 	  else
 	    mis_left_score = this->m_align_matrix(indx1, indx2 - 1) + this->m_gap_open;
 
-	  if (match_score > mis_left_score && match_score > mis_up_score)
+	  if (match_score >= mis_left_score && match_score >= mis_up_score)
 	    {
 	      this->m_align_matrix(indx1, indx2) = match_score;
 	      this->m_backtrack_matrix(indx1, indx2) = MATCH;
 	    }
-	  else if (match_score > mis_up_score)
+	  else if (mis_left_score > mis_up_score)
 	    {
 		this->m_align_matrix(indx1, indx2) = mis_left_score;
 		this->m_backtrack_matrix(indx1, indx2) = MIS_LEFT;
 	    }
 	  else
 	    {
-	      this->m_align_matrix(indx1, indx2) = this->m_align_matrix(indx1 - 1, indx2);
+	      this->m_align_matrix(indx1, indx2) = mis_up_score;
 	      this->m_backtrack_matrix(indx1, indx2) = MIS_UP;
 	    }
 	  indx2++;
 	}
       indx1++;
     }
-
   // DEBUG
-  // for (unsigned i = 0; i < this->m_align_matrix.size1(); i++)
-  //   {
-  //     for (unsigned j = 0; j < this->m_align_matrix.size2(); j++)
-  // 	std::cout << std::setw(4) << this->m_align_matrix(i, j) << " ";	  
-  //     std::cout << std::endl;
-  //   }
-
-  // largest value of the last column
+  for (unsigned i = 0; i < this->m_align_matrix.size1(); i++)
+    {
+      for (unsigned j = 0; j < this->m_align_matrix.size2(); j++)
+  	std::cout << std::setw(4) << this->m_align_matrix(i, j) << " ";   
+      std::cout << std::endl;
+    }
+  
+  std::cout << std::endl;
+  
+  for (unsigned i = 0; i < this->m_backtrack_matrix.size1(); i++)
+    {
+      for (unsigned j = 0; j < this->m_backtrack_matrix.size2(); j++)
+  	std::cout << this->m_backtrack_matrix(i, j) << " ";   
+      std::cout << std::endl;
+    }  
 }
  
  
-template <class Sequence>
+template <class Sequence, typename Symbol>
 void
-T_nw<Sequence>::backtrack(unsigned indx1, unsigned indx2)
+T_needleman_wunsch<Sequence, Symbol>::backtrack(unsigned indx1, unsigned indx2)
 {
-  // unsigned indx1 = this->m_n1, indx2 = this->m_n2;
   // seq1, seq2, match_string
   std::stringstream ss1, ss2, ssm;
   unsigned match = 0;
-  // unsigned mismatch = 0;
   unsigned gap = 0;
   unsigned total_len = 0;
+    
+  // end gaps for the semi-global alignment
+  if (! this->m_count_end_gaps)
+    {
+      for (unsigned i = this->m_n1 - 1; i >= indx1; i--)
+	{
+	  ss1 << this->m_s1[i];
+	  ss2 << "-";
+	  ssm << " ";
+	  gap++;
+	  total_len++;
+	}  
+      for (unsigned i = this->m_n2 - 1; i >= indx2; i--)
+	{
+	  ss1 << "-";
+	  ss2 << this->m_s2[i];
+	  ssm << " ";
+	  gap++;
+	  total_len++;
+	}
+    }
   
   while (indx1 > 0 || indx2 > 0)
     {
@@ -254,10 +289,7 @@ T_nw<Sequence>::backtrack(unsigned indx1, unsigned indx2)
 	      ssm << "|";
 	    }
 	  else
-	    {
-	      //  mismatch++;
 	      ssm << ".";
-	    }
 
 	  indx1--;
 	  indx2--;
@@ -278,6 +310,9 @@ T_nw<Sequence>::backtrack(unsigned indx1, unsigned indx2)
 	  indx2--;
 	  gap++;
 	}
+      else
+	assert(false);
+	  
       total_len++;
     }
   std::string str1 = ss1.str();
@@ -298,13 +333,16 @@ T_nw<Sequence>::backtrack(unsigned indx1, unsigned indx2)
 
 int main(int argc, char** argv){
 
-  if (argc < 2)
+  if (argc < 3)
     {
-      std::cout << "Usage: " << argv[0] << " seq1.fa seq2.fa" << std::endl;
+      std::cout << "Usage: " << argv[0] << " seq1.fa seq2.fa count_gaps" << std::endl;
       std::exit(EXIT_SUCCESS);
     }
+
+  typedef class T_needleman_wunsch<std::string> Needle;
   std::string fname1(argv[1]);
   std::string fname2(argv[2]);
+  bool count_end_gaps = static_cast<bool>(std::atoi(argv[3]));
   Fasta_parser fp1(fname1);
   Fasta_parser fp2(fname2);
   std::string seq1;
@@ -334,7 +372,7 @@ int main(int argc, char** argv){
   alphabet.insert('w');
   alphabet.insert('y');
 
-  std::map<std::pair<char, char>, double> scoring;
+  Needle::Scoring_map scoring;
     
   for (std::set<char>::const_iterator it1 = alphabet.begin(); it1 != alphabet.end(); ++it1)
     for (std::set<char>::const_iterator it2 = alphabet.begin(); it2 != alphabet.end(); ++it2)
@@ -343,10 +381,10 @@ int main(int argc, char** argv){
 	else
 	  scoring[std::make_pair(*it1, *it2)] = 0;
   
-  T_nw<std::string> nw(seq1, seq2, scoring, -3, -0.5);
+  Needle nw(seq1, seq2, scoring, -3, -0.5, count_end_gaps);
   nw.align();
   
-  std::pair<std::string, std::string> aligned_seqs = nw.aligned_sequences();
+  Needle::Aligned_sequences aligned_seqs = nw.aligned_sequences();
   std::cout << "length: " << nw.length() << std::endl;
   std::cout << "score: " << nw.score() << std::endl;
   std::cout << "identity: " << nw.identity() << "%" << std::endl;
