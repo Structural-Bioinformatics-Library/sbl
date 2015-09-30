@@ -168,7 +168,7 @@ h3 {
 }
 
 .caption:before{
-    content: "Fig. " counter(figure)
+    /*content: "Fig. " counter(figure)*/
 }
 
 
