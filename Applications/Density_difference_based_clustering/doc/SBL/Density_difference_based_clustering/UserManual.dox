@@ -544,7 +544,7 @@ and \ref table-ddbc-output-step-2 to see the input files of
 Note that there are other files printed by the program
 \latex{\ddbcClustering} that are not of interest for this
 application. We refer the reader to the package
-\sbl_ref_package{Morse_theory_based_analysis} for more details about
+\sbl_ref_package{Morse_theory_based_analyzer} for more details about
 these files.
 
 <p><b>Step 3.</b>
