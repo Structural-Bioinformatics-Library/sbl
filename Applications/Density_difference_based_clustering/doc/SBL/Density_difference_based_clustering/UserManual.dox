@@ -136,7 +136,7 @@ the contribution of each cluster to the effect size.
 
 \fc{Tom: Fig  \ref fig-ellipsis-in-out , PD illisible}
 
-\section sec-Density_difference_based_clustering-using  Using feedback.py
+\section sec-Density_difference_based_clustering-using  Using sbl-ddbc-step-1-discrepancy.py
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Density_difference_based_clustering-using-prereqs Pre-requisites
@@ -398,30 +398,96 @@ In the sequel, we specify the main steps and the options offered, see
 also Fig. \ref fig-workflow-ddbc .
 
 
-<p><b>Step 1.</b> The first step is carried out by the python program \latex{\feedback}, whose main options are:
+<p><b>Step 1.</b> The first step is carried out by the python program
+\latex{\feedback}. Its main input are two files listing points. A basic calculation is launched as follows:
 
-<ul>
-<li> Input files: the two input files are assume. Each file has the
-  format of a matrix, with one row per sample.</li>
+\verbatim
+> sbl-ddbc-step-1-discrepancy.py -f data/ellipse_w_2_h_10_n_1000__X.dat  -g data/ellipse_w_2_h_10_n_1000__Y.dat  --theta0 0.5  --kofn-power  0.66 -B 1 --directory results
+\endverbatim
 
-<li> 
-\eql{\kofnpower}: the parameter setting the number of neighbors
-used to estimate the discrepancy of each sample.</li>
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\feedback}}
+\sbl_program_option_string{-f,file listing the first input points}
+\sbl_program_option_string{-g,file listing the second input points}
+\sbl_program_option_string{--directory, ".", directory for output files}
+\sbl_program_option_float{--theta0, 0.5, theta0 for the random sampler}
+\sbl_program_option_float{--kofn-power, 0.66, power p for kofn=k^p}
+\sbl_program_option_float{-B, 1, the number of repeats of the estimation procedure}
+\sbl_end{options}
 
-<li> \eql{B}: the number of repeats of the estimation procedure.</li>
-</ul>
+\anchor table-ddbc-input-step-1
+<center>
+<table  border="1" class="image">
 
+<tr><td>File Name </td> <td> Description </td> </tr>
 
+<tr><td><a HREF="../demos/data/ellipse_w_2_h_10_n_1000__X.dat"> Points text file </a></td> <td> A list of points in a given dimension. </td></tr>
+<tr><td><a HREF="../demos/data/ellipse_w_2_h_10_n_1000__Y.dat"> Points text file </a></td> <td> A list of points in a given dimension. </td></tr>
+</table>
+<b> Input files for the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
+</center>
 
+<p><b>Optional step.</b> This step aims to provide plots that may be
+used in the third step. It is carried out by the python program
+\latex{\ddbcPlot}. Its main input is the prefix of the output files
+of \latex{\feedback}. A basic calculation is launched as follows:
 
-<p><b>Step 2.</b> The second step is carried out using the executable 
-\latex{\sblMTBAnngeuclid}, from the SBL.
-The main parameters are:
-<ul>
-<li> the threshold \eql{\deltaMax} used to select samples with a significant discrepancy.</li>
+\verbatim
+> sbl-ddbc-disc-based-colored-embedding.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y
+\endverbatim
 
-<li> the threshold \eql{\rho} on the persistence.</li>
-</ul>
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\ddbcPlot}}
+\sbl_program_option_string{-f, prefix of the output files of \latex{\feedback}}
+\sbl_end{options}
+
+See Table \ref table-ddbc-output-step-1 to see the input files of \latex{\ddbcPlot} .
+
+<p><b>Step 2.</b> The second step is carried out using the python
+program \latex{\ddbcClustering}. It uses the executable
+\latex{\sblMTBAnngeuclid}, from the SBL, and its main input is the set
+of points with their discrepancy, output of \latex{\feedback}. A basic
+calculation is launched as follows:
+
+\verbatim
+> sbl-ddbc-step-2-clustering.py -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim -w results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv -n 6 -P --rho 0.1 --deltamax "-0.1 " -d results -o ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y -v
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\ddbcClustering}}
+\sbl_program_option_string{-p, input file listing points as D-dimensional points}
+\sbl_program_option_string{-w, input file listing the discrepancy of the input points}
+\sbl_program_option_string{-d, ".", directory of the output files}
+\sbl_program_option_string{-o, prefix to add to all output files}
+\sbl_program_option_int{-n, number of neighbors per point when building the nearest neighbor graph}
+\sbl_program_option{-P, perturb the input weights so that the order is preserved and each weight is unique}
+\sbl_program_option_float{--rho, the threshold \eql{\rho} on the persistence}
+\sbl_program_option_float{--deltamax, the threshold \eql{\deltaMax} used to select samples with a significant discrepancy}
+\sbl_program_option{-v, verbose mode}
+\sbl_end{options}
+
+See Table \ref table-ddbc-output-step-1 to see the input files of \latex{\ddbcClustering} .
+
+<p><b>Step 3.</b> The third step is carried out using the python
+program \latex{\ddbcPlotClustering}. Its main input is the clustering
+made by \latex{\ddbcClustering}, with the output points of the program
+\latex{\feedback} . A basic calculation is launched as follows:
+
+\verbatim
+> sbl-ddbc-step-3-cluster-plots.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices -c results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__sublevelsets_connected_components.xml -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\ddbcPlotClustering}}
+\sbl_program_option_string{-f, input file listing points as D-dimensional points}
+\sbl_program_option_string{-c, XML input file representing the clustering of the input points}
+\sbl_program_option_string{-p, Optional input file from \latex{\ddbcPlot}}
+\sbl_end{options}
+
+See Tables \ref table-ddbc-output-step-1 , \ref table-ddbc-output-optional-step
+and \ref table-ddbc-output-step-2 to see the input files of
+\latex{\ddbcPlotClustering} .
+
 
 \subsection sec-Density_difference_based_clustering-using-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
