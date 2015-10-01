@@ -394,6 +394,8 @@ embeddings:
 \subsection sec-Density_difference_based_clustering-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\tored{TODO: Input and Output: check the options and comments on input / output files.}
+
 In the sequel, we specify the main steps and the options offered, see
 also Fig. \ref fig-workflow-ddbc .
 
@@ -639,6 +641,8 @@ clustering with \eql{\deltaMax=0.24}.
 
 \subsection sec-Density_difference_based_clustering-example-digits Higher dimensional case
 
+\tored{TODO: this paragraph is about digits, polish it ?}
+
 An example illsutrating the processing on TODO is provided on Fig.
 \ref fig-digits-in-out .
 
@@ -781,13 +785,13 @@ In blue: the parameters.
 \section sec-Density_difference_based_clustering-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{These are the list of external dependencies, we should make a short sentence for each of them with a reference to the official website}
+\tored{TODO: two external depedencies only (the other ones are either
+with python, either required from those two). Something to say on
+why , what, how ?}
 
-xml.etree.ElementTree
+pandas: http://pandas.pydata.org/ (BSD)
 
-pandas
-
-sklearn
+sklearn : http://scikit-learn.org/stable/ (BSD)
 
 \sbl_end_package_user_manual{Density_difference_based_clustering}
 */
