@@ -26,7 +26,10 @@ if __name__ == "__main__":
             return (False, "Cannot perturb weights when the NNG is loaded from a file.")
 
         if options.persistence and float(options.persistence) < 0:
-            return (False, "Persistence threshold cannot be negative.")
+            return (False, "rho cannot be negative.")
+
+        if options.sublevelset and float(options.sublevelset) < 0:
+            return (False, "delta max cannot be negative.")
 
         return (True, "No error message")
    
@@ -49,7 +52,7 @@ if __name__ == "__main__":
             cmd += " --persistence-threshold %s" % options.persistence
 
         if options.sublevelset:
-            cmd += " --sublevelset-threshold %s" % options.sublevelset
+            cmd += " --sublevelset-threshold -%s" % options.sublevelset
 
         if options.output_directory:
             cmd += " -d %s" % options.output_directory
