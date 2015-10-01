@@ -77,8 +77,8 @@ if __name__ == "__main__":
     parser.add_option('-d', '--directory', dest='output_directory', help='Directory for the output files (default is working directory)', default=None)
     
     parser.add_option('-v', '--verbose', dest='verbose', action="store_true", help='Verbose mode')
-    parser.add_option('--persistence', dest='persistence', help='Persistence threshold to apply (default: no persistence)', default=None)
-    parser.add_option('--sublevelset', dest='sublevelset', help='Sublevelset threshold to apply (default: no sublevelset)', default=None)
+    parser.add_option('--rho', dest='persistence', help='Persistence threshold to apply (default: no persistence)', default=None)
+    parser.add_option('--deltamax', dest='sublevelset', help='Sublevelset threshold to apply (default: no sublevelset)', default=None)
 
     (options, args) = parser.parse_args()
 
