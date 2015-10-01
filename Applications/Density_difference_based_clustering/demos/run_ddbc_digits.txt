@@ -2,6 +2,6 @@ sbl-ddbc-step-1-discrepancy.py -f data/mnist368_100_500_1000_X.dat  -g data/mnis
 
 sbl-ddbc-disc-based-colored-embedding.py -f results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y 
 
-sbl-ddbc-step-2-clustering.py -p results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y.pointsWdim -w results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y.heightDiv -n 30 -P --persistence 0.1 --sublevelset "-0.32" -d results -o mnist368 -v 
+sbl-ddbc-step-2-clustering.py -p results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y.pointsWdim -w results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y.heightDiv -n 30 -P --persistence 0.1 --sublevelset "-0.32" -d results -o mnist368_100_500_1000_X_mnist368_1000_500_100_Y -v 
 
-sbl-ddbc-step-3-cluster-plots.py -f results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y.vertices -p results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y.2Dpoints -c results/mnist368__sublevelsets_connected_components.xml
+sbl-ddbc-step-3-cluster-plots.py -f results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y.vertices -p results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y.2Dpoints -c results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__sublevelsets_connected_components.xml
