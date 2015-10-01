@@ -54,6 +54,7 @@ namespace SBL
     enum Acceptance_test_mode
       {
 	METROPOLIS_WITH_TEMPERATURE_TUNING,
+	METROPOLIS_WITH_TEMPERATURE_TUNING_PROBA,
 	METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE
       };
   }
@@ -68,6 +69,8 @@ namespace std
     in >> s;
     if(s.compare("default") == 0)
       accept_mode = SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING;
+    if(s.compare("probability") == 0)
+      accept_mode = SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING_PROBA;
     else if(s.compare("energy-range") == 0)
       accept_mode = SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE;
     else
@@ -81,6 +84,7 @@ namespace std
     switch(accept_mode)
       {
       case SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING : out << "default"; break;
+      case SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING_PROBA : out << "probability"; break;
       case SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE : out << "energy-range"; break;
       default : assert(false);
       }
@@ -139,6 +143,9 @@ namespace SBL
 
       //Number of consecutive rejects before tuning the temperature.
       static unsigned             s_nb_consecutive_rejects_max;
+
+      //Number of consecutive tests before tuning the temperature.
+      static unsigned             s_nb_consecutive_tests;
 
       static FT                    s_target_proba_min;
       
@@ -280,6 +287,10 @@ namespace SBL
     template <class ModuleTraits>
     unsigned
     T_Acceptance_test_module<ModuleTraits>::s_nb_consecutive_rejects_max = 30;
+
+    template <class ModuleTraits>
+    unsigned
+    T_Acceptance_test_module<ModuleTraits>::s_nb_consecutive_tests = 30;
     
     template <class ModuleTraits>
     typename T_Acceptance_test_module<ModuleTraits>::FT
@@ -369,18 +380,18 @@ namespace SBL
 	this->m_is_accepted = true;
       else
 	{
-	  this->m_nb_tests++;
 	  //Otherwise, we test Metropolis and tune the parameters
 	  this->m_is_accepted = this->accept_Metropolis_criterion(this->m_landscape->get_sample(this->m_selected_sample)->get_height(),
 								  this->m_extended_sample->get_height());
 	}
+      this->m_nb_tests++;
       
       if(this->m_is_accepted)
 	this->m_landscape->insert(*this->m_parameters, this->m_extended_sample);
       else
 	this->m_nb_rejects++;
 
-      if(Self::s_target_proba_min > 0)
+      if(Self::s_accept_mode == METROPOLIS_WITH_TEMPERATURE_TUNING_PROBA)
 	this->update_parameters_from_probability();
       else
 	this->update_parameters_default();
@@ -438,9 +449,10 @@ namespace SBL
       boost::program_options::options_description options("Acceptance Test");
 
       options.add_options()
-	("acceptance-mode", boost::program_options::value<Acceptance_test_mode>(&Self::s_accept_mode)->default_value(METROPOLIS_WITH_TEMPERATURE_TUNING), "Accept mode:\n   -- default\n   -- energy-range")
-	("nb-reject-max", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_rejects_max)->default_value(30), "Number of consecutive rejects before updating the temperature.")
+	("acceptance-mode", boost::program_options::value<Acceptance_test_mode>(&Self::s_accept_mode)->default_value(METROPOLIS_WITH_TEMPERATURE_TUNING), "Accept mode:\n   -- default\n   -- probability\n   -- energy-range")
+	("nb-reject-max", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_rejects_max)->default_value(30), "Number of consecutive rejects before updating the temperature (mode default).")
 	("proba-accept", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0), "Probability to accept a sample (if not positive, use a default method for updating the temperature).")
+	("nb-tests-tuning", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_tests)->default_value(30), "Number of consecutive tests before tuning the temperature (mode probability).")
 	("Boltzmann-constant", boost::program_options::value<FT>(&Self::s_Boltz_K)->default_value(1), "Boltzmann constant for computing Metropolis criterion (default is 1, i.e ignored).");
 
       return options;
@@ -521,6 +533,11 @@ namespace SBL
 	    dice = this->m_dice();
 	    break;
 	  }
+	case METROPOLIS_WITH_TEMPERATURE_TUNING_PROBA :
+	  {
+	    dice = this->m_dice();
+	    break;
+	  }
 	case METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE :
 	  {
 	    dice = 0.5;
@@ -542,6 +559,11 @@ namespace SBL
       switch(Self::s_accept_mode)
         {
         case METROPOLIS_WITH_TEMPERATURE_TUNING :
+          {
+            factor = 1./this->m_parameters->get_lambda_Tmf(*this->m_landscape);
+            break;
+          }
+        case METROPOLIS_WITH_TEMPERATURE_TUNING_PROBA :
           {
             factor = 1./this->m_parameters->get_lambda_Tmf(*this->m_landscape);
             break;
@@ -575,7 +597,7 @@ namespace SBL
     T_Acceptance_test_module<ModuleTraits>::
     update_parameters_from_probability(void)
     {      
-      if(this->m_nb_tests > 0 && this->m_nb_tests % Self::s_nb_consecutive_rejects_max == 0)
+      if(this->m_nb_tests > 0 && this->m_nb_tests % Self::s_nb_consecutive_tests == 0)
 	{
 	  FT factor = this->get_multiplicative_factor();
 	  FT p = (FT)(this->m_nb_tests - this->m_nb_rejects)/(FT)this->m_nb_tests;
