@@ -581,5 +581,13 @@ In blue: the parameters.
 \section sec-Density_difference_based_clustering-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{These are the list of external dependencies, we should make a short sentence for each of them with a reference to the official website}
+
+xml.etree.ElementTree 
+numpy 
+pandas
+matplotlib
+sklearn
+
 \sbl_end_package_user_manual{Density_difference_based_clustering}
 */
