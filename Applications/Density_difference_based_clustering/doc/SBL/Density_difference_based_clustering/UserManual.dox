@@ -424,7 +424,7 @@ also Fig. \ref fig-workflow-ddbc .
 <tr><td><a HREF="../demos/data/ellipse_w_2_h_10_n_1000__X.dat"> Points text file </a></td> <td> A list of points in a given dimension. </td></tr>
 <tr><td><a HREF="../demos/data/ellipse_w_2_h_10_n_1000__Y.dat"> Points text file </a></td> <td> A list of points in a given dimension. </td></tr>
 </table>
-<b> Input files for the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
+<b> Input files for the first step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
 </center>
 
 <p><b>Optional step.</b> This step aims to provide plots that may be
@@ -466,7 +466,10 @@ calculation is launched as follows:
 \sbl_program_option{-v, verbose mode}
 \sbl_end{options}
 
-See Table \ref table-ddbc-output-step-1 to see the input files of \latex{\ddbcClustering} .
+Note that if the executable \latex{\sblMTBAnngeuclid} is not in the
+path, the path to \latex{\sblMTBAnngeuclid} may be specified using the
+options <em>-e</em>. See Table \ref table-ddbc-output-step-1 to see
+the input files of \latex{\ddbcClustering} .
 
 <p><b>Step 3.</b> The third step is carried out using the python
 program \latex{\ddbcPlotClustering}. Its main input is the clustering
@@ -492,25 +495,73 @@ and \ref table-ddbc-output-step-2 to see the input files of
 \subsection sec-Density_difference_based_clustering-using-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+
+<p><b>Step 1.</b>
+
+\anchor table-ddbc-output-step-1
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim"> Points text file </a></td> <td> A list of discrepancy, one per point. </td></tr>
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv"> Weights text file </a></td> <td> A list of discrepancy, one per point. </td></tr>
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices"> Text file </a></td> <td> Classification of points... </td></tr>
+</table>
+<b> Output files for the first step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
+</center>
+
+<p><b>Optional step.</b>
+
+\anchor table-ddbc-output-optional-step
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints"> Points text file </a></td> <td> A list of 2D points from the input points. </td></tr>
+</table>
+<b> Output files for the optional step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
+</center>
+
+<p><b>Step 2.</b> 
+
+\anchor table-ddbc-output-step-2
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__disconnectivity_forest.eps"> Disconnectivity Forest as EPS file </a></td> <td> Image of the disconnectivity forest. </td></tr>
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__persistence_diagram.pdf"> Persistence Diagram as PDF file </a></td> <td> Image of the persistence diagram. </td></tr>
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__sublevelsets_connected_components.xml"> Clusters as XML file </a></td> <td> Clusters of points. </td></tr>
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__nng.xml"> NNG as XML file </a></td> <td> Nearest Neighbors Graph. </td></tr>
+</table>
+<b> Output files for the second step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
+</center>
+
+Note that there are other files printed by the program
+\latex{\ddbcClustering} that are not of interest for this
+application. We refer the reader to the package
+\sbl_ref_package{Morse_theory_based_analysis} for more details about
+these files.
+
+<p><b>Step 3.</b> There is no output file.
+
 \fc{must be consistent with section \ref sec-Density_difference_based_clustering-using-prereqs-plots }
-
-We report:
-<ul>
-<li> feedback plot</li>
-
-<li> persistence diagram and disconnectivity forest</li>
-
-<li> JSD decomposition</li>
-</ul>
 
 
 \section sec-Density_difference_based_clustering-example Example
+
+\subsection sec-Density_difference_based_clustering-example-gaussians-6 Mixture of 6 Gaussians
 
 \fc{Alix: can we have the spec of Gaussians here?}
 
 An example illsutrating the processing on a mixture of 6 Gaussians is provided on Fig.
 \ref fig-gaussians-in-out .
 
+The different steps are run as following:
+
+\include run_ddbc_gaussians.txt
 
 \anchor fig-gaussians-in-out
 <center>
@@ -563,12 +614,81 @@ An example illsutrating the processing on a mixture of 6 Gaussians is provided o
 <b>(F)</b>
 </td>
 </tr>
-<tr><td class="caption"> 
+<tr><td colspan=2  class="caption"> 
 <b> Processing a mixture of Gaussians.</b>
 The  panels are identical to those if Fig. \ref fig-ellipsis-in-out .
 The following values were used: 
 persistence simplification at threshold \eql{\rho=0.1};
 clustering with \eql{\deltaMax=-0.18}.}
+</td></tr>
+</table>
+</center>
+
+\tored{here \eql{\deltaMax=-0.18}, but  \eql{\deltaMax=-0.24} in the demos}
+
+\subsection sec-Density_difference_based_clustering-example-digits Higher dimensional case
+
+An example illsutrating the processing on TODO is provided on Fig.
+\ref fig-digits-in-out .
+
+The different steps are run as following:
+
+\include run_ddbc_digits.txt
+
+\anchor fig-digits-in-out
+<center>
+<table  border="1" class="image">
+<tr>
+<td>
+<IMG align="MIDDLE" src="../fig/gaussian6_pops.png" height="350"/>
+</td>
+<td>
+<IMG align="MIDDLE" src="../fig/gaussian6_discrepancy.png" height="350"/>
+</td>
+</tr>
+<tr>
+<td>
+<b>(A)</b>
+</td>
+<td>
+<b>(B)</b>
+</td>
+</tr>
+<tr>
+<td>
+<IMG align="MIDDLE" src="../fig/gaussian6_persistence_diagram_k6.png" height="350"/>
+</td>
+<td>
+<IMG align="MIDDLE" src="../fig/gaussian6_disconnectivity_forest_rho0.1.png" height="350"/>
+</td>
+</tr>
+<tr>
+<td>
+<b>(C)</b>
+</td>
+<td>
+<b>(D)</b>
+</td>
+</tr>
+<tr>
+<td>
+<IMG align="MIDDLE" src="../fig/gaussian6_clusters_deltamax-0.18.png" height="350"/>
+</td>
+<td>
+<IMG align="MIDDLE" src="../fig/gaussian6_barplot.png" height="350"/>
+</td>
+</tr>
+<tr>
+<td>
+<b>(E)</b>
+</td>
+<td>
+<b>(F)</b>
+</td>
+</tr>
+<tr ><td colspan=2 class="caption"> 
+<b> TODO.</b>
+TODO
 </td></tr>
 </table>
 </center>
