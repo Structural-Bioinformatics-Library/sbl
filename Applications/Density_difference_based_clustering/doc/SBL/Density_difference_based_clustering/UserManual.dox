@@ -619,7 +619,7 @@ The different steps are run as following:
 The  panels are identical to those if Fig. \ref fig-ellipsis-in-out .
 The following values were used: 
 persistence simplification at threshold \eql{\rho=0.1};
-clustering with \eql{\deltaMax=-0.18}.}
+clustering with \eql{\deltaMax=-0.18}.
 </td></tr>
 </table>
 </center>
