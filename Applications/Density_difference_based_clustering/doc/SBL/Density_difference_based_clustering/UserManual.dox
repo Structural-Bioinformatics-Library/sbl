@@ -450,7 +450,7 @@ of points with their discrepancy, output of \latex{\feedback}. A basic
 calculation is launched as follows:
 
 \verbatim
-> sbl-ddbc-step-2-clustering.py -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim -w results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv -n 6 -P --rho 0.1 --deltamax "-0.1 " -d results -o ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y -v
+> sbl-ddbc-step-2-clustering.py -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim -w results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv -n 6 -P --rho 0.1 --deltamax 0.1 -d results -o ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y -v
 \endverbatim
 
 \sbl_begin{options}
@@ -519,6 +519,8 @@ and \ref table-ddbc-output-step-2 to see the input files of
 <tr><td>File Name </td> <td> Description </td> </tr>
 
 <tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints"> Points text file </a></td> <td> A list of 2D points from the input points. </td></tr>
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__pops.png"> Populations image </a></td> <td> 2D representation of the populations. </td></tr>
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__discrepancy.png"> Discrepancy image </a></td> <td> 2D representation of the discrepancy of the points. </td></tr>
 </table>
 <b> Output files for the optional step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
 </center>
@@ -545,10 +547,18 @@ application. We refer the reader to the package
 \sbl_ref_package{Morse_theory_based_analysis} for more details about
 these files.
 
-<p><b>Step 3.</b> There is no output file.
+<p><b>Step 3.</b>
 
-\fc{must be consistent with section \ref sec-Density_difference_based_clustering-using-prereqs-plots }
+\anchor table-ddbc-output-step-3
+<center>
+<table  border="1" class="image">
 
+<tr><td>File Name </td> <td> Description </td> </tr>
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__clusters_deltamax-0.24.png"> Clustering image </a></td> <td> 2D representation of the clusters. </td></tr>
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__barplot.png"> Barplots image </a></td> <td> Barplot representation of the clustering. </td></tr>
+</table>
+<b> Output files for the third step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
+</center>
 
 \section sec-Density_difference_based_clustering-example Example
 
@@ -616,15 +626,16 @@ The different steps are run as following:
 </tr>
 <tr><td colspan=2  class="caption"> 
 <b> Processing a mixture of Gaussians.</b>
-The  panels are identical to those if Fig. \ref fig-ellipsis-in-out .
+The  panels are identical to those in Fig. \ref fig-ellipsis-in-out .
 The following values were used: 
 persistence simplification at threshold \eql{\rho=0.1};
-clustering with \eql{\deltaMax=-0.18}.
+clustering with \eql{\deltaMax=0.24}.
 </td></tr>
 </table>
 </center>
 
 \tored{here \eql{\deltaMax=-0.18}, but  \eql{\deltaMax=-0.24} in the demos}
+\tored{redo the pictures for \eql{\deltaMax=0.24}}
 
 \subsection sec-Density_difference_based_clustering-example-digits Higher dimensional case
 
@@ -640,10 +651,10 @@ The different steps are run as following:
 <table  border="1" class="image">
 <tr>
 <td>
-<IMG align="MIDDLE" src="../fig/gaussian6_pops.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__pops.png" height="350"/>
 </td>
 <td>
-<IMG align="MIDDLE" src="../fig/gaussian6_discrepancy.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__discrepancy.png" height="350"/>
 </td>
 </tr>
 <tr>
@@ -656,10 +667,10 @@ The different steps are run as following:
 </tr>
 <tr>
 <td>
-<IMG align="MIDDLE" src="../fig/gaussian6_persistence_diagram_k6.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__persistence_diagram.png" height="350"/>
 </td>
 <td>
-<IMG align="MIDDLE" src="../fig/gaussian6_disconnectivity_forest_rho0.1.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__disconnectivity_forest.png" height="350"/>
 </td>
 </tr>
 <tr>
@@ -672,10 +683,10 @@ The different steps are run as following:
 </tr>
 <tr>
 <td>
-<IMG align="MIDDLE" src="../fig/gaussian6_clusters_deltamax-0.18.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__clusters_deltamax-0.34.png" height="350"/>
 </td>
 <td>
-<IMG align="MIDDLE" src="../fig/gaussian6_barplot.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__barplot.png" height="350"/>
 </td>
 </tr>
 <tr>
@@ -687,8 +698,11 @@ The different steps are run as following:
 </td>
 </tr>
 <tr ><td colspan=2 class="caption"> 
-<b> TODO.</b>
-TODO
+<b> Processing TODO.</b>
+The panels are identical to those in Fig. \ref fig-ellipsis-in-out .
+The following values were used: 
+persistence simplification at threshold \eql{\rho=0.1};
+clustering with \eql{\deltaMax=0.34}.
 </td></tr>
 </table>
 </center>
@@ -769,8 +783,10 @@ In blue: the parameters.
 
 \tored{These are the list of external dependencies, we should make a short sentence for each of them with a reference to the official website}
 
-xml.etree.ElementTree 
+xml.etree.ElementTree
+
 pandas
+
 sklearn
 
 \sbl_end_package_user_manual{Density_difference_based_clustering}
