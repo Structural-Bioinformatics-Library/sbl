@@ -6,7 +6,7 @@ __author__ = 'alheriti'
 
 from sklearn import neighbors
 import numpy as np
-import Commons as cm
+import ddbc_commons as cm
 import os.path
 import random as rd
 
