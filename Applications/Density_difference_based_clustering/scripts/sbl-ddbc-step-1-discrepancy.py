@@ -12,15 +12,18 @@ import random as rd
 
 class Feedback:
     #delimiter default= any whitespace
-    def __init__(self,  fname0, fname1, kofn, B, theta0, delimiter=None, skiprows=1):
+    def __init__(self,  fname0, fname1, kofn, B, theta0, delimiter=None, skiprows=1, directory="."):
         #save parameters
 
         #read files to memory as two datasets
         self.datasets = {0: np.loadtxt(fname0,delimiter=delimiter, skiprows=skiprows),
                          1: np.loadtxt(fname1,delimiter=delimiter, skiprows=skiprows)}
 
-        self.feedbackPrefix = os.path.splitext(os.path.basename(fname0))[0] + '_' +\
-                              os.path.splitext(os.path.basename(fname1))[0]
+        if directory == None:
+            directory = "."
+        self.feedbackPrefix = os.path.join(directory,\
+                                           os.path.splitext(os.path.basename(fname0))[0] + '_' +\
+                                           os.path.splitext(os.path.basename(fname1))[0])
 
         self.kofn = kofn
 
@@ -112,12 +115,14 @@ if __name__ == "__main__":
                       help='number of resamples [default: %default]', default=1)
 
     parser.add_option("-d", "--delimiter", dest="delimiter", help="delimiter [default: %default]", default=' ')
+    
+    parser.add_option("--directory", dest="directory", help="Directory for the output files", default=None)
 
     (options, args) = parser.parse_args()
 
 
     fk = Feedback(options.fnameX, options.fnameY, lambda n: cm.kofn_pow(n,options.kofn_power),
-                  options.B, options.theta0, delimiter=options.delimiter, skiprows=options.skiprows)
+                  options.B, options.theta0, delimiter=options.delimiter, skiprows=options.skiprows, directory=options.directory)
 
 
     fk.feedback()

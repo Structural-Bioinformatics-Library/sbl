@@ -1,7 +1,7 @@
-sbl-ddbc-step-1-discrepancy.py -f data/gaussianMixture6__d_2_n_2000_X.dat -g data/gaussianMixture6__d_2_n_2000_Y.dat --theta0 0.5 --kofn-power  0.66 -B 1
+sbl-ddbc-step-1-discrepancy.py -f data/gaussianMixture6__d_2_n_2000_X.dat -g data/gaussianMixture6__d_2_n_2000_Y.dat --theta0 0.5 --kofn-power  0.66 -B 1 --directory results
 
-sbl-ddbc-disc-based-colored-embedding.py -f data/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y
+sbl-ddbc-disc-based-colored-embedding.py -f results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y
 
-sbl-ddbc-step-2-clustering.py -p data/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.pointsWdim  -w data/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.heightDiv -n 6 -P --persistence 0.1 --sublevelset "-0.24" -d results -o gaussians -v 
+sbl-ddbc-step-2-clustering.py -p results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.pointsWdim  -w results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.heightDiv -n 6 -P --persistence 0.1 --sublevelset "-0.24" -d results -o gaussianMixture6__d_2_n_2000 -v 
 
-clusterPlots.py -f data/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.vertices -p results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.2Dpoints -c results/sbl-Morse-theory-based-analyzer-nng-euclid_gaussians__sublevelsets_connected_components.xml
+sbl-ddbc-step-3-cluster-plots.py -f results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.vertices -p results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.2Dpoints -c results/gaussianMixture6__d_2_n_2000__sublevelsets_connected_components.xml
