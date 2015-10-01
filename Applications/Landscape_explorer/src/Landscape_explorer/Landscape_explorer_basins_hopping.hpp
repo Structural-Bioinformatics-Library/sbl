@@ -98,12 +98,13 @@ public:
   {
     // if(this->get_number_of_samples() > 0 && parameters.are_identical(s, this->get_sample(this->get_last_sample())))
     //   return;
-    
-    EL_sample_type* q = NULL;
-    while(q == NULL)
-      q = this->get_quenched_sample(s);
-    this->m_samples.push_back(q);
+    this->m_samples.push_back(s);
     parameters.update_after_insertion(*this, this->get_last_sample());
+    // EL_sample_type* q = NULL;
+    // while(q == NULL)
+    //   q = this->get_quenched_sample(s);
+    // this->m_samples.push_back(q);
+    // parameters.update_after_insertion(*this, this->get_last_sample());
   }
 
   template <class OutputIterator>
