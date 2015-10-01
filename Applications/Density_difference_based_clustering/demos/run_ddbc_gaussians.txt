@@ -2,6 +2,6 @@ sbl-ddbc-step-1-discrepancy.py -f data/gaussianMixture6__d_2_n_2000_X.dat -g dat
 
 sbl-ddbc-disc-based-colored-embedding.py -f results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y
 
-sbl-ddbc-step-2-clustering.py -p results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.pointsWdim  -w results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.heightDiv -n 6 -P --persistence 0.1 --sublevelset "-0.24" -d results -o gaussianMixture6__d_2_n_2000 -v 
+sbl-ddbc-step-2-clustering.py -p results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.pointsWdim  -w results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.heightDiv -n 6 -P --persistence 0.1 --sublevelset "-0.24" -d results -o gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y -v 
 
-sbl-ddbc-step-3-cluster-plots.py -f results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.vertices -p results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.2Dpoints -c results/gaussianMixture6__d_2_n_2000__sublevelsets_connected_components.xml
+sbl-ddbc-step-3-cluster-plots.py -f results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.vertices -p results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.2Dpoints -c results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y__sublevelsets_connected_components.xml
