@@ -1,7 +1,7 @@
 #!/usr/bin/python
 __author__ = 'alheriti'
 
-import Commons as cm
+import ddbc_commons as cm
 
 
 if __name__ == "__main__":
