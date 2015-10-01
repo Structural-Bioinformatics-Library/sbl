@@ -104,7 +104,7 @@ if __name__ == "__main__":
     parser.add_option('-f', '--fileX', dest='fnameX', help='csv file X', default=None)
     parser.add_option('-g', '--fileY', dest='fnameY', help='csv file Y', default=None)
     parser.add_option('-s', '--skiprows', dest='skiprows', type='int',
-                      help='number of rows to skip at the beginning of each file [default: %default]', default=1)
+                      help='number of rows to skip at the beginning of each file [default: %default]', default=0)
 
     parser.add_option('-t', '--theta0', dest='theta0', type='float',
                       help='theta0 for the random sampler [default: %default]', default=0.5)
