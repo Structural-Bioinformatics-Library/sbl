@@ -5,6 +5,7 @@ __author__ = 'alheriti'
 import xml.etree.ElementTree as ET
 import numpy as np
 import pandas as pd
+import matplotlib as mp
 import matplotlib.pyplot as plt
 import matplotlib.colors as colors
 import math
@@ -77,6 +78,7 @@ def shiftedColorMap(cmap, start=0, midpoint=0.5, stop=1.0, name='shiftedcmap'):
     return newcmap
 
 
+
 def readCC(xmlFname = 'sbl-Morse-theory-based-analyzer-nng-euclid__sublevelsets_connected_components.xml'):
 
     tree = ET.parse(xmlFname)
@@ -147,13 +149,41 @@ def makeBarPlot(verticesFname, indCC, theta0 , fromZero=True):
 
     cmap = shiftedColorMap(cmap, midpoint=theta0,  name='shiftedcmap')
 
-    plt.bar(left=summ['left'],height=summ['height'],width=summ['width'],color=cmap(summ['theta']))
+
+    #get parent axes
+    ax = plt.gca()
+
+    #notice that plt.bar doesn't have an attribute colormap that would simplify things as in scatter plot
+    #therefore I have to index myself the colormap to directly pass the colors
+
+    bars = plt.bar(left=summ['left'],height=summ['height'],width=summ['width'],color=cmap(summ['theta']))
+    plt.xlabel('clusters (relative size)')
+    plt.ylabel('JSD/bar_width')
+
+    #put cluster number on the top of bars
+    for ii,rect in enumerate(bars):
+        height = rect.get_height()
+        plt.text(rect.get_x()+rect.get_width()/2., 1.02*height, '%i'% ii,
+                ha='center', va='bottom')
 
     maxDiv =  max_div(theta0)
     totalDiv = sum(summ['div'])
 
     plt.plot([0, 1], [maxDiv, maxDiv], 'k-')
     plt.plot([0, 1], [totalDiv, totalDiv], 'k--')
+
+
+    #this is the way I found to add a color bar since plt.bar doesn't have an attribute colormap
+    #make new axes from parent axes
+    cax, kw = mp.colorbar.make_axes(ax)
+    #put the colorbar inside
+    mp.colorbar.ColorbarBase(cax, cmap=cmap, **kw)
+
+
+
+
+
+
 
 
 
