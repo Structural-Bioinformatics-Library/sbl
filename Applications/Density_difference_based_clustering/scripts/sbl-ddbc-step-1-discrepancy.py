@@ -3,6 +3,10 @@
 
 __author__ = 'alheriti'
 
+import sys
+sys.path.append('/user/alheriti/home/projects/proj-soft/sbl/Applications/Density_difference_based_clustering/python')
+import ddbc_commons as cm
+
 
 from sklearn import neighbors
 import numpy as np
