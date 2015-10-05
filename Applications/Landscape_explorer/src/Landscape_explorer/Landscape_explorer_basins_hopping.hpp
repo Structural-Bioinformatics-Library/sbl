@@ -72,6 +72,10 @@ public:
   {
     return this->m_samples.size() - 1;
   }
+  inline EL_sample_rep get_last_minimum(void)const
+  {
+    return this->m_samples.size() - 1;
+  }                
   inline EL_sample_type* get_sample(EL_sample_rep s)
   {
     return this->m_samples[s];

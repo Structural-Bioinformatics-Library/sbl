@@ -6,6 +6,7 @@
 #include <SBL/Models/Elevated_sample.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
 #include <SBL/Modules/Module_based_workflow.hpp>
+#include <boost/serialization/nvp.hpp>
 
 //List of classes
 template <class FT, class Distance>
@@ -56,9 +57,9 @@ private:
 
   static Distance s_distance;
   
-  FT            m_temperature;
+  std::list<FT>   m_temperatures;
 
-  FT            m_displace_delta;
+  std::list<FT>   m_displace_deltas;
   
 public:
 
@@ -79,8 +80,8 @@ public:
 
   inline bool load(unsigned verbose, std::ostream& out)
   {
-    this->m_temperature = Self::s_temperature_init;
-    this->m_displace_delta = Self::s_displace_delta_init;
+    this->m_temperatures.push_back(Self::s_temperature_init);
+    this->m_displace_deltas.push_back(Self::s_displace_delta_init);
     return true;
   }
 
@@ -183,12 +184,13 @@ public:
   template <class SampledLandscapeDS>
   inline const FT& get_temperature(SampledLandscapeDS& landscape)const
   {
-    return this->m_temperature;
+    return this->m_temperatures.back();
   }
   template <class SampledLandscapeDS>
   inline void set_temperature(SampledLandscapeDS& landscape, const FT& temperature)
   {
-    this->m_temperature = temperature;
+    if(this->m_temperatures.back() != temperature)
+      this->m_temperatures.push_back(temperature);
   }
   template <class SampledLandscapeDS>
   inline const FT& get_lambda_Tmf(SampledLandscapeDS& landscape)const
@@ -198,12 +200,13 @@ public:
   template <class SampledLandscapeDS>
   inline const FT& get_displace_delta(SampledLandscapeDS& landscape)const
   {
-    return this->m_displace_delta;
+    return this->m_displace_deltas.back();
   }
   template <class SampledLandscapeDS>
   inline void set_displace_delta(SampledLandscapeDS& landscape, const FT& displace_delta)
   {
-    this->m_displace_delta = displace_delta;
+    if(this->m_displace_deltas.back() != displace_delta)
+      this->m_displace_deltas.push_back(displace_delta);
   }
   template <class SampledLandscapeDS>
   inline const FT& get_tau_Dmf(SampledLandscapeDS& landscape)const
@@ -219,8 +222,17 @@ public:
   inline const FT& get_epsilon_distance(SampledLandscapeDS& landscape)const
   {
     return Self::s_distance_epsilon;
-  }                
+  }
 
+  friend class boost::serialization::access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("temperatures", this->m_temperatures);
+    ar & boost::serialization::make_nvp("displace_deltas", this->m_displace_deltas);  
+  }                   
+  
 };//end class T_Landscape_explorer_parameters_default
 
 //Implementation
