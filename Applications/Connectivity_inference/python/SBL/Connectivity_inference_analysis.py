@@ -13,6 +13,7 @@ from collections import defaultdict
 from sets import Set
 
 # To import data structures
+import Connectivity_inference_data_structures
 from Connectivity_inference_data_structures import *
 
 # Plotting
