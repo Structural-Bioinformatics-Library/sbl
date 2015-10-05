@@ -37,5 +37,5 @@ if SBL_DIR is not None:
                                 globals()[rem_pyfile.group(1)] = imp.load_source(rem_pyfile.group(1), os.path.join(modules_path, module))
                                 __all__.append(rem_pyfile.group(1))
                             except:
-                                print("Cannot load SBL Python module %s:\n    %s : %s" % (rem_pyfile.group(1), sys.exc_info()[0], sys.exc_info()[1]))
+                                print("Cannot import SBL.%s:\n    %s : %s" % (rem_pyfile.group(1), sys.exc_info()[0], sys.exc_info()[1]))
                         
