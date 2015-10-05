@@ -8,6 +8,7 @@ import matplotlib.colors as colors
 from sklearn import manifold
 from sklearn.metrics.pairwise import pairwise_distances
 
+
 def plotIt(points2d,local_jsd, labels):
     plt.figure(1)
 
@@ -22,25 +23,26 @@ def plotIt(points2d,local_jsd, labels):
 
     plt.figure(2)
 
-    if np.unique(labels).size== 3:
+    N = np.unique(labels).size
+    if N == 3:
         cmap = colors.ListedColormap(['blue', 'red', 'green'])
-    elif np.unique(labels).size== 2:
+    elif N == 2:
         cmap = colors.ListedColormap(['blue', 'red'])
     else:
         sys.exit('Wrong number of labels')
 
 
-    bounds = range(cmap.N+1)
-    norm = colors.BoundaryNorm(bounds, cmap.N)
+    bounds = range(N+1)
+    norm = colors.BoundaryNorm(bounds, N)
 
     shuffleIndx = np.arange(points2d.shape[0])
     np.random.shuffle(shuffleIndx)
 
-    sc = plt.scatter(points2d[shuffleIndx,0],points2d[shuffleIndx,1], c=labels[shuffleIndx], cmap=cmap, norm=norm,
-                linewidth='0', alpha=0.7)
+    sc = plt.scatter(points2d[shuffleIndx,0],points2d[shuffleIndx,1], c=labels[shuffleIndx], cmap=cmap, # norm=norm,
+                linewidth='0', alpha=0.7, lw = 0)
     #plt.colorbar(sc)
-    plt.colorbar(ticks=range(cmap.N))
-    plt.clim(-0.5, cmap.N - 0.5)
+    plt.colorbar(ticks=range(N))
+    plt.clim(-0.5, N - 0.5)
     plt.show()
 
 
