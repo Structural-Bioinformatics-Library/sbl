@@ -28,6 +28,7 @@ if SBL_DIR is not None:
         for application in os.listdir(SBL_APPLICATIONS_DIR):
             modules_path = "%s/python/SBL" % os.path.join(SBL_APPLICATIONS_DIR, application)
             sys.path.append(modules_path)
+            error_in_import_application = False
             if os.path.isdir(modules_path):
                 for module in os.listdir(modules_path):
                     if os.path.isfile(os.path.join(modules_path, module)):
@@ -37,5 +38,8 @@ if SBL_DIR is not None:
                                 globals()[rem_pyfile.group(1)] = imp.load_source(rem_pyfile.group(1), os.path.join(modules_path, module))
                                 __all__.append(rem_pyfile.group(1))
                             except:
-                                print("Cannot import SBL.%s:\n    %s : %s" % (rem_pyfile.group(1), sys.exc_info()[0], sys.exc_info()[1]))
-                        
+                                print("Cannot import from %s" % (application))
+                                print("%s in %s: %s" % (sys.exc_info()[0], rem_pyfile.group(1), sys.exc_info()[1]))
+                                error_in_import_application = True
+                    if error_in_import_application:
+                        break
