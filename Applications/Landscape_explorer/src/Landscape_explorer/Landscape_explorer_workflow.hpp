@@ -220,5 +220,6 @@ initialize(void)
   
   ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_landscape_explorer_parameters() = this->m_parameters;
   ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_sampled_landscape() = &this->m_landscape;
+  ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).set_report_at_end(this->m_workflow.get_report_at_end());
 }
 

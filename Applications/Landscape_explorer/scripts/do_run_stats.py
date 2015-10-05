@@ -21,6 +21,94 @@ def getenv_or_die(name):
 ## Main classes
 #i################################################################################
 
+
+#Refreshing this script, we have to unify all the analysis.
+#In particular, we will run here the analysis and comparisons
+#We also make the plots here, and the compilation of the Latex document with its wrapper.
+
+#Line of the log for observing all values
+#samples: 1, last energy: -105.157681, temperature: 2.000000, displace delta: 0.210526, 9999 remaining samples
+
+#This class provides the bases for analyzing the runs in a batch of landscape explorers
+class Landscape_explorer_batch_analyser:
+
+    def __init__(self):
+        
+        self.__sbl_applications_dir__ = "%s/Applications" % getenv_or_die("SBL_DIR")
+
+    def __upload_statistics_from_log__(self, log_file):
+
+        energies = []
+        temperatures = []
+        displace_deltas = []
+        running_time = None
+        fp = open(log_file, "r")
+        for line in fp:
+            rem_stats = re.search(r'^#samples:\ (\d+),\ last\ energy:\ (\-?\d+\.\d+),\ temperature:\ (\d+\.\d+),\ displace\ delta:\ (\d+\.\d+),', line)
+            if rem_stats:
+                nb_samples    = int(rem_stats.group(1))
+                energy        = float(rem_stats.group(2))
+                temperature   = float(rem_stats.group(3))
+                displace_delta= float(rem_stats.group(4))
+
+                if nb_samples == len(energies) + 1:
+                    energies.append(energy)
+                if len(temperatures) == 0 or temperatures[-1] != temperature:
+                    temperatures.append(temperature)
+                if len(displace_deltas) == 0 or displace_deltas[-1] != displace_delta:
+                    displace_deltas.append(displace_delta)
+            rem_time = re.search(r'Total\ time:\ (\d+\.\d+)', line)
+            if rem_time:
+                running_time = rem_time.group(1)
+        fp.close()
+        
+        return (energies, temperatures, displace_deltas, running_time)
+
+    #visit each log file in the batch and upload the statistics
+    def __upload_statistics_from_batch__(self, batch_directory):
+
+        statistics = []
+        for subdir in os.listdir(batch_directory):
+            subdir_path = os.path.join(batch_directory, subdir)
+            if os.path.isdir(subdir_path):
+                for filename in os.listdir(subdir_path):
+                    filename_path = os.path.join(subdir_path, filename)
+                    rem_logfile = re.search(r'__log.txt$', filename)
+                    if rem_logfile:
+                        energies, temperatures, displace_deltas, running_time = self.__upload_statistics_from_log__(filename_path)
+                        statistics.append([])
+                        statistics[-1].append(energies)
+                        statistics[-1].append(temperatures)
+                        statistics[-1].append(displace_deltas)
+                        statistics[-1].append(running_time)
+
+        return statistics
+
+
+    def __run_analysis_for_one_run__(self, minima_file):
+
+        #run the conformational_ensemble_analyzer
+
+        #run the conformational_ensemble_comparator with top10
+
+        #run the conformational_ensemble_analyzer with below100
+        
+    def __run_analysis_for_batch__(self, batch_directory):
+
+        analysis = []
+        for subdir in os.listdir(batch_directory):
+            subdir_path = os.path.join(batch_directory, subdir)
+            if os.path.isdir(subdir_path):
+                for filename in os.listdir(subdir_path):
+                    filename_path = os.path.join(subdir_path, filename)
+                    rem_minima = re.search(r'__minima.txt$', filename)
+                    if rem_minima:
+                        self.__run_analysis_for_one_run__(filename_path)
+                        analysis.append([])
+                        analysis[-1].append()
+
+        return analysis
+                    
 class Landscape_explorer_analyser:
 
     def __init__(self):

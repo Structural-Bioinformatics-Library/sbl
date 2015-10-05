@@ -424,6 +424,8 @@ namespace SBL
 
     public:
 
+      inline bool get_report_at_end(void)const;
+
       //! Set the helper of the application.
       inline void add_helper(const std::string& helper);
 
@@ -1329,6 +1331,12 @@ namespace SBL
       return this->m_output_directory;
     }
 
+    template <class Dummy>
+    bool T_Module_based_workflow<Dummy>::get_report_at_end(void)const
+    {
+      return this->m_report_at_end;
+    }
+                                           
     template <class Dummy>
     void 
     T_Module_based_workflow<Dummy>::make_default_options(void)

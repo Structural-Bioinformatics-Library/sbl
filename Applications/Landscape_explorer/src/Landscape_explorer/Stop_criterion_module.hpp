@@ -42,6 +42,8 @@
 
 #include <boost/filesystem.hpp>
 
+#include <boost/archive/xml_oarchive.hpp>
+
 namespace SBL
 {
 
@@ -171,6 +173,10 @@ namespace SBL
       bool                        m_is_first_print;
 
       Quencher                    m_quencher;
+
+      bool                        m_report_at_end;
+
+      unsigned                    m_last_nb_samples;
       
     public:
 
@@ -185,6 +191,8 @@ namespace SBL
 
     public:
 
+      inline void set_report_at_end(bool b);
+      
       inline Sampled_landscape_data_structure*& get_sampled_landscape(void);
 
       inline Landscape_explorer_parameters*& get_landscape_explorer_parameters(void);
@@ -275,7 +283,9 @@ namespace SBL
 	  m_landscape(NULL),
 	  m_parameters(NULL),
 	  m_has_to_stop(false),
-	  m_is_first_print(true)
+	  m_is_first_print(true),
+	  m_report_at_end(false),
+	  m_last_nb_samples(0)
       {
       }
 
@@ -287,9 +297,19 @@ namespace SBL
 	m_landscape(other.m_landscape),
 	m_parameters(other.m_parameters),
 	m_has_to_stop(false),
-	m_is_first_print(true)
+	m_is_first_print(true),
+	m_report_at_end(false),
+	m_last_nb_samples(0)
     {
     }
+
+    template <class ModuleTraits>
+    void
+    T_Stop_criterion_module<ModuleTraits>::
+    set_report_at_end(bool b)
+    {
+      this->m_report_at_end = b;
+    }                           
 
     template <class ModuleTraits>
     typename T_Stop_criterion_module<ModuleTraits>::Sampled_landscape_data_structure*&
@@ -475,23 +495,57 @@ namespace SBL
     T_Stop_criterion_module<ModuleTraits>::
     report(const std::string& prefix)
     {
-      std::list<EL_sample_type*> minima;
-      this->m_landscape->get_minima(std::back_inserter(minima));
-      if(!minima.empty())
-	{                                        
-	  std::ofstream out_minima((prefix + "_minima.txt").c_str());
-	  this->report_samples(minima.begin(), minima.end(), out_minima);
-	  out_minima.close();
-	}
-
-
-      std::list<EL_sample_type*> samples;
-      this->m_landscape->get_samples(std::back_inserter(samples));
-      if(!samples.empty())                                  
+      if(this->m_report_at_end)
 	{
-	  std::ofstream out_samples((prefix + "_samples.txt").c_str());
-	  this->report_samples(samples.begin(), samples.end(), out_samples);
-	  out_samples.close();
+	  std::list<EL_sample_type*> minima;
+	  this->m_landscape->get_minima(std::back_inserter(minima));
+	  if(!minima.empty())
+	    {                                        
+	      std::ofstream out_minima((prefix + "_minima.txt").c_str());
+	      this->report_samples(minima.begin(), minima.end(), out_minima);
+	      out_minima.close();
+	    }
+
+	  std::list<EL_sample_type*> samples;
+	  this->m_landscape->get_samples(std::back_inserter(samples));
+	  if(!samples.empty())                                  
+	    {
+	      std::ofstream out_samples((prefix + "_samples.txt").c_str());
+	      this->report_samples(samples.begin(), samples.end(), out_samples);
+	      out_samples.close();
+	    }
+
+	  std::ofstream out_parameters((prefix + "_parameters.xml").c_str());
+	  {
+	    boost::archive::xml_oarchive ar(out_parameters);
+	    ar & boost::serialization::make_nvp("parameters",*this->m_parameters);
+	  }
+	  out_parameters.close();
+	}
+      else
+	{
+	  if(this->m_last_nb_samples != this->m_landscape->get_number_of_samples())
+	    {
+	      this->m_last_nb_samples = this->m_landscape->get_number_of_samples();
+	      if(this->m_landscape->get_number_of_samples() == 1)
+		{
+		  std::ofstream out_minima((prefix + "_minima.txt").c_str());
+		  out_minima << *this->m_landscape->get_sample(this->m_landscape->get_last_minimum()) << std::endl;
+		  out_minima.close();       
+		  std::ofstream out_samples((prefix + "_samples.txt").c_str());
+		  out_samples << *this->m_landscape->get_sample(this->m_landscape->get_last_sample()) << std::endl;
+		  out_samples.close();              
+		}
+	      else if(this->m_landscape->get_number_of_samples() > 1)
+		{
+		  std::ofstream out_minima((prefix + "_minima.txt").c_str(), std::ios_base::app);
+		  out_minima << *this->m_landscape->get_sample(this->m_landscape->get_last_minimum()) << std::endl;
+		  out_minima.close();       
+		  std::ofstream out_samples((prefix + "_samples.txt").c_str(), std::ios_base::app);
+		  out_samples << *this->m_landscape->get_sample(this->m_landscape->get_last_sample()) << std::endl;
+		  out_samples.close();                                           
+		}
+	    }
 	}
     }
 

@@ -167,9 +167,9 @@ public:
   }
   
   friend inline std::ostream& operator <<(std::ostream& out, const BLN_conformation& s){
-    out << s.m_point << std::endl;
+    out << s.m_point;
     if (s.get_cpt_tag_wales() == NOT_DEF) return out;
-    out << s.get_cpt_tag_wales() <<" "<<s.get_ii_wales();
+    out << " " << s.get_cpt_tag_wales() <<" "<<s.get_ii_wales();
     return out;
   }
   
