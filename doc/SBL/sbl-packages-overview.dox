@@ -166,9 +166,13 @@ elementary topological operations.
 
 \brief Applications dealing with molecular flexibility.
 
-\defgroup sbl-applications-data Data Analysis
+\defgroup sbl-applications-dataM Data Management
 
 \brief Applications used to handle input data and results.
+
+\defgroup sbl-applications-dataA Data Analysis
+
+\brief Applications used to perform analysis on various data.
 
 \defgroup sbl-applications-assemblies Assemblies
 

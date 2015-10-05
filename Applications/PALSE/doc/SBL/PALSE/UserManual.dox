@@ -1,5 +1,5 @@
 /**
-\sbl_new_Data_package{PALSE, F. Cazals and T. Dreyfus and A. Lheritier and N. Malod-Dognin, PALSE is a python package providing tools for parsing XML files sharing the same structure. PALSE relies on the XPath query language. Using PALSE\, plots and statistics are a few lines of python code away once the results have been generated.}
+\sbl_new_DataM_package{PALSE, F. Cazals and T. Dreyfus and A. Lheritier and N. Malod-Dognin, PALSE is a python package providing tools for parsing XML files sharing the same structure. PALSE relies on the XPath query language. Using PALSE\, plots and statistics are a few lines of python code away once the results have been generated.}
 */
 
 /**
