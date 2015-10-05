@@ -44,14 +44,14 @@
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
      inkscape:window-width="1269"
-     inkscape:window-height="809"
+     inkscape:window-height="679"
      id="namedview4"
      showgrid="false"
-     inkscape:zoom="0.76840396"
-     inkscape:cx="-29.125515"
-     inkscape:cy="271.3341"
+     inkscape:zoom="1.5368079"
+     inkscape:cx="545.87988"
+     inkscape:cy="-22.012099"
      inkscape:window-x="0"
-     inkscape:window-y="0"
+     inkscape:window-y="35"
      inkscape:window-maximized="0"
      inkscape:current-layer="svg2" />
   <image
@@ -64,16 +64,16 @@
      y="0" />
   <text
      xml:space="preserve"
-     style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:25px;line-height:125%;font-family:'Aharoni CLM';-inkscape-font-specification:'Aharoni CLM, Normal';text-align:center;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-     x="266.69742"
-     y="348.51431"
+     style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:40px;line-height:125%;font-family:'Aharoni CLM';-inkscape-font-specification:'Aharoni CLM, Normal';text-align:center;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+     x="197.12379"
+     y="336.34274"
      id="text3338"
      sodipodi:linespacing="125%"
      transform="scale(0.935267,1.0692134)"><tspan
        sodipodi:role="line"
        id="tspan3340"
-       x="266.69742"
-       y="348.51431">Geometric interface between molecules</tspan></text>
+       x="197.12379"
+       y="336.34274">Space filling models:</tspan></text>
   <text
      xml:space="preserve"
      style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:40px;line-height:125%;font-family:'Aharoni CLM';-inkscape-font-specification:'Aharoni CLM, Normal';text-align:center;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
@@ -85,4 +85,16 @@
        id="tspan3348"
        x="295.41754"
        y="-77.613365" /></text>
+  <text
+     xml:space="preserve"
+     style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:25px;line-height:125%;font-family:'Aharoni CLM';-inkscape-font-specification:'Aharoni CLM, Normal';text-align:center;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+     x="300.35703"
+     y="361.88995"
+     id="text3338-4"
+     sodipodi:linespacing="125%"
+     transform="scale(0.935267,1.0692134)"><tspan
+       sodipodi:role="line"
+       id="tspan3340-0"
+       x="300.35703"
+       y="361.88995"> modeling interfaces and complexes</tspan></text>
 </svg>
