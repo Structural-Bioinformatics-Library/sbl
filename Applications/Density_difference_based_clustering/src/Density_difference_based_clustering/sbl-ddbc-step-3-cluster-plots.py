@@ -1,6 +1,7 @@
 #!/usr/bin/python
 __author__ = 'alheriti'
 
+##\sbl_add_program_to_Applications{sbl-ddbc-step-3-cluster-plots.py, Short helper, Density_difference_based_clustering}
 
 import xml.etree.ElementTree as ET
 import numpy as np

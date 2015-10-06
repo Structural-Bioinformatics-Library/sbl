@@ -1,5 +1,6 @@
 #!/usr/bin/python
 
+##\sbl_add_program_to_Applications{sbl-ddbc-step-1-discrepancy.py, Short helper, Density_difference_based_clustering}
 
 __author__ = 'alheriti'
 

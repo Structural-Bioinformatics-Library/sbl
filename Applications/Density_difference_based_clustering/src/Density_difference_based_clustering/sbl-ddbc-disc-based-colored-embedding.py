@@ -1,6 +1,8 @@
 #!/usr/bin/python
 __author__ = 'alheriti'
 
+##\sbl_add_program_to_Applications{sbl-ddbc-based-colored-embedding.py, Short helper, Density_difference_based_clustering}
+
 import ddbc_commons as cm
 import numpy as np
 import matplotlib.pyplot as plt
