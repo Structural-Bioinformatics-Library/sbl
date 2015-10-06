@@ -1,7 +1,7 @@
 #!/usr/bin/python
 __author__ = 'alheriti'
 
-##\sbl_add_program_to_Applications{sbl-ddbc-step-2-clustering.py, Short helper, Density_difference_based_clustering}
+##\sbl_add_program_to_Applications{sbl-ddbc-step-2-clustering.py, Density difference based clustering\, step 2: watershed transform based clustering, Density_difference_based_clustering}
 
 import os
 
@@ -70,20 +70,20 @@ if __name__ == "__main__":
         return cmd
 
     parser = OptionParser()
-    parser.add_option('-e', '--executable-path', dest='executable_path', help='Path to the executable (default is Morse analyzer with Euclidean distance)', default="sbl-Morse-theory-based-analyzer-nng-euclid.exe")
-    parser.add_option('-p', '--points', dest='points_filename', help='File listing points', default=None)
-    parser.add_option('-w', '--weights', dest='weights_filename', help='File listing weights over the input points', default=None)
-    parser.add_option('-P', '--Perturb-weights', dest='perturb_weights', action = "store_true", help='Perturb the weights such that each weight is unique and their order is preserved')
+    parser.add_option('-e', '--executable-path', dest='executable_path', help='Path to the executable from the SBL performing the watershed transform (default is Morse analyzer with Euclidean distance)', default="sbl-Morse-theory-based-analyzer-nng-euclid.exe")
+    parser.add_option('-p', '--points', dest='points_filename', help='Height function: samples i.e. observations, in point d format (.pointsWdim file format, see step 1)', default=None)
+    parser.add_option('-w', '--weights', dest='weights_filename', help='Height function: elevation i.e. discrepancy computed at step 1 (.heightDiv file format, see step 1)', default=None)
+    parser.add_option('-P', '--Perturb-weights', dest='perturb_weights', action = "store_true", help='Order preserving perturbation of heights to break ties between neighboring samples')
     
-    parser.add_option('-N', '--NNG', dest='nng_filename', help='XML file representing the nearest neighbors graph', default=None)
-    parser.add_option('-n', '--num-neighbors', dest='num_neighbors', help='number of neighbors when building the Nearest Neighbors Graph', default=None)
+    parser.add_option('-N', '--NNG', dest='nng_filename', help='Optional XML file representing the nearest neighbors graph used by the watershed transform', default=None)
+    parser.add_option('-n', '--num-neighbors', dest='num_neighbors', help='Number of neighbors used to build the Nearest Neighbors Graph', default=None)
 
-    parser.add_option('-o', '--output-prefix', dest='output_prefix', help='Prefix to add to all output files', default=None)
-    parser.add_option('-d', '--directory', dest='output_directory', help='Directory for the output files (default is working directory)', default=None)
+    parser.add_option('-o', '--output-prefix', dest='output_prefix', help='Prefix for output files', default=None)
+    parser.add_option('-d', '--directory', dest='output_directory', help='Directory for output files (default is working directory)', default=None)
     
     parser.add_option('-v', '--verbose', dest='verbose', action="store_true", help='Verbose mode')
-    parser.add_option('--rho', dest='persistence', help='Persistence threshold to apply (default: no persistence)', default=None)
-    parser.add_option('--deltamax', dest='sublevelset', help='Sublevelset threshold to apply (default: no sublevelset)', default=None)
+    parser.add_option('--rho', dest='persistence', help='Persistence threshold rho (default: no persistence)', default=None)
+    parser.add_option('--deltamax', dest='sublevelset', help='Sublevelset threshold deltaMax (default: no sublevelset)', default=None)
 
     (options, args) = parser.parse_args()
 

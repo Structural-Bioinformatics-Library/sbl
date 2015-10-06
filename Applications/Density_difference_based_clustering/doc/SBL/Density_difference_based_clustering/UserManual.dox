@@ -151,6 +151,11 @@ We view these data as coming from two unknown densities \eql{\densd{X}}
 and \eql{\densd{Y}}, et denote \eql{\dens} the average density
 \eql{\dens  \equiv  \nicefrac{(\densdX+\densdY)}{2}}.
 
+\sbl_begin{remark}
+For the sake of conciseness, the X and Y populations are respectively assigned the labels
+0 and 1, and are respectively represented in blue and red.
+\sbl_end{remark}
+
 \subsubsection sec-Density_difference_based_clustering-using-prereqs-step-1 Step 1
 
 In the first step, we assign a label to each set and we compute, for
@@ -394,8 +399,6 @@ embeddings:
 \subsection sec-Density_difference_based_clustering-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{TODO: Input and Output: check the options and comments on input / output files.}
-
 In the sequel, we specify the main steps and the options offered, see
 also Fig. \ref fig-workflow-ddbc .
 
@@ -636,12 +639,11 @@ clustering with \eql{\deltaMax=0.24}.
 </table>
 </center>
 
-\tored{here \eql{\deltaMax=-0.18}, but  \eql{\deltaMax=-0.24} in the demos}
-\tored{redo the pictures for \eql{\deltaMax=0.24}}
+\todo{td: redo the pictures for \eql{\deltaMax=0.25} as in the long paper}
 
 \subsection sec-Density_difference_based_clustering-example-digits Higher dimensional case
 
-\tored{TODO: this paragraph is about digits, polish it ?}
+\todo{fc: this paragraph is about digits, polish it ? see also todo below}
 
 An example illsutrating the processing on TODO is provided on Fig.
 \ref fig-digits-in-out .
@@ -702,7 +704,7 @@ The different steps are run as following:
 </td>
 </tr>
 <tr ><td colspan=2 class="caption"> 
-<b> Processing TODO.</b>
+<b> Processing a mixture of handwritten digits represented as images (digits: 3, 6, 8).</b>
 The panels are identical to those in Fig. \ref fig-ellipsis-in-out .
 The following values were used: 
 persistence simplification at threshold \eql{\rho=0.1};
@@ -785,13 +787,13 @@ In blue: the parameters.
 \section sec-Density_difference_based_clustering-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{TODO: two external depedencies only (the other ones are either
-with python, either required from those two). Something to say on
-why , what, how ?}
+The following two external dependencies are used in this applications:
 
-pandas: http://pandas.pydata.org/ (BSD)
+Python Data Analysis Library, pandas, see http://pandas.pydata.org/ (BSD) : 
+data frames manipulation functionalities.
 
-sklearn : http://scikit-learn.org/stable/ (BSD)
+scikit-learn, sklearn, see http://scikit-learn.org/stable/ (BSD) :
+used to perform dimensionality reduction (MDS) and regression.
 
 \sbl_end_package_user_manual{Density_difference_based_clustering}
 */

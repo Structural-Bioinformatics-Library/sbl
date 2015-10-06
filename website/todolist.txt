@@ -14,6 +14,11 @@ add more material if needed
 PENDING
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+Les 3 contacts pointent sur sbl.inria.fr
+
+DONE
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 -- avoid duplication of figures (pick them from documentation instead
    of feeling-responsive/images)
 
@@ -31,10 +36,7 @@ local and on website
 nb: Inria logos here: http://www.inria.fr/institut/inria-en-bref/charte-logo/charte-logo-inria/logo-web
 
 
-DONE
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-DONE * -- (td) for us: write a small readme.txt  file  to say where things are / organization of the web site
+-- (td) for us: write a small readme.txt  file  to say where things are / organization of the web site
 
 -- Why:
 

@@ -1,7 +1,7 @@
 #!/usr/bin/python
 __author__ = 'alheriti'
 
-##\sbl_add_program_to_Applications{sbl-ddbc-based-colored-embedding.py, Short helper, Density_difference_based_clustering}
+##\sbl_add_program_to_Applications{sbl-ddbc-based-colored-embedding.py, Density_difference_based_clustering: Multi-Dimensional Scaling based 2D embeddings, Density_difference_based_clustering}
 
 import ddbc_commons as cm
 import numpy as np
@@ -95,19 +95,18 @@ def mds_fromFile(fnamePrefix, metric,subsample, specialPointsFname=None, n_jobs=
     mds(points,labels,local_jsd,fnamePrefix, metric,subsample, n_jobs)
 
 
-
+todo: -l becomes --dist 
+options are: euclid and lrmsd
 
 if __name__ == "__main__":
     from optparse import OptionParser
 
     parser = OptionParser()
-    parser.add_option('-f', '--file-prefix', dest='filePrefix', help='file prefix', default=None)
-    parser.add_option('-s', '--special-points', dest='specialFname', help='special points filename', default=None)
+    parser.add_option('-f', '--file-prefix', dest='filePrefix', help='File prefix', default=None)
+    parser.add_option('-s', '--special-points', dest='specialFname', help='Additional  points filename--landmarks to be included in the 2D embeddings', default=None)
     parser.add_option('-l', '--use-lrmsd', action='store_true',
                       dest='useLRMSD', help='use lrmsd as metric for mds, otherwise euclidean', default=False)
-    parser.add_option('-n', '--subsample', dest='subsample', type='int',
-                      help='subsample [default: %default]', default=None)
-
+    parser.add_option('-n', '--subsample', dest='subsample', type='int',  help='Subsample (large)  input datasets prior to performing the 2D embeddings [default: %default]', default=None)
 
     (options, args) = parser.parse_args()
 
