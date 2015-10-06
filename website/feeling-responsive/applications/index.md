@@ -42,10 +42,17 @@ mosaic:
           url: http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html
           caption: Connectivity inference
   - group:
-    - name: "Data Analysis"
+    - name: "Data Management"
     - row:
       - image:
           source: /images/data-analysis/PALSE_logo.png
           url: http://sbl.inria.fr/doc/PALSE-user-manual.html
           caption: XML data parsing and analysis
+  - group:
+    - name: "Data Analysis"
+    - row:
+      - image:
+          source: /images/data-analysis/Density_difference_based_clustering_logo.png
+          url: http://sbl.inria.fr/doc/Density_difference_based_clustering-user-manual.html
+          caption: Density difference based clustering
 ---
