@@ -134,7 +134,6 @@ the contribution of each cluster to the effect size.
 </table>
 </center>
 
-\fc{Tom: Fig  \ref fig-ellipsis-in-out , PD illisible}
 
 \section sec-Density_difference_based_clustering-using  Using sbl-ddbc-step-1-discrepancy.py
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -323,11 +322,12 @@ of the region of the previous curve below a user defined threshold
 large ones and two small ones. Note that each cluster can be charged to
 one local minimum of the function \eql{-\hat{\delta}}.
 <b>(C, smoothed clusters upon applying topological persistence)</b> To
-get rid of small clusters, the curve \eql{-\hat{\delta}} is smoothed using
-topological persistence. This simplification yields two clusters, one
-essentially containing red points, and one essentially containing blue
-points.
-\sbl_end_fig
+get rid of small clusters, the curve \eql{-\hat{\delta}} is smoothed
+using topological persistence. This simplification yields two
+clusters.  Note that the blue sample squeezed between \eql{C_1} and
+\eql{C_2} does not appear in the red cluster since its discrepancy is
+below \eql{\deltaMax} (and likewise for the red point with respect to
+\eql{C_3} and \eql{C_4}).  \sbl_end_fig
 
 \subsubsection sec-Density_difference_based_clustering-using-prereqs-step-3 Step 3
 
@@ -338,11 +338,6 @@ This step consists of adding up the discrepancies on a per sample basis in a clu
 
 Putting everything together, the program \latex{\feedback} performs the following plots:
 <ul>
-<li> <em> Feedback plot???????:</em> Upon sorting the samples by decreasing 
-  \eql{\deltazestim{n}} , this plot displays the feedback per point by
-  decreasing index. The total estimated JSD is represented by the  
-dashed line. </li>
-
  <li> <em> Persistence diagram:</em> A plot showing for each minima a red 
 cross with coordinates \eql{(x,y)} corresponding to its birth and 
 death dates respectively, while analyzing the landscape whose
@@ -370,10 +365,7 @@ elevation is the negative estimated discrepancy.</li>
 </ul>
 
 
-\fc{below: we should offer 2D or 3D?}
-
-For high dimensional date, we also provide the following 2D
-embeddings:
+For high dimensional date, we also provide the following 2D embeddings:
 <ul>
 <li> <em> Raw data embedding:</em> For samples embedded in 2D or 3D space, a
   plot of the points with a color to indicate the label (blue:
@@ -567,12 +559,16 @@ these files.
 
 \section sec-Density_difference_based_clustering-example Example
 
-\subsection sec-Density_difference_based_clustering-example-gaussians-6 Mixture of 6 Gaussians
+\subsection sec-Density_difference_based_clustering-example-gaussians-6 Mixture of Gaussians
 
-\fc{Alix: can we have the spec of Gaussians here?}
+An example illustrating the processing of a mixture of  Gaussians is
+provided on Fig.  \ref fig-gaussians-in-out . 
 
-An example illsutrating the processing on a mixture of 6 Gaussians is provided on Fig.
-\ref fig-gaussians-in-out .
+In this example -- see \cite cazals2015beyond for the detailed
+specification, the first population is drawn according to a mixture of
+four spherical Gaussians with equal probability, while the second one
+is drawn according to a mixture of four non-spherical Gaussians with
+equal probability
 
 The different steps are run as following:
 
@@ -643,10 +639,17 @@ clustering with \eql{\deltaMax=0.24}.
 
 \subsection sec-Density_difference_based_clustering-example-digits Higher dimensional case
 
-\todo{fc: this paragraph is about digits, polish it ? see also todo below}
+An example illustrating the processing of real data in high dimension,
+we process a mixture of handwritten digits, each represented as an
+\eql{28\times 28} gray-scale image -- see the MNIST dataset
+\cite{lecun1998mnist}.
 
-An example illsutrating the processing on TODO is provided on Fig.
-\ref fig-digits-in-out .
+The two populations see also \ref fig-digits-in-out , were chosen as
+follows:
+
+\li blue population: 100 digits 3, 500 digits 6, and 1000 digits 8.
+
+\li red population: 1000 digits 3, 500 digits 6, ans 100 digits 8.
 
 The different steps are run as following:
 
