@@ -16,7 +16,7 @@
    width="782.5"
    height="606.25"
    viewBox="0 0 782.5 606.25"
-   sodipodi:docname="sbl-logo-space-filling-models-old.svg"
+   sodipodi:docname="sbl-logo-space-filling-models.svg"
    inkscape:export-filename="/user/fcazals/home/projects/proj-soft/sbl/website/feeling-responsive/images/sbl-logo-space-filling-models.png"
    inkscape:export-xdpi="90"
    inkscape:export-ydpi="90">
@@ -29,14 +29,14 @@
      guidetolerance="10"
      inkscape:pageopacity="1"
      inkscape:pageshadow="2"
-     inkscape:window-width="1360"
-     inkscape:window-height="679"
+     inkscape:window-width="1478"
+     inkscape:window-height="824"
      id="namedview8124"
      showgrid="false"
      inkscape:zoom="0.71948879"
-     inkscape:cx="248.57842"
+     inkscape:cx="247.19179"
      inkscape:cy="315.46431"
-     inkscape:window-x="-46"
+     inkscape:window-x="171"
      inkscape:window-y="35"
      inkscape:window-maximized="0"
      inkscape:current-layer="svg8122"
@@ -49,7 +49,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -139,14 +139,14 @@
   <text
      xml:space="preserve"
      style="font-style:normal;font-weight:normal;font-size:22.11958885px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-     x="104.41386"
-     y="537.65051"
+     x="46.039078"
+     y="539.04041"
      id="text3343"
      sodipodi:linespacing="125%"
      inkscape:export-xdpi="90"
      inkscape:export-ydpi="90"><tspan
        sodipodi:role="line"
        id="tspan3345"
-       x="104.41386"
-       y="537.65051">modeling interfaces and complexes</tspan></text>
+       x="46.039078"
+       y="539.04041">modeling interfaces and complexes</tspan></text>
 </svg>
