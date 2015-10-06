@@ -70,9 +70,11 @@ typedef T_Sample_selector_for_TRRT<EL_sample_type,
 				   Sample_random_generator,
 				   Search_engine>                         Sample_selector;
 
+typedef T_Sample_extender_for_TRRT<EL_sample_type>                        Sample_extender;
+
 //Data structure for algorithm TRRT with quench
 typedef T_Landscape_explorer_TRRT_with_quench
-<EL_sample_type, Sample_selector,
+<EL_sample_type, Sample_selector, Sample_extender,
  Landscape_explorer_parameters_base::Is_lower_sample, Quencher>           Landscape_explorer;
 
 //Advanced parameters used for exploring (requirement of a map from

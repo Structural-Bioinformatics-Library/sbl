@@ -5,23 +5,33 @@
 #include "Landscape_explorer_TRRT.hpp"
 #endif
 
-template <class ELSampleType, class SampleSelector, class IsLowerSample, class Quencher>
-class T_Landscape_explorer_TRRT_with_quench : public T_Landscape_explorer_TRRT<ELSampleType, SampleSelector>
+template <class ELSampleType, class SampleSelector, class SampleExtender, class IsLowerSample, class Quencher>
+class T_Landscape_explorer_TRRT_with_quench : public T_Landscape_explorer_TRRT<ELSampleType, SampleSelector, SampleExtender>
 {
 public:
 
-  typedef T_Landscape_explorer_TRRT_with_quench<ELSampleType, SampleSelector, IsLowerSample, Quencher> Self;
+  typedef T_Landscape_explorer_TRRT_with_quench<ELSampleType, SampleSelector, SampleExtender, IsLowerSample, Quencher> Self;
 
-  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleSelector>                                      Base;
+  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleSelector, SampleExtender>                      Base;
 
   typedef std::set<typename Base::EL_sample_type*, IsLowerSample>                                      EL_sample_type_set;
 
 private:
 
-  Quencher              m_quencher;
+  Quencher                       m_quencher;
 
-  EL_sample_type_set    m_minima;
+  EL_sample_type_set             m_minima;
 
+  typename Base::EL_sample_type* m_last_minimum;
+
+public:
+  
+  inline T_Landscape_explorer_TRRT_with_quench(void)
+    : Base(),
+      m_last_minimum(NULL)
+  {
+  }
+      
 private:
   
   inline typename Base::EL_sample_type* get_quenched_sample(typename Base::EL_sample_type* s)
@@ -48,7 +58,10 @@ public:
     
     typename Base::EL_sample_type* q = this->get_quenched_sample(s);
     if(q == NULL)
-      return;
+      {
+	this->m_last_minimum = NULL;
+	return;
+      }
     q->set_height();
     
     std::pair<typename EL_sample_type_set::const_iterator, typename EL_sample_type_set::const_iterator>
@@ -58,6 +71,7 @@ public:
     if(equal_range.first != equal_range.second)
       {
 	delete q;
+	this->m_last_minimum = NULL;
 	return;
       }
     
@@ -67,6 +81,7 @@ public:
 	if(parameters.are_identical(q, *equal_range.first))
 	  {
 	    delete q;
+	    this->m_last_minimum = NULL;
 	    return;
 	  }
       }
@@ -77,12 +92,19 @@ public:
 	if(parameters.are_identical(q, *equal_range.first))
 	  {
 	    delete q;
+	    this->m_last_minimum = NULL;
 	    return;
 	  }
       }
 
     //Otherwise, q is definitively not found in the minima, we insert it.
-    this->m_minima.insert(q); 
+    this->m_minima.insert(q);
+    this->m_last_minimum = q;
+  }
+  
+  inline typename Base::EL_sample_type* get_last_minimum(void)
+  {
+    return this->m_last_minimum;
   }
 
   template <class OutputIterator>

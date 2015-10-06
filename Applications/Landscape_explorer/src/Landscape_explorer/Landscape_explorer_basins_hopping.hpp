@@ -13,7 +13,7 @@
 #endif
 
 //List of classes
-template <class ELSampleType, class Quencher, class SampleSelector>
+template <class ELSampleType, class SampleSelector, class SampleExtender>
 class T_Landscape_explorer_basins_hopping;
 template <class ELSampleType, class SampleRandomGenerator>
 class T_Sample_selector_for_BH;
@@ -23,14 +23,16 @@ template <class ELSampleType, class Quencher>
 class T_Sample_extender_for_BH;
 
 
-template <class ELSampleType, class Quencher, class SampleSelector>
+template <class ELSampleType, class SampleSelector, class SampleExtender>
 class T_Landscape_explorer_basins_hopping
 {
 public:
 
-  typedef T_Landscape_explorer_basins_hopping<ELSampleType, Quencher, SampleSelector> Self;
+  typedef T_Landscape_explorer_basins_hopping<ELSampleType, SampleSelector, SampleExtender> Self;
 
-  typedef SampleSelector Sample_selector;
+  typedef SampleSelector                                              Sample_selector;
+
+  typedef SampleExtender                                              Sample_extender;
 
   typedef ELSampleType                                                EL_sample_type;
 
@@ -44,13 +46,13 @@ private:
   
   Samples_container m_samples;
 
-  Quencher          m_quencher;
-
   bool              m_has_selection;
   
   EL_sample_rep     m_selection;
 
   Sample_selector   m_sample_selector;
+
+  Sample_extender   m_sample_extender;
   
 public:
   
@@ -64,6 +66,11 @@ public:
     return this->m_sample_selector;
   }
 
+  inline EL_sample_type* get_last_generated_sample(void)
+  {
+    return this->m_sample_selector.get_last_generated_sample();
+  }
+
   inline EL_sample_rep get_selection(void)const
   {
     return this->m_selection;
@@ -73,8 +80,13 @@ public:
   {
     this->m_has_selection = true;
     this->m_selection = s;
+  }
+
+  inline Sample_extender& get_extender(void)
+  {
+    return this->m_sample_extender;
   }       
-  
+
   inline unsigned get_number_of_samples(void)const
   {
     return this->m_samples.size();
@@ -83,26 +95,14 @@ public:
   {
     return this->m_samples.size() - 1;
   }
-  inline EL_sample_rep get_last_minimum(void)const
+  inline EL_sample_type* get_last_minimum(void)
   {
-    return this->m_samples.size() - 1;
+    return this->get_sample(this->get_last_sample());
   }                
   inline EL_sample_type* get_sample(EL_sample_rep s)
   {
     return this->m_samples[s];
   }
-  inline EL_sample_type* get_quenched_sample(EL_sample_type* s)
-  {
-    std::pair<bool, EL_sample_type*> p = this->m_quencher(s);
-    if(p.first)
-      {
-	p.second->set_height();
-	return p.second;
-      }
-    else
-      return NULL;
-  }
-
   inline unsigned get_number_of_connected_components(void)const
   {
     return 1;
@@ -111,15 +111,8 @@ public:
   template <class Parameters>
   inline void insert(Parameters& parameters, EL_sample_type* s)
   {
-    // if(this->get_number_of_samples() > 0 && parameters.are_identical(s, this->get_sample(this->get_last_sample())))
-    //   return;
     this->m_samples.push_back(s);
     parameters.update_after_insertion(*this, this->get_last_sample());
-    // EL_sample_type* q = NULL;
-    // while(q == NULL)
-    //   q = this->get_quenched_sample(s);
-    // this->m_samples.push_back(q);
-    // parameters.update_after_insertion(*this, this->get_last_sample());
   }
 
   template <class OutputIterator>
@@ -218,7 +211,7 @@ public:
 
 
     //requirement but no last generated: return NULL
-    static inline ELSampleType* get_last_generated_sample(void)
+    inline ELSampleType* get_last_generated_sample(void)
     {
       return NULL;
     }                                   
@@ -443,16 +436,26 @@ private:
 
   Quencher              m_quencher;
 
+  unsigned              m_nb_attempts;
+
+  unsigned              m_nb_fails_delta;
+
   static unsigned       s_adaptative_stepsize;
 
   static FT             s_target_proba_min;
   
 public:
+  
+  inline T_Sample_extender_for_BH(void)
+    : m_nb_attempts(0),
+      m_nb_fails_delta(0)
+  {
+  }
     
   void add_options(boost::program_options::options_description& options)const
   {
     options.add_options()
-      ("adaptative-stepsize", boost::program_options::value<unsigned>(&Self::s_adaptative_stepsize)->default_value(0), "Adapt the step size each N fails to extend (default is 0, i.e no adaptation).")
+      ("adaptative-stepsize", boost::program_options::value<unsigned>(&Self::s_adaptative_stepsize)->default_value(5), "Adapt the step size each N fails to extend (default is 5).")
       ("proba-stepsize", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.8), "Probability to change the step size each N fails to extend.");
   }
   
@@ -486,12 +489,12 @@ public:
   }
   
   template <class LandscapeExplorer, class ExplorerParameters, class Moveset>
-  typename LandscapeExplorer::EL_sample_type* operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters, Moveset& moveset, typename LandscapeExplorer::EL_sample_rep s)
+  typename LandscapeExplorer::EL_sample_type* operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters, Moveset& moveset)
   {
     std::pair<bool, EL_sample_type*> q(false, NULL);
     while(!q.first)
       {
-	EL_sample_type* e = moveset(s);
+	EL_sample_type* e = moveset(landscape, parameters, landscape.get_selection());
 	q = this->m_quencher(e);
 
 	this->m_nb_attempts++;
@@ -500,12 +503,12 @@ public:
 	  continue;
 
 	q.second->set_height();
-	if(parameters.are_identical(landscape->get_sample(s), q.second))
+	if(parameters.are_identical(landscape.get_sample(landscape.get_selection()), q.second))
 	  {
 	    q.first = false;
 	    delete q.second;
 	    this->m_nb_fails_delta++;
-	    parameters.set_displace_delta(landscape, this->get_new_displace_delta());
+	    parameters.set_displace_delta(landscape, this->get_new_displace_delta(landscape, parameters));
 	  }
       }
 
@@ -532,7 +535,7 @@ private:
 
 template <class ELSampleType, class Quencher>
 unsigned
-T_Sample_extender_for_BH<ELSampleType, Quencher>::s_adaptative_stepsize = 0;
+T_Sample_extender_for_BH<ELSampleType, Quencher>::s_adaptative_stepsize = 5;
     
 template <class ELSampleType, class Quencher>
 typename T_Sample_extender_for_BH<ELSampleType, Quencher>::FT

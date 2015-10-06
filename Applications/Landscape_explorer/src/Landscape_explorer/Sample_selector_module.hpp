@@ -76,7 +76,7 @@ namespace SBL
       
       typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
       
-      typedef typename ModuleTraits::Sample_selector                   Sample_selector;
+      typedef typename Sampled_landscape_data_structure::Sample_selector Sample_selector;
 
       typedef typename Sampled_landscape_data_structure::EL_sample_rep EL_sample_rep;
       

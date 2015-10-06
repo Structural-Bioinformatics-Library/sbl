@@ -74,11 +74,13 @@ typedef T_Sample_selector_for_TRRT<EL_sample_type,
 typedef T_Sample_selector_hybrid_for_BH<Sample_selector_main,
 					Sample_selector_hybridizer>       Sample_selector;
 
+typedef T_Sample_extender_for_BH<EL_sample_type, Quencher>                Sample_extender;
+
 
 //Base data structure for algorithm basins hopping
 typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
-  					    Quencher,
- 					    Sample_selector>              Landscape_explorer;
+ 					    Sample_selector,
+					    Sample_extender>              Landscape_explorer;
 
 //Advanced parameters used for exploring (requirement of a map from
 //sample types to sample reps for finding the nearest neighbor in the

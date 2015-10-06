@@ -26,14 +26,25 @@
 #include <boost/graph/connected_components.hpp>
 #endif
 
-template <class ELSampleType, class SampleSelector>
+//List of classes
+template <class ELSampleType, class SampleSelector, class SampleExtender>
+class T_Landscape_explorer_TRRT;
+template <class ELSampleType, class SampleRandomGenerator, class SearchEngine>
+class T_Sample_selector_for_TRRT;
+template <class ELSampleType>
+class T_Sample_extender_for_TRRT;
+
+
+template <class ELSampleType, class SampleSelector, class SampleExtender>
 class T_Landscape_explorer_TRRT
 {
 public:
 
-  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleSelector> Self;
+  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleSelector, SampleExtender> Self;
 
-  typedef SampleSelector Sample_selector;
+  typedef SampleSelector                                    Sample_selector;
+
+  typedef SampleExtender                                    Sample_extender;
   
   typedef ELSampleType                                      EL_sample_type;
 
@@ -63,6 +74,8 @@ private:
   Union_find      m_ufe;
 
   Sample_selector m_selector;
+
+  Sample_extender m_sample_extender;
   
 public:
   
@@ -84,23 +97,38 @@ public:
   {
     return this->m_selection;
   }
+  
   inline void set_selection(EL_sample_rep s)
   {
     this->m_has_selection = true;
     this->m_selection = s;
   }
+
+  inline EL_sample_type* get_last_generated_sample(void)
+  {
+    return this->m_selector.get_last_generated_sample();
+  }
+
+  inline Sample_extender& get_extender(void)
+  {
+    return this->m_sample_extender;
+  }       
   
   inline unsigned get_number_of_samples(void)const
   {
     return boost::num_vertices(this->m_tree);
   }
+  inline EL_sample_type* get_sample(EL_sample_rep s)
+  {
+    return this->m_tree[s];
+  }
   inline EL_sample_rep get_last_sample(void)const
   {
     return boost::num_vertices(this->m_tree) - 1;
   }
-  inline EL_sample_type* get_sample(EL_sample_rep s)
+  inline EL_sample_type* get_last_minimum(void)
   {
-    return this->m_tree[s];
+    return NULL;
   }
 
   inline unsigned get_number_of_connected_components(void)const
@@ -280,5 +308,36 @@ private:
 
 template <class ELSampleType, class SampleRandomGenerator, class SearchEngine>
 std::string T_Sample_selector_for_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine>::s_init_filename = "";
+
+template <class ELSampleType>
+class T_Sample_extender_for_TRRT
+{
+public:
+  
+  typedef T_Sample_extender_for_TRRT<ELSampleType> Self;
+    
+public:
+  
+  void add_options(boost::program_options::options_description& options)const
+  {
+  }
+  
+  bool check_options(std::string& message)const
+  {
+    return true;
+  }
+  
+  std::string get_output_prefix(void)const
+  {
+    return "";
+  }
+  
+  template <class LandscapeExplorer, class ExplorerParameters, class Moveset>
+  typename LandscapeExplorer::EL_sample_type* operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters, Moveset& moveset)
+  {
+    return moveset(landscape, parameters, landscape.get_selection());
+  }
+ 
+};//end class T_Sample_extender_for_TRRT
 
 #endif
