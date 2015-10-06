@@ -1,5 +1,5 @@
 /**
-\sbl_new_Data_package{Batch_manager, F. Cazals and T. Dreyfus,  This package provides tools to automate the execution of a given program on a collection of datasets\, while varying parameters.}
+\sbl_new_DataM_package{Batch_manager, F. Cazals and T. Dreyfus,  This package provides tools to automate the execution of a given program on a collection of datasets\, while varying parameters.}
 */
 
 /**
