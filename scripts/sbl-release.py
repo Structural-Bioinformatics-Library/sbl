@@ -123,6 +123,7 @@ class New_release_maker:
 
     def get_not_package_directories(self):
         directories = []
+        directories.append("python")
         directories.append("website")
         directories.append("doc")
         directories.append("scripts")
