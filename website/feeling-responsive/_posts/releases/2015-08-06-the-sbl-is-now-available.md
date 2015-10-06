@@ -2,9 +2,6 @@
 title: The SBL is now available !
 author: tdreyfus
 layout: page
-header:
-  image_fullwidth: sbl_logo.jpg
-  title: Structural Bioinformatics Library
 ---
 
 As of August the 6th 2015: the SBL has been released!  The focus of

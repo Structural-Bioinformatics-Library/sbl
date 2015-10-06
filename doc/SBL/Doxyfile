@@ -623,7 +623,6 @@ EXCLUDE_SYMBOLS        = boost::serialization::*
 # directories that contain example code fragments that are included (see
 # the \include command).
 
-#EXAMPLE_PATH           = "examples" "demos"
 EXAMPLE_PATH           = "examples" "demos" "src" "../../../include/SBL/Models" "../../cmake/Modules"
 
 # If the value of the EXAMPLE_PATH tag contains directories, you can use the
@@ -1153,7 +1152,7 @@ PAPER_TYPE             = a4
 # packages that should be included in the LaTeX output.
 
 #"formulas" 
-EXTRA_PACKAGES         = comment amssymb amsmath xspace xparse "../macros-symbols" "../macros-code" "../macros-SBL" "../macros-space-filling-models" "../macros-connectivity-inference"
+EXTRA_PACKAGES         = comment amssymb amsmath xspace xparse nicefrac "../macros-symbols" "../macros-code" "../macros-SBL" "../macros-space-filling-models" "../macros-connectivity-inference" "../macros-probas-stats-information-theory" "../macros-data-analysis" "../macros-conformational-analysis"
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for
 # the generated latex document. The header should contain everything until
@@ -1818,8 +1817,11 @@ ALIASES                += "sbl_new_SFM_package{3}=\sbl_def_reference_manual{\1} 
 #Defines a new package in Conformational Ensembles by creating its main page, its reference manual, and adding a new group to the Conformational group
 ALIASES                += "sbl_new_Conformational_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-conf \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
 
+#Defines a new package in Data Management by creating its main page, its reference manual, and adding a new group to the Data group
+ALIASES                += "sbl_new_DataM_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-dataM \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
+
 #Defines a new package in Data Analysis by creating its main page, its reference manual, and adding a new group to the Data group
-ALIASES                += "sbl_new_Data_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-data \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
+ALIASES                += "sbl_new_DataA_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-dataA \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
 
 #Defines a new package in Large Assemblies by creating its main page, its reference manual, and adding a new group to the Assemblies group
 ALIASES                += "sbl_new_Assemblies_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-assemblies \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
@@ -1841,10 +1843,10 @@ ALIASES                += "sbl_end_package_user_manual{1}="
 ALIASES                += "sbl_add_authors{1}=<b>Authors:</b> <em>\1</em>"
 
 #Adds the logo of the input package
-ALIASES                += "sbl_add_logo{1}=<img src=\"\1_logo.jpg\" title=\"\1\" height=300 weight=300/>"
+ALIASES                += "sbl_add_logo{1}=<img src=\"../fig/\1_logo.png\" title=\"\1\" height=300 weight=300/>"
 
 #Adds the logo of the input package with the name of the package as legend
-ALIASES                += "sbl_add_logo_legend{1}=<img src=\"\1_logo.jpg\" title=\"\1\" height=300 weight=300/><center><H1>\1</H1></center>"
+ALIASES                += "sbl_add_logo_legend{1}=<img src=\"../fig/\1_logo.png\" title=\"\1\" height=300 weight=300/><center><H1>\1</H1></center>"
 
 #####################################
 # (PRIVATE) REFERENCE MANUAL DOC BUILDING

@@ -252,6 +252,7 @@ namespace SBL
 	//view y axis
 	double new_y_min = this->m_y_min*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
 	double new_y_max = this->m_y_max*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
+	*this->m_out << std::setprecision(2);
 	*this->m_out <<"newpath"<<std::endl;
 	*this->m_out  << 1 << " " << new_y_min << " moveto" << std::endl;
 	*this->m_out  << 1 << " " << new_y_max << " lineto"<<std::endl;
@@ -260,11 +261,11 @@ namespace SBL
 	*this->m_out <<"stroke"<<std::endl;
 	for(double value = new_y_min; value <= new_y_max; value += (new_y_max - new_y_min)/10)
 	  {
-	    double energy = floor((value - this->m_embedder.get_y_shift())/this->m_embedder.get_y_dilatation());
-	
+	    double energy = (value - this->m_embedder.get_y_shift())/this->m_embedder.get_y_dilatation();
+	    
 	    *this->m_out <<"newpath"<<std::endl;
-	    *this->m_out << 0 << " " << energy*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift() << " moveto" << std::endl;
-	    *this->m_out << 2 << " " << energy*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift() << " lineto"<<std::endl;
+	    *this->m_out << 0 << " " <<  floor(value) << " moveto" << std::endl;
+	    *this->m_out << 2 << " " << floor(value) << " lineto"<<std::endl;
 	    *this->m_out << "0 0 0 setrgbcolor" <<std::endl;
 	    *this->m_out << "1 setlinewidth" << std::endl;
 	    *this->m_out << "/Helvetica findfont" << std::endl;
