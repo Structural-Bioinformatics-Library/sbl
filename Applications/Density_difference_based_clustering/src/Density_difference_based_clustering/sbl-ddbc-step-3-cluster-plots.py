@@ -26,8 +26,8 @@ def discrete_cmap(N, base_cmap=None):
     cmap_name = base.name + str(N)
     return base.from_list(cmap_name, color_list, N)
 
-## from stackoverflow
-def shiftedColorMap(cmap, start=0, midpoint=0.5, stop=1.0, name='shiftedcmap'):
+## from stackoverflow : Creative Commons License
+def shifted_color_map(cmap, start=0, midpoint=0.5, stop=1.0, name='shiftedcmap'):
     '''
     Function to offset the "center" of a colormap. Useful for
     data with a negative min and positive max and you want the
@@ -80,7 +80,7 @@ def shiftedColorMap(cmap, start=0, midpoint=0.5, stop=1.0, name='shiftedcmap'):
 
 
 
-def readCC(xmlFname = 'sbl-Morse-theory-based-analyzer-nng-euclid__sublevelsets_connected_components.xml'):
+def read_CC(xmlFname = 'sbl-Morse-theory-based-analyzer-nng-euclid__sublevelsets_connected_components.xml'):
 
     tree = ET.parse(xmlFname)
     root = tree.getroot()
@@ -107,7 +107,7 @@ def max_div(theta0):
 
 #indCC is the object returned by readCC
 #fromZero must be the opposite of --indices-from-1 of sbl-Morse-theory-based-analyzer-nng-euclid.exe
-def makeBarPlot(verticesFname, indCC, theta0 , fromZero=True):
+def make_bar_plot(verticesFname, indCC, theta0 , fromZero=True):
     vertices = np.loadtxt(verticesFname)
     n = vertices.shape[0]
 
@@ -148,7 +148,7 @@ def makeBarPlot(verticesFname, indCC, theta0 , fromZero=True):
 
     cmap = plt.cm.get_cmap('bwr_r')
 
-    cmap = shiftedColorMap(cmap, midpoint=theta0,  name='shiftedcmap')
+    cmap = shifted_color_map(cmap, midpoint=theta0,  name='shiftedcmap')
 
 
     #get parent axes
@@ -183,13 +183,8 @@ def makeBarPlot(verticesFname, indCC, theta0 , fromZero=True):
 
 
 
-
-
-
-
-
 #twoDFname has an index from 0 to n-1 in the first column (used for subsampling)
-def make2DcoloredPlot(indCC, twoDFname, fromZero=True):
+def make_2D_colored_plot(indCC, twoDFname, fromZero=True):
     points2d = np.loadtxt(twoDFname)
     plt.scatter(points2d[:,1],points2d[:,2], color='gray')
 
@@ -222,10 +217,10 @@ if __name__ == "__main__":
 
     (options, args) = parser.parse_args()
 
-    indCC = readCC(options.xmlFname)
+    indCC = read_CC(options.xmlFname)
     plt.figure(1)
-    makeBarPlot(options.verticesFname, indCC, options.theta0)
+    make_bar_plot(options.verticesFname, indCC, options.theta0)
     if options.twoDFname is not None:
         plt.figure(2)
-        make2DcoloredPlot(indCC,options.twoDFname)
+        make_2D_colored_plot(indCC,options.twoDFname)
     plt.show()

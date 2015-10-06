@@ -6,11 +6,11 @@ __author__ = 'alheriti'
 
 from sklearn import neighbors
 import numpy as np
-import ddbc_commons as cm
+from SBL import ddbc_commons as cm
 import os.path
 import random as rd
 
-class Feedback:
+class DDBC_feedback:
     #delimiter default= any whitespace
     def __init__(self,  fname0, fname1, kofn, B, theta0, delimiter=None, skiprows=1, directory="."):
         #save parameters
@@ -31,7 +31,7 @@ class Feedback:
 
         self.theta0 = theta0
 
-    def randomDevice(self):
+    def random_device(self):
 
         counts = {0:0, 1:0}
         
@@ -71,7 +71,7 @@ class Feedback:
         #resample
         for b in xrange(self.B):
             #subsample datasets with random device
-            pointsLabels = self.randomDevice()
+            pointsLabels = self.random_device()
 
             k = self.kofn(pointsLabels[0].shape[0])
 
@@ -119,8 +119,8 @@ if __name__ == "__main__":
     (options, args) = parser.parse_args()
 
 
-    fk = Feedback(options.fnameX, options.fnameY, lambda n: cm.kofn_pow(n,options.kofn_power),
-                  options.B, options.theta0, delimiter=options.delimiter, skiprows=options.skiprows, directory=options.directory)
+    fk = DDBC_feedback(options.fnameX, options.fnameY, lambda n: cm.kofn_pow(n,options.kofn_power),\
+                       options.B, options.theta0, delimiter=options.delimiter, skiprows=options.skiprows, directory=options.directory)
 
 
     fk.feedback()
