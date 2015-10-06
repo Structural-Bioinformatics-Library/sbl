@@ -1817,8 +1817,11 @@ ALIASES                += "sbl_new_SFM_package{3}=\sbl_def_reference_manual{\1} 
 #Defines a new package in Conformational Ensembles by creating its main page, its reference manual, and adding a new group to the Conformational group
 ALIASES                += "sbl_new_Conformational_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-conf \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
 
+#Defines a new package in Data Management by creating its main page, its reference manual, and adding a new group to the Data group
+ALIASES                += "sbl_new_DataM_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-dataM \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
+
 #Defines a new package in Data Analysis by creating its main page, its reference manual, and adding a new group to the Data group
-ALIASES                += "sbl_new_Data_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-data \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
+ALIASES                += "sbl_new_DataA_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-dataA \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
 
 #Defines a new package in Large Assemblies by creating its main page, its reference manual, and adding a new group to the Assemblies group
 ALIASES                += "sbl_new_Assemblies_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-assemblies \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
