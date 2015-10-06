@@ -12,6 +12,17 @@
 #include <boost/filesystem.hpp>
 #endif
 
+//List of classes
+template <class ELSampleType, class Quencher, class SampleSelector>
+class T_Landscape_explorer_basins_hopping;
+template <class ELSampleType, class SampleRandomGenerator>
+class T_Sample_selector_for_BH;
+template <class SampleSelectorBH, class SampleSelectorHybridizer>
+class T_Sample_selector_hybrid_for_BH;
+template <class ELSampleType, class Quencher>
+class T_Sample_extender_for_BH;
+
+
 template <class ELSampleType, class Quencher, class SampleSelector>
 class T_Landscape_explorer_basins_hopping
 {
@@ -415,5 +426,116 @@ unsigned T_Sample_selector_hybrid_for_BH<SampleSelectorBH, SampleSelectorHybridi
 
 template <class SampleSelectorBH, class SampleSelectorHybridizer>
 unsigned T_Sample_selector_hybrid_for_BH<SampleSelectorBH, SampleSelectorHybridizer>::s_nb_hybrid_selector = 1;  
+
+
+template <class ELSampleType, class Quencher>
+class T_Sample_extender_for_BH
+{
+public:
+  
+  typedef T_Sample_extender_for_BH<ELSampleType, Quencher> Self;
+
+  typedef ELSampleType                                     EL_sample_type;
+
+  typedef typename EL_sample_type::FT                      FT;
+  
+private:
+
+  Quencher              m_quencher;
+
+  static unsigned       s_adaptative_stepsize;
+
+  static FT             s_target_proba_min;
+  
+public:
+    
+  void add_options(boost::program_options::options_description& options)const
+  {
+    options.add_options()
+      ("adaptative-stepsize", boost::program_options::value<unsigned>(&Self::s_adaptative_stepsize)->default_value(0), "Adapt the step size each N fails to extend (default is 0, i.e no adaptation).")
+      ("proba-stepsize", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.8), "Probability to change the step size each N fails to extend.");
+  }
+  
+  bool check_options(std::string& message)const
+  {
+    std::ostringstream oss;
+    if(Self::s_target_proba_min < 0 || Self::s_target_proba_min > 1)
+      {
+	oss << "Error: probability of changing step size should be in [0, 1] but is set to " << Self::s_target_proba_min << " !";
+	message = oss.str();
+	return false;
+      }
+    
+    return true;
+  }
+  
+  std::string get_output_prefix(void)const
+  {
+    std::ostringstream oss;
+    
+    if(Self::s_adaptative_stepsize > 0)
+      oss << "_stepsize_" << Self::s_adaptative_stepsize << "_";
+    if(Self::s_target_proba_min != 0.8)
+      oss << "_proba_stepsize_" << Self::s_target_proba_min << "_";
+
+    std::string prefix = oss.str();
+    while(prefix.find_first_of('.') != std::string::npos)
+      prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
+    
+    return prefix;
+  }
+  
+  template <class LandscapeExplorer, class ExplorerParameters, class Moveset>
+  typename LandscapeExplorer::EL_sample_type* operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters, Moveset& moveset, typename LandscapeExplorer::EL_sample_rep s)
+  {
+    std::pair<bool, EL_sample_type*> q(false, NULL);
+    while(!q.first)
+      {
+	EL_sample_type* e = moveset(s);
+	q = this->m_quencher(e);
+
+	this->m_nb_attempts++;
+	      
+	if(!q.first)
+	  continue;
+
+	q.second->set_height();
+	if(parameters.are_identical(landscape->get_sample(s), q.second))
+	  {
+	    q.first = false;
+	    delete q.second;
+	    this->m_nb_fails_delta++;
+	    parameters.set_displace_delta(landscape, this->get_new_displace_delta());
+	  }
+      }
+
+    return q.second;
+  }
+
+private:
+
+  template <class LandscapeExplorer, class ExplorerParameters>
+  inline FT get_new_displace_delta(LandscapeExplorer& landscape, ExplorerParameters& parameters)
+  {
+    if(this->m_nb_attempts % Self::s_adaptative_stepsize == 0)
+      {
+	FT proba = 1 - (double)this->m_nb_fails_delta / (double) this->m_nb_attempts;
+	if(proba < Self::s_target_proba_min)
+	  return parameters.get_displace_delta(landscape) / parameters.get_tau_Dmf(landscape);
+	else
+	  return parameters.get_displace_delta(landscape) * parameters.get_tau_Dmf(landscape);
+      }
+    return parameters.get_displace_delta(landscape);
+  }
+ 
+};//end class T_Sample_extender_for_BH
+
+template <class ELSampleType, class Quencher>
+unsigned
+T_Sample_extender_for_BH<ELSampleType, Quencher>::s_adaptative_stepsize = 0;
+    
+template <class ELSampleType, class Quencher>
+typename T_Sample_extender_for_BH<ELSampleType, Quencher>::FT
+T_Sample_extender_for_BH<ELSampleType, Quencher>::s_target_proba_min = 0.8;
 
 #endif
