@@ -6,7 +6,7 @@
 
 void 
 Emboss_needle_markx10_alignment_loader::
-read_alignment_and_statistics(std::vector<std::string> &aligned_sequences,
+read_alignment_and_statistics(std::pair<std::string, std::string> &aligned_sequences,
 			      std::map<std::string, float> &statistics)
 {
   std::ifstream align_fs(this->alignment_file_path.c_str());
@@ -72,7 +72,7 @@ read_alignment_and_statistics(std::vector<std::string> &aligned_sequences,
 	  // in the container. It must be complete.
 	  if (seq_indx > -1)
 	    {
-	      aligned_sequences.push_back(current_seq);
+	      aligned_sequences.first = current_seq;
 	      current_seq = "";
 	    }
 	  seq_indx++;
@@ -85,6 +85,6 @@ read_alignment_and_statistics(std::vector<std::string> &aligned_sequences,
 	}
     }
   // push the last sequence in the container
-  aligned_sequences.push_back(current_seq); 
+  aligned_sequences.second = current_seq; 
   align_fs.close();
 }

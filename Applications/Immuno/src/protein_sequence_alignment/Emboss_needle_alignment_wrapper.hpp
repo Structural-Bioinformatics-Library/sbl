@@ -75,9 +75,9 @@ public:
        "Extension of the temporary files containing the sequences to be aligned");
       }
 
-  void run_alignment(std::vector<std::string> &sequences);
+  void run_alignment(std::pair<std::string, std::string> &sequences);
   void clean_temporary_files(void);
-  void set_executable_path(std::string exec_path){this->executable_path = exec_path;}
+  void set_executable_path(std::string &exec_path){this->executable_path = exec_path;}
   
   boost::program_options::options_description& get_options(void){return this->options;}
   std::string get_output_alignment_path(void){return this->output_alignment_file_path;}
