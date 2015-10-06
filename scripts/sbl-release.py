@@ -245,7 +245,7 @@ class New_release_maker:
 
         fp = open(filename, 'r')
         for line in fp:
-            rem_package = re.search(r'(.*)\s*\n', line)
+            rem_package = re.search(r'(.*)\s*\n?', line)
             if rem_package:
                 packages.append(rem_package.group(1))
             else:
