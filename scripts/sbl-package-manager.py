@@ -475,8 +475,10 @@ class SBL_package_creator:
 
         f.write("/**\n")
         if typeP in "Applications":
+            if self.application_group in "Data Management":
+                f.write("\\sbl_new_DataM_package{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             if self.application_group in "Data Analysis":
-                f.write("\\sbl_new_Data_package{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
+                f.write("\\sbl_new_DataA_package{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             elif self.application_group in "Space Filling Model":
                 f.write("\\sbl_new_SFM_package{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             elif self.application_group in "Conformational Analysis":

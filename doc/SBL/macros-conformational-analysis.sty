@@ -1,0 +1,233 @@
+
+% least RMSD
+\NewDocumentCommand\rmsd{gg}{%
+\IfNoValueTF{#2}
+{{\text{RMSD}\xspace}}
+{\text{RMSD}(#1,#2)\xspace}
+}
+% least RMSD
+\NewDocumentCommand\lrmsd{gg}{%
+\IfNoValueTF{#2}
+{\text{lRMSD}\xspace}
+{\text{lRMSD}(#1,#2)\xspace}
+}
+\NewDocumentCommand\lRMSD{gg}{%
+\IfNoValueTF{#2}
+{\text{lRMSD}\xspace}
+{\text{lRMSD}(#1,#2)\xspace}
+}
+
+\NewDocumentCommand\dCalC{gg}{%
+\IfNoValueTF{#2}
+{d_{\calC}}
+{d_{\calC}(#1,#2)}
+}
+
+
+
+
+
+%% landscapes, sampling, etc
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% the BH family
+\newcommand{\algoBH}{\codecx{BH}}
+\newcommand{\algobh}{\codecx{BH}}
+
+%% the RRT family
+\newcommand{\RRT}{\codecx{RRT}}   
+\newcommand{\rrt}{\codecx{RRT}}   
+\newcommand{\algorrt}{\codecx{RRT}}   
+
+\newcommand{\algoRRT}{\codecx{RRT}}      % RRT
+\newcommand{\algoRRTS}{\codecx{RRT}$^{*}$}  % RRT for optimal path planning
+
+
+%\newcommand{\algoHY}{
+\NewDocumentCommand\algoHY{g}{%
+\IfNoValueTF{#1}
+{\codecx{Hybrid}}
+{\codecx{Hybrid-switch}-{#1}}
+}
+
+
+
+
+%\newcommand{\algoARRTS}{\codecx{RRT}^{*}} 
+\newcommand{\algoARRT}{\codecx{AT-RRT}} % anytime RRT
+
+%% the TRRT family
+\newcommand{\algoTRRT}{\codecx{T-RRT}}
+\newcommand{\algoTRRTS}{\codecx{T-RRT}$^{*}$}
+\newcommand{\algoMTRRT}{\codecx{Multi-T-RRT}}
+
+\newcommand{\algoMdanalysis}{\codecx{mdanalysis}}
+
+\newcommand{\algoCMAES}{\codecx{CMA-ES}}
+
+
+
+
+
+\newcommand{\sblConfEnsAnalysis}{\codecx{sbl-conf-ensemble-analysis.exe}}
+\newcommand{\sblCEA}{\sblConfEnsAnalysis}
+
+\newcommand{\sblConfEnsComparison}{\codecx{sbl-conf-ensemble-comparison.exe}}
+\newcommand{\sblCEC}{\sblConfEnsComparison}
+
+\newcommand{\sblELandAnalysis}{\codecx{sbl-energy-landscape--analysis.exe}}
+\newcommand{\sblELA}{\sblELandAnalysis}
+
+\newcommand{\sblELandComparison}{\codecx{sbl-energy-landscape-comparison.exe}}
+\newcommand{\sblELC}{\sblELandComparison}
+
+\newcommand{\sblTGT}{\codecx{sbl-transition-graph-builder-from-DB-of-critical-points.exe}}
+\newcommand{\sblTGB}{\codecx{sbl-transition-graph-builder-from-sampled-energy-landscape.exe}}
+
+\newcommand{\sblMTBAnngeuclid}{\codecx{sbl-Morse-theory-based-analyzer-nng-euclid.exe}}
+
+% papers: EMD and landscape-analysis
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%% masses in transport plans
+\newcommand{\wpp}[1]{w_{p_{#1}}}
+\newcommand{\wqq}[1]{w_{q_{#1}}}
+\newcommand{\wrr}[1]{w_{r_{#1}}}
+
+%%\newcommand{\distij}{d_{ij}}
+\NewDocumentCommand\distij{g}{%
+\IfNoValueTF{#1}
+{d_{ij}}
+{d_{#1}}
+}
+\newcommand{\distjk}{\distij{jk}}
+\newcommand{\distik}{\distik{ik}}
+
+
+%\newcommand{\flowij}{f_{ij}}
+\NewDocumentCommand\flowij{g}{%
+\IfNoValueTF{#1}
+{f_{ij}}
+{f_{#1}}
+}
+\newcommand{\flowjk}{g_{jk}}
+\newcommand{\flowik}{h_{jk}}
+\newcommand{\flowijk}{b_{ijk}}
+
+
+
+\newcommand{\PELsource}{\text{PEL}_{s}}
+\newcommand{\PELdemand}{\text{PEL}_{d}}
+
+% \newcommand{\PELsourcemin}[1]{m^{(s)}_{#1}}
+% \newcommand{\PELdemandmin}[1]{m^{(d)}_{#1}}
+\newcommand{\PELsourcemin}[1]{s_{#1}}
+\newcommand{\PELdemandmin}[1]{d_{#1}}
+
+\newcommand{\flowSD}[2]{\text{Flow}(#1, #2)}
+% source and demand basins weights
+\newcommand{\sbasinw}{w^{(s)}_i}
+\newcommand{\dbasinw}{w^{(d)}_j}
+
+% EMD: with and without connectivity constraints
+\newcommand{\algoEMDLP}{\codecx{Alg-EMD-LP}}
+\newcommand{\algoemdlp}{\codecx{Alg-EMD-LP}}
+
+\newcommand{\algoEMDCCCG}{\codecx{Alg-EMD-CCC-G}}
+\newcommand{\algoemdcccg}{\codecx{Alg-EMD-CCC-G}}
+
+\newcommand{\algoEMDCCCGI}{\codecx{Alg-EMD-CCC-G-I}}
+\newcommand{\algoemdcccgi}{\codecx{Alg-EMD-CCC-G-I}}
+
+\newcommand{\algoEMDCCCGS}{\codecx{Alg-EMD-CCC-GS}}
+\newcommand{\algoemdcccgs}{\codecx{Alg-EMD-CCC-GS}}
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+% \begin{comment}
+% \newcommand{\totflow}{F^{\text{Tot.}}}
+% \newcommand{\totflowemdlp}{F^{\text{Tot.}}_{\text{EMD-LP}}}
+
+% % costs for problems .. not algorithms
+% \newcommand{\totcostemdlp}{d_{\text{EMD-LP}}}
+% \newcommand{\totcostemdcc}{d_{\text{EMD-CC}}} 
+
+% % total flow computed by greedy
+% \newcommand{\totflowemdcccg}{F^{\text{Tot.}}_{\algoemdcccg}}
+% \newcommand{\totcostemdcccg}{d_{\text{\algoEMDCCCG}}}
+
+% % total flow associated to solutions of problems
+% \newcommand{\totflowp}{F^{\text{Tot.}}}
+% \newcommand{\totflowpemdlp}{F^{\text{Tot.}}_{\text{EMD-LP}}}
+% \newcommand{\totflowpemdcc}{F^{\text{Tot.}}_{\text{EMD-CC}}}
+
+% % costs for problems .. not algorithms
+% \newcommand{\totcostpemdcc}{C^{\text{Tot.}}_{\text{EMD-CC}}} 
+% \end{comment}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% pb or algo: ^ ;;; Tot: _
+%% _{\text{Tot.}}
+
+%% generic: flow, cost, dist
+% \newcommand{\totflowG}{F_{\text{Tot.}}}
+% \newcommand{\totcostG}{C_{\text{Tot.}}}
+
+%% problems
+\newcommand{\pbEMD}{\codecx{EMD}}
+\newcommand{\pbemd}{\codecx{EMD}}
+
+\newcommand{\pbEMDCC}{\codecx{EMD-CC}}
+\newcommand{\pbemdcc}{\codecx{EMD-CC}}
+
+\newcommand{\pbEMDCCC}{\codecx{EMD-CCC}}
+\newcommand{\pbemdccc}{\codecx{EMD-CCC}}
+
+
+%% EMD LP: problem
+\newcommand{\numedgesPemd}{M_{\text{EMD}}}
+\newcommand{\flowPemd}{F_{\text{EMD}}}
+\newcommand{\costPemd}{C_{\text{EMD}}}
+\newcommand{\distPemd}{d_{\text{EMD}}}
+
+%% EMD CC: problem
+\newcommand{\numedgesPemdcc}{M_{\text{EMD-CC}}}
+\newcommand{\flowPemdcc}{F_{\text{EMD-CC}}}
+\newcommand{\costPemdcc}{C_{\text{EMD-CC}}}
+\newcommand{\distPemdcc}{d_{\text{EMD-CC}}}
+
+
+%% EMD CCC: problem
+\newcommand{\numedgesPemdccc}{M_{\text{EMD-CCC}}}
+\newcommand{\flowPemdccc}{F_{\text{EMD-CCC}}}
+\newcommand{\costPemdccc}{C_{\text{EMD-CCC}}}
+\newcommand{\distPemdccc}{d_{\text{EMD-CCC}}}
+
+%% EMD CCC: algo
+\newcommand{\numedgesAemdccc}{M_{\algoemdcccg}}
+\newcommand{\flowAemdccc}{F_{\algoemdcccg}}
+\newcommand{\costAemdccc}{C_{\algoemdcccg}}
+\newcommand{\distAemdccc}{d_{\algoemdcccg}}
+
+\newcommand{\ratiosymFlow}{\ensuremath{r_{sym}^{F}}}
+\newcommand{\ratiosymCost}{\ensuremath{r_{sym}^{C}}}
+
+
+% \newcommand{\ratioVCC}{V^{\text{c.c.}}}
+% \newcommand{\ratioECC}{E^{\text{c.c.}}}
+\newcommand{\ratioVCC}{r_V^{\text{c.c.}}}
+\newcommand{\ratioECC}{r_E^{\text{c.c.}}}
+
+% run time in seconds
+\newcommand{\runTimeS}{t_s}
+
+%\newcommand{\ratiocost}{r^{\text{sym.}}_{\text{Cost}}}
+%\newcommand{\ratioflow}{r^{\text{sym.}}_{\text{Flow}}}
+% % percentage of flow
+% \newcommand{\percFlow}{\%_{\text{flow}}}
+
+% % percentage of vertices for which the connectivity constraint is true
+% \newcommand{\percVCCTrue}{\%_{\text{edges}_{\text{V}}}}
+
+% % percentage of edges for which the connectivity constraint is true
+% \newcommand{\percECCTrue}{\%_{\text{edges}_{\text{E}}}}
+
+\newcommand{\relSize}{RS}

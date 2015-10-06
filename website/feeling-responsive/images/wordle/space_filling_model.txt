@@ -1,0 +1,1330 @@
+Goal: Designing Volume Based Coarse Grain Models
+
+In this application, we present various volume based geometric approximation schemes, so as to design (hierarchical) coarse grain (CG) representations of a molecular geometric model. While our focus is on the preservation of molecular volumes, the geometric models generated can further be decorated with bio-physical properties.
+Volumetric Approximations
+
+Consider a molecular geometric model $ S $ defined as a union of balls, e.g. the solvent accessible model of an atomic resolution system. Also assume thathas a geometric approximation scheme to approximate a collection of $ n $ particles (atoms or pseudo-atoms) by a set of $ k $ balls, with $ k<n $. In  Algorithms and Methods , we shall actually deal with  such schemes:
+
+    Inner approximation. An approximation by default since the union of the $ k $ balls defining the approximation is contained within the union of the $ n $ input particles.
+
+    Outer approximation. An approximation by excess since the union of the $ k $ balls defining the approximation contains the union of the $ n $ input particles.
+
+    Interpolated approximation. An approximation such that its volume matches that of the union of the input particles. The shape defined by the $ k $ balls is sandwiched between the inner and outer approximations, whence the name interpolated. Such an approximation is termed volume preserving.
+
+As we shall see, volume preserving approximations of atomic models can be obtained using a number of balls $ k $ equal to 2-5% of the number of atoms.
+From Atomic to Coarse Grain Models
+
+Our algorithms are of special interest to coarse grain a molecular geometric model $ S $ represented by its solvent accessible model. In this context, we actually provide several alternatives:
+
+    $ {\ballcovorEU} $ (U for Uniform). The coarse-graining is carried out on the volume defined by the solvent accessible model of the molecular geometric model $ S $. In doing so, large balls filling the middle of the shape are used – such balls typically cover several amino acids. This strategy is theof choice ifwishes to compute a geometric approximation of a model, regardless of the size of the balls used.
+
+    $ {\ballcovorEA} $ (A for amino-acids) The coarse-graining is carried out separately on each amino acid of the molecular geometric model $ S $. The returned CG model is the union of these local CG models.
+
+could envision a strategy whereball would be imposed for each $ \Calpha $ carbon. Doing so would allow defining a covalent structure on the coarse-grain model.
+
+
+    $ {\ballcovorEC} $ (C for Constrained) A class of models intermediate between $ {\ballcovorEU} $ and $ {\ballcovorEA} $. The coarse-graining is carried out independently on selected a.a., and on their complement. For example, to model cross-linking experiments,may impose pseudo-atoms to model the exposed LYS separately.
+
+Hierarchical Coarse Grain Models
+
+The aforementioned algorithm can be used iteratively to produce a hierarchy of models. For example, in the context of reconstruction by data integration [4],may build a hierarchy of coarse-to-fine models. In a first step,uses the program $ {\ballcovorEU} $ to compute an interpolated approximation of a molecule with N (=10000) atoms, using n (=1000) balls. Then,iteratively feeds the balls of the approximation obtained to $ {\ballcovorET} $ to obtain an ever simpler approximation of the same volume. For example, starting with N=10,000 atoms and selecting at each step 10% of the balls yields models of size 1000, 100 and 10.
+Using Ballcovor: Coarse Graining a Family of 3D Balls
+
+This  describes how to use the program $ {\ballcovorET} $.
+Pre-requisites: Volumetric Approximation Schemes
+
+To present the user's workflow, we specify more carefully the geometric approximation schemes introduced in [18] to approximate a collection of balls by a smaller set of balls (Fig. Geometric approximations").
+
+The following pieces of notation are used in the sequel: if $ \calX $ refers to a collection of balls, $ \domain{\calX} $ refers to the corresponding domain i.e. $ \domain{\calX} = \cup_{B_i\in \calX} B_i $.
+Inner approximation Given a 3D model $ \domainO $ consisting of the union of $ n $ balls $ \calO $, find a domain $ \domainS \subset \domainO $, defined by the union of $ k<n $ balls $ \calS $, such that the volume of $ \domainO \backslash \domainS $ is minimized.
+
+
+(Concentric) Outer approximation Given a 3D model $ \domainO $ consisting of the union of $ n $ balls $ \calO $, find a domain $ \domainS\supset \domainO $, defined by the union of $ k<n $ balls $ \calS $, derived from an inner approximation. The approximation is termed concentric if the balls used to define $ \domainS $ are concentric with those of an inner approximation.
+
+
+(Concentric) Interpolated approximation Given a 3D model $ \domainO $ consisting of the union of $ n $ balls $ \calO $, find a domain $ \domainS $ sandwiched between an inner approximation and the associated concentric outer approximation. The approximation is called volume preserving provided that $ V(\domainS) = V(\domainO) $. It is termed concentric if the balls used to define $ \domainS $ are concentric with those of an inner approximation.
+
+
+Geometric approximations: inner / outer / interpolated.
+
+Illustrations on a protein complex consisting of 9060 atoms (PDB id: 1fin)
+
+In this package, we provide a general (and optimal) solution to problem pb-inner-coverering. However, we only address the design of concentric outer and interpolated approximations. The reason for doing so is fold. First, defining an outer approximation by growing the balls of an inner approximation defines a so-called Toleranced Model (TOM), namely a one-parameter family of shapes obtained by linearly interpolating the radii of the balls between the inner and outer radii. Such models proved instrumental to model large protein assemblies plagued with uncertainties on the shapes and positions of the sub-units [14] , [26] , [27] . Second, as we shall see, growing tight inner approximations produces tight outer approximations.
+Input: Specifications and  Types
+
+The main input of $ {\ballcovorET} $ is a collection of balls. The  format used is a listing the balls. A basic calculation is launched as follows:
+
+> sbl-ballcovor-txt.exe -f data/spheres.txt --n-inner-balls 20 --outer --interpolated -d results -v -o -l
+
+The main options of the program $ {\ballcovorET} $ are:
+-f string:  listing the input family of 3D balls
+–n-inner-balls int: number of balls to select in the inner approximation
+–outer: run the outer approximation
+–interpolated: run the interpolated approximation
+
+
+Note that a default radius of $ 1.4 \AA $ is added to all atoms to define the Solvent Accessible Model of the input molecule.
+
+ Name 	
+
+Description
+
+3D Spheres 	
+
+A list of 3D spheres (a line contains the coordinates and the radius ofsphere)
+
+Input  for the run described in  Input: Specifications and  Types .
+Output: Families of 3D balls of the Approximations
+
+ Name 	
+
+Description
+
+Log  	
+
+Log  containing high level information on the run of $ {\ballcovorET} $
+
+Inner approximation 	
+
+Text  listing the balls in the inner approximation
+
+Outer approximation 	
+
+Text  listing the balls in the outer approximation
+
+Interpolated approximation 	
+
+Text  listing the balls in the interpolated approximation
+
+Approximations VMD  	
+
+VMD visualization state  of inner, outer and interpolated covers
+
+Output  for the run described in  sec-ballcovor-using-balls-input .
+Using Ballcovor: Coarse Graining Molecules
+
+This  describes how to use the programs $ {\ballcovorEU} $ and $ {\ballcovorEC} $ in different contexts. The pre-requisites being identical to those of $ {\ballcovorET} $, the reader is referred to  Pre-requisites: Volumetric Approximation Schemes .
+Input: Specifications and  Types
+
+The main input of $ {\ballcovorEU} $ is a molecular model loaded from a PDB . A basic calculation is launched as follows:
+
+> sbl-ballcovor-pdb-U.exe -f data/1vfb.pdb --n-inner-balls 20 --outer --interpolated -d results -v -o -l
+
+The main options of the program $ {\ballcovorEU} $ are:
+-f string: PDB  of the molecule to coarse grain
+–n-inner-balls int: number of balls to select in the inner approximation
+–outer: run the outer approximation
+–interpolated: run the interpolated approximation
+
+
+ Name 	
+
+Description
+
+1vfb PDB  	
+
+PDB  of an Immunoglobuline-Antibody complex
+
+Input  for the run described in  Input: Specifications and  Types .
+Output: Families of 3D balls of the Approximations
+
+ Name 	
+
+Description
+
+Log  	
+
+Log  containing high level information on the run of $ {\ballcovorEU} $
+
+Inner approximation 	
+
+Text  listing the balls in the inner approximation
+
+Outer approximation 	
+
+Text  listing the balls in the outer approximation
+
+Interpolated approximation 	
+
+Text  listing the balls in the interpolated approximation
+
+Approximations VMD  	
+
+VMD visualization state  of inner, outer and interpolated covers
+
+Output  for the run described in  Input: Specifications and  Types .
+Example Application: Modeling Cross-linking Experiments
+
+We provideexample application of the algorithm $ {\ballcovorEC} $. Given a macro-molecular model, cross-link experiments report pairs of LYS which get cross-linked. In order for  LYS to cross-link,  conditions are necessary: these LYS must be exposed, and their distance must be compatible with the size of the cross-linker.
+
+We can therefore use algorithm $ {\ballcovorEC} $ to design CG models of a molecular model, so as to CG separately the exposed LYS and the atoms of all remaining a.a.
+Algorithms and Methods
+
+In this , we sketch the algorithms used to compute the  geometric approximations.
+Inner Approximation
+
+The main ingredients of the inner approximation are as follows [18] :
+
+    the input consists of a collection of balls $ \calO $ defining a region $ \domainO $,
+
+    from domain $ \domainO $,computes a finite set of balls $ \calC $ associated with the medial axis transform of the domain $ \domainO $ – see package Union_of_balls_medial_axis_3, and defining a covering of $ \domainO $, that is,has $ \domainO = \domainC $. It is important to note that in general, the set $ \calC $ is different from the set of input balls $ \calO $.
+
+    The algorithm consists of iteratively selecting from $ \calC $ the ball providing the best volume increment — a selection done using a priority queue – see package Greedy_selection. Upon selecting a ball say $ B_i $, we recompute the volume increments of the remaining candidate balls intersecting $ B_i $.
+
+Computing the volume of a union of balls is a difficult problem, from a combinatorial, but also numerical standpoint—inverse trigonometric functions are involved. We use our algorithm [17] which returns an interval certified to contain the exact volume – see package Union_of_balls_surface_volume_3.
+
+
+That is the specification of the algorithm requires a collection of balls $ \calO $ defining a region $ \domainO $, a selection size $ k $ or a target ratio $ \tau $ between the volume of $ \domainS $ and that of $ \domainO $ — that isexpects $ \volume{\domainS} / \volume{\domainO} \geq \tau $. The output consists of an ordered set of balls $ \calS \subset \calC $, together with the increment in volume associated to each ball.
+
+Lazy ball selection.comment is in order about the incremental selection of the ball yielding the best increment, called the dominating ball in the sequel. We perform this operation using the following lazy strategy.
+
+As a pre-processing step, we compute the inter graph of the candidate balls, namely the graph withvertex per ball $ B_i\in \calC $, andedge for every pair of intersecting balls. Incidences in this graph are used to identify the balls whose volume increment needs to be recomputed.
+
+More precisely:
+
+    Step 0. Upon selecting a ball $ B_i $, the remaining candidate balls intersecting $ B_i $ are tagged as obsolete.
+
+    Step 1. We then pop the top ball from the priority queue and recompute its volume if it is obsolete.
+
+    Step 2. If this ball still yields the best increment, it gets selected. Else, the ball is re-inserted into the priority queue, and we move back to step (1).
+
+Outer Approximation
+
+Denote $ \domainOB $ the bounary of the domain $ \domainO $. To solve the outer approximation problem, we enlarge the balls from the set $ \calS $, so as to cover the portion of $ \domainOB $ sticking out from $ \domainS $.
+
+To see how, recall that the Apollonius diagram of a collection of balls $ {B_i(c_i, r_i)} $ is the Voronoi diagram defined for the following generalized distance [10] :
+
+$ \delta_i(p) = \mid\mid~{p-c_i}~\mid\mid - r_i $
+
+.
+
+Note that the Apollonius distance is merely the Euclidean distance to the sphere $ S_i $ bounding $ B_i $. For each ball $ B_i $ of the selection $ \calS $, consider the restriction of the boundary of the input domain not covered yet by the domain $ \domainS $, to its Voronoi cell $ \vorCellApo{B_i} $ in the Apollonius diagram.
+
+If this restriction is non empty, we define the expansion radius $ r_i^+ $ of $ S_i $ by the maximum distance of a point of that region to $ S_i $, that is:
+
+$ r_i^+ = \max_{p\in \partial\domainO\cap \vorCellApo{B_i} { and } p\not\in\domainS} \delta_i(p) $
+
+If this restriction is empty, the expansion radius is set to the original radius, that is $ r_i^+ = r_i $. Expanding each ball of the selection $ \calS $ by its expansion radius yields an outer cover of the input domain.
+
+The class T_Space_filling_model_coarse_graining_outer_cover implements this computation without computing the partition of the boundary of the input object induced by the Apollonius Voronoi diagram.
+Interpolated Approximation
+
+Consider an inner approximation together with the associated concentric outer approximation, and denote $ r_i $ and $ r_i^+ $ the inner and outer radii of the i-th ball.
+
+Given a parameter $ t\in [0, 1] $, we define the interpolated radius of the $ i $th ball as
+
+$ r_i(t) = (1-t)r_i + tr_i^+ $
+
+An interpolated approximation is the union of these interpolated balls; it is called volume preserving if its volume matches that of the input shape.
+
+Increasing the value of $ t $ in Eq. eq-interpolated-radius yields nested balls, whence nested interpolated approximations. Therefore, finding the volume preserving interpolated approximation requires a binary search on $ t\in[0,1] $. Practically, the binary search is stopped when the discrepancy between the volumes is less than $ \eps_V=10^{-5} $.
+
+The class T_Space_filling_model_coarse_graining_interpolated_cover implements this algorithm.
+
+
+Programmer's Workflow
+
+The applications of Space_filling_model_coarse_graining described above are based upon generic C++ classes, so that additional versions can easily be developed.
+
+In order to derive such versions, there are  important ingredients, that are the workflow class, and its traits class.
+The Traits Class
+
+T_Space_filling_model_coarse_graining_traits:
+
+This class definesthe main types used in the modules of the workflow. It is templated bythe classes of the concepts required by these modules. This designmake it possible to use the same workflow within different(biophysical) contexts to make new programs. To use the workflow T_Space_filling_model_coarse_graining_workflow ,one needs to define:
+
+    what is a particle, and how to represent it,
+
+    how to load particles from an input ,
+
+    how to annotate the particles,
+
+    how to build a particle if non-trivial steps are required (e.g., building pseudo-atoms from residues in a protein).
+
+Template Parameters
+    ParticleTraits	Model of the concept ParticleTraits.
+    MolecularGeometryLoader	Follow the concept MolecularGeometryLoader and can be either SBL::Models::T_PDB__loader when the input is a PDB , or SBL::Models::T_Spheres_3__loader when the input is a  listing spheres.
+    ParticleAnnotator	Follow the concept ParticleAnnotator.
+    ParticlesBuilder	Functor building the input particles, as defined in the concept ParticleTraits.
+
+Goal: Dissecting Macro-molecular Interface
+
+In the sequel, we consider a molecular structure which can be decomposed into molecular systems, called systems for short. In the simplest case, each system corresponds topartner in a complex. In a more general setting, as we shall see, a system provides a hierarchical decomposition of a partner. Note that the notion of system is oblivious to the precise geometric representation: in short, a system is defined by a collection of balls, which may be atoms or pseudo-atoms. For the sake of generality, these balls are called particles. At this stage, we just notice that when the particles represent atoms, the geometric model used is the solvent accessible model.
+
+In this context, Space_filling_model_interface is a package of applications computing a parameter free representation of macro-molecular interface between systems, based on the $ \alpha $-complex of the particles. The benefits of such a model, over classical ones such as the distance footprint (the sets of particles within a prescribed distance threshold), or the particles losing solvent accessibility have been discussed in detail in the literature (see [16] , [20] ) and can be summarized as follows:
+
+    The interface model is parameter free;
+
+    It detects pairs of interface particles, either from the partners forming a complex, or from mediators (e.g. water molecules squeezed in-between the partners);
+
+    It defines a cell complex (a union of surfaces) separating the partners, and amenable to a precise description in terms of patches (connected components), surface area, curvature, particle composition;
+
+    It qualifies interface particles and Voronoi tiles as a function of their depth at the interface, thus generalizing the classical core-rim models.
+
+These features are bound to  geometric constructions, namely the Voronoi diagram of the particles, and the associated $ \alpha $-complex. In particular, the rich mathematical structure of these constructions allows deriving all the aforementioned parameters without any third party algorithm or construction. These parameters proved instrumental to unveil novel insights on the location of conserved residues at interface, on the polarity of interface residues, or on interfacial water dynamics that were obtained in [11] , [15] , [16] .
+
+Space_filling_model_interface is based on generic c++ code, so that new applications are easily obtained for specific biophysical models, e.g. for specific atomic or coarse-grain models. By default, the following atomic resolution applications of Space_filling_model_interface are provided:
+
+    $ {\intervorEABW} $ , to model atomic resolution binary complexes which may involve interfacial water molecules.
+
+    $ {\intervorEIGAGW} $ , to model atomic resolution immunoglobulin - antigen complexes (IG-Ag), the IG being decomposed hierarchically into its heavy and light chains.
+
+Applications of Space_filling_model_interface for coarse-grain models withor  pseudo-atoms per residue is also provided.
+Using Intervor: Dissecting the Interface of a Binary Complex
+
+In this , we introduce the basic application of Space_filling_model_interface using the program $ {\intervorEABW} $, which is used to model the interaction between  partners $ A $ and $ B $, mediated by interfacial water molecules $ W $. The input is assumed to be a high resolution crystal structure of the complex, so that the particles represent atoms, using their atomic group radii.
+
+We represent this atomic structure by its solvent accessible model, that is, the radius of each particle is enlarged by the radius of a water probe, typically $ r_w=1.4\AA $.
+
+These constructions are illustrated for the case of an IG (partner $ A $) - Ag (partner $ B $) complex whose interaction is mediated by water molecules ( $ W $).
+Pre-requisites
+Molecular System's Labels
+
+To specify a binary complex, we need to identify the partners and qualify their geometry: these  aspects correspond to the specification of molecular systems and of a molecular geometry.
+
+The molecular systems' decomposition refers to the assignment of labels to the particles. Each molecular system actually has a label falling onof the  following categories:
+
+    The partners' labels: they correspond to the particles of the molecules whose interaction is under scrutiny. For a binary complex, there are  labels, which we call $ A $ and $ B $ by default.
+
+    The mediators' labels: they correspond to particles sandwiched in-between the partners. The most common mediator is the water molecule, generally called mediator $ W $. Since, as noticed above, we work with group radii to account for the absence of hydrogen atoms, a water molecule reduces to its oxygen atom.
+
+    The extras' labels: they correspond to the remaining particles (e.g. ions, metabolites). If any, all extra particles may be labeled $ X $.
+
+Geometric Model
+
+The molecular geometry refers to the geometric representation of the complex studied. In this case, since we take as input a high resolution crystal structure, we use a solvent accessible model. This model is used to build  geometric structures:
+
+    the regular triangulation of the particles, from which the dual Voronoi diagram can be obtained;
+
+    the $ \alpha $-complex associated to this regular triangulation, for $ \alpha = 0 $.
+
+For a thorough description of these construtions and of the software used, the reader is referred to the manuals of the CGAL library , and in particular to the Regular_triangulation_3 and Alpha_shape_3 packages.
+Voronoi Interface
+
+In this , we sketch the interface model, which is precisely exposed in [20] , and which is illustrated on Fig. Voronoi interface.
+
+Assume that the particles from the molecular complex studied have been assigned labels. In the sequel, we focus on edges of the $ 0 $-complex such that the  particles found at the endpoints of each such edge have different labels.
+An interface mediator particle is a particle whose label is of the mediator type, and which is sandwiched in-between the partners, in the following sense: this particle makes at leastedge with each partner in the $ 0 $-complex.
+
+
+The typical case is that of water molecules: while water molecules sandwiched in-between the partners at the interface are of interest to study the interaction, those only bound topartner are not — see Fig. Voronoi interface (b). Thus, in the sequel, mediator only refers to oxygen atom of a sandwiched water molecule, as just defined.
+An interface edge is an edge of the $ 0 $-complex such that the labels of its  particles are different, and are either both partner labels, or partner label and mediator label.
+
+
+An interface Voronoi facet is the dual in the Voronoi diagram of an interface edge of  particles.
+
+
+The Voronoi interface associated to  labels is the set of Voronoi facets dual of the interface edges. Our focus is actually on  types of interface:
+
+    the bicolor interface(s), corresponding to Voronoi interface between the partners. On our example, there issuch interface, the $ AB $ interface.
+
+    the mediated interface, corresponding to Voronoi interface between any partner and the mediator. On our example, there are  such interface, namely $ AW $ and $ BW $. Gluing mediated interface $ AW $ and $ BW $ results on the mediated interface $ AW-BW $.
+
+    the tricolor interface, corresponding to the merge of bicolor and mediated interface of the partners and mediator. On our example, there issuch interface, namely $ ABW=AB\cup (AW-BW) $.
+
+These notions are illustrated on Fig. Voronoi interface. Note in particular that on the toy system of Fig. Voronoi interface (a), there is onlymediator particle (in grey) at the interface, namely $ w_1 $. Note also that on the real IG-Ag complex of Fig. Voronoi interface (b c d), the interface $ AB $ has  connected components, which get sealed by the interface involving the water molecules.
+
+
+Voronoi Interface
+
+(a) 2D illustration (b c d) Illustration for an IG-Ag complex, whose interaction is mediated by water molecules.
+
+(a) The Voronoi diagram of four balls (one red particle,blue particle,  gray water molecules is shown in solid lines). Each ball has been clipped to its Voronoi region, defining its Voronoi restriction . The $ \alpha $-complex, for $ \alpha=0 $, identifies pairs of restrictions which intersect, here  pairs: $ (a_1,b_1) $ defines the $ AB $ interface between the  partners, $ (a_1,w_1) $ and $ (b_1,w_1) $ respectively define the $ AW $ and $ BW $ interface. (b) Side view of the IG-Ag complex, PDB code 1vfb, with the interface particles identified. Note the water molecules (gray) squeezed in-between the  partners. (c) The bicolor interface $ AB $ featuresVoronoi facet for each pair of particles labelled $ A $ and $ B $ found in the $ 0 $-complex. Each such Vononoi facet corresponds to a direct interaction between the partners. Note also the interfacial water molecules punching holes at this interface. (d) The tricolor interface, defined as the union of the $ AB $ and $ AW-BW $ interface. The Voronoi facets have been color coded as a function of their distance to the boundary of the Voronoi interface.
+Input: Specifications and  Types
+
+The IG found in  1vfb.pdb consists of  chains tagged as A and B in the PDB , while the antigen (lysozyme) is chain C. The main workflow of the $ {\intervorEABW} $ program is shown on Fig. Workflow. Note that a default radius of $ 1.4 \AA $ is added to all atoms to define the Solvent Accessible Model of the input molecule. Thus, the calculation is launched as follows:
+
+> sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-viewer vmd
+
+The main options of the program $ {\intervorEABW} $ are:
+-f string: PDB  of the input molecule
+-P string: specifiation of the chains ofpartner (use it twice for both partners)
+–interface-viewer string(=none): create a  for visualizing the interface with vmd or pymol
+
+
+ Name 	
+
+Description
+
+1vfb pdb  	
+
+Immunoglobulin-antigen complex
+
+Input  for the run described in  Input: Specifications and  Types .
+Output: Interface Particles and Voronoi Interface
+
+ Name 	
+
+Description
+
+Log  	
+
+Log  containing high level information on the run of $ {\intervorEABW} $
+
+AB structure classifier xml  	
+
+XML archive listing particles per partner and contacts between partners
+
+AB Voronoi Interface xml  	
+
+XML archive containing the serialized Voronoi interface between A and B
+
+AB Voronoi Interface VMD  	
+
+Visualization state  of the Voronoi interface between A and B for the VMD software
+
+Output  for the runs described in  Input: Specifications and  Types.
+
+For visualizing the Voronoi Interface, we recommend you to install VMD (see the VMD web site): first load the input PDB , then load the output visualization state . The loading of visualization state  may be long, but is a lot faster using the fastload VMD script delivered with the library (in the scripts/vmd directory).
+Analysis: Interface Statistics with PALSE
+
+Bicolor and mediated interface come with a number of built-in geometric and topological statistics, which are provided per connected components — see [20] for details:
+
+    Topology: number of patches (i.e connected components or c.c.), holes in the patches;
+
+    Geometry: number of interface edges, surface area and curvature of the Voronoi facets, buried surface area of the interface atoms, length of the perimeter of the Voronoi interface.
+
+    Biochemistry: number of particles per patch, tagging of these particles as a function of their types and properties–the PDB atom names and user defined annotations as explained in ParticleAnnotator.
+
+Tricolor interface also have specific built-in statistics:
+
+    Topology: variation of the number of patches upon merging the bicolor and mediated interface, as the latter typically bridge gaps between connected components of bicolor interface.
+
+    Shelling order: an interface can be shelled into concentric shells, so as to define a depth of the particles at the interface, thus going beyond the traditional dis of interface particles into a core and a rim.
+
+Assuming that we run intervor over a number of binary complexes,would want to know statistics about the number of interface particles, or the interface surface area across the complexes. The following python script uses PALSE over the generated xml  to get these statistics:
+
+from PALSE import *
+
+data_base = PALSE_xml_DB()
+data_base.load_from_directory(".")
+number_of_atoms_at_AB = data_base.get_leftmost_data_values_from_database("AB_interface_output/AB_interface_statistics/number_of_particles", int)
+PALSE_statistic_handle.Rhist2d(number_of_atoms_at_AB, "hist-interface-atoms-AB.eps")
+
+surface_areas_at_AB_with_A = data_base.get_leftmost_data_values_from_database("AB_interface_output/total_area_with_A", float)
+surface_areas_at_AB_with_B = data_base.get_leftmost_data_values_from_database("AB_interface_output/total_area_with_B", float)
+
+surface_areas_at_AB = []
+for i in range(len(surface_areas_at_AB_with_A)):
+    surface_areas_at_AB.append(surface_areas_at_AB_with_A[i] + surface_areas_at_AB_with_B[i])
+PALSE_statistic_handle.Rhist2d(surface_areas_at_AB, "hist-interface-areas-AB.eps")
+
+Using Intervor: Dissecting the Interface of a Complex whose Partners have a Hierarchical Structure
+
+This  presents the program $ {\intervorEIGAGW} $.
+Motivation
+
+The case of binary interactions mediated by water molecules easily generalizes to the case where each of the partners has a hierarchical structure i.e. can be partitioned into sub-systems.
+
+Consider e.g. an immunoglobulin whose isotype is IgD or IgE or IgG (the IG involvesmonomer of  heavy and  light chains, see e.g. the Wikipedia Antibody or the ImMunoGeneTics information system (IMGT) pages), and assume this IG makes up an IG-Ag complex. Such an IG may be considered in  guises:
+
+    as a whole (which was the case in  Using Intervor: Dissecting the Interface of a Binary Complex);
+
+    it may be decomposed into its heavy and light chains;
+
+    or it may be decomposed even further by partitioning each variable domain into  Complementary Determining Regions (CDR) and four framework regions.
+
+Thus, if this IG is involved in an IG-Ag complex, this interaction may be studied at  different levels. As a pre-requisite to do so, we introduce hierarchical decompositions of molecular systems.
+Pre-requisites
+Molecular System's Labels Forest
+
+To study interface, the complex under scrutiny admits a hierarchical decomposition into molecular systems, each of them being identified by a label. That is, we assume that the trees encoding these labels correspond to the partners, the mediators, and the extras. Recall that the molecular system associated with a label $ l $ is denoted system( $ l $).
+
+Note that each category of labels (the partners, the mediators and the extras) yields a forest of labels whose leaves are called primitive labels. The forest is possibly reduced to a tree, itself possibly reduced to a singleton.
+
+In the following, we call $ p $ the number of primitive partners and $ m $ the number of primitive mediators, and we let $ X $ stand for the extra particles. By default, these extra particles are identified but not included in the geometric model of the complex. Note also that in this example, there is a single mediator, namely water.
+Primitive and Hierarchical Interface
+
+The Voronoi interface involving only primitive labels are called primitive interface , while all other Voronoi interface are called hierarchical interface . As illustrated on Fig. Hierarchical interface, the  goals are:
+
+    To provide information on the $ \binom{p}{2} $ primitive bicolor interface. Note that for a pair of partners' labels having a common ancestor $ l $, the corresponding information corresponds to contacts within the system( $ l $).
+
+    To provide multi-scale information, exploiting the hierarchical structure of each hierarchical label.
+
+Assuming that the partners' forest and the mediators' forest are given, we first compute all the primitive interface in  steps, illustrated on Fig. Hierarchical interface for the case of an IG-Ag complex:
+
+    First, each particle is assigned its primitive label.
+
+    Second, a primitive bicolor interface is computed for each couple out of the $ \binom{p}{2} $ pairs involving  primitive partners, and a primitive mediated interface is computed for each triple out of the $ m\binom{p}{2} $ triples involving  primitive partners andprimitive mediator.
+
+    Third, $ m\binom{p}{2} $ primitive tricolor interface are created, by merging the appropriate primitive bicolor and mediated interface.
+    The  kind of primitive interface (bicolor, mediated, tricolor) can also be defined for the hierarchical labels, exploiting the hierarchy induced by the partners' forest and the mediators' forest. We illustrate this process for our IG-Ag complex.
+
+The previous mechanism is illustrated on the IG-Ag complex, which involves  primitive partner labels, namely $ H, L, Ag $. These labels result in  primitive bicolor and  primitive mediated interface, as represented on the matrices of Fig. Hierarchical interface.
+
+
+Note that the interface provide information on intra-molecular contacts thanks to the interface $ LH $. Note also that the hierarchical interface involving $ IG $ and $ Ag $ are decomposed as follows:
+Hierarchical bicolor interface: $ IGAg = (L \cup H)Ag = LAg \cup HAg $
+Hierarchical mediated interface: $ IGW-AgW =(L \cup H)W-AgW = (LW-AgW) \cup (HW-AgW) $
+Hierarchical tricolor interface: $ IGAgW = IGAg\cup (IGW-AgW) $"
+
+Hierarchical interface
+
+Decomposition of the IG-Ag complex into molecular systems and hierarchical interface (Top Left) Schematic representation of an IG-Ag complex with the different labels of the molecular systems involved. (Top Right) Corresponding partners' and mediators' forests. Note that the partners' forest has  trees. (Bottom) Representation of all possible primitive interface (bicolor and mediated on the matrix, tricolor under the matrix).
+
+Input: Specifications and  Types
+
+We use again the 1vfb immunoglobulin, but now, in addition to the previous results, we want to investigate the interface between the heavy and light chains of 1vfb. The syntax is almost identical to thewe saw before, except that the heavy and light chains have to be specified separately, namely: -igL A -igH B -ag C).
+
+> sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -d results -v -o -l --interface-viewer vmd
+
+The main options of the program $ {\intervorEIGAGW} $ are:
+-f string: PDB  of the input molecule
+–igL string: specifiation of the light chains of the immunoglobulin
+–igH string: specifiation of the heavy chains of the immunoglobulin
+–ag string: specifiation of the chains of the antigen
+–interface-viewer string(=none): create a  for visualizing the interface with vmd or pymol
+
+
+ Name 	
+
+Description
+
+1vfb pdb  	
+
+Immunoglobulin-antigen complex
+
+Input  for the run described in  Input: Specifications and  Types .
+Output: Primitive and Hierarchical Interface
+
+ Name 	
+
+Description
+
+Log  	
+
+Log  containing high level information on the run of $ {\intervorEIGAGW} $
+
+IGAgW structure classifier xml  	
+
+XML archive listing particles per partner and contacts between partners
+
+AgIG Voronoi Interface xml  	
+
+XML archive containing the serialized Voronoi interface between Ag and IG
+
+AgIG Voronoi Interface VMD  	
+
+Visualization state  of the Voronoi interface between Ag and IG for the VMD software
+
+AgH Voronoi Interface xml  	
+
+XML archive containing the serialized Voronoi interface between the heavy chain of IG and Ag
+
+AgH Voronoi Interface VMD  	
+
+Visualization state  of the Voronoi interface between the heavy chain of IG and Ag for the VMD software
+
+AgL Voronoi Interface xml  	
+
+XML archive containing the serialized Voronoi interface between the light chain of IG and Ag
+
+AgL Voronoi Interface VMD  	
+
+Visualization state  of the Voronoi interface between the light chain of IG and Ag for the VMD software
+
+LH Voronoi Interface xml  	
+
+XML archive containing the serialized Voronoi interface between the light and heavy chains of IG
+
+LH Voronoi Interface VMD  	
+
+Visualization state  of the Voronoi interface between the light and heavy chains of IG for the VMD software
+
+Output  for the runs described in  Input: Specifications and  Types.
+
+The generated log is identical to that generated by $ {\intervorEABW} $ , except that there are statistics for each non-empty (bicolor, mediated or tricolor) interface. Furthermore, for each couple of partners with a non-empty bicolor interface,triple of  (XML, VMD and PDB) is generated.
+Algorithms and Methods
+
+The algorithm used in the applications of Space_filling_model_interface are standard ones, which we only briefly sketch in the sequel — see [20] for a detailed treatment.
+Contacts
+
+The classification of contacts between particles relies on the $ \alpha $-complex of the particles for $ \alpha $=0. More precisely, the only information required is the status (singular, regular, interior) of an edge of the regular triangulation of the particles in the $ 0 $-complex. See the Alpha_shape_3 package from CGAL for further details.
+Interface
+
+From a topological standpoint, the bicolor and mediated interface are so-called manifold interface [35] . In a nutshell, this means that a triangle from the regular triangulation contributes at most  edges to this interface. By the Voronoi - Delaunay duality, this also means that the topological neighborhood of a point located in the relative interior of a Voronoi edge bounding an interface Voronoi facet is either a topological disk or half a topological disk. Note that a tricolor interface may not be a manifold interface.
+
+From an algorithmic standpoint, the computation of primitive interface relies on  algorithms:
+
+    The basic construction is that of a manifold interface. To enumerate the connected components of a manifold interface, we perform a breadth first exploration of the Voronoi facets of that interface. Using the duality between a Voronoi diagram and the associated Delaunay (regular) triangulation, this only requires collecting the interface Delaunay edges contributed by a triangle from the $ \alpha $-complex.
+
+In particular, bicolor and mediated interface are manifold interface. See [35] for the details.
+
+    To build tricolor interface from bicolor ones, bicolor interface are build first, and are then merged using the Union-Find algorithm.
+
+    The treatment of hierarchical interface is also straightforward. For example, a hierarchical bicolor interface remains manifold: the primitive manifold interface of $ AB $ obtained by considering $ A $ as a primitive partner is exactly the same than the hierarchical manifold interface of $ AB $. This is also true for the hierarchical mediated interface.
+
+Curvatures
+
+The curvature of each connected component of all Voronoi interface (hierarchical or primitive, bicolor, mediated or tricolor) is computed twice,calculation for each partner. First, all the Voronoi edges in the interior of the connected component involving the selected partner are gathered. We orientate the Delaunay edges dual of the Voronoi faces incident to the Voronoi edges such that the particles in the selected partner are the sources of these Delaunay edges. Then, we compute the curvature associated to a Voronoi edge using:
+
+    the orientated angle between the  Delaunay edges,
+
+    the length of the Voronoi edge (finite since it is in the interior of the interface).
+
+The sum of the curvatures of all the interior Voronoi edges of a connected component defines its curvature, and the sum of the curvature of all connected components of an interface defines the curvature of the interface. Note that an unsigned version of the curvature is also computed (when summing the curvatures of interior Voronoi edges, the absolute value of the curvature is considered).
+Programmer's Workflow
+
+The applications of Space_filling_model_interface described above are based upon generic C++ classes, so that additional versions can easily be developed for protein or nucleic acids, both at atomic or coarse-grain resolution.
+
+In order to derive such versions, there are  important ingredients, that are the workflow class, and its traits class.
+The Traits Class
+
+T_Space_filling_model_interface_traits:
+
+This class definesthe main types used in the modules of the workflow. It is templated bythe classes of the concepts required by these modules. This designmake it possible to use the same workflow within different(biophysical) contexts to make new programs. To use the workflow T_Space_filling_model_interface_workflow ,one needs to define:
+
+    what is a particle (atoms or pseudo-atoms),
+
+    what are the partners (e.g a binary complex, an IG/Ag complex, etc.),
+
+    what are the mediators (e.g water molecules),
+
+    how to annotate the particles,
+
+    how to build a particle if non-trivial steps are required (e.g., building pseudo-atoms from residues in a protein).
+
+Template Parameters
+    ParticleTraitsBase	Traits class defining the type of particles (atoms or pseudo-atoms) following the concept ParticleTraits. It is a base for the class SBL::Models::T_Particle_with_system_label_traits that adds a system's label to each particle.
+    PartnerLabelsTraits	Traits class defining the type of system's labels for the partners following the concept MolecularSystemLabelsTraits.
+    MediatorLabelsTraits	Traits class defining the type of system's labels for the mediators following the concept MolecularSystemLabelsTraits.
+    ParticleAnnotator	Follow the concept ParticleAnnotator.
+    ParticlesBuilder	Functor building the input particles, as
+    defined in the concept ParticleTraits.
+
+
+Goals: Finding Interface in Macro-Molecular complexes
+
+Given a structure consisting of several molecules (polypeptide chains, nucleic acids, metabolites, etc), an important task consists of identifying the contacts between pairs of molecules, or between domains of these molecules. Typical examples are:
+
+    Given the asymmetric unit of a crystal structure, report the pairwise interface observed.
+
+    Given a protein complex, be it a homomer or a multimer, report the contact between the domains of the proteins involved.
+
+The applications $ {\bifEC} $ and $ {\bifED} $, for Binary Interface Finder, automate this task. The information returned is fold, namely:
+
+    The number of particles involved at each interface.
+
+    The number of connected components of each interface.
+
+These pieces of information provide a first indication on the various contacts between the molecules in presence, e.g. to select interface to further investigate using the applications of Space_filling_model_interface.
+Using BIF: Finding Binary Interface Between Chains of a Molecule
+
+This  presents the program $ {\bifEC} $.
+Pre-requisites
+
+Contacts. Consider a model in a PDB , consisting of chains made of particles. We assume (details below), that each particle has been assigned a primitive label, as defined in the concept MolecularSystemLabelsTraits. For the program $ {\bifEC} $, there isprimitive label per chain, without any hierarchy.
+
+Consider the $ \alpha $-complex of the solvent accessible representation of the particles of the model–see package Alpha_complex_of_molecular_model.
+
+Our focus is on contacts, which are of  types, bicolor and mediated. In the sequel, we briefly recall the definitions of these concepts, and refer the reader to the package Space_filling_model_interface for more details.
+
+An edge in the alpha complex defines a bicolor contact provided that its endpoints carry  different primitive labels. To define a mediated contact, consider a mediator particle sandwiched between  particles with different primitive labels (i.e, there is an edge from both partners' particles to the mediator's particle). Such a particle induces  mediated contacts,with each particle carrying a primitive label – see Fig. fig-bif-mediated-contact.
+
+Interface. The contacts between partners are edges of the $ \alpha $-complex: these edges have a dual face termed Voronoi tile in the associated Voronoi diagram called. The set of all Voronoi tiles involving only bicolor (resp. mediated) contacts is called the bicolor (resp. mediated) interface . The union of bicolor and mediated interface of  given partners defines the tricolor interface , plainly called interface if there is no ambiguity.
+
+The program $ {\bifEC} $ collects all bicolor and mediated contacts in a molecular structure, and groups them by interface. For each interface,  parameters are reported: first, the number of particles involved, and second, the number of connected components.
+
+Voronoi interface: bicolor and mediated.
+
+This fictitious molecular structure involves  partners A (red) and B (blue) and  water molecules (gray). A and B makebicolor contact; the water molecule $ w_1 $ makes  mediated contacts.
+
+Input: Specifications and  Types
+
+Running $ {\bifEC} $ requires onlyinput , that is the input PDB . Note that $ {\bifEC} $ works with water molecules that are loaded by default: removing them is done using the options –no-water . The following command runs $ {\bifEC} $ over the immunoglobulin-antigen complex 1vfb :
+
+sbl-bif-chains-atomic.exe -f data/1vfb.pdb -v -o -l -d results
+
+The main option of the program $ {\bifEC} $ is:
+-f string: PDB  of the input molecule
+
+
+Note that a default radius of $ 1.4 \AA $ is added to all atoms to define the Solvent Accessible Model of the input molecule.
+
+ Name 	
+
+Description
+
+1vfb pdb  	
+
+Immunoglobulin-antigen complex
+
+Input  for the run described in  Input: Specifications and  Types .
+Output: Binary Interface Graph
+
+ Name 	
+
+Description
+
+Log  	
+
+Log  containing high level information on the run of $ {\bifEC} $
+
+Interface Graph xml  	
+
+XML archive containing the serialized binary interface graph
+
+Interface Graph dot  	
+
+dot  for visualizing the binary interface graph using Graphviz
+
+Output  for the runs described in  Input: Specifications and  Types .
+
+For visualizing the Interface Graph, we recommend you to install Graphviz (see the Graphviz web site), and using the circo software for drawing the graph from a .dot . Note that there are other software from the Graphviz library for drawing the graphs with different embedding.
+
+Binary Interface Graph of the signalosome (4D10-COP9).
+
+(left) The complex contains 16 chains (right) the binary interface graph where interface with less than 15 atoms were removed.
+
+Using BIF: Finding Binary Interface Between Domains of a Molecule
+
+This  presents the program $ {\bifED} $.
+Pre-requisites
+
+For the program $ {\bifED} $, the labels are defined from the class SBL::Models::Domain_label_traits, which allows a user to specify his own labels. These labels typically define domains within a protein.
+
+Using the specification ,can define a template dissecting a chain into domains–or other segments, resulting inprimitive label for each segment. This template can be used for several chains, resulting in a hierarchy of labels for each chain.
+
+An example of such template  is found in Table table-bif-domains-input-. See also the class SBL::Models::Domain_label_traits of the concept MolecularSystemLabelsTraits for the detailed specification of such labels.
+Ifdefines an incomplete template that is attributed to a chain, i.e there are atoms of this chain that are not included in any domain defined by the template, the atoms are attributed to the chain. This may lead to uncontrolled behaviors: an extra virtual domain representing all the remaining atoms of a chain should always be defined.
+
+
+Input: Specifications and  Types
+
+Running $ {\bifED} $ requires  input : the input PDB , and the labels specification . The following command runs $ {\bifED} $ over the homotrimer secret-C_elegans-EFF-1, dividing its  chains onto their domains:
+
+sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels data/secret-C_elegans-EFF-1-partners.txt -v -o -l -d results
+
+The main options of the program $ {\bifED} $ are:
+-f string: PDB  of the input molecule
+–domain-labels string:  specifying the domains of the input molecule
+
+
+ Name 	
+
+Description
+
+secret-C_elegans-EFF-1 pdb  	
+
+Homotrimer
+
+secret-C_elegans-EFF-1 labels  	
+
+Specification  defining the domains of molecules in secret-C_elegans-EFF-1.pdb
+
+Input  for the run described in  Input: Specifications and  Types .
+Output: Binary Interface Graph
+
+ Name 	
+
+Description
+
+Log  	
+
+Log  containing high level information on the run of $ {\bifED} $
+
+Interface Graph xml  	
+
+XML archive containing the serialized binary interface graph
+
+Interface Graph dot  	
+
+dot  for visualizing the binary interface graph using Graphviz
+
+Output  for the runs described in  Output: Binary Interface Graph .
+Algorithms and Methods
+
+Using the notions of bicolor and mediated contacts recalled in the  Pre-requisites, assume that
+
+    each particle of the partners has been attributed a primitive partner's label
+
+    water molecules sandwiched between any pair of partners have been identified.
+
+The applications perform  tasks:
+
+    First, for each primitive tricolor interface (composed of bicolor and mediated contacts), labels, the following pieces of information are reported: the number of atoms contributed by each partner, the number of water molecules sandwiched, and the number of contacts of the  types.
+
+    Second, a Union-Find algorithm is run on the mediated interface, so as to identify the connected components between the previous interface.
+
+Programmer's Workflow
+
+The applications of Space_filling_model_interface_finder described above are based upon generic C++ classes, so that additional versions can easily be developed for protein or nucleic acids, both at atomic or coarse-grain resolution.
+
+In order to derive such versions, there are  important ingredients, that are the workflow class, and its traits class.
+The Traits Class
+
+T_Space_filling_model_interface_finder_traits:
+
+This class definesthe main types used in the modules of the workflow. It is templated bythe classes of the concepts required by these modules. This designmake it possible to use the same workflow within different(biophysical) contexts to make new programs. To use the workflow T_Space_filling_model_interface_finder_workflow ,one needs to define:
+
+    what is a particle (atoms or pseudo-atoms),
+
+    what are the partners (e.g a binary complex, an IG/Ag complex, etc.),
+
+    how to annotate the particles,
+
+    how to build a particle if non-trivial steps are required (e.g., building pseudo-atoms from residues in a protein).
+
+Template Parameters
+    ParticleTraitsBase	Traits class defining the type of particles (atoms or pseudo-atoms) following the concept ParticleTraits. It is a base for the class SBL::Models::T_Particle_with_system_label_traits that adds a system's label to each particle.
+    PartnerLabelsTraits	Traits class defining the type of system's labels for the partners following the concept MolecularSystemLabelsTraits.
+    ParticleAnnotator	Follow the concept ParticleAnnotator.
+    ParticlesBuilder	Functor building the input particles, as defined in the concept ParticleTraits.
+
+Goals: Comparing Binding Patches
+
+A binding patch (patch for short) of a molecular model is a set of atoms involved in an interaction with a partner in a complex, as defined in the applications of Space_filling_model_shelling_diagram_surface_encoding.
+
+The classical way to compare  patches $ P_1 $ and $ P_2 $ consists of finding subsets of atoms $ M_1\subseteq P_1 $ and $ M_2\subseteq P_2 $, in one-to-one correspondence – in particular $ M_1 $ and $ M_2 $ are of the same size, in such a way that there exists a rigid motion superimposing $ M_1 $ onto $ M_2 $. The quality of such a match is typically assessed using the least RMSD.
+
+This approach has  main limitations:
+
+    It relies on the computation of a maximum clique, an NP-hard problem [32] .
+
+    Finding set of atoms in correspondence via a rigid motion is rather strict, and does not allow comparing set of atoms undergoing flexible deformations.
+
+Space_filling_model_shelling_diagram_comparison gets around these  difficulties by proposing structural comparisons favoring either geometric or topological features, as illustrated on Fig. fig-lego-interface-flat-curved-montage.
+
+To present them, recall that Space_filling_model_shelling_diagram_surface_encoding computes a topological encoding of binding patches, by aggregating the atoms of a binding patch into shells, a shell being a collection of neighboring atoms located at a fixed distance of the binding patch boundary. The relative position of these shells yields an encoding of the patch as an ordered tree known as the atom shelling tree, see Fig. fig-shelling-tree.
+
+The fact that the tree is ordered is important: using dynamic programming, ordered trees can be compared via a simple operation known as the Tree Edit Distance (TED) [8] . In a nutshell, the algorithm for TED is a generic algorithm computing the cost of morphing a tree $ T_1 $ into a tree $ T_2 $, based upon  costs, namely the deletion of a node from $ T_1 $, the insertion of a node into $ T_1 $, and the transformation of a node of $ T_1 $ into a node of $ T_2 $.
+
+Interestingly, adjusting the semantics of the  aforementioned operations allows defining  types of TED calculations:
+
+    $ \tedt $: a TED favoring the topological comparison of the patches. Intuitively, this comparison favors isotopologic sets of atoms: the matching between the sets of atoms $ M_1 $ and $ M_2 $ is defined at the shell — rather than binding patch level, and the matching matches shells of the same size regardless of the 3D positions of the atoms.
+
+    $ \tedg $: a TED favoring the geometric comparison of the patches. Intuitively, this comparison favors quasi-isometric sets of atoms: the matching between the sets of atoms $ M_1 $ and $ M_2 $ is defined at the shell — rather than binding patch level, and the matching seeks within shells subsets of atoms which can be super-imposed using a rigid transformation.
+
+Notations For both the inter $ \cap^x $, the symmetric difference $ \Delta^x $ and the similarity score $ {SIM}_x $, $ x $ stands for the used methodology ( $ t $: topological TED; $ c $: Clique; $ g $: geometrical TED). Abusing terminology, we shall indistinctly speak of a shell or its node representation in the shelling tree.
+
+An idealized illustration of the topological rigidity handled in Space_filling_model_shelling_diagram_comparison
+
+For the sake of illustration, a fictitious binding patch is presented, each lego block meant to representatom. The color coding of the atoms codes the shelling order of the patch, as defined in Space_filling_model_shelling_diagram_surface_encoding. From left to right, the binding patch bends: while the relative position of the atoms in 3D changes, each particular atom retains exactly the same neighbors, which we illustrate with the blue atom. Such a binding patch is termed geometrically flexible, but topologically rigid. Space_filling_model_shelling_diagram_comparison provides methods to assess the rigidity / flexibility of binding patches, either from a geometric or topological standpoint.
+
+Using Compatch: Comparing  Atom Shelling Forests
+
+This  presents the program $ {\compatchE} $.
+Prerequisites
+Topological Comparison with the Tree Edit Distance
+
+Isotopology. A shell $ v_1 $ of a shelling tree is an ancestor of a shell $ v_2 $ if there is an oriented path from $ v_1 $ to $ v_2 $ in the shelling tree.  shells $ (v_1,w_1)\in T_1 $ are isotopologic to the shells $ (v_2,w_2) \in T_2 $ if either:
+
+    (i) $ v_1=w_1 $ and $ v_2=w_2 $, or
+
+    (ii) $ v_1 $ is an ancestor of $ w_1 $ and $ v_2 $ is an ancestor of $ w_2 $, or,
+
+    (iii) $ v_1 $ is to the left of $ w_1 $ iff $ v_2 $ is to the left of $ w_2 $ (Recall that trees are ordered).
+
+ atoms of $ T_1 $ and  atoms of $ T_2 $ are isotopologic iff the shells containing them are isotopologic. Between $ T_1 $ and $ T_2 $, a subset of atoms $ V_1\subseteq T_1 $ is isotopologic to a subset $ V_2\subseteq T_2 $ if there exists a one-to-one mapping between the atoms of $ V_1 $ and the ones of $ V_2 $ such that any  atoms in $ V_1 $ are isotopologic to their counterparts in $ V_2 $.
+
+Problem statement. The comparison problem reduces to an ordered Tree Edit Distance problem (TED) having the following edition costs.
+
+Adding or deleting a shell $ s $ has a cost of $ |s| $, since all the atoms of $ s $ are added/removed. Morphing a shell $ s_1 $ into a shell $ s_2 $ has cost equal to the size of their symmetric difference:
+$ |s_1\Delta^{t} s_2| = |s_1|+|s_2| -2|s_1 \cap^{t} s_2| $
+
+.
+Note that in this case, since there is no distinction between the atoms, the cost is the absolute value of the difference between the number of atoms in both shells : $ |s_1\Delta^{t} s_2| = \mid |s_1|-|s_2| \mid $. However, the general formula is true for all the comparisons that are introduced in this .
+
+
+Denoting $ |T_1 \cap^{t} T_2| $ the number of isotopologic atoms between $ T_1 $ and $ T_2 $, $ \tedt{T_1}{T_2} $ is the size of the symmetric difference
+$ \tedt{T_1}{T_2} = T_1 \Delta^{t} T_2 = |T_1|+|T_2| -2|T_1 \cap^{t} T_2| $
+
+.
+
+The similarity between  trees is then the number of their isotopologic atoms normalized by the size of the  trees to be in [0,1]:
+
+$ \simt{T_1}{T_2} = 2 |T_1 \cap^{t} T_2| / (|T_1| + |T_2|) $
+Geometric Comparisons
+
+Quasi-isometry. Given  shelling trees $ T_1 $ and $ T_2 $,  atoms $ i $ and $ j $ from $ T_1 $ are quasi-isometric to the atoms $ k $ and $ l $ from $ T_2 $ if the euclidean distances $ d_{i.j} $ (between $ i $ and $ j $) and $ d_{k.l} $ (between $ k $ and $ l $) are such that $ |d_{i.j} - d_{k.l}|\leq \varepsilon $, with $ \varepsilon $ a distance threshold circa 2 $ \AA $.
+
+Between $ T_1 $ and $ T_2 $, a subset of atoms $ V_1\subseteq T_1 $ is quasi-isometric to a subset $ V_2\subseteq T_2 $ if there exists a one-to-one matching between the atoms of $ V_1 $ and the ones of $ V_2 $ such that any  atoms in $ V_1 $ are quasi-isometric to their counterparts in $ V_2 $. Such matchings have the property that the corresponding Root Mean Squared Deviation of internal distances ( $ RMSD_d $) is smaller than $ \varepsilon $.
+
+Problem statement.
+
+To favor geometric comparisons, we are interested in finding the largest subset of atoms between $ T_1 $ and $ T_2 $ satisfying the aforementioned quasi-isometry condition.
+
+Mimicking Eq. eq-sim-tedt, the similarity between $ T_1 $ and $ T_2 $ is:
+$ \simg{T_1}{T_2} = 2 |T_1 \cap^{c} T_2| / (|T_1| + |T_2|) $
+
+It can be shown that the previous calculation reduces to a maximum clique calculation [15] .
+FC says: calculation reduces to a clique calculation
+
+
+Mixed Comparison
+
+To strike a balance between geometric and topological criteria, we are interested in finding the subsets of atoms that are isotopologic and where the quasi-isometric constraints are satisfied between the matched shells. Meeting these criteria is amenable to a TED calculation, using the following costs.
+
+The costs for inserting/deleting a shell $ s $ is $ |s| $. The cost for morphing a shell $ s_1 $ into a shell $ s_2 $ is equal to the size of their symmetric difference $ s_1\Delta^{c} s_2 = |s_1| + |s_2| - 2|s_1 \cap^{c} s_2| $, where $ s_1 \cap^{c} s_2 $ is the subset of isotopologic and quasi-isometric atoms, as found by applying the Clique method between the  shells $ s_1 $ and $ s_2 $.
+
+Problem statement.
+
+To balance topological and geometric comparisons, we are interested in finding the largest subset of atoms between $ T_1 $ and $ T_2 $ that is both quasi-isometric and isotopologic.
+
+Let $ |T_1 \cap^{g} T_2| $ be the number of atoms between $ T_1 $ and $ T_2 $ that are both isopologic and quasi-isometric.
+
+In this case, $ \tedg{T_1}{T_2} $ is the size of the symmetric difference that is:
+$ \tedg{T_1}{T_2} = |T_1 \Delta^{g} T_2| = |T_1|+|T_2| -2|T_1 \cap^{g} T_2| $
+
+.
+
+The similarity between  trees is then the size of $ |T_1 \cap^{g} T_2| $ normalized by the size of the  trees:
+
+$ \simc{T_1}{T_2} = 2 |T_1 \cap^{g} T_2| / (|T_1| + |T_2|) $
+Comparison Between the Topological and Mixed Approaches
+
+Given the computational complexity of purely geometric comparisons, we focus in the sequel on the topological and mixed comparisons.
+
+Both methods respect the isotopologic constraints, but only Clique respects all the isometric constraints. $ \tedga $ verifies the isometric constraints $ |d_{i.j} - d_{k.l}|\leq \varepsilon $ only when $ i $ and $ j $ (and thus $ k $ and $ l $) come from the same shell. Finally, in $ \tedta $, the isometric constraints are not verified at all.
+
+This implies that the size of the atomic subsets returned by Clique are smaller than the size of the subsets returned by $ \tedga $ which are smaller than the values found by $ \tedta $.
+
+Thus, the following holds:
+$ \displaystyle \simg{T_1}{T_2} \leq \simc{T_1}{T_2} \leq \simt{T_1}{T_2} $
+
+Also, because of the possibly broken isometric constraints, $ \tedga $ may return matchings having $ RMSD_d $ values larger than $ \varepsilon $.
+
+This  describes the application's options and  formats.
+Input: Specifications and  Types
+
+Given the atom shelling trees of  binding patches (XML  format), $ {\compatchE} $ use the tree-edit-distance based methods to measure their dissimilarity, and also record the optimum tree-edit-script (the sequence of tree-edit operations). An example run of $ {\compatchE} $ is given as follows:
+
+> sbl-compatch.exe --shelling-forest data/1vfb_atom_shelling_tree_A.xml --shelling-forest data/1vfb_atom_shelling_tree_B.xml -d results --comparison-mode g -v -o -l
+
+The main options of the program $ {\compatchE} $ are:
+–shelling-forest string: XML archive  of an atom shelling forest (one archive for each shelling forest)
+–comparison-mode string(=t): Comparison of shells, either geometric (g) or topological (t)
+
+
+ Name 	
+
+Description
+
+Source Atom Shelling Forest xml  	Atom shelling tree of the binding patch of the partner A of the IGAg complex 1vfb
+Target Atom Shelling Forest xml  	
+
+Atom shelling tree of the binding patch of the partner B of the IGAg complex 1vfb
+
+Input  for the run described in  Input: Specifications and  Types .
+Output: Comparison and Edit Script
+
+There are  output  that are created from the last command line:
+
+   xml  encoding the tree edit script for moving from the source tree to the target tree.
+
+   input  for Graphviz (see  Graphviz (Graph visualization)) so as to visualize the matching between the  input atom shelling trees. For the cases where Graphviz is not installed, the option –eps-format tells the program to also dump encapsulated postscript (eps) .
+
+During its execution, a record on the main steps undertaken is dumped into the called window. This information can be sent stored a log  with the option -l .
+
+ Name 	
+
+Description
+
+Log  	
+
+Log  containing high level information on the run of $ {\compatchE} $
+
+Comparison xml  	
+
+XML  describing how to move from the source tree to the target tree
+
+Comparison dot  	
+
+dot  for visualizing the matching between the  input trees using GraphViz
+
+Output  for the run described in  Input: Specifications and  Types .
+
+For visualizing the shelling forests comparison, we recommend you to install Graphviz (see the Graphviz web site), and using the dot software for drawing the graph from a .dot . Note that there are other software from the Graphviz library for drawing the graphs with different embedding.
+Algorithms and Methods
+Topological Comparison with the Tree Edit Distance
+
+The computation of isotopologic atom sets reduces to the classical TED, see [8] , with the insertion / deletion / morphing costs discussed above.
+Geometric Comparisons via Maximum Clique Calculation
+
+The computation of quasi-isometric subsets of atoms is rephrased as a maximum clique problem as follows. Let $ G_{T_1,T_2}=(V,E) $ be a graph whose vertex set $ V $ is depicted by a grid in which each row represents an atom of $ T_1 $ and each column represents an atom of $ T_2 $. Matching the atoms $ i\in T_1 $ and $ k\in T_2 $ is represented by the vertex $ i.k \in V $ (on row $ i $, column $ k $). $ \forall i.k\in V $ and $ \forall j.l\in V $ such that $ i\neq j $ and $ k\neq l $, if $ i $ and $ j $ are quasi-isometric and isotopologic to $ k $ and $ l $ then the edge $ (i.k, j.l) $ is in $ E $. The largest subset of atoms between $ T_1 $ and $ T_2 $ that is both quasi-isometric and isotopologic, denoted by $ T_1 \cap^{c} T_2 $, corresponds to a maximum clique in $ G_{T_1,T_2} $.
+
+The maximum clique problem is NP-Hard [32] , and is solved by using Ostergard's algorithm [ostergard02] . Note that the isotopology constraints reduce the number of edges in $ G_{T_1,T_2} $, thus easing the maximum clique solving process.
+Programmer's Workflow
+
+The applications of Space_filling_model_shelling_diagram_comparison described above are based upon generic C++ classes, so that additional versions can easily be developed.
+
+In order to derive such versions, there are  important ingredients, that are the workflow class, and its traits class.
+The Traits Class
+
+T_Space_filling_model_shelling_diagram_comparison_traits:
+
+This class definesthe main types used in the modules of the workflow. It is templated bythe classes of the concepts required by these modules. This designmake it possible to use the same workflow within different(biophysical) contexts to make new programs. To use the workflow T_Space_filling_model_shelling_diagram_comparison_workflow ,one needs to define:
+
+    what is a particle, and how to represent it.
+
+Template Parameters
+    ParticleTraits	Model of the concept ParticleTraits.
+
+
+Goals: Describing the Morphology of Binding Patches
+Shelling a cell complex
+
+	
+
+Shelling a cell complex
+
+A Voronoi diagram is an example cell complex, whose cells are the Voronoi cells,  cells being connected by a Voronoi edge. We aim at shelling the cells, by assigning them a number from the outside to the core. Here the background cells are in white, and those being shelled in grey. These latter shells are partitioned in four shells, respectively at distance 1, 2, and 3 from the background. Note that the cells at distance  consist of  connected components. The relative position of the shells is encoded in a tree called a shelling tree.
+
+Binding Patches
+
+Consider a binary complex involving  partners, represented with their solvent accessible models. Given these partners, which typically correspond to a receptor and a ligand, a binding patch or patch for short is the collection of atoms of a given partner that account for key features of the interaction with the second partner. Such atoms can be defined in a number of ways (using a distance threshold or the loss of solvent accessibility in the complex), but Space_filling_model_shelling_diagram_surface_encoding, similarly to Space_filling_model_interface, uses a Voronoi based characterization, as argued in [20] .
+
+The patches contributed by the partners can be used to define the interface, as also explained in Space_filling_model_interface. However, in the sequel, the focus is on the patches, as illustrated below:
+
+Binding patches of a protein complex.
+
+A protein - protein complex involving an antibody (PDB 1vfb, chains A and B in blue) and an antigen (chain C in red). (Left) The  partners with the atoms at the interface represented with the solvent accessible (SAS) model. The interfacial water molecules are represented in gray. (Right) The interface atoms of each partner define its binding patch.
+
+Once a patch has been defined, a classical dis consists of segregating its atoms into a core and a rim. As we shall see in  Pre-requisites, Space_filling_model_shelling_diagram_surface_encoding goes beyond the core-rim model by assigning an integer value to each atom, and by grouping such atoms into shells. In a nutshell, the process is as follows:
+
+    Let the background atoms of a partner be those which are not involved in its binding patch.
+
+    Define the shelling order (SO) of a binding patch atom $ a_i $ as the distance from $ a_i $ to the nearest background atom (atom $ a_i $ is included, so that the SO of an atom located on the boundary of the patch is one).
+
+    Let a shell be a group of connected atoms, with the same SO. The atom shelling tree of the binding patch is the tree that encodes the relative position of these atoms, as depicted on Fig. fig-shelling-tree.
+
+The encoding just defined can be used for a number of structural studies, as detailed in [37] and the references cited therein:
+
+    To characterize the morphology of a patch, e.g. by studying the variation of the number of atoms as a function of the SO.
+
+    To study the location of amino acids on patches, as a function of their properties (biochemical properties, but also conservation).
+
+    To compare patches: as we shall see in Space_filling_model_shelling_diagram_comparison, patches can actually be compared from the geometric or topological standpoints, via their encoding into shelling trees.
+
+The shelling tree of the binding patch of the IG in the complex of Fig. fig-1vfb-binding-patches.
+
+The binding patch is partitioned into 6 shells: for example, the first(white atoms), which may be called the rim of the binding patch, consists of 36 atoms located at distancefrom the background atoms (grey-blue atoms); the  innermost shells, which are located at distance five from the background, respectively consist ofand  atoms.
+
+Using Vorshell: Shelling Binding Patches at a Binary Interface
+
+This  presents the program $ {\vorshellE} $.
+Pre-requisites
+Defining patches
+
+Let $ A $ and $ B $ be the  species of the complex, also called partners or subunits, and denote $ W $ the water molecules that are squeezed in-between them. Let the restriction of a ball $ B_i $ be the 3D region defined by the inter between $ B_i $ and its Voronoi region (to be precise, the Voronoi region refers to the region of the ball in the power diagram [9] of the balls of the Solvent Accessible Model).  atoms are called neighbors provided that their restrictions intersect. A water molecule is called interfacial provided that its has neighbors on both partners. An interface atom is an atom which is neighbor to the other partner's atoms, or to interfacial water molecules.
+
+Having identified the interface atoms, we process the  subunits separately, and define:
+The binding patch of a subunit is defined as the solvent accessible surface of this partner restricted to its interface atoms. The atoms of a partner that do not belong to the binding patch constitute its background.
+
+
+A binding patch is a so-called cell complex (Fig. Spherical cell complex) consisting of cells of dimension 0, 1 and 2, respectively: the 0 cells or vertices are points found at the inter of  spheres; the 1 cells are circle arcs found on the inter circle of  spheres; the 2 cells or faces are spherical polygons contributed by the atoms. This cell complex is encoded in a so-called Half-edge Data Structure (HDS), that gives access to the incidences between all cells. See [23] and the CGAL documentation.
+
+Note that the boundary of a connected component of a binding patch consists ofor more curves made of circle arcs, called connected component of the boundary (CCB) .
+
+Note also that the faces and the circles arcs admit a dual graph, withvertex per face, andedge per circle arc. This graph can be used to visit the patch, as we shall see soon.
+It has been shown in [16] that it exits atoms at an interface that are buried within a partner, meaning that they have no accessible surface: such atoms are not represented in a binding patch.
+
+
+The cell complex defined by the half-edge data structure encoding the boundary of a union of balls.
+
+The cell complex consists of 2-cells (spherical polygons), 1-cells (circle arcs), and 0-cells (points at the inter of  spheres).
+
+Face Shelling Tree
+
+Shelling consists of assigning an integer value called shelling order or SO to each face (i.e. 2-cell or spherical polygon), and is best presented in terms of graph distance.
+
+More precisely, consider the dual graph of the patch: the nodes of this graph are the faces;  nodes are connected by an edge provided that the associated faces share a circle-arc.
+The shelling order or SO of a  dimensional face of the binding patch is its shortest distance to a  dimensional face of the background in the dual graph.
+
+
+Note that the contribution of an atom to the patch may consist of several faces with different SO.
+
+By convention, the background faces have a SO = 0, so that the SO is a non negative integer, typically in the range 1..10.
+
+The SO and the dual graph are used to compute a following topological encoding, based on shells :
+A shell of a binding patch is a maximal connected component of the dual graph involving faces with the same shelling order. The size of a shell is its number of faces.  shells are called incident provided that there exist faces, on each shell, sharing a circle arc in the patch.
+
+
+Shells define a partition of the patch, and their relative position is used to define a tree:
+The face shelling tree of a patch is the tree defined as follows:
+
+    Nodes. Each shell $ s $ yields a node $ \sgnode{s} $ in the tree.
+    Edges. Consider  incident faces whose SO differ ofunit. Let $ s $ and $ t $ be the shells containing these faces, and assume that $ \socap{s} + 1 = \socap{t} $: the face shelling tree containsarc from $ \sgnode{s} $ to $ \sgnode{t} $. The number of outgoing edges of a node is called its arity.
+
+Thus, the face shelling tree merely encodes the relative positions of the shells. It can be converted into an ordered shelling tree by sorting the descendant of a given node by decreasing size.
+
+
+Atom Shelling Tree
+
+In order to base the comparison of patches on atoms rather than faces, we edit the face shelling tree into an atom shelling tree. The process consists of substituting atoms to faces, with the following special cases:
+
+    if an atom is present several times in the same shell, it is counted once;
+
+    if an atom belongs to several shells in a branch of the face shelling tree, it is assigned to the shell closest to the root of the tree.
+
+Finally, the sons of a node are sorted by increasing size, i.e. number of atoms, resulting in an ordered atom shelling tree, called shelling tree for short in the sequel.
+
+Note that the atom shelling tree encodes topological information, namely the relative position of the shells, while the 3D coordinates of the atoms within the shells encode the geometry.
+Input
+
+Given the 3D structure of a complex (a .pdb ), and the  sets of chain IDs of the considered partners, $ {\vorshellE} $ generates the atom shelling trees of the  patches. The workflow is presented on Fig. User's workflow. An example run of $ {\vorshellE} $ is given as follows:
+
+> sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --is-tree --patch-viewer vmd
+
+The main options of the program $ {\vorshellE} $ are:
+-f string: PDB  of the input molecule
+-P string: specifiation of the chains ofpartner (use it twice for both partners)
+–patch-viewer string(=none): create a  for visualizing the binding patches and their shelling with vmd or pymol
+
+
+Note that a default radius of $ 1.4 \AA $ is added to all atoms to define the Solvent Accessible Model of the input molecule.
+
+ Name 	
+
+Description
+
+1vfb pdb  	
+
+Immunoglobulin-antigen complex
+
+Input  for the run described in  Input .
+Output
+
+ categories of output  are created from the last command line:
+
+     xml  representing the atom shelling trees for partner A and for partner B.
+
+     input  for Graphviz (see  Graphviz (Graph visualization)) so as to visualize the atom shelling trees. For the cases where Graphviz is not installed, the option –eps-format tells the program to also dump encapsulated postscript (eps) .
+
+    a vmd  to inspect the shells of the  atom shelling trees. Note that  pdb  are generated, each of them containing all the atoms of the binding patches of each partner. To load these vmd , the {fastload} plugin available from the aforementioned web site is highly recommended.
+
+During its execution, a record on the main steps undertaken is dumped into the called window. This information can be sent stored a log  with the option -l .
+
+ Name 	
+
+Description
+
+Log  	
+
+Log  containing high level information on the run of $ {\vorshellE} $
+
+A Atom Shelling Forest xml  	
+
+XML  describing the Atom Shelling Forest of binding patches of partner A
+
+A Atom Shelling Forest dot  	
+
+dot  to be used with Graphviz for visualizing the Atom Shelling Forest of binding patches of partner A
+
+A Binding Patches VMD  	
+
+Visualization state  of the binding patches of partner A colored by shelling orders
+
+B Atom Shelling Forest xml  	
+
+XML  describing the Atom Shelling Forest of binding patches of partner B
+
+B Atom Shelling Forest dot  	
+
+dot  to be used with Graphviz for visualizing the Atom Shelling Forest of binding patches of partner B
+
+B Binding Patches VMD  	Visualization state  of the binding patches of partner B colored by shelling orders
+
+Output  for the run described in  Input .
+
+For visualizing the shelling forests, we recommend you to install Graphviz (see the Graphviz web site), and using the dot software for drawing the graph from a .dot . Note that there are other software from the Graphviz library for drawing the graphs with different embedding.
+
+For visualizing the particles with their shelling orders, we recommend you to install VMD (see the VMD web site): first load the input PDB , then load the output visualization state . The loading of visualization state  may be long, but is a lot faster using the fastload VMD script delivered with the library (in the scripts/vmd directory).
+Programmer's Workflow
+
+The applications of Space_filling_model_shelling_diagram_surface_encoding described above are based upon generic C++ classes, so that additional versions can easily be developed.
+
+In order to derive such versions, there are  important ingredients, that are the workflow class, and its traits class.
+The Traits Class
+
+T_Space_filling_model_shelling_diagram_surface_encoding_traits:
+
+This class definesthe main types used in the modules of the workflow. It is templated bythe classes of the concepts required by these modules. This designmake it possible to use the same workflow within different(biophysical) contexts to make new programs. To use the workflow T_Space_filling_model_shelling_diagram_surface_encoding_workflow ,one needs to define:
+
+    what is a particle (atoms or pseudo-atoms),
+
+    what are the partners (e.g. a binary complex, an IG/Ag complex, etc.),
+
+    what are the mediators (e.g. water molecules),
+
+    how to annotate the particles,
+
+    how to build a particle if non-trivial steps are required (e.g., building pseudo-atoms from residues in a protein).
+
+Template Parameters
+    ParticleTraitsBase	Traits class defining the type of particles (atoms or pseudo-atoms) following the concept ParticleTraits. It is a base for the class SBL::Models::T_Particle_with_system_label_traits that adds a system's label to each particle.
+    PartnerLabelsTraits	Traits class defining the type of system's labels for the partners following the concept MolecularSystemLabelsTraits.
+    MediatorLabelsTraits	Traits class defining the type of system's labels for the mediators following the concept MolecularSystemLabelsTraits.
+    ParticleAnnotator	Follow the concept ParticleAnnotator.
+    ParticlesBuilder	Functor building the input particles, as
+    defined in the concept ParticleTraits.
+
+Goals: Computing Surfaces, Volumes, and Packing Properties
+
+Surface areas and volumes of molecular models are fundamental quantities in structural bioinformatics.  widely used models are the van der Waals model and the solventaccessible models". The programs of Space_filling_model_surface_volume compute the surface area and the volume of a model defined by a union of balls, following the  aforementioned models. The underlying algorithm partitions the volume into the restrictions of the balls to their respective Voronoi cells [17] , exploiting properties of the $ \alpha $-complex of the balls.  points need to be stressed.
+
+Surface area and volume computations are numerically challenging, due to the geometric constructions involved (see Robust Geometric Software, Predicates, Constructions). Unlike all previous approaches which have systematically used fixed precision floating point (FP) calculations, programs of Space_filling_model_surface_volume use advanced numerics (interval arithmetic and calculations on degree  algebraic numbers) to certify the surface areas and volumes reported. That is, all results are returned in the form of an interval of FP numbers, which is certified to contain the true result. This strategy has been used to shown that (i) calculations based solely on FP numbers systematically incur errors — of typically 20%, and (ii) that the running time overhead of applications of Space_filling_model_surface_volume is of about .
+
+The computation of restrictions being based on the $ \alpha $-complex of the balls processed, it is possible to compute along the way information on cavities of the model.
+
+To recap, the main features of Space_filling_model_surface_volume are as follows:
+
+    calculation of surface areas and volumes for a whole molecular model, or on a per ball basis – see package Union_of_balls_surface_volume_3.
+
+    calculation of the Betti numbers $ \beta_0, \beta_1, \beta_2 $ of the union of balls, which respectively characterize the number of connected components, the number of tunnels, and the number of cavities (i.e. pockets inside the molecule) – see package Betti_numbers.
+
+    dis of the surface area into its connected components. In particular, for a connected molecule, the surface areas of the cavities are returned – see package Union_of_balls_surface_volume_3.
+
+    Computation of the volume of the cavities, if any – see package Union_of_balls_surface_volume_3.
+
+A union of five balls in 3D.
+
+This union decomposes into five restrictions, each bounded by spherical caps and planar faces. The 1-skeleton of the restrictions are represented by green curves.
+
+Using Vorlume: Computing Surface Area and Volume of a Family of 3D Balls
+
+This  presents the program $ {\vorlumeET} $.
+Pre-requisites
+
+We consider a collection of $ n $ balls, namely $ {B_i}_{i=1,\dots,n} $. We assume that the coordinates of the center, and the radius of each ball are rational numbers. We wish to compute the volume of the domain $ \calF = \uballs $, as well as the surface area of its boundary $ \buballs $.
+
+We denote $ V_i $ the Voronoi region of ball $ B_i $ in the Voronoi (power) diagram of the balls, and we define the restriction $ R_i $ of the ball as its inter with its Voronoi region, that is $ R_i = V_i \cap B_i $. A restriction is termed exposed if it contributes to the boundary of the union.
+
+As proved in [17] and illustrated on Fig. Restrictions, it is sufficient to compute restrictions to report surfaces and volumes:
+
+    The volume of the union of balls is the sum of the volumes of the restrictions.
+
+    The boundary of the union is the union of the boundaries contributed by the restrictions.
+
+These facts also account for the difficulty of computing surfaces and volumes, from a numerical standpoint. To understand why, it should be observed that  types of points are found on the boundary of a restriction:
+
+    points found at the inter of  Voronoi facets. Such points are weighted circumcenters of the Delaunay triangulation of the input balls. These points have rational coordinates ifassumes that the input balls have a rational specification.
+
+    points on $ \buballs $ found at the inter of  spheres. The coordinates of these points are degree  algebraic numbers.
+
+The coordinates of these points appear in the formulae for the volume and surface area of a restriction, whence the need to compute them accurately. In a nutshell, these points can be handled in  ways, namely using interval arithmetic or using exact number types (rational numbers or algebraic numbers). The former is a fast strategy providing coarse approximations of the coordinates, while the latter provides more precise approximations, at the cost of more intensive calculations. Combining these strategies, we define the following  levels of precision:
+
+    1: approximating boundary points and weighted circumcenters using interval arithmetic;
+
+    2: approximating boundary points from their exact counterparts and weighted circumcenters using interval arithmetic;
+
+    3: approximating boundary points and weighted circumcenters from their exact counterparts.
+
+In any case, a surface area or a volume is returned as an interval certified to contain the exact unknown value. See [17] for the typical width of these intervals.
+Input : Specifications and  Types
+
+The main input of $ {\vorlumeET} $ is a collection of balls from which the (power) Voronoi diagram will be computed. The  format used is a listing the balls. A basic calculation is launched as follows:
+
+> sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-viewer vmd
+
+The main options of the program $ {\vorlumeET} $ are:
+-f string:  listing the input family of 3D balls
+–boundary-viewer string(=none): create a  for visualizing the boundary arcs with vmd or pymol
+-E: switch to more exact but longer calculations
+
+
+The option -E switches to a computation mode using an exact representation for the inter points on the boundary of the union of balls – instead of using a representation based on interval arithmetic. This results in more precise surface areas and volumes, but a more time consuming computation–see package Union_of_balls_surface_volume_3 for more details.
+
+
+ Name 	
+
+Description
+
+3D Spheres 	A list of 3D spheres (a line contains the coordinates and the radius ofsphere)
+
+Input  for the run described in  Input : Specifications and  Types .
+Output : Volume and Surface Areas
+
+The main output is the list of volumes and surface areas per restriction of ball. When a ball is associated to an atom, information on the corresponding atom are also attached. The output volumes and surface areas are by default represented as floating numbers with ten digits, (one can switch to the interval representation with the option -I, and change the number of digits using -D <value> ). All these data are stored in a XML  for an easy parsing using PALSE. An example of serialization is available in the user manual of Multiple_archives_serialization.
+
+The sum of all volumes and areas are also recorded into the log, together with a number of statistics (the number of simplices in the underlying triangulation, the number of faces on the boundary of the union of balls, the Betti numbers, etc..).
+
+ Name 	
+
+Description
+
+Log  	
+
+Log  containing high level information on the run of $ {\vorlumeET} $
+
+Boundary vmd  	
+
+Visualization state  of VMD for halfedges of the boundary of the input 3D balls
+
+Surfaces-Volumes XML  	
+
+Description of volumes and surface areas of the input txt 
+
+Output  for the runs described in  Input : Specifications and  Types .
+
+For visualizing the halfedges of the boundary, we recommend you to install VMD (see the VMD web site): first load the input PDB , then load the output visualization state . The loading of visualization state  may be long, but is a lot faster using the fastload VMD script delivered with the library (in the scripts/vmd directory).
+Using Vorlume: Computing Surface Area and Volume of a Molecule
+
+This  presents the program $ {\vorlumeEP} $ . The pre-requisites being identical to those of $ {\vorlumeET} $\, the reader is referred to  Pre-requisites.
+Input : Specifications and  Types
+
+The main input of $ {\vorlumeEP} $ is a molecular structure loaded from a PDB . In this case, the ESBTL library is used for deducing the set of balls corresponding to the molecule. Various options are available for tunning the set of balls representing the molecule (see the class SBL::Models::T_PDB__loader). Note that a default radius of $ 1.4 \AA $ is added to all atoms to define the Solvent Accessible Model of the input molecule. A basic calculation is launched as follows:
+
+> sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l --boundary-viewer vmd
+
+The main options of the program $ {\vorlumeEP} $ are:
+-f string: PDB  of the molecule to coarse grain
+–boundary-viewer string(=none): create a  for visualizing the boundary arcs with vmd or pymol
+-E: switch to more exact but longer calculations
+
+
+ Name 	
+
+Description
+
+1vfb PDB  	PDB  of an Immunoglobuline-Antibody complex
+
+Input  for the run described in  Input : Specifications and  Types .
+Output : Volume and Surface Areas per Particle
+
+The output is identical to $ {\vorlumeET} $, except that the volumes are classified by particle.
+
+ Name 	
+
+Description
+
+Log  	
+
+Log  containing high level information on the run of $ {\vorlumeEP} $
+
+Boundary vmd  	
+
+Visualization state  of VMD for halfedges of the boundary of the input 3D particles
+
+Surface-Volumes XML  	
+
+Description of volumes and surface areas of the input PDB 
+
+Output  for the runs described in  Input : Specifications and  Types .
+Programmer's Workflow
+
+The applications of Space_filling_model_surface_volume described above are based on generic C++ classes, so that additional versions can easily be developed.
+
+In order to derive such versions, there are  important ingredients: the workflow class and the traits class.
+The Traits Class
+
+T_Space_filling_model_surface_volume_traits:
+
+This class definesthe main types used in the modules of the workflow. It is templated bythe classes of the concepts required by these modules. This designmake it possible to use the same workflow within different(biophysical) contexts to make new programs. To use the workflow T_Space_filling_model_surface_volume_workflow ,one needs to define:
+
+    what is a particle, and how to represent it,
+
+    how to load particles from an input ,
+
+    how to annotate the particles,
+
+    how to iterate over the set of particles,
+
+    how to build a particle if non-trivial steps are required (e.g., building pseudo-atoms from residues in a protein).
+
+Template Parameters
+    ParticleTraits	Model of the concept ParticleTraits.
+    MolecularGeometryLoader	Follow the concept MolecularGeometryLoader and can be either SBL::Models::T_PDB__loader when the input is a PDB , or SBL::Models::T_Spheres_3__loader when the input is a  listing spheres.
+    ParticleAnnotator	Follow the concept ParticleAnnotator.
+    ParticlesContainer	Type of container for particles used in the $ \alpha $-complex module. This is used in particular for iterating either over particles inserted in this container, or over an existing container that needs to be wrapped by this data structure. The type ParticlesContainer just needs to define the methods begin() and end(), and the method push_back(const_reference).
+    ParticlesBuilder	Functor building the input particles, as defined in the concept ParticleTraits.

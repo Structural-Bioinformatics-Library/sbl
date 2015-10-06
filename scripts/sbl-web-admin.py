@@ -52,14 +52,14 @@ class Project:
         cmd = ""
         
         #sys.exit("=========Disabled for now=========")
-        cmd += "scp -oStrictHostKeyChecking=no -r feeling-responsive sbl.inria.fr:\"~\";"
+        cmd += "scp -oStrictHostKeyChecking=no -r %s/website/feeling-responsive sbl.inria.fr:\"~\";" % getenv_or_die("SBL_DIR")
         
         cmd += "ssh -t -oStrictHostKeyChecking=no sbl.inria.fr '"
 
         #some sleep for the process to be really killed
-        cmd += "sudo killall ruby-mri; sudo sleep 5;"        
-        cmd += "sudo rm -rf /srv/www/feeling-responsive;"
-        cmd += "sudo cp -r ~/feeling-responsive /srv/www/feeling-responsive;"
+        cmd += "sudo killall ruby-mri; sudo sleep 10;"        
+        cmd += "sudo rm -rf /srv/www/feeling-responsive /srv/www/_site;"
+        cmd += "sudo mv ~/feeling-responsive /srv/www/feeling-responsive;"
         cmd += "sudo nohup /srv/www/feeling-responsive/_run_jekyll < /dev/null > ~/jekyll_out 2> ~/jekyll_err;"
 
         #update symbolic links
@@ -73,7 +73,8 @@ class Project:
         os.system(cmd)
 
     def start_local_server(self):
-        cmd = "jekyll serve --detach --config $SBL_DIR/website/feeling-responsive/_config.yml,$SBL_DIR/website/feeling-responsive/_config_dev.yml --destination /tmp/_site --source $SBL_DIR/website/feeling-responsive"
+        os.chdir("%s/website/feeling-responsive" % getenv_or_die("SBL_DIR"))
+        cmd = "jekyll serve --detach --config %s/website/feeling-responsive/_config.yml,%s/website/feeling-responsive/_config_dev.yml --destination /tmp/_site" % (getenv_or_die("SBL_DIR"), getenv_or_die("SBL_DIR"))
         os.system(cmd)
 
 
@@ -125,6 +126,11 @@ class Project:
             elif self.options.local_server == "stop":
                 self.find_pid_stop_server()
 
+            elif self.options.local_server == "restart":
+                self.find_pid_stop_server()
+                self.start_local_server()
+                
+
 
         if self.options.prod:
             self.start_production_server()
@@ -147,7 +153,7 @@ parser.add_option("-p", "--prod", action="store_true", dest="prod", default=Fals
 parser.add_option("-c", dest="check", action="store_true", help="Check online documentation for unfinished works.")
 parser.add_option("-C", "--color", dest="color", action="store_true", help="Use grep with color mode")
 
-parser.add_option("-l", "--local", dest="local_server", help="Tasks on the local server: check-links | exists | start | stop")
+parser.add_option("-l", "--local", dest="local_server", help="Tasks on the local server: check-links | exists | start | stop | restart")
 
 
 

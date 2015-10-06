@@ -6,6 +6,10 @@
   url: "/what-is-the-sbl/"
   side: left
 
+- title: Applications
+  url: "/applications/"
+  side: left
+
 - title: Getting the SBL
   url: "/getting-the-sbl/"
   side: left
@@ -21,7 +25,7 @@
   dropdown:
   - title: "Online Documentation"
     url: "http://sbl.inria.fr/doc/"
-  - title: "Intallation Guide"
+  - title: "Installation Guide"
     url: "http://sbl.inria.fr/doc/sbl-installation-guide.html"
   - title: "End-User Tutorial"
     url: "http://sbl.inria.fr/doc/sbl-end-user-tutorial.html"
