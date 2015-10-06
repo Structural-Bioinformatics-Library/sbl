@@ -190,10 +190,6 @@ namespace SBL
 
       static Sample_extender_mode       s_extender_mode;
 
-      static unsigned                   s_adaptative_stepsize;
-
-      static FT                         s_target_proba_min;
-
     public:
 
       inline T_Sample_extender_module(void);
@@ -285,14 +281,6 @@ namespace SBL
     template <class ModuleTraits>
     Sample_extender_mode 
     T_Sample_extender_module<ModuleTraits>::s_extender_mode = EXTENDER_GLOBAL;
-
-    template <class ModuleTraits>
-    unsigned
-    T_Sample_extender_module<ModuleTraits>::s_adaptative_stepsize = 0;
-    
-    template <class ModuleTraits>
-    typename T_Sample_extender_module<ModuleTraits>::FT
-    T_Sample_extender_module<ModuleTraits>::s_target_proba_min = 0.8;
 
     template <class ModuleTraits>
     T_Sample_extender_module<ModuleTraits>::T_Sample_extender_module(void)
@@ -456,9 +444,7 @@ namespace SBL
       extend_mode_helper += "\n   -- interpolation";
       
       options.add_options()      
-	("extender-mode", boost::program_options::value<Sample_extender_mode>(&Self::s_extender_mode)->default_value(EXTENDER_GLOBAL), extend_mode_helper.c_str())
-	("adaptative-stepsize", boost::program_options::value<unsigned>(&Self::s_adaptative_stepsize)->default_value(0), "Adapt the step size each N fails to extend (default is 0, i.e no adaptation).")
-	("proba-stepsize", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.8), "Probability to change the step size each N fails to extend.");
+	("extender-mode", boost::program_options::value<Sample_extender_mode>(&Self::s_extender_mode)->default_value(EXTENDER_GLOBAL), extend_mode_helper.c_str());
       return options;
     }
 
@@ -467,13 +453,6 @@ namespace SBL
     T_Sample_extender_module<ModuleTraits>::
     check_options(std::string& message)const
     {
-      std::ostringstream oss;
-      if(Self::s_target_proba_min < 0 || Self::s_target_proba_min > 1)
-	{
-	  oss << "Error: probability of changing step size should be in [0, 1] but is set to " << Self::s_target_proba_min << " !";
-	  message = oss.str();
-	  return false;
-	}
       return true;
     }
 
@@ -485,10 +464,6 @@ namespace SBL
       std::ostringstream oss;
       if(Self::s_extender_mode != EXTENDER_GLOBAL)
 	oss << "_emode_" << Self::s_extender_mode << "_";
-      if(Self::s_adaptative_stepsize > 0)
-	oss << "_stepsize_" << Self::s_adaptative_stepsize << "_";
-      if(Self::s_target_proba_min != 0.8)
-	oss << "_proba_stepsize_" << Self::s_target_proba_min << "_";
 
       std::string prefix = oss.str();
       while(prefix.find_first_of('.') != std::string::npos)
