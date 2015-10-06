@@ -6,6 +6,8 @@ import numpy as np
 
 from collections import namedtuple
 
+from SBL import lrmsd
+
 
 LabeledPoint = namedtuple('LabeledPoint', 'point label')
 
@@ -43,6 +45,9 @@ def outputFeedback(labeledpoints, local_jsd, fnamePrefix):
 def euclidean_dist_square(x, y):
     diff = np.array(x) - np.array(y)
     return np.dot(diff, diff)
+
+def get_lrmsd(x, y):
+    return lrmsd.compute(x, y)
 
 def kofn_pow(n,power):
     return int(math.ceil(math.pow(n,power)))

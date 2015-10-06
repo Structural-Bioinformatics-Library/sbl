@@ -1,9 +1,9 @@
 #!/usr/bin/python
 __author__ = 'alheriti'
 
-##\sbl_add_program_to_Applications{sbl-ddbc-based-colored-embedding.py, Density_difference_based_clustering: Multi-Dimensional Scaling based 2D embeddings, Density_difference_based_clustering}
+##\sbl_add_program_to_Applications{sbl-ddbc-based-colored-embedding.py, Density difference based clustering: Multi-Dimensional Scaling based 2D embeddings, Density_difference_based_clustering}
 
-import ddbc_commons as cm
+from SBL import ddbc_commons as cm
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as colors
@@ -11,7 +11,7 @@ from sklearn import manifold
 from sklearn.metrics.pairwise import pairwise_distances
 
 
-def plotIt(points2d,local_jsd, labels):
+def plot_it(points2d,local_jsd, labels):
     plt.figure(1)
 
     cmap = plt.cm.YlOrRd
@@ -73,10 +73,10 @@ def mds(points,labels, local_jsd, fnamePrefix , metric , subsample, n_jobs=3):
 
     np.savetxt(twoDFname, indY)
 
-    plotIt(Y,local_jsd, labels)
+    plot_it(Y,local_jsd, labels)
 
 
-def mds_fromFile(fnamePrefix, metric,subsample, specialPointsFname=None, n_jobs=3):
+def mds_from_file(fnamePrefix, metric,subsample, specialPointsFname=None, n_jobs=3):
     pointsWdimFname = fnamePrefix + '.pointsWdim'
     verticesFname = fnamePrefix + '.vertices'
     with open(pointsWdimFname) as f:
@@ -95,19 +95,21 @@ def mds_fromFile(fnamePrefix, metric,subsample, specialPointsFname=None, n_jobs=
     mds(points,labels,local_jsd,fnamePrefix, metric,subsample, n_jobs)
 
 
-todo: -l becomes --dist 
-options are: euclid and lrmsd
-
 if __name__ == "__main__":
     from optparse import OptionParser
 
     parser = OptionParser()
     parser.add_option('-f', '--file-prefix', dest='filePrefix', help='File prefix', default=None)
     parser.add_option('-s', '--special-points', dest='specialFname', help='Additional  points filename--landmarks to be included in the 2D embeddings', default=None)
-    parser.add_option('-l', '--use-lrmsd', action='store_true',
-                      dest='useLRMSD', help='use lrmsd as metric for mds, otherwise euclidean', default=False)
+    parser.add_option('-d', '--distance',\
+                      dest='distance', help='using lRMSD (lrmsd) or Euclidean (euclid) distance (defulat is euclid)', default='euclid')
     parser.add_option('-n', '--subsample', dest='subsample', type='int',  help='Subsample (large)  input datasets prior to performing the 2D embeddings [default: %default]', default=None)
 
     (options, args) = parser.parse_args()
 
-    mds_fromFile(options.filePrefix, cm.euclidean_dist_square, options.subsample, options.specialFname, n_jobs=3)
+    if options.distance is 'euclid':
+        mds_from_file(options.filePrefix, cm.euclidean_dist_square, options.subsample, options.specialFname, n_jobs=3)
+    elif options.distance is 'lrmsd':
+        mds_from_file(options.filePrefix, cm.get_lrmsd, options.subsample, options.specialFname, n_jobs=3)
+    else:
+        sys.exit("Unkown distance type: %s" % options.distance)
