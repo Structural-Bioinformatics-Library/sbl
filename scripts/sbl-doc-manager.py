@@ -39,6 +39,8 @@ class SBL_package_doc_manager:
             sys.exit("environment variable SBL_DIR is not defined !")
 
         self.Bibtex = options.Bibtex
+        
+        self.Check = options.Check
 
 #i################################################################################
     def getenv(self, name):
@@ -54,7 +56,7 @@ class SBL_package_doc_manager:
         output_fig = "fig"
         files = os.listdir(output_fig)
         for filename in files:
-            if re.search(r'.+_logo\.jpg', filename):
+            if re.search(r'.+_logo\.png', filename):
                 os.system("cp fig/%s html" % filename)
 
         files = os.listdir(output_html)
@@ -66,7 +68,7 @@ class SBL_package_doc_manager:
                     rem_package_name = re.search(r'memdesc:group\_\_(.+)\-package', line)
                     if rem_package_name:
                         package_name = re.sub("__", "_", rem_package_name.group(1))
-                        new_line = re.sub("<td class=\"mdescLeft\">", "<td class=\"mdescLeft\"><img src=\"%s_logo.jpg\" height=150 width=150/>" % package_name, line)
+                        new_line = re.sub("<td class=\"mdescLeft\">", "<td class=\"mdescLeft\"><img src=\"%s_logo.png\" height=150 width=150/>" % package_name, line)
                     else:
                         new_line = line
                     new_html_group_file.write(new_line)
@@ -98,6 +100,7 @@ class SBL_package_doc_manager:
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
+            os.system("cp %s/administration/doc/* ." % self.sbl)
             doxyfile = open("Doxyfile", "a")
             doxy_internal = open("DoxyfileInternalSwitch", "r")
             for line in doxy_internal:
@@ -127,6 +130,7 @@ class SBL_package_doc_manager:
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
+            os.system("cp %s/administration/doc/* ." % self.sbl)
             doxyfile = open("Doxyfile", "a")
             doxy_internal = open("DoxyfileInternalSwitch", "r")
             for line in doxy_internal:
@@ -143,6 +147,24 @@ class SBL_package_doc_manager:
         
         else:
             print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
+
+#i################################################################################
+    def __create_ackrc_sbl_file__(self):
+
+        if not os.path.isfile("%s/ackrc_sbl.txt"):
+            os.system("ack --create-ackrc > %s/ackrc_sbl.txt" % self.output_directory)
+            fp = open("%s/ackrc_sbl.txt" % self.output_directory, "a")
+            fp.write("--type-add=dox:ext:dox\n")
+            fp.close()
+
+#i################################################################################
+    def check_doc(self):
+        self.__create_ackrc_sbl_file__()
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox todo %s/share/doc" % (self.output_directory,self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\toblue' %s/share/doc" % (self.output_directory,self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox \"sbl_begin{blue}\" %s/share/doc" % (self.output_directory,self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\tored' %s/share/doc" % (self.output_directory,self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox \"sbl_begin{red}\" %s/share/doc" % (self.output_directory,self.output_directory))
         
 #i################################################################################
                 
@@ -150,6 +172,8 @@ class SBL_package_doc_manager:
 
         if self.Bibtex:
             os.system("cp %s/tex/bib/*bib %s/doc/SBL" % (self.getenv("ABS_SOFT_COMMON"), self.getenv("SBL_DIR")))
+        elif self.Check:
+            self.check_doc()
         else:
             if self.cleaning:
                 os.system("rm -rf %s" % (self.output_directory))
@@ -158,23 +182,24 @@ class SBL_package_doc_manager:
                 self.one_package_doc()
             else:
                 self.overall_doc()
-
+            
 
 # main
 #i################################################################################
+if __name__ == '__main__':
+    parser = OptionParser()
 
-parser = OptionParser()
+    parser.add_option("-w", dest="sbl", default="NULL", help="Working directory pointing to the root of the project")
+    parser.add_option("-d", dest="directory_output", default="NULL", help="Output directory containing the built documentation (default is sbl_doc)")
+    parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
+    parser.add_option("-i", dest="internal_docs", action="store_true", help="Build the internal version of the doc.")
+    parser.add_option("-p", dest="package_doc", help="Make the documentation of one package.")
+    parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
+    parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
+    parser.add_option("-C", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
 
-parser.add_option("-w", dest="sbl", default="NULL", help="Working directory pointing to the root of the project")
-parser.add_option("-d", dest="directory_output", default="NULL", help="Output directory containing the built documentation (default is sbl_doc)")
-parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
-parser.add_option("-i", dest="internal_docs", action="store_true", help="Build the internal version of the doc.")
-parser.add_option("-p", dest="package_doc", help="Make the documentation of one package.")
-parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
-parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
 
+    (options, args) = parser.parse_args()
 
-(options, args) = parser.parse_args()
-
-manager = SBL_package_doc_manager(options)
-manager.run()
+    manager = SBL_package_doc_manager(options)
+    manager.run()

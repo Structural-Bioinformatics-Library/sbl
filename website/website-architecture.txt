@@ -26,10 +26,11 @@ Configuration:
 -- For development only             : feeling_responsive/_config_dev.yml
 
 -- Style Sheets configurations      : feeling_responsive/_sass
-
+(see http://www.w3schools.com/tags/ref_colorpicker.asp for html colors)
 -- Pages Layouts                    : feeling_responsive/_layouts
 
 -- Static Data                      : feeling_responsive/_data
+
 
 
 Architecture:

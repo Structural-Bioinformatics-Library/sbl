@@ -1,8 +1,31 @@
 
+
+MARKETING: about the Why
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- (fc) all catchy images, format 19/9 ie 400x711
+add more material if needed
+
+-- Edit the wiki pages:
+
+* https://en.wikipedia.org/wiki/Structural_biology etc
+* create a wiki page for the SBL
+
 PENDING
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- (td) for us: write a small readme.txt  file  to say where things are / organization of the web site
+Les 3 contacts pointent sur sbl.inria.fr
+
+DONE
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- avoid duplication of figures (pick them from documentation instead
+   of feeling-responsive/images)
+
+Note : not easy to do since the location of figures is not the same on
+local and on website
+
+
 
 -- (td+fc) logos:
 
@@ -13,8 +36,36 @@ PENDING
 nb: Inria logos here: http://www.inria.fr/institut/inria-en-bref/charte-logo/charte-logo-inria/logo-web
 
 
-DONE
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+-- (td) for us: write a small readme.txt  file  to say where things are / organization of the web site
+
+-- Why:
+
+http://scikit-learn.org/stable/ : voir the Why en haut a droite :
+simple / efficient / accessible
+
+-->> End-users, biologists: 
+
+comprehensive in silico environment providing applications answering complex bio-physical problems, 
+in a robust, fast and reproducible way.
+
+-->> Bioinformaticians - computer scientists:
+
+broad C++/python toolbox with modular design, 
+providing carefully specified  algorithms and data models
+fostering the development of complex applications.
+
+-->> Computer scientists: skip this one???
+
+
+Rques Alix - Simon:
+
+-- calissons: databases of the eighties -> skip on the front page
+-- blue - green colors: lack of contrast
+
+-- clouds of words: make sens with weights, not now. thus (i) replace by sentences above (ii) do it 
+on a per section of the SBL
+
+
 
 -- bandeau:
 DONE * logo allonge
@@ -33,10 +84,10 @@ DONE * Contact: nos noms
 DONE * virer le footer noir 
 
 
-Slogans:
+Done * Slogans:
 
-SFM: Geometric interface between molecules
+Done * SFM: Geometric interface between molecules
 
-CA:  Sampled Energy Landscape  of molecular conformations
+Done * CA:  Sampled Energy Landscape  of molecular conformations
 
-LA:  Connectivity inference of large protein assemblies
+Done * LA:  Connectivity inference of large protein assemblies

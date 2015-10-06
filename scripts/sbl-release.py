@@ -7,14 +7,13 @@ from optparse import OptionParser
 import pdb
 
 import py_compile
-py_compile.compile("%s/sbl_doc_manager.py" % os.path.dirname(os.path.abspath(__file__)), "/tmp/sbl_doc_manager.pyc")
+py_compile.compile("%s/sbl-doc-manager.py" % os.path.dirname(os.path.abspath(__file__)), "/tmp/sbl_doc_manager.pyc")
 import imp
 sbl_doc_manager = imp.load_compiled("sbl_doc_manager", "/tmp/sbl_doc_manager.pyc")
 
 #This script allows to make a major or minor release, or to patch the
 #current version. It works by defining a list of the packages to
-#update or to add, and selecting the mode (r for release, p for
-#packages or m for modifications).
+#update or to add, and selecting the mode (M for major, m for minor and p for patch).
 
 #It first update the master branch of the current repository from the
 #develop branch, for the selected packages.
@@ -25,15 +24,15 @@ sbl_doc_manager = imp.load_compiled("sbl_doc_manager", "/tmp/sbl_doc_manager.pyc
 #It also increments the version numbers on the develop branch so as to
 #maintain a continuous versioning of the library.
 
-#example of run: ./sbl-release --print -r , will just compute the dependencies and print the commands for a new release
+#example of run: ./sbl-release.py --print -M <path/to/file> , will just compute the dependencies and print the commands for a new release
 
-#example of run: ./sbl-release -r -v, will compute the dependencies of applications listed in input file and run the new release
+#example of run: ./sbl-release.py -M <path/to/file> -v, will compute the dependencies of applications listed in input file and run the new release
 
-#example of run: ./sbl-release -p -v, will add the new packages listed in input file to the release
+#example of run: ./sbl-release.py -m <path/to/file> -v, will add the new packages listed in input file to the release
 
-#example of run: ./sbl-release -m -v, will modify the listed packages listed in input file in the new release
+#example of run: ./sbl-release.py -p base -v, will modify the base files not includedin the packages
 
-#./sbl-release.py -m ../administration/release-packages/patch-1-0-1 -d /user/tdreyfus/home/projects/sbl-production/sbl
+#./sbl-release.py -p ../administration/release-packages/patch-1-0-1 -d /user/tdreyfus/home/projects/sbl-production/sbl
 
 class New_release_maker:
 
@@ -52,6 +51,8 @@ class New_release_maker:
 
         if not self.check_clean_repository():
             sys.exit("Error: SBL repository is not clean !")
+        if not self.check_remote_repositories():
+            sys.exit("Error: define remote repositories sbl.inria.fr and gforge")
 
     def execute(self, cmd):
         if not self.printing:
@@ -66,6 +67,20 @@ class New_release_maker:
 
     def get_sbl_dir(self):
         return self.sbl_dir
+
+    def check_remote_repositories(self):
+        os.chdir(self.get_sbl_dir())
+        os.system("git remote show > %s/sbl_release_git_remote_repositories.txt" % self.get_tmp_dir())
+        fp = open("%s/sbl_release_git_remote_repositories.txt" % self.get_tmp_dir())
+        found_gforge = False
+        found_sbl_inria_fr = False
+        for line in fp:
+            if re.match(r'^gforge\n$', line):
+                found_gforge = True
+            if re.match(r'^sbl.inria.fr\n$', line):
+                found_sbl_inria_fr = True
+        fp.close()
+        return found_gforge and found_sbl_inria_fr
 
     def check_clean_repository(self):
         os.chdir(self.get_sbl_dir())
@@ -108,6 +123,7 @@ class New_release_maker:
 
     def get_not_package_directories(self):
         directories = []
+        directories.append("python")
         directories.append("website")
         directories.append("doc")
         directories.append("scripts")
@@ -134,22 +150,28 @@ class New_release_maker:
                     third  = int(rem_version.group(3))
             fp.close()
 
-        if mode is 'r':
+        if mode is 'M':
             first = first + 1
-        elif mode is 'p':
-            second = second + 1
+            second = 0
+            third = 0
         elif mode is 'm':
+            second = second + 1
+            third = 0
+        elif mode is 'p':
             third = third + 1
         else:
             sys.exit("Error: unknown mode parsed when creating the version number")
 
+        version_number = "%d.%d.%d" % (first, second, third)
         if not self.printing:
             fp = open("%s/VERSION" % self.get_sbl_dir(), "w")
-            fp.write("%d.%d.%d\n" % (first, second, third))
+            fp.write("%s\n" % version_number)
             fp.close()
         
         self.execute("git commit -m \"version number updated\" -a")
         self.execute("git push gforge develop")
+
+        return version_number
 
     def run(self, packages, mode):
 
@@ -159,7 +181,7 @@ class New_release_maker:
         self.execute("git pull")
 
         #1 bis : make the new version number and push it
-        self.make_new_version_number(mode)
+        version_number = self.make_new_version_number(mode)
 
         #2: resolve dependencies and add the path from SBL root dir to the packages directory
         release_packages = self.get_relative_packages(packages)
@@ -184,9 +206,15 @@ class New_release_maker:
         for package in release_packages:
             self.execute("git checkout develop %s" % package)
             self.execute("git add %s" % package)
-            self.execute("git commit -m \"added %s\" -a" % package)
-            self.execute("git push sbl.inria.fr master")
-            self.execute("git push gforge master")
+
+        if mode is 'M':
+            self.execute("git commit -m \"major release %s\" -a" % version_number)
+        elif mode is 'm':
+            self.execute("git commit -m \"minor release %s\" -a" % version_number)
+        elif mode is 'p':
+            self.execute("git commit -m \"patch %s %s\" -a" % version_number)       
+        self.execute("git push sbl.inria.fr master")
+        self.execute("git push gforge master")
         
         #6 regenerate online documentation
         self.make_documentation()
@@ -194,7 +222,7 @@ class New_release_maker:
         #7 return to develop branch
         self.execute("git checkout develop")  
         
-    def run_release(self, filename):
+    def run_major_release(self, filename):
 
         applications = []
         if filename in "all":
@@ -207,9 +235,9 @@ class New_release_maker:
                     applications.append(rem_package.group(1))
             fp.close()
         print("Applications to add: ", applications)
-        self.run(applications, 'r')
+        self.run(applications, 'M')
 
-    def run_packages(self, filename):
+    def run_minor_release(self, filename):
 
         packages = []
         if filename in "":
@@ -218,13 +246,15 @@ class New_release_maker:
         fp = open(filename, 'r')
         for line in fp:
             rem_package = re.search(r'(.*)\s*\n', line)
-            packages.append(rem_package.group(1))
+            if rem_package:
+                packages.append(rem_package.group(1))
+            else:
+                print("Warning: this line does not match standard package name: %s" % line)
         fp.close()
         print("Packages to add: ", packages)
-        self.run(packages, 'p')
+        self.run(packages, 'm')
 
-    def run_modifications(self, filename):
-
+    def run_patch(self, filename):
         packages = []
         if filename not in "base":
 
@@ -234,7 +264,7 @@ class New_release_maker:
                 packages.append(rem_package.group(1))
             fp.close()
         print("Packages to modify: ", packages)
-        self.run(packages, 'm')
+        self.run(packages, 'p')
 
 
     def make_documentation(self):
@@ -247,8 +277,8 @@ class New_release_maker:
         options.cleaning = True
         options.Bibtex = False
         options.Check = False
-        #manager = sbl_doc_manager.SBL_package_doc_manager(options)
-        #manager.run()
+        manager = sbl_doc_manager.SBL_package_doc_manager(options)
+        manager.run()
 
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html; rm -rf ~/html; mkdir ~/html'")
         self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/include sbl.inria.fr:\"~/html/include\"")
@@ -262,19 +292,19 @@ class New_release_maker:
 parser = OptionParser()
 parser.add_option("--print", dest="printing", action="store_true", help="Just print the commands")
 parser.add_option("-d", dest="directory", type="string", default="SBL_DIR", help="Root directory for the sbl (default is SBL_DIR)")
-parser.add_option("-r", dest="release", type="string", help="Run a new release (if a file is given, includes only the applications in the file)")
-parser.add_option("-p", dest="packages", type="string", help="Add new packages listed in the input file to the release")
-parser.add_option("-m", dest="modifications", type="string", help="Modify the packages listed in the input file in the release (type base for only base modifs)")
+parser.add_option("-M", dest="Major", type="string", help="Run a major release (if a file is given, includes only the applications in the file)")
+parser.add_option("-m", dest="minor", type="string", help="Add new packages listed in the input file to the minor release")
+parser.add_option("-p", dest="patch", type="string", help="Modify the packages listed in the input file in the release (type base for only base modifs)")
 parser.add_option("-v", dest="verbose", action="store_true", help="Each command is also printed")
 
 
 (options, args) = parser.parse_args()
 
-if options.release:
-    New_release_maker(options).run_release(options.release)
-if options.packages:
-    New_release_maker(options).run_packages(options.packages)
-if options.modifications:
-    New_release_maker(options).run_modifications(options.modifications)
+if options.Major:
+    New_release_maker(options).run_major_release(options.Major)
+if options.minor:
+    New_release_maker(options).run_minor_release(options.minor)
+if options.patch:
+    New_release_maker(options).run_patch(options.patch)
     
 
