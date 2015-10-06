@@ -792,10 +792,10 @@ In blue: the parameters.
 
 The following two external dependencies are used in this applications:
 
-Python Data Analysis Library, pandas, see http://pandas.pydata.org/ (BSD) : 
+\li Python Data Analysis Library, pandas, see http://pandas.pydata.org/ (BSD) : 
 data frames manipulation functionalities.
 
-scikit-learn, sklearn, see http://scikit-learn.org/stable/ (BSD) :
+\li  scikit-learn, sklearn, see http://scikit-learn.org/stable/ (BSD) :
 used to perform dimensionality reduction (MDS) and regression.
 
 \sbl_end_package_user_manual{Density_difference_based_clustering}
