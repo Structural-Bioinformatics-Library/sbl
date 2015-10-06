@@ -29,19 +29,22 @@ def getenv_or_die(name):
 #Line of the log for observing all values
 #samples: 1, last energy: -105.157681, temperature: 2.000000, displace delta: 0.210526, 9999 remaining samples
 
-#This class provides the bases for analyzing the runs in a batch of landscape explorers
-class Landscape_explorer_batch_analyser:
+#This class provides the bases for analyzing the run of one landscape explorer
+class Landscape_explorer_run_analysis:
 
     def __init__(self):
         
         self.__sbl_applications_dir__ = "%s/Applications" % getenv_or_die("SBL_DIR")
+        self.__analyzer_path__ = "%s/Conformational_ensemble_analysis/src/Conformational_ensemble_analysis/build/sbl-conf-ensemble-analysis.exe" % self.__sbl_applications_dir__
+        self.__comparator_path__ = "%s/Conformational_ensemble_comparison/src/Conformational_ensemble_comparison/build/sbl-conf-ensemble-comparison.exe" % self.__sbl_applications_dir__
+        
+        self.energies = []
+        self.temperatures = []
+        self.displace_deltas = []
+        self.running_time = None
 
-    def __upload_statistics_from_log__(self, log_file):
+    def upload_statistics_from_log(self, log_file):
 
-        energies = []
-        temperatures = []
-        displace_deltas = []
-        running_time = None
         fp = open(log_file, "r")
         for line in fp:
             rem_stats = re.search(r'^#samples:\ (\d+),\ last\ energy:\ (\-?\d+\.\d+),\ temperature:\ (\d+\.\d+),\ displace\ delta:\ (\d+\.\d+),', line)
@@ -51,23 +54,46 @@ class Landscape_explorer_batch_analyser:
                 temperature   = float(rem_stats.group(3))
                 displace_delta= float(rem_stats.group(4))
 
-                if nb_samples == len(energies) + 1:
-                    energies.append(energy)
-                if len(temperatures) == 0 or temperatures[-1] != temperature:
-                    temperatures.append(temperature)
-                if len(displace_deltas) == 0 or displace_deltas[-1] != displace_delta:
-                    displace_deltas.append(displace_delta)
+                if nb_samples != len(energies):
+                    self.energies.append(energy)
+                    self.temperatures.append(temperature)
+                    self.displace_deltas.append(displace_delta)
+                    
             rem_time = re.search(r'Total\ time:\ (\d+\.\d+)', line)
             if rem_time:
-                running_time = rem_time.group(1)
+                self.running_time = rem_time.group(1)
         fp.close()
-        
-        return (energies, temperatures, displace_deltas, running_time)
 
+    def run_analysis(self, minima_file, reference_file):
+
+        #run the conformational_ensemble_analyzer
+        cmd = "rm -rf tmp; mkdir tmp;%s -v -l -d tmp --sampling-diversity --points-file %s;" % (self.__analyzer_path__, output_dir, minima_file)
+        
+        #run the conformational_ensemble_comparator with reference
+        cmd += "%s -v -l -d tmp --symmetric-difference --points-file %s --points-file %s" % (self.__comparator_path__, output_dir, minima_file, reference_file)
+        os.system(cmd)
+
+        """
+        #run the conformational_ensemble_analyzer on below 100
+        cmd = "rm -rf tmp; mkdir tmp; %s -v -l -d tmp --sampling-diversity --points-file %s " % (self.__analyzer_path__, output_dir, minima_file)
+        os.system(cmd)
+
+        #run the conformational_ensemble_comparator with below100
+        take only the below 100 ??
+        cmd = "rm -rf tmp; mkdir tmp; %s -v -l -d tmp --sampling-diversity --points-file %s --points-file /proj/abs/data/tmp/croth/mols_archives/landscapes/bln/oakley_wales_data/pathsample-mins-energy-below--100.pointd" % (self.__comparator_path__, output_dir, minima_below_100_file)
+        os.system(cmd)
+        """
+
+#This class provides the bases for analyzing the runs in a batch of landscape explorers
+class Landscape_explorer_batch_analysis:
+
+    def __init__(self):
+        
+        analysis = []
+        
     #visit each log file in the batch and upload the statistics
     def __upload_statistics_from_batch__(self, batch_directory):
 
-        statistics = []
         for subdir in os.listdir(batch_directory):
             subdir_path = os.path.join(batch_directory, subdir)
             if os.path.isdir(subdir_path):
@@ -75,27 +101,12 @@ class Landscape_explorer_batch_analyser:
                     filename_path = os.path.join(subdir_path, filename)
                     rem_logfile = re.search(r'__log.txt$', filename)
                     if rem_logfile:
-                        energies, temperatures, displace_deltas, running_time = self.__upload_statistics_from_log__(filename_path)
-                        statistics.append([])
-                        statistics[-1].append(energies)
-                        statistics[-1].append(temperatures)
-                        statistics[-1].append(displace_deltas)
-                        statistics[-1].append(running_time)
+                        self.analysis.append(Landscape_explorer_run_analysis())
+                        self.analysis[-1].upload_statistics_from_log(filename_path)
 
-        return statistics
-
-
-    def __run_analysis_for_one_run__(self, minima_file):
-
-        #run the conformational_ensemble_analyzer
-
-        #run the conformational_ensemble_comparator with top10
-
-        #run the conformational_ensemble_analyzer with below100
         
     def __run_analysis_for_batch__(self, batch_directory):
 
-        analysis = []
         for subdir in os.listdir(batch_directory):
             subdir_path = os.path.join(batch_directory, subdir)
             if os.path.isdir(subdir_path):
@@ -103,12 +114,23 @@ class Landscape_explorer_batch_analyser:
                     filename_path = os.path.join(subdir_path, filename)
                     rem_minima = re.search(r'__minima.txt$', filename)
                     if rem_minima:
-                        self.__run_analysis_for_one_run__(filename_path)
+                        Landscape_explorer_run_analyser().run_analysis(filename_path)
                         analysis.append([])
                         analysis[-1].append()
 
         return analysis
-                    
+
+
+
+
+
+
+
+
+
+
+
+    
 class Landscape_explorer_analyser:
 
     def __init__(self):
