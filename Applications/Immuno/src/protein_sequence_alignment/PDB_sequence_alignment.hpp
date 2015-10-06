@@ -14,26 +14,23 @@
 
 #include <SBL/Models/PDB_file_loader.hpp>
 
-#include "Emboss_needle_markx10_alignment_traits.hpp"
-
-
+  
 template <class Alignment_traits> 
 class T_PDB_sequence_alignment{
 
 private:
   typedef typename ESBTL::Molecular_system<ESBTL::Default_system_items, CGAL::Point_3<CGAL::Filtered_kernel<ESBTL::CGAL::Kernel_with_atom<double> > > > Molecular_system;
   typedef typename Alignment_traits::Alignment_algorithm Alignment_algorithm;
-  typedef typename Alignment_traits::Alignment_loader Alignment_loader;
+  // typedef typename Alignment_traits::Alignment_loader Alignment_loader;
 
   boost::program_options::options_description options;
   SBL::Models::T_PDB_file_loader<> *file_loader;
-  std::vector<char> chain_ids;
+  std::pair<char, char> chain_ids;
   std::string outdir_and_prefix;
-  bool verbose;
 
   // take care of running and parsing the alignment
   Alignment_algorithm *aligner;
-  Alignment_loader align_loader;
+  // Alignment_loader align_loader;
 
   // how to represent gaps in the containers
   char gap_symbol;
@@ -55,20 +52,19 @@ private:
   // proportion of matches
   double match_proportion;
 
+  bool verbose;
+
 private:
-  void _get_sequences_from_PDB(std::vector<std::string> &sequences);
-  void _match_residues_and_atoms(std::vector<std::string> &aligned_sequences);
+  void _get_sequences_from_PDB(std::pair<std::string, std::string> &sequences);
+  void _match_residues_and_atoms(std::pair<std::string, std::string> &aligned_sequences);
   void _match_atoms_serial_numbers(Molecular_system::Chain::Residues_iterator it1,
 				   Molecular_system::Chain::Residues_iterator t2);
-  char _three_letters_to_one_letter_aa_code(std::string tlc);
+  char _three_letters_to_one_letter_aa_code(std::string &tlc);
 
 public:
   
   T_PDB_sequence_alignment(SBL::Models::T_PDB_file_loader<> *file_loader_ = new SBL::Models::T_PDB_file_loader<>,
-			   std::vector<char> chain_ids_ = std::vector<char>(),
-			   Alignment_algorithm *aligner_ = new Alignment_algorithm,
-			   Alignment_loader align_loader_ = Alignment_loader(),
-			   char gap_symbol_ = '-',
+			   std::pair<char, char> chain_ids_ = std::pair<char, char>(),
 			   unsigned mn1_= 1,
 			   unsigned mn2_ = 1,
 			   bool verbose_ = false
@@ -76,9 +72,10 @@ public:
     options(boost::program_options::options_description("General options")),
     file_loader(file_loader_),
     chain_ids(chain_ids_),
-    aligner(aligner_),
-    align_loader(align_loader_),
-    gap_symbol(gap_symbol_),
+    aligner(new Alignment_algorithm),
+    // align_loader(Alignment_loader()),
+    // gap_symbol(this->align_loader.get_gap_symbol()),
+    gap_symbol('-'),
     model_number1(mn1_),
     model_number2(mn2_),
     residue_matches(std::vector<std::pair<char, char> >()),
@@ -123,7 +120,7 @@ public:
   double get_match_proportion(void);
 
   // accessors
-  const std::vector<char> get_chain_ids(void) const{return this->chain_ids;}
+  const std::pair<char, char> get_chain_ids(void) const{return this->chain_ids;}
   const std::string get_outdir_and_prefix(void) const{return this->outdir_and_prefix;}
 
   std::vector<std::pair<char, char> >& get_residue_matches(void){return this->residue_matches;}
@@ -205,13 +202,10 @@ T_PDB_sequence_alignment<Alignment_traits>::parse_command_line(int argc, char **
   this->file_loader->set_loaded_water(false);
   
   // we can only align two chains
-  for(int i = 0; i < 2 ; i++)
-    {
-      std::string tmp_chain_id = this->file_loader->get_loaded_chains(i);
-      assert(tmp_chain_id != ""); 
-      // a chains consists in a single character
-      this->chain_ids.push_back(tmp_chain_id[0]);
-    }
+  assert(this->file_loader->get_loaded_chains(0) != "");
+  assert(this->file_loader->get_loaded_chains(1) != ""); 
+  this->chain_ids = std::make_pair(this->file_loader->get_loaded_chains(0)[0],
+				   this->file_loader->get_loaded_chains(1)[0]);
 }
 
 
@@ -220,23 +214,24 @@ template <class Alignment_traits>
 void 
 T_PDB_sequence_alignment<Alignment_traits>::align(void)
 {
-  std::vector<std::string> sequences;
-  std::vector<std::string> aligned_sequences;
+  std::pair<std::string, std::string> sequences;
+  std::pair<std::string, std::string> aligned_sequences;
   std::map<std::string, float> stats;
-  this->file_loader->load(false, std::cerr);
   this->_get_sequences_from_PDB(sequences);
-  this->aligner->run_alignment(sequences);
-  this->align_loader.set_alignment_file_path(this->aligner->get_output_alignment_path());
-  this->align_loader.read_alignment_and_statistics(aligned_sequences, stats);
+  // this->aligner->run_alignment(sequences);
+  // this->align_loader.set_alignment_file_path(this->aligner->get_output_alignment_path());
+  // this->align_loader.read_alignment_and_statistics(aligned_sequences, stats);
+  // this->aligner->clean_temporary_files(); 
+  this->aligner->align(sequences.first, sequences.second, aligned_sequences);
   this->_match_residues_and_atoms(aligned_sequences);
-  this->aligner->clean_temporary_files();
   this->match_proportion = this->get_match_proportion();
-
   // DEBUG
-  // for (unsigned i = 0; i < aligned_sequences.size(); i++)
-  //   {
-  //     std::cout << aligned_sequences[i] << std::endl;
-  //   }
+  // std::cout << sequences.first << std::endl;
+  // std::cout << sequences.second << std::endl;
+  // std::cout << "--" << std::endl;
+  // std::cout << aligned_sequences.first << std::endl;
+  // std::cout << aligned_sequences.second << std::endl;
+
 }
 
 template <class Alignment_traits>    
@@ -247,7 +242,7 @@ T_PDB_sequence_alignment<Alignment_traits>::write_atom_matchings(void)
   ss << this->outdir_and_prefix << "_atom_matchings.txt";
   std::string atom_matchings_filename = ss.str();
   std::ofstream atoms_ofs(atom_matchings_filename.c_str());
-  assert(atoms_ofs.good);
+  assert(atoms_ofs.good());
 
   atoms_ofs << "# Identity: " <<  this->match_proportion << std::endl;
   atoms_ofs << std::endl << "# Atom matches" << std::endl;
@@ -268,10 +263,10 @@ T_PDB_sequence_alignment<Alignment_traits>::write_residue_matchings(void)
   ss << outdir_and_prefix << "_residue_matchings.txt";
   std::string residue_matchings_filename = ss.str();
   std::ofstream residues_ofs(residue_matchings_filename.c_str());
-  assert(residues_ofs.good);
+  assert(residues_ofs.good());
 
   residues_ofs << "# Identity: " <<  this->match_proportion << std::endl;
-  residues_ofs << "# chains " << this->chain_ids[0] << " " << this->chain_ids[1]  << std::endl;
+  residues_ofs << "# chains " << this->chain_ids.first << " " << this->chain_ids.second  << std::endl;
 
   residues_ofs << std::endl << "# Residue matches" << std::endl;
 
@@ -299,7 +294,7 @@ T_PDB_sequence_alignment<Alignment_traits>::get_match_proportion(void)
 
 template <class Alignment_traits> 
 char 
-T_PDB_sequence_alignment<Alignment_traits>::_three_letters_to_one_letter_aa_code(std::string tlc)
+T_PDB_sequence_alignment<Alignment_traits>::_three_letters_to_one_letter_aa_code(std::string &tlc)
 {
   std::map<std::string, char>::const_iterator it = this->_t_to_o.find(tlc);
   if (it == this->_t_to_o.end())
@@ -311,43 +306,44 @@ T_PDB_sequence_alignment<Alignment_traits>::_three_letters_to_one_letter_aa_code
   return it->second;
 }  
 
-
-
 // extract the residue sequences from two PDB files
 template <class Alignment_traits>
 void 
-T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<std::string> &sequences)
-{  
+T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::pair<std::string, std::string> &sequences)
+{
+  this->file_loader->load(false, std::cerr);
+  
   // checks
   if (this->file_loader->get_number_of_loaded_geometric_models() != 2)
     {
       std::cerr << "error: exactly two files should be provided" << std::endl;
       exit(EXIT_FAILURE);
     }  
-  if (this->chain_ids.size() != 2)
-    {
-      std::cerr << "error: exactly two chains IDs should be provided" << std::endl;
-      exit(EXIT_FAILURE);
-    }
 
-  // for each file
-  for (unsigned i = 0; i < this->file_loader->get_number_of_loaded_geometric_models(); i++)
-    {
-      std::stringstream ss;
-      // either i == 0 or i == 1; see checks above
-      unsigned model_number = (i == 0 ? this->model_number1 : this->model_number2);
-     
-      // get all data from the file
-      Molecular_system::Model mol_mod = this->file_loader->get_geometric_model(i, model_number);
-      Molecular_system::Chain mol_chain = mol_mod.get_chain(this->chain_ids[i]);
-      
-      // iterators on the residues of the chain
-      Molecular_system::Chain::Residues_iterator it = mol_chain.residues_begin(), end = mol_chain.residues_end();  
-      // convert and store the sequence
-      for (; it != end; ++it)
-	ss << this->_three_letters_to_one_letter_aa_code((*it).residue_name());
-      sequences.push_back(ss.str());
-    }
+  // first sequence
+  std::stringstream ss1;
+  Molecular_system::Model mol_mod1 = this->file_loader->get_geometric_model(0, this->model_number1);
+  Molecular_system::Chain mol_chain1 = mol_mod1.get_chain(this->chain_ids.first);
+
+  // iterators on the residues of the chain
+  Molecular_system::Chain::Residues_iterator it1 = mol_chain1.residues_begin(), end1 = mol_chain1.residues_end();  
+  // convert and store the sequence
+  for (; it1 != end1; ++it1)
+    ss1 << this->_three_letters_to_one_letter_aa_code((*it1).residue_name());
+
+  // second sequence
+  std::stringstream ss2;
+  Molecular_system::Model mol_mod2 = this->file_loader->get_geometric_model(1, this->model_number2);
+  Molecular_system::Chain mol_chain2 = mol_mod2.get_chain(this->chain_ids.second);
+
+  // iterators on the residues of the chain
+  Molecular_system::Chain::Residues_iterator it2 = mol_chain2.residues_begin(), end2 = mol_chain2.residues_end();  
+  // convert and store the sequence
+  for (; it2 != end2; ++it2)
+    ss2 << this->_three_letters_to_one_letter_aa_code((*it2).residue_name());
+
+  sequences = std::make_pair(ss1.str(), ss2.str());
+  
   // DEBUG
   // for (unsigned i = 0; i < sequences.size(); i++)
   //   std::cout << sequences[i] << std::endl;
@@ -390,25 +386,23 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecula
 
 template <class Alignment_traits>
 void 
-T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vector<std::string> &aligned_sequences)
+T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::pair<std::string, std::string> &aligned_sequences)
 {
-  assert(aligned_sequences.size() == 2);
-  assert(aligned_sequences[0].size() == aligned_sequences[1].size());
+  assert(aligned_sequences.first.size() == aligned_sequences.second.size());
   assert(this->file_loader->get_number_of_loaded_geometric_models() == 2);
-  assert(this->chain_ids.size() == 2);
 
   Molecular_system::Model mol_mod_1 = this->file_loader->get_geometric_model(0, this->model_number1);
-  Molecular_system::Chain mol_chain_1 = mol_mod_1.get_chain(this->chain_ids[0]);
+  Molecular_system::Chain mol_chain_1 = mol_mod_1.get_chain(this->chain_ids.first);
   Molecular_system::Chain::Residues_iterator rit1 = mol_chain_1.residues_begin();
 
   Molecular_system::Model mol_mod_2 = this->file_loader->get_geometric_model(1, this->model_number2);
-  Molecular_system::Chain mol_chain_2 = mol_mod_2.get_chain(this->chain_ids[1]);
+  Molecular_system::Chain mol_chain_2 = mol_mod_2.get_chain(this->chain_ids.second);
   Molecular_system::Chain::Residues_iterator rit2 = mol_chain_2.residues_begin();
 
-  for (unsigned i = 0; i < aligned_sequences[0].size(); i++)
+  for (unsigned i = 0; i < aligned_sequences.first.size(); i++)
     {
       // residue match: match the atoms, go to next residue in the PDB
-      if (aligned_sequences[0][i] == aligned_sequences[1][i])
+      if (aligned_sequences.first[i] == aligned_sequences.second[i])
 	{
 	  assert(rit1 != mol_chain_1.residues_end());
 	  assert(rit2 != mol_chain_2.residues_end());
@@ -437,7 +431,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
 	  ++rit2;
 	}
       // gap in sequence 0: only move to the next residue in the PBD of sequence 1
-      else if (aligned_sequences[0][i] == this->align_loader.get_gap_symbol())
+      else if (aligned_sequences.first[i] == this->gap_symbol)
 	{
 	  assert(rit2 != mol_chain_2.residues_end());
 	  this->residue_gap_mismatches.push_back(std::make_pair<char, char>(this->gap_symbol, 
@@ -445,7 +439,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
 	  ++rit2;
 	}
       // gap in sequence 1: only move to the next residue in the PBD of sequence 0
-      else if (aligned_sequences[1][i] == this->align_loader.get_gap_symbol())
+      else if (aligned_sequences.second[i] == this->gap_symbol)
 	{
 	  assert(rit1 != mol_chain_1.residues_end());
 	  this->residue_gap_mismatches.push_back(std::make_pair<char, char>(this->_three_letters_to_one_letter_aa_code(rit1->residue_name()), 
@@ -480,8 +474,8 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
   // if ((static_cast<double>(this->atom_matches.size()) / nb_atoms) < 0.5){
     std::cerr << "Reported atoms" << static_cast<double>(this->atom_matches.size()) / nb_atoms << std::endl;
     // std::fstream ofs("low_id_seqs.txt", std::ios::app);
-    std::cerr << this->chain_ids[0] << ": " <<  aligned_sequences[0] << std::endl;
-    std::cerr << this->chain_ids[1] << ": " <<  aligned_sequences[1] << std::endl
+    std::cerr << this->chain_ids.first << ": " <<  aligned_sequences.first << std::endl;
+    std::cerr << this->chain_ids.second << ": " <<  aligned_sequences.second << std::endl
 	<< std::endl;
     // ofs.close();
     // }

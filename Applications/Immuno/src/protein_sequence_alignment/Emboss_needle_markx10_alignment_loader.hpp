@@ -25,7 +25,7 @@ public:
     gap_symbol(gap_symbol_)
   {}
 
-  void read_alignment_and_statistics(std::vector<std::string> &aligned_sequences,
+  void read_alignment_and_statistics(std::pair<std::string, std::string> &aligned_sequences,
 				     std::map<std::string, float> &statistics);
   char get_gap_symbol(void){return this->gap_symbol;}
   void set_alignment_file_path(std::string fp){this->alignment_file_path = fp;}

@@ -7,9 +7,8 @@
 // the output format is harcoded because it is probably useless to change it if we have the right parser
 void 
 Emboss_needle_alignment_wrapper::
-run_alignment(std::vector<std::string> &sequences)
+run_alignment(std::pair<std::string, std::string> &sequences)
 {
-  assert(sequences.size() == 2);
   if (this->executable_path == "")
     {
       std::cerr << "Emboss_needle_alignment_wrapper::run_alignment() Error: "
@@ -32,26 +31,29 @@ run_alignment(std::vector<std::string> &sequences)
 
 
   this->clean_temporary_files();
-  // clean previous temporary alignment files to make sure we do not
-  // use those of an older run
-  // std::remove(this->output_alignment_file_path.c_str());
 
   // create the sequence files
-  for (unsigned i = 0; i < 2; i++)
-    {
-      std::stringstream ss;
-      ss << this->tmp_sequence_file_prefix
-	 << i << this->tmp_sequence_file_extension;
-      std::string fname = ss.str();
-      // delete previous temporary sequence files  to make sure we do not
-      // use those of an older run
-      //std::remove(fname.c_str());
-      tmp_fnames.push_back(fname);
-      std::ofstream ofh(fname.c_str());
-      assert(ofh.good());
-      ofh << "> sequence_" << i << std::endl << sequences[i];
-      ofh.close();
-    }
+  std::stringstream ss;
+  ss << this->tmp_sequence_file_prefix
+	 << 0 << this->tmp_sequence_file_extension;
+  std::string fname = ss.str();
+  tmp_fnames.push_back(fname);
+  std::ofstream ofh(fname.c_str());
+  assert(ofh.good());
+  ofh << "> sequence_" << 0 << std::endl << sequences.first;
+  ofh.close();
+
+  ss.clear();
+  ss.str("");
+  ss << this->tmp_sequence_file_prefix
+	 << 1 << this->tmp_sequence_file_extension;
+  fname = ss.str();
+  tmp_fnames.push_back(fname);
+  ofh.open(fname.c_str());
+  assert(ofh.good());
+  ofh << "> sequence_" << 1 << std::endl << sequences.second;
+  ofh.close();
+
   // build the command line
   std::string command(this->executable_path + 
 		      " -asequence " + tmp_fnames[0] + 
