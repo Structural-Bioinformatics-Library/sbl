@@ -45,7 +45,7 @@ mosaic:
     - name: "Data Management"
     - row:
       - image:
-          source: /images/data-analysis/PALSE_logo.png
+          source: /images/data-management/PALSE_logo.png
           url: http://sbl.inria.fr/doc/PALSE-user-manual.html
           caption: XML data parsing and analysis
   - group:
