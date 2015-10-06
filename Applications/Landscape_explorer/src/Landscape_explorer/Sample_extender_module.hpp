@@ -134,7 +134,7 @@ namespace SBL
       
       typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
       
-      typedef typename ModuleTraits::Quencher                          Quencher;
+      typedef typename Sampled_landscape_data_structure::Sample_extender Sample_extender;
       
       typedef typename ModuleTraits::Distance_function                 Distance;
 
@@ -145,6 +145,13 @@ namespace SBL
       typedef typename EL_sample_type::FT                              FT;
 
       typedef boost::mt19937                                           RNG_type;
+      
+#ifdef IS_SAMPLE_MOLECULE
+      class Moveset_atomic;
+#endif
+      class Moveset_global;
+
+      class Moveset_interpolation;
 
       //Attributes
 
@@ -156,8 +163,6 @@ namespace SBL
       Landscape_explorer_parameters*    m_parameters;
       
       Sampled_landscape_data_structure* m_landscape;
-      
-      EL_sample_rep                     m_selected_sample;
 
       //Output
 
@@ -165,26 +170,17 @@ namespace SBL
 
       //Internal
 
+      Sample_extender*                  m_sample_extender;
+
       std::vector<EL_sample_type*>            m_extended_samples;
 
-      Distance                                m_distance;
+#ifdef IS_SAMPLE_MOLECULE
+      Moveset_atomic                          m_moveset_atomic;
+#endif
+      
+      Moveset_global                          m_moveset_global;
 
-      Quencher                                m_quencher;
-
-      unsigned                                m_nb_attempts;
-
-      unsigned                                m_nb_fails_delta;
-
-      //Random Number Generator
-      RNG_type                                m_rng;
-
-      //Distribution for the random numbers
-      boost::uniform_real<>                   m_distribution_uniform;
-      boost::normal_distribution<>            m_distribution_normal;
-
-      //Dice to roll random numbers
-      boost::variate_generator<RNG_type, boost::uniform_real<> > m_dice_uniform;
-      boost::variate_generator<RNG_type, boost::normal_distribution<> > m_dice_normal;
+      Moveset_interpolation                   m_moveset_interpolation;
 
       //Parameters
 
@@ -209,9 +205,9 @@ namespace SBL
 
       inline Sampled_landscape_data_structure*& get_sampled_landscape(void);
 
-      inline EL_sample_rep& get_selected_sample(void);
-
       inline EL_sample_type*& get_extended_sample(void);
+
+      inline void set_extender(Sample_extender& extender);
       
       //! @}
       //! \name Mandatory Requirements
@@ -254,22 +250,6 @@ namespace SBL
 
     private:
 
-      inline FT get_new_displace_delta()const;
-
-      template <class OutputIterator>
-      inline OutputIterator make_uniform_displace(const FT& delta, OutputIterator out);
-
-      template <class OutputIterator>
-      inline OutputIterator make_uniform_displace_on_sphere(const FT& delta, OutputIterator out);
-      
-#ifdef IS_SAMPLE_MOLECULE
-      inline EL_sample_type* get_moveset_atomic(void);
-#endif
-      
-      inline EL_sample_type* get_moveset_interpolation(EL_sample_type* direction);
-      
-      inline EL_sample_type* get_moveset_global(void);
-
       inline EL_sample_type* get_moveset(void);
 
       //! @}
@@ -277,6 +257,143 @@ namespace SBL
     };//end class T_Sample_extender_module
 
     //Immplementation
+    
+#ifdef IS_SAMPLE_MOLECULE
+    template <class ModuleTraits>
+    class T_Sample_extender_module<ModuleTraits>::Moveset_atomic
+    {
+    private:
+      
+      RNG_type                                m_rng;
+      boost::uniform_real<>                   m_distribution_uniform;
+      boost::variate_generator<RNG_type, boost::uniform_real<> > m_dice_uniform;
+      
+    public:
+
+      Moveset_atomic(void)
+	: m_rng(std::time(NULL)),
+	  m_distribution_uniform(boost::uniform_real<>(0,1)),
+	  m_dice_uniform(boost::variate_generator<RNG_type, boost::uniform_real<> >(this->m_rng, this->m_distribution_uniform))
+      {
+      }
+      
+      template <class LandscapeExplorer, class ExplorerParameters>
+      inline EL_sample_type* operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters, typename LandscapeExplorer::EL_sample_rep s)
+      {
+	std::vector<FT> coordinates;
+	this->make_uniform_displace(parameters.get_displace_delta(landscape), landscape, s, std::back_inserter(coordinates));
+	return new EL_sample_type(coordinates.size(), coordinates.begin() ,coordinates.end());
+      }
+
+    private:
+      template <class LandscapeExplorer, class OutputIterator>
+      inline OutputIterator make_uniform_displace(const FT& delta, LandscapeExplorer& landscape, typename LandscapeExplorer::EL_sample_rep s, OutputIterator out)
+      {
+	for(unsigned i = 0; i < landscape.get_sample(s)->dimension()/3; i++)
+	  {
+	    FT alpha = 2*CGAL_PI*this->m_dice_uniform();
+	    FT r  = 2*this->m_dice_uniform() - 1;
+	  
+	    FT dx = delta*CGAL::sqrt(1 - r*r) * std::cos(alpha);
+	    FT dy = delta*CGAL::sqrt(1 - r*r) * std::sin(alpha);
+	    FT dz = delta*r;
+
+	    *out = (*landscape.get_sample(s))[3*i  ] + dx;
+	    *out = (*landscape.get_sample(s))[3*i+1] + dy;
+	    *out = (*landscape.get_sample(s))[3*i+2] + dz;
+	  }
+
+	return out;
+      }
+    };
+#endif
+
+    template <class ModuleTraits>
+    class T_Sample_extender_module<ModuleTraits>::Moveset_global
+    {
+
+    private:
+      
+      RNG_type                                m_rng;      
+      boost::normal_distribution<>            m_distribution_normal;
+      boost::variate_generator<RNG_type, boost::normal_distribution<> > m_dice_normal;
+      
+    public:
+
+      Moveset_global(void)
+	: m_rng(std::time(NULL)),
+	  m_distribution_normal(),
+	  m_dice_normal(boost::variate_generator<RNG_type, boost::normal_distribution<> >(this->m_rng, this->m_distribution_normal))
+      {
+      }
+      
+      template <class LandscapeExplorer, class ExplorerParameters>
+      inline EL_sample_type* operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters, typename LandscapeExplorer::EL_sample_rep s)
+      {
+	std::vector<FT> coordinates;
+	this->make_uniform_displace_on_sphere(parameters.get_displace_delta(landscape), landscape, s, std::back_inserter(coordinates));
+	return new EL_sample_type(coordinates.size(), coordinates.begin(), coordinates.end());
+      }
+
+    private:
+ 
+      template <class LandscapeExplorer, class OutputIterator>
+      inline OutputIterator make_uniform_displace_on_sphere(const FT& delta, LandscapeExplorer& landscape, typename LandscapeExplorer::EL_sample_rep s, OutputIterator out)
+    {
+      std::vector<FT> displaces;
+      for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
+	displaces.push_back(this->m_dice_normal());
+
+      FT squared_norm = 0;
+      for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
+	squared_norm += displaces[i]*displaces[i];
+      
+      FT norm = CGAL::sqrt(squared_norm);
+
+      for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
+	*out = (*landscape.get_sample(s))[i] + delta * displaces[i]/norm;
+	
+      return out;
+    }
+    };
+
+    template <class ModuleTraits>
+    class T_Sample_extender_module<ModuleTraits>::Moveset_interpolation
+    {
+
+    private:
+      
+      Distance                                m_distance;
+
+      Moveset_global                          m_moveset_global;
+            
+    public:
+
+      Moveset_interpolation(void)
+	: m_distance(),
+	  m_moveset_global()
+      {
+      }
+      
+      template <class LandscapeExplorer, class ExplorerParameters>
+      inline EL_sample_type* operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters, typename LandscapeExplorer::EL_sample_rep s)
+      {
+	//for the first iteration, there is no last generated sample,                                                                      
+	//but it is not necessary since we can extend in any direction                                                                       
+	//because we have only the initial point. We have to treat this                                                                      
+	//special case.
+	EL_sample_type* direction = landscape.get_last_generated_sample();
+	if(direction == NULL)
+	  return this->m_moveset_global(landscape, parameters, s);
+
+	FT distance = this->m_distance(landscape.get_sample(s), direction);
+	assert(distance > 0);
+	typename CGAL::Cartesian_d<FT>::Vector_d v = (direction->get_point() - landscape.get_sample(s)->get_point())/ (distance / parameters.get_displace_delta(landscape));
+	typename CGAL::Cartesian_d<FT>::Point_d  interpolated = landscape.get_sample(s)->get_point() + v;
+
+	return new EL_sample_type(interpolated.dimension(), interpolated.cartesian_begin(), interpolated.cartesian_end());
+      }
+    };
 
     template <class ModuleTraits>
     Sample_extender_mode 
@@ -287,18 +404,10 @@ namespace SBL
 	: Base(),
 	  m_parameters(NULL),
 	  m_landscape(NULL),
-	  m_selected_sample(),
+	  m_sample_extender(NULL),
 	  m_extended_sample(),
-	  m_extended_samples(),
-	  m_distance(),
-	  m_quencher(),
-	  m_nb_attempts(0),
-	  m_nb_fails_delta(0),
-	  m_rng(std::time(NULL)),
-	  m_distribution_uniform(boost::uniform_real<>(0,1)),
-	  m_distribution_normal(),
-	  m_dice_uniform(boost::variate_generator<RNG_type, boost::uniform_real<> >(this->m_rng, this->m_distribution_uniform)),
-	  m_dice_normal(boost::variate_generator<RNG_type, boost::normal_distribution<> >(this->m_rng, this->m_distribution_normal))
+	  m_extended_samples()
+	  
       {
       }
 
@@ -307,18 +416,9 @@ namespace SBL
       : Base(other),
 	m_parameters(other.m_parameters),
 	m_landscape(other.m_landscape),
-	m_selected_sample(other.m_selected_sample),
+	m_sample_extender(NULL),
 	m_extended_sample(NULL),
-	m_extended_samples(),
-	m_distance(),
-	m_quencher(),
-	m_nb_attempts(0),
-	m_nb_fails_delta(0),
-	m_rng(std::time(NULL)),
-	m_distribution_uniform(boost::uniform_real<>(0,1)),
-	m_distribution_normal(),
-	m_dice_uniform(boost::variate_generator<RNG_type, boost::uniform_real<> >(this->m_rng, this->m_distribution_uniform)),
-	m_dice_normal(boost::variate_generator<RNG_type, boost::normal_distribution<> >(this->m_rng, this->m_distribution_normal))
+	m_extended_samples()
     {
     }
     
@@ -349,14 +449,6 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    typename T_Sample_extender_module<ModuleTraits>::EL_sample_rep&
-    T_Sample_extender_module<ModuleTraits>::
-    get_selected_sample(void)
-    {
-      return this->m_selected_sample;
-    }
-
-    template <class ModuleTraits>
     typename T_Sample_extender_module<ModuleTraits>::EL_sample_type*&
     T_Sample_extender_module<ModuleTraits>::
     get_extended_sample(void)
@@ -367,41 +459,18 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Sample_extender_module<ModuleTraits>::
+    set_extender(Sample_extender& extender)
+    {
+      this->m_sample_extender = &extender;
+    }      
+
+    template <class ModuleTraits>
+    void
+    T_Sample_extender_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      EL_sample_type* e;
-	
-      if(Self::s_adaptative_stepsize > 0)
-	{
-	  std::pair<bool, EL_sample_type*> q(false, NULL);
-	  while(!q.first)
-	    {
-	      e = this->get_moveset();
-	      q = this->m_quencher(e);
-
-	      this->m_nb_attempts++;
-	      
-	      if(!q.first)
-		continue;
-
-	      q.second->set_height();
-	      if(this->m_parameters->are_identical(this->m_landscape->get_sample(this->m_selected_sample), q.second))
-		{
-		  q.first = false;
-		  delete q.second;
-		  this->m_nb_fails_delta++;
-		  this->m_parameters->set_displace_delta(*this->m_landscape, this->get_new_displace_delta());
-		}
-	    }
-
-	  e = q.second;	  
-	}
-      else
-	{
-	  e = this->get_moveset();
-	}
-      
-      this->m_extended_sample = e;
+      this->m_extended_sample = this->get_moveset();
+      this->m_extended_samples.push_back(this->m_extended_sample);
     }
     
     template <class ModuleTraits>
@@ -445,6 +514,7 @@ namespace SBL
       
       options.add_options()      
 	("extender-mode", boost::program_options::value<Sample_extender_mode>(&Self::s_extender_mode)->default_value(EXTENDER_GLOBAL), extend_mode_helper.c_str());
+      this->m_sample_extender->add_options(options);
       return options;
     }
 
@@ -453,7 +523,7 @@ namespace SBL
     T_Sample_extender_module<ModuleTraits>::
     check_options(std::string& message)const
     {
-      return true;
+      return this->m_sample_extender->check_options(message);
     }
 
     template <class ModuleTraits>
@@ -465,7 +535,7 @@ namespace SBL
       if(Self::s_extender_mode != EXTENDER_GLOBAL)
 	oss << "_emode_" << Self::s_extender_mode << "_";
 
-      std::string prefix = oss.str();
+      std::string prefix = oss.str() + this->m_sample_extender->get_output_prefix();
       while(prefix.find_first_of('.') != std::string::npos)
 	prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
       
@@ -486,115 +556,6 @@ namespace SBL
     {
       return true;
     }
-    
-    template <class ModuleTraits>
-    typename T_Sample_extender_module<ModuleTraits>::FT
-    T_Sample_extender_module<ModuleTraits>::
-    get_new_displace_delta(void)const
-    {
-      if(this->m_nb_attempts % Self::s_adaptative_stepsize == 0)
-	{
-	  FT proba = 1 - (double)this->m_nb_fails_delta / (double) this->m_nb_attempts;
-	  if(proba < Self::s_target_proba_min)
-	    return this->m_parameters->get_displace_delta(*this->m_landscape) /  this->m_parameters->get_tau_Dmf(*this->m_landscape);
-	  else
-	    return this->m_parameters->get_displace_delta(*this->m_landscape) * this->m_parameters->get_tau_Dmf(*this->m_landscape);
-	}
-      return this->m_parameters->get_displace_delta(*this->m_landscape);
-    }
- 
-    template <class ModuleTraits>
-    template <class OutputIterator>
-    OutputIterator
-    T_Sample_extender_module<ModuleTraits>::
-    make_uniform_displace(const FT& delta, OutputIterator out)
-    {
-      for(unsigned i = 0; i < this->m_landscape->get_sample(this->m_selected_sample)->dimension()/3; i++)
-	{
-	  FT alpha = 2*CGAL_PI*this->m_dice_uniform();
-	  FT r  = 2*this->m_dice_uniform() - 1;
-	  
-	  FT dx = delta*CGAL::sqrt(1 - r*r) * std::cos(alpha);
-	  FT dy = delta*CGAL::sqrt(1 - r*r) * std::sin(alpha);
-	  FT dz = delta*r;
-
-	  *out = (*this->m_landscape->get_sample(this->m_selected_sample))[3*i  ] + dx;
-	  *out = (*this->m_landscape->get_sample(this->m_selected_sample))[3*i+1] + dy;
-	  *out = (*this->m_landscape->get_sample(this->m_selected_sample))[3*i+2] + dz;
-	}
-
-      return out;
-    }
- 
-    template <class ModuleTraits>
-    template <class OutputIterator>
-    OutputIterator
-    T_Sample_extender_module<ModuleTraits>::
-    make_uniform_displace_on_sphere(const FT& delta, OutputIterator out)
-    {
-      std::vector<FT> displaces;
-      for(unsigned i = 0; i < this->m_landscape->get_sample(this->m_selected_sample)->dimension(); i++)
-	displaces.push_back(this->m_dice_normal());
-
-      FT squared_norm = 0;
-      for(unsigned i = 0; i < this->m_landscape->get_sample(this->m_selected_sample)->dimension(); i++)
-	squared_norm += displaces[i]*displaces[i];
-      
-      FT norm = CGAL::sqrt(squared_norm);
-
-      for(unsigned i = 0; i < this->m_landscape->get_sample(this->m_selected_sample)->dimension(); i++)
-	*out = (*this->m_landscape->get_sample(this->m_selected_sample))[i] + delta * displaces[i]/norm;
-	
-      return out;
-    }
-    
-#ifdef IS_SAMPLE_MOLECULE
-    template <class ModuleTraits>
-    typename T_Sample_extender_module<ModuleTraits>::EL_sample_type*
-    T_Sample_extender_module<ModuleTraits>::
-    get_moveset_atomic(void)
-    {
-      std::vector<FT> coordinates;
-      this->make_uniform_displace(this->m_parameters->get_displace_delta(this->m_landscape), std::back_inserter(coordinates));
-      this->m_extended_samples.push_back(new EL_sample_type(coordinates.size(), coordinates.begin() ,coordinates.end()));
-      this->m_extended_samples.back()->set_height();
-      return this->m_extended_samples.back();
-    }
-#endif
-
-    template <class ModuleTraits>
-    typename T_Sample_extender_module<ModuleTraits>::EL_sample_type*
-    T_Sample_extender_module<ModuleTraits>::
-    get_moveset_interpolation(EL_sample_type* direction)
-    {
-      //for the first iteration, there is no last generated sample,                                                                      
-      //but it is not necessary since we can extend in any direction                                                                       
-      //because we have only the initial point. We have to treat this                                                                      
-      //special case.
-      if(direction == NULL)
-	return this->get_moveset_global();
-
-      FT distance = this->m_distance(this->m_landscape->get_sample(this->m_selected_sample), direction);
-      assert(distance > 0);
-      typename CGAL::Cartesian_d<FT>::Vector_d v = (direction->get_point() - this->m_landscape->get_sample(this->m_selected_sample)->get_point())/ (distance / this->m_parameters->get_displace_delta(this->m_landscape));
-      typename CGAL::Cartesian_d<FT>::Point_d  interpolated = this->m_landscape->get_sample(this->m_selected_sample)->get_point() + v;
-
-      this->m_extended_samples.push_back(new EL_sample_type(interpolated.dimension(), interpolated.cartesian_begin(), interpolated.cartesian_end()));
-      this->m_extended_samples.back()->set_height();
-      return this->m_extended_samples.back();
-    }
-    
-    template <class ModuleTraits>
-    typename T_Sample_extender_module<ModuleTraits>::EL_sample_type*
-    T_Sample_extender_module<ModuleTraits>::
-    get_moveset_global(void)
-    {
-      std::vector<FT> coordinates;
-      this->make_uniform_displace_on_sphere(this->m_parameters->get_displace_delta(this->m_landscape), std::back_inserter(coordinates));
-      this->m_extended_samples.push_back(new EL_sample_type(coordinates.size(), coordinates.begin(), coordinates.end()));
-      this->m_extended_samples.back()->set_height();
-      return this->m_extended_samples.back();
-    }
 
     template <class ModuleTraits>
     typename T_Sample_extender_module<ModuleTraits>::EL_sample_type*
@@ -604,10 +565,10 @@ namespace SBL
       switch(Self::s_extender_mode)
 	{
 #ifdef IS_SAMPLE_MOLECULE
-	case EXTENDER_ATOMIC        : return this->get_moveset_atomic(); break;
+	case EXTENDER_ATOMIC        : return (*this->m_sample_extender)(*this->m_landscape, *this->m_parameters, this->m_moveset_atomic); break;
 #endif
-	case EXTENDER_GLOBAL        : return this->get_moveset_global(); break;
-	case EXTENDER_INTERPOLATION : return this->get_moveset_interpolation(this->m_landscape->get_selector().get_last_generated_sample()); break;
+	case EXTENDER_GLOBAL        : return (*this->m_sample_extender)(*this->m_landscape, *this->m_parameters, this->m_moveset_global); break;
+	case EXTENDER_INTERPOLATION : return (*this->m_sample_extender)(*this->m_landscape, *this->m_parameters, this->m_moveset_interpolation); break;
 	default                     : assert(false);
 	}
     }

@@ -62,10 +62,12 @@ typedef T_Landscape_explorer_parameters_default<FT, Distance>             Landsc
 //Base selector for algorithm basins hopping
 typedef T_Sample_selector_for_BH<EL_sample_type, Sample_random_generator> Sample_selector;
 
+typedef T_Sample_extender_for_BH<EL_sample_type, Quencher>                Sample_extender;
+
 //Base data structure for algorithm basins hopping
 typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
-  					    Quencher,
- 					    Sample_selector>              Landscape_explorer;
+ 					    Sample_selector,
+					    Sample_extender>              Landscape_explorer;
 
 typedef T_Landscape_explorer_traits<Landscape_explorer,
 				    Landscape_explorer_parameters,

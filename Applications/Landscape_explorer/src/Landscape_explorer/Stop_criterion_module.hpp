@@ -530,7 +530,8 @@ namespace SBL
 	      if(this->m_landscape->get_number_of_samples() == 1)
 		{
 		  std::ofstream out_minima((prefix + "_minima.txt").c_str());
-		  out_minima << *this->m_landscape->get_sample(this->m_landscape->get_last_minimum()) << std::endl;
+		  if(this->m_landscape->get_last_minimum() != NULL)
+		    out_minima << *this->m_landscape->get_last_minimum() << std::endl;
 		  out_minima.close();       
 		  std::ofstream out_samples((prefix + "_samples.txt").c_str());
 		  out_samples << *this->m_landscape->get_sample(this->m_landscape->get_last_sample()) << std::endl;
@@ -539,7 +540,8 @@ namespace SBL
 	      else if(this->m_landscape->get_number_of_samples() > 1)
 		{
 		  std::ofstream out_minima((prefix + "_minima.txt").c_str(), std::ios_base::app);
-		  out_minima << *this->m_landscape->get_sample(this->m_landscape->get_last_minimum()) << std::endl;
+		  if(this->m_landscape->get_last_minimum() != NULL)
+		    out_minima << *this->m_landscape->get_last_minimum() << std::endl;
 		  out_minima.close();       
 		  std::ofstream out_samples((prefix + "_samples.txt").c_str(), std::ios_base::app);
 		  out_samples << *this->m_landscape->get_sample(this->m_landscape->get_last_sample()) << std::endl;

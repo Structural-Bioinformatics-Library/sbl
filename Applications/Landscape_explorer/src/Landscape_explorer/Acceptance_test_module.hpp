@@ -294,7 +294,7 @@ namespace SBL
     
     template <class ModuleTraits>
     typename T_Acceptance_test_module<ModuleTraits>::FT
-    T_Acceptance_test_module<ModuleTraits>::s_target_proba_min = 0;
+    T_Acceptance_test_module<ModuleTraits>::s_target_proba_min = 0.3;
 
     template <class ModuleTraits>
     T_Acceptance_test_module<ModuleTraits>::T_Acceptance_test_module(void)
@@ -451,7 +451,7 @@ namespace SBL
       options.add_options()
 	("acceptance-mode", boost::program_options::value<Acceptance_test_mode>(&Self::s_accept_mode)->default_value(METROPOLIS_WITH_TEMPERATURE_TUNING), "Accept mode:\n   -- default\n   -- probability\n   -- energy-range")
 	("nb-reject-max", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_rejects_max)->default_value(30), "Number of consecutive rejects before updating the temperature (mode default).")
-	("proba-accept", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0), "Probability to accept a sample (if not positive, use a default method for updating the temperature).")
+	("proba-accept", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.3), "Probability to accept a sample.")
 	("nb-tests-tuning", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_tests)->default_value(30), "Number of consecutive tests before tuning the temperature (mode probability).")
 	("Boltzmann-constant", boost::program_options::value<FT>(&Self::s_Boltz_K)->default_value(1), "Boltzmann constant for computing Metropolis criterion (default is 1, i.e ignored).");
 

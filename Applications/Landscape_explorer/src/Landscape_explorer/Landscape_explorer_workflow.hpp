@@ -128,8 +128,6 @@ void
 T_Landscape_explorer_workflow<Traits>::
 set_extender_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
-  ((Sample_extender_module&)module_out).get_selected_sample() = ((Sample_selector_module&)module_in).get_selected_sample();
-
 }
 
 template <class Traits>
@@ -182,6 +180,7 @@ build(void)
   this->m_selector = this->m_workflow.template register_module<Sample_selector_module>("Selector");
   ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).set_selector(this->m_landscape.get_selector());
   this->m_extender = this->m_workflow.template register_module<Sample_extender_module>("Extender");
+  ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).set_extender(this->m_landscape.get_extender());
   this->m_acceptance_test = this->m_workflow.template register_module<Acceptance_test_module>("Acceptance Test");
   this->m_stop_criterion = this->m_workflow.template register_module<Stop_criterion_module>("Stop Criterion");
 

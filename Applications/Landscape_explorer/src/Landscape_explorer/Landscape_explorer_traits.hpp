@@ -24,8 +24,6 @@ public:
   typedef typename SampleLandscapeDataStructure::EL_sample_type  EL_sample_type;
 
   typedef typename SampleLandscapeDataStructure::EL_sample_rep   EL_sample_rep;
-
-  typedef typename SampleLandscapeDataStructure::Sample_selector Sample_selector;
 };
 
 
