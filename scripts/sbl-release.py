@@ -246,7 +246,10 @@ class New_release_maker:
         fp = open(filename, 'r')
         for line in fp:
             rem_package = re.search(r'(.*)\s*\n', line)
-            packages.append(rem_package.group(1))
+            if rem_package:
+                packages.append(rem_package.group(1))
+            else:
+                print("Warning: this line does not match standard package name: %s" % line)
         fp.close()
         print("Packages to add: ", packages)
         self.run(packages, 'm')
