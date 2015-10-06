@@ -135,7 +135,7 @@ the contribution of each cluster to the effect size.
 </center>
 
 
-\section sec-Density_difference_based_clustering-using  Using sbl-ddbc-step-1-discrepancy.py
+\section sec-Density_difference_based_clustering-using  Using the programs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Density_difference_based_clustering-using-prereqs Pre-requisites
@@ -154,6 +154,7 @@ and \eql{\densd{Y}}, et denote \eql{\dens} the average density
 For the sake of conciseness, the X and Y populations are respectively assigned the labels
 0 and 1, and are respectively represented in blue and red.
 \sbl_end{remark}
+
 
 \subsubsection sec-Density_difference_based_clustering-using-prereqs-step-1 Step 1
 
@@ -394,9 +395,11 @@ For high dimensional date, we also provide the following 2D embeddings:
 In the sequel, we specify the main steps and the options offered, see
 also Fig. \ref fig-workflow-ddbc .
 
+\subsubsection sec-Density_difference_based_clustering-using-soft-step-1 Step 1: using sbl-ddbc-step-1-discrepancy.py and sbl-ddbc-disc-based-colored-embedding.py
 
-<p><b>Step 1.</b> The first step is carried out by the python program
-\latex{\feedback}. Its main input are two files listing points. A basic calculation is launched as follows:
+The first step is carried out by the python program
+\latex{\feedback}. Its main input are two files listing points. A
+basic calculation is launched as follows:
 
 \verbatim
 > sbl-ddbc-step-1-discrepancy.py -f data/ellipse_w_2_h_10_n_1000__X.dat  -g data/ellipse_w_2_h_10_n_1000__Y.dat  --theta0 0.5  --kofn-power  0.66 -B 1 --directory results
@@ -440,8 +443,10 @@ of \latex{\feedback}. A basic calculation is launched as follows:
 
 See Table \ref table-ddbc-output-step-1 to see the input files of \latex{\ddbcPlot} .
 
-<p><b>Step 2.</b> The second step is carried out using the python
-program \latex{\ddbcClustering}. It uses the executable
+\subsubsection sec-Density_difference_based_clustering-using-soft-step-2 Step 2: using  sbl-ddbc-step-2-clustering.py
+
+The second step is carried out using the python program
+\latex{\ddbcClustering}. It uses the executable
 \latex{\sblMTBAnngeuclid}, from the SBL, and its main input is the set
 of points with their discrepancy, output of \latex{\feedback}. A basic
 calculation is launched as follows:
@@ -468,9 +473,11 @@ path, the path to \latex{\sblMTBAnngeuclid} may be specified using the
 options <em>-e</em>. See Table \ref table-ddbc-output-step-1 to see
 the input files of \latex{\ddbcClustering} .
 
-<p><b>Step 3.</b> The third step is carried out using the python
-program \latex{\ddbcPlotClustering}. Its main input is the clustering
-made by \latex{\ddbcClustering}, with the output points of the program
+\subsubsection sec-Density_difference_based_clustering-using-soft-step-3 Step 3: using sbl-ddbc-step-3-cluster-plots.py
+
+The third step is carried out using the python program
+\latex{\ddbcPlotClustering}. Its main input is the clustering made by
+\latex{\ddbcClustering}, with the output points of the program
 \latex{\feedback} . A basic calculation is launched as follows:
 
 \verbatim
@@ -557,7 +564,7 @@ these files.
 <b> Output files for the third step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
 </center>
 
-\section sec-Density_difference_based_clustering-example Example
+\section sec-Density_difference_based_clustering-example Examples
 
 \subsection sec-Density_difference_based_clustering-example-gaussians-6 Mixture of Gaussians
 
