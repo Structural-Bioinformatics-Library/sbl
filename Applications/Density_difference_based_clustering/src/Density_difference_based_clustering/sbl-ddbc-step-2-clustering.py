@@ -1,6 +1,8 @@
 #!/usr/bin/python
 __author__ = 'alheriti'
 
+##\sbl_add_program_to_Applications{sbl-ddbc-step-2-clustering.py, Short helper, Density_difference_based_clustering}
+
 import os
 
 
