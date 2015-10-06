@@ -152,8 +152,11 @@ class New_release_maker:
 
         if mode is 'M':
             first = first + 1
+            second = 0
+            third = 0
         elif mode is 'm':
             second = second + 1
+            third = 0
         elif mode is 'p':
             third = third + 1
         else:
