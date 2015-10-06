@@ -66,11 +66,13 @@ class Landscape_explorer_run_analysis:
 
     def run_analysis(self, minima_file, reference_file):
 
+        cmd = "rm -rf tmp; mkdir tmp;"
+        
         #run the conformational_ensemble_analyzer
-        cmd = "rm -rf tmp; mkdir tmp;%s -v -l -d tmp --sampling-diversity --points-file %s;" % (self.__analyzer_path__, output_dir, minima_file)
+        cmd += "%s -v -l -d tmp --sampling-diversity --points-file %s;" % (self.__analyzer_path__, minima_file)
         
         #run the conformational_ensemble_comparator with reference
-        cmd += "%s -v -l -d tmp --symmetric-difference --points-file %s --points-file %s" % (self.__comparator_path__, output_dir, minima_file, reference_file)
+        cmd += "%s -v -l -d tmp --symmetric-difference --points-file %s --points-file %s" % (self.__comparator_path__, minima_file, reference_file)
         os.system(cmd)
 
         """
