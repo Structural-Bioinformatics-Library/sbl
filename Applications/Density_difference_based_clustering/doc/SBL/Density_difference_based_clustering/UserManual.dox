@@ -344,6 +344,11 @@ cross with coordinates \eql{(x,y)} corresponding to its birth and
 death dates respectively, while analyzing the landscape whose
 elevation is the negative estimated discrepancy.</li>
 
+\tored{
+<li><em> Discrepancy cumulative distribution function:</em> The cumulative distribution
+function of the estimated discrepancies.
+}
+
  <li> <em> Disconnectivity forest:</em> a hierarchical representation of
    the merge events associated with sublevel sets of the estimated
    discrepancy.</li>
