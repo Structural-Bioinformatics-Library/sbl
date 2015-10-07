@@ -1,4 +1,7 @@
 
+#! sage -python
+# -*- coding: utf-8 -*-
+
 """
 Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
 All rights reserved.
@@ -26,8 +29,6 @@ Author(s)     : Deepesh Agarwal <ag.deepesh@gmail.com>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
               
 """
-#! sage -python
-# -*- coding: utf-8 -*-
 """
 Minimum Connectivity Inference
 ==============================
