@@ -46,9 +46,11 @@ arrangement of the particles constituting a molecule or a complex.
 
 Practically, we consider two classes of representations for molecular geometries:
 
-\li representations based on \ref sec-SFM, i.e. collections of balls.
+<ul>
+<li> representations based on \ref sec-SFM, i.e. collections of balls.</li>
 
-\li representations based on \ref sec-CA "Conformations", i.e D-dimensional points with Cartesian or internal coordinates.
+<li> representations based on \ref sec-CA "Conformations", i.e D-dimensional points with Cartesian or internal coordinates.</li>
+</ul>
 
 For the input / output operations on these molecular geometric models,
 see section \ref def-loading-conformations.
@@ -160,7 +162,7 @@ on the presence or not of hydrogen atoms. When all H atoms have not
 been reported, which is in general the case, a common strategy
 consists of using so-called <b> group radii</b>: the group radius of
 one heavy atom accounts for its own size together with that of the H
-atoms it is covalently bonded to, see \cite cj-pppr-75 .
+atoms it is covalently bonded to, see \cite janin1975principles .
 
 In the \SBL, the radii of particles are annotations attached to the
 particles, loaded from a file specifying the radius for each particle
@@ -168,15 +170,16 @@ type.  In particular, the class
 SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
 allows:
 
-\li to load the radii from a specification file, or to load default
-radii if no file is given (default radii are the ones from \cite cj-pppr-75 ,
-see SBL::Models::T_Radius_annotator_for_particles_with_annotated_name),
+<ul>
+<li> to load the radii from a specification file, or to load default
+radii if no file is given (default radii are the ones from \cite janin1975principles ,
+see SBL::Models::T_Radius_annotator_for_particles_with_annotated_name),</li>
 
-\li to add a constant value to all loaded radii (e.g for accounting
-for a water probe, by adding 1.4 to all radii, see section \ref
-def-SAS-model),
+<li> to add a constant value to all loaded radii (e.g for accounting
+for a water probe, by adding 1.4 to all radii, see section \ref def-SAS-model),</li>
 
-\li to set the radius of an input particle.
+<li> to set the radius of an input particle.</li>
+</ul>
 
 For atoms, two group radii are available: from Chothia et al in 1975
 \cite chothia1975structural (the default ones, available <a
@@ -230,12 +233,14 @@ This model is related to Voronoi models of <b>interfaces</b> \cite cpj-rdppi-06 
 \cite bgnc-svipp-09 , and \cite pp-interf-algos:10 , which may
 be seen as improvements in several respects, in particular:
 
-\li selected particles which are buried in their own sub-unit can be found
-at the interface.
+<ul>
+<li> selected particles which are buried in their own sub-unit can be found
+at the interface.</li>
 
-\li the binary partitioning into a core and a rim gets refined by a
+<li> the binary partitioning into a core and a rim gets refined by a
 notion of depth (shelling order) which measures the distance to the
-boundary of the interface.
+boundary of the interface.</li>
+</ul>
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -253,13 +258,15 @@ in \cite cazals2015conformational.
 \sbl_ref{sbl-applications-conf}. The corresponding C++ code hinges on
 the following concepts:
 
-\li Conformations and their representations
+<ul>
+<li> Conformations and their representations</li>
 
-\li Energy landscapes and their representations
+<li> Energy landscapes and their representations</li>
 
-\li Algorithms to explore energy landscapes
+<li> Algorithms to explore energy landscapes</li>
 
-\li Algorithms to compare (sampled) energy landscapes
+<li> Algorithms to compare (sampled) energy landscapes</li>
+</ul>
 
 
 
@@ -297,9 +304,11 @@ contained in the files so as to be used in variety of contexts.
 
 As seen from Fig.  \ref fig-terminology-loader,  loading involves three ingredients, namely:
 
-\li The input file
-\li The loader
-\li The targetted data structure(s).
+<ul>
+<li> The input file</li>
+<li> The loader</li>
+<li> The targetted data structure(s).</li>
+</ul>
 
 <p> In the following, we will detail the information contained in the
 different loadable file formats, and in which contextes they can be
@@ -320,24 +329,22 @@ context, these data structures may be defined by different models
 
 <a HREF="http://www.rcsb.org">The Protein Data Bank</a> is the
 reference resource for structures of macro-molecules and their
-complexes.  For general information on structures, one may consult:
-
-
-\li
-<a
+complexes.  For general information on structures, one may consult : <a
 HREF="http://www.rcsb.org/pdb/101/static101.do?p=education_discussion/Looking-at-Structures/bioassembly_tutorial.html">
 Introduction to Biological Assemblies and the PDB Archive</a>
 
 
 For information on the PDB file format, one may consult:
 
-\li <a HREF="http://www.wwpdb.org/procedure.html"> Section A: wwPDB processing procedures</a>
+<ul>
+<li> <a HREF="http://www.wwpdb.org/procedure.html"> Section A: wwPDB processing procedures</a></li>
 
-\li <a HREF="http://deposit.rcsb.org/format-faq-v1.html"> PDB format: FAQ</a>
+<li> <a HREF="http://deposit.rcsb.org/format-faq-v1.html"> PDB format: FAQ</a></li>
 
-\li <a HREF="http://www.rcsb.org/pdb/static.do?p=help/glossary.html"> PDB: Glossary of technical terms</a>
+<li> <a HREF="http://www.rcsb.org/pdb/static.do?p=help/glossary.html"> PDB: Glossary of technical terms</a></li>
 
-\li <a HREF="http://deposit.rcsb.org/adit/docs/pdb_atom_format.html"> PDB format: Coordinate File Description</a>
+<li> <a HREF="http://deposit.rcsb.org/adit/docs/pdb_atom_format.html"> PDB format: Coordinate File Description</a></li>
+</ul>
 
 In the \SBL, the PDB files are loaded into C++ data structures using
 the class SBL::Models::T_PDB_file_loader: this class uses the <a
@@ -370,7 +377,7 @@ container of particles, each particle being represented by a 3D ball
 SBL::Models::T_Atom_with_flat_info_traits::Atom_with_flat_infos_builder
 . In \ref sec-CA, the data structure can be a conformation, that is
 represented by a D-dimensional point -- see
-SBL::Models::T_Conformation_as_d_point_traits::Conformation_as_d_point_builder.
+SBL::Models::T_Conformation_as_d_point_traits::Conformation_as_d_point_builder .
 
 \subsection def-loading-balls Loading 3D spheres
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -618,7 +625,6 @@ A solution provided by the \SBL consists in storing the information
 contained in a data structure in at least two different archives:
 
 <ul>
-
 <li> the <b>main archive</b> contains reduced information where the
 heavy part is replaced by a simple index,</li>
 
@@ -678,8 +684,7 @@ SBL::IO::T_Multiple_archives_serialization_xml_iarchive provides
 functionalities to load a serializable data structure from multiple
 archives. The only way to load a serializable data structure is to
 specify the path to the main and secondary archives when constructing
-an instance of SBL::IO::T_Multiple_archives_serialization_xml_iarchive
-.
+an instance of SBL::IO::T_Multiple_archives_serialization_xml_iarchive .
 
 
 For more detailed information on multiple archives serialization, see
