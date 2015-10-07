@@ -212,7 +212,7 @@ class New_release_maker:
         elif mode is 'm':
             self.execute("git commit -m \"minor release %s\" -a" % version_number)
         elif mode is 'p':
-            self.execute("git commit -m \"patch %s %s\" -a" % version_number)       
+            self.execute("git commit -m \"patch %s\" -a" % version_number)       
         self.execute("git push sbl.inria.fr master")
         self.execute("git push gforge master")
         

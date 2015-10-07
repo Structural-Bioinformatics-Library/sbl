@@ -1,3 +1,4 @@
+from SBL import PALSE
 from PALSE import *
 
 database = PALSE_xml_DB()

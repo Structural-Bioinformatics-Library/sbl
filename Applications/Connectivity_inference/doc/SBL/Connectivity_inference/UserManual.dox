@@ -390,7 +390,8 @@ reference contacts -- see Table
 
 Note that computation of solutions were already done, so that they are
 skipped by automatically loading them from an output serialized
-archive (json file).
+archive (<a HREF="https://en.wikipedia.org/wiki/JSON"> json file format</a>).
+
 
 \anchor table-mwci-with-ref-input-files
 <center>
@@ -615,9 +616,9 @@ a time. This might increase in sensitivity but with a risk of lowering
 of specificity.
 \sbl_end{remark}
 
-\toblue{Note that by providing the json file containing the solutions,
-the computations of the solutions are skipped, allowing to focus
-directly on the analysis and the bootstrap procedure.}
+Note that by providing the json file containing the solutions,
+solutions are not recomputed, so that the focus is on the analysis
+of solutions and on the bootstrap procedure.
 
 \anchor table-mwci-boot-input-files
 <center>
