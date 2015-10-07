@@ -360,15 +360,18 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecula
 {
   assert(rit1->residue_name() == rit2->residue_name());
 
-  if (this->verbose && rit1->number_of_atoms() != rit2->number_of_atoms())
+  if (rit1->number_of_atoms() != rit2->number_of_atoms())
     {
-      std::cerr << "WARNING: Number of atoms mismatch between residues " 
-		<< rit1->residue_sequence_number() << " and " 
-		<< rit2->residue_sequence_number() << " (" 
-		<< this->_three_letters_to_one_letter_aa_code(rit1->residue_name()) << " and " 
-		<< this->_three_letters_to_one_letter_aa_code(rit2->residue_name())
-		<< "): " <<  rit1->number_of_atoms() << " != "
-		<< rit2->number_of_atoms() << std::endl;
+      if(this->verbose)
+	{
+	  std::cerr << "WARNING: Number of atoms mismatch between residues " 
+		    << rit1->residue_sequence_number() << " and " 
+		    << rit2->residue_sequence_number() << " (" 
+		    << this->_three_letters_to_one_letter_aa_code(rit1->residue_name()) << " and " 
+		    << this->_three_letters_to_one_letter_aa_code(rit2->residue_name())
+		    << "): " <<  rit1->number_of_atoms() << " != "
+		    << rit2->number_of_atoms() << std::endl;
+	}
       return;
     }
   Molecular_system::Residue::Atoms_iterator ait1 = rit1->atoms_begin();
