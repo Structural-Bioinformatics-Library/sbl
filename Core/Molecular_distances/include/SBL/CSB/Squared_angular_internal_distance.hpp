@@ -42,9 +42,24 @@
 #include <SBL/CSB/Molecular_alignment_default.hpp>
 #endif
 
+#ifndef _CGAL_NUMBER_TYPE_CONFIG_H_
+#define _CGAL_NUMBER_TYPE_CONFIG_H_
+#include <CGAL/number_type_config.h>
+#endif
+
+#ifndef _CGAL_NUMBER_UTILS_H_
+#define _CGAL_NUMBER_UTILS_H_
+#include <CGAL/number_utils.h>
+#endif
+
 #ifndef _CGAL_UTILITY_H_
 #define _CGAL_UTILITY_H_
 #include <CGAL/utility.h>
+#endif
+
+#ifndef _STL_CASSERT_
+#define _STL_CASSERT_
+#include <cassert>
 #endif
 
 namespace SBL
