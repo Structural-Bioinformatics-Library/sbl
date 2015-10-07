@@ -8,6 +8,7 @@ import os
 import pdb
 import sys
 import re
+import rpy2.robjects as robjects
 from optparse import OptionParser
 from Batch_manager import *
 from PALSE import *
@@ -32,7 +33,9 @@ def getenv_or_die(name):
 #This class provides the bases for analyzing the run of one landscape explorer
 class Landscape_explorer_run_analysis:
 
-    def __init__(self):
+    def __init__(self, minima_file = ""):
+
+        self.minima_file = minima_file
         
         self.__sbl_applications_dir__ = "%s/Applications" % getenv_or_die("SBL_DIR")
         self.__analyzer_path__ = "%s/Conformational_ensemble_analysis/src/Conformational_ensemble_analysis/build/sbl-conf-ensemble-analysis.exe" % self.__sbl_applications_dir__
@@ -42,6 +45,14 @@ class Landscape_explorer_run_analysis:
         self.temperatures = []
         self.displace_deltas = []
         self.running_time = None
+
+        self.bbox_volume = 0
+        self.bbox_median = 0
+        self.bbox_diameter = 0
+        self.rmsf_mean = 0
+
+        self.minima_found = []
+        self.nb_minima_found = 0
 
     def upload_statistics_from_log(self, log_file):
 
@@ -54,7 +65,7 @@ class Landscape_explorer_run_analysis:
                 temperature   = float(rem_stats.group(3))
                 displace_delta= float(rem_stats.group(4))
 
-                if nb_samples != len(energies):
+                if nb_samples != len(self.energies):
                     self.energies.append(energy)
                     self.temperatures.append(temperature)
                     self.displace_deltas.append(displace_delta)
@@ -64,28 +75,147 @@ class Landscape_explorer_run_analysis:
                 self.running_time = rem_time.group(1)
         fp.close()
 
-    def run_analysis(self, minima_file, reference_file):
+    def upload_statistics_from_analysis(self):
+
+        cea_stats_db = PALSE_xml_DB()
+        cea_stats_db.load_from_directory("tmp", "_cea_statistics.xml")
+
+        bbox_lengths = cea_stats_db.get_all_data_values_from_database("sampling_diversity/bbox/item", float)[0]
+        self.bbox_volume = 1
+        for length in bbox_lengths:
+            self.bbox_volume *= pow(length, 1./float(len(bbox_lengths)))
+            
+        self.bbox_median = cea_stats_db.get_leftmost_data_values_from_database("sampling_diversity/bbox_median", float)[0]
+        self.bbox_diameter = cea_stats_db.get_leftmost_data_values_from_database("sampling_diversity/bbox_diameter", float)[0]
+        
+        rmsf_values = cea_stats_db.get_all_data_values_from_database("sampling_diversity/rmsf/item", float)[0]
+        self.rmsf_mean = 0
+        for rmsf in rmsf_values:
+            self.rmsf_mean += rmsf
+        if len(rmsf_values) > 0:
+            self.rmsf_mean /= len(rmsf_values)
+
+    def upload_statistics_from_comparison(self):
+
+        self.minima_found = []
+        fp_comp = open("tmp/sbl-conf-ensemble-comparison__symmetric_difference.txt", "r")
+        for line in fp_comp:
+            rem_line = re.search(r"\d+\s+(\d+)", line)
+            if rem_line:
+                self.minima_found.append(int(rem_line.group(1)))
+        fp_comp.close()
+
+        self.nb_minima_found = len(self.minima_found)
+        
+
+    def run_analysis(self, reference_file):
 
         cmd = "rm -rf tmp; mkdir tmp;"
         
         #run the conformational_ensemble_analyzer
-        cmd += "%s -v -l -d tmp --sampling-diversity --points-file %s;" % (self.__analyzer_path__, minima_file)
+        cmd += "%s -v -l -d tmp --sampling-diversity --points-file %s;" % (self.__analyzer_path__, self.minima_file)
         
         #run the conformational_ensemble_comparator with reference
-        cmd += "%s -v -l -d tmp --symmetric-difference --points-file %s --points-file %s" % (self.__comparator_path__, minima_file, reference_file)
+        cmd += "%s -v -l -d tmp --symmetric-difference --points-file %s --points-file %s" % (self.__comparator_path__, self.minima_file, reference_file)
         os.system(cmd)
 
+        #upload statistics of interest
+        self.upload_statistics_from_analysis()
+        self.upload_statistics_from_comparison()
+        
         """
-        #run the conformational_ensemble_analyzer on below 100
-        cmd = "rm -rf tmp; mkdir tmp; %s -v -l -d tmp --sampling-diversity --points-file %s " % (self.__analyzer_path__, output_dir, minima_file)
-        os.system(cmd)
-
         #run the conformational_ensemble_comparator with below100
         take only the below 100 ??
         cmd = "rm -rf tmp; mkdir tmp; %s -v -l -d tmp --sampling-diversity --points-file %s --points-file /proj/abs/data/tmp/croth/mols_archives/landscapes/bln/oakley_wales_data/pathsample-mins-energy-below--100.pointd" % (self.__comparator_path__, output_dir, minima_below_100_file)
         os.system(cmd)
         """
+        
+        
+    def plot_one_parameter(self, parameters, parameter_name, smoothing):
 
+        #setting up R object for stat values                                                                                
+        rcommand1 = "pdf(\"%s__%s.pdf\")" % (os.path.splitext(os.path.basename(self.minima_file))[0], parameter_name)
+        robjects.r(rcommand1)
+        robjects.r("par(ps=10)")
+        stat_x_R = robjects.FloatVector(range(len(parameters)))
+        stat_y_R = robjects.FloatVector(parameters)
+        robjects.globalenv["nb_samples"] = stat_x_R
+        robjects.globalenv[parameter_name] = stat_y_R
+        if smoothing > 0:
+            string_plot = "y.loess <- loess(%s ~ nb_samples, span=%.2f, data.frame(x=nb_samples, y=%s))\n" % (parameter_name, smoothing, parameter_name)
+            string_plot += "y.predict <- predict(y.loess, data.frame(x=nb_samples))\n"
+            string_plot += "plot(nb_samples,y.predict, pch=4, col = 1, type = \"l\", xlim=c(0, %d), ylim=c(%.2f, %.2f))\n" % (len(parameters),  min(parameters),  max(parameters))
+        else:
+            string_plot = "plot(nb_samples, %s, pch=4, col = 1, type = \"l\", xlim=c(0, %d), ylim=c(%.2f, %.2f))" % (parameter_name, len(parameters),  min(parameters),  max(parameters))
+        robjects.r(string_plot)
+        robjects.r("par(new=TRUE)")
+        
+    def plot_two_parameters(self, parameters_x, parameters_y, parameter_name_x, parameter_name_y):
+
+        #setting up R object for stat values
+        rcommand1 = "pdf(\"%s__%s_vs_%s.pdf\")" % (os.path.splitext(os.path.basename(self.minima_file))[0], parameter_name_x, parameter_name_y)
+        robjects.r(rcommand1)
+        robjects.r("par(ps=10)")
+        stat_x_R = robjects.FloatVector(parameters_x)
+        stat_y_R = robjects.FloatVector(parameters_y)
+        robjects.globalenv["%s" % (parameter_name_x)] = stat_x_R
+        robjects.globalenv["%s" % (parameter_name_y)] = stat_y_R
+        string_plot = "plot(%s,%s, pch=4, col = 1, xlim=c(%.2f, %.2f), ylim=c(%.2f, %.2f))\n" % (parameter_name_x, parameter_name_y, min(parameters_x), max(parameters_x), min(parameters_y), max(parameters_y))
+        robjects.r(string_plot)
+        robjects.r("par(new=TRUE)")
+        
+    def plot_energies(self, smoothing):
+
+        self.plot_one_parameter(self.energies, "energy", smoothing)
+        
+    def plot_temperatures(self, smoothing):
+        
+        self.plot_one_parameter(self.temperatures, "temperature", smoothing)
+        
+    def plot_displace_deltas(self, smoothing):
+        
+        self.plot_one_parameter(self.displace_deltas, "displace_delta", smoothing)
+        
+    def plot_energies_vs_temperatures(self):
+
+        self.plot_two_parameters(self.energies, self.temperatures, "energy", "temperature")
+        
+    def plot_energies_vs_displace_deltas(self):
+
+        self.plot_two_parameters(self.energies, self.displace_deltas, "energy", "displace_delta")
+        
+    def plot(self, smoothing):
+
+        self.plot_energies(smoothing)
+        self.plot_temperatures(smoothing)
+        self.plot_displace_deltas(smoothing)
+        self.plot_energies_vs_temperatures()
+        self.plot_energies_vs_displace_deltas()
+        
+    def run(self, reference_file, smoothing, other_analysis = None):
+
+        if other_analysis == None:
+            rem_prefix = re.search(r'(.*)__minima.txt', self.minima_file)
+            self.upload_statistics_from_log(rem_prefix.group(1) + "__log.txt")
+            self.plot(smoothing)
+        else:
+            self.minima_file = other_analysis.minima_file
+            self.energies = other_analysis.energies
+            self.temperatures = other_analysis.temperatures
+            self.displace_deltas = other_analysis.displace_deltas
+            self.running_time = other_analysis.running_time
+            
+        self.run_analysis(reference_file)
+
+#Top 10
+analyzer_top_10 = Landscape_explorer_run_analysis("../src/Landscape_explorer/build/sbl-landexp-BH-BLN__minima.txt")
+analyzer_top_10.run("/proj/abs/data/tmp/croth/mols_archives/landscapes/bln/oakley_wales_data/pathsample-mins-10-lowest.pointd", 0.1)
+
+#Below 100
+#analyzer_below_100 = Landscape_explorer_run_analysis() 
+#analyzer_below_100.run("/proj/abs/data/tmp/croth/mols_archives/landscapes/bln/oakley_wales_data/pathsample-mins-energy-below--100.pointd", 0.01, analyzer_top_10)
+
+"""
 #This class provides the bases for analyzing the runs in a batch of landscape explorers
 class Landscape_explorer_batch_analysis:
 
@@ -551,4 +681,4 @@ if not options.model_name:
     sys.exit("Model name is missing (option -m)")
 
 Landscape_explorer_analyser().run(options.print_mode, options.directory, options.model_name, options.quench, options.minima, options.samples, options.analysis, options.statistics)
-    
+"""
