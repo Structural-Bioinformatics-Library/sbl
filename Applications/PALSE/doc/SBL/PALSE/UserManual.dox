@@ -199,7 +199,7 @@ Consider for example a case where one has generated an XML file to
 describe the volume of the restrictions of the atoms to their Voronoi
 cells. First, to inspect the  hierarchy embedded in an XML file,
 one can use the method
-PALSE::PALSE_xml_DB::get_common_hierarchy_as_xml for generating a
+SBL::PALSE::PALSE_xml_DB::get_common_hierarchy_as_xml for generating a
 string representation of this hierarchy:
 
 \include "../demos/results/sbl-vorlume-pdb_hierarchy.xml"
@@ -212,7 +212,7 @@ hierarchy from the root of the XML files will be shown.
 
 It is also possible to access to the list of all paths from the root
 of XML files rather than the XML format, using the method
-PALSE::PALSE_xml_DB::get_common_hierarchy_as_list : 
+SBL::PALSE::PALSE_xml_DB::get_common_hierarchy_as_list : 
 
 \include "../demos/results/sbl-vorlume-pdb_hierarchy.txt"
 
@@ -370,10 +370,10 @@ discussed in section \sbl_ref{sec-palse-using-prereqs-query} are used by
 Elements or their data values (either from text fields or attributes):
 
 \li data values: the method
-PALSE::PALSE_xml_DB::get_all_data_values_from_database (xpath_query)
+SBL::PALSE::PALSE_xml_DB::get_all_data_values_from_database (xpath_query)
 returns a list of lists of data values (one list per XML tree in the
 database) pointed by the input XPath query, while the method
-PALSE::PALSE_xml_DB::get_leftmost_data_values_from_database
+SBL::PALSE::PALSE_xml_DB::get_leftmost_data_values_from_database
 (xpath_query) returns a simple list of data values, each data value
 being the first (leftmost) data value of each tree in the database
 that matches the input XPath query.
@@ -389,18 +389,18 @@ treated with simple statistical tools, queries on Elements return a
 list that can be used to filter even more the Elements. Given a list
 of Elements \sbl_eql{L}, a XPath query \sbl_eql{X}, a data value
 \sbl_eql{v} and a comparator \sbl_eql{comp}, the method
-PALSE::PALSE_xml_DB::filter_elements_by_data_values_compare_to
+SBL::PALSE::PALSE_xml_DB::filter_elements_by_data_values_compare_to
 (\sbl_eql{L}, \sbl_eql{X}, \sbl_eql{v}, \sbl_eql{comp}) selects the
 Elements \sbl_eql{e} of \sbl_eql{L} such that the specified Xpath
 \sbl_eql{X} from \sbl_eql{e} has a data value \sbl_eql{v_e} positively
 compared with \sbl_eql{v} using \sbl_eql{comp}, a functionality also
 provided for basic comparators
-(e.g,  PALSE::PALSE_xml_DB::filter_elements_by_data_values_lower_than
+(e.g,  SBL::PALSE::PALSE_xml_DB::filter_elements_by_data_values_lower_than
 (\sbl_eql{L}, \sbl_eql{X}, \sbl_eql{v})).
 
 We also note that upon calling a function returning Elements, the
 selection can be converted into strings thanks to the function
-PALSE::PALSE_xml_DB::get_data_values_from_elements (\sbl_eql{L}, \sbl_eql{X}), with \sbl_eql{L} and \sbl_eql{X}
+SBL::PALSE::PALSE_xml_DB::get_data_values_from_elements (\sbl_eql{L}, \sbl_eql{X}), with \sbl_eql{L} and \sbl_eql{X}
 the arguments described above.
 
 
@@ -410,15 +410,15 @@ BioPython module. There are three main functionality allowing to
 convert the PDB files into XML trees:
 
 \li
-  PALSE::BioPDB_vs_XML_Etree::load_PDB_file (filename): it returns the XML tree
+  SBL::PALSE::BioPDB_vs_XML_Etree::load_PDB_file (filename): it returns the XML tree
   corresponding to the PDB file of name filename.
 
 \li
-  PALSE::BioPDB_vs_XML_Etree::load_PDB_files (filelist): it returns a database of XML
+  SBL::PALSE::BioPDB_vs_XML_Etree::load_PDB_files (filelist): it returns a database of XML
   trees corresponding to the list of PDB files listed in filelist.
 
 \li
-  PALSE::BioPDB_vs_XML_Etree::load_PDB_files_from_directory (input_dir, regex = ""):
+  SBL::PALSE::BioPDB_vs_XML_Etree::load_PDB_files_from_directory (input_dir, regex = ""):
   it returns a database of XML trees corresponding to the list of PDB
   files in the input directory that matches the input regular
   expression. Note that if no regular expression is given, all the PDB
