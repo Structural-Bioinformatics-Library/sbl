@@ -1,4 +1,5 @@
 #!/usr/bin/python
+# -*- coding: utf-8 -*-
 """
 Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
 All rights reserved.
@@ -35,6 +36,7 @@ import matplotlib as mp
 import matplotlib.pyplot as plt
 import matplotlib.colors as colors
 import math
+import os
 
 
 # By Jake VanderPlas
@@ -227,7 +229,25 @@ def make_2D_colored_plot(indCC, twoDFname, fromZero=True):
     plt.colorbar(ticks=range(N))
     plt.clim(-0.5, N - 0.5)
 
+#twoDFname has an index from 0 to n-1 in the first column (used for subsampling)
+def make_discrepancy_cumulative_distribution(verticesFname):
 
+    filename = os.path.splitext(verticesFname)[0] + ".heightDiv"
+    fp = open(filename, "r")
+
+    lines = fp.readlines()
+    data = [float(line.rstrip()) for line in lines]
+
+    values, base = np.histogram(data, bins=40)
+    #evaluate the cumulative
+    cumulative = np.cumsum(values)
+    cumulative_ratio = []
+    ratio = float(len(data))
+    for val in cumulative:
+        cumulative_ratio.append(float(val)/ratio)
+    # plot the cumulative function
+    plt.plot(base[:-1], cumulative_ratio, c='blue')
+    plt.ylim([0, 1])
 
 if __name__ == "__main__":
     from optparse import OptionParser
@@ -245,7 +265,9 @@ if __name__ == "__main__":
     indCC = read_CC(options.xmlFname)
     plt.figure(1)
     make_bar_plot(options.verticesFname, indCC, options.theta0)
+    plt.figure(2)
+    make_discrepancy_cumulative_distribution(options.verticesFname)
     if options.twoDFname is not None:
-        plt.figure(2)
+        plt.figure(3)
         make_2D_colored_plot(indCC,options.twoDFname)
     plt.show()

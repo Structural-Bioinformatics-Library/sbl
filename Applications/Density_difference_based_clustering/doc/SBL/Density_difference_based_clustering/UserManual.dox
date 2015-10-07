@@ -108,6 +108,16 @@ cluster.</li>
 <b>(F)</b>
 </td>
 </tr>
+<tr>
+<td colspan=2>
+<IMG align="MIDDLE" src="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__discrepancy_cumulative_distribution.png" height="350"/>
+</td>
+</tr>
+<tr>
+<td colspan=2>
+<b>(G)</b>
+</td>
+</tr>
 <tr><td colspan=2 class="caption"> 
 <b> Method: input and main output.</b>
 <b>(A)</b>
@@ -130,6 +140,7 @@ from the blue population.
 represents the total effect size. The area under the continuous line
 is the maximum effect size possible. The area of each bar represents
 the contribution of each cluster to the effect size.
+\toblue{<b>(G)</b> Discrepancy Cumulative Distribution.}
 </td></tr>
 </table>
 </center>
@@ -344,10 +355,9 @@ cross with coordinates \eql{(x,y)} corresponding to its birth and
 death dates respectively, while analyzing the landscape whose
 elevation is the negative estimated discrepancy.</li>
 
-\tored{
+
 <li><em> Discrepancy cumulative distribution function:</em> The cumulative distribution
-function of the estimated discrepancies.
-}
+function of the estimated discrepancies.</li>
 
  <li> <em> Disconnectivity forest:</em> a hierarchical representation of
    the merge events associated with sublevel sets of the estimated
@@ -563,8 +573,9 @@ these files.
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td> </tr>
-<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__clusters_deltamax-0.24.png"> Clustering image </a></td> <td> 2D representation of the clusters. </td></tr>
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__clusters_deltamax-0.1.png"> Clustering image </a></td> <td> 2D representation of the clusters. </td></tr>
 <tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__barplot.png"> Barplots image </a></td> <td> Barplot representation of the clustering. </td></tr>
+<tr><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__discrepancy_cumulative_distribution.png"> Discrepancy Cumulative Distribution image </a></td> <td> \toblue{Curve representing the discrepancy cumulative distribution function.} </td></tr>
 </table>
 <b> Output files for the third step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
 </center>
@@ -635,6 +646,16 @@ The different steps are run as following:
 </td>
 <td>
 <b>(F)</b>
+</td>
+</tr>
+<tr>
+<td colspan=2>
+<IMG align="MIDDLE" src="../demos/results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__discrepancy_cumulative_distribution.png" height="350"/>
+</td>
+</tr>
+<tr>
+<td colspan=2>
+<b>(G)</b>
 </td>
 </tr>
 <tr><td colspan=2  class="caption"> 
@@ -714,6 +735,16 @@ The different steps are run as following:
 </td>
 <td>
 <b>(F)</b>
+</td>
+</tr>
+<tr>
+<td colspan=2>
+<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__discrepancy_cumulative_distribution.png" height="350"/>
+</td>
+</tr>
+<tr>
+<td colspan=2>
+<b>(G)</b>
 </td>
 </tr>
 <tr ><td colspan=2 class="caption"> 
