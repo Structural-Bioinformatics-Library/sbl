@@ -43,8 +43,6 @@ typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>              ANN;
 int main( int argc, char **argv ){
 
   ANN query;
-  unsigned n = 0;
-  unsigned recompute = 1;
 
   std::list<Point_type> points;
   for(int i = 0; i < 1000; i++)
