@@ -235,6 +235,14 @@ namespace SBL
       return ("SBL::Modules::T_Seams_stats_module");
     }
 
+
+    // sm: TODO: report seams length per residue.  For each pair of
+    // label, make a map of the residues involved in the seam with the
+    // corresponding length.  The sum og these length should be twice
+    // the seam length since it will be counted for both sides of the
+    // seam.
+    // Question: how to get the residue containing an atom?
+    
     template <class ModuleTraits>
     void
     T_Seams_stats_module<ModuleTraits>::
