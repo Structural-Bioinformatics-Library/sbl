@@ -290,7 +290,7 @@ sec-batch-manager-using-example-datageneration-run for an example.
 Creating a batch requires two inputs:
 
 \li the input dataset: it is loaded using the method
-Batch_manager::BM_Batch::load_dataset. This method takes three
+SBL::Batch_manager::BM_Batch::load_dataset. This method takes three
 arguments: (i) the directory of the dataset,(ii) a regular expression
 matching all the files to be included in the dataset, and (iii) a tag
 checking whether sub-directories should also be included in the
@@ -305,7 +305,7 @@ batch.load_dataset("input-data", ".*", False)
 \li the run specification file: it specifies the path to the
 program, the list of IFO with an association rule, and the list of
 NFO and their possible values. A run specification file is loaded with
-the method Batch_manager::BM_Batch::load_run_specification. This
+the method SBL::Batch_manager::BM_Batch::load_run_specification. This
 method takes as unique argument the path to the run specification
 file. The following command loads a run specification file of name <b>
 run-specification.txt </b> in the current directory.
@@ -321,7 +321,7 @@ batch.load_run_specification("run-specification.txt")
 Once a batch is created and associated to a dataset and a run
 specification ensemble, one can run the batch, i.e running all the
 executions listed in the run specification ensemble. This is done
-using the method Batch_manager::BM_Batch::run :
+using the method SBL::Batch_manager::BM_Batch::run :
 
 \verbatim
 batch.run()
@@ -329,7 +329,7 @@ batch.run()
 
 If it does not exist, the output directory is created and will be
 filled with the output of the different execution. The method
-Batch_manager::BM_Batch::print_batch dumps into the console the list
+SBL::Batch_manager::BM_Batch::print_batch dumps into the console the list
 of command line executions, without running them:
 
 \verbatim
@@ -340,7 +340,7 @@ It is also possible to run the batch such that each execution is
 repeated a number of time. This feature is of special interest to
 generate several instances of random data, to be used to probe an
 algorithm. The corresponding method is
-Batch_manager::BM_Batch::repeat:
+SBL::Batch_manager::BM_Batch::repeat:
 
 \verbatim
 batch.repeat(10)
@@ -351,51 +351,47 @@ directory of the batch is suffixed with <b> _instance_n </b>, where n
 is replaced by the number of the instance of the execution that
 generated this data.
 
-\sbl_begin{blue}
 If one wants to create scripts for running each execution
 separately (e.g when using other systems for running the batch, as <a
 href="http://www.delafond.org/traducmanfr/man/man1/qsub.1.html"> QSUB
 </a>), the method make_scripts create one program python script for
 each execution:
-\sbl_end{blue}
 
 \verbatim
 batch.make_scripts()
 \endverbatim
 
-\sbl_begin{blue}
 This will print in the output directory of the batch one file
 per execution with the name <b>
 run_\<output_directory_name\>_\<index\> </b>, where the index
 identifies the execution among all the executions of the batch.
-\sbl_end{blue}
 
 
 Finally, it is possible to split a batch as mentioned in section \ref
 sec-batch-manager-using-prereqs-batches, and run them separately:
 
-\li split per NFO with the method Batch_manager::BM_Batch::split_per_NFO :
+\li split per NFO with the method SBL::Batch_manager::BM_Batch::split_per_NFO :
 
 \verbatim
 for b in batch.split_per_NFO():
    b.run()
 \endverbatim
 
-\li split per IFO with the method Batch_manager::BM_Batch::split_per_IFO :
+\li split per IFO with the method SBL::Batch_manager::BM_Batch::split_per_IFO :
 
 \verbatim
 for b in batch.split_per_IFO():
    b.run()
 \endverbatim
 
-\li split per option with the method Batch_manager::BM_Batch::split_per_selected_option :
+\li split per option with the method SBL::Batch_manager::BM_Batch::split_per_selected_option :
 
 \verbatim
 for b in batch.split_per_selected_option("option-name"):
    b.run()
 \endverbatim
 
-\li split per list of options with the method Batch_manager::BM_Batch::split_per_selected_options :
+\li split per list of options with the method SBL::Batch_manager::BM_Batch::split_per_selected_options :
 
 \verbatim
 for b in batch.split_per_selected_options(["option-name-1", "option-name-2"]):
@@ -488,36 +484,36 @@ and fourth, the main python script.
 \section sec-batch-manager-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In addition to Batch_manager::BM_Batch, the \sbl_ref_package{Batch_manager}
+In addition to SBL::Batch_manager::BM_Batch, the \sbl_ref_package{Batch_manager}
 package involves four main classes:
 
-\li Batch_manager::BM_Dataset : a class to list the file names in the
+\li SBL::Batch_manager::BM_Dataset : a class to list the file names in the
 directory defining a dataset. Note that when loading files using the
-method Batch_manager::BM_Dataset::load_from_directory, the absolute
+method SBL::Batch_manager::BM_Dataset::load_from_directory, the absolute
 path to each loaded file gets stored.
 
-\li Batch_manager::BM_Database : a class to list datasets. The two
-main methods are Batch_manager::BM_Database::add_dataset, to add a
+\li SBL::Batch_manager::BM_Database : a class to list datasets. The two
+main methods are SBL::Batch_manager::BM_Database::add_dataset, to add a
 dataset to the database, and
-Batch_manager::BM_Database::add_datasets_from_directory, to create one
+SBL::Batch_manager::BM_Database::add_datasets_from_directory, to create one
 dataset per sub-directory of the input directory at a given recursive
 level.
 
-\li Batch_manager::BM_Run_specification_tuple : a class to
+\li SBL::Batch_manager::BM_Run_specification_tuple : a class to
 represent the specification of one run. The two main methods are
-Batch_manager::BM_Run_specification_tuple::add_option that adds a
+SBL::Batch_manager::BM_Run_specification_tuple::add_option that adds a
 name-value-pair option to the current run, and
-Batch_manager::BM_Run_specification_tuple::add_file_option that adds
+SBL::Batch_manager::BM_Run_specification_tuple::add_file_option that adds
 a name-value-pair file option to the current run. In the second case,
 the existence of the file is checked. 
 
-\li Batch_manager::BM_Run_specification_ensemble : a class to list run
+\li SBL::Batch_manager::BM_Run_specification_ensemble : a class to list run
 specification tuples. The three main methods are
-Batch_manager::BM_Run_specification_ensemble::add_run_specification
+SBL::Batch_manager::BM_Run_specification_ensemble::add_run_specification
 which adds a run specification to the ensemble,
-Batch_manager::BM_Run_specification_ensemble::build_run_commands which
+SBL::Batch_manager::BM_Run_specification_ensemble::build_run_commands which
 returns the list of commands corresponding to the set of run
-specifications, and, Batch_manager::BM_Run_specification_ensemble::run
+specifications, and, SBL::Batch_manager::BM_Run_specification_ensemble::run
 which executes all the runs specified in the ensemble.
 
 \section sec-batch-manager-faq FAQ
