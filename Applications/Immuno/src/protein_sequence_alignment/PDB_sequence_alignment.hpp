@@ -231,7 +231,6 @@ T_PDB_sequence_alignment<Alignment_traits>::align(void)
   // std::cout << "--" << std::endl;
   // std::cout << aligned_sequences.first << std::endl;
   // std::cout << aligned_sequences.second << std::endl;
-
 }
 
 template <class Alignment_traits>    
@@ -245,6 +244,8 @@ T_PDB_sequence_alignment<Alignment_traits>::write_atom_matchings(void)
   assert(atoms_ofs.good());
 
   atoms_ofs << "# Identity: " <<  this->match_proportion << std::endl;
+  atoms_ofs << "# chains " << this->chain_ids.first << " " << this->chain_ids.second  << std::endl;
+    
   atoms_ofs << std::endl << "# Atom matches" << std::endl;
 
   for (unsigned i = 0; i < this->atom_matches.size(); i++)
