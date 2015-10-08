@@ -1,3 +1,4 @@
+from SBL import Batch_manager
 from Batch_manager import *
 
 #Compute the volume of molecular structures.

@@ -1,0 +1,45 @@
+Pages:
+
+-- Home page                        : feeling_responsive/home
+
+-- What is the SBL ? page           : feeling_responsive/what-is-the-sbl
+
+-- Getting the SBL page             : feeling_responsive/getting-the-sbl
+
+-- Documentation and Tutorials page : feeling_responsive/documentation-and-tutorials
+
+-- SBL community page               : feeling_responsive/sbl-community
+
+-- Downloads                        : feeling_responsive/downloads
+
+-- License page                     : feeling_responsive/license
+
+-- 404 page and others              : feeling_responsive/other-pages
+
+-- Posts                            : feeling_responsive/_posts
+
+
+Configuration:
+
+-- Main file                        : feeling_responsive/_config.yml
+
+-- For development only             : feeling_responsive/_config_dev.yml
+
+-- Style Sheets configurations      : feeling_responsive/_sass
+(see http://www.w3schools.com/tags/ref_colorpicker.asp for html colors)
+-- Pages Layouts                    : feeling_responsive/_layouts
+
+-- Static Data                      : feeling_responsive/_data
+
+
+
+Architecture:
+
+-- Images                           : feeling_responsive/images
+
+-- Plugins                          : feeling_responsive/_plugins
+
+-- Slider Add-on                    : feeling_responsive/bxslider
+
+-- Core                             : feeling_responsive/assets and feeling_responsive/_includes
+

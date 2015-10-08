@@ -1,0 +1,137 @@
+---
+layout: default
+format: blog-index
+---
+
+<div id="header-home">
+    <div class="row">
+        <div class="small-12 columns">
+        </div><!-- /.medium-4.columns -->
+    </div><!-- /.row -->
+</div><!-- /#header-home -->
+
+<head>
+<!-- jQuery library (served from Google) -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.2/jquery.min.js"></script>
+<!-- bxSlider Javascript file -->
+<script src="/bxslider/jquery.bxslider.min.js"></script>
+<!-- bxSlider CSS file -->
+<link href="/bxslider/jquery.bxslider.css" rel="stylesheet" />
+</head>
+
+{% comment %}
+*
+* Finally, if there is content, spit it out.
+*
+{% endcomment %}
+<div class="row">
+{{ content }}
+</div><!-- /.row -->
+
+{% if page.slider %}
+<table style="width:100%">
+  <tr>
+    <td style="width:60%">
+      <ul class="bxslider">
+	{% for slide in page.slider %}
+	<li>
+	  <img src="{{ slide.image }}">
+	</li>
+	{% endfor %}
+      </ul>
+    </td>
+    <td>
+</br>
+      <b><i><font size="7"> Why adopt the SBL ?</font></i></b></br></br>
+	<b><i><font size="6" color="#FF8C00">For Biologists:</font></i></b>
+	<font size="4" color="#19A347">
+	  <ul>
+	    <li>comprehensive in silico environment providing applications,</li>
+	    <li>answering complex bio-physical problems,</li>
+	    <li>in a robust, fast and reproducible way.</li>
+	  </ul>
+	</font>
+	<b><i><font size="6" color="#FF8C00">For Developers:</font></i></b>
+	<font size="4" color="#19A347">
+	  <ul>
+	    <li>broad C++/python toolbox,</li>
+	    <li>with modular design and carefull specifications,</li>
+	    <li>fostering the development of complex applications.</li>
+	  </ul>
+	</font>
+    </td>
+  </tr>
+</table> 
+{% endif %}
+<script src="/assets/js/bxslider-init.js"></script>
+
+{% comment %}
+*
+* First check, if widget is empty or not by checking if there is a title
+*
+{% endcomment %}
+<div class="row t60">
+	{% if page.widget1.title %}
+		{% include frontpage-widget widget=page.widget1 %}
+	{% endif %}
+
+
+	{% if page.widget2.title %}
+		{% include frontpage-widget widget=page.widget2 %}
+	{% endif %}
+
+
+	{% if page.widget3.title %}
+		{% include frontpage-widget widget=page.widget3 %}
+	{% endif %}
+</div><!-- /.row -->
+
+{% comment %}
+*
+* First check, if there are any posts at all
+*
+{% endcomment %}
+
+{% unless site.posts == empty %}
+    <div class="row t30 b20 homepage">
+        <div class="small-12 columns">
+            {% for post in site.posts limit:1 %}
+            {% if post.image.homepage %}
+            <p>
+                <a href="{{ site.url }}{{ site.baseurl }}{{ post.url }}" title="{{ post.title escape_once }}"><img width="970" src="{{ site.urlimg }}{{ post.image.homepage }}" alt="{{ page.title escape_once }}"></a>
+            </p>
+
+            {% if post.image.caption_url && post.image.caption %}
+            <p class="text-right caption">
+                <a href="{{ post.image.caption_url }}">{{ post.image.caption }}</a>
+            </p>
+            {% endif %}
+            {% else post.image.homepage == NULL %}
+            <h2>{{ site.data.language.new_blog_entries }}</h2>
+            {% endif %}
+            {% endfor %}
+        </div><!-- /.small-12.columns -->
+    </div><!-- /.row -->
+
+
+    <div class="row">
+        <div class="medium-6 columns">
+            {% for post in site.posts limit:1 %}
+            {% if post.subheadline %}<p class="subheadline">{{ post.subheadline }}</p>{% endif %}
+            <h2><a href="{{ site.url }}{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a></h2>
+            <p>
+                {% if post.meta_description %}{{ post.meta_description | strip_html | escape }}{% else post.teaser %}{{ post.teaser | strip_html | escape }}{% endif %}
+                <a href="{{ site.url }}{{ site.baseurl }}{{ post.url }}" title="Read {{ post.title escape_once }}"><strong>{{ site.data.language.read_more }}</strong></a>
+            </p>
+            {% endfor %}
+        </div><!-- /.medium-5.columns -->
+
+
+        <div class="medium-6 columns">
+            <p><strong>{{ site.data.language.more_articles }}</strong></p>
+            {% include list-posts entries='3' offset='1' %}
+        </div><!-- /.medium-7.columns -->
+    </div><!-- /.row -->
+{% endunless %}
+
+
