@@ -48,6 +48,10 @@ mosaic:
           source: /images/data-management/PALSE_logo.png
           url: http://sbl.inria.fr/doc/PALSE-user-manual.html
           caption: XML data parsing and analysis
+      - image:
+          source: /images/data-management/Batch_manager_logo.png
+          url: http://sbl.inria.fr/doc/Batch_manager-user-manual.html
+          caption: Managing multiple runs
   - group:
     - name: "Data Analysis"
     - row:
