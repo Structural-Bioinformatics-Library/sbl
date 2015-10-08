@@ -25,8 +25,11 @@ class Box_plotter_for_landscape_explorers:
         self.options = options
         Box_plotter_for_landscape_explorers.model_names =  options.model_names.split(";")
 
-        #Box_plotter_for_landscape_explorers.plotted_variable_names = ["time", "nb_minima", "minima_nb_found_minima", "minima_found_minima_overall", "minima_bbox_medians", "minima_diameters", "minima_mean_rmsf", "minima_mean_energy", "minima_median_energy"]
-        Box_plotter_for_landscape_explorers.plotted_variable_names = ["time", "nb_minima", "minima_nb_found_minima", "minima_bbox_medians", "minima_diameters","minima_bbox_volumes", "minima_mean_rmsf", "minima_mean_energy", "minima_median_energy"]
+        Box_plotter_for_landscape_explorers.plotted_variable_names = ["time", "nb_minima", "minima_nb_found_minima", "minima_found_minima_overall", "minima_bbox_medians", "minima_diameters", "minima_bbox_volumes", "minima_mean_rmsf", "minima_mean_energy", "minima_median_energy", "minima_nb_unfound_minima"]
+        
+        Box_plotter_for_landscape_explorers.variable_names_dict = {"time":"Run time", "nb_minima": "Num. minima", "minima_nb_found_minima" : "Num. minima",  "minima_found_minima_overall" : "Num. minima", "minima_bbox_medians": "BBox side: median length", "minima_diameters": "BBox: diameter", "minima_bbox_volumes" : "BBox: volume", "minima_mean_rmsf": "Mean RMSF", "minima_mean_energy": "Mean energy", "minima_median_energy": "Median energy", "minima_nb_unfound_minima": "Num. novel minima"}
+        
+        #Box_plotter_for_landscape_explorers.plotted_variable_names = ["time", "nb_minima", "minima_nb_found_minima", "minima_bbox_medians", "minima_diameters","minima_bbox_volumes", "minima_mean_rmsf", "minima_mean_energy", "minima_median_energy", "quenched_time", "nn_time", "time_without_nn_quench"]
 
     def Rboxplot(self, start_index, plotted_variable_name):
 
@@ -55,14 +58,15 @@ class Box_plotter_for_landscape_explorers:
         all_model_names_rep =[]
         #i = 0
         for model_name in Box_plotter_for_landscape_explorers.model_names:
-            #i += 1
-            x = [model_name]
-            nb_times = len(Box_plotter_for_landscape_explorers.data[model_name][start_index][plotted_variable_name])
-            #repeated_x = [i] * nb_times
-            #all_model_names_rep.extend(repeated_x)
-            repeated_x = x * nb_times
-            all_model_names_rep.extend(repeated_x)
-            all_plotted_variable_values.extend(Box_plotter_for_landscape_explorers.data[model_name][start_index][plotted_variable_name])
+            if plotted_variable_name in Box_plotter_for_landscape_explorers.data[model_name][start_index].keys():
+                #i += 1
+                x = [model_name]
+                nb_times = len(Box_plotter_for_landscape_explorers.data[model_name][start_index][plotted_variable_name])
+                #repeated_x = [i] * nb_times
+                #all_model_names_rep.extend(repeated_x)
+                repeated_x = x * nb_times
+                all_model_names_rep.extend(repeated_x)
+                all_plotted_variable_values.extend(Box_plotter_for_landscape_explorers.data[model_name][start_index][plotted_variable_name])
             
         i = 0
         x_R = robjects.StrVector(all_model_names_rep)
@@ -91,10 +95,17 @@ class Box_plotter_for_landscape_explorers:
         
         #print rcommand0
         print(robjects.r(rcommand0))
-        
         rcommand1 = "p1 <- ggplot(data = data_r, aes(x = factor(Algo) , y = %s))" % (plotted_variable_name)
         rcommand1 += " + geom_boxplot(aes(fill=Algo))"
-        rcommand1 += "bp + guides(fill=FALSE)"
+
+        rcommand1 += " + guides(fill=FALSE)"
+        rstrcomm = " + theme(text = element_text(size=20), axis.text.y = element_text(size = 20),axis.title.x = element_blank(),legend.position=\"none\")" 
+        #print rstrcomm
+        rcommand1 += rstrcomm
+        rcommand1 += " + ylab(\"%s\")"% Box_plotter_for_landscape_explorers.variable_names_dict[plotted_variable_name]
+
+        #rcommand1 += "bp + guides(fill=FALSE)"
+
         rcommand1 += " + geom_point(aes(color = Algo))"
         rcommand1 += " + scale_colour_manual(labels = c("
         i = 0
@@ -125,8 +136,8 @@ class Box_plotter_for_landscape_explorers:
             if i < len(Box_plotter_for_landscape_explorers.model_names):
                 rcommand1 += ", "
         rcommand1 += "))"
-        print(robjects.r(rcommand1))
-        
+        #print rcommand1
+        #print(robjects.r(rcommand1))
 
         rcommand1 += " + scale_fill_manual(labels = c("
         i = 0
@@ -148,12 +159,27 @@ class Box_plotter_for_landscape_explorers:
                 rcommand1 += "\"#F0E442\""
             elif i == 4:
                 rcommand1 += "\"#0072B2\""
+            elif i == 5:
+                rcommand1 += "\"#B3B3B3\""
+            elif i == 6:
+                rcommand1 += "\"#E5C494\""
+                                
             i += 1
             if i < len(Box_plotter_for_landscape_explorers.model_names):
                 rcommand1 += ", "
         rcommand1  += "))"
-        robjects.r(rcommand1)
-        
+
+        rcommand1 += " + xlim("
+        i = 0
+        for model_name in Box_plotter_for_landscape_explorers.model_names:
+            if i > 0:
+                rcommand1 += ", "
+            i += 1
+            rcommand1 += "\"" + model_name + "\"" 
+        rcommand1 += ")"
+
+        print rcommand1
+        print(robjects.r(rcommand1))
         robjects.r("dev.off()")
 
     def parse_file(self, model):
@@ -201,13 +227,20 @@ class Box_plotter_for_landscape_explorers:
                 data_model[current_start]["minima_nb_found_minima"] = []
                 for t in minima_nb_found_minimas:
                     data_model[current_start]["minima_nb_found_minima"].append(int(t))
+                    
+            rem_minima_nb_unfound_minima = re.search(r"^minima_nb_unfound_minima\s(.*)", line)
+            if rem_minima_nb_unfound_minima:
+                minima_nb_unfound_minimas = rem_minima_nb_unfound_minima.group(1).split()
+                data_model[current_start]["minima_nb_unfound_minima"] = []
+                for t in minima_nb_unfound_minimas:
+                    data_model[current_start]["minima_nb_unfound_minima"].append(int(t))
 
-            #rem_minima_found_minima_overall = re.search(r"^minima_found_minima_overall\s(.*)", line)
-            #if rem_minima_found_minima_overall:
-            #    minima_found_minima_overalls = rem_minima_found_minima_overall.group(1).split()
-            #    data_model[current_start]["minima_found_minima_overall"] = []
-            #    for t in minima_found_minima_overalls:
-            #        data_model[current_start]["minima_found_minima_overall"].append(int(t))
+            rem_minima_found_minima_overall = re.search(r"^minima_found_minima_overall\s(.*)", line)
+            if rem_minima_found_minima_overall:
+                minima_found_minima_overalls = rem_minima_found_minima_overall.group(1).split()
+                data_model[current_start]["minima_found_minima_overall"] = []
+                for t in minima_found_minima_overalls:
+                    data_model[current_start]["minima_found_minima_overall"].append(int(t))
 
             rem_minima_bbox_medians = re.search(r"^minima_bbox_medians\s(.*)", line)
             if rem_minima_bbox_medians:
@@ -251,17 +284,60 @@ class Box_plotter_for_landscape_explorers:
                 for t in minima_median_energys:
                     data_model[current_start]["minima_median_energy"].append(float(t))
 
+            rem_quenched_time = re.search(r"^quenched_time\s(.*)", line)
+            if rem_quenched_time:
+                quenched_times = rem_quenched_time.group(1).split()
+                data_model[current_start]["quenched_time"] = []
+                for t in quenched_times:
+                    data_model[current_start]["quenched_time"].append(float(t))
+
+            rem_nn_time = re.search(r"^nn_time\s(.*)", line)
+            if rem_nn_time:
+                nn_times = rem_nn_time.group(1).split()
+                data_model[current_start]["nn_time"] = []
+                for t in nn_times:
+                    data_model[current_start]["nn_time"].append(float(t))
+                    
+        #data_model[current_start]["time_without_nn_quench"] = []
+        #for i in range(len(data_model[current_start]["time"])):
+        #    if "nn_time" in data_model[current_start].keys():
+        #        data_model[current_start]["time_without_nn_quench"].append(data_model[current_start]["time"][i] - data_model[current_start]["quenched_time"][i] - data_model[current_start]["nn_time"][i])
+        #    else:
+        #        data_model[current_start]["time_without_nn_quench"].append(data_model[current_start]["time"][i] - data_model[current_start]["quenched_time"][i])
+
+                    
+
 
         fp.close()
         return data_model
     
     def generate_tex(self, file_names): 
         fp = open("%s" % (self.options.tex),'w')
+        fp.write("\\documentclass{article}\n")
+        fp.write("\\usepackage{graphicx}\n")
+        fp.write("\\usepackage{float}\n")
+        fp.write("\\usepackage{rotating}\n")
+        fp.write("\\usepackage{xspace}\n")
+        fp.write("\\usepackage{soul}\n")
+        fp.write("\\usepackage[utf8]{inputenc}\n")
+        fp.write("\\usepackage[usenames,dvipsnames]{color} % beamer: no\n")
+        fp.write("\\usepackage{wasysym}\n")
+        fp.write("\\setlength{\\voffset}{-1.5cm}\n")
+        fp.write("\\textheight 24cm\n")
+        fp.write("\\topmargin 0.5cm\n")
+        fp.write("\\textwidth 16cm\n")
+        fp.write("\\oddsidemargin 0.5cm\n")
+        fp.write("\\evensidemargin 0cm\n\n")
+        fp.write("\\begin{document}\n\n")
+
+
         i = 0
+        open_figure = False
         for file_name in file_names:
             input_file_name = file_name
             if i % 4 == 0:
                 caption = "\\caption{{\\bf Top Left}: %s, " % re.sub('_', '-', input_file_name)
+                open_figure = True
                 fp.write("\\begin{figure}[H]\n\n")
                 fp.write("\\centerline{\\includegraphics[height=10cm]{%s}\n" % (input_file_name))
             elif i % 4 == 1:
@@ -275,7 +351,17 @@ class Box_plotter_for_landscape_explorers:
                 fp.write("\\includegraphics[height=10cm]{%s}}\n\n" % (input_file_name))
                 fp.write("%s\n\n" % caption)
                 fp.write("\\end{figure}\n\n")
+                open_figure = False
             i += 1
+        if open_figure:
+            #close the centerline if interrupted when i is odd
+            if i % 2 == 1:
+                fp.write("}\n\n")
+            caption += "}"
+            fp.write("%s\n\n" % caption)
+            fp.write("\\end{figure}\n\n")
+            
+        fp.write("\\end{document}\n")
         fp.close()
 
     def run(self):
