@@ -672,6 +672,118 @@ class Landscape_explorer_batch_comparator:
         fp.close()
         return data_model
 
+    def plot(self, plotted_variable_name):
+
+        model_names = []
+        for name in self.data_models.keys():
+            model_names.append(name.replace('-', '_'))
+      
+        rcommand = "library(ggplot2)"
+        robjects.r(rcommand)
+
+        plot_name = "%s_%s" % (self.options.prefix, plotted_variable_name)  
+        Box_plotter_for_landscape_explorers.output_fnames.append(plot_name)
+        rcommand = "pdf(\""+plot_name+".pdf\")"
+        robjects.r(rcommand)
+        robjects.r("par(pdf=%d)" % 16)
+
+        x_R = robjects.StrVector(model_names)
+        robjects.globalenv["model_names"] = x_R
+
+        r_name_concatenated = "%s" % (plotted_variable_name)
+        robjects.globalenv[r_name_concatenated] = robjects.FloatVector([])    
+
+       # rcommand0 = "data_r <- data.frame("
+        all_plotted_variable_values = []
+        all_model_names_rep =[]
+        #i = 0
+        for model_name in Box_plotter_for_landscape_explorers.model_names:
+            #i += 1
+            x = [model_name]
+            nb_times = len(Box_plotter_for_landscape_explorers.data[model_name][plotted_variable_name])
+            #repeated_x = [i] * nb_times
+            #all_model_names_rep.extend(repeated_x)
+            repeated_x = x * nb_times
+            all_model_names_rep.extend(repeated_x)
+            all_plotted_variable_values.extend(Box_plotter_for_landscape_explorers.data[model_name][plotted_variable_name])
+            
+        i = 0
+        x_R = robjects.StrVector(all_model_names_rep)
+        #x_R = robjects.FloatVector(all_model_names_rep)
+        var_name_x = "algo_vec"
+        var_name_y = "%s" % (plotted_variable_name)
+        robjects.globalenv[var_name_x] = x_R
+        y_R = robjects.FloatVector(all_plotted_variable_values)
+        robjects.globalenv[var_name_y] = y_R
+        rcommand0  =  "data_r<- data.frame(Algo = %s , %s = %s)\n" % (var_name_x, plotted_variable_name, var_name_y)
+        
+        
+        #print rcommand0
+        print(robjects.r(rcommand0))
+        
+        rcommand1 = "p1 <- ggplot(data = data_r, aes(x = factor(Algo) , y = %s))" % (plotted_variable_name)
+        rcommand1 += " + geom_boxplot(aes(fill=Algo))"
+        rcommand1 += "bp + guides(fill=FALSE)"
+        rcommand1 += " + geom_point(aes(color = Algo))"
+        rcommand1 += " + scale_colour_manual(labels = c("
+        i = 0
+        for model_name in Box_plotter_for_landscape_explorers.model_names:
+            i += 1
+            rcommand1 += "\"" + model_name + "\""
+            if i < len(Box_plotter_for_landscape_explorers.model_names):
+                rcommand1 += ", "
+        rcommand1  += "), values = c("
+        i = 0
+        for model_name in Box_plotter_for_landscape_explorers.model_names:
+            if i == 0:
+                rcommand1 += "\"#E69F00\""
+            elif i == 1:
+                rcommand1 += "\"#56B4E9\""
+            elif i == 2:
+                rcommand1 += "\"#009E73\""
+            elif i == 3:
+                rcommand1 += "\"#F0E442\""
+            elif i == 4:
+                rcommand1 += "\"#B3B3B3\""
+            elif i == 5:
+                rcommand1 += "\"#0072B2\""
+            elif i == 6:
+                rcommand1 += "\"#E5C494\"" 
+            
+            i += 1
+            if i < len(Box_plotter_for_landscape_explorers.model_names):
+                rcommand1 += ", "
+        rcommand1 += "))"
+        print(robjects.r(rcommand1))
+        
+
+        rcommand1 += " + scale_fill_manual(labels = c("
+        i = 0
+        for model_name in Box_plotter_for_landscape_explorers.model_names:
+            i += 1
+            rcommand1 += "\"" + model_name + "\""
+            if i < len(Box_plotter_for_landscape_explorers.model_names):
+                rcommand1 += ", "
+        rcommand1 += "), values = c("
+        i = 0
+        for model_name in Box_plotter_for_landscape_explorers.model_names:
+            if i == 0:
+                rcommand1 += "\"#E69F00\""
+            elif i == 1:
+                rcommand1 += "\"#56B4E9\""
+            elif i == 2:
+                rcommand1 += "\"#009E73\""
+            elif i == 3:
+                rcommand1 += "\"#F0E442\""
+            elif i == 4:
+                rcommand1 += "\"#0072B2\""
+            i += 1
+            if i < len(Box_plotter_for_landscape_explorers.model_names):
+                rcommand1 += ", "
+        rcommand1  += "))"
+        robjects.r(rcommand1)
+        
+        robjects.r("dev.off()")
                 
     def run(self, models):
 
