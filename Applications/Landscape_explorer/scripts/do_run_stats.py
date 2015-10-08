@@ -381,11 +381,9 @@ class Landscape_explorer_batch_analysis:
             robjects.globalenv["nb_samples_%d" % i] = stat_x_R
             robjects.globalenv["%s_%d" % (parameter_name, i)] = stat_y_R
             if smoothing > 0:
-                string_plot = "y.loess <- loess(%s_%d ~ nb_samples_%d, span=%.2f, data.frame(x=nb_samples_%d, y=%s_%d))\n" \
-    % (parameter_name, i, i, smoothing, i, parameter_name, i)
+                string_plot = "y.loess <- loess(%s_%d ~ nb_samples_%d, span=%.2f, data.frame(x=nb_samples_%d, y=%s_%d))\n" % (parameter_name, i, i, smoothing, i, parameter_name, i)
                 string_plot += "y.predict <- predict(y.loess, data.frame(x=nb_samples_%d))\n" % (i)
-                string_plot += "plot(nb_samples_%d,y.predict, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%.2f, %.\
-    2f))\n" % (i, i+1, max_number_of_parameters, min_stat, max_stat)
+                string_plot += "plot(nb_samples_%d,y.predict, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%.2f, %.2f))\n" % (i, i+1, max_number_of_parameters, min_stat, max_stat)
             else:
                 string_plot = "plot(nb_samples_%d,%s_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%.2f, %.2f))" % (i, parameter_name, i, i+1, max_number_of_parameters, min_stat, max_stat)
             robjects.r(string_plot)
@@ -585,8 +583,9 @@ class Landscape_explorer_batch_comparator:
         self.verbose = verbose
 
         self.data_models = {}
-
-    def load_statistics_from_file(self, model):
+        self.plotted_variable_names = {"time":"Run time", "nb_minima": "Num. minima", "minima_nb_found_minima" : "Num. minima",  "minima_found_minima_overall" : "Num. minima", "minima_bbox_medians": "BBox side: median length", "minima_diameters": "BBox: diameter", "minima_bbox_volumes" : "BBox: volume", "minima_mean_rmsf": "Mean RMSF", "minima_mean_energy": "Mean energy", "minima_median_energy": "Median energy", "minima_nb_unfound_minima": "Num. novel minima"}
+        
+    def load_statistics(self, model):
 
         data_model = {}
 
@@ -597,76 +596,76 @@ class Landscape_explorer_batch_comparator:
 
             rem_nb_finished_jobs = re.search(r"^number of finished runs: (\d+)", line)
             if rem_nb_finished_jobs:
-                data_model[current_start]["nb_finished_jobs"] = int(rem_nb_finished_jobs.group(1))
+                data_model["nb_finished_jobs"] = int(rem_nb_finished_jobs.group(1))
 
             rem_nb_total_jobs = re.search(r"^number of runs: (\d+)", line)
             if rem_nb_total_jobs:
-                data_model[current_start]["nb_total_jobs"] = int(rem_nb_total_jobs.group(1))
+                data_model["nb_total_jobs"] = int(rem_nb_total_jobs.group(1))
 
             rem_time = re.search(r"^running time: (.*)", line)
             if rem_time:
                 times = rem_time.group(1).split()
                 if len(times) > 0:
-                    data_model[current_start]["time"] = []
+                    data_model["time"] = []
                     for t in times:
-                        data_model[current_start]["time"].append(float(t))
+                        data_model["time"].append(float(t))
 
             rem_nb_minima = re.search(r"^number of minima: (.*)", line)
             if rem_nb_minima:
                 nb_minimas = rem_nb_minima.group(1).split()
                 if len(nb_minimas) > 0:
-                    data_model[current_start]["nb_minima"] = []
+                    data_model["nb_minima"] = []
                     for t in nb_minimas:
-                        data_model[current_start]["nb_minima"].append(int(t))
+                        data_model["nb_minima"].append(int(t))
 
             rem_minima_nb_found_minima = re.search(r"^nb minima found: (.*)", line)
             if rem_minima_nb_found_minima:
                 minima_nb_found_minimas = rem_minima_nb_found_minima.group(1).split()
-                data_model[current_start]["minima_nb_found_minima"] = []
+                data_model["minima_nb_found_minima"] = []
                 for t in minima_nb_found_minimas:
-                    data_model[current_start]["minima_nb_found_minima"].append(int(t))
+                    data_model["minima_nb_found_minima"].append(int(t))
 
             rem_minima_bbox_medians = re.search(r"^bounding box median: (.*)", line)
             if rem_minima_bbox_medians:
-                minima_bbox_medianss = rem_minima_bbox_medians.group(1).split()
-                data_model[current_start]["minima_bbox_medians"] = []
-                for t in minima_bbox_medianss:
-                    data_model[current_start]["minima_bbox_medians"].append(float(t))
+                minima_bbox_medians = rem_minima_bbox_medians.group(1).split()
+                data_model["minima_bbox_medians"] = []
+                for t in minima_bbox_medians:
+                    data_model["minima_bbox_medians"].append(float(t))
 
             rem_minima_diameters = re.search(r"^bounding box diameter: (.*)", line)
             if rem_minima_diameters:
-                minima_diameterss = rem_minima_diameters.group(1).split()
-                data_model[current_start]["minima_diameters"] = []
-                for t in minima_diameterss:
-                     data_model[current_start]["minima_diameters"].append(float(t))
+                minima_diameters = rem_minima_diameters.group(1).split()
+                data_model["minima_diameters"] = []
+                for t in minima_diameters:
+                     data_model["minima_diameters"].append(float(t))
          
             rem_minima_volumes = re.search(r"^bounding box volume: (.*)", line)
             if rem_minima_volumes:
-                minima_volumess = rem_minima_volumes.group(1).split()
-                data_model[current_start]["minima_bbox_volumes"] = []
-                for t in minima_volumess:
-                    data_model[current_start]["minima_bbox_volumes"].append(float(t))    
+                minima_volumes = rem_minima_volumes.group(1).split()
+                data_model["minima_bbox_volumes"] = []
+                for t in minima_volumes:
+                    data_model["minima_bbox_volumes"].append(float(t))    
 
             rem_minima_mean_rmsf = re.search(r"rmsf mean: (.*)", line)
             if rem_minima_mean_rmsf:
                 minima_mean_rmsfs = rem_minima_mean_rmsf.group(1).split()
-                data_model[current_start]["minima_mean_rmsf"] = []
+                data_model["minima_mean_rmsf"] = []
                 for t in minima_mean_rmsfs:
-                    data_model[current_start]["minima_mean_rmsf"].append(float(t))
+                    data_model["minima_mean_rmsf"].append(float(t))
 
             rem_minima_mean_energy = re.search(r"^mean energy: (.*)", line)
             if rem_minima_mean_energy:
                 minima_mean_energys = rem_minima_mean_energy.group(1).split()
-                data_model[current_start]["minima_mean_energy"] = []
+                data_model["minima_mean_energy"] = []
                 for t in minima_mean_energys:
-                    data_model[current_start]["minima_mean_energy"].append(float(t))
+                    data_model["minima_mean_energy"].append(float(t))
 
             rem_minima_median_energy = re.search(r"^median energy: (.*)", line)
             if rem_minima_median_energy:
                 minima_median_energys = rem_minima_median_energy.group(1).split()
-                data_model[current_start]["minima_median_energy"] = []
+                data_model["minima_median_energy"] = []
                 for t in minima_median_energys:
-                    data_model[current_start]["minima_median_energy"].append(float(t))
+                    data_model["minima_median_energy"].append(float(t))
 
 
         fp.close()
@@ -676,13 +675,13 @@ class Landscape_explorer_batch_comparator:
 
         model_names = []
         for name in self.data_models.keys():
+            
             model_names.append(name.replace('-', '_'))
       
         rcommand = "library(ggplot2)"
         robjects.r(rcommand)
 
-        plot_name = "%s_%s" % (self.options.prefix, plotted_variable_name)  
-        Box_plotter_for_landscape_explorers.output_fnames.append(plot_name)
+        plot_name = "%s_%s" % (self.prefix, plotted_variable_name)  
         rcommand = "pdf(\""+plot_name+".pdf\")"
         robjects.r(rcommand)
         robjects.r("par(pdf=%d)" % 16)
@@ -696,16 +695,15 @@ class Landscape_explorer_batch_comparator:
        # rcommand0 = "data_r <- data.frame("
         all_plotted_variable_values = []
         all_model_names_rep =[]
-        #i = 0
-        for model_name in Box_plotter_for_landscape_explorers.model_names:
-            #i += 1
-            x = [model_name]
-            nb_times = len(Box_plotter_for_landscape_explorers.data[model_name][plotted_variable_name])
-            #repeated_x = [i] * nb_times
-            #all_model_names_rep.extend(repeated_x)
-            repeated_x = x * nb_times
-            all_model_names_rep.extend(repeated_x)
-            all_plotted_variable_values.extend(Box_plotter_for_landscape_explorers.data[model_name][plotted_variable_name])
+        for model_name in self.data_models.keys():
+            if plotted_variable_name in self.data_models[model_name].keys():
+                x = [model_name]
+                nb_times = len(self.data_models[model_name][plotted_variable_name])
+                #repeated_x = [i] * nb_times
+                #all_model_names_rep.extend(repeated_x)
+                repeated_x = x * nb_times
+                all_model_names_rep.extend(repeated_x)
+                all_plotted_variable_values.extend(self.data_models[model_name][plotted_variable_name])
             
         i = 0
         x_R = robjects.StrVector(all_model_names_rep)
@@ -718,23 +716,31 @@ class Landscape_explorer_batch_comparator:
         rcommand0  =  "data_r<- data.frame(Algo = %s , %s = %s)\n" % (var_name_x, plotted_variable_name, var_name_y)
         
         
-        #print rcommand0
-        print(robjects.r(rcommand0))
-        
+        if self.verbose:
+            print(robjects.r(rcommand0))
+        else:
+            robjects.r(rcommand0)
+            
         rcommand1 = "p1 <- ggplot(data = data_r, aes(x = factor(Algo) , y = %s))" % (plotted_variable_name)
         rcommand1 += " + geom_boxplot(aes(fill=Algo))"
-        rcommand1 += "bp + guides(fill=FALSE)"
+
+        rcommand1 += " + guides(fill=FALSE)"
+        rstrcomm = " + theme(text = element_text(size=20), axis.text.y = element_text(size = 20),axis.title.x = element_blank(),legend.position=\"none\")" 
+        #print rstrcomm
+        rcommand1 += rstrcomm
+        rcommand1 += " + ylab(\"%s\")"% self.plotted_variable_names[plotted_variable_name]
+
         rcommand1 += " + geom_point(aes(color = Algo))"
         rcommand1 += " + scale_colour_manual(labels = c("
         i = 0
-        for model_name in Box_plotter_for_landscape_explorers.model_names:
+        for model_name in self.data_models.keys():
             i += 1
             rcommand1 += "\"" + model_name + "\""
-            if i < len(Box_plotter_for_landscape_explorers.model_names):
+            if i < len(self.data_models.keys()):
                 rcommand1 += ", "
         rcommand1  += "), values = c("
         i = 0
-        for model_name in Box_plotter_for_landscape_explorers.model_names:
+        for model_name in self.data_models.keys():
             if i == 0:
                 rcommand1 += "\"#E69F00\""
             elif i == 1:
@@ -751,22 +757,20 @@ class Landscape_explorer_batch_comparator:
                 rcommand1 += "\"#E5C494\"" 
             
             i += 1
-            if i < len(Box_plotter_for_landscape_explorers.model_names):
+            if i < len(self.data_models.keys()):
                 rcommand1 += ", "
         rcommand1 += "))"
-        print(robjects.r(rcommand1))
-        
 
         rcommand1 += " + scale_fill_manual(labels = c("
         i = 0
-        for model_name in Box_plotter_for_landscape_explorers.model_names:
+        for model_name in self.data_models.keys():
             i += 1
             rcommand1 += "\"" + model_name + "\""
-            if i < len(Box_plotter_for_landscape_explorers.model_names):
+            if i < len(self.data_models.keys()):
                 rcommand1 += ", "
         rcommand1 += "), values = c("
         i = 0
-        for model_name in Box_plotter_for_landscape_explorers.model_names:
+        for model_name in self.data_models.keys():
             if i == 0:
                 rcommand1 += "\"#E69F00\""
             elif i == 1:
@@ -777,21 +781,40 @@ class Landscape_explorer_batch_comparator:
                 rcommand1 += "\"#F0E442\""
             elif i == 4:
                 rcommand1 += "\"#0072B2\""
+            elif i == 5:
+                rcommand1 += "\"#B3B3B3\""
+            elif i == 6:
+                rcommand1 += "\"#E5C494\""
+                                
             i += 1
-            if i < len(Box_plotter_for_landscape_explorers.model_names):
+            if i < len(self.data_models.keys()):
                 rcommand1 += ", "
         rcommand1  += "))"
-        robjects.r(rcommand1)
-        
-        robjects.r("dev.off()")
-                
-    def run(self, models):
 
-        for model in models:
+        rcommand1 += " + xlim("
+        i = 0
+        for model_name in self.data_models.keys():
+            if i > 0:
+                rcommand1 += ", "
+            i += 1
+            rcommand1 += "\"" + model_name + "\"" 
+        rcommand1 += ")"
+
+        if self.verbose:
+            print(robjects.r(rcommand1))
+        else:
+            robjects.r(rcommand1)
+            
+        robjects.r("dev.off()")
+
+    def run(self, models_list):
+
+        for model in models_list.split(";"):
             self.data_models[model] = self.load_statistics(model)
 
-
-
+        for plotted_variable_name in self.plotted_variable_names.keys():
+            self.plot(plotted_variable_name)
+            
 ## Parser
 #i################################################################################
 
@@ -838,5 +861,4 @@ if options.sub_directory:
 
 if options.list_models:
     analyzer = Landscape_explorer_batch_comparator(options.compare_prefix, options.verbose)
-    analyzer.run((options.list_models)
-    
+    analyzer.run(options.list_models)
