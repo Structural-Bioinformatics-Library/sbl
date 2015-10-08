@@ -139,13 +139,13 @@ public:
   template <class SampledLandscapeDS>
   inline void update_after_selection(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
   {
-    landscape.get_selector().update(landscape, s);
+    //no update
   }
 
   template <class SampledLandscapeDS>
   inline void update_after_insertion(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
   {
-    //no update
+    landscape.get_selector().update(landscape, s);
   }
 
   template <class SampledLandscapeDS>
@@ -409,13 +409,13 @@ public:
   template <class SampledLandscapeDS>
   inline void update_after_selection(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
   {
-    landscape.get_selector().update(landscape, s);
+    //no update
   }
 
   template <class SampledLandscapeDS>
   inline void update_after_insertion(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
   {
-    //no update
+    landscape.get_selector().update(landscape, s);
   }
 
   template <class SampledLandscapeDS>
