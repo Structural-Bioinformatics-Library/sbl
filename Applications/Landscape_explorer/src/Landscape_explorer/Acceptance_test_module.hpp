@@ -570,7 +570,7 @@ namespace SBL
           }
         case METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE:
           {
-	    if(!this->m_is_accepted)
+	    if(this->m_is_accepted)
 	      {
 		FT cost_range = this->m_maximum_energy - this->m_minimum_energy; 
 		//From the begining, max and min can be the same: we do not consider the cost range (i.e cost_range is 1)
@@ -581,7 +581,9 @@ namespace SBL
 		factor = std::pow(2., cost_var);
 	      }
 	    else
-	      factor = std::pow(2., this->m_parameters->get_lambda_Tmf(*this->m_landscape));
+	      {
+		factor = std::pow(2., this->m_parameters->get_lambda_Tmf(*this->m_landscape));
+	      }
             break;
           }
         default:
@@ -619,7 +621,8 @@ namespace SBL
       if(this->m_is_accepted)
 	{
 	  this->m_nb_consecutive_rejects = 0;
-	  this->m_parameters->set_temperature(*this->m_landscape, this->m_parameters->get_temperature(*this->m_landscape) / factor);
+	  if(this->m_parameters->get_temperature(*this->m_landscape) / factor > 0)
+	    this->m_parameters->set_temperature(*this->m_landscape, this->m_parameters->get_temperature(*this->m_landscape) / factor);
 	}
       //Otherwise we increase the temperature
       else

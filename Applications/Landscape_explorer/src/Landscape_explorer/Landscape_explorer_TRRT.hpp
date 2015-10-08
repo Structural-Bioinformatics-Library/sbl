@@ -149,7 +149,7 @@ public:
       {
 	boost::add_edge(this->get_selection(), u, this->m_tree);
 	this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[this->get_selection()]);
-	
+
 	EL_sample_rep v = parameters.get_sample_rep(this->get_selector().find_nearest_sample(s));
 	if(v != this->get_selection())
 	  {
