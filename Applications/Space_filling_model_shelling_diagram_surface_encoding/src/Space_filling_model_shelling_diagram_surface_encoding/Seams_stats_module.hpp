@@ -37,6 +37,9 @@
 #include <boost/serialization/vector.hpp>
 #endif
 
+#ifndef _MOLECULAR_SYSTEM_H_
+#include <ESBTL/molecular_system.h>
+#endif
 
 namespace SBL
 {
@@ -269,18 +272,18 @@ namespace SBL
 	{ 
 	  // get opposite halfedge (and therefore the opposite particle)
 	  typename Boundary::Halfedge_iterator opposite = it->opposite();
-	    //	  if (this->m_is_in_patch((*it).face()) && this->m_is_in_patch((*opposite).face()))
 	  if ((*this->m_is_in_patch)(it->face()))
 	    {
 	      std::string label1 = ModuleTraits::Partner_labels_traits::to_string(it->face()->get_dual_simplex()->get_particle().get_partner_label());
 	      std::string label2 = ModuleTraits::Partner_labels_traits::to_string(opposite->face()->get_dual_simplex()->get_particle().get_partner_label());
 	      int labels_cmp_value = label1.compare(label2);
 	      // reorder
-	      if(labels_cmp_value > 0){
-		std::string temp_str = label1;
-		label1 = label2;
-		label2 = temp_str;
-	      }
+	      if(labels_cmp_value > 0)
+		{
+		  std::string temp_str = label1;
+		  label1 = label2;
+		  label2 = temp_str;
+		}
 	      CGAL::internal::Circular_arc_3<SK> circular_arc = this->m_boundary->template get_circular_arc<SK>(it);
 	      // atoms have different labels: we have a frontier
 	      if (labels_cmp_value != 0)
@@ -293,6 +296,10 @@ namespace SBL
 		  frontiers_between_labels_counts[std::make_pair(label1, label2)] += 1;
 		  frontiers_between_labels_lengths[std::make_pair(label1, label2)] += CGAL::sqrt(construct_squared_length(circular_arc));
 		}
+	      //
+	      // ESBTL::Molecular_residue<ModuleTraits::Particle_traits::Molecular_system> res1 = it->face()->get_dual_simplex()->get_particle().residue();
+	      // std::cout <<  res1.residue_sequence_number() << " " << res1.insertion_code() << std::endl;
+	      //
 	    }
 	}
 

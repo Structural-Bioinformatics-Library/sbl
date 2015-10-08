@@ -1,20 +1,42 @@
 #!/usr/bin/python
+# -*- coding: utf-8 -*-
 
+"""
+Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+All rights reserved.
+
+This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+to use this file for non-commercial research purposes only.
+This file remains at your institution and is not published, distributed, 
+or otherwise transferred or made available to other than institution employees
+and students involved in research under your supervision.
+
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+
+This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+and fitness for a particular purpose are disclaimed.
+
+You should have received a copy of the license along with SBL (see LICENSE.txt). 
+If not, see <http://sbl.inria.fr/license>
+
+Author(s)     : Alix Lhéritier <alix.lheritier@inria.fr>
+              
+"""
+
+##\sbl_add_program_to_Applications{sbl-ddbc-step-1-discrepancy.py, Density difference based clustering\, step 1: discrepancy estimation, Density_difference_based_clustering}
 
 __author__ = 'alheriti'
 
-import sys
-sys.path.append('/user/alheriti/home/projects/proj-soft/sbl/Applications/Density_difference_based_clustering/python')
-import ddbc_commons as cm
-
-
 from sklearn import neighbors
 import numpy as np
-import ddbc_commons as cm
+from SBL import ddbc_commons as cm
 import os.path
 import random as rd
 
-class Feedback:
+class DDBC_feedback:
     #delimiter default= any whitespace
     def __init__(self,  fname0, fname1, kofn, B, theta0, delimiter=None, skiprows=1, directory="."):
         #save parameters
@@ -35,11 +57,10 @@ class Feedback:
 
         self.theta0 = theta0
 
-    def randomDevice(self):
+    def random_device(self):
 
-        counts = {0:0,
-                  1:0}
-
+        counts = {0:0, 1:0}
+        
         stop = False
         #generate sequence of labels until no more samples available from one population
         while not stop:
@@ -76,7 +97,7 @@ class Feedback:
         #resample
         for b in xrange(self.B):
             #subsample datasets with random device
-            pointsLabels = self.randomDevice()
+            pointsLabels = self.random_device()
 
             k = self.kofn(pointsLabels[0].shape[0])
 
@@ -105,28 +126,27 @@ if __name__ == "__main__":
     from optparse import OptionParser
 
     parser = OptionParser()
-    parser.add_option('-f', '--fileX', dest='fnameX', help='csv file X', default=None)
-    parser.add_option('-g', '--fileY', dest='fnameY', help='csv file Y', default=None)
+    parser.add_option('-f', '--fileX', dest='fnameX', help='First input file in matrix format (one row = one observation/sample). NB: these samples are assigned the label 0.', default=None)
+    parser.add_option('-g', '--fileY', dest='fnameY', help='Second input file in matrix format, as above. NB: these samples are assigned the label 1.', default=None)
     parser.add_option('-s', '--skiprows', dest='skiprows', type='int',
-                      help='number of rows to skip at the beginning of each file [default: %default]', default=0)
+                      help='Number of rows to skip at the beginning of each file [default: %default]', default=0)
+    parser.add_option("-d", "--delimiter", dest="delimiter", help="Delimiter between entries in the matrix representation of input files [default: %default]", default=' ')
 
     parser.add_option('-t', '--theta0', dest='theta0', type='float',
-                      help='theta0 for the random sampler [default: %default]', default=0.5)
+                      help='theta0 parameter for the random multiplexer [default: %default]', default=0.5)
     parser.add_option('-p', '--kofn-power', dest='kofn_power', type='float',
-                      help='power p for kofn=k^p [default: %default]', default=0.66)
+                      help='Power p in  kofn=k^p, to set the number of neighbors used by the regressor [default: %default]', default=0.66)
 
     parser.add_option('-B', '--resamples', dest='B', type='int',
-                      help='number of resamples [default: %default]', default=1)
-
-    parser.add_option("-d", "--delimiter", dest="delimiter", help="delimiter [default: %default]", default=' ')
+                      help='Number of iterations of the resampling process [default: %default]', default=1)
     
     parser.add_option("--directory", dest="directory", help="Directory for the output files", default=None)
 
     (options, args) = parser.parse_args()
 
 
-    fk = Feedback(options.fnameX, options.fnameY, lambda n: cm.kofn_pow(n,options.kofn_power),
-                  options.B, options.theta0, delimiter=options.delimiter, skiprows=options.skiprows, directory=options.directory)
+    fk = DDBC_feedback(options.fnameX, options.fnameY, lambda n: cm.kofn_pow(n,options.kofn_power),\
+                       options.B, options.theta0, delimiter=options.delimiter, skiprows=options.skiprows, directory=options.directory)
 
 
     fk.feedback()

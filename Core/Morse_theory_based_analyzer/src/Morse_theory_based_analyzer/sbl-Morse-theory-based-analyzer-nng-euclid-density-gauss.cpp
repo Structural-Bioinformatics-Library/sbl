@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
+//! \sbl_add_program_to_Applications{sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss.exe, Computes the watershed transform of an ensemble of d-dimensional points embedded in a NNG\, with an euclidean distance between the points\, and a height corresponding to a local density, Morse_Smale_Witten_chain_complex}
 
 #include <SBL/CSB/Squared_angular_internal_distance.hpp>
 #include <CGAL/Cartesian_d.h>

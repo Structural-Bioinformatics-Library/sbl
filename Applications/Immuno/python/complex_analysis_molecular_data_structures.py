@@ -9,12 +9,14 @@ import os
 import math
 import glob
 import analysis_utils as utils
-# from PALSE import *
+
 
 #i################################################################################
 ## The properties of an atom as given by
 ## intervor/vorshell/vorlume.
 class Atom_data(object):
+
+    FOUR_THIRD_PI = 4 * math.pi  / 3 
     def __init__(self, pid=None, res=None,
                  asn=None, so=None, vol=None, pack=None, rad=None,
                  solv=None, bfact=None, sasa=None, isb=None, iai=None,
@@ -39,7 +41,7 @@ class Atom_data(object):
         
     def _compute_packing(self):
         assert(self._volume is not None and self._radius is not None)
-        self._packing = self._volume / (4.0 / 3 * math.pi * 
+        self._packing = self._volume / (Atom_data.FOUR_THIRD_PI * 
                         (self._radius + self._sas_expansion_radius) ** 3)
     
     # Identification properties
@@ -182,7 +184,6 @@ class Contact_data(object):
         ret.append("  contact_type: %s" %                  self._contact_type)
         ret.append("\n")
         return "\n".join(ret)
-
 
 
 #i################################################################################
@@ -356,6 +357,7 @@ class Residue_data(object):
         ret.append("\n")
         return "\n" .join(ret)
 
+    
 #i################################################################################
 class Chain_data(object):
     def __init__(self, pid=None, cid=None, res=None):
@@ -393,6 +395,7 @@ class Chain_data(object):
         ret.append("\n")
         return "\n" .join(ret)
 
+    
 #i################################################################################
 class File_data(object):
     def __init__(self, pid=None, ch=None):
@@ -423,6 +426,7 @@ class File_data(object):
         ret.append("\n")
         return "\n" .join(ret)
 
+    
 #i################################################################################
 class Complex_data_collector(object):
     

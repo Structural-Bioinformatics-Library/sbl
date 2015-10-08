@@ -1,9 +1,33 @@
 #!sage -python
+# -*- coding: utf-8 -*-
 
-##!/user/dagarwal/home/PACKAGES/INSTALL/x86_64/sage/sage-git/sage -python
-##! /user/dagarwal/home/PACKAGES/INSTALL/x86_64/sage/sage-6.1.beta1/sage/sage -python
-##!/home/dcoudert/sage-6.3/sage -python
+"""
+Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+All rights reserved.
 
+This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+to use this file for non-commercial research purposes only.
+This file remains at your institution and is not published, distributed, 
+or otherwise transferred or made available to other than institution employees
+and students involved in research under your supervision.
+
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+
+This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+and fitness for a particular purpose are disclaimed.
+
+You should have received a copy of the license along with SBL (see LICENSE.txt). 
+If not, see <http://sbl.inria.fr/license>
+
+Author(s)     : Deepesh Agarwal <ag.deepesh@gmail.com> 
+                Coudert David <David.Coudert@inria.fr>
+                Molle-caillouet Christelle <Christelle.Molle-Caillouet@inria.fr>
+                Frederic Cazals <Frederic.Cazals@inria.fr>
+              
+"""
 
 
 ## \sbl_add_program_to_Applications{sbl-mwci.py, Solve minimum weighted connectivity inferece fro native mass spectrometry and related data, Connectivity_inference}
