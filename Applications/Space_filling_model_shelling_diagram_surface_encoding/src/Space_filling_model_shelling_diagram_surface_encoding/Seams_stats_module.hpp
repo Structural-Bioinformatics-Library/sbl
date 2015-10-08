@@ -19,25 +19,33 @@
 #include <string>
 #endif
 
+#ifndef _STL_SSTREAM_
+#define _STL_SSTREAM_
+#include <sstream>
+#endif
+
 #ifndef _STL_IOSTREAM_
 #define _STL_IOSTREAM_
 #include <iostream>
 #endif
 
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #include <boost/archive/xml_oarchive.hpp>
 #endif
 
 #ifndef _BOOST_SERIALIZATION_MAP_HPP_
+#define _BOOST_SERIALIZATION_MAP_HPP_
 #include <boost/serialization/map.hpp>
 #endif
 
-
 #ifndef _BOOST_SERIALIZATION_VECTOR_HPP_
+#define _BOOST_SERIALIZATION_VECTOR_HPP_
 #include <boost/serialization/vector.hpp>
 #endif
 
 #ifndef _MOLECULAR_SYSTEM_H_
+#define _MOLECULAR_SYSTEM_H_
 #include <ESBTL/molecular_system.h>
 #endif
 
@@ -238,34 +246,31 @@ namespace SBL
       return ("SBL::Modules::T_Seams_stats_module");
     }
 
-
-    // sm: TODO: report seams length per residue.  For each pair of
-    // label, make a map of the residues involved in the seam with the
-    // corresponding length.  The sum og these length should be twice
-    // the seam length since it will be counted for both sides of the
-    // seam.
-    // Question: how to get the residue containing an atom?
     
     template <class ModuleTraits>
     void
     T_Seams_stats_module<ModuleTraits>::
     report(const std::string& prefix)
     {
-      typename Boundary::Halfedge_iterator start = this->m_boundary->halfedges_begin(), 
-	end = this->m_boundary->halfedges_end(), it;
+      typename Boundary::Halfedge_iterator start = this->m_boundary->halfedges_begin(),
+	                                   end   = this->m_boundary->halfedges_end(),
+	                                   it;
       typedef  CGAL::Exact_spherical_kernel_3                                SK;
       // Inexact computations fail because it triggers assertion for exact computations
       // typedef CGAL::Simple_cartesian<double>                          K;
       // typedef CGAL::Algebraic_kernel_for_spheres_2_3<K::FT>           AK;
       // typedef CGAL::Spherical_kernel_3<K, AK>                         SK;
+      
       // Necessary to compute the circular arc length with the right orientation (not provided by CGAL)
       typedef SBL::GT::T_Spherical_kernel_extension_3<SK> Spherical_kernel_extension_3;
       typedef typename Spherical_kernel_extension_3::T_Construct_circular_arc_squared_length_3<> Construct_circular_arc_squared_length_3;
       Construct_circular_arc_squared_length_3 construct_squared_length;
 
+      typedef typename ModuleTraits::Particle_traits::Molecular_system::Atom Atom;
+
       // number / length of edges  between a pair of labels
-      std::map<std::pair<std::string, std::string>, unsigned int> frontiers_between_labels_counts;
       std::map<std::pair<std::string, std::string>, double> frontiers_between_labels_lengths;
+      std::map<std::string, double> frontier_length_by_residue;
 
       // iterate over the boundary's halfedges
       for(it = start; it != end; ++it)
@@ -276,53 +281,40 @@ namespace SBL
 	    {
 	      std::string label1 = ModuleTraits::Partner_labels_traits::to_string(it->face()->get_dual_simplex()->get_particle().get_partner_label());
 	      std::string label2 = ModuleTraits::Partner_labels_traits::to_string(opposite->face()->get_dual_simplex()->get_particle().get_partner_label());
+	      CGAL::internal::Circular_arc_3<SK> circular_arc = this->m_boundary->template get_circular_arc<SK>(it);
 	      int labels_cmp_value = label1.compare(label2);
+	      
 	      // reorder
 	      if(labels_cmp_value > 0)
-		{
-		  std::string temp_str = label1;
-		  label1 = label2;
-		  label2 = temp_str;
-		}
-	      CGAL::internal::Circular_arc_3<SK> circular_arc = this->m_boundary->template get_circular_arc<SK>(it);
+		label1.swap(label2);
+
 	      // atoms have different labels: we have a frontier
 	      if (labels_cmp_value != 0)
 		{
-		  // DEBUG
-		  // std::cout << it->face()->get_dual_simplex()->atom_serial_number() << " (" << label1 << ") + ";
-		  // std::cout << opposite->face()->get_dual_simplex()->atom_serial_number() << " (" << label2 << "): "
-		  // 	<< CGAL::sqrt(construct_squared_length(circular_arc))
-		  //        << std::endl;	      
-		  frontiers_between_labels_counts[std::make_pair(label1, label2)] += 1;
-		  frontiers_between_labels_lengths[std::make_pair(label1, label2)] += CGAL::sqrt(construct_squared_length(circular_arc));
+		  double frontier_length = CGAL::sqrt(construct_squared_length(circular_arc));
+		  
+		  frontiers_between_labels_lengths[std::make_pair(label1, label2)] += frontier_length;
+
+		  // no need to take car of the the opposite atom
+		  // since it will be visited along with the opposite
+		  // halfedge
+		  const Atom &atom = it->face()->get_dual_simplex()->get_particle();
+		  std::stringstream ss;
+		  ss << atom.chain_identifier() << "_"
+		     << atom.residue_sequence_number() << "_"
+		     << atom.insertion_code();
+		  // const Atom &atom2 = opposite->face()->get_dual_simplex()->get_particle();
+		    frontier_length_by_residue[ss.str()] += frontier_length;
+		  // frontier_length_by_residue[std::make_pair(atom2.residue_sequence_number(), atom2.insertion_code())] += frontier_length;
 		}
-	      //
-	      // ESBTL::Molecular_residue<ModuleTraits::Particle_traits::Molecular_system> res1 = it->face()->get_dual_simplex()->get_particle().residue();
-	      // std::cout <<  res1.residue_sequence_number() << " " << res1.insertion_code() << std::endl;
-	      //
 	    }
 	}
 
       // divide by 2 because we iterates over halfedges and
       // therefore counted halfedges instead of edges
-      for (std::map<std::pair<std::string, std::string>, unsigned int>::iterator it = frontiers_between_labels_counts.begin(); 
-	   it != frontiers_between_labels_counts.end(); ++it)
-	{ it->second /=  2; }
       for (std::map<std::pair<std::string, std::string>, double>::iterator it = frontiers_between_labels_lengths.begin(); 
 	   it != frontiers_between_labels_lengths.end(); ++it)
 	{ it->second /=  2; }
-
-      // output
-      std::stringstream fss_count;
-      fss_count << prefix << "_frontiers_between_labels_counts.xml";
-      std::ofstream ofs_count(fss_count.str().c_str());
-      assert(ofs_count.good());
-      // scope to close the archive before the file handle
-      {
-	boost::archive::xml_oarchive oa(ofs_count);
-	oa << boost::serialization::make_nvp("frontiers_between_labels_counts", frontiers_between_labels_counts);
-      }
-      ofs_count.close();
 
       std::stringstream fss_length;
       fss_length << prefix << "_frontiers_between_labels_lengths.xml";
@@ -333,7 +325,18 @@ namespace SBL
 	boost::archive::xml_oarchive oa(ofs_length);
 	oa << boost::serialization::make_nvp("frontiers_between_labels_lengths", frontiers_between_labels_lengths);
       }
-      ofs_length.close(); 
+      ofs_length.close();
+
+      std::stringstream fss_by_residue_length;
+      fss_by_residue_length << prefix << "_frontiers_between_labels_by_residue_lengths.xml";
+      std::ofstream ofs_by_residue_length(fss_by_residue_length.str().c_str());
+      assert(ofs_by_residue_length.good());
+      // scope to close the archive before the file handle
+      {
+	boost::archive::xml_oarchive oa(ofs_by_residue_length);
+	oa << boost::serialization::make_nvp("frontier_length_by_residue", frontier_length_by_residue);
+      }
+      ofs_by_residue_length.close(); 
     }
 
   }//end namespace Modules
