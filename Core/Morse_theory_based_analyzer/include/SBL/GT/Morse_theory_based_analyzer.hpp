@@ -574,24 +574,26 @@ namespace SBL
 	    stable_manifold.insert(stable_manifold.end(), this->m_complex->get_critical_point(*it));
 	  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*it), std::inserter(stable_manifold, stable_manifold.end()));
 
-	  //Be careful here: we put the saddles and their stable manifolds on the lowest incident minimum.
+	  //Be careful here: we put the saddles and their stable manifolds on the lowest incident minimum (i.e pseudo gradient).
 	  for(typename MorseSmaleWittenChainComplex::Cofaces_iterator
 		jt = this->m_complex->cofaces_begin(*it); jt != this->m_complex->cofaces_end(*it); jt++)
-	    {
-	      bool is_lowest_minimum = true;
-	      for(typename MorseSmaleWittenChainComplex::Faces_iterator
-		    kt = this->m_complex->faces_begin(*jt); kt != this->m_complex->faces_end(*jt) && is_lowest_minimum; kt++)
-		if(*kt != *it && this->m_complex->get_lower_bound_of_stable_manifold(*it) < this->m_complex->get_lower_bound_of_stable_manifold(*kt))
-		  is_lowest_minimum = false;
+	    //If *jt has already been visited, its points have been already added, so we skip it.
+	    if(visited_saddles.find(*jt) == visited_saddles.end())
+	      {
+		bool is_lowest_minimum = true;
+		for(typename MorseSmaleWittenChainComplex::Faces_iterator
+		      kt = this->m_complex->faces_begin(*jt); kt != this->m_complex->faces_end(*jt) && is_lowest_minimum; kt++)
+		  if(*kt != *it && this->m_complex->get_lower_bound_of_stable_manifold(*it) < this->m_complex->get_lower_bound_of_stable_manifold(*kt))
+		    is_lowest_minimum = false;
 	      
-	      if(is_lowest_minimum)
-		{
-		  visited_saddles.insert(*jt);
-		  if(!this->m_complex->is_abstract_critical_vertex(*jt))
-		    stable_manifold.insert(stable_manifold.end(), this->m_complex->get_critical_point(*jt));
-		  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*jt), std::inserter(stable_manifold, stable_manifold.end()));
-		}
-	    }
+		if(is_lowest_minimum)
+		  {
+		    visited_saddles.insert(*jt);
+		    if(!this->m_complex->is_abstract_critical_vertex(*jt))
+		      stable_manifold.insert(stable_manifold.end(), this->m_complex->get_critical_point(*jt));
+		    Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*jt), std::inserter(stable_manifold, stable_manifold.end()));
+		  }
+	      }
 	  
 	  *out = stable_manifold;
 	}

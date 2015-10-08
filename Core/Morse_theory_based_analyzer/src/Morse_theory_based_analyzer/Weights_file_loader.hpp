@@ -343,8 +343,6 @@ namespace SBL
 			  std::cerr << "Error: identical weights found, you should perturb your weights (option --perturb-weights)" << std::endl;
 			  exit(EXIT_FAILURE);
 			}
-		      else
-			w += (double)rand() / (double)RAND_MAX * Self::s_perturb_weights;
 		    }
 
 		  sorted_weights.insert(std::make_pair(w, index));
@@ -373,7 +371,9 @@ namespace SBL
 	      if(verbose)
 		out << "Perturbation of all weights with delta: " << interval << std::endl;
 	      for(unsigned j = 0; j < this->m_weights.back().size(); j++)
-		this->m_weights.back()[j] += (double)rand() / (double)RAND_MAX * interval;
+		{
+		  this->m_weights.back()[j] += (double)rand() / (double)RAND_MAX * interval;
+		}
 	    }
 	  
 	}

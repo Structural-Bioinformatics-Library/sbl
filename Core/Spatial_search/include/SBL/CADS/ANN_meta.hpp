@@ -212,7 +212,7 @@ namespace SBL
     {
       this->clear();
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	delete this->m_anns[i];
+          delete this->m_anns[i];
       this->m_anns.clear();
     }
 
@@ -245,6 +245,7 @@ namespace SBL
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     insert(const Point& p)
     {
+#pragma omp parallel for
       for(unsigned i = 0; i < this->m_anns.size(); i++)
 	this->m_anns[i]->insert(p);
     }
@@ -255,6 +256,7 @@ namespace SBL
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     insert(InputIterator begin, InputIterator end)
     {
+#pragma omp parallel for
       for(unsigned i = 0; i < this->m_anns.size(); i++)
 	this->m_anns[i]->insert(begin, end);
     }
@@ -373,6 +375,7 @@ namespace SBL
     {
       //a set for eliminating redudancy. Note that the Point type needs a less comparator
       std::set<Point, IsLowerPoint> results;
+#pragma omp parallel for
       for(unsigned i = 0; i < this->m_anns.size(); i++)
 	(*this->m_anns[i])(p, self_allowed, std::inserter(results, results.begin()));
 

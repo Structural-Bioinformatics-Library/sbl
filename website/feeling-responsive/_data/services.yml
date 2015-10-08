@@ -1,0 +1,9 @@
+- menu_name: "Contacts	"
+
+- name: "Frederic Cazals"
+  url: https://team.inria.fr/abs/team-members/homepage-frederic-cazals/
+- name: "Tom Dreyfus"
+  url: https://team.inria.fr/abs/team-members/homepage-tom-dreyfus/
+- name: "sbl-contact@inria.fr"
+  url: /sbl-community/
+

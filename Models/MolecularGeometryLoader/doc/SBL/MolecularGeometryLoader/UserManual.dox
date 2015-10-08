@@ -105,7 +105,7 @@ geometric model is named \latex{\vorlumeET} .
 (collections of balls, dD points) contains a minimal amount of
 information. On the opposite, pdb files contain numerous pieces of informations,
 so that options can be set when loading a molecular geometric
-model. For example, one can set the number of the model to load (when
+model. For example, from the command line, one can set the number i.e. the id of the model to load (when
 multiple models are in the pdb file), set a threshold on the B factor,
 discard water molecules, load hydrogen atoms, etc.  \sbl_end{remark}
 
@@ -148,40 +148,7 @@ reader is reffered to the package \sbl_ref_package{ParticleAnnotator}.
   SBL::Models::T_PDB_file_loader <> for default \ESBTL molecular
   systems, with an input PDB file with a default line format.
 
-\sbl_begin{comment}
-\todo{move this into the corresponding package; will be reused by all applis}
 
-\sbl_begin{red}When running a version of Intervor whose particles are atoms, the
-class \em PDB_line_selector_chain is used to infer the primitive label
-of one atom, from the corresponding line of the PDB file: a partner
-being represented by a list of chains (each of them represented by a
-letter), the \em PDB_line_selector_chain classifies the lines of a PDB
-file, meaning that if a line corresponds to an atom, it will return
-the system containing this atom.\sbl_end{red}
-
-
-\sbl_begin{red}When running a version of Intervor where particles are pseudo-atoms,
-the same machinery is used, but the system's label of a pseudo-atom is
-inferred from the group of atoms it represents.\sbl_end{red}
-
-\sbl_begin{red}
-Note that the systems in \ESBTL are identified by consecutive integers
-starting at 1: for \sbl_eql{p} partners, there are at most \sbl_eql{(p+2)}
-systems with the \sbl_eql{p} first systems representing the partners, the
-\sbl_eql{(p+1)}-th system containing water molecules if any, and the
-\sbl_eql{(p+2)}-th system containing the extra atoms if any. When using \em
-PDB_line_selector_chain, this enumeration is used for matching the
-systems' indices in \ESBTL and the systems' labels attached to the
-atoms, so that the order of the input partners when running a version
-of Intervor is important.\sbl_end{red}
-
-\sbl_begin{red}fc:this is common to pdb loading: should be put in the main\sbl_end{red}
-
-Note that water molecules and hydrogen atoms are not loaded by
-default: to allow their load, one can use the respective options <em>
--w </em> and <em> --hydrogens </em>. Thus, the calculation is launched
-as follows:
-\sbl_end{comment}
 
 \subsection file-loader-models-conformation Conformation Loaders
 
