@@ -123,6 +123,7 @@ class New_release_maker:
 
     def get_not_package_directories(self):
         directories = []
+        directories.append("python")
         directories.append("website")
         directories.append("doc")
         directories.append("scripts")
@@ -151,8 +152,11 @@ class New_release_maker:
 
         if mode is 'M':
             first = first + 1
+            second = 0
+            third = 0
         elif mode is 'm':
             second = second + 1
+            third = 0
         elif mode is 'p':
             third = third + 1
         else:
@@ -208,7 +212,7 @@ class New_release_maker:
         elif mode is 'm':
             self.execute("git commit -m \"minor release %s\" -a" % version_number)
         elif mode is 'p':
-            self.execute("git commit -m \"patch %s %s\" -a" % version_number)       
+            self.execute("git commit -m \"patch %s\" -a" % version_number)       
         self.execute("git push sbl.inria.fr master")
         self.execute("git push gforge master")
         
@@ -241,8 +245,11 @@ class New_release_maker:
 
         fp = open(filename, 'r')
         for line in fp:
-            rem_package = re.search(r'(.*)\s*\n', line)
-            packages.append(rem_package.group(1))
+            rem_package = re.search(r'(.*)\s*\n?', line)
+            if rem_package:
+                packages.append(rem_package.group(1))
+            else:
+                print("Warning: this line does not match standard package name: %s" % line)
         fp.close()
         print("Packages to add: ", packages)
         self.run(packages, 'm')

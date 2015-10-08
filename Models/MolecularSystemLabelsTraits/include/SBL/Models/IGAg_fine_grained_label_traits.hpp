@@ -408,7 +408,7 @@ namespace SBL
 	  if(p.residue_name().compare("HOH") == 0)
 	    return std::make_pair(false, IG_LABEL); // dummy label
 
-	  int residue_number = p.residue_sequence_number();
+	  unsigned residue_number = p.residue_sequence_number();
 	  
 	  // is in the heavy chain
 	  if (Primitive_label_classifier::s_igH.find_first_of(p.chain_identifier()) != std::string::npos) 

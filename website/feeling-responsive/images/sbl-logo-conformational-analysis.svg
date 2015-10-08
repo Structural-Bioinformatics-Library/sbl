@@ -28,7 +28,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -48,9 +48,9 @@
      id="namedview4"
      showgrid="false"
      inkscape:zoom="0.66965295"
-     inkscape:cx="-17194.322"
+     inkscape:cx="-17455.651"
      inkscape:cy="4571.1427"
-     inkscape:window-x="-3"
+     inkscape:window-x="171"
      inkscape:window-y="35"
      inkscape:window-maximized="0"
      inkscape:current-layer="svg2" />
@@ -138,8 +138,8 @@
   <text
      xml:space="preserve"
      style="font-style:normal;font-weight:normal;font-size:25.30904961px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-     x="-16098.209"
-     y="-4061.7109"
+     x="-16135.443"
+     y="-4060.094"
      id="text3342"
      sodipodi:linespacing="125%"
      transform="scale(1.0828449,0.9234933)"
@@ -148,8 +148,8 @@
      inkscape:export-ydpi="90"><tspan
        sodipodi:role="line"
        id="tspan3344"
-       x="-16098.209"
-       y="-4061.7109">modeling energy landscapes</tspan></text>
+       x="-16135.443"
+       y="-4060.094">modeling energy landscapes</tspan></text>
   <text
      xml:space="preserve"
      style="font-style:normal;font-weight:normal;font-size:40px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"

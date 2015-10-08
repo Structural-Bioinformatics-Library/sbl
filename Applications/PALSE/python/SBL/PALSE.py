@@ -1,3 +1,6 @@
+
+# -*- coding: utf-8 -*-
+
 # Copyright (c) 2008-2014 Inria Sophia Antipolis - Mediterranee (France).
 # All rights reserved.
 #

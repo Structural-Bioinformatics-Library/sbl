@@ -1,6 +1,33 @@
 #!/usr/bin/python
+# -*- coding: utf-8 -*-
+"""
+Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+All rights reserved.
+
+This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+to use this file for non-commercial research purposes only.
+This file remains at your institution and is not published, distributed, 
+or otherwise transferred or made available to other than institution employees
+and students involved in research under your supervision.
+
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+
+This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+and fitness for a particular purpose are disclaimed.
+
+You should have received a copy of the license along with SBL (see LICENSE.txt). 
+If not, see <http://sbl.inria.fr/license>
+
+Author(s)     : Alix Lhéritier <alix.lheritier@inria.fr>
+              
+"""
+
 __author__ = 'alheriti'
 
+##\sbl_add_program_to_Applications{sbl-ddbc-step-3-cluster-plots.py, Density difference based clustering\, step 3:  cluster analysis, Density_difference_based_clustering}
 
 import xml.etree.ElementTree as ET
 import numpy as np
@@ -9,6 +36,7 @@ import matplotlib as mp
 import matplotlib.pyplot as plt
 import matplotlib.colors as colors
 import math
+import os
 
 
 # By Jake VanderPlas
@@ -25,8 +53,8 @@ def discrete_cmap(N, base_cmap=None):
     cmap_name = base.name + str(N)
     return base.from_list(cmap_name, color_list, N)
 
-## from stackoverflow
-def shiftedColorMap(cmap, start=0, midpoint=0.5, stop=1.0, name='shiftedcmap'):
+## from stackoverflow : Creative Commons License
+def shifted_color_map(cmap, start=0, midpoint=0.5, stop=1.0, name='shiftedcmap'):
     '''
     Function to offset the "center" of a colormap. Useful for
     data with a negative min and positive max and you want the
@@ -79,7 +107,7 @@ def shiftedColorMap(cmap, start=0, midpoint=0.5, stop=1.0, name='shiftedcmap'):
 
 
 
-def readCC(xmlFname = 'sbl-Morse-theory-based-analyzer-nng-euclid__sublevelsets_connected_components.xml'):
+def read_CC(xmlFname = 'sbl-Morse-theory-based-analyzer-nng-euclid__sublevelsets_connected_components.xml'):
 
     tree = ET.parse(xmlFname)
     root = tree.getroot()
@@ -106,7 +134,7 @@ def max_div(theta0):
 
 #indCC is the object returned by readCC
 #fromZero must be the opposite of --indices-from-1 of sbl-Morse-theory-based-analyzer-nng-euclid.exe
-def makeBarPlot(verticesFname, indCC, theta0 , fromZero=True):
+def make_bar_plot(verticesFname, indCC, theta0 , fromZero=True):
     vertices = np.loadtxt(verticesFname)
     n = vertices.shape[0]
 
@@ -147,7 +175,7 @@ def makeBarPlot(verticesFname, indCC, theta0 , fromZero=True):
 
     cmap = plt.cm.get_cmap('bwr_r')
 
-    cmap = shiftedColorMap(cmap, midpoint=theta0,  name='shiftedcmap')
+    cmap = shifted_color_map(cmap, midpoint=theta0,  name='shiftedcmap')
 
 
     #get parent axes
@@ -182,13 +210,8 @@ def makeBarPlot(verticesFname, indCC, theta0 , fromZero=True):
 
 
 
-
-
-
-
-
 #twoDFname has an index from 0 to n-1 in the first column (used for subsampling)
-def make2DcoloredPlot(indCC, twoDFname, fromZero=True):
+def make_2D_colored_plot(indCC, twoDFname, fromZero=True):
     points2d = np.loadtxt(twoDFname)
     plt.scatter(points2d[:,1],points2d[:,2], color='gray')
 
@@ -206,25 +229,45 @@ def make2DcoloredPlot(indCC, twoDFname, fromZero=True):
     plt.colorbar(ticks=range(N))
     plt.clim(-0.5, N - 0.5)
 
+#twoDFname has an index from 0 to n-1 in the first column (used for subsampling)
+def make_discrepancy_cumulative_distribution(verticesFname):
 
+    filename = os.path.splitext(verticesFname)[0] + ".heightDiv"
+    fp = open(filename, "r")
+
+    lines = fp.readlines()
+    data = [float(line.rstrip()) for line in lines]
+
+    values, base = np.histogram(data, bins=40)
+    #evaluate the cumulative
+    cumulative = np.cumsum(values)
+    cumulative_ratio = []
+    ratio = float(len(data))
+    for val in cumulative:
+        cumulative_ratio.append(float(val)/ratio)
+    # plot the cumulative function
+    plt.plot(base[:-1], cumulative_ratio, c='blue')
+    plt.ylim([0, 1])
 
 if __name__ == "__main__":
     from optparse import OptionParser
 
     parser = OptionParser()
-    parser.add_option('-f', '--vertices-file', dest='verticesFname', help='vertices filename', default=None)
-    parser.add_option('-p', '--2Dpoints-file', dest='twoDFname', help='.2Dpoints filename', default=None)
-    parser.add_option('-c', '--connected-comp-file', dest='xmlFname', help='connected components filename  [default: %default]',
+    parser.add_option('-f', '--vertices-file', dest='verticesFname', help='Vertices filename generated in step 1 (.vertices file format, see step 1)', default=None)
+    parser.add_option('-p', '--2Dpoints-file', dest='twoDFname', help='Optional 2D embedding generated by sbl-ddbc-disc-based-colored-embedding.py  (.2Dpoints file format)', default=None)
+    parser.add_option('-c', '--connected-comp-file', dest='xmlFname', help='Connected components filename generated in step 2 (*__sublevelsets_connected_components.xml file format, see step 2) [default: %default]',
                       default='sbl-Morse-theory-based-analyzer-nng-euclid__sublevelsets_connected_components.xml')
     parser.add_option('-t', '--theta0', dest='theta0', type='float',
-                      help='theta0 used in the random sampler [default: %default]', default=0.5)
+                      help='theta0 parameter for the random multiplexer, see step 1 [default: %default]', default=0.5)
 
     (options, args) = parser.parse_args()
 
-    indCC = readCC(options.xmlFname)
+    indCC = read_CC(options.xmlFname)
     plt.figure(1)
-    makeBarPlot(options.verticesFname, indCC, options.theta0)
+    make_bar_plot(options.verticesFname, indCC, options.theta0)
+    plt.figure(2)
+    make_discrepancy_cumulative_distribution(options.verticesFname)
     if options.twoDFname is not None:
-        plt.figure(2)
-        make2DcoloredPlot(indCC,options.twoDFname)
+        plt.figure(3)
+        make_2D_colored_plot(indCC,options.twoDFname)
     plt.show()
