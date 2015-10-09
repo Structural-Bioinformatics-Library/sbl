@@ -96,6 +96,18 @@ format: post
 	</td>
 	{% endfor %}
       </tr>
+      <tr>
+	{% for images in rows.row %}
+	{% if images.image.bin %}
+	<td class="caption">
+	  <center><a href="{{ images.image.bin }}">
+	                    <font size="4">{{ images.image.bin
+			      }}</font>
+	  </a></center>
+	</td>
+	{% endif %}
+	{% endfor %}
+	      </tr>     
       {% endfor %}
     </table>
   </center>
