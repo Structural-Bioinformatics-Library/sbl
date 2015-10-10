@@ -3,6 +3,8 @@
 MARKETING: about the Why
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+-- logo pictures : clickable as some are too small, see eg interf finder
+
 -- (fc) all catchy images, format 19/9 ie 400x711
 add more material if needed
 
