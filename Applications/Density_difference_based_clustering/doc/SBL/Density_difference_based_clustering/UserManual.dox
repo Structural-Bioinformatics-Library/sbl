@@ -346,6 +346,12 @@ below \eql{\deltaMax} (and likewise for the red point with respect to
 This step consists of adding up the discrepancies on a per sample basis in a cluster \eql{C}:
 \sbl_eqlc{\JSDi{C}{\densdX}{\densdY} \equiv \frac{1}{n}\sum_{z \in \seqLS{z}{n} \cap C}\deltazestim{n}}
 
+\sbl_eqlc{
+ \JSDi{C}{\densdX}{\densdY} \equiv \frac{1}{\nbsamplesX+\nbsamplesY}\sum_{z \in 
+(\seqLS{x}{\nbsamplesX} \cup \seqLS{y}{\nbsamplesY}) \cap C}  
+\hat{\delta}(\rvp).
+}
+
 \subsubsection sec-Density_difference_based_clustering-using-prereqs-plots Plots
 
 Putting everything together, the program \latex{\feedback} performs the following plots:
