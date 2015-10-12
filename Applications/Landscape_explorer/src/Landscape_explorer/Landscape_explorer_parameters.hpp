@@ -546,8 +546,8 @@ public:
     Base::update_after_insertion(landscape, s);
     if(Self::s_reinit_number > 0 && landscape.get_number_of_samples() > 0 && landscape.get_number_of_samples() % Self::s_reinit_number == 0)
       {
-	Base::set_temperature(landscape, Self::get_initial_temperature(landscape));
-	Base::set_displace_delta(landscape, Self::get_initial_displace_delta(landscape));
+	Base::set_temperature(landscape, Base::get_initial_temperature(landscape));
+	Base::set_displace_delta(landscape, Base::get_initial_displace_delta(landscape));
       }
   }
 
