@@ -87,7 +87,10 @@ typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
 //explorer data structure)
 typedef T_Landscape_explorer_parameters_with_sample_map
 <Landscape_explorer_parameters_base,
- EL_sample_type, Landscape_explorer::EL_sample_rep>                       Landscape_explorer_parameters;  
+ EL_sample_type, Landscape_explorer::EL_sample_rep>                       Landscape_explorer_parameters_with_sample_map;  
+typedef T_Landscape_explorer_parameters_with_reinit
+<Landscape_explorer_parameters_with_sample_map>                           Landscape_explorer_parameters;  
+
 
 typedef T_Landscape_explorer_traits<Landscape_explorer,
 				    Landscape_explorer_parameters,

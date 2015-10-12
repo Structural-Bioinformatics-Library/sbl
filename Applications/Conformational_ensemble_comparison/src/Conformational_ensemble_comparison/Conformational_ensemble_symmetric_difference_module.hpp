@@ -295,7 +295,6 @@ namespace SBL
 	  if(min >= 0)
 	    {
 	      *out = std::make_pair(i, min);
-	      out++;	
 	    }
 	}
       
@@ -306,13 +305,12 @@ namespace SBL
 	    {
 	      if(verbose)
 		++(*show_progress_2);
-	      if(lrmsd_map[i][j] < Self::s_epsilon && (min < 0 || lrmsd_map[i][j] < lrmsd_map[min][i]))
+	      if(lrmsd_map[i][j] < Self::s_epsilon && (min < 0 || lrmsd_map[i][j] < lrmsd_map[min][j]))
 		min = i;
 	    }
 	  if(min >= 0)
 	    {
 	      *out = std::make_pair(min, j);
-	      out++;	
 	    }
 	}
       

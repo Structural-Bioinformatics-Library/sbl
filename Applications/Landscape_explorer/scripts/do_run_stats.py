@@ -11,6 +11,7 @@ import sys
 import re
 import rpy2.robjects as robjects
 from optparse import OptionParser
+from optparse import OptionGroup
 from Batch_manager import *
 from PALSE import *
 import numpy
@@ -32,15 +33,16 @@ import math
 
 #This class provides the bases for analyzing the run of one landscape explorer
 class Landscape_explorer_run_analysis:
+        
+    __sbl_applications_dir__ = "%s/Applications" % SBL.get_env_or_die("SBL_DIR")
+    __energy_path__ = "%s/src/build/BLN_energy.exe" % SBL.get_env_or_die("BLN_DIR")
+    __analyzer_path__ = "%s/Conformational_ensemble_analysis/src/Conformational_ensemble_analysis/build/sbl-conf-ensemble-analysis.exe" % __sbl_applications_dir__
+    __comparator_path__ = "%s/Conformational_ensemble_comparison/src/Conformational_ensemble_comparison/build/sbl-conf-ensemble-comparison.exe" % __sbl_applications_dir__
 
     def __init__(self, minima_file = "", verbose = False):
 
         self.verbose = verbose
         self.minima_file = minima_file
-        
-        self.__sbl_applications_dir__ = "%s/Applications" % SBL.get_env_or_die("SBL_DIR")
-        self.__analyzer_path__ = "%s/Conformational_ensemble_analysis/src/Conformational_ensemble_analysis/build/sbl-conf-ensemble-analysis.exe" % self.__sbl_applications_dir__
-        self.__comparator_path__ = "%s/Conformational_ensemble_comparison/src/Conformational_ensemble_comparison/build/sbl-conf-ensemble-comparison.exe" % self.__sbl_applications_dir__
         
         self.energies = []
         self.temperatures = []
@@ -83,6 +85,20 @@ class Landscape_explorer_run_analysis:
             print("-- %d displace_deltas: (%f, %f)" % (len(self.displace_deltas), min(self.displace_deltas), max(self.displace_deltas)))
             if self.running_time != None:
                 print("-- running time: %f" % self.running_time)
+
+    def upload_statistics_from_energy_calculations(self):
+
+        cmd = "%s %s > energies.txt" % (Landscape_explorer_run_analysis.__energy_path__,  self.minima_file)
+        if self.verbose:
+            print("Computing energies...")
+        os.system(cmd)
+        fp = open("energies.txt", "r")
+        self.energies = [float(f) for f in fp]
+        fp.close()
+        
+        if self.verbose:
+            print("Loaded statistics from energy calculations:")
+            print("-- %d energies: (%f, %f)" % (len(self.energies), min(self.energies), max(self.energies)))
 
     def upload_statistics_from_analysis(self):
 
@@ -128,14 +144,33 @@ class Landscape_explorer_run_analysis:
             print("Statistics from comparison:")
             print("-- number of minima found: %d" % self.nb_minima_found)
 
-    def run_analysis(self, reference_file):
+    def prepare_minima_file_below_threshold(self, threshold):
+
+        print("Removing input minima below %f..." % threshold)
+        minima_below_threshold_filename = "%s_below_threshold.txt" % os.path.splitext(os.path.basename(self.minima_file))[0]
+        fp_minima = open(self.minima_file, "r")
+        fp_minima_below_threshold = open(minima_below_threshold_filename, "w")
+        i = 0
+        n = 0
+        for line in fp_minima:
+            if self.energies[i] <= threshold:
+                fp_minima_below_threshold.write(line)
+                n += 1
+            i += 1
+        fp_minima.close()
+        fp_minima_below_threshold.close()
+
+        print("%d remaining minima" % n)
+        self.minima_file = minima_below_threshold_filename
+        
+    def run_analysis(self, reference_file, epsilon):
 
         cmd = "rm -rf tmp; mkdir tmp;"
         
         if self.verbose:
             print("Run conformational ensemble analyser")
         #run the conformational_ensemble_analyzer
-        cmd += "%s -v -l -d tmp --sampling-diversity --points-file %s;" % (self.__analyzer_path__, self.minima_file)
+        cmd += "%s -v -l -d tmp --sampling-diversity --points-file %s;" % (Landscape_explorer_run_analysis.__analyzer_path__, self.minima_file)
         os.system(cmd)
         
         #upload statistics of interest
@@ -144,7 +179,7 @@ class Landscape_explorer_run_analysis:
         if self.verbose:
             print("Run conformational ensemble comparison")
         #run the conformational_ensemble_comparator with reference
-        cmd = "%s -v -l -d tmp --identity 0.01 --symmetric-difference --points-file %s --points-file %s" % (self.__comparator_path__, self.minima_file, reference_file)
+        cmd = "%s -v -l -d tmp --identity %f --symmetric-difference --points-file %s --points-file %s" % (Landscape_explorer_run_analysis.__comparator_path__, epsilon, self.minima_file, reference_file)
         os.system(cmd)
 
         #upload statistics of interest
@@ -225,10 +260,15 @@ class Landscape_explorer_run_analysis:
     def plot(self, smoothing):
 
         self.plot_energies(smoothing)
-        self.plot_temperatures(smoothing)
-        self.plot_displace_deltas(smoothing)
-        self.plot_energies_vs_temperatures()
-        self.plot_energies_vs_displace_deltas()
+
+        if len(self.temperatures) != 0:
+            self.plot_temperatures(smoothing)
+            self.plot_energies_vs_temperatures()
+            
+        if len(self.displace_deltas) != 0:
+            self.plot_energies_vs_displace_deltas()
+            self.plot_displace_deltas(smoothing)
+            
         self.plot_histogram()
         
     def load_analysis(self, filename):
@@ -301,16 +341,21 @@ class Landscape_explorer_run_analysis:
         for e in self.energies:
             fp.write(" %f" % e)
         fp.write("\n")
-        fp.write("temperatures:")
-        for t in self.temperatures:
-            fp.write(" %f" % t)
-        fp.write("\n")
-        fp.write("displace_deltas:")
-        for d in self.displace_deltas:
-            fp.write(" %f" % d)
-        fp.write("\n")
+        if len(self.temperatures) != 0:
+            fp.write("temperatures:")
+            for t in self.temperatures:
+                fp.write(" %f" % t)
+            fp.write("\n")
+            
+        if len(self.displace_deltas) != 0:
+            fp.write("displace_deltas:")
+            for d in self.displace_deltas:
+                fp.write(" %f" % d)
+            fp.write("\n")
+            
         if self.running_time != None:
             fp.write("running time: %f\n" % self.running_time)
+            
         fp.write("bounding box volume: %f\n" % self.bbox_volume)
         fp.write("bounding box median: %f\n" % self.bbox_median)
         fp.write("bounding box diameter: %f\n" % self.bbox_diameter)
@@ -321,11 +366,16 @@ class Landscape_explorer_run_analysis:
         fp.write("\n")
         fp.close()        
         
-    def run(self, reference_file, do_plot = True, other_analysis = None, smoothing = -1):
-
+    def run(self, reference_file, do_plot = True, other_analysis = None, smoothing = -1, threshold = None, epsilon = 0.01):
+        
         if other_analysis == None:
             rem_prefix = re.search(r'(.*)__minima.txt', self.minima_file)
-            self.upload_statistics_from_log(rem_prefix.group(1) + "__log.txt")
+            log_filename = rem_prefix.group(1) + "__log.txt"
+            if os.path.isfile(log_filename):
+                self.upload_statistics_from_log(log_filename)
+            else:
+                self.upload_statistics_from_energy_calculations()
+                
             if do_plot:
                 self.plot(smoothing)
         else:
@@ -334,8 +384,11 @@ class Landscape_explorer_run_analysis:
             self.temperatures = other_analysis.temperatures
             self.displace_deltas = other_analysis.displace_deltas
             self.running_time = other_analysis.running_time
+
+        if threshold != None:
+            self.prepare_minima_file_below_threshold(threshold)
             
-        self.run_analysis(reference_file)
+        self.run_analysis(reference_file, epsilon)
 
 #This class provides the bases for analyzing a batch of runs of one landscape explorer
 class Landscape_explorer_batch_analysis:
@@ -346,13 +399,13 @@ class Landscape_explorer_batch_analysis:
         self.batch_name = batch_name
         self.analysis = []
 
-    def run_analysis_for_files(self, minima_files, reference_file):
+    def run_analysis_for_files(self, minima_files, reference_file, threshold, epsilon):
         
         for minima_file in minima_files:
             if self.verbose:
                 print("\n\nRun analysis for file %s" % minima_file)
             self.analysis.append(Landscape_explorer_run_analysis(minima_file, self.verbose))
-            self.analysis[-1].run(reference_file, False, None)
+            self.analysis[-1].run(reference_file, False, None, -1, threshold, epsilon)
 
         
     def plot_one_parameter(self, parameters, parameter_name, smoothing):
@@ -432,34 +485,36 @@ class Landscape_explorer_batch_analysis:
         
         temperatures = []
         for a in self.analysis:
-            temperatures.append(a.temperatures)
+            if len(a.temperatures) != 0:
+                temperatures.append(a.temperatures)
         self.plot_one_parameter(temperatures, "temperature", smoothing)
         
     def plot_displace_deltas(self, smoothing):
         
         displace_deltas = []
         for a in self.analysis:
-            displace_deltas.append(a.displace_deltas)
+            if len(a.displace_deltas) != 0:
+                displace_deltas.append(a.displace_deltas)
         self.plot_one_parameter(displace_deltas, "displace_delta", smoothing)
         
     def plot_energies_vs_temperatures(self):
 
         energies = []
-        for a in self.analysis:
-            energies.append(a.energies)
         temperatures = []
         for a in self.analysis:
-            temperatures.append(a.temperatures)
+            if len(a.temperatures) != 0:
+                energies.append(a.energies)
+                temperatures.append(a.temperatures)
         self.plot_two_parameters(energies, temperatures, "energy", "temperature")
         
     def plot_energies_vs_displace_deltas(self):
 
         energies = []
-        for a in self.analysis:
-            energies.append(a.energies)
         displace_deltas = []
         for a in self.analysis:
-            displace_deltas.append(a.displace_deltas)
+            if len(a.displace_deltas) != 0:
+                energies.append(a.energies)
+                displace_deltas.append(a.displace_deltas)
         self.plot_two_parameters(energies, displace_deltas, "energy", "displace_delta")
                
     def plot(self, smoothing):
@@ -534,13 +589,13 @@ class Landscape_explorer_batch_analysis:
         
         fp.close()  
         
-    def run(self, minima_files, reference_file, smoothing):
+    def run(self, minima_files, reference_file, smoothing, threshold, epsilon):
         
-        self.run_analysis_for_files(minima_files, reference_file)
+        self.run_analysis_for_files(minima_files, reference_file, threshold, epsilon)
         self.plot(smoothing)
         self.save_analysis_summary("%s__overall_stats.txt" % self.batch_name)
         
-    def run_over_directory(self, directory, reference_file, smoothing):
+    def run_over_directory(self, directory, reference_file, smoothing, threshold = None, epsilon = 0.01):
         
         minima_files = []
 
@@ -551,9 +606,9 @@ class Landscape_explorer_batch_analysis:
                 if rem_minima_file:
                     minima_files.append(os.path.join(directory, item))
 
-        self.run(minima_files, reference_file, smoothing)
+        self.run(minima_files, reference_file, smoothing, threshold, epsilon)
         
-    def run_over_sub_directories(self, directory, reference_file, smoothing):
+    def run_over_sub_directories(self, directory, reference_file, smoothing, threshold = None, epsilon = 0.01):
         
         minima_files = []
 
@@ -572,7 +627,7 @@ class Landscape_explorer_batch_analysis:
                 if valid_file:
                     minima_files.append(minima_file)
 
-        self.run(minima_files, reference_file, smoothing)
+        self.run(minima_files, reference_file, smoothing, threshold, epsilon)
 
 #This class provides the bases for ploting barplots comparing different batches
 class Landscape_explorer_batch_comparator:
@@ -820,15 +875,34 @@ class Landscape_explorer_batch_comparator:
 
 parser = OptionParser()
 
-parser.add_option("-f", "--filename", dest="filename", help="Run analysis over a unique run")
-parser.add_option("-d", "--directory", dest="directory", help="Run analysis over all minima files listed in the given directory")
-parser.add_option("-s", "--sub-directory", dest="sub_directory", help="Run analysis over all minima files listed in the subdirectories of the given directory")
-parser.add_option("-m", "--model-name", dest="model_name", help="Name of the model representing the batch", default="batch")
-parser.add_option("-l", "--list-models", dest="list_models", help="List of models to compare")
-parser.add_option("--compare-prefix", dest="compare_prefix", help="Prefix to add to all box plots files", default="compare_models")
-parser.add_option("-r", "--reference", dest="reference_filename", help="Use conformations in this file as reference minima", default="/proj/abs/data/tmp/croth/mols_archives/landscapes/bln/oakley_wales_data/pathsample-mins-10-lowest.pointd")
-parser.add_option("--smoothing", dest="smoothing", type="float", help="Smoothing factor when plotting curves (e.g, 0.05)", default=-1)
 parser.add_option("-v", "--verbose", dest="verbose", action="store_true", help="Verbose mode")
+
+group_single = OptionGroup(parser, "Single File", "Options related to the analysis of a single minima file.")
+group_single.add_option("-f", "--filename", dest="filename", help="Run analysis over a unique run")
+group_single.add_option("-r", "--reference", dest="reference_filename", help="Use conformations in this file as reference minima", default="/proj/abs/data/tmp/croth/mols_archives/landscapes/bln/oakley_wales_data/pathsample-mins-10-lowest.pointd")
+group_single.add_option("-t", "--threshold", dest="threshold", help="Only consider input minima under the given threshold during analysis and comparisons", type="float")
+group_single.add_option("-e", "--epsilon", dest="epsilon", help="Epsilon value on the distance under which two conformations are considered equal", type="float", default=0.01)
+group_single.add_option("--smoothing", dest="smoothing", type="float", help="Smoothing factor when plotting curves (e.g, 0.05)", default=-1)
+
+group_batch = OptionGroup(parser, "Batch", "Options related to the analysis of a batch of minima files.")
+group_batch.add_option("-d", "--directory", dest="directory", help="Run analysis over all minima files listed in the given directory")
+group_batch.add_option("-s", "--sub-directory", dest="sub_directory", help="Run analysis over all minima files listed in the subdirectories of the given directory")
+group_batch.add_option("-m", "--model-name", dest="model_name", help="Name of the model representing the batch", default="batch")
+
+group_batches = OptionGroup(parser, "Batches", "Options related to the comparison of several batches of minima files.")
+group_batches.add_option("-l", "--list-models", dest="list_models", help="List of models to compare")
+group_batches.add_option("--compare-prefix", dest="compare_prefix", help="Prefix to add to all box plots files", default="compare_models")
+
+group_exe = OptionGroup(parser, "Executable Paths", "Options for specifying paths to executable, if not in standard locations.")
+group_exe.add_option("--energy-path", dest="energy_path", help="Path to the executable computing the energy of conformations")
+group_exe.add_option("--analyzer-path", dest="analyzer_path", help="Path to the executable analyzing the conformations")
+group_exe.add_option("--comparator-path", dest="comparator_path", help="Path to the executable comparing the conformations")
+
+
+parser.add_option_group(group_single)
+parser.add_option_group(group_batch)
+parser.add_option_group(group_batches)
+parser.add_option_group(group_exe)
 
 ## Main
 #i################################################################################
@@ -846,18 +920,25 @@ if (options.directory or options.sub_directory) and options.compare_prefix not i
     sys.exit("Conflict in options: directory and compare-prefix.")
 if (options.directory or options.sub_directory) and options.list_models:
     sys.exit("Conflict in options: directory and list-models.")
+
+if options.energy_path:
+    Lanscape_explorer_run_analysis.__energy_path__ = options.energy_path
+if options.analyzer_path:
+    Lanscape_explorer_run_analysis.__analyzer_path__ = options.analyzer_path
+if options.comparator_path:
+    Lanscape_explorer_run_analysis.__comparator_path__ = options.comparator_path
     
 if options.filename:
     analyzer = Landscape_explorer_run_analysis(options.filename, options.verbose)
-    analyzer.run(options.reference_filename, True, None, options.smoothing)
+    analyzer.run(options.reference_filename, True, None, options.smoothing, options.threshold, options.epsilon)
 
 if options.directory:
     analyzer = Landscape_explorer_batch_analysis(options.model_name, options.verbose)
-    analyzer.run_over_directory(options.directory, options.reference_filename, options.smoothing)
+    analyzer.run_over_directory(options.directory, options.reference_filename, options.smoothing, options.threshold, options.epsilon)
 
 if options.sub_directory:
     analyzer = Landscape_explorer_batch_analysis(options.model_name, options.verbose)
-    analyzer.run_over_sub_directories(options.sub_directory, options.reference_filename, options.smoothing)
+    analyzer.run_over_sub_directories(options.sub_directory, options.reference_filename, options.smoothing, options.threshold, options.epsilon)
 
 if options.list_models:
     analyzer = Landscape_explorer_batch_comparator(options.compare_prefix, options.verbose)
