@@ -57,7 +57,7 @@ public:
 };
 
 //Base parameters used for exploring
-typedef T_Landscape_explorer_parameters_default<FT, Distance>             Landscape_explorer_parameters;
+typedef T_Landscape_explorer_parameters_default<FT, Distance>             Landscape_explorer_parameters_base;
 
 //Base selector for algorithm basins hopping
 typedef T_Sample_selector_for_BH<EL_sample_type, Sample_random_generator> Sample_selector;
@@ -68,6 +68,9 @@ typedef T_Sample_extender_for_BH<EL_sample_type, Quencher>                Sample
 typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
  					    Sample_selector,
 					    Sample_extender>              Landscape_explorer;
+
+typedef T_Landscape_explorer_parameters_with_reinit
+<Landscape_explorer_parameters_base>                                      Landscape_explorer_parameters;  
 
 typedef T_Landscape_explorer_traits<Landscape_explorer,
 				    Landscape_explorer_parameters,
