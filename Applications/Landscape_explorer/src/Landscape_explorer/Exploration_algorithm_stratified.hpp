@@ -11,6 +11,166 @@
 #include <boost/filesystem.hpp>
 #endif
 
+
+template <class SampleSelectorBase>
+class T_Sample_selector_for_stratified;
+
+template <class SampleSelectorBase>
+class T_Sample_selector_for_stratified
+{
+
+public:
+
+  typedef T_Sample_selector_for_stratified<SampleSelectorBase> Self;
+
+  typedef SampleSelectorBase::EL_sample_type                   EL_sample_type;
+  
+private:
+  
+  static std::string              s_init_filename;
+  
+  std::vector<SampleSelectorBase> m_selectors;
+  
+  unsigned                        m_current_layer;
+    
+  public:
+
+  inline T_Sample_selector_for_stratified(void)
+    : m_current_layer(0)
+  {
+  }
+
+  inline ~T_Sample_selector_for_stratified(void)
+  {
+  }
+  
+  template <class ExplorationAlgorithm>
+  void update(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
+  {
+    unsigned i = this->get_layer(explorer.get_sample(s));
+    while(i >= this->m_selectors.size())
+      this->m_selectors.push_back(SampleSelectorBase());
+    this->m_selectors[i].insert(explorer.get_sample(s));
+  }
+    
+  void add_options(boost::program_options::options_description& options)const
+  {
+    options.add_options()
+      ("init-sample", boost::program_options::value<std::string>(&Self::s_init_filename), "File listing the initial samples.");
+  }
+    
+  bool check_options(std::string& message)const
+  {
+    std::ostringstream oss;
+    if(Self::s_init_filename.compare("") != 0)
+      {
+	try
+	  {
+	    std::ifstream in(Self::s_init_filename.c_str());
+	    in.close();
+	  }
+	catch(std::exception e)
+	  {
+	    std::ostringstream oss;
+	    oss << "Error: cannot open this init file with a sample: " << Self::s_init_filename;
+	    return false;	  
+	  }
+      }
+    
+    return true;
+  }
+    
+  std::string get_output_prefix(void)const
+  {
+    std::ostringstream oss;
+    oss << "_init_file_" << boost::filesystem::path(Self::s_init_filename).stem().string() << "_";
+    return oss.str();
+  }
+  
+  template <class ExplorationAlgorithm, class ExplorationParameters>
+  typename ExplorationAlgorithm::EL_sample_rep operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters)
+  {
+    if(explorer.get_number_of_samples() == 0)
+      {
+	if(Self::s_init_filename.compare("") != 0)
+	  this->load_init_point(explorer, parameters);
+	else
+	  {
+	    EL_sample_type* g = new EL_sample_type(this->m_generator());
+	    g->set_height();
+	    explorer.insert(parameters, g);
+	  }
+      }
+
+      this->m_last_generated_sample = new EL_sample_type(this->m_generator());
+      this->m_last_generated_sample->set_height();
+      typename ExplorationAlgorithm::EL_sample_rep s = parameters.get_sample_rep(this->find_nearest_sample(this->get_last_generated_sample()));
+      explorer.set_selection(s);
+      return s;
+    }
+
+
+  inline EL_sample_type* get_last_generated_sample(void)
+  {
+    return this->m_last_generated_sample;
+  }                                 
+     
+  inline EL_sample_type* find_nearest_sample(EL_sample_type* s)
+  {
+    return this->m_search_engine(s, true);
+  }
+
+private:
+  
+  template <class ExplorationAlgorithm, class ExplorationParameters>
+  inline unsigned get_layer(EL_sample_type* s)const
+  {
+    //s->get_height();
+    return 0;
+  }
+  
+  template <class ExplorationAlgorithm, class ExplorationParameters>
+  void load_init_point(ExplorationAlgorithm& explorer, ExplorationParameters& parameters)const
+  {
+    std::ifstream in(Self::s_init_filename.c_str());
+    while(!in.eof())
+      {
+	EL_sample_type* s = new EL_sample_type();
+	in >> *s;
+	if(in.eof() || s->dimension() == 0)
+	  delete s;
+	else
+	  {
+	    s->set_height();
+	    explorer.insert(parameters, s);
+	  }
+      }
+    in.close();
+  }
+};
+
+template <class ELSampleType, class SampleRandomGenerator, class SearchEngine>
+std::string T_Sample_selector_for_stratified<ELSampleType, SampleRandomGenerator, SearchEngine>::s_init_filename = "";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 //TODO: how to initialize the stratified: number of layers, parameters for each layer ?
 //Two solutions: either creating parameters for each layer here, either creating a special parameters class with vectors of parameters.
 //The number of layers can be set after the parameters, e.g at the first insertion
