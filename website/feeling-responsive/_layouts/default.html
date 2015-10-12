@@ -6,6 +6,9 @@ layout: compress
 <head>
 	{% include head %}
 </head>
+
+{% include google_analytics.html %}
+
 <body id="top-of-page" class="{{ page.format }}">
 	{% unless page.skip_boilerplate %}
 	{% include navigation %}
