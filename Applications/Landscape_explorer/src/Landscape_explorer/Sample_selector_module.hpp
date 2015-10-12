@@ -72,13 +72,13 @@ namespace SBL
       
       typedef SBL::Modules::Module_base                                Base;
 
-      typedef typename ModuleTraits::Landscape_explorer_parameters     Landscape_explorer_parameters;
+      typedef typename ModuleTraits::Exploration_parameters     Exploration_parameters;
       
-      typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
+      typedef typename ModuleTraits::Exploration_algorithm  Exploration_algorithm;
       
-      typedef typename Sampled_landscape_data_structure::Sample_selector Sample_selector;
+      typedef typename Exploration_algorithm::Sample_selector Sample_selector;
 
-      typedef typename Sampled_landscape_data_structure::EL_sample_rep EL_sample_rep;
+      typedef typename Exploration_algorithm::EL_sample_rep EL_sample_rep;
       
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
 
@@ -89,9 +89,9 @@ namespace SBL
 
       //Input
 
-      Landscape_explorer_parameters*    m_parameters;
+      Exploration_parameters*    m_parameters;
       
-      Sampled_landscape_data_structure* m_landscape;
+      Exploration_algorithm* m_explorer;
       
       //Output
 
@@ -115,9 +115,9 @@ namespace SBL
 
       inline void set_selector(Sample_selector& selector);
       
-      inline Landscape_explorer_parameters*& get_landscape_explorer_parameters(void);
+      inline Exploration_parameters*& get_exploration_parameters(void);
 
-      inline Sampled_landscape_data_structure*& get_sampled_landscape(void);
+      inline Exploration_algorithm*& get_exploration_algorithm(void);
 
       inline EL_sample_rep& get_selected_sample(void);
       
@@ -170,7 +170,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::T_Sample_selector_module(void)
 	: Base(),
 	  m_parameters(NULL),
-	  m_landscape(NULL),
+	  m_explorer(NULL),
 	  m_selected_sample()
       {
       }
@@ -179,7 +179,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::T_Sample_selector_module(const Self& other)
       : Base(other),
 	m_parameters(other.m_parameters),
-	m_landscape(other.m_landscape),
+	m_explorer(other.m_explorer),
 	m_selected_sample()
     {
     }
@@ -193,19 +193,19 @@ namespace SBL
     }      
 
     template <class ModuleTraits>
-    typename T_Sample_selector_module<ModuleTraits>::Landscape_explorer_parameters*&
+    typename T_Sample_selector_module<ModuleTraits>::Exploration_parameters*&
     T_Sample_selector_module<ModuleTraits>::
-    get_landscape_explorer_parameters(void)
+    get_exploration_parameters(void)
     {
       return this->m_parameters;
     }
     
     template <class ModuleTraits>
-    typename T_Sample_selector_module<ModuleTraits>::Sampled_landscape_data_structure*&
+    typename T_Sample_selector_module<ModuleTraits>::Exploration_algorithm*&
     T_Sample_selector_module<ModuleTraits>::
-    get_sampled_landscape(void)
+    get_exploration_algorithm(void)
     {
-      return this->m_landscape;
+      return this->m_explorer;
     }
 
     template <class ModuleTraits>
@@ -222,8 +222,8 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      this->m_selected_sample = (*this->m_sample_selector)(*this->m_landscape, *this->m_parameters);
-      this->m_parameters->update_after_selection(*this->m_landscape, this->m_selected_sample);
+      this->m_selected_sample = (*this->m_sample_selector)(*this->m_explorer, *this->m_parameters);
+      this->m_parameters->update_after_selection(*this->m_explorer, this->m_selected_sample);
     }
 
     template <class ModuleTraits>
@@ -231,7 +231,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      out << "Height of selected sample: " << this->m_landscape->get_sample(this->m_selected_sample)->get_height() << std::endl;
+      out << "Height of selected sample: " << this->m_explorer->get_sample(this->m_selected_sample)->get_height() << std::endl;
     }
 
     template <class ModuleTraits>

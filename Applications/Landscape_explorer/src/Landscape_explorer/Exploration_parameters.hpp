@@ -1,5 +1,5 @@
-#ifndef _LANDSCAPE_EXPLORER_PARAMETERS_HPP_
-#define _LANDSCAPE_EXPLORER_PARAMETERS_HPP_
+#ifndef _EXPLORATION_PARAMETERS_HPP_
+#define _EXPLORATION_PARAMETERS_HPP_
 
 #include <CGAL/Cartesian.h>
 #include <SBL/Models/BLN_conformation.hpp>
@@ -10,25 +10,25 @@
 
 //List of classes
 template <class FT, class Distance>
-class T_Landscape_explorer_parameters_default;
+class T_Exploration_parameters_default;
 template <class FT, class Distance>
-class T_Landscape_explorer_parameters_with_layers;
-template <class LandscapeExplorerParametersBase>
-class T_Landscape_explorer_parameters_with_reinit;
-template <class LandscapeExplorerParametersBase, class ELSampleRep>
-class T_Landscape_explorer_parameters_with_memory;
-template <class LandscapeExplorerParametersBase, class ELSampleType, class ELSampleRep>
-class T_Landscape_explorer_parameters_with_sample_map;
+class T_Exploration_parameters_with_layers;
+template <class ExplorationParametersBase>
+class T_Exploration_parameters_with_reinit;
+template <class ExplorationParametersBase, class ELSampleRep>
+class T_Exploration_parameters_with_memory;
+template <class ExplorationParametersBase, class ELSampleType, class ELSampleRep>
+class T_Exploration_parameters_with_sample_map;
 
 template <class NumberType, class Distance>
-class T_Landscape_explorer_parameters_default : public SBL::IO::Loader_base
+class T_Exploration_parameters_default : public SBL::IO::Loader_base
 {
 
 public:
 
   typedef NumberType                                            FT;
 
-  typedef T_Landscape_explorer_parameters_default<FT, Distance> Self;
+  typedef T_Exploration_parameters_default<FT, Distance> Self;
 
   typedef SBL::IO::Loader_base                                  Base;
 
@@ -136,20 +136,20 @@ public:
     return prefix;
   }
 
-  template <class SampledLandscapeDS>
-  inline void update_after_selection(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  template <class ExplorationAlgorithm>
+  inline void update_after_selection(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
     //no update
   }
 
-  template <class SampledLandscapeDS>
-  inline void update_after_insertion(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  template <class ExplorationAlgorithm>
+  inline void update_after_insertion(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
-    landscape.get_selector().update(landscape, s);
+    explorer.get_selector().update(explorer, s);
   }
 
-  template <class SampledLandscapeDS>
-  inline void update_after_acceptance_test(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  template <class ExplorationAlgorithm>
+  inline void update_after_acceptance_test(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
     //no update
   }
@@ -170,56 +170,56 @@ public:
       return Self::s_distance(p, q) < Self::s_distance_epsilon;
   }
   
-  template <class SampledLandscapeDS>
-  inline const FT& get_initial_temperature(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_initial_temperature(ExplorationAlgorithm& explorer)const
   {
     return Self::s_temperature_init;
   }
-  template <class SampledLandscapeDS>
-  inline const FT& get_initial_displace_delta(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_initial_displace_delta(ExplorationAlgorithm& explorer)const
   {
     return Self::s_displace_delta_init;
   }                               
   
-  template <class SampledLandscapeDS>
-  inline const FT& get_temperature(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_temperature(ExplorationAlgorithm& explorer)const
   {
     return this->m_temperatures.back();
   }
-  template <class SampledLandscapeDS>
-  inline void set_temperature(SampledLandscapeDS& landscape, const FT& temperature)
+  template <class ExplorationAlgorithm>
+  inline void set_temperature(ExplorationAlgorithm& explorer, const FT& temperature)
   {
     if(this->m_temperatures.back() != temperature)
       this->m_temperatures.push_back(temperature);
   }
-  template <class SampledLandscapeDS>
-  inline const FT& get_lambda_Tmf(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_lambda_Tmf(ExplorationAlgorithm& explorer)const
   {
     return Self::s_lambda_Tmf;
   }
-  template <class SampledLandscapeDS>
-  inline const FT& get_displace_delta(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_displace_delta(ExplorationAlgorithm& explorer)const
   {
     return this->m_displace_deltas.back();
   }
-  template <class SampledLandscapeDS>
-  inline void set_displace_delta(SampledLandscapeDS& landscape, const FT& displace_delta)
+  template <class ExplorationAlgorithm>
+  inline void set_displace_delta(ExplorationAlgorithm& explorer, const FT& displace_delta)
   {
     if(this->m_displace_deltas.back() != displace_delta)
       this->m_displace_deltas.push_back(displace_delta);
   }
-  template <class SampledLandscapeDS>
-  inline const FT& get_tau_Dmf(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_tau_Dmf(ExplorationAlgorithm& explorer)const
   {
     return Self::s_tau_Dmf;
   }
-  template <class SampledLandscapeDS>
-  inline const FT& get_epsilon_height(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_epsilon_height(ExplorationAlgorithm& explorer)const
   {
     return Self::s_height_epsilon;
   }
-  template <class SampledLandscapeDS>
-  inline const FT& get_epsilon_distance(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_epsilon_distance(ExplorationAlgorithm& explorer)const
   {
     return Self::s_distance_epsilon;
   }
@@ -233,40 +233,40 @@ public:
     ar & boost::serialization::make_nvp("displace_deltas", this->m_displace_deltas);  
   }                   
   
-};//end class T_Landscape_explorer_parameters_default
+};//end class T_Exploration_parameters_default
 
 //Implementation
 
 template <class FT, class Distance>
-FT T_Landscape_explorer_parameters_default<FT, Distance>::s_temperature_init = 2;
+FT T_Exploration_parameters_default<FT, Distance>::s_temperature_init = 2;
 
 template <class FT, class Distance>
-FT T_Landscape_explorer_parameters_default<FT, Distance>::s_lambda_Tmf = 0.95;
+FT T_Exploration_parameters_default<FT, Distance>::s_lambda_Tmf = 0.95;
 
 template <class FT, class Distance>
-FT T_Landscape_explorer_parameters_default<FT, Distance>::s_displace_delta_init = 0.2;
+FT T_Exploration_parameters_default<FT, Distance>::s_displace_delta_init = 0.2;
     
 template <class FT, class Distance>
-FT T_Landscape_explorer_parameters_default<FT, Distance>::s_tau_Dmf = 0.95;
+FT T_Exploration_parameters_default<FT, Distance>::s_tau_Dmf = 0.95;
 
 template <class FT, class Distance>
-FT T_Landscape_explorer_parameters_default<FT, Distance>::s_height_epsilon = 0.01;
+FT T_Exploration_parameters_default<FT, Distance>::s_height_epsilon = 0.01;
 
 template <class FT, class Distance>
-FT T_Landscape_explorer_parameters_default<FT, Distance>::s_distance_epsilon = 0;
+FT T_Exploration_parameters_default<FT, Distance>::s_distance_epsilon = 0;
 
 template <class FT, class Distance>
-Distance T_Landscape_explorer_parameters_default<FT, Distance>::s_distance;
+Distance T_Exploration_parameters_default<FT, Distance>::s_distance;
 
 template <class NumberType, class Distance>
-class T_Landscape_explorer_parameters_with_layers : public SBL::IO::Loader_base
+class T_Exploration_parameters_with_layers : public SBL::IO::Loader_base
 {
 
 public:
 
   typedef NumberType                                            FT;
 
-  typedef T_Landscape_explorer_parameters_with_layers<FT, Distance> Self;
+  typedef T_Exploration_parameters_with_layers<FT, Distance> Self;
 
   typedef SBL::IO::Loader_base                                  Base;
 
@@ -406,20 +406,20 @@ public:
     return prefix;
   }
 
-  template <class SampledLandscapeDS>
-  inline void update_after_selection(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  template <class ExplorationAlgorithm>
+  inline void update_after_selection(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
     //no update
   }
 
-  template <class SampledLandscapeDS>
-  inline void update_after_insertion(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  template <class ExplorationAlgorithm>
+  inline void update_after_insertion(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
-    landscape.get_selector().update(landscape, s);
+    explorer.get_selector().update(explorer, s);
   }
 
-  template <class SampledLandscapeDS>
-  inline void update_after_acceptance_test(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  template <class ExplorationAlgorithm>
+  inline void update_after_acceptance_test(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
     //no update
   }
@@ -438,79 +438,79 @@ public:
       return Self::s_distance(p, q) < Self::s_height_epsilons[0];
   }
 
-  template <class SampledLandscapeDS>
-  inline const FT& get_initial_temperature(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_initial_temperature(ExplorationAlgorithm& explorer)const
   {
-    return Self::s_temperature_inits[landscape.get_current_layer()];
+    return Self::s_temperature_inits[explorer.get_current_layer()];
   }
-  template <class SampledLandscapeDS>
-  inline const FT& get_initial_displace_delta(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_initial_displace_delta(ExplorationAlgorithm& explorer)const
   {
-    return Self::s_displace_delta_inits[landscape.get_current_layer()];
+    return Self::s_displace_delta_inits[explorer.get_current_layer()];
   }
-  template <class SampledLandscapeDS>
-  inline const FT& get_temperature(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_temperature(ExplorationAlgorithm& explorer)const
   {
-    return this->m_temperatures[landscape.get_current_layer()];
+    return this->m_temperatures[explorer.get_current_layer()];
   }
-  template <class SampledLandscapeDS>
-  inline void set_temperature(SampledLandscapeDS& landscape, const FT& temperature)
+  template <class ExplorationAlgorithm>
+  inline void set_temperature(ExplorationAlgorithm& explorer, const FT& temperature)
   {
-    this->m_temperatures[landscape.get_current_layer()] = temperature;
+    this->m_temperatures[explorer.get_current_layer()] = temperature;
   }
-  template <class SampledLandscapeDS>
-  inline const FT& get_displace_delta(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_displace_delta(ExplorationAlgorithm& explorer)const
   {
-    return this->m_displace_deltas[landscape.get_current_layer()];
+    return this->m_displace_deltas[explorer.get_current_layer()];
   }
-  template <class SampledLandscapeDS>
-  inline void set_displace_delta(SampledLandscapeDS& landscape, const FT& displace_delta)
+  template <class ExplorationAlgorithm>
+  inline void set_displace_delta(ExplorationAlgorithm& explorer, const FT& displace_delta)
   {
-    this->m_displace_deltas[landscape.get_current_layer()] = displace_delta;
+    this->m_displace_deltas[explorer.get_current_layer()] = displace_delta;
   }
-  template <class SampledLandscapeDS>
-  inline const FT& get_epsilon_height(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_epsilon_height(ExplorationAlgorithm& explorer)const
   {
-    return Self::s_height_epsilons[landscape.get_current_layer()];
+    return Self::s_height_epsilons[explorer.get_current_layer()];
   }
-  template <class SampledLandscapeDS>
-  inline const FT& get_epsilon_distance(SampledLandscapeDS& landscape)const
+  template <class ExplorationAlgorithm>
+  inline const FT& get_epsilon_distance(ExplorationAlgorithm& explorer)const
   {
-    return Self::s_distance_epsilons[landscape.get_current_layer()];
+    return Self::s_distance_epsilons[explorer.get_current_layer()];
   }
 
-};//end class T_Landscape_explorer_parameters_with_layers
+};//end class T_Exploration_parameters_with_layers
 
 //Implementation
 
 template <class FT, class Distance>
-unsigned T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_nb_layers;
+unsigned T_Exploration_parameters_with_layers<FT, Distance>::s_nb_layers;
 
 template <class FT, class Distance>
-std::vector<FT> T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_temperature_inits;
+std::vector<FT> T_Exploration_parameters_with_layers<FT, Distance>::s_temperature_inits;
 
 template <class FT, class Distance>
-std::vector<FT> T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_displace_delta_inits;
+std::vector<FT> T_Exploration_parameters_with_layers<FT, Distance>::s_displace_delta_inits;
 
 template <class FT, class Distance>
-std::vector<FT> T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_height_epsilons;
+std::vector<FT> T_Exploration_parameters_with_layers<FT, Distance>::s_height_epsilons;
 
 template <class FT, class Distance>
-std::vector<FT> T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_distance_epsilons;
+std::vector<FT> T_Exploration_parameters_with_layers<FT, Distance>::s_distance_epsilons;
 
 template <class FT, class Distance>
-Distance T_Landscape_explorer_parameters_with_layers<FT, Distance>::s_distance;
+Distance T_Exploration_parameters_with_layers<FT, Distance>::s_distance;
 
 
-template <class LandscapeExplorerParametersBase>
-class T_Landscape_explorer_parameters_with_reinit : public LandscapeExplorerParametersBase
+template <class ExplorationParametersBase>
+class T_Exploration_parameters_with_reinit : public ExplorationParametersBase
 {
 
 public:
 
-  typedef T_Landscape_explorer_parameters_with_reinit<LandscapeExplorerParametersBase> Self;
+  typedef T_Exploration_parameters_with_reinit<ExplorationParametersBase> Self;
 
-  typedef LandscapeExplorerParametersBase     Base;
+  typedef ExplorationParametersBase     Base;
   
 private:
 
@@ -540,33 +540,33 @@ public:
     return prefix;
   }
 
-  template <class SampledLandscapeDS>
-  inline void update_after_insertion(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  template <class ExplorationAlgorithm>
+  inline void update_after_insertion(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
-    Base::update_after_insertion(landscape, s);
-    if(Self::s_reinit_number > 0 && landscape.get_number_of_samples() > 0 && landscape.get_number_of_samples() % Self::s_reinit_number == 0)
+    Base::update_after_insertion(explorer, s);
+    if(Self::s_reinit_number > 0 && explorer.get_number_of_samples() > 0 && explorer.get_number_of_samples() % Self::s_reinit_number == 0)
       {
-	Base::set_temperature(landscape, Base::get_initial_temperature(landscape));
-	Base::set_displace_delta(landscape, Base::get_initial_displace_delta(landscape));
+	Base::set_temperature(explorer, Base::get_initial_temperature(explorer));
+	Base::set_displace_delta(explorer, Base::get_initial_displace_delta(explorer));
       }
   }
 
-};//end class T_Landscape_explorer_parameters_with_reinit
+};//end class T_Exploration_parameters_with_reinit
 
 //Implementation
 
-template <class LandscapeExplorerParametersBase>
-unsigned T_Landscape_explorer_parameters_with_reinit<LandscapeExplorerParametersBase>::s_reinit_number = 0;
+template <class ExplorationParametersBase>
+unsigned T_Exploration_parameters_with_reinit<ExplorationParametersBase>::s_reinit_number = 0;
 
-template <class LandscapeExplorerParametersBase, class ELSampleRep>
-class T_Landscape_explorer_parameters_with_memory : public LandscapeExplorerParametersBase
+template <class ExplorationParametersBase, class ELSampleRep>
+class T_Exploration_parameters_with_memory : public ExplorationParametersBase
 {
 
 public:
 
-  typedef T_Landscape_explorer_parameters_with_memory<LandscapeExplorerParametersBase, ELSampleRep> Self;
+  typedef T_Exploration_parameters_with_memory<ExplorationParametersBase, ELSampleRep> Self;
 
-  typedef LandscapeExplorerParametersBase                  Base;
+  typedef ExplorationParametersBase                  Base;
 
   typedef std::map<ELSampleRep, typename Base::FT>                   Sample_to_value_map;
   
@@ -578,42 +578,42 @@ private:
   
 public:
 
-  template <class SampledLandscapeDS>
-  inline void update_after_selection(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  template <class ExplorationAlgorithm>
+  inline void update_after_selection(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
-    Base::update_after_selection(landscape, s);
-    Base::set_temperature(landscape, this->m_temperature_map[s]);
-    Base::set_displace_delta(landscape, this->m_displace_delta_map[s]);
+    Base::update_after_selection(explorer, s);
+    Base::set_temperature(explorer, this->m_temperature_map[s]);
+    Base::set_displace_delta(explorer, this->m_displace_delta_map[s]);
   }
 
-  template <class SampledLandscapeDS>
-  inline void update_after_insertion(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  template <class ExplorationAlgorithm>
+  inline void update_after_insertion(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
-    Base::update_after_insertion(landscape, s);
-    this->m_temperature_map.insert(std::make_pair(s, Base::get_temperature(landscape)));
-    this->m_displace_delta_map.insert(std::make_pair(s, Base::get_displace_delta(landscape)));
+    Base::update_after_insertion(explorer, s);
+    this->m_temperature_map.insert(std::make_pair(s, Base::get_temperature(explorer)));
+    this->m_displace_delta_map.insert(std::make_pair(s, Base::get_displace_delta(explorer)));
   }
 
-  template <class SampledLandscapeDS>
-  inline void update_after_acceptance_test(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  template <class ExplorationAlgorithm>
+  inline void update_after_acceptance_test(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
-    Base::update_after_acceptance_test(landscape, s);
-    this->m_temperature_map[s] = Base::get_temperature(landscape);
-    this->m_displace_delta_map[s] = Base::get_displace_delta(landscape);
+    Base::update_after_acceptance_test(explorer, s);
+    this->m_temperature_map[s] = Base::get_temperature(explorer);
+    this->m_displace_delta_map[s] = Base::get_displace_delta(explorer);
   }
 
-};//end class T_Landscape_explorer_parameters_with_memory
+};//end class T_Exploration_parameters_with_memory
 
 
-template <class LandscapeExplorerParametersBase, class ELSampleType, class ELSampleRep>
-class T_Landscape_explorer_parameters_with_sample_map : public LandscapeExplorerParametersBase
+template <class ExplorationParametersBase, class ELSampleType, class ELSampleRep>
+class T_Exploration_parameters_with_sample_map : public ExplorationParametersBase
 {
 
 public:
 
-  typedef T_Landscape_explorer_parameters_with_sample_map<LandscapeExplorerParametersBase, ELSampleType, ELSampleRep> Self;
+  typedef T_Exploration_parameters_with_sample_map<ExplorationParametersBase, ELSampleType, ELSampleRep> Self;
 
-  typedef LandscapeExplorerParametersBase Base;
+  typedef ExplorationParametersBase Base;
 
   typedef std::map<ELSampleType*, ELSampleRep, typename Base::Is_lower_sample>                EL_sample_type_to_rep_map;
 
@@ -628,11 +628,11 @@ public:
     return this->m_type_to_rep_map[s];
   }
   
-  template <class SampledLandscapeDS>
-  inline void update_after_insertion(SampledLandscapeDS& landscape, typename SampledLandscapeDS::EL_sample_rep s)
+  template <class ExplorationAlgorithm>
+  inline void update_after_insertion(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
-    Base::update_after_insertion(landscape, s);
-    this->m_type_to_rep_map.insert(std::make_pair(landscape.get_sample(s), s));
+    Base::update_after_insertion(explorer, s);
+    this->m_type_to_rep_map.insert(std::make_pair(explorer.get_sample(s), s));
   }
 
 };

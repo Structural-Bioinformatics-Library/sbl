@@ -130,15 +130,15 @@ namespace SBL
       
       typedef SBL::Modules::Module_base                                Base;
 
-      typedef typename ModuleTraits::Landscape_explorer_parameters     Landscape_explorer_parameters;
+      typedef typename ModuleTraits::Exploration_parameters     Exploration_parameters;
       
-      typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
+      typedef typename ModuleTraits::Exploration_algorithm  Exploration_algorithm;
       
-      typedef typename Sampled_landscape_data_structure::Sample_extender Sample_extender;
+      typedef typename Exploration_algorithm::Sample_extender Sample_extender;
       
       typedef typename ModuleTraits::Distance_function                 Distance;
 
-      typedef typename Sampled_landscape_data_structure::EL_sample_rep EL_sample_rep;
+      typedef typename Exploration_algorithm::EL_sample_rep EL_sample_rep;
       
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
 
@@ -160,9 +160,9 @@ namespace SBL
 
       //Input
 
-      Landscape_explorer_parameters*    m_parameters;
+      Exploration_parameters*    m_parameters;
       
-      Sampled_landscape_data_structure* m_landscape;
+      Exploration_algorithm* m_explorer;
 
       //Output
 
@@ -201,9 +201,9 @@ namespace SBL
 
     public:
 
-      inline Landscape_explorer_parameters*& get_landscape_explorer_parameters(void);
+      inline Exploration_parameters*& get_exploration_parameters(void);
 
-      inline Sampled_landscape_data_structure*& get_sampled_landscape(void);
+      inline Exploration_algorithm*& get_exploration_algorithm(void);
 
       inline EL_sample_type*& get_extended_sample(void);
 
@@ -277,19 +277,19 @@ namespace SBL
       {
       }
       
-      template <class LandscapeExplorer, class ExplorerParameters>
-      inline EL_sample_type* operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters, typename LandscapeExplorer::EL_sample_rep s)
+      template <class ExplorationAlgorithm, class ExplorationParameters>
+      inline EL_sample_type* operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters, typename ExplorationAlgorithm::EL_sample_rep s)
       {
 	std::vector<FT> coordinates;
-	this->make_uniform_displace(parameters.get_displace_delta(landscape), landscape, s, std::back_inserter(coordinates));
+	this->make_uniform_displace(parameters.get_displace_delta(explorer), explorer, s, std::back_inserter(coordinates));
 	return new EL_sample_type(coordinates.size(), coordinates.begin() ,coordinates.end());
       }
 
     private:
-      template <class LandscapeExplorer, class OutputIterator>
-      inline OutputIterator make_uniform_displace(const FT& delta, LandscapeExplorer& landscape, typename LandscapeExplorer::EL_sample_rep s, OutputIterator out)
+      template <class ExplorationAlgorithm, class OutputIterator>
+      inline OutputIterator make_uniform_displace(const FT& delta, ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s, OutputIterator out)
       {
-	for(unsigned i = 0; i < landscape.get_sample(s)->dimension()/3; i++)
+	for(unsigned i = 0; i < explorer.get_sample(s)->dimension()/3; i++)
 	  {
 	    FT alpha = 2*CGAL_PI*this->m_dice_uniform();
 	    FT r  = 2*this->m_dice_uniform() - 1;
@@ -298,9 +298,9 @@ namespace SBL
 	    FT dy = delta*CGAL::sqrt(1 - r*r) * std::sin(alpha);
 	    FT dz = delta*r;
 
-	    *out = (*landscape.get_sample(s))[3*i  ] + dx;
-	    *out = (*landscape.get_sample(s))[3*i+1] + dy;
-	    *out = (*landscape.get_sample(s))[3*i+2] + dz;
+	    *out = (*explorer.get_sample(s))[3*i  ] + dx;
+	    *out = (*explorer.get_sample(s))[3*i+1] + dy;
+	    *out = (*explorer.get_sample(s))[3*i+2] + dz;
 	  }
 
 	return out;
@@ -327,31 +327,31 @@ namespace SBL
       {
       }
       
-      template <class LandscapeExplorer, class ExplorerParameters>
-      inline EL_sample_type* operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters, typename LandscapeExplorer::EL_sample_rep s)
+      template <class ExplorationAlgorithm, class ExplorationParameters>
+      inline EL_sample_type* operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters, typename ExplorationAlgorithm::EL_sample_rep s)
       {
 	std::vector<FT> coordinates;
-	this->make_uniform_displace_on_sphere(parameters.get_displace_delta(landscape), landscape, s, std::back_inserter(coordinates));
+	this->make_uniform_displace_on_sphere(parameters.get_displace_delta(explorer), explorer, s, std::back_inserter(coordinates));
 	return new EL_sample_type(coordinates.size(), coordinates.begin(), coordinates.end());
       }
 
     private:
  
-      template <class LandscapeExplorer, class OutputIterator>
-      inline OutputIterator make_uniform_displace_on_sphere(const FT& delta, LandscapeExplorer& landscape, typename LandscapeExplorer::EL_sample_rep s, OutputIterator out)
+      template <class ExplorationAlgorithm, class OutputIterator>
+      inline OutputIterator make_uniform_displace_on_sphere(const FT& delta, ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s, OutputIterator out)
     {
       std::vector<FT> displaces;
-      for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
+      for(unsigned i = 0; i < explorer.get_sample(s)->dimension(); i++)
 	displaces.push_back(this->m_dice_normal());
 
       FT squared_norm = 0;
-      for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
+      for(unsigned i = 0; i < explorer.get_sample(s)->dimension(); i++)
 	squared_norm += displaces[i]*displaces[i];
       
       FT norm = CGAL::sqrt(squared_norm);
 
-      for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
-	*out = (*landscape.get_sample(s))[i] + delta * displaces[i]/norm;
+      for(unsigned i = 0; i < explorer.get_sample(s)->dimension(); i++)
+	*out = (*explorer.get_sample(s))[i] + delta * displaces[i]/norm;
 	
       return out;
     }
@@ -375,21 +375,21 @@ namespace SBL
       {
       }
       
-      template <class LandscapeExplorer, class ExplorerParameters>
-      inline EL_sample_type* operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters, typename LandscapeExplorer::EL_sample_rep s)
+      template <class ExplorationAlgorithm, class ExplorationParameters>
+      inline EL_sample_type* operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters, typename ExplorationAlgorithm::EL_sample_rep s)
       {
 	//for the first iteration, there is no last generated sample,                                                                      
 	//but it is not necessary since we can extend in any direction                                                                       
 	//because we have only the initial point. We have to treat this                                                                      
 	//special case.
-	EL_sample_type* direction = landscape.get_last_generated_sample();
+	EL_sample_type* direction = explorer.get_last_generated_sample();
 	if(direction == NULL)
-	  return this->m_moveset_global(landscape, parameters, s);
+	  return this->m_moveset_global(explorer, parameters, s);
 
-	FT distance = this->m_distance(landscape.get_sample(s), direction);
+	FT distance = this->m_distance(explorer.get_sample(s), direction);
 	assert(distance > 0);
-	typename CGAL::Cartesian_d<FT>::Vector_d v = (direction->get_point() - landscape.get_sample(s)->get_point())/ (distance / parameters.get_displace_delta(landscape));
-	typename CGAL::Cartesian_d<FT>::Point_d  interpolated = landscape.get_sample(s)->get_point() + v;
+	typename CGAL::Cartesian_d<FT>::Vector_d v = (direction->get_point() - explorer.get_sample(s)->get_point())/ (distance / parameters.get_displace_delta(explorer));
+	typename CGAL::Cartesian_d<FT>::Point_d  interpolated = explorer.get_sample(s)->get_point() + v;
 
 	return new EL_sample_type(interpolated.dimension(), interpolated.cartesian_begin(), interpolated.cartesian_end());
       }
@@ -403,7 +403,7 @@ namespace SBL
     T_Sample_extender_module<ModuleTraits>::T_Sample_extender_module(void)
 	: Base(),
 	  m_parameters(NULL),
-	  m_landscape(NULL),
+	  m_explorer(NULL),
 	  m_sample_extender(NULL),
 	  m_extended_sample(),
 	  m_extended_samples()
@@ -415,7 +415,7 @@ namespace SBL
     T_Sample_extender_module<ModuleTraits>::T_Sample_extender_module(const Self& other)
       : Base(other),
 	m_parameters(other.m_parameters),
-	m_landscape(other.m_landscape),
+	m_explorer(other.m_explorer),
 	m_sample_extender(NULL),
 	m_extended_sample(NULL),
 	m_extended_samples()
@@ -433,19 +433,19 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    typename T_Sample_extender_module<ModuleTraits>::Landscape_explorer_parameters*&
+    typename T_Sample_extender_module<ModuleTraits>::Exploration_parameters*&
     T_Sample_extender_module<ModuleTraits>::
-    get_landscape_explorer_parameters(void)
+    get_exploration_parameters(void)
     {
       return this->m_parameters;
     }
     
     template <class ModuleTraits>
-    typename T_Sample_extender_module<ModuleTraits>::Sampled_landscape_data_structure*&
+    typename T_Sample_extender_module<ModuleTraits>::Exploration_algorithm*&
     T_Sample_extender_module<ModuleTraits>::
-    get_sampled_landscape(void)
+    get_exploration_algorithm(void)
     {
-      return this->m_landscape;
+      return this->m_explorer;
     }
 
     template <class ModuleTraits>
@@ -479,7 +479,7 @@ namespace SBL
     statistics(std::ostream& out)
     {
       out << "Height of extended sample: " << this->m_extended_sample->get_height() << std::endl;
-      out << "Displace delta: " << this->m_parameters->get_displace_delta(*this->m_landscape) << std::endl;
+      out << "Displace delta: " << this->m_parameters->get_displace_delta(*this->m_explorer) << std::endl;
     }
 
     template <class ModuleTraits>
@@ -565,10 +565,10 @@ namespace SBL
       switch(Self::s_extender_mode)
 	{
 #ifdef IS_SAMPLE_MOLECULE
-	case EXTENDER_ATOMIC        : return (*this->m_sample_extender)(*this->m_landscape, *this->m_parameters, this->m_moveset_atomic); break;
+	case EXTENDER_ATOMIC        : return (*this->m_sample_extender)(*this->m_explorer, *this->m_parameters, this->m_moveset_atomic); break;
 #endif
-	case EXTENDER_GLOBAL        : return (*this->m_sample_extender)(*this->m_landscape, *this->m_parameters, this->m_moveset_global); break;
-	case EXTENDER_INTERPOLATION : return (*this->m_sample_extender)(*this->m_landscape, *this->m_parameters, this->m_moveset_interpolation); break;
+	case EXTENDER_GLOBAL        : return (*this->m_sample_extender)(*this->m_explorer, *this->m_parameters, this->m_moveset_global); break;
+	case EXTENDER_INTERPOLATION : return (*this->m_sample_extender)(*this->m_explorer, *this->m_parameters, this->m_moveset_interpolation); break;
 	default                     : assert(false);
 	}
     }

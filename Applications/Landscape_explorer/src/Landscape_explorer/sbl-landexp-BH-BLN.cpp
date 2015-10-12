@@ -12,9 +12,9 @@
 
 //Explorer
 #include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
-#include "Landscape_explorer_basins_hopping.hpp"
-#include "Landscape_explorer_parameters.hpp"
-#include "Landscape_explorer_distances.hpp"
+#include "Exploration_algorithm_basins_hopping.hpp"
+#include "Exploration_parameters.hpp"
+#include "Distance_functions.hpp"
 #include "Sample_quencher.hpp"
 
 //Workflow
@@ -57,7 +57,7 @@ public:
 };
 
 //Base parameters used for exploring
-typedef T_Landscape_explorer_parameters_default<FT, Distance>             Landscape_explorer_parameters_base;
+typedef T_Exploration_parameters_default<FT, Distance>             Exploration_parameters_base;
 
 //Base selector for algorithm basins hopping
 typedef T_Sample_selector_for_BH<EL_sample_type, Sample_random_generator> Sample_selector;
@@ -65,15 +65,15 @@ typedef T_Sample_selector_for_BH<EL_sample_type, Sample_random_generator> Sample
 typedef T_Sample_extender_for_BH<EL_sample_type, Quencher>                Sample_extender;
 
 //Base data structure for algorithm basins hopping
-typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
+typedef T_Exploration_algorithm_basins_hopping<EL_sample_type,
  					    Sample_selector,
-					    Sample_extender>              Landscape_explorer;
+					    Sample_extender>              Exploration_algorithm;
 
-typedef T_Landscape_explorer_parameters_with_reinit
-<Landscape_explorer_parameters_base>                                      Landscape_explorer_parameters;  
+typedef T_Exploration_parameters_with_reinit
+<Exploration_parameters_base>                                      Exploration_parameters;  
 
-typedef T_Landscape_explorer_traits<Landscape_explorer,
-				    Landscape_explorer_parameters,
+typedef T_Landscape_explorer_traits<Exploration_algorithm,
+				    Exploration_parameters,
 				    Distance,
 				    Quencher>                             Traits;
 typedef T_Landscape_explorer_workflow<Traits>                             Workflow;

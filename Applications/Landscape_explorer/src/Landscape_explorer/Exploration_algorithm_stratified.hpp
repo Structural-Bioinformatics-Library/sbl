@@ -1,5 +1,5 @@
-#ifndef _LANDSCAPE_EXPLORER_STRATIFIED_HPP_
-#define _LANDSCAPE_EXPLORER_STRATIFIED_HPP_
+#ifndef _EXPLORATION_ALGORITHM_STRATIFIED_HPP_
+#define _EXPLORATION_ALGORITHM_STRATIFIED_HPP_
 
 #ifndef _BOOST_PROGRAM_OPTIONS_HPP_
 #define _BOOST_PROGRAM_OPTIONS_HPP_
@@ -15,20 +15,20 @@
 //Two solutions: either creating parameters for each layer here, either creating a special parameters class with vectors of parameters.
 //The number of layers can be set after the parameters, e.g at the first insertion
 
-template <class LandscapeExplorerBase, class Quencher>
-class T_Landscape_explorer_stratified
+template <class ExplorationAlgorithmBase, class Quencher>
+class T_Exploration_algorithm_stratified
 {
 public:
 
-  typedef T_Landscape_explorer_stratified<LandscapeExplorerBase, Quencher> Self;
+  typedef T_Exploration_algorithm_stratified<ExplorationAlgorithmBase, Quencher> Self;
 
-  typedef typename LandscapeExplorerBase::EL_sample_type         EL_sample_type;
+  typedef typename ExplorationAlgorithmBase::EL_sample_type         EL_sample_type;
 
-  typedef typename LandscapeExplorerBase::EL_sample_rep          EL_sample_rep;
+  typedef typename ExplorationAlgorithmBase::EL_sample_rep          EL_sample_rep;
 
-  typedef typename LandscapeExplorerBase::FT                     FT;
+  typedef typename ExplorationAlgorithmBase::FT                     FT;
 
-  typedef std::vector<LandscapeExplorerBase*>                    Landscape_explorers_stratified;
+  typedef std::vector<ExplorationAlgorithmBase*>                    Landscape_explorers_stratified;
 
   class Sample_selector
   {
@@ -46,12 +46,12 @@ private:
   
 public:
   
-  inline T_Landscape_explorer_stratified(void)
+  inline T_Exploration_algorithm_stratified(void)
     : m_current_layer(0)
   {
   }
   
-  inline ~T_Landscape_explorer_stratified(void)
+  inline ~T_Exploration_algorithm_stratified(void)
   {
     for(unsigned i = 0; i < this->m_explorers.size(); i++)
       delete this->m_explorers[i];
@@ -60,20 +60,20 @@ public:
   
 private:
 
-  template <class Parameters>
-  inline unsigned get_layer_of(Parameters& parameters, EL_sample_type* s)const
+  template <class ExplorationParameters>
+  inline unsigned get_layer_of(ExplorationParameters& parameters, EL_sample_type* s)const
   {
     //get the layer for which the height of s is in the range
     return parameters.get_layer_for_height(s->get_height());
   }
 
-  template <class Parameters>
-  inline void change_layer(Parameters& parameters)
+  template <class ExplorationParameters>
+  inline void change_layer(ExplorationParameters& parameters)
   {
     this->m_current_layer = parameters.get_current_layer();
   }
   
-  inline LandscapeExplorerBase& get_explorer(void)
+  inline ExplorationAlgorithmBase& get_explorer(void)
   {
     return *this->m_explorers[this->m_current_layer];
   }
@@ -116,11 +116,11 @@ public:
 	cc = this->m_explorers[i].get_number_of_connected_components();
     return cc;
   }
-  template <class Parameters>
-  inline void insert(Parameters& parameters, EL_sample_type* s)
+  template <class ExplorationParameters>
+  inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
     while(parameters.get_number_of_layers() > this->m_explorers.size())
-      this->m_explorers.push_back(new LandscapeExplorerBase());
+      this->m_explorers.push_back(new ExplorationAlgorithmBase());
     
     unsigned layer = this->get_layer_of(parameters, s);
     this->m_explorers[layer].insert(parameters, s);

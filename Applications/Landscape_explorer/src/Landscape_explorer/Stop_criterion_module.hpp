@@ -123,13 +123,13 @@ namespace SBL
       
       typedef SBL::Modules::Module_base                                Base;
       
-      typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
+      typedef typename ModuleTraits::Exploration_algorithm  Exploration_algorithm;
       
-      typedef typename ModuleTraits::Landscape_explorer_parameters     Landscape_explorer_parameters;
+      typedef typename ModuleTraits::Exploration_parameters     Exploration_parameters;
       
       typedef typename ModuleTraits::Quencher                          Quencher;
 
-      typedef typename Sampled_landscape_data_structure::EL_sample_rep EL_sample_rep;
+      typedef typename Exploration_algorithm::EL_sample_rep EL_sample_rep;
       
       typedef typename ModuleTraits::FT                                FT;
 
@@ -160,9 +160,9 @@ namespace SBL
 
       //Input
       
-      Sampled_landscape_data_structure* m_landscape;
+      Exploration_algorithm* m_explorer;
 
-      Landscape_explorer_parameters*    m_parameters;
+      Exploration_parameters*    m_parameters;
 
       //Output
 
@@ -193,9 +193,9 @@ namespace SBL
 
       inline void set_report_at_end(bool b);
       
-      inline Sampled_landscape_data_structure*& get_sampled_landscape(void);
+      inline Exploration_algorithm*& get_exploration_algorithm(void);
 
-      inline Landscape_explorer_parameters*& get_landscape_explorer_parameters(void);
+      inline Exploration_parameters*& get_exploration_parameters(void);
 
       inline bool has_to_stop(void)const;
 
@@ -280,7 +280,7 @@ namespace SBL
 	: Base(),
 	  m_check_points(),
 	  m_nb_visited_check_points(0),
-	  m_landscape(NULL),
+	  m_explorer(NULL),
 	  m_parameters(NULL),
 	  m_has_to_stop(false),
 	  m_is_first_print(true),
@@ -294,7 +294,7 @@ namespace SBL
       : Base(other),
 	m_check_points(),
 	m_nb_visited_check_points(0),
-	m_landscape(other.m_landscape),
+	m_explorer(other.m_explorer),
 	m_parameters(other.m_parameters),
 	m_has_to_stop(false),
 	m_is_first_print(true),
@@ -312,16 +312,16 @@ namespace SBL
     }                           
 
     template <class ModuleTraits>
-    typename T_Stop_criterion_module<ModuleTraits>::Sampled_landscape_data_structure*&
+    typename T_Stop_criterion_module<ModuleTraits>::Exploration_algorithm*&
     T_Stop_criterion_module<ModuleTraits>::
-    get_sampled_landscape(void)
+    get_exploration_algorithm(void)
     {
-      return this->m_landscape;
+      return this->m_explorer;
     }
     template <class ModuleTraits>
-    typename T_Stop_criterion_module<ModuleTraits>::Landscape_explorer_parameters*&
+    typename T_Stop_criterion_module<ModuleTraits>::Exploration_parameters*&
     T_Stop_criterion_module<ModuleTraits>::
-    get_landscape_explorer_parameters(void)
+    get_exploration_parameters(void)
     {
       return this->m_parameters;
     }
@@ -352,10 +352,10 @@ namespace SBL
 	  std::ostringstream oss;
 	  switch(Self::s_stop_mode)
 	    {
-	    case STOP_CRITERION_NUMBER_OF_SAMPLES : oss << (Self::s_nb_samples - this->m_landscape->get_number_of_samples()) << " remaining samples"; break;
+	    case STOP_CRITERION_NUMBER_OF_SAMPLES : oss << (Self::s_nb_samples - this->m_explorer->get_number_of_samples()) << " remaining samples"; break;
 	    case STOP_CRITERION_CHECK_POINTS : oss << (this->m_check_points.size()) << " remaining check points"; break;
 	    case STOP_CRITERION_CHECK_POINTS_QUENCHED :  oss << (this->m_check_points.size()) << " remaining check points"; break;  
-	    case STOP_CRITERION_CONNECTED : oss << (this->m_landscape->get_number_of_connected_components()) << " connected components"; break;
+	    case STOP_CRITERION_CONNECTED : oss << (this->m_explorer->get_number_of_connected_components()) << " connected components"; break;
 	    default: assert(false);
 	    }
 	  if(out == std::cout)
@@ -365,20 +365,20 @@ namespace SBL
 		  out << "#samples | last energy | temperature | displace delta | stop criterion :" << std::endl;
 		  this->m_is_first_print = false;
 		}
-	      out << "\33[2K\r#" << this->m_landscape->get_number_of_samples();
-	      out << " | E: " << this->m_landscape->get_sample(this->m_landscape->get_last_sample())->get_height();
-	      out << " | T: " << this->m_parameters->get_temperature(this->m_landscape)
-		  << " | D: " << this->m_parameters->get_displace_delta(this->m_landscape)
+	      out << "\33[2K\r#" << this->m_explorer->get_number_of_samples();
+	      out << " | E: " << this->m_explorer->get_sample(this->m_explorer->get_last_sample())->get_height();
+	      out << " | T: " << this->m_parameters->get_temperature(this->m_explorer)
+		  << " | D: " << this->m_parameters->get_displace_delta(this->m_explorer)
 		  << " | " << oss.str()
 		  << std::flush;
 	    }
 	  else
 	    {
-	      out << "#samples: " << this->m_landscape->get_number_of_samples();
-	      if(this->m_landscape->get_number_of_samples() > 0)
-		out << ", last energy: " << this->m_landscape->get_sample(this->m_landscape->get_last_sample())->get_height();
-	      out << ", temperature: " << this->m_parameters->get_temperature(this->m_landscape)
-		  << ", displace delta: " << this->m_parameters->get_displace_delta(this->m_landscape)
+	      out << "#samples: " << this->m_explorer->get_number_of_samples();
+	      if(this->m_explorer->get_number_of_samples() > 0)
+		out << ", last energy: " << this->m_explorer->get_sample(this->m_explorer->get_last_sample())->get_height();
+	      out << ", temperature: " << this->m_parameters->get_temperature(this->m_explorer)
+		  << ", displace delta: " << this->m_parameters->get_displace_delta(this->m_explorer)
 		  << ", " << oss.str()
 		  << std::endl;
 	    }
@@ -393,8 +393,8 @@ namespace SBL
     {
       switch(Self::s_stop_mode)
 	{
-	case SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES : out << "Number of recorded samples: " << this->m_landscape->get_number_of_samples() << " / " << Self::s_nb_samples << std::endl; break;
-	case SBL::Modules::STOP_CRITERION_CONNECTED         : out << "Number of connected components: " << this->m_landscape->get_number_of_connected_components() << std::endl; break;
+	case SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES : out << "Number of recorded samples: " << this->m_explorer->get_number_of_samples() << " / " << Self::s_nb_samples << std::endl; break;
+	case SBL::Modules::STOP_CRITERION_CONNECTED         : out << "Number of connected components: " << this->m_explorer->get_number_of_connected_components() << std::endl; break;
 	default                                             : out << "Number of remaining check points: " << this->m_check_points.size() << std::endl; break;
 	}
       
@@ -498,7 +498,7 @@ namespace SBL
       if(this->m_report_at_end)
 	{
 	  std::list<EL_sample_type*> minima;
-	  this->m_landscape->get_minima(std::back_inserter(minima));
+	  this->m_explorer->get_minima(std::back_inserter(minima));
 	  if(!minima.empty())
 	    {                                        
 	      std::ofstream out_minima((prefix + "_minima.txt").c_str());
@@ -507,7 +507,7 @@ namespace SBL
 	    }
 
 	  std::list<EL_sample_type*> samples;
-	  this->m_landscape->get_samples(std::back_inserter(samples));
+	  this->m_explorer->get_samples(std::back_inserter(samples));
 	  if(!samples.empty())                                  
 	    {
 	      std::ofstream out_samples((prefix + "_samples.txt").c_str());
@@ -524,27 +524,27 @@ namespace SBL
 	}
       else
 	{
-	  if(this->m_last_nb_samples != this->m_landscape->get_number_of_samples())
+	  if(this->m_last_nb_samples != this->m_explorer->get_number_of_samples())
 	    {
-	      this->m_last_nb_samples = this->m_landscape->get_number_of_samples();
-	      if(this->m_landscape->get_number_of_samples() == 1)
+	      this->m_last_nb_samples = this->m_explorer->get_number_of_samples();
+	      if(this->m_explorer->get_number_of_samples() == 1)
 		{
 		  std::ofstream out_minima((prefix + "_minima.txt").c_str());
-		  if(this->m_landscape->get_last_minimum() != NULL)
-		    out_minima << *this->m_landscape->get_last_minimum() << std::endl;
+		  if(this->m_explorer->get_last_minimum() != NULL)
+		    out_minima << *this->m_explorer->get_last_minimum() << std::endl;
 		  out_minima.close();       
 		  std::ofstream out_samples((prefix + "_samples.txt").c_str());
-		  out_samples << *this->m_landscape->get_sample(this->m_landscape->get_last_sample()) << std::endl;
+		  out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
 		  out_samples.close();              
 		}
-	      else if(this->m_landscape->get_number_of_samples() > 1)
+	      else if(this->m_explorer->get_number_of_samples() > 1)
 		{
 		  std::ofstream out_minima((prefix + "_minima.txt").c_str(), std::ios_base::app);
-		  if(this->m_landscape->get_last_minimum() != NULL)
-		    out_minima << *this->m_landscape->get_last_minimum() << std::endl;
+		  if(this->m_explorer->get_last_minimum() != NULL)
+		    out_minima << *this->m_explorer->get_last_minimum() << std::endl;
 		  out_minima.close();       
 		  std::ofstream out_samples((prefix + "_samples.txt").c_str(), std::ios_base::app);
-		  out_samples << *this->m_landscape->get_sample(this->m_landscape->get_last_sample()) << std::endl;
+		  out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
 		  out_samples.close();                                           
 		}
 	    }
@@ -578,7 +578,7 @@ namespace SBL
     T_Stop_criterion_module<ModuleTraits>::
     is_stoping_by_nb_samples(void)
     {
-      return this->m_landscape->get_number_of_samples() >= Self::s_nb_samples;
+      return this->m_explorer->get_number_of_samples() >= Self::s_nb_samples;
     }
 
     template <class ModuleTraits>
@@ -588,7 +588,7 @@ namespace SBL
     {
       if(this->m_check_points.empty())
 	this->load_check_points();
-      EL_sample_type* s = this->m_landscape->get_sample(this->m_landscape->get_last_sample());
+      EL_sample_type* s = this->m_explorer->get_sample(this->m_explorer->get_last_sample());
       if(this->m_check_points.find(s) != this->m_check_points.end())
 	this->m_check_points.erase(s);
       return this->m_check_points.empty();
@@ -601,7 +601,7 @@ namespace SBL
     {
       if(this->m_check_points.empty())
 	this->load_check_points();
-      std::pair<bool, EL_sample_type*> s(this->m_quencher(this->m_landscape->get_sample(this->m_landscape->get_last_sample())));
+      std::pair<bool, EL_sample_type*> s(this->m_quencher(this->m_explorer->get_sample(this->m_explorer->get_last_sample())));
       if(s.first && this->m_check_points.find(s.second) != this->m_check_points.end())
 	this->m_check_points.erase(s.second);
       delete s.second;
@@ -614,7 +614,7 @@ namespace SBL
     is_stoping_by_connected(void)
     {
       //only use when multi-init, otherwise it is always connected
-      return this->m_landscape->get_number_of_connected_components() == 1;
+      return this->m_explorer->get_number_of_connected_components() == 1;
     }
 
     template <class ModuleTraits>

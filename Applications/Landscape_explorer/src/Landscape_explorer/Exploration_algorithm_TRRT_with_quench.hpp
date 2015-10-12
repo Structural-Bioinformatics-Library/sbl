@@ -1,18 +1,18 @@
-#ifndef _LANDSCAPE_EXPLORER_TRRT_WITH_QUENCH_HPP_
-#define _LANDSCAPE_EXPLORER_TRRT_WITH_QUENCH_HPP_
+#ifndef _EXPLORATION_ALGORITHM_TRRT_WITH_QUENCH_HPP_
+#define _EXPLORATION_ALGORITHM_TRRT_WITH_QUENCH_HPP_
 
-#ifndef _LANDSCAPE_EXPLORER_TRRT_HPP_
-#include "Landscape_explorer_TRRT.hpp"
+#ifndef _EXPLORATION_ALGORITHM_TRRT_HPP_
+#include "Exploration_algorithm_TRRT.hpp"
 #endif
 
 template <class ELSampleType, class SampleSelector, class SampleExtender, class IsLowerSample, class Quencher>
-class T_Landscape_explorer_TRRT_with_quench : public T_Landscape_explorer_TRRT<ELSampleType, SampleSelector, SampleExtender>
+class T_Exploration_algorithm_TRRT_with_quench : public T_Exploration_algorithm_TRRT<ELSampleType, SampleSelector, SampleExtender>
 {
 public:
 
-  typedef T_Landscape_explorer_TRRT_with_quench<ELSampleType, SampleSelector, SampleExtender, IsLowerSample, Quencher> Self;
+  typedef T_Exploration_algorithm_TRRT_with_quench<ELSampleType, SampleSelector, SampleExtender, IsLowerSample, Quencher> Self;
 
-  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleSelector, SampleExtender>                      Base;
+  typedef T_Exploration_algorithm_TRRT<ELSampleType, SampleSelector, SampleExtender>                      Base;
 
   typedef std::set<typename Base::EL_sample_type*, IsLowerSample>                                      EL_sample_type_set;
 
@@ -26,7 +26,7 @@ private:
 
 public:
   
-  inline T_Landscape_explorer_TRRT_with_quench(void)
+  inline T_Exploration_algorithm_TRRT_with_quench(void)
     : Base(),
       m_last_minimum(NULL)
   {
@@ -48,8 +48,8 @@ private:
 
 public:
 
-  template <class Parameters>
-  inline void insert(Parameters& parameters, typename Base::EL_sample_type* s)
+  template <class ExplorationParameters>
+  inline void insert(ExplorationParameters& parameters, typename Base::EL_sample_type* s)
   {
     Base::insert(parameters, s);
     
