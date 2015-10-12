@@ -253,8 +253,8 @@ namespace SBL
     report(const std::string& prefix)
     {
       typename Boundary::Halfedge_iterator start = this->m_boundary->halfedges_begin(),
-	                                   end   = this->m_boundary->halfedges_end(),
-	                                   it;
+	end   = this->m_boundary->halfedges_end(),
+	it;
       typedef  CGAL::Exact_spherical_kernel_3                                SK;
       // Inexact computations fail because it triggers assertion for exact computations
       // typedef CGAL::Simple_cartesian<double>                          K;
@@ -264,10 +264,9 @@ namespace SBL
       // Necessary to compute the circular arc length with the right orientation (not provided by CGAL)
       typedef SBL::GT::T_Spherical_kernel_extension_3<SK> Spherical_kernel_extension_3;
       typedef typename Spherical_kernel_extension_3::T_Construct_circular_arc_squared_length_3<> Construct_circular_arc_squared_length_3;
-      Construct_circular_arc_squared_length_3 construct_squared_length;
-
       typedef typename ModuleTraits::Particle_traits::Molecular_system::Atom Atom;
 
+      Construct_circular_arc_squared_length_3 construct_squared_length;
       // number / length of edges  between a pair of labels
       std::map<std::pair<std::string, std::string>, double> frontiers_between_labels_lengths;
       std::map<std::string, double> frontier_length_by_residue;
@@ -277,7 +276,7 @@ namespace SBL
 	{ 
 	  // get opposite halfedge (and therefore the opposite particle)
 	  typename Boundary::Halfedge_iterator opposite = it->opposite();
-	  if ((*this->m_is_in_patch)(it->face()))
+	  if ((*this->m_is_in_patch)(it->face()) && (*this->m_is_in_patch)(opposite->face()))
 	    {
 	      std::string label1 = ModuleTraits::Partner_labels_traits::to_string(it->face()->get_dual_simplex()->get_particle().get_partner_label());
 	      std::string label2 = ModuleTraits::Partner_labels_traits::to_string(opposite->face()->get_dual_simplex()->get_particle().get_partner_label());
@@ -294,17 +293,16 @@ namespace SBL
 		  double frontier_length = CGAL::sqrt(construct_squared_length(circular_arc));
 		  
 		  frontiers_between_labels_lengths[std::make_pair(label1, label2)] += frontier_length;
-
-		  // no need to take car of the the opposite atom
+		  // no need to take care of the the opposite atom
 		  // since it will be visited along with the opposite
 		  // halfedge
-		  const Atom &atom = it->face()->get_dual_simplex()->get_particle();
+		  const Atom &atom = it->face()->get_dual_simplex()->get_particle();		  
 		  std::stringstream ss;
 		  ss << atom.chain_identifier() << "_"
 		     << atom.residue_sequence_number() << "_"
 		     << atom.insertion_code();
 		  // const Atom &atom2 = opposite->face()->get_dual_simplex()->get_particle();
-		    frontier_length_by_residue[ss.str()] += frontier_length;
+		  frontier_length_by_residue[ss.str()] += frontier_length;
 		  // frontier_length_by_residue[std::make_pair(atom2.residue_sequence_number(), atom2.insertion_code())] += frontier_length;
 		}
 	    }

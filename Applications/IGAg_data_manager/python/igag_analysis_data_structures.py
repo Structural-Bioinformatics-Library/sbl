@@ -581,9 +581,15 @@ class Igag_data_collector:
             
    
         ### backbone vs sidechain statistics:
+        ## NB - modif: does not count the number of atoms, but for a
+        ## given residue, adds one if at least an atom from the
+        ## sidechain or backbone was found. This is done to avoid the
+        ## bias stemming from the fact that in a residue there are
+        ## often more side-chain atoms than backbone atoms.
         if (cplx_name == "AgIG"): # only for the whole complex
             particles = intervor_interf_DB.get_all_elements_from_database(
                 "%s_interface_output/%s_interface_details/connected_component/particles/particle" % (name, name))
+            """
             backbone_atom_count = 0
             sidechain_atom_count = 0
             for part in particles[0]:
@@ -595,6 +601,23 @@ class Igag_data_collector:
             total_atom_count = backbone_atom_count + sidechain_atom_count
             sidechain_prop =  utils.safediv(sidechain_atom_count, total_atom_count)
             entry.global_data["sidechain_proportion"] = sidechain_prop
+            """
+            ###
+            residues_with_backbone_at_interface = set()
+            residues_with_sidechain_at_interface = set()
+            for part in particles[0]:
+                if part.find("label_str").text != "Ag":
+                    residue = part.find("chain_identifier").text + \
+                              part.find("residue_sequence_number").text + \
+                              part.find("insertion_code").text
+                    if part.find("atom_name").text in ("CA", "N", "C", "O"):
+                        residues_with_backbone_at_interface.add(residue)
+                    else:
+                        residues_with_sidechain_at_interface.add(residue)
+            total = len(residues_with_backbone_at_interface) + len(residues_with_sidechain_at_interface)
+            sidechain_prop = utils.safediv(len(residues_with_sidechain_at_interface), total)
+            entry.global_data["sidechain_proportion"] = sidechain_prop
+
         return True
 
     def fetch_XML_interface_BSA(self, fpath, entry, check_area_values):
