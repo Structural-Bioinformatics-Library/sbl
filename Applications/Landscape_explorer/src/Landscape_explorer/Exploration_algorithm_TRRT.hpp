@@ -1,5 +1,5 @@
-#ifndef _LANDSCAPE_EXPLORER_TRRT_HPP_
-#define _LANDSCAPE_EXPLORER_TRRT_HPP_
+#ifndef _EXPLORATION_ALGORITHM_TRRT_HPP_
+#define _EXPLORATION_ALGORITHM_TRRT_HPP_
 
 #ifndef _BOOST_PROGRAM_OPTIONS_HPP_
 #define _BOOST_PROGRAM_OPTIONS_HPP_
@@ -28,7 +28,7 @@
 
 //List of classes
 template <class ELSampleType, class SampleSelector, class SampleExtender>
-class T_Landscape_explorer_TRRT;
+class T_Exploration_algorithm_TRRT;
 template <class ELSampleType, class SampleRandomGenerator, class SearchEngine>
 class T_Sample_selector_for_TRRT;
 template <class ELSampleType>
@@ -36,11 +36,11 @@ class T_Sample_extender_for_TRRT;
 
 
 template <class ELSampleType, class SampleSelector, class SampleExtender>
-class T_Landscape_explorer_TRRT
+class T_Exploration_algorithm_TRRT
 {
 public:
 
-  typedef T_Landscape_explorer_TRRT<ELSampleType, SampleSelector, SampleExtender> Self;
+  typedef T_Exploration_algorithm_TRRT<ELSampleType, SampleSelector, SampleExtender> Self;
 
   typedef SampleSelector                                    Sample_selector;
 
@@ -79,12 +79,12 @@ private:
   
 public:
   
-  inline T_Landscape_explorer_TRRT(void)
+  inline T_Exploration_algorithm_TRRT(void)
     : m_has_selection(false)
   {
   }
   
-  inline ~T_Landscape_explorer_TRRT(void)
+  inline ~T_Exploration_algorithm_TRRT(void)
   {
   }
 
@@ -136,8 +136,8 @@ public:
     return this->m_ufe.get_number_of_independent_sets();
   }
   
-  template <class Parameters>
-  inline void insert(Parameters& parameters, EL_sample_type* s)
+  template <class ExplorationParameters>
+  inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
     if(this->m_has_selection && parameters.are_identical(s, this->get_sample(this->m_selection)))
       return;
@@ -209,8 +209,8 @@ private:
       delete this->m_last_generated_sample;
   }
   
-  template <class LandscapeExplorer>
-  void update(LandscapeExplorer& explorer, typename LandscapeExplorer::EL_sample_rep s)
+  template <class ExplorationAlgorithm>
+  void update(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
     this->m_search_engine.insert(explorer.get_sample(s));
   }
@@ -249,18 +249,18 @@ private:
     return oss.str();
   }
   
-  template <class LandscapeExplorer, class ExplorerParameters>
-  typename LandscapeExplorer::EL_sample_rep operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters)
+  template <class ExplorationAlgorithm, class ExplorationParameters>
+  typename ExplorationAlgorithm::EL_sample_rep operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters)
   {
-    if(landscape.get_number_of_samples() == 0)
+    if(explorer.get_number_of_samples() == 0)
       {
 	if(Self::s_init_filename.compare("") != 0)
-	  this->load_init_point(landscape, parameters);
+	  this->load_init_point(explorer, parameters);
 	else
 	  {
 	    EL_sample_type* g = new EL_sample_type(this->m_generator());
 	    g->set_height();
-	    landscape.insert(parameters, g);
+	    explorer.insert(parameters, g);
 	  }
       }
 
@@ -268,8 +268,8 @@ private:
 	delete this->m_last_generated_sample;
       this->m_last_generated_sample = new EL_sample_type(this->m_generator());
       this->m_last_generated_sample->set_height();
-      typename LandscapeExplorer::EL_sample_rep s = parameters.get_sample_rep(this->find_nearest_sample(this->get_last_generated_sample()));
-      landscape.set_selection(s);
+      typename ExplorationAlgorithm::EL_sample_rep s = parameters.get_sample_rep(this->find_nearest_sample(this->get_last_generated_sample()));
+      explorer.set_selection(s);
       return s;
     }
 
@@ -286,8 +286,8 @@ private:
 
 private:
   
-  template <class LandscapeExplorer, class ExplorerParameters>
-  void load_init_point(LandscapeExplorer& landscape, ExplorerParameters& parameters)const
+  template <class ExplorationAlgorithm, class ExplorationParameters>
+  void load_init_point(ExplorationAlgorithm& explorer, ExplorationParameters& parameters)const
   {
     std::ifstream in(Self::s_init_filename.c_str());
     while(!in.eof())
@@ -299,7 +299,7 @@ private:
 	else
 	  {
 	    s->set_height();
-	    landscape.insert(parameters, s);
+	    explorer.insert(parameters, s);
 	  }
       }
     in.close();
@@ -332,10 +332,10 @@ public:
     return "";
   }
   
-  template <class LandscapeExplorer, class ExplorerParameters, class Moveset>
-  typename LandscapeExplorer::EL_sample_type* operator()(LandscapeExplorer& landscape, ExplorerParameters& parameters, Moveset& moveset)
+  template <class ExplorationAlgorithm, class ExplorationParameters, class Moveset>
+  typename ExplorationAlgorithm::EL_sample_type* operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters, Moveset& moveset)
   {
-    return moveset(landscape, parameters, landscape.get_selection());
+    return moveset(explorer, parameters, explorer.get_selection());
   }
  
 };//end class T_Sample_extender_for_TRRT

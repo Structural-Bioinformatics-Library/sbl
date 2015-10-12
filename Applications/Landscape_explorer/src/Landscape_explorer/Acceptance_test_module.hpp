@@ -117,15 +117,15 @@ namespace SBL
       
       typedef SBL::Modules::Module_base                                Base;
 
-      typedef typename ModuleTraits::Landscape_explorer_parameters     Landscape_explorer_parameters;
+      typedef typename ModuleTraits::Exploration_parameters            Exploration_parameters;
       
-      typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
+      typedef typename ModuleTraits::Exploration_algorithm             Exploration_algorithm;
 
       typedef typename ModuleTraits::FT                                FT;
 
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
 
-      typedef typename Sampled_landscape_data_structure::EL_sample_rep EL_sample_rep;
+      typedef typename Exploration_algorithm::EL_sample_rep            EL_sample_rep;
       
       typedef boost::mt19937                                           RNG_type;
 
@@ -147,21 +147,21 @@ namespace SBL
       //Number of consecutive tests before tuning the temperature.
       static unsigned             s_nb_consecutive_tests;
 
-      static FT                    s_target_proba_min;
+      static FT                   s_target_proba_min;
       
       //Input
 
-      Landscape_explorer_parameters*    m_parameters;
+      Exploration_parameters*     m_parameters;
       
-      Sampled_landscape_data_structure* m_landscape;
+      Exploration_algorithm*      m_explorer;
       
-      EL_sample_rep                     m_selected_sample;
+      EL_sample_rep               m_selected_sample;
       
-      EL_sample_type*                   m_extended_sample;
+      EL_sample_type*             m_extended_sample;
 
       //Output
 
-      bool                              m_is_accepted;
+      bool                        m_is_accepted;
 
       //Internal
 
@@ -172,7 +172,9 @@ namespace SBL
       boost::uniform_real<>       m_distribution;
 
       //Dice to roll random numbers
-      boost::variate_generator<RNG_type, boost::uniform_real<> > m_dice;
+      boost::variate_generator
+      <RNG_type,
+       boost::uniform_real<> >    m_dice;
 
       //Number of consecutive rejects
       unsigned                    m_nb_consecutive_rejects;
@@ -200,9 +202,9 @@ namespace SBL
 
     public:
 
-      inline Landscape_explorer_parameters*& get_landscape_explorer_parameters(void);
+      inline Exploration_parameters*& get_exploration_parameters(void);
 
-      inline Sampled_landscape_data_structure*& get_sampled_landscape(void);
+      inline Exploration_algorithm*& get_exploration_algorithm(void);
 
       inline EL_sample_rep& get_selected_sample(void);
 
@@ -300,7 +302,7 @@ namespace SBL
     T_Acceptance_test_module<ModuleTraits>::T_Acceptance_test_module(void)
 	: Base(),
 	  m_parameters(NULL),
-	  m_landscape(NULL),
+	  m_explorer(NULL),
 	  m_selected_sample(),
 	  m_extended_sample(NULL),
 	  m_rng(std::time(NULL)),
@@ -319,7 +321,7 @@ namespace SBL
     T_Acceptance_test_module<ModuleTraits>::T_Acceptance_test_module(const Self& other)
       : Base(other),
 	m_parameters(other.m_parameters),
-	m_landscape(other.m_landscape),
+	m_explorer(other.m_explorer),
 	m_selected_sample(other.m_selected_sample),
 	m_extended_sample(other.m_extended_sample),
 	m_rng(std::time(NULL)),
@@ -333,19 +335,19 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    typename T_Acceptance_test_module<ModuleTraits>::Landscape_explorer_parameters*&
+    typename T_Acceptance_test_module<ModuleTraits>::Exploration_parameters*&
     T_Acceptance_test_module<ModuleTraits>::
-    get_landscape_explorer_parameters(void)
+    get_exploration_parameters(void)
     {
       return this->m_parameters;
     }
     
     template <class ModuleTraits>
-    typename T_Acceptance_test_module<ModuleTraits>::Sampled_landscape_data_structure*&
+    typename T_Acceptance_test_module<ModuleTraits>::Exploration_algorithm*&
     T_Acceptance_test_module<ModuleTraits>::
-    get_sampled_landscape(void)
+    get_exploration_algorithm(void)
     {
-      return this->m_landscape;
+      return this->m_explorer;
     }
 
     template <class ModuleTraits>
@@ -371,23 +373,23 @@ namespace SBL
     run(unsigned verbose, std::ostream& out)
     {
       assert(this->m_extended_sample->has_height());
-      assert(this->m_landscape->get_sample(this->m_selected_sample)->has_height());
+      assert(this->m_explorer->get_sample(this->m_selected_sample)->has_height());
 
-      this->update_energy_bounds(this->m_landscape->get_sample(this->m_selected_sample)->get_height());
+      this->update_energy_bounds(this->m_explorer->get_sample(this->m_selected_sample)->get_height());
 
       //If the energy of the new sample is leq than the energy of the reference sample, we just accept
-      if(this->m_landscape->get_sample(this->m_selected_sample)->get_height() >= this->m_extended_sample->get_height())
+      if(this->m_explorer->get_sample(this->m_selected_sample)->get_height() >= this->m_extended_sample->get_height())
 	this->m_is_accepted = true;
       else
 	{
 	  //Otherwise, we test Metropolis and tune the parameters
-	  this->m_is_accepted = this->accept_Metropolis_criterion(this->m_landscape->get_sample(this->m_selected_sample)->get_height(),
+	  this->m_is_accepted = this->accept_Metropolis_criterion(this->m_explorer->get_sample(this->m_selected_sample)->get_height(),
 								  this->m_extended_sample->get_height());
 	}
       this->m_nb_tests++;
       
       if(this->m_is_accepted)
-	this->m_landscape->insert(*this->m_parameters, this->m_extended_sample);
+	this->m_explorer->insert(*this->m_parameters, this->m_extended_sample);
       else
 	this->m_nb_rejects++;
 
@@ -420,9 +422,9 @@ namespace SBL
     statistics(std::ostream& out)
     {
       if(this->m_is_accepted)
-	out << "Accepted sample at temperature " << this->m_parameters->get_temperature(this->m_landscape) << std::endl;
+	out << "Accepted sample at temperature " << this->m_parameters->get_temperature(this->m_explorer) << std::endl;
       else
-	out << "Rejected sample at temperature " << this->m_parameters->get_temperature(this->m_landscape) << std::endl;
+	out << "Rejected sample at temperature " << this->m_parameters->get_temperature(this->m_explorer) << std::endl;
     }
 
     template <class ModuleTraits>
@@ -514,7 +516,7 @@ namespace SBL
 	return 1;
       
       FT delta = energy_new - energy_ref;
-      FT expo = delta / (Self::s_Boltz_K*this->m_parameters->get_temperature(*this->m_landscape));
+      FT expo = delta / (Self::s_Boltz_K*this->m_parameters->get_temperature(*this->m_explorer));
       FT metro = std::exp(-expo);
       assert(metro >= 0 && metro <= 1);
       return metro;
@@ -560,12 +562,12 @@ namespace SBL
         {
         case METROPOLIS_WITH_TEMPERATURE_TUNING :
           {
-            factor = 1./this->m_parameters->get_lambda_Tmf(*this->m_landscape);
+            factor = 1./this->m_parameters->get_lambda_Tmf(*this->m_explorer);
             break;
           }
         case METROPOLIS_WITH_TEMPERATURE_TUNING_PROBA :
           {
-            factor = 1./this->m_parameters->get_lambda_Tmf(*this->m_landscape);
+            factor = 1./this->m_parameters->get_lambda_Tmf(*this->m_explorer);
             break;
           }
         case METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE:
@@ -577,12 +579,12 @@ namespace SBL
 		if(cost_range <= 0)
 		  cost_range = 1;
 		FT cost_var = (this->m_extended_sample->get_height() -
-			       this->m_landscape->get_sample(this->m_selected_sample)->get_height())/(0.1 * cost_range);
+			       this->m_explorer->get_sample(this->m_selected_sample)->get_height())/(0.1 * cost_range);
 		factor = std::pow(2., cost_var);
 	      }
 	    else
 	      {
-		factor = std::pow(2., this->m_parameters->get_lambda_Tmf(*this->m_landscape));
+		factor = std::pow(2., this->m_parameters->get_lambda_Tmf(*this->m_explorer));
 	      }
             break;
           }
@@ -604,9 +606,9 @@ namespace SBL
 	  FT factor = this->get_multiplicative_factor();
 	  FT p = (FT)(this->m_nb_tests - this->m_nb_rejects)/(FT)this->m_nb_tests;
 	  if(p > Self::s_target_proba_min)
-	    this->m_parameters->set_temperature(*this->m_landscape, this->m_parameters->get_temperature(*this->m_landscape) / factor);
+	    this->m_parameters->set_temperature(*this->m_explorer, this->m_parameters->get_temperature(*this->m_explorer) / factor);
 	  else
-	    this->m_parameters->set_temperature(*this->m_landscape, this->m_parameters->get_temperature(*this->m_landscape) * factor);
+	    this->m_parameters->set_temperature(*this->m_explorer, this->m_parameters->get_temperature(*this->m_explorer) * factor);
 	}
     }
 
@@ -621,8 +623,8 @@ namespace SBL
       if(this->m_is_accepted)
 	{
 	  this->m_nb_consecutive_rejects = 0;
-	  if(this->m_parameters->get_temperature(*this->m_landscape) / factor > 0)
-	    this->m_parameters->set_temperature(*this->m_landscape, this->m_parameters->get_temperature(*this->m_landscape) / factor);
+	  if(this->m_parameters->get_temperature(*this->m_explorer) / factor > 0)
+	    this->m_parameters->set_temperature(*this->m_explorer, this->m_parameters->get_temperature(*this->m_explorer) / factor);
 	}
       //Otherwise we increase the temperature
       else
@@ -630,11 +632,11 @@ namespace SBL
 	  this->m_nb_consecutive_rejects++;
 	  if(this->m_nb_consecutive_rejects % Self::s_nb_consecutive_rejects_max == 0)
 	    {
-	      this->m_parameters->set_temperature(*this->m_landscape, this->m_parameters->get_temperature(*this->m_landscape) * factor);
+	      this->m_parameters->set_temperature(*this->m_explorer, this->m_parameters->get_temperature(*this->m_explorer) * factor);
 	    }
 	}
       
-      this->m_parameters->update_after_acceptance_test(*this->m_landscape, this->m_selected_sample);
+      this->m_parameters->update_after_acceptance_test(*this->m_explorer, this->m_selected_sample);
     }
 
     template <class ModuleTraits>

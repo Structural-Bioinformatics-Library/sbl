@@ -13,7 +13,7 @@ public:
 
   typedef T_Landscape_explorer_workflow<Traits>                                         Self;
   
-  typedef typename Traits::Landscape_explorer_parameters                                Landscape_explorer_parameters;
+  typedef typename Traits::Exploration_parameters                                Exploration_parameters;
 
   typedef SBL::Modules::T_Sample_selector_module<Traits>                                Sample_selector_module;
   
@@ -30,7 +30,7 @@ public:
 
   typedef SBL::Modules::T_Module_condition<Stop_criterion_module, Is_continuing_algorithm> Is_stoping_module;
   
-  typedef typename Traits::Sampled_landscape_data_structure                             Sampled_landscape_data_structure;
+  typedef typename Traits::Exploration_algorithm                             Exploration_algorithm;
 
 private:
 
@@ -43,9 +43,9 @@ private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
   
-  Sampled_landscape_data_structure            m_landscape;
+  Exploration_algorithm            m_explorer;
 
-  Landscape_explorer_parameters*              m_parameters;
+  Exploration_parameters*              m_parameters;
 
   Workflow_vertex                             m_selector;
   
@@ -106,7 +106,7 @@ template <class Traits>
 T_Landscape_explorer_workflow<Traits>::
 T_Landscape_explorer_workflow(const std::string& application_name, const std::string& specific_help)
   : m_workflow(application_name),
-    m_landscape(),
+    m_explorer(),
     m_parameters(NULL)
 {
   this->m_workflow.add_helper(specific_help);
@@ -119,7 +119,7 @@ T_Landscape_explorer_workflow<Traits>::
 set_selector_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {  
   //  if(((Continue_or_start_module&)module_in).get_disjunction_1() != NULL)
-  //((Sample_selector_module&)module_out).update_bounding_box(((Continue_or_start_module&)module_in).get_disjunction_1()->get_module()->get_sampled_landscape()->get_sample(((Continue_or_start_module&)module_in).get_disjunction_1()->get_module()->get_sampled_landscape()->get_last_sample()));
+  //((Sample_selector_module&)module_out).update_bounding_box(((Continue_or_start_module&)module_in).get_disjunction_1()->get_module()->get_exploration_algorithm()->get_sample(((Continue_or_start_module&)module_in).get_disjunction_1()->get_module()->get_exploration_algorithm()->get_last_sample()));
       
 }
 
@@ -175,12 +175,12 @@ void
 T_Landscape_explorer_workflow<Traits>::
 build(void)
 {
-  this->m_parameters = this->m_workflow.template register_loader<Landscape_explorer_parameters>("Parameters Loader");
+  this->m_parameters = this->m_workflow.template register_loader<Exploration_parameters>("Parameters Loader");
   
   this->m_selector = this->m_workflow.template register_module<Sample_selector_module>("Selector");
-  ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).set_selector(this->m_landscape.get_selector());
+  ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).set_selector(this->m_explorer.get_selector());
   this->m_extender = this->m_workflow.template register_module<Sample_extender_module>("Extender");
-  ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).set_extender(this->m_landscape.get_extender());
+  ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).set_extender(this->m_explorer.get_extender());
   this->m_acceptance_test = this->m_workflow.template register_module<Acceptance_test_module>("Acceptance Test");
   this->m_stop_criterion = this->m_workflow.template register_module<Stop_criterion_module>("Stop Criterion");
 
@@ -208,17 +208,17 @@ void
 T_Landscape_explorer_workflow<Traits>::
 initialize(void)
 {  
-  ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).get_landscape_explorer_parameters() = this->m_parameters;
-  ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).get_sampled_landscape() = &this->m_landscape;
+  ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).get_exploration_parameters() = this->m_parameters;
+  ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).get_exploration_algorithm() = &this->m_explorer;
   
-  ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).get_landscape_explorer_parameters() = this->m_parameters;
-  ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).get_sampled_landscape() = &this->m_landscape;
+  ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).get_exploration_parameters() = this->m_parameters;
+  ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).get_exploration_algorithm() = &this->m_explorer;
   
-  ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_landscape_explorer_parameters() = this->m_parameters;
-  ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_sampled_landscape() = &this->m_landscape;
+  ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_exploration_parameters() = this->m_parameters;
+  ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_exploration_algorithm() = &this->m_explorer;
   
-  ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_landscape_explorer_parameters() = this->m_parameters;
-  ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_sampled_landscape() = &this->m_landscape;
+  ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_exploration_parameters() = this->m_parameters;
+  ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_exploration_algorithm() = &this->m_explorer;
   ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).set_report_at_end(this->m_workflow.get_report_at_end());
 }
 

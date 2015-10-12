@@ -4,26 +4,26 @@
 #include <stdlib.h>     /* srand, rand */
 #include <time.h> 
 
-template <class SampleLandscapeDataStructure, class LandscapeExplorerParameters, class DistanceFunction, class QuencherSample>
+template <class ExplorationAlgorithm, class ExplorationParameters, class DistanceFunction, class QuencherSample>
 class T_Landscape_explorer_traits
 {
 public:
 
-  typedef SampleLandscapeDataStructure                           Sampled_landscape_data_structure;
+  typedef ExplorationAlgorithm                             Exploration_algorithm;
 
-  typedef LandscapeExplorerParameters                            Landscape_explorer_parameters;
+  typedef ExplorationParameters                            Exploration_parameters;
   
-  typedef DistanceFunction                                       Distance_function;
+  typedef DistanceFunction                                 Distance_function;
 
-  typedef QuencherSample                                         Quencher;
+  typedef QuencherSample                                   Quencher;
 
-  typedef typename Landscape_explorer_parameters::Is_lower_sample Is_lower_sample;
+  typedef typename Exploration_parameters::Is_lower_sample Is_lower_sample;
 
-  typedef typename SampleLandscapeDataStructure::FT              FT;
+  typedef typename ExplorationAlgorithm::FT                FT;
 
-  typedef typename SampleLandscapeDataStructure::EL_sample_type  EL_sample_type;
+  typedef typename ExplorationAlgorithm::EL_sample_type    EL_sample_type;
 
-  typedef typename SampleLandscapeDataStructure::EL_sample_rep   EL_sample_rep;
+  typedef typename ExplorationAlgorithm::EL_sample_rep     EL_sample_rep;
 };
 
 

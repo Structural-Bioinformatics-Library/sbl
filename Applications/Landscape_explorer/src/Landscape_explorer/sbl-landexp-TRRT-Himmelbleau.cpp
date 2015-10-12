@@ -11,9 +11,9 @@
 //Explorer
 #include <SBL/Models/Sample_as_point_d.hpp>
 #include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
-#include "Landscape_explorer_TRRT_with_quench.hpp"
-#include "Landscape_explorer_parameters.hpp"
-#include "Landscape_explorer_distances.hpp"
+#include "Exploration_algorithm_TRRT_with_quench.hpp"
+#include "Exploration_parameters.hpp"
+#include "Distance_functions.hpp"
 #include "Sample_quencher.hpp"
 
 //Workflow
@@ -62,12 +62,12 @@ public:
 };
 
 //Base parameters used for exploring
-typedef T_Landscape_explorer_parameters_default<FT, Distance>             Landscape_explorer_parameters_base;
+typedef T_Exploration_parameters_default<FT, Distance>             Exploration_parameters_base;
 
 //Base selector for TRRT
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>            ANN_proximity_tree;
 typedef SBL::CADS::T_ANN_meta
-<ANN_proximity_tree, Landscape_explorer_parameters_base::Is_lower_sample> Search_engine;
+<ANN_proximity_tree, Exploration_parameters_base::Is_lower_sample> Search_engine;
 
 typedef T_Sample_selector_for_TRRT<EL_sample_type,
 				   Sample_random_generator,
@@ -76,19 +76,19 @@ typedef T_Sample_selector_for_TRRT<EL_sample_type,
 typedef T_Sample_extender_for_TRRT<EL_sample_type>                        Sample_extender;
 
 //Data structure for algorithm TRRT with quench
-typedef T_Landscape_explorer_TRRT_with_quench
+typedef T_Exploration_algorithm_TRRT_with_quench
 <EL_sample_type, Sample_selector, Sample_extender,
- Landscape_explorer_parameters_base::Is_lower_sample, Quencher>           Landscape_explorer;
+ Exploration_parameters_base::Is_lower_sample, Quencher>           Exploration_algorithm;
 
 //Advanced parameters used for exploring (requirement of a map from
 //sample types to sample reps for finding the nearest neighbor in the
 //explorer data structure)
-typedef T_Landscape_explorer_parameters_with_sample_map
-<Landscape_explorer_parameters_base,
- EL_sample_type, Landscape_explorer::EL_sample_rep>                       Landscape_explorer_parameters;  
+typedef T_Exploration_parameters_with_sample_map
+<Exploration_parameters_base,
+ EL_sample_type, Exploration_algorithm::EL_sample_rep>                       Exploration_parameters;  
 
-typedef T_Landscape_explorer_traits<Landscape_explorer,
-				    Landscape_explorer_parameters,
+typedef T_Landscape_explorer_traits<Exploration_algorithm,
+				    Exploration_parameters,
 				    Distance,
 				    Quencher>                             Traits;
 typedef T_Landscape_explorer_workflow<Traits>                             Workflow;

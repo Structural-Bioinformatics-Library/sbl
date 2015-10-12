@@ -15,10 +15,10 @@
 
 //Explorer
 #include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
-#include "Landscape_explorer_basins_hopping.hpp"
-#include "Landscape_explorer_TRRT.hpp"
-#include "Landscape_explorer_parameters.hpp"
-#include "Landscape_explorer_distances.hpp"
+#include "Exploration_algorithm_basins_hopping_hybridized.hpp"
+#include "Exploration_algorithm_TRRT.hpp"
+#include "Exploration_parameters.hpp"
+#include "Distance_functions.hpp"
 #include "Sample_quencher.hpp"
 
 //Workflow
@@ -31,7 +31,8 @@ typedef T_BLN_conformation<K>                                     Sample_type;
 typedef SBL::Models::T_Elevated_sample_with_implicit_height
 <T_BLN_energy_evaluator<FT>, Sample_type>                         EL_sample_type;
 
-typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;
+//typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;
+typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 
 //Quench a conformation of BLN69
 typedef T_Sample_quencher<EL_sample_type,
@@ -60,12 +61,12 @@ public:
 };
 
 //Base parameters used for exploring
-typedef T_Landscape_explorer_parameters_default<FT, Distance>             Landscape_explorer_parameters_base;
+typedef T_Exploration_parameters_default<FT, Distance>             Exploration_parameters_base;
 
 //Selector hybridizing basins hopping selections with TRRT selections
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>            ANN_proximity_tree;
 typedef SBL::CADS::T_ANN_meta
-<ANN_proximity_tree, Landscape_explorer_parameters_base::Is_lower_sample> Search_engine;
+<ANN_proximity_tree, Exploration_parameters_base::Is_lower_sample> Search_engine;
 
 typedef T_Sample_selector_for_BH<EL_sample_type, Sample_random_generator> Sample_selector_main;
 typedef T_Sample_selector_for_TRRT<EL_sample_type,
@@ -78,22 +79,22 @@ typedef T_Sample_extender_for_BH<EL_sample_type, Quencher>                Sample
 
 
 //Base data structure for algorithm basins hopping
-typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
+typedef T_Exploration_algorithm_basins_hopping<EL_sample_type,
  					    Sample_selector,
-					    Sample_extender>              Landscape_explorer;
+					    Sample_extender>              Exploration_algorithm;
 
 //Advanced parameters used for exploring (requirement of a map from
 //sample types to sample reps for finding the nearest neighbor in the
 //explorer data structure)
-typedef T_Landscape_explorer_parameters_with_sample_map
-<Landscape_explorer_parameters_base,
- EL_sample_type, Landscape_explorer::EL_sample_rep>                       Landscape_explorer_parameters_with_sample_map;  
-typedef T_Landscape_explorer_parameters_with_reinit
-<Landscape_explorer_parameters_with_sample_map>                           Landscape_explorer_parameters;  
+typedef T_Exploration_parameters_with_sample_map
+<Exploration_parameters_base,
+ EL_sample_type, Exploration_algorithm::EL_sample_rep>                       Exploration_parameters_with_sample_map;  
+typedef T_Exploration_parameters_with_reinit
+<Exploration_parameters_with_sample_map>                           Exploration_parameters;  
 
 
-typedef T_Landscape_explorer_traits<Landscape_explorer,
-				    Landscape_explorer_parameters,
+typedef T_Landscape_explorer_traits<Exploration_algorithm,
+				    Exploration_parameters,
 				    Distance,
 				    Quencher>                             Traits;
 typedef T_Landscape_explorer_workflow<Traits>                             Workflow;
