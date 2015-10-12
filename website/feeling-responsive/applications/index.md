@@ -13,33 +13,33 @@ mosaic:
           source: /images/space-filling-models/Space_filling_model_interface_finder_logo.png
           url: http://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html
           caption: Finding interfaces
-	  bin: /applications/sbl-bif-linux-64.tgz
+          bin: sbl-bif-linux-64.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_coarse_graining_logo.png
           url: http://sbl.inria.fr/doc/Space_filling_model_coarse_graining-user-manual.html
           caption: Designing coarse grain models
-	  bin: /applications/sbl-ballcovor-linux-64.tgz
+          bin: sbl-ballcovor-linux-64.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_shelling_diagram_surface_encoding_logo.png
           url: http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_surface_encoding-user-manual.html
           caption: "Shelling diagrams: encoding"
-	  bin: /applications/sbl-vorshell-linux-64.tgz
+          bin: sbl-vorshell-linux-64.tgz
     - row:
       - image:
           source: /images/space-filling-models/Space_filling_model_interface_logo.png
           url: http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html
           caption: Dissecting interfaces
-	  bin: /applications/sbl-intervor-linux-64.tgz
+          bin: sbl-intervor-linux-64.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_surface_volume_logo.png
           url: http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html
           caption: Molecular surfaces, volumes and packing
-	  bin: /applications/sbl-vorlume-linux-64.tgz
+          bin: sbl-vorlume-linux-64.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_shelling_diagram_comparison_logo.png
           url: http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_comparison-user-manual.html
           caption: "Shelling diagrams: comparison"
-	  bin: /applications/sbl-compatch-linux-64.tgz
+          bin: sbl-compatch-linux-64.tgz
   - group:
     - name: "Large Assemblies"
     - row:
