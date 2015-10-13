@@ -350,7 +350,7 @@ namespace SBL
 
       app->RethrowNonIpoptException(true);
 
-      app->Options()->SetNumericValue("tol", 1e-6);
+      app->Options()->SetNumericValue("tol", 1e-3);
       //app->Options()->SetNumericValue("tol", 1e-3);
       app->Options()->SetStringValue("hessian_approximation" , "limited-memory");
       app->Options()->SetStringValue("output_file", "ipopt.out");
