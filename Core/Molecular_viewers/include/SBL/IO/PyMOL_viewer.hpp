@@ -605,7 +605,7 @@ namespace SBL
     finalize_molecule(void)
     {
       this->m_out << "if ('cgolist' in locals() or 'cgolist' in globals()) and cgolist != None:\n";
-      this->m_out << "   cgolist.append(END)\n";
+      //this->m_out << "   cgolist.append(END)\n";
       this->m_out << "   cmd.load_cgo(cgolist, '" << this->m_molecule_name << "',   1)\n";
       this->m_out << "   cgolist = None\n";
       this->m_out << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";

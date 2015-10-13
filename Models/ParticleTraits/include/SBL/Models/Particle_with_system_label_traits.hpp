@@ -182,7 +182,16 @@ namespace SBL
 	{
 	}
 
-	inline Particle_type(const typename ParticleTraitsBase::Atom& particle)
+	inline Particle_type(const Particle_type& particle)
+	  : ParticleTraitsBase::Particle_type(particle),
+	    m_is_partner(particle.m_is_partner),
+	    m_is_mediator(particle.m_is_mediator),
+	    m_is_init(particle.m_is_init)
+	{
+	}
+
+	template <class Particle>
+	inline Particle_type(const Particle& particle)
 	  : ParticleTraitsBase::Particle_type(particle),
 	    m_is_partner(false),
 	    m_is_mediator(false),
