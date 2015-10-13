@@ -19,7 +19,7 @@ logger.propagate = False
 
 #i#
 
-# Class Intervor_bif_handler: handles binary interface search calculation with Intervor_bif.
+# Class Intervor_bif_handler: handles binary interface search calculation with Intervor_binary_interfaces_finder.
 
 #i#
 ##\sbl_add_package_main_class{IGAg_data_manager, Intervor_bif_handler::Intervor_bif_handler, 

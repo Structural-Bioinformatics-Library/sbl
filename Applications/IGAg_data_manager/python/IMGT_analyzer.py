@@ -148,7 +148,7 @@ class IMGT_analyzer(object):
                 self.IGs_selected.append(ig)
                 
             n += int(ok)
-        logger.info("+-+Filtering results: kept %s files out of %s" % (n,len(self.IGs)))
+        logger.info("  Filtering results: kept %s files out of %s" % (n,len(self.IGs)))
         
         for ig in  self.IGs_selected:
             logger.info(str(ig))
@@ -212,29 +212,6 @@ class IMGT_analyzer(object):
                                   h_partner, h_cdr_bounds, h_v_region_bounds,
                                   l_partner, l_cdr_bounds, l_v_region_bounds, 
                                   ag_partner, out_dir)
-        """
-        try:
-            # Add Voronoi cells to the original VMD representation
-            vmd_file = os.path.basename(self.current_file).replace('.pdb', '_' + str(suf) + '.vmd')
-
-            test_xml_instead_of_vmd = glob.glob("%s/*intervor*AgIG*interfaces*xml" % out_dir)
-            return
-            with open(vmd_dir +  '/' + vmd_file, 'a') as vmd:
-                with open(interface_vmd_file, 'r') as intervor_in:
-                    for line in intervor_in:
-                        vmd.write(line)
-                vmd.write("\n# Turn representations on\n")
-                vmd.write("mol on $tripAg\n")
-                vmd.write("mol on $tripIG\n")
-                vmd.write("mol on $tripW\n")
-                vmd.write("mol on $tricAgIGW\n")
-                vmd.write("mol on $trifAgIGW\n")
-                vmd.write("display resetview\n")
-        # no interface found
-        except IOError as e:
-            logger.error(e)
-            print(e, file=sys.stderr)
-        """
 
     ## check that the current IG_Ag_specification does not have the 
     ## same chain labels and ligand name.

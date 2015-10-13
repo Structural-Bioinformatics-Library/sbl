@@ -12,19 +12,11 @@ import math
 from xml.etree.ElementTree import ParseError
 import analysis_utils as utils
 
-from memory_profiler import profile
+# from memory_profiler import profile
 
 
 # constants
 FOUR_THIRD = 4/3
-SAS_RADIUS_EXT = 1.4
-
-"""
-
-TODO: self.hierarchical_labels and self.cdr_labels should be
-class members
-
-"""
 
 class Entry:
     """
@@ -32,6 +24,17 @@ class Entry:
     IGAg_data_manager + sbl-intervor-IGAgW-fine-grained-atomic.
     ATT: assumes only one ligand type per entry. If not an error will occur.
     """
+
+    hierarchical_labels = (
+        "Ag", "IG", "H", "H_CDR", "H_CDR1", "H_CDR2", "H_CDR3",
+        "H_FR", "H_FR1", "H_FR2", "H_FR3", "H_FR4", "H_OTHER",
+        "L", "L_CDR", "L_CDR1", "L_CDR2", "L_CDR3", "L_FR",
+        "L_FR1", "L_FR2", "L_FR3", "L_FR4", "L_OTHER")
+
+    cdr_labels = (
+        "H_CDR1", "H_CDR2", "H_CDR3", "L_CDR1",
+        "L_CDR2", "L_CDR3")
+
     def __init__(self):
         self.pdb_id = ""
 
@@ -43,7 +46,7 @@ class Entry:
             "vl_gene": "",
             "jh_gene": "",
             "jl_gene": "",
-            # contains the isotype + more info
+            # contains the isotype + extra info
             "class": ""
         }
 
@@ -60,42 +63,30 @@ class Entry:
             "resolution": 0
         }
 
-        self.hierarchical_labels = (
-            "Ag", "IG", "H", "H_CDR", "H_CDR1", "H_CDR2", "H_CDR3",
-            "H_FR", "H_FR1", "H_FR2", "H_FR3", "H_FR4", "H_OTHER",
-            "L", "L_CDR", "L_CDR1", "L_CDR2", "L_CDR3", "L_FR",
-            "L_FR1", "L_FR2", "L_FR3", "L_FR4", "L_OTHER"
-        )
-
-        self.cdr_labels = (
-            "H_CDR1", "H_CDR2", "H_CDR3", "L_CDR1",
-            "L_CDR2", "L_CDR3" 
-        )
-
         self.hierarchical_data_bsa = {}
-        for label in self.hierarchical_labels:
+        for label in Entry.hierarchical_labels:
             self.hierarchical_data_bsa[label] = 0
 
         self.hierarchical_data_nb_atoms_at_interface = {}
-        for label in self.hierarchical_labels:
+        for label in Entry.hierarchical_labels:
             self.hierarchical_data_nb_atoms_at_interface[label] = 0
                        
         self.hierarchical_data_nb_atoms_by_cdr = {}
-        for label in self.cdr_labels:
+        for label in Entry.cdr_labels:
             self.hierarchical_data_nb_atoms_by_cdr[label] = 0
 
         self.hierarchical_data_nb_residues_at_interface_by_cdr = {}
-        for label in self.cdr_labels:
+        for label in Entry.cdr_labels:
             self.hierarchical_data_nb_residues_at_interface_by_cdr[label] = 0
 
         self.hierarchical_data_nb_residues_by_cdr = {}
-        for label in self.cdr_labels:
+        for label in Entry.cdr_labels:
             self.hierarchical_data_nb_residues_by_cdr[label] = 0
 
         # each entry contains a list of the number of atoms
         # with shelling order equal to their index in the list
         self.cdr_shelling_order_at_interface = {}
-        for label in self.cdr_labels:
+        for label in Entry.cdr_labels:
             self.cdr_shelling_order_at_interface[label] = []
 
         # set for the atoms at interface at Ig side
@@ -104,7 +95,6 @@ class Entry:
         # Packing properties for each interface atom + shelling order
         # type of elements: tuple (shelling order, volume_ratio)
         self.packing_shelling_volume_by_atom_ig_side = []
-        # self.packing_shelling_volume_by_atom_ag_side = []
 
         # volume for interface atoms of the Ig when removing the ligand
         self.volume_by_atom_ig_side_no_ag = []
@@ -112,7 +102,7 @@ class Entry:
         # Frontiers between the CDR indexed by CDR label pair.
         self.frontiers_between_cdr_lengths_at_interface = {}
         self.frontiers_between_cdr_lengths = {}
-        for label_pair in itertools.combinations(self.cdr_labels, 2):
+        for label_pair in itertools.combinations(Entry.cdr_labels, 2):
             self.frontiers_between_cdr_lengths_at_interface[label_pair] = 0
             self.frontiers_between_cdr_lengths[label_pair] = 0
 
@@ -120,66 +110,53 @@ class Entry:
     # internal dictionary representation
     def hierarchical_data_ordered_list(self, data):
         res = []
-        for lab in self.hierarchical_labels:
+        for lab in Entry.hierarchical_labels:
             res.append(data[lab])
         return res
 
-    def __str__(self):
-        res = ["## Entry Object\nID: %s\n\n# Categories" % self.pdb_id]
+    def __str__(self, offset=""):
+        offset2 = offset + "    "
+        res = ["%s## Entry Object\n%sID: %s" % (offset, offset, self.pdb_id)]
+        res.append("\n%s  # Categories" % offset)
         for cat in self.categories:
-            res.append(cat + ": " + self.categories[cat])
-        res.append("\n")
-        res.append("# Global_data")
+            res.append(offset2 + cat + ": " + str(self.categories[cat]))
+        res.append("\n%s  # Global_data" % offset)
         for gd in self.global_data:
-            res.append(gd + ": " + str(self.global_data[gd]))
-        res.append("\n")
-        res.append("# hierachical_data_bsa")
-        for hl in self.hierarchical_labels:
-            res.append(hl + ": " + str(self.hierarchical_data_bsa[hl]))
-        res.append("\n")
-        res.append("# hierarchical_data_nb_atoms_at_interface")
-        for hl in self.hierarchical_labels:
-            res.append(hl + ": " + str(self.hierarchical_data_nb_atoms_at_interface[hl]))
-        res.append("\n")
-        res.append("# hierarchical_data_nb_atoms_by_cdr")
-        for hl in self.cdr_labels:
-            res.append(hl + ": " + str(self.hierarchical_data_nb_atoms_by_cdr[hl]))
-        res.append("\n")
-        res.append("# hierachical_data_nb_residues_at_interface_by_cdr")
-        for hl in self.cdr_labels:
-            res.append(hl + ": " + str(self.hierarchical_data_nb_residues_at_interface_by_cdr[hl]))
-        res.append("\n")
-        res.append("# hierachical_data_nb_residues_by_cdr")
-        for hl in self.cdr_labels:
-            res.append(hl + ": " + str(self.hierarchical_data_nb_residues_by_cdr[hl]))
-        res.append("\n")
-        res.append("# Shelling order of CDRs (atoms at interface)")
+            res.append(offset2 + gd + ": " + str(self.global_data[gd]))
+        res.append("\n%s  # hierachical_data_bsa" % offset)
+        for hl in Entry.hierarchical_labels:
+            res.append(offset2 + hl + ": " + str(self.hierarchical_data_bsa[hl]))
+        res.append("\n%s  # hierarchical_data_nb_atoms_at_interface" % offset)
+        for hl in Entry.hierarchical_labels:
+            res.append(offset2 + hl + ": " + str(self.hierarchical_data_nb_atoms_at_interface[hl]))
+        res.append("\n%s  # hierarchical_data_nb_atoms_by_cdr" % offset)
+        for hl in Entry.cdr_labels:
+            res.append(offset2 + hl + ": " + str(self.hierarchical_data_nb_atoms_by_cdr[hl]))
+        res.append("\n%s  # hierachical_data_nb_residues_at_interface_by_cdr" % offset)
+        for hl in Entry.cdr_labels:
+            res.append(offset2 + hl + ": " + str(self.hierarchical_data_nb_residues_at_interface_by_cdr[hl]))
+        res.append("\n%s  # hierachical_data_nb_residues_by_cdr" % offset)
+        for hl in Entry.cdr_labels:
+            res.append(offset2 + hl + ": " + str(self.hierarchical_data_nb_residues_by_cdr[hl]))
+        res.append("\n%s  # Shelling order of CDRs (atoms at interface)" % offset)
         for val in self.cdr_shelling_order_at_interface:
-            res.append(val + ": " + str(self.cdr_shelling_order_at_interface[val]))
-        res.append("\n")
-        res.append("# Serial numbers of atoms at interface (ig side)")
+            res.append(offset2 + val + ": " + str(self.cdr_shelling_order_at_interface[val]))
+        res.append("\n%s  # Serial numbers of atoms at interface (ig side)" % offset)
         for val in self.interface_atoms_serial_number_ig_side:
-            res.append(str(val))
-        res.append("\n")
-        res.append("# Packing and shelling by atom, IG side")
+            res.append(offset2 + str(val))
+        res.append("\n%s  # Packing and shelling by atom, IG side" % offset)
         for val in self.packing_shelling_volume_by_atom_ig_side:
-            res.append(str(val))
-        # res.append("# Packing and shelling by atom, Ag side")
-        # for val in self.packing_shelling_volume_by_atom_ag_side:
-        #     res.append(str(val))
-        res.append("\n")
-        res.append("# Volume of atoms at interface of the Ig after removal of the Ag")
+            res.append(offset2 + str(val))
+        res.append("\n%s  # Volume of atoms at interface of the Ig after removal of the Ag" % offset)
         for val in self.volume_by_atom_ig_side_no_ag:
-            res.append(str(val))
-        res.append("\n")
-        res.append("# Cumulative length of edges at frontiers between CDR (atoms at interface)")
+            res.append(offset2 + str(val))
+        res.append("\n%s  # Cumulative length of edges at frontiers between CDR (atoms at interface)" % offset)
         for val in self.frontiers_between_cdr_lengths_at_interface:
-            res.append("%s - %s: %s" % (val[0], val[1], self.frontiers_between_cdr_lengths_at_interface[val]))
-        res.append("\n")
-        res.append("# Cumulative length of edges at frontiers between CDR (all atoms)")
+            res.append("%s%s - %s: %s" % (offset2, val[0], val[1], self.frontiers_between_cdr_lengths_at_interface[val]))
+        res.append("\n%s  # Cumulative length of edges at frontiers between CDR (all atoms)" % offset)
         for val in self.frontiers_between_cdr_lengths:
-            res.append("%s - %s: %s" % (val[0], val[1], self.frontiers_between_cdr_lengths[val]))
-        res.append("\n")
+            res.append("%s%s - %s: %s" % (offset2, val[0], val[1], self.frontiers_between_cdr_lengths[val]))
+        res.append("\n")           
         return "\n".join(res)
 
 
@@ -207,13 +184,14 @@ class Dataset:
                 self.categories[cat].add(entry.categories[cat])
         self.entries.append(entry)
 
-    def __str__(self):
-        res = ["## Dataset object\n  # Categories:"]
+    def __str__(self, offset=""):
+        res = ["%s## Dataset object" % offset]
+        res.append("%s# Categories:" % offset)
         for cat in self.categories:
-            res.append("    " + cat + ": " + str(list(self.categories[cat])))
-        res.append("  # Entries")
+            res.append(offset + "  " + cat + ": " + str(list(self.categories[cat])))
+        res.append("\n%s# Entries" % offset)
         for e in self.entries:
-            res.append("    " + str(e))
+            res.append(e.__str__(offset + "  "))
         res.append("\n")
         return "\n".join(res)
 
@@ -260,6 +238,13 @@ class Igag_data_collector:
        -- frontiers_lengths_file_name is missing or contains no data
       Note that this is independent from the is_valid_entry check
     """
+
+    nb_side_chain_atoms_dict = {"ALA": 1, "ARG": 7,  "ASN": 4, "ASP": 4,
+                                "CYS": 2, "GLN": 5,  "GLU": 5, "GLY": 0,
+                                "HIS": 6, "ILE": 4,  "LEU": 4, "LYS": 5,
+                                "MET": 4, "PHE": 7,  "PRO": 3, "SER": 2,
+                                "THR": 3, "TRP": 10, "TYR": 8, "VAL": 3}
+    
     def __init__(self, 
                  rdn =    "IGAg_data_manager_results", 
                  rsp =    "IMGT-",
@@ -274,7 +259,8 @@ class Igag_data_collector:
                  lsfn =   "sbl-intervor-IGAgW-fine-grained-atomic__structure_classifier.xml",
                  xfg =    "Ag*__interfaces.xml",
                  aid = False,
-                 res_cut = sys.maxint):
+                 res_cut = sys.maxint,
+                 verb=False):
         self.res_dir_name = rdn
         self.res_subdir_prefix = rsp
         self.intervor_base_file_name = ibfn
@@ -290,18 +276,17 @@ class Igag_data_collector:
                                    self.res_subdir_prefix + "*"))
         self.xml_files_glob = xfg
         self.allow_incomplete_data = aid
+        self.resolution_cutoff = res_cut # NB: inclusive
+        self.verbose = verb
         self.label_re = re.compile(self.intervor_base_file_name + "(.*)__")
         self.dataset = Dataset()
         self.current_result_dir = ""
-        self.resolution_cutoff = res_cut # NB: inclusive
-        # DEBUG
-        # print(self.__str__(True))
 
     # @profile
     def fill_dataset(self):
         for result_dir in self.dir_paths:
-            # DEBUG
-            # print(result_dir)
+            if self.verbose:
+                print(result_dir)
             self.current_result_dir = result_dir
             try:
                 entry = self.fetch_entry()
@@ -316,8 +301,6 @@ class Igag_data_collector:
             if entry:
                 if self.resolution_cutoff and entry.global_data["resolution"] <= self.resolution_cutoff:
                     self.dataset.update_from_entry(entry)
-                # DEBUG
-                # print(entry)
 
     # Check that at least one CDR or FR is in contact with the
     # antigen.  If not, the complex is probably not specific
@@ -513,8 +496,6 @@ class Igag_data_collector:
         except ParseError:
             name = name_med
             disp_name = name.replace("W-", "").replace("W", "")
-            # DEBUG
-            # print("Searching for %s instead" % name)
             # NB: this will exit if this second try did not work. This is the expected 
             # behaviour because every file should have either a tricolor (possibly only 
             # bicolor) or a mediated interface.
@@ -581,41 +562,42 @@ class Igag_data_collector:
             
    
         ### backbone vs sidechain statistics:
-        ## NB - modif: does not count the number of atoms, but for a
-        ## given residue, adds one if at least an atom from the
-        ## sidechain or backbone was found. This is done to avoid the
-        ## bias stemming from the fact that in a residue there are
-        ## often more side-chain atoms than backbone atoms.
+        ## NB: we normalize the number of (non-hydrogen) side-chain
+        ## atoms at interface because most residues (i.e amino-acids
+        ## polymerized) have more side-chain atoms than backbone atoms
+        ## (= 4).
         if (cplx_name == "AgIG"): # only for the whole complex
             particles = intervor_interf_DB.get_all_elements_from_database(
                 "%s_interface_output/%s_interface_details/connected_component/particles/particle" % (name, name))
-            """
-            backbone_atom_count = 0
-            sidechain_atom_count = 0
+            #
+            nb_sidechain_atoms_at_interface_per_residue = {}
+            nb_backbone_atoms_at_interface = 0
             for part in particles[0]:
                 if part.find("label_str").text != "Ag":
+                    residue = (part.find("chain_identifier").text,
+                               part.find("residue_sequence_number").text,
+                               part.find("insertion_code").text,
+                               part.find("residue_name").text)
                     if part.find("atom_name").text in ("CA", "N", "C", "O"):
-                        backbone_atom_count += 1
+                        nb_backbone_atoms_at_interface += 1
                     else:
-                        sidechain_atom_count += 1
-            total_atom_count = backbone_atom_count + sidechain_atom_count
-            sidechain_prop =  utils.safediv(sidechain_atom_count, total_atom_count)
-            entry.global_data["sidechain_proportion"] = sidechain_prop
-            """
-            ###
-            residues_with_backbone_at_interface = set()
-            residues_with_sidechain_at_interface = set()
-            for part in particles[0]:
-                if part.find("label_str").text != "Ag":
-                    residue = part.find("chain_identifier").text + \
-                              part.find("residue_sequence_number").text + \
-                              part.find("insertion_code").text
-                    if part.find("atom_name").text in ("CA", "N", "C", "O"):
-                        residues_with_backbone_at_interface.add(residue)
-                    else:
-                        residues_with_sidechain_at_interface.add(residue)
-            total = len(residues_with_backbone_at_interface) + len(residues_with_sidechain_at_interface)
-            sidechain_prop = utils.safediv(len(residues_with_sidechain_at_interface), total)
+                        if residue not in nb_sidechain_atoms_at_interface_per_residue:
+                            nb_sidechain_atoms_at_interface_per_residue[residue] = 0
+                        nb_sidechain_atoms_at_interface_per_residue[residue] += 1
+
+            normalized_nb_sidechain_atoms_at_interface = 0
+            for residue in nb_sidechain_atoms_at_interface_per_residue.keys():
+                normalized_nb_sidechain_atoms_at_interface += \
+                    utils.safediv(4 * nb_sidechain_atoms_at_interface_per_residue[residue],
+                                  Igag_data_collector.nb_side_chain_atoms_dict[residue[3]])
+                # DEBUG
+                print(residue[3],
+                      nb_sidechain_atoms_at_interface_per_residue[residue],
+                      utils.safediv(4 * nb_sidechain_atoms_at_interface_per_residue[residue],
+                                    Igag_data_collector.nb_side_chain_atoms_dict[residue[3]]))
+
+            total = normalized_nb_sidechain_atoms_at_interface + nb_backbone_atoms_at_interface
+            sidechain_prop = utils.safediv(normalized_nb_sidechain_atoms_at_interface, total)
             entry.global_data["sidechain_proportion"] = sidechain_prop
 
         return True
@@ -658,30 +640,15 @@ class Igag_data_collector:
             return False
         data_by_sernum_ig = []
         particles_packing_ig = vorshell_packing_DB_ig.get_all_elements_from_database("packing/particle_packing")[0]
-        # particles_packing_ag = vorshell_packing_DB_ag.get_all_elements_from_database("packing/particle_packing")[0]
-        # DEBUG
-        # print("################################\nshelling_packing")
         for part in particles_packing_ig:
             shelling_order = int(part.find("shelling_order").text)
             volume_ratio = float(part.find("volume_ratio").text)
             volume = float(part.find("volume").text)
-            # entry.packing_shelling_volume_by_atom_ig_side.append((shelling_order, volume_ratio, volume))
             serial_number = int(part.find("particle/atom_serial_number").text)
             data_by_sernum_ig.append((serial_number, shelling_order, volume_ratio, volume))
             entry.interface_atoms_serial_number_ig_side.add(serial_number)
-            # DEBUG
-            # print(serial_number)
-            
         data_by_sernum_ig.sort(key=lambda x: x[0])
         entry.packing_shelling_volume_by_atom_ig_side.extend([x[1:4] for x in data_by_sernum_ig])
-        # DEBUG
-        # entry.packing_shelling_volume_by_atom_ig_side.extend([x for x in data_by_sernum_ig])
-        
-        # for part in particles_packing_ag:
-        #     shelling_order = int(part.find("shelling_order").text)
-        #     volume_ratio = float(part.find("volume_ratio").text)
-        #     volume = float(part.find("volume").text)
-        #     entry.packing_shelling_volume_by_atom_ag_side.append((shelling_order, volume_ratio, volume))
         return True
 
     def fetch_XML_volume_info(self, fpath, entry):
@@ -691,25 +658,16 @@ class Igag_data_collector:
             return False
         items = vorlume_DB.get_all_elements_from_database("restrictions/item")[0]
         data_by_sernum = []
-        # DEBUG
-        # print("################################\nvolume")
         for item in items:
             serial_number = int(item.find("particle/atom_serial_number").text)
             if serial_number in entry.interface_atoms_serial_number_ig_side:
-                # DEBUG
-                # print(serial_number)
                 volume = float(item.find("total_volume").text)
                 radius = float(item.find("particle/annotations/radius").text)
                 # Volume of the restriction divided by the volume of the SAS of atom
-                # volume_ratio = volume / (FOUR_THIRD * math.pi * (radius + SAS_RADIUS_EXT) ** 3)
                 volume_ratio = volume / (FOUR_THIRD * math.pi * radius ** 3)
-                # entry.volume_by_atom_ig_side_no_ag.append(volume_ratio)
                 data_by_sernum.append((serial_number, volume_ratio))
-        #
         data_by_sernum.sort(key=lambda x: x[0])
         entry.volume_by_atom_ig_side_no_ag.extend([x[1] for x in data_by_sernum])
-        # DEBUG
-        # entry.volume_by_atom_ig_side_no_ag.extend([x for x in data_by_sernum])
         return True
 
     # @profile
@@ -737,7 +695,7 @@ class Igag_data_collector:
         labels = classifier_DB.get_all_elements_from_database("particles_by_label/item")[0]
         for label in labels:
             label_str = label.find("first").text
-            if  label_str in entry.cdr_labels:
+            if  label_str in Entry.cdr_labels:
                 entry.hierarchical_data_nb_atoms_by_cdr[label_str] = int(label.find("second/count").text)
         return True
 
@@ -794,7 +752,6 @@ class Igag_data_collector:
         if not ret and not self.allow_incomplete_data:
             return None
 
-
         # Check that the number of particles and the BSA add well between 
         # hierarchical labels 
         self.check_hierarchical_data_consistency(check_area_values)
@@ -802,26 +759,28 @@ class Igag_data_collector:
         
         return entry
         
-    def __str__(self, params_only = False):
-        ret = "## IGAg_data_collector object:\n" + \
-              "  # Parameters:" + \
-              "    Results directory: %s\n"                             % self.res_dir_name + \
-              "    Results sub-directories prefix: %s\n"                % self.res_subdir_prefix + \
-              "    Current directory: %s\n"                             % self.current_result_dir + \
-              "    Intervor base file name: %s\n"                       % self.intervor_base_file_name + \
-              "    Intervor BSA file name: %s\n"                        % self.intervor_bsa_file_name + \
-              "    Vorshell at interface file name: %s\n"               % self.vorshell_file_name + \
-              "    Vorshell_Packing file name IG side: %s\n"                     % self.vorshell_packing_file_name_ig + \
-              "    Vorshell_Packing file name Ag side: %s\n"                     % self.vorshell_packing_file_name_ag + \
-              "    Vorlume file name: %s\n"                             % self.vorlume_file_name + \
-              "    Frontiers lengths at interface file name: %s\n"      % self.frontiers_lengths_at_interface_file_name + \
-              "    Frontiers lengths file name: %s\n"                   % self.frontiers_lengths_file_name + \
-              "    All paths: %s\n"                                     % self.dir_paths + \
-              "    XML file glob regexp: %s\n"                          % self.xml_files_glob + \
-              "    Allow incomplete data: %s\n"                         % self.allow_incomplete_data + \
-              "    Label regexp: %s\n"                                  % self.label_re.pattern + \
-              "  # End parameters\n"
+    def __str__(self, params_only=False):
+        res = ["## IGAg_data_collector object:\n#Parameters:"]
+        res.append("  Results directory: %s"                             % self.res_dir_name)
+        res.append("  Results sub-directories prefix: %s"                % self.res_subdir_prefix)
+        res.append("  Current directory: %s"                             % self.current_result_dir)
+        res.append("  Intervor base file name: %s"                       % self.intervor_base_file_name)
+        res.append("  Intervor BSA file name: %s"                        % self.intervor_bsa_file_name)
+        res.append("  Vorshell at interface file name: %s"               % self.vorshell_file_name)
+        res.append("  Vorshell_Packing file name IG side: %s"            % self.vorshell_packing_file_name_ig)
+        res.append("  Vorshell_Packing file name Ag side: %s"            % self.vorshell_packing_file_name_ag)
+        res.append("  Vorlume file name: %s"                             % self.vorlume_file_name)
+        res.append("  Frontiers lengths at interface file name: %s"      % self.frontiers_lengths_at_interface_file_name)
+        res.append("  Frontiers lengths file name: %s"                   % self.frontiers_lengths_file_name)
+        res.append("  Label stats file name: %s"                         % self.dir_paths)
+        res.append("  All paths: %s"                                     % self.label_stats_file_name)
+        res.append("  XML file glob regexp: %s"                          % self.xml_files_glob)
+        res.append("  Allow incomplete data: %s"                         % self.allow_incomplete_data)
+        res.append("  Resolution cutoff: %s"                             % self.resolution_cutoff)
+        res.append("  Verbose: %s"                                       % self.verbose)
+        res.append("  Label regexp: %s"                                  % self.label_re.pattern)
+        res.append("# End parameters")
         if not params_only:
-            ret += "# Dataset: \n%s"                                    % self.dataset + \
-                   "# End dataset\n"
-        return ret
+            res.append("\n# Dataset: \n%s# End dataset\n"                % self.dataset.__str__("  "))
+        res.append("\n")
+        return "\n".join(res)

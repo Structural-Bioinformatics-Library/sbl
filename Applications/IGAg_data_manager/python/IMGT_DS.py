@@ -91,6 +91,7 @@ class IMGT_ligand(object):
 
     ## increment the number of atoms of a chain in the ligand
     def increment_atom_number(self, chain_id):
+        assert(chain_id in self._chain_ids)
         if chain_id not in self._atom_nb:
             self._atom_nb[chain_id] = 1
         else:
@@ -98,26 +99,25 @@ class IMGT_ligand(object):
 
     ## return the number of atoms of a chain
     def get_atom_number(self, chain_id):
+        assert(chain_id in self._chain_ids)
         if chain_id in self._atom_nb:
             return self._atom_nb[chain_id]
         return 0
 
     ## set the number of atoms of a chain in the ligand
     def set_atom_number(self, chain_id, anb):
+        assert(chain_id in self._chain_ids)
         self._atom_nb[chain_id] = anb
         
-    """
-    ## __str__
-    def __str__(self):
-        info = "+-+IMGT::Ligand-dump <%s> has chain_ids: %s with %s atoms\n" \
-               % (self.ligand_type, self.chain_ids, self.atom_nb)
-        info += "    IMGT::Ligand-info <%s>" % self._ligand_info
-        return info
-
-    def __repr__(self):
-        return "IMGT_ligand(ligand_type=%r, ligand_info=%r, chain_ids=%r, atom_nb=%r)" % \
-            (self.ligand_type, self._ligand_info, self.chain_ids, self.atom_nb)
-    """
+    def __str__(self, offset=""):
+        res = ["%s## IMGT_ligand:" % offset]
+        res.append("%s  Ligand type: %s" % (offset, self._ligand_type))
+        res.append("%s  Ligand info: %s" % (offset, self._ligand_info))
+        res.append("%s  Chain ID(s): %s" % (offset, str(self._chain_ids)))
+        res.append("%s  Number of atoms per chain:" % offset)
+        for chain_id in self._atom_nb:
+            res.append("%s    %s: %s" % (offset, chain_id, self._atom_nb[chain_id]))
+        return "\n".join(res)
 
 ##\sbl_add_package_internal_class{IGAg_data_manager, 
 ##                             \class IMGT_DS::IMGT_receptor
@@ -136,6 +136,7 @@ class IMGT_receptor(object):
         self._receptor_label = ""
         self._species = ""
         self._chain_ids = set()
+
 
     @property
     def protein_name(self):
@@ -182,15 +183,13 @@ class IMGT_receptor(object):
         lig.chain_ids = self._chain_ids
         return lig
 
-    """
-    def __str__(self):
-        return "+-+IMGT::Receptor label <%s> from <%s> with chain_ids %s" % \
-        (self._receptor_label, self.species, self.chain_ids)
-
-    def __repr__(self):
-        return "IMGT_receptor(protein_name=%r, receptor_label=%r, species=%r, chain_ids=%r)" % \
-            (self.protein_name,  self._receptor_label, self.species, self.chain_ids)
-    """
+    def __str__(self, offset=""):
+        res = ["%s## IMGT_receptor:" % offset]
+        res.append("%s  Protein name: %s" % (offset, self._protein_name))
+        res.append("%s  Receptor label: %s" % (offset, self._receptor_label))
+        res.append("%s  Species: %s" % (offset, self._species))
+        res.append("%s  Chain IDs: %s" % (offset, str(self._chain_ids)))
+        return "\n".join(res)
 
 ##\sbl_add_package_internal_class{IGAg_data_manager, 
 ##                             \class IMGT_DS::IMGT_cdr
@@ -301,12 +300,20 @@ class IMGT_cdr(object):
             #mol selection {all}
             #mol addrep top
         
-    """
-    def __repr__(self):
-        return "IMGT_cdr(chain_id=%r, HL_type=%r, cdr_id=%r)" % \
-            (self._chain_id, self._HL_type, self._cdr_id)
-    """
 
+    def __str__(self, offset=""):
+        res = ["%s## IMGT_cdr" % offset]
+        res.append("%s  Chain ID: %s" % (offset, self._chain_id))
+        res.append("%s  Heavy-Light chain type: %s" % (offset, self._HL_type))
+        res.append("%s  CDR ID: %s" % (offset, self._cdr_id))
+        res.append("%s  PDB bounds: [%s, %s]" % (offset, self._pdb_bounds[0], self._pdb_bounds[1]))
+        res.append("%s  Numbering status: started = %s, ended = %s" % (offset,
+                                                                       self._numbering_has_started,
+                                                                       self._numbering_has_ended))
+        res.append("%s  Computed and expected lengths: %s, %s" % (offset, self._computed_length, self._length))
+        return "\n".join(res)
+        
+            
 ##\sbl_add_package_internal_class{IGAg_data_manager, 
 ##                             \class IMGT_DS::IMGT_chain
 ##                             \brief Contains the information parsed in a chain id block.
@@ -576,24 +583,19 @@ class IMGT_chain(object):
     def is_heavy_chain(self):
         return self._HL_type == HL_enum.H
             
-    """
-    ## TODO: UPDATE
-    ## __str__
-    def __str__(self):
-        info = "+-+IMGT::chain spec<chain_id:%s; HL_type:%s; VJ types: %s %s; chain_description:%s;\n" % \
-               (self._chain_id, self._HL_type, self._v_gene_allele, self._j_gene_allele, self._chain_description)
-        info += "    with CDR numbering states: %s" % self._cdrs_check_numbering_state
-        return info
-
-    ## TODO: UPDATE
-    def __repr__(self):
-        return ("IMGT_chain(HL_type=%r, chain_description=%r, v_gene_allele=%r, j_gene_allele=%r, variable_domain_description=%r, " % \
-                (self._HL_type, self._chain_description, self._v_gene_allele, self._j_gene_allele, self._variable_domain_description) + 
-                "cdrs_check_numbering_state=%r, " % \
-                (self._cdrs_check_numbering_state) +
-                "cdr1=%r, cdr2=%r, cdr3=%r" % (self._cdr1, self._cdr2, self._cdr3))
-    """
-
+    def __str__(self, offset=""):
+        res = ["%s## IMGT_chain: " % offset]
+        res.append("%s  Chain ID: %s" % (offset, self._chain_id))
+        res.append("%s  Heavy-Light type: %s" % (offset, self._HL_type))
+        res.append("%s  V and J genes: %s, %s" % (offset, self._v_gene_allele, self._j_gene_allele))
+        res.append("%s  Chain description: %s" % (offset, self._chain_description))
+        offset2 = offset + "    "
+        res.append("%s  CDR info:\n%s\n%s\n%s" % (offset,
+                                                 self._cdr1.__str__(offset2) if self._cdr1 else "None",
+                                                 self._cdr2.__str__(offset2) if self._cdr2 else "None",
+                                                 self._cdr3.__str__(offset2) if self._cdr3 else "None"))
+        return "\n".join(res)
+    
 ##\sbl_add_package_internal_class{IGAg_data_manager, 
 ##                            \class IMGT_DS::IMGT_specification_base
 ##                            \brief Common features for global specifications.
@@ -604,7 +606,7 @@ class IMGT_specification_base(object):
     def __init__(self, fname):
         self._file_name = fname
         self._ligands_infos = []
-        #how many ligands of each type?
+        # how many ligands of each type?
         self._ligands_counts = {}
         self._resolution = None
 
@@ -640,7 +642,6 @@ class IMGT_specification_base(object):
     ## Add a ligand to the current complex.
     def add_ligand_info(self, lig):
         self._ligands_infos.append(lig)
-
         #new ligand type?
         ltype = lig.ligand_type
         if ltype in self._ligands_counts:
@@ -648,13 +649,6 @@ class IMGT_specification_base(object):
         else:
             self._ligands_counts[ltype] = 1
 
-
-
-#i#
-# Class IMGT_IG_Ag_specification: specification of a canonical IG - Ag complex.
-# It should contain one receptor, H chain, one L chain and one or more ligand 
-# chains.
-#i#
 
 ##\sbl_add_package_main_class{IGAg_data_manager, IMGT_DS::IMGT_IG_Ag_specification, 
 ##                     Contains the information about a complex (one receptor composed of one H and one L chain\, one or more Ag chains bound by the receptor).,
@@ -783,7 +777,6 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
             with open(vmd_fn, "a") as fp:
                 #fp.write("\n\n# show all selections\n")
                 #fp.write("mol showrep top 1 1  1 1 1  1 1 1\n")
-                
                 fp.write("\n\n# rename the main molecule\n")
                 fp.write("mol rename top IgAb-complex\n")
                 
@@ -809,35 +802,20 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
         
         self._vmd_header(vmd_fn, "dummy", "end")
 
-    ## __str__
-    def __str__(self):
-        info = "+-+IG - Ag specification summary for %s:\n" %  self._file_name
-        info += "%s\n" % self._receptor_info
-        info += "%s\n" % self._h_chain
-        info += "%s\n" % self._l_chain
-        info += "Ligand(s):\n"
-        for lig in self._ligands_infos:
-            info += str(lig) + "\n"
-        info += "    Ligand(s) type(s):"
-        for ltype in self._ligands_counts:
-            info += " %s(%d)" % (ltype, self._ligands_counts[ltype])
-        info += "\n+-+RESOLUTION <%s> ANGSTROMS." % (self._resolution)
-        return info
-        
-    def __repr__(self):
-        return ("IMGT_IG_Ag_specification(file_name = %r, " % self._file_name +
-                "receptor_info=%r, " % self._receptor_info + 
-                "h_chain=%r, " % self._h_chain + 
-                "l_chain=%r, " % self._l_chain +
-                "ligands_infos=%r, "  % self._ligands_infos + 
-                "ligands_counts=%r, " % self._ligands_counts +
-                "resolution=%r)" % self._resolution)
+    def __str__(self, offset=""):
+        res = ["%s## IMGT_IG_Ag_specification" % offset]
+        res.append("%s  File name: %s" % (offset, self._file_name))
+        res.append("%s  Resolution: %s" % (offset, self._resolution))
+        res.append("%s  Receptor info:\n%s" % (offset,
+                                                 self._receptor_info.__str__(offset + "    ") if self._receptor_info else "None"))
+        res.append("%s  Heavy chain:\n%s" % (offset, self._h_chain.__str__(offset + "    ")))
+        res.append("%s  Light chain:\n%s" % (offset, self._l_chain.__str__(offset + "    ")))
+        res.append("%s  Ligand info:" % offset)
+        for elt in self.ligands_infos:
+            res.append(elt.__str__(offset + "    "))
+        res.append("\n")
+        return "\n".join(res)
 
-
-#i#
-# Class IMGT_file_specification: contains everything that has been parsed in the 
-# file: resolution, receptors, ligands, chains
-#i#
 
 ##\sbl_add_package_main_class{IGAg_data_manager, IMGT_DS::IMGT_file_specification, 
 ##                     Contains all the information parsed in a IMGT-PDB file., 
@@ -850,9 +828,9 @@ class IMGT_file_specification(IMGT_specification_base):
     ## Constructor
     def __init__(self, fname):
         super(IMGT_file_specification, self).__init__(fname)
-        self._receptors_infos = list()
-        self._heavy_chains_infos = list()
-        self._light_chains_infos = list()
+        self._receptors_infos = []
+        self._heavy_chains_infos = []
+        self._light_chains_infos = []
 
     @property
     def receptors_infos(self):
@@ -928,38 +906,26 @@ class IMGT_file_specification(IMGT_specification_base):
         return False
 
 
-    ##  __str__
-    def __str__(self):
-        info = "+-+IMGT-PDB file specification summary for %s:\n" %  self._file_name
-        info += "Receptors:\n"
+    def __str__(self, offset=""):
+        res = ["%s## IMGT_file_specification" % offset]
+        res.append("%s  File name: %s" % (offset, self._file_name))
+        res.append("%s  Resolution: %s" % (offset, self._resolution))
 
-        for rec in self._receptors_infos:
-            info += str(rec) + "\n"
+        res.append("%s  Receptor infos:" % offset)
+        for elt in self._receptors_infos:
+            res.append(elt.__str__(offset + "    "))
+                       
+        res.append("%s  Heavy chains:" % offset)
+        for elt in self._heavy_chains_infos:
+            res.append(elt.__str__(offset + "    "))
 
-        info += "Heavy chains:\n"
-        for hchain in self._heavy_chains_infos:
-            info += str(hchain) + "\n" 
+        res.append("%s  Light chains:" % offset)
+        for elt in self._light_chains_infos:
+            res.append(elt.__str__(offset + "    "))                       
 
-        info += "Light chains:\n"
-        for lchain in self._light_chains_infos:
-            info += str(lchain) + "\n" 
-
-        info += "Ligand(s):\n"
-        for lig in self._ligands_infos:
-            info += str(lig) + "\n"
-
-        info += "    Ligand(s) type(s):"
-        for ltype in self._ligands_counts:
-            info += " %s(%d)" % (ltype, self._ligands_counts[ltype])
-        info += "\n+-+RESOLUTION <%s> ANGSTROMS.\n" % (self._resolution)
-        return info
-        
-    def __repr__(self):
-        return ("IMGT_file_specification(file_name = %r, " % self._file_name +
-                "receptors_infos=%r, " % self._receptors_infos + 
-                "heavy_chains_infos=%r, " % self._heavy_chains_infos + 
-                "light_chains_infos=%r, " % self._light_chains_infos + 
-                "ligands_infos=%r"  % self._ligands_infos +
-                "ligands_counts=%r, " % self._ligands_counts +
-                "resolution=%r)" % self._resolution)
-
+        res.append("%s  Ligands infos" % offset)
+        for elt in self.ligands_infos:
+            res.append(elt.__str__(offset + "    "))
+        res.append("\n")
+        return "\n".join(res)
+    
