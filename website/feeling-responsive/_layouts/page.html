@@ -82,7 +82,7 @@ format: post
 	{% for images in rows.row %}
 	<td>
 	  <center><a href="{{ images.image.url }}">
-	    <img src="{{ images.image.source }}" width="200" height="200">
+	      <img src="{{ images.image.source }}" width="200" height="200">
 	  </a></center>
 	</td>
 	{% endfor %}
@@ -93,9 +93,14 @@ format: post
 	  <center><a href="{{ images.image.url }}">
 	      <font size="4">{{ images.image.caption }}</font>
 	  </a></center>
+	  {% if images.image.bin %}
+	  </br><center><a href="{{ images.image.bin }}">
+	      <font size="4">{{ images.image.bin }}</font>
+	  </a></center>
+	  {% endif %}
 	</td>
 	{% endfor %}
-      </tr>
+      </tr>  
       {% endfor %}
     </table>
   </center>
