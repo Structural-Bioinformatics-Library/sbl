@@ -91,6 +91,15 @@ optional, if any (an optional module will not be run by default).
 
 We now describe the general options common to all programs:
 
+\li <em>--config-file</em> : all options available for a given program
+can be specified in a text file whose format is as follows:
+
+\verbatim
+option-name-1 = option_value_1
+option-name-2 = option_value_2
+...
+\endverbatim
+
 \li <em>--workflow</em> : a tag triggering the dump of the workflow
 into a file in .dot format. Once fed to the \Graphviz software, as
 explained in the section \ref end-user-tuto-applis-post-graphviz, the
