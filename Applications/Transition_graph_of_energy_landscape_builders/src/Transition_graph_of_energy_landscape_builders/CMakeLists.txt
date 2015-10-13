@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 2.6)
 
 if(BLN_QUENCHER)
-  set(SBL_USE_LIBS ESBTL CGAL BLN Ipopt Boost)
+  set(SBL_USE_LIBS ESBTL CGAL BLN Ipopt Boost OpenMP)
 else()
   set(SBL_USE_LIBS ESBTL CGAL Boost)
 endif()
