@@ -778,6 +778,7 @@ class IMGT_PDB_parser(object):
                             found_lig.increment_atom_number(cid)
         # The parsing is over, and at that point, file_spec may not be canonical (a canonical IG has one receptor
         # formed by one H and ne L chain, and has one Ag).
+
         try:
             fpp = Post_processing.File_specification_processor(file_spec, self.exception_handlers)
             # set the policy for multiple chain/type ligands and Ag with multiple IGs

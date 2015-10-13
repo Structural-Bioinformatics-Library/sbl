@@ -98,9 +98,6 @@ class SBL_IGAg_handler(object):
             # run the application
             # merge multiple whitespaces in a single space
             instance = ' '.join(instance.split())
-            # make sure h and l chain ids are together if needed
-            # instance = instance.replace("<h_chain> <l_chain>", "<h_chain><l_chain>")
-            # instance = instance.replace("<l_chain> <h_chain>", "<l_chain><h_chain>")
             instance = instance.replace("<imgt_pdb_file_name>", original_pdb_filename)
             instance = instance.replace("<h_chain>", h_chain_id)
             #
