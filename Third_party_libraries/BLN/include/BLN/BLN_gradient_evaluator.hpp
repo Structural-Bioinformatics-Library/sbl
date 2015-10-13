@@ -25,24 +25,21 @@ public:
 
 private:
 
-  static BLN_toolbox  s_bln_toolbox;
+  BLN_toolbox  m_bln_toolbox;
 
 public:
 
-  double* operator()(double* q)const
+  double* operator()(double* q)
   {
     double* fq = new double[3*NATOMS];
-    Self::s_bln_toolbox.get_gradient_c(q, fq);
+    this->m_bln_toolbox.get_gradient_c(q, fq);
     return fq;
   }
 
-  void operator()(double* q, double* grad)const
+  void operator()(double* q, double* grad)
   {
-    Self::s_bln_toolbox.get_gradient_c(q, grad);
+    this->m_bln_toolbox.get_gradient_c(q, grad);
   }
 };
-
-template <class NumberType> 
-BLN_toolbox T_BLN_gradient_evaluator<NumberType>::s_bln_toolbox;
 
 #endif

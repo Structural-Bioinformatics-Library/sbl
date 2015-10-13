@@ -15,10 +15,10 @@
 
 //Explorer
 #include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
+#include <SBL/CSB/Real_value_function_minimizer.hpp>
 #include "Exploration_algorithm_TRRT_with_quench.hpp"
 #include "Exploration_parameters.hpp"
 #include "Distance_functions.hpp"
-#include "Sample_quencher.hpp"
 
 //Workflow
 #include "Landscape_explorer_workflow.hpp"
@@ -34,9 +34,10 @@ typedef SBL::Models::T_Elevated_sample_with_implicit_height
 typedef T_Euclidean_distance<EL_sample_type, FT>                      Distance;
 
 //Quench a conformation of BLN69
-typedef T_Sample_quencher<EL_sample_type,
-			  T_BLN_energy_evaluator<FT>,
-			  T_BLN_gradient_evaluator<FT> >          Quencher;
+typedef SBL::CSB::T_Real_value_function_minimizer
+<EL_sample_type,
+ T_BLN_energy_evaluator<FT>,
+ T_BLN_gradient_evaluator<FT> >                                   Quencher;
 
 //Generation of a random conformation of BLN69
 class Sample_random_generator

@@ -30,7 +30,7 @@ public:
   class Get_height
   {
   public:
-    typedef NumberType FT;
+    typedef NumberType   FT;
     double operator()(double* p)const
     {
       double x = p[0];
@@ -39,8 +39,8 @@ public:
       double b = x + y*y - 7;
       return a*a + b*b;
     }
-    template <class ELSampleType>
-    FT operator()(ELSampleType& s)const
+    template <class PointType>
+    FT operator()(PointType& s)const
     {
       double* p = new double[2];
       p[0] = s[0];
@@ -86,8 +86,8 @@ public:
       double y = p[1];
       return 20*(x*x-10*std::cos(2*CGAL_PI*x)+y*y-10*std::cos(2*CGAL_PI*y));
     }
-    template <class ELSampleType>
-    FT operator()(ELSampleType& s)const
+    template <class PointType>
+    FT operator()(PointType& s)const
     {
       double* p = new double[2];
       p[0] = s[0];
@@ -133,8 +133,9 @@ public:
       double y = p[1];
       return pow(x, 0.3e1) - 0.3e1 * x * y * y;
     }
-    template <class ELSampleType>
-    FT operator()(ELSampleType& s)const
+
+    template <class PointType>
+    FT operator()(PointType& s)const
     {
       double* p = new double[2];
       p[0] = s[0];
@@ -182,8 +183,8 @@ public:
       double y = p[1];
       return 0.3e1 * (double) (int) std::pow((double) (1 - x), (double) 2) * std::exp((double) (-x * x - (int) std::pow((double) (y + 1), (double) 2))) - 0.10e2 * ((double) x / 0.5e1 - (double) (int) std::pow((double) x, (double) 3) - (double) (int) std::pow((double) y, (double) 5)) * std::exp((double) (-x * x - y * y)) - std::exp((double) (-(int) std::pow((double) (x + 1), (double) 2) - y * y)) / 0.3e1;
     }
-    template <class ELSampleType>
-    FT operator()(ELSampleType& s)const
+    template <class PointType>
+    FT operator()(PointType& s)const
     {
       double* p = new double[2];
       p[0] = s[0];
@@ -235,8 +236,8 @@ public:
       double y = p[1];
       return 0.3e1 * (double) (int) pow((double) (1 - x), (double) 2) * exp((double) (-x * x - (int) pow((double) (y + 1), (double) 2))) - exp((double) (-(int) pow((double) (x + 1), (double) 2) - y * y)) / 0.3e1 - 0.10e2 * ((double) x / 0.5e1 - (double) (int) pow((double) x, (double) 3) - (double) (int) pow((double) y, (double) 5)) * exp((double) (-x * x - y * y)) - pow((double) x - 0.1e1 / 0.4e1, 0.3e1) * exp((double) (-(int) pow((double) (x - 2), (double) 2) - y * y)) / 0.2e1;
     }
-    template <class ELSampleType>
-    FT operator()(ELSampleType& s)const
+    template <class PointType>
+    FT operator()(PointType& s)const
     {
       double* p = new double[2];
       p[0] = s[0];
@@ -287,8 +288,8 @@ public:
       double y = p[1];
       return 0.1e1 / 0.3141592654e1 * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.2e1 + (double) (int) std::pow((double) (y - 17), (double) 2) / 0.6e1) / 0.20e2 - 0.1e1 / 0.3141592654e1 * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.16e2 + (double) (int) std::pow((double) (y - 10), (double) 2) / 0.20e2) / 0.24e2 - 0.1e1 / 0.3141592654e1 * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.20e2 + (double) (int) std::pow((double) (y - 20), (double) 2) / 0.16e2) / 0.16e2 - 0.1e1 / 0.3141592654e1 * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.2e1 + (double) (int) std::pow((double) (y - 25), (double) 2) / 0.6e1) / 0.6e1 + 0.1e1 / 0.3141592654e1 * std::exp(-(double) (int) std::pow((double) (x - 30), (double) 2) / 0.6e1 + (double) (int) std::pow((double) (y - 19), (double) 2) / 0.4e1) / 0.12e2 + 0.1e1 / 0.3141592654e1 * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.10e2 + (double) (int) std::pow((double) (y - 22), (double) 2) / 0.4e1) / 0.20e2;
     }
-    template <class ELSampleType>
-    FT operator()(ELSampleType& s)const
+    template <class PointType>
+    FT operator()(PointType& s)const
     {
       double* p = new double[2];
       p[0] = s[0];
@@ -338,8 +339,8 @@ public:
       double y = p[1];
       return 0.1e1 / 0.3141592654e1 * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.2e1 + (double) (int) std::pow((double) (y - 17), (double) 2) / 0.6e1) / 0.20e2 - 0.1e1 / 0.3141592654e1 * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.16e2 + (double) (int) std::pow((double) (y - 10), (double) 2) / 0.20e2) / 0.24e2 - 0.1e1 / 0.3141592654e1 * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.20e2 + (double) (int) std::pow((double) (y - 20), (double) 2) / 0.16e2) / 0.16e2 - 0.1e1 / 0.3141592654e1 * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.2e1 + (double) (int) std::pow((double) (y - 25), (double) 2) / 0.6e1) / 0.6e1 + 0.1e1 / 0.3141592654e1 * std::exp(-(double) (int) std::pow((double) (x - 30), (double) 2) / 0.6e1 + (double) (int) std::pow((double) (y - 19), (double) 2) / 0.4e1) / 0.12e2 + 0.1e1 / 0.3141592654e1 * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.4e1 + (double) (int) std::pow((double) (y - 17), (double) 2) / 0.10e2) / 0.20e2;
     }
-    template <class ELSampleType>
-    FT operator()(ELSampleType& s)const
+    template <class PointType>
+    FT operator()(PointType& s)const
     {
       double* p = new double[2];
       p[0] = s[0];

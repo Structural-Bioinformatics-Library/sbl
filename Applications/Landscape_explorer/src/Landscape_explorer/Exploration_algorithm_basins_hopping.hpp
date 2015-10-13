@@ -301,28 +301,28 @@ public:
   template <class ExplorationAlgorithm, class ExplorationParameters, class Moveset>
   typename ExplorationAlgorithm::EL_sample_type* operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters, Moveset& moveset)
   {
-    std::pair<bool, EL_sample_type*> q(false, NULL);
+    std::pair<bool, EL_sample_type> q;
+    q.first = false;
     while(!q.first)
       {
 	EL_sample_type* e = moveset(explorer, parameters, explorer.get_selection());
-	q = this->m_quencher(e);
+	q = this->m_quencher(*e);
 
 	this->m_nb_attempts++;
 	      
 	if(!q.first)
 	  continue;
 
-	q.second->set_height();
-	if(parameters.are_identical(explorer.get_sample(explorer.get_selection()), q.second))
+	q.second.set_height();
+	if(parameters.are_identical(explorer.get_sample(explorer.get_selection()), &q.second))
 	  {
 	    q.first = false;
-	    delete q.second;
 	    this->m_nb_fails_delta++;
 	    parameters.set_displace_delta(explorer, this->get_new_displace_delta(explorer, parameters));
 	  }
       }
 
-    return q.second;
+    return new EL_sample_type(q.second);
   }
 
 private:
