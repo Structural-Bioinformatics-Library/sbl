@@ -103,26 +103,40 @@ int main(int argv, char** argc){
       std::cout << conformations.size() << " conformations loaded" << std::endl;
     }
 
-  std::ofstream out_conformations((options.output_prefix + "_conformations.txt").c_str());
-  std::ofstream out_energies((options.output_prefix + "_energies.txt").c_str());
-  std::ofstream out_s2q((options.output_prefix + "_samples_to_quench.txt").c_str());
-
   std::map<double, unsigned, Is_lower_energy> energy_to_index(options.epsilon);
   SBL::Models::BLN_quencher_with_unconstrained_optimization quench;
+  
+  std::vector<std::pair<bool, Sample_rep> > quenched(conformations.size());
+  std::vector<double> energies(conformations.size());
+  
+#ifdef SBL_OPENMP
+#pragma omp parallel for
+#endif
   for(unsigned i = 0; i < conformations.size(); i++)
     {
       double energy;
-      std::pair<bool, Sample_rep> q = quench(conformations[i], energy);
-      if(q.first)
-	{
-	  std::cout << "Conformation " << i << " / " << conformations.size() << ", energy quenched: " << energy << std::endl;
+      quenched[i] = quench(conformations[i], energy);
+      energies[i] = energy;
+      if(quenched[i].first)
+	std::cout << "Conformation " << i << " / " << conformations.size() << ", energy quenched: " << energies[i] << std::endl;
+      else
+	std::cout << "Conformation " << i << " / " << conformations.size() << ", quench failed" << std::endl;
+    }
 
-	  std::map<double, unsigned>::iterator find = energy_to_index.find(energy);
+  std::ofstream out_conformations((options.output_prefix + "_conformations.txt").c_str());
+  std::ofstream out_energies((options.output_prefix + "_energies.txt").c_str());
+  std::ofstream out_s2q((options.output_prefix + "_samples_to_quench.txt").c_str());
+  
+  for(unsigned i = 0; i < conformations.size(); i++)
+    {
+      if(quenched[i].first)
+	{
+	  std::map<double, unsigned>::iterator find = energy_to_index.find(energies[i]);
 	  if(find == energy_to_index.end()) 
 	    {
-	      find = energy_to_index.insert(std::make_pair(energy, energy_to_index.size())).first;
-	      out_conformations << SBL::Models::get_sample(q.second) << std::endl;
-	      out_energies << energy << std::endl;
+	      find = energy_to_index.insert(std::make_pair(energies[i], energy_to_index.size())).first;
+	      out_conformations << SBL::Models::get_sample(quenched[i].second) << std::endl;
+	      out_energies << energies[i] << std::endl;
 	    }
 	  out_s2q << i << " " << find->second << std::endl;
 	  
