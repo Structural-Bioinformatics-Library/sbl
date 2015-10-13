@@ -36,11 +36,11 @@ private:
   
   inline typename Base::EL_sample_type* get_quenched_sample(typename Base::EL_sample_type* s)
   {
-    std::pair<bool, typename Base::EL_sample_type*> p = this->m_quencher(s);
+    std::pair<bool, typename Base::EL_sample_type> p = this->m_quencher(*s);
     if(p.first)
       {
-	p.second->set_height();
-	return p.second;
+	p.second.set_height();
+	return new typename Base::EL_sample_type(p.second);
       }
     else
       return NULL;

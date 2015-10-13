@@ -27,7 +27,7 @@ public:
 
 private:
 
-  static BLN_toolbox  s_bln_toolbox;
+  BLN_toolbox  m_bln_toolbox;
   
   static const double s_rk_r;
 
@@ -47,11 +47,11 @@ public:
     // Calculate energy
     
     //get the internal coordinates
-    Self::s_bln_toolbox.get_int_coords(q, dist_prev, bond_angle, tor_angle, radii, costor);
+    this->m_bln_toolbox.get_int_coords(q, dist_prev, bond_angle, tor_angle, radii, costor);
 
     //retrieve the energy: internal coords needed
     double energy;
-    Self::s_bln_toolbox.get_energy(bond_angle, tor_angle, radii, costor, Self::s_rk_r, Self::s_rk_theta, energy);
+    this->m_bln_toolbox.get_energy(bond_angle, tor_angle, radii, costor, Self::s_rk_r, Self::s_rk_theta, energy);
 
     return FT(energy);
   }
@@ -69,9 +69,6 @@ public:
     return FT(Self::operator()(q));
   }
 };
-
-template <class NumberType> 
-BLN_toolbox T_BLN_energy_evaluator<NumberType>::s_bln_toolbox;
 
 template <class NumberType> 
 const double T_BLN_energy_evaluator<NumberType>::s_rk_r = 231.2;
