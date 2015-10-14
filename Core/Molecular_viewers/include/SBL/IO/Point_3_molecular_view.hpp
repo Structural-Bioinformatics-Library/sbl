@@ -103,8 +103,9 @@ namespace SBL
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
 	viewer << "if cgolist == None:\n";
-	viewer << "   cgolist = [COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << ", BEGIN, POINTS]\n";
-	viewer << "cgolist.extend([VERTEX, " << x << ", " << y << ", " << z << "])\n";
+	viewer << "   cgolist = [BEGIN, POINTS, COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << ", VERTEX, " << x << ", " << y << ", " << z << ", END]\n";
+	viewer << "else";
+	viewer << "   cgolist.extend([BEGIN, POINTS, COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << ", VERTEX, " << x << ", " << y << ", " << z << ", END])\n";
       }
     };
 
@@ -143,8 +144,9 @@ namespace SBL
     	double x2 = CGAL::to_double(p.second.x());
     	double z2 = CGAL::to_double(p.second.z());
 	viewer << "if cgolist == None:\n";
-	viewer << "   cgolist = [COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << ", BEGIN, LINES]\n";
-	viewer << "cgolist.extend([VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << "])\n";
+	viewer << "   cgolist = [BEGIN, LINES, COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << ", VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << ", END]\n";
+	viewer << "else:\n";
+	viewer << "   cgolist.extend([BEGIN, LINES, COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << ", VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << ", END])\n";
       }
     };
 
@@ -192,8 +194,9 @@ namespace SBL
     	double x3 = CGAL::to_double(p.third.x());
     	double z3 = CGAL::to_double(p.third.z());
 	viewer << "if cgolist == None:\n";
-	viewer << "   cgolist = [COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << ", BEGIN, TRIANGLES]\n";
-	viewer << "cgolist.extend([VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << ", VERTEX, " << x3 << ", " << y3 << ", " << z3 << "])\n";
+	viewer << "   cgolist = [BEGIN, TRIANGLES, COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << ", VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << ", VERTEX, " << x3 << ", " << y3 << ", " << z3 << ", END]\n";
+	viewer << "else:\n";
+	viewer << "   cgolist.extend([BEGIN, TRIANGLES, COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << ", VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << ", VERTEX, " << x3 << ", " << y3 << ", " << z3 << ", END])\n";
       }
     };
 
