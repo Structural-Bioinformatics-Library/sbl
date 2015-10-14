@@ -574,10 +574,14 @@ class Igag_data_collector:
             nb_backbone_atoms_at_interface = 0
             for part in particles[0]:
                 if part.find("label_str").text != "Ag":
+                    amino_acid_name = part.find("residue_name").text
+                    # discard non-standard amino-acids
+                    if not amino_acid_name in Igag_data_collector.nb_side_chain_atoms_dict:
+                        continue
                     residue = (part.find("chain_identifier").text,
                                part.find("residue_sequence_number").text,
                                part.find("insertion_code").text,
-                               part.find("residue_name").text)
+                               amino_acid_name)
                     if part.find("atom_name").text in ("CA", "N", "C", "O"):
                         nb_backbone_atoms_at_interface += 1
                     else:

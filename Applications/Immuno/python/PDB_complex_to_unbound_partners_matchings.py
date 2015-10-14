@@ -228,7 +228,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
         ret.append("  unbound_pdb_file_path: %s\n" %                  self._unbound_pdb_file_path)
         ret.append("  bound_chains: %s\n" %                           self._bound_chains)
         ret.append("  unbound_chains: %s\n" %                         self._unbound_chains)
-        ret.append( "  output_directory: %s\n" %                      self._output_directory)
+        ret.append("  output_directory: %s\n" %                       self._output_directory)
         ret.append("  atom_matchings_file_suffix: %s\n" %             self._atom_matchings_file_suffix)
         ret.append("  residue_matchings_file_suffix: %s\n" %          self._residue_matchings_file_suffix)
         ret.append("  occupancy_policy_index: %s\n" %                 self._occupancy_policy_index)

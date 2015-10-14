@@ -100,7 +100,7 @@ public:
        "Cost for opening a gap")
 
       ("gapextend", 
-       boost::program_options::value<TValue>(&this->m_gap_extend_score)->default_value(-0.5),
+       boost::program_options::value<TValue>(&this->m_gap_extend_score)->default_value(-1),
        "Cost for appending a gap to another gap");
   }
 

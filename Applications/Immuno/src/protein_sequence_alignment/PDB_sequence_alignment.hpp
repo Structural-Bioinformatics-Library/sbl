@@ -90,7 +90,7 @@ public:
       ("help,h", "Print this help message")
       
       ("output-dir-and-prefix",
-       boost::program_options::value<std::string>(&this->outdir_and_prefix)->default_value(""),
+       boost::program_options::value<std::string>(&this->outdir_and_prefix)->default_value("results"),
        "Output directory and file prefix as \"outdir/exp1_param1\"")
       
       ("model-number1",
@@ -378,8 +378,9 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecula
   Molecular_system::Residue::Atoms_iterator ait2 = rit2->atoms_begin();
   for(; ait1 != rit1->atoms_end(); ++ait1, ++ait2)
     {
-      this->atom_matches.push_back(std::make_pair<unsigned, unsigned>(ait1->atom_serial_number(), 
-								      ait2->atom_serial_number()));
+      if (ait1->atom_name().compare("OXT") + ait2->atom_name().compare("OXT") != 0)
+	this->atom_matches.push_back(std::make_pair<unsigned, unsigned>(ait1->atom_serial_number(), 
+									ait2->atom_serial_number()));
       //DEBUG
       // std::cout << "   " << ait1->atom_name() << " " << ait1->atom_serial_number() 
       // 	<< " <-> " << ait2->atom_name() << " " << ait2->atom_serial_number() 
