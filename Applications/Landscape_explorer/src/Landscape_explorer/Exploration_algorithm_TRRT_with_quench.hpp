@@ -14,7 +14,7 @@ public:
 
   typedef T_Exploration_algorithm_TRRT<ELSampleType, SampleSelector, SampleExtender>                      Base;
 
-  typedef std::set<typename Base::EL_sample_type*, IsLowerSample>                                      EL_sample_type_set;
+  typedef std::multiset<typename Base::EL_sample_type*, IsLowerSample>                                    EL_sample_type_set;
 
 private:
 
@@ -67,36 +67,14 @@ public:
     std::pair<typename EL_sample_type_set::const_iterator, typename EL_sample_type_set::const_iterator>
       equal_range = this->m_minima.equal_range(q);
 
-    //If an element has been found equal to q, we pass
-    if(equal_range.first != equal_range.second)
-      {
-	delete q;
-	this->m_last_minimum = NULL;
-	return;
-      }
-    
-    //If there is an element that is strictely larger, we check that it is not identical to q
-    if(equal_range.first != this->m_minima.end())
-      {
-	if(parameters.are_identical(q, *equal_range.first))
-	  {
-	    delete q;
-	    this->m_last_minimum = NULL;
-	    return;
-	  }
-      }
-    //If there is a lower element, we also check that it is not identical to q
-    if(equal_range.first != this->m_minima.begin())
-      {
-	equal_range.first--;
-	if(parameters.are_identical(q, *equal_range.first))
-	  {
-	    delete q;
-	    this->m_last_minimum = NULL;
-	    return;
-	  }
-      }
-
+    for(typename EL_sample_type_set::const_iterator it = equal_range.first; it != equal_range.second; it++)
+      if(parameters.are_identical(q, *it))
+	{
+	  delete q;
+	  this->m_last_minimum = NULL;
+	  return;
+	}
+      
     //Otherwise, q is definitively not found in the minima, we insert it.
     this->m_minima.insert(q);
     this->m_last_minimum = q;
