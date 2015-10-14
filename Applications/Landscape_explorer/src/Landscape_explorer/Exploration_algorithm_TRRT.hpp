@@ -139,9 +139,9 @@ public:
   template <class ExplorationParameters>
   inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
-    if(this->m_has_selection && parameters.are_identical(s, this->get_sample(this->m_selection)))
+    if(this->get_selector().is_existing(parameters, s))
       return;
-    
+        
     EL_sample_rep u = boost::add_vertex(s, this->m_tree);
     this->m_ufe.make_set();
 
@@ -282,6 +282,12 @@ private:
   inline EL_sample_type* find_nearest_sample(EL_sample_type* s)
   {
     return this->m_search_engine(s, true);
+  }
+  
+  template <class ExplorationParameters>
+  inline bool is_existing(ExplorationParameters& parameters, ELSampleType* s)
+  {
+    return parameters.are_identical(s, this->find_nearest_sample(s));
   }
 
 private:
