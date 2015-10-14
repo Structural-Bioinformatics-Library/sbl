@@ -61,7 +61,8 @@ public:
 typedef T_Exploration_parameters_default<FT, Distance>             Exploration_parameters_base;
 
 //Base selector for algorithm basins hopping
-typedef T_Sample_selector_for_BH<EL_sample_type, Sample_random_generator> Sample_selector;
+typedef T_Sample_selector_for_BH
+<EL_sample_type, Sample_random_generator>                          Sample_selector;
 
 typedef T_Sample_extender_for_BH<EL_sample_type, Quencher>                Sample_extender;
 

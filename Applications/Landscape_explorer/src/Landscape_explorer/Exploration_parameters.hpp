@@ -169,11 +169,6 @@ public:
     else
       return Self::s_distance(p, q) < Self::s_distance_epsilon;
   }
-
-  inline const FT& get_height_epsilon(void)const
-  {
-    return Self::s_height_epsilon;
-  }
   
   template <class ExplorationAlgorithm>
   inline const FT& get_initial_temperature(ExplorationAlgorithm& explorer)const
