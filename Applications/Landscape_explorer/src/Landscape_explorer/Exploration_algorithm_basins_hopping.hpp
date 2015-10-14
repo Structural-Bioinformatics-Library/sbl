@@ -109,6 +109,8 @@ public:
   template <class ExplorationParameters>
   inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
+    if(this->m_sample_selector.is_existing(parameters, s))
+      return;
     this->m_samples.push_back(s);
     parameters.update_after_insertion(*this, this->get_last_sample());
   }
@@ -135,18 +137,51 @@ public:
   typedef T_Sample_selector_for_BH<ELSampleType, SampleRandomGenerator> Self;
 
   typedef ELSampleType EL_sample_type;
+
+
+  typedef typename EL_sample_type::FT                      FT;
+  
+  class Is_lower_sample
+  {
+    
+    FT m_epsilon;
+    
+  public:
+
+    inline Is_lower_sample(const FT& epsilon) : m_epsilon(epsilon) {}
+
+    inline bool operator()(EL_sample_type* p, EL_sample_type* q)const
+    {
+      return p->get_height() + this->m_epsilon < q->get_height();
+    }
+  };
   
 private:
   
-  static std::string s_init_filename;
+  static std::string                              s_init_filename;
   
-  SampleRandomGenerator m_generator;
+  SampleRandomGenerator                           m_generator;
+
+  std::multiset<EL_sample_type*, Is_lower_sample>* m_samples;
   
 public:
 
+  inline T_Sample_selector_for_BH(void)
+    : m_generator(),
+      m_samples(NULL)
+  {
+  }
+
+  inline ~T_Sample_selector_for_BH(void)
+  {
+    if(this->m_samples != NULL)
+      delete this->m_samples;
+  }
+    
   template <class ExplorationAlgorithm>
   void update(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
+    this->m_samples->insert(explorer.get_sample(s));
   }
     
   void add_options(boost::program_options::options_description& options)const
@@ -193,6 +228,10 @@ public:
   {
       if(explorer.get_number_of_samples() == 0)
 	{
+	  std::cout << "initializing..." << std::endl;
+	  if(this->m_samples == NULL)
+	    this->m_samples = new std::multiset<EL_sample_type*, Is_lower_sample>(Is_lower_sample(parameters.get_height_epsilon()));
+      
 	  if(Self::s_init_filename.compare("") != 0)
 	    this->load_init_point(explorer, parameters);
 	  else
@@ -212,7 +251,18 @@ public:
     inline ELSampleType* get_last_generated_sample(void)
     {
       return NULL;
-    }                                   
+    }    
+  
+  template <class ExplorationParameters>
+  inline bool is_existing(ExplorationParameters& parameters, ELSampleType* s)
+  {
+    typename std::multiset<EL_sample_type*, Is_lower_sample>::iterator begin = this->m_samples->lower_bound(s);
+    typename std::multiset<EL_sample_type*, Is_lower_sample>::iterator end = this->m_samples->upper_bound(s);
+    for(typename std::multiset<EL_sample_type*, Is_lower_sample>::iterator it = begin; it != end; it++)
+      if(parameters.are_identical(s, *it))
+	return true;
+    return false;
+  }
     
   private:
     
@@ -301,28 +351,29 @@ public:
   template <class ExplorationAlgorithm, class ExplorationParameters, class Moveset>
   typename ExplorationAlgorithm::EL_sample_type* operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters, Moveset& moveset)
   {
-    std::pair<bool, EL_sample_type> q;
+    std::pair<bool, EL_sample_type*> q;
     q.first = false;
     while(!q.first)
       {
 	EL_sample_type* e = moveset(explorer, parameters, explorer.get_selection());
-	q = this->m_quencher(*e);
+	q = this->m_quencher(e);
 
 	this->m_nb_attempts++;
 	      
 	if(!q.first)
 	  continue;
 
-	q.second.set_height();
-	if(parameters.are_identical(explorer.get_sample(explorer.get_selection()), &q.second))
+	q.second->set_height();
+	if(parameters.are_identical(explorer.get_sample(explorer.get_selection()), q.second))
 	  {
 	    q.first = false;
+	    delete q.second;
 	    this->m_nb_fails_delta++;
 	    parameters.set_displace_delta(explorer, this->get_new_displace_delta(explorer, parameters));
 	  }
       }
 
-    return new EL_sample_type(q.second);
+    return q.second;
   }
 
 private:

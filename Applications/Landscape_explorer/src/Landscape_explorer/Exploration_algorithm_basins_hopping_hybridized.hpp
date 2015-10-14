@@ -33,7 +33,7 @@ private:
   
   static unsigned      s_nb_hybrid_selector;  
   
-  unsigned             m_nb_selection;
+  unsigned             m_nb_insertion_after_switch;
   
   SampleSelectorBH m_main_selector;
   
@@ -42,7 +42,7 @@ private:
 public:
   
   inline T_Sample_selector_hybrid_for_BH(void)
-    : m_nb_selection(0),
+    : m_nb_insertion_after_switch(0),
       m_main_selector(),
       m_hybrid_selector()
   {
@@ -53,6 +53,26 @@ public:
   {
     this->m_main_selector.update(explorer, s);
     this->m_hybrid_selector.update(explorer, s);
+
+    this->m_nb_insertion_after_switch++;
+    switch(Self::s_selector_hybrid_mode)
+      {
+      case SELECTOR_MAIN   :
+	if(Self::s_nb_main_selector == this->m_nb_insertion_after_switch)
+	  {
+	    this->m_nb_insertion_after_switch = 0;
+	    Self::s_selector_hybrid_mode = SELECTOR_HYBRID;
+	  }
+	break;
+      case SELECTOR_HYBRID :
+	if(Self::s_nb_hybrid_selector == this->m_nb_insertion_after_switch)
+	  {
+	    this->m_nb_insertion_after_switch = 0;
+	    Self::s_selector_hybrid_mode = SELECTOR_MAIN;
+	  }
+	break;                  
+      }   
+
   }
   
   void add_options(boost::program_options::options_description& options)const
@@ -121,31 +141,13 @@ public:
 	//if no file provided, the other selectors manage this case
 	if(Self::s_init_filename.compare("") != 0)
 	  this->load_init_point(explorer, parameters);
-      }
+      }   
       
     switch(Self::s_selector_hybrid_mode)
       {
       case SELECTOR_MAIN   : s = this->m_main_selector(explorer, parameters); break;
       case SELECTOR_HYBRID : s = this->m_hybrid_selector(explorer, parameters); break;
-      }
-    this->m_nb_selection++;
-    switch(Self::s_selector_hybrid_mode)
-      {
-      case SELECTOR_MAIN   :
-	if(Self::s_nb_main_selector == this->m_nb_selection)
-	  {
-	    this->m_nb_selection = 0;
-	    Self::s_selector_hybrid_mode = SELECTOR_HYBRID;
-	  }
-	break;
-      case SELECTOR_HYBRID :
-	if(Self::s_nb_hybrid_selector == this->m_nb_selection)
-	  {
-	    this->m_nb_selection = 0;
-	    Self::s_selector_hybrid_mode = SELECTOR_MAIN;
-	  }
-	break;                  
-      }                   
+      }             
     
     return s;
   }
@@ -158,6 +160,12 @@ public:
       case SELECTOR_HYBRID : return this->m_hybrid_selector.get_last_generated_sample(); break;
       default              : assert(false);
       }   
+  }
+  
+  template <class ExplorationParameters>
+  inline bool is_existing(ExplorationParameters& parameters, typename SampleSelectorBH::EL_sample_type* s)
+  {
+    return this->m_main_selector.is_existing(parameters, s) || this->m_hybrid_selector.is_existing(parameters, s);
   }
   
 private:

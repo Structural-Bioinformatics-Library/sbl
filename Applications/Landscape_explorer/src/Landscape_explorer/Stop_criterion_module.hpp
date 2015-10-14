@@ -601,9 +601,11 @@ namespace SBL
     {
       if(this->m_check_points.empty())
 	this->load_check_points();
-      std::pair<bool, EL_sample_type> s(this->m_quencher(*this->m_explorer->get_sample(this->m_explorer->get_last_sample())));
-      if(s.first && this->m_check_points.find(&s.second) != this->m_check_points.end())
-	this->m_check_points.erase(&s.second);
+      std::pair<bool, EL_sample_type*> s(this->m_quencher(this->m_explorer->get_sample(this->m_explorer->get_last_sample())));
+      if(s.first && this->m_check_points.find(s.second) != this->m_check_points.end())
+	this->m_check_points.erase(s.second);
+      if(s.first)
+	delete s.second;
       return this->m_check_points.empty();
     }
 

@@ -152,10 +152,16 @@ int main(int argv, char** argc){
       if(quenched[i].first)
 	{
 	  energies[i] = energy_comp(*quenched[i].second);
+#ifndef SBL_OPENMP
 	  std::cout << "Conformation " << i << " / " << conformations.size() << ", energy quenched: " << energies[i] << std::endl;
+#endif
 	}
       else
-	std::cout << "Conformation " << i << " / " << conformations.size() << ", quench failed" << std::endl;
+	{
+#ifndef SBL_OPENMP
+	  std::cout << "Conformation " << i << " / " << conformations.size() << ", quench failed" << std::endl;
+#endif
+	}
     }
 
 

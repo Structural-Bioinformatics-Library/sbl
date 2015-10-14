@@ -81,17 +81,17 @@ typedef T_Sample_extender_for_BH<EL_sample_type, Quencher>                Sample
 
 //Base data structure for algorithm basins hopping
 typedef T_Exploration_algorithm_basins_hopping<EL_sample_type,
- 					    Sample_selector,
-					    Sample_extender>              Exploration_algorithm;
+					       Sample_selector,
+					       Sample_extender>           Exploration_algorithm;
 
 //Advanced parameters used for exploring (requirement of a map from
 //sample types to sample reps for finding the nearest neighbor in the
 //explorer data structure)
 typedef T_Exploration_parameters_with_sample_map
 <Exploration_parameters_base,
- EL_sample_type, Exploration_algorithm::EL_sample_rep>                       Exploration_parameters_with_sample_map;  
+ EL_sample_type, Exploration_algorithm::EL_sample_rep>                    Exploration_parameters_with_sample_map;  
 typedef T_Exploration_parameters_with_reinit
-<Exploration_parameters_with_sample_map>                           Exploration_parameters;  
+<Exploration_parameters_with_sample_map>                                  Exploration_parameters;  
 
 
 typedef T_Landscape_explorer_traits<Exploration_algorithm,
