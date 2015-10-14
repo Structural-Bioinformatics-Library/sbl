@@ -130,7 +130,7 @@ namespace SBL
 
 	char             m_chain_identifier;
 
-	unsigned         m_residue_sequence_number;
+	int              m_residue_sequence_number;
 
 	char             m_insertion_code;
 
@@ -240,7 +240,7 @@ namespace SBL
 	  return this->m_chain_identifier;
 	}
 
-	unsigned residue_sequence_number(void)const
+	int residue_sequence_number(void)const
 	{
 	  assert(this->m_is_built && !this->m_is_fake);
 	  return this->m_residue_sequence_number;
