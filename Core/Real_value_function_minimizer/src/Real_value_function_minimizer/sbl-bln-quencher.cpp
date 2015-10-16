@@ -168,9 +168,7 @@ int main(int argv, char** argc){
 	{
 	  energies[i] = energy_comp(*quenched[i].second);
 	  
-#ifndef SBL_OPENMP
-	  std::cout << "Conformation " << i << " / " << conformations.size() << ", energy quenched: " << energies[i] << std::endl;
-#endif
+	  //	  std::cout << "Conformation " << i << " / " << conformations.size() << ", energy quenched: " << energies[i] << std::endl;
 	}
       else
 	{

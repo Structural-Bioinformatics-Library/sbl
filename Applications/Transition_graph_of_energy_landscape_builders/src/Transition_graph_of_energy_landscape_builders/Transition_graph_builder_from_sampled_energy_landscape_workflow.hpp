@@ -15,9 +15,9 @@ public:
 
   typedef SBL::Models::T_Conformations_file_loader<typename Traits::EL_sample>    Conformations_loader;
 
-  typedef SBL::Models::T_Numbers_file_loader<typename Traits::FT>                 Energy_loader;
+  typedef SBL::IO::T_Numbers_file_loader<typename Traits::FT>                 Energy_loader;
 
-  typedef SBL::Models::T_Numbers_file_loader<std::pair<unsigned, unsigned> >      Pair_indices_loader;
+  typedef SBL::IO::T_Numbers_file_loader<std::pair<unsigned, unsigned> >      Pair_indices_loader;
 
   typedef SBL::Modules::T_Enriched_nearest_neighbors_graph_builder_module<Traits> NNG_module;
 
