@@ -589,13 +589,14 @@ class Landscape_explorer_batch_analysis:
         
         fp.close()  
         
-    def run(self, minima_files, reference_file, smoothing, threshold, epsilon):
+    def run(self, minima_files, reference_file, smoothing, no_plot, threshold, epsilon):
         
         self.run_analysis_for_files(minima_files, reference_file, threshold, epsilon)
-        self.plot(smoothing)
+        if not no_plot:
+            self.plot(smoothing)
         self.save_analysis_summary("%s__overall_stats.txt" % self.batch_name)
         
-    def run_over_directory(self, directory, reference_file, smoothing, threshold = None, epsilon = 0.01):
+    def run_over_directory(self, directory, reference_file, smoothing, no_plot = False, threshold = None, epsilon = 0.01):
         
         minima_files = []
 
@@ -606,9 +607,9 @@ class Landscape_explorer_batch_analysis:
                 if rem_minima_file:
                     minima_files.append(os.path.join(directory, item))
 
-        self.run(minima_files, reference_file, smoothing, threshold, epsilon)
+        self.run(minima_files, reference_file, smoothing, no_plot, threshold, epsilon)
         
-    def run_over_sub_directories(self, directory, reference_file, smoothing, threshold = None, epsilon = 0.01):
+    def run_over_sub_directories(self, directory, reference_file, smoothing, no_plot = False, threshold = None, epsilon = 0.01):
         
         minima_files = []
 
@@ -627,7 +628,7 @@ class Landscape_explorer_batch_analysis:
                 if valid_file:
                     minima_files.append(minima_file)
 
-        self.run(minima_files, reference_file, smoothing, threshold, epsilon)
+        self.run(minima_files, reference_file, smoothing, no_plot, threshold, epsilon)
 
 #This class provides the bases for ploting barplots comparing different batches
 class Landscape_explorer_batch_comparator:
@@ -883,6 +884,7 @@ group_single.add_option("-r", "--reference", dest="reference_filename", help="Us
 group_single.add_option("-t", "--threshold", dest="threshold", help="Only consider input minima under the given threshold during analysis and comparisons", type="float")
 group_single.add_option("-e", "--epsilon", dest="epsilon", help="Epsilon value on the distance under which two conformations are considered equal", type="float", default=0.01)
 group_single.add_option("--smoothing", dest="smoothing", type="float", help="Smoothing factor when plotting curves (e.g, 0.05)", default=-1)
+group_single.add_option("--no-plot", dest="no_plot", default=False, action="store_true", help="Does not plot.")
 
 group_batch = OptionGroup(parser, "Batch", "Options related to the analysis of a batch of minima files.")
 group_batch.add_option("-d", "--directory", dest="directory", help="Run analysis over all minima files listed in the given directory")
@@ -930,15 +932,15 @@ if options.comparator_path:
     
 if options.filename:
     analyzer = Landscape_explorer_run_analysis(options.filename, options.verbose)
-    analyzer.run(options.reference_filename, True, None, options.smoothing, options.threshold, options.epsilon)
+    analyzer.run(options.reference_filename, not options.no_plot, None, options.smoothing, options.threshold, options.epsilon)
 
 if options.directory:
     analyzer = Landscape_explorer_batch_analysis(options.model_name, options.verbose)
-    analyzer.run_over_directory(options.directory, options.reference_filename, options.smoothing, options.threshold, options.epsilon)
+    analyzer.run_over_directory(options.directory, options.reference_filename, options.smoothing, options.no_plot, options.threshold, options.epsilon)
 
 if options.sub_directory:
     analyzer = Landscape_explorer_batch_analysis(options.model_name, options.verbose)
-    analyzer.run_over_sub_directories(options.sub_directory, options.reference_filename, options.smoothing, options.threshold, options.epsilon)
+    analyzer.run_over_sub_directories(options.sub_directory, options.reference_filename, options.smoothing, options.no_plot, options.threshold, options.epsilon)
 
 if options.list_models:
     analyzer = Landscape_explorer_batch_comparator(options.compare_prefix, options.verbose)
