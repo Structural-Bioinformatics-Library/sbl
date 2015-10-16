@@ -22,7 +22,18 @@ private:
   typedef typename ESBTL::Molecular_system<ESBTL::Default_system_items, CGAL::Point_3<CGAL::Filtered_kernel<ESBTL::CGAL::Kernel_with_atom<double> > > > Molecular_system;
   typedef typename Alignment_traits::Alignment_algorithm Alignment_algorithm;
   // typedef typename Alignment_traits::Alignment_loader Alignment_loader;
+    
+private:
+  struct less_than_atom_name
+  {
+    inline bool operator() (const Molecular_system::Residue::Atoms_iterator e1,
+			    const Molecular_system::Residue::Atoms_iterator e2)
+    {
+      return (e1->atom_name() < e2->atom_name());
+    }
+  };
 
+private:
   boost::program_options::options_description options;
   SBL::Models::T_PDB_file_loader<> *file_loader;
   std::pair<char, char> chain_ids;
@@ -182,12 +193,12 @@ T_PDB_sequence_alignment<Alignment_traits>::parse_command_line(int argc, char **
   if (vm.count("help"))
     {
       std::cout << desc << std::endl;
-      exit(EXIT_SUCCESS);
+      std::exit(EXIT_SUCCESS);
     }
   if (!this->file_loader->check_options(error_msg))
     {
       std::cerr << error_msg << std::endl;
-      exit(EXIT_FAILURE);
+      std::exit(EXIT_FAILURE);
     }
   if (!unknown_options.empty())
     {
@@ -195,7 +206,7 @@ T_PDB_sequence_alignment<Alignment_traits>::parse_command_line(int argc, char **
       std::copy(unknown_options.begin(), unknown_options.end(),
 		std::ostream_iterator<std::string>(std::cerr," "));
       std::cerr << "\n";
-      exit(EXIT_FAILURE);
+      std::exit(EXIT_FAILURE);
     }
   
   // get_options() reinitializes set_loaded_water to true, so we set it off here
@@ -302,7 +313,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_three_letters_to_one_letter_aa_code
     {
       std::cerr << "Three_letters_to_one_letter_aa_code::operator() Error: Unknown residue: " 
 		<< tlc << std::endl;
-      exit(EXIT_FAILURE);
+      std::exit(EXIT_FAILURE);
     }
   return it->second;
 }  
@@ -318,7 +329,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::pair<st
   if (this->file_loader->get_number_of_loaded_geometric_models() != 2)
     {
       std::cerr << "error: exactly two files should be provided" << std::endl;
-      exit(EXIT_FAILURE);
+      std::exit(EXIT_FAILURE);
     }  
 
   // first sequence
@@ -343,7 +354,16 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::pair<st
   for (; it2 != end2; ++it2)
     ss2 << this->_three_letters_to_one_letter_aa_code((*it2).residue_name());
 
-  sequences = std::make_pair(ss1.str(), ss2.str());
+  std::string str1 = ss1.str();
+  std::string str2 = ss2.str();
+  if (str1.empty() || str2.empty())
+    {
+      std::cerr << "T_PDB_sequence_alignment::_get_sequences_from_PDB() Error: "
+		<< "could not load sequences (you should specify the chains with "
+		<< "--load-chains)" << std::endl;
+      std::exit(EXIT_FAILURE);
+    }
+  sequences = std::make_pair(str1, str2);
   
   // DEBUG
   // for (unsigned i = 0; i < sequences.size(); i++)
@@ -376,17 +396,38 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecula
     }
   Molecular_system::Residue::Atoms_iterator ait1 = rit1->atoms_begin();
   Molecular_system::Residue::Atoms_iterator ait2 = rit2->atoms_begin();
+  // If the atoms are numbered differently, we have to sort them by
+  // name first and match them afterwards.
+  // E.g.:
+  // File 1:
+  // ATOM     23  CD  PRO E   4      10.720 -15.117  19.226  1.00 20.90           C
+  // ATOM     24  CG  PRO E   4      11.946 -14.499  18.577  1.00 33.19           C
+  // File 2:
+  // ATOM     23  CG  PRO E   4      11.946 -14.499  18.577  1.00 33.19           C  
+  // ATOM     24  CD  PRO E   4      10.720 -15.117  19.226  1.00 20.90           C 
+  std::vector<Molecular_system::Residue::Atoms_iterator> to_be_ordered1;
+  std::vector<Molecular_system::Residue::Atoms_iterator> to_be_ordered2;  
   for(; ait1 != rit1->atoms_end(); ++ait1, ++ait2)
     {
-      if (ait1->atom_name().compare("OXT") + ait2->atom_name().compare("OXT") != 0)
+      if (ait1->atom_name().compare("OXT") + ait2->atom_name().compare("OXT") == 0)
+	continue;
+      if (ait1->atom_name().compare(ait2->atom_name()) == 0)
 	this->atom_matches.push_back(std::make_pair<unsigned, unsigned>(ait1->atom_serial_number(), 
 									ait2->atom_serial_number()));
-      //DEBUG
-      // std::cout << "   " << ait1->atom_name() << " " << ait1->atom_serial_number() 
-      // 	<< " <-> " << ait2->atom_name() << " " << ait2->atom_serial_number() 
-      // 	<< std::endl;
+      else
+	{
+	  to_be_ordered1.push_back(ait1);
+	  to_be_ordered2.push_back(ait2);
+	}
     }
-
+  std::sort(to_be_ordered1.begin(), to_be_ordered1.end(), less_than_atom_name());
+  std::sort(to_be_ordered2.begin(), to_be_ordered2.end(), less_than_atom_name());
+  for (unsigned i = 0; i < to_be_ordered1.size(); i++)
+    {
+      assert(to_be_ordered1[i]->atom_name().compare(to_be_ordered2[i]->atom_name()) == 0);
+      this->atom_matches.push_back(std::make_pair<unsigned, unsigned>(to_be_ordered1[i]->atom_serial_number(), 
+								      to_be_ordered2[i]->atom_serial_number()));
+    }
 }
 
 template <class Alignment_traits>

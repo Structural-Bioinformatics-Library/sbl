@@ -11,7 +11,8 @@ if(SBL_FOUND)
   add_library(BaseLib Emboss_needle_alignment_wrapper.cpp Emboss_needle_markx10_alignment_loader.cpp)
 
   #SET(${SBL_COMMON_LIBS} "${SBL_COMMON_LIBS} BaseLib")
-  SET(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -W -Wall -Wextra  -frounding-math")
+  SET(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -W -Wall -Wextra -g")
+  SET(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -W -Wall -Wextra")
   #create_single_source_sbl_application(main)
   #target_link_libraries(main.exe, BaseLib)
 
