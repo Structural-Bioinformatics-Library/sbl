@@ -1,4 +1,10 @@
 
+
+\begin{center}
+\Large
+Web site: \url{http://sbl.inria.fr}
+\end{center}
+
 \paragraph{The Structural Bioinformatics Library (SBL): overview.}
 The Structural Bioinformatics Library (\sbl) is a generic C++/python
 library providing combinatorial, geometric and topological tools
@@ -54,9 +60,9 @@ interconnected modules.
 %%\td{for the moment, no portability on Windows: issue with MPFI library unsolved}
 
 \paragraph{The \sbl for end-users.} End
-users will find in the \sbl portable applications running on Linux,
-and MacOS. These applications split into the following
-categories:
+users will find in the \sbl portable applications running on all
+platforms (Linux, MacOS, Windows). These applications split into the
+following categories:
 
 \begin{itemize}
 \item {\bf Space Filling Models:} applications dealing with molecular
@@ -66,16 +72,18 @@ categories:
 \item {\bf Conformational Analysis:} applications dealing with
   molecular flexibility.
 
-\item {\bf Data Analysis:} applications to handle input data and
-  results, using standard tools revolving around the XML file format
-  (in particular the XPath query language). These tools allow
-  automating data storage, parsing and retrieval, so that upon running
-  calculations with applications, statistical analysis and plots are
-a handful of python lines away.
-
 \item {\bf Large assemblies:} applications dealing with
   macro-molecular assemblies involving from tens to hundreds of
   macro-molecules.
+
+\item {\bf Data Analysis:} applications providing novel data analysis - statistical analysis tools.
+
+\item {\bf Data Management:} applications to handle input data and
+  results, using standard tools revolving around the XML file format
+  (in particular the XPath query language). These tools allow
+  automating data storage, parsing and retrieval, so that upon running
+  calculations with applications, statistical analysis and plots are a
+  handful of python lines away.
 \end{itemize}
 
 \paragraph{The \sbl for developers.}
@@ -138,9 +146,8 @@ Pymol (\url{http://www.pymol.org/}).
 
 
 \paragraph{Releases, distribution,  and licence.}
-The \sbl will be released  under a proprietary open source licence.
-% similar to that of Rosetta and Rosetta commons 
-% (\url{https://www.rosettacommons.org/}).
+The \sbl is released  under a proprietary open source licence, see
+\url{http://sbl.inria.fr/license/}.
 %%
 In a nutshell, academic users can use and modify the code at their
 discretion, for private purposes. But distributing these changes, or
@@ -154,57 +161,4 @@ The source code will be distributed from
 \url{http://structural-bioinformatics-library.org/}, as a tarball and
 also via a git repository. Bugzilla will be used to handle user's
 feedback and bug tracking.
-\medskip
 
-The releases are scheduled as follows:
-\begin{itemize}
-\item November / December 2014: applications from the {\em space
-  filling model} group, and the accompanying low level classes.
-
-\item First trimester of 2015: applications from {\em conformational
-  analysis} group, and the accompanying low level classes.
-
-\item Second semester of 2015: applications from {\em large
-  assemblies} group, and the accompanying low level classes.
-\end{itemize}
-
-
-
-\begin{figure}
-\centerline{\includegraphics[width=\textwidth]{\wsbltex/FIG/dependencies-space-filling-model}}
-\caption{{\bf \sbl: Components involved in the \codec{Space Filling Models}
-    group of applications.} 
-%%
-The components are displayed  as follows: 
-%%
-Applications (gold), Modules (green), Core (blue), Models (violet)}
-\label{fig:sfm-dependencies}
-\end{figure}
-
-% \begin{figure}
-% \centerline{\includegraphics[height=12.5cm]{FIG/sbl-vorlume-pdb__workflow}}
-% \caption{{\bf Workflow of the application sbl-vorlume-pdb.exe}. In the
-%   executable name, pdb stands for PDB file name, meaning that the
-%   application is designed for molecular models with PDB file
-%   format. The rectangle corresponds to a file loader, and the ellipses
-%   to modules. The start rhombus denotes the workflow origin; the
-%   modules incident to the terminal (end) dump the results into files.}
-% \label{fig:vorshell-workflow}
-% \end{figure}
-
-\begin{figure}
-\centerline{\includegraphics[width=\textwidth]{\wsbltex/FIG/dependencies-conformational-analysis}}
-\caption{{\bf \sbl: Components involved in the \codec{Conformational
-      analysis} group of applications.} 
-%%
-The components are displayed  as follows: 
-%%
-Applications (gold), Modules (green), Core (blue), Models (violet)
-}
-\label{fig:ca-dependencies}
-\end{figure}
-%% For journals like Proteins etc
-%\renewcommand{\figurename}{Figure S\hspace{-.05cm}~}
-%\renewcommand{\tablename}{Table S~}
-%\setcounter{figure}{0}
-%\setcounter{table}{0}
