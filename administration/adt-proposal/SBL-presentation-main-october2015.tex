@@ -25,18 +25,18 @@ For Developers, the striking facts are:
 \end{itemize}
 
 \paragraph{\mysblsymbol The \sbl: rationale and design.}
-Software development faces a dichotomy, with on the one hand generic
+Software development generally faces a dichotomy, with on the one hand generic
 libraries providing methods of ubiquitous interest, and on the other
 hand application driven libraries targeting specific application
 areas.
 %%
 Libraries in the former category typically provide state-of-the art
-abstract and low level algorithms, at the detriment of high level
-applications.
+low level algorithms carefully specified, at the detriment of high
+level applications.
 %%
-Libraries in the latter category are generally meant to be
+Libraries in the latter category are generally high level and
 user-friendly, but the lack of formalism often makes it difficult to
-couple them to algorithms with formal specifications.
+couple them to low level algorithms with formal specifications.
 %%
 The \sbl ambitions to reconcile both software development
 philosophies, based on an advanced design suited for all classes of
@@ -64,7 +64,7 @@ components, detailed below:
 
 \begin{itemize}
 \item 
-{\bf \sblapplis:} end-user applications solving specific applied
+{\bf \sblapplis:} high level applications solving specific applied
 problems.
 
 \item
