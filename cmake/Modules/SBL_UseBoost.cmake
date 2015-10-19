@@ -24,7 +24,7 @@ if(Boost_FOUND)
 
   #In 1.59, no more BOOST_PFTO
   if(${Boost_MAJOR_VERSION} EQUAL "1" AND ${Boost_MINOR_VERSION} GREATER "58")
-    add_definitions(-DBOOST_PFTO="long")
+    add_definitions(-DBOOST_PFTO=)
   endif()
 
 else()
