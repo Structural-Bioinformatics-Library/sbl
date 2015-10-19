@@ -8,8 +8,6 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <SBL/CSB/Real_value_function_minimizer.hpp>
 
-// #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
-// #include <SBL/CADS/ANN_meta.hpp>
 
 #include <map>
 #include <iostream>
@@ -20,18 +18,18 @@
 typedef CGAL::Cartesian_d<double>                                 K;
 typedef SBL::Models::T_Sample_as_point_d<double>                  Sample_type;
 
-// class Distance
-// {
-// public:
-//   typedef double      FT;
-//   typedef Sample_type* Point;
-//   typedef SBL::CSB::T_Least_RMSD_cartesian<K::Point_d> Lrmsd;
-
-//   FT operator()(const Point& p, const Point& q)const
-//   {
-//     return Lrmsd()(p->get_point(), q->get_point());
-//   }
-// };
+class Distance
+{
+public:
+  typedef double      FT;
+  typedef Sample_type* Point;
+  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<K::Point_d> Lrmsd;
+  
+  FT operator()(const Point& p, const Point& q)const
+  {
+    return Lrmsd()(p->get_point(), q->get_point());
+  }
+};
 
 typedef double FT;
 
@@ -56,35 +54,25 @@ struct Is_lower_sample
   }
 };
 
-// namespace std
-// {
-//   inline bool operator<(Sample_type& p, Sample_type& q)
-//   {
-//     return p.get_height() < q.get_height();
-//   }
-// }
-
-// //Selector hybridizing basins hopping selections with TRRT selections
-// typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>  ANN_proximity_tree;
-// typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>               Search_engine;
-
 struct Options
 {
   bool help;
 
   std::string conformations_fn;
   std::string output_prefix;
-  double      epsilon;
+  double      tau_e;
+  double      tau_d;
   double      tolerance;
-  // bool        soft_compare;
+  bool        use_quencher;
   
   inline Options(void)
     : help(false),
       conformations_fn(""),
       output_prefix("quenched_"),
-      epsilon(0.01),
-      tolerance(0.001)// ,
-      // soft_compare(false)
+      tau_e(0.001),
+      tau_d(0.001),
+      tolerance(0.001),
+      use_quencher(false)
   {
   }
 };
@@ -97,8 +85,9 @@ void parse_command_line(int argc, char *argv[], Options& options)
     ("help,h", boost::program_options::value<bool>(&options.help)->implicit_value(true)->default_value(false), "Print this help message")
     ("conformations,c", boost::program_options::value<std::string>(&options.conformations_fn), "List of conformations")
     ("output-prefix,o", boost::program_options::value<std::string>(&options.output_prefix), "Output prefix to add to all the output files")
-    // ("soft-compare,s", boost::program_options::value<bool>(&options.soft_compare)->implicit_value(true)->default_value(false), "If true, compare energies rather than distances between conformations")
-    ("epsilon,e", boost::program_options::value<double>(&options.epsilon)->default_value(0.001), "Epsilon value under which two conformations are considered equal")
+    ("use-quencher,q", boost::program_options::value<bool>(&options.use_quencher)->implicit_value(true)->default_value(false), "If true, quench all the conformations before comparison")
+    ("tau_e,e", boost::program_options::value<double>(&options.tau_e)->default_value(0.001), "Epsilon value over the energy under which two conformations are considered equal")
+    ("tau_d,d", boost::program_options::value<double>(&options.tau_d)->default_value(0.001), "Epsilon value over the distance under which two conformations are considered equal")
     ("tolerance,t", boost::program_options::value<double>(&options.tolerance)->default_value(0.001), "Tolerance factor for the minimizer");
 
   boost::program_options::variables_map vm; 
@@ -163,65 +152,61 @@ int main(int argv, char** argc){
 #endif
   for(unsigned i = 0; i < conformations.size(); i++)
     {
-      quenched[i] = quench(conformations[i]);
+      if(options.use_quencher)
+	quenched[i] = quench(conformations[i]);
+      else
+	quenched[i] = std::make_pair(true, conformations[i]);
       if(quenched[i].first)
 	{
 	  energies[i] = energy_comp(*quenched[i].second);
 	  
-	  //	  std::cout << "Conformation " << i << " / " << conformations.size() << ", energy quenched: " << energies[i] << std::endl;
+	  std::cout << "Conformation " << i << " / " << conformations.size() << ", energy quenched: " << energies[i] << std::endl;
 	}
       else
 	{
-#ifndef SBL_OPENMP
 	  std::cout << "Conformation " << i << " / " << conformations.size() << ", quench failed" << std::endl;
-#endif
 	}
     }
 
-
-  // Search_engine ann;
-    
-  // std::multimap<Sample_rep*, unsigned> indices_map;
-  std::map<double, unsigned, Is_lower_sample> sample_to_index(options.epsilon);
+  //typedef std::multimap<double, unsigned, Is_lower_sample>  Energy_to_index_map;
+  typedef std::multimap<double, unsigned>                   Energy_to_index_map;
+  
+  // Energy_to_index_map sample_to_index(options.tau_e);
+  Energy_to_index_map sample_to_index;
   std::ofstream out_conformations((options.output_prefix + "_conformations.txt").c_str());
   std::ofstream out_energies((options.output_prefix + "_energies.txt").c_str());
   std::ofstream out_s2q((options.output_prefix + "_samples_to_quench.txt").c_str());
-  
+  Distance distance;
   for(unsigned i = 0; i < conformations.size(); i++)
     {
       if(quenched[i].first)
 	{
-	  std::map<double, unsigned, Is_lower_sample>::iterator find = sample_to_index.find(energies[i]);
-	  if(find == sample_to_index.end()) 
+	  std::pair<Energy_to_index_map::iterator, Energy_to_index_map::iterator> equal_range = std::make_pair(sample_to_index.lower_bound(energies[i] - options.tau_e),
+													       sample_to_index.upper_bound(energies[i] + options.tau_e));
+	  while(equal_range.first != sample_to_index.begin() &&
+		equal_range.first != sample_to_index.end() &&
+		equal_range.first->first == energies[i] - options.tau_e)
+		equal_range.first++;
+	  while(equal_range.second != sample_to_index.begin() &&
+		equal_range.second != sample_to_index.end() &&
+		equal_range.second->first == energies[i] + options.tau_e)
+		equal_range.second--;
+
+	  //	  std::pair<Energy_to_index_map::iterator, Energy_to_index_map::iterator> equal_range = sample_to_index.equal_range(energies[i]);
+	  bool found = false;
+	  for(Energy_to_index_map::iterator it = equal_range.first; it != equal_range.second && !found; it++)
+	    if(distance(quenched[(*it).second].second, quenched[i].second) < options.tau_d)
+	      {
+		found = true;
+		out_s2q << i << " " << (*it).second << std::endl;
+	      }
+	  if(!found)
 	    {
-	      find = sample_to_index.insert(std::make_pair(energies[i], sample_to_index.size())).first;
+	      sample_to_index.insert(std::make_pair(energies[i], sample_to_index.size()));
 	      out_conformations << *quenched[i].second << std::endl;
 	      out_energies << energies[i] << std::endl;
-	      out_s2q << i << " " << find->second << std::endl;
-	    }
-	  else
-	    {
-	      // if(!options.soft_compare)
-	      // 	{
-	      // 	  Sample_type* nn = NULL;
-	      // 	  if(!ann.empty())
-	      // 	    nn = ann(quenched[i].second, true);
-	      // 	  if(ann.empty() || ann.get_distance(quenched[i].second, nn) > options.epsilon)
-	      // 	    {
-	      // 	      out_conformations << *quenched[i].second << std::endl;
-	      // 	      out_energies << energies[i] << std::endl;
-	      // 	      out_s2q << i << " " << i << std::endl;
-	      // 	      ann.insert(quenched[i].second);
-	      // 	      indices_map.insert(std::make_pair(quenched[i].second, i));
-	      // 	    }
-	      // 	  else
-	      // 	    out_s2q << i << " " << indices_map[nn] << std::endl;
-	      // 	}
-	      // else
-		out_s2q << i << " " << find->second << std::endl;
-		
-	    }
-	  
+	      out_s2q << i << " " << i << std::endl;
+	    }	  
 	}
 
     }
@@ -233,8 +218,8 @@ int main(int argv, char** argc){
   for(unsigned i = 0; i < conformations.size(); i++)
     {
       delete conformations[i];
-      if(quenched[i].first)
-	delete quenched[i].second;
+      // if(quenched[i].first)
+      // 	delete quenched[i].second;
     }
 
   return 0;
