@@ -2,7 +2,8 @@
 pre:
 	pdflatex SBL-presentation.tex
 
-
+sbl:
+	pdflatex SBL-presentation.tex
 
 ff:
 	pdflatex fiche-finale-ABS-soft-suite.tex 
