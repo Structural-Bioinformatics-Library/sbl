@@ -354,6 +354,7 @@ class SBL_VMD_plugin_maker:
     def __make_package_index_file__(self):
 
         fp = open("%s/Applications/%s/plugins/vmd/%s1.0/pkgIndex.tcl" % (SBL.get_env_or_die("SBL_DIR"), self.application_name, self.program_name_formated), "w")
+        fp.write("##vmd_install_extension %s %s \"SBL/%s/%s\"\n" % (self.program_name_formated, self.program_name_formated, self.short_application_name, self.program_name_formated))
         fp.write("package ifneeded %s 1.0 [list tclPkgSetup $dir %s 1.0 {{%s.tcl source %s}}]\n" % (self.program_name_formated, self.program_name_formated, self.program_name_formated, self.program_name_formated))
         fp.close()
                 
