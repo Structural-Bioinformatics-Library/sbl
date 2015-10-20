@@ -283,11 +283,11 @@ class SBL_VMD_plugin_maker:
 
     def __make_command_line__(self, fp):
 
-        fp.write("  set commandline \"%s.exe -v 3 -l -d . $::%s::otheroptions" % (self.program_name, self.short_application_name))
+        fp.write("  set commandline \"%s.exe -v 3 -l -d . $::%s::otheroptions\n" % (self.program_name, self.short_application_name))
         for option_name in self.options.keys():
             for i in range(len(self.options[option_name])):
                 if self.options[option_name][i][2] not in "bool":
-                    fp.write(" --%s $::%s::%s_%d" % (option_name, self.short_application_name, self.get_formated_option_name(option_name), i+1))
+                    fp.write(" if {[compare $::%s::%s_%d \"\"] != 0} {append $commandline \" --%s $::%s::%s_%d\"" % (self.short_application_name, self.get_formated_option_name(option_name), i+1, option_name, self.short_application_name, self.get_formated_option_name(option_name), i+1))
         for option_name in self.hidden_options.keys():
             for i in range(len(self.hidden_options[option_name])):
                 fp.write(" --%s %s" % (option_name, self.hidden_options[option_name][i]))
