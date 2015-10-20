@@ -128,7 +128,7 @@ endforeach()
 foreach(plugin ${VMD_PLUGINS_ARCHIVE})
 
     #untar the archived plugin
-    execute_process(COMMAND "tar" "-xzf${plugin}")
+    execute_process(COMMAND "tar" "-xzf" "${plugin}")
 
     string(REGEX MATCHALL "[^/]+" plugin_regex ${plugin})
 
@@ -138,15 +138,13 @@ foreach(plugin ${VMD_PLUGINS_ARCHIVE})
     string(REPLACE ".tgz" "" plugin_name ${plugin_archive})
     file(GLOB plugin_dir RELATIVE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/${plugin_name}*")
 
-
-
     #move the plugins in VMD directory
     if(NOT EXISTS "${SBL_VMD_PLUGINS}/lib/vmd/plugins/noarch/tcl/${plugin_dir}")
       message(STATUS "Installing VMD plugin ${plugin_name}...")
-      file(STRINGS "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}/${plugin_name}.tcl" vmd_install_extension_comment LIMIT_COUNT "1")
+      execute_process(COMMAND "cp"  "-r" "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/lib/vmd/plugins/noarch/tcl")
+      file(STRINGS "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}/pkgIndex.tcl" vmd_install_extension_comment LIMIT_COUNT "1")
       string(REPLACE "#" "" vmd_install_extension ${vmd_install_extension_comment})
       file(APPEND "${SBL_VMD_PLUGINS}/lib/vmd/.vmdrc" "${vmd_install_extension}\n")
-      execute_process(COMMAND "mv" "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/lib/vmd/plugins/noarch/tcl")
       
     endif()
 
