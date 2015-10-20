@@ -242,7 +242,10 @@ class Landscape_explorer_run_analysis:
     def plot_histogram(self, nb_bins = 40):
 
         pyplot.figure(1)
-        
+        fp = open("tmp_energies.txt", "w")
+        for v in self.energies:
+            fp.write("%f\n" % v)
+        fp.close()
         values, base = numpy.histogram(self.energies, bins=nb_bins)
 
         #logarithm:
@@ -370,9 +373,12 @@ class Landscape_explorer_run_analysis:
         
         if other_analysis == None:
             rem_prefix = re.search(r'(.*)__minima.txt', self.minima_file)
-            log_filename = rem_prefix.group(1) + "__log.txt"
-            if os.path.isfile(log_filename):
-                self.upload_statistics_from_log(log_filename)
+            if rem_prefix:
+                log_filename = rem_prefix.group(1) + "__log.txt"
+                if os.path.isfile(log_filename):
+                    self.upload_statistics_from_log(log_filename)
+                else:
+                    self.upload_statistics_from_energy_calculations()
             else:
                 self.upload_statistics_from_energy_calculations()
                 
