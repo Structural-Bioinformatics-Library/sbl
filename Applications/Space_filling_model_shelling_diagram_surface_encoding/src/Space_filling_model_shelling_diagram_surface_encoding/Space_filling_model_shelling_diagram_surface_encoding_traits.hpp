@@ -58,6 +58,10 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
+#ifndef _SBL_IO_ALPHA_COMPLEX_3_SERIALIZE_HPP_
+#include <SBL/IO/Alpha_complex_3_serialize.hpp>
+#endif
+
 #ifndef _SBL_CSB_MOLECULAR_GEOMETRIC_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
 #include <SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp>
 #endif
