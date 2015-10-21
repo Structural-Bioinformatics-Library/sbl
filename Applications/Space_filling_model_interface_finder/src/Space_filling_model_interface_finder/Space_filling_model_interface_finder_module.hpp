@@ -864,6 +864,7 @@ report(const std::string& prefix)
     {
       std::ofstream* vmd_out = new std::ofstream((prefix + "_interfaces_graph.vmd").c_str());
       SBL::IO::VMD_viewer* vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
+      viewer.set_cloning(true);
       this->report_interfaces_graph(this->m_particles->begin(), this->m_particles->end(), *vmd_viewer);
       delete vmd_viewer;
       delete vmd_out;
@@ -872,6 +873,7 @@ report(const std::string& prefix)
     {
       std::ofstream* pymol_out = new std::ofstream((prefix + "_interfaces_graph.py").c_str());
       SBL::IO::PyMOL_viewer* pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
+      viewer.set_cloning(true);
       this->report_interfaces_graph(this->m_particles->begin(), this->m_particles->end(), *pymol_viewer);
       delete pymol_viewer;
       delete pymol_out;

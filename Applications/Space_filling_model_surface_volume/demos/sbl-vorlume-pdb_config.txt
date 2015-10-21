@@ -1,0 +1,6 @@
+filename = /path/ #PDB entry
+no-water = false #Do not load water molecules
+hetatoms = false #Load hetero-atoms
+hydrogens = false #Load hydrogens
+#hidden boundary-viewer = vmd #Viewer for the boundary
+#hidden volume-viewer = vmd #Viewer for the volume
