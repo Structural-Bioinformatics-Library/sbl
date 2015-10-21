@@ -256,7 +256,7 @@ namespace SBL
 	end   = this->m_boundary->halfedges_end(),
 	it;
       typedef  CGAL::Exact_spherical_kernel_3                                SK;
-      // Inexact computations fail because it triggers assertion for exact computations
+      // Inexact computations fail because it triggers assertions for exact computations
       // typedef CGAL::Simple_cartesian<double>                          K;
       // typedef CGAL::Algebraic_kernel_for_spheres_2_3<K::FT>           AK;
       // typedef CGAL::Spherical_kernel_3<K, AK>                         SK;
@@ -267,9 +267,9 @@ namespace SBL
       typedef typename ModuleTraits::Particle_traits::Molecular_system::Atom Atom;
 
       Construct_circular_arc_squared_length_3 construct_squared_length;
-      // number / length of edges  between a pair of labels
-      std::map<std::pair<std::string, std::string>, double> frontiers_between_labels_lengths;
-      std::map<std::string, double> frontier_length_by_residue;
+      // length of edges  between a pair of labels
+      std::map<std::pair<std::string, std::string>, double> seams_between_labels_lengths;
+      std::map<std::string, double> seam_length_by_residue;
 
       // iterate over the boundary's halfedges
       for(it = start; it != end; ++it)
@@ -287,12 +287,12 @@ namespace SBL
 	      if(labels_cmp_value > 0)
 		label1.swap(label2);
 
-	      // atoms have different labels: we have a frontier
+	      // atoms have different labels: we have a seam
 	      if (labels_cmp_value != 0)
 		{
-		  double frontier_length = CGAL::sqrt(construct_squared_length(circular_arc));
+		  double seam_length = CGAL::sqrt(construct_squared_length(circular_arc));
 		  
-		  frontiers_between_labels_lengths[std::make_pair(label1, label2)] += frontier_length;
+		  seams_between_labels_lengths[std::make_pair(label1, label2)] += seam_length;
 		  // no need to take care of the the opposite atom
 		  // since it will be visited along with the opposite
 		  // halfedge
@@ -301,38 +301,36 @@ namespace SBL
 		  ss << atom.chain_identifier() << "_"
 		     << atom.residue_sequence_number() << "_"
 		     << atom.insertion_code();
-		  // const Atom &atom2 = opposite->face()->get_dual_simplex()->get_particle();
-		  frontier_length_by_residue[ss.str()] += frontier_length;
-		  // frontier_length_by_residue[std::make_pair(atom2.residue_sequence_number(), atom2.insertion_code())] += frontier_length;
+		  seam_length_by_residue[ss.str()] += seam_length;
 		}
 	    }
 	}
 
-      // divide by 2 because we iterates over halfedges and
+      // divide by 2 because we iterate over halfedges and
       // therefore counted halfedges instead of edges
-      for (std::map<std::pair<std::string, std::string>, double>::iterator it = frontiers_between_labels_lengths.begin(); 
-	   it != frontiers_between_labels_lengths.end(); ++it)
+      for (std::map<std::pair<std::string, std::string>, double>::iterator it = seams_between_labels_lengths.begin(); 
+	   it != seams_between_labels_lengths.end(); ++it)
 	{ it->second /=  2; }
 
       std::stringstream fss_length;
-      fss_length << prefix << "_frontiers_between_labels_lengths.xml";
+      fss_length << prefix << "_seams_between_labels_lengths.xml";
       std::ofstream ofs_length(fss_length.str().c_str());
       assert(ofs_length.good());
       // scope to close the archive before the file handle
       {
 	boost::archive::xml_oarchive oa(ofs_length);
-	oa << boost::serialization::make_nvp("frontiers_between_labels_lengths", frontiers_between_labels_lengths);
+	oa << boost::serialization::make_nvp("seams_between_labels_lengths", seams_between_labels_lengths);
       }
       ofs_length.close();
 
       std::stringstream fss_by_residue_length;
-      fss_by_residue_length << prefix << "_frontiers_between_labels_by_residue_lengths.xml";
+      fss_by_residue_length << prefix << "_seams_between_labels_by_residue_lengths.xml";
       std::ofstream ofs_by_residue_length(fss_by_residue_length.str().c_str());
       assert(ofs_by_residue_length.good());
       // scope to close the archive before the file handle
       {
 	boost::archive::xml_oarchive oa(ofs_by_residue_length);
-	oa << boost::serialization::make_nvp("frontier_length_by_residue", frontier_length_by_residue);
+	oa << boost::serialization::make_nvp("seam_length_by_residue", seam_length_by_residue);
       }
       ofs_by_residue_length.close(); 
     }

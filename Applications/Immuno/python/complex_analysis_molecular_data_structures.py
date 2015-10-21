@@ -142,6 +142,7 @@ class Atom_data(object):
         return "\n" .join(ret)
 
 
+"""
 class Contact_data(object):
     
     def __init__(self, pid=None, atm1=None, atm2=None, are=None):
@@ -185,6 +186,7 @@ class Contact_data(object):
         ret.append("\n")
         return "\n".join(ret)
 
+"""
 
 #i################################################################################
 ## The properties of a residue as given by
