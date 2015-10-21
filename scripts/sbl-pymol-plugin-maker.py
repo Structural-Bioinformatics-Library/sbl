@@ -95,6 +95,7 @@ class SBL_PyMOL_plugin_maker:
         fp.write("##\n")
         fp.write("##Adding the corresponding executable to your path is mandatory !!!\n\n")
         fp.write("import tkSimpleDialog\n")
+        fp.write("import tkFileDialog\n")
         fp.write("import tkMessageBox\n")
         fp.write("import pymol\n")
         fp.write("import sys, urllib2, zlib, os, re\n\n")
@@ -116,8 +117,11 @@ class SBL_PyMOL_plugin_maker:
         fp.write("\n\n")
         
     def __make_option__(self, fp, option_name, option_help, option_type):
-        
-        fp.write("   %s = tkSimpleDialog.askstring('%s', '%s:', parent=app.root)\n" % (self.get_formated_option_name(option_name), option_name, option_help))
+
+        if option_type in "file":
+            fp.write("   %s = tkFileDialog.askopenfilename()\n")
+        else:
+            fp.write("   %s = tkSimpleDialog.askstring('%s', '%s:', parent=app.root)\n" % (self.get_formated_option_name(option_name), option_name, option_help))
         
     def __make_other_options__(self, fp):
         
