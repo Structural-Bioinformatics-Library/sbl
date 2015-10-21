@@ -143,15 +143,19 @@ class SBL_PyMOL_plugin_maker:
 
     def __load_PyMOL_files__(self, fp):
         
+        fp.write("   print(\"Loading Input PDB...\")\n")  
         #If not loaded, load the PDB file in PyMOL
         for option_name in self.options.keys() :
             for i in range(len(self.options[option_name])):
                 if self.options[option_name][i][1] in "PDB entry":
                     fp.write("   pymol.cmd.load(%s_%d)\n" % (self.get_formated_option_name(option_name), i+1))
+                    fp.write("   pymol.cmd.refresh()\n")
         
+        fp.write("   print(\"Loading Output...\")\n") 
         fp.write("   for item in os.listdir('.'):\n")
         fp.write("      if re.search(r'%s.*\\.py', item):\n" % self.program_name)
         fp.write("         pymol.cmd.load(item)\n")
+        fp.write("         pymol.cmd.refresh()\n")
         
     #Main routine, create the window and initialize data structures
     def make_main_routine(self, fp):

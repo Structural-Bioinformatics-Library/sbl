@@ -355,7 +355,7 @@ namespace SBL
 	m_edge_radius(0.05),
 	m_infinite_factor(10)
     {
-      this->m_out << "from pymol import *" << std::endl;
+      this->m_out << "import pymol" << std::endl;
       this->m_out << "from pymol.cgo import *" << std::endl << std::endl;
       this->m_out << "cgolist = None" << std::endl << std::endl;
     }
@@ -563,14 +563,14 @@ namespace SBL
     set_representation(const std::string& rep)
     {
       if(rep.compare("vdw") == 0)
-	this->m_out << "cmd.show(\"spheres\", '" << this->m_molecule_name << "')\n";
+	this->m_out << "pymol.cmd.show(\"spheres\", '" << this->m_molecule_name << "')\n";
     }
       
     template <class Dummy> 
     void T_PyMOL_viewer<Dummy>::
     set_color(const std::string& color)
     {
-      this->m_out << "cmd.color(\"" << color << "\", '" << this->m_molecule_name << "')\n";
+      this->m_out << "pymol.cmd.color(\"" << color << "\", '" << this->m_molecule_name << "')\n";
       this->m_default_color = this->get_color_rgb(color);
     }
 
@@ -606,10 +606,10 @@ namespace SBL
     {
       this->m_out << "if ('cgolist' in locals() or 'cgolist' in globals()) and cgolist != None:\n";
       //this->m_out << "   cgolist.append(END)\n";
-      this->m_out << "   cmd.load_cgo(cgolist, '" << this->m_molecule_name << "',   1)\n";
+      this->m_out << "   pymol.cmd.load_cgo(cgolist, '" << this->m_molecule_name << "',   1)\n";
       this->m_out << "   cgolist = None\n";
       this->m_out << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
-      this->m_out << "   cmd.select('" << this->m_molecule_name << "', selection)\n";
+      this->m_out << "   pymol.cmd.select('" << this->m_molecule_name << "', selection)\n";
       this->m_out << "   selection = None\n";
     }
 
