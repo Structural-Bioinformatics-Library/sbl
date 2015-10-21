@@ -845,7 +845,7 @@ namespace SBL
 	  std::ofstream out((prefix + "_volume.vmd").c_str());
 	  SBL::IO::VMD_viewer viewer(out);
 	  viewer << "if {[llength [info procs volume]] > 0} {} else {proc ::volume {S} {expr [join [$S get user] +]+0}}\n";
-	  viewer << "if {[llength [info procs sas]] > 0} {} else {proc ::sas {S} {expr [join [$S get user2] +]+0}}\n";
+	  viewer << "if {[llength [info procs sasa]] > 0} {} else {proc ::sasa {S} {expr [join [$S get user2] +]+0}}\n";
 	  for(typename Volume::Alpha_complex_3::Finite_vertices_iterator it = volume.get_alpha_complex().finite_vertices_begin();
 	      it != volume.get_alpha_complex().finite_vertices_end(); it++)
 	    {
@@ -860,15 +860,25 @@ namespace SBL
 	{
 	  std::ofstream out((prefix + "_volume.py").c_str());
 	  SBL::IO::PyMOL_viewer viewer(out);
-	  // viewer << "proc volume S {expr [join [$S get user] +]+0} ;\n";
-	  // viewer << "proc sas S {expr [join [$S get user2] +]+0} ;\n";
+	  viewer << "sbl_vorlume_data_dict = {}\n";
 	  for(typename Volume::Alpha_complex_3::Finite_vertices_iterator it = volume.get_alpha_complex().finite_vertices_begin();
 	      it != volume.get_alpha_complex().finite_vertices_end(); it++)
 	    {
-	      viewer << *it;
-	      // viewer << "set selisexisting [info exist sel]; if {$selisexisting} {$sel set user " << CGAL::to_double(volume.volume(it)) << "; ";
-	      // viewer << "$sel set user2 " << CGAL::to_double(volume.area(it)) << "}\n";
+	      viewer << "sbl_vorlume_data_dict[" << it->get_particle().atom_serial_number() << "] = [" << CGAL::to_double(volume.volume(it)) << ", " <<  CGAL::to_double(volume.area(it)) << "]\n";
 	    }
+	  viewer << "def vorlume(selection):\n";
+	  viewer << "   stored.list=[]\n";
+	  viewer << "   cmd.iterate(selection,\"stored.list.append(ID)\")\n";
+	  viewer << "   v = 0\n";
+	  viewer << "   a = 0\n";
+	  viewer << "   for val in stored.list:\n";
+	  viewer << "      if int(val) in sbl_vorlume_data_dict.keys():\n";
+	  viewer << "         vals = sbl_vorlume_data_dict[int(val)]\n";
+	  viewer << "      else:\n";
+	  viewer << "         vals = [0, 0]\n";
+	  viewer << "      v += float(vals[0])\n";
+	  viewer << "      a += float(vals[1])\n";
+	  viewer << "   print(\"Volume:\", v, \"SASA:\", a)\n";
 	  viewer.finalize_molecule();
 	}
     }
