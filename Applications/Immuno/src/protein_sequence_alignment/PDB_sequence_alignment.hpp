@@ -421,12 +421,12 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecula
 	}
     }
   std::sort(to_be_ordered1.begin(), to_be_ordered1.end(), less_than_atom_name());
-  std::sort(to_be_ordered2.begin(), to_be_ordered2.end(), less_than_atom_name());
+  std::sort(to_be_ordered2.begin(), to_be_ordered2.end(), less_than_atom_name());      
   for (unsigned i = 0; i < to_be_ordered1.size(); i++)
     {
-      assert(to_be_ordered1[i]->atom_name().compare(to_be_ordered2[i]->atom_name()) == 0);
-      this->atom_matches.push_back(std::make_pair<unsigned, unsigned>(to_be_ordered1[i]->atom_serial_number(), 
-								      to_be_ordered2[i]->atom_serial_number()));
+      if (to_be_ordered1[i]->atom_name().compare(to_be_ordered2[i]->atom_name()) == 0)      
+	this->atom_matches.push_back(std::make_pair<unsigned, unsigned>(to_be_ordered1[i]->atom_serial_number(), 
+									to_be_ordered2[i]->atom_serial_number()));
     }
 }
 

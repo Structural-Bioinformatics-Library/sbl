@@ -20,12 +20,12 @@
 
 
 // List of classes
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, bool IS_AT_INTERFACE = true> class T_Is_in_patch;
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, bool AtInterfaceOnly = true> class T_Is_in_patch;
 
 /*
  Allows to tune the original Is_in_patch predicate to choose whether
- subsequent analyses will be carried out over the binding patch or all
- particles belonging to the boundary.
+ subsequent analyses will be carried out over the binding patch only
+ or all particles belonging to the boundary.
 */
 
 //! \brief Predicate checking that an input particle is in a given patch.
@@ -33,7 +33,7 @@ template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLab
 //! SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3 : a
 //! binding patch is defined as the particles in a partner that are at
 //! the interface with another partner.
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, bool IS_AT_INTERFACE>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, bool AtInterfaceOnly>
 class T_Is_in_patch
 {
 public:
@@ -79,8 +79,8 @@ public:
 
 // Implementation
 
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, bool IS_AT_INTERFACE>
-T_Is_in_patch<ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, IS_AT_INTERFACE>::
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, bool AtInterfaceOnly>
+T_Is_in_patch<ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, AtInterfaceOnly>::
 T_Is_in_patch(Molecular_structure_classifier* classifier, typename PartnerLabelsTraits::Label label, 
 	      typename PartnerLabelsTraits::Label label_other)
   : m_label(label),
@@ -90,14 +90,14 @@ T_Is_in_patch(Molecular_structure_classifier* classifier, typename PartnerLabels
     this->build(*classifier, label, label_other);
 }
 
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, bool IS_AT_INTERFACE>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, bool AtInterfaceOnly>
 void 
-T_Is_in_patch<ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, IS_AT_INTERFACE>::
+T_Is_in_patch<ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, AtInterfaceOnly>::
 build(Molecular_structure_classifier& classifier, 
       typename PartnerLabelsTraits::Label label, typename PartnerLabelsTraits::Label label_other)
 {
 
-  if (IS_AT_INTERFACE){
+  if (AtInterfaceOnly){
     classifier.get_particles_at_interface(label, label_other,
 					  std::inserter(this->m_particles, this->m_particles.begin()));
     for(unsigned i = 1; i <= MediatorLabelsTraits::get_number_of_primitive_labels(); i++)
@@ -109,9 +109,9 @@ build(Molecular_structure_classifier& classifier,
   }
 }
 
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, bool IS_AT_INTERFACE>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, bool AtInterfaceOnly>
 bool
-T_Is_in_patch<ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, IS_AT_INTERFACE>::
+T_Is_in_patch<ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, AtInterfaceOnly>::
 operator()(typename Union_of_balls_boundary_3::Face_handle face)const
 {
   return this->m_particles.find(face->get_dual_simplex()) != this->m_particles.end();
