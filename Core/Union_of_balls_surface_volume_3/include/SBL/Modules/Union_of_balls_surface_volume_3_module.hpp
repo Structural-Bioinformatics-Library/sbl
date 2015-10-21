@@ -869,13 +869,13 @@ namespace SBL
 	      viewer << *it;
 	      viewer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
 	      viewer << "   stored.list=[]\n";
-	      viewer << "   cmd.iterate(selection,\"stored.list.append(ID)\")\n";
+	      viewer << "   pymol.cmd.iterate(selection,\"stored.list.append(ID)\")\n";
 	      viewer << "   sbl_vorlume_data_dict[int(stored.list[0])] = [" << CGAL::to_double(volume.volume(it)) << ", " <<  CGAL::to_double(volume.area(it)) << "]\n";
 
 	    }
 	  viewer << "def vorlume(selection):\n";
 	  viewer << "   stored.list=[]\n";
-	  viewer << "   cmd.iterate(selection,\"stored.list.append(ID)\")\n";
+	  viewer << "   pymol.cmd.iterate(selection,\"stored.list.append(ID)\")\n";
 	  viewer << "   v = 0\n";
 	  viewer << "   a = 0\n";
 	  viewer << "   for val in stored.list:\n";
