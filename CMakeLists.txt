@@ -215,6 +215,22 @@ if ( SBL_PYMOL_PLUGINS )
 
 endif()
 
+if( SBL_DOWNLOAD_PROGRAMS_LINUX )
+    
+    set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-linux-64.tgz" "sbl-compatch-linux-64.tgz")
+    foreach(application_archive ${DOWNLOAD_LIST})
+      message(STATUS "Downloading ${application_archive} ...")
+      file(DOWNLOAD "http://sbl.inria.fr/applications/${application_archive}" "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}" SHOW_PROGRESS)
+      execute_process(COMMAND "tar" "-xzf" "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}")
+      string(REPLACE ".tgz" "" application_dir ${application_archive})
+      file(GLOB sbl_programs "${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/*")
+      foreach(sbl_program ${sbl_programs})
+        execute_process(COMMAND "cp" "${sbl_program}" "${SBL_DOWNLOAD_PROGRAMS_LINUX}/")
+      endforeach()
+    endforeach()
+
+endif()
+
 include(CTest) 
 
 

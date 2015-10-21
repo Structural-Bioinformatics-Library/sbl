@@ -1,3 +1,19 @@
+################################################
+#Fastest way to use the SBL within VMD or PyMOL#
+################################################
+
+#1) Creating a build directory and move on:
+mkdir build; cd build
+
+#2) Installing VMD plugins
+cmake .. -DSBL_VMD_PLUGINS=</path/to/VMD/root/directory>
+
+#or Installing PyMOL plugins (no root permission)
+cmake .. -DSBL_PYMOL_PLUGINS=ON
+
+#3) Downloading static Linux 64 bits programs from sbl.inria.fr
+cmake .. -DSBL_DOWNLOAD_PROGRAMS_LINUX=</path/to/bin/dir>
+
 ####################################
 #Quick Install the SBL using CMake:#
 ####################################
@@ -26,3 +42,4 @@ cmake .. -DCMAKE_BUILD_TYPE=Debug
 
 #Compiling the applications in STATIC mode:
 cmake .. -DBUILD_STATIC_SBL=ON
+
