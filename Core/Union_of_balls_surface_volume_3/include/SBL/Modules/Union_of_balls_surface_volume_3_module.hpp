@@ -864,7 +864,14 @@ namespace SBL
 	  for(typename Volume::Alpha_complex_3::Finite_vertices_iterator it = volume.get_alpha_complex().finite_vertices_begin();
 	      it != volume.get_alpha_complex().finite_vertices_end(); it++)
 	    {
-	      viewer << "sbl_vorlume_data_dict[" << it->get_particle().atom_serial_number() << "] = [" << CGAL::to_double(volume.volume(it)) << ", " <<  CGAL::to_double(volume.area(it)) << "]\n";
+	      viewer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
+	      viewer << "   selection = None\n";
+	      viewer << *it;
+	      viewer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
+	      viewer << "   stored.list=[]\n";
+	      viewer << "   cmd.iterate(selection,\"stored.list.append(ID)\")\n";
+	      viewer << "   sbl_vorlume_data_dict[int(stored.list[0])] = [" << CGAL::to_double(volume.volume(it)) << ", " <<  CGAL::to_double(volume.area(it)) << "]\n";
+
 	    }
 	  viewer << "def vorlume(selection):\n";
 	  viewer << "   stored.list=[]\n";

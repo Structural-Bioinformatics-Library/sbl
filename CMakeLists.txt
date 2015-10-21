@@ -114,18 +114,18 @@ install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION .)
 
 if ( SBL_VMD_PLUGINS ) 
 
-# list VMD plugins
-file(GLOB VMD_PLUGINS_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/scripts/vmd/*tgz")
-foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd) 
-    file(GLOB vmd_application_plugins "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd/*tgz")
-    foreach(plugin "${vmd_application_plugins}")
-      list(APPEND VMD_PLUGINS_ARCHIVE ${plugin})
-    endforeach()
-  endif()
-endforeach()
+  # list VMD plugins
+  file(GLOB VMD_PLUGINS_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/scripts/vmd/*tgz")
+  foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd) 
+      file(GLOB vmd_application_plugins "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd/*tgz")
+      foreach(plugin "${vmd_application_plugins}")
+	list(APPEND VMD_PLUGINS_ARCHIVE ${plugin})
+      endforeach()
+    endif()
+  endforeach()
 
-foreach(plugin ${VMD_PLUGINS_ARCHIVE})
+  foreach(plugin ${VMD_PLUGINS_ARCHIVE})
 
     #untar the archived plugin
     execute_process(COMMAND "tar" "-xzf" "${plugin}")
@@ -148,11 +148,74 @@ foreach(plugin ${VMD_PLUGINS_ARCHIVE})
       
     endif()
 
-endforeach()
-
-include(CTest) 
+  endforeach()
 
 endif()
+
+if ( SBL_PYMOL_PLUGINS )
+
+  message(STATUS "Installing PyMOL plugins...")
+  #prepare the pymol plugin directory
+  if (EXISTS ${SBL_PYMOL_PLUGINS} )
+  else()
+    set(SBL_PYMOL_PLUGINS "$ENV{HOME}/.pymol/startup/SBL")
+    if (EXISTS ${SBL_PYMOL_PLUGINS} )
+    else()
+      message(STATUS "Creating PyMOL plugins directory at ${SBL_PYMOL_PLUGINS}...")
+      execute_process(COMMAND "mkdir" "-p" "${SBL_PYMOL_PLUGINS}")
+    endif()
+  endif()
+
+  #prepare the init script for loading the plugins
+  if (EXISTS "${SBL_PYMOL_PLUGINS}/__init_py")
+  else()
+    message(STATUS "Initializing PyMOL plugins directory at ${SBL_PYMOL_PLUGINS}...")
+    execute_process(COMMAND "touch" "${SBL_PYMOL_PLUGINS}/__init__.py")
+    file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "import tkSimpleDialog\n")
+    file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "import tkMessageBox\n")
+    file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "from pymol import cmd\n")
+    file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "import sys, urllib2, zlib\n\n")
+    file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "def __init__(self):\n")
+    file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "   self.menuBar.addcascademenu('Plugin','SBL')\n")    
+  endif()
+  
+  
+  foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
+    
+    # list uninstalled PyMOL plugins of each application
+    set(PYMOL_PLUGINS_TO_ADD "")
+    set(INSTALLED_PYMOL_PLUGINS "")
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/pymol) 
+      file(GLOB pymol_application_plugins RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/pymol" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/pymol/*py")
+      foreach(plugin ${pymol_application_plugins})
+	if (EXISTS "${SBL_PYMOL_PLUGINS}/${plugin}")
+	  set(INSTALLED_PYMOL_PLUGINS "${INSTALLED_PYMOL_PLUGINS}" "${plugin}")
+	else()
+	  set(PYMOL_PLUGINS_TO_ADD "${PYMOL_PLUGINS_TO_ADD}" "${plugin}")
+	  file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/pymol/${plugin}" short_application_name_comment LIMIT_COUNT "1")
+	  string(REPLACE "#" "" short_application_name ${short_application_name_comment})
+	endif()
+      endforeach()
+      list(LENGTH PYMOL_PLUGINS_TO_ADD NUMBER_OF_PYMOL_PLUGINS_TO_ADD)
+      list(LENGTH INSTALLED_PYMOL_PLUGINS NUMBER_OF_INSTALLED_PYMOL_PLUGINS)
+      if(${NUMBER_OF_PYMOL_PLUGINS_TO_ADD} GREATER 0)
+	message(STATUS "Installing new PyMOL plugins from ${short_application_name}...")
+	if(${NUMBER_OF_INSTALLED_PYMOL_PLUGINS} EQUAL 0)
+	  file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "   self.menuBar.addcascademenu('SBL','${short_application_name}')\n\n")    	  
+	endif()
+	foreach(plugin ${PYMOL_PLUGINS_TO_ADD})
+	  string(REPLACE ".py" "" plugin_name ${plugin})
+	  file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "   import ${plugin_name}\n")   
+	  file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "   self.menuBar.addmenuitem('${short_application_name}', 'command', '${plugin_name}', label = '${plugin_name}', command = lambda s=self : ${plugin_name}.run(s))\n\n")
+	  execute_process(COMMAND "cp" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/pymol/${plugin}" "${SBL_PYMOL_PLUGINS}/${plugin}")
+	endforeach()
+      endif()
+    endif()
+  endforeach()
+
+endif()
+
+include(CTest) 
 
 
 #--------------------------------------------------------------------#
