@@ -72,7 +72,11 @@ calculation of molecular surfaces and volumes--the input may indeed
 consist of a collection of balls which can be atoms or pseudo-atoms of
 any kind, see \sbl_ref_package{Space_filling_model_surface_volume}.
 
-The \SBL applications split into the following categories:
+
+\subsection  home-introduction-end-user-wp-applications Applications: Work Packages
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Applications from the \SBL are ascribed to the following work packages:
 
 <ul> 
 
@@ -100,6 +104,25 @@ with molecular flexibility and energy landscapes.</li>
   macro-molecules.</li>
 
 </ul>
+
+
+\subsection  home-introduction-end-user-plugins Applications: Visualization, Plugins, GUIs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\toblue{explain how plugins work within the SBL}
+
+<li> Finally, for visualization purposes, our applications generate
+outputs for the two reference molecular modeling environments, namely
+<a href="http://www.ks.uiuc.edu/Research/vmd">Visual Molecular
+Dynamics (VMD) </a> and <a href="http://www.pymol.org">Pymol</a>.</li>
+
+\todo{proposer liste de functions communes a VMD et PyMOL (prefixer par sbl)
+\todo{ajouter le mot clef plugin a la fin des fichiers de configuration pour les plugins}
+
+\todo{ajouter sur la page Applications de sbl.inria.fr 3 lignes reprenant cette section (possiblement avec un lien)}
+
+\todo{faire une section Visualization, Plugins, GUIs apres Using pour chaque appli (avant de l'integrer dans le user}
+\todo{ajouter sur chaque User Manual une section Visualization, Plugins, GUIs apres Using}
 
 
 \section  home-introduction-developers The SBL for developers
@@ -159,11 +182,6 @@ adequate modules. </li>
 integrated within processing pipelines, since the format used for
 input and output are standard ones.  (For input, the PDB format can
 always be used. For output, our applications generate XML files.) </li>
-
-<li> Finally, for visualization purposes, our applications generate
-outputs for the two reference molecular modeling environments, namely
-<a href="http://www.ks.uiuc.edu/Research/vmd">Visual Molecular
-Dynamics</a> and <a href="http://www.pymol.org">Pymol</a>.</li>
 
 </ul>
 
