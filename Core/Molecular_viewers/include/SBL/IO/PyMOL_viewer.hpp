@@ -357,6 +357,7 @@ namespace SBL
     {
       this->m_out << "import pymol" << std::endl;
       this->m_out << "from pymol.cgo import *" << std::endl << std::endl;
+      this->m_out << "from pymol.vfont import plain" << std::endl << std::endl;
       this->m_out << "cgolist = None" << std::endl << std::endl;
     }
       
