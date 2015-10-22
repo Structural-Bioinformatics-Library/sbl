@@ -101,8 +101,7 @@ namespace SBL
     	double z = CGAL::to_double(p.second.z());
 	viewer << "if cgolist == None:\n";
 	viewer << "   cgolist = []\n";
-	viewer << "else:\n";
-	viewer << "   cyl_text(cgolist, pymol.vfont.plain, [" << x << ", " << y << ", " << z << "], \"" << p.first << "\", 0.1, axes=[[1,0,0],[0,1,0],[0,0,1]])\n";
+	viewer << "pymol.wire_text(cgolist, plain, [" << x << ", " << y << ", " << z << "], \"" << p.first << "\", axes=[[1,0,0],[0,1,0],[0,0,1]])\n";
       }
     };
 
