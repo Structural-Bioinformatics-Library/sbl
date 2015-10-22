@@ -139,9 +139,9 @@ if ( SBL_VMD_PLUGINS )
     file(GLOB plugin_dir RELATIVE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/${plugin_name}*")
 
     #move the plugins in VMD directory
-    if(NOT EXISTS "${SBL_VMD_PLUGINS}/lib/vmd/plugins/noarch/tcl/${plugin_dir}")
+    if(NOT EXISTS "${SBL_VMD_PLUGINS}/plugins/noarch/tcl/${plugin_dir}")
       message(STATUS "Installing VMD plugin ${plugin_name}...")
-      execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/lib/vmd/plugins/noarch/tcl/")
+      execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/plugins/noarch/tcl/")
       file(STRINGS "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}/pkgIndex.tcl" vmd_install_extension_comment LIMIT_COUNT "1")
       string(REPLACE "#" "" vmd_install_extension ${vmd_install_extension_comment})
       if(WIN32)
@@ -150,7 +150,7 @@ if ( SBL_VMD_PLUGINS )
 	file(APPEND "$ENV{HOME}/.vmdrc" "${vmd_install_extension}\n")
     else()
       message(STATUS "Updating VMD plugin ${plugin_name}...")
-      execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/lib/vmd/plugins/noarch/tcl/")
+      execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/plugins/noarch/tcl/")
     endif()
 
   endforeach()
@@ -225,6 +225,12 @@ endif()
 
 if( SBL_DOWNLOAD_PROGRAMS_LINUX )
     
+  if (EXISTS ${SBL_DOWNLOAD_PROGRAMS_LINUX} )
+  else()
+    set(SBL_DOWNLOAD_PROGRAMS_LINUX "${CMAKE_INSTALL_PREFIX}/bin")
+  endif()
+  
+  #prepare the pymol plugin directory
     set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-linux-64.tgz" "sbl-compatch-linux-64.tgz")
     foreach(application_archive ${DOWNLOAD_LIST})
       message(STATUS "Downloading ${application_archive} ...")
