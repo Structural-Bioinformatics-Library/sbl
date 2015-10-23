@@ -111,6 +111,8 @@ with molecular flexibility and energy landscapes.</li>
 
 \toblue{explain how plugins work within the SBL}
 
+\todo{VMD and PyMOL installers}
+
 <li> Finally, for visualization purposes, our applications generate
 outputs for the two reference molecular modeling environments, namely
 <a href="http://www.ks.uiuc.edu/Research/vmd">Visual Molecular
