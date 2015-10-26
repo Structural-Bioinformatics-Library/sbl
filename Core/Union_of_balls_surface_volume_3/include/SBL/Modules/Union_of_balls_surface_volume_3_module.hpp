@@ -844,8 +844,7 @@ namespace SBL
 	{
 	  std::ofstream out((prefix + "_volume.vmd").c_str());
 	  SBL::IO::VMD_viewer viewer(out);
-	  viewer << "if {[llength [info procs volume]] > 0} {} else {proc ::volume {S} {expr [join [$S get user] +]+0}}\n";
-	  viewer << "if {[llength [info procs sasa]] > 0} {} else {proc ::sasa {S} {expr [join [$S get user2] +]+0}}\n";
+	  viewer << "if {[llength [info procs sbl_vorlume]] > 0} {} else {proc ::sbl_vorlume {S} {puts [concat \"Volume: \" [expr [join [$S get user] +]+0]]; puts [concat \"SASA: \" [expr [join [$S get user2] +]+0]]}}\n";
 	  for(typename Volume::Alpha_complex_3::Finite_vertices_iterator it = volume.get_alpha_complex().finite_vertices_begin();
 	      it != volume.get_alpha_complex().finite_vertices_end(); it++)
 	    {
@@ -873,7 +872,7 @@ namespace SBL
 	      viewer << "   sbl_vorlume_data_dict[int(stored.list[0])] = [" << CGAL::to_double(volume.volume(it)) << ", " <<  CGAL::to_double(volume.area(it)) << "]\n";
 
 	    }
-	  viewer << "def vorlume(selection):\n";
+	  viewer << "def sbl_vorlume(selection):\n";
 	  viewer << "   stored.list=[]\n";
 	  viewer << "   pymol.cmd.iterate(selection,\"stored.list.append(ID)\")\n";
 	  viewer << "   v = 0\n";

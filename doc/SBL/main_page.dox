@@ -155,18 +155,14 @@ output of each program falls onto two categories:
 
 <li> Visual output: the 3D viewer is directly updated after the \SBL program is finished. </li>
 
-<li> New commands: new functionnalities (all starting with sbl) are available. </li>
+<li> New commands: new command functionnalities (all starting with the word sbl) are available. </li>
 
 </ul>
 
-For each \SBL application, the set of visual output and new commands
-its programs provide are defined in the corresponding User Manual.
-
-\toblue{explain how plugins work within the SBL}
-
+The set of visual output and new commands provided by a plugin is
+defined in the User Manual of the corresponding \SBL Application.
 
 \todo{proposer liste de functions communes a VMD et PyMOL (prefixer par sbl)
-\todo{ajouter le mot clef plugin a la fin des fichiers de configuration pour les plugins}
 
 \todo{ajouter sur la page Applications de sbl.inria.fr 3 lignes reprenant cette section (possiblement avec un lien)}
 
