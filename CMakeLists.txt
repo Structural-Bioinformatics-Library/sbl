@@ -114,6 +114,24 @@ install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION .)
 
 if ( SBL_VMD_PLUGINS ) 
 
+  #If no path provided, create a directory where to install the plugins in the home  
+  if (EXISTS ${SBL_VMD_PLUGINS} )
+  else()
+    set(SBL_VMD_PLUGINS "$ENV{HOME}/vmdplugins")
+    if (EXISTS ${SBL_VMD_PLUGINS} )
+    else()
+      message(STATUS "Creating VMD plugins directory at ${SBL_VMD_PLUGINS}...")
+      execute_process(COMMAND ${CMAKE_COMMAND} -E make_directory "${SBL_VMD_PLUGINS}")
+      if(WIN32)
+        file(APPEND "$ENV{HOME}/vmd.rc" "set auto_path [linsert $auto_path 0 {C:\vmdplugins}]\n")
+      else()
+        file(APPEND "$ENV{HOME}/.vmdrc" "set auto_path [linsert $auto_path 0 [file join $ENV{HOME} vmdplugins]]\n")
+      endif()
+
+    endif()
+  endif()
+
+
   # list VMD plugins
   file(GLOB VMD_PLUGINS_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/scripts/vmd/*tgz")
   foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
@@ -139,9 +157,9 @@ if ( SBL_VMD_PLUGINS )
     file(GLOB plugin_dir RELATIVE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/${plugin_name}*")
 
     #move the plugins in VMD directory
-    if(NOT EXISTS "${SBL_VMD_PLUGINS}/plugins/noarch/tcl/${plugin_dir}")
+    if(NOT EXISTS "${SBL_VMD_PLUGINS}/${plugin_dir}")
       message(STATUS "Installing VMD plugin ${plugin_name}...")
-      execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/plugins/noarch/tcl/")
+      execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/${plugin_dir}")
       file(STRINGS "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}/pkgIndex.tcl" vmd_install_extension_comment LIMIT_COUNT "1")
       string(REPLACE "#" "" vmd_install_extension ${vmd_install_extension_comment})
       if(WIN32)
@@ -151,7 +169,7 @@ if ( SBL_VMD_PLUGINS )
       endif()
     else()
       message(STATUS "Updating VMD plugin ${plugin_name}...")
-      execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/plugins/noarch/tcl/")
+      execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/")
     endif()
 
   endforeach()
