@@ -336,11 +336,7 @@ also provide functions to answer the following two types of questions:
 \section sec-ballcovor-plugins Visualization, Plugins, GUIs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The \SBL provides \VMD and \PyMOL plugins to use the programs of
-\sfmballcovor . The plugins are accessible in the Extensions menu of
-\VMD or in the Plugin menu of \PyMOL . Upon termination of a
-calculation launched by the plugin, the following visualizations are
-available:
+\sbl_applications_plugins_section_header{\sfmballcovor}
 
 <ul>
 <li> the inner approximation of the input molecule, </li>
