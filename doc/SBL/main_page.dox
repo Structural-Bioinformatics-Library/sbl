@@ -109,11 +109,9 @@ with molecular flexibility and energy landscapes.</li>
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 At the end-user level, the \SBL provides binary programs that can be
-run using command-lines. However, for a non-experimented user, finding
-which combinations of options to use, or which post-processing to do
-for visualizaing the output data may be difficult. To overcome these
-difficulties, the \SBL provides plugins for the most popular
-molecular visualization tools:
+run from the command-line. To ease the process of using them, the \SBL
+also provides plugins for the most popular molecular visualization
+tools:
 
 <ul>
 
@@ -121,43 +119,44 @@ molecular visualization tools:
 Dynamics (VMD) </a> </li>
 
 <li> \PyMOL </li>
-
 </ul>
 
-Using the \SBL through plugins can be easily achieved by running
-installer scripts available at our website: <a
-href="http://sbl.inria.fr/Applications">SBL Applicationbs</a> :
+The  installation of these plugins is automated, 
+as explained on the 
+<a href="http://sbl.inria.fr/applications">SBL applications
+page</a>. In a nutshell, the install scripts performs the following
+tasks:
+
 
 <ul>
-
 <li> Linux: downloads the library and the pre-compiled programs, and
-then installed the plugins for \VMD and \PyMOL ; note that no root
-permission is required.</li>
+then installs the plugins for \VMD and \PyMOL. NB: no root permission
+is required.</li>
 
-<li> MacOS: downloads the library and compile the programs from
-source, and then installed the plugins for \VMD and \PyMOL ; note that
-root permissions are required for installing possible dependencies of
-the \SBL .</li>
-
+<li> MacOS: downloads the library and compiles the programs from the
+source files, and then installs the plugins for \VMD and \PyMOL. NB:
+root permissions are required to possibly install dependencies of the
+\SBL .</li>
 </ul>
 
-Updating the plugins is done in the exact same way (the scripts detect
-if the library and the plugins are already installed).
+Updating the plugins is done in the exact same way---the scripts
+detect whether the library and the plugins are already installed.
 
-Then, using the programs of \SBL consist just to open your preferred
-molecular visuzalition tool, and to run the corresponding plugin. The
-output of each program falls onto two categories:
+Once installed, the programs from the SBL offer two types of functionalities:
 
 <ul>
+<li> Plugins, each associated with a GUI. A plugin calls an
+executable, which typically generates graphical outputs directly sent
+to the 3D viewer.
+</li>
 
-<li> Visual output: the 3D viewer is directly updated after the \SBL program is finished. </li>
-
-<li> New commands: new command functionnalities (all starting with the word sbl) are available. </li>
-
+<li> Commands accessible from the interpreter of VMD or pymol. Such commands
+are prefixed by sbl, and typically return numerical values (e.g., the volume of a selection).
+</li>
 </ul>
 
-The set of visual output and new commands provided by a plugin is
-defined in the User Manual of the corresponding \SBL Application.
+These functionalities are described in the User Manual of the \SBL
+applications concerned.
 
 \todo{ajouter sur la page Applications de sbl.inria.fr 3 lignes reprenant cette section (possiblement avec un lien)}
 
