@@ -5,6 +5,13 @@
 # this work, you have to use › layout: frontpage
 #
 layout: page
+plugins:
+  - platform:
+    title: For Linux 64 bits
+    source: /applications/sbl-plugins-installer-linux.sh
+  - platform:
+    title: For MacOS
+    source: /applications/sbl-plugins-installer-macos.sh
 mosaic:
   - group:
     - name: "Space Filling Models"
