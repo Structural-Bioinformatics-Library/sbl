@@ -374,6 +374,21 @@ files. The loading of visualization state files may be long, but is a
 lot faster using the fastload VMD script delivered with the library
 (in the scripts/vmd directory).
 
+\section sec-vorshell-plugins Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The \SBL provides \VMD and \PyMOL plugins for using the programs of
+\sfmpatchencoding . The plugins are accessible in the Extensions menu of
+\VMD or in the Plugin menu of \PyMOL . Once calculations are
+terminated after running the corresponding plugin, for each partner, the following
+visualizations should be available:
+
+<ul>
+<li> for each shelling order, the selection of atoms within shells with this order, </li>
+<li> the boundary arc edges of the whole boundary patch.</li>
+</ul>
+
+
 \section sec-vorshell-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 

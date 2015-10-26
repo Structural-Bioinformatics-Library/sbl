@@ -333,6 +333,21 @@ also provide functions to answer the following two types of questions:
 }
 
 
+\section sec-ballcovor-plugins Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The \SBL provides \VMD and \PyMOL plugins for using the programs of
+\sfmballcovor . The plugins are accessible in the Extensions menu of
+\VMD or in the Plugin menu of \PyMOL . Once calculations are
+terminated after running the corresponding plugin, the following
+visualizations should be available:
+
+<ul>
+<li> the inner approximation of the input molecule, </li>
+<li> (optionally) the outer approximation of the input molecule,</li>
+<li> (optionally) the interpolated approximation of the input molecule.</li>
+</ul>
+
 \section sec-ballcovor-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -560,7 +575,7 @@ and (interval, all\_exact) for the exact kernel.
 \section sec-ballcovor-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmballcovor described above are based upon
+The programs of \sfmballcovor described above are based upon
 generic C++ classes, so that additional versions can easily be
 developed.
 
