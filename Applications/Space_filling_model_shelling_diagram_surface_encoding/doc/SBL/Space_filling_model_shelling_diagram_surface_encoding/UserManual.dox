@@ -380,8 +380,8 @@ lot faster using the fastload VMD script delivered with the library
 \sbl_applications_plugins_section_header{\sfmpatchencoding}
 
 <ul>
-<li> for each partner, the selection of atoms within shells for each shelling order, </li>
-<li> the boundary arcs of the patches of each partner.</li>
+<li> for each partner, the selection of atoms within shells, for each shelling order, </li>
+<li> for each partner, the circle arcs bounding the patches. </li>
 </ul>
 
 

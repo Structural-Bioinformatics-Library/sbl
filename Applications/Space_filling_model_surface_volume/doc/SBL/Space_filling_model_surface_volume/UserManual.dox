@@ -285,12 +285,13 @@ classified by particle.
 \sbl_applications_plugins_section_header{\vorlumepack}
 
 <ul>
-<li> (for VMD only) the arc edges at the boundary of the union of balls representing the atoms.</li>
+<li> (for VMD only) the  edges (circle arcs) found on the boundary of the union of balls representing the atoms.</li>
 </ul>
 
 The new command "sbl_vorlume" is also defined: given a selection of
-atoms, it returns the volume and the surface accessible solvent area
-of this selection. For \VMD, the syntax is:
+atoms, it returns the volume and the solvent accessible surface area
+of this selection. For the sake of illustration, let us assume that
+the selection consists of all atoms.  For \VMD, the syntax is:
 
 \verbatim
 > sbl_vorlume [atomselect top "all"]
