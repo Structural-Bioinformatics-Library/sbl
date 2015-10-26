@@ -392,7 +392,7 @@ visualizations should be available:
 \section sec-vorshell-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmpatchencoding  described above are based upon generic C++
+The programs of \sfmpatchencoding  described above are based upon generic C++
 classes, so that additional versions can easily be developed.
 
 In order to derive such versions, there are two important ingredients,
