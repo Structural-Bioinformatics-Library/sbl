@@ -10,7 +10,7 @@ plugins:
     title: For Linux 64 bits
     source: /applications/sbl-plugins-installer-linux.sh
   - platform:
-    title: For MacOS
+    title: For MacOS (root permissions required)
     source: /applications/sbl-plugins-installer-macos.sh
 mosaic:
   - group:
