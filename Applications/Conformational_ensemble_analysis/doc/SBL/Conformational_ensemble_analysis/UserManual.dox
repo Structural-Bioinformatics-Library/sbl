@@ -59,7 +59,7 @@ The NNG Module outputs the following files:
 The Tomato Module with density estimation produced:
 \li XML archive containing a list of basins(minima) and their capacity(i.e the number of samples that lie in this basin); one can recognize it by the extension __basins.xml
 \li a txt file each line containing the birth and death of a connected component based on the density function; file extension __persistence_diagram.txt
-\li a pdf file with the visual representation of the persistence diagram (@ Tom : BUGGED, no points are to be seen);file extension __persistence_diagram.pdf
+\li a pdf file with the visual representation of the persistence diagram ;file extension __persistence_diagram.pdf
 
 The overall log file contains statistics such as:
 \li statistics on the edges of nng(min med max) , minimum nb of neighbours required to have a connected nng

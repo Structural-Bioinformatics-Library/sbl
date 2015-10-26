@@ -49,6 +49,12 @@
 #include <SBL/Models/Points_d_file_loader.hpp>
 #endif
 
+#ifdef SBL_WITH_GROMACS
+#ifndef _GROMACS_XTCIO_H_
+#include <gromacs/xtcio.h>
+#endif
+#endif
+
 namespace SBL
 {
 
@@ -180,6 +186,11 @@ namespace SBL
       //! File names for points, one per conformations ensemble.
       static std::vector<std::string>                    s_points_file_names;
 
+#ifdef SBL_WITH_GROMACS
+      //! XTC file names, one per conformations ensemble.
+      static std::vector<std::string>                    s_xtc_file_names;
+#endif
+      
       //! Tag checking that water molecules are loaded.
       static  bool                                        s_load_water;
 
@@ -299,6 +310,10 @@ namespace SBL
 
       inline bool load_ensemble_from_points(const std::string& file_name);
 
+#ifdef SBL_WITH_GROMACS
+      inline bool load_ensemble_from_xtc(const std::string& file_name);
+#endif
+      
       inline void statistics(std::ostream& out);
 
       inline void save_ensembles(void);
@@ -351,6 +366,11 @@ namespace SBL
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     std::vector<std::string> T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_points_file_names;
 
+#ifdef SBL_WITH_GROMACS
+    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    std::vector<std::string> T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_xtc_file_names;
+#endif
+    
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     bool T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_load_water = false;
 
@@ -398,7 +418,13 @@ namespace SBL
 	("points-file",
 	 boost::program_options::value<std::vector<std::string> >(&Self::s_points_file_names), 
 	 "File listing the conformations in Point_d format.")
-
+	
+#ifdef SBL_WITH_GROMACS
+	("xtc-file",
+	 boost::program_options::value<std::vector<std::string> >(&Self::s_xtc_file_names), 
+	 "File listing the conformations in xtc format (see Gromacs).")
+#endif
+	
 	("water,w", 
 	 boost::program_options::value<bool>(&Self::s_load_water)->implicit_value(true)->default_value(false), 
 	 "Load water molecules (default is false).")
@@ -611,7 +637,13 @@ namespace SBL
       for(unsigned i = 0; i < Self::s_points_file_names.size(); i++)
 	if(!this->check_options(Self::s_points_file_names[i], message))
 	  return false;
-
+      
+#ifdef SBL_WITH_GROMACS
+      for(unsigned i = 0; i < Self::s_xtc_file_names.size(); i++)
+	if(!this->check_options(Self::s_xtc_file_names[i], message))
+	  return false;
+#endif
+      
       std::ostringstream oss;
       oss << "Error: ";
 
@@ -757,6 +789,47 @@ namespace SBL
       return true;
     }
 
+#ifdef SBL_WITH_GROMACS
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    bool
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    load_ensemble_from_xtc(const std::string& file_name)
+    {
+      this->m_ensembles.push_back(Molecular_geometric_model_ensemble());
+      t_fileio * in = open_xtc(file_name.c_str(), "r");
+      int natoms;
+      int step;
+      float time;
+      matrix box;
+      rvec* x;
+      float prec;
+      gmx_bool bOK;
+      read_first_xtc(in, &natoms, &step, &time, box, &x, &prec, &bOK);
+      while(read_next_xtc(in, natoms, &step, &time, box, x, &prec, &bOK))
+	{
+	  try
+	    {
+	      std::vector<FT> coordinates;
+	      for(int i = 0; i < natoms; i++)
+		{
+		  coordinates.push_back(x[i][0]);
+		  coordinates.push_back(x[i][1]);
+		  coordinates.push_back(x[i][2]);
+		}
+	      Molecular_geometric_model p(coordinates.size(), coordinates.begin(), coordinates.end());
+	      this->m_ensembles.back().push_back(ConformationBuilder()(p));
+	    }
+	  catch(std::exception e)
+	    {
+	      return false;
+	    }
+	}
+      close_xtc(in);
+
+      return true;
+    }
+#endif
+
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     void
     T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
@@ -796,6 +869,14 @@ namespace SBL
 	    std::cerr << "Problem while parsing file " << Self::s_points_file_names[i] << std::endl;
 	    return false;
 	  }
+#ifdef SBL_WITH_GROMACS
+      for(unsigned i = 0; i < Self::s_xtc_file_names.size(); i++)
+	if(!this->load_ensemble_from_xtc(Self::s_xtc_file_names[i]))
+	  {
+	    std::cerr << "Problem while parsing file " << Self::s_xtc_file_names[i] << std::endl;
+	    return false;
+	  }
+#endif
       if(verbose)
 	{
 	  out << "Conformations File Loader statistics: " << std::endl;
