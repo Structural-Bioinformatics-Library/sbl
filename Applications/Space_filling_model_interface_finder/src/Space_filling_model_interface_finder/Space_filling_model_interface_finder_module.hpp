@@ -91,6 +91,22 @@
 #define _BOOST_GRAPH_ADJ_LIST_SERIALIZE_HPP_
 #include <boost/graph/adj_list_serialize.hpp>
 #endif
+
+#ifndef _SBL_IO_VMD_VIEWER_HPP_
+#include <SBL/IO/VMD_viewer.hpp>
+#endif
+
+#ifndef _SBL_IO_PYMOL_VIEWER_HPP_
+#include <SBL/IO/PyMOL_viewer.hpp>
+#endif
+
+#ifndef _SBL_IO_POINT_3_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Point_3_molecular_view.hpp>
+#endif
+
+#ifndef _SBL_IO_TEXT_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Text_molecular_view.hpp>
+#endif
  
 //List of classes
 template <class ModuleTraits> 
@@ -292,6 +308,8 @@ private:
   //! Parameter for skipping all interfaces with less than a number of particles.
   static unsigned              s_threshold;
 
+  static std::string           s_bif_viewer_name;
+
   //! \cond INTERNAL_PUBLIC_METHODS
 
   //! @}
@@ -386,6 +404,9 @@ public:
 
 private:
 
+  template <class InputIterator, class MolecularViewer>
+  inline void report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer& viewer);
+
   //! Allows to write the vertices' label and the edges' weights in the dot file.
   template <class Name1, class Name2>
   T_Double_label_writer<Name1, Name2> make_double_label_writer(const Name1& name1, const Name2& name2)const;
@@ -426,6 +447,8 @@ bool T_Space_filling_model_interface_finder_module<ModuleTraits>::s_only_interch
 template <class ModuleTraits>
 unsigned T_Space_filling_model_interface_finder_module<ModuleTraits>::s_threshold = 0;
 
+template <class ModuleTraits>
+std::string T_Space_filling_model_interface_finder_module<ModuleTraits>::s_bif_viewer_name = "none";
 
 //! Wrapper for a particle for Union-Find
 template <class ModuleTraits>
@@ -713,7 +736,9 @@ add_options(void)const
   options.add_options()
     ("interchains-contacts-only",
      boost::program_options::value<bool>(&Self::s_only_interchains_contacts)->default_value(false)->implicit_value(true), "Inspect only  interfaces involving different chains")
-    ("bif-threshold",boost::program_options::value<unsigned>(&Self::s_threshold)->default_value(0),"Threshold on the number of atoms at an interface");
+    ("bif-threshold",boost::program_options::value<unsigned>(&Self::s_threshold)->default_value(0),"Threshold on the number of atoms at an interface")
+    ("bif-viewer",
+     boost::program_options::value<std::string>(&Self::s_bif_viewer_name)->default_value("none"), "Viewer for the binary interfaces graph (vmd or pymol or none)");
   return options;
 }
 
@@ -722,6 +747,11 @@ bool
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 check_options(std::string& message)const
 {
+  if(Self::s_bif_viewer_name.compare("vmd") != 0 && Self::s_bif_viewer_name.compare("pymol") != 0 && Self::s_bif_viewer_name.compare("none") != 0)
+    {
+      message = "Error: molecular viewer should be vmd or pymol or none !";
+      return false;
+    }
   return Base::check_options(message);
 }
 
@@ -743,6 +773,76 @@ get_output_prefix(void)const
 }
 
 template <class ModuleTraits>
+template <class InputIterator, class MolecularViewer>
+void
+T_Space_filling_model_interface_finder_module<ModuleTraits>::
+report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer& viewer)
+{
+  //Compute centroid of all atoms for a given label
+  std::map<Identifier_type, std::pair<typename CGAL::Cartesian<FT>::Point_3, unsigned> > identifier_to_centroid;
+  for(InputIterator it = begin; it != end; it++)
+    {
+      typename std::map<Identifier_type, std::pair<typename CGAL::Cartesian<FT>::Point_3, unsigned> >::iterator
+	find = identifier_to_centroid.find(this->m_identifier(*it));
+      if(find == identifier_to_centroid.end())
+	find = identifier_to_centroid.insert(std::make_pair(this->m_identifier(*it),
+							    std::make_pair(typename CGAL::Cartesian<FT>::Point_3((*it).x(), (*it).y(), (*it).z()),
+									   1))).first;
+      else
+	{
+	  find->second.first = typename CGAL::Cartesian<FT>::Point_3(find->second.first.x() + (*it).x(), 
+								     find->second.first.y() + (*it).y(),
+								     find->second.first.z() + (*it).z());
+	  find->second.second++;
+	}
+    }
+  
+  std::list<std::pair<std::string, typename CGAL::Cartesian<FT>::Point_3> > centroids;
+  for(typename std::map<Identifier_type, std::pair<typename CGAL::Cartesian<FT>::Point_3, unsigned> >::iterator
+	it = identifier_to_centroid.begin(); it != identifier_to_centroid.end(); it++)
+    {
+      (*it).second.first = typename CGAL::Cartesian<FT>::Point_3((*it).second.first.x() / (*it).second.second,
+								 (*it).second.first.y() / (*it).second.second,
+								 (*it).second.first.z() / (*it).second.second);
+      std::ostringstream oss;
+      oss << (*it).first;
+      centroids.push_back(std::make_pair(oss.str(), (*it).second.first));
+    }
+  
+
+  //For each interface, draw an edge linking the centroids
+  std::list<std::pair<typename CGAL::Cartesian<FT>::Point_3, typename CGAL::Cartesian<FT>::Point_3> > interfaces;
+  std::list<std::pair<std::string, typename CGAL::Cartesian<FT>::Point_3> > interfaces_info;
+  for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
+    {
+      interfaces.push_back(std::make_pair(identifier_to_centroid[boost::get(boost::vertex_name, this->m_graph, boost::source(*it, this->m_graph))].first,
+					  identifier_to_centroid[boost::get(boost::vertex_name, this->m_graph, boost::target(*it, this->m_graph))].first));
+      std::ostringstream oss;
+      oss << "(" << boost::get(boost::edge_weight, this->m_graph, *it) << ", " << boost::get(boost::edge_weight2, this->m_graph, *it) << ")";
+      interfaces_info.push_back(std::make_pair(oss.str(),
+					       typename CGAL::Cartesian<FT>::Point_3((interfaces.back().first.x() + interfaces.back().second.x())/2,
+										     (interfaces.back().first.y() + interfaces.back().second.y())/2,
+										     (interfaces.back().first.z() + interfaces.back().second.z())/2)
+					       )
+				);
+    }
+  
+  //Draw the centroids
+  viewer.set_graphics_color("blue");
+  viewer << std::make_pair("Identifiers", std::make_pair(centroids.begin(), centroids.end()));
+      
+  //Draw the interfaces
+  viewer.set_graphics_color("red");
+  viewer << std::make_pair("Interfaces", std::make_pair(interfaces.begin(), interfaces.end()));
+  viewer.finalize_molecule();
+
+  //Draw interfaces info
+  viewer.set_graphics_color("blue");
+  viewer << std::make_pair("Interfaces Info", std::make_pair(interfaces_info.begin(), interfaces_info.end()));
+  viewer.finalize_molecule();
+}
+
+template <class ModuleTraits>
 void
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 report(const std::string& prefix)
@@ -760,6 +860,24 @@ report(const std::string& prefix)
   delete xml;
   out_xml.close();
 
+  if(Self::s_bif_viewer_name.compare("vmd") == 0)
+    {
+      std::ofstream* vmd_out = new std::ofstream((prefix + "_interfaces_graph.vmd").c_str());
+      SBL::IO::VMD_viewer* vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
+      vmd_viewer->set_cloning(true);
+      this->report_interfaces_graph(this->m_particles->begin(), this->m_particles->end(), *vmd_viewer);
+      delete vmd_viewer;
+      delete vmd_out;
+    }
+  else if(Self::s_bif_viewer_name.compare("pymol") == 0)
+    {
+      std::ofstream* pymol_out = new std::ofstream((prefix + "_interfaces_graph.py").c_str());
+      SBL::IO::PyMOL_viewer* pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
+      this->report_interfaces_graph(this->m_particles->begin(), this->m_particles->end(), *pymol_viewer);
+      delete pymol_viewer;
+      delete pymol_out;
+
+    }
 }
 
 template <class ModuleTraits>

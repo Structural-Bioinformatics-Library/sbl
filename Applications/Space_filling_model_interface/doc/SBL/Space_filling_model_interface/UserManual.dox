@@ -541,6 +541,18 @@ mediated or tricolor) interface. Furthermore, for each couple of
 partners with a non-empty bicolor interface, one triple of files (XML,
 VMD and PDB) is generated.
 
+
+\section sec-intervor-plugins Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_applications_plugins_section_header{\sfmintervor}
+
+<ul>
+<li> the Voronoi (bicolor, mediated and tricolor) interfaces, </li>
+<li> the selection of atoms involved in the different interfaces, </li>
+<li> (optionally) the Voronoi tricolor interface colored by shelling order.</li>
+</ul>
+
 \section sec-intervor-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -624,7 +636,7 @@ Voronoi edges, the absolute value of the curvature is considered).
 \section sec-intervor-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmintervor described above are based upon generic C++
+The programs of \sfmintervor described above are based upon generic C++
 classes, so that additional versions can easily be developed for
 protein or nucleic acids, both at atomic or coarse-grain resolution.
 

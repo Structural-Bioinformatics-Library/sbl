@@ -114,21 +114,59 @@ install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION .)
 
 if ( SBL_VMD_PLUGINS ) 
 
-# list VMD plugins
-file(GLOB VMD_PLUGINS_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/scripts/vmd/*tgz")
-foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd) 
-    file(GLOB vmd_application_plugins "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd/*tgz")
-    foreach(plugin "${vmd_application_plugins}")
-      list(APPEND VMD_PLUGINS_ARCHIVE ${plugin})
-    endforeach()
-  endif()
-endforeach()
+  #If no path provided, create a directory where to install the plugins in the home  
+  if (EXISTS ${SBL_VMD_PLUGINS} )
+  else()
+    set(SBL_VMD_PLUGINS "$ENV{HOME}/vmdplugins")
+    if (EXISTS ${SBL_VMD_PLUGINS} )
+    else()
+      message(STATUS "Creating VMD plugins directory at ${SBL_VMD_PLUGINS}...")
+      execute_process(COMMAND ${CMAKE_COMMAND} -E make_directory "${SBL_VMD_PLUGINS}")
+      if(WIN32)
+	set(VMD_INIT_FILE "$ENV{HOME}/vmd.rc")
+      else()
+	set(VMD_INIT_FILE "$ENV{HOME}/.vmdrc")
+      endif()
+      if(EXISTS ${VMD_INIT_FILE})
+      else()
+	file(APPEND "${VMD_INIT_FILE}" "light 0 on\n")
+	file(APPEND "${VMD_INIT_FILE}" "light 1 on\n")
+	file(APPEND "${VMD_INIT_FILE}" "light 2 off\n\n")
+	file(APPEND "${VMD_INIT_FILE}" "light 3 off\n\n")
+	file(APPEND "${VMD_INIT_FILE}" "menu main     move 5   225\n")
+	file(APPEND "${VMD_INIT_FILE}" "menu display  move 395 30\n")
+	file(APPEND "${VMD_INIT_FILE}" "menu graphics move 395 500\n")
+	file(APPEND "${VMD_INIT_FILE}" "menu color    move 125 225\n")
+	file(APPEND "${VMD_INIT_FILE}" "menu files    move 125 325\n")
+	file(APPEND "${VMD_INIT_FILE}" "menu labels   move 125 525\n")
+	file(APPEND "${VMD_INIT_FILE}" "menu render   move 125 525\n\n")
+	file(APPEND "${VMD_INIT_FILE}" "menu main      on\n\n")
+      endif()
+      if(WIN32)
+        file(APPEND "${VMD_INIT_FILE}" "set auto_path [linsert $auto_path 0 {C:\vmdplugins}]\n")
+      else()
+        file(APPEND "${VMD_INIT_FILE}" "set auto_path [linsert $auto_path 0 [file join $ENV{HOME} vmdplugins]]\n")
+      endif()
 
-foreach(plugin ${VMD_PLUGINS_ARCHIVE})
+    endif()
+  endif()
+
+
+  # list VMD plugins
+  file(GLOB VMD_PLUGINS_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/scripts/vmd/*tgz")
+  foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd) 
+      file(GLOB vmd_application_plugins "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd/*tgz")
+      foreach(plugin "${vmd_application_plugins}")
+	list(APPEND VMD_PLUGINS_ARCHIVE ${plugin})
+      endforeach()
+    endif()
+  endforeach()
+
+  foreach(plugin ${VMD_PLUGINS_ARCHIVE})
 
     #untar the archived plugin
-    execute_process(COMMAND "tar" "-xzf${plugin}")
+    execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf "${plugin}")
 
     string(REGEX MATCHALL "[^/]+" plugin_regex ${plugin})
 
@@ -138,23 +176,115 @@ foreach(plugin ${VMD_PLUGINS_ARCHIVE})
     string(REPLACE ".tgz" "" plugin_name ${plugin_archive})
     file(GLOB plugin_dir RELATIVE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/${plugin_name}*")
 
-
-
     #move the plugins in VMD directory
-    if(NOT EXISTS "${SBL_VMD_PLUGINS}/lib/vmd/plugins/noarch/tcl/${plugin_dir}")
+    if(NOT EXISTS "${SBL_VMD_PLUGINS}/${plugin_dir}")
       message(STATUS "Installing VMD plugin ${plugin_name}...")
-      file(STRINGS "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}/${plugin_name}.tcl" vmd_install_extension_comment LIMIT_COUNT "1")
+      execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/${plugin_dir}")
+      file(STRINGS "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}/pkgIndex.tcl" vmd_install_extension_comment LIMIT_COUNT "1")
       string(REPLACE "#" "" vmd_install_extension ${vmd_install_extension_comment})
-      file(APPEND "${SBL_VMD_PLUGINS}/lib/vmd/.vmdrc" "${vmd_install_extension}\n")
-      execute_process(COMMAND "mv" "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/lib/vmd/plugins/noarch/tcl")
-      
+      if(WIN32)
+	file(APPEND "$ENV{HOME}/vmd.rc" "${vmd_install_extension}\n")
+      else()
+	file(APPEND "$ENV{HOME}/.vmdrc" "${vmd_install_extension}\n")
+      endif()
+    else()
+      message(STATUS "Updating VMD plugin ${plugin_name}...")
+      execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/")
     endif()
 
-endforeach()
-
-include(CTest) 
+  endforeach()
 
 endif()
+
+if ( SBL_PYMOL_PLUGINS )
+
+  message(STATUS "Installing PyMOL plugins...")
+  #prepare the pymol plugin directory
+  if (EXISTS ${SBL_PYMOL_PLUGINS} )
+  else()
+    set(SBL_PYMOL_PLUGINS "$ENV{HOME}/.pymol/startup/SBL")
+    if (EXISTS ${SBL_PYMOL_PLUGINS} )
+    else()
+      message(STATUS "Creating PyMOL plugins directory at ${SBL_PYMOL_PLUGINS}...")
+      execute_process(COMMAND ${CMAKE_COMMAND} -E make_directory "${SBL_PYMOL_PLUGINS}")
+    endif()
+  endif()
+
+  #prepare the init script for loading the plugins
+  if (EXISTS ${SBL_PYMOL_PLUGINS}/__init__.py)
+  else()
+    message(STATUS "Initializing PyMOL plugins directory at ${SBL_PYMOL_PLUGINS}...")
+    execute_process(COMMAND {CMAKE_COMMAND} -E touch "${SBL_PYMOL_PLUGINS}/__init__.py")
+    file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "import tkSimpleDialog\n")
+    file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "import tkMessageBox\n")
+    file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "from pymol import cmd\n")
+    file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "import sys, urllib2, zlib\n\n")
+    file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "def __init__(self):\n")
+    file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "   self.menuBar.addcascademenu('Plugin','SBL')\n")    
+  endif()
+  
+  
+  foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
+    
+    # list uninstalled PyMOL plugins of each application
+    set(PYMOL_PLUGINS_TO_ADD "")
+    set(INSTALLED_PYMOL_PLUGINS "")
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/pymol) 
+      file(GLOB pymol_application_plugins RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/pymol" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/pymol/*py")
+      foreach(plugin ${pymol_application_plugins})
+	if (EXISTS "${SBL_PYMOL_PLUGINS}/${plugin}")
+	  set(INSTALLED_PYMOL_PLUGINS "${INSTALLED_PYMOL_PLUGINS}" "${plugin}")
+	  message(STATUS "Updating ${plugin} from ${short_application_name}...")
+	  execute_process(COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/pymol/${plugin}" "${SBL_PYMOL_PLUGINS}/")
+	else()
+	  set(PYMOL_PLUGINS_TO_ADD "${PYMOL_PLUGINS_TO_ADD}" "${plugin}")
+	  file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/pymol/${plugin}" short_application_name_comment LIMIT_COUNT "1")
+	  string(REPLACE "#" "" short_application_name ${short_application_name_comment})
+	endif()
+      endforeach()
+      list(LENGTH PYMOL_PLUGINS_TO_ADD NUMBER_OF_PYMOL_PLUGINS_TO_ADD)
+      list(LENGTH INSTALLED_PYMOL_PLUGINS NUMBER_OF_INSTALLED_PYMOL_PLUGINS)
+      if(${NUMBER_OF_PYMOL_PLUGINS_TO_ADD} GREATER 0)
+	message(STATUS "Installing new PyMOL plugins from ${short_application_name}...")
+	if(${NUMBER_OF_INSTALLED_PYMOL_PLUGINS} EQUAL 0)
+	  file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "   self.menuBar.addcascademenu('SBL','${short_application_name}')\n\n")    	  
+	endif()
+	foreach(plugin ${PYMOL_PLUGINS_TO_ADD})
+	  string(REPLACE ".py" "" plugin_name ${plugin})
+	  file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "   import ${plugin_name}\n")   
+	  file(APPEND "${SBL_PYMOL_PLUGINS}/__init__.py" "   self.menuBar.addmenuitem('${short_application_name}', 'command', '${plugin_name}', label = '${plugin_name}', command = lambda s=self : ${plugin_name}.run(s))\n\n")
+	  message(STATUS "Installing ${plugin} from ${short_application_name}...")
+	  execute_process(COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/pymol/${plugin}" "${SBL_PYMOL_PLUGINS}/")
+	endforeach()
+      endif()
+    endif()
+  endforeach()
+
+endif()
+
+if( SBL_DOWNLOAD_PROGRAMS_LINUX )
+    
+  if (EXISTS ${SBL_DOWNLOAD_PROGRAMS_LINUX} )
+  else()
+    set(SBL_DOWNLOAD_PROGRAMS_LINUX "${CMAKE_INSTALL_PREFIX}/bin")
+  endif()
+  
+  #prepare the pymol plugin directory
+    set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-linux-64.tgz" "sbl-compatch-linux-64.tgz")
+    foreach(application_archive ${DOWNLOAD_LIST})
+      message(STATUS "Downloading ${application_archive} ...")
+      file(DOWNLOAD "http://sbl.inria.fr/applications/${application_archive}" "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}" SHOW_PROGRESS)
+      execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}")
+      string(REPLACE ".tgz" "" application_dir ${application_archive})
+      file(GLOB sbl_programs "${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/*")
+      foreach(sbl_program ${sbl_programs})
+        execute_process(COMMAND ${CMAKE_COMMAND} -E copy "${sbl_program}" "${SBL_DOWNLOAD_PROGRAMS_LINUX}/")
+      endforeach()
+    endforeach()
+
+endif()
+
+include(CTest) 
 
 
 #--------------------------------------------------------------------#

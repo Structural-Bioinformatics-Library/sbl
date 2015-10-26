@@ -291,6 +291,9 @@ namespace SBL
       //! Tag checking that the current application does not run and shows only the help.
       bool                                                              m_is_help;  
 
+      //! Optional file name listing the options rather than command line options
+      std::string                                                       m_configuration_file;
+      
       //! Helper of the application
       std::string                                                       m_helper;  
 
@@ -907,6 +910,7 @@ namespace SBL
       : m_application_name(application_name),
 	m_already_parsed(false),
 	m_is_help(false),
+	m_configuration_file(""),
 	m_print_workflow(false),
 	m_verbose(0),
 	m_is_log(false),
@@ -1126,7 +1130,7 @@ namespace SBL
     template <class Dummy>
     bool 
     T_Module_based_workflow<Dummy>::check_options(std::string& message)const
-    {
+    {      
       for(unsigned i = 0; i < this->get_number_of_loaders(); i++)
 	if(!this->get_loader(i).check_options(message))
 	  return false;
@@ -1299,6 +1303,9 @@ namespace SBL
 	("help,h",
 	 boost::program_options::value<bool>(&this->m_is_help)->implicit_value(true)->default_value(false), 
 	 "Print this help message.")
+	("config-file",
+	 boost::program_options::value<std::string>(&this->m_configuration_file), 
+	 "Read options from a configuration file after those in command line.")
 	("workflow",
 	 boost::program_options::value<bool>(&this->m_print_workflow)->default_value(false)->implicit_value(true), 
 	 "Print the workflow of the application without any run.")
@@ -1838,7 +1845,7 @@ namespace SBL
       boost::program_options::store(parsed, vm);
       boost::program_options::notify(vm); // recognized options
       std::vector<std::string> unknown_options = boost::program_options::collect_unrecognized(parsed.options, boost::program_options::include_positional);
-
+      
       if (!unknown_options.empty())
 	{
 	  std::cerr << "Fatal error: unrecognized option(s): ";
@@ -1846,6 +1853,16 @@ namespace SBL
 	  std::cerr << "\n";
 	  exit(EXIT_FAILURE);
 	}
+
+      //Read options from input file.
+      if(this->m_configuration_file.compare("") != 0)
+	{
+	  std::ifstream in(this->m_configuration_file.c_str());
+	  boost::program_options::store(boost::program_options::parse_config_file(in, *Self::get_options(), true), vm);
+	  in.close();
+	  boost::program_options::notify(vm); // recognized options
+	}
+
     
       if(argc < 2 || this->is_help())
 	{ 

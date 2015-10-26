@@ -228,6 +228,7 @@ namespace SBL
 
       class Atom_with_hierarchical_infos_builder
       {
+      public:
     
 	template <class OutputIterator>
 	inline OutputIterator operator()(typename Molecular_system::Model& model,
