@@ -377,15 +377,11 @@ lot faster using the fastload VMD script delivered with the library
 \section sec-vorshell-plugins Visualization, Plugins, GUIs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The \SBL provides \VMD and \PyMOL plugins for using the programs of
-\sfmpatchencoding . The plugins are accessible in the Extensions menu of
-\VMD or in the Plugin menu of \PyMOL . Once calculations are
-terminated after running the corresponding plugin, for each partner, the following
-visualizations should be available:
+\sbl_applications_plugins_section_header{\sfmpatchencoding}
 
 <ul>
-<li> for each shelling order, the selection of atoms within shells with this order, </li>
-<li> the boundary arc edges of the whole boundary patch.</li>
+<li> for each partner, the selection of atoms within shells for each shelling order, </li>
+<li> the boundary arcs of the patches of each partner.</li>
 </ul>
 
 
