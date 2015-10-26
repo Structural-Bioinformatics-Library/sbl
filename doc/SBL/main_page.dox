@@ -150,7 +150,7 @@ executable, which typically generates graphical outputs directly sent
 to the 3D viewer.
 </li>
 
-<li> Commands accessible from the interpreter of VMD or pymol. Such commands
+<li> Commands accessible from the interpreter of \VMD or \PyMOL . Such commands
 are prefixed by sbl, and typically return numerical values (e.g., the volume of a selection).
 </li>
 </ul>
