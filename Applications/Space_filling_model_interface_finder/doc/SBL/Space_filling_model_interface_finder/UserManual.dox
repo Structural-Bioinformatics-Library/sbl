@@ -301,7 +301,7 @@ interfaces.
 \section sec-bif-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmbif described above are based upon generic C++
+The programs of \sfmbif described above are based upon generic C++
 classes, so that additional versions can easily be developed for
 protein or nucleic acids, both at atomic or coarse-grain resolution.
 
