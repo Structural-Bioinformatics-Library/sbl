@@ -541,6 +541,22 @@ mediated or tricolor) interface. Furthermore, for each couple of
 partners with a non-empty bicolor interface, one triple of files (XML,
 VMD and PDB) is generated.
 
+
+\section sec-intervor-plugins Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The \SBL provides \VMD and \PyMOL plugins for using the programs of
+\sfmballcovor . The plugins are accessible in the Extensions menu of
+\VMD or in the Plugin menu of \PyMOL . Once calculations are
+terminated after running the corresponding plugin, the following
+visualizations should be available:
+
+<ul>
+<li> the Voronoi (bicolor, mediated and tricolor) interfaces, </li>
+<li> the selection of atoms involved in the different interfaces, </li>
+<li> (optionally) the Voronoi tricolor interface colored by shelling order.</li>
+</ul>
+
 \section sec-intervor-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 

@@ -279,10 +279,37 @@ classified by particle.
 <b> Output files for the runs described in section \ref sec-vorlume-using-pdb-input .</b>
 </center>
 
+\section sec-volume-plugins Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The \SBL provides \VMD and \PyMOL plugins for using the programs of
+\vorlumepack . The plugins are accessible in the Extensions menu of
+\VMD or in the Plugin menu of \PyMOL . Once calculations are
+terminated after running the corresponding plugin, the following
+visualizations should be available:
+
+<ul>
+<li> (for VMD only) the arc edges at the boundary of the union of balls representing the atoms.</li>
+</ul>
+
+The new command "sbl_vorlume" is also defined: given a selection of
+atoms, it returns the volume and the surface accessible solvent area
+of this selection. For \VMD, the syntax is:
+
+\verbatim
+> sbl_vorlume [atomselect top "all"]
+\endverbatim
+
+For \PyMOL, the syntax is:
+
+\verbatim
+> sbl_vorlume("all")
+\endverbatim
+
 \section sec-volume-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \vorlumepack described above are based on generic C++
+The programs of \vorlumepack described above are based on generic C++
 classes, so that additional versions can easily be developed.
 
 In order to derive such versions, there are two important ingredients:

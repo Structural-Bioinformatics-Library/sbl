@@ -262,6 +262,19 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels da
 <b> Output files for the runs described in section \ref sec-bif-using-domains-output .</b>
 </center>
 
+\section sec-bif-plugins Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The \SBL provides \VMD and \PyMOL plugins for using the programs of
+\sfmbif . The plugins are accessible in the Extensions menu of
+\VMD or in the Plugin menu of \PyMOL . Once calculations are
+terminated after running the corresponding plugin, the Binary Interfaces Graph should be drawn:
+
+<ul>
+<li> each vertex is embedded in the center of mass of the atoms of its corresponding label, </li>
+<li> each edge is weighted by the number of atoms involved in the interface, and the number of connected components.</li>
+</ul>
+
 
 \section sec-bif-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

@@ -120,7 +120,7 @@ molecular visualization tools:
 <li> <a href="http://www.ks.uiuc.edu/Research/vmd">Visual Molecular
 Dynamics (VMD) </a> </li>
 
-<li><a href="http://www.pymol.org">PyMOL</a> </li>
+<li> \PyMOL </li>
 
 </ul>
 
@@ -131,16 +131,13 @@ href="http://sbl.inria.fr/Applications">SBL Applicationbs</a> :
 <ul>
 
 <li> Linux: downloads the library and the pre-compiled programs, and
-then installed the plugins for <a
-href="http://www.ks.uiuc.edu/Research/vmd">VMD</a> and <a
-href="http://www.pymol.org">PyMOL</a>; note that no root permission is
-required.</li>
+then installed the plugins for \VMD and \PyMOL ; note that no root
+permission is required.</li>
 
 <li> MacOS: downloads the library and compile the programs from
-source, and then installed the plugins for <a
-href="http://www.ks.uiuc.edu/Research/vmd">VMD</a> and <a
-href="http://www.pymol.org">PyMOL</a>; note that root permissions are
-required for installing possible dependencies of the \SBL .</li>
+source, and then installed the plugins for \VMD and \PyMOL ; note that
+root permissions are required for installing possible dependencies of
+the \SBL .</li>
 
 </ul>
 
@@ -162,13 +159,7 @@ output of each program falls onto two categories:
 The set of visual output and new commands provided by a plugin is
 defined in the User Manual of the corresponding \SBL Application.
 
-\todo{proposer liste de functions communes a VMD et PyMOL (prefixer par sbl)
-
 \todo{ajouter sur la page Applications de sbl.inria.fr 3 lignes reprenant cette section (possiblement avec un lien)}
-
-\todo{faire une section Visualization, Plugins, GUIs apres Using pour chaque appli (avant de l'integrer dans le user}
-\todo{ajouter sur chaque User Manual une section Visualization, Plugins, GUIs apres Using}
-
 
 \section  home-introduction-developers The SBL for developers
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
