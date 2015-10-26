@@ -95,8 +95,7 @@ with molecular flexibility and energy landscapes.</li>
   handful of python lines away..</li>
 
 
-<li> \toblue{ \ref sbl-applications-dataA : applications to analyze
-  various data}</li>
+<li> \ref sbl-applications-dataA : applications to analyze various data</li>
   
 
 <li> \ref sbl-applications-assemblies :  applications dealing with
@@ -109,12 +108,62 @@ with molecular flexibility and energy landscapes.</li>
 \subsection  home-introduction-end-user-plugins Applications: Visualization, Plugins, GUIs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+At the end-user level, the \SBL provides binary programs that can be
+run using command-lines. However, for a non-experimented user, finding
+which combinations of options to use, or which post-processing to do
+for visualizaing the output data may be difficult. To overcome these
+difficulties, the \SBL provides plugins for the most popular
+molecular visualization tools:
+
+<ul>
+
+<li> <a href="http://www.ks.uiuc.edu/Research/vmd">Visual Molecular
+Dynamics (VMD) </a> </li>
+
+<li><a href="http://www.pymol.org">PyMOL</a> </li>
+
+</ul>
+
+Using the \SBL through plugins can be easily achieved by running
+installer scripts available at our website: <a
+href="http://sbl.inria.fr/Applications">SBL Applicationbs</a> :
+
+<ul>
+
+<li> Linux: downloads the library and the pre-compiled programs, and
+then installed the plugins for <a
+href="http://www.ks.uiuc.edu/Research/vmd">VMD</a> and <a
+href="http://www.pymol.org">PyMOL</a>; note that no root permission is
+required.</li>
+
+<li> MacOS: downloads the library and compile the programs from
+source, and then installed the plugins for <a
+href="http://www.ks.uiuc.edu/Research/vmd">VMD</a> and <a
+href="http://www.pymol.org">PyMOL</a>; note that root permissions are
+required for installing possible dependencies of the \SBL .</li>
+
+</ul>
+
+Updating the plugins is done in the exact same way (the scripts detect
+if the library and the plugins are already installed).
+
+Then, using the programs of \SBL consist just to open your preferred
+molecular visuzalition tool, and to run the corresponding plugin. The
+output of each program falls onto two categories:
+
+<ul>
+
+<li> Visual output: the 3D viewer is directly updated after the \SBL program is finished. </li>
+
+<li> New commands: new functionnalities (all starting with sbl) are available. </li>
+
+</ul>
+
+For each \SBL application, the set of visual output and new commands
+its programs provide are defined in the corresponding User Manual.
+
 \toblue{explain how plugins work within the SBL}
 
-<li> Finally, for visualization purposes, our applications generate
-outputs for the two reference molecular modeling environments, namely
-<a href="http://www.ks.uiuc.edu/Research/vmd">Visual Molecular
-Dynamics (VMD) </a> and <a href="http://www.pymol.org">Pymol</a>.</li>
 
 \todo{proposer liste de functions communes a VMD et PyMOL (prefixer par sbl)
 \todo{ajouter le mot clef plugin a la fin des fichiers de configuration pour les plugins}
