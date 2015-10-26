@@ -268,10 +268,17 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels da
 \sbl_applications_plugins_section_header{\sfmbif}
 
 <ul>
-<li> each vertex of the Binary Interfaces Graph is embedded in the center of mass of the atoms of its corresponding label, </li>
-<li> each edge of the Binary Interfaces Graph is weighted by the number of atoms involved in the interface, and the number of connected components.</li>
-</ul>
 
+<li> A graph, called the  Binary Interfaces Graph,  representing the binary interfaces found:
+<ul> 
+<li> each vertex of this graph is embedded at the center of mass of the atoms of its corresponding label, </li>
+<li> each edge of this graph is decorated by the number of atoms
+involved in the interface, and also by the number of connected
+components of the corresponding interface.</li>
+</ul>
+</li>
+
+</ul>
 
 \section sec-bif-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
