@@ -3,13 +3,13 @@
 */
 
 /**
-\startPackageUserManual{TRRT_sampler}
+\sbl_start_package_user_manual{TRRT_sampler}
 
-\addLogoLegend{TRRT_sampler}
+\sbl_add_logo_legend{TRRT_sampler}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{TRRT_sampler}
+\sbl_end_package_user_manual{TRRT_sampler}
 */

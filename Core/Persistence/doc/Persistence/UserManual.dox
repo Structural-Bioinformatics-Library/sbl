@@ -3,11 +3,11 @@
 */
 
 /**
-\startPackageUserManual{Persistence}
+\sbl_start_package_user_manual{Persistence}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Persistence}
+\sbl_end_package_user_manual{Persistence}
 */

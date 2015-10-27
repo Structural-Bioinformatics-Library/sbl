@@ -3,11 +3,11 @@
 */
 
 /**
-\startPackageUserManual{Landscape_matcher}
+\sbl_start_package_user_manual{Landscape_matcher}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Landscape_matcher}
+\sbl_end_package_user_manual{Landscape_matcher}
 */

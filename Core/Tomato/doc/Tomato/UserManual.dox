@@ -3,11 +3,11 @@
 */
 
 /**
-\startPackageUserManual{Tomato}
+\sbl_start_package_user_manual{Tomato}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Tomato}
+\sbl_end_package_user_manual{Tomato}
 */

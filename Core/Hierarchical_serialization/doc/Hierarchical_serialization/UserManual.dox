@@ -3,9 +3,9 @@
 */
 
 /**
-\startPackageUserManual{Hierarchical_serialization}
+\sbl_start_package_user_manual{Hierarchical_serialization}
 
-\addLogoLegend{Hierarchical_serialization}
+\sbl_add_logo_legend{Hierarchical_serialization}
 
 \tableofcontents
 
@@ -203,5 +203,5 @@ serialized data is replaced by an index.
 \include example_hierarchical_serialization_xml_iarchive.cpp
 
 
-\endPackageUserManual{Hierarchical_serialization}
+\sbl_end_package_user_manual{Hierarchical_serialization}
 */

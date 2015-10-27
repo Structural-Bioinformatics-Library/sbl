@@ -22,8 +22,8 @@
 //                 Tom Dreyfus
 // Contact       : sbl-contact@inria.fr
 //                
-#ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_FOREST_HPP_
-#define _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_FOREST_HPP_
+#ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
+#define _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
 
 /**
    \file ANN_metric_space_proximity_tree.hpp

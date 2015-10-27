@@ -3,15 +3,15 @@
 */
 
 /**
-\startPackageUserManual{Landscape_explorer}
+\sbl_start_package_user_manual{Landscape_explorer}
 
-\addAuthors{F.Cazals, C. Robert, A. Roth}
+\sbl_add_authors{F.Cazals, C. Robert, A. Roth}
 
-\addLogoLegend{Landscape_explorer}
+\sbl_add_logo_legend{Landscape_explorer}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Landscape_explorer}
+\sbl_end_package_user_manual{Landscape_explorer}
 */

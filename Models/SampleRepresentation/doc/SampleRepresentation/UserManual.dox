@@ -3,11 +3,11 @@
 */
 
 /**
-\startPackageUserManual{Sample_representation}
+\sbl_start_package_user_manual{Sample_representation}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Sample_representation}
+\sbl_end_package_user_manual{Sample_representation}
 */

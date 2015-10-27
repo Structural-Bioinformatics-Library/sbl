@@ -3,13 +3,13 @@
 */
 
 /**
-\startPackageUserManual{Earth_mover_distance}
+\sbl_start_package_user_manual{Earth_mover_distance}
 
-\addLogoLegend{Earth_mover_distance}
+\sbl_add_logo_legend{Earth_mover_distance}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Earth_mover_distance}
+\sbl_end_package_user_manual{Earth_mover_distance}
 */

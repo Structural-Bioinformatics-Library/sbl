@@ -1,41 +1,41 @@
 /**
-\newConformationalPackage{Transition_graph_of_energy_landscape_builders, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Transition_graph_of_energy_landscape_builders, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Transition_graph_of_energy_landscape_builders}
+\sbl_start_package_user_manual{Transition_graph_of_energy_landscape_builders}
 
-\addAuthors{F. Cazals and T. Dreyfus and C. Roth}
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
 
-\addLogoLegend{Transition_graph_of_energy_landscape_builders}
+\sbl_add_logo_legend{Transition_graph_of_energy_landscape_builders}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
 \section sec-Transition_graph_of_energy_landscape_builders-goals  Goals: bla bla
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-Transition_graph_of_energy_landscape_builders-using  Using Transition_graph_of_energy_landscape_builders
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-prereqs Pre-requisites
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-input Input: Specifications and File Types
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-output Output: Specifications and File Types
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \section sec-Transition_graph_of_energy_landscape_builders-algos   Algorithms and Methods
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-Transition_graph_of_energy_landscape_builders-code  Programmer's Workflow
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-Transition_graph_of_energy_landscape_builders-depend  External dependencies
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\endPackageUserManual{Transition_graph_of_energy_landscape_builders}
+\sbl_end_package_user_manual{Transition_graph_of_energy_landscape_builders}
 */

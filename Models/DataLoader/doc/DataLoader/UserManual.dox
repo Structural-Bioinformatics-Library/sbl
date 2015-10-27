@@ -3,11 +3,11 @@
 */
 
 /**
-\startPackageUserManual{DataLoader}
+\sbl_start_package_user_manual{DataLoader}
 
 \tableofcontents.
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{DataLoader}
+\sbl_end_package_user_manual{DataLoader}
 */

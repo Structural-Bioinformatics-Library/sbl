@@ -1,13 +1,59 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                
+//
+
 #ifndef _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_MST_MODULE_HPP_
 #define _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_MST_MODULE_HPP_
 
+/**
+   \file Conformational_ensemble_MST_module.hpp
+
+   \brief Module for computing the MST of an input NNG.
+
+   \author Tom Dreyfus
+
+*/
+
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
+#endif
 
+#ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #include <boost/graph/adjacency_list.hpp>
+#endif
 
+#ifndef _BOOST_GRAPH_KRUSKAL_MIN_SPANNING_TREE_HPP_
+#define _BOOST_GRAPH_KRUSKAL_MIN_SPANNING_TREE_HPP_
 #include <boost/graph/kruskal_min_spanning_tree.hpp>
+#endif
 
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
+#endif
 
 namespace SBL
 {
@@ -18,6 +64,20 @@ namespace SBL
     template<class ModuleTraits>
     class T_Conformational_ensemble_MST_module;
 
+
+    /**
+       \sbl_add_package_internal_class{Conformational_ensemble_analysis, 
+
+       \class T_Conformational_ensemble_MST_module
+
+       \brief Module for computing the MST of an input NNG
+
+       \details Module for computing the MST of an input NNG
+
+       \tparam ModuleTraits Trais class defining the type Nearest_neighbors_graph from which is computed the MST.
+       }
+
+    */
     template<class ModuleTraits>
     class T_Conformational_ensemble_MST_module : public SBL::Modules::Module_base
     {

@@ -1,17 +1,17 @@
 /**
-\newConformationalPackage{Sampling_annotated_transition_graph, F. Cazals and C. Roth, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Sampling_annotated_transition_graph, F. Cazals and C. Roth, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Sampling_annotated_transition_graph}
+\sbl_start_package_user_manual{Sampling_annotated_transition_graph}
 
-\addAuthors{F. Cazals and C. Roth}
+\sbl_add_authors{F. Cazals and C. Roth}
 
-\addLogoLegend{Sampling_annotated_transition_graph}
+\sbl_add_logo_legend{Sampling_annotated_transition_graph}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Sampling_annotated_transition_graph}
+\sbl_end_package_user_manual{Sampling_annotated_transition_graph}
 */
