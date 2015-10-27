@@ -1,0 +1,144 @@
+Running:  ../src/Conformational_ensemble_analysis/build/sbl-conf-ensemble-analysis.exe --points-file data/bln69_sampling.txt --sampling-diversity --nng-builder --num-neighbors 10 --mst --mtb -d results -v -o -l
+
+Conformations Loader
+Statistics:
+Conformations File Loader statistics: 
+Number of loaded conformations ensembles: 1
+Details for each ensemble:
+-- ensemble 1:
+-- -- Dimension: 207
+-- -- Number of conformations: 10000
+
+NNG Builder
+Constructing the vertices...
+Constructing the NN Query engine...
+
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+***************************************************
+Constructing the edges...
+
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+***************************************************
+Statistics:
+Nearest Neighbors Graph statistics...
+#vertices, #edges: 10000 67085
+distances (min / median / max): 0.000171 0.015972 0.621575
+vertices degree (min / median / max): 9 13 31
+
+Report...
+
+MTB Analysis
+Statistics:
+Number of critical vertices of index 0: 333
+Number of regular critical vertices of index 1: 177
+Number of degenerated critical vertices (num, #faces):  (99, 3) (54, 4) (20, 5) (12, 6) (3, 7)
+Number of connected components, i.e Betti_0: 50
+Size of connected components (num, size): (6, 10) (2, 11) (1, 12) (2, 13) (2, 15) (3, 16) (3, 18) (2, 19) (2, 20) (1, 21) (2, 23) (1, 24) (1, 28) (1, 29) (1, 30) (1, 31) (2, 32) (2, 33) (1, 35) (1, 37) (1, 38) (1, 42) (1, 43) (1, 46) (1, 50) (2, 52) (1, 71) (1, 102) (1, 117) (1, 146) (1, 464) (1, 8036)
+Number of cycles (after simplification), i.e Betti_1: 412
+Number of clusters for stable manifold partition: 333
+Size of stable manifolds, i.e Watershed (num, size): (8, 2) (6, 3) (9, 4) (4, 5) (8, 6) (6, 7) (14, 8) (10, 9) (14, 10) (14, 11) (12, 12) (11, 13) (12, 14) (14, 15) (10, 16) (9, 17) (11, 18) (5, 19) (9, 20) (8, 21) (9, 22) (5, 23) (7, 24) (4, 25) (5, 26) (3, 27) (6, 28) (4, 29) (5, 30) (5, 31) (2, 32) (5, 33) (2, 34) (3, 35) (1, 36) (1, 37) (2, 38) (1, 39) (2, 40) (3, 41) (1, 42) (6, 43) (2, 44) (3, 45) (2, 46) (2, 47) (1, 48) (2, 49) (3, 52) (1, 54) (1, 55) (4, 56) (1, 58) (1, 61) (1, 62) (1, 64) (1, 65) (1, 66) (1, 70) (1, 71) (1, 74) (1, 76) (1, 78) (2, 81) (1, 82) (1, 83) (1, 87) (1, 89) (1, 92) (1, 99) (1, 103) (1, 107) (1, 111) (2, 113) (2, 117) (2, 119) (1, 129) (1, 133) (1, 152) (1, 160) (1, 164) (1, 205) (1, 265) (1, 521)
+
+Report...
+
+MST Analysis
+Statistics:
+Statistics over the MST of NNG
+Min LRMSD over edges of the MST is: 0.000171
+Median LRMSD over edges of the MST is: 0.010518
+Max LRMSD over edges of the MST is: 0.604070
+
+Report...
+
+Sampling Diversity
+Statistics:
+Sampling diversity with cartesian coordinates statistics...
+min length in bounding box: 3.140076
+max length in bounding box: 8.170506
+median length in bounding box: 4.380018
+mean length in bounding box: 4.490008
+RMS fluctuations
+1 1.504307
+2 1.585845
+3 1.469515
+4 1.577500
+5 1.466010
+6 1.569276
+7 1.463562
+8 1.570309
+9 1.472755
+10 1.614579
+11 1.611321
+12 1.452020
+13 1.363573
+14 1.348322
+15 1.316547
+16 1.325095
+17 1.317806
+18 1.328084
+19 1.319862
+20 1.326090
+21 1.316585
+22 1.425154
+23 1.572702
+24 1.412929
+25 1.410351
+26 1.368132
+27 1.388172
+28 1.351570
+29 1.376996
+30 1.358978
+31 1.388838
+32 1.390577
+33 1.434060
+34 1.517179
+35 1.512831
+36 1.530523
+37 1.476858
+38 1.522058
+39 1.494331
+40 1.533207
+41 1.507876
+42 1.541891
+43 1.528037
+44 1.549280
+45 1.625671
+46 1.569678
+47 1.489640
+48 1.569861
+49 1.465590
+50 1.560358
+51 1.454608
+52 1.547277
+53 1.444751
+54 1.531547
+55 1.429536
+56 1.549768
+57 1.508273
+58 1.552252
+59 1.557124
+60 1.532386
+61 1.578174
+62 1.562210
+63 1.601404
+64 1.579687
+65 1.612346
+66 1.588362
+67 1.614111
+68 1.584293
+69 1.614673
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- Sampling Diversity: 0.382339
+-- NNG Builder: 4807.930907
+-- MST Analysis: 0.045132
+-- MTB Analysis: 1.203073
+Total: 4809.561451
+
