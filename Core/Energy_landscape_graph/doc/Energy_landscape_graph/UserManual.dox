@@ -3,7 +3,7 @@
 */
 
 /**
-\startPackageUserManual{Energy_landscape_graph}
+\sbl_start_package_user_manual{Energy_landscape_graph}
 
 \tableofcontents
 
@@ -45,5 +45,5 @@ The class EL_graph contains an instance of NNG_graph.
 The EL_sample info is passed to the NN graph thanks to the data template parameter.
 
 
-\endPackageUserManual{Energy_landscape_graph}
+\sbl_end_package_user_manual{Energy_landscape_graph}
 */

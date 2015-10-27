@@ -3,11 +3,11 @@
 */
 
 /**
-\startPackageUserManual{Samples_generator}
+\sbl_start_package_user_manual{Samples_generator}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Samples_generator}
+\sbl_end_package_user_manual{Samples_generator}
 */

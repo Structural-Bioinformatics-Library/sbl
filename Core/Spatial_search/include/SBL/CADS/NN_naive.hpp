@@ -251,14 +251,14 @@ namespace SBL
       //there is no point, or p is not already in the database.
       if(this->m_database.size() > 0)
 	{
-	  CGAL::Uncertain<bool> b1(this->get_distance(p, (*this)(p)) == 0);
+	  CGAL::Uncertain<bool> b1(this->get_distance(p, (*this)(p, true)) == 0);
 	  if(b1.is_certain() && b1)
 	    return;
 	}
 
       assert(this->get_number_of_points() == 0 || 
-	     (CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0) &&
-	      CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0)));
+	     (CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p, true)) > 0) &&
+	      CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p, true)) > 0)));
       this->m_database.push_back(p);
     }
   

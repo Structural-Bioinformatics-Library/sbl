@@ -3,13 +3,13 @@
 */
 
 /**
-\startPackageUserManual{SampleQuencher}
+\sbl_start_package_user_manual{SampleQuencher}
 
-\addLogoLegend{SampleQuencher}
+\sbl_add_logo_legend{SampleQuencher}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{SampleQuencher}
+\sbl_end_package_user_manual{SampleQuencher}
 */

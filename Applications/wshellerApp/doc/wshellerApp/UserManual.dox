@@ -3,11 +3,11 @@
 */
 
 /**
-\startPackageUserManual{wshellerApp}
+\sbl_start_package_user_manual{wshellerApp}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{wshellerApp}
+\sbl_end_package_user_manual{wshellerApp}
 */

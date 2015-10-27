@@ -1,5 +1,8 @@
+//! \sbl_add_program_to_Applications{sbl-conf-ensemble-analysis.exe, Make analysis over a conformation ensemble embedded in a metric space\, and elevated by adensity function , Conformational_ensemble_analysis}
+
 #include<CGAL/Cartesian_d.h>
 #include<SBL/CSB/Least_RMSD_cartesian.hpp>
+#include<SBL/Models/Sample_as_point_d.hpp>
 
 #include "Conformational_ensemble_density_functions.hpp"
 #include "Conformational_ensemble_analysis_traits.hpp"
@@ -7,7 +10,8 @@
 
 
 typedef CGAL::Cartesian_d<double>                                   K;
-typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<K::Point_d> Distance;
+typedef SBL::Models::T_Sample_as_point_d<double>                    Sample;
+typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Sample>     Distance;
 // template <class Graph>
 // struct T_Density_function : public T_Morse_function_for_elevated_NNG<Graph, K::FT, true> {};
 // template <class Graph>

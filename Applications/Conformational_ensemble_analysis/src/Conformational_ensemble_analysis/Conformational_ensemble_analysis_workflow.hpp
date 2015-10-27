@@ -24,36 +24,95 @@
 //                
 //
 
-#include <SBL/Modules/Module_based_workflow.hpp>
 
+#ifndef _CONFORMATIONAL_ENSEMBLE_ANALYSIS_WORKFLOW_HPP_
+#define _CONFORMATIONAL_ENSEMBLE_ANALYSIS_WORKFLOW_HPP_
+
+/**
+\file Conformational_ensemble_analysis_workflow.hpp
+
+   \brief  Generic workflow of \sbl_ref_package{Conformational_ensemble_analysis} for reading the command line options of the applications and running the calculations.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+ */
+
+#ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
+#include <SBL/Modules/Module_based_workflow.hpp>
+#endif
+
+//Loaders
+
+#ifndef _SBL_MODELS_CONFORMATIONS_FILE_LOADER_HPP_
 #include <SBL/Models/Conformations_file_loader.hpp>
+#endif
+
+//Modules
+
+#ifndef _CONFORMATIONAL_ENSEMBLE_SAMPLING_DIVERSITY_ANALYSIS_MODULE_HPP_
 #include "Conformational_ensemble_sampling_diversity_analysis_module.hpp"
+#endif
+
+#ifndef _SBL_MODULES_NEAREST_NEIGHBORS_GRAPH_BUILDER_MODULE_HPP_
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
+#endif
+
+#ifndef _CONFORMATIONAL_ENSEMBLE_MST_MODULE_HPP_
 #include "Conformational_ensemble_MST_module.hpp"
+#endif
+
+#ifndef _SBL_MODULES_MORSE_THEORY_BASED_ANALYZER_MODULE_HPP_
 #include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
+#endif
 
 //List of classes
 template <class Traits> 
 class T_Conformational_ensemble_analysis_workflow;
 
+/**
+   \sbl_add_package_main_class{Conformational_ensemble_analysis, T_Conformational_ensemble_analysis_workflow, 
+    Generic workflow of \sbl_ref_package{Conformational_ensemble_analysis} for reading the command line options of the applications and running the calculations.,  
+
+    \details This workflow instantiates two loaders and four modules:
+
+    \li T_Conformational_ensemble_analysis_workflow::Conformations_loader : loads the input conformations from a given file.
+
+    \li T_Conformational_ensemble_analysis_workflow::Sampling_diversity_module (optional): runs analysis over the diversity of the conformation ensemble.
+
+    \li T_Conformational_ensemble_analysis_workflow::NNG_module (optional): builds the NNG of the input conformations.
+
+    \li T_Conformational_ensemble_analysis_workflow::MST_module (optional): computes the MST of the NNG.
+
+    \li T_Conformational_ensemble_analysis_workflow::MTB_analyzer_module (optional): runs persistence based analysis on the NNG elevated by a density function.
+
+    \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Conformational_ensemble_analysis} (see T_Conformational_ensemble_analysis_traits).  
+
+   }
+*/
 template <class Traits> 
 class T_Conformational_ensemble_analysis_workflow
 {
   
 public:
 
+  //! \copydoc SBL::Models::T_Conformations_file_loader
   typedef SBL::Models::T_Conformations_file_loader<typename Traits::Conformation>            Conformations_loader;
 
+  //! \copydoc SBL::Modules::T_Conformational_ensemble_sampling_diversity_analysis_module
   typedef SBL::Modules::T_Conformational_ensemble_sampling_diversity_analysis_module<Traits> Sampling_diversity_module;
 
+  //! \copydoc SBL::Modules::T_Nearest_neighbors_graph_builder_module
   typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>                     NNG_module;
 
+  //! \copydoc SBL::Modules::T_Conformational_ensemble_MST_module
   typedef SBL::Modules::T_Conformational_ensemble_MST_module<Traits>                         MST_module;
 
+  //! \copydoc SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module
   typedef SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module<Traits>                 MTB_analyzer_module;
 
 private:
 
+  //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex                               Workflow_vertex;
 
   //! \name Attributes
@@ -71,26 +130,35 @@ private:
 
   Workflow_vertex                             m_mst;
 
+
+  //! \cond INTERNAL_PUBLIC_METHODS
+  
   //! @}
   // \name Constructor
   //! @{
 
 public:
 
+  //! Initializes the workflow by setting the application name, the help, and building the workflow graph.
   inline T_Conformational_ensemble_analysis_workflow(const std::string& application_name, const std::string& specific_help);
 
+  //! \endcond
+  
   //! @}
   //! \name Workflow
   //! @{
 
 public:
 
+  //! Starts the workflow by reading the command line options, and pushing on the stack the start vertex.
   inline void start(int argc, char *argv[]);
 
 private :
 
+  //! Sets the NNG for the MST module.
   static inline void set_nng_for_mst(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
+  //! Sets the NNG for the MTB module.
   static inline void set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   //! Initializes the modules of the workflow with the loaded data
@@ -105,6 +173,7 @@ private :
 
 public:
 
+  //! After all calculations, dump a summary of all runs in a Boost XML archive.
   inline void dump_xml_summary(void);
 
   //! @}
@@ -113,6 +182,8 @@ public:
 
 //Implementation
 
+
+//! \cond INTERNAL_PUBLIC_METHODS
 template <class Traits>
 T_Conformational_ensemble_analysis_workflow<Traits>::
 T_Conformational_ensemble_analysis_workflow(const std::string& application_name, const std::string& specific_help)
@@ -122,6 +193,8 @@ T_Conformational_ensemble_analysis_workflow(const std::string& application_name,
   
   this->build();      
 }
+
+//! \endcond
 
 template <class Traits>
 void

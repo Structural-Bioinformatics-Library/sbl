@@ -3,7 +3,7 @@
 */
 
 /**
-\startPackageUserManual{saMSDiagApp}
+\sbl_start_package_user_manual{saMSDiagApp}
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section sec-goals     Goals
@@ -115,5 +115,5 @@ The following dependencies are to be noted:
 \li
 
 
-\endPackageUserManual{saMSDiagApp}
+\sbl_end_package_user_manual{saMSDiagApp}
 */

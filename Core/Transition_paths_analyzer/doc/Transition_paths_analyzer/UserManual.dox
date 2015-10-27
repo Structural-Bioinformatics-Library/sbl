@@ -3,11 +3,11 @@
 */
 
 /**
-\startPackageUserManual{Transition_paths_analyzer}
+\sbl_start_package_user_manual{Transition_paths_analyzer}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Transition_paths_analyzer}
+\sbl_end_package_user_manual{Transition_paths_analyzer}
 */
