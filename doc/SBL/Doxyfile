@@ -1955,6 +1955,8 @@ make it possible to use the same workflow within different\
 (biophysical) contexts to make new programs. To use the workflow \1 \,\
 one needs to define:"
 
+ALIASES                 += "sbl_applications_plugins_section_header{1}= The \SBL provides \VMD and \PyMOL plugins to use the programs of \1 . The plugins are accessible in the Extensions menu of \VMD or in the Plugin menu of \PyMOL . Upon termination of a calculation launched by the plugin\, the following visualizations are available:<br/>"
+
 ##############################
 # (PUBLIC) REF TO OTHER LIBS
 ##############################

@@ -411,6 +411,7 @@ namespace SBL
 	{
 	  std::ofstream out((prefix + "_boundary.vmd").c_str());
 	  SBL::IO::VMD_viewer viewer(out);
+	  viewer.set_cloning(true);
 	  viewer.set_color_id(viewer.get_color_id("red"));
 	  for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
 	      it != this->m_boundary->halfedges_end(); it++)
@@ -438,6 +439,7 @@ namespace SBL
 	{
 	  std::ofstream out((prefix + "_boundary.py").c_str());
 	  SBL::IO::PyMOL_viewer viewer(out);
+	  viewer.set_cloning(true);
 	  for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
 	      it != this->m_boundary->halfedges_end(); it++)
 	    {

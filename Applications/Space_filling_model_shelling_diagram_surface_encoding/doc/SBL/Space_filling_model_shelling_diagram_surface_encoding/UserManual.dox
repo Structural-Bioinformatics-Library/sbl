@@ -374,10 +374,21 @@ files. The loading of visualization state files may be long, but is a
 lot faster using the fastload VMD script delivered with the library
 (in the scripts/vmd directory).
 
+\section sec-vorshell-plugins Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_applications_plugins_section_header{\sfmpatchencoding}
+
+<ul>
+<li> for each partner, the selection of atoms within shells, for each shelling order, </li>
+<li> for each partner, the circle arcs bounding the patches. </li>
+</ul>
+
+
 \section sec-vorshell-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmpatchencoding  described above are based upon generic C++
+The programs of \sfmpatchencoding  described above are based upon generic C++
 classes, so that additional versions can easily be developed.
 
 In order to derive such versions, there are two important ingredients,

@@ -262,6 +262,23 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels da
 <b> Output files for the runs described in section \ref sec-bif-using-domains-output .</b>
 </center>
 
+\section sec-bif-plugins Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_applications_plugins_section_header{\sfmbif}
+
+<ul>
+
+<li> A graph, called the  Binary Interfaces Graph,  representing the binary interfaces found:
+<ul> 
+<li> each vertex of this graph is embedded at the center of mass of the atoms of its corresponding label, </li>
+<li> each edge of this graph is decorated by the number of atoms
+involved in the interface, and also by the number of connected
+components of the corresponding interface.</li>
+</ul>
+</li>
+
+</ul>
 
 \section sec-bif-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -288,7 +305,7 @@ interfaces.
 \section sec-bif-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmbif described above are based upon generic C++
+The programs of \sfmbif described above are based upon generic C++
 classes, so that additional versions can easily be developed for
 protein or nucleic acids, both at atomic or coarse-grain resolution.
 
