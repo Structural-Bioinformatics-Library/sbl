@@ -99,6 +99,12 @@ namespace SBL
       {
       }
 
+      inline T_Particle_with_annotations(const Base& p) : 
+       	Base(p),
+       	m_annotations()
+      {
+      }
+
       template <class Particle>
       inline T_Particle_with_annotations(const Particle& p) : 
        	Base(p),

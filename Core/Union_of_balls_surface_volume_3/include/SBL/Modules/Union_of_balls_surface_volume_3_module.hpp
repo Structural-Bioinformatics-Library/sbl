@@ -75,6 +75,14 @@
 #include <SBL/IO/Union_of_balls_surface_volume_3_oserialization.hpp>
 #endif
 
+#ifndef _SBL_IO_VMD_VIEWER_HPP_
+#include <SBL/IO/VMD_viewer.hpp>
+#endif
+
+#ifndef _SBL_IO_PYMOL_VIEWER_HPP_
+#include <SBL/IO/PyMOL_viewer.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -278,6 +286,8 @@ namespace SBL
 
       //! Parameter for the number of digits to show for output volumes and surface areas.
       static unsigned                              s_precision;
+
+      static std::string                           s_volume_viewer_name;
     
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -370,6 +380,9 @@ namespace SBL
       template <class RestrictionSerialization, class RestrictionAreaSerialization, class CavitySerialization, class Volume>
       inline void report(Volume& volume, OutputArchive& ar);
 
+      template <class Volume>
+      inline void report_viewer(Volume& volume, const std::string& prefix);
+
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
       template <class VolumeInput>
       inline void run(VolumeInput& input);
@@ -379,6 +392,9 @@ namespace SBL
     };//end class T_Union_of_balls_surface_volume_3_module
   
     //Implementation
+
+    template <class ModuleTraits, class ExactNT>
+    std::string T_Union_of_balls_surface_volume_3_module<ModuleTraits, ExactNT>::s_volume_viewer_name = "none";
 
     //! \brief Contains pointers over two functors for computing the volumes and surfaces areas with different level of exactness.
     //! \details Only one of the pointers is used depending of the
@@ -634,7 +650,9 @@ namespace SBL
 	 "Number of decimals for the output areas and volumes")
 	("restrictions-area",
 	 boost::program_options::value<bool>(&Self::s_is_restrictions_area)->default_value(false)->implicit_value(true), 
-	 "If reported, results include also the area of the restrictions");
+	 "If reported, results include also the area of the restrictions")
+	("volume-viewer",
+	 boost::program_options::value<std::string>(&Self::s_volume_viewer_name)->default_value("none"), "Viewer for the volume (vmd or pymol or none)");
 #else    
       options.add_options()
 	("exact",
@@ -648,7 +666,9 @@ namespace SBL
 	 "Number of decimals for the output areas and volumes")
 	("restrictions-area",
 	 boost::program_options::value<bool>(&Self::s_is_restrictions_area)->default_value(false)->implicit_value(true), 
-	 "If reported, results include also the area of the restrictions");
+	 "If reported, results include also the area of the restrictions")
+	("volume-viewer",
+	 boost::program_options::value<std::string>(&Self::s_volume_viewer_name)->default_value("none"), "Viewer for the volume (vmd or pymol or none)");
 #endif
       return options;
     }
@@ -658,6 +678,11 @@ namespace SBL
     T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     check_options(std::string& message)const
     {
+      if(Self::s_volume_viewer_name.compare("none") != 0 && Self::s_volume_viewer_name.compare("vmd") != 0 && Self::s_volume_viewer_name.compare("pymol") != 0)
+	{
+	  message = "Error: molecular viewer should be none, vmd or pymol !";
+	  return false;
+	}
       return Base::check_options(message);
     }
 
@@ -693,16 +718,22 @@ namespace SBL
       out_xml << std::fixed;
       OutputArchive* xml = new OutputArchive(out_xml);
       if(Self::s_is_exact)
-	this->template report<Volume_restriction_oserialization_exact, 
-			      Area_restriction_oserialization_exact, 
-			      Volume_cavity_oserialization_exact>(*this->m_surface_volume.exact, *xml);
+	{
+	  this->template report<Volume_restriction_oserialization_exact, 
+				Area_restriction_oserialization_exact, 
+				Volume_cavity_oserialization_exact>(*this->m_surface_volume.exact, *xml);
+	  this->report_viewer(*this->m_surface_volume.exact, prefix);
+	}
       else
-	this->template report<Volume_restriction_oserialization_interval, 
-			      Area_restriction_oserialization_interval, 
-			      Volume_cavity_oserialization_interval>(*this->m_surface_volume.inexact, *xml);
+	{
+	  this->template report<Volume_restriction_oserialization_interval, 
+				Area_restriction_oserialization_interval, 
+				Volume_cavity_oserialization_interval>(*this->m_surface_volume.inexact, *xml);
+	  this->report_viewer(*this->m_surface_volume.inexact, prefix);
+	}
+      
       delete xml;
       out_xml.close();
-
     }
 
     template <class ModuleTraits, class OutputArchive>
@@ -801,6 +832,61 @@ namespace SBL
 
       // ar << boost::serialization::make_nvp("cavities", cavities);
 
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    template <class Volume>
+    void
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    report_viewer(Volume& volume, const std::string& prefix)
+    {
+      if(Self::s_volume_viewer_name.compare("vmd") == 0)
+	{
+	  std::ofstream out((prefix + "_volume.vmd").c_str());
+	  SBL::IO::VMD_viewer viewer(out);
+	  viewer << "if {[llength [info procs sbl_vorlume]] > 0} {} else {proc ::sbl_vorlume {S} {puts [concat \"Volume: \" [expr [join [$S get user] +]+0]]; puts [concat \"SASA: \" [expr [join [$S get user2] +]+0]]}}\n";
+	  for(typename Volume::Alpha_complex_3::Finite_vertices_iterator it = volume.get_alpha_complex().finite_vertices_begin();
+	      it != volume.get_alpha_complex().finite_vertices_end(); it++)
+	    {
+	      viewer << "set selisexisting [info exist sblatomselect]; if {$selisexisting} {unset sblatomselect};\n";
+	      viewer << *it;
+	      viewer << "set selisexisting [info exist sblatomselect]; if {$selisexisting} {[atomselect top $sblatomselect] set user " << CGAL::to_double(volume.volume(it)) << "; ";
+	      viewer << "[atomselect top $sblatomselect] set user2 " << CGAL::to_double(volume.area(it)) << "}\n";
+	    }
+	  viewer.finalize_molecule();
+	}
+      else if(Self::s_volume_viewer_name.compare("pymol") == 0)
+	{
+	  std::ofstream out((prefix + "_volume.py").c_str());
+	  SBL::IO::PyMOL_viewer viewer(out);
+	  viewer << "sbl_vorlume_data_dict = {}\n";
+	  for(typename Volume::Alpha_complex_3::Finite_vertices_iterator it = volume.get_alpha_complex().finite_vertices_begin();
+	      it != volume.get_alpha_complex().finite_vertices_end(); it++)
+	    {
+	      viewer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
+	      viewer << "   selection = None\n";
+	      viewer << *it;
+	      viewer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
+	      viewer << "   stored.list=[]\n";
+	      viewer << "   pymol.cmd.iterate(selection,\"stored.list.append(ID)\")\n";
+	      viewer << "   sbl_vorlume_data_dict[int(stored.list[0])] = [" << CGAL::to_double(volume.volume(it)) << ", " <<  CGAL::to_double(volume.area(it)) << "]\n";
+
+	    }
+	  viewer << "def sbl_vorlume(selection):\n";
+	  viewer << "   stored.list=[]\n";
+	  viewer << "   pymol.cmd.iterate(selection,\"stored.list.append(ID)\")\n";
+	  viewer << "   v = 0\n";
+	  viewer << "   a = 0\n";
+	  viewer << "   for val in stored.list:\n";
+	  viewer << "      if int(val) in sbl_vorlume_data_dict.keys():\n";
+	  viewer << "         vals = sbl_vorlume_data_dict[int(val)]\n";
+	  viewer << "      else:\n";
+	  viewer << "         vals = [0, 0]\n";
+	  viewer << "      v += float(vals[0])\n";
+	  viewer << "      a += float(vals[1])\n";
+	  viewer << "   print(\"Volume:\", v, \"SASA:\", a)\n";
+	  viewer.finalize_molecule();
+	}
     }
 
 

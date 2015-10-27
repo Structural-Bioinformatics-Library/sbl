@@ -333,6 +333,17 @@ also provide functions to answer the following two types of questions:
 }
 
 
+\section sec-ballcovor-plugins Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_applications_plugins_section_header{\sfmballcovor}
+
+<ul>
+<li> the inner approximation of the input molecule, </li>
+<li> (optionally) the outer approximation of the input molecule,</li>
+<li> (optionally) the interpolated approximation of the input molecule.</li>
+</ul>
+
 \section sec-ballcovor-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -560,7 +571,7 @@ and (interval, all\_exact) for the exact kernel.
 \section sec-ballcovor-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmballcovor described above are based upon
+The programs of \sfmballcovor described above are based upon
 generic C++ classes, so that additional versions can easily be
 developed.
 

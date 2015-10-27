@@ -423,6 +423,9 @@ class SBL_package_creator:
         f.write("\\subsection sec-%s-using-output Output: Specifications and File Types\n" % self.package_name)
         f.write("\\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}\n\n")
 
+        f.write("\\section sec-%s-plugins  Visualization, Plugins, GUIs\n" % self.package_name)
+        f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+
         f.write("\\section sec-%s-algos   Algorithms and Methods\n" % self.package_name)
         f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 

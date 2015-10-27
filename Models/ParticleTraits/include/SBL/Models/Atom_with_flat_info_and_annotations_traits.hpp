@@ -191,10 +191,10 @@ namespace SBL
 
 	viewer << "else:\n";
 	viewer << "   selection = \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
-	viewer << "cmd.select('sele', \"element " << p.element() << " and name " << p.atom_name() << " \")\n";
-	viewer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(p.get_annotations().radius) << "\")\n";
-	viewer << "cmd.rebuild()\n";
-	viewer << "cmd.delete('sele')\n";
+	viewer << "pymol.cmd.select('sele', \"element " << p.element() << " and name " << p.atom_name() << " \")\n";
+	viewer << "pymol.cmd.alter('sele', \"vdw=" << CGAL::to_double(p.get_annotations().radius) << "\")\n";
+	viewer << "pymol.cmd.rebuild()\n";
+	viewer << "pymol.cmd.delete('sele')\n";
       }
     };
 
