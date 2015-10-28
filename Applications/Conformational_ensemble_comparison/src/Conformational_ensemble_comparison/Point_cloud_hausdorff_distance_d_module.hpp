@@ -1,8 +1,44 @@
-#ifndef _SBL_MODULES_POINT_CLOUD_HAUSDORFF_DISTANCE_D_MODULE_HPP_
-#define _SBL_MODULES_POINT_CLOUD_HAUSDORFF_DISTANCE_D_MODULE_HPP_
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                
+//
 
+#ifndef _POINT_CLOUD_HAUSDORFF_DISTANCE_D_MODULE_HPP_
+#define _POINT_CLOUD_HAUSDORFF_DISTANCE_D_MODULE_HPP_
 
+/**
+   \file Point_cloud_hausdorff_distance_d_module.hpp
+
+   \brief Module computing the Hausdorff distance between conformations of two ensembles.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
+
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
+#endif
 
 namespace SBL
 {
@@ -13,6 +49,19 @@ namespace SBL
     template<class ModuleTraits>
     class T_Point_cloud_hausdorff_distance_d_module;
 
+    /**
+       \sbl_add_package_internal_class{Conformational_ensemble_comparison, 
+
+       \class T_Point_cloud_hausdorff_distance_d_module
+
+       \brief  Module computing the Hausdorff distance between conformations of two ensembles.
+
+       \details Module computing the Hausdorff distance between conformations of two ensembles.
+
+       \tparam ModuleTraits Trais class defining the type Conformation representing a sample point\, and the type Distance that is a functor computing the distance between two conformations.
+       }
+
+    */
     template<class ModuleTraits>
     class T_Point_cloud_hausdorff_distance_d_module: public SBL::Modules::Module_base
     {

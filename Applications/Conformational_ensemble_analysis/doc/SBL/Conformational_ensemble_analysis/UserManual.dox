@@ -57,11 +57,11 @@ calculation is launched as follows:
 \sbl_begin{options}
 \sbl_program_options_header{sbl-conf-ensemble-analysis.exe}
 \sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points}
-\sbl_program_option_string{--sampling-diversity, run Sampling Diversity Analysis}
-\sbl_program_option_string{--nng-builder, run the NNG Builder}
+\sbl_program_option{--sampling-diversity, run Sampling Diversity Analysis}
+\sbl_program_option{--nng-builder, run the NNG Builder}
 \sbl_program_option_int{--num-neighbors, Target number of neighbors for each vertex}
-\sbl_program_option_string{--mst, run Minimal Spanning Tree Analysis}
-\sbl_program_option_string{--mtb, run Morse Theory Based Analysis}
+\sbl_program_option{--mst, run Minimal Spanning Tree Analysis}
+\sbl_program_option{--mtb, run Morse Theory Based Analysis}
 \sbl_end{options}
 
 \anchor table-cea-input-files
@@ -73,7 +73,7 @@ calculation is launched as follows:
 <tr><td><a HREF="../demos/data/bln69_sampling.txt"> BLN69 conformations file </a></td> <td> Sampling done from sbl-landexp-hybrid-BH-TRRT-BLN.exe </td></tr>
 
 </table>
-<b> Input files for the run described in section \ref ec-cea-using-input .</b>
+<b> Input files for the run described in section \ref sec-cea-using-input .</b>
 </center>
 
 \subsection sec-cea-using-output Output: Specifications and File Types
