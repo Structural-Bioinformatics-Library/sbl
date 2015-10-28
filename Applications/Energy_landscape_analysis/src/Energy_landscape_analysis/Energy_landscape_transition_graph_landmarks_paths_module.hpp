@@ -1,17 +1,60 @@
-#ifndef _SBL_MODULES_ENERGY_LANDSCAPE_TRANSITION_GRAPH_LANDMARKS_PATHS_MODULE_HPP_
-#define _SBL_MODULES_ENERGY_LANDSCAPE_TRANSITION_GRAPH_LANDMARKS_PATHS_MODULE_HPP_
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Alix Lheritier <alix.lheritier@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                 
+//                
+//
 
+#ifndef _ENERGY_LANDSCAPE_TRANSITION_GRAPH_LANDMARKS_PATHS_MODULE_HPP_
+#define _ENERGY_LANDSCAPE_TRANSITION_GRAPH_LANDMARKS_PATHS_MODULE_HPP_
+
+/**
+   \file Energy_landscape_transition_graph_landmarks_paths_module.hpp
+
+   \brief Module computing shortes paths in a graph passing through selected landmarks
+
+   \author Frederic Cazals and Tom Dreyfus and Alix Lheritier and Christine Roth
+
+*/
+
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
+#endif
 
+#ifndef _SBL_CADS_DIJKSTRA_SHORTEST_PATHS_WITH_LANDMARKS_HPP_
 #include <SBL/CADS/Dijkstra_shortest_paths_with_landmarks.hpp>
+#endif
 
-#include <boost/graph/connected_components.hpp>
-
-#include <SBL/Models/Sample_manipulators.hpp>
-
+#ifndef _BOOST_FILESYSTEM_PATH_HPP_
+#define _BOOST_FILESYSTEM_PATH_HPP_
 #include <boost/filesystem/path.hpp> 
+#endif
 
+#ifndef _STL_ITERATOR_
+#define _STL_ITERATOR_
 #include <iterator>
+#endif
 
 namespace SBL
 {
@@ -22,6 +65,19 @@ namespace SBL
     template<class ModuleTraits>
     class T_Energy_landscape_transition_graph_landmarks_paths_module;
 
+    /**
+       \sbl_add_package_internal_class{Energy_landscape_analysis, 
+
+       \class T_Energy_landscape_transition_graph_landmarks_paths_module
+
+       \brief  Module computing shortes paths in a graph passing through selected landmarks
+
+       \details Module computing shortes paths in a graph passing through selected landmarks
+
+       \tparam ModuleTraits Traits class defining the type Transition_graph_traits defining types related to the transition graph\, and the type Distance defining a functor returning the distance between two conformations.
+       }
+
+    */
     template<class ModuleTraits>
     class T_Energy_landscape_transition_graph_landmarks_paths_module: public SBL::Modules::Module_base
     {
@@ -190,7 +246,7 @@ namespace SBL
 	ar & boost::serialization::make_nvp("from", u);
 	ar & boost::serialization::make_nvp("to", v);
 
-	double d = Distance()(SBL::Models::get_sample((*m_self->m_G)[u]), SBL::Models::get_sample((*m_self->m_G)[v]));
+	double d = Distance()((*m_self->m_G)[u], (*m_self->m_G)[v]);
 	ar & boost::serialization::make_nvp("real_distance", d);
 
 	d = 0;
@@ -203,11 +259,11 @@ namespace SBL
 	ar & boost::serialization::make_nvp("path_size", n);
 
 	std::list<std::pair<Vertex, double> > vertices;
-	vertices.push_back(std::make_pair(u, SBL::Models::get_sample((*m_self->m_G)[u]).get_height()));
+	vertices.push_back(std::make_pair(u, (*m_self->m_G)[u].get_height()));
 	for(unsigned j = 0; j < m_self->m_paths[m_i].size(); j++)
 	  {
 	    Vertex next =  boost::target(m_self->m_paths[m_i][j], *m_self->m_G);
-	    vertices.push_back(std::make_pair(u, SBL::Models::get_sample((*m_self->m_G)[next]).get_height()));
+	    vertices.push_back(std::make_pair(u, (*m_self->m_G)[next].get_height()));
 	  }
 
 	ar & boost::serialization::make_nvp("vertices_with_height", vertices);
@@ -417,8 +473,8 @@ namespace SBL
 	      it != boost::edges(*this->m_G).second; it++)
 	    {
 	      this->m_edge_weights.insert(std::make_pair(*it,
-							 Distance()(SBL::Models::get_sample((*this->m_G)[boost::source(*it, *this->m_G)]),
-								    SBL::Models::get_sample((*this->m_G)[boost::target(*it, *this->m_G)]))));
+							 Distance()((*this->m_G)[boost::source(*it, *this->m_G)],
+								    (*this->m_G)[boost::target(*it, *this->m_G)])));
 	      ++show_progress_weights;
 	    }
 	}
@@ -427,8 +483,8 @@ namespace SBL
 	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first;
 	      it != boost::edges(*this->m_G).second; it++)
 	    this->m_edge_weights.insert(std::make_pair(*it,
-						       Distance()(SBL::Models::get_sample((*this->m_G)[boost::source(*it, *this->m_G)]),
-								  SBL::Models::get_sample((*this->m_G)[boost::target(*it, *this->m_G)]))));
+						       Distance()((*this->m_G)[boost::source(*it, *this->m_G)],
+								  (*this->m_G)[boost::target(*it, *this->m_G)])));
 	}
     }  
 

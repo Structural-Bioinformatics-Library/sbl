@@ -58,7 +58,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{FileLoader, T_Transition_paths_file_loader,
+       \sbl_add_package_main_class{FileLoader, T_Transition_paths_file_loader,
        Loader for one or more txt files listing dD points,
 
        \tparam SampleRep  Representation of a points in dimension D.

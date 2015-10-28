@@ -40,7 +40,7 @@ namespace SBL
     class BLN_quencher_with_unconstrained_optimization;
 
     /**
-       \addPackageInternalComponent{SampleQuencher, 
+       \sbl_add_package_internal_class{SampleQuencher, 
 
        \class T_BLN_quencher_with_unconstrained_optimization_parameters
 
@@ -148,7 +148,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{SampleQuencher, BLN_quencher_with_unconstrained_optimization,
+       \sbl_add_package_main_class{SampleQuencher, BLN_quencher_with_unconstrained_optimization,
 
        Functor for the BLN quencher without constraint,
    

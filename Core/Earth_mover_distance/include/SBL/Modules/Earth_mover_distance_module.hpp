@@ -126,7 +126,7 @@ namespace SBL
     template <class ModuleTraits> class T_Earth_mover_distance_module;
 
     /**
-       \addPackageComponent{Earth_mover_distance, T_Earth_mover_distance_module,
+       \sbl_add_package_main_class{Earth_mover_distance, T_Earth_mover_distance_module,
        AApplication's module instantiating the eartyh mover distance algorithm.,
 
        \tparam ModuleTraits Traits class for the module (see \refUserManual{Earth_mover_distance} user's manual).

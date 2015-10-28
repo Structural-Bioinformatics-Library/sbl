@@ -38,7 +38,7 @@ struct T_Landscape_analysis_traits;
 
 
 /**
-   \addPackageComponent{Landscape_analysis_traits, T_Landscape_analysis_traits
+   \sbl_add_package_main_class{Landscape_analysis_traits, T_Landscape_analysis_traits
    ,
    Traits class defining the types used in the package,
 

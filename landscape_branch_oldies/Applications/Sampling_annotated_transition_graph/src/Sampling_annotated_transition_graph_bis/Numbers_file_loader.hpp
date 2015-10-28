@@ -51,7 +51,7 @@ namespace SBL
     template <class FT> class T_Numbers_file_loader;
 
     /**
-       \addPackageComponent{FileLoader, T_Numbers_file_loader,  
+       \sbl_add_package_main_class{FileLoader, T_Numbers_file_loader,  
        Just load numbers listed in a file,
        
        \tparam Sphere3  Representation of a 3D sphere.

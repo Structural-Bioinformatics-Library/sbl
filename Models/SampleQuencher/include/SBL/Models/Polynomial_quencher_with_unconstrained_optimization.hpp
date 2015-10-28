@@ -38,7 +38,7 @@ namespace SBL
     class Polynomials_quencher_with_unconstrained_optimization;
 
     /**
-       \addPackageInternalComponent{SampleQuencher, 
+       \sbl_add_package_internal_class{SampleQuencher, 
 
        \class T_Polynomials_quencher_with_unconstrained_optimization_parameters
 
@@ -146,7 +146,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{SampleQuencher, Polynomials_quencher_with_unconstrained_optimization,
+       \sbl_add_package_main_class{SampleQuencher, Polynomials_quencher_with_unconstrained_optimization,
 
        Functor for the Polynomials quencher without constraint,
    

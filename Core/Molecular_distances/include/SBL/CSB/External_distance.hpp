@@ -35,7 +35,7 @@ namespace SBL
     struct T_External_distance;
 
     /**
-       \addPackageComponent{Molecular_distances,
+       \sbl_add_package_main_class{Molecular_distances,
 
        \struct T_External_distance
 

@@ -46,7 +46,7 @@ the option <em>--Hausdorff</em>. Thus, a calculation is launched
 as follows:
 
 \verbatim
-> sbl-conf-ensemble-comparison.exe --points-file data/bln69_sampling.txt --points-file data/bln69_10_lowest_minima.txt --Hausdorff --symmetric-difference --use-msf --identity-threshold 0.01 -v -o -l -d results 
+> sbl-conf-ensemble-comparison.exe --points-file data/bln69_sampling.txt --points-file data/bln69_10_lowest_minima.txt --Hausdorff --symmetric-difference --msf --identity-threshold 0.01 -v -o -l -d results 
 \endverbatim
 
 \sbl_begin{options}
@@ -54,7 +54,7 @@ as follows:
 \sbl_program_option_string{--points-file, plain text file listing all conformations of one ensemble as D-dimensional points}
 \sbl_program_option{--Hausdorff, run Hausdorff distance based comparison}
 \sbl_program_option{--symmetric-difference, run comparison by computing intersection and symmetric difference ofthe two ensembles}
-\sbl_program_option{--use-msf, use Borovoska Minimal Spanning Forest based algorithm}
+\sbl_program_option{--msf, use Borovoska Minimal Spanning Forest based algorithm}
 \sbl_program_option_float{--identity-threshold, 0.00001, threshold under which two conformations are considered identical}
 \sbl_end{options}
 
@@ -83,6 +83,8 @@ as follows:
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b sbl-conf-ensemble-comparison.exe </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__common_conformations.txt"> Conformation matches text file </a></td> <td> List the pair of indices of conformations that match </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__msf.txt"> Conformation matches text file </a></td> <td> List of edges of the MSF with the distance between the selected conformations </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref  sec-cec-using-input .</b>

@@ -1,27 +1,90 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                
+//
+
 #ifndef _ENERGY_LANDSCAPE_ANALYSIS_TRAITS_HPP_
 #define _ENERGY_LANDSCAPE_ANALYSIS_TRAITS_HPP_
 
+
+/**
+\file Energy_landscape_analysis_traits.hpp
+
+   \brief  Traits class for instantiating the workflow T_Energy_landscape_analysis_workflow.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
+
+//Biological models
+
+#ifndef _SBL_MODELS_ELEVATED_SAMPLE_HPP_
 #include <SBL/Models/Elevated_sample.hpp>
+#endif
 
+//Transition Graph
+
+#ifndef _SBL_CSB_TRANSITION_GRAPH_TRAITS_STANDARD_HPP_
 #include <SBL/CSB/Transition_graph_traits_standard.hpp>
+#endif
 
+#ifndef _SBL_CSB_TRANSITION_GRAPH_TRAITS_COMPRESSED_HPP_
 #include <SBL/CSB/Transition_graph_traits_compressed.hpp>
+#endif
 
-#include <SBL/CSB/Least_RMSD_cartesian.hpp>
-
-#include <SBL/CADS/Elevated_graph_traits.hpp>
-
+#ifndef _SBL_IO_TRANSITION_GRAPH_SERIALIZE_HPP_
 #include <SBL/IO/Transition_graph_serialize.hpp>
+#endif
 
-#include <SBL/Models/Sample_manipulators.hpp>
+//Distance
 
+#ifndef _SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
+#endif
+
+//IO
+
+#ifndef _SBL_IO_INDEX_WRAPPER_HPP_
 #include <SBL/IO/Index_wrapper.hpp>
+#endif
 
 
 //List of classes
 template <class Kernel>
 class T_Energy_landscape_analysis_traits;
 
+/**
+   \sbl_add_package_main_class{Energy_landscape_analysis, T_Energy_landscape_analysis_traits,
+   Traits class for instantiating the workflow T_Energy_landscape_analysis_workflow.,
+
+   \details \sbl_applications_traits_doc_header{T_Energy_landscape_analysis_workflow}
+
+   \li what is the representation of a conformation (e.g number type of coordinates)
+
+   \tparam Kernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library
+ }
+*/
 template <class Kernel>
 class T_Energy_landscape_analysis_traits
 {
@@ -61,7 +124,7 @@ public:
     }
     inline FT operator()(const Point& u, const Point& v)const
     {
-      return Distance()(SBL::Models::get_sample((*this->m_graph)[u.index()]), SBL::Models::get_sample((*this->m_graph)[v.index()]));
+      return Distance()((*this->m_graph)[u.index()], (*this->m_graph)[v.index()]);
     } 
   };
 
@@ -77,7 +140,7 @@ public:
     inline Morse_function(Nearest_neighbors_graph* G = NULL) : m_G(G){}
     inline const FT& operator()(const Point& u)const
     {
-      return SBL::Models::get_sample((*this->m_G)[u.index()]).get_height();
+      return (*this->m_G)[u.index()].get_height();
     }
   };//end class Morse_function
 

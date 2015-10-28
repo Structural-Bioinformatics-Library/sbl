@@ -41,7 +41,7 @@ namespace SBL
     class BLN_quencher_with_spherical_optimization;
 
     /**
-       \addPackageInternalComponent{SampleQuencher, 
+       \sbl_add_package_internal_class{SampleQuencher, 
 
        \class T_BLN_quencher_with_spherical_optimization_parameters
 
@@ -157,7 +157,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{SampleQuencher, BLN_quencher_with_spherical_optimization,
+       \sbl_add_package_main_class{SampleQuencher, BLN_quencher_with_spherical_optimization,
 
        Functor for the BLN quencher without constraint,
    

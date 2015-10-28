@@ -58,7 +58,7 @@ namespace SBL
 
        \details Module computing the Hausdorff distance between conformations of two ensembles.
 
-       \tparam ModuleTraits Trais class defining the type Conformation representing a sample point\, and the type Distance that is a functor computing the distance between two conformations.
+       \tparam ModuleTraits Traits class defining the type Conformation representing a sample point\, and the type Distance that is a functor computing the distance between two conformations.
        }
 
     */
@@ -252,10 +252,10 @@ namespace SBL
       if(!Self::s_one_sided)
 	{
 	  out << "-- Opposite way :" << std::endl;
-	  out << "                  min / median / max: " << this->m_distances_from_target.front()
+	  out << "         min / median / max: " << this->m_distances_from_target.front()
 	      << " " << this->m_distances_from_target[this->m_distances_from_target.size()/2]
 	      << " " << this->m_distances_from_target.back() << std::endl;
-	  out << "                  one sided Hausdorff distance: " << this->m_distances_from_target.back() << std::endl;
+	  out << "         one sided Hausdorff distance: " << this->m_distances_from_target.back() << std::endl;
 	  out << "-- Hausdorff distance: " << std::min(this->m_distances_from_source.back(),
 						       this->m_distances_from_target.back()) << std::endl;  
 	}

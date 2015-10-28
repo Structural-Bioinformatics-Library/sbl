@@ -24,7 +24,7 @@ template <class Kernel> struct T_Conformational_clustering_density_function_from
 template <class Kernel> struct T_Conformational_clustering_density_function_from_gaussian;
 
 /**
-   \addPackageInternalComponent{Conformational_clustering, 
+   \sbl_add_package_internal_class{Conformational_clustering, 
 
    \struct T_Conformational_clustering_density_function_from_neighbors
 
@@ -102,7 +102,7 @@ public:
 };//end T_Conformational_clustering_density_function_from_neighbors
 
 /**
-   \addPackageInternalComponent{Conformational_clustering, 
+   \sbl_add_package_internal_class{Conformational_clustering, 
 
    \struct T_Conformational_clustering_density_function_from_distance_to_neighbors
 
@@ -181,7 +181,7 @@ public:
 };//end T_Conformational_clustering_density_function_from_distance_to_neighbors
 
 /**
-   \addPackageInternalComponent{Conformational_clustering, 
+   \sbl_add_package_internal_class{Conformational_clustering, 
 
    \struct T_Conformational_clustering_density_function_from_gaussian
 
