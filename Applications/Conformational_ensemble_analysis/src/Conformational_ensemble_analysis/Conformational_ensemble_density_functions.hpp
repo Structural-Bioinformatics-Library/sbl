@@ -32,8 +32,7 @@
 
    \brief Definition of various density functions to be used for elevating a NNG.
 
-   \author Tom Dreyfus
-
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
 */
 
 #ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_

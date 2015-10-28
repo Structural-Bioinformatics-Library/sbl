@@ -32,7 +32,7 @@
 
    \brief Module for analyzing the diversity of a conformational ensemble.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
 
 */
 

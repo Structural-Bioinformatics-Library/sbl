@@ -32,7 +32,7 @@
 
    \brief Module for computing the MST of an input NNG.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
 
 */
 

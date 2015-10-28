@@ -1,27 +1,100 @@
-#include <SBL/Modules/Module_based_workflow.hpp>
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                
+//
 
+
+#ifndef _CONFORMATIONAL_ENSEMBLE_COMPARISON_WORKFLOW_HPP_
+#define _CONFORMATIONAL_ENSEMBLE_COMPARISON_WORKFLOW_HPP_
+
+/**
+\file Conformational_ensemble_comparison_workflow.hpp
+
+   \brief  Generic workflow of \sbl_ref_package{Conformational_ensemble_comparison} for reading the command line options of the applications and running the calculations.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+ */
+
+
+#ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
+#include <SBL/Modules/Module_based_workflow.hpp>
+#endif
+
+//Loaders
+
+#ifndef _SBL_MODELS_CONFORMATIONS_FILE_LOADER_HPP_
 #include <SBL/Models/Conformations_file_loader.hpp>
+#endif
+
+//Modules
+
+#ifndef _POINT_CLOUD_HAUSDORFF_DISTANCE_D_MODULE_HPP_
 #include "Point_cloud_hausdorff_distance_d_module.hpp"
+#endif
+
+#ifndef _CONFORMATIONAL_ENSEMBLE_SYMMETRIC_DIFFERENCE_MODULE_HPP_
 #include "Conformational_ensemble_symmetric_difference_module.hpp"
+#endif
 
 //List of classes
 template <class Traits> 
 class T_Conformational_ensemble_comparison_workflow;
 
+/**
+   \sbl_add_package_main_class{Conformational_ensemble_comparison, T_Conformational_ensemble_comparison_workflow, 
+    Generic workflow of \sbl_ref_package{Conformational_ensemble_comparison} for reading the command line options of the applications and running the calculations.,  
+
+    \details This workflow instantiates two loaders and four modules:
+
+    \li T_Conformational_ensemble_comparison_workflow::Conformations_loader : loads the two input conformation ensembles from two given files.
+
+    \li T_Conformational_ensemble_comparison_workflow::Hausdorff_distance_module (optional): compares the two input conformation ensembles w.r.t Hausdorff distance.
+
+    \li T_Conformational_ensemble_comparison_workflow::Symmetric_difference_module (optional): compares the two input conformation ensembles w.r.t lRMSD distance.
+
+    \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Conformational_ensemble_comparison} (see T_Conformational_ensemble_comparison_traits).  
+
+   }
+*/
 template <class Traits> 
 class T_Conformational_ensemble_comparison_workflow
 {
   
 public:
 
-  typedef SBL::Models::T_Conformations_file_loader<typename Traits::Conformation>    Conformations_loader;
+  //! \copydoc SBL::Models::T_Conformations_file_loader
+  typedef SBL::Models::T_Conformations_file_loader<typename Traits::Conformation>     Conformations_loader;
 
-typedef SBL::Modules::T_Point_cloud_hausdorff_distance_d_module<Traits>              Hausdorff_distance_module;
+  //! \copydoc SBL::Modules::T_Point_cloud_hausdorff_distance_d_module
+  typedef SBL::Modules::T_Point_cloud_hausdorff_distance_d_module<Traits>             Hausdorff_distance_module;
 
+  //! \copydoc SBL::Modules::T_Conformational_ensemble_symmetric_difference_module
   typedef SBL::Modules::T_Conformational_ensemble_symmetric_difference_module<Traits> Symmetric_difference_module;
 
 private:
 
+  //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex                       Workflow_vertex;
 
   //! \name Attributes
@@ -37,13 +110,19 @@ private:
   
   Workflow_vertex                             m_symmetric_difference;
 
+
+  //! \cond INTERNAL_PUBLIC_METHODS
+  
   //! @}
   // \name Constructor
   //! @{
 
 public:
 
+  //! Initializes the workflow by setting the application name, the help, and building the workflow graph.
   inline T_Conformational_ensemble_comparison_workflow(const std::string& application_name, const std::string& specific_help);
+  
+  //! \endcond
 
   //! @}
   //! \name Workflow
@@ -51,12 +130,15 @@ public:
 
 public:
 
+  //! Starts the workflow by reading the command line options, and pushing on the stack the start vertex.
   inline void start(int argc, char *argv[]);
 
 private :
 
+  //! Initializes the modules of the workflow with the loaded data
   inline void build(void);
 
+  //! Initializes the workflow by adding loaders, modules, and flows.
   inline void initialize(void);
 
   //! @}
@@ -65,6 +147,7 @@ private :
 
 //Implementation
 
+//! \cond INTERNAL_PUBLIC_METHODS
 template <class Traits>
 T_Conformational_ensemble_comparison_workflow<Traits>::
 T_Conformational_ensemble_comparison_workflow(const std::string& application_name, const std::string& specific_help)
@@ -74,6 +157,7 @@ T_Conformational_ensemble_comparison_workflow(const std::string& application_nam
   
   this->build();    
 }
+//! \endcond
 
 template <class Traits>
 void
@@ -120,3 +204,5 @@ build(void)
   this->m_workflow.set_end_module(this->m_Hausdorff);
   this->m_workflow.set_end_module(this->m_symmetric_difference);
 }
+
+#endif
