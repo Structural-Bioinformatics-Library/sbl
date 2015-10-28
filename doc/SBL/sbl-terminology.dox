@@ -16,7 +16,7 @@ We now introduce the general terminology used throughout the library.
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-SSM  Molecular Structures, Geometry and Systems
+\section sec-SSM  Generalities: Molecular Structures, Geometry and Systems
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection def-molecular-structure Molecular structure
@@ -118,7 +118,7 @@ application \latex{\bifED}.
 
   
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-SFM Space Filling Models
+\section sec-SFM Work Pacakge: Space Filling Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 A space filling model is a molecular geometric model where each
@@ -244,7 +244,7 @@ boundary of the interface.</li>
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-CA Conformational Analysis
+\section sec-CA Work Package: Conformational Analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -286,14 +286,14 @@ and \sbl_eql{j\in V_1}.
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\sbl_comment{\section sec-large-assemblies Large Assemblies}
+\sbl_comment{\section sec-large-assemblies Work Package: Large Assemblies}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-loading-structures-models Loading Structures and Geometric Models
+\section sec-loading-structures-models Generalities: Loading Structures and Geometric Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Loading structures and geometric models is the action which consists
@@ -461,7 +461,7 @@ GLU P
 For more details on annotations, see the package \sbl_ref_package{ParticleAnnotator}.
 
 
-\section def-IO-serialization IO operations, Serialization
+\section def-IO-serialization Generalities: IO operations, Serialization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The \SBL uses intensively the \BOOST_serialization for saving and
