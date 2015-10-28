@@ -56,7 +56,7 @@ namespace SBL
     template<class DistanceFunction> class T_NN_naive;
 
     /**
-       \addPackageComponent{Spatial_search,
+       \sbl_add_package_main_class{Spatial_search,
        \class T_NN_naive
      
        \brief Nearest neighbor engine designed for metric spaces.

@@ -41,10 +41,6 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _SBL_CADS_MINIMAL_SPANNING_FOREST_BORUVKA_HPP_
-#include <SBL/CADS/Minimal_spanning_forest_Boruvka.hpp>
-#endif
-
 #ifndef _BOOST_PROGRESS_HPP_
 #define _BOOST_PROGRESS_HPP_
 #include <boost/progress.hpp>
@@ -87,17 +83,7 @@ namespace SBL
       typedef typename ModuleTraits::Distance                                          Distance;
 
       typedef typename Distance::FT                                                    FT;
-      
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
-				    int, 
-				    boost::property<boost::edge_weight_t, FT> >        Graph;
-
-      typedef typename boost::graph_traits<Graph>::vertex_descriptor                   Vertex;
-
-      typedef typename boost::graph_traits<Graph>::edge_descriptor                     Edge;
-
-      typedef SBL::CADS::T_Minimal_spanning_forest_Boruvka<Graph>                      MSF_builder;
-  
+        
       //! \name Attributes
       //! @{
 
@@ -109,17 +95,9 @@ namespace SBL
 
       //! Output matches
       std::set<std::pair<unsigned, unsigned> >  m_matches;
-
-      //! Bipartite graph for MSF calculations
-      Graph                                     m_bipartite;
-
-      //! Collection of edges of a minimal spaning forest of the bipartite graph
-      std::vector<Edge>                         m_msf;
       
       //! Parameter controlling the error on the matching of two conformations.
       static double                             s_epsilon;
-      
-      static bool                               s_use_msf;
 
       //! @}
       //! \name Constructors / Destructors
@@ -203,9 +181,6 @@ namespace SBL
 
     template<class ModuleTraits>
     double T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::s_epsilon = 0.00001;
-
-    template<class ModuleTraits>
-    bool T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::s_use_msf = false;
   
     template<class ModuleTraits>
     T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::
@@ -248,8 +223,7 @@ namespace SBL
     {
       boost::program_options::options_description options("Symmetric Difference");
       options.add_options()
-	("identity-threshold", boost::program_options::value<double>(&Self::s_epsilon)->default_value(0.00001), "Threshold below which two conformations are considered identical for the considered distance (e.g. least-RMSD).")
-	("use-msf", boost::program_options::value<bool>(&Self::s_use_msf)->default_value(false)->implicit_value(true), "Use Minimal Spanning Forest algorithm for comparing the two ensembles.");
+	("identity-threshold", boost::program_options::value<double>(&Self::s_epsilon)->default_value(0.00001), "Threshold below which two conformations are considered identical for the considered distance (e.g. least-RMSD).");
       return options;
     }
   
@@ -338,19 +312,7 @@ namespace SBL
     collect_common_conformations(InputIterator1 begin1, InputIterator1 end1,
 				 InputIterator2 begin2, InputIterator2 end2,
 				 OutputIterator out, unsigned verbose, std::ostream& log)
-    {
-      unsigned nb_vertices_1 = 0;
-      unsigned nb_vertices_2 = 0;
-      if(Self::s_use_msf)
-	{
-	  for(InputIterator1 it = begin1; it != end1; it++)
-	    boost::add_vertex(this->m_bipartite);
-	  nb_vertices_1 = boost::num_vertices(this->m_bipartite);
-	  for(InputIterator2 it = begin2; it != end2; it++)
-	    boost::add_vertex(this->m_bipartite);
-	  nb_vertices_2 = boost::num_vertices(this->m_bipartite) - nb_vertices_1;
-	}
-      
+    {      
       Distance lrmsd;
       std::vector<std::vector<double> > lrmsd_map;
       boost::progress_display* show_progress_1 = NULL;
@@ -360,88 +322,52 @@ namespace SBL
 	  show_progress_1 = new boost::progress_display(std::distance(begin1, end1)*std::distance(begin2, end2), log);
 	}
       
-      unsigned i_1 = 0; 
-      for(InputIterator1 it = begin1; it != end1; it++, i_1++)
+      for(InputIterator1 it = begin1; it != end1; it++)
 	{
 	  lrmsd_map.push_back(std::vector<double>());
-	  unsigned i_2 = nb_vertices_1; 
-	  for(InputIterator2 jt = begin2; jt != end2; jt++, i_2++)
+	  for(InputIterator2 jt = begin2; jt != end2; jt++)
 	    {
 	      lrmsd_map.back().push_back(lrmsd(*it, *jt));
 	      if(verbose)
 		++(*show_progress_1);
-	      if(Self::s_use_msf)
-		{
-		  Edge e = boost::add_edge(i_1, i_2, this->m_bipartite).first;
-		  boost::put(boost::edge_weight, this->m_bipartite, e, lrmsd_map.back().back());
-		}
 	    }
 	}
 
-      if(Self::s_use_msf)
+      boost::progress_display* show_progress_2 = NULL;
+      if(verbose)
 	{
-	  if(verbose)
-	    log << "Computing Minimal Spanning Forest..." << std::endl;
-	  MSF_builder builder;
-	  builder(this->m_bipartite, std::inserter(this->m_msf, this->m_msf.begin()));
-
-	  for(unsigned i = 0; i < this->m_msf.size(); i++)
-	    if(boost::get(boost::edge_weight, this->m_bipartite, this->m_msf[i])  < Self::s_epsilon)
-	      {
-		unsigned source;
-		unsigned target;
-		if(boost::source(this->m_msf[i], this->m_bipartite) >= nb_vertices_1)
-		  {
-		    source = boost::target(this->m_msf[i], this->m_bipartite);
-		    target = boost::source(this->m_msf[i], this->m_bipartite)- nb_vertices_1;
-		  }
-		else
-		  {
-		    source = boost::source(this->m_msf[i], this->m_bipartite);
-		    target = boost::target(this->m_msf[i], this->m_bipartite) - nb_vertices_1;
-
-		  }
-		*out = std::make_pair(source, target);
-	      }
+	  log << "Collecting similar conformations..." << std::endl;
+	  show_progress_2 = new boost::progress_display(lrmsd_map.size()*lrmsd_map[0].size()*2, log);
 	}
-      else
+      for(unsigned i = 0; i < lrmsd_map.size(); i++)
 	{
-	  boost::progress_display* show_progress_2 = NULL;
-	  if(verbose)
+	  int min = -1;
+	  for(unsigned j = 0; j < lrmsd_map[i].size(); j++)
 	    {
-	      log << "Collecting similar conformations..." << std::endl;
-	      show_progress_2 = new boost::progress_display(lrmsd_map.size()*lrmsd_map[0].size()*2, log);
+	      if(verbose)
+		++(*show_progress_2);
+	      if(lrmsd_map[i][j] < Self::s_epsilon && (min < 0 || lrmsd_map[i][j] < lrmsd_map[i][min]))
+		min = j;
 	    }
+	  if(min >= 0)
+	    {
+	      *out = std::make_pair(i, min);
+	    }
+	}
+      
+      for(unsigned j = 0; j < lrmsd_map[0].size(); j++)
+	{
+	  int min = -1;
 	  for(unsigned i = 0; i < lrmsd_map.size(); i++)
 	    {
-	      int min = -1;
-	      for(unsigned j = 0; j < lrmsd_map[i].size(); j++)
-		{
-		  if(verbose)
-		    ++(*show_progress_2);
-		  if(lrmsd_map[i][j] < Self::s_epsilon && (min < 0 || lrmsd_map[i][j] < lrmsd_map[i][min]))
-		    min = j;
-		}
-	      if(min >= 0)
-		{
-		  *out = std::make_pair(i, min);
-		}
+	      if(verbose)
+		++(*show_progress_2);
+	      if(lrmsd_map[i][j] < Self::s_epsilon && (min < 0 || lrmsd_map[i][j] < lrmsd_map[min][j]))
+		min = i;
 	    }
-      
-	  for(unsigned j = 0; j < lrmsd_map[0].size(); j++)
+	  if(min >= 0)
 	    {
-	      int min = -1;
-	      for(unsigned i = 0; i < lrmsd_map.size(); i++)
-		{
-		  if(verbose)
-		    ++(*show_progress_2);
-		  if(lrmsd_map[i][j] < Self::s_epsilon && (min < 0 || lrmsd_map[i][j] < lrmsd_map[min][j]))
-		    min = i;
-		}
-	      if(min >= 0)
-		{
-		  *out = std::make_pair(min, j);
-		}
+	      *out = std::make_pair(min, j);
 	    }
 	}
       

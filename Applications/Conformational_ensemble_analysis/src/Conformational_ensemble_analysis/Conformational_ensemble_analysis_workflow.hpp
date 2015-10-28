@@ -73,7 +73,7 @@ class T_Conformational_ensemble_analysis_workflow;
    \sbl_add_package_main_class{Conformational_ensemble_analysis, T_Conformational_ensemble_analysis_workflow, 
     Generic workflow of \sbl_ref_package{Conformational_ensemble_analysis} for reading the command line options of the applications and running the calculations.,  
 
-    \details This workflow instantiates two loaders and four modules:
+    \details This workflow instantiates one loader and four modules:
 
     \li T_Conformational_ensemble_analysis_workflow::Conformations_loader : loads the input conformations from a given file.
 
@@ -302,3 +302,5 @@ dump_xml_summary(void)
   delete ar_conf_ensemble_analysis;
   out.close();
 }
+
+#endif

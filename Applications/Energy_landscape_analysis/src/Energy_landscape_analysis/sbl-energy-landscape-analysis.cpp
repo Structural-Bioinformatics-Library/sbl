@@ -1,3 +1,5 @@
+//! \sbl_add_program_to_Applications{sbl-cenergy-landscape-analysis.exe, Analyse the transition graph of an elevated sampled energy landscape , Energy_landscape_analysis}
+
 #include "Energy_landscape_analysis_traits.hpp"
 #include "Energy_landscape_analysis_workflow.hpp"
 

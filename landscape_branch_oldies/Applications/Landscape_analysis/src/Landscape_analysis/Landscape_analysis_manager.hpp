@@ -21,7 +21,7 @@ class T_Landscape_analysis_manager;
 
 
 /**
-   \addPackageComponent{Landscape_analysis, T_Landscape_analysis_manager
+   \sbl_add_package_main_class{Landscape_analysis, T_Landscape_analysis_manager
    , 
    Generic manager for Landscape_analysis.,  
 
