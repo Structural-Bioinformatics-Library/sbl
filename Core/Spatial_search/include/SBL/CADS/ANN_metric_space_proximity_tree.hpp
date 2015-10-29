@@ -128,7 +128,7 @@ namespace SBL
 
       const ANN_metric_space_proximity_tree* m_pt;
 
-      Point                     m_pivot;
+      int                       m_pivot;
 
       FT                        m_median;
 
@@ -186,7 +186,7 @@ namespace SBL
 
       typedef typename DistanceFunction::Point       Point;
 
-      typedef std::list<Point>                       Point_container;
+      typedef std::list<unsigned>                    Point_container;
 
       enum ANN_query_type
 	{ 
@@ -198,7 +198,7 @@ namespace SBL
 
       typedef typename Point_container::const_iterator Point_container_const_iterator;
 
-      typedef std::pair<Point_container_const_iterator, FT> Priority_queue_element;
+      typedef std::pair<unsigned, FT> Priority_queue_element;
 
       class Is_larger_distance
       {
@@ -224,6 +224,8 @@ namespace SBL
       Self*            m_right_son;
 
       Point_container  m_bucket;
+
+      std::vector<Point>* m_database;
 
       Splitter         m_splitter;
 
@@ -275,14 +277,14 @@ namespace SBL
       inline void move_to_right_son(typename Point_container::iterator it);
 
       //insert a point in the current bucket. Pre: this bucket is not split
-      inline void insert_in_bucket(const Point& p);
+      inline void insert_in_bucket(unsigned i);
 
       //insert a range of points in the current bucket. Pre: this bucket is not split
       template <class InputIterator>
       inline void insert_in_bucket(InputIterator begin, InputIterator end);
 
       //insert a point in one of the sons designated by the splitter; Pre: this bucket is split
-      inline void insert_in_sons(const Point& p);
+      inline void insert_in_sons(unsigned i);
 
       //insert a range of points in one of the sons designated by the splitter; Pre: this bucket is split
       template <class InputIterator>
@@ -298,6 +300,13 @@ namespace SBL
       inline void split_bucket(void);
 
       inline void remove_all_points(Point_container& points);
+
+      //insert a point registered in the database in the tree (bucket or sons) and split the bucket if necessary.
+      inline void insert(unsigned i);
+
+      //insert a point registered in the database in the tree (bucket or sons) and split the bucket if necessary.
+      template <class InputIterator>
+      inline void insert_indices(InputIterator begin, InputIterator end);
 
     public:
 
@@ -333,6 +342,8 @@ namespace SBL
 
       inline unsigned get_bucket_size(void)const;
 
+      inline const Point& get_point(unsigned i)const;
+
       inline unsigned get_number_of_points(void)const;
 
       static inline unsigned get_bucket_maximal_size(void);
@@ -360,6 +371,8 @@ namespace SBL
       inline OutputIterator range_nearest_neighbors(const Point& p, bool self_allowed, OutputIterator out)const;
 
     public:
+
+      inline int get_nearest_neighbor(const Point& p, bool self_allowed)const;
 
       inline const Point& operator()(const Point& p, bool self_allowed)const;
 
@@ -408,8 +421,9 @@ namespace SBL
       this->m_pivot = *it;
 
       std::vector<FT> distances;
-      for(InputIterator it = begin; it != end; it++)
-	distances.push_back(this->m_pt->get_distance(this->m_pivot, *it));
+      unsigned i = 0;
+      for(InputIterator it = begin; it != end && i < ANN_metric_space_proximity_tree::get_bucket_maximal_size(); it++, i++)
+	distances.push_back(this->m_pt->get_distance(this->m_pt->get_point(this->m_pivot), this->m_pt->get_point(*it)));
 
       std::sort(distances.begin(), distances.end(), Is_less_number());
       this->m_median = distances[distances.size() / 2];
@@ -446,7 +460,7 @@ namespace SBL
     {
       assert(CGAL::Uncertain<bool>(this->m_median > 0).is_certain() &&
 	     CGAL::Uncertain<bool>(this->m_median > 0));
-      FT distance = this->m_pt->get_distance(p, this->m_pivot);
+      FT distance = this->m_pt->get_distance(p, this->m_pt->get_point(this->m_pivot));
       CGAL::Uncertain<bool> b(distance < this->m_median);
       if(b.is_certain() && b)
 	return LEFT;
@@ -468,7 +482,7 @@ namespace SBL
 
     template<class DistanceFunction, class SplitterFunction>
     unsigned
-    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::s_bucket_maximal_size = 15;
+    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::s_bucket_maximal_size = 20;
 
     template<class DistanceFunction, class SplitterFunction>
     double
@@ -480,6 +494,7 @@ namespace SBL
       : m_parent(parent),
 	m_left_son(NULL),
 	m_right_son(NULL),
+	m_database((parent == NULL) ? new std::vector<Point>() : parent->m_database),
 	m_splitter(this),
 	m_number_of_points(0),
 	m_distance(new Distance()),
@@ -494,6 +509,7 @@ namespace SBL
       : m_parent(parent),
 	m_left_son(NULL),
 	m_right_son(NULL),
+	m_database((parent == NULL) ? new std::vector<Point>() : parent->m_database),
 	m_splitter(this),
 	m_number_of_points(0),
 	m_distance(&distance),
@@ -508,6 +524,7 @@ namespace SBL
       : m_parent(NULL),
 	m_left_son(NULL),
 	m_right_son(NULL),
+	m_database(new std::vector<Point>()),
 	m_splitter(this),
 	m_number_of_points(0),
 	m_distance(new Distance(*other.m_distance)),
@@ -578,11 +595,11 @@ namespace SBL
     template<class DistanceFunction, class SplitterFunction>
     void
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    insert_in_bucket(const Point& p)
+    insert_in_bucket(unsigned i)
     {
       assert(!this->is_split_bucket());
       assert(this->m_number_of_points == 0 || !this->m_bucket.empty());
-      this->m_bucket.push_back(p);
+      this->m_bucket.push_back(i);
       if(this->is_overfull_bucket())
 	this->split_bucket();
     }
@@ -602,13 +619,13 @@ namespace SBL
     template<class DistanceFunction, class SplitterFunction>
     void
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    insert_in_sons(const Point& p)
+    insert_in_sons(unsigned i)
     {
       assert(this->is_split_bucket());
-      switch(this->m_splitter(p))
+      switch(this->m_splitter((*this->m_database)[i]))
 	{
-	case Splitter::LEFT  : this->m_left_son->insert(p); break;
-	case Splitter::RIGHT : this->m_right_son->insert(p); break;
+	case Splitter::LEFT  : this->m_left_son->insert(i); break;
+	case Splitter::RIGHT : this->m_right_son->insert(i); break;
 	default              : assert(false);
 	}
     }
@@ -622,15 +639,15 @@ namespace SBL
       Point_container left;
       Point_container right;
       for(InputIterator it = begin; it != end; it++)
-	switch(this->m_splitter(*it))
+	switch(this->m_splitter((*this->m_database)[*it]))
 	  {
 	  case Splitter::LEFT  : left.push_back(*it); break;
 	  case Splitter::RIGHT : right.push_back(*it); break;
 	  default              : assert(false);
 	  }
 
-      this->m_left_son->insert(left.begin(), left.end());
-      this->m_right_son->insert(right.begin(), right.end());
+      this->m_left_son->insert_indices(left.begin(), left.end());
+      this->m_right_son->insert_indices(right.begin(), right.end());
     }
   
     template<class DistanceFunction, class SplitterFunction>
@@ -645,7 +662,7 @@ namespace SBL
       while(next != end)
 	{
 	  next++;
-	  switch(this->m_splitter(*it))
+	  switch(this->m_splitter((*this->m_database)[*it]))
 	    {
 	    case Splitter::LEFT  : this->move_to_left_son(it); break;
 	    case Splitter::RIGHT : this->move_to_right_son(it); break;
@@ -695,24 +712,63 @@ namespace SBL
     template<class DistanceFunction, class SplitterFunction>
     void
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    insert(const Point& p)
+    insert(unsigned i)
     {
-      if(this->m_number_of_points > 0)
-	{
-	  const Point& q = (*this)(p, false);
-	  FT dist = this->get_distance(p, q);
-	  assert(CGAL::Uncertain<bool>(dist > 0).is_certain() &&
-		 CGAL::Uncertain<bool>(dist > 0));
-	}
+      assert(i < this->m_database->size());
+      
+      // if(this->m_number_of_points > 0)
+      // 	{
+      // 	  const Point& q = (*this)((*this->m_database)[i], false);
+      // 	  FT dist = this->get_distance((*this->m_database)[i], q);
+      // 	  assert(CGAL::Uncertain<bool>(dist > 0).is_certain() &&
+      // 		 CGAL::Uncertain<bool>(dist > 0));
+      // 	}
 
       if(!this->is_split_bucket())
-	this->insert_in_bucket(p);
+	this->insert_in_bucket(i);
       else
-	this->insert_in_sons(p);
+	this->insert_in_sons(i);
       this->m_number_of_points++;
 
       if(this->is_split_bucket() && this->m_parent == NULL && !this->is_balanced())
 	this->reset();
+      if(this->is_split_bucket() && this->is_balanced())
+	{
+	  if(!this->m_left_son->is_balanced())
+	    this->m_left_son->reset();
+	  else if(!this->m_right_son->is_balanced())
+	    this->m_right_son->reset();
+	}
+    }
+  
+    template<class DistanceFunction, class SplitterFunction>
+    void
+    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
+    insert(const Point& p)
+    {
+      unsigned i = this->m_database->size();
+      this->m_database->push_back(p);
+      this->insert(i);
+    }
+  
+    template<class DistanceFunction, class SplitterFunction>
+    template <class InputIterator>
+    void
+    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
+    insert_indices(InputIterator begin, InputIterator end)
+    {
+      if(!this->is_split_bucket())
+        this->insert_in_bucket(begin, end);
+      else
+        this->insert_in_sons(begin, end);
+
+      if(this->is_split_bucket())
+        this->m_number_of_points = this->m_left_son->get_number_of_points() + this->m_right_son->get_number_of_points();
+      else
+        this->m_number_of_points = this->get_bucket_size();
+
+      if(this->is_split_bucket() && this->m_parent == NULL && !this->is_balanced())
+        this->reset();
       if(this->is_split_bucket() && this->is_balanced())
 	{
 	  if(!this->m_left_son->is_balanced())
@@ -732,38 +788,13 @@ namespace SBL
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
     insert(InputIterator begin, InputIterator end)
     {
-      std::vector<Point> points;
-      std::copy(begin, end, std::back_inserter(points));
-      //std::srand(time(NULL));
-      //std::random_shuffle(points.begin(), points.end());
-      for(unsigned i = 0; i < points.size(); i++)
-	this->insert(points[i]);
+      std::copy(begin, end, std::back_inserter(*this->m_database));
+      std::vector<unsigned> indices;
+      for(unsigned i = 0; i < this->m_database->size(); i++)
+	indices.push_back(i);
+      std::random_shuffle(indices.begin(), indices.end());
+      this->insert_indices(indices.begin(), indices.end());
     }
-  
-    // template<class DistanceFunction, class SplitterFunction>
-    // template <class InputIterator>
-    // void
-    // T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    // insert(InputIterator begin, InputIterator end)
-    // {
-    //   if(!this->is_split_bucket())
-    //     this->insert_in_bucket(begin, end);
-    //   else
-    //     this->insert_in_sons(begin, end);
-
-    //   if(this->is_split_bucket())
-    //     this->m_number_of_points = this->m_left_son->get_number_of_points() + this->m_right_son->get_number_of_points();
-    //   else
-    //     this->m_number_of_points = this->get_bucket_size();
-
-    //   if(this->is_split_bucket() && this->m_parent == NULL && !this->is_balanced())
-    //     this->reset();
-    //   if(this->is_split_bucket() && this->is_balanced())
-    //     if(!this->m_left_son->is_balanced())
-    // 	this->m_left_son->reset();
-    //     else if(!this->m_right_son->is_balanced())
-    // 	this->m_right_son->reset();      
-    // }
 
     template<class DistanceFunction, class SplitterFunction>
     void
@@ -786,6 +817,9 @@ namespace SBL
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
     clear(void)
     {
+      if(this->m_parent == NULL)
+	delete this->m_database;
+      this->m_database = NULL;
       this->m_parent = NULL;
       this->m_bucket.clear();
       if(this->is_split_bucket())
@@ -818,7 +852,7 @@ namespace SBL
 	}
 
       //reinsert the points
-      this->insert(points.begin(), points.end());
+      this->insert_indices(points.begin(), points.end());
     }
   
     template<class DistanceFunction, class SplitterFunction>
@@ -883,6 +917,14 @@ namespace SBL
     }
   
     template<class DistanceFunction, class SplitterFunction>
+    const typename T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::Point&
+    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
+    get_point(unsigned i)const
+    {
+      return (*this->m_database)[i];
+    }
+    
+    template<class DistanceFunction, class SplitterFunction>
     unsigned
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
     get_number_of_points(void)const
@@ -931,13 +973,17 @@ namespace SBL
     {
       assert(!this->is_split_bucket());
       if(this->get_bucket_size() <= k)
-	return  std::make_pair(std::copy(this->m_bucket.begin(), this->m_bucket.end(), out),
-			       k - this->get_bucket_size());
+	{
+	  std::pair<OutputIterator, unsigned> val(out, k - this->get_bucket_size());
+	  for(typename Point_container::const_iterator it = this->m_bucket.begin(); it != this->m_bucket.end(); it++)
+	    *val.first = (*this->m_database)[*it];
+	  return val;
+	}
 
       Priority_queue pq;
       for(typename Point_container::const_iterator 
 	    it = this->m_bucket.begin(); it != this->m_bucket.end(); it++)
-	pq.push(std::make_pair(it, this->get_distance(*it, p)));
+	pq.push(std::make_pair(*it, this->get_distance((*this->m_database)[*it], p)));
 
       unsigned i = 0;
       while(i < k)
@@ -947,7 +993,7 @@ namespace SBL
 	      pq.pop();
 	      continue;
 	    }
-	  *out = *pq.top().first;
+	  *out = (*this->m_database)[*pq.top().first];
 	  out++;
 	  pq.pop();
 	  i++;
@@ -1013,7 +1059,7 @@ namespace SBL
 	for(typename Point_container::const_iterator 
 	      it = this->m_bucket.begin(); it != this->m_bucket.end(); it++)
 	  {
-	    FT d = this->get_distance(p, *it);
+	    FT d = this->get_distance(p, (*this->m_database)[*it]);
 	    if(!self_allowed)
 	      {
 		CGAL::Uncertain<bool> b1(d == 0);
@@ -1023,7 +1069,7 @@ namespace SBL
 	    CGAL::Uncertain<bool> b2(d <= Self::s_range);
 	    if(b2.is_certain() && b2)
 	      {
-		*out = *it;
+		*out = (*this->m_database)[*it];
 		out++;
 	      }
 
@@ -1031,23 +1077,27 @@ namespace SBL
       return out;
     }
 
+
     template<class DistanceFunction, class SplitterFunction>
-    const typename DistanceFunction::Point&
+    int
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    operator()(const Point& p, bool self_allowed)const
+    get_nearest_neighbor(const Point& p, bool self_allowed)const
     {
       if(this->is_split_bucket())
-	switch(this->m_splitter(p))
-	  {
-	  case Splitter::LEFT : return (*this->m_left_son)(p, self_allowed); break;
-	  case Splitter::RIGHT: return (*this->m_right_son)(p, self_allowed); break;
-	  default             : assert(false);
-	  }
+	{
+	  typename Splitter::Side s = this->m_splitter(p);
+	  switch(s)
+	    {
+	    case Splitter::LEFT : return this->m_left_son->get_nearest_neighbor(p, self_allowed); break;
+	    case Splitter::RIGHT: return this->m_right_son->get_nearest_neighbor(p, self_allowed); break;
+	    default             : assert(false);
+	    }
+	}
       else
 	{
 	  typename Point_container::const_iterator it = this->m_bucket.begin();
 	  typename Point_container::const_iterator min_it = it;
-	  FT min = this->get_distance(p, *min_it);
+	  FT min = this->get_distance(p, (*this->m_database)[*min_it]);
 	  it++;
 	  if(!self_allowed)
 	    {
@@ -1056,13 +1106,13 @@ namespace SBL
 	      if(b1.is_certain() && b1 && it != this->m_bucket.end())
 		{
 		  min_it = it;
-		  min = this->get_distance(p, *min_it);
+		  min = this->get_distance(p, (*this->m_database)[*min_it]);
 		  it++;
 		}
 	    }
 	  for(; it != this->m_bucket.end(); it++)
 	    {
-	      FT dist = this->get_distance(p, *it);
+	      FT dist = this->get_distance(p, (*this->m_database)[*it]);
 	      if(!self_allowed)
 		{
 		  CGAL::Uncertain<bool> b2(dist == 0);
@@ -1079,6 +1129,19 @@ namespace SBL
 
 	  return *min_it;
 	}
+    }
+
+    
+    template<class DistanceFunction, class SplitterFunction>
+    const typename DistanceFunction::Point&
+    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
+    operator()(const Point& p, bool self_allowed)const
+    {
+      int nn = this->get_nearest_neighbor(p, self_allowed);
+      if(nn < 0)
+	return p;
+      else
+	return (*this->m_database)[nn];
     }
   
     template<class DistanceFunction, class SplitterFunction>

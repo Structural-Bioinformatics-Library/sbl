@@ -193,6 +193,8 @@ namespace SBL
 
     public:
 
+      inline int get_nearest_neighbor(const Point& p, bool self_allowed)const;
+      
       inline const Point& operator()(const Point& p, bool self_allowed)const;
 
       //Note that their operator for k NN cannot return more than tau neighbors (they return only the lead containing the query)
@@ -249,16 +251,16 @@ namespace SBL
     insert(const Point& p)
     {
       //there is no point, or p is not already in the database.
-      if(this->m_database.size() > 0)
-	{
-	  CGAL::Uncertain<bool> b1(this->get_distance(p, (*this)(p, true)) == 0);
-	  if(b1.is_certain() && b1)
-	    return;
-	}
+      // if(this->m_database.size() > 0)
+      // 	{
+      // 	  CGAL::Uncertain<bool> b1(this->get_distance(p, (*this)(p, true)) == 0);
+      // 	  if(b1.is_certain() && b1)
+      // 	    return;
+      // 	}
 
-      assert(this->get_number_of_points() == 0 || 
-	     (CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p, true)) > 0) &&
-	      CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p, true)) > 0)));
+      // assert(this->get_number_of_points() == 0 || 
+      // 	     (CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p, true)) > 0) &&
+      // 	      CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p, true)) > 0)));
       this->m_database.push_back(p);
     }
   
@@ -446,28 +448,31 @@ namespace SBL
     }
 
     template<class DistanceFunction>
-    const typename DistanceFunction::Point&
+    int
     T_NN_naive<DistanceFunction>::
-    operator()(const Point& p, bool self_allowed)const
+    get_nearest_neighbor(const Point& p, bool self_allowed)const
     {
-      typename Point_container::const_iterator it = this->m_database.begin();
-      typename Point_container::const_iterator min_it = it;
-      FT min = this->get_distance(p, *min_it);
-      it++;
+      if(this->m_database.empty())
+	return -1;
+      
+      unsigned i = 0;
+      int min_i = i;
+      FT min = this->get_distance(p, this->m_database[min_i]);
+      i++;
       if(!self_allowed)
 	{
 	  //do not take the point itself, if possible
 	  CGAL::Uncertain<bool> b(min == 0);
-	  if(b.is_certain() && b && it != this->m_database.end())
+	  if(b.is_certain() && b && i < this->m_database.size())
 	    {
-	      min_it = it;
-	      min = this->get_distance(p, *min_it);
-	      it++;
+	      min_i = i;
+	      min = this->get_distance(p, this->m_database[min_i]);
+	      i++;
 	    }
 	}
-      for(; it != this->m_database.end(); it++)
+      for(; i < this->m_database.size(); i++)
 	{
-	  FT dist = this->get_distance(p, *it);
+	  FT dist = this->get_distance(p, this->m_database[i]);
 	  CGAL::Uncertain<bool> b1(dist == 0);
 	  if(b1.is_certain() && b1)
 	    continue;
@@ -475,11 +480,23 @@ namespace SBL
 	  if(b2.is_certain() && b2)
 	    {
 	      min = dist;
-	      min_it = it;
+	      min_i = i;
 	    }
 	}
 
-      return *min_it;
+      return min_i;
+    }
+    
+    template<class DistanceFunction>
+    const typename DistanceFunction::Point&
+    T_NN_naive<DistanceFunction>::
+    operator()(const Point& p, bool self_allowed)const
+    {
+      int nn = this->get_nearest_neighbor(p, self_allowed);
+      if(nn < 0)
+	return p;
+      else
+	return this->m_database[nn];
     }
   
     template<class DistanceFunction>

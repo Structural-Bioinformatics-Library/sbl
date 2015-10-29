@@ -64,7 +64,7 @@ namespace SBL
 
        \details  Module for comparing two conformation ensembles w.r.t an input distance between conformations.
 
-       \tparam ModuleTraits Trais class defining the type Conformation representing a sample point\, and the type Distance that is a functor computing the distance between two conformations.
+       \tparam ModuleTraits Trais class defining the type Bipartite_graph representing the correspondence between two conformational ensembles.
        }
 
     */
@@ -74,24 +74,18 @@ namespace SBL
 
     public:
 
-      typedef T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>      Self;
+      typedef T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>        Self;
 
-      typedef SBL::Modules::Module_base                                                Base;
+      typedef SBL::Modules::Module_base                                                  Base;
 
-      typedef typename ModuleTraits::Conformation                                      Conformation;
-
-      typedef typename ModuleTraits::Distance                                          Distance;
-
-      typedef typename Distance::FT                                                    FT;
+      typedef typename ModuleTraits::Bipartite_graph                                     Bipartite_graph;
         
       //! \name Attributes
       //! @{
 
     private:
 
-      std::vector<Conformation>*                m_source;
-
-      std::vector<Conformation>*                m_target;
+      Bipartite_graph*                          m_bipartite;
 
       //! Output matches
       std::set<std::pair<unsigned, unsigned> >  m_matches;
@@ -119,9 +113,7 @@ namespace SBL
     
     public:
 
-      inline std::vector<Conformation>*& get_source(void);
-
-      inline std::vector<Conformation>*& get_target(void);
+      inline Bipartite_graph*& get_bipartite_graph(void);
 
       //! @}
       //! \name Mandatory Requirements
@@ -168,10 +160,8 @@ namespace SBL
     
     private:
 
-      template <class InputIterator1, class InputIterator2, class OutputIterator>
-      inline OutputIterator collect_common_conformations(InputIterator1 begin1, InputIterator1 end1,
-							 InputIterator2 begin2, InputIterator2 end2,
-							 OutputIterator out, unsigned verbose, std::ostream& log);
+      template <class OutputIterator>
+      inline OutputIterator collect_common_conformations(OutputIterator out, unsigned verbose, std::ostream& log);
 
       //! @}
 
@@ -186,8 +176,7 @@ namespace SBL
     T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::
     T_Conformational_ensemble_symmetric_difference_module(void)  
       : Base(),
-	m_source(NULL),
-	m_target(NULL)
+	m_bipartite(NULL)
     {
     }
   
@@ -195,25 +184,16 @@ namespace SBL
     T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::
     T_Conformational_ensemble_symmetric_difference_module(const Self& other)  
       : Base(),
-	m_source(other.m_source),
-	m_target(other.m_target)
+	m_bipartite(other.m_bipartite)
     {
     }
   
     template<class ModuleTraits>
-    std::vector<typename T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::Conformation>*&
+    typename T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::Bipartite_graph*&
     T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::
-    get_source(void)
+    get_bipartite_graph(void)
     {
-      return this->m_source;
-    }
-  
-    template<class ModuleTraits>
-    std::vector<typename T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::Conformation>*&
-    T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::
-    get_target(void)
-    {
-      return this->m_target;
+      return this->m_bipartite;
     }
   
     template<class ModuleTraits>
@@ -232,12 +212,10 @@ namespace SBL
     T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      assert(this->m_source != NULL && this->m_target != NULL);
+      assert(this->m_bipartite != NULL);
       this->m_matches.clear();
 
-      this->collect_common_conformations(this->m_source->begin(), this->m_source->end(),
-					 this->m_target->begin(), this->m_target->end(),
-					 std::inserter(this->m_matches, this->m_matches.begin()), verbose, out);
+      this->collect_common_conformations(std::inserter(this->m_matches, this->m_matches.begin()), verbose, out);
     }
   
     template<class ModuleTraits>
@@ -306,71 +284,20 @@ namespace SBL
     }
 
     template<class ModuleTraits>
-    template <class InputIterator1, class InputIterator2, class OutputIterator>
+    template <class OutputIterator>
     OutputIterator 
     T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::
-    collect_common_conformations(InputIterator1 begin1, InputIterator1 end1,
-				 InputIterator2 begin2, InputIterator2 end2,
-				 OutputIterator out, unsigned verbose, std::ostream& log)
-    {      
-      Distance lrmsd;
-      std::vector<std::vector<double> > lrmsd_map;
-      boost::progress_display* show_progress_1 = NULL;
-      if(verbose)
-	{
-	  log << "Computing pairwise distances..." << std::endl;
-	  show_progress_1 = new boost::progress_display(std::distance(begin1, end1)*std::distance(begin2, end2), log);
-	}
-      
-      for(InputIterator1 it = begin1; it != end1; it++)
-	{
-	  lrmsd_map.push_back(std::vector<double>());
-	  for(InputIterator2 jt = begin2; jt != end2; jt++)
-	    {
-	      lrmsd_map.back().push_back(lrmsd(*it, *jt));
-	      if(verbose)
-		++(*show_progress_1);
-	    }
-	}
-
-      boost::progress_display* show_progress_2 = NULL;
-      if(verbose)
-	{
-	  log << "Collecting similar conformations..." << std::endl;
-	  show_progress_2 = new boost::progress_display(lrmsd_map.size()*lrmsd_map[0].size()*2, log);
-	}
-      for(unsigned i = 0; i < lrmsd_map.size(); i++)
-	{
-	  int min = -1;
-	  for(unsigned j = 0; j < lrmsd_map[i].size(); j++)
-	    {
-	      if(verbose)
-		++(*show_progress_2);
-	      if(lrmsd_map[i][j] < Self::s_epsilon && (min < 0 || lrmsd_map[i][j] < lrmsd_map[i][min]))
-		min = j;
-	    }
-	  if(min >= 0)
-	    {
-	      *out = std::make_pair(i, min);
-	    }
-	}
-      
-      for(unsigned j = 0; j < lrmsd_map[0].size(); j++)
-	{
-	  int min = -1;
-	  for(unsigned i = 0; i < lrmsd_map.size(); i++)
-	    {
-	      if(verbose)
-		++(*show_progress_2);
-	      if(lrmsd_map[i][j] < Self::s_epsilon && (min < 0 || lrmsd_map[i][j] < lrmsd_map[min][j]))
-		min = i;
-	    }
-	  if(min >= 0)
-	    {
-	      *out = std::make_pair(min, j);
-	    }
-	}
-      
+    collect_common_conformations(OutputIterator out, unsigned verbose, std::ostream& log)
+    {            
+      for(typename boost::graph_traits<Bipartite_graph>::edge_iterator it = boost::edges(*this->m_bipartite).first; it != boost::edges(*this->m_bipartite).second; it++)
+	if(boost::get(boost::edge_weight, *this->m_bipartite, *it) < Self::s_epsilon)
+	  {
+	    if((*this->m_bipartite)[boost::source(*it, *this->m_bipartite)] == boost::source(*it, *this->m_bipartite))
+	      *out = std::make_pair((*this->m_bipartite)[boost::source(*it, *this->m_bipartite)], (*this->m_bipartite)[boost::target(*it, *this->m_bipartite)]);
+	    else
+	      *out = std::make_pair((*this->m_bipartite)[boost::target(*it, *this->m_bipartite)], (*this->m_bipartite)[boost::source(*it, *this->m_bipartite)]);
+	  }
+	
       return out;
 
     }

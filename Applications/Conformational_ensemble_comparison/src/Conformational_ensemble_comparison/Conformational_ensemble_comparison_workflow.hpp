@@ -49,16 +49,20 @@
 
 //Modules
 
+#ifndef _SBL_MODULES_SPATIAL_SEARCH_MODULE_HPP_
+#include <SBL/Modules/Spatial_search_module.hpp>
+#endif
+
+#ifndef _SBL_MODULES_MINIMAL_SPANNING_FOREST_MODULE_HPP_
+#include <SBL/Modules/Minimal_spanning_forest_module.hpp>
+#endif
+
 #ifndef _POINT_CLOUD_HAUSDORFF_DISTANCE_D_MODULE_HPP_
 #include "Point_cloud_hausdorff_distance_d_module.hpp"
 #endif
 
 #ifndef _CONFORMATIONAL_ENSEMBLE_SYMMETRIC_DIFFERENCE_MODULE_HPP_
 #include "Conformational_ensemble_symmetric_difference_module.hpp"
-#endif
-
-#ifndef _CONFORMATIONAL_ENSEMBLE_MINIMAL_SPANNING_FOREST_MODULE_HPP_
-#include "Conformational_ensemble_minimal_spanning_forest_module.hpp"
 #endif
 
 //List of classes
@@ -69,15 +73,17 @@ class T_Conformational_ensemble_comparison_workflow;
    \sbl_add_package_main_class{Conformational_ensemble_comparison, T_Conformational_ensemble_comparison_workflow, 
     Generic workflow of \sbl_ref_package{Conformational_ensemble_comparison} for reading the command line options of the applications and running the calculations.,  
 
-    \details This workflow instantiates one loader and two modules:
+    \details This workflow instantiates one loader and four modules:
 
     \li T_Conformational_ensemble_comparison_workflow::Conformations_loader : loads the two input conformation ensembles from two given files.
+
+    \li T_Conformational_ensemble_comparison_workflow::Spatial_search_module : constructs data base for spatial search (either exact or approximated).
+
+    \li T_Conformational_ensemble_comparison_workflow::MSF_module: builds the msf of the bipartite graph of two databases.
 
     \li T_Conformational_ensemble_comparison_workflow::Hausdorff_distance_module (optional): compares the two input conformation ensembles w.r.t Hausdorff distance.
 
     \li T_Conformational_ensemble_comparison_workflow::Symmetric_difference_module (optional): compares the two input conformation ensembles w.r.t lRMSD distance.
-
-    \li T_Conformational_ensemble_comparison_workflow::MSF_module (optional): compares the two input conformation ensembles using Boruvska's minima spanning forest algorithm.
 
     \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Conformational_ensemble_comparison} (see T_Conformational_ensemble_comparison_traits).  
 
@@ -92,14 +98,22 @@ public:
   //! \copydoc SBL::Models::T_Conformations_file_loader   
   typedef SBL::Models::T_Conformations_file_loader<typename Traits::Conformation>        Conformations_loader;
 
+  //! \copydoc SBL::Modules::T_Spatial_search_module
+  typedef SBL::Modules::T_Spatial_search_module<Traits>                                  Spatial_search_module;
+
+  //! \copydoc SBL::Modules::T_Module_conjunction
+  typedef SBL::Modules::T_Module_conjunction<Spatial_search_module,
+					     Spatial_search_module>                      Spatial_searches_module;
+
+  //! \copydoc SBL::Modules::T_Minimal_spanning_forest_module
+  typedef SBL::Modules::T_Minimal_spanning_forest_module
+  <Traits, typename Spatial_search_module::Spatial_search_engine>                        MSF_module;
+
   //! \copydoc SBL::Modules::T_Point_cloud_hausdorff_distance_d_module
   typedef SBL::Modules::T_Point_cloud_hausdorff_distance_d_module<Traits>                Hausdorff_distance_module;
 
   //! \copydoc SBL::Modules::T_Conformational_ensemble_symmetric_difference_module
   typedef SBL::Modules::T_Conformational_ensemble_symmetric_difference_module<Traits>    Symmetric_difference_module;
-
-  //! \copydoc SBL::Modules::T_Conformational_ensemble_minimal_spanning_forest_module
-  typedef SBL::Modules::T_Conformational_ensemble_minimal_spanning_forest_module<Traits> MSF_module;
 
 private:
 
@@ -114,6 +128,12 @@ private:
   SBL::Modules::Module_based_workflow         m_workflow;
 
   Conformations_loader*                       m_conformations_loader;
+  
+  Workflow_vertex                             m_nn_source;
+  
+  Workflow_vertex                             m_nn_target;
+  
+  Workflow_vertex                             m_nns;
   
   Workflow_vertex                             m_Hausdorff;
   
@@ -146,6 +166,12 @@ public:
 
 private :
 
+  static inline void set_nearest_neighbors_for_msf(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
+  static inline void set_msf_for_Hausdorff(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
+  static inline void set_msf_for_symmetric_difference(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+    
   //! Initializes the modules of the workflow with the loaded data
   inline void build(void);
 
@@ -184,19 +210,51 @@ start(int argc, char *argv[])
 template <class Traits>
 void
 T_Conformational_ensemble_comparison_workflow<Traits>::
+set_nearest_neighbors_for_msf(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Spatial_searches_module& ss_module  = (Spatial_searches_module&)module_in;
+  MSF_module& msf_module  = (MSF_module&)module_out;
+
+  msf_module.get_source() = &ss_module.get_conjunction_1()->get_spatial_search_engine();
+  msf_module.get_target() = &ss_module.get_conjunction_2()->get_spatial_search_engine();
+
+}
+
+template <class Traits>
+void
+T_Conformational_ensemble_comparison_workflow<Traits>::
+set_msf_for_Hausdorff(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  MSF_module& msf_module  = (MSF_module&)module_in;
+  Hausdorff_distance_module& H_module  = (Hausdorff_distance_module&)module_out;
+
+  H_module.get_bipartite_graph() = &msf_module.get_bipartite_graph();
+}
+
+template <class Traits>
+void
+T_Conformational_ensemble_comparison_workflow<Traits>::
+set_msf_for_symmetric_difference(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  MSF_module& msf_module  = (MSF_module&)module_in;
+  Symmetric_difference_module& sd_module  = (Symmetric_difference_module&)module_out;
+
+  sd_module.get_bipartite_graph() = &msf_module.get_bipartite_graph();
+}
+
+
+
+template <class Traits>
+void
+T_Conformational_ensemble_comparison_workflow<Traits>::
 initialize(void)
 {
-  Hausdorff_distance_module& Hausdorff_module = (Hausdorff_distance_module&)this->m_workflow.get_module(this->m_Hausdorff);
-  Symmetric_difference_module& difference_module = (Symmetric_difference_module&)this->m_workflow.get_module(this->m_symmetric_difference); 
-  MSF_module& msf_module = (MSF_module&)this->m_workflow.get_module(this->m_msf); 
+  Spatial_search_module& nn_source_module = (Spatial_search_module&)this->m_workflow.get_module(this->m_nn_source);
+  Spatial_search_module& nn_target_module = (Spatial_search_module&)this->m_workflow.get_module(this->m_nn_target);
   if(this->m_conformations_loader->get_number_of_loaded_geometric_model_ensembles() == 2)
     {
-      Hausdorff_module.get_source() = &this->m_conformations_loader->get_geometric_model_ensemble(0);
-      Hausdorff_module.get_target() = &this->m_conformations_loader->get_geometric_model_ensemble(1);
-      difference_module.get_source() = &this->m_conformations_loader->get_geometric_model_ensemble(0);
-      difference_module.get_target() = &this->m_conformations_loader->get_geometric_model_ensemble(1);
-      msf_module.get_source() = &this->m_conformations_loader->get_geometric_model_ensemble(0);
-      msf_module.get_target() = &this->m_conformations_loader->get_geometric_model_ensemble(1);
+      nn_source_module.get_points() = &this->m_conformations_loader->get_geometric_model_ensemble(0);
+      nn_target_module.get_points() = &this->m_conformations_loader->get_geometric_model_ensemble(1);
     }
 }
 
@@ -207,21 +265,27 @@ build(void)
 {
   this->m_conformations_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
 
+  this->m_nn_source = this->m_workflow.template register_module<Spatial_search_module>("Source Spatial Search");
+  this->m_nn_target = this->m_workflow.template register_module<Spatial_search_module>("Target Spatial Search");
+
+  this->m_nns = this->m_workflow.template make_conjunction<Spatial_search_module, Spatial_search_module>(this->m_nn_source, this->m_nn_target);
+  
+  this->m_msf = this->m_workflow.template register_module<MSF_module>("MSF analysis");
+  this->m_workflow.make_module_flow(this->m_nns, this->m_msf, &set_nearest_neighbors_for_msf, "spatial search engines");
+  
   this->m_Hausdorff = this->m_workflow.template register_module<Hausdorff_distance_module>("Hausdorff Distance Comparison");
   this->m_workflow.make_optional_module(this->m_Hausdorff, "Hausdorff", "Hausdorff distance between two sets of conformations");
+  this->m_workflow.make_module_flow(this->m_msf, this->m_Hausdorff, &set_msf_for_Hausdorff, "bipartite graph");
 
   this->m_symmetric_difference = this->m_workflow.template register_module<Symmetric_difference_module>("Symmetric difference analysis");
   this->m_workflow.make_optional_module(this->m_symmetric_difference, "symmetric-difference", "Symmetric difference between two sets of conformations");
+  this->m_workflow.make_module_flow(this->m_msf, this->m_symmetric_difference, &set_msf_for_symmetric_difference, "bipartite graph");
 
-  this->m_msf = this->m_workflow.template register_module<MSF_module>("MSF analysis");
-  this->m_workflow.make_optional_module(this->m_msf, "msf", "Boruvska's MSF for comparing two conformational ensembles");
-
-  this->m_workflow.set_start_module(this->m_Hausdorff);
-  this->m_workflow.set_start_module(this->m_symmetric_difference);
-  this->m_workflow.set_start_module(this->m_msf);
+  this->m_workflow.set_start_module(this->m_nn_source);
+  this->m_workflow.set_start_module(this->m_nn_target);
+  this->m_workflow.set_end_module(this->m_msf);
   this->m_workflow.set_end_module(this->m_Hausdorff);
   this->m_workflow.set_end_module(this->m_symmetric_difference);
-  this->m_workflow.set_end_module(this->m_msf);
 }
 
 #endif

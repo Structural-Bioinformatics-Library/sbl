@@ -49,6 +49,21 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #endif
 
+//Requirements for modules
+
+#ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
+#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
+#endif
+
+#ifndef _SBL_CADS_ANN_META_HPP_
+#include <SBL/CADS/ANN_meta.hpp>
+#endif
+
+#ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#include <boost/graph/adjacency_list.hpp>
+#endif
+
 //List of classes
 template <class Kernel>
 class T_Conformational_ensemble_comparison_traits;
@@ -71,9 +86,18 @@ class T_Conformational_ensemble_comparison_traits
 
 public:
 
-  typedef SBL::Models::T_Sample_as_point_d<typename Kernel::FT>         Conformation;
+  typedef SBL::Models::T_Sample_as_point_d<typename Kernel::FT>                          Conformation;
 
-  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Conformation> Distance;
+  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Conformation>                  Distance;
+
+  typedef std::vector<Conformation>                                                      Points_container;
+
+  typedef SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<Distance> > Approximated_spatial_search_engine;
+      
+  typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, 
+				unsigned,        
+				boost::property<boost::edge_weight_t,
+						typename Kernel::FT> >                   Bipartite_graph;
 
 };//end class T_Conformational_ensemble_comparison_traits
 
