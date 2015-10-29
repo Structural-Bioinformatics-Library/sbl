@@ -203,6 +203,8 @@ namespace SBL
 
     public:
 
+      inline int get_nearest_neighbor(const Point& query, bool self_allowed);
+
       inline const Point& operator()(const Point& query, bool self_allowed);
 
       template <class OutputIterator>
@@ -221,6 +223,8 @@ namespace SBL
       inline unsigned get_number_of_pivots(void)const;
 
       inline unsigned get_number_of_points(void)const;
+
+      inline const Point& get_point(unsigned i)const;
 
       inline unsigned get_number_of_neighbors(void)const;
 
@@ -443,6 +447,17 @@ namespace SBL
     }
 
     template<class GetDistance, bool ExcludedPivots>
+    int
+    T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
+    get_nearest_neighbor(const Point& query, bool self_allowed)
+    {
+      unsigned query_index = this->add_new_point(query);
+      int nn = this->nearest_neighbor_of_index(query_index, self_allowed);
+      this->remove_last_point();
+      return nn;
+    }
+    
+    template<class GetDistance, bool ExcludedPivots>
     const typename GetDistance::Point&
     T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
     operator()(const Point& query, bool self_allowed)
@@ -489,6 +504,13 @@ namespace SBL
       return this->m_pivots.size();
     }
 
+    template<class GetDistance, bool ExcludedPivots>
+    const Point& T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
+    get_point(unsigned i)const
+    {
+      return this->m_points[i];
+    }
+    
     template<class GetDistance, bool ExcludedPivots>
     unsigned T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
     get_number_of_points(void)const

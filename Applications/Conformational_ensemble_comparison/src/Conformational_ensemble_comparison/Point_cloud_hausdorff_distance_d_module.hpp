@@ -58,7 +58,7 @@ namespace SBL
 
        \details Module computing the Hausdorff distance between conformations of two ensembles.
 
-       \tparam ModuleTraits Traits class defining the type Conformation representing a sample point\, and the type Distance that is a functor computing the distance between two conformations.
+       \tparam ModuleTraits Traits class defining the type Bipartite_graph representing the correspondence between two conformational ensembles.
        }
 
     */
@@ -68,28 +68,22 @@ namespace SBL
 
     public:
       
-      typedef T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>                  Self;
+      typedef T_Point_cloud_hausdorff_distance_d_module<ModuleTraits> Self;
 
-      typedef SBL::Modules::Module_base                                                Base;
+      typedef SBL::Modules::Module_base                               Base;
 
-      typedef typename ModuleTraits::Conformation                                      Conformation;
-
-      typedef typename ModuleTraits::Distance                                          Distance;
+      typedef typename ModuleTraits::Bipartite_graph                  Bipartite_graph;
 
     private:
 
-      typedef typename Distance::FT                                                    FT;
+      typedef typename ModuleTraits::Distance::FT                     FT;
 
       //! \name Attributes
       //! @{
 
     private:
 
-      std::vector<Conformation>* m_source;
-
-      std::vector<Conformation>* m_target;
-  
-      static bool                s_one_sided;
+      Bipartite_graph*           m_bipartite;
   
       std::vector<FT>            m_distances_from_source;
 
@@ -111,17 +105,13 @@ namespace SBL
     
     public:
 
-      inline std::vector<Conformation>*& get_source(void);
-
-      inline std::vector<Conformation>*& get_target(void);
+      inline Bipartite_graph*& get_bipartite_graph(void);
 
       //! @}
       //! \name Mandatory Requirements
       //! @{
     
     public:
-
-      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::run
       inline void run(unsigned verbose, std::ostream& out);
@@ -152,10 +142,7 @@ namespace SBL
 
     private:
 
-    template<class InputIterator1, class InputIterator2>
-    inline void compute_Hausdorff(InputIterator1 begin_1, InputIterator1 end_1,
-				  InputIterator2 begin_2, InputIterator2 end_2,
-				  bool is_first_side);
+    inline void compute_Hausdorff(unsigned verbose, std::ostream& log);
 
       //! @}
 
@@ -164,14 +151,10 @@ namespace SBL
     //Implementation
 
     template<class ModuleTraits>
-    bool T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::s_one_sided = false;
-
-    template<class ModuleTraits>
     T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
     T_Point_cloud_hausdorff_distance_d_module(void)  
       : Base(),
-	m_source(NULL),
-	m_target(NULL)
+	m_bipartite(NULL)
     {
     }
 
@@ -179,53 +162,27 @@ namespace SBL
     T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
     T_Point_cloud_hausdorff_distance_d_module(const Self& other)  
       : Base(),
-	m_source(NULL),
-	m_target(NULL)
+	m_bipartite(other.m_bipartite)
     {
-    }
-
-    template<class ModuleTraits>
-    boost::program_options::options_description
-    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
-    add_options(void)const
-    {
-      boost::program_options::options_description options("Hausdorff Distance for Point Clouds");
-
-      options.add_options()
-	("one-sided-hausdorff", boost::program_options::value<bool>(&Self::s_one_sided), "Compute only the one sided Hausdorff Distance");
-
-      return options;
     }
     
     template<class ModuleTraits>
-    std::vector<typename T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::Conformation>*&
+    typename T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::Bipartite_graph*&
     T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
-    get_source(void)
+    get_bipartite_graph(void)
     {
-      return this->m_source;
-    }   
+      return this->m_bipartite;
+    }
     
-    template<class ModuleTraits>
-    std::vector<typename T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::Conformation>*&
-    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
-    get_target(void)
-    {
-      return this->m_target;
-    }    
-  
     template<class ModuleTraits>
     void
     T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {    
       this->m_distances_from_source.clear();
-      if(Self::s_one_sided)
-	this->m_distances_from_target.clear();
+      this->m_distances_from_target.clear();
       
-      this->compute_Hausdorff(this->m_source->begin(), this->m_source->end(), this->m_target->begin(), this->m_target->end(), true);
-      
-      if(!Self::s_one_sided)
-	this->compute_Hausdorff(this->m_target->begin(), this->m_target->end(), this->m_source->begin(), this->m_source->end(), false);
+      this->compute_Hausdorff(verbose, out);
     }
   
     template<class ModuleTraits>
@@ -233,7 +190,7 @@ namespace SBL
     T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
     is_runnable(void)const
     {    
-      return this->m_source != NULL && this->m_target != NULL;
+      return this->m_bipartite != NULL;
     }
   
     template<class ModuleTraits>
@@ -241,25 +198,29 @@ namespace SBL
     T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
+      FT mean = 0;
+      for(unsigned i = 0; i < this->m_distances_from_source.size(); i++)
+	mean += this->m_distances_from_source[i];
+      
       out << "Haudorff Distance statistics..." << std::endl;
-
       out << "-- One way :" << std::endl;
-      out << "             min / median / max: " << this->m_distances_from_source.front()
-	  << " " << this->m_distances_from_source[this->m_distances_from_source.size()/2]
+      out << "                    min / mean / max: " << this->m_distances_from_source.front()
+	  << " " << mean / this->m_distances_from_source.size()
 	  << " " << this->m_distances_from_source.back() << std::endl;
-      out << "             one sided Hausdorff distance: " << this->m_distances_from_source.back() << std::endl;
+      out << "                    one sided Hausdorff distance: " << this->m_distances_from_source.back() << std::endl;
 
-      if(!Self::s_one_sided)
-	{
-	  out << "-- Opposite way :" << std::endl;
-	  out << "         min / median / max: " << this->m_distances_from_target.front()
-	      << " " << this->m_distances_from_target[this->m_distances_from_target.size()/2]
-	      << " " << this->m_distances_from_target.back() << std::endl;
-	  out << "         one sided Hausdorff distance: " << this->m_distances_from_target.back() << std::endl;
-	  out << "-- Hausdorff distance: " << std::min(this->m_distances_from_source.back(),
-						       this->m_distances_from_target.back()) << std::endl;  
-	}
-	
+      mean = 0;
+      for(unsigned i = 0; i < this->m_distances_from_target.size(); i++)
+	mean += this->m_distances_from_source[i];
+      
+      out << "-- Opposite way :" << std::endl;
+      out << "                    min / mean / max: " << this->m_distances_from_target.front()
+	  << " " <<  mean / this->m_distances_from_target.size()       
+	  << " " << this->m_distances_from_target.back() << std::endl;
+      out << "                    one sided Hausdorff distance: " << this->m_distances_from_target.back() << std::endl;
+      
+      out << "-- Hausdorff distance: " << std::min(this->m_distances_from_source.back(),
+						   this->m_distances_from_target.back()) << std::endl;  
     }
   
     template<class ModuleTraits>
@@ -283,41 +244,22 @@ namespace SBL
     T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
     get_output_prefix(void)const
     {
-      if(Self::s_one_sided)
-	return "_one_sided_hausdorff_";
-      else
-	return "";
+      return "";
     }    
   
     template<class ModuleTraits>
-    template<class InputIterator1, class InputIterator2>
     void
     T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
-    compute_Hausdorff(InputIterator1 begin_1, InputIterator1 end_1,
-		      InputIterator2 begin_2, InputIterator2 end_2,
-		      bool is_first_side)
-    {
-      for(InputIterator1 it1 = begin_1; it1 != end_1; it1++)
-	{
-	  FT min = 0;
-	  for(InputIterator2 it2 = begin_2; it2 != end_2; it2++)
-	    {
-	      FT dist = Distance()(*it1, *it2);
-	      if(it2 == begin_2 || min > dist)
-		min = dist;
-	    }
-	  if(is_first_side)
-	    this->m_distances_from_source.push_back(min);
-	  else
-	    this->m_distances_from_target.push_back(min);
-	}
-      
-      if(is_first_side)
-	std::sort(this->m_distances_from_source.begin(),
-		  this->m_distances_from_source.end());
-      else
-	std::sort(this->m_distances_from_target.begin(),
-		  this->m_distances_from_target.end());
+    compute_Hausdorff(unsigned verbose, std::ostream& log)
+    {      
+      for(typename boost::graph_traits<Bipartite_graph>::edge_iterator it = boost::edges(*this->m_bipartite).first; it != boost::edges(*this->m_bipartite).second; it++)
+	if((*this->m_bipartite)[boost::source(*it, *this->m_bipartite)] == boost::source(*it, *this->m_bipartite))
+	  this->m_distances_from_source.push_back(boost::get(boost::edge_weight, *this->m_bipartite, *it));
+	else 
+	  this->m_distances_from_target.push_back(boost::get(boost::edge_weight, *this->m_bipartite, *it));
+
+      std::sort(this->m_distances_from_source.begin(), this->m_distances_from_source.end());
+      std::sort(this->m_distances_from_target.begin(), this->m_distances_from_target.end());
     }
 
     
