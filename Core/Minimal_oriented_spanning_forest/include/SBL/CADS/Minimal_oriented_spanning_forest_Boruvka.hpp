@@ -23,11 +23,11 @@
 //                 Dorian Mazauric <dorian.mazauric@gmail.com>
 //                
 //                
-#ifndef _SBL_CADS_MINIMAL_SPANNING_FOREST_BORUVKA_HPP_
-#define _SBL_CADS_MINIMAL_SPANNING_FOREST_BORUVKA_HPP_
+#ifndef _SBL_CADS_MINIMAL_ORIENTED_SPANNING_FOREST_BORUVKA_HPP_
+#define _SBL_CADS_MINIMAL_ORIENTED_SPANNING_FOREST_BORUVKA_HPP_
 
 /**
-   \file Minimal_spanning_forest_Boruvka.hpp
+   \file Minimal_oriented_spanning_forest_Boruvka.hpp
    \brief Minimal Spanning Forest algorithm
    \details
    <b>Namespace</b>: CADS\n
@@ -67,10 +67,10 @@ namespace SBL
 
     //List of classes
     template <class Graph>
-    class T_Minimal_spanning_forest_Boruvka;
+    class T_Minimal_oriented_spanning_forest_Boruvka;
 
     /**
-       \sbl_add_package_main_class{Maximum_clique, T_Minimal_spanning_forest_Boruvka,
+       \sbl_add_package_main_class{Maximum_clique, T_Minimal_oriented_spanning_forest_Boruvka,
        Minimal Spanning Forest algorithm,
 
        \details
@@ -84,12 +84,12 @@ namespace SBL
        }
     */
     template <class GraphType>
-    class T_Minimal_spanning_forest_Boruvka
+    class T_Minimal_oriented_spanning_forest_Boruvka
     {
 
     public:
 
-      typedef T_Minimal_spanning_forest_Boruvka<GraphType> Self;
+      typedef T_Minimal_oriented_spanning_forest_Boruvka<GraphType> Self;
 
       typedef GraphType                                    Graph;
 
@@ -103,7 +103,7 @@ namespace SBL
 
       //! Undirected forest: when an edge is twice selected, only one edge is added to the MSF.
       typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Vertex, 
-				    boost::property<boost::edge_weight_t, Edge_weight> >  Minimal_spanning_forest;
+				    boost::property<boost::edge_weight_t, Edge_weight> >  Minimal_oriented_spanning_forest;
 
       //! Directed forest: when an edge is twice selected, both edgesare added to the MSG.
       typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, Vertex, 
@@ -126,13 +126,13 @@ namespace SBL
       inline void operator()(const Graph& G,  
 			     boost::adjacency_list<OutEdgesContainer, VerticesContainer, DirectedTag, VertexProperties, EdgeProperties>& H);  
 
-    };//end class T_Minimal_spanning_forest_Boruvka
+    };//end class T_Minimal_oriented_spanning_forest_Boruvka
 
     //Implementation
 
     template <class GraphType>
     template <class OutputIterator>
-    OutputIterator T_Minimal_spanning_forest_Boruvka<GraphType>::
+    OutputIterator T_Minimal_oriented_spanning_forest_Boruvka<GraphType>::
     operator()(const Graph& G, OutputIterator out)
     {
       std::pair<Vertices_iterator, Vertices_iterator>
@@ -164,7 +164,7 @@ namespace SBL
 
     template <class GraphType>
     template <class OutEdgesContainer, class VerticesContainer, class DirectedTag, class VertexProperties, class EdgeProperties> 
-    void T_Minimal_spanning_forest_Boruvka<GraphType>::
+    void T_Minimal_oriented_spanning_forest_Boruvka<GraphType>::
     operator()(const Graph& G,  
 	       boost::adjacency_list<OutEdgesContainer, VerticesContainer, DirectedTag, VertexProperties, EdgeProperties>& H)
     {

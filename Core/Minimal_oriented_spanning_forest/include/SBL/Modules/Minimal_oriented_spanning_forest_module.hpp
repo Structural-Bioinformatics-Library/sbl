@@ -22,11 +22,11 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_MODULES_MINIMAL_SPANNING_FOREST_MODULE_HPP_
-#define _SBL_MODULES_MINIMAL_SPANNING_FOREST_MODULE_HPP_
+#ifndef _SBL_MODULES_MINIMAL_ORIENTED_SPANNING_FOREST_MODULE_HPP_
+#define _SBL_MODULES_MINIMAL_ORIENTED_SPANNING_FOREST_MODULE_HPP_
 
 /**
-   \file Minimal_spanning_forest_module.hpp
+   \file Minimal_oriented_spanning_forest_module.hpp
 
    \brief Module building the minimal spanning forest of a weighted bipartite graph.
 
@@ -57,8 +57,6 @@
 #include <boost/progress.hpp>
 #endif
 
-//todo : rename minimal_oriented_spanning_forest
-
 namespace SBL
 {
 
@@ -66,29 +64,29 @@ namespace SBL
   {
 
     //List of classes
-    template <class ModuleTraits, class SpatialSearchEngine> class T_Minimal_spanning_forest_module;
+    template <class ModuleTraits, class SpatialSearchEngine> class T_Minimal_oriented_spanning_forest_module;
 
     /**
-       \sbl_add_module{Minimal_spanning_forest, T_Minimal_spanning_forest_module,
+       \sbl_add_module{Minimal_oriented_spanning_forest, T_Minimal_oritend_spanning_forest_module,
 
         Module building the minimal spanning forest of a weighted bipartite graph
 
        \details It takes as input two databases of search engines and builds the MSF of the bipartite graph from these databases.      
 
        \tparam ModuleTraits Traits class defining the types
-       T_Minimal_spanning_forest_module::Distance and 
-       T_Minimal_spanning_forest_module::Bipartite_graph.
+       T_Minimal_oriented_spanning_forest_module::Distance and 
+       T_Minimal_oriented_spanning_forest_module::Bipartite_graph.
        }
     */
     template <class ModuleTraits, class SpatialSearchEngine = SBL::CADS::T_NN_naive<typename ModuleTraits::Distance> >
-    class T_Minimal_spanning_forest_module : public SBL::Modules::Module_base
+    class T_Minimal_oriented_spanning_forest_module : public SBL::Modules::Module_base
     {
 
       //Types
 
     public:
 
-      typedef T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine> Self;
+      typedef T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine> Self;
 
       typedef SBL::Modules::Module_base                                           Base;
 
@@ -139,13 +137,13 @@ namespace SBL
     public:
   
       //! Constructs the module with default parameters, and no input / output..
-      inline T_Minimal_spanning_forest_module(void);
+      inline T_Minimal_oriented_spanning_forest_module(void);
   
       //! Constructs the module by cloning the parameters but not the input / output.
-      inline T_Minimal_spanning_forest_module(const Self& other);
+      inline T_Minimal_oriented_spanning_forest_module(const Self& other);
 
       //! Destructs the \sbl_eql{\alpha}-complex.
-      inline ~T_Minimal_spanning_forest_module(void);
+      inline ~T_Minimal_oriented_spanning_forest_module(void);
 
       //! \endcond
 
@@ -206,15 +204,15 @@ namespace SBL
 
       //! @}
 
-    };//end class T_Minimal_spanning_forest_module
+    };//end class T_Minimal_oriented_spanning_forest_module
   
     //Implementation
 
     //! \cond INTERNAL_PUBLIC_METHODS
     
     template <class ModuleTraits, class SpatialSearchEngine>
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
-    T_Minimal_spanning_forest_module(void)
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    T_Minimal_oriented_spanning_forest_module(void)
       : Base(),
 	m_source(NULL),
 	m_target(NULL)
@@ -222,8 +220,8 @@ namespace SBL
     }
 
     template <class ModuleTraits, class SpatialSearchEngine>
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
-    T_Minimal_spanning_forest_module(const Self& other)
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    T_Minimal_oriented_spanning_forest_module(const Self& other)
       : Base(),
 	m_source(other.m_source),
 	m_target(other.m_target)
@@ -231,32 +229,32 @@ namespace SBL
     }
   
     template <class ModuleTraits, class SpatialSearchEngine>
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
-    ~T_Minimal_spanning_forest_module(void)
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    ~T_Minimal_oriented_spanning_forest_module(void)
     {
     }
 
     //! \endcond
 
     template <class ModuleTraits, class SpatialSearchEngine>
-    typename T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::Spatial_search_engine*&
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    typename T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::Spatial_search_engine*&
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
     get_source(void)
     {
       return this->m_source;
     }
 
     template <class ModuleTraits, class SpatialSearchEngine>
-    typename T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::Spatial_search_engine*&
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    typename T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::Spatial_search_engine*&
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
     get_target(void)
     {
       return this->m_target;
     }
 
     template <class ModuleTraits, class SpatialSearchEngine>
-    typename T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::Bipartite_graph&
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    typename T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::Bipartite_graph&
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
     get_bipartite_graph(void)
     {
       return this->m_bipartite;
@@ -264,7 +262,7 @@ namespace SBL
 
     template <class ModuleTraits, class SpatialSearchEngine>
     void
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
     run(unsigned verbose, std::ostream& out)
     {
       for(unsigned i = 0; i < this->m_source->get_number_of_points(); i++)
@@ -319,7 +317,7 @@ namespace SBL
 
     template <class ModuleTraits, class SpatialSearchEngine>
     bool
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
     is_runnable(void)const
     {
       return true;
@@ -327,7 +325,7 @@ namespace SBL
 
     template <class ModuleTraits, class SpatialSearchEngine>
     void
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
     statistics(std::ostream& out)
     {
       //Number of points with multi match, in both senses
@@ -400,8 +398,8 @@ namespace SBL
     }
 
     template <class ModuleTraits, class SpatialSearchEngine>
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>*
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>*
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
     clone(void)const
     {
       return new Self(*this);
@@ -409,15 +407,15 @@ namespace SBL
 
     template <class ModuleTraits, class SpatialSearchEngine>
     std::string
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
     get_name(void)const
     {
-      return "Minimal_spanning_forest";
+      return "Minimal_oriented_spanning_forest";
     }
 
     template <class ModuleTraits, class SpatialSearchEngine>
     bool
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
     check_options(std::string& message)const
     {
       return Base::check_options(message);
@@ -425,7 +423,7 @@ namespace SBL
 
     template <class ModuleTraits, class SpatialSearchEngine>
     std::string
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
     get_output_prefix(void)const
     {
       return "";
@@ -433,7 +431,7 @@ namespace SBL
 
     template <class ModuleTraits, class SpatialSearchEngine>
     void
-    T_Minimal_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
+    T_Minimal_oriented_spanning_forest_module<ModuleTraits, SpatialSearchEngine>::
     report(const std::string& prefix)
     {
       std::ofstream out((prefix + "_msf.txt").c_str());
