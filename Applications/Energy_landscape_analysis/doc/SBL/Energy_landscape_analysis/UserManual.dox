@@ -28,19 +28,13 @@ and can be provided in xml file format. Such a file is produced by the
 programs of the package
 \sbl_ref_package{Transition_graph_of_energy_landscape_builders} . If
 shortest paths with landmarks are desired, it is required to load a
-file listing the indices of the conformations of the input transition
-that graph that are the landmarks. For example, on can use the
-programs of the package
-\sbl_ref_package{Conformational_ensemble_comparison} to find out the
-indices of conformations of a first ensemble in a given second
-ensemble. Then, after computing the transition graph of the second
-ensemble, the indices of the conformations of the first ensemble found
-in the second ensemble may be used as landmarks.
+file listing the vertices of the input transition graph that are the
+landmarks.
 
 A calculation is launched as follows:
 
 \verbatim
-> sbl-energy-landscape-analysis.exe --transition-graph data/bln69_sampling_transition_graph.xml --topology --Morse --landmarks --landmarks-filename data/landmarks_vertices.txt -v -o -l -d results
+> sbl-energy-landscape-analysis.exe --transition-graph data/bln69_sampling_transition_graph.xml --topology --Morse --landmarks --landmarks-filename data/bln69_sampling_10_lowest_landmarks.txt -v -o -l -d results
 \endverbatim
 
 \sbl_begin{options}
@@ -59,7 +53,7 @@ A calculation is launched as follows:
 <tr><td>File Name </td> <td> Description </td> </tr>
 
 <tr><td><a HREF="../demos/data/bln69_sampling_transition_graph.xml"> BLN69 xml transition graph </a></td> <td> Sampling done from sbl-landexp-hybrid-BH-TRRT-BLN.exe </td></tr>
-<tr><td><a HREF="../demos/data/bln69_sampling_landmarks.txt"> BLN69 landmarks text file </a></td> <td> nine over ten lowest local minima found in this energy landscape </td></tr>
+<tr><td><a HREF="../demos/data/bln69_sampling_10_lowest_landmarks.txt"> BLN69 landmarks text file </a></td> <td> nine over ten lowest local minima found in this energy landscape </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-ela-using-input .</b>

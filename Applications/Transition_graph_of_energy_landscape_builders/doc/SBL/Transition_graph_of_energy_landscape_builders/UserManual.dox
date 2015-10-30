@@ -16,16 +16,92 @@ Here, you should provide the User Manual of your package.
 \section sec-Transition_graph_of_energy_landscape_builders-goals  Goals: bla bla
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Transition_graph_of_energy_landscape_builders-using  Using Transition_graph_of_energy_landscape_builders
+\section sec-Transition_graph_of_energy_landscape_builders-using-database  Using Transition_graph_of_energy_landscape_builders from a database
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-prereqs Pre-requisites
+There are two ways to use programs of this application:
+
+<ul>
+<li>1) from a database of minima and transitions</li>
+<li>3) from an ensemble of samples and their quenched versions</li>
+</ul>
+
+In this section, our focus is on the first case.
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-database-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-input Input: Specifications and File Types
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-database-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-output Output: Specifications and File Types
+The input consists on five files:
+
+<ul>
+<li>a text file listing the conformations of the local minima,</li>
+<li>a text file listing the energies of the local minima,</li>
+<li>a text file listing the pairs of minima linked by the transition states, on transition state per line,</li>
+<li>a text file listing the conformations of the transition states,</li>
+<li>a text file listing the energies of the transition states</li>
+</ul>
+
+A calculation is launched as follows:
+
+\verbatim
+> sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd.exe --from-DB --discard-loops --samples-to-mins data/bln69_db_transitions.txt --points-file data/bln69_db_minima_conformations.txt --energies data/bln69_db_minima_energies.txt --points-file data/bln69_db_transitions_conformations.txt --energies data/bln69_db_transitions_energies.txt -d results -v -o -l 
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd.exe}
+\sbl_program_option{--from-DB, run transition graph building from a database}
+\sbl_program_option{--discard-loops, remove from the transition graph all transitions incident to only one minimum}
+\sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points (first for minima, second for transitions)}
+\sbl_program_option_string{--energies, plain text file listing all energies (first for minima, second for transitions)}
+\sbl_program_option_string{--samples-to-mins, plain text file listing transitions as pairs of indices of minima}
+\sbl_end{options}
+
+\anchor table-tgb-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/bln69_db_transitions.txt"> Transitions file </a></td> <td> Transitions as pairs of minima indices </td></tr>
+<tr><td><a HREF="../demos/data/bln69_db_transitions_conformations.txt"> BLN69 conformations file </a></td> <td> Conformations of sampled transition states of BLN69 </td></tr>
+<tr><td><a HREF="../demos/data/bln69_db_transitions_energies.txt"> Energies file </a></td> <td> Energies of sampled transition states of BLN69 </td></tr>
+<tr><td><a HREF="../demos/data/bln69_db_minima_conformations.txt"> BLN69 conformations file </a></td> <td> Conformations of sampled local minima of BLN69 </td></tr>
+<tr><td><a HREF="../demos/data/bln69_db_minima_energies.txt"> Energies file </a></td> <td> Energies of sampled local minima of BLN69 </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-database-input .</b>
+</center>
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-database-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-tgb-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td></tr>
+
+</table>
+<b> Output files for the runs described in section \ref  sec-Transition_graph_of_energy_landscape_builders-using-database-input .</b>
+</center>
+
+\section sec-Transition_graph_of_energy_landscape_builders-using-el  Using Transition_graph_of_energy_landscape_builders from a sampled eneryg landscape
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-el-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-el-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\todo DO IT WITH HIMMELBLEAU
+
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-el-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \section sec-Transition_graph_of_energy_landscape_builders-algos   Algorithms and Methods
@@ -34,8 +110,24 @@ Here, you should provide the User Manual of your package.
 \section sec-Transition_graph_of_energy_landscape_builders-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Transition_graph_of_energy_landscape_builders-depend  External dependencies
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The programs of \sbl_ref_package{Transition_graph_of_energy_landscape_builders} described above are based upon generic C++
+classes, so that additional versions can easily be developed.
+
+In order to derive other versions, there are two important ingredients, that are the workflow class, and its traits class.
+
+\subsection sec-tgb-code-workflow-traits The Traits Class
+
+T_Transition_graph_builder_from_sampled_energy_landscape_traits:
+
+\copydetails T_Transition_graph_builder_from_sampled_energy_landscape_traits
+
+\subsection sec-tgb-code-workflow-class The Workflow Class
+
+T_Transition_graph_builder_from_sampled_energy_landscape_workflow:
+
+\anchor fig-tgb-workflow 
+
+\dotfile "sbl-conf-ensemble-analysis__workflow.dot"
 
 \sbl_end_package_user_manual{Transition_graph_of_energy_landscape_builders}
 */
