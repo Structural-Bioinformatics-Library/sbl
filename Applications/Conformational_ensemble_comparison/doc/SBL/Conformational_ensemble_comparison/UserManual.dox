@@ -46,7 +46,7 @@ the option <em>--Hausdorff</em>. Thus, a calculation is launched
 as follows:
 
 \verbatim
-> sbl-conf-ensemble-comparison.exe --points-file data/bln69_sampling.txt --points-file data/bln69_10_lowest_minima.txt --Hausdorff --symmetric-difference --msf --identity-threshold 0.01 -v -o -l -d results 
+> sbl-conf-ensemble-comparison.exe --points-file data/bln69_sampling.txt --points-file data/bln69_10_lowest_minima.txt --Hausdorff --symmetric-difference --identity-threshold 0.01 --exact-search -v -o -l -d results 
 \endverbatim
 
 \sbl_begin{options}
@@ -54,8 +54,8 @@ as follows:
 \sbl_program_option_string{--points-file, plain text file listing all conformations of one ensemble as D-dimensional points}
 \sbl_program_option{--Hausdorff, run Hausdorff distance based comparison}
 \sbl_program_option{--symmetric-difference, run comparison by computing intersection and symmetric difference ofthe two ensembles}
-\sbl_program_option{--msf, use Borovoska Minimal Spanning Forest based algorithm}
 \sbl_program_option_float{--identity-threshold, 0.00001, threshold under which two conformations are considered identical}
+\sbl_program_option{--exact-search, run brut force algorithm for searching nearest neighbors}
 \sbl_end{options}
 
 \anchor table-cec-input-files
