@@ -1,3 +1,5 @@
+//! \sbl_add_program_to_Applications{sbl-cenergy-landscape-comparison.exe, Compare two transition graphs using eath mover distance algorithms , Energy_landscape_comparison}
+
 #include "Energy_landscape_comparison_traits.hpp"
 #include "Energy_landscape_comparison_workflow.hpp"
 
