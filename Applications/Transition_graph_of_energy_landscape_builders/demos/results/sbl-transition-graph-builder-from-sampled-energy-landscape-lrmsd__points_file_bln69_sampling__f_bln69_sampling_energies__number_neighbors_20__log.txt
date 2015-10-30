@@ -1,0 +1,48 @@
+Running:  ../src/Transition_graph_of_energy_landscape_builders/build/sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd.exe --points-file data/bln69_sampling.txt --energies data/bln69_sampling_energies.txt --from-sampling --num-neighbors 20 -v 2 -o -l -d results
+
+Conformations Loader
+Statistics:
+Conformations File Loader statistics: 
+Number of loaded conformations ensembles: 1
+Details for each ensemble:
+-- ensemble 1:
+-- -- Dimension: 207
+-- -- Number of conformations: 10000
+
+Energies Loader
+Statistics:
+
+Sample to Quench Map Loader
+Statistics:
+
+NNG Builder
+Statistics:
+Nearest Neighbors Graph statistics...
+#vertices, #edges: 10000 136750
+distances (min / median / max): 0.000171 0.020521 0.737067
+vertices degree (min / median / max): 19 26 56
+
+Report...
+
+MTB Analysis
+Statistics:
+Number of critical vertices of index 0: 149
+Number of regular critical vertices of index 1: 92
+Number of degenerated critical vertices (num, #faces):  (101, 3) (68, 4) (43, 5) (24, 6) (14, 7) (4, 8) (2, 9) (2, 10)
+Number of connected components, i.e Betti_0: 2
+Size of connected components (num, size): (1, 52) (1, 9948)
+Number of cycles (after simplification), i.e Betti_1: 789
+Number of clusters for stable manifold partition: 149
+Size of stable manifolds, i.e Watershed (num, size): (1, 2) (3, 4) (2, 6) (1, 8) (2, 9) (3, 10) (2, 11) (1, 12) (1, 14) (2, 15) (3, 16) (1, 17) (1, 19) (3, 20) (1, 21) (1, 22) (1, 23) (3, 25) (2, 26) (1, 27) (4, 28) (1, 29) (4, 30) (1, 31) (5, 32) (2, 33) (3, 34) (3, 35) (3, 36) (1, 37) (5, 39) (2, 40) (1, 41) (4, 42) (2, 43) (2, 44) (2, 45) (3, 48) (1, 49) (2, 51) (2, 52) (1, 53) (1, 54) (2, 55) (1, 56) (3, 57) (3, 58) (1, 60) (1, 61) (3, 62) (1, 64) (2, 65) (2, 66) (2, 67) (2, 68) (1, 71) (2, 72) (1, 73) (1, 74) (1, 75) (1, 78) (2, 87) (1, 90) (1, 94) (1, 97) (1, 98) (1, 109) (2, 110) (1, 114) (1, 117) (1, 129) (1, 131) (2, 133) (1, 135) (1, 155) (1, 159) (1, 170) (1, 186) (1, 192) (1, 196) (1, 207) (1, 224) (1, 237) (1, 269) (1, 296) (1, 520) (1, 838)
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- NNG Builder: 239.186088
+-- MTB Analysis: 0.216462
+Total: 239.402550
+

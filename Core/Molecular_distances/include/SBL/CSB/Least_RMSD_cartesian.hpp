@@ -239,10 +239,10 @@ namespace SBL
       this->m_registration(points_1, points_2, std::back_inserter(points_2_mapped));
     
       FT d = 0;
-      for(unsigned i = 0; i < p.dimension() / 3; i++)
+      for(int i = 0; i < p.dimension() / 3; i++)
       	{
-      	  unsigned dim = points_1[i].dimension();
-      	  for(unsigned j = 0; j < dim; j++)
+      	  int dim = points_1[i].dimension();
+      	  for(int j = 0; j < dim; j++)
       	    d += (points_1[i][j] - points_2_mapped[3*i + j])*(points_1[i][j] - points_2_mapped[3*i + j]);
       	}
       

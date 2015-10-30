@@ -1,5 +1,5 @@
-#ifndef _SBL_MODELS_TRANSITION_GRAPH_LOADER_HPP_
-#define _SBL_MODELS_TRANSITION_GRAPH_LOADER_HPP_
+#ifndef _SBL_IO_TRANSITION_GRAPH_LOADER_HPP_
+#define _SBL_IO_TRANSITION_GRAPH_LOADER_HPP_
 
 /** \file Transition_graph_loader.hpp
    \brief Loader for one or more boost archive files
@@ -61,7 +61,7 @@
 namespace SBL
 {
 
-  namespace Models
+  namespace IO
   {
 
     //List of classes
@@ -139,7 +139,7 @@ namespace SBL
 
       inline std::string get_name(void)const
       {
-	return "SBL::Models::T_Transition_graph_loader";
+	return "SBL::IO::T_Transition_graph_loader";
       }
 
       //! @}
@@ -351,7 +351,7 @@ namespace SBL
     {
     }
 
-  }//end namespace Models
+  }//end namespace IO
 
 }//end namespace SBL
 

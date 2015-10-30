@@ -64,7 +64,7 @@ namespace SBL
 
        \details  Module for comparing two conformation ensembles w.r.t an input distance between conformations.
 
-       \tparam ModuleTraits Trais class defining the type Bipartite_graph representing the correspondence between two conformational ensembles.
+       \tparam ModuleTraits Traits class defining the type Bipartite_graph representing the correspondence between two conformational ensembles.
        }
 
     */

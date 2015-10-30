@@ -2,10 +2,13 @@
 #include "Transition_graph_builder_from_sampled_energy_landscape_workflow.hpp"
 
 #include <CGAL/Cartesian_d.h>
+#include <SBL/Models/Elevated_sample.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 typedef CGAL::Cartesian_d<double>                                   K;
-typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<K::Point_d> Distance;
+typedef SBL::Models::T_Sample_as_point_d<K::FT>                     Sample;
+typedef SBL::Models::T_Elevated_sample<Sample>                      EL_sample;
+typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<EL_sample>  Distance;
 template <class Graph>
 class T_Get_height
 {
@@ -17,7 +20,7 @@ public:
 
   inline FT operator()(Point p)const
   {
-    return SBL::Models::get_sample((*this->graph)[p.index()]).get_height();
+    return (*this->graph)[p.index()].get_height();
   }
 };
 

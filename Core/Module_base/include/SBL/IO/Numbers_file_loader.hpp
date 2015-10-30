@@ -94,7 +94,7 @@ namespace SBL
     private:
 
       //! Archive file names
-      static std::vector<std::string>                    s_file_names;
+      static std::vector<std::string>             s_file_names;
 
       //! data, one per file.
       Data_vector                                 m_data;
@@ -269,10 +269,10 @@ namespace SBL
       std::ostringstream prefix_oss;
       for(unsigned index = 0; index < Self::s_file_names.size(); index++)
 	{
-	  int i = Self::s_file_names[index].find_last_of('/');
+	  unsigned i = Self::s_file_names[index].find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  int j = Self::s_file_names[index].find_last_of('.');
+	  unsigned j = Self::s_file_names[index].find_last_of('.');
 	  if(j == std::string::npos)  j = Self::s_file_names[index].size();
 	  std::string sub_file_name = Self::s_file_names[index].substr(i, j - i);
 	  prefix_oss << "_f_" << sub_file_name << "_";
@@ -342,7 +342,7 @@ namespace SBL
     T_Numbers_file_loader<FT>::
     statistics(std::ostream& out)const
     {
-      std::cout << "Number of loaded files: " << this->m_data.size() << std::endl;
+      out << "Number of loaded files: " << this->m_data.size() << std::endl;
     }
 
   }//end namespace IO

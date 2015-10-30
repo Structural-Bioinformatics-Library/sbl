@@ -309,7 +309,7 @@ namespace SBL
     {
       boost::program_options::options_description options("Transition Graph Landmarks Paths");
       options.add_options()
-	("landmarks", boost::program_options::value<std::string>(&Self::s_landmarks_file_name), "File listing vertices in a graph that are landmarks");
+	("landmarks-filename", boost::program_options::value<std::string>(&Self::s_landmarks_file_name), "File listing vertices in a graph that are landmarks");
       return options;
     }
   
@@ -352,7 +352,7 @@ namespace SBL
 	  shortest_paths(*this->m_G, landmarks[i], pred, dist, *this->m_is_landmark, this->m_edge_weights, 3*landmarks.size());
 	  
 	  if(verbose)
-	    out << "Storing the shortest paths to the " << (i+1) + "th landmark..." << std::endl;
+	    out << "Storing the shortest paths to the " << (i+1) << "th landmark..." << std::endl;
 	  for(unsigned j = i+1; j < landmarks.size(); j++)
 	    {
 	      this->m_paths.push_back(std::vector<Edge>());
@@ -451,10 +451,16 @@ namespace SBL
     {
       if(verbose)
 	out << "Loading the landmark's indices..." << std::endl;
-      std::ifstream in(Self::s_landmarks_file_name.c_str());
-      assert(in.is_open());
       std::vector<Vertex> landmarks;
-      std::copy(std::istream_iterator<Vertex>(in), std::istream_iterator<Vertex>(), std::back_inserter(landmarks));
+      std::ifstream in(Self::s_landmarks_file_name.c_str());
+      while(!in.eof())
+	{
+	  Vertex v;
+	  in >> v;
+	  if(in.eof())
+	    continue;
+	  landmarks.push_back(v);
+	}
       this->m_is_landmark = new Is_landmark(landmarks.begin(), landmarks.end());
       in.close();
      

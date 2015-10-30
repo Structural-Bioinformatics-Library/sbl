@@ -55,6 +55,11 @@
 #endif
 #endif
 
+#ifndef _CGAL_CARTESIAN_D_H_
+#define _CGAL_CARTESIAN_D_H_
+#include <CGAL/Cartesian_d.h>
+#endif
+
 namespace SBL
 {
 
