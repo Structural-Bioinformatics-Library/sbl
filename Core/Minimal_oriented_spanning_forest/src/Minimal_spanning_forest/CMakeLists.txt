@@ -1,4 +1,4 @@
-project(Minimal_spanning_forest)
+project(Minimal_oriented_spanning_forest)
 
 cmake_minimum_required(VERSION 2.6)
 
@@ -8,6 +8,6 @@ find_package(SBL)
 if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
-  create_sbl_application(sbl-minimal-spanning-forest) 
+  create_sbl_application(sbl-minimal-oriented-spanning-forest) 
 
 endif()

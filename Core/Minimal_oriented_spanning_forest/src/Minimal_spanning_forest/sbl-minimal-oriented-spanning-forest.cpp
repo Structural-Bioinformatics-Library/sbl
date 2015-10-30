@@ -1,9 +1,9 @@
-//! \sbl_add_program_to_Core{sbl-minimal-spanning-forest.exe, From two dD point clouds, constructs a bipartite graph where the edges are weighted by the distances between the points, and computes the MSF, Minimal_spanning_forest}
+//! \sbl_add_program_to_Core{sbl-minimal-spanning-forest.exe, From two dD point clouds, constructs a bipartite graph where the edges are weighted by the distances between the points, and computes the MSF, Minimal_oriented_spanning_forest}
 
 
 #include <CGAL/Cartesian_d.h>
 #include <SBL/Models/Points_d_file_loader.hpp>
-#include <SBL/CADS/Minimal_spanning_forest_Boruvka.hpp>
+#include <SBL/CADS/Minimal_oriented_spanning_forest_Boruvka.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <algorithm>
@@ -27,7 +27,7 @@ typedef boost::graph_traits<Graph>::vertex_descriptor                       Vert
 
 typedef boost::graph_traits<Graph>::edge_descriptor                         Edge;
 
-typedef SBL::CADS::T_Minimal_spanning_forest_Boruvka<Graph>                 MSF_builder;
+typedef SBL::CADS::T_Minimal_oriented_spanning_forest_Boruvka<Graph>                 MSF_builder;
 
 int num_source_vertices;
 int num_demand_vertices;

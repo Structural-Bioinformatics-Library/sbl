@@ -53,8 +53,8 @@
 #include <SBL/Modules/Spatial_search_module.hpp>
 #endif
 
-#ifndef _SBL_MODULES_MINIMAL_SPANNING_FOREST_MODULE_HPP_
-#include <SBL/Modules/Minimal_spanning_forest_module.hpp>
+#ifndef _SBL_MODULES_MINIMAL_ORIENTED_SPANNING_FOREST_MODULE_HPP_
+#include <SBL/Modules/Minimal_oriented_spanning_forest_module.hpp>
 #endif
 
 #ifndef _POINT_CLOUD_HAUSDORFF_DISTANCE_D_MODULE_HPP_
@@ -105,8 +105,8 @@ public:
   typedef SBL::Modules::T_Module_conjunction<Spatial_search_module,
 					     Spatial_search_module>                      Spatial_searches_module;
 
-  //! \copydoc SBL::Modules::T_Minimal_spanning_forest_module
-  typedef SBL::Modules::T_Minimal_spanning_forest_module
+  //! \copydoc SBL::Modules::T_Minimal_oriented_spanning_forest_module
+  typedef SBL::Modules::T_Minimal_oriented_spanning_forest_module
   <Traits, typename Spatial_search_module::Spatial_search_engine>                        MSF_module;
 
   //! \copydoc SBL::Modules::T_Point_cloud_hausdorff_distance_d_module
