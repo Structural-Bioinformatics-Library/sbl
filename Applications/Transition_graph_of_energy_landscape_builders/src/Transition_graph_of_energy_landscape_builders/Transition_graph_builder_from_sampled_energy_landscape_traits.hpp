@@ -1,40 +1,102 @@
-#include <SBL/Models/Elevated_sample.hpp>
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                
+//
 
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
-#include <SBL/CADS/ANN_meta.hpp>
+#ifndef _TRANSITION_GRAPH_BUILDER_FROM_SAMPLED_ENERGY_LANDSCAPE_TRAITS_HPP_
+#define _TRANSITION_GRAPH_BUILDER_FROM_SAMPLED_ENERGY_LANDSCAPE_TRAITS_HPP_
 
+/**
+\file Transition_graph_builder_from_sampled_energy_landscape_traits.hpp
+
+   \brief  Traits class for instantiating the workflow T_Transition_graph_builder_from_sampled_energy_landscape_workflow.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
+
+//Transition Graph
+
+#ifndef _SBL_CSB_TRANSITION_GRAPH_TRAITS_COMPRESSED_HPP_
 #include <SBL/CSB/Transition_graph_traits_compressed.hpp>
+#endif
 
-#include <SBL/Models/Sample_manipulators.hpp>
+//Module Requirements
+
+#ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
+#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
+#endif
+
+#ifndef _SBL_CADS_ANN_META_HPP_
+#include <SBL/CADS/ANN_meta.hpp>
+#endif
+
+#ifndef _CGAL_CARTESIAN_H_
+#define _CGAL_CARTESIAN_H_
 #include <CGAL/Cartesian.h>
+#endif
 
+//IO
+
+#ifndef _SBL_IO_INDEX_WRAPPER_HPP_
 #include <SBL/IO/Index_wrapper.hpp>
+#endif
 
+//List of classes
+template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
+class T_Transition_graph_builder_from_sampled_energy_landscape_traits;
+
+
+/**
+   \sbl_add_package_main_class{Transition_graph_of_energy_landscape_builders, T_Transition_graph_builder_from_sampled_energy_landscape_traits,
+   Traits class for instantiating the workflow T_Transition_graph_builder_from_sampled_energy_landscape_workflow.,
+
+   \details \sbl_applications_traits_doc_header{T_Transition_graph_builder_from_sampled_energy_landscape_workflow}
+
+   \li what is the representation of a conformation (e.g number type of coordinates)
+
+   \li what is the distance between two conformations
+
+   \li what is the density of a conformation in the sample in a given nearest neighbor graph
+
+   \tparam Kernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library
+
+   \tparam DistanceFunction Functor returning the distance between two conformations. It has to define the  types Point (alias for a Conformation) and FT (alias for the returned number type)
+
+   \tparam TDensityFunction Functor returning the density of a conformation represented by a vertex in a nearest neighbor graph. The template parameter isthe type of the nearest neighbor graph.
+ }
+*/
 template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
 class T_Transition_graph_builder_from_sampled_energy_landscape_traits
 { 
 public:
 
-  typedef SBL::Models::T_Sample_as_point_d<typename Kernel::FT>   Sample;
-
-  typedef SBL::Models::T_Elevated_sample<Sample>                  EL_sample;
-
-  typedef Sample                                                  Sample_rep;
-
-  typedef EL_sample                                               EL_sample_rep;
-
-  class Distance : public DistanceFunction
-  {
-  public:
-    typedef EL_sample_rep Point;
-    typename Kernel::FT operator()(const Point& p, const Point& q)
-    {
-      return DistanceFunction::operator()(SBL::Models::get_sample(p), SBL::Models::get_sample(q));
-    }
-
-  };//end class Distance
+  typedef DistanceFunction                                                    Distance;
   
   typedef Distance                                                            Nearest_neighbors_distance;
+
+  typedef typename Distance::Point                                            EL_sample_rep;
   
   typedef boost::property<boost::edge_weight_t, typename Kernel::FT>          Edge_property;
   
@@ -81,14 +143,10 @@ public:
 
 };//end class T_Transition_graph_builder_from_sampled_energy_landscape_traits
 
-// std::ostream& operator<<(std::ostream& out, const EL_sample_rep& p)
-// {
-//   out << p.first << " " << p.second;
-//   return out;
-// }
-
 void operator>>(std::istream& in, std::pair<unsigned, unsigned>& p)
 {
   in >> p.first;
   in >> p.second;
 }
+
+#endif

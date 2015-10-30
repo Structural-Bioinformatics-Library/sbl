@@ -1,4 +1,3 @@
-// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
 // All rights reserved.
 //
 // This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
@@ -18,20 +17,21 @@
 // You should have received a copy of the license along with SBL (see LICENSE.txt). 
 // If not, see <http://sbl.inria.fr/license>
 //
-// Author(s)     : Frédéric Cazals
-//                 Tom Dreyfus
-// Contact       : sbl-contact@inria.fr
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
 //                
-//                
-#ifndef _SBL_MODULES_ENRICHED_NEAREST_NEIGHBORS_GRAPH_BUILDER_MODULE_HPP_
-#define _SBL_MODULES_ENRICHED_NEAREST_NEIGHBORS_GRAPH_BUILDER_MODULE_HPP_
+//
+          
+#ifndef _ENRICHED_NEAREST_NEIGHBORS_GRAPH_BUILDER_MODULE_HPP_
+#define _ENRICHED_NEAREST_NEIGHBORS_GRAPH_BUILDER_MODULE_HPP_
 
 /**
    \file Enriched_nearest_neighbors_graph_builder_module.hpp
 
-   \brief Generic manager for reading arguments of the program and running the calculations.
+   \brief Module inheriting from the NNG module and adding points linked to specified vertices of the constructed NNG.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
  */
 
 #ifndef _SBL_MODULES_NEAREST_NEIGHBORS_GRAPH_BUILDER_MODULE_HPP_
@@ -50,15 +50,14 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Transition_graph_builder_from_sampled_energy_landscape, T_Enriched_nearest_neighbors_graph_builder_module
-       ,    
-       Generic manager for reading arguments of the program and run the calculations,
+       \sbl_add_package_internal_class{Transition_graph_builder_from_sampled_energy_landscape,
+       \class T_Enriched_nearest_neighbors_graph_builder_module
+      
+       \brief Module inheriting from the NNG module and adding points linked to specified vertices of the constructed NNG.
+      
+       \details Module inheriting from the NNG module and adding points linked to specified vertices of the constructed NNG.
 
-       \tparam ModuleTraits Model of a traits class
-       defining the types used in the manager (see
-       T_Conformational_clustering_traits).
-
-       \tparam ModuleInput should define points_begin and points_end
+       \tparam ModuleTraits Traits class defining the types required by the NNG module\, see SBL::Modules::T_Nearest_neighbors_graph_builder_module .
        }
     */
     template <class ModuleTraits>
@@ -184,30 +183,29 @@ namespace SBL
     run(unsigned verbose, std::ostream& out)
     {
       Base::run(verbose, out);
-      
+
       //here, add the additional points
-      if(this->get_edges() != NULL && this->get_additional_points())
+      if(this->get_edges() != NULL && this->get_additional_points() != NULL)
 	{
 	  std::map<unsigned , unsigned> sample_to_quench(this->m_edges->begin(), this->m_edges->end());
+	  
 	  unsigned nb_samples = boost::num_vertices(this->get_nearest_neighbors_graph());
+
+	  for(unsigned i = 0; i < this->get_additional_points()->size(); i++)
+	    boost::add_vertex((*this->get_additional_points())[i], this->get_nearest_neighbors_graph());
+	    
       
 	  Vertices_iterator end = boost::vertices(this->get_nearest_neighbors_graph()).second;
-	  for(Vertices_iterator it = boost::vertices(this->get_nearest_neighbors_graph()).first; it != end; it++)
-	    {
-	      Vertex v;
-	      if(boost::num_vertices(this->get_nearest_neighbors_graph()) > sample_to_quench[*it] + nb_samples)
-		{
-		  v = sample_to_quench[*it] + nb_samples;
-		}
-	      else
-		{
-		  v = boost::add_vertex((*this->get_additional_points())[sample_to_quench[*it]], this->get_nearest_neighbors_graph());
-		}
-	      boost::add_edge(*it, v,
-			      Nearest_neighbors_distance()(this->get_nearest_neighbors_graph()[*it], 
-							   this->get_nearest_neighbors_graph()[v]),
-			      this->get_nearest_neighbors_graph());
-	    }
+	  unsigned i = 0;
+	  for(Vertices_iterator it = boost::vertices(this->get_nearest_neighbors_graph()).first; it != end && i < nb_samples; it++, i++)
+	    if(sample_to_quench[*it] != *it)
+	      {
+		Vertex v = sample_to_quench[*it] + nb_samples;
+		boost::add_edge(*it, v,
+				Nearest_neighbors_distance()(this->get_nearest_neighbors_graph()[*it], 
+							     this->get_nearest_neighbors_graph()[v]),
+				this->get_nearest_neighbors_graph());
+	      }
 	}
     }
     

@@ -63,7 +63,6 @@
 template <class Traits> 
 class T_Energy_landscape_analysis_workflow;
 
-// The manager
 /**
    \sbl_add_package_main_class{Energy_landscape_analysis, T_Energy_landscape_analysis_workflow, 
     Generic workflow of \sbl_ref_package{Energy_landscape_analysis} for reading the command line options of the applications and running the calculations.,  
@@ -89,7 +88,7 @@ class T_Energy_landscape_analysis_workflow
 public:
 
   //! \copydoc SBL::Models::T_Transition_graph_loader
-  typedef SBL::Models::T_Transition_graph_loader
+  typedef SBL::IO::T_Transition_graph_loader
   <boost::archive::xml_iarchive, typename Traits::Transition_graph_traits>                 Transition_graph_loader;
 
   //! \copydoc SBL::Modules::T_Energy_landscape_transition_graph_topology_module
@@ -145,10 +144,10 @@ public:
 
 private :
 
-  //! Initializes the modules of the workflow with the loaded data
+  //! Initializes the workflow by adding loaders, modules, and flows.
   inline void build(void);
 
-  //! Initializes the workflow by adding loaders, modules, and flows.
+  //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
 
   //! @}

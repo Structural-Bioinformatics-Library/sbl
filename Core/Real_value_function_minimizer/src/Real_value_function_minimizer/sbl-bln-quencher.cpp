@@ -202,10 +202,10 @@ int main(int argv, char** argc){
 	      }
 	  if(!found)
 	    {
+	      out_s2q << i << " " << sample_to_index.size() << std::endl;
 	      sample_to_index.insert(std::make_pair(energies[i], sample_to_index.size()));
 	      out_conformations << *quenched[i].second << std::endl;
 	      out_energies << energies[i] << std::endl;
-	      out_s2q << i << " " << i << std::endl;
 	    }	  
 	}
 

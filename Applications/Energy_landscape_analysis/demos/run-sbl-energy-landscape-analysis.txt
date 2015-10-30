@@ -1,0 +1,1 @@
+sbl-energy-landscape-analysis.exe --transition-graph data/bln69_sampling_transition_graph.xml --topology --Morse --landmarks --landmarks-filename data/bln69_sampling_10_lowest_landmarks.txt -v -o -l -d results

@@ -64,6 +64,11 @@
 #include <algorithm>
 #endif
 
+#ifndef _CGAL_UNCERTAIN_H_
+#define _CGAL_UNCERTAIN_H_
+#include <CGAL/Uncertain.h>
+#endif
+
 #ifndef _CGAL_UTILITY_H_
 #define _CGAL_UTILITY_H_
 #include <CGAL/utility.h>
@@ -746,6 +751,8 @@ namespace SBL
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
     insert(const Point& p)
     {
+      if(this->m_database == NULL)
+	this->m_database = new std::vector<Point>();
       unsigned i = this->m_database->size();
       this->m_database->push_back(p);
       this->insert(i);
@@ -788,6 +795,8 @@ namespace SBL
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
     insert(InputIterator begin, InputIterator end)
     {
+      if(this->m_database == NULL)
+	this->m_database = new std::vector<Point>();
       std::copy(begin, end, std::back_inserter(*this->m_database));
       std::vector<unsigned> indices;
       for(unsigned i = 0; i < this->m_database->size(); i++)
@@ -993,7 +1002,7 @@ namespace SBL
 	      pq.pop();
 	      continue;
 	    }
-	  *out = (*this->m_database)[*pq.top().first];
+	  *out = (*this->m_database)[pq.top().first];
 	  out++;
 	  pq.pop();
 	  i++;
