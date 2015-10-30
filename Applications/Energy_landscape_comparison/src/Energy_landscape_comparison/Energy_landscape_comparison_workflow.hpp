@@ -74,8 +74,8 @@ class T_Energy_landscape_comparison_workflow
 
 public:
 
-  //! \copydoc SBL::Models::T_Transition_graph_loader
-  typedef SBL::Models::T_Transition_graph_loader
+  //! \copydoc SBL::IO::T_Transition_graph_loader
+  typedef SBL::IO::T_Transition_graph_loader
   <boost::archive::xml_iarchive, typename Traits::Transition_graph_traits>   Transition_graph_loader;
 
   //! \copydoc SBL::Modules::T_Earth_mover_distance_module
