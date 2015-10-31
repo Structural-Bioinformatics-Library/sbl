@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-conf-ensemble-analysis.exe, Make analysis over a conformation ensemble embedded in a metric space\, and elevated by adensity function , Conformational_ensemble_analysis}
+//! \sbl_add_program_to_Applications{sbl-conf-ensemble-analysis-euclid.exe, Make analysis over a conformation ensemble embedded in a metric space\, and elevated by a density function , Conformational_ensemble_analysis}
 
 #include<CGAL/Cartesian_d.h>
 #include<SBL/CSB/Least_RMSD_cartesian.hpp>
@@ -11,7 +11,13 @@
 
 typedef CGAL::Cartesian_d<double>                                   K;
 typedef SBL::Models::T_Sample_as_point_d<double>                    Sample;
-typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Sample>     Distance;
+class Distance
+{
+public:
+  typedef Sample Point;
+  typedef K::FT  FT;
+  inline FT operator()(const Point& p, const Point& q)const {return CGAL::sqrt((p - q).squared_length());}
+};
 // template <class Graph>
 // struct T_Density_function : public T_Morse_function_for_elevated_NNG<Graph, K::FT, true> {};
 // template <class Graph>
@@ -28,7 +34,7 @@ typedef T_Conformational_ensemble_analysis_workflow<Traits>                     
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-conf-ensemble-analysis", "");
+  Workflow workflow("sbl-conf-ensemble-analysis-euclid", "This program uses an Euclidean distance.");
   workflow.start(argc, argv);
   workflow.dump_xml_summary();
   return 0;
