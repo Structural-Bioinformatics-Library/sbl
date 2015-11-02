@@ -31,7 +31,7 @@ typedef T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd", " This application is designed for lRMSD distance.");
+  Workflow workflow("sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd", " This program is designed for lRMSD distance.");
   workflow.start(argc, argv);
   workflow.save_transition_graph();
   return 0;
