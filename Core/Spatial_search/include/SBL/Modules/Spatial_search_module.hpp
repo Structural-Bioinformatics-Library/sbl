@@ -68,16 +68,12 @@ namespace SBL
 
     /**
        \sbl_add_module{Spatial_search, T_Spatial_search_module,
-
        Module building a data base for spatial-search from an input set of points.,
 
        \details It is designed such that a user has the choice between
        an exact and an approximated spatial search engine.      
 
-       \tparam ModuleTraits Traits class defining the types
-       T_Spatial_search_module::Points_Container\,
-       T_Spatial_search_module::Distance\,
-       T_Spatial_search_module::Approximated_spatial_search_engine.
+       \tparam ModuleTraits Traits class defining the types T_Spatial_search_module::Points_Container\, T_Spatial_search_module::Distance\, T_Spatial_search_module::Approximated_spatial_search_engine.
        }
     */
     template <class ModuleTraits>

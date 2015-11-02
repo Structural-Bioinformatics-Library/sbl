@@ -129,7 +129,7 @@ namespace SBL
        \sbl_add_package_main_class{Earth_mover_distance, T_Earth_mover_distance_module,
        AApplication's module instantiating the eartyh mover distance algorithm.,
 
-       \tparam ModuleTraits Traits class for the module (see \refUserManual{Earth_mover_distance} user's manual).
+       \tparam ModuleTraits Traits class for the module (see \sbl_ref_user_manual{Earth_mover_distance} user's manual).
 
        \tparam ModuleInput ...
        }
@@ -240,7 +240,8 @@ namespace SBL
       //! Constructs the module.
       inline T_Earth_mover_distance_module(const Self& other);
 
-      //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex.
+      //! \cond INTERNAL_PUBLIC_METHODS
+      //! \brief Destructs the alpha-complex.
       inline ~T_Earth_mover_distance_module(void);
       //! \endcond
 
@@ -365,6 +366,7 @@ namespace SBL
     typename T_Earth_mover_distance_module<ModuleTraits>::EMD_distance_base::FT
     T_Earth_mover_distance_module<ModuleTraits>::s_flow_threshold_dot = 0;
 
+    //! \cond INTERNAL_PUBLIC_METHODS
     template <class ModuleTraits>
     T_Earth_mover_distance_module<ModuleTraits>::
     T_Earth_mover_distance_module(void)
@@ -389,7 +391,6 @@ namespace SBL
     {
     }
   
-    //! \cond INTERNAL_PUBLIC_METHODS
     template <class ModuleTraits>
     T_Earth_mover_distance_module<ModuleTraits>::
     ~T_Earth_mover_distance_module(void)
@@ -740,7 +741,6 @@ namespace SBL
 
       out.close();
     }
-    //! \endcond
 
   }//end namespace Modules
 

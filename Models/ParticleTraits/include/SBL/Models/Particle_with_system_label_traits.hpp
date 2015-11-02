@@ -90,7 +90,7 @@ namespace SBL
   {
     
     /**
-       \sbl_add_package_internal_class{ParticleTraits,T_Particle_with_system_label,
+       \sbl_add_package_main_class{ParticleTraits,T_Particle_with_system_label,
        Model of Particle with a system's label.,
 
        \details ...
@@ -120,13 +120,13 @@ namespace SBL
 
       typedef ParticleBase                                Base;
 
-      //! Alias for the template parameter.
+      //! Model of \sbl_ref_package{MolecularSystemLabelsTraits} for partners' labels
       typedef  PartnerLabelsTraits                        Partner_labels_traits;
 
-      //! Alias for the template parameter.
+      //! Model of \sbl_ref_package{MolecularSystemLabelsTraits} for mediators' labels
       typedef  MediatorLabelsTraits                       Mediator_labels_traits;
 
-      //! Alias for the template parameter.
+      //! Model of \sbl_ref_package{MolecularSystemLabelsTraits} for extra labels
       typedef  ExtraLabelsTraits                          Extra_labels_traits;
       
       //! Representation of a partner's label.

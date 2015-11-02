@@ -23,6 +23,9 @@ Here, you should provide the User Manual of your package.
 \subsection sec-ela-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\subsection sec-ela-using-input  Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 The main input is a transition graph of a sampled energy landscape,
 prduced by the programs of the application
 \sbl_ref_package{Transition_graph_of_energy_landscape_builders} as XML
@@ -58,7 +61,7 @@ A calculation is launched as follows:
 <tr><td>File Name </td> <td> Description </td> </tr>
 
 <tr><td><a HREF="../demos/data/himmelbleau_transition_graph_noisy.xml"> XML transition graph </a></td> <td> Transition graph of energy landscape of Himmelbleau function </td></tr>
-<tr><td><a HREF="../demos/data/himmelbleau_landmarks.txt"> Landmarks text file </a></td> <td> Landmark vertices obtained after running programs of \sbl-ref_package{Energy_landscape_comparison} </td></tr>
+<tr><td><a HREF="../demos/data/himmelbleau_landmarks.txt"> Landmarks text file </a></td> <td> Landmark vertices obtained after running programs of \sbl_ref_package{Energy_landscape_comparison} </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-ela-using-input .</b>

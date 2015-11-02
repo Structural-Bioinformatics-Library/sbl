@@ -28,7 +28,7 @@
 
 
 /**
-\file Transition_graph_builder_from_sampled_energy_landscape_workflow_workflow.hpp
+\file Transition_graph_builder_from_sampled_energy_landscape_workflow.hpp
 
    \brief  Generic workflow of \sbl_ref_package{Transition_graph_of_energy_landscape_builders} for reading the command line options of the applications and running the calculations.
 
@@ -75,11 +75,11 @@ class T_Transition_graph_builder_from_sampled_energy_landscape_workflow;
 
     \details This workflow instantiates three loaders and three modules:
 
-    \li T_Transition_graph_builder_from_sampled_energy_landscape_workflow_workflow::Conformations_loader : loads conformations from PDB, txt or xtc files.
+    \li T_Transition_graph_builder_from_sampled_energy_landscape_workflow_workflow::Conformations_loader : loads conformations from PDB\, txt or xtc files.
 
     \li T_Transition_graph_builder_from_sampled_energy_landscape_workflow_workflow::Energy_loader : loads the energies of the loaded conformations.
 
-    \li T_Transition_graph_builder_from_sampled_energy_landscape_workflow_workflow::Pair_indices_loader : loads pairs of indices corresponding to (saddles, minima) edges.
+    \li T_Transition_graph_builder_from_sampled_energy_landscape_workflow_workflow::Pair_indices_loader : loads pairs of indices corresponding to (saddles\, minima) edges.
 
     \li T_Transition_graph_builder_from_sampled_energy_landscape_workflow_workflow::NNG_module (optional): computes the nearest neighbor graph of the input conformations and add supplemental points to this NNG.
 
@@ -87,7 +87,7 @@ class T_Transition_graph_builder_from_sampled_energy_landscape_workflow;
 
     \li T_Transition_graph_builder_from_sampled_energy_landscape_workflow_workflow::TGB_module : builds the transition graph from a given database.
 
-    \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{T_Transition_graph_builder_from_sampled_energy_landscape_workflow} (see T_Transition_graph_builder_from_sampled_energy_landscape_workflow_traits).  
+    \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Transition_graph_of_energy_landscape_builders} (see T_Transition_graph_builder_from_sampled_energy_landscape_traits).  
 
    }
 */

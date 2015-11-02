@@ -223,7 +223,7 @@ namespace SBL
 
     public:
 
-      ///! \copydoc SBL::Module_base::add_options
+      ///! \copydoc SBL::Modules::Module_base::add_options
       inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
