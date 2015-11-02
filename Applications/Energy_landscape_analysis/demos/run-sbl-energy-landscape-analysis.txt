@@ -1,1 +1,1 @@
-sbl-energy-landscape-analysis.exe --transition-graph data/bln69_sampling_transition_graph.xml --topology --Morse --landmarks --landmarks-filename data/bln69_sampling_10_lowest_landmarks.txt -v -o -l -d results
+sbl-energy-landscape-analysis-euclid.exe --transition-graph data/himmelbleau_noisy_weighted_transition_graph.xml --topology --Morse --landmarks --landmarks-filename data/himmelbleau_landmarks.txt -v -o -l -d results

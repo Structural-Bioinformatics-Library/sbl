@@ -44,6 +44,12 @@
 #include <SBL/GT/Betti_numbers_1.hpp>
 #endif
 
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+
+
 #ifndef _BOOST_GRAPH_CONNECTED_COMPONENTS_HPP_
 #define _BOOST_GRAPH_CONNECTED_COMPONENTS_HPP_
 #include <boost/graph/connected_components.hpp>
@@ -340,7 +346,7 @@ namespace SBL
 	  }
 
       if(verbose)
-	out << "Computing number of bananas..." << std::endl;
+	out << "Computing number of loops..." << std::endl;
 
       for(typename Transition_graph_traits::Transition_states_iterator it = Transition_graph_traits::transition_states(*this->m_G).first;
 	  it != Transition_graph_traits::transition_states(*this->m_G).second; it++)
@@ -417,9 +423,9 @@ namespace SBL
 	    it = this->m_nb_bananas_per_minimum.begin(); it != this->m_nb_bananas_per_minimum.end(); it++)
 	nb_bananas += (*it).second;
 
-      out << "Number of bananas: " << nb_bananas << std::endl;
-      out << "Number of minima with bananas: " << this->m_nb_bananas_per_minimum.size() << std::endl;
-      out << "Number of bananas in largest connected component: " << this->m_nb_bananas_in_largest_cc << std::endl;
+      out << "Number of loops over one minimum: " << nb_bananas << std::endl;
+      out << "Number of minima with loops: " << this->m_nb_bananas_per_minimum.size() << std::endl;
+      out << "Number of loops over one minimum in largest connected component: " << this->m_nb_bananas_in_largest_cc << std::endl;
 
       out << "Distances between samples (min / median / max): " << this->m_min_dist << " "  << this->m_med_dist << " "  << this->m_max_dist << std::endl;
     }

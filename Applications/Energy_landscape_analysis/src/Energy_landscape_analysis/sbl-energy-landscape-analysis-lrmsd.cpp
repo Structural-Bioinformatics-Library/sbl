@@ -8,9 +8,7 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <SBL/Models/Elevated_sample.hpp>
 
-typedef CGAL::Cartesian_d<double> K;
-
-
+typedef CGAL::Cartesian_d<double>                                                K;
 typedef SBL::Models::T_Elevated_sample<SBL::Models::T_Sample_as_point_d<K::FT> > EL_sample;
 typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<EL_sample>               Distance;
 

@@ -1,0 +1,1 @@
+sbl-energy-landscape-comparison-euclid.exe --transition-graph data/himmelbleau_transition_graph_noisy.xml --transition-graph data/himmelbleau_transition_graph_simplified.xml --with-connectivity-constraints --symmetric-mode -v -o -l -d results
