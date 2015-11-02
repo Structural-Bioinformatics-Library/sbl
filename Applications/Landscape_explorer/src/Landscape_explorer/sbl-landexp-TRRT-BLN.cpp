@@ -4,7 +4,6 @@
 #include <BLN/BLN_energy_evaluator.hpp>
 #include <BLN/BLN_gradient_evaluator.hpp>
 #include <BLN/BLN_toolbox.hpp>
-#include <SBL/Models/BLN_conformation.hpp>
 
 //Geometry
 #include <CGAL/Cartesian_d.h>
@@ -26,7 +25,7 @@
 
 typedef double                                                    FT;
 typedef CGAL::Cartesian_d<FT>                                     K;
-typedef T_BLN_conformation<K>                                     Sample_type;
+typedef SBL::Models::T_Sample_as_point_d<FT>                      Sample_type;
 typedef SBL::Models::T_Elevated_sample_with_implicit_height
 <T_BLN_energy_evaluator<FT>, Sample_type>                         EL_sample_type;
 
@@ -74,10 +73,14 @@ typedef T_Sample_selector_for_TRRT<EL_sample_type,
 
 typedef T_Sample_extender_for_TRRT<EL_sample_type>                        Sample_extender;
 
-//Data structure for algorithm TRRT with quench
-typedef T_Exploration_algorithm_TRRT_with_quench
-<EL_sample_type, Sample_selector, Sample_extender,
- Exploration_parameters_base::Is_lower_sample, Quencher>           Exploration_algorithm;
+//Data structure for algorithm TRRT
+typedef T_Exploration_algorithm_TRRT
+<EL_sample_type, Sample_selector, Sample_extender>           Exploration_algorithm;
+
+// //Data structure for algorithm TRRT with quench
+// typedef T_Exploration_algorithm_TRRT_with_quench
+// <EL_sample_type, Sample_selector, Sample_extender,
+//  Exploration_parameters_base::Is_lower_sample, Quencher>           Exploration_algorithm;
 
 //Advanced parameters used for exploring (requirement of a map from
 //sample types to sample reps for finding the nearest neighbor in the
