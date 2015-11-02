@@ -307,7 +307,7 @@ namespace SBL
     private:
 
       template <class TransportationPlan>
-      inline void print_transportation_plan_graph(const std::string& prefix, TransportationPlan& tplan);
+      inline void print_transportation_plan_graph(const std::string& prefix, TransportationPlan& tplan, bool is_symmetric);
 
       //! @}
 
@@ -632,7 +632,7 @@ namespace SBL
 	  *poa << boost::serialization::make_nvp("connectivity_checker", checker);
 	  delete poa;
 	  out.close();
-	  this->print_transportation_plan_graph(prefix, tplan);
+	  this->print_transportation_plan_graph(prefix, tplan, false);
 	}
       else if(this->m_emd_engine.emd_cc != NULL)
 	{
@@ -642,7 +642,7 @@ namespace SBL
 	  delete poa;
 	  out.close();
 	  Transportation_plan_with_cc& tplan = this->m_emd_engine.emd_cc->get_transportation_plan();
-	  this->print_transportation_plan_graph(prefix, tplan);
+	  this->print_transportation_plan_graph(prefix, tplan, false);
 	}
 	
 
@@ -656,7 +656,7 @@ namespace SBL
 	  *poa_sym << boost::serialization::make_nvp("connectivity_checker", checker);
 	  delete poa_sym;
 	  out_sym.close();
-	  this->print_transportation_plan_graph(prefix, tplan);
+	  this->print_transportation_plan_graph(prefix, tplan, true);
 	}
       else if(this->m_emd_engine.emd_cc_sym != NULL)
 	{
@@ -666,7 +666,7 @@ namespace SBL
 	  delete poa_sym;
 	  out_sym.close();
 	  Transportation_plan_with_cc& tplan = this->m_emd_engine.emd_cc_sym->get_transportation_plan();
-	  this->print_transportation_plan_graph(prefix, tplan);
+	  this->print_transportation_plan_graph(prefix, tplan, true);
 	}
 	
 
@@ -676,10 +676,14 @@ namespace SBL
     template <class TransportationPlan>
     void
     T_Earth_mover_distance_module<ModuleTraits>::
-    print_transportation_plan_graph(const std::string& prefix, TransportationPlan& tplan)
+    print_transportation_plan_graph(const std::string& prefix, TransportationPlan& tplan, bool is_symmetric)
     {
 
-      std::string dot_file_name = prefix + "_transportation_plan.dot";
+      std::string dot_file_name;
+      if(is_symmetric)
+	dot_file_name = prefix + "_transportation_plan_symmetric.dot";
+      else
+	dot_file_name = prefix + "_transportation_plan.dot";
       std::ofstream out(dot_file_name.c_str());
 
       out << "graph TransportationPlan {" << std::endl;
@@ -719,12 +723,18 @@ namespace SBL
       for(typename TransportationPlan::Edge_vv_to_flow::const_iterator 
 	    it = tplan.get_edge_to_flow_map().begin(); it != tplan.get_edge_to_flow_map().end(); it++)
 	if(Self::s_flow_threshold_dot <= it->second)
-	{
-	  out << "S" << to_indices_source[it->first.first] << " -- "
-	      << "T" << to_indices_target[it->first.second] 
-	      << "[constraint=false, style=dashed, label=\"("
-	      << it->second << ", " <<  tplan.get_edge_to_cost_map()[it->first] << ")\"];" << std::endl;
-	}
+	  {
+	    if(is_symmetric)
+	      out << "S" << to_indices_source[it->first.second] << " -- "
+		  << "T" << to_indices_target[it->first.first] 
+		  << "[constraint=false, style=dashed, label=\"("
+		  << it->second << ", " <<  tplan.get_edge_to_cost_map()[it->first] << ")\"];" << std::endl;
+	    else
+	      out << "S" << to_indices_source[it->first.first] << " -- "
+		  << "T" << to_indices_target[it->first.second] 
+		  << "[constraint=false, style=dashed, label=\"("
+		  << it->second << ", " <<  tplan.get_edge_to_cost_map()[it->first] << ")\"];" << std::endl;
+	  }
       
       out << "}" << std::endl;
 
