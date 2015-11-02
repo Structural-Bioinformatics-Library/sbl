@@ -27,7 +27,7 @@ typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Conformation>           
 
 
 
-// functor to generate number between 0 and 1
+// functor to generate number between 0 and f
 struct gen_rand { 
 private:
   double factor;
@@ -40,6 +40,7 @@ public:
     return (factor * rand() / (double)RAND_MAX);
   }
 };
+
 
 // Conformation = [x1, y1, z1, x2, y2, z2, ..., xn, yn, zn]
 double rmsdd(Conformation conf1, Conformation conf2)
@@ -98,6 +99,132 @@ double rmsdd(Conformation conf1, Conformation conf2)
   return sqrt(acc / (0.5 * n * (n-1)));
 }
 
+
+template <class Conformation, class Perturbation, class Neighbourhood, class Temperature_schedule>
+class ILD_minimizer
+{
+private:
+  unsigned m_max_steps;
+  double m_tolerance;
+  double m_temperature_start;
+
+private:
+  bool metropolis_criterion(double temp, double val1, double val2);
+
+public:  
+  ILD_minimizer(unsigned max_steps_, double tolerance_,
+		double temperature_start_):
+    m_max_steps = max_steps_,
+    m_tolerance = tolerance_,
+    m_temperature_start = temperature_start_
+  {};
+  
+  minimization(Conformation conf1, Conformation conf2);
+};
+
+
+// implementation
+
+template <class Conformation, class Perturbation, class Neighbourhood, class Temperature_schedule>
+bool
+ILD_minimizer<Conformation, Perturbation,
+	      Neighbourhood, Temperature_schedule>::metropolis_criterion(double temp, double val1, double val2);
+{
+  if (gen_rand > exp(- temp * (val1 - val2)))
+    return true;
+  return false;
+}
+
+
+// TODO: how to do the direct maximization?
+template <class Conformation, class Perturbation, class Neighbourhood, class Temperature_schedule>
+Conformation
+ILD_minimizer<Conformation, Perturbation,
+	      Neighbourhood, Temperature_schedule>::quench(Conformation conf1, Conformation conf2,
+							   Neighbourhood neighbourhood)
+{
+  LRMSD lrmsd;
+  double improvement = this->m_tolerance + 1;
+  Conformation candidate_conf2 = conf2;
+    Conformation best_candidate_conf2 = conf2;
+  double last_diff = std::numeric_limits<double>::max;
+  double cur_diff;
+  Neighbourhood neighbourhood(conf2);
+  
+  while (! neighbourhood.done())
+    {
+      double lrmsdc_value = lrmsd(conf1, candidate_conf2);
+      double rmsdd_value = rmsdd(conf1, candidate_conf2);
+      cur_diff = lrmsdc_value - rmsdd_value;
+
+      if (curr_diff - last_diff > this->m_tolerance)
+	{
+	  improvement = cur_diff - last_diff;
+	  last_diff = cur_diff;
+	  conf2 = candidate_conf2;
+	  neighbourhood = Neighbourhood(conf2);
+	}
+      candidate_conf2 = neighbourhood.next_conformation();
+    }
+}
+
+
+template <class Conformation, class Perturbation, class Neighbourhood, class Temperature_schedule>
+void
+ILD_minimizer<Conformation, Perturbation,
+	      Neighbourhood, Temperature_schedule>::minimization(Conformation conf1, Conformation conf2)
+{
+  LRMSD lrmsd;
+  Perturbation perturbation;
+  Neighbourhood neighbourhood;
+  Temperature_schedule temperature_schedule;
+  Conformation candidate_conf2 = conf2;
+  
+  double improvement = this->m_tolerance + 1;
+  double last_diff = std::numeric_limits<double>::max;
+  double cur_diff;
+  double temperature = this->m_temperature_start;
+  unsigned nb_accepted = 0, nb_tried = 0;
+  double acceptation_ratio;
+  
+  srand(time(NULL));
+  
+  while (improvement > this->m_tolerance || nb_tried > this->m_max_step)
+    {
+      // evaluate the current conformation
+      double lrmsdc_value = lrmsd(conf1, candidate_conf2);
+      double rmsdd_value = rmsdd(conf1, candidate_conf2);
+      cur_diff = lrmsdc_value - rmsdd_value;
+
+      // metropolis criterion
+      if (curr_diff > last_diff || metropolis_criterion(last_diff, curr_diff, temperature))
+	{
+	  improvement = cur_diff - last_diff;
+	  last_diff = cur_diff;
+	  conf2 = candidate_conf2;
+	  nb_accepted++;
+	}
+      
+      nb_tried++;
+      acceptation_ratio = nb_tried / nb_accepted;
+      temperature = temperature_schedule.update(temperature, acceptation_ratio);
+
+      // Try to jump out of the current local minimum by perturbing
+      // the coordinates of candidate_conf2
+      candidate_conf2 = perturbation(conf2);
+      // Get nearest local minimum, by searching the neighbourhood of
+      // candidate_conf2
+      candidate_conf2 = quench(conf1, candidate_conf2, neighbourhood);
+    }
+}
+
+// End ILS_optimizer
+
+
+
+
+
+
 Conformation get_random_conformation(unsigned dim, double max)
 {
   std::vector<double> coords;
@@ -106,7 +233,7 @@ Conformation get_random_conformation(unsigned dim, double max)
   return(Conformation(dim, coords.begin(), coords.end()));
 }
 
-// not good: point cloud should be rotated by the lRMSDx procedure
+// not good: point cloud should be rotated by the lRMSDc procedure
 void print_3D_conformation(Conformation conf, std::string fname)
 {
   assert(conf.dimension() % 3 == 0);
@@ -128,6 +255,7 @@ void print_3D_conformation(Conformation conf, std::string fname)
   ofs.close();
 }
 
+
 // Maximize (LRMSDc - RMSDd) to get bounds on f in LRMSDc <= f(RMSDd)
 void run_optimization(unsigned max_steps, unsigned conformations_size, 
 		      double space_size)
@@ -137,7 +265,7 @@ void run_optimization(unsigned max_steps, unsigned conformations_size,
   Conformation conf2 = get_random_conformation(conformations_size, space_size);
   Conformation best_conf1 = conf1, best_conf2 = conf2;
   double best_ratio;
-  unsigned no_improv = 0;
+  // unsigned no_improv = 0;
   boost::progress_display progress(max_steps);
   srand(time(NULL));
  
@@ -159,10 +287,10 @@ void run_optimization(unsigned max_steps, unsigned conformations_size,
 	  best_conf1 = conf1;
 	  best_conf2 = conf2;
 	  best_ratio = ratio;
-	  no_improv = 0;
+	  // no_improv = 0;
 	}
       else
-	no_improv ++;
+	// no_improv ++;
       conf1 = get_random_conformation(conf1.dimension(), space_size);
       conf2 = get_random_conformation(conf2.dimension(), space_size);
       ++progress;
@@ -189,7 +317,7 @@ int main (int argc, const char* argv[])
   unsigned max_steps = atoi(argv[1]);
   // size of the two point clouds (3 coordinates per point)
   unsigned conf_size = 3 * atoi(argv[2]);
-  // points will be contained in a 3-dimensional with edge length
+  // points will be contained in a 3-dimensional cube with edge length
   // equal to space_size
   double space_size = atof(argv[3]);
 
