@@ -69,7 +69,7 @@ namespace SBL
     /**
        \sbl_add_module{Minimal_oriented_spanning_forest, T_Minimal_oritend_spanning_forest_module,
 
-        Module building the minimal spanning forest of a weighted bipartite graph
+        Module building the minimal spanning forest of a weighted bipartite graph,
 
        \details It takes as input two databases of search engines and builds the MSF of the bipartite graph from these databases.      
 

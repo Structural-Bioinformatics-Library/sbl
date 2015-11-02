@@ -1,11 +1,13 @@
 /**
-\newCADSPackage{Earth_mover_distance, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Earth_mover_distance, F. Cazals and T. Dreyfus and D. Mazauric, Here you should put an abstract of your package}
 */
 
 /**
 \sbl_start_package_user_manual{Earth_mover_distance}
 
 \sbl_add_logo_legend{Earth_mover_distance}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and D. Mazauric}
 
 \tableofcontents
 

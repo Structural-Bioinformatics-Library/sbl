@@ -32,20 +32,16 @@ namespace SBL
 
     //List of classes 
     template <class Conformation, class NumberType>
-    struct T_External_distance;
+    class T_External_distance;
 
     /**
-       \sbl_add_package_main_class{Molecular_distances,
-
-       \struct T_External_distance
-
-       \brief Distance computed from an external executable (sbl-conf-distance.exe). 
-
-
+       \sbl_add_package_main_class{Molecular_distances, T_External_distance,
+       Distance computed from an external executable (sbl-conf-distance.exe),
+       Distance computed from an external executable (sbl-conf-distance.exe). 
        }
     */
     template <class Conformation, class NumberType>
-    struct T_External_distance
+    class T_External_distance
     {
 
     public:
@@ -60,7 +56,7 @@ namespace SBL
 
       inline FT operator()(const Conformation& p, const Conformation& q)const;
   
-    };//end struct T_External_distance
+    };//end class T_External_distance
 
     //Implementation
   

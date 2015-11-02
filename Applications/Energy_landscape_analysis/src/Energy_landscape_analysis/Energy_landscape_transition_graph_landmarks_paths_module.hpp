@@ -234,7 +234,9 @@ namespace SBL
       
       Landmark_path_oserialization(Self* self, unsigned i) : m_self(self), m_i(i){}
 
+      //! \cond INTERNAL_PUBLIC_METHODS
       friend boost::serialization::access;
+      //! \endcond
 
       template <class Archive>
       void save(Archive& ar, const unsigned int)const

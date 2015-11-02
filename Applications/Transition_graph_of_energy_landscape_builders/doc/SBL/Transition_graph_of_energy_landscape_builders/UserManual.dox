@@ -19,10 +19,11 @@ Here, you should provide the User Manual of your package.
 \section sec-Transition_graph_of_energy_landscape_builders-using-database  Using Transition_graph_of_energy_landscape_builders from a database
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-There are two ways to use programs of this application:
+There are three ways to use programs of this application:
 
 <ul>
 <li>1) from a database of minima and transitions</li>
+<li>2) from an homogeneous sampling of an energy landscape</li>
 <li>3) from an ensemble of samples and their quenched versions</li>
 </ul>
 
@@ -47,11 +48,11 @@ The input consists on five files:
 A calculation is launched as follows:
 
 \verbatim
-> sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd.exe --from-DB --discard-loops --samples-to-mins data/bln69_db_transitions.txt --points-file data/bln69_db_minima_conformations.txt --energies data/bln69_db_minima_energies.txt --points-file data/bln69_db_transitions_conformations.txt --energies data/bln69_db_transitions_energies.txt -d results -v -o -l 
+> sbl-tg-builder-lrmsd.exe --from-DB --discard-loops --samples-to-mins data/bln69_databasetransitions.txt --points-file data/bln69_database_minima_conformations.txt --energies data/bln69_database_minima_energies.txt --points-file data/bln69_database_transitions_conformations.txt --energies data/bln69_database_transitions_energies.txt -d results -v -o -l 
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd.exe}
+\sbl_program_options_header{sbl-tg-builder-lrmsd.exe}
 \sbl_program_option{--from-DB, run transition graph building from a database}
 \sbl_program_option{--discard-loops, remove from the transition graph all transitions incident to only one minimum}
 \sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points (first for minima, second for transitions)}
@@ -59,17 +60,23 @@ A calculation is launched as follows:
 \sbl_program_option_string{--samples-to-mins, plain text file listing transitions as pairs of indices of minima}
 \sbl_end{options}
 
+\sbl_begin{remark}
+Note that points and energies are specified using
+the same option for both transitions and minima: the minima correspond
+always to the first specified file.
+\sbl_end{remark}
+
 \anchor table-tgb-input-files
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../demos/data/bln69_db_transitions.txt"> Transitions file </a></td> <td> Transitions as pairs of minima indices </td></tr>
-<tr><td><a HREF="../demos/data/bln69_db_transitions_conformations.txt"> BLN69 conformations file </a></td> <td> Conformations of sampled transition states of BLN69 </td></tr>
-<tr><td><a HREF="../demos/data/bln69_db_transitions_energies.txt"> Energies file </a></td> <td> Energies of sampled transition states of BLN69 </td></tr>
-<tr><td><a HREF="../demos/data/bln69_db_minima_conformations.txt"> BLN69 conformations file </a></td> <td> Conformations of sampled local minima of BLN69 </td></tr>
-<tr><td><a HREF="../demos/data/bln69_db_minima_energies.txt"> Energies file </a></td> <td> Energies of sampled local minima of BLN69 </td></tr>
+<tr><td><a HREF="../demos/data/bln69_database_transitions.txt"> Transitions file </a></td> <td> Transitions as pairs of minima indices </td></tr>
+<tr><td><a HREF="../demos/data/bln69_database_transitions_conformations.txt"> BLN69 conformations file </a></td> <td> Conformations of sampled transition states of BLN69 </td></tr>
+<tr><td><a HREF="../demos/data/bln69_database_transitions_energies.txt"> Energies file </a></td> <td> Energies of sampled transition states of BLN69 </td></tr>
+<tr><td><a HREF="../demos/data/bln69_database_minima_conformations.txt"> BLN69 conformations file </a></td> <td> Conformations of sampled local minima of BLN69 </td></tr>
+<tr><td><a HREF="../demos/data/bln69_database_minima_energies.txt"> Energies file </a></td> <td> Energies of sampled local minima of BLN69 </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-database-input .</b>
@@ -83,12 +90,95 @@ A calculation is launched as follows:
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td></tr>
+<tr><td><a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_database__log.txt"> Log text file </a></td> <td> High level information on the run </td></tr>
+<tr><td><a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_database__tg.xml"> Transition graph XML archive </a></td> <td> Output transition graph serializedinto an XML archive </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref  sec-Transition_graph_of_energy_landscape_builders-using-database-input .</b>
 </center>
 
-\section sec-Transition_graph_of_energy_landscape_builders-using-el  Using Transition_graph_of_energy_landscape_builders from a sampled eneryg landscape
+\section sec-Transition_graph_of_energy_landscape_builders-using-homogen  Using Transition_graph_of_energy_landscape_builders from an homogeneous sampling
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The input consists on two files:
+
+<ul>
+<li>a text file listing all the conformations,</li>
+<li>a text file listing the energies of all the conformations.</li>
+</ul>
+
+A calculation is launched as follows:
+
+\verbatim
+> sbl-tg-builder-euclid.exe --from-sampling --points-file data/himmelbleau_sampling.txt --energies data/himmelbleau_heights.txt --persistence-threshold 10 -d results -v -o -l 
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{bl-tg-builder-euclid.exe}
+\sbl_program_option{--from-sampling, run transition graph building from a sampling}
+\sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points}
+\sbl_program_option_string{--energies, plain text file listing all energies}
+\sbl_program_option_float{--persistence-threshold, persistence threshold for removing not-persistent basins due to noisy data}
+\sbl_end{options}
+
+\anchor table-tgb-input-files-homogen
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/himmelbleau_sampling.txt"> 2D points conformations file </a></td> <td> 2D points on a grid for sampling Himmelbleau function </td></tr>
+<tr><td><a HREF="../demos/data/himmelbleau_heights.txt"> Energies file </a></td> <td> Height of points in the Himmelbleau sampling </td></tr>
+</table>
+<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-homogen-input .</b>
+</center>
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-tgb-output-files-homogen
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__weighted_transition_graph.xml"> Transition graph XML archive </a></td> <td> Transition graph of input sampling serialized into an XML archive</td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__log.txt"> Log file </a></td> <td> Log file containing high level information on the run </td></tr>
+
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__nng.xml"> NNG xml file </a></td> <td> nng serialized using Boost into an XML archive </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__stable_manifold_partition.xml"> Stable manifold partition xml file </a></td> <td> XML archive listing the samples repartition by persistent basin </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file formnat </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.txt"> Sorted basins plain text file </a></td> <td> List of all basins sorted by persistence </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.plot"> Persistence diagram plot script </a></td> <td> Gnuplot script for the persistence diagram </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.pdf"> Persistence diagram image </a></td> <td> Persistence diagram drawn by gnuplot in pdf file format </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.txt"> Persistences plain text file </a></td> <td> List of all finite persistences </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.r"> Persistence histogram plot script </a></td> <td> R script for the persistence histogram </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-homogen-input .</b>
+</center>
+
+
+\section sec-Transition_graph_of_energy_landscape_builders-using-el  Using Transition_graph_of_energy_landscape_builders from a sampled energy landscape
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-el-prereqs Pre-requisites

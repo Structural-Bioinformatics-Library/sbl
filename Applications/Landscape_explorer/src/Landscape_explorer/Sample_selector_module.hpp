@@ -55,9 +55,8 @@ namespace SBL
     
     /**
        \sbl_add_package_main_class{Landscape_explorer, T_Sample_selector_module,
-       Module generating a sample by extension to a given one
-       Requirements are...
-
+       Module generating a sample by extension to a given one,
+       Module generating a sample by extension to a given one.
        }
     */
     template <class ModuleTraits>
@@ -145,7 +144,7 @@ namespace SBL
 
     public:
 
-      ///! \copydoc SBL::Module_base::add_options
+      ///! \copydoc SBL::Modules::Module_base::add_options
       inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options

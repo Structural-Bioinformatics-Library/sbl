@@ -25,11 +25,11 @@
 //                
 //
 
-#ifndef _EARTH_MOVER_DISTANCE_GRAPH_INFO_HPP_
-#define _EARTH_MOVER_DISTANCE_GRAPH_INFO_HPP_
+#ifndef _EARTH_MOVER_DISTANCE_VERTEX_INFO_HPP_
+#define _EARTH_MOVER_DISTANCE_VERTEX_INFO_HPP_
 
 /**
-\file Earth_mover_distance_graph_info.hpp
+\file Energy_landscape_comparison/Earth_mover_distance_vertex_info.hpp
 
    \brief  Information for each vertex of the source or demand graph mass / static_mass (reference_mass) / indexGeneral information attached to transition graphs and vertices for EMD.
 

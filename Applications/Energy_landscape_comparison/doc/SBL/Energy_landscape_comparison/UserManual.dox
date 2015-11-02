@@ -89,17 +89,17 @@ classes, so that additional versions can easily be developed.
 
 In order to derive other versions, there are two important ingredients, that are the workflow class, and its traits class.
 
-\subsection sec-cec-code-workflow-traits The Traits Class
+\subsection sec-elc-code-workflow-traits The Traits Class
 
 T_Energy_landscape_comparison_traits:
 
 \copydetails T_Energy_landscape_comparison_traits
 
-\subsection sec-cec-code-workflow-class The Workflow Class
+\subsection sec-elc-code-workflow-class The Workflow Class
 
 T_Energy_landscape_comparison_interface_workflow:
 
-\anchor fig-cec-workflow 
+\anchor fig-elc-workflow 
 
 \dotfile "sbl-energy-landscape-comparison-euclid__workflow.dot"
 
