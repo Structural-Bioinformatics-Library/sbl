@@ -139,7 +139,7 @@ T_Conformational_ensemble_analysis_traits:
 
 \subsection sec-cea-code-workflow-class The Workflow Class
 
-T_Conformational_ensemble_analysis_interface_workflow:
+T_Conformational_ensemble_analysis_workflow:
 
 \anchor fig-cea-workflow 
 
