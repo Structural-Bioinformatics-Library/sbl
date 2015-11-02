@@ -186,13 +186,82 @@ A calculation is launched as follows:
 
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-el-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+The input consists on five files:
 
+<ul>
+<li>a text file listing all the conformations,</li>
+<li>a text file listing the energies of all the conformations,</li>
+<li>a text file listing the quenched conformations,</li>
+<li>a text file listing the energies of the quenched conformations,</li>
+<li>a text file listing the pairs of indices (conformations, quenched conformations).</li>
+</ul>
 
-\todo DO IT WITH HIMMELBLEAU
+A calculation is launched as follows:
+
+\verbatim
+> sbl-tg-builder-lrmsd.exe --from-sampling --points-file data/bln69_sampling_samples_conformations.txt --energies data/bln69_sampling_samples_energies.txt --samples-to-mins data/bln69_sampling_samples_to_quench.txt --points-file data/bln69_sampling_quenched_conformations.txt --energies data/bln69_sampling_quenched_energies.txt-d results -v -o -l 
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{bl-tg-builder-lrmsd.exe}
+\sbl_program_option{--from-sampling, run transition graph building from a sampling}
+\sbl_program_option_string{--points-file, plain text file listing all conformations or quenched conformations as D-dimensional points}
+\sbl_program_option_string{--energies, plain text file listing all energies of conformations or quenched conformations}
+\sbl_program_option_string{--samples-to-mins, plain text file listing pairs of indices (conformations, quenched conformations)}
+\sbl_end{options}
+
+\anchor table-tgb-input-files-el
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/bln69_sampling_samples_conformations.txt"> BLN69 conformations file </a></td> <td> A small sampling of BLN69 </td></tr>
+<tr><td><a HREF="../demos/data/bln69_sampling_samples_energies.txt"> BLN69 energies file </a></td> <td> Energies of conformations in the sampling </td></tr>
+<tr><td><a HREF="../demos/data/bln69_sampling_quenched_conformations.txt"> BLN69 conformations file </a></td> <td> Quenched conformations from the sampling </td></tr>
+<tr><td><a HREF="../demos/data/bln69_sampling_quenched_energies.txt"> BLN69 energies file </a></td> <td> Energies of the quenched conformations </td></tr>
+<tr><td><a HREF="../demos/data/bln69_sampling_samples_to_quench.txt"> Indices pairs file </a></td> <td> List of pairs (conformation, quenched conformation) </td></tr>
+<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-el-input .</b>
+</center>
 
 
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-el-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-tgb-output-files-el
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__weighted_transition_graph.xml"> Transition graph XML archive </a></td> <td> Transition graph of input sampling serialized into an XML archive</td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__log.txt"> Log file </a></td> <td> Log file containing high level information on the run </td></tr>
+
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__nng.xml"> NNG xml file </a></td> <td> nng serialized using Boost into an XML archive </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__stable_manifold_partition.xml"> Stable manifold partition xml file </a></td> <td> XML archive listing the samples repartition by persistent basin </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file formnat </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.txt"> Sorted basins plain text file </a></td> <td> List of all basins sorted by persistence </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.plot"> Persistence diagram plot script </a></td> <td> Gnuplot script for the persistence diagram </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.pdf"> Persistence diagram image </a></td> <td> Persistence diagram drawn by gnuplot in pdf file format </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.txt"> Persistences plain text file </a></td> <td> List of all finite persistences </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.r"> Persistence histogram plot script </a></td> <td> R script for the persistence histogram </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-el-input .</b>
+</center>
 
 \section sec-Transition_graph_of_energy_landscape_builders-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

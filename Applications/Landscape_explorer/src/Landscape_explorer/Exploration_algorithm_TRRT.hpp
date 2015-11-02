@@ -139,7 +139,7 @@ public:
   template <class ExplorationParameters>
   inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
-    if(this->get_selector().is_existing(parameters, s))
+    if(this->get_number_of_samples() > 0 && this->get_selector().is_existing(parameters, s))
       return;
         
     EL_sample_rep u = boost::add_vertex(s, this->m_tree);
@@ -264,14 +264,14 @@ private:
 	  }
       }
 
-      if(this->m_last_generated_sample != NULL)
-	delete this->m_last_generated_sample;
-      this->m_last_generated_sample = new EL_sample_type(this->m_generator());
-      this->m_last_generated_sample->set_height();
-      typename ExplorationAlgorithm::EL_sample_rep s = parameters.get_sample_rep(this->find_nearest_sample(this->get_last_generated_sample()));
-      explorer.set_selection(s);
-      return s;
-    }
+    if(this->m_last_generated_sample != NULL)
+      delete this->m_last_generated_sample;
+    this->m_last_generated_sample = new EL_sample_type(this->m_generator());
+    this->m_last_generated_sample->set_height();
+    typename ExplorationAlgorithm::EL_sample_rep s = parameters.get_sample_rep(this->find_nearest_sample(this->get_last_generated_sample()));
+    explorer.set_selection(s);
+    return s;
+  }
 
 
   inline EL_sample_type* get_last_generated_sample(void)
@@ -296,12 +296,19 @@ private:
   void load_init_point(ExplorationAlgorithm& explorer, ExplorationParameters& parameters)const
   {
     std::ifstream in(Self::s_init_filename.c_str());
-    while(!in.eof())
+    bool is_corrupted = false;
+    int dim = 0;
+    while(!in.eof() && !is_corrupted)
       {
 	EL_sample_type* s = new EL_sample_type();
 	in >> *s;
-	if(in.eof() || s->dimension() == 0)
-	  delete s;
+	if(dim == 0)
+	  dim = s->dimension();
+	if(in.eof() || s->dimension() != dim)
+	  {
+	    is_corrupted = true;
+	    delete s;
+	  }
 	else
 	  {
 	    s->set_height();
