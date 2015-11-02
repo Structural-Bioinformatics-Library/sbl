@@ -1,1 +1,0 @@
-sbl-energy-landscape-analysis-euclid.exe --transition-graph data/himmelbleau_noisy_weighted_transition_graph.xml --topology --Morse --landmarks --landmarks-filename data/himmelbleau_landmarks.txt -v -o -l -d results

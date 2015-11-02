@@ -1,1 +1,0 @@
-sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd.exe --points-file data/bln69_sampling.txt --energies data/bln69_sampling_energies.txt --from-sampling --num-neighbors 20 -v 2 -o -l -d results
