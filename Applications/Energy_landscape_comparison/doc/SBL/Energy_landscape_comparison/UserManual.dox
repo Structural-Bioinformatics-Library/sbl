@@ -25,8 +25,58 @@ Here, you should provide the User Manual of your package.
 \subsection sec-elc-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+The input are transition graphs of energy landscapes of the same
+molecule. They are produced by programs of the application
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders}, and
+stored in XML archives. A calculation is launched as follows:
+
+\verbatim
+> sbl-energy-landscape-comparison-euclid.exe --transition-graph data/himmelbleau_transition_graph_noisy.xml --transition-graph data/himmelbleau_transition_graph_simplified.xml --with-connectivity-constraints --symmetric-mode -v -o -l -d results 
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-energy-landscape-comparison-euclid.exe}
+\sbl_program_option_string{--transition-graph, transition graph XML archives (used twice for target and source transition graphs)}
+\sbl_program_option_string{--with-connectivity-constraints, run Earth Mover Distance with connectivity constraints}
+\sbl_program_option_string{--symmetric-mode, when using connectivity constraints, moving also from target to source}
+\sbl_end{options}
+
+\anchor table-elc-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/himmelbleau_transition_graph_noisy.xml"> XML transition graph </a></td> <td> Transition graph of noisy energy landscape of Himmelbleau function </td></tr>
+<tr><td><a HREF="../demos/data/himmelbleau_transition_graph_simplified.xml"> XML transition graph </a></td> <td> Transition graph of energy landscape of Himmelbleau function </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-elc-using-input .</b>
+</center>
+
+
 \subsection sec-elc-using-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-elc-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-energy-landscape-comparison-euclid__f_himmelbleau_transition_graph_noisy__f_himmelbleau_transition_graph_simplified__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__symmetric_mode__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b sbl-energy-landscape-comparison-euclid.exe </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-energy-landscape-comparison-euclid__f_himmelbleau_transition_graph_noisy__f_himmelbleau_transition_graph_simplified__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__symmetric_mode__emd_engine.xml"> EMD XML archive </a></td> <td> Low level information on the run of EMD from source to target</td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-energy-landscape-comparison-euclid__f_himmelbleau_transition_graph_noisy__f_himmelbleau_transition_graph_simplified__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__symmetric_mode__emd_engine_symmetric.xml"> EMD XML archive </a></td> <td> Low level information on the run of EMD from target to source</td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-energy-landscape-comparison-euclid__f_himmelbleau_transition_graph_noisy__f_himmelbleau_transition_graph_simplified__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__symmetric_mode__transportation_plan.dot"> EMD graph graphviz file </a></td> <td> Graph representation of EMD from source to target (see \Graphviz) </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-energy-landscape-comparison-euclid__f_himmelbleau_transition_graph_noisy__f_himmelbleau_transition_graph_simplified__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__symmetric_mode__transportation_plan_symmetric.dot"> EMD graph graphviz file </a></td> <td> Graph representation of EMD from target to source (see \Graphviz) </td></tr>
+
+</table>
+<b> Output files for the runs described in section \ref  sec-elc-using-input .</b>
+</center>
 
 \section sec-elc-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -34,8 +84,24 @@ Here, you should provide the User Manual of your package.
 \section sec-elc-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-elc-depend  External dependencies
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The programs of \sbl_ref_package{Energy_landscape_comparison} described above are based upon generic C++
+classes, so that additional versions can easily be developed.
+
+In order to derive other versions, there are two important ingredients, that are the workflow class, and its traits class.
+
+\subsection sec-cec-code-workflow-traits The Traits Class
+
+T_Energy_landscape_comparison_traits:
+
+\copydetails T_Energy_landscape_comparison_traits
+
+\subsection sec-cec-code-workflow-class The Workflow Class
+
+T_Energy_landscape_comparison_interface_workflow:
+
+\anchor fig-cec-workflow 
+
+\dotfile "sbl-energy-landscape-comparison-euclid__workflow.dot"
 
 \sbl_end_package_user_manual{Energy_landscape_comparison}
 */
