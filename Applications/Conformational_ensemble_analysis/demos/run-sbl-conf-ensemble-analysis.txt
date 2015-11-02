@@ -1,1 +1,0 @@
-sbl-conf-ensemble-analysis.exe --points-file data/bln69_sampling.txt --sampling-diversity --nng-builder --num-neighbors 10 --mst --mtb -d results -v -o -l 
