@@ -1,0 +1,8 @@
+transition-graph              = data/himmelbleau_transition_graph_noisy.xml
+transition-graph              = data/himmelbleau_transition_graph_simplified.xml
+with-connectivity-constraints = true
+symmetric-mode                = true
+directory-output              = results
+verbose                       = 3
+output-prefix                 = IMPLICIT
+log                           = true
