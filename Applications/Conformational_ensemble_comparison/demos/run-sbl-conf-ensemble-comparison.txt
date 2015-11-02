@@ -1,1 +1,0 @@
-sbl-conf-ensemble-comparison.exe --points-file data/bln69_sampling.txt --points-file data/bln69_10_lowest_minima.txt --Hausdorff --symmetric-difference --identity-threshold 0.01 --exact-search -v -o -l -d results
