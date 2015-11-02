@@ -1,0 +1,25 @@
+Dependencies (from Landscape_explorer):
+
+-- in Core: 
+      Core/Module_base
+      Core/Molecular_distances
+      Core/Multiple_archives_serialization
+      Core/Point_cloud_rigid_registration_3
+      Core/Real_value_function_minimizer
+      Core/Spatial_search
+      Core/Union_find
+-- in Models: 
+      Models/SampleRepresentation
+-- external: 
+      BLN
+      Boost
+      CGAL
+      Eigen
+      Ipopt
+
+List of Modules:
+
+      Acceptance_test_module
+      Sample_extender_module
+      Sample_selector_module
+      Stop_criterion_module
