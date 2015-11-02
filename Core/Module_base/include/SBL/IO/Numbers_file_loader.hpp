@@ -275,7 +275,7 @@ namespace SBL
 	  unsigned j = Self::s_file_names[index].find_last_of('.');
 	  if(j == std::string::npos)  j = Self::s_file_names[index].size();
 	  std::string sub_file_name = Self::s_file_names[index].substr(i, j - i);
-	  prefix_oss << "_f_" << sub_file_name << "_";
+	  prefix_oss << "_" << this->m_tag << "_" << sub_file_name << "_";
 	}
 
       return prefix_oss.str();
