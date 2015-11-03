@@ -24,8 +24,8 @@
 //                
 //
 
-#ifndef _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_MST_MODULE_HPP_
-#define _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_MST_MODULE_HPP_
+#ifndef _CONFORMATIONAL_ENSEMBLE_MST_MODULE_HPP_
+#define _CONFORMATIONAL_ENSEMBLE_MST_MODULE_HPP_
 
 /**
    \file Conformational_ensemble_MST_module.hpp
@@ -74,7 +74,7 @@ namespace SBL
 
        \details Module for computing the MST of an input NNG
 
-       \tparam ModuleTraits Trais class defining the type Nearest_neighbors_graph from which is computed the MST.
+       \tparam ModuleTraits Traits class defining the type Nearest_neighbors_graph from which is computed the MST.
        }
 
     */

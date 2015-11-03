@@ -28,17 +28,43 @@
 #ifndef _ACCEPTANCE_TEST_MODULE_HPP_
 #define _ACCEPTANCE_TEST_MODULE_HPP_
 
+/**
+   \file Acceptance_test_module.hpp
+
+   \brief Module for checking if a sample is accepted during the explorer algorithm.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
+
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
+#endif
 
+#ifndef _BOOST_FORMAT_HPP_
+#define _BOOST_FORMAT_HPP_
 #include <boost/format.hpp>
+#endif
 
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
+#endif
 
+#ifndef _BOOST_RANDOM_HPP_
+#define _BOOST_RANDOM_HPP_
 #include <boost/random.hpp>
+#endif
 
+#ifndef _BOOST_GENERATOR_ITERATOR_HPP_
+#define _BOOST_GENERATOR_ITERATOR_HPP_
 #include <boost/generator_iterator.hpp>
+#endif
 
+#ifndef _STL_LIMITS_
+#define _STL_LIMITS_
 #include <limits>
+#endif
 
 
 namespace SBL
@@ -98,11 +124,17 @@ namespace SBL
   namespace Modules
   {
 
-    /**
-       \sbl_add_package_main_class{Landscape_explorer, T_Acceptance_test_module,
-       Module checking that a sample should be accepted or not,
-       Requirements are...
 
+    /**
+       \sbl_add_package_internal_class{Landscape_explorer,
+
+       \class T_Acceptance_test_module
+
+       \brief Module for checking if a sample is accepted duringthe explorer algorithm.
+
+       \details Module for checking if a sample is accepted duringthe explorer algorithm.
+
+       \tparam ModuleTraits Traits class defining the types Exploration_parameters\, Exploration_algorithm\, EL_sample_type and FT.
        }
     */
     template <class ModuleTraits>

@@ -1,3 +1,5 @@
+//! \sbl_add_program_to_Applications{sbl-landexp-TRRT-Himmelbleau.exe, Landscape exploration of Himmelbleau function using TRRT algorithm, Landscape_explorer}
+
 //2D Models
 #include "Example_height_functions.hpp"
 
@@ -76,10 +78,9 @@ typedef T_Sample_selector_for_TRRT<EL_sample_type,
 
 typedef T_Sample_extender_for_TRRT<EL_sample_type>                        Sample_extender;
 
-//Data structure for algorithm TRRT with quench
-typedef T_Exploration_algorithm_TRRT_with_quench
-<EL_sample_type, Sample_selector, Sample_extender,
- Exploration_parameters_base::Is_lower_sample, Quencher>           Exploration_algorithm;
+//Data structure for algorithm TRRT
+typedef T_Exploration_algorithm_TRRT
+<EL_sample_type, Sample_selector, Sample_extender>                        Exploration_algorithm; 
 
 //Advanced parameters used for exploring (requirement of a map from
 //sample types to sample reps for finding the nearest neighbor in the
@@ -96,7 +97,7 @@ typedef T_Landscape_explorer_workflow<Traits>                             Workfl
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-landexp-TRRT-Himmelbleau", "Explorer bla bla bla");
+  Workflow workflow("sbl-landexp-TRRT-Himmelbleau", "This explorer is designed for the Himmelbleau function using TRRT algorithm with Euclidean distance.");
   workflow.start(argc, argv);
   return 0;
 }
