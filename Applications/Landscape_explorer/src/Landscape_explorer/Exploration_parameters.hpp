@@ -1,12 +1,51 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                
+//
+
 #ifndef _EXPLORATION_PARAMETERS_HPP_
 #define _EXPLORATION_PARAMETERS_HPP_
 
+
+/**
+\file Distance_functions.hpp
+
+   \brief Models for the non-contextual parameters used during the exploration algorithm.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
+
+#ifndef _CGAL_CARTESIAN_H_
+#define _CGAL_CARTESIAN_H_
 #include <CGAL/Cartesian.h>
-#include <SBL/Models/BLN_conformation.hpp>
-#include <SBL/Models/Elevated_sample.hpp>
-#include <SBL/Models/Sample_manipulators.hpp>
-#include <SBL/Modules/Module_based_workflow.hpp>
+#endif
+
+#ifndef _BOSST_SERIALIZATION_NVP_HPP_
+#define _BOSST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
+#endif
 
 //List of classes
 template <class FT, class Distance>
@@ -20,6 +59,32 @@ class T_Exploration_parameters_with_memory;
 template <class ExplorationParametersBase, class ELSampleType, class ELSampleRep>
 class T_Exploration_parameters_with_sample_map;
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Exploration_parameters_default
+
+   \brief Default representation of the parameters of the exploration algorithm
+
+   \details The default parameters are the temperature\, lambda Tmf\,
+   the displace delta and tau Dmf. There are also epsilon values on
+   the energies and distances between conformations when checking if
+   two conformations are similar. In order to initialize the
+   parameters when starting the algorithm\, this class is a loader (see
+   package \sbl_ref_package{Module_base})Only the temperature and the
+   displace delta evolves during the algorithm: all values are stored
+   in a list for possible analysis of temperature and displace delta
+   evolution during the algorithm. Note that parameters can be updated
+   after the selection\, after the extension or after the
+   insertion. By default\, they are updated after the insertion. This
+   does not prevent the algorithm to update part of the parameters for
+   its own purpose.
+
+   \tparam NumberType Output number type of the distance.
+
+   \tparam Distance Distance functor between two conformations.
+   }
+*/
 template <class NumberType, class Distance>
 class T_Exploration_parameters_default : public SBL::IO::Loader_base
 {
@@ -71,7 +136,7 @@ public:
 	("temperature", boost::program_options::value<FT>(&Self::s_temperature_init)->default_value(2), "Initial temperature to start with.")
 	("lambda-Tmf", boost::program_options::value<FT>(&Self::s_lambda_Tmf)->default_value(0.95), "Multiplicative factor for adjusting the temperature.")
 	("displace-delta", boost::program_options::value<FT>(&Self::s_displace_delta_init)->default_value(0.2), "Radius of the sphere from which a sample is extended.")
-	("tau-Dmf", boost::program_options::value<FT>(&Self::s_tau_Dmf)->default_value(0.95), "Multiplicative factor when changing the dispalce delta.")
+	("tau-Dmf", boost::program_options::value<FT>(&Self::s_tau_Dmf)->default_value(0.95), "Multiplicative factor when changing the displace delta.")
 	("height-epsilon", boost::program_options::value<FT>(&Self::s_height_epsilon)->default_value(0.001), "Epsilon value on the height under which two samples are considered to be identical.")
 	("distance-epsilon", boost::program_options::value<FT>(&Self::s_distance_epsilon)->default_value(0), "Second epsilon value on the distance under which two samples are considered to be identical (if not positive, not used).");
 
@@ -258,6 +323,25 @@ FT T_Exploration_parameters_default<FT, Distance>::s_distance_epsilon = 0;
 template <class FT, class Distance>
 Distance T_Exploration_parameters_default<FT, Distance>::s_distance;
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Exploration_parameters_with_layers
+
+   \brief Representation of the parameters of the exploration algorithm by layers
+
+   \details It works as the class T_Exploration_parameters_default
+   except that it is possible to initialize different layers of
+   parameters, each layer initializing its own temperature\, lambda
+   Tmf\, displace delta and tau Dmf. Each layer is defined by a
+   (possibly infinite) interval of energy for which the parameters are
+   adapted and make more sense for the algorithm.
+
+   \tparam NumberType Output number type of the distance.
+
+   \tparam Distance Distance functor between two conformations.
+   }
+*/
 template <class NumberType, class Distance>
 class T_Exploration_parameters_with_layers : public SBL::IO::Loader_base
 {
@@ -502,6 +586,24 @@ template <class FT, class Distance>
 Distance T_Exploration_parameters_with_layers<FT, Distance>::s_distance;
 
 
+
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Exploration_parameters_with_reinit
+
+   \brief Representation of the parameters with a reinitialization of
+   temperature and displace delta in a fixed interval
+
+   \details It uses a base parameters class and just updates the
+   parameters after insertion of a sample in the database of the
+   algorithm. If the number of samples in the database reaches a
+   multiple of a given number of steps\, then all parameters are set
+   to their initial value.
+
+   \tparam ExplorationParametersBase Base class defining the base parameters and functionalities
+   }
+*/
 template <class ExplorationParametersBase>
 class T_Exploration_parameters_with_reinit : public ExplorationParametersBase
 {
@@ -558,6 +660,29 @@ public:
 template <class ExplorationParametersBase>
 unsigned T_Exploration_parameters_with_reinit<ExplorationParametersBase>::s_reinit_number = 0;
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Exploration_parameters_with_memory
+
+   \brief Representation of the parameters with a map from the samples
+   of the algorithm database to the value of the parameters when the corresponding sample was inserted.
+
+   \details It uses a base parameters class and updates the parameters :
+
+   \li after selection : the new parameters are the ones associated with the selected sample\,
+
+   \li after acceptance test: when a sample is accepted\, the
+   parameters of the selection that leads to the accepted sample are
+   updated with the current parameters\,
+
+   \li after insertion: when a sample is inserted in the algorithm
+   database\, the value of the used parameters are associated to this
+   sample.
+
+   \tparam ExplorationParametersBase Base class defining the base parameters and functionalities
+   }
+*/
 template <class ExplorationParametersBase, class ELSampleRep>
 class T_Exploration_parameters_with_memory : public ExplorationParametersBase
 {
@@ -604,6 +729,30 @@ public:
 
 };//end class T_Exploration_parameters_with_memory
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class  T_Exploration_parameters_with_sample_map
+
+   \brief Representation of the parameters with a map from the samples
+   to their representation in the database of the algorithm.
+
+   \details This is used for an easy access to a sample
+   representation\, in particular when exploration algorithms are
+   using spatial search. Spatial search engines deal with sample
+   types, allowing to search non recorded sample (i.e\, sample with no
+   representation in the database) in the database. Thus, when spatial
+   search is used, a map from a sample to its representation is
+   mandatory. The map is updated each time a new sample is inserted in
+   the database.
+
+   \tparam ExplorationParametersBase Base class defining the base parameters and functionalities
+
+   \tparam ELSampleType Data structure representing a conformation.
+
+   \tparam ELSampleRep Representation of a sample in the database of the exploration algorithm.
+   }
+*/
 
 template <class ExplorationParametersBase, class ELSampleType, class ELSampleRep>
 class T_Exploration_parameters_with_sample_map : public ExplorationParametersBase

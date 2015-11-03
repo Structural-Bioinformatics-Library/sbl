@@ -1,3 +1,5 @@
+//! \sbl_add_program_to_Applications{sbl-landexp-TRRT-BLN.exe, Landscape exploration of BLN69 using TRRT algorithm with the lRMSD, Landscape_explorer}
+
 #define IS_SAMPLE_MOLECULE
 
 //BLN69 Model
@@ -73,14 +75,10 @@ typedef T_Sample_selector_for_TRRT<EL_sample_type,
 
 typedef T_Sample_extender_for_TRRT<EL_sample_type>                        Sample_extender;
 
-//Data structure for algorithm TRRT
-typedef T_Exploration_algorithm_TRRT
-<EL_sample_type, Sample_selector, Sample_extender>           Exploration_algorithm;
-
-// //Data structure for algorithm TRRT with quench
-// typedef T_Exploration_algorithm_TRRT_with_quench
-// <EL_sample_type, Sample_selector, Sample_extender,
-//  Exploration_parameters_base::Is_lower_sample, Quencher>           Exploration_algorithm;
+//Data structure for algorithm TRRT with quench
+typedef T_Exploration_algorithm_TRRT_with_quench
+<EL_sample_type, Sample_selector, Sample_extender,
+ Exploration_parameters_base::Is_lower_sample, Quencher>           Exploration_algorithm;
 
 //Advanced parameters used for exploring (requirement of a map from
 //sample types to sample reps for finding the nearest neighbor in the
@@ -97,7 +95,7 @@ typedef T_Landscape_explorer_workflow<Traits>                             Workfl
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-landexp-TRRT-BLN", "Explorer bla bla bla");
+  Workflow workflow("sbl-landexp-TRRT-BLN", "This explorer is designed for BLN69 using TRRT with quench algorithm with the lRMSD.");
   workflow.start(argc, argv);
   return 0;
 }

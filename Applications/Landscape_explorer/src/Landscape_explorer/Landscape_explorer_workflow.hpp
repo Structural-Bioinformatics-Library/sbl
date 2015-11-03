@@ -1,40 +1,127 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                
+//
+
+#ifndef _LANDSCAPE_EXPLORER_WORKFLOW_HPP_
+#define _LANDSCAPE_EXPLORER_WORKFLOW_HPP_
+
+
+/**
+\file Landscape_explorer_workflow.hpp
+
+   \brief  Generic workflow of \sbl_ref_package{Landscape_explorer} for reading the command line options of the applications and running the calculations.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
+
+#ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
 #include <SBL/Modules/Module_based_workflow.hpp>
+#endif
 
+//Modules
+
+#ifndef _SAMPLE_SELECTOR_MODULE_HPP_
 #include "Sample_selector_module.hpp"
-#include "Sample_extender_module.hpp"
-#include "Acceptance_test_module.hpp"
-#include "Stop_criterion_module.hpp"
+#endif
 
+#ifndef _SAMPLE_EXTENDER_MODULE_HPP_
+#include "Sample_extender_module.hpp"
+#endif
+
+#ifndef _ACCEPTANCE_TEST_MODULE_HPP_
+#include "Acceptance_test_module.hpp"
+#endif
+
+#ifndef _STOP_CRITERION_MODULE_HPP_
+#include "Stop_criterion_module.hpp"
+#endif
+
+//List of classes
+template <class Traits> 
+class T_Landscape_explorer_workflow
+
+
+/**
+   \sbl_add_package_main_class{Landscape_explorer, T_Landscape_explorer_workflow, 
+    Generic workflow of \sbl_ref_package{Landscape_explorer} for reading the command line options of the applications and running the calculations.,  
+
+    \details This workflow instantiates one loader and four modules:
+
+    \li T_Landscape_explorer_workflow::Exploration_parameters : initializes the parameters.
+
+    \li T_Landscape_explorer_workflow::Sample_selector_module : selects a registered sample in the database of the algorithm.
+
+    \li T_Landscape_explorer_workflow::Sample_extender_module : extends the selected sample to a new sample.
+
+    \li T_Landscape_explorer_workflow::Acceptance_test_module : checks if the new sample should be accepted\, and inserts it if is accepted.
+
+    \li T_Landscape_explorer_workflow::Stop_criterion_module : checks if the algorithm should continue or not.
+
+    \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Landscape_explorer} (see T_Landscape_explorer_traits).  
+
+   }
+*/
 template <class Traits> 
 class T_Landscape_explorer_workflow
 {
 
 public:
 
-  typedef T_Landscape_explorer_workflow<Traits>                                         Self;
-  
-  typedef typename Traits::Exploration_parameters                                Exploration_parameters;
+  //! \copydoc T_Landscape_explorer_traits::Exploration_parameters
+  typedef typename Traits::Exploration_parameters                                          Exploration_parameters;
 
-  typedef SBL::Modules::T_Sample_selector_module<Traits>                                Sample_selector_module;
+  //! \copydoc SBL::Modules::T_Sample_selector_module
+  typedef SBL::Modules::T_Sample_selector_module<Traits>                                   Sample_selector_module;
   
-  typedef SBL::Modules::T_Sample_extender_module<Traits>                                Sample_extender_module;
+  //! \copydoc SBL::Modules::T_Sample_extender_module
+  typedef SBL::Modules::T_Sample_extender_module<Traits>                                   Sample_extender_module;
   
-  typedef SBL::Modules::T_Acceptance_test_module<Traits>                                Acceptance_test_module;
+  //! \copydoc SBL::Modules::T_Acceptance_test_module
+  typedef SBL::Modules::T_Acceptance_test_module<Traits>                                   Acceptance_test_module;
 
-  typedef SBL::Modules::T_Stop_criterion_module<Traits>                                 Stop_criterion_module;
-  
+  //! \copydoc SBL::Modules::T_Stop_criterion_module
+  typedef SBL::Modules::T_Stop_criterion_module<Traits>                                    Stop_criterion_module;
+
+  //! Conjunction of extension and selection for the acceptance test module.
   typedef SBL::Modules::T_Module_conjunction<Sample_selector_module,
-					     Sample_extender_module>                    Selector_and_extender_module;
+					     Sample_extender_module>                       Selector_and_extender_module;
 
+  //! Predicate for the condition module to know if the algorithm continues or stops.
   class Is_continuing_algorithm;
 
+  //! Condition module depending on the results of the stop criterion module for deciding if the algorithm stops.
   typedef SBL::Modules::T_Module_condition<Stop_criterion_module, Is_continuing_algorithm> Is_stoping_module;
-  
-  typedef typename Traits::Exploration_algorithm                             Exploration_algorithm;
+
+  //! \copydoc T_Landscape_explorer_traits::Exploration_parameters
+  typedef typename Traits::Exploration_algorithm                                           Exploration_algorithm;
 
 private:
 
-  typedef typename SBL::Modules::Module_based_workflow::Vertex                          Workflow_vertex;
+  //! \copydoc SBL::Modules::Module_based_workflow::Vertex
+  typedef typename SBL::Modules::Module_based_workflow::Vertex                             Workflow_vertex;
 
   //! \name Attributes
   //! @{
@@ -43,9 +130,9 @@ private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
   
-  Exploration_algorithm            m_explorer;
+  Exploration_algorithm                       m_explorer;
 
-  Exploration_parameters*              m_parameters;
+  Exploration_parameters*                     m_parameters;
 
   Workflow_vertex                             m_selector;
   
@@ -57,6 +144,8 @@ private:
   
   Is_continuing_algorithm                     m_is_continuing_algorithm;
   
+  //! \cond INTERNAL_PUBLIC_METHODS
+
   //! @}
   // \name Constructor
   //! @{
@@ -65,28 +154,38 @@ public:
 
   inline T_Landscape_explorer_workflow(const std::string& application_name, const std::string& specific_help);
 
+  //! \endcond
+  
   //! @}
   //! \name Workflow
   //! @{
 
 public:
 
+  //! Starts the workflow by reading the command line options, and pushing on the stack the start vertex.
   inline void start(int argc, char *argv[]);
 
 private :
 
+  //! Does nothing, since selector module does not have any input.
   static inline void set_selector_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
+  //! Does nothing, since extender module knows what is the selection from the algorithm data structure.
   static inline void set_extender_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
   
+  //! Sets selection and extension for the accpetance module.
   static inline void set_accept_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
   
+  //! Does nothing, since the stop criterion relies only on the algorithm data structure.
   static inline void set_stop_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
+  //! Sets the output boolean of the stop criterion to the predicate of the condition module.
   static inline void update_predicate(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
+  //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
 
+  //! Initializes the workflow by adding loaders, modules, and flows.
   inline void build(void);
 
 };//end class T_Landscape_explorer_workflow
@@ -102,6 +201,7 @@ public:
   bool operator()(void){return is_continuing;}
 };
 
+//! \cond INTERNAL_PUBLIC_METHODS
 template <class Traits>
 T_Landscape_explorer_workflow<Traits>::
 T_Landscape_explorer_workflow(const std::string& application_name, const std::string& specific_help)
@@ -112,6 +212,8 @@ T_Landscape_explorer_workflow(const std::string& application_name, const std::st
   this->m_workflow.add_helper(specific_help);
   this->build();
 }
+//! \endcond
+
 
 template <class Traits>
 void
@@ -222,3 +324,4 @@ initialize(void)
   ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).set_report_at_end(this->m_workflow.get_report_at_end());
 }
 
+#endif

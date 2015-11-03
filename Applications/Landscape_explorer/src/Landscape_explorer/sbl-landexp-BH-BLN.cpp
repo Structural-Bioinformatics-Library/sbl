@@ -1,3 +1,5 @@
+//! \sbl_add_program_to_Applications{sbl-landexp-hybrid-BH-TRRT-BLN.exe, Landscape exploration of BLN69 using basins hopping algorithm\, with the lRMSD, Landscape_explorer}
+
 #define IS_SAMPLE_MOLECULE
 
 //BLN69 Model
@@ -82,7 +84,7 @@ typedef T_Landscape_explorer_workflow<Traits>                             Workfl
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-landexp-BH-BLN", "Explorer bla bla bla");
+  Workflow workflow("sbl-landexp-BH-BLN", "This explorer is designed for BLN69 using basins hopping algorithm, with the lRMSD.");
   workflow.start(argc, argv);
   return 0;
 }

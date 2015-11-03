@@ -1,5 +1,41 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                
+//
+
 #ifndef _EXAMPLE_HEIGHT_FUNCTIONS_HPP_
 #define _EXAMPLE_HEIGHT_FUNCTIONS_HPP_
+
+/**
+\file Example_height_functions.hpp
+
+   \brief Example height and gradient functions for 2D and 3D uses of the landscape explorer.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
+
 
 #ifndef _CMATH_
 #define _CMATH_
@@ -20,6 +56,19 @@ template <class NumberType> class T_PeaksE_function_traits;
 template <class NumberType> class T_Gauss6A_function_traits;
 template <class NumberType> class T_Gauss6B_function_traits;
 
+
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Himmelbleau_function_traits
+
+   \brief Traits class defining the Himmelbleau function and its gradient.
+
+   \details Traits class defining the Himmelbleau function and its gradient (deduced from Mapple).
+
+   \tparam NumberType Output number type of the distance.
+   }
+*/
 template <class NumberType = double>
 class T_Himmelblau_function_traits
 {
@@ -69,6 +118,18 @@ public:
 template <class NumberType>
 const unsigned T_Himmelblau_function_traits<NumberType>::dimension = 2;
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Rastrigin_function_traits
+
+   \brief Traits class defining the Rastrigin function and its gradient.
+
+   \details Traits class defining the Rastrigin function and its gradient (deduced from Mapple).
+
+   \tparam NumberType Output number type of the distance.
+   }
+*/
 template <class NumberType = double>
 class T_Rastrigin_function_traits
 {
@@ -116,6 +177,19 @@ public:
 template <class NumberType>
 const unsigned T_Rastrigin_function_traits<NumberType>::dimension = 2;
 
+
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Monkey_function_traits
+
+   \brief Traits class defining the Monkey function (function with a monkey saddle) and its gradient.
+
+   \details Traits class defining the Monkey function (function with a monkey saddle) and its gradient (deduced from Mapple).
+
+   \tparam NumberType Output number type of the distance.
+   }
+*/
 template <class NumberType = double>
 class T_Monkey_function_traits
 {
@@ -166,6 +240,18 @@ public:
 template <class NumberType>
 const unsigned T_Monkey_function_traits<NumberType>::dimension = 2;
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Peaks_function_traits
+
+   \brief Traits class defining the Peaks function and its gradient.
+
+   \details Traits class defining the Peaks function and its gradient (deduced from Mapple).
+
+   \tparam NumberType Output number type of the distance.
+   }
+*/
 template <class NumberType = double>
 class T_Peaks_function_traits
 {
@@ -217,7 +303,18 @@ public:
 template <class NumberType>
 const unsigned T_Peaks_function_traits<NumberType>::dimension = 2;
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
 
+   \class T_PeaksE_function_traits
+
+   \brief Traits class defining the PeaksE function and its gradient.
+
+   \details Traits class defining the PeaksE function and its gradient (deduced from Mapple).
+
+   \tparam NumberType Output number type of the distance.
+   }
+*/
 
 template <class NumberType = double>
 class T_PeaksE_function_traits
@@ -271,6 +368,18 @@ public:
 template <class NumberType>
 const unsigned T_PeaksE_function_traits<NumberType>::dimension = 2;
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Gauss6A_function_traits
+
+   \brief Traits class defining a mixture of gaussians and its gradient.
+
+   \details Traits class defining a mixture of gaussians and its gradient (deduced from Mapple).
+
+   \tparam NumberType Output number type of the distance.
+   }
+*/
 template <class NumberType = double>
 class T_Gauss6A_function_traits
 {
@@ -322,6 +431,18 @@ public:
 template <class NumberType>
 const unsigned T_Gauss6A_function_traits<NumberType>::dimension = 2;
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Gauss6B_function_traits
+
+   \brief Traits class defining a mixture of gaussians and its gradient.
+
+   \details Traits class defining a mixture of gaussians and its gradient (deduced from Mapple).
+
+   \tparam NumberType Output number type of the distance.
+   }
+*/
 template <class NumberType = double>
 class T_Gauss6B_function_traits
 {

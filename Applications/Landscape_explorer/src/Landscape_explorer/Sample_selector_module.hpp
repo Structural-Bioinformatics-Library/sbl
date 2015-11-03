@@ -28,20 +28,43 @@
 #ifndef _SAMPLE_SELECTOR_MODULE_HPP_
 #define _SAMPLE_SELECTOR_MODULE_HPP_
 
+/**
+   \file Sample_selector_module.hpp
+
+   \brief Module for selecting a sample to extend during the explorer algorithm.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
+
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
+#endif
 
+#ifndef _BOOST_FORMAT_HPP_
+#define _BOOST_FORMAT_HPP_
 #include <boost/format.hpp>
+#endif
 
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
+#endif
 
-#include <SBL/Models/Sample_manipulators.hpp>
-
+#ifndef _BOOST_RANDOM_HPP_
+#define _BOOST_RANDOM_HPP_
 #include <boost/random.hpp>
+#endif
 
+#ifndef _BOOST_GENERATOR_ITERATOR_HPP_
+#define _BOOST_GENERATOR_ITERATOR_HPP_
 #include <boost/generator_iterator.hpp>
+#endif
 
+#ifndef _STL_LIMITS_
+#define _STL_LIMITS_
 #include <limits>
-
+#endif
 
 namespace SBL
 {
@@ -54,9 +77,15 @@ namespace SBL
     class T_Sample_selector_module;
     
     /**
-       \sbl_add_package_main_class{Landscape_explorer, T_Sample_selector_module,
-       Module generating a sample by extension to a given one,
-       Module generating a sample by extension to a given one.
+       \sbl_add_package_internal_class{Landscape_explorer,
+
+       \class T_Sample_selector_module
+
+       \brief Module for selecting a sample to extend during the explorer algorithm.
+
+       \details Module for selecting a sample to extend during the explorer algorithm.
+
+       \tparam ModuleTraits Traits class defining the types Exploration_parameters\, Exploration_algorithm and EL_sample_type.
        }
     */
     template <class ModuleTraits>
@@ -71,13 +100,13 @@ namespace SBL
       
       typedef SBL::Modules::Module_base                                Base;
 
-      typedef typename ModuleTraits::Exploration_parameters     Exploration_parameters;
+      typedef typename ModuleTraits::Exploration_parameters            Exploration_parameters;
       
-      typedef typename ModuleTraits::Exploration_algorithm  Exploration_algorithm;
+      typedef typename ModuleTraits::Exploration_algorithm             Exploration_algorithm;
       
-      typedef typename Exploration_algorithm::Sample_selector Sample_selector;
+      typedef typename Exploration_algorithm::Sample_selector          Sample_selector;
 
-      typedef typename Exploration_algorithm::EL_sample_rep EL_sample_rep;
+      typedef typename Exploration_algorithm::EL_sample_rep            EL_sample_rep;
       
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
 

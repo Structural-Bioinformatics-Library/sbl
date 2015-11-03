@@ -28,21 +28,56 @@
 #ifndef _SAMPLE_EXTENDER_MODULE_HPP_
 #define _SAMPLE_EXTENDER_MODULE_HPP_
 
+
+/**
+   \file Sample_extender_module.hpp
+
+   \brief Module for extending a selected sample using a given moveset strategy.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
+
+
+
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
+#endif
 
+#ifndef _BOOST_FORMAT_HPP_
+#define _BOOST_FORMAT_HPP_
 #include <boost/format.hpp>
+#endif
 
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
+#endif
 
+#ifndef _BOOST_RANDOM_HPP_
+#define _BOOST_RANDOM_HPP_
 #include <boost/random.hpp>
+#endif
 
+#ifndef _BOOST_GENERATOR_ITERATOR_HPP_
+#define _BOOST_GENERATOR_ITERATOR_HPP_
 #include <boost/generator_iterator.hpp>
+#endif
 
+#ifndef _BOOST_MATH_DISTRIBUTIONS_NORMAL_HPP_
+#define _BOOST_MATH_DISTRIBUTIONS_NORMAL_HPP_
 #include <boost/math/distributions/normal.hpp>
+#endif
 
-#include "boost/date_time/posix_time/posix_time.hpp"
+#ifndef _BOOST_DATE_TIME_POSIX_TIME_POSIX_TIME_HPP_
+#define _BOOST_DATE_TIME_POSIX_TIME_POSIX_TIME_HPP_
+#include <boost/date_time/posix_time/posix_time.hpp>
+#endif
 
+#ifndef _STL_LIMITS_
+#define _STL_LIMITS_
 #include <limits>
+#endif
 
 
 namespace SBL
@@ -112,9 +147,20 @@ namespace SBL
   {
 
     /**
-       \sbl_add_package_main_class{Landscape_explorer, T_Sample_extender_module,
-       Module generating a sample by extension to a given one,
-       Module generating a sample by extension to a given one
+       \sbl_add_package_internal_class{Landscape_explorer,
+
+       \class T_Sample_extender_module
+
+       \brief  Module for extending a selected sample using a given moveset strategy.
+
+       \details Module for extending a selected sample using a given
+       moveset strategy. The macro IS_SAMPLE_MOLECULE is a boolean
+       checking if a sample is a molecular conformation\, i.e having
+       3N coordinates where N is the number of particles. In such a
+       case\, in addition to global and interpolated moveset\, the
+       atomic moveset is also available
+
+       \tparam ModuleTraits Traits class defining the types Exploration_parameters\, Exploration_algorithm\, Sample_extender\, Distance and EL_sample_type.
        }
     */
     template <class ModuleTraits>

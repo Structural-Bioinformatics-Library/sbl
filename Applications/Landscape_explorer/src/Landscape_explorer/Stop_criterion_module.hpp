@@ -28,21 +28,54 @@
 #ifndef _STOP_CRITERION_MODULE_HPP_
 #define _STOP_CRITERION_MODULE_HPP_
 
+
+/**
+   \file Stop_criterion_module.hpp
+
+   \brief Module for checking if the explorer algorithm should stop.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
+
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
+#endif
 
+#ifndef _BOOST_FORMAT_HPP_
+#define _BOOST_FORMAT_HPP_
 #include <boost/format.hpp>
+#endif
 
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
+#endif
 
+#ifndef _BOOST_RANDOM_HPP_
+#define _BOOST_RANDOM_HPP_
 #include <boost/random.hpp>
+#endif
 
+#ifndef _BOOST_GENERATOR_ITERATOR_HPP_
+#define _BOOST_GENERATOR_ITERATOR_HPP_
 #include <boost/generator_iterator.hpp>
+#endif
 
-#include <limits>
-
+#ifndef _BOOST_FILESYSTEM_HPP_
+#define _BOOST_FILESYSTEM_HPP_
 #include <boost/filesystem.hpp>
+#endif
 
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #include <boost/archive/xml_oarchive.hpp>
+#endif
+
+#ifndef _STL_LIMITS_
+#define _STL_LIMITS_
+#include <limits>
+#endif
 
 namespace SBL
 {
@@ -106,9 +139,15 @@ namespace SBL
   {
 
     /**
-       \sbl_add_package_main_class{Landscape_explorer, T_Stop_criterion_module,
-       Module checking that a sample should be accepted or not,
-       Requirements are...
+       \sbl_add_package_internal_class{Landscape_explorer,
+
+       \class T_Stop_criterion_module
+
+       \brief Module for checking if the explorer algorithm should stop.
+
+       \details Module for checking if the explorer algorithm should stop.
+
+       \tparam ModuleTraits Traits class defining the types Exploration_parameters\, Exploration_algorithm\, Quencher\, Is_lower_sample\, EL_sample_type and FT.
        }
     */
     template <class ModuleTraits>
@@ -119,17 +158,17 @@ namespace SBL
 
     public:
 
-      typedef T_Stop_criterion_module<ModuleTraits>                   Self;
+      typedef T_Stop_criterion_module<ModuleTraits>                    Self;
       
       typedef SBL::Modules::Module_base                                Base;
+       
+      typedef typename ModuleTraits::Exploration_algorithm             Exploration_algorithm;
       
-      typedef typename ModuleTraits::Exploration_algorithm  Exploration_algorithm;
-      
-      typedef typename ModuleTraits::Exploration_parameters     Exploration_parameters;
+      typedef typename ModuleTraits::Exploration_parameters            Exploration_parameters;
       
       typedef typename ModuleTraits::Quencher                          Quencher;
 
-      typedef typename Exploration_algorithm::EL_sample_rep EL_sample_rep;
+      typedef typename Exploration_algorithm::EL_sample_rep            EL_sample_rep;
       
       typedef typename ModuleTraits::FT                                FT;
 
