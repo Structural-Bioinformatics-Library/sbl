@@ -437,7 +437,8 @@ class Complex_data_collector(object):
                   vpfns=("sbl-vorshell-bp-ABW-atomic__AB_packing.xml", "sbl-vorshell-bp-ABW-atomic__BA_packing.xml"),
                   # ifn = "sbl-intervor-ABW-atomic__AB__interfaces.xml",
                   ams = "_atom_matchings.txt",
-                  rms = "residue_matchings.txt"):
+                  rms = "residue_matchings.txt",
+                  bdo = False):
         self._results_directory = rd
         self._bound_pdb_id = rd[:4]
         self._unbound_pdb_ids = set()
@@ -447,6 +448,8 @@ class Complex_data_collector(object):
         #
         self._atom_matchings_suffix = ams
         self._residue_matchings_suffix = rms
+        #
+        self._bound_data_only = bdo
         #
         self._atom_matchings = {}
         self._residue_matchings = {}
@@ -462,7 +465,8 @@ class Complex_data_collector(object):
         self._fill_atom_matchings()
         self._fill_residue_and_chain_matchings()
         self._fetch_bound_file_data()
-        self._fetch_unbound_file_data()
+        if not self._bound_data_only:
+            self._fetch_unbound_file_data()
 
 
     """

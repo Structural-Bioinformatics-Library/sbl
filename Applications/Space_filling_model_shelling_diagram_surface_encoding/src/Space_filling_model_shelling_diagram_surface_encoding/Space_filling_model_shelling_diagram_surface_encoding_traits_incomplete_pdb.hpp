@@ -105,11 +105,11 @@ struct Mandatory_fields_incomplete_pdb : public ESBTL::PDB::Mandatory_fields_def
   static const bool x=true;
   static const bool y=true;
   static const bool z=true;
-  static const bool occupancy=true;
-  static const bool temperature_factor=true;
-  static const bool element=true;
+  static const bool occupancy=false;
+  static const bool temperature_factor=false;
+  static const bool element=false;
   static const bool charge_str=false;
-  static const bool model_number=true;
+  static const bool model_number=false;
 
   static const bool sse_identifier = false;
 
