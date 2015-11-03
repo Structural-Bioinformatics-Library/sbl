@@ -452,6 +452,9 @@ namespace SBL
 
 	  pdb_line << "   ";
 
+	  // sm: commented because it causes the method to hand when one of the following field is mesing in the PDB
+	  
+	  /*
 	  std::ostringstream x; x << std::setprecision(5) << this->m_x;
 	  for(unsigned i = 0; i < 8 - x.str().size(); i++)
 	    pdb_line << " ";
@@ -489,7 +492,9 @@ namespace SBL
 	  // pdb_line << this->m_charge;
 	  pdb_line << "  ";
 
-	  assert(pdb_line.str().size() == 80);
+	  */
+	  
+	  // assert(pdb_line.str().size() == 80);
 	  return pdb_line.str();
 	}
 
