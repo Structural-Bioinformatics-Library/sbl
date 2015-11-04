@@ -133,7 +133,6 @@ and their ratio, known as the <em>earth mover distance</em> \cite rubner2000eart
 
 \anchor eq-emd-lp-dist
 \sbl_eqlc{
-\begin{equation}
 \begin{cases}
 \numedgesPemd = \sum_{i,j \mid \flowij > 0} 1,\\
 \flowPemd = \sum_{i,j} \flowij,\\
@@ -282,12 +281,12 @@ respectively geared towards the flow and the cost:
 \sbl_eqlc{
 \begin{cases}   
 \ratiosymFlow =
-\superfrac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }
+\frac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }
 {
 \max(\flowAemdccc(A, B), \flowAemdccc(B, A))}
 ,\\ \\
 \ratiosymCost =
-\superfrac{ \min(\costAemdccc(A, B), \costAemdccc(B, A)) }
+\frac{ \min(\costAemdccc(A, B), \costAemdccc(B, A)) }
 {\max(\costAemdccc(A, B), \costAemdccc(B, A))}.
 \end{cases}
 }
