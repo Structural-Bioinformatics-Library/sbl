@@ -290,7 +290,7 @@ to another one by applying a transformation. However, each
 transformation requires an information that is not encoded in the
 original coordinates system.
 
-\fc{tom: mention \cite{parsons2005practical}?}
+\fc{tom: mention \cite parsons2005practical ?}
 \toblue{I did not find the reference in the bibs}
 
 \fc{tom/fc: add a fig here to define the bond lengths and angles}
