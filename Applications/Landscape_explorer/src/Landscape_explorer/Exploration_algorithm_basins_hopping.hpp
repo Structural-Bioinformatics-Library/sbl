@@ -1,5 +1,40 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                
+//
+
 #ifndef _EXPLORATION_ALGORITHM_BASINS_HOPPING_HPP_
 #define _EXPLORATION_ALGORITHM_BASINS_HOPPING_HPP_
+
+/**
+\file Exploration_algorithm_basins_hopping.hpp
+
+   \brief Model of exploration algorithm for basins hopping.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
 
 #ifndef _BOOST_PROGRAM_OPTIONS_HPP_
 #define _BOOST_PROGRAM_OPTIONS_HPP_
@@ -21,6 +56,28 @@ template <class ELSampleType, class Quencher>
 class T_Sample_extender_for_BH;
 
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Exploration_algorithm_basins hopping
+
+   \brief  Model of exploration algorithm for basins hopping.
+
+   \details It implements the basins hopping algorithm as an
+   exploration algorithm. It maintains a database of conformations
+   using a simple vector. When a conformation is about to be
+   inserted\, the selector engine first checks if it already exists:
+   if not\, it is inserted in the vector. Note that due to the
+   extender engine of basins hopping\, all conformations that are
+   inserted are minima.
+
+   \tparam ELSampleType Representation of an elevated conformation (has to define a method get_point returning its representation as a D-dimensional point).
+
+   \tparam SampleSelector Selector engine used with the base TRRT algorithm -- see T_Sample_selector_for_BH .
+
+   \tparam SampleExtender Extender engine used with the base TRRT algorithm -- see T_Sample_extender_for_BH .
+   }
+*/
 template <class ELSampleType, class SampleSelector, class SampleExtender>
 class T_Exploration_algorithm_basins_hopping
 {
@@ -129,6 +186,23 @@ public:
 
 };
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Sample_selector_for_BH
+
+   \brief Model of selector engine for BH.
+
+   \details It simply selects the last inserted conformation in the
+   algorithm database. If no one\, it loads conformations from a file
+   (if any)\, or generates a random conformation and inserts it in the
+   algorithm database.
+
+   \tparam ELSampleType Representation of an elevated conformation (has to define a method get_point returning its representation as a D-dimensional point).
+
+   \tparam SampleRandomGenerator Functor building a new random conformation .
+   }
+*/
 template <class ELSampleType, class SampleRandomGenerator>
 class T_Sample_selector_for_BH
 {
@@ -241,6 +315,31 @@ public:
 template <class ELSampleType, class SampleRandomGenerator>
 std::string T_Sample_selector_for_BH<ELSampleType, SampleRandomGenerator>::s_init_filename = "";
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Sample_extender_for_BH
+
+   \brief Model of extender engine for BH.
+
+   \details It uses an adaptative strategy for extending a selected
+   conformation w.r.t a given moveset:
+
+   \li a selected sample is extended according to the input moveset\,
+
+   \li the extended sample is quenched\,
+
+   \li this procedure is repeated while the quench failed or the quenched conformation is similar to the selected sample.
+
+   The displace delta used by the moveset is adapted such that the
+   algorithm reaches an input target probability to create a correct
+   quenched extension.
+
+   \tparam ELSampleType Representation of an elevated conformation (has to define a method get_point returning its representation as a D-dimensional point).
+
+   \tparam Quencher Minimizer functor finding the quenched conformations -- see \sbl_ref_package{Real_value_function_minimizer} .
+   }
+*/
 template <class ELSampleType, class Quencher>
 class T_Sample_extender_for_BH
 {

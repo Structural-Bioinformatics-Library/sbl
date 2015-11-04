@@ -1,5 +1,40 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                
+//
+
 #ifndef _EXPLORATION_ALGORITHM_TRRT_HPP_
 #define _EXPLORATION_ALGORITHM_TRRT_HPP_
+
+/**
+\file Exploration_algorithm_TRRT.hpp
+
+   \brief Model of exploration algorithm for TRRT.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
 
 #ifndef _BOOST_PROGRAM_OPTIONS_HPP_
 #define _BOOST_PROGRAM_OPTIONS_HPP_
@@ -34,7 +69,35 @@ class T_Sample_selector_for_TRRT;
 template <class ELSampleType>
 class T_Sample_extender_for_TRRT;
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
 
+   \class T_Exploration_algorithm_TRRT
+
+   \brief  Model of exploration algorithm for TRRT.
+
+   \details It implements the Rapid Random Tree algorithm as an
+   exploration algorithm. It maintains a database of conformations
+   using a graph representation and a Union-Find data structure. When
+   a conformation is about to be inserted\, the selector engine first
+   checks if it already exists: if not, it is inserted in both data
+   structures. Then\, if there is a selection (i.e the algorithm is
+   not initializing the database)\, the selection and the new inserted
+   conformation are linked. 
+
+   This engine allows also the graph to be a forest (when initialized
+   with several conformations). In this particular case, the selector
+   engine find the nearest neighbor in the database of the new
+   inserted conformation: if these two conformations are not in the
+   same connected component\, they are linked.
+
+   \tparam ELSampleType Representation of an elevated conformation (has to define a method get_point returning its representationas a D-dimensional point).
+
+   \tparam SampleSelector Selector engine used with the base TRRT algorithm -- see T_Sample_selector_for_TRRT .
+
+   \tparam SampleExtender Extender engine used with the base TRRT algorithm -- see T_Sample_extender_for_TRRT .
+   }
+*/
 template <class ELSampleType, class SampleSelector, class SampleExtender>
 class T_Exploration_algorithm_TRRT
 {
@@ -176,6 +239,34 @@ public:
   }
 };
 
+
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Sample_selector_for_TRRT
+
+   \brief Model of selector engine for TRRT.
+
+   \details It generates a random conformation and look for its
+   nearest neighbor in the algorithm database. The nearest neighbor is
+   found using a spatial search engine. Note that queries on the
+   spatial search engine are on conformations that are not inserted in
+   the algorithm database. However\, conformations found by the spatial
+   search engine are always in the algorithm database. Thus\, the
+   representation of a conformation in the algorithm database cannot
+   be used for spatial search. To overcome this situation\, the
+   parameters class T_Exploration_parameters_with_sample_map provides
+   a map from sample types to sample representations in the algorithm
+   database : this parameters class has to be used when this selector
+   is used.
+
+   \tparam ELSampleType Representation of an elevated conformation (has to define a method get_point returning its representationas a D-dimensional point).
+
+   \tparam SampleRandomGenerator Functor building a new random conformation .
+
+   \tparam SearchEngine Spatial search engine for finding the nearest neighbor of a given conformation -- see \sbl_ref_package{Spatial_search} .
+   }
+*/
 template <class ELSampleType, class SampleRandomGenerator, class SearchEngine>
 class T_Sample_selector_for_TRRT
 {
@@ -322,6 +413,19 @@ private:
 template <class ELSampleType, class SampleRandomGenerator, class SearchEngine>
 std::string T_Sample_selector_for_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine>::s_init_filename = "";
 
+
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Sample_extender_for_TRRT
+
+   \brief Model of extender engine for TRRT.
+
+   \details It is a default model that simply returns the input moveset.
+
+   \tparam ELSampleType Representation of an elevated conformation (has to define a method get_point returning its representationas a D-dimensional point).
+   }
+*/
 template <class ELSampleType>
 class T_Sample_extender_for_TRRT
 {
