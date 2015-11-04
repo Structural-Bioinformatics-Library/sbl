@@ -142,7 +142,7 @@ and their ratio, known as the <em>earth mover distance</em> \cite rubner2000eart
 }
 
 \subsubsection sec-elc-using-prereqs-wcc Earth mover distance with connectivity constraints}
-sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
 The previous comparison ignores transitions
 between local minima. To take these  connections into account, we modify
