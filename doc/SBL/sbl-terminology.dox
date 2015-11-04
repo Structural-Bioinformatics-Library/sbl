@@ -268,27 +268,342 @@ the following concepts:
 <li> Algorithms to compare (sampled) energy landscapes</li>
 </ul>
 
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsection sec-ca-conformations Conformations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
+<p><b>Conformations and their representation in Cartesian or internal
+coordinates.</b> We consider a macromolecular system \eql{m} involving
+\eql{s} atoms, the \eql{i}th-atom being denoted
+\eql{\atomi{m}{i}}. The conformational space of the system is denoted
+\eql{\calC}, and its dimension \eql{d}. A {\em conformation} or {\em
+sample} refers to a conformation of the system.
+
+In Cartesian coordinates, each atom is attributed 3 coordinates (x, y
+,z). In internal coordinates \toblue{-- also known as <a
+href="http://en.wikipedia.org/wiki/Z-matrix_%28chemistry%29">Z-matrix</a>},
+the atoms of a molecule are rather described using bond distances
+between two atoms, bond angles between three atoms and torsion angles
+between four atoms. It is possible to switch from a coordinates system
+to another one by applying a transformation. However, each
+transformation requires an information that is not encoded in the
+original coordinates system.
+
+\fc{tom: mention \cite{parsons2005practical}?}
+\toblue{I did not find the reference in the bibs}
+
+\fc{tom/fc: add a fig here to define the bond lengths and angles}
+
+<p><b>Moving from internal coordinates to cartesian coordinates.</b>
+This transformation requires the cartesian coordinates of the first
+three atoms:
+
+<ul>
+
+<li> The first atom corresponds to the origin of the coordinate
+system. Practically, its three Cartesian coordinates are set to
+zero. </li>
+
+<li> The second atom is at a fixed distance from the first one (their
+  bond distance), so that there are two degrees of freedom
+  left. Practically, one may set the x value to distance, and the
+  remaining two coordinates to zero. </li>
+
+<li> Finally, the third atom is at a fixed distance from the second
+  one, and makes a fixed angle with the first two (their bond
+  angle). Practically, the \eql{x} and \eql{y} coordinates are inferred from
+  these constraints, and z is set to zero. </li>
+</ul>
+
+<p><b>Moving from cartesian coordinates to internal coordinates.</b>
+The bonds must be known. From this topology, internal coordinates can
+be computed for each bond (its bond length), pair of consecutive bonds
+(their bond angle), and triple of consecutive bonds (their torsion
+angle).
+
+The class
+SBL::CSB::T\_Molecular\_internal\_coordinates allows to compute
+individually each bond length, bond angle and torsion angle. 
+
+The code was inspired from D. Wales fortran code (internal coordinates
+for a coarse grain model), and adapted in C++ to the general case.
+
+\sbl_begin{remark}
+There are exceptions. For example, when the molecule is a protein
+represented by a coarse-grain model with only \eql{C_{\alpha}}, the
+topology is trivial, as the only bonds are those defining a path
+connecting consecutive \eql{C_{\alpha}} carbons.
+\sbl_end{remark}
+
+
+\fc{todo: move the following into package on internal coord}
+
+<p><b>Dealing with number types.</b> Classical number types used to
+represent coordinates are floating point numbers, or possibly rational
+numbers (e.g., to accommodate the precision provided in PDB files).
+
+On the other hand, selected geometric models require number types
+supporting exact operations (see \ref def-robust-geometric-software).
+
+This duality calls for two comments.
+
+<ul>
+
+<li> When moving from cartesian to internal coordinates, calculations
+of bond lengths require root square operations, while calculations of
+angles require arc cosine operations. Thus, if the Cartesian
+coordinate is an \toblue{exact number type, as for example a rational
+type}, this property is lost.</li>
+
+<li>
+In order to be able to run exact calculations (e.g with rational numbers),
+Using the class 
+SBL::CSB::T\_Molecular\_internal\_coordinates,
+it  is possible to retain specific properties of the exact number type, for:
+<ul>
+<li> the squared bond length, </li>
+<li> the signed squared cosine of the angles. Note that the sign of
+  the squared cosine is the sign of the cosine that is lost in the
+  squaring operation.</li>
+</ul>
+</ul>
+
+\fc{make sure exactness is defined}
+\toblue{It is not defined !}
+
+
+
+<p><b>Comparing conformations.</b> The distance between two
+conformations is denoted \eql{\dCalC{\cdot}{\cdot}}. We shall in
+general use the least root mean square deviation (\eql{\lRMSD}),
+namely the square root of the average squared distance deviation in
+atom positions, minimized over rigid motions of the system. The
+\eql{\lRMSD} with chirality may also be used.
+
+\sbl_begin{remark}
+Two conformations may be separated by relatively small distances, yet
+separated by large or even insurmountable barriers.
+\sbl_end{remark}
+
+
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsection sec-ca-ensembles Conformational ensembles -- aka samplings
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<p><b>Sampling.</b> In the context of the SBL, a <em> sampling </em>
+merely refers to a set of conformations. It may also be called a <em>
+conformational ensemble </em>, even though it does not carry any
+statistical property.
+
+A <em>conformational ensemble </em>, also called <em>sampling</em> \eql{C}
+is a set of \eql{n} conformations, that is \eql{C=\{ c_1, \dots, c_n\}}.  
+Whenever a local energy minimizer is available, that is, when the
+conformations can be <em>quenched</em>, the associated set of quenched
+conformations is denoted \eql{C_q}, that is \eql{C_q = \{ q(c_1), \dots,
+q(c_n)\}}.
+
+If Cartesian coordinates are used, the conformations in \eql{C} can also
+be aligned on a reference conformation, say \eql{c_1}. Aligning the i-th
+conformation onto \eql{c_1} results in the representation of that
+conformation denoted \eql{\tilde{c_i}}, and the set of such conformations
+is denoted:
+
+\anchor eq-aligned-conformations
+\sbl_eqlc{\tilde{C} = \{ \tilde{c_1},\dots,  \tilde{c_n}\}.}
+
+
+Once a one-to-one correspondence between the atoms of \eql{c_i} and \eql{c_1}
+has been set, aligning \eql{c_i} onto \eql{c_1} requires computing the rigid
+motion yielding the least root mean square deviation between \eql{c_1} and
+\eql{c_i}.
+
+
+<p><b>Nearest neighbor graph.</b> A <em> nearest neighbor graph</em>
+(NNG) of conformations is a graph whose vertices are conformations,
+with edges joining selected pairs. That is, a NNG connects
+conformations in the configuration space \eql{\calC} of the system
+studied.  We use NNG in two guises. First, we build a NNG by
+connecting a sample to its \eql{k} nearest neighbors. Second, we build
+a NNG by connecting a sample to all samples of the ensemble within a
+given distance \eql{r}.  Practically, the distance used is the
+\eql{\lrmsd}.
+
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsection sec-ca-lanscapes Energy landscapes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<p><b>Landscape and potential energy landscape (PEL).</b> In a
+nutshell, we define an <em> energy landscape </em>, or landscape for
+short, as a triple:
+
+<ul>
+
+<li> conformational space \eql{\calC},</li>
+
+<li> a height function \eql{h: \calC \mapsto \Rnt},</li>
+
+<li>distance function \eql{\calC \times \calC \rightarrow \Rnt^{+}}.</li>
+
+</ul>
+
+The <em> height function </em> \eql{h} is a mapping from the
+conformational space \eql{\calC} to the real numbers. Given a fixed
+elevation \eql{h}, the portion of the landscape located below
+(resp. above) the elevation \eql{h} is called a <em> sublevel set
+</em> (resp. <em> super level set </em>).
+
+\sbl_begin{remark}
+A typical case is that where \eql{h} represents the potential energy \eql{V}
+of a molecular system. In that case, the landscape obtained is called
+the potential energy landscape (PEL).  The potential energy of a
+conformation \eql{c} is denoted \eql{V(c)}.
+\sbl_end{remark}
+
+
+<p><b>Critical points and their connexions.</b> If the gradient of the
+height function vanishes at \eql{c}, the conformation is called a
+<em>critical point</em>. Practically, we shall deal with two types of
+critical points: local minima, and index one saddles (saddles for
+short). The function value at a critical point is called the
+<em>critical value</em>.
+
+For a given minimum, or particular interest is the lowest transition
+state that directly connects it to a minimum of lower energy -- if
+such a minimum exists. Using terminology from topography, this
+particular saddle is referred to as the key saddle (KS) for the
+minimum.
+
+If \eql{c} is not a critical point, <em> quenching </em> \eql{c} consists of
+(numerically) following the negative gradient \eql{-\nabla h} until a
+local minimum \eql{q(c)} is found. In this case, there exists an integral
+curve of the gradient vector field \eql{-\nabla h} joining \eql{c} to \eql{q(c)},
+and one says that \eql{c} {\em flows} to \eql{q(c)}.
+
+\sbl_begin{remark}
+Our definition of landscape does not embed a <em>move set</em>, used to
+generate new conformations of the system. Move sets are typically used
+in cunjunction with exploration algorithms, though. See package \sbl_ref_package{Landscape_explorer}.
+\sbl_end{remark}
+
+
+<p><b>Discrete representations involving samples.</b> Various
+constructions can be carried out by combining samplings and energies.
+
+A <em>lifted sample</em> is a sample equipped with a real number,
+called its <em>height</em>.  When this number represents the potential
+energy, a collection of such samples is called a <em>sampled energy
+landscape</em>.
+
+Also, using the connectivity of a NNG to connect lifted samples
+results in a <em>lifted NNG</em>. For example, if the height is the
+potential energy, the lifted NNG defines a network on the PEL.
+
+
+<p><b>Discrete representations involving critical (i.e., stationary)
+points only.</b> Of special interest on a landscape are the local
+minima and the transition paths connecting them. In the smooth
+setting, a transition between two local minima corresponds to the
+existence of an integral curve joining the saddle to the minimum. More
+specifically, in Morse theory, these curves define the so-called
+<em>unstable manifold</em> of the saddle. Generically, two such curves
+are found for each saddle -- note however that they may end up in the
+same local minimum, a situation we refer to as a <em>bump
+transition</em> (Fig. \ref fig-bump-middle-slope-bassin).
+
+
+\sbl_begin{definition}
+A <em>transition graph</em> (TG) associated with a landscape is a graph
+whose nodes are minima and saddles, with one edge between the minimum
+\eql{m_1} and the saddle \eql{\sigma} if there exists a direct transition path
+\eql{(m_1, \sigma, m_2)} with \eql{m_2} another local minimum.
+\sbl_end{definition}
+
+\sbl_begin{definition}
+A <em>compressed transition graph</em> is a TG where the two edges
+emanating from a saddle are merged. 
+\sbl_end{definition}
+
+Note that a compressed TG contains only minima and contains an edge
+between two of them if and only if these minima are connected through
+a saddle in the TG. As we shall see, such compressed graphs are useful
+for the comparison of landscapes.
+
+Selected saddles associated with a transition graph can also be used
+to define the following:
+
+\sbl_begin{definition}
+The <em>disconnectivity graph</em> (DG) associated with a transition graph 
+is a forest of trees such that:
+<ul>
+<li>the leaves correspond to local minima,</li>
+<li>the internal nodes correspond to the key saddles.</li>
+</ul>
+\sbl_end{definition}
+
+The following comments are in order:
+<ul>
+<li> The forest has a single tree when the TG is connected.</li>
+
+<li> Generically, in the context of smooth Morse theory, a key saddle
+  is linked to two local minima, which may coincide. Practically,
+  degeneracies where the key saddles is linked to more local minima
+  may be encountered.</li>
+
+<li> When DG are simplified using energy slices, several key saddles
+  may be merged.</li>
+</ul>
+
+
+\sbl_begin_fig{bump-middle-slope-bassin.png, A loop around a saddle \eql{s} may be anchored in a single local minimum \eql{m} -- a.k.a bump transition, fig-bump-middle-slope-bassin}
+Note that the dotted path is located behind the bump of this
+fictitious 2D landscape. 
+\sbl_end_fig
+
+\sbl_begin_fig{himmelblau-matlab-cropped.png, The Himmelblau function: landscape, lfig-gen-himmelblau-matlab-cropped}
+The function is defined by: \eql{f(x,y) = (x^2+y-11)^2 +
+  (x+y^2-7)^2}. It has four local minima, four index one saddles, and
+  one local maximum.
+\sbl_end_fig 
+
+\sbl_begin_fig{himmelblau-basins-TG.png, Himmelblau: (Compressed) Transition graph, lfig-gen-himmelblau-basins-TG}
+<b>(A)</b>The landscape of Himmelblau, decomposed into the catchment basins of the four local minima
+<b>(B)</b>The transition graph, with one node for each critical (i.e., stationary) point
+<b>(C)</b>The compressed transition graph, where the information associated with saddles
+is stored in the edges joining local minima.
+\sbl_end_fig
+
+
+\sbl_begin_fig{himmelblau-DG.png, Himmelblau: disconnectivity graph, lfig-gen-himmelblau-DG}
+\sbl_end_fig
+
+Several important operations can be carried on landscapes, including:
+<ul>
+<li>sampling: see package \sbl_ref_package{Landscape_explorer}, </li>
+<li>comparisons: see package \sbl_ref_package{Energy_landscape_comparison} .</li>
+</ul>
+
+
+\fc{todo: recycle the following commented text}
 \sbl_begin{comment}
-\subsection def-rmsd Least Root Mean Square Deviation
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+The persistence of each local minimum (apart from the global minimum) is defined 
+here as the lowest barrier height to a lower-energy minimum, 
+i.e.~the absolute value of the energy difference between the 
 
-\sbl_eql{
-RMSD_d(V_1, V_2) = 
-\sqrt{\sum_{i<j} (|d_{i.j} - d_{k.l}|^2)/\binom{n}{2}}}},
-
-where \sbl_eql{n = |V_1| = |V_2|}, and where 
-\sbl_eql{k\in V_2} and \sbl_eql{l\in V_2} are the counterparts of \sbl_eql{i\in V_1} 
-and \sbl_eql{j\in V_1}.
+The persistence of the global minimum is infinite, since
+this particular minimum does not possess a key saddle.
+Persistences, sometimes referred to as prominences,
+are labelled \ebarrier here.
 \sbl_end{comment}
+
 
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 \sbl_comment{\section sec-large-assemblies Large Assemblies}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
 
 
 

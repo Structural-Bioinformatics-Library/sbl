@@ -1,5 +1,40 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                
+//
+
 #ifndef _EXPLORATION_ALGORITHM_BASINS_HOPPING_WITH_ENERGY_FILTER_HPP_
 #define _EXPLORATION_ALGORITHM_BASINS_HOPPING_WITH_ENERGY_FILTER_HPP_
+
+/**
+\file Exploration_algorithm_basins_hopping_with_energy_filter.hpp
+
+   \brief Model of exploration algorithm for basins hopping enriched with energy filters.
+
+   \author Frederic Cazals and Tom Dreyfus and Christine Roth
+
+*/
 
 #ifndef _EXPLORATION_ALGORITHM_BASINS_HOPPING_HPP_
 #include "Exploration_algorithm_basins_hopping.hpp"
@@ -11,7 +46,28 @@ class T_Sample_selector_for_BH_with_energy_filter;
 template <class ELSampleType, class Quencher>
 class T_Sample_extender_for_BH_with_energy_filter;
 
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
 
+   \class T_Sample_selector_for_BH_with_energy_filter
+
+   \brief Model of selector engine for BH using energy filters.
+
+   \details While the base selector of basins hopping never checks if
+   a conformation already exists (see class
+   T_Sample_selector_for_BH)\, this selector implements a filter on
+   energies for checking the existence of conformations. It uses a set
+   for sorting the conformations of the algorithm database w.r.t their
+   energy. Then\, conformations with similar energies are compared
+   using the predicate provided by the parameters class. 
+
+   \tparam ELSampleType Representation of an elevated conformation (has to define a method get_point returning its representation as a D-dimensional point).
+
+   \tparam SampleRandomGenerator Functor building a new random conformation .
+
+   \tparam IsLowerSample Predicate comparing two conformations w.r.t their energy (used for checking if a conformation already exists)
+   }
+*/
 template <class ELSampleType, class SampleRandomGenerator, class IsLowerSample>
 class T_Sample_selector_for_BH_with_energy_filter : public T_Sample_selector_for_BH<ELSampleType, SampleRandomGenerator>
 {
@@ -80,6 +136,21 @@ public:
   }
 };
 
+
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Sample_extender_for_BH_with_energy_filter
+
+   \brief Model of extender engine for BH using the energy filter of the selector.
+
+   \details Its only difference with the class T_Sample_extender_for_BH\, is that the existence of the quenched extension is checked rather than compared to the selection.
+
+   \tparam ELSampleType Representation of an elevated conformation (has to define a method get_point returning its representation as a D-dimensional point).
+
+   \tparam Quencher Minimizer functor finding the quenched conformations -- see \sbl_ref_package{Real_value_function_minimizer} .
+   }
+*/
 template <class ELSampleType, class Quencher>
 class T_Sample_extender_for_BH_with_energy_filter
 {
@@ -159,7 +230,7 @@ public:
 	q = this->m_quencher(e);
 
 	this->m_nb_attempts++;
-	      
+
 	if(!q.first)
 	  continue;
 
@@ -172,8 +243,8 @@ public:
 	    this->m_nb_fails_delta++;
 	    parameters.set_displace_delta(explorer, this->get_new_displace_delta(explorer, parameters));
 	  }
-	               
-      }       
+
+      }
     
     return q.second;
   }
@@ -193,8 +264,8 @@ private:
       }
     return parameters.get_displace_delta(explorer);
   }
- 
-};//end class T_Sample_extender_for_BH
+
+};//end class T_Sample_extender_for_BH_with_energy_filter
 
 template <class ELSampleType, class Quencher>
 unsigned
