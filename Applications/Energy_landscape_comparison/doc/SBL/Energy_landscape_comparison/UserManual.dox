@@ -22,6 +22,150 @@ Here, you should provide the User Manual of your package.
 \subsection sec-elc-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\fc{computing the weights: in TG builder???}
+
+<p><b>Landscapes and vertex weighted TG.</b> In the sequel, we assume
+that the EL is coded in a compressed transition graphs, as defined in
+section \ref sec-ca-landscapes . We also assume that each vertex is
+endowed with a mass, typically the volume of the occupancy probability
+of its catchment basin. The reader is also referred to the package
+dedicated to the construction of transition graph, see
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders} .
+
+In the following we provide two comparison methods: the first one deals
+with features of the basins only, while the second one additionally exploits
+the information on transitions.
+
+<p><b>Basins and their masses.</b>Consider the basin \eql{B} of a local
+minimum.  Abusing notations, the footprint of the basin in the
+conformational space \eql{\calC} is also denoted \eql{B}. Denoting \eql{k_B} is
+the Boltzmann constant and \eql{Z} the partition function.
+
+
+<ul>
+
+<li> For small systems, the mass of the system may be obtained by
+  integrating the Boltzmann factor over the basin region, namely:
+
+\anchor eq-basin-weight
+\sbl_eqlc{w(B) = \frac{1}{Z} \int_B \exp{ \frac{-V(c)}{k_B T}} dc.}
+</li>
+
+<li>If minima are found by optimization (e.g., basin hopping), the \eql{w(B)}
+can be estimated using the eigenvalues of the Hessian (curvature)
+matrix evaluated at those points \cite w-el-03 .  Such a calculation
+amounts to focusing on the vibrational entropy of the system.</li>
+
+<li>If, on the other hand, the samples are obtained from a thermodynamic
+ensemble, as is typically the case for molecular dynamics and Monte
+Carlo procedures, Boltzmann weighting is automatically satisfied; the
+basin weight can correspondingly be estimated from the number of
+points falling in the basin region:
+
+\anchor eq-basin-weight-fraction
+\sbl_eqlc{w(B) = \frac{n_B}{n}.}
+</li>
+
+</ul>
+
+\subsubsection sec-elc-using-prereqs-emd Earth mover distance
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Consider two landscapes, for which masses of the basins have been computed.
+
+For the sake of exposure, we call these two landscapes the source
+landscape \eql{\PELsource} and the demand landscape \eql{\PELdemand}. We also
+denote \eql{n_s} and \eql{n_d}, respectively, their numbers of basins.
+The local minimum associated with the \eql{i}th source basin \eql{B_i} is
+denoted \eql{\PELsourcemin{i}}, and that associated with the \eql{j}th
+destination basin \eql{B_j} is denoted \eql{\PELdemandmin{j}}.
+We also assume that the weights of the basins have been
+computed. Denoting these
+\eql{\sbasinw} and \eql{\dbasinw} for a source and demand basin
+respectively, we define the sum of weights
+\eql{W_s  = \sum_i \sbasinw} and \eql{W_d = \sum_j \dbasinw}.
+Finally, so that the distance between the two aforementioned
+local minima is \eql{\dCalC(\PELsourcemin{i}, \PELdemandmin{j})}.
+
+To compare the two landscapes, we use the <em>earth mover distance</em>
+\cite rubner2000earth , which is a particular case of mass
+transportation \cite cedric2003topics . Intuitively, the technique
+fills basins in  the target (aka demand) landscape using mass from
+basins of the source landscape.
+A basin from \eql{\PELsource} can be split into several parts, and
+equivalently, a basin from \eql{\PELdemand} can be filled from several basins
+from \eql{\PELsource} (Fig. \ref fig-comparison-of-basins-energy-landscapes).
+Denote \eql{\flowij} the mass from \eql{B_i\in \PELsource} moved into \eql{B_j\in
+\PELdemand}. 
+The cost of moving \eql{\flowij} units of mass depends linearly on
+the distances between the minima \eql{\PELsourcemin{i}} associated with
+\eql{B_i} and 
+\eql{\PELdemandmin{j}} associated with \eql{B_j}.
+A <em>transport plan</em> from \eql{\PELsource} to \eql{\PELdemand} is defined by
+triples \eql{(\PELsourcemin{i}, \PELdemandmin{j}, \flowij)}, with
+\eql{\flowij>0}. Note that there are at most \eql{n_s\times n_d} such triples.
+
+Finding the optimal i.e. least cost transport plan amounts to solving the following
+linear program (LP):
+
+\anchor eq-emd-lp
+\sbl_eqlc{
+LP 
+\begin{cases}
+\mbox{Min} \sum_{i=1,\dots,n_s, j=1,\dots,n_d} \flowij \times \dCalC(\PELsourcemin{i}, \PELdemandmin{j})\\
+\sum_{i =1,\dots,n_s} \flowij = \dbasinw      &    \forall j \in 1,\dots,n_d, \\
+\sum_{j = 1,\dots,n_d} \flowij \leq \sbasinw & \forall i \in 1,\dots,n_s, \\
+\flowij \geq 0 & \forall i \in 1,\dots,n_s, \forall j \in 1,\dots,n_d.
+\end{cases}
+}
+
+The first equation is the linear functional to be minimized, while the
+remaining ones define linear constraints. In particular, the second
+one expresses the fact that every basin from \eql{\PELdemand} need to be
+filled, while the third one indicates that a basin from \eql{\PELsource}
+cannot provide more than it contains.
+(To simplify matters, we have
+assumed that \eql{W_s \geq W_d}. Handling the case \eql{W_s < W_d} poses no
+difficulty, and the reader is referred to \cite rubner2000earth .)
+
+Based on this linear program, we introduce the <em>total number of edges</em>, the <em>total flow</em>, the <em>total cost</em>,
+and their ratio, known as the <em>earth mover distance</em> \cite rubner2000earth:
+
+\anchor eq-emd-lp-dist
+\sbl_eqlc{
+\begin{equation}
+\begin{cases}
+\numedgesPemd = \sum_{i,j \mid \flowij > 0} 1,\\
+\flowPemd = \sum_{i,j} \flowij,\\
+\costPemd =  \sum_{i,j} \flowij \dCalC(\PELsourcemin{i}, \PELdemandmin{j}),\\
+\distPemd = \costPemd / \flowPemd.
+\end{cases}
+}
+
+\subsubsection sec-elc-using-prereqs-wcc Earth mover distance with connectivity constraints}
+sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+The previous comparison ignores transitions
+between local minima. To take these  connections into account, we modify
+the method by imposing connectivity constraints to transport plans.
+To see whether a transport plan is valid, pick <em>any</em> connected
+subgraph \eql{S} from \eql{\PELsource} -- that is \eql{S} connects selected local
+minima in \eql{\PELsource}. Let \eql{D} be the set of vertices from
+\eql{\PELdemand} such that for each vertex \eql{d_j} in \eql{D}, there is at least
+one edge emanating from a vertex \eql{s_i} of the subgraph \eql{S} with
+\eql{\flowij>0}. The transport plan is called valid iff the subgraph \eql{D}
+is also connected. We summarize this discussion with the following definition--see also 
+(Fig. \ref fig-emd-LP-not-edge-connectivity-violated}:
+
+\sbl_begin{definition}
+A transport plan is said to respect connectivity constraints iff any
+connected set of basins from \eql{\PELsource} induces, through edges
+carrying strictly positive flow, a connected set of basins from \eql{\PELdemand}.
+\sbl_end{definition}
+
+An important remark is the following: a transport plan respecting
+connectivity constraints may not fully satisfy the demand.
+
 \subsection sec-elc-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -80,6 +224,74 @@ stored in XML archives. A calculation is launched as follows:
 
 \section sec-elc-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-elc-algos-emd Earth mover distance
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Once the weights of basins have been computed, solving the linear
+program of Eq. (\ref eq-emd-lp) has polynomial complexity \cite
+karmarkar1984new . Practically, various solvers can be used, e.g. the
+one from the Computational Geometry Algorithms Library \cite cgal , <a
+href="http://sourceforge.net/projects/lpsolve"> lp_solve</a>, the <a
+href="http://www-304.ibm.com/ibm/university/academic/pub/page/ban_ilog_programming">CPLEX
+solver</a> from IBM, etc.  In the following, the algorithm solving the
+linear program of Eq. (\ref eq-emd-lp) is called \latex{\algoEMDLP} .
+
+
+\subsection sec-elc-algos-wcc Earth mover distance with connectivity constraints
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Finding transport plans respecting
+connectivity constraints turns out to be a hard combinatorial problem.
+The problem is not in APX, which means that if \eql{\Pcc \neq \NPcc}
+holds, then, no polynomial algorithm with constant approximation
+factor exist.
+However, a greedy algorithm providing admissible solutions respecting
+connectivity constraints, denoted \latex{\algoEMDCCCG} for <em>earth
+  mover distance with cost and connectivity constraints</em>}, has
+been reported in \cite cazals2015mass .
+Using this algorithm, in a manner analogous to Eq. (\ref eq-emd-lp-dist), we define the
+<em>total number of edges</em>, the <em>total flow</em>, the <em>total
+  cost</em>, and their ratio:
+  
+\anchor eq-emd-ccc-dist
+\sbl_eqlc{
+\begin{cases}
+\numedgesAemdccc = \sum_{i,j \mid \flowij > 0} 1,\\
+\flowAemdccc =  \sum_{i,j} \flowij,\\
+\costAemdccc = \sum_{i,j} \flowij \dCalC(\PELsourcemin{i}, \PELdemandmin{j}),\\
+\distAemdccc = \costAemdccc / \flowAemdccc.
+\end{cases}
+}
+
+\sbl_begin{remark}
+It can be shown that the Earth Mover Distance 
+as defined by Eq. (\ref eq-emd-lp}) yields a  metric,
+provided that  \eql{\dCalC} is itself a metric, and that the sum of
+weights for the source and the demand graphs are equal
+\cite rubner2000earth .
+On the other hand, the EMD with connectivity constraints fails to
+satisfy the triangle inequality \cite cazals2015mass .  The EMD with
+connectivity constraints is not symmetric either, but is easily made
+so in taking a symmetric function of the one sided quantities.
+To assess this lack of symmetry, we introduce the following ratios,
+respectively geared towards the flow and the cost:
+
+\anchor eq-emd-cc-sym-ratio
+\sbl_eqlc{
+\begin{cases}   
+\ratiosymFlow =
+\superfrac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }
+{
+\max(\flowAemdccc(A, B), \flowAemdccc(B, A))}
+,\\ \\
+\ratiosymCost =
+\superfrac{ \min(\costAemdccc(A, B), \costAemdccc(B, A)) }
+{\max(\costAemdccc(A, B), \costAemdccc(B, A))}.
+\end{cases}
+}
+\end{remark}
 
 \section sec-elc-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
