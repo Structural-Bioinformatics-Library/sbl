@@ -598,6 +598,8 @@ Persistences, sometimes referred to as prominences,
 are labelled \ebarrier here.
 \sbl_end{comment}
 
+\toblue{Tom: the macro \\ebarrier is not defined (a commit in abs-soft-common ?)}
+
 
 
 

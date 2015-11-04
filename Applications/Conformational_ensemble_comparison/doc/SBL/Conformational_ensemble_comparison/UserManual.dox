@@ -14,14 +14,149 @@
 Here, you should provide the User Manual of your package.
 
 
-\section sec-cec-goals  Goals: bla bla
+\section sec-cec-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-cec-using Using Conformational Ensemble Comparisons
+Consider two conformational ensembles, also called samplings, as
+defined in section \ref sec-ca-ensembles . Let \eql{\dCalC{\cdot}{\cdot}}
+be some distance between two conformations.
+
+This package offers methods two compare these two ensembles in different ways:
+
+<ul>
+
+<li> comparing the two ensembles using minimum spanning forests,</li>
+<li> computing the symmetric difference and the intersection between two samplings,</li>
+<li> computing the Hausdorff distance between ensembles</li>
+
+</ul>
+
+These functionalities are provided in the program  \eql{\sblCEC}.
+
+
+\section sec-cec-using Using sbl-conf-ensemble-comparison.exe
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-cec-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\toblue{Tom: In the workflow, we use first the MSF that allows to compute
+the Hausdorff distance... so first introduce the MSF, then the
+Hausdorff distance}
+
+\subsubsection sec-cec-using-prereqs-msf Minimum spanning forests
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+<p><b>Rationale.</b>
+\toblue{A standard problem in designing sampling algorithms consists
+of assessing the ability of an algorithm to detect local minima of
+interest, or points nearby such minima.
+
+To perform such an assessment, consider two sets of conformations, a
+reference set \eql{R} (typically local minima), and an ensemble
+\eql{C} produced by a sampling algorithm. In this section, we consider
+a comparison criterion involving at least one distance for each
+conformation from \eql{C} and \eql{R}.}
+
+We do so by computing a minimal spanning forest of a weighted complete
+bipartite graph induced by the two sets \eql{C} and \eql{R}.  More
+precisely, the nodes represent the conformations and there is an edge
+between every node representing a conformation \eql{c\in C} and every
+node representing a conformation \eql{r\in R}.  The weight of an edge
+is the distance \eql{\dCalC{r}{c}}. The problem then consists of
+computing a minimum weight subset of edges such that every node of the
+bipartite graph is incident to at least one edge of this subset. This
+means that every conformation is associated with at least another
+one. More precisely, considering the aforementioned spanning forest as
+directed, each conformation is constrained to have exactly one
+outgoing edge, connecting it to the nearest conformation.
+
+Note that the following pieces of information are returned:
+
+<ul>
+
+<li> High level statistics: the sum of weights of oriented arcs.</li>
+
+<li> Low level statistics: the list of oriented edges and their weight that is a list of triples.</li>
+
+</ul>
+
+\toblue{Tom: the macro \\boruvka is not defined (a commit in abs-soft-common ?. I replaced it with the name Boruvka}
+
+<p><b>Algorithms.</b> It is easily shown that an optimal subset of
+edges induces a forest; i.e., a subgraph without cycles.  A simple
+algorithm consists of choosing, for every node, the incident edge with
+the smallest weight.  This strategy corresponds to the first step of
+\toblue{Boruvka}'s algorithm for computing a minimum spanning tree in
+a graph \cite nevsetvril2001otakar . (See also <a
+href="http://en.wikipedia.org/wiki/Bor%C5%AFvka%27s_algorithm">Boruvka's
+algorithm</a>.)  Note that if the weights are not all different, a
+correction step is necessary in order to avoid cycles.
+
+Two strategies are offered to compute the nearest neighbor of each
+sample:
+
+<ul>
+
+<li> Brute force: a linear scan is used to find the exact nearest neighbor. </li>
+
+<li> Approximate: data structures to perform approximate nearest neighbor searches are used, see package \sbl_ref_package{Spatial_search} </li>
+
+</ul>
+
+\sbl_begin_fig{comparison-of-basins-energy-landscapes-MSF--with-colors.png, Comparing sets of minima using a Minimum Oriented Spanning Forest (MSF), fig-cmp-MSF}
+Each conformation from a sampling picks the nearest neighbor in the second set.
+Note that the process is not symmetric: \eql{r_3} picks \eql{c_4}, but \eql{c_4} picks \eql{r_2}.
+\sbl_end_fig
+
+\subsubsection  sec-cec-using-prereqs-Hausdorff Hausdorff distance between ensembles
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+<p><b>Rationale.</b> \toblue{Another comparison criterion than the one
+involved in the MSF calculations is to consider the Hausdorff distance
+that is a \eql{\max\min} type criterion. Consider the previous sets of
+conformations \eql{R} and \eql{C}. To assess the coverage of the set
+\eql{R} by \eql{C}, we compute for every sample \eql{r\in R} its
+nearest neighbor in \eql{C}:}
+
+\sbl_eqlc{\forall r\in R: d(r, C) = \min_{c\in C} \dCalC{r}{c}.}
+
+We then report the following triple:
+
+\label{eq-hausdorff-triple}
+\sbl_eqlc{\text{min}_{r\in R}  d(r\,R)\, \text{median}_{r\in R} d(r\,R)\, \text{max}_{r\in R} d(r\,R).}
+
+Note that the third entry in Eq. (\ref eq-hausdorff-triple) is the
+so-called one-sided Hausdorff distance between \eql{R} and \eql{C} -- 
+the sample from \eql{R} which is the most isolated from \eql{C}.
+
+<p><b>Algorithms.</b> \toblue{The nearest neighbor of each sample has
+been already computed during the MSF calculations, and the MSF results
+are used for computing the Hausdorff distance between \eql{R} and
+\eql{C}.} 
+
+\sbl_begin_fig{hausdorff-distance-conformations.png, One sided Hausdorff distance, fig-hausdorff-distance-conformations}
+Given two sets of conformations, one seeks for each of them the sample
+located furthest in the second sampling. Maximizing this distance
+yields the one sided Hausdorff distance.
+\sbl_end_fig
+
+\subsubsection sec-cec-using-prereqs-sym-dif Intersection and symmetric difference
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Given two samplings \eql{R} and \eql{C}, two useful operations are to compute
+
+<ul>
+
+<li> the intersection \eql{R\cap C}, </li>
+<li> the symmetric difference \eql{R\Delta C}: \eql{R\backslash C} and \eql{C\backslash R}.</li>
+
+</ul>
+
+Note that the previous set operations are performed up to a
+user-specified tolerance \eql{tol} on the distance
+\eql{\dCalC{\cdot}{\cdot}}.
 
 \subsection sec-cec-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -50,7 +185,7 @@ as follows:
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{sbl-conf-ensemble-comparison.exe}
+\sbl_program_options_header{\eql{\sblCEC}}
 \sbl_program_option_string{--points-file, plain text file listing all conformations of one ensemble as D-dimensional points}
 \sbl_program_option{--Hausdorff, run Hausdorff distance based comparison}
 \sbl_program_option{--symmetric-difference, run comparison by computing intersection and symmetric difference ofthe two ensembles}
@@ -80,7 +215,7 @@ as follows:
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b sbl-conf-ensemble-comparison.exe </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblCEC} </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__common_conformations.txt"> Conformation matches text file </a></td> <td> List the pair of indices of conformations that match </td></tr>
 
