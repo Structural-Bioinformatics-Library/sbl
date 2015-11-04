@@ -178,6 +178,7 @@ contains \eql{m-1} points.</li>
 
 
 \toblue{macro \\eplPath is undefined !}
+\toblue{macro \\eplRand is undefined !}
 
 The generic situation expected in a DG is that of a binary merge,
 namely a saddle is linked to two local minima. (Degenerate situations
@@ -200,7 +201,7 @@ that of a perfectly balanced tree is \eql{n\log_2 n}.
 Since the latter, symmetrical tree is not a realistic
 reference, we use instead the EPL of a random binary search tree
 \cite mahmoud1992evolution , which is asymptotically equivalent to
-\eql{\eplRand \sim 2n\ln n}.
+\eql{\\eplRand \sim 2n\ln n}.
 
 \sbl_begin_fig{epl-ipl.png, Internal and external path lengths of binary trees (IPL and EPL), fig-epl-ipl}
 The IPL counts the number of edges traversed, from the root, to reach internal nodes (disks);
