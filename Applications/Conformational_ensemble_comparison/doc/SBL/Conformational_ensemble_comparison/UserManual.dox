@@ -124,7 +124,7 @@ nearest neighbor in \eql{C}:}
 
 We then report the following triple:
 
-\label{eq-hausdorff-triple}
+\anchor eq-hausdorff-triple
 \sbl_eqlc{\text{min}_{r\in R}  d(r\,R)\, \text{median}_{r\in R} d(r\,R)\, \text{max}_{r\in R} d(r\,R).}
 
 Note that the third entry in Eq. (\ref eq-hausdorff-triple) is the
