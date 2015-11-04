@@ -43,9 +43,9 @@ These functionalities are provided in the program  \eql{\sblCEA}.
 <p><b>Rationale.</b> Currently we use two measures for the sampling
 diversity, in order to assess the extent to which a molecule deforms
 within an ensemble \eql{C}. The first is the standard method for
-estimating the root-mean squared atom fluctuations (\eql{RMSF}).  Denoting
+estimating the root-mean squared atom fluctuations (\eql{\rmsf}).  Denoting
 \eql{\average{\atomi{\tilde{c}}{k}}} the average position of the \eql{k}-th
-atom in the aligned samples \eql{\tilde{C}}. The \rmsf for atom \eql{k} is
+atom in the aligned samples \eql{\tilde{C}}. The \eql{\rmsf} for atom \eql{k} is
 defined as
 
 \sbl_eqlc{RMSF_k = 
