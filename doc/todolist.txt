@@ -1,0 +1,19 @@
+
+LOGOS
+
+
+-- (td) Conformational_ensemble_analysis: isomap bln69
+
+
+-- (fc) Conformational_ensemble_comparison: bipartite + mols glued on the sides
+
+-- (td) Energy_landscape_analysis : himmel + mins and saddles (cf generalitties)
+
+-- (fc) Energy_landscape_comparison : emd avec confos (graphical TOC)
+FIG/graphical-TOC-comparison-of-basins-energy-landscapes.pdf 
+
+
+
+TG builder: doc fc today
+
+
