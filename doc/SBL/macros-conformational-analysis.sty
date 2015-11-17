@@ -24,7 +24,10 @@
 }
 
 
-
+% fc: used to be \lrmsd: conflict with the one from sty-abs
+\newcommand{\lrmsdBP}[2]{{\text{l-rmsd}}(#1,#2)}
+\newcommand{\rmsdd}{\ensuremath{RMSD_d}\xspace}
+\newcommand{\rmsdc}{\ensuremath{RMSD_c}\xspace}
 
 
 %% landscapes, sampling, etc
@@ -237,3 +240,8 @@
 % \newcommand{\percECCTrue}{\%_{\text{edges}_{\text{E}}}}
 
 \newcommand{\relSize}{RS}
+
+%% Persistence paper with David Wales
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\ebarrier}{\ensuremath{\Delta E_{\,\rm KS}}\xspace}
+

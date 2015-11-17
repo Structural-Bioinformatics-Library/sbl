@@ -53,7 +53,7 @@ Practically, we consider two classes of representations for molecular geometries
 </ul>
 
 For the input / output operations on these molecular geometric models,
-see section \ref def-loading-conformations.
+see section \ref file-loader-models-conformation .
 
 In the \SBL, models are typically used in applications gathered in
 eponymous parts. For example, space filling models, defined in section
@@ -595,7 +595,7 @@ i.e.~the absolute value of the energy difference between the
 The persistence of the global minimum is infinite, since
 this particular minimum does not possess a key saddle.
 Persistences, sometimes referred to as prominences,
-are labelled \ebarrier here.
+are labelled \eql{\ebarrier} here.
 \sbl_end{comment}
 
 \toblue{Tom: the macro \\ebarrier is not defined (a commit in abs-soft-common ?)}

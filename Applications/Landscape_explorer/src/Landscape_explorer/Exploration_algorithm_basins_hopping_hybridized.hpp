@@ -55,7 +55,7 @@ class T_Sample_selector_hybrid_for_BH;
    \details It alternates the selection between two selectors\, one
    from basins hopping\, and one from another algorithm. The number of
    successive selections of each selectors is parametrizable. By
-   default, the selector will make 100 selections from basins hopping
+   default\, the selector will make 100 selections from basins hopping
    selector for 1 selection from the other selector.
 
    \tparam SampleSelectorBH Base selector engine from basins hopping algorithm -- see class T_Sample_selector_for_BH.

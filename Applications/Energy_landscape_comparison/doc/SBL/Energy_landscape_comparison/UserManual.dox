@@ -129,7 +129,7 @@ assumed that \eql{W_s \geq W_d}. Handling the case \eql{W_s < W_d} poses no
 difficulty, and the reader is referred to \cite rubner2000earth .)
 
 Based on this linear program, we introduce the <em>total number of edges</em>, the <em>total flow</em>, the <em>total cost</em>,
-and their ratio, known as the <em>earth mover distance</em> \cite rubner2000earth:
+and their ratio, known as the <em>earth mover distance</em> \cite rubner2000earth :
 
 \anchor eq-emd-lp-dist
 \sbl_eqlc{
@@ -229,8 +229,7 @@ stored in XML archives. A calculation is launched as follows:
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
 Once the weights of basins have been computed, solving the linear
-program of Eq. (\ref eq-emd-lp) has polynomial complexity \cite
-karmarkar1984new . Practically, various solvers can be used, e.g. the
+program of Eq. (\ref eq-emd-lp) has polynomial complexity \cite karmarkar1984new . Practically, various solvers can be used, e.g. the
 one from the Computational Geometry Algorithms Library \cite cgal , <a
 href="http://sourceforge.net/projects/lpsolve"> lp_solve</a>, the <a
 href="http://www-304.ibm.com/ibm/university/academic/pub/page/ban_ilog_programming">CPLEX
@@ -290,7 +289,7 @@ respectively geared towards the flow and the cost:
 {\max(\costAemdccc(A, B), \costAemdccc(B, A))}.
 \end{cases}
 }
-\end{remark}
+\sbl_end{remark}
 
 \section sec-elc-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

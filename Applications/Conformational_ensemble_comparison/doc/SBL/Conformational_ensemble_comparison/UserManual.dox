@@ -199,7 +199,7 @@ as follows:
 \section sec-cec-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsubsection sec-cec-algos-msf Minimum spanning forests
+\subsection sec-cec-algos-msf Minimum spanning forests
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
 \toblue{Tom: the macro \\boruvka is not defined (a commit in abs-soft-common ?. I replaced it with the name Boruvka}

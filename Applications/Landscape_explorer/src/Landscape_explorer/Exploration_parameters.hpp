@@ -66,19 +66,21 @@ class T_Exploration_parameters_with_sample_map;
 
    \brief Default representation of the parameters of the exploration algorithm
 
-   \details The default parameters are the temperature\, lambda Tmf\,
-   the displace delta and tau Dmf. There are also epsilon values on
-   the energies and distances between conformations when checking if
-   two conformations are similar. In order to initialize the
-   parameters when starting the algorithm\, this class is a loader (see
-   package \sbl_ref_package{Module_base})Only the temperature and the
-   displace delta evolves during the algorithm: all values are stored
-   in a list for possible analysis of temperature and displace delta
-   evolution during the algorithm. Note that parameters can be updated
-   after the selection\, after the extension or after the
-   insertion. By default\, they are updated after the insertion. This
-   does not prevent the algorithm to update part of the parameters for
-   its own purpose.
+   \details 
+
+   The default parameters are the temperature\, lambda Tmf\, the
+   displace delta and tau Dmf. There are also epsilon values on the
+   energies and distances between conformations when checking if two
+   conformations are similar. In order to initialize the parameters
+   when starting the algorithm\, this class is a loader (see package
+   \sbl_ref_package{Module_base})Only the temperature and the displace
+   delta evolves during the algorithm: all values are stored in a list
+   for possible analysis of temperature and displace delta evolution
+   during the algorithm. Note that parameters can be updated after the
+   selection\, after the extension or after the insertion. By
+   default\, they are updated after the insertion. This does not
+   prevent the algorithm to update part of the parameters for its own
+   purpose.
 
    \tparam NumberType Output number type of the distance.
 
@@ -332,7 +334,7 @@ Distance T_Exploration_parameters_default<FT, Distance>::s_distance;
 
    \details It works as the class T_Exploration_parameters_default
    except that it is possible to initialize different layers of
-   parameters, each layer initializing its own temperature\, lambda
+   parameters\, each layer initializing its own temperature\, lambda
    Tmf\, displace delta and tau Dmf. Each layer is defined by a
    (possibly infinite) interval of energy for which the parameters are
    adapted and make more sense for the algorithm.
@@ -740,9 +742,9 @@ public:
    \details This is used for an easy access to a sample
    representation\, in particular when exploration algorithms are
    using spatial search. Spatial search engines deal with sample
-   types, allowing to search non recorded sample (i.e\, sample with no
-   representation in the database) in the database. Thus, when spatial
-   search is used, a map from a sample to its representation is
+   types\, allowing to search non recorded sample (i.e\, sample with no
+   representation in the database) in the database. Thus\, when spatial
+   search is used\, a map from a sample to its representation is
    mandatory. The map is updated each time a new sample is inserted in
    the database.
 

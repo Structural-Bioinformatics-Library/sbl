@@ -222,6 +222,9 @@ A calculation is launched as follows:
 <tr><td><a HREF="../demos/data/bln69_sampling_quenched_energies.txt"> BLN69 energies file </a></td> <td> Energies of the quenched conformations </td></tr>
 <tr><td><a HREF="../demos/data/bln69_sampling_samples_to_quench.txt"> Indices pairs file </a></td> <td> List of pairs (conformation, quenched conformation) </td></tr>
 <b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-el-input .</b>
+
+</table>
+<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-el-input .</b>
 </center>
 
 
@@ -260,7 +263,7 @@ A calculation is launched as follows:
 <tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
 
 </table>
-<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-el-input .</b>
+<b> Output files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-el-input .</b>
 </center>
 
 \section sec-Transition_graph_of_energy_landscape_builders-algos   Algorithms and Methods

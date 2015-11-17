@@ -54,7 +54,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_internal_class{Transition_graph_builder_from_sampled_energy_landscape,
+       \sbl_add_package_internal_class{Transition_graph_of_energy_landscape_builders,
        \class T_Transition_graph_builder_from_DB_of_critical_points_module
       
        \brief Module building a transition graph from a data base of minima\, transitions and weights over those conformations.
