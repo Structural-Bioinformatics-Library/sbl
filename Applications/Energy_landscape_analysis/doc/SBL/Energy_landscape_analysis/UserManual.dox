@@ -297,7 +297,7 @@ A calculation is launched as follows:
 
 Computing the first and second Betti number of a graph respectively
 require running a traversal of the graph and a union-find algorithm
-\cite eh-comptop-2010, \cite cormen-al-bible .
+\cite eh-comptop-2010, \cite cormen2009introduction .
 
 \sbl_begin{comment}
 The classical construction of a transition
@@ -314,7 +314,7 @@ explained in section \ref sec-ela-using-prereqs-Morse .
 Computing the distances between landmarks can be done using a variant
 of Dijkstra's shortest path algorithm, where one walks on the graph
 provided, but records and relaxes distances between landmarks only
-\cite cormen-al-bible .
+\cite cormen2009introduction .
 
 \sbl_begin{comment}
 To compute statistics on a filtered graph one applies
