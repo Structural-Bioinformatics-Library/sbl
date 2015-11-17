@@ -165,6 +165,17 @@ carrying strictly positive flow, a connected set of basins from \eql{\PELdemand}
 An important remark is the following: a transport plan respecting
 connectivity constraints may not fully satisfy the demand.
 
+
+\sbl_begin_fig{emd-LP-not-edge-connectivity-violated.png, The solution of the linear program may not satisfy
+    connectivity constraints, fig-emd-LP-not-edge-connectivity-violated}
+A transport plan between a source and a
+  demand graph each consisting of a linear chain of four vertices. The
+  vertices of the edge \eql{\{s_1,s_2\}} of the source graph export towards
+  the vertices \eql{d_1} and \eql{d_3} of the demand graph. The subgraph of
+  the demand graph induced by these vertices is not connected -- there
+  is no edge linking \eql{d_1} to \eql{d_3}.
+\sbl_end_fig
+
 \subsection sec-elc-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
