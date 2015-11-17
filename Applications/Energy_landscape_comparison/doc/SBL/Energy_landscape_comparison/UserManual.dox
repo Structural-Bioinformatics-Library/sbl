@@ -141,6 +141,19 @@ and their ratio, known as the <em>earth mover distance</em> \cite rubner2000eart
 \end{cases}
 }
 
+
+
+\sbl_begin_fig{comparison-of-basins-energy-landscapes-MSF--with-colors.png, Comparing two energy landscapes $\PELsource$ and
+    \eql{\PELdemand}, fig-comparison-of-basins-energy-landscapes}   
+The landscape \eql{\PELsource} is partitioned into the basins
+associated to its local minima (two of them on this example), and
+likewise for \eql{\PELdemand} (four local minima).  Comparing the
+landscapes is phrased as a mass transportation problem on the
+bipartite graph defined by the two sets of minima. Note that sets of
+connected basins from the top landscape are mapped to connected basins
+of the bottom landscape.
+\sbl_end_fig
+
 \subsubsection sec-elc-using-prereqs-wcc Earth mover distance with connectivity constraints}
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
