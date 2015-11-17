@@ -3,8 +3,6 @@ LOGOS
 
 -- (fc) TG builder: doc fc today
 
--- (td) Conformational_ensemble_analysis: isomap bln69
-
 -- (td) Energy_landscape_analysis : himmel + mins and saddles (cf generalitties)
 
 -- (td) Morse theory based analysis: update doc from the tex document
