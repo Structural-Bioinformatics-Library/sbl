@@ -208,8 +208,7 @@ It is easily shown that an optimal subset of edges induces a forest;
 i.e., a subgraph without cycles.  A simple algorithm consists of
 choosing, for every node, the incident edge with the smallest weight.
 This strategy corresponds to the first step of \toblue{Boruvka}'s
-algorithm for computing a minimum spanning tree in a graph \cite
-nevsetvril2001otakar . (See also <a
+algorithm for computing a minimum spanning tree in a graph \cite nevsetvril2001otakar . (See also <a
 href="http://en.wikipedia.org/wiki/Bor%C5%AFvka%27s_algorithm">Boruvka's
 algorithm</a>.)  Note that if the weights are not all different, a
 correction step is necessary in order to avoid cycles.
@@ -229,8 +228,8 @@ sample:
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
 \toblue{The nearest neighbor of each sample has been already computed
-during the MSF calculations, and the MSF results are used for
-computing the Hausdorff distance between \eql{R} and \eql{C}.
+during the MSF calculations\, and the MSF results are used for
+computing the Hausdorff distance between \eql{R} and \eql{C}.}
 
 \section sec-cec-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
