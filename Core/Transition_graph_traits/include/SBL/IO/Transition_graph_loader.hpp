@@ -68,7 +68,7 @@ namespace SBL
     template <class InputArchive, class TransitionGraphTraits> class T_Transition_graph_loader;
 
     /**
-       \sbl_add_package_main_class{FileLoader, T_Transition_graph_loader,  
+       \sbl_add_package_main_class{Transition_graph_traits, T_Transition_graph_loader,  
         Loader for one or more boost archive files,     
        
        \tparam Sphere3  Representation of a 3D sphere.

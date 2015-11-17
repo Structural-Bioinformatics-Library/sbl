@@ -90,8 +90,7 @@ When an ensemble features clusters, as e.g. seen from the statistical
 summary from the edge lengths found in a MST, the next step consists
 of finding these clusters.  Upon estimating the sample density at each
 sample from the ensemble, a three stage strategy consists of
-associating one cluster to each local maximum of this density \cite
-cheng1995mean, \cite hamprecht2001strategy, and to filter out spurious
+associating one cluster to each local maximum of this density \cite cheng1995mean , \cite hamprecht2001strategy, and to filter out spurious
 (i.e. small) ones. We now briefly review these three steps.
 
 The first step is the density estimation step.  Assume that a Nearest

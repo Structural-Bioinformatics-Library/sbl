@@ -152,7 +152,7 @@ namespace SBL
       }
 
       //! \cond INTERNAL_PUBLIC_METHODS
-      friend class access;
+      friend class boost::serialization::access;
       //! \endcond
 
       template <class Archive>
@@ -191,8 +191,10 @@ namespace SBL
       {
       }
 
+      //! \cond INTERNAL_PUBLIC_METHODS
       friend class boost::serialization::access;
-
+      //! \endcond
+      
       template <class Archive>
       void save(Archive& ar, const unsigned BOOST_PFTO int version)const
       {

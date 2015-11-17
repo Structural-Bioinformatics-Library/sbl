@@ -197,7 +197,7 @@ namespace SBL
 
       //! Print high level statistics on the loaded spheres.
       inline void statistics(std::ostream& out);
-
+      
       //! @}
 
     };//end class T_Archive_file_loader
@@ -385,7 +385,7 @@ namespace SBL
     template <class InputArchive, class SerializedData>
     void
     T_Archive_file_loader<InputArchive, SerializedData>::
-    statistics(std::ostream& out)const
+    statistics(std::ostream& out)
     {
     }
 

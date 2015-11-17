@@ -1,8 +1,8 @@
 //! \sbl_add_program_to_Applications{sbl-landexp-hybrid-BH-TRRT-BLN.exe, Landscape exploration of BLN69 using hybrid algorithm with basins hopping and TTRT with quench\, with the lRMSD, Landscape_explorer}
 
+//BLN69 Model
 #define IS_SAMPLE_MOLECULE
 
-//BLN69 Model
 #include <BLN/BLN_energy_evaluator.hpp>
 #include <BLN/BLN_gradient_evaluator.hpp>
 #include <BLN/BLN_toolbox.hpp>

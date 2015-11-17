@@ -1,11 +1,11 @@
 //! \sbl_add_program_to_Applications{sbl-landexp-TRRT-BLN.exe, Landscape exploration of BLN69 using TRRT algorithm with the lRMSD, Landscape_explorer}
 
-#define IS_SAMPLE_MOLECULE
-
 //BLN69 Model
+
 #include <BLN/BLN_energy_evaluator.hpp>
 #include <BLN/BLN_gradient_evaluator.hpp>
 #include <BLN/BLN_toolbox.hpp>
+#define IS_SAMPLE_MOLECULE
 
 //Geometry
 #include <CGAL/Cartesian_d.h>
