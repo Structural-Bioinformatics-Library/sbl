@@ -50,7 +50,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_internal_class{Transition_graph_builder_from_sampled_energy_landscape,
+       \sbl_add_package_internal_class{Transition_graph_of_energy_landscape_builders,
        \class T_Enriched_nearest_neighbors_graph_builder_module
       
        \brief Module inheriting from the NNG module and adding points linked to specified vertices of the constructed NNG.

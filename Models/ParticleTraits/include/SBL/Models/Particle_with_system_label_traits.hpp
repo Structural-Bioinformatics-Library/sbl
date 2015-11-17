@@ -120,13 +120,13 @@ namespace SBL
 
       typedef ParticleBase                                Base;
 
-      //! Model of \sbl_ref_package{MolecularSystemLabelsTraits} for partners' labels
+      //! Model of \sbl_ref_package{MolecularSystemLabelsTraits} for partners' labels.
       typedef  PartnerLabelsTraits                        Partner_labels_traits;
 
-      //! Model of \sbl_ref_package{MolecularSystemLabelsTraits} for mediators' labels
+      //! Model of \sbl_ref_package{MolecularSystemLabelsTraits} for mediators' labels.
       typedef  MediatorLabelsTraits                       Mediator_labels_traits;
 
-      //! Model of \sbl_ref_package{MolecularSystemLabelsTraits} for extra labels
+      //! Model of \sbl_ref_package{MolecularSystemLabelsTraits} for extra labels.
       typedef  ExtraLabelsTraits                          Extra_labels_traits;
       
       //! Representation of a partner's label.
@@ -385,12 +385,13 @@ namespace SBL
 					   ExtraLabelsTraits,
 					   IsSerializedLabel>                            Particle_type;
 
+      //! Model of \sbl_ref_package{MolecularSystemLabelsTraits} for partners' labels.
       typedef  PartnerLabelsTraits                        Partner_labels_traits;
 
-      //! Alias for the template parameter.
+      //! Model of \sbl_ref_package{MolecularSystemLabelsTraits} for mediators' labels.
       typedef  MediatorLabelsTraits                       Mediator_labels_traits;
 
-      //! Alias for the template parameter.
+      //! Model of \sbl_ref_package{MolecularSystemLabelsTraits} for extra labels.
       typedef  ExtraLabelsTraits                          Extra_labels_traits;
       
       //! Representation of a partner's label.

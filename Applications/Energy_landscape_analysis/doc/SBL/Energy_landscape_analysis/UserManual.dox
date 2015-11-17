@@ -11,9 +11,6 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
-
-
 \section sec-ela-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -140,7 +137,7 @@ before computing the statistics just defined
 
 \fc{Old names are: Using \eql{\sblMTBAMSW}  OR \eql{\algoPlese}?????}
 
-\fc{mention Core package \sbl_ref_package{Morse_theory_based_analysis}}
+\fc{mention Core package \sbl_ref_package{Morse_theory_based_analyzer}}
 
 <p><b>Persistence diagrams for sub-level sets.</b> The analysis
 presented above for local maxima and super level sets applies directly
@@ -307,7 +304,7 @@ The classical construction of a transition
 graphs resorts to transition path sampling algorithms to connect local
 minima. We offer an alternative calculation merely requiring a set of samples
 and their quenched counterparts, based on a variant of the algorithm
-explained in section \ref sec-pers-based-clustering .
+explained in section \ref sec-ela-using-prereqs-Morse .
 \sbl_end{comment}
 
 

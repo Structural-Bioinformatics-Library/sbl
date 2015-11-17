@@ -69,7 +69,7 @@ class T_Landscape_explorer_traits;
 
    \details \sbl_applications_traits_doc_header{T_Landscape_explorer_workflow}
 
-   \li what is the algorithm used for exploring (e.g basins hopping\, TRRT, etc.)\,
+   \li what is the algorithm used for exploring (e.g basins hopping\, TRRT\, etc.)\,
 
    \li what are the format of the parameters used for the exploration (e.g temperature\, displace delta etc.)\,
 
