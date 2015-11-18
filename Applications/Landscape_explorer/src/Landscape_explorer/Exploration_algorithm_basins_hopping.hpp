@@ -58,8 +58,7 @@ class T_Sample_extender_for_BH;
 
 /**
    \sbl_add_package_internal_class{Landscape_explorer,
-
-   \class T_Exploration_algorithm_basins hopping
+   \class T_Exploration_algorithm_basins_hopping
 
    \brief  Model of exploration algorithm for basins hopping.
 

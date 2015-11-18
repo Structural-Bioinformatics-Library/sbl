@@ -28,7 +28,7 @@
 #define _EXPLORATION_ALGORITHM_BASINS_HOPPING_HYBRIDIZED_HPP_
 
 /**
-\file Exploration_algorithm_basins_hopping_hyridized.hpp
+\file Exploration_algorithm_basins_hopping_hybridized.hpp
 
    \brief Model of exploration algorithm for hybridizing basins hopping with another exploration algorithm.
 

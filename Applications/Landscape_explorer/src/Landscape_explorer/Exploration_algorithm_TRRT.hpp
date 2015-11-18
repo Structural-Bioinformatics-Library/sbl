@@ -71,7 +71,6 @@ class T_Sample_extender_for_TRRT;
 
 /**
    \sbl_add_package_internal_class{Landscape_explorer,
-
    \class T_Exploration_algorithm_TRRT
 
    \brief  Model of exploration algorithm for TRRT.
@@ -80,13 +79,13 @@ class T_Sample_extender_for_TRRT;
    exploration algorithm. It maintains a database of conformations
    using a graph representation and a Union-Find data structure. When
    a conformation is about to be inserted\, the selector engine first
-   checks if it already exists: if not, it is inserted in both data
+   checks if it already exists: if not\, it is inserted in both data
    structures. Then\, if there is a selection (i.e the algorithm is
    not initializing the database)\, the selection and the new inserted
    conformation are linked. 
 
    This engine allows also the graph to be a forest (when initialized
-   with several conformations). In this particular case, the selector
+   with several conformations). In this particular case\, the selector
    engine find the nearest neighbor in the database of the new
    inserted conformation: if these two conformations are not in the
    same connected component\, they are linked.
