@@ -306,9 +306,7 @@ build(void)
 }
 
 template <class Traits>
-void
-T_Landscape_explorer_workflow<Traits>::
-initialize(void)
+void T_Landscape_explorer_workflow<Traits>::initialize(void)
 {  
   ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).get_exploration_parameters() = this->m_parameters;
   ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).get_exploration_algorithm() = &this->m_explorer;
