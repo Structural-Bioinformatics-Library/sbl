@@ -521,6 +521,7 @@ whose nodes are minima and saddles, with one edge between the minimum
 \eql{(m_1, \sigma, m_2)} with \eql{m_2} another local minimum.
 \sbl_end{definition}
 
+\anchor def-compressed-tg
 \sbl_begin{definition}
 A <em>compressed transition graph</em> is a TG where the two edges
 emanating from a saddle are merged. 

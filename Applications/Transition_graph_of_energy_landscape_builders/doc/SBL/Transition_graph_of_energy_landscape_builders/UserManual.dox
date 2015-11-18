@@ -11,26 +11,64 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
-
-\section sec-Transition_graph_of_energy_landscape_builders-goals  Goals: bla bla
+\section sec-Transition_graph_of_energy_landscape_builders-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Transition_graph_of_energy_landscape_builders-using-database  Using Transition_graph_of_energy_landscape_builders from a database
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-There are three ways to use programs of this application:
+This package provides various methods dealing with the construction of
+transition graphs (TG), i.e. graphs connecting local minima and index
+one saddles (Fig. \ref fig-tg-builder-himmelblau-basins-TG). The TGs
+built are meant to be used as input for the analysis presented in the
+following packages:
 
 <ul>
-<li>1) from a database of minima and transitions</li>
-<li>2) from an homogeneous sampling of an energy landscape</li>
-<li>3) from an ensemble of samples and their quenched versions</li>
+
+<li> \sbl_ref_package{Energy_landscape_analysis},</li>
+
+<li> \sbl_ref_package{Energy_landscape_comparison} .</li>
+
 </ul>
 
-In this section, our focus is on the first case.
+In the sequel, we consider a conformational ensemble \eql{C = \{ c_1, \dots, c_n\}}. We may also assume that the local minimum \eql{q(c_i)}
+associated with each conformation \eql{c_i}, that is, obtained by
+following the negative gradient of the potential energy is known.
+(Following classical terminology, this minimization process is called
+quenching. This set is denoted \eql{C_q = \{ q(c_1), \dots, q(c_n)\}}.  We
+assume that the (potential) energy \eql{E(\cdot)} of each conformation is
+known.
+
+Methods to build TG are provided in three settings:
+
+<ul>
+
+<li>From a database of stationary points. </li>
+
+<li>From a conformational \eql{C\cup C_q}</li>
+
+<li>From a dense sampling  \eql{C = \{ c_1, \dots, c_n\}}.</li>
+
+</ul>
+
+\sbl_begin_fig{himmelblau-basins-TG.png, Himmelblau: (Compressed) Transition graph, fig-tg-builder-himmelblau-basins-TG}
+<b>(A)</b> The landscape of Himmelblau, decomposed into the catchment basins of the four local minima
+<b>(B)</b> The transition graph, with one node for each critical (i.e., stationary) point
+<b>(C)</b> The compressed transition graph, where the information associated with saddles
+is stored in the edges joining local minima.
+\sbl_end_fig
+
+
+\section sec-Transition_graph_of_energy_landscape_builders-using-database  Using sbl-tg-builder-lrmsd.exe from a database of stationary points
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-database-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+When a database of connected critical points (local minima and index
+one saddles) is available, building a transition  graph is trivial.
+
+We note that compressed transition graphs (rather than transition
+graphs) are built (definition \ref def-compressed-tg), to minimize
+the memory footprint.
 
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-database-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -97,11 +135,34 @@ always to the first specified file.
 <b> Output files for the runs described in section \ref  sec-Transition_graph_of_energy_landscape_builders-using-database-input .</b>
 </center>
 
-\section sec-Transition_graph_of_energy_landscape_builders-using-homogen  Using Transition_graph_of_energy_landscape_builders from an homogeneous sampling
+\section sec-Transition_graph_of_energy_landscape_builders-using-homogen  Using sbl-tg-builder-lrmsd.exe from a set of samples and associated local minima
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider now the case where a plain sampling has been obtained,
+together with the local minimum associated with each sample (obtained
+by quenching) \cite Stillinger1982, \cite Nakagawa2006 .
+Let us also assume that the transitions themselves have not
+been computed.
+In this case, one can locate pairs of conformations pairs of
+conformations, say \eql{(c_i, c_j)} satisfying two conditions (see
+Fig. \ref fig-morse-stable-unstable-manifolds-algo-flow-backward):
+
+<ul>
+<li> the conformations \eql{c_i} and \eql{c_j} are neighbor -- their distance (for some suitable
+distance metric) is less than a user defined threshold;</li>
+
+<li> the conformations \eql{c_i} and \eql{c_j} quench to different local minima.</li>
+</ul>
+
+Such a pairs is said to witness a <em>bifurcation</em>.  
+Note that the same two local minima may be witnessed by multiple pairs.
+For small enough value of the distance threshold, the sample with
+lowest energy amidst such pairs witnesses the adjacency of the
+catchment basins of \eql{q(c_i)} and \eql{q(c_j)}.  An algorithm to detect
+such pairs is sketched below, see section \ref sec-Transition_graph_of_energy_landscape_builders-algos.
 
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -178,11 +239,24 @@ A calculation is launched as follows:
 </center>
 
 
-\section sec-Transition_graph_of_energy_landscape_builders-using-el  Using Transition_graph_of_energy_landscape_builders from a sampled energy landscape
+\section sec-Transition_graph_of_energy_landscape_builders-using-el  Using sbl-tg-builder-lrmsd.exe from a set of samples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-el-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider finally the cases where only samples are known -- that is the
+local minimum \eql{q(c_i)} associated with a conformation \eql{c_i} is
+unknown.  Also assume that the neighborhood of \eql{c_i} has been
+densely sampled, and that \eql{c_i} has been connected to a set of
+nearest neighbors, using a nearest neighbor graph (NNG, section \ref
+sec-ca-ensembles).  We estimate the gradient of the potential energy
+at \eql{c_i} using its neighbors in the NNG. More precisely, we
+estimate the gradient using the neighbor \eql{c_k} of \eql{c_i}
+yielding the maximum slope.  Starting from \eql{c_i} and iteratively
+following this estimated gradient eventually leads to a sample having
+all its neighbors above it. One can use this sample as a substitute
+\eql{\tilde{q}(c_i)} for \eql{q(c_i)}.
 
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-el-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -268,6 +342,68 @@ A calculation is launched as follows:
 
 \section sec-Transition_graph_of_energy_landscape_builders-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the following, we sketch the construction of the TG from 
+a collection of points and associated local minima. 
+The reader is also referred to the package \sbl_ref_package{Morse_theory_based_analyzer} for
+further details.
+
+Assume that one is given a conformational ensemble \eql{C} together with the
+corresponding quenched points \eql{C_q}.
+The algorithm consists of two main steps
+(Fig. \ref fig-morse-stable-unstable-manifolds-algo-flow-backward):
+
+<ul>
+<li>Step 1: Nearest neighbor graph. We build a NNG on the conformations
+\eql{C\cup C_q} -- see package \sbl_ref_package{Nearest_neighbors_graph_builder}, and in addition endow
+each sample \eql{c_i} with an edge to \eql{q(c_i)}. Note that this connection
+directly links each sample to its local minimum.</li>
+
+<li>
+Step 2: Identification of transitions.  Samples are sorted and
+processed by increasing energy. Upon inspecting a sample, we focus on
+its lower star, that is the subset of its neighbors with lower energy.
+We aim at identifying pairs of samples \eql{(c_i,c_j)}, such that (i)
+\eql{c_j} belongs to the lower star of \eql{c_i} (recall that samples are
+processed by increasing height), and (ii) \eql{q(c_i) \neq q(c_j)}. We
+also say that these samples witness a {\em bifurcation}.
+When such a pair of samples is found, we record the path from \eql{q(c_i)}
+to \eql{q(c_j)} through the samples \eql{c_i} and \eql{c_j}. The collection of all
+such paths defines a transition graph between the vertices from the
+set \eql{C_q}.</li>
+</ul>
+
+\sbl_begin{remark}
+The following remarks are in order:
+<ul>
+<li>The bifurcations, as defined above, may involve more than two
+  local minima. This is e.g. the case if a sample has in its lower
+  star two or more samples flowing to distinct minima. This situation
+  may occur in different settings: (i) in case of coarse sampling, the
+  connected samples are located in the basins of several minima, (ii)
+  the samples are located in the neighborhood of a critical point of
+  index \eql{>1}, or (iii) they are located in the neighborhood of a
+  degenerate critical point (a so-called monkey saddle). Our method,
+  which uses solely the samples, does not distinguish between these
+  situations.</li>
+<li>The saddles detected provide pessimistic estimates of barriers'
+  heights.  Also, they may not be close to the real saddles (i.e.,
+  critical points of index one of the PEL).  The intuitive reason for
+  this is that the stable manifold (catchment basin) of an index one
+  saddle has dimension \eql{d-1} -- the dimension of the whole
+  configuration space minus one, which leaves ample space.</li>
+</ul>
+But they nevertheless indicate transitions between two basins
+associated with \eql{q(c_i)} and \eql{q(c_j)}.
+\sbl_end{remark}
+
+
+\sbl_begin_fig{flow-both-montage-mins-are-mi.png,  Identifying the connexion between the basins of two local minima 
+by quenching two samples \eql{c_i} and \eql{c_j}, fig-morse-stable-unstable-manifolds-algo-flow-backward}
+Sample \eql{c_i} is quenched to \eql{q(c_i)} while
+\eql{c_j} is quenched to \eql{q(c_j)}. The samples \eql{c_i} and \eql{c_j} <em>sit
+  across</em> the (white) ridge separating the basins of their respective
+\sbl_end_fig
 
 \section sec-Transition_graph_of_energy_landscape_builders-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

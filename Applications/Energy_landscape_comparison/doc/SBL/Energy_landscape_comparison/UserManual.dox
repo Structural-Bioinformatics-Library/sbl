@@ -143,7 +143,7 @@ and their ratio, known as the <em>earth mover distance</em> \cite rubner2000eart
 
 
 
-\sbl_begin_fig{comparison-of-basins-energy-landscapes-MSF--with-colors.png, Comparing two energy landscapes $\PELsource$ and
+\sbl_begin_fig{comparison-of-basins-energy-landscapes-MSF--with-colors.png, Comparing two energy landscapes \eql{\PELsource} and
     \eql{\PELdemand}, fig-comparison-of-basins-energy-landscapes}   
 The landscape \eql{\PELsource} is partitioned into the basins
 associated to its local minima (two of them on this example), and
