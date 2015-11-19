@@ -30,10 +30,10 @@ following packages:
 </ul>
 
 In the sequel, we consider a conformational ensemble \eql{C = \{ c_1, \dots, c_n\}}. We may also assume that the local minimum \eql{q(c_i)}
-associated with each conformation \eql{c_i}, that is, obtained by
-following the negative gradient of the potential energy is known.
-(Following classical terminology, this minimization process is called
-quenching. This set is denoted \eql{C_q = \{ q(c_1), \dots, q(c_n)\}}.  We
+associated with each conformation \eql{c_i}, that is obtained by
+following the negative gradient of the potential energy, is known.
+Following classical terminology, this minimization process is called
+<em>quenching</em>. This set is denoted \eql{C_q = \{ q(c_1), \dots, q(c_n)\}}.  We
 assume that the (potential) energy \eql{E(\cdot)} of each conformation is
 known.
 
@@ -135,10 +135,11 @@ always to the first specified file.
 <b> Output files for the runs described in section \ref  sec-Transition_graph_of_energy_landscape_builders-using-database-input .</b>
 </center>
 
-\section sec-Transition_graph_of_energy_landscape_builders-using-homogen  Using sbl-tg-builder-lrmsd.exe from a set of samples and associated local minima
+
+\section sec-Transition_graph_of_energy_landscape_builders-using-el  Using sbl-tg-builder-lrmsd.exe from a set of samples and associated local minima
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-prereqs Pre-requisites
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-el-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Consider now the case where a plain sampling has been obtained,
@@ -146,8 +147,7 @@ together with the local minimum associated with each sample (obtained
 by quenching) \cite Stillinger1982, \cite Nakagawa2006 .
 Let us also assume that the transitions themselves have not
 been computed.
-In this case, one can locate pairs of conformations pairs of
-conformations, say \eql{(c_i, c_j)} satisfying two conditions (see
+In this case, one can locate pairs of conformations, say \eql{(c_i, c_j)} satisfying two conditions (see
 Fig. \ref fig-morse-stable-unstable-manifolds-algo-flow-backward):
 
 <ul>
@@ -163,100 +163,6 @@ For small enough value of the distance threshold, the sample with
 lowest energy amidst such pairs witnesses the adjacency of the
 catchment basins of \eql{q(c_i)} and \eql{q(c_j)}.  An algorithm to detect
 such pairs is sketched below, see section \ref sec-Transition_graph_of_energy_landscape_builders-algos.
-
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-input Input: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The input consists on two files:
-
-<ul>
-<li>a text file listing all the conformations,</li>
-<li>a text file listing the energies of all the conformations.</li>
-</ul>
-
-A calculation is launched as follows:
-
-\verbatim
-> sbl-tg-builder-euclid.exe --from-sampling --points-file data/himmelbleau_sampling.txt --energies data/himmelbleau_heights.txt --persistence-threshold 10 -d results -v -o -l 
-\endverbatim
-
-\sbl_begin{options}
-\sbl_program_options_header{bl-tg-builder-euclid.exe}
-\sbl_program_option{--from-sampling, run transition graph building from a sampling}
-\sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points}
-\sbl_program_option_string{--energies, plain text file listing all energies}
-\sbl_program_option_float{--persistence-threshold, persistence threshold for removing not-persistent basins due to noisy data}
-\sbl_end{options}
-
-\anchor table-tgb-input-files-homogen
-<center>
-<table  border="1" class="image">
-
-<tr><td>File Name </td> <td> Description </td> </tr>
-
-<tr><td><a HREF="../demos/data/himmelbleau_sampling.txt"> 2D points conformations file </a></td> <td> 2D points on a grid for sampling Himmelbleau function </td></tr>
-<tr><td><a HREF="../demos/data/himmelbleau_heights.txt"> Energies file </a></td> <td> Height of points in the Himmelbleau sampling </td></tr>
-</table>
-<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-homogen-input .</b>
-</center>
-
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\anchor table-tgb-output-files-homogen
-<center>
-<table  border="1" class="image">
-
-<tr><td>File Name </td> <td> Description </td> </tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__weighted_transition_graph.xml"> Transition graph XML archive </a></td> <td> Transition graph of input sampling serialized into an XML archive</td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__log.txt"> Log file </a></td> <td> Log file containing high level information on the run </td></tr>
-
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__nng.xml"> NNG xml file </a></td> <td> nng serialized using Boost into an XML archive </td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__stable_manifold_partition.xml"> Stable manifold partition xml file </a></td> <td> XML archive listing the samples repartition by persistent basin </td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file formnat </td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.txt"> Sorted basins plain text file </a></td> <td> List of all basins sorted by persistence </td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.plot"> Persistence diagram plot script </a></td> <td> Gnuplot script for the persistence diagram </td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.pdf"> Persistence diagram image </a></td> <td> Persistence diagram drawn by gnuplot in pdf file format </td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.txt"> Persistences plain text file </a></td> <td> List of all finite persistences </td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.r"> Persistence histogram plot script </a></td> <td> R script for the persistence histogram </td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
-
-</table>
-<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-homogen-input .</b>
-</center>
-
-
-\section sec-Transition_graph_of_energy_landscape_builders-using-el  Using sbl-tg-builder-lrmsd.exe from a set of samples
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-el-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Consider finally the cases where only samples are known -- that is the
-local minimum \eql{q(c_i)} associated with a conformation \eql{c_i} is
-unknown.  Also assume that the neighborhood of \eql{c_i} has been
-densely sampled, and that \eql{c_i} has been connected to a set of
-nearest neighbors, using a nearest neighbor graph (NNG, definition \ref def-nng). We estimate the gradient of the potential energy
-at \eql{c_i} using its neighbors in the NNG. More precisely, we
-estimate the gradient using the neighbor \eql{c_k} of \eql{c_i}
-yielding the maximum slope.  Starting from \eql{c_i} and iteratively
-following this estimated gradient eventually leads to a sample having
-all its neighbors above it. One can use this sample as a substitute
-\eql{\tilde{q}(c_i)} for \eql{q(c_i)}.
-
 \subsection sec-Transition_graph_of_energy_landscape_builders-using-el-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 The input consists on five files:
@@ -339,6 +245,100 @@ A calculation is launched as follows:
 <b> Output files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-el-input .</b>
 </center>
 
+
+\section sec-Transition_graph_of_energy_landscape_builders-using-homogen  Using sbl-tg-builder-euclid.exe from a set of samples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider finally the cases where only samples are known -- that is the
+local minimum \eql{q(c_i)} associated with a conformation \eql{c_i} is
+unknown.  Also assume that the neighborhood of \eql{c_i} has been
+densely sampled, and that \eql{c_i} has been connected to a set of
+nearest neighbors, using a nearest neighbor graph (NNG, definition \ref def-nng). We estimate the gradient of the potential energy
+at \eql{c_i} using its neighbors in the NNG. More precisely, we
+estimate the gradient using the neighbor \eql{c_k} of \eql{c_i}
+yielding the maximum slope.  Starting from \eql{c_i} and iteratively
+following this estimated gradient eventually leads to a sample having
+all its neighbors above it. One can use this sample as a substitute
+\eql{\tilde{q}(c_i)} for \eql{q(c_i)}.
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The input consists on two files:
+
+<ul>
+<li>a text file listing all the conformations,</li>
+<li>a text file listing the energies of all the conformations.</li>
+</ul>
+
+A calculation is launched as follows:
+
+\verbatim
+> sbl-tg-builder-euclid.exe --from-sampling --points-file data/himmelbleau_sampling.txt --energies data/himmelbleau_heights.txt --persistence-threshold 10 -d results -v -o -l 
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{bl-tg-builder-euclid.exe}
+\sbl_program_option{--from-sampling, run transition graph building from a sampling}
+\sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points}
+\sbl_program_option_string{--energies, plain text file listing all energies}
+\sbl_program_option_float{--persistence-threshold, persistence threshold for removing not-persistent basins due to noisy data}
+\sbl_end{options}
+
+\anchor table-tgb-input-files-homogen
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/himmelbleau_sampling.txt"> 2D points conformations file </a></td> <td> 2D points on a grid for sampling Himmelbleau function </td></tr>
+<tr><td><a HREF="../demos/data/himmelbleau_heights.txt"> Energies file </a></td> <td> Height of points in the Himmelbleau sampling </td></tr>
+</table>
+<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-homogen-input .</b>
+</center>
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-tgb-output-files-homogen
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__weighted_transition_graph.xml"> Transition graph XML archive </a></td> <td> Transition graph of input sampling serialized into an XML archive</td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__log.txt"> Log file </a></td> <td> Log file containing high level information on the run </td></tr>
+
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__nng.xml"> NNG xml file </a></td> <td> nng serialized using Boost into an XML archive </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__stable_manifold_partition.xml"> Stable manifold partition xml file </a></td> <td> XML archive listing the samples repartition by persistent basin </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file formnat </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.txt"> Sorted basins plain text file </a></td> <td> List of all basins sorted by persistence </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.plot"> Persistence diagram plot script </a></td> <td> Gnuplot script for the persistence diagram </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.pdf"> Persistence diagram image </a></td> <td> Persistence diagram drawn by gnuplot in pdf file format </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.txt"> Persistences plain text file </a></td> <td> List of all finite persistences </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.r"> Persistence histogram plot script </a></td> <td> R script for the persistence histogram </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-homogen-input .</b>
+</center>
+
+
 \section sec-Transition_graph_of_energy_landscape_builders-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -354,7 +354,7 @@ The algorithm consists of two main steps
 
 <ul>
 <li>Step 1: Nearest neighbor graph. We build a NNG on the conformations
-\eql{C\cup C_q} -- see package \sbl_ref_package{Nearest_neighbors_graph_builder}, and in addition endow
+\eql{C} -- see package \sbl_ref_package{Nearest_neighbors_graph_builder}, and in addition endow
 each sample \eql{c_i} with an edge to \eql{q(c_i)}. Note that this connection
 directly links each sample to its local minimum.</li>
 
@@ -365,7 +365,7 @@ its lower star, that is the subset of its neighbors with lower energy.
 We aim at identifying pairs of samples \eql{(c_i,c_j)}, such that (i)
 \eql{c_j} belongs to the lower star of \eql{c_i} (recall that samples are
 processed by increasing height), and (ii) \eql{q(c_i) \neq q(c_j)}. We
-also say that these samples witness a {\em bifurcation}.
+also say that these samples witness a <em> bifurcation</em>.
 When such a pair of samples is found, we record the path from \eql{q(c_i)}
 to \eql{q(c_j)} through the samples \eql{c_i} and \eql{c_j}. The collection of all
 such paths defines a transition graph between the vertices from the
