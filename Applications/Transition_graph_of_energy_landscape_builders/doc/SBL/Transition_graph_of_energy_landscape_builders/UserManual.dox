@@ -249,8 +249,7 @@ Consider finally the cases where only samples are known -- that is the
 local minimum \eql{q(c_i)} associated with a conformation \eql{c_i} is
 unknown.  Also assume that the neighborhood of \eql{c_i} has been
 densely sampled, and that \eql{c_i} has been connected to a set of
-nearest neighbors, using a nearest neighbor graph (NNG, section \ref
-sec-ca-ensembles).  We estimate the gradient of the potential energy
+nearest neighbors, using a nearest neighbor graph (NNG, definition \ref def-nng). We estimate the gradient of the potential energy
 at \eql{c_i} using its neighbors in the NNG. More precisely, we
 estimate the gradient using the neighbor \eql{c_k} of \eql{c_i}
 yielding the maximum slope.  Starting from \eql{c_i} and iteratively
