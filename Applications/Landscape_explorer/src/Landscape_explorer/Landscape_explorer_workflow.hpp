@@ -163,7 +163,13 @@ public:
 public:
 
   //! Starts the workflow by reading the command line options, and pushing on the stack the start vertex.
-  inline void start(int argc, char *argv[]);
+  inline void start(int argc, char *argv[])
+  {
+    this->m_workflow.parse_command_line(argc, argv);
+    this->m_workflow.load();
+    this->initialize();
+    this->m_workflow.start();  
+  }
 
 private :
 
@@ -183,10 +189,54 @@ private :
   static inline void update_predicate(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   //! Initializes the modules of the workflow with the loaded data
-  inline void initialize(void);
+  inline void initialize(void)
+  {
+    ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).get_exploration_parameters() = this->m_parameters;
+    ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).get_exploration_algorithm() = &this->m_explorer;
+  
+    ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).get_exploration_parameters() = this->m_parameters;
+    ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).get_exploration_algorithm() = &this->m_explorer;
+  
+    ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_exploration_parameters() = this->m_parameters;
+    ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_exploration_algorithm() = &this->m_explorer;
+  
+    ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_exploration_parameters() = this->m_parameters;
+    ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_exploration_algorithm() = &this->m_explorer;
+    ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).set_report_at_end(this->m_workflow.get_report_at_end());
+
+  }
 
   //! Initializes the workflow by adding loaders, modules, and flows.
-  inline void build(void);
+  inline void build(void)
+  {
+    this->m_parameters = this->m_workflow.template register_loader<Exploration_parameters>("Parameters Loader");
+  
+    this->m_selector = this->m_workflow.template register_module<Sample_selector_module>("Selector");
+    ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).set_selector(this->m_explorer.get_selector());
+    this->m_extender = this->m_workflow.template register_module<Sample_extender_module>("Extender");
+    ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).set_extender(this->m_explorer.get_extender());
+    this->m_acceptance_test = this->m_workflow.template register_module<Acceptance_test_module>("Acceptance Test");
+    this->m_stop_criterion = this->m_workflow.template register_module<Stop_criterion_module>("Stop Criterion");
+
+    this->m_workflow.set_start_module(this->m_selector);
+  
+    this->m_workflow.make_module_flow(this->m_selector, this->m_extender, &set_extender_input, "selected sample");
+  
+    Workflow_vertex selector_and_extender =
+      this->m_workflow.template make_conjunction<Sample_selector_module, Sample_extender_module>(this->m_selector, this->m_extender);
+    this->m_workflow.make_module_flow(selector_and_extender, this->m_acceptance_test, &set_accept_input, "selected and extended samples");
+  
+    this->m_workflow.make_module_flow(this->m_acceptance_test, this->m_stop_criterion, &set_stop_input, "");
+  
+    Workflow_vertex is_continuing = this->m_workflow.template make_condition<Stop_criterion_module>(this->m_stop_criterion, this->m_is_continuing_algorithm, &update_predicate, "Continue Algorithm");
+    this->m_workflow.make_module_flow(is_continuing, this->m_selector, &set_selector_input, "");
+  
+    // workflow.set_end_module(this->m_selector);
+    // workflow.set_end_module(this->m_extender); 
+    // workflow.set_end_module(this->m_acceptance_test);
+    this->m_workflow.set_end_module(this->m_stop_criterion);
+
+  }
 
 };//end class T_Landscape_explorer_workflow
 
@@ -259,67 +309,6 @@ T_Landscape_explorer_workflow<Traits>::
 update_predicate(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
   ((Is_stoping_module&)module_out).get_predicate()->is_continuing = !((Stop_criterion_module&)module_in).has_to_stop();
-}
-
-template <class Traits>
-void
-T_Landscape_explorer_workflow<Traits>::
-start(int argc, char *argv[])
-{
-  this->m_workflow.parse_command_line(argc, argv);
-  this->m_workflow.load();
-  this->initialize();
-  this->m_workflow.start();  
-}
-
-template <class Traits>
-void
-T_Landscape_explorer_workflow<Traits>::
-build(void)
-{
-  this->m_parameters = this->m_workflow.template register_loader<Exploration_parameters>("Parameters Loader");
-  
-  this->m_selector = this->m_workflow.template register_module<Sample_selector_module>("Selector");
-  ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).set_selector(this->m_explorer.get_selector());
-  this->m_extender = this->m_workflow.template register_module<Sample_extender_module>("Extender");
-  ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).set_extender(this->m_explorer.get_extender());
-  this->m_acceptance_test = this->m_workflow.template register_module<Acceptance_test_module>("Acceptance Test");
-  this->m_stop_criterion = this->m_workflow.template register_module<Stop_criterion_module>("Stop Criterion");
-
-  this->m_workflow.set_start_module(this->m_selector);
-  
-  this->m_workflow.make_module_flow(this->m_selector, this->m_extender, &set_extender_input, "selected sample");
-  
-  Workflow_vertex selector_and_extender =
-    this->m_workflow.template make_conjunction<Sample_selector_module, Sample_extender_module>(this->m_selector, this->m_extender);
-  this->m_workflow.make_module_flow(selector_and_extender, this->m_acceptance_test, &set_accept_input, "selected and extended samples");
-  
-  this->m_workflow.make_module_flow(this->m_acceptance_test, this->m_stop_criterion, &set_stop_input, "");
-  
-  Workflow_vertex is_continuing = this->m_workflow.template make_condition<Stop_criterion_module>(this->m_stop_criterion, this->m_is_continuing_algorithm, &update_predicate, "Continue Algorithm");
- this->m_workflow.make_module_flow(is_continuing, this->m_selector, &set_selector_input, "");
-  
-  // workflow.set_end_module(this->m_selector);
-  // workflow.set_end_module(this->m_extender); 
-  // workflow.set_end_module(this->m_acceptance_test);
-  this->m_workflow.set_end_module(this->m_stop_criterion);
-}
-
-template <class Traits>
-void T_Landscape_explorer_workflow<Traits>::initialize(void)
-{  
-  ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).get_exploration_parameters() = this->m_parameters;
-  ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).get_exploration_algorithm() = &this->m_explorer;
-  
-  ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).get_exploration_parameters() = this->m_parameters;
-  ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).get_exploration_algorithm() = &this->m_explorer;
-  
-  ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_exploration_parameters() = this->m_parameters;
-  ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_exploration_algorithm() = &this->m_explorer;
-  
-  ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_exploration_parameters() = this->m_parameters;
-  ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_exploration_algorithm() = &this->m_explorer;
-  ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).set_report_at_end(this->m_workflow.get_report_at_end());
 }
 
 #endif

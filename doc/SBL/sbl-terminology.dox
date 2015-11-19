@@ -420,15 +420,21 @@ motion yielding the least root mean square deviation between \eql{c_1} and
 \eql{c_i}.
 
 
-<p><b>Nearest neighbor graph.</b> A <em> nearest neighbor graph</em>
-(NNG) of conformations is a graph whose vertices are conformations,
-with edges joining selected pairs. That is, a NNG connects
-conformations in the configuration space \eql{\calC} of the system
-studied.  We use NNG in two guises. First, we build a NNG by
-connecting a sample to its \eql{k} nearest neighbors. Second, we build
-a NNG by connecting a sample to all samples of the ensemble within a
-given distance \eql{r}.  Practically, the distance used is the
-\eql{\lrmsd}.
+<p><b>Nearest neighbor graph.</b> 
+We define:
+
+\anchor def-nng
+\sbl_begin{definition}
+A <em>nearest neighbor graph</em> (NNG) of conformations is a graph whose
+vertices are conformations, with edges joining selected pairs.  
+\sbl_end{definition}
+
+That is, a NNG connects conformations in the configuration space
+\eql{\calC} of the system studied.  We use NNG in two guises. First,
+we build a NNG by connecting a sample to its \eql{k} nearest
+neighbors. Second, we build a NNG by connecting a sample to all
+samples of the ensemble within a given distance \eql{r}.  Practically,
+the distance used is the \eql{\lrmsd}.
 
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 \subsection sec-ca-landscapes Energy landscapes
