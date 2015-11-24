@@ -249,10 +249,10 @@ boundary of the interface.</li>
 
 
 In the \SBL, topics related to conformational analysis are studied in
-the more general setting of energy landscapes \cite w-el-03.  The
-second release of the \SBL (fall 2015), will provide numerous tools to
+the more general setting of energy landscapes \cite w-el-03.  
+The  \SBL provides numerous tools to
 sample EL and study the resulting sets of conformations, as detailed
-in \cite cazals2015conformational.
+in \cite cazals2015conformational and \cite roth2015hybridizing.
 
 <p> The corresponding applications are gathered in the part
 \sbl_ref{sbl-applications-conf}. The corresponding C++ code hinges on
@@ -277,8 +277,8 @@ the following concepts:
 coordinates.</b> We consider a macromolecular system \eql{m} involving
 \eql{s} atoms, the \eql{i}th-atom being denoted
 \eql{\atomi{m}{i}}. The conformational space of the system is denoted
-\eql{\calC}, and its dimension \eql{d}. A {\em conformation} or {\em
-sample} refers to a conformation of the system.
+\eql{\calC}, and its dimension \eql{d}. A <em>conformation </em>  or
+<em>sample </em> refers to a conformation of the system.
 
 In Cartesian coordinates, each atom is attributed 3 coordinates (x, y
 ,z). In internal coordinates \toblue{-- also known as <a
@@ -313,27 +313,24 @@ zero. </li>
 <li> Finally, the third atom is at a fixed distance from the second
   one, and makes a fixed angle with the first two (their bond
   angle). Practically, the \eql{x} and \eql{y} coordinates are inferred from
-  these constraints, and z is set to zero. </li>
+  these constraints, and \eql{z} is set to zero. </li>
 </ul>
 
 <p><b>Moving from cartesian coordinates to internal coordinates.</b>
-The bonds must be known. From this topology, internal coordinates can
-be computed for each bond (its bond length), pair of consecutive bonds
-(their bond angle), and triple of consecutive bonds (their torsion
-angle).
+Assume that the topology of the molecule (the bonds) is known. From
+this topology, internal coordinates can be computed for each bond (its
+bond length), for each pair of consecutive bonds (their bond angle),
+and for each triple of consecutive bonds (their torsion angle).
 
 The class
 SBL::CSB::T\_Molecular\_internal\_coordinates allows to compute
 individually each bond length, bond angle and torsion angle. 
 
-The code was inspired from D. Wales fortran code (internal coordinates
-for a coarse grain model), and adapted in C++ to the general case.
-
-\sbl_begin{remark}
-There are exceptions. For example, when the molecule is a protein
-represented by a coarse-grain model with only \eql{C_{\alpha}}, the
-topology is trivial, as the only bonds are those defining a path
-connecting consecutive \eql{C_{\alpha}} carbons.
+\sbl_begin{remark} The previous description assumes an atomic model,
+as coarse grain models require dedicated rules.  For example, when the
+molecule is a protein represented by a coarse-grain model with only
+\eql{C_{\alpha}}, the topology is trivial, as the only bonds are those
+defining a path connecting consecutive \eql{C_{\alpha}} carbons.
 \sbl_end{remark}
 
 
@@ -374,17 +371,17 @@ it  is possible to retain specific properties of the exact number type, for:
 
 
 
-<p><b>Comparing conformations.</b> The distance between two
-conformations is denoted \eql{\dCalC{\cdot}{\cdot}}. We shall in
-general use the least root mean square deviation (\eql{\lRMSD}),
+<p><b>Comparing conformations.</b> In general the distance between two
+conformations is denoted \eql{\dCalC{\cdot}{\cdot}}. A default choice
+is the least root mean square deviation (\eql{\lRMSD}),
 namely the square root of the average squared distance deviation in
 atom positions, minimized over rigid motions of the system. The
 \eql{\lRMSD} with chirality may also be used.
 
-\sbl_begin{remark}
-Two conformations may be separated by relatively small distances, yet
-separated by large or even insurmountable barriers.
-\sbl_end{remark}
+\sbl_begin{remark} In investigating energy landscapes, a pitfall must
+be mentioned: two conformations may be separated by relatively small
+distances, yet separated by large or even insurmountable (enthalpic)
+barriers.  \sbl_end{remark}
 
 
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -393,7 +390,7 @@ separated by large or even insurmountable barriers.
 
 
 <p><b>Sampling.</b> In the context of the SBL, a <em> sampling </em>
-merely refers to a set of conformations. It may also be called a <em>
+refers to a set of conformations. It may also be called a <em>
 conformational ensemble </em>, even though it does not carry any
 statistical property.
 
@@ -407,12 +404,13 @@ q(c_n)\}}.
 If Cartesian coordinates are used, the conformations in \eql{C} can also
 be aligned on a reference conformation, say \eql{c_1}. Aligning the i-th
 conformation onto \eql{c_1} results in the representation of that
-conformation denoted \eql{\tilde{c_i}}, and the set of such conformations
+conformation denoted \eql{\alignedconf{c_i}}, and the set of such conformations
 is denoted:
 
 \anchor eq-aligned-conformations
-\sbl_eqlc{\tilde{C} = \{ \tilde{c_1},\dots,  \tilde{c_n}\}.}
+\sbl_eqlc{\tilde{C} = \{ \alignedconf{c_1},\dots,  \alignedconf{c_n}\}.}
 
+\fc{braces not visible}
 
 Once a one-to-one correspondence between the atoms of \eql{c_i} and \eql{c_1}
 has been set, aligning \eql{c_i} onto \eql{c_1} requires computing the rigid
@@ -433,16 +431,16 @@ That is, a NNG connects conformations in the configuration space
 \eql{\calC} of the system studied.  We use NNG in two guises. First,
 we build a NNG by connecting a sample to its \eql{k} nearest
 neighbors. Second, we build a NNG by connecting a sample to all
-samples of the ensemble within a given distance \eql{r}.  Practically,
-the distance used is the \eql{\lrmsd}.
+samples of the ensemble within a given distance \eql{r}.
+
 
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 \subsection sec-ca-landscapes Energy landscapes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-<p><b>Landscape and potential energy landscape (PEL).</b> In a
-nutshell, we define an <em> energy landscape </em>, or landscape for
+<p><b>Landscape and potential energy landscape (PEL).</b> We define
+an <em> energy landscape </em> \cite wales2003energy, or landscape for
 short, as a triple:
 
 <ul>
@@ -471,9 +469,10 @@ conformation \eql{c} is denoted \eql{V(c)}.
 
 <p><b>Critical points and their connexions.</b> If the gradient of the
 height function vanishes at \eql{c}, the conformation is called a
-<em>critical point</em>. Practically, we shall deal with two types of
-critical points: local minima, and index one saddles (saddles for
-short). The function value at a critical point is called the
+<em>critical point</em> or <em>stationary point </em>. Practically, we
+shall deal with two types of critical points: local minima, and index
+one saddles (saddles for short). The function value at a critical
+point is called the
 <em>critical value</em>.
 
 For a given minimum, or particular interest is the lowest transition
@@ -486,7 +485,7 @@ If \eql{c} is not a critical point, <em> quenching </em> \eql{c} consists of
 (numerically) following the negative gradient \eql{-\nabla h} until a
 local minimum \eql{q(c)} is found. In this case, there exists an integral
 curve of the gradient vector field \eql{-\nabla h} joining \eql{c} to \eql{q(c)},
-and one says that \eql{c} {\em flows} to \eql{q(c)}.
+and one says that \eql{c} <em>flows </em> to \eql{q(c)}.
 
 \sbl_begin{remark}
 Our definition of landscape does not embed a <em>move set</em>, used to
@@ -513,7 +512,7 @@ points only.</b> Of special interest on a landscape are the local
 minima and the transition paths connecting them. In the smooth
 setting, a transition between two local minima corresponds to the
 existence of an integral curve joining the saddle to the minimum. More
-specifically, in Morse theory, these curves define the so-called
+specifically, in Morse theory \cite milnor1963morse, these curves define the so-called
 <em>unstable manifold</em> of the saddle. Generically, two such curves
 are found for each saddle -- note however that they may end up in the
 same local minimum, a situation we refer to as a <em>bump

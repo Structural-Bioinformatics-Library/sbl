@@ -1,3 +1,5 @@
+\newcommand{\mysblsymbol}{\ensuremath{\blacktriangleright}\xspace}
+
 %% macros for the ABS-core
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -23,11 +25,19 @@
 
 %% Misc names for the SBL
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\cgal}{\codecx{CGAL}}
+\newcommand{\cgalshort}{\codecx{CGAL}}
+\newcommand{\cgallong}{The Computational Geometry Algorithms Library\xspace}
+\newcommand{\cgalweb}{\url{http://www.cgal.org}}
+
+\newcommand{\boostlong}{BOOST C++ libraries\xspace}
+\newcommand{\boostweb}{\url{http://www.boost.org}}
+
 \newcommand{\sbl}{\codecx{SBL}}
 \newcommand{\sblshort}{\codecx{SBL}}
-
 \newcommand{\sblLong}{Structural Bioinformatics Library\xspace}
 \newcommand{\sbllong}{\sblLong}
+\newcommand{\sblweb}{\url{http://sbl.inria.fr}}
 
 \newcommand{\sblapplis}{\codecx{SBL-APPLICATIONS}}
 \newcommand{\sblcore}{\codecx{SBL-CORE}}
@@ -53,10 +63,9 @@
 %%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--
 
 \newcommand{\intervorEABW}{\codecx{sbl-intervor-ABW-atomic.exe}}
-\newcommand{\intervorEIGAGW}{\codecx{sbl-intervor-IGAgW-atomic.exe}}
-\newcommand{\intervorEDW}{\codecx{sbl-intervor-domainsW-atomic.exe}}
-\newcommand{\bifEC}{\codecx{sbl-bif-chainsW-atomic.exe}}
-\newcommand{\bifED}{\codecx{sbl-bif-domainsW-atomic.exe}}
+\newcommand{\intervorEIGAGW}{\codecx{sbl-intervor-IGAg-atomic.exe}}
+\newcommand{\bifEC}{\codecx{sbl-bif-chains-atomic.exe}}
+\newcommand{\bifED}{\codecx{sbl-bif-domains-atomic.exe}}
 \newcommand{\vorlumeEP}{\codecx{sbl-vorlume-pdb.exe}}
 \newcommand{\vorlumeET}{\codecx{sbl-vorlume-txt.exe}}
 \newcommand{\vorshellE}{\codecx{sbl-vorshell-bp-ABW-atomic.exe}}
@@ -250,11 +259,6 @@
 \newcommand{\socap}[1]{SO(#1)}
 % node of the shelling graph associated with a shell
 \newcommand{\sgnode}[1]{N_{SG}(#1)}
-
-% fc: used to be \lrmsd: conflict with the one from sty-abs
-%\newcommand{\lrmsdBP}[2]{{\text{l-rmsd}}(#1,#2)}
-%\newcommand{\rmsdd}{RMSD_d}
-
 
 \newcommand{\score}[1]{s(#1)} % s : generic score
 \newcommand{\scorem}[1]{s_m(#1)} % m : morphology of the trees
