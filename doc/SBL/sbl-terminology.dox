@@ -408,9 +408,8 @@ conformation denoted \eql{\alignedconf{c_i}}, and the set of such conformations
 is denoted:
 
 \anchor eq-aligned-conformations
-\sbl_eqlc{\tilde{C} = \{ \alignedconf{c_1},\dots,  \alignedconf{c_n}\}.}
+\sbl_eqlc{\tilde{C} = \\{ \alignedconf{c_1},\dots,  \alignedconf{c_n}\\}.}
 
-\fc{braces not visible}
 
 Once a one-to-one correspondence between the atoms of \eql{c_i} and \eql{c_1}
 has been set, aligning \eql{c_i} onto \eql{c_1} requires computing the rigid
@@ -532,14 +531,15 @@ A <em>compressed transition graph</em> is a TG where the two edges
 emanating from a saddle are merged. 
 \sbl_end{definition}
 
-Note that a compressed TG contains only minima and contains an edge
-between two of them if and only if these minima are connected through
+Note that in a compressed TG, all vertices correspond to local minima,
+while every edge corresponds to two minima which are connected through
 a saddle in the TG. As we shall see, such compressed graphs are useful
-for the comparison of landscapes.
+to derive a number of properties of EL, and also to compare them.
 
 Selected saddles associated with a transition graph can also be used
 to define the following:
 
+\anchor def-DG
 \sbl_begin{definition}
 The <em>disconnectivity graph</em> (DG) associated with a transition graph 
 is a forest of trees such that:
@@ -551,7 +551,7 @@ is a forest of trees such that:
 
 The following comments are in order:
 <ul>
-<li> The forest has a single tree when the TG is connected.</li>
+<li> The forest associated with a DG has a single tree when the TG is connected.</li>
 
 <li> Generically, in the context of smooth Morse theory, a key saddle
   is linked to two local minima, which may coincide. Practically,
@@ -560,6 +560,12 @@ The following comments are in order:
 
 <li> When DG are simplified using energy slices, several key saddles
   may be merged.</li>
+</ul>
+
+Several important operations can be carried on landscapes, including:
+<ul>
+<li>sampling: see package \sbl_ref_package{Landscape_explorer}, </li>
+<li>comparisons: see package \sbl_ref_package{Energy_landscape_comparison} .</li>
 </ul>
 
 
@@ -585,11 +591,6 @@ is stored in the edges joining local minima.
 \sbl_begin_fig{himmelblau-DG.png, Himmelblau: disconnectivity graph, lfig-gen-himmelblau-DG}
 \sbl_end_fig
 
-Several important operations can be carried on landscapes, including:
-<ul>
-<li>sampling: see package \sbl_ref_package{Landscape_explorer}, </li>
-<li>comparisons: see package \sbl_ref_package{Energy_landscape_comparison} .</li>
-</ul>
 
 
 \fc{todo: recycle the following commented text}
@@ -604,9 +605,6 @@ Persistences, sometimes referred to as prominences,
 are labelled \eql{\ebarrier} here.
 \sbl_end{comment}
 
-\toblue{Tom: the macro \\ebarrier is not defined (a commit in abs-soft-common ?)}
-
-
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -619,11 +617,9 @@ are labelled \eql{\ebarrier} here.
 \section sec-loading-structures-models Loading Structures and Geometric Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Loading structures and geometric models is the action which consists
-of building main memory data structures, and filling these with the
-structures and geometric models stored in a file. These data
-structures have to retain as most as possible the information
-contained in the files so as to be used in variety of contexts.  
+Loading structures and geometric models consists of converting
+structures and geometric models stored in a file into main memory data
+structures. 
 
 As seen from Fig.  \ref fig-terminology-loader,  loading involves three ingredients, namely:
 
