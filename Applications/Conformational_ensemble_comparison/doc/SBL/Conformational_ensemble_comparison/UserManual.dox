@@ -40,23 +40,17 @@ These functionalities are provided in the program  \eql{\sblCEC}.
 \subsection sec-cec-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-\toblue{Tom: In the workflow, we use first the MSF that allows to compute
-the Hausdorff distance... so first introduce the MSF, then the
-Hausdorff distance}
-
 \subsubsection sec-cec-using-prereqs-msf Minimum spanning forests
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
-\toblue{A standard problem in designing sampling algorithms consists
-of assessing the ability of an algorithm to detect local minima of
-interest, or points nearby such minima.
+A standard problem  in analyzing ensembles of conformations consists of comparing
+two such ensembles. For example, one may wish to compare two sets of local minima, or 
+two sets of structures selected for their relevance in a particular context.
 
-To perform such an assessment, consider two sets of conformations, a
-reference set \eql{R} (typically local minima), and an ensemble
-\eql{C} produced by a sampling algorithm. In this section, we consider
-a comparison criterion involving at least one distance for each
-conformation from \eql{C} and \eql{R}.}
+To perform such an assessment, consider two sets of conformations,
+denoted for convenience \eql{R} (say the reference set), and
+\eql{C}. In the sequel, we consider a comparison criterion involving
+one distance for each conformation from \eql{C} and \eql{R}.
 
 We do so by computing a minimal spanning forest of a weighted complete
 bipartite graph induced by the two sets \eql{C} and \eql{R}.  More
@@ -89,12 +83,12 @@ Note that the process is not symmetric: \eql{r_3} picks \eql{c_4}, but \eql{c_4}
 \subsubsection  sec-cec-using-prereqs-Hausdorff Hausdorff distance between ensembles
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
-\toblue{Another comparison criterion than the one
-involved in the MSF calculations is to consider the Hausdorff distance
-that is a \eql{\max\min} type criterion. Consider the previous sets of
-conformations \eql{R} and \eql{C}. To assess the coverage of the set
-\eql{R} by \eql{C}, we compute for every sample \eql{r\in R} its
-nearest neighbor in \eql{C}:}
+To get a global criterion, we introduce the so-called Hausdorff
+ distance, a \eql{\max\min} type criterion.
+
+Consider the previous sets of conformations \eql{R} and \eql{C}. To
+assess the coverage of the set \eql{R} by \eql{C}, we compute for
+every sample \eql{r\in R} its nearest neighbor in \eql{C}:
 
 \sbl_eqlc{\forall r\in R: d(r, C) = \min_{c\in C} \dCalC{r}{c}.}
 
@@ -202,12 +196,12 @@ as follows:
 \subsection sec-cec-algos-msf Minimum spanning forests
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
-\toblue{Tom: the macro \\boruvka is not defined (a commit in abs-soft-common ?. I replaced it with the name Boruvka}
+\fc{macro \\boruvka: defined, but fails!}
 
 It is easily shown that an optimal subset of edges induces a forest;
 i.e., a subgraph without cycles.  A simple algorithm consists of
 choosing, for every node, the incident edge with the smallest weight.
-This strategy corresponds to the first step of \toblue{Boruvka}'s
+This strategy corresponds to the first step of \boruvka's
 algorithm for computing a minimum spanning tree in a graph \cite nevsetvril2001otakar . (See also <a
 href="http://en.wikipedia.org/wiki/Bor%C5%AFvka%27s_algorithm">Boruvka's
 algorithm</a>.)  Note that if the weights are not all different, a
@@ -227,9 +221,9 @@ sample:
 \subsection  sec-cec-alogs-Hausdorff Hausdorff distance between ensembles
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
-\toblue{The nearest neighbor of each sample has been already computed
-during the MSF calculations\, and the MSF results are used for
-computing the Hausdorff distance between \eql{R} and \eql{C}.}
+The nearest neighbor of each sample is computed during the MSF
+calculations. This information is used to compute the Hausdorff
+triple of Eq. \ref eq-hausdorff-triple.
 
 \section sec-cec-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
