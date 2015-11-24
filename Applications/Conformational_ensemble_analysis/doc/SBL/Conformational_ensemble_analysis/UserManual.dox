@@ -41,18 +41,22 @@ These functionalities are provided in the program  \eql{\sblCEA}.
 
 Currently we use two measures for the sampling diversity, in order to
 assess the extent to which a molecule deforms within an ensemble
-\eql{C}. The first is the standard method for estimating the root-mean
+\eql{C = \\{ c_1,\dots, c_n\\}}. 
+Assume that all conformations have been aligned in the same coordinate
+system, see Eq. \ref eq-aligned-conformations.
+
+<p> The first is the standard method for estimating the root-mean
 squared atom fluctuations (\eql{\rmsf}).  Denoting
 \eql{\average{\atomi{\tilde{c}}{k}}} the average position of the
 \eql{k}-th atom in the aligned samples \eql{\tilde{C}}. The
-\eql{\rmsf} for atom \eql{k} is defined as
+\eql{\rmsf} of the \eql{k}-th atom is defined by
 
 \sbl_eqlc{RMSF_k = 
 \sqrt{\frac{1}{n} 
 \sum_{i=1,\dots,n}  \vvnorm{\atomi{\tilde{c_i}}{k}\ -\ \average{\atomi{\tilde{c}}{k}}}^2.
 }}
 
-The second measure is the bounding box (in Cartesian coordinates) of
+<p> The second measure is the bounding box (in Cartesian coordinates) of
 the ensemble \eql{\tilde{C}} of aligned structures.
 
 \subsubsection sec-cea-using-prereqs-mst Sampling sparsity via spanning trees
@@ -63,17 +67,18 @@ i.e. groups of conformations such that pairwise distances within a
 cluster are smaller than distances between conformations across
 clusters. We investigate such properties using graphs.
 
-Assume that a connected nearest neighbor graph (NNG) \eql{G} has been
-built over the samples, and denote \eql{\VSet{G}} (resp. \eql{\ESet{G}}) its
-vertex set (resp. its edge set). Assume that to each edge
-\eql{e=\{c_i,c_j\}\in \ESet{G}} is attached the quantity
-\eql{\dCalC{c_i}{c_j}}. We compute a minimum spanning tree \eql{\MST{G}} of \eql{G}. If the
-conformational ensemble contains \eql{n} conformations, this tree involves
-\eql{n-1} edges. For an edge \eql{e=\{c_i, c_j\}} of this graph, the <em>edge length</em> is
-the distance between the conformations \eql{c_i} and \eql{c_j}, that is
-\eql{\dCalC{c_i}{c_j}}.  Denoting \eql{E} the edge set of the MST, and \eql{e=\{
-c_i, c_j\}} a particular edge, we then report the following
-statistical summary for \eql{G}:
+Assume that a connected nearest neighbor graph (NNG, see Def. \ref
+def-nng) \eql{G} has been built over the samples, and denote
+\eql{\VSet{G}} (resp. \eql{\ESet{G}}) its vertex set (resp. its edge
+set). Assume that to each edge \eql{e=\{c_i,c_j\}\in \ESet{G}} is
+attached the quantity \eql{\dCalC{c_i}{c_j}}. We compute a minimum
+spanning tree \eql{\MST{G}} of \eql{G}. If the conformational ensemble
+contains \eql{n} conformations, this tree involves \eql{n-1}
+edges. For an edge \eql{e=\{c_i, c_j\}} of this graph, the <em>edge
+length</em> is the distance between the conformations \eql{c_i} and
+\eql{c_j}, that is \eql{\dCalC{c_i}{c_j}}.  Denoting \eql{E} the edge
+set of the MST, and \eql{e=\{ c_i, c_j\}} a particular edge, we then
+report the following statistical summary for \eql{G}:
 
 \anchor eq-stat-triple-edge-lengths
 \sbl_eqlc{\min_{e\in E} \dCalC{c_i}{c_j}\, \underset{e\in E}  \median \dCalC{c_i}{c_j}\, \max_{e\in E} \dCalC{c_i}{c_j}.}
@@ -93,15 +98,14 @@ sample from the ensemble, a three stage strategy consists of
 associating one cluster to each local maximum of this density \cite cheng1995mean , \cite hamprecht2001strategy, and to filter out spurious
 (i.e. small) ones. We now briefly review these three steps.
 
-The first step is the density estimation step.  Assume that a Nearest
-Neighbors Graph (NNG, see \ref sec-ca-ensembles) has been built, so
-that each sample is linked to a number of its nearest neighbors, say
-its \eql{k} nearest neighbors.  Intuitively, the density about a
-sample is inversely proportional to the distances to the nearest
-neighbors. Formally, denoting \eql{k} the number of nearest neighbors
-and \eql{V_d} the volume of the unit ball in \eql{\mathbb{R}^d}, the
-local density at sample \eql{c_i} can be estimated as
-\cite density-estimate-k-nn-11 :
+The first step is the density estimation step.  Assume that a nearest
+neighbors graph (NNG) has been built, so that each sample is linked to
+a number of its nearest neighbors, say its \eql{k} nearest neighbors.
+Intuitively, the density about a sample is inversely proportional to
+the distances to the nearest neighbors. Formally, denoting \eql{k} the
+number of nearest neighbors and \eql{V_d} the volume of the unit ball
+in \eql{\mathbb{R}^d}, the local density at sample \eql{c_i} can be
+estimated as \cite density-estimate-k-nn-11 :
 
 \anchor eq-estimated-density
 
@@ -109,6 +113,8 @@ local density at sample \eql{c_i} can be estimated as
 \frac{1}{n\ V_d}
 \biggl(\frac{\sum_{j=1}^{k_n} j^{2/d}}{\sum_{j=1}^{k_n}(\dCalC{c}{n^j(c)})^2}\biggr)^{d/2}
 }
+
+\fc{algoPlese: NO}
 
 For the second step, consider the lifted NNG obtained by endowing each
 sample with the previous estimated density.  We define a cluster as
@@ -121,6 +127,8 @@ samples to their attraction basins.
 Along the way, spurious local maxima are filtered out using
 topological persistence, as also explained in the package
 \sbl_ref_package{Morse_theory_based_analyzer} .
+
+\fc{below: PD undef; mention the proper package}
 
 \sbl_begin{remark}
 Due to the high dimensionality of configuration spaces of molecular
@@ -251,10 +259,15 @@ The distribution of edge lengths provides information on the sampling density.
 \section sec-cea-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The programs of \sbl_ref_package{Conformational_ensemble_analysis} described above are based upon generic C++
-classes, so that additional versions can easily be developed.
+The programs of \sbl_ref_package{Conformational_ensemble_analysis}
+described above are based upon generic C++ classes, so that additional
+versions can easily be developed. 
+For example, one may change the distance between conformations.
 
-In order to derive other versions, there are two important ingredients, that are the workflow class, and its traits class.
+\fc{above: more on changing the distance?}
+
+In order to derive other versions, there are two important
+ingredients, that are the workflow class, and its traits class.
 
 \subsection sec-cea-code-workflow-traits The Traits Class
 
