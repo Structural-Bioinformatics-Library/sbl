@@ -1,5 +1,5 @@
 /**
-\sbl_new_Conformational_package{Energy_landscape_analysis, F. Cazals and T. Dreyfus and D. Mazauric and C. Roth, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Energy_landscape_analysis, F. Cazals and T. Dreyfus and D. Mazauric and C. Roth, This package provides various methods to analyze sampled energy landscapes\, with in particular various statistics on its transition and connectivity graphs.}
 */
 
 /**

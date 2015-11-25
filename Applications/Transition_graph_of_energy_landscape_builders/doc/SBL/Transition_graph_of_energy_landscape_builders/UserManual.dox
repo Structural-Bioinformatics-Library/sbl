@@ -1,5 +1,5 @@
 /**
-\sbl_new_Conformational_package{Transition_graph_of_energy_landscape_builders, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Transition_graph_of_energy_landscape_builders, F. Cazals and T. Dreyfus and C. Roth, This package provides methods to build transition graphs\, i.e. graphs connecting local minima of an energy landscape\, across index one saddles.}
 */
 
 /**

@@ -1,5 +1,5 @@
 /**
-\sbl_new_Conformational_package{Energy_landscape_comparison, F. Cazals and T. Dreyfus and D. Mazauric and C. Roth, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Energy_landscape_comparison, F. Cazals and T. Dreyfus and D. Mazauric and C. Roth, This package package provides method to perform various comparisons of two samples energy landscapes\, taking into account the location of local minima\, their occupancy probabilities\, and possible their connexsions as encoded in  a transition graph.}
 */
 
 /**
@@ -13,8 +13,44 @@
 
 Here, you should provide the User Manual of your package.
 
-\section sec-elc-goals  Goals: bla bla
+\section sec-elc-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\fc{goals were missing: is the rest correct?}
+
+Comparing two (sampled) energy landscapes is of interest in various
+settings, e.g., to assess the coherence of two force fields for a
+given system (atomic, coarse grained), to compare two related systems
+(e.g. a wild type and mutant protein), or simply to compare
+simulations launched with different initial conditions (and check
+whether the same regions in conformational space have been visited).
+
+In comparing two landscapes, two categories of criteria are of
+interest, namely
+
+<ul>
+<li>
+features of the basins (local minimum associated with each
+  basin, {\em mass} of the basin, etc),
+</li>
+
+<li> transitions between these basins.</li>
+</ul>
+
+This package provides methods to compare (sampled) energy landscapes,
+in two guises:
+<ul>
+<li>
+Earth Mover Distance (EMD): a comparison method exploiting
+  solely the location of local minima, and the masses of the basins.
+</li>
+
+<li> EMD with connectivity constraints: a comparison method also
+  taking into account the connectivity of the basins.</li>
+</ul>
+
+These functionalities are available in the program \eql{\sblELC}.
+
 
 \section sec-elc-using Using Conformational Ensemble Analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
