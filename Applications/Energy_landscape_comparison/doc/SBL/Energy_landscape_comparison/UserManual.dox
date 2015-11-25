@@ -16,8 +16,6 @@ Here, you should provide the User Manual of your package.
 \section sec-elc-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\fc{goals were missing: is the rest correct?}
-
 Comparing two (sampled) energy landscapes is of interest in various
 settings, e.g., to assess the coherence of two force fields for a
 given system (atomic, coarse grained), to compare two related systems
@@ -57,8 +55,6 @@ These functionalities are available in the program \eql{\sblELC}.
 
 \subsection sec-elc-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\fc{computing the weights: in TG builder???}
 
 <p><b>Landscapes and vertex weighted TG.</b> In the sequel, we assume
 that the EL is coded in a compressed transition graphs, as defined in
