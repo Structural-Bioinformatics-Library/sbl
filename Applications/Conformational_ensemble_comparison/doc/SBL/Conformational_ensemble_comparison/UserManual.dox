@@ -34,7 +34,7 @@ This package offers methods two compare these two ensembles in different ways:
 These functionalities are provided in the program  \eql{\sblCECL}.
 
 
-\section sec-cec-using Using sbl-conf-ensemble-comparison.exe
+\section sec-cec-using Using sbl-conf-ensemble-comparison-lrmsd.exe
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-cec-using-prereqs Pre-requisites
@@ -146,7 +146,7 @@ the option <em>--Hausdorff</em>. Thus, a calculation is launched
 as follows:
 
 \verbatim
-> sbl-conf-ensemble-comparison.exe --points-file data/bln69_sampling.txt --points-file data/bln69_10_lowest_minima.txt --Hausdorff --symmetric-difference --identity-threshold 0.01 --exact-search -v -o -l -d results 
+> sbl-conf-ensemble-comparison-lrmsd.exe --points-file data/bln69_sampling.txt --points-file data/bln69_10_lowest_minima.txt --Hausdorff --symmetric-difference --identity-threshold 0.01 --exact-search -v -o -l -d results 
 \endverbatim
 
 \sbl_begin{options}

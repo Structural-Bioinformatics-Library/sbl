@@ -281,8 +281,9 @@ coordinates.</b> We consider a macromolecular system \eql{m} involving
 <em>sample </em> refers to a conformation of the system.
 
 In Cartesian coordinates, each atom is attributed 3 coordinates (x, y
-,z). In internal coordinates \toblue{-- also known as <a
-href="http://en.wikipedia.org/wiki/Z-matrix_%28chemistry%29">Z-matrix</a>},
+,z). In internal coordinates -- also known as <a
+href="http://en.wikipedia.org/wiki/Z-matrix_%28chemistry%29">Z-matrix</a>,
+see \cite parsons2005practical,
 the atoms of a molecule are rather described using bond distances
 between two atoms, bond angles between three atoms and torsion angles
 between four atoms. It is possible to switch from a coordinates system
@@ -290,10 +291,7 @@ to another one by applying a transformation. However, each
 transformation requires an information that is not encoded in the
 original coordinates system.
 
-\fc{tom: mention \cite parsons2005practical ?}
-\toblue{I did not find the reference in the bibs}
-
-\fc{tom/fc: add a fig here to define the bond lengths and angles}
+\fc{todo td: add a fig here to define the bond lengths and angles}
 
 <p><b>Moving from internal coordinates to cartesian coordinates.</b>
 This transformation requires the cartesian coordinates of the first
@@ -334,7 +332,8 @@ defining a path connecting consecutive \eql{C_{\alpha}} carbons.
 \sbl_end{remark}
 
 
-\fc{todo: move the following into package on internal coord}
+\fc{todo td: move the following into Contributing}
+
 
 <p><b>Dealing with number types.</b> Classical number types used to
 represent coordinates are floating point numbers, or possibly rational
@@ -350,8 +349,8 @@ This duality calls for two comments.
 <li> When moving from cartesian to internal coordinates, calculations
 of bond lengths require root square operations, while calculations of
 angles require arc cosine operations. Thus, if the Cartesian
-coordinate is an \toblue{exact number type, as for example a rational
-type}, this property is lost.</li>
+coordinate is an exact number type, as for example a rational
+type, this property is lost.</li>
 
 <li>
 In order to be able to run exact calculations (e.g with rational numbers),
@@ -365,10 +364,6 @@ it  is possible to retain specific properties of the exact number type, for:
   squaring operation.</li>
 </ul>
 </ul>
-
-\fc{make sure exactness is defined}
-\toblue{It is not defined !}
-
 
 
 <p><b>Comparing conformations.</b> In general the distance between two
@@ -598,7 +593,7 @@ is stored in the edges joining local minima.
 
 
 
-\fc{todo: recycle the following commented text}
+
 \sbl_begin{comment}
 The persistence of each local minimum (apart from the global minimum) is defined 
 here as the lowest barrier height to a lower-energy minimum, 
