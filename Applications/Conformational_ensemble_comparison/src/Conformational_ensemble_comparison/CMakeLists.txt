@@ -8,7 +8,7 @@ find_package(SBL)
 if(SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
-  create_sbl_application(sbl-conf-ensemble-comparison)
+  create_sbl_application(sbl-conf-ensemble-comparison-lrmsd)
 
 endif()
 
