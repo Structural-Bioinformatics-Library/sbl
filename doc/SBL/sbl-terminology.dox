@@ -475,10 +475,15 @@ point is called the
 <em>critical value</em>.
 
 For a given minimum, or particular interest is the lowest transition
-state that directly connects it to a minimum of lower energy -- if
-such a minimum exists. Using terminology from topography, this
-particular saddle is referred to as the key saddle (KS) for the
-minimum.
+state that directly connects it to a minimum of lower energy:
+
+\anchor def-key-saddle
+\sbl_begin{definition}
+Consider the index one saddles connected to a given local minimum,
+and for each such saddle, consider the elevation drop between the saddle
+and the local minimum. The saddle (if any) of lowest elevation drop
+leading to a local minimum of lower energy is called the <em>key saddle </em>.
+\sbl_end{definition}
 
 If \eql{c} is not a critical point, <em> quenching </em> \eql{c} consists of
 (numerically) following the negative gradient \eql{-\nabla h} until a
@@ -517,7 +522,7 @@ are found for each saddle -- note however that they may end up in the
 same local minimum, a situation we refer to as a <em>bump
 transition</em> (Fig. \ref fig-bump-middle-slope-bassin).
 
-
+\anchor def-transition-graph
 \sbl_begin{definition}
 A <em>transition graph</em> (TG) associated with a landscape is a graph
 whose nodes are minima and saddles, with one edge between the minimum
