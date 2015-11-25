@@ -33,7 +33,7 @@ run a dimensionality reduction algorithm such as multi-dimensional scaling or Is
 
 These functionalities are provided in the program  \eql{\sblCEAL}.
 
-\section sec-cea-using Using sbl-conf-ensemble-analysis.exe
+\section sec-cea-using Using sbl-conf-ensemble-analysis-lrmsd.exe
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-cea-using-prereqs Pre-requisites
@@ -191,7 +191,7 @@ that the option <em>--nng-builder</em> should be used. Thus, a
 calculation is launched as follows:
 
 \verbatim
-> sbl-conf-ensemble-analysis.exe --points-file data/bln69_sampling.txt --sampling-diversity --nng-builder --num-neighbors 10 --mst --mtb -d results -v -o -l 
+> sbl-conf-ensemble-analysis-lrmsd.exe --points-file data/bln69_sampling.txt --sampling-diversity --nng-builder --num-neighbors 10 --mst --mtb -d results -v -o -l 
 \endverbatim
 
 \sbl_begin{options}
@@ -284,6 +284,8 @@ The distribution of edge lengths provides information on the sampling density.
 
 \section sec-cea-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\fc{todo td: update workflow for the distance matrix}
 
 The programs of \sbl_ref_package{Conformational_ensemble_analysis}
 described above are based upon generic C++ classes, so that additional
