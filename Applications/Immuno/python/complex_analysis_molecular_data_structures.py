@@ -9,6 +9,7 @@ import os
 import math
 import glob
 import analysis_utils as utils
+from xml.etree.ElementTree import ParseError
 
 
 #i################################################################################
@@ -402,6 +403,8 @@ class Chain_data(object):
 class File_data(object):
     def __init__(self, pid=None, ch=None):
         self._pdb_id = pid
+        self._atom_contacts = {}
+        self._residue_contacts = {}
         if ch is None:            
             self._chains = dict()
         else:
@@ -557,6 +560,28 @@ for cc in connected_components:
             self._fetch_vorlume_data(pdb_id, file_data, results_directory)
             self._unbound_files_data[pdb_id] = file_data
 
+    def fetch_atom_and_residue_contact_areas(areas, file_data):
+        for elt in areas:
+            ser_num1 = int(item.find("particle_1/atom_serial_number").text)
+            ser_num2 = int(item.find("particle_2/atom_serial_number").text)
+            chain_id1 = part.find("particle_1/chain_identifier").text
+            chain_id2 = part.find("particle_2/chain_identifier").text
+            res_num1 = int(item.find("particle_1/residue_sequence_number").text)
+            res_num2 = int(item.find("particle_2/residue_sequence_number").text)
+            res_icode1 = chr(int(item.find("particle_1/insertion_code").text))
+            res_icode2 = chr(int(item.find("particle_2/insertion_code").text))
+            area = float(item.find("total_area").text)
+            #
+            res1_key = (chain_id1, res_num1, res_icode1)
+            res2_key = (chain_id2, res_num2, res_icode2)
+            #
+            file_data._atom_contacts[(ser_num1, ser_num2)] = area
+            #
+            res_contact_key = (res1_key, res2_key)
+            if not res_contact_key in file_data._residue_contacts:
+                file_data._residue_contacts[res_contact_key] = 0
+            file_data._residue_contacts[res_contact_key] += area
+            
     def _fetch_vorlume_data(self, pdb_id, file_data, results_directory = None):
         if results_directory is None:
             results_directory = self._results_directory
@@ -633,7 +658,11 @@ for cc in connected_components:
                                      sasa=sasa, isb=is_buried, bfact=bfactor,
                                      iai=False)
                 residue.add_atom(atom)
-
+        try :
+            restriction_areas = db.get_all_elements_from_database("restrictions_areas/item")[0]
+            self._fetch_atom_and_residue_contact_areas(restriction_areas, file_data)
+        except ParseError:
+            pass
 
     ## NB: vorshell only outputs atoms at interface.
     def _fetch_vorshell_data(self, pdb_id, file_data, results_directory = None):
