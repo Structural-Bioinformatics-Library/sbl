@@ -30,6 +30,8 @@ section \sbl_ref{sec-ca-ensembles}. This package offers functionalities to:
 
 These functionalities are provided in the program  \eql{\sblCEA}.
 
+\fc{todo td: add lrmsd into name, as for ELA}
+
 \section sec-cea-using Using sbl-conf-ensemble-analysis.exe
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -114,7 +116,7 @@ estimated as \cite density-estimate-k-nn-11 :
 \biggl(\frac{\sum_{j=1}^{k_n} j^{2/d}}{\sum_{j=1}^{k_n}(\dCalC{c}{n^j(c)})^2}\biggr)^{d/2}
 }
 
-\fc{algoPlese: NO}
+\fc{todo td: algoPlese: NO}
 
 For the second step, consider the lifted NNG obtained by endowing each
 sample with the previous estimated density.  We define a cluster as
@@ -128,7 +130,7 @@ Along the way, spurious local maxima are filtered out using
 topological persistence, as also explained in the package
 \sbl_ref_package{Morse_theory_based_analyzer} .
 
-\fc{below: PD undef; mention the proper package}
+\fc{todo fc: small para on PD + ref to Morse}
 
 \sbl_begin{remark}
 Due to the high dimensionality of configuration spaces of molecular
@@ -261,13 +263,20 @@ The distribution of edge lengths provides information on the sampling density.
 
 The programs of \sbl_ref_package{Conformational_ensemble_analysis}
 described above are based upon generic C++ classes, so that additional
-versions can easily be developed. 
-For example, one may change the distance between conformations.
+versions can easily be developed, in particular to:
 
-\fc{above: more on changing the distance?}
+<ul>
+<li> Changing the representation used for conformations.
+</li>
 
-In order to derive other versions, there are two important
-ingredients, that are the workflow class, and its traits class.
+<li> Changing the distance between conformations.
+</li>
+</ul>
+
+
+In order to derive such versions, there are two important ingredients,
+that are the workflow class, and its traits class, as we shall see
+now.
 
 \subsection sec-cea-code-workflow-traits The Traits Class
 

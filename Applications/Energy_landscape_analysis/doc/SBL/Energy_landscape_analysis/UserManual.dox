@@ -93,13 +93,13 @@ landscapes: even when the \eql{\dCalC} between all pairs of local minima is
 small, one may have to follow a long valley to reach a saddle
 connecting two minima.
 
-\sbl_begin_fig{TG-betti-numbers.png, Describing the topology of a transition graph with the first and second Betti numbers, fig-TG-betti-numbers}
+\sbl_begin_fig{TG-betti-numbers.png, Describing the topology of a transition graph with the first and second Betti numbers, fig-TG-betti-numbers, 300}
 This fictitious examples features a TG with two connected components: the first one involves four local minima 
 and five saddles; the second one involves two local minima and two saddles.
 The Betti numbers are: \eql{\beta_0=2} (two connected components) and \eql{\beta_1=3} (three cycles).
 \sbl_end_fig
 
-\sbl_begin_fig{bump-middle-slope-bassin.png, A loop around a saddle \eql{s} may be anchored in a single local minimum \eql{m} --- a.k.a bump transition, fig-bump-middle-slope-bassin-ela}
+\sbl_begin_fig{bump-middle-slope-bassin.png, A loop around a saddle \eql{s} may be anchored in a single local minimum \eql{m} --- a.k.a bump transition, fig-bump-middle-slope-bassin-ela, 150}
 Note that the dotted path is located behind the bump of this
 fictitious 2D landscape.
 \sbl_end_fig
@@ -144,7 +144,7 @@ relevant to study energy landscapes.
 Of particular interest is the pairing between local minima and their
 key saddles (see def.  \ref def-key-saddle). This pairing, and more
 specifically the elevation drop between the key saddle and its minimum
-indeed define the barrier height.  The elevation of the
+indeed defines the barrier height.  The elevation of the
 minimum of that of its key saddle may also be seen as the birth date
 and the death date of the catchment basin of the local minimum: when
 scanning the landscape with a horizontal plane, the basin appears at
@@ -215,7 +215,7 @@ reference, we use instead the EPL of a random binary search tree
 \cite mahmoud1992evolution , which is asymptotically equivalent to
 \eql{\eplRand \sim 2n\ln n}.
 
-\sbl_begin_fig{epl-ipl.png, Internal and external path lengths of binary trees (IPL and EPL), fig-epl-ipl}
+\sbl_begin_fig{epl-ipl.png, Internal and external path lengths of binary trees (IPL and EPL), fig-epl-ipl, 150}
 The IPL counts the number of edges traversed, from the root, to reach internal nodes (disks);
 in the context of disconnectivity graphs for energy landscapes, recall that these refer to key saddles.
 The EPL  counts the number of edges traversed to reach the leaves of the tree; in the
