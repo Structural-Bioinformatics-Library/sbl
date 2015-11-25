@@ -117,8 +117,6 @@ estimated as \cite density-estimate-k-nn-11 :
 \biggl(\frac{\sum_{j=1}^{k_n} j^{2/d}}{\sum_{j=1}^{k_n}(\dCalC{c}{n^j(c)})^2}\biggr)^{d/2}
 }
 
-\fc{todo td: algoPlese: NO}
-
 To define clusters, consider the lifted NNG obtained by endowing each
 sample with the previous estimated density.  We define a cluster as
 the catchment basin (watershed) associated with a local maximum of the

@@ -42,8 +42,6 @@ and distribution of barriers' heights.</li>
 
 These functionalities are available in the programs \eql{\sblELAL} and \eql{\sblELAE}.
 
-\fc{I like to see lrmsd in the names: why not prev 2 packages?}
-
 \section sec-ela-using Using sbl-energy-landscape-analysis-euclid.exe
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -134,7 +132,6 @@ before computing the statistics just defined
 \subsubsection sec-ela-using-prereqs-Morse Morse based analysis
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
-\fc{Old names are: Using \eql{\sblMTBAMSW}  OR \eql{\algoPlese}?????}
 
 Topological persistence provides a number of concepts and tools which are highly 
 relevant to study energy landscapes.
