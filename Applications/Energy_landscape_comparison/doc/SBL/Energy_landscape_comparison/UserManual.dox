@@ -11,7 +11,7 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+This package package provides method to perform various comparisons of two samples energy landscapes\, taking into account the location of local minima\, their occupancy probabilities\, and possible their connexsions as encoded in  a transition graph.
 
 \section sec-elc-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -47,10 +47,10 @@ Earth Mover Distance (EMD): a comparison method exploiting
   taking into account the connectivity of the basins.</li>
 </ul>
 
-These functionalities are available in the program \eql{\sblELC}.
+These functionalities are available in the programs \eql{\sblELCL} and \eql{\sblELCE}.
 
 
-\section sec-elc-using Using \tored{program name}
+\section sec-elc-using Using sbl-energy-landscape-comparison-euclid.exe
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-elc-using-prereqs Pre-requisites

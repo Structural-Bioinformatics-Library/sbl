@@ -11,7 +11,7 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+This package provides methods to assess the conformational diversity of an ensemble of conformations.
 
 \section sec-cea-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -31,9 +31,7 @@ run a dimensionality reduction algorithm such as multi-dimensional scaling or Is
 <li>
 </ul>
 
-These functionalities are provided in the program  \eql{\sblCEA}.
-
-\fc{todo td: add lrmsd into name, as for ELA}
+These functionalities are provided in the program  \eql{\sblCEAL}.
 
 \section sec-cea-using Using sbl-conf-ensemble-analysis.exe
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -199,7 +197,7 @@ calculation is launched as follows:
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{\eql{\sblCEA}}
+\sbl_program_options_header{\eql{\sblCEAL}}
 \sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points}
 \sbl_program_option{--sampling-diversity, run Sampling Diversity Analysis}
 \sbl_program_option{--nng-builder, run the NNG Builder}
@@ -229,7 +227,7 @@ calculation is launched as follows:
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblCEA} </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblCEAL} </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__nng.xml"> NNG xml file </a></td> <td> nng serialized using Boost into an XML archive </td></tr>
 

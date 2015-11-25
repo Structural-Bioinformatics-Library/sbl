@@ -215,12 +215,6 @@ specifying if necessary the template they are following (keyword
 
 \include "../demos/data/1a2y-imgt-cdrs.txt"
 
-\sbl_begin{comment}
-Note that grouping the chains hierarchically is not necessary for the
-program \latex{\bifED} since it uses only primitive partners. However,
-other programs may use this hierarchy, as for example \latex{\intervorEDW}.
-\sbl_end{comment}
-
 \section sec-MolecularSystemLabelsTraits-developer Using existing SBL Models to Develop New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
