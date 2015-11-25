@@ -574,18 +574,18 @@ Several important operations can be carried on landscapes, including:
 </ul>
 
 
-\sbl_begin_fig{bump-middle-slope-bassin.png, A loop around a saddle \eql{s} may be anchored in a single local minimum \eql{m} -- a.k.a bump transition, fig-bump-middle-slope-bassin}
+\sbl_begin_fig{bump-middle-slope-bassin.png, A loop around a saddle \eql{s} may be anchored in a single local minimum \eql{m} -- a.k.a bump transition, fig-bump-middle-slope-bassin, 200}
 Note that the dotted path is located behind the bump of this
 fictitious 2D landscape. 
 \sbl_end_fig
 
-\sbl_begin_fig{himmelblau-matlab-cropped.png, The Himmelblau function: landscape, lfig-gen-himmelblau-matlab-cropped}
+\sbl_begin_fig{himmelblau-matlab-cropped.png, The Himmelblau function: landscape, lfig-gen-himmelblau-matlab-cropped, 300}
 The function is defined by: \eql{f(x,y) = (x^2+y-11)^2 +
   (x+y^2-7)^2}. It has four local minima, four index one saddles, and
   one local maximum.
 \sbl_end_fig 
 
-\sbl_begin_fig{himmelblau-basins-TG.png, Himmelblau: (Compressed) Transition graph, lfig-gen-himmelblau-basins-TG}
+\sbl_begin_fig{himmelblau-basins-TG.png, Himmelblau: (Compressed) Transition graph, lfig-gen-himmelblau-basins-TG, 200}
 <b>(A)</b>The landscape of Himmelblau, decomposed into the catchment basins of the four local minima
 <b>(B)</b>The transition graph, with one node for each critical (i.e., stationary) point
 <b>(C)</b>The compressed transition graph, where the information associated with saddles
@@ -593,7 +593,7 @@ is stored in the edges joining local minima.
 \sbl_end_fig
 
 
-\sbl_begin_fig{himmelblau-DG.png, Himmelblau: disconnectivity graph, lfig-gen-himmelblau-DG}
+\sbl_begin_fig{himmelblau-DG.png, Himmelblau: disconnectivity graph, lfig-gen-himmelblau-DG, 400}
 \sbl_end_fig
 
 
@@ -638,7 +638,7 @@ As seen from Fig.  \ref fig-terminology-loader,  loading involves three ingredie
 different loadable file formats, and in which contextes they can be
 used.
 
-\sbl_begin_fig{sbl-from-file-to-data.jpg, Data flow from files to data structures, fig-terminology-loader}
+\sbl_begin_fig{sbl-from-file-to-data.jpg, Data flow from files to data structures, fig-terminology-loader, 200}
 The files (first row) containing the data are loaded using loaders
 (second row) into internal data structures. Then, builders transform
 these internal data structures into data structures (third row) that

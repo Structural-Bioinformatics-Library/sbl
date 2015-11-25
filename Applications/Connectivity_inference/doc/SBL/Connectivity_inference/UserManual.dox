@@ -576,7 +576,7 @@ The output files of the run described in section
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The set of consensus contacts computed on solving the MWCI is a
-backbone of the protein assembly. It has ben observed \cite unveiling2015agarwal
+backbone of the protein assembly. It has ben observed \cite agarwal2015unveiling
 that the consensus contacts are small in number
 but are characterized by high specificity which is of great interest
 from strucutral point of view. We therefore seek to extend the set of
@@ -660,7 +660,7 @@ There are three additional output file for this run, listed in Table
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-<p> As shown in \cite unveiling2015agarwal , the weighted and
+<p> As shown in \cite agarwal2015unveiling , the weighted and
 unweighted cases can be handled at once by solving an optimization
 problem involving the following criterion \eql{C}, with \eql{\alpha} a real
 number in \eql{[0,1]} and \eql{w(e)} the weight of edge \eql{e}:
@@ -692,14 +692,14 @@ Enumerating the solutions of the optimization problem with criterion
 
 To enumerate the solutions of the previous combinatorial problem, a
 Mixed Integer Linear Programming (MILP) exact formulation is resorted
-to.  See \cite agarwal2013connectivity and \cite unveiling2015agarwal
+to.  See \cite agarwal2013connectivity and \cite agarwal2015unveiling
 for further details on these algorithms.
 
-<p> The reader is also referred to  \cite unveiling2015agarwal
+<p> The reader is also referred to  \cite agarwal2015unveiling
 for a detailed presentation of the bootstrap method.
 
 \sbl_comment{
-\cite unveiling2015agarwal ,
+\cite agarwal2015unveiling ,
 \cite agarwal2013connectivity and
 
 Once weights have been specified, the algorithm:

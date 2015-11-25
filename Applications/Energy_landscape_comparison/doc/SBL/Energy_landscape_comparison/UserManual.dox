@@ -175,8 +175,7 @@ and their ratio, known as the <em>earth mover distance</em> \cite rubner2000eart
 
 
 
-\sbl_begin_fig{comparison-of-basins-energy-landscapes-MSF--with-colors.png, Comparing two energy landscapes \eql{\PELsource} and
-    \eql{\PELdemand}, fig-comparison-of-basins-energy-landscapes}   
+\sbl_begin_fig{comparison-of-basins-energy-landscapes-MSF--with-colors.png, Comparing two energy landscapes \eql{\PELsource} and \eql{\PELdemand}, fig-comparison-of-basins-energy-landscapes, 300}   
 The landscape \eql{\PELsource} is partitioned into the basins
 associated to its local minima (two of them on this example), and
 likewise for \eql{\PELdemand} (four local minima).  Comparing the
@@ -212,7 +211,7 @@ connectivity constraints may not fully satisfy the demand.
 
 
 \sbl_begin_fig{emd-LP-not-edge-connectivity-violated.png, The solution of the linear program may not satisfy
-    connectivity constraints, fig-emd-LP-not-edge-connectivity-violated}
+    connectivity constraints, fig-emd-LP-not-edge-connectivity-violated, 300}
 A transport plan between a source and a
   demand graph each consisting of a linear chain of four vertices. The
   vertices of the edge \eql{\{s_1,s_2\}} of the source graph export towards
@@ -367,7 +366,7 @@ T_Energy_landscape_comparison_interface_workflow:
 
 \anchor fig-elc-workflow 
 
-\dotfile "sbl-energy-landscape-comparison-euclid__workflow.dot"
+\dotfile sbl-energy-landscape-comparison-euclid__workflow.dot width=5cm
 
 \sbl_end_package_user_manual{Energy_landscape_comparison}
 */
