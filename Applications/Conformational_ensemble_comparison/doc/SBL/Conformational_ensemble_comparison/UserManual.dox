@@ -1,5 +1,5 @@
 /**
-\sbl_new_Conformational_package{Conformational_ensemble_comparison, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Conformational_ensemble_comparison, F. Cazals and T. Dreyfus and C. Roth, This package provides methods to compare\, from a geometric/structural standpoint\, two ensembles of conformations.}
 */
 
 /**
