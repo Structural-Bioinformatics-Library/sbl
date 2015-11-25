@@ -26,8 +26,9 @@ in section \ref sec-ca-landscapes .
 The following functionalities are provided on transition graphs (see def.
 \ref def-transition-graph) and disconnectivity graphs (see def. \ref def-DG):
 
-\toblue{The Isomap ? It is not implemented in this application, I removed it.}
+\td{The Isomap ? It is not implemented in this application, I removed it.}
 
+\tored{sure, but : where do we compute the matrix of pairwise distances???}
 
 <ul>
 
