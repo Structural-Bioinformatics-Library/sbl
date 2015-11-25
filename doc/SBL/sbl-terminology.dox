@@ -331,41 +331,6 @@ molecule is a protein represented by a coarse-grain model with only
 defining a path connecting consecutive \eql{C_{\alpha}} carbons.
 \sbl_end{remark}
 
-
-\fc{todo td: move the following into Contributing}
-
-
-<p><b>Dealing with number types.</b> Classical number types used to
-represent coordinates are floating point numbers, or possibly rational
-numbers (e.g., to accommodate the precision provided in PDB files).
-
-On the other hand, selected geometric models require number types
-supporting exact operations (see \ref def-robust-geometric-software).
-
-This duality calls for two comments.
-
-<ul>
-
-<li> When moving from cartesian to internal coordinates, calculations
-of bond lengths require root square operations, while calculations of
-angles require arc cosine operations. Thus, if the Cartesian
-coordinate is an exact number type, as for example a rational
-type, this property is lost.</li>
-
-<li>
-In order to be able to run exact calculations (e.g with rational numbers),
-Using the class 
-SBL::CSB::T\_Molecular\_internal\_coordinates,
-it  is possible to retain specific properties of the exact number type, for:
-<ul>
-<li> the squared bond length, </li>
-<li> the signed squared cosine of the angles. Note that the sign of
-  the squared cosine is the sign of the cosine that is lost in the
-  squaring operation.</li>
-</ul>
-</ul>
-
-
 <p><b>Comparing conformations.</b> In general the distance between two
 conformations is denoted \eql{\dCalC{\cdot}{\cdot}}. A default choice
 is the least root mean square deviation (\eql{\lRMSD}),

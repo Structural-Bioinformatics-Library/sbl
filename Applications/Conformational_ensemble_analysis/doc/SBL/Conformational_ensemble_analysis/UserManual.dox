@@ -285,8 +285,6 @@ The distribution of edge lengths provides information on the sampling density.
 \section sec-cea-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\fc{todo td: update workflow for the distance matrix}
-
 The programs of \sbl_ref_package{Conformational_ensemble_analysis}
 described above are based upon generic C++ classes, so that additional
 versions can easily be developed, in particular to:
