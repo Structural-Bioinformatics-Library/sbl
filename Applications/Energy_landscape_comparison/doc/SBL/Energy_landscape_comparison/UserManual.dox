@@ -30,8 +30,8 @@ interest, namely
 
 <ul>
 <li>
-features of the basins (local minimum associated with each
-  basin, {\em mass} of the basin, etc),
+features of the basins, in particular the local minima and their associated occupancy probabilities,
+called masses for the sake of genericity in the sequel.
 </li>
 
 <li> transitions between these basins.</li>
@@ -45,14 +45,14 @@ Earth Mover Distance (EMD): a comparison method exploiting
   solely the location of local minima, and the masses of the basins.
 </li>
 
-<li> EMD with connectivity constraints: a comparison method also
+<li> EMD with connectivity constraints (EMD-CC): a comparison method also
   taking into account the connectivity of the basins.</li>
 </ul>
 
 These functionalities are available in the program \eql{\sblELC}.
 
 
-\section sec-elc-using Using Conformational Ensemble Analysis
+\section sec-elc-using Using \tored{program name}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-elc-using-prereqs Pre-requisites
