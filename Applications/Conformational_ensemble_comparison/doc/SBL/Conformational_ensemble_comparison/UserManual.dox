@@ -11,7 +11,7 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+This package provides methods to compare\, from a geometric/structural standpoint\, two ensembles of conformations.
 
 
 \section sec-cec-goals  Goals
@@ -31,10 +31,8 @@ This package offers methods two compare these two ensembles in different ways:
 
 </ul>
 
-These functionalities are provided in the program  \eql{\sblCEC}.
+These functionalities are provided in the program  \eql{\sblCECL}.
 
-
-\fc{todo td: add lrmsd in names of exes}
 
 \section sec-cec-using Using sbl-conf-ensemble-comparison.exe
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -152,7 +150,7 @@ as follows:
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{\eql{\sblCEC}}
+\sbl_program_options_header{\eql{\sblCECL}}
 \sbl_program_option_string{--points-file, plain text file listing all conformations of one ensemble as D-dimensional points}
 \sbl_program_option{--Hausdorff, run Hausdorff distance based comparison}
 \sbl_program_option{--symmetric-difference, run comparison by computing intersection and symmetric difference ofthe two ensembles}
@@ -182,7 +180,7 @@ as follows:
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblCEC} </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblCECL} </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__common_conformations.txt"> Conformation matches text file </a></td> <td> List the pair of indices of conformations that match </td></tr>
 

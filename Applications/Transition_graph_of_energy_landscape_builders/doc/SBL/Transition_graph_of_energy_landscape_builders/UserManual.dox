@@ -11,6 +11,8 @@
 
 \tableofcontents
 
+This package provides methods to build transition graphs\, i.e. graphs connecting local minima of an energy landscape\, across index one saddles.
+
 \section sec-Transition_graph_of_energy_landscape_builders-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -424,7 +426,7 @@ T_Transition_graph_builder_from_sampled_energy_landscape_workflow:
 
 \anchor fig-tgb-workflow 
 
-\dotfile "sbl-conf-ensemble-analysis__workflow.dot"
+\dotfile "sbl-tg-builder-lrmsd__workflow.dot"
 
 \sbl_end_package_user_manual{Transition_graph_of_energy_landscape_builders}
 */
