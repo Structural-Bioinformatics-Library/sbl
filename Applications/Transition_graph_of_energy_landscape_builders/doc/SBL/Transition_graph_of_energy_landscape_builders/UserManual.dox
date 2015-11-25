@@ -51,7 +51,7 @@ Methods to build TG are provided in three settings:
 
 </ul>
 
-\sbl_begin_fig{himmelblau-basins-TG.png, Himmelblau: (Compressed) Transition graph, fig-tg-builder-himmelblau-basins-TG}
+\sbl_begin_fig{himmelblau-basins-TG.png, Himmelblau: (Compressed) Transition graph, fig-tg-builder-himmelblau-basins-TG, 200}
 <b>(A)</b> The landscape of Himmelblau, decomposed into the catchment basins of the four local minima
 <b>(B)</b> The transition graph, with one node for each critical (i.e., stationary) point
 <b>(C)</b> The compressed transition graph, where the information associated with saddles
@@ -400,7 +400,7 @@ associated with \eql{q(c_i)} and \eql{q(c_j)}.
 
 
 \sbl_begin_fig{flow-both-montage-mins-are-mi.png,  Identifying the connexion between the basins of two local minima 
-by quenching two samples \eql{c_i} and \eql{c_j}, fig-morse-stable-unstable-manifolds-algo-flow-backward}
+by quenching two samples \eql{c_i} and \eql{c_j}, fig-morse-stable-unstable-manifolds-algo-flow-backward, 300}
 Sample \eql{c_i} is quenched to \eql{q(c_i)} while
 \eql{c_j} is quenched to \eql{q(c_j)}. The samples \eql{c_i} and \eql{c_j} <em>sit
   across</em> the (white) ridge separating the basins of their respective

@@ -122,8 +122,8 @@ estimated as \cite density-estimate-k-nn-11 :
 To define clusters, consider the lifted NNG obtained by endowing each
 sample with the previous estimated density.  We define a cluster as
 the catchment basin (watershed) associated with a local maximum of the
-estimated density \cite chazal2011tomato.  Along the way, spurious
-local maxima are filtered out using topological persistence \cite chazal2011tomato.  
+estimated density \cite chazal2011persistence .  Along the way, spurious
+local maxima are filtered out using topological persistence \cite chazal2011persistence .  
 Prosaically, this process is analogous to that used
 in topography to define a peak on a mountain range: a peak \eql{p} is
 persistent if the elevation drop to the saddle leading to a higher
@@ -278,7 +278,7 @@ a classical problem in computer science. We use Prim's algorithm,
 which iteratively attaches one node not connected yet, namely that using
 the shortest edge available which does not create a cycle.
 
-\sbl_begin_fig{minimum-spanning-tree-MST-conformations.png, A minimum spanning tree (MST) connecting conformations, fig-minimum-spanning-tree-MST-conformations}
+\sbl_begin_fig{minimum-spanning-tree-MST-conformations.png, A minimum spanning tree (MST) connecting conformations, fig-minimum-spanning-tree-MST-conformations, 200}
 The MST is computed once all conformations have been registered in the same coordinate system.
 The distribution of edge lengths provides information on the sampling density.
 \sbl_end_fig

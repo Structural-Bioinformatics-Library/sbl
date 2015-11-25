@@ -75,7 +75,7 @@ Note that the following pieces of information are returned:
 
 </ul>
 
-\sbl_begin_fig{comparison-of-basins-energy-landscapes-MSF--with-colors.png, Comparing sets of minima using a Minimum Oriented Spanning Forest (MSF), fig-cmp-MSF}
+\sbl_begin_fig{comparison-of-basins-energy-landscapes-MSF--with-colors.png, Comparing sets of minima using a Minimum Oriented Spanning Forest (MSF), fig-cmp-MSF, 300}
 Each conformation from a sampling picks the nearest neighbor in the second set.
 Note that the process is not symmetric: \eql{r_3} picks \eql{c_4}, but \eql{c_4} picks \eql{r_2}.
 \sbl_end_fig
@@ -101,7 +101,7 @@ Note that the third entry in Eq. (\ref eq-hausdorff-triple) is the
 so-called one-sided Hausdorff distance between \eql{R} and \eql{C} -- 
 the sample from \eql{R} which is the most isolated from \eql{C}.
 
-\sbl_begin_fig{hausdorff-distance-conformations.png, One sided Hausdorff distance, fig-hausdorff-distance-conformations}
+\sbl_begin_fig{hausdorff-distance-conformations.png, One sided Hausdorff distance, fig-hausdorff-distance-conformations, 300}
 Given two sets of conformations, one seeks for each of them the sample
 located furthest in the second sampling. Maximizing this distance
 yields the one sided Hausdorff distance.
