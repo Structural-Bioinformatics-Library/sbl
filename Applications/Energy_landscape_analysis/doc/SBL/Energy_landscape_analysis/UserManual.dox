@@ -22,28 +22,28 @@ proposes various methods to characterize sampled energy landscapes.
 
 More specifically, consider a sampled energy landscape, that is, a set
 of conformations, each equipped with an energy--see general concepts
-in section \ref sec-ca-landscapes . The following functionalities are
-provided:
-
-\fc{first item: misplaced?}
+in section \ref sec-ca-landscapes .
+The following functionalities are provided on transition graphs (see def.
+\ref def-transition-graph) and disconnectivity graphs (see def. \ref def-DG):
 
 \toblue{The Isomap ? It is not implemented in this application, I removed it.}
 
-\toblue{I moved the DG in the last position: it is computed in the Morse based analysis.}
 
 <ul>
 
-<li> Transition graph: topological properties (Betti Numbers) and metric properties  (path lengths),</li>
+<li> Transition graph: computation of topological properties (Betti
+Numbers) and metric properties (path lengths),</li>
 
-<li> Transition graph: Morse based analysis, including persistence of basins and distribution of barriers' heights.</li>
+<li> Transition graph: Morse based analysis, including persistence analysis for local minima 
+and distribution of barriers' heights.</li>
 
-<li> Disconnectivity graphs: morphological properties of  (internal path length),</li>
+<li> Disconnectivity graphs: computation of morphological properties (internal path length),</li>
 
 </ul>
 
 These functionalities are available in the programs \eql{\sblELAL} and \eql{\sblELAE}.
 
-\fc{where are the Morse based analysis?}
+\fc{I like to see lrmsd in the names: why not prev 2 packages?}
 
 \section sec-ela-using Using sbl-energy-landscape-analysis-euclid.exe
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -55,13 +55,13 @@ These functionalities are available in the programs \eql{\sblELAL} and \eql{\sbl
 \subsubsection sec-ela-using-prereqs-topo Transition graphs: topology and Betti Numbers
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
-The exploration of a complex energy landscape typically requires
-several runs of an exploration algorithm, with different starting
-points and parameters. This strategy results in a database of local
-minima and transitions between them. Connecting these critical points
-results in a transition graph, which may be connected or not.  We
-report topological and geometric information characterizing this
-graph. 
+A variety of algorithms can be used to explore energy landscapes, and their 
+results can be turned into a transition graph , using e.g. methods
+presented in the package 
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders}.
+
+In the sequel, we are interested in topological and geometric
+information characterizing such graphs.
 
 <p><b>Topological information.</b> For a given graph, the number of
 connected components and the number of cycles in this graph are known
@@ -137,13 +137,28 @@ before computing the statistics just defined
 
 \fc{Old names are: Using \eql{\sblMTBAMSW}  OR \eql{\algoPlese}?????}
 
-\fc{mention Core package \sbl_ref_package{Morse_theory_based_analyzer}}
+Topological persistence provides a number of concepts and tools which are highly 
+relevant to study energy landscapes.
 
-<p><b>Persistence diagrams for sub-level sets.</b> The analysis
+Of particular interest is the pairing between local minima and their
+key saddles (see def.  \ref def-key-saddle). This pairing, and more
+specifically the elevation drop between the key saddle and its minimum
+indeed define the barrier height.  The elevation of the
+minimum of that of its key saddle may also be seen as the birth date
+and the death date of the catchment basin of the local minimum: when
+scanning the landscape with a horizontal plane, the basin appears at
+the elevation of the local minimum, and disappears i.e. merges with
+another basin at the elevation of its key saddle. Putting together all points
+(birth date, death date) defines the so-called persistence diagram (PD),
+as detailed in the package  \sbl_ref_package{Morse_theory_based_analyzer}.
+
+
+
+<p><b>Persistence diagrams for sublevel sets.</b> The analysis
 presented above for local maxima and super level sets applies directly
 for local minima and sublevel sets, yielding a persistence diagram
-whose points code local minima of the height field. The main
-changes are the following ones:
+whose points code local minima of the height field. The executive summary concerning
+the PD of a landscape goes as follows:
 
 <ul>
 
@@ -173,13 +188,12 @@ contains \eql{m-1} points.</li>
 \subsubsection sec-ela-using-prereqs-morph Disconnectivity graphs: morphology
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
-
-\toblue{macro \\eplPath is undefined !}
-\toblue{macro \\eplRand is undefined !}
+The disconnectivity graph (DG) of a landscape describes the merge events of catchment
+basins, which occur at key saddles (see also def. \ref def-DG).
 
 The generic situation expected in a DG is that of a binary merge,
 namely a saddle is linked to two local minima. (Degenerate situations
-may occur, though: for example, a  <em>monkey saddle</em> is linked to
+may occur, though: for example, a <em>monkey saddle</em> is linked to
 three local minima.) That is a generic DG is a binary tree: each
 internal node representing a saddle is associated with at most two
 children, and each leaf represents a local minimum.
@@ -193,12 +207,12 @@ structure of such trees, we use the so-called external path length (EPL)
 the number of edges required to reach it from the root, the EPL is the
 sum of depths of the leaves of the tree. If \eql{n} is the number of internal nodes (index one saddles in our
 case), the EPL when the tree is a path is \eql{\binom{n}{2}+2n}, which we
-will write using the shorthand \toblue{\\eplPath}, while 
+will write using the shorthand \eql{\eplPath}, while 
 that of a perfectly balanced tree is \eql{n\log_2 n}. 
 Since the latter, symmetrical tree is not a realistic
 reference, we use instead the EPL of a random binary search tree
 \cite mahmoud1992evolution , which is asymptotically equivalent to
-\eql{\\eplRand \sim 2n\ln n}.
+\eql{\eplRand \sim 2n\ln n}.
 
 \sbl_begin_fig{epl-ipl.png, Internal and external path lengths of binary trees (IPL and EPL), fig-epl-ipl}
 The IPL counts the number of edges traversed, from the root, to reach internal nodes (disks);
