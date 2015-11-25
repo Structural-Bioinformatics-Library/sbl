@@ -286,12 +286,19 @@ href="http://en.wikipedia.org/wiki/Z-matrix_%28chemistry%29">Z-matrix</a>,
 see \cite parsons2005practical,
 the atoms of a molecule are rather described using bond distances
 between two atoms, bond angles between three atoms and torsion angles
-between four atoms. It is possible to switch from a coordinates system
+between four atoms -- see Fig. \ref fig-internal-coordinates . It is possible to switch from a coordinates system
 to another one by applying a transformation. However, each
 transformation requires an information that is not encoded in the
 original coordinates system.
 
-\fc{todo td: add a fig here to define the bond lengths and angles}
+\sbl_begin_fig{conformations-internal-coordinates.png, Internal coordinates representation for a system of four atoms, fig-internal-coordinates, 200}
+The four atoms are \eql{a_1, a_2, a_3, a_4} and are not
+coplanar. There are three bond lengths represented by solid lines, two
+bond angles represented by solid circular arcs, and one torsion angle
+represented by a dash circular arcs. Note that the torsion angle is
+the dihedral angle between the plane defined by \eql{a_1, a_2, a_3}
+and the plane defined by \eql{a_2, a_3, a_4} .
+\sbl_end_fig
 
 <p><b>Moving from internal coordinates to cartesian coordinates.</b>
 This transformation requires the cartesian coordinates of the first
