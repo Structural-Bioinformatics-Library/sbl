@@ -125,8 +125,8 @@ To define clusters, consider the lifted NNG obtained by endowing each
 sample with the previous estimated density.  We define a cluster as
 the catchment basin (watershed) associated with a local maximum of the
 estimated density \cite chazal2011tomato.  Along the way, spurious
-local maxima are filtered out using topological persistence \cite
-chazal2011tomato.  Prosaically, this process is analogous to that used
+local maxima are filtered out using topological persistence \cite chazal2011tomato.  
+Prosaically, this process is analogous to that used
 in topography to define a peak on a mountain range: a peak \eql{p} is
 persistent if the elevation drop to the saddle leading to a higher
 peak, say \eql{q}, is at least some user defined value. If not, the
@@ -144,13 +144,26 @@ log-log scale.  \sbl_end{remark}
 \subsubsection sec-cea-using-prereqs-pairwise-distances Computing pairwise distances
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
-\fc{todo fc: put somee text}
+Computing pairwise distances between (selected) conformations, so as
+e.g. to run a dimensionality reduction algorithm such as
+multi-dimensional scaling or Isomap.  Such low dimensional embeddings
+are indeed highly convenient to visualize the relative position of a
+set of conformations, e.g. low lying local minima.
 
-\fc{todo td: prepare the module}
+To this end, we proceed in two steps:
+<ol>
+<li> First, all conformations are 
+aligned in the same coordinate
+system,  as specified by Eq. \ref eq-aligned-conformations.
+</li>
 
-Computing pairwise distances between (selected) conformations, so as e.g. to
-run a dimensionality reduction algorithm such as multi-dimensional scaling or Isomap.
-
+<li> Second, pairwise Euclidean distances are computed between these
+conformations. The resulting distance matrix is then easily converted
+into a Gram matrix, from which multi-dimensional scaling can be
+executed \cite lee2007nonlinear.
+</li>
+<li>
+</li>
 
 
 \subsection sec-cea-using-input Input: Specifications and File Types
