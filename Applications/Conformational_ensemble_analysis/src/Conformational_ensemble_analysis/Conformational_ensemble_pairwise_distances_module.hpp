@@ -78,9 +78,11 @@ namespace SBL
 
       typedef SBL::Modules::Module_base                                                Base;
 
-      typedef typename ModuleTraits::Conformation                                      Conformation;
+      typedef typename ModuleTraits::Distance                                          Distance;
 
-      typedef typename Conformation::FT                                                FT;
+      typedef typename Distance::Point                                                 Conformation;
+
+      typedef typename Distance::FT                                                    FT;
       
       //Attributes
 
@@ -142,35 +144,19 @@ namespace SBL
       inline std::string get_name(void)const;
 
       //! @}
-      //! \name Serialization
-      //! @{
+      //! \name Optional Requirements
+      //! @{    
     
     public:
 
-      template <class Archive>inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version);
+      inline void report(const std::string& prefix);
 
       //! @}
 
     };//end T_Conformational_ensemble_pairwise_distances_module
 
     //Implementation
-
-    template<class ModuleTraits>
-    struct T_Conformational_ensemble_pairwise_distances_module<ModuleTraits>::
-      Is_less_edge
-    {
-      Nearest_neighbors_graph* graph_ptr;
-      inline Is_less_edge(Nearest_neighbors_graph* graph = NULL)
-	: graph_ptr(graph)
-      {
-	assert(graph != NULL);
-      }
-      inline bool operator()(const Edge& e, const Edge& f)const
-      {
-	return boost::get(boost::edge_weight, *this->graph_ptr, e) < boost::get(boost::edge_weight, *this->graph_ptr, f);
-      } 
-    };//end struct Is_less_edge
-  
+    
     template<class ModuleTraits>
     T_Conformational_ensemble_pairwise_distances_module<ModuleTraits>::
     T_Conformational_ensemble_pairwise_distances_module(void)  
@@ -219,13 +205,23 @@ namespace SBL
       assert(this->m_ensemble != NULL);
       boost::progress_display* show_progress = NULL;
       if(verbose)
-	show_progress = new boost::progress_display(this->m_ensemble->size(), out);
-	
-      if(this->m_spanning_tree != NULL)
-	delete this->m_spanning_tree;
-      this->m_spanning_tree = new Spanning_tree(this->m_G);
+	show_progress = new boost::progress_display(this->m_ensemble->size()*(this->m_ensemble->size()-1)/2, out);
+
+      this->m_distances.clear();
+      this->m_distances.resize(this->m_ensemble->size(), std::vector<FT>(this->m_ensemble->size(), 0));
+      Distance distance;
       
-      boost::kruskal_minimum_spanning_tree(*this->m_G, std::inserter(*this->m_spanning_tree, this->m_spanning_tree->begin()));
+      for(unsigned i = 0; i < this->m_ensemble->size(); i++)
+	for(unsigned j = i+1; j < this->m_ensemble->size(); j++)
+	  {
+	    this->m_distances[i][j] = distance((*this->m_ensemble)[i], (*this->m_ensemble)[j]);
+	    this->m_distances[j][i] = this->m_distances[i][j];
+	    if(verbose)
+	      ++show_progress;
+	  }
+      
+      if(verbose)
+	delete show_progress;
     }
 
     template<class ModuleTraits>
@@ -233,7 +229,7 @@ namespace SBL
     T_Conformational_ensemble_pairwise_distances_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return this->m_G != NULL;
+      return this->m_ensemble != NULL;
     }
 
     template<class ModuleTraits>
@@ -257,36 +253,24 @@ namespace SBL
     T_Conformational_ensemble_pairwise_distances_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      if(this->m_spanning_tree == NULL)
-	return;
-      
-      out << "Statistics over the MST of NNG" << std::endl;
-
-      typename Spanning_tree::const_iterator it = this->m_spanning_tree->begin();
-      std::advance(it, this->m_spanning_tree->size()/2);
-      out<< "Min LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->begin()) << std::endl;
-      out<< "Median LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *it) << std::endl;
-      out << "Max LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->rbegin()) << std::endl;
-    }
-
-    template<class ModuleTraits>
-    template <class Archive>
-    inline void 
-    T_Conformational_ensemble_pairwise_distances_module<ModuleTraits>:: serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-    {
-      if(this->m_spanning_tree == NULL)
-	return;
-      typename Spanning_tree::const_iterator it = this->m_spanning_tree->begin();
-      std::advance(it, this->m_spanning_tree->size()/2);
-      
-      double min = boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->begin());
-      double median =  boost::get(boost::edge_weight, *this->m_G, *it);
-      double max = boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->rbegin());
-      
-      ar & boost::serialization::make_nvp("min", min);
-      ar & boost::serialization::make_nvp("max", max);
-      ar & boost::serialization::make_nvp("median",median);
     
+    }
+  
+    template<class ModuleTraits>
+    void
+    T_Conformational_ensemble_pairwise_distances_module<ModuleTraits>::
+    report(const  std::string& prefix)
+    {
+      std::ofstream out((prefix + "._pairwise_distances.txt").c_str());
+
+      for(unsigned i = 0; i < this->m_distances.size(); i++)
+	{
+	  for(unsigned j = 0; j < this->m_distances.size(); j++)
+	    out << this->m_distances[i][j] << " ";
+	  out << std::endl;
+	}
+
+      out.close();
     }
 
 
