@@ -53,6 +53,10 @@
 #include "Conformational_ensemble_sampling_diversity_analysis_module.hpp"
 #endif
 
+#ifndef _CONFORMATIONAL_ENSEMBLE_PAIRWISE_DISTANCES_MODULE_HPP_
+#include "Conformational_ensemble_pairwise_distances_module.hpp"
+#endif
+
 #ifndef _SBL_MODULES_NEAREST_NEIGHBORS_GRAPH_BUILDER_MODULE_HPP_
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 #endif
@@ -73,11 +77,13 @@ class T_Conformational_ensemble_analysis_workflow;
    \sbl_add_package_main_class{Conformational_ensemble_analysis, T_Conformational_ensemble_analysis_workflow, 
     Generic workflow of \sbl_ref_package{Conformational_ensemble_analysis} for reading the command line options of the applications and running the calculations.,  
 
-    \details This workflow instantiates one loader and four modules:
+    \details This workflow instantiates one loader and five modules:
 
     \li T_Conformational_ensemble_analysis_workflow::Conformations_loader : loads the input conformations from a given file.
 
     \li T_Conformational_ensemble_analysis_workflow::Sampling_diversity_module (optional): runs analysis over the diversity of the conformation ensemble.
+
+    \li T_Conformational_ensemble_analysis_workflow::Pairwise_distances_module (optional): computes all pairwise distances ofthe input conformaitonal ensemble.
 
     \li T_Conformational_ensemble_analysis_workflow::NNG_module (optional): builds the NNG of the input conformations.
 
@@ -107,6 +113,10 @@ public:
   //! \copydoc SBL::Modules::T_Conformational_ensemble_MST_module
   typedef SBL::Modules::T_Conformational_ensemble_MST_module<Traits>                         MST_module;
 
+
+  //! \copydoc SBL::Modules::T_Conformational_ensemble_pairwise_distances_module
+  typedef SBL::Modules::T_Conformational_ensemble_pairwise_distances_module<Traits>          Pairwise_distances_module;
+
   //! \copydoc SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module
   typedef SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module<Traits>                 MTB_analyzer_module;
 
@@ -127,6 +137,8 @@ private:
   Workflow_vertex                             m_nng;
   
   Workflow_vertex                             m_sampling_diversity;
+  
+  Workflow_vertex                             m_pairwise_distances;
 
   Workflow_vertex                             m_mst;
 
@@ -237,11 +249,14 @@ T_Conformational_ensemble_analysis_workflow<Traits>::
 initialize(void)
 {
   NNG_module& nng_module = (NNG_module&)this->m_workflow.get_module(this->m_nng);
-  Sampling_diversity_module& diversity_module = (Sampling_diversity_module&)this->m_workflow.get_module(this->m_sampling_diversity); 
+  Sampling_diversity_module& diversity_module = (Sampling_diversity_module&)this->m_workflow.get_module(this->m_sampling_diversity);
+  Pairwise_distances_module& pairwise_distances_module = (Pairwise_distances_module&)this->m_workflow.get_module(this->m_pairwise_distances); 
+
   if(this->m_conformations_loader->get_number_of_loaded_geometric_model_ensembles() == 1)
     {
       nng_module.get_points() = &this->m_conformations_loader->get_geometric_model_ensemble();
       diversity_module.get_conformations() = &this->m_conformations_loader->get_geometric_model_ensemble();
+      pairwise_distances_module.get_conformational_ensemble() = &this->m_conformations_loader->get_geometric_model_ensemble();
     }
 }
 
@@ -253,10 +268,12 @@ build(void)
   this->m_conformations_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
 
   this->m_sampling_diversity = this->m_workflow.template register_module<Sampling_diversity_module>("Sampling Diversity");
-
+  this->m_pairwise_distances = this->m_workflow.template register_module<Pairwise_distances_module>("Pairwise_distances");
+    
   this->m_nng = this->m_workflow.template register_module<NNG_module>("NNG Builder");
 
   this->m_workflow.set_start_module(this->m_sampling_diversity);
+  this->m_workflow.set_start_module(this->m_pairwise_distances);
   this->m_workflow.set_start_module(this->m_nng);
 
   this->m_mst = this->m_workflow.template register_module<MST_module>("MST Analysis");
@@ -266,10 +283,12 @@ build(void)
   this->m_workflow.make_module_flow(this->m_nng, mtb, &set_nng_for_MTB_analyzer, "NNG");
 
   this->m_workflow.make_optional_module(this->m_sampling_diversity, "sampling-diversity", "Run Sampling Diversity Analysis");
+  this->m_workflow.make_optional_module(this->m_pairwise_distances, "pairwise-distances", "Run pairwise distances computation");
   this->m_workflow.make_optional_module(this->m_nng, "nng-builder", "Run the NNG Builder");
   this->m_workflow.make_optional_module(this->m_mst, "mst", "Run Minimal Spanning Tree Analysis");
   this->m_workflow.make_optional_module(mtb, "mtb", "Run Morse Theory Based Analysis");
 
+  this->m_workflow.set_end_module(this->m_pairwise_distances);
   this->m_workflow.set_end_module(this->m_sampling_diversity);
   this->m_workflow.set_end_module(this->m_nng);
   this->m_workflow.set_end_module(this->m_mst);
