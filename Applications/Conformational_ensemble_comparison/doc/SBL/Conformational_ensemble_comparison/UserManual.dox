@@ -34,6 +34,8 @@ This package offers methods two compare these two ensembles in different ways:
 These functionalities are provided in the program  \eql{\sblCEC}.
 
 
+\fc{todo td: add lrmsd in names of exes}
+
 \section sec-cec-using Using sbl-conf-ensemble-comparison.exe
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -196,12 +198,10 @@ as follows:
 \subsection sec-cec-algos-msf Minimum spanning forests
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
-\fc{macro \\boruvka: defined, but fails!}
-
 It is easily shown that an optimal subset of edges induces a forest;
 i.e., a subgraph without cycles.  A simple algorithm consists of
 choosing, for every node, the incident edge with the smallest weight.
-This strategy corresponds to the first step of \boruvka's
+This strategy corresponds to the first step of \latex{\boruvka}'s
 algorithm for computing a minimum spanning tree in a graph \cite nevsetvril2001otakar . (See also <a
 href="http://en.wikipedia.org/wiki/Bor%C5%AFvka%27s_algorithm">Boruvka's
 algorithm</a>.)  Note that if the weights are not all different, a

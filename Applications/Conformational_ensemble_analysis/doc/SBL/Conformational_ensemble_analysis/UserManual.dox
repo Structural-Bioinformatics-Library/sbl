@@ -26,6 +26,9 @@ section \sbl_ref{sec-ca-ensembles}. This package offers functionalities to:
 </ul>
 
 <li>Perform a hierarchical clustering of the conformations.</li>
+<li> Computing pairwise distances between (selected) conformations, so as e.g. to
+run a dimensionality reduction algorithm such as multi-dimensional scaling or Isomap.
+<li>
 </ul>
 
 These functionalities are provided in the program  \eql{\sblCEA}.
@@ -98,9 +101,9 @@ summary from the edge lengths found in a MST, the next step consists
 of finding these clusters.  Upon estimating the sample density at each
 sample from the ensemble, a three stage strategy consists of
 associating one cluster to each local maximum of this density \cite cheng1995mean , \cite hamprecht2001strategy, and to filter out spurious
-(i.e. small) ones. We now briefly review these three steps.
+(i.e. small) ones. We now briefly review these steps.
 
-The first step is the density estimation step.  Assume that a nearest
+The first task is the density estimation.  Assume that a nearest
 neighbors graph (NNG) has been built, so that each sample is linked to
 a number of its nearest neighbors, say its \eql{k} nearest neighbors.
 Intuitively, the density about a sample is inversely proportional to
@@ -118,25 +121,50 @@ estimated as \cite density-estimate-k-nn-11 :
 
 \fc{todo td: algoPlese: NO}
 
-For the second step, consider the lifted NNG obtained by endowing each
+To define clusters, consider the lifted NNG obtained by endowing each
 sample with the previous estimated density.  We define a cluster as
 the catchment basin (watershed) associated with a local maximum of the
-estimated density.  We resort to the \eql{\algoPlese} algorithm from
-the package \sbl_ref_package{Morse_theory_based_analyzer}, to identify
-the samples which are local maxima, and to assign the remaining
-samples to their attraction basins.
+estimated density \cite chazal2011tomato.  Along the way, spurious
+local maxima are filtered out using topological persistence \cite chazal2011tomato.  
+Prosaically, this process is analogous to that used
+in topography to define a peak on a mountain range: a peak \eql{p} is
+persistent if the elevation drop to the saddle leading to a higher
+peak, say \eql{q}, is at least some user defined value. If not, the
+peak \eql{p} may be considered as a secondary peak of \eql{q}.  The
+user is referred to the package
+\sbl_ref_package{Morse_theory_based_analyzer} for further details.
 
-Along the way, spurious local maxima are filtered out using
-topological persistence, as also explained in the package
-\sbl_ref_package{Morse_theory_based_analyzer} .
+\sbl_begin{remark} Due to the high dimensionality of configuration
+spaces of molecular systems, the estimate of Eq. (\ref
+eq-estimated-density) is typically small. For such cases, persistence
+diagrams used to perform the simplification (see again the package
+\sbl_ref_package{Morse_theory_based_analyzer} ) are best plotted in
+log-log scale.  \sbl_end{remark}
 
-\fc{todo fc: small para on PD + ref to Morse}
+\subsubsection sec-cea-using-prereqs-pairwise-distances Computing pairwise distances
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
-\sbl_begin{remark}
-Due to the high dimensionality of configuration spaces of molecular
-systems, the estimate of Eq. (\ref eq-estimated-density) is typically
-small. For such cases, PD are best plotted in log-log scale.
-\sbl_end{remark}
+Computing pairwise distances between (selected) conformations, so as
+e.g. to run a dimensionality reduction algorithm such as
+multi-dimensional scaling or Isomap.  Such low dimensional embeddings
+are indeed highly convenient to visualize the relative position of a
+set of conformations, e.g. low lying local minima.
+
+To this end, we proceed in two steps:
+<ol>
+<li> First, all conformations are 
+aligned in the same coordinate
+system,  as specified by Eq. \ref eq-aligned-conformations.
+</li>
+
+<li> Second, pairwise Euclidean distances are computed between these
+conformations. The resulting distance matrix is then easily converted
+into a Gram matrix, from which multi-dimensional scaling can be
+executed \cite lee2007nonlinear.
+</li>
+<li>
+</li>
+
 
 \subsection sec-cea-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
