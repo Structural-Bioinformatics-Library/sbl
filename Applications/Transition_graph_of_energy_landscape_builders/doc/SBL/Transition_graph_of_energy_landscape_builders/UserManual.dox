@@ -235,8 +235,6 @@ A calculation is launched as follows:
 
 <tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.plot"> Persistence diagram plot script </a></td> <td> Gnuplot script for the persistence diagram </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.pdf"> Persistence diagram image </a></td> <td> Persistence diagram drawn by gnuplot in pdf file format </td></tr>
-
 <tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.txt"> Persistences plain text file </a></td> <td> List of all finite persistences </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.r"> Persistence histogram plot script </a></td> <td> R script for the persistence histogram </td></tr>
