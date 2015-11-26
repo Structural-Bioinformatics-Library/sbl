@@ -421,7 +421,7 @@ namespace SBL
     T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Transition_graph_builder_from_DB_of_critical_points_module";
+      return "Transition_graph_of_energy_landscape_builders";
     }
     
     template<class ModuleTraits>
