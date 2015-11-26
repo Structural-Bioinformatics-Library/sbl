@@ -19,7 +19,8 @@ This package provides methods to build transition graphs, i.e. graphs connecting
 
 This package provides various methods dealing with the construction of
 transition graphs (TG), i.e. graphs connecting local minima and index
-one saddles (Fig. \ref fig-tg-builder-himmelblau-basins-TG). The TGs
+one saddles (Fig. \ref fig-tg-builder-himmelblau-basins-TG and definition
+\ref def-transition-graph). The TGs
 built are meant to be used as input for the analysis presented in the
 following packages:
 
@@ -43,9 +44,9 @@ Methods to build TG are provided in three settings:
 
 <ul>
 
-<li>From a database of stationary points. </li>
+<li>From a database of stationary points (local minima and index one saddles). </li>
 
-<li>From a conformational \eql{C\cup C_q}</li>
+<li>From a conformational ensemble \eql{C\cup C_q}</li>
 
 <li>From a dense sampling  \eql{C = \{ c_1, \dots, c_n\}}.</li>
 
@@ -223,7 +224,7 @@ A calculation is launched as follows:
 <tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__log.txt"> Log file </a></td> <td> Log file containing high level information on the run </td></tr>
 
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__nng.xml"> NNG xml file </a></td> <td> nng serialized using Boost into an XML archive </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__nng.xml"> NNG xml file </a></td> <td> Nearest neighbor graph serialized using Boost into an XML archive </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
 
@@ -314,7 +315,7 @@ A calculation is launched as follows:
 <tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__log.txt"> Log file </a></td> <td> Log file containing high level information on the run </td></tr>
 
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__nng.xml"> NNG xml file </a></td> <td> nng serialized using Boost into an XML archive </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__nng.xml"> NNG xml file </a></td> <td> Nearest neighbor graph serialized using Boost into an XML archive </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
 
@@ -345,7 +346,7 @@ A calculation is launched as follows:
 In the following, we sketch the construction of the TG from 
 a collection of points and associated local minima. 
 The reader is also referred to the package \sbl_ref_package{Morse_theory_based_analyzer} for
-further details.
+further details (see also the MTBA module in the workflow, Fig. \ref fig-tgb-workflow).
 
 Assume that one is given a conformational ensemble \eql{C} together with the
 corresponding quenched points \eql{C_q}.
