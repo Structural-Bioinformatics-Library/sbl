@@ -114,7 +114,6 @@ in \eql{\mathbb{R}^d}, the local density at sample \eql{c_i} can be
 estimated as \cite density-estimate-k-nn-11 :
 
 \anchor eq-estimated-density
-
 \sbl_eqlc{\hat{f_n}(c) = 
 \frac{1}{n\ V_d}
 \biggl(\frac{\sum_{j=1}^{k_n} j^{2/d}}{\sum_{j=1}^{k_n}(\dCalC{c}{n^j(c)})^2}\biggr)^{d/2}
@@ -231,6 +230,7 @@ calculation is launched as follows:
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__nng.xml"> NNG xml file </a></td> <td> nng serialized using Boost into an XML archive </td></tr>
 
+\fc{below: Global does not mean much: use names of the analysis presented eg sampling diversity etc}
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__cea_statistics.xml"> Analysis xml file </a></td> <td> Global analysis serialized using Boost into an XML archive </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
@@ -283,13 +283,14 @@ The MST is computed once all conformations have been registered in the same coor
 The distribution of edge lengths provides information on the sampling density.
 \sbl_end_fig
 
+\subsubsection sec-cea-algos-clustering Persistence Based Clustering
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
-\section sec-cea-code Programmer's Workflow
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-The programs of \sbl_ref_package{Conformational_ensemble_analysis}
-described above are based upon generic C++ classes, so that additional
-versions can easily be developed, in particular to:
+Once the density has been estimated (Eq. \ref  eq-estimated-density), 
+the persistence based clustering is carried out using  the
+algorithms implemented in the package
+\sbl_ref_package{Morse_theory_based_analyzer}. See also the module MTBA in the workflow of section
+\ref sec-cea-algos.
 
 <ul>
 <li> Changing the representation used for conformations.
@@ -303,6 +304,10 @@ versions can easily be developed, in particular to:
 In order to derive such versions, there are two important ingredients,
 that are the workflow class, and its traits class, as we shall see
 now.
+
+\fc{remark from Augustin, who comes with a non geometric culture: for him, Kernel refers
+to Machine learning  or maths; it is true that GeometricKernel would be a better name. but
+this may impose many changes, right?}
 
 \subsection sec-cea-code-workflow-traits The Traits Class
 
