@@ -501,7 +501,7 @@ LAYOUT_FILE            =
 # of the bibliography can be controlled using LATEX_BIB_STYLE. To use this
 # feature you need bibtex and perl available in the search path.
 
-CITE_BIB_FILES         = "abs.bib" "biogeom.bib" "mcs.bib" "geom.bib"
+CITE_BIB_FILES         = "abs.bib" "abs-sub.bib" "biogeom.bib" "mcs.bib" "geom.bib"
 
 #---------------------------------------------------------------------------
 # configuration options related to warning and progress messages
@@ -1355,7 +1355,7 @@ PERLMOD_MAKEVAR_PREFIX =
 # evaluate all C-preprocessor directives found in the sources and include
 # files.
 
-ENABLE_PREPROCESSING   = NO
+ENABLE_PREPROCESSING   = YES
 
 # If the MACRO_EXPANSION tag is set to YES Doxygen will expand all macro
 # names in the source code. If set to NO (the default) only conditional

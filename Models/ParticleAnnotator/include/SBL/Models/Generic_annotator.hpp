@@ -259,7 +259,7 @@ namespace SBL
 	return prefix_oss.str();
       }
 
-      inline bool load(bool verbose, std::ostream& out)
+      inline bool load(unsigned verbose, std::ostream& out)
       {
 	if(Self::s_annotations_file_name.compare("") == 0)
 	  {
@@ -373,7 +373,7 @@ namespace SBL
 	return "";
       }
 
-      inline bool load(bool verbose, std::ostream& out)
+      inline bool load(unsigned verbose, std::ostream& out)
       {
 	return true;
       }

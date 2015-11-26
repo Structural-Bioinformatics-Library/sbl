@@ -99,7 +99,7 @@ namespace SBL
 
       inline std::string get_output_prefix(void)const{return "";}
 
-      inline bool load(bool verbose, std::ostream& out){return true;}
+      inline bool load(unsigned verbose, std::ostream& out){return true;}
 
       inline std::string get_name(void)const{return "SBL::Models::No_particle_annotator";}
 

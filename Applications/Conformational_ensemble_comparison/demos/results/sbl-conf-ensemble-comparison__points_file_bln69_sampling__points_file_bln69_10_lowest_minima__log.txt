@@ -1,0 +1,69 @@
+Running:  ../src/Conformational_ensemble_comparison/build/sbl-conf-ensemble-comparison.exe --points-file data/bln69_sampling.txt --points-file data/bln69_10_lowest_minima.txt --Hausdorff --symmetric-difference --msf -v -o -l -d results --identity-threshold 0.01
+
+Conformations Loader
+Statistics:
+Conformations File Loader statistics: 
+Number of loaded conformations ensembles: 2
+Details for each ensemble:
+-- ensemble 1:
+-- -- Dimension: 207
+-- -- Number of conformations: 10000
+-- ensemble 2:
+-- -- Dimension: 207
+-- -- Number of conformations: 10
+
+MSF analysis
+Computing pairwise distances...
+
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+Computing Minimal Spanning Forest...
+Statistics:
+-- Number of source vertices with n matches (#matches, #vertices): (1, 10)
+-- Number of target vertices with n matches (#matches, #vertices): (88, 1) (193, 1) (307, 1) (467, 1) (544, 1) (554, 1) (1389, 1) (1825, 1) (1835, 1) (2798, 1)
+-- Statistics on distances from source (sum, mean, min, max): (3971.165471, 0.397117, 0.000004, 0.934506)
+-- Statistics on distances from target (sum, mean, min, max): (0.155565, 0.015557, 0.000000, 0.152045)
+
+Report...
+
+Symmetric difference analysis
+Computing pairwise distances...
+
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+***************************************************
+Collecting similar conformations...
+
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+***************************************************
+Statistics:
+-- 9 common conformations.
+-- 720 conformations in first found in second ensemble.
+-- 9 conformations in second found in first ensemble.
+
+Report...
+
+Hausdorff Distance Comparison
+Statistics:
+Haudorff Distance statistics...
+-- One way :
+             min / median / max: 0.000004 0.496181 0.934506
+             one sided Hausdorff distance: 0.934506
+-- Opposite way :
+         min / median / max: 0.000004 0.000234 0.152045
+         one sided Hausdorff distance: 0.152045
+-- Hausdorff distance: 0.152045
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- Hausdorff Distance Comparison: 10.697517
+-- Symmetric difference analysis: 5.653434
+-- MSF analysis: 5.492903
+Total: 21.843854
+

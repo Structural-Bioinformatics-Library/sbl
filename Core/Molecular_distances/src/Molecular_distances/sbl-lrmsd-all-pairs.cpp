@@ -16,12 +16,11 @@ int main(int argc, char *argv[])
   std::ofstream out("all_distances.txt");
   std::vector<std::vector<double> > lrmsds;
   run_all_against_all(loader.get_geometric_model_ensemble().begin(), loader.get_geometric_model_ensemble().end(), std::back_inserter(lrmsds));
-     
   for(unsigned i = 0; i < lrmsds.size(); i++)
-      for(unsigned j = 0; j < lrmsds[i].size(); j++)
-    {
-      out << i << " " << (i + j + 1) << " " << lrmsds[i][j] << std::endl;;
-    }
+    for(unsigned j = 0; j < lrmsds[i].size(); j++)
+      {
+	out << i << " " << (i + j + 1) << " " << lrmsds[i][j] << std::endl;;
+      }
 
   out.close();
   return 0;

@@ -1,0 +1,321 @@
+/**
+\sbl_new_Conformational_package{Conformational_ensemble_analysis, F. Cazals and T. Dreyfus and C. Roth, This package provides methods to assess the conformational diversity of an ensemble of conformations.}
+*/
+
+/**
+\sbl_start_package_user_manual{Conformational_ensemble_analysis}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
+
+\sbl_add_logo_legend{Conformational_ensemble_analysis}
+
+\tableofcontents
+
+This package provides methods to assess the conformational diversity of an ensemble of conformations.
+
+\section sec-cea-goals  Goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Consider a sampling -- aka conformational ensemble, as defined in
+section \sbl_ref{sec-ca-ensembles}. This package offers functionalities to:
+<ul>
+<li> Assessing the  structural diversity of the sampling, using various statistics:</li>
+<ul>
+<li> the atomic fluctuations (root mean square fluctuation, RMSF)</li>
+<li> statistics on the edges of a spanning tree connecting the conformations.</li>
+</ul>
+
+<li>Perform a hierarchical clustering of the conformations.</li>
+<li> Computing pairwise distances between (selected) conformations, so as e.g. to
+run a dimensionality reduction algorithm such as multi-dimensional scaling or Isomap.
+<li>
+</ul>
+
+These functionalities are provided in the program  \eql{\sblCEAL}.
+
+\section sec-cea-using Using sbl-conf-ensemble-analysis-lrmsd.exe
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-cea-using-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-cea-using-prereqs-diversity Sampling diversity
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Currently we use two measures for the sampling diversity, in order to
+assess the extent to which a molecule deforms within an ensemble
+\eql{C = \\{ c_1,\dots, c_n\\}}. 
+Assume that all conformations have been aligned in the same coordinate
+system, see Eq. \ref eq-aligned-conformations.
+
+<p> The first is the standard method for estimating the root-mean
+squared atom fluctuations (\eql{\rmsf}).  Denoting
+\eql{\average{\atomi{\tilde{c}}{k}}} the average position of the
+\eql{k}-th atom in the aligned samples \eql{\tilde{C}}. The
+\eql{\rmsf} of the \eql{k}-th atom is defined by
+
+\sbl_eqlc{RMSF_k = 
+\sqrt{\frac{1}{n} 
+\sum_{i=1,\dots,n}  \vvnorm{\atomi{\tilde{c_i}}{k}\ -\ \average{\atomi{\tilde{c}}{k}}}^2.
+}}
+
+<p> The second measure is the bounding box (in Cartesian coordinates) of
+the ensemble \eql{\tilde{C}} of aligned structures.
+
+\subsubsection sec-cea-using-prereqs-mst Sampling sparsity via spanning trees
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+A conformational ensemble may contain <em> clusters </em>,
+i.e. groups of conformations such that pairwise distances within a
+cluster are smaller than distances between conformations across
+clusters. We investigate such properties using graphs.
+
+Assume that a connected nearest neighbor graph (NNG, see Def. \ref
+def-nng) \eql{G} has been built over the samples, and denote
+\eql{\VSet{G}} (resp. \eql{\ESet{G}}) its vertex set (resp. its edge
+set). Assume that to each edge \eql{e=\{c_i,c_j\}\in \ESet{G}} is
+attached the quantity \eql{\dCalC{c_i}{c_j}}. We compute a minimum
+spanning tree \eql{\MST{G}} of \eql{G}. If the conformational ensemble
+contains \eql{n} conformations, this tree involves \eql{n-1}
+edges. For an edge \eql{e=\{c_i, c_j\}} of this graph, the <em>edge
+length</em> is the distance between the conformations \eql{c_i} and
+\eql{c_j}, that is \eql{\dCalC{c_i}{c_j}}.  Denoting \eql{E} the edge
+set of the MST, and \eql{e=\{ c_i, c_j\}} a particular edge, we then
+report the following statistical summary for \eql{G}:
+
+\anchor eq-stat-triple-edge-lengths
+\sbl_eqlc{\min_{e\in E} \dCalC{c_i}{c_j}\, \underset{e\in E}  \median \dCalC{c_i}{c_j}\, \max_{e\in E} \dCalC{c_i}{c_j}.}
+
+To capture the significance of this summary, consider the situation
+where the ensemble has a cluster structure. In that case, most of the
+edges are short ones, only those connecting clusters being long ones,
+which reads plainly from the statistical summary.
+
+\subsubsection sec-cea-using-prereqs-cluster Persistence based clustering
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+When an ensemble features clusters, as e.g. seen from the statistical
+summary from the edge lengths found in a MST, the next step consists
+of finding these clusters.  Upon estimating the sample density at each
+sample from the ensemble, a three stage strategy consists of
+associating one cluster to each local maximum of this density \cite cheng1995mean , \cite hamprecht2001strategy, and to filter out spurious
+(i.e. small) ones. We now briefly review these steps.
+
+The first task is the density estimation.  Assume that a nearest
+neighbors graph (NNG) has been built, so that each sample is linked to
+a number of its nearest neighbors, say its \eql{k} nearest neighbors.
+Intuitively, the density about a sample is inversely proportional to
+the distances to the nearest neighbors. Formally, denoting \eql{k} the
+number of nearest neighbors and \eql{V_d} the volume of the unit ball
+in \eql{\mathbb{R}^d}, the local density at sample \eql{c_i} can be
+estimated as \cite density-estimate-k-nn-11 :
+
+\anchor eq-estimated-density
+
+\sbl_eqlc{\hat{f_n}(c) = 
+\frac{1}{n\ V_d}
+\biggl(\frac{\sum_{j=1}^{k_n} j^{2/d}}{\sum_{j=1}^{k_n}(\dCalC{c}{n^j(c)})^2}\biggr)^{d/2}
+}
+
+To define clusters, consider the lifted NNG obtained by endowing each
+sample with the previous estimated density.  We define a cluster as
+the catchment basin (watershed) associated with a local maximum of the
+estimated density \cite chazal2011persistence .  Along the way, spurious
+local maxima are filtered out using topological persistence \cite chazal2011persistence .  
+Prosaically, this process is analogous to that used
+in topography to define a peak on a mountain range: a peak \eql{p} is
+persistent if the elevation drop to the saddle leading to a higher
+peak, say \eql{q}, is at least some user defined value. If not, the
+peak \eql{p} may be considered as a secondary peak of \eql{q}.  The
+user is referred to the package
+\sbl_ref_package{Morse_theory_based_analyzer} for further details.
+
+\sbl_begin{remark} Due to the high dimensionality of configuration
+spaces of molecular systems, the estimate of Eq. (\ref
+eq-estimated-density) is typically small. For such cases, persistence
+diagrams used to perform the simplification (see again the package
+\sbl_ref_package{Morse_theory_based_analyzer} ) are best plotted in
+log-log scale.  \sbl_end{remark}
+
+\subsubsection sec-cea-using-prereqs-pairwise-distances Computing pairwise distances
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Computing pairwise distances between (selected) conformations, so as
+e.g. to run a dimensionality reduction algorithm such as
+multi-dimensional scaling or Isomap.  Such low dimensional embeddings
+are indeed highly convenient to visualize the relative position of a
+set of conformations, e.g. low lying local minima.
+
+To this end, we proceed in two steps:
+<ol>
+<li> First, all conformations are 
+aligned in the same coordinate
+system,  as specified by Eq. \ref eq-aligned-conformations.
+</li>
+
+<li> Second, pairwise Euclidean distances are computed between these
+conformations. The resulting distance matrix is then easily converted
+into a Gram matrix, from which multi-dimensional scaling can be
+executed \cite lee2007nonlinear.
+</li>
+<li>
+</li>
+
+
+\subsection sec-cea-using-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The input is a list of conformations of the same molecule, and can be provided with several format:
+
+<ul>
+<li> PDB files: the input is a file listing PDB files of the same molecule</li>
+<li> Conformation file: the input is a file listing each conformation as a D-dimensional point, i.e the dimension of the conformation followed by the (x, y, z) coordinates of all the atoms, just separated by a blank
+\verbatim
+6 x11 y11 z11 x12 y12 z12
+6 x21 y21 z21 x22 y22 z22
+6 x31 y31 z31 x32 y32 z32
+...
+\endverbatim
+</li>
+<li> Gromacs xtc file: the input is a file generated by the Gromacs software</li>
+</ul>
+
+It is also possible to provide an XML archive containing a boost graph
+representing the precomputed nearest neighbours graph (in order to
+skip the sometimes time consuming construction of the nng). All
+analysis are optional, so that they have to be specified in the
+command-line. For example, running analysis over the sampling
+diversity is done using the option <em>--sampling-diversity</em>. Note
+that all other analysis require the computation of the nng, meaning
+that the option <em>--nng-builder</em> should be used. Thus, a
+calculation is launched as follows:
+
+\verbatim
+> sbl-conf-ensemble-analysis-lrmsd.exe --points-file data/bln69_sampling.txt --sampling-diversity --nng-builder --num-neighbors 10 --mst --mtb -d results -v -o -l 
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\eql{\sblCEAL}}
+\sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points}
+\sbl_program_option{--sampling-diversity, run Sampling Diversity Analysis}
+\sbl_program_option{--nng-builder, run the NNG Builder}
+\sbl_program_option_int{--num-neighbors, Target number of neighbors for each vertex}
+\sbl_program_option{--mst, run Minimal Spanning Tree Analysis}
+\sbl_program_option{--mtb, run Morse Theory Based Analysis}
+\sbl_end{options}
+
+\anchor table-cea-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/bln69_sampling.txt"> BLN69 conformations file </a></td> <td> Sampling done from sbl-landexp-hybrid-BH-TRRT-BLN.exe </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-cea-using-input .</b>
+</center>
+
+\subsection sec-cea-using-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-cea-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblCEAL} </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__nng.xml"> NNG xml file </a></td> <td> nng serialized using Boost into an XML archive </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__cea_statistics.xml"> Analysis xml file </a></td> <td> Global analysis serialized using Boost into an XML archive </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__stable_manifold_partition.xml"> Stable manifold partition xml file </a></td> <td> XML archive listing the samples repartition by persistent basin </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file formnat </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__persistence_diagram.txt"> Sorted basins plain text file </a></td> <td> List of all basins sorted by persistence </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__persistence_diagram.plot"> Persistence diagram plot script </a></td> <td> Gnuplot script for the persistence diagram </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__persistence_diagram.pdf"> Persistence diagram image </a></td> <td> Persistence diagram drawn by gnuplot in pdf file format </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__persistence_histogram.txt"> Persistences plain text file </a></td> <td> List of all finite persistences </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__persistence_histogram.r"> Persistence histogram plot script </a></td> <td> R script for the persistence histogram </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
+
+</table>
+<b> Output files for the runs described in section \ref  sec-cea-using-input .</b>
+</center>
+
+\section sec-cea-algos Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-cea-algos-diversity Sampling diversity
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Computing these measures requires performing a registration of each
+conformation into a unique coordinate system, as specified in
+Eq. (\ref eq-aligned-conformations).
+
+Using the first conformation \eql{c_1} as reference, one can transform
+every other conformation by applying to it the rigid transform
+defining the \eql{\lrmsd} between \eql{c_i} and \eql{c_1}.
+
+\subsection sec-cea-algos-mst Sampling sparsity via spanning trees
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Extracting the MST out of a connected graph is
+a classical problem in computer science. We use Prim's algorithm,
+which iteratively attaches one node not connected yet, namely that using
+the shortest edge available which does not create a cycle.
+
+\sbl_begin_fig{minimum-spanning-tree-MST-conformations.png, A minimum spanning tree (MST) connecting conformations, fig-minimum-spanning-tree-MST-conformations, 200}
+The MST is computed once all conformations have been registered in the same coordinate system.
+The distribution of edge lengths provides information on the sampling density.
+\sbl_end_fig
+
+
+\section sec-cea-code Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The programs of \sbl_ref_package{Conformational_ensemble_analysis}
+described above are based upon generic C++ classes, so that additional
+versions can easily be developed, in particular to:
+
+<ul>
+<li> Changing the representation used for conformations.
+</li>
+
+<li> Changing the distance between conformations.
+</li>
+</ul>
+
+
+In order to derive such versions, there are two important ingredients,
+that are the workflow class, and its traits class, as we shall see
+now.
+
+\subsection sec-cea-code-workflow-traits The Traits Class
+
+T_Conformational_ensemble_analysis_traits:
+
+\copydetails T_Conformational_ensemble_analysis_traits
+
+\subsection sec-cea-code-workflow-class The Workflow Class
+
+T_Conformational_ensemble_analysis_workflow:
+
+\anchor fig-cea-workflow 
+
+\dotfile "sbl-conf-ensemble-analysis__workflow.dot"
+
+
+\sbl_end_package_user_manual{Conformational_ensemble_analysis}
+*/

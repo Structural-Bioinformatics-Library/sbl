@@ -64,6 +64,11 @@
 #include <algorithm>
 #endif
 
+#ifndef _CGAL_UTILITY_H_
+#define _CGAL_UTILITY_H_
+#include <CGAL/utility.h>
+#endif
+
 namespace SBL
 {
 
@@ -110,7 +115,8 @@ namespace SBL
       public:
 	inline bool operator()(const Priority_queue_element& x, const Priority_queue_element& y)const
 	{
-	  return y.second < x.second;
+	  CGAL::Uncertain<bool> b(y.second < x.second);
+	  return b.is_certain() && b;
 	}
       };
 
@@ -131,9 +137,9 @@ namespace SBL
 
     public:
 
-      inline T_ANN_meta(unsigned n = 15, const RandomizedANN& ann = RandomizedANN());
+      inline T_ANN_meta(unsigned n = 10, const RandomizedANN& ann = RandomizedANN());
 
-      inline T_ANN_meta(Distance& distance, unsigned n = 15);
+      inline T_ANN_meta(Distance& distance, unsigned n = 10);
 
       inline ~T_ANN_meta(void);
 
@@ -144,6 +150,8 @@ namespace SBL
       inline const RandomizedANN& get_ith_database(unsigned i)const;
 
       inline RandomizedANN& get_ith_database(unsigned i);
+
+      inline const Point& get_point(unsigned i)const;
 
     public:
 
@@ -172,10 +180,14 @@ namespace SBL
 
       inline FT get_distance(const Point& p, const Point& q)const;
 
-      inline const Point& operator()(const Point& p)const;
+      inline unsigned get_number_of_points(unsigned i = 0)const;
+
+      inline int get_nearest_neighbor(const Point& p, bool self_allowed)const;
+      
+      inline const Point& operator()(const Point& p, bool self_allowed)const;
 
       template <class OutputIterator>
-      inline OutputIterator operator()(const Point& p, OutputIterator out)const;
+      inline OutputIterator operator()(const Point& p, bool self_allowed, OutputIterator out)const;
 
     };//end class T_ANN_meta
 
@@ -184,9 +196,10 @@ namespace SBL
     template<class RandomizedANN, class IsLowerPoint>
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     T_ANN_meta(unsigned n, const RandomizedANN& ann)
+      : m_anns(n, NULL)
     {
       for(unsigned i = 0; i < n; i++)
-	this->m_anns.push_back(new RandomizedANN(ann));
+	this->m_anns[i] = new RandomizedANN(ann);
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -232,13 +245,25 @@ namespace SBL
     }
 
     template<class RandomizedANN, class IsLowerPoint>
+    const typename T_ANN_meta<RandomizedANN, IsLowerPoint>::Point&
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    get_point(unsigned i)const
+    {
+      return this->m_anns[0]->get_point(i);
+    }
+
+    template<class RandomizedANN, class IsLowerPoint>
     void
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     insert(const Point& p)
     {
+#ifdef SBL_OPENMP
 #pragma omp parallel for
+#endif
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	this->m_anns[i]->insert(p);
+	{
+	  this->m_anns[i]->insert(p);
+	}
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -247,9 +272,13 @@ namespace SBL
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     insert(InputIterator begin, InputIterator end)
     {
+#ifdef SBL_OPENMP
 #pragma omp parallel for
+#endif
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	this->m_anns[i]->insert(begin, end);
+	{
+	  this->m_anns[i]->insert(begin, end);
+	}
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -323,40 +352,70 @@ namespace SBL
     }
 
     template<class RandomizedANN, class IsLowerPoint>
-    const typename T_ANN_meta<RandomizedANN, IsLowerPoint>::Point& 
+    unsigned
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
-    operator()(const Point& p)const
+    get_number_of_points(unsigned i)const
     {
-      const Point* min = &(*this->m_anns[0])(p);
-      FT min_d = this->get_distance(p, *min);
+      assert(i < this->m_anns.size());
+      return this->m_anns[i]->get_number_of_points();
+    }
+
+    template<class RandomizedANN, class IsLowerPoint>
+    int
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    get_nearest_neighbor(const Point& p, bool self_allowed)const
+    {
+      if(this->m_anns[0]->get_number_of_points() == 0)
+	return -1;
+      
+      int min = this->m_anns[0]->get_nearest_neighbor(p, self_allowed);
+      
+      FT min_d = this->get_distance(p, this->get_point(min));
       for(unsigned i = 1; i < this->m_anns.size(); i++)
 	{
-	  const Point& q = (*this->m_anns[i])(p);
-	  FT d = this->get_distance(p, q);
+	  int q = this->m_anns[i]->get_nearest_neighbor(p, self_allowed);
+	  FT d = this->get_distance(p, this->get_point(q));
 	  //do not take the point itself
-	  if(d == 0)
+	  CGAL::Uncertain<bool> b1(d == 0);
+	  if(b1.is_certain() && b1)
 	    continue;
+	  CGAL::Uncertain<bool> b2(d < min_d);
+	  if(b2.is_certain() && b2)
 	  if(d < min_d)
 	    {
 	      min_d = d;
-	      min = &q;
+	      min = q;
 	    }
 	}
     
-      return *min;
+      return min;
+    }
+
+    template<class RandomizedANN, class IsLowerPoint>
+    const typename T_ANN_meta<RandomizedANN, IsLowerPoint>::Point& 
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    operator()(const Point& p, bool self_allowed)const
+    {
+      int nn = this->get_nearest_neighbor(p, self_allowed);
+      if(nn < 0)
+	return p;
+      else
+	return this->get_point(nn);
     }
 
     template<class RandomizedANN, class IsLowerPoint>
     template <class OutputIterator>
     OutputIterator
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
-    operator()(const Point& p, OutputIterator out)const
+    operator()(const Point& p, bool self_allowed, OutputIterator out)const
     {
       //a set for eliminating redudancy. Note that the Point type needs a less comparator
       std::set<Point, IsLowerPoint> results;
+#ifdef SBL_OPENMP
 #pragma omp parallel for
+#endif
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	(*this->m_anns[i])(p, std::inserter(results, results.begin()));
+	(*this->m_anns[i])(p, self_allowed, std::inserter(results, results.begin()));
 
       Priority_queue sorted_results; 
       for(typename std::set<Point, IsLowerPoint>::const_iterator it = results.begin(); it != results.end(); it++)

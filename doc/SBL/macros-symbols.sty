@@ -19,6 +19,12 @@
 {f_{#1}}
 }
 
+\NewDocumentCommand\wij{g}{%
+\IfNoValueTF{#1}
+{w_{ij}}
+{w_{#1}}
+}
+
 
 
 
@@ -126,6 +132,7 @@
 \newcommand{\twoPtsVec}[2]{{\bf #1#2}}
 %\newcommand{\bvm}[1]{{\bf #1}} %vector with bold font
 %\newcommand{\bfvec}[1]{{\bf #1}} %bold font vector
+\newcommand{\vect}[1]{{\mathbf{#1}}} %bold font vector
 \newcommand{\bfvec}[1]{{\mathbf{#1}}} %bold font vector
 \newcommand{\hatvec}[1]{\overrightarrow{\mathbf{#1}}}
 
@@ -277,10 +284,13 @@
 
 %% molecules
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\bsa}{BSA}
+
 %% 1: molecule 2: atoms index
 \newcommand{\atomi}[2]{{#1} [#2]}
 
 \newcommand{\Calpha}{\ensuremath{C_{\alpha}}}
+\newcommand{\Cbeta}{\ensuremath{C_{\beta}}}
 
 \newcommand{\msa}[1]{MSA\xspace}
 \newcommand{\msaa}[1]{MSA(#1)}%%or SASA!!!
@@ -298,7 +308,7 @@
 \newcommand{\drmsd}{\text{dRMSD}\xspace}
 
 \newcommand{\rmsf}{\text{RMSF}\xspace}
-
+\newcommand{\rmsfave}{\ensuremath{\text{RMSF}_{ave}}}
 
 %% exposed and buried surface areas
 %% where is BSA???

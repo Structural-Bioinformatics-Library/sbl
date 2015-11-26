@@ -24,7 +24,15 @@
 }
 
 
+% fc: used to be \lrmsd: conflict with the one from sty-abs
+\newcommand{\lrmsdBP}[2]{{\text{l-rmsd}}(#1,#2)}
+\newcommand{\rmsdd}{\ensuremath{RMSD_d}\xspace}
+\newcommand{\rmsdc}{\ensuremath{RMSD_c}\xspace}
 
+
+% aligned conformation
+\newcommand{\alignedConf}[1]{\tilde{#1}}
+\newcommand{\alignedconf}[1]{\tilde{#1}}
 
 
 %% landscapes, sampling, etc
@@ -69,25 +77,13 @@
 
 
 
-\newcommand{\sblConfEnsAnalysis}{\codecx{sbl-conf-ensemble-analysis.exe}}
-\newcommand{\sblCEA}{\sblConfEnsAnalysis}
 
-\newcommand{\sblConfEnsComparison}{\codecx{sbl-conf-ensemble-comparison.exe}}
-\newcommand{\sblCEC}{\sblConfEnsComparison}
-
-\newcommand{\sblELandAnalysis}{\codecx{sbl-energy-landscape--analysis.exe}}
-\newcommand{\sblELA}{\sblELandAnalysis}
-
-\newcommand{\sblELandComparison}{\codecx{sbl-energy-landscape-comparison.exe}}
-\newcommand{\sblELC}{\sblELandComparison}
-
-\newcommand{\sblTGT}{\codecx{sbl-transition-graph-builder-from-DB-of-critical-points.exe}}
-\newcommand{\sblTGB}{\codecx{sbl-transition-graph-builder-from-sampled-energy-landscape.exe}}
-
-\newcommand{\sblMTBAnngeuclid}{\codecx{sbl-Morse-theory-based-analyzer-nng-euclid.exe}}
 
 % papers: EMD and landscape-analysis
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\epl}{\text{EPL}}
+\newcommand{\eplPath}{\text{EPL}_{path}}
+\newcommand{\eplRand}{\text{EPL}_{rand.}}
 
 %% masses in transport plans
 \newcommand{\wpp}[1]{w_{p_{#1}}}
@@ -231,3 +227,8 @@
 % \newcommand{\percECCTrue}{\%_{\text{edges}_{\text{E}}}}
 
 \newcommand{\relSize}{RS}
+
+%% Persistence paper with David Wales
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\ebarrier}{\ensuremath{\Delta E_{\,\rm KS}}\xspace}
+

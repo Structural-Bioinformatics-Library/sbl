@@ -113,6 +113,8 @@ namespace SBL
 
       inline ~T_ANN_FLANN_wrapper(void);
 
+      inline const Point& get_point(unsigned i)const;
+
       inline FT get_distance(const Point& p, const Point& q)const;
 
       inline void set_query_type(ANN_query_type query_type);
@@ -130,10 +132,12 @@ namespace SBL
       template <class InputIterator>
       inline void insert(InputIterator begin, InputIterator end);
 
-      inline const Point& operator()(const Point& p)const;
+      inline int get_nearest_neighbor(const Point& p, bool self_allowed)const;
+      
+      inline const Point& operator()(const Point& p, bool self_allowed)const;
 
       template <class OutputIterator>
-      inline OutputIterator operator()(const Point& p, OutputIterator out)const;  
+      inline OutputIterator operator()(const Point& p, bool self_allowed, OutputIterator out)const;  
 
     };//end class T_ANN_FLANN_wrapper
 
@@ -202,6 +206,14 @@ namespace SBL
 	delete this->m_distance;
       if(this->m_internal_get_point)
 	delete this->m_get_point;
+    }
+
+    template <class GetDistance, class GetPoint, class IndexParams, class SearchParams>
+    const typename GetDistance::Point&
+    T_ANN_FLANN_wrapper<GetDistance, GetPoint, IndexParams, SearchParams>::
+    get_point(unsigned i)const
+    {
+      return this->m_database[i];
     }
 
     template <class GetDistance, class GetPoint, class IndexParams, class SearchParams>
@@ -292,25 +304,43 @@ namespace SBL
     }
 
     template <class GetDistance, class GetPoint, class IndexParams, class SearchParams>
-    const typename GetDistance::Point&
+    int
     T_ANN_FLANN_wrapper<GetDistance, GetPoint, IndexParams, SearchParams>::
-    operator()(const Point& p)const
+    get_nearest_neighbor(const Point& p, bool self_allowed)const
     {
       if(this->m_database.empty())
-	return p;
+	return -1;
 
       flann::Matrix<FT> query = (*this->m_get_point)(p);
       std::vector<std::vector<int> > results;
       std::vector<std::vector<FT> > distances;
       this->m_flann_index->knnSearch(query, results, distances, 1, this->m_search_params);
-      return this->m_database[results[0][0]];
+      if(!self_allowed && distances[p][results[0][0]] == 0)
+	{
+	  this->m_flann_index->knnSearch(query, results, distances, 2, this->m_search_params);     
+	  return results[0][1];
+	}
+      else
+	return results[0][0];
+    }
+
+    template <class GetDistance, class GetPoint, class IndexParams, class SearchParams>
+    const typename GetDistance::Point&
+    T_ANN_FLANN_wrapper<GetDistance, GetPoint, IndexParams, SearchParams>::
+    operator()(const Point& p, bool self_allowed)const
+    {
+      int nn = this->get_nearest_neighbor(p, self_allowed);
+      if(nn < 0)
+	return p;
+      else
+	return this->m_database[nn];
     }
 
     template <class GetDistance, class GetPoint, class IndexParams, class SearchParams>
     template <class OutputIterator>
     OutputIterator
     T_ANN_FLANN_wrapper<GetDistance, GetPoint, IndexParams, SearchParams>::
-    operator()(const Point& p, OutputIterator out)const
+    operator()(const Point& p, bool self_allowed, OutputIterator out)const
     {
       flann::Matrix<FT> query = (*this->m_get_point)(p);
       std::vector<std::vector<int> > results;
@@ -318,13 +348,15 @@ namespace SBL
       unsigned n = 0;
       switch(this->m_query_type)
 	{
-	case ANN_BY_K    : n = this->m_flann_index->knnSearch(query, results, distances, this->m_number_of_neighbors, this->m_search_params);break;
+	case ANN_BY_K    : n = this->m_flann_index->knnSearch(query, results, distances, this->m_number_of_neighbors + self_allowed ? 0 : 1, this->m_search_params);break;
 	case ANN_BY_RANGE: n = this->m_flann_index->radiusSearch(query, results, distances, this->m_range, this->m_search_params);break;
 	default          : assert(false);
 	}
 
       for(unsigned i = 0; i < n; i++)
 	{
+	  if(!self_allowed && distances[p][results[0][i]] == 0)
+	    continue;
 	  *out = this->m_database[results[0][i]];
 	  out++;
 	}

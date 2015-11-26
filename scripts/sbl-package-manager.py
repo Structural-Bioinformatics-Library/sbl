@@ -40,6 +40,7 @@ class SBL_package_creator:
 
         if not options.list_packages and options.package_type in "Applications":
             self.application_group = options.application_group
+        if options.authors:
             self.authors = options.authors
 
         self.sbl = self.getenv("SBL_DIR")

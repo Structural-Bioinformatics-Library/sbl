@@ -1,0 +1,13 @@
+/**
+\sbl_new_Models_package{SampleRepresentation, F. Cazals and T. Dreyfus and C. Roth, Concept defining geometric and biophysical representation of a molecular conformation.}
+*/
+
+/**
+\sbl_start_package_user_manual{SampleRepresentation}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\sbl_end_package_user_manual{SampleRepresentation}
+*/

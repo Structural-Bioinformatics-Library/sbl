@@ -38,9 +38,8 @@ class SBL_package_doc_manager:
         if self.sbl in "NULL":
             sys.exit("environment variable SBL_DIR is not defined !")
 
-        self.Bibtex = options.Bibtex
-        
-        self.Check = options.Check
+        #self.Bibtex = options.Bibtex
+        #self.Check = options.Check
 
 #i################################################################################
     def getenv(self, name):
@@ -170,9 +169,13 @@ class SBL_package_doc_manager:
                 
     def run(self):
 
-        if self.Bibtex:
+        if self.options.Bibtex:
+            #pdb.set_trace()
             os.system("cp %s/tex/bib/*bib %s/doc/SBL" % (self.getenv("ABS_SOFT_COMMON"), self.getenv("SBL_DIR")))
-        elif self.Check:
+        elif self.options.Macros:
+            os.system("cp %s/scripts_dev/latex/sty/macros-*.sty %s/doc/SBL" % (self.getenv("ABS_SOFT_COMMON"), self.getenv("SBL_DIR")))
+        
+        elif self.options.Check:
             self.check_doc()
         else:
             if self.cleaning:
@@ -196,6 +199,8 @@ if __name__ == '__main__':
     parser.add_option("-p", dest="package_doc", help="Make the documentation of one package.")
     parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
     parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
+    parser.add_option("-M", dest="Macros", action="store_true", help="Renice the macros-*.sty  files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
+
     parser.add_option("-C", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
 
 

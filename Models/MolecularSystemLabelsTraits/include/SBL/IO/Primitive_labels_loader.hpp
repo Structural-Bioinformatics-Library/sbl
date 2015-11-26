@@ -176,7 +176,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::IO::Loader_base::load
-      inline bool load(bool verbose, std::ostream& out);
+      inline bool load(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::IO::Loader_base::check_options
       inline bool check_options(std::string& message)const;
@@ -264,7 +264,7 @@ namespace SBL
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
     bool
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
-    load(bool verbose, std::ostream& out)
+    load(unsigned verbose, std::ostream& out)
     {
       if(!this->m_partner_classifier.load(verbose, out))
 	return false;

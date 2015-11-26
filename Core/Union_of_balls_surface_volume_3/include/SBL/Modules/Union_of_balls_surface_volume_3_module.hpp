@@ -339,7 +339,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
@@ -512,7 +512,7 @@ namespace SBL
     template <class ModuleTraits, class OutputArchive>
     void
     T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       if(this->get_boundary() != NULL)
 	this->run(*this->get_boundary());
