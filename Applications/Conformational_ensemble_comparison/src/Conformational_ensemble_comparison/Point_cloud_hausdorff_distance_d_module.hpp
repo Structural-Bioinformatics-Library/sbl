@@ -236,7 +236,7 @@ namespace SBL
     T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
     get_name(void)const
     {    
-      return "SBL::Modules::T_Point_cloud_hausdorff_distance_d_module";
+      return "Conformational_ensemble_comparison";
     }
     
     template<class ModuleTraits>

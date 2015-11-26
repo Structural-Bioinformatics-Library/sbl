@@ -58,9 +58,9 @@ subgraph cluster_Workflow
 2[fontsize=10, label=< <font color="black"><b>Source Spatial Search</b></font><br/><font color="black">--exact-search<br align="left"/></font> >, URL="group__Spatial__search-package.html"];
 3[fontsize=10, label=< <font color="black"><b>Target Spatial Search</b></font><br/><font color="black">--exact-search<br align="left"/></font> >, URL="group__Spatial__search-package.html"];
 4[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
-5[fontsize=10, label=< <font color="black"><b>MSF analysis</b></font>>, URL="group__Minimal__spanning__forest-package.html"];
-6[fontsize=10, label=< <font color="black"><b>Hausdorff Distance Comparison</b></font>>, style="dashed", URL="group__SBL::Modules::T__Point__cloud__hausdorff__distance__d__module-package.html"];
-7[fontsize=10, label=< <font color="black"><b>Symmetric difference analysis</b></font><br/><font color="black">--identity-threshold<br align="left"/></font> >, style="dashed", URL="group__SBL::Modules::T__Conformational__ensemble__symmetric__difference__module-package.html"];
+5[fontsize=10, label=< <font color="black"><b>MSF analysis</b></font>>, URL="group__Minimal__oriented__spanning__forest-package.html"];
+6[fontsize=10, label=< <font color="black"><b>Hausdorff Distance Comparison</b></font>>, style="dashed", URL="group__Conformational__ensemble__comparison-package.html"];
+7[fontsize=10, label=< <font color="black"><b>Symmetric difference analysis</b></font><br/><font color="black">--identity-threshold<br align="left"/></font> >, style="dashed", URL="group__Conformational__ensemble__comparison-package.html"];
 2->4 ;
 3->4 ;
 4->5 [fontsize=10, label="spatial search engines"];
