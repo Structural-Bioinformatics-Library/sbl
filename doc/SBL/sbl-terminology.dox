@@ -519,6 +519,8 @@ is a forest of trees such that:
 <ul>
 <li>the leaves correspond to local minima,</li>
 <li>the internal nodes correspond to the key saddles.</li>
+<li>there is one edge for each key saddle, connecting the basins
+associated with its two local minima.</li>
 </ul>
 \sbl_end{definition}
 
