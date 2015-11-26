@@ -276,6 +276,7 @@ class New_release_maker:
         options.sbl = self.get_sbl_dir()
         options.cleaning = True
         options.Bibtex = False
+        options.Macros = False
         options.Check = False
         manager = sbl_doc_manager.SBL_package_doc_manager(options)
         manager.run()
