@@ -291,11 +291,12 @@ to another one by applying a transformation. However, each
 transformation requires an information that is not encoded in the
 original coordinates system.
 
-\sbl_begin_fig{conformations-internal-coordinates.png, Internal coordinates representation for a system of four atoms, fig-internal-coordinates, 200}
-The four atoms are \eql{a_1, a_2, a_3, a_4} and are not
-coplanar. There are three bond lengths represented by solid lines, two
+\sbl_begin_fig{conformations-internal-coordinates.png, Internal coordinates representation:  illustration for a system of four atoms, fig-internal-coordinates, 200}
+The four atoms are \eql{a_1, a_2, a_3, a_4}; they are assumed to be non coplanar,
+and the covalent bonds are represented by bold line segments. 
+There are three bond lengths represented by bold solid line segments, two
 bond angles represented by solid circular arcs, and one torsion angle
-represented by a dash circular arcs. Note that the torsion angle is
+represented by dashed circular arcs. Note that the torsion angle is
 the dihedral angle between the plane defined by \eql{a_1, a_2, a_3}
 and the plane defined by \eql{a_2, a_3, a_4} .
 \sbl_end_fig
