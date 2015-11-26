@@ -163,8 +163,12 @@ cannot provide more than it contains.
 assumed that \eql{W_s \geq W_d}. Handling the case \eql{W_s < W_d} poses no
 difficulty, and the reader is referred to \cite rubner2000earth .)
 
-Based on this linear program, we introduce the <em>total number of edges</em>, the <em>total flow</em>, the <em>total cost</em>,
-and their ratio, known as the <em>earth mover distance</em> \cite rubner2000earth :
+Based on this linear program, we introduce 
+the <em>total number of edges</em>, 
+the <em>total flow</em>, 
+the <em>total cost</em>, and
+their ratio, known as the <em>earth mover distance</em> 
+\cite rubner2000earth :
 
 \anchor eq-emd-lp-dist
 \sbl_eqlc{
@@ -231,19 +235,44 @@ C.
 \sbl_end{definition}
 
 
-Note that the previous definition yields two types of applications:
+Note that the previous definition calls for two algorithms:
 
 <ul>
 <li>
-computing a transport plan given a bound C (see below, \latex{\algoemdcccg)},
+algorithm \latex{\algoemdcccg}: computes 
+a transport plan given a upper bound C on the transport cost.
 </li>
 
-<li> computing transport plans for different bounds not given 
-by the user (see below, \latex{\algoemdcccgi})
-</li>
+<li> algorithm \latex{\algoemdcccgi}: computes transport plans give
+two bounds bounds given by the user.
 </ul>
 
+The latter algorithm actually has 2 recursion modes. To see which,
+assume that a user defined upper bound \eql{C_{max}} is given,
+defining the interval of possible costs \eql{[0,C_{max}]}. The two
+modes are:
 
+<p><em> Recursion mode: refined.</em>
+Given two costs \eql{C_{inf}} and \eql{C_{sup}}, \latex{\algoemdcccg}
+is called three times for the different costs \eql{C_{inf}},
+\eql{C=(C_{inf}+C_{sup})/2}, and \eql{C_{sup}}. Then:
+
+<ul>
+<li> a) If the two total volumes of flow with cost \eql{C_{inf}} and \eql{C} are different, then 
+\latex{\algoemdcccgi} is called with the interval \eql{[C_{inf},C]}.
+</li>
+
+<li> b) If the two total volumes of flow with cost \eql{C} and \eql{C_max} are different, 
+then \latex{\algoemdcccgi} is called with the interval \eql{[C,C_{max}]}.</li>
+</ul>
+
+<p> <em>Recursion mode: coarse.</em> Similar to refined mode, 
+except that  only option b) is considered.
+
+\fc{Dorian: check the wording}
+
+\fc{Tom: is it clear from the command line options which algorithm is called, and
+with which recursive option for the second one?}
 
 
 \sbl_begin_fig{emd-LP-not-edge-connectivity-violated.png, The solution of the linear program may not satisfy
@@ -354,7 +383,7 @@ There are two different modes for determining such set of costs.
 
 \sbl_begin{comment}
 However, a greedy algorithm providing admissible solutions respecting
-connectivity constraints, denoted \latex{\algoEMDCCCG} for <em>earth
+connectivity constraints, denoted \latex{\algoemdcccg} for <em>earth
   mover distance with cost and connectivity constraints</em>}, has
 been reported in \cite cazals2015mass .
 \sbl_end{comment}
@@ -406,7 +435,8 @@ respectively geared towards the flow and the cost:
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\fc{remarks about the workflow: (i)edge selection: obsolete (ii)recursion-mode: a definir dans le texte}
+\fc{remarks about the workflow: (i)edge selection: obsolete (ii)recursion-mode: make
+sure it is compatible with the description above}
 
 
 The programs of \sbl_ref_package{Energy_landscape_comparison}
