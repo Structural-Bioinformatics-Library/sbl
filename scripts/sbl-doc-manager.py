@@ -199,7 +199,7 @@ if __name__ == '__main__':
     parser.add_option("-p", dest="package_doc", help="Make the documentation of one package.")
     parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
     parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
-    parser.add_option("-M", dest="Macros", action="store_true", help="Renice the macros-*.sty  files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
+    parser.add_option("-M", dest="Macros", action="store_true", default=False, help="Renice the macros-*.sty  files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
 
     parser.add_option("-C", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
 
