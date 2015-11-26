@@ -247,7 +247,7 @@ namespace SBL
     T_Conformational_ensemble_MST_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Conformational_ensemble_MST_module";
+      return "Conformational_ensemble_analysis";
     }
   
     template<class ModuleTraits>

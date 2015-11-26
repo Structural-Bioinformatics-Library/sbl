@@ -245,7 +245,7 @@ namespace SBL
     T_Conformational_ensemble_pairwise_distances_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Conformational_ensemble_pairwise_distances_module";
+      return "Conformational_ensemble_analysis";
     }
   
     template<class ModuleTraits>

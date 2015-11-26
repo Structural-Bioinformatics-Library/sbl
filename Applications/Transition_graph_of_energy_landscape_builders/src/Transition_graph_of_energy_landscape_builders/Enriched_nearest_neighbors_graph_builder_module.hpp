@@ -175,7 +175,7 @@ namespace SBL
     std::string T_Enriched_nearest_neighbors_graph_builder_module<ModuleTraits>::
     get_name(void)const
     {
-      return "Enriched_nearest_neighbors_graph_builder";
+      return "Transition_graph_of_energy_landscape_builders";
     }
 
     template <class ModuleTraits>

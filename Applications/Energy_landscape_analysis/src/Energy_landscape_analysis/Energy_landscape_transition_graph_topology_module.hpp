@@ -443,7 +443,7 @@ namespace SBL
     T_Energy_landscape_transition_graph_topology_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Energy_landscape_transition_graph_topology_module";
+      return "Energy_landscape_analysis";
     }
   
     template<class ModuleTraits>
