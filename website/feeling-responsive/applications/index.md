@@ -54,30 +54,35 @@ mosaic:
           source: /images/conformational-analysis/Conformational_ensemble_analysis_logo.png
           url: http://sbl.inria.fr/doc/Conformational_ensemble_analysis-user-manual.html
           caption: Conformational ensemble analysis
+          bin: sbl-conf-ensemble-analysis-linux-64.tgz  
       - image:
           source: /images/conformational-analysis/Conformational_ensemble_comparison_logo.png
           url: http://sbl.inria.fr/doc/Conformational_ensemble_comparison-user-manual.html
           caption: Conformational ensembles comparison
-    - row:
+          bin: sbl-conf-ensemble-comparison-linux-64.tgz
       - image:
           source: /images/conformational-analysis/Transition_graph_of_energy_landscape_builders_logo.png
           url: http://sbl.inria.fr/doc/Transition_graph_of_energy_landscape_builders-user-manual.html
           caption: Transition graphs
+          bin: sbl-tg-builder-linux-64.tgz 
     - row:
       - image:
           source: /images/conformational-analysis/Energy_landscape_analysis_logo.png
           url: http://sbl.inria.fr/doc/Energy_landscape_analysis-user-manual.html
-          caption: Energy landscape analysis                               
+          caption: Energy landscape analysis
+          bin: sbl-energy-landscape-analysis-linux-64.tgz 
       - image:
           source: /images/conformational-analysis/Energy_landscape_comparison_logo.png
           url: http://sbl.inria.fr/doc/Energy_landscape_comparison-user-manual.html
           caption: Energy landscapes comparison
-   - name: "Large Assemblies"
-   - row:
-     - image:
-         source: /images/large-assemblies/Connectivity_inference_logo.png
-         url: http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html
-         caption: Connectivity inference  
+          bin: sbl-energy-landscape-comparison-linux-64.tgz 
+  - group:
+    - name: "Large Assemblies"
+    - row:
+      - image:
+          source: /images/large-assemblies/Connectivity_inference_logo.png
+          url: http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html
+          caption: Connectivity inference  
   - group:
     - name: "Data Management"
     - row:
