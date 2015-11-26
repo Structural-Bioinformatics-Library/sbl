@@ -11,7 +11,7 @@
 
 \tableofcontents
 
-This package package provides method to perform various comparisons of two samples energy landscapes\, taking into account the location of local minima\, their occupancy probabilities\, and possible their connexsions as encoded in  a transition graph.
+This package package provides method to perform various comparisons of two samples energy landscapes, taking into account the location of local minima, their occupancy probabilities, and possible their connexsions as encoded in  a transition graph.
 
 \section sec-elc-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

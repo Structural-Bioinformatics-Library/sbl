@@ -258,7 +258,7 @@ namespace SBL
     T_Conformational_ensemble_symmetric_difference_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Conformational_ensemble_symmetric_difference_module";
+      return "Conformational_ensemble_comparison";
     }
 
     template<class ModuleTraits>

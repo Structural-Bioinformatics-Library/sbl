@@ -11,7 +11,7 @@
 
 \tableofcontents
 
-This package provides methods to build transition graphs\, i.e. graphs connecting local minima of an energy landscape\, across index one saddles.
+This package provides methods to build transition graphs, i.e. graphs connecting local minima of an energy landscape, across index one saddles.
 
 \section sec-Transition_graph_of_energy_landscape_builders-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

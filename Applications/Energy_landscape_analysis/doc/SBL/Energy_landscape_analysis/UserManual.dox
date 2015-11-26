@@ -11,7 +11,7 @@
 
 \tableofcontents
 
-This package provides various methods to analyze sampled energy landscapes\, with in particular various statistics on its transition and connectivity graphs.
+This package provides various methods to analyze sampled energy landscapes, with in particular various statistics on its transition and connectivity graphs.
 
 \section sec-ela-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
