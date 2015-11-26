@@ -30,9 +30,18 @@
 \newcommand{\rmsdc}{\ensuremath{RMSD_c}\xspace}
 
 
-% aligned conformation
+% aligned conformations
 \newcommand{\alignedConf}[1]{\tilde{#1}}
 \newcommand{\alignedconf}[1]{\tilde{#1}}
+
+% Minimum Spanning Forests analysis
+\newcommand{\msfavewatoc}{\overline{w}^{MSF}_{A\rightarrow C}}
+\newcommand{\msfavewctoa}{\overline{w}^{MSF}_{C\rightarrow A}}
+%\newcommand{\msfavewatoc}{\overline{w}^{MSF}_{1\rightarrow 2}}
+%\newcommand{\msfavewctoa}{\overline{w}^{MSF}_{2\rightarrow 1}}
+\newcommand{\msfavewa}{\overline{w}^{MSF}_{1\rightarrow 2}}
+\newcommand{\msfavew}{\overline{w}^{MSF}_{2\rightarrow 1}}
+
 
 
 %% landscapes, sampling, etc
@@ -72,11 +81,6 @@
 \newcommand{\algoMdanalysis}{\codecx{mdanalysis}}
 
 \newcommand{\algoCMAES}{\codecx{CMA-ES}}
-
-
-
-
-
 
 
 % papers: EMD and landscape-analysis
@@ -119,6 +123,8 @@
 % \newcommand{\PELdemandmin}[1]{m^{(d)}_{#1}}
 \newcommand{\PELsourcemin}[1]{s_{#1}}
 \newcommand{\PELdemandmin}[1]{d_{#1}}
+
+\newcommand{\basinof}[1]{B(#1)}
 
 \newcommand{\flowSD}[2]{\text{Flow}(#1, #2)}
 % source and demand basins weights
