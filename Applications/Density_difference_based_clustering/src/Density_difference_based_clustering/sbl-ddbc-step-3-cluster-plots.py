@@ -225,7 +225,13 @@ def make_2D_colored_plot(indCC, twoDFname, fromZero=True):
 
     #colored2dPoints = points2d[indCC[:,0],:]
     N = len(np.unique(indCC.ix[:,1]))
-    plt.scatter(indCC.ix[:,2],indCC.ix[:,3],c=indCC.ix[:,1], cmap=discrete_cmap(N, 'jet'),lw = 0)
+    if N==1:
+        cmap = colors.ListedColormap(['darkblue'])
+    else:
+        cmap = discrete_cmap(N, 'jet')
+    
+    plt.scatter(indCC.ix[:,2],indCC.ix[:,3],c=indCC.ix[:,1], cmap=cmap,lw = 0)
+
     plt.colorbar(ticks=range(N))
     plt.clim(-0.5, N - 0.5)
 
