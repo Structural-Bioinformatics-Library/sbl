@@ -594,11 +594,6 @@ class Igag_data_collector:
                 normalized_nb_sidechain_atoms_at_interface += \
                     utils.safediv(4 * nb_sidechain_atoms_at_interface_per_residue[residue],
                                   Igag_data_collector.nb_side_chain_atoms_dict[residue[3]])
-                # DEBUG
-                print(residue[3],
-                      nb_sidechain_atoms_at_interface_per_residue[residue],
-                      utils.safediv(4 * nb_sidechain_atoms_at_interface_per_residue[residue],
-                                    Igag_data_collector.nb_side_chain_atoms_dict[residue[3]]))
 
             total = normalized_nb_sidechain_atoms_at_interface + nb_backbone_atoms_at_interface
             sidechain_prop = utils.safediv(normalized_nb_sidechain_atoms_at_interface, total)
