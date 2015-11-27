@@ -13,6 +13,7 @@ plugins:
     title: For MacOS
     source: /applications/sbl-plugins-installer-macos.sh
 mosaic:
+
   - group:
     - name: "Space Filling Models"
     - row:
@@ -20,45 +21,40 @@ mosaic:
           source: /images/space-filling-models/Space_filling_model_interface_finder_logo.png
           url: http://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html
           caption: Finding interfaces
-          bins:
-            - bin: sbl-bif-linux-64.tgz
-	    - bin: sbl-bif-macos.tgz
+          binlinux: sbl-bif-linux-64.tgz
+          binmacos: sbl-bif-macos.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_coarse_graining_logo.png
           url: http://sbl.inria.fr/doc/Space_filling_model_coarse_graining-user-manual.html
           caption: Designing coarse grain models
-	  bins:
-            - bin: sbl-ballcovor-linux-64.tgz
-	    - bin: sbl-ballcovor-macos.tgz
+          binlinux: sbl-ballcovor-linux-64.tgz
+          binmacos: sbl-ballcovor-macos.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_shelling_diagram_surface_encoding_logo.png
           url: http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_surface_encoding-user-manual.html
           caption: "Shelling diagrams: encoding"
-	  bins:
-	    - bin: sbl-vorshell-linux-64.tgz
-	    - bin: sbl-vorshell-macos.tgz
+          binlinux: sbl-vorshell-linux-64.tgz
+          binmacos: sbl-vorshell-macos.tgz
     - row:
       - image:
           source: /images/space-filling-models/Space_filling_model_interface_logo.png
           url: http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html
           caption: Dissecting interfaces
-	  bins:
-	    - bin: sbl-intervor-linux-64.tgz
-	    - bin: sbk-intervor-macos.tgz
+          binlinux: sbl-intervor-linux-64.tgz
+          binmacos: sbl-intervor-macos.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_surface_volume_logo.png
           url: http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html
           caption: Molecular surfaces, volumes and packing
-	  bins:
-            - bin: sbl-vorlume-linux-64.tgz
-	    - bin: sbl-vorlume-macos.tgz
+          binlinux: sbl-vorlume-linux-64.tgz
+          binmacos: sbl-vorlume-macos.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_shelling_diagram_comparison_logo.png
           url: http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_comparison-user-manual.html
           caption: "Shelling diagrams: comparison"
-	  bins:
-            - bin: sbl-compatch-linux-64.tgz
-	    - bin: sbl-compatch-macos.tgz
+          binlinux: sbl-compatch-linux-64.tgz
+          binmacos: sbl-compatch-macos.tgz
+	  
   - group:
     - name: "Conformational Analysis"
     - row:
@@ -66,33 +62,33 @@ mosaic:
           source: /images/conformational-analysis/Conformational_ensemble_analysis_logo.png
           url: http://sbl.inria.fr/doc/Conformational_ensemble_analysis-user-manual.html
           caption: Conformational ensemble analysis
-          bins:
-            - bin: sbl-conf-ensemble-analysis-linux-64.tgz  
-      - image:
+          binlinux: sbl-conf-ensemble-analysis-linux-64.tgz  
+          binmacos: sbl-conf-ensemble-analysis-macos.tgz
+     - image:
           source: /images/conformational-analysis/Conformational_ensemble_comparison_logo.png
           url: http://sbl.inria.fr/doc/Conformational_ensemble_comparison-user-manual.html
           caption: Conformational ensembles comparison
-	  bins:
-	    - bin: sbl-conf-ensemble-comparison-linux-64.tgz
+          binlinux: sbl-conf-ensemble-comparison-linux-64.tgz
+          binmacos: sbl-conf-ensemble-comparison-macos.tgz
       - image:
           source: /images/conformational-analysis/Transition_graph_of_energy_landscape_builders_logo.png
           url: http://sbl.inria.fr/doc/Transition_graph_of_energy_landscape_builders-user-manual.html
           caption: Transition graphs
-	  bins:
-            - bin: sbl-tg-builder-linux-64.tgz 
+          binlinux: sbl-tg-builder-linux-64.tgz
+          binmacos: sbl-tg-builder-macos.tgz
     - row:
       - image:
           source: /images/conformational-analysis/Energy_landscape_analysis_logo.png
           url: http://sbl.inria.fr/doc/Energy_landscape_analysis-user-manual.html
           caption: Energy landscape analysis
-	  bins:
-            - bin: sbl-energy-landscape-analysis-linux-64.tgz 
+          binlinux: sbl-energy-landscape-analysis-linux-64.tgz
+          binmacos: sbl-energy-landscape-analysis-macos.tgz
       - image:
           source: /images/conformational-analysis/Energy_landscape_comparison_logo.png
           url: http://sbl.inria.fr/doc/Energy_landscape_comparison-user-manual.html
           caption: Energy landscapes comparison
-          bins:
-            - bin: sbl-energy-landscape-comparison-linux-64.tgz 
+          binlinux: sbl-energy-landscape-comparison-linux-64.tgz
+          binmacos: sbl-energy-landscape-comparison-macos.tgz
   - group:
     - name: "Large Assemblies"
     - row:
