@@ -293,7 +293,7 @@ namespace SBL
       //Betti works
       this->m_betti_numbers_total = Get_Betti_numbers_1()(*this->m_G);
 
-      if(this->m_betti_numbers_total.get<0>() == 1)
+      if(boost::get<0>(this->m_betti_numbers_total) == 1)
 	return;
 
       if(verbose)
@@ -303,7 +303,7 @@ namespace SBL
       std::vector<int> components(boost::num_vertices(*this->m_G));
       boost::connected_components(*this->m_G, &components[0]);
 
-      std::vector<Transition_graph> subgraphs(this->m_betti_numbers_total.get<0>());
+      std::vector<Transition_graph> subgraphs(boost::get<0>(this->m_betti_numbers_total));
       
       std::vector<int> map_vertex_to_subgraph(boost::num_vertices(*this->m_G), -1);
       unsigned largest_cc = components[0];
@@ -332,8 +332,8 @@ namespace SBL
 	  for(unsigned i = 0; i < subgraphs.size(); i++)
 	    {  
 	      Betti_numbers_1 betti = Get_Betti_numbers_1()(subgraphs[i]);
-	      assert(betti.get<0>() == 1);
-	      this->m_nb_cycles_per_ccs.push_back(betti.get<1>());
+	      assert(boost::get<0>(betti) == 1);
+	      this->m_nb_cycles_per_ccs.push_back(boost::get<1>(betti));
 	      ++show_progress_cycles;
 	    }
 	}
@@ -341,8 +341,8 @@ namespace SBL
 	for(unsigned i = 0; i < components.size(); i++)
 	  {
 	    Betti_numbers_1 betti = Get_Betti_numbers_1()(subgraphs[i]);
-	    assert(betti.get<0>() == 1);
-	    this->m_nb_cycles_per_ccs.push_back(betti.get<1>());
+	    assert(boost::get<0>(betti) == 1);
+	    this->m_nb_cycles_per_ccs.push_back(boost::get<1>(betti));
 	  }
 
       if(verbose)
@@ -402,13 +402,13 @@ namespace SBL
 	  << this->m_weights.back() << " "  << std::endl;
 
 
-      out << "Number of connected components: " << this->m_betti_numbers_total.get<0>() << std::endl;
-      out << "Number of cycles: " << this->m_betti_numbers_total.get<1>() << std::endl;
-      if(this->m_betti_numbers_total.get<0>() > 1)
+      out << "Number of connected components: " << boost::get<0>(this->m_betti_numbers_total) << std::endl;
+      out << "Number of cycles: " << boost::get<1>(this->m_betti_numbers_total) << std::endl;
+      if(boost::get<0>(this->m_betti_numbers_total) > 1)
 	{
 	  int max_cycles = 0;
 	  out << "Number of cycles per connected component:";
-	  for(unsigned i = 0; i < this->m_betti_numbers_total.get<0>(); i++)
+	  for(unsigned i = 0; i < boost::get<0>(this->m_betti_numbers_total); i++)
 	    {
 	      out << " " << this->m_nb_cycles_per_ccs[i];
 	      if(max_cycles < this->m_nb_cycles_per_ccs[i])
@@ -469,8 +469,8 @@ namespace SBL
       std::list<FT> weights(this->m_weights.begin(), this->m_weights.end());
       *ar << boost::serialization::make_nvp("weights", weights); 
       
-      *ar << boost::serialization::make_nvp("number_of_connected_components", this->m_betti_numbers_total.get<0>());
-      *ar << boost::serialization::make_nvp("number_of_cycles", this->m_betti_numbers_total.get<1>());
+      *ar << boost::serialization::make_nvp("number_of_connected_components", boost::get<0>(this->m_betti_numbers_total));
+      *ar << boost::serialization::make_nvp("number_of_cycles", boost::get<1>(this->m_betti_numbers_total));
       std::list<unsigned> cycles_per_ccs(this->m_nb_cycles_per_ccs.begin(), this->m_nb_cycles_per_ccs.end());
       *ar << boost::serialization::make_nvp("number_of_cycles_per_connected_component", cycles_per_ccs);
 

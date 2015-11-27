@@ -114,11 +114,11 @@ format: post
 	  <center><a href="{{ images.image.url }}">
 	      <font size="4">{{ images.image.caption }}</font>
 	  </a></center>
-	  {% if images.image.bin %}
+          {% for bins in images.image.bins %}
 	  </br><center><a href="{{ images.image.bin }}">
-	      <font size="4">{{ images.image.bin }}</font>
+	      <font size="4">{{ bins.bin }}</font>
 	  </a></center>
-	  {% endif %}
+	  {% endfor %}
 	</td>
 	{% endfor %}
       </tr>  
