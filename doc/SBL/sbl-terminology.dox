@@ -433,7 +433,7 @@ the potential energy landscape (PEL).  The potential energy of a
 conformation \eql{c} is denoted \eql{V(c)}.
 \sbl_end{remark}
 
-
+\anchor def-critical-point
 <p><b>Critical points and their connexions.</b> If the gradient of the
 height function vanishes at \eql{c}, the conformation is called a
 <em>critical point</em> or <em>stationary point </em>. Practically, we
@@ -519,6 +519,8 @@ is a forest of trees such that:
 <ul>
 <li>the leaves correspond to local minima,</li>
 <li>the internal nodes correspond to the key saddles.</li>
+<li>there is one edge for each key saddle, connecting the basins
+associated with its two local minima.</li>
 </ul>
 \sbl_end{definition}
 

@@ -270,7 +270,7 @@ if( SBL_DOWNLOAD_PROGRAMS_LINUX )
   endif()
   
   #prepare the pymol plugin directory
-    set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-linux-64.tgz" "sbl-compatch-linux-64.tgz")
+    set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-linux-64.tgz" "sbl-compatch-linux-64.tgz" "sbl-conf-ensemble-analysis-linux-64.tgz" "sbl-conf-ensemble-comparison-linux-64.tgz" "sbl-tg-builder-linux-64.tgz" "sbl-energy-landscape-analysis-linux-64.tgz" "sbl-energy-landscape-comparison-linux-64.tgz")
     foreach(application_archive ${DOWNLOAD_LIST})
       message(STATUS "Downloading ${application_archive} ...")
       file(DOWNLOAD "http://sbl.inria.fr/applications/${application_archive}" "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}" SHOW_PROGRESS)
@@ -283,6 +283,30 @@ if( SBL_DOWNLOAD_PROGRAMS_LINUX )
     endforeach()
 
 endif()
+
+if( SBL_DOWNLOAD_PROGRAMS_MACOS )
+
+  if (EXISTS ${SBL_DOWNLOAD_PROGRAMS_MACOS} )
+  else()
+    set(SBL_DOWNLOAD_PROGRAMS_MACOS "${CMAKE_INSTALL_PREFIX}/bin")
+  endif()
+
+  #prepare the pymol plugin directory
+    set(DOWNLOAD_LIST "sbl-intervor-macos.tgz" "sbl-bif-macos.tgz" "sbl-ballcovor-macos.tgz" "sbl-vorlume-macos.tgz" "sbl-vorshell-macos.tgz" "sbl-compatch-macos.tgz" "sbl-conf-ensemble\
+-analysis-macos.tgz" "sbl-conf-ensemble-comparison-macos.tgz" "sbl-tg-builder-macos.tgz" "sbl-energy-landscape-analysis-macos.tgz" "sbl-energy-landscape-comparison-macos≈ß.tgz")
+    foreach(application_archive ${DOWNLOAD_LIST})
+      message(STATUS "Downloading ${application_archive} ...")
+      file(DOWNLOAD "http://sbl.inria.fr/applications/${application_archive}" "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}" SHOW_PROGRESS)
+      execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}")
+      string(REPLACE ".tgz" "" application_dir ${application_archive})
+      file(GLOB sbl_programs "${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/*")
+      foreach(sbl_program ${sbl_programs})
+        execute_process(COMMAND ${CMAKE_COMMAND} -E copy "${sbl_program}" "${SBL_DOWNLOAD_PROGRAMS_MACOS}/")
+      endforeach()
+    endforeach()
+
+endif()
+
 
 include(CTest) 
 

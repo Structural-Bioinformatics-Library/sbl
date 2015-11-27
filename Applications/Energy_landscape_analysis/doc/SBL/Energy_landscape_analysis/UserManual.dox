@@ -52,9 +52,9 @@ These functionalities are available in the programs \eql{\sblELAL} and \eql{\sbl
 \subsubsection sec-ela-using-prereqs-topo Transition graphs: topology and Betti Numbers
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
-A variety of algorithms can be used to explore energy landscapes, and their 
-results can be turned into a transition graph , using e.g. methods
-presented in the package 
+A variety of algorithms can be used to explore energy landscapes, and
+their results can be turned into a compressed transition graph --
+definition \ref def-transition-graph, using e.g. methods presented in the package
 \sbl_ref_package{Transition_graph_of_energy_landscape_builders}.
 
 In the sequel, we are interested in topological and geometric
@@ -79,15 +79,17 @@ left and right handed helices may be considered as identical in
 certain contexts; identifying them as such results in the creation of
 a cycle.
 
-<p><b>Geometric information.</b> The simplest geometric
+<p><b>Geometric information.</b> 
+Assume a distance \eql{\dCalC}  between conformation has been chosen.
+The simplest geometric
 information embodied in a transition graph is the length of its edges,
 and can be assessed with the statistical summary of
 Eq. (\ref eq-stat-triple-edge-lengths).
 
 In particular, the presence of long edges hints at challenging
-landscapes: even when the \eql{\dCalC} between all pairs of local minima is
-small, one may have to follow a long valley to reach a saddle
-connecting two minima.
+landscapes: even when the \eql{\dCalC} between all pairs of local
+minima is small, one may have to follow a <em>long valley </em> to
+reach a saddle connecting two minima.
 
 \sbl_begin_fig{TG-betti-numbers.png, Describing the topology of a transition graph with the first and second Betti numbers, fig-TG-betti-numbers, 300}
 This fictitious examples features a TG with two connected components: the first one involves four local minima 
@@ -109,7 +111,7 @@ Consider a transition graph, and assume that selected minima called
 the lowest local minima or the most persistent ones (package
 \sbl_ref_package{Morse_theory_based_analyzer}).
 
-For a given landmark, the distribution of distance from that landmark
+For a given landmark, the distribution of distances from that landmark
 to its connected saddles provides an estimate on the size of the basin
 of that landmark \cite doye2005characterizing . Also, a large value
 for the smallest such distance provides information on the distance to
@@ -173,7 +175,7 @@ contains \eql{m-1} points.</li>
   of the corresponding local minimum.</li>
 
 <li> A PD can also be simplified by re-assigning the basins of non
-  significant minima.  That is, if the point of the PD are clearly
+  significant minima.  That is, if the points of the PD are clearly
   separated, those near the diagonal can be removed by merging each
   such basin into the deeper basin it is connected to.  Note that this
   simplification removes the least persistent basins first, as opposed
@@ -194,21 +196,23 @@ three local minima.) That is a generic DG is a binary tree: each
 internal node representing a saddle is associated with at most two
 children, and each leaf represents a local minimum.
 
-The morphology of a complete binary tree can vary between that of a <em> path </em>
-(in which one child of each internal node is a leaf and the other is
-an internal node) and that of a perfectly balanced tree (in which each
-internal node has two children i.e. subtrees of the same size). To assess the
-structure of such trees, we use the so-called external path length (EPL)
-\cite mahmoud1992evolution .  Defining the <em> depth </em> of a node as
-the number of edges required to reach it from the root, the EPL is the
-sum of depths of the leaves of the tree. If \eql{n} is the number of internal nodes (index one saddles in our
-case), the EPL when the tree is a path is \eql{\binom{n}{2}+2n}, which we
-will write using the shorthand \eql{\eplPath}, while 
-that of a perfectly balanced tree is \eql{n\log_2 n}. 
-Since the latter, symmetrical tree is not a realistic
-reference, we use instead the EPL of a random binary search tree
-\cite mahmoud1992evolution , which is asymptotically equivalent to
-\eql{\eplRand \sim 2n\ln n}.
+The morphology of a complete binary tree can vary between that of
+a <em> path </em> (in which one child of each internal node is a leaf
+and the other is an internal node) and that of a perfectly balanced
+tree (in which each internal node has two children i.e. subtrees of
+the same size). To assess the structure of such trees, we use the
+so-called external path length (EPL) \cite mahmoud1992evolution .
+Defining the <em> depth </em> of a node as the number of edges
+required to reach it from the root, the EPL is the sum of depths of
+the leaves of the tree. Likewise, the internal path length (IPL) is
+the sum of the depth of internal nodes. If \eql{n} is the number of
+internal nodes (index one saddles in our case), the EPL when the tree
+is a path is \eql{\binom{n}{2}+2n}, which we will write using the
+shorthand \eql{\eplPath}, while that of a perfectly balanced tree is
+\eql{n\log_2 n}.  Since the latter, symmetrical tree is not a
+realistic reference, we use instead the EPL of a random binary search
+tree \cite mahmoud1992evolution , which is asymptotically equivalent
+to \eql{\eplRand \sim 2n\ln n}.
 
 \sbl_begin_fig{epl-ipl.png, Internal and external path lengths of binary trees (IPL and EPL), fig-epl-ipl, 150}
 The IPL counts the number of edges traversed, from the root, to reach internal nodes (disks);
