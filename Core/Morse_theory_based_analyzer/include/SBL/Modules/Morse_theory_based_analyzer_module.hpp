@@ -870,7 +870,7 @@ namespace SBL
       out << std::endl;
 
       typename Betti_numbers_1::result_type res = Betti_numbers_1()(this->m_MSW->get_directed_acyclic_graph().get_graph());
-      out << "Number of connected components, i.e Betti_0: " << res.get<0>() << std::endl;
+      out << "Number of connected components, i.e Betti_0: " << boost::get<0>(res) << std::endl;
 
       //Show the composition of connected components by kipping sublevelsets with infinite value
       Sublevelsets_connected_components ccs;
@@ -883,7 +883,7 @@ namespace SBL
 	out << " (" << size_of_ccs.count(*it) << ", " << *it << ")";
       out << std::endl;
 
-      out << "Number of cycles (after simplification), i.e Betti_1: " << res.get<1>() << std::endl;
+      out << "Number of cycles (after simplification), i.e Betti_1: " << boost::get<1>(res) << std::endl;
 
       if(Self::s_sublevelset_threshold != 0)
 	{
