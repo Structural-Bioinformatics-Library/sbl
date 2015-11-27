@@ -1,2 +1,6 @@
 
 -- Energy_landscape_comparison: there are a couple of \fc{}
+
+-- Find a way to automatically check broken links in:
+* files listed in the Output sections
+* packages referenced by the workflow
