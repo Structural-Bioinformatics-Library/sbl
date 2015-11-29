@@ -180,11 +180,17 @@ as follows:
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
+<tr><td align="left" colspan="2"><b>General</b></td></tr>
+
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblCECL} </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__common_conformations.txt"> Conformation matches text file </a></td> <td> List the pair of indices of conformations that match </td></tr>
+<tr><td align="left" colspan="2"><b>MSF analysis</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__msf.txt"> Conformation matches text file </a></td> <td> List of edges of the MSF with the distance between the selected conformations </td></tr>
+
+<tr><td align="left" colspan="2"><b>Symmetric difference analysis</b></td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__common_conformations.txt"> Conformation matches text file </a></td> <td> List the pair of indices of conformations that match </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref  sec-cec-using-input .</b>

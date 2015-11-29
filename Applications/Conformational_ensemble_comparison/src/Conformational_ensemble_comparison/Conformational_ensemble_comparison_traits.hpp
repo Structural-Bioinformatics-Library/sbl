@@ -65,7 +65,7 @@
 #endif
 
 //List of classes
-template <class Kernel>
+template <class GeometricKernel>
 class T_Conformational_ensemble_comparison_traits;
 
 
@@ -77,16 +77,16 @@ class T_Conformational_ensemble_comparison_traits;
 
    \li what is the representation of a conformation (e.g number type of coordinates)
 
-   \tparam Kernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library
+   \tparam GeometricKernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library
  }
 */
-template <class Kernel>
+template <class GeometricKernel>
 class T_Conformational_ensemble_comparison_traits
 {
 
 public:
 
-  typedef SBL::Models::T_Sample_as_point_d<typename Kernel::FT>                          Conformation;
+  typedef SBL::Models::T_Sample_as_point_d<typename GeometricKernel::FT>                          Conformation;
 
   typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Conformation>                  Distance;
 
@@ -97,7 +97,7 @@ public:
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, 
 				unsigned,        
 				boost::property<boost::edge_weight_t,
-						typename Kernel::FT> >                   Bipartite_graph;
+						typename GeometricKernel::FT> >                   Bipartite_graph;
 
 };//end class T_Conformational_ensemble_comparison_traits
 

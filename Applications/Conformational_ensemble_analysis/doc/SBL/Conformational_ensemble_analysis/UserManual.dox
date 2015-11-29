@@ -220,24 +220,33 @@ calculation is launched as follows:
 \subsection sec-cea-using-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\fc{below: Global does not mean much: use names of the analysis presented eg sampling diversity etc}
+
+\toblue{It is global\, it is a summary of all analysis}
+
 \anchor table-cea-output-files
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
+<tr><td align="left" colspan="2"><b>General</b></td></tr>
+
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblCEAL} </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__nng.xml"> NNG xml file </a></td> <td> nng serialized using Boost into an XML archive </td></tr>
-
-\fc{below: Global does not mean much: use names of the analysis presented eg sampling diversity etc}
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__cea_statistics.xml"> Analysis xml file </a></td> <td> Global analysis serialized using Boost into an XML archive </td></tr>
+
+<tr><td align="left" colspan="2"><b>NNG Builder</b></td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__nng.xml"> NNG xml file </a></td> <td> NNG serialized using Boost into an XML archive </td></tr>
+
+<tr><td align="left" colspan="2"><b>MTB Analysis</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__stable_manifold_partition.xml"> Stable manifold partition xml file </a></td> <td> XML archive listing the samples repartition by persistent basin </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file formnat </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file format </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__persistence_diagram.txt"> Sorted basins plain text file </a></td> <td> List of all basins sorted by persistence </td></tr>
 
@@ -304,10 +313,6 @@ algorithms implemented in the package
 In order to derive such versions, there are two important ingredients,
 that are the workflow class, and its traits class, as we shall see
 now.
-
-\fc{remark from Augustin, who comes with a non geometric culture: for him, Kernel refers
-to Machine learning  or maths; it is true that GeometricKernel would be a better name. but
-this may impose many changes, right?}
 
 \subsection sec-cea-code-workflow-traits The Traits Class
 

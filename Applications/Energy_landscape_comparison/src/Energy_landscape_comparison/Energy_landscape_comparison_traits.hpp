@@ -58,7 +58,7 @@
 
 
 //List of classes
-template <class Kernel, class ELSample, class DistanceType>
+template <class GeometricKernel, class ELSample, class DistanceType>
 class T_Energy_landscape_comparison_traits;
 
 
@@ -70,14 +70,14 @@ class T_Energy_landscape_comparison_traits;
 
    \li what is the representation of a conformation (e.g number type of coordinates).
 
-   \tparam Kernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library.
+   \tparam GeometricKernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library.
 
    \tparam ELSample Representation of a conformation enriched by a height that is typically its energy.
 
    \tparam Distance Functor returning the distance between two conformations. It has to define the types Point representing the conformation\, and the type FT representing the returned value type.
  }
 */
-template <class Kernel, class ELSample, class DistanceType>
+template <class GeometricKernel, class ELSample, class DistanceType>
 class T_Energy_landscape_comparison_traits
 {
 

@@ -353,12 +353,16 @@ with the option <em> -l </em>.
 <table  border="1" class="image">
 <tr><td>File Name </td> <td> Description </td></tr>
 
+<tr><td align="left" colspan="2"><b>General</b></td></tr>
+
 <tr> <td> <a HREF="../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\compatchE} </td></tr>
+
+<tr><td align="left" colspan="2"><b>Shelling forests comparison</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__forest_edit_script.xml"> Comparison xml file </a></td> <td> XML file describing how to move from the source tree to the target tree </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__forest_edit_matching.dot"> Comparison dot file  </a></td> <td> dot file for visualizing the matching between the two input trees using GraphViz </td></tr>
-
+     
 </table>
 <b> Output files for the run described in section \ref sec-compatch-using-input .</b>
 </center>

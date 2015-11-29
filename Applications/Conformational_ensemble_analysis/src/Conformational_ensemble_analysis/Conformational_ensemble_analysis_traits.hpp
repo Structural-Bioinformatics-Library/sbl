@@ -53,7 +53,7 @@
 #endif
 
 //List of classes
-template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
+template <class GeometricKernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
 class T_Conformational_ensemble_analysis_traits;
 
 
@@ -69,19 +69,19 @@ class T_Conformational_ensemble_analysis_traits;
 
    \li what is the density calculation used for clustering conformations (e.g as a function of the number of neighbors)\,
 
-   \tparam Kernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library
+   \tparam GeometricKernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library
 
    \tparam DistanceFunction Functor taking two conformations as input and returning the distance between the two conformations. It has to define the types Point (alias for the conformation) and FT (alias for the number type). An example instantiation is the class SBL::CSB::T_Least_RMSD_cartesian from the package \sbl_ref_package{Molecular_distances} .
 
    \tparam TDensityFunction Template functor representing a density function over the vertices of a NNG of conformations. The template parameter GraphType is a Boost graph where vertex properties are the conformations. It has to define the types Point (alias for the vertex of the graph) and FT (alias for the returned number type).
  }
 */
-template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
+template <class GeometricKernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
 class T_Conformational_ensemble_analysis_traits
 {
 public:
 
-  typedef SBL::Models::T_Sample_as_point_d<typename Kernel::FT>               Conformation;
+  typedef SBL::Models::T_Sample_as_point_d<typename GeometricKernel::FT>               Conformation;
 
   class Distance : public DistanceFunction
   {
@@ -118,7 +118,7 @@ public:
   class Distance_graph_function
   {
   public:
-    typedef typename Kernel::FT FT;
+    typedef typename GeometricKernel::FT FT;
     typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
   private:
     const Nearest_neighbors_graph* m_graph;
@@ -137,9 +137,9 @@ public:
   typedef TDensityFunction<Nearest_neighbors_graph>                           Morse_function;
 
   //Required by sampling diversity: representation of an atom of the conformation
-  typedef typename CGAL::Cartesian<typename Kernel::FT>::Point_3              Point_3;
+  typedef typename CGAL::Cartesian<typename GeometricKernel::FT>::Point_3              Point_3;
 
-  typedef typename Kernel::FT                                                 FT;
+  typedef typename GeometricKernel::FT                                                 FT;
 
 
 };//end Conformational_ensemble_analysis_traits

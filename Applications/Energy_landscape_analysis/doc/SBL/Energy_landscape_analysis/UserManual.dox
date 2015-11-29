@@ -274,11 +274,19 @@ A calculation is launched as follows:
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
+<tr><td align="left" colspan="2"><b>General</b></td></tr>
+
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-analysis-euclid__f_himmelbleau_noisy_weighted_transition_graph__landmarks_himmelbleau_landmarks__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \eql{\sblELAE} </td></tr>
+
+<tr><td align="left" colspan="2"><b>Topology analysis</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-analysis-euclid__f_himmelbleau_noisy_weighted_transition_graph__landmarks_himmelbleau_landmarks__topology.xml"> Topology analysis xml file </a></td> <td> Topology analysis serialized using Boost into an XML archive </td></tr>
 
+<tr><td align="left" colspan="2"><b>Landmark paths analysis</b></td></tr>
+
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-analysis-euclid__f_himmelbleau_noisy_weighted_transition_graph__landmarks_himmelbleau_landmarks__landmarks_paths.xml"> Landmarks xml file </a></td> <td> List of shortest paths passing through the landmarks </td></tr>
+
+<tr><td align="left" colspan="2"><b>Persistence based topographical analysis</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-analysis-euclid__f_himmelbleau_noisy_weighted_transition_graph__landmarks_himmelbleau_landmarks__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
 
