@@ -59,7 +59,7 @@
 
 
 //List of classes
-template <class Kernel, class ELSample, class DistanceType>
+template <class GeometricKernel, class ELSample, class DistanceType>
 class T_Energy_landscape_analysis_traits;
 
 /**
@@ -70,14 +70,14 @@ class T_Energy_landscape_analysis_traits;
 
    \li what is the representation of a conformation (e.g number type of coordinates)
 
-   \tparam Kernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library
+   \tparam GeometricKernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library
 
    \tparam ELSample Representation of a conformation enriched by a height that is typically its energy.
 
    \tparam Distance Functor returning the distance between two conformations. It has to define the types Point representing the conformation\, and the type FT representing the returned value type.
  }
 */
-template <class Kernel, class ELSample, class DistanceType>
+template <class GeometricKernel, class ELSample, class DistanceType>
 class T_Energy_landscape_analysis_traits
 {
 public:
@@ -101,7 +101,7 @@ public:
   class Distance_graph_function
   {
   public:
-    typedef typename Kernel::FT FT;
+    typedef typename GeometricKernel::FT FT;
     typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Vertex;
     typedef SBL::IO::T_Index_wrapper<Vertex>                                         Point;
   private:
@@ -121,7 +121,7 @@ public:
   class Morse_function
   {
   public:
-    typedef typename Kernel::FT FT;
+    typedef typename GeometricKernel::FT FT;
     typedef typename Transition_graph_traits_standard::Vertex Vertex;
     typedef SBL::IO::T_Index_wrapper<Vertex>                  Point;
   private:

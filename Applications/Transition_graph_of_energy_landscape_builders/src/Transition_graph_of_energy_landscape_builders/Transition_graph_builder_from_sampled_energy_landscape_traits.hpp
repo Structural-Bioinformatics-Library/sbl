@@ -64,7 +64,7 @@
 #endif
 
 //List of classes
-template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
+template <class GeometricKernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
 class T_Transition_graph_builder_from_sampled_energy_landscape_traits;
 
 
@@ -80,14 +80,14 @@ class T_Transition_graph_builder_from_sampled_energy_landscape_traits;
 
    \li what is the density of a conformation in the sample in a given nearest neighbor graph
 
-   \tparam Kernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library
+   \tparam GeometricKernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library
 
    \tparam DistanceFunction Functor returning the distance between two conformations. It has to define the  types Point (alias for a Conformation) and FT (alias for the returned number type)
 
    \tparam TDensityFunction Functor returning the density of a conformation represented by a vertex in a nearest neighbor graph. The template parameter isthe type of the nearest neighbor graph.
  }
 */
-template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
+template <class GeometricKernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
 class T_Transition_graph_builder_from_sampled_energy_landscape_traits
 { 
 public:
@@ -98,7 +98,7 @@ public:
 
   typedef typename Distance::Point                                            EL_sample_rep;
   
-  typedef boost::property<boost::edge_weight_t, typename Kernel::FT>          Edge_property;
+  typedef boost::property<boost::edge_weight_t, typename GeometricKernel::FT>          Edge_property;
   
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
 				EL_sample_rep, Edge_property>                 Nearest_neighbors_graph;
@@ -113,7 +113,7 @@ public:
   class Distance_graph_function
   {
   public:
-    typedef typename Kernel::FT FT;
+    typedef typename GeometricKernel::FT FT;
     typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Vertex;
     typedef SBL::IO::T_Index_wrapper<Vertex>                                         Point;
   private:
@@ -133,12 +133,12 @@ public:
   typedef TDensityFunction<Nearest_neighbors_graph>                           Morse_function;
 
   //Required by sampling diversity: representation of an atom of the conformation
-  typedef typename CGAL::Cartesian<typename Kernel::FT>::Point_3              Point_3;
+  typedef typename CGAL::Cartesian<typename GeometricKernel::FT>::Point_3              Point_3;
 
-  typedef typename Kernel::FT                                                 FT;
+  typedef typename GeometricKernel::FT                                                 FT;
 
   typedef SBL::CSB::T_Transition_graph_traits_compressed
-  <EL_sample_rep, typename Kernel::FT, boost::vecS>                           Transition_graph_traits;
+  <EL_sample_rep, typename GeometricKernel::FT, boost::vecS>                           Transition_graph_traits;
   typedef typename Transition_graph_traits::Graph                             Transition_graph;
 
 };//end class T_Transition_graph_builder_from_sampled_energy_landscape_traits
