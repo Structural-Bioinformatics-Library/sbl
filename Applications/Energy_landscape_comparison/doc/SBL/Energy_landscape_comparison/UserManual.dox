@@ -268,10 +268,6 @@ then \latex{\algoemdcccgi} is called with the interval \eql{[C,C_{sup}]}.</li>
 <p> <em>Recursion mode: coarse.</em> Similar to refined mode, 
 except that  only option b) is considered.
 
-\fc{Tom: is it clear from the command line options which algorithm is called, and
-with which recursive option for the second one?}
-
-
 \sbl_begin_fig{emd-LP-not-edge-connectivity-violated.png, The solution of the linear program may not satisfy
     connectivity constraints, fig-emd-LP-not-edge-connectivity-violated, 300}
 A transport plan between a source and a
@@ -324,11 +320,11 @@ stored in XML archives. A calculation is launched as follows:
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr><td align="left" colspan="2"><b>General</b></td></tr>
+<tr><td align="left" colspan="2"><b>General: log file</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-comparison-euclid__f_himmelbleau_transition_graph_noisy__f_himmelbleau_transition_graph_simplified__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__symmetric_mode__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b sbl-energy-landscape-comparison-euclid.exe </td></tr>
 
-<tr><td align="left" colspan="2"><b>EMD comparison</b></td></tr>
+<tr><td align="left" colspan="2"><b>Module EMD comparison</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-comparison-euclid__f_himmelbleau_transition_graph_noisy__f_himmelbleau_transition_graph_simplified__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__symmetric_mode__emd_engine.xml"> EMD XML archive </a></td> <td> Low level information on the run of EMD from source to target</td></tr>
 
@@ -339,7 +335,7 @@ stored in XML archives. A calculation is launched as follows:
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-comparison-euclid__f_himmelbleau_transition_graph_noisy__f_himmelbleau_transition_graph_simplified__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__symmetric_mode__transportation_plan_symmetric.dot"> EMD graph graphviz file </a></td> <td> Graph representation of EMD from target to source (see \Graphviz) </td></tr>
 
 </table>
-<b> Output files for the runs described in section \ref  sec-elc-using-input .</b>
+<b> Output files for the runs described in section \ref  sec-elc-using-input, classified by modules -- see Fig. fig-elc-workflow  .</b>
 </center>
 
 \section sec-elc-algos Algorithms and Methods
@@ -437,12 +433,6 @@ respectively geared towards the flow and the cost:
 
 \section sec-elc-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-\fc{remarks about the workflow: (i)edge selection: keep it in the code, but hide
-it in this manual (only of interest for comparison purposes) (ii)recursion-mode: make
-sure it is compatible with the description above}
-
 
 The programs of \sbl_ref_package{Energy_landscape_comparison}
 described above are based upon generic C++ classes, so that additional

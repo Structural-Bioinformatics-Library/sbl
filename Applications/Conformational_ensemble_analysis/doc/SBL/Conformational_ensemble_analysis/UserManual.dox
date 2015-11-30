@@ -220,27 +220,23 @@ calculation is launched as follows:
 \subsection sec-cea-using-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{below: Global does not mean much: use names of the analysis presented eg sampling diversity etc}
-
-\toblue{It is global\, it is a summary of all analysis}
-
 \anchor table-cea-output-files
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr><td align="left" colspan="2"><b>General</b></td></tr>
+<tr><td align="left" colspan="2"><b>General: log file, sampling diversity and sampling sparsity</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblCEAL} </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__cea_statistics.xml"> Analysis xml file </a></td> <td> Global analysis serialized using Boost into an XML archive </td></tr>
 
-<tr><td align="left" colspan="2"><b>NNG Builder</b></td></tr>
+<tr><td align="left" colspan="2"><b>Module NNG builder</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__nng.xml"> NNG xml file </a></td> <td> NNG serialized using Boost into an XML archive </td></tr>
 
-<tr><td align="left" colspan="2"><b>MTB Analysis</b></td></tr>
+<tr><td align="left" colspan="2"><b>Module MTB analysis: persistence based clustering</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
 
@@ -261,7 +257,7 @@ calculation is launched as follows:
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis__points_file_bln69_sampling__number_neighbors_10__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
 
 </table>
-<b> Output files for the runs described in section \ref  sec-cea-using-input .</b>
+<b> Output files for the runs described in section \ref  sec-cea-using-input, classified by modules -- see Fig. fig-cea-workflow .</b>
 </center>
 
 \section sec-cea-algos Algorithms and Methods
