@@ -10,7 +10,7 @@ LOGOS
 
 Others:
 
--- Terminology: added a def for the MSW complex, whish appears in EL Analysis
+-- Terminology: added a def for the MSW complex, which appears in EL Analysis
 
 -- Conformational_ensemble_analysis, output files: pairwise distances not mentioned
 
