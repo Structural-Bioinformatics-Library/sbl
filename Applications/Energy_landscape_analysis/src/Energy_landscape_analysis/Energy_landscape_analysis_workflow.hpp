@@ -188,7 +188,7 @@ T_Energy_landscape_analysis_workflow<Traits>::
 build(void)
 {
   this->m_workflow.template register_loader(this->m_graph_loader, "Transition Graph Loader");
-  this->m_topology = this->m_workflow.template register_module<Transition_graph_topology_module>("Topology Analysis");
+  this->m_topology = this->m_workflow.template register_module<Transition_graph_topology_module>("Topological Analysis");
   this->m_landmarks = this->m_workflow.template register_module<Landmark_paths_module>("Landmark Paths Analysis");
   this->m_mtb = this->m_workflow.template register_module<MTB_analyzer_module>("Persistence Based Topographical Analysis");
 
