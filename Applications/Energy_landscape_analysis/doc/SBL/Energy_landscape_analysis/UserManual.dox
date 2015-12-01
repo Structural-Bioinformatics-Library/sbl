@@ -285,7 +285,7 @@ A calculation is launched as follows:
 
 <tr><td align="left" colspan="2"><b>Module topological analysis: topology and Betti numbers</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-energy-landscape-analysis-euclid__f_himmelbleau_noisy_weighted_transition_graph__landmarks_himmelbleau_landmarks__topology.xml"> Topology analysis xml file </a></td> <td> Topology analysis serialized using Boost into an XML archive </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-energy-landscape-analysis-euclid__f_himmelbleau_noisy_weighted_transition_graph__landmarks_himmelbleau_landmarks__topology.xml"> Topological analysis xml file </a></td> <td> Topological analysis serialized using Boost into an XML archive </td></tr>
 
 <tr><td align="left" colspan="2"><b>Module landmark paths analysis: paths through landmarks on transition graphs</b></td></tr>
 

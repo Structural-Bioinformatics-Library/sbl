@@ -295,8 +295,8 @@
 <nb_samples>10000</nb_samples>
 <mst_of_nng class_id="2" tracking_level="0" version="0">
 	<min>0.00017142194785696333</min>
-	<max>0.60407010935670968</max>
-	<median>0.010517613944755507</median>
+	<max>0.56375336203510984</max>
+	<median>0.010535296181553874</median>
 </mst_of_nng>
 </boost_serialization>
 

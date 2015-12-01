@@ -1,0 +1,153 @@
+Running:  ../src/Conformational_ensemble_analysis/build/sbl-conf-ensemble-analysis-lrmsd.exe --config-file config_sbl-conf-ensemble-analysis-lrmsd_bln69.txt
+
+Conformations Loader
+Statistics:
+Conformations File Loader statistics: 
+Number of loaded conformations ensembles: 1
+Details for each ensemble:
+-- ensemble 1:
+-- -- Dimension: 207
+-- -- Number of conformations: 10000
+
+NNG Builder
+Constructing the vertices...
+Constructing the NN Query engine...
+
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+***************************************************
+Constructing the edges...
+
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+***************************************************
+Statistics:
+Nearest Neighbors Graph statistics...
+#vertices, #edges: 10000 66979
+distances (min / median / max): 0.000171 0.016022 0.616874
+vertices degree (min / median / max): 9 13 29
+
+Report...
+
+MTB Analysis
+Statistics:
+Number of critical vertices of index 0: 335
+Number of regular critical vertices of index 1: 199
+Number of degenerated critical vertices (num, #faces):  (115, 3) (61, 4) (25, 5) (12, 6) (2, 7) (1, 8) (1, 9)
+Number of connected components, i.e Betti_0: 47
+Size of connected components (num, size): (4, 10) (4, 11) (2, 12) (4, 13) (1, 15) (3, 16) (1, 17) (2, 18) (2, 19) (3, 20) (2, 23) (1, 30) (1, 31) (3, 32) (1, 33) (1, 37) (1, 38) (1, 41) (1, 42) (1, 43) (1, 61) (1, 71) (1, 87) (1, 117) (1, 146) (1, 201) (1, 589) (1, 7917)
+Number of cycles (after simplification), i.e Betti_1: 511
+Number of clusters for stable manifold partition: 335
+Size of stable manifolds, i.e Watershed (num, size): (10, 2) (5, 3) (6, 4) (11, 5) (6, 6) (7, 7) (7, 8) (8, 9) (12, 10) (10, 11) (10, 12) (14, 13) (11, 14) (12, 15) (11, 16) (13, 17) (17, 18) (6, 19) (10, 20) (9, 21) (7, 22) (3, 23) (3, 24) (6, 25) (4, 26) (3, 27) (5, 28) (4, 29) (9, 30) (7, 31) (3, 32) (5, 33) (2, 34) (2, 35) (2, 36) (2, 37) (1, 38) (5, 40) (4, 41) (1, 42) (3, 43) (3, 44) (3, 45) (3, 46) (4, 47) (2, 50) (4, 52) (1, 53) (1, 54) (1, 55) (3, 57) (1, 60) (1, 62) (1, 63) (1, 64) (1, 67) (1, 68) (1, 71) (1, 72) (1, 76) (1, 77) (1, 78) (1, 81) (2, 82) (1, 87) (2, 88) (1, 89) (1, 95) (1, 97) (1, 100) (1, 109) (1, 130) (1, 135) (1, 141) (1, 143) (1, 154) (1, 156) (1, 159) (1, 160) (1, 167) (1, 179) (1, 209) (1, 387)
+
+Report...
+
+MST Analysis
+Statistics:
+Statistics over the MST of NNG
+Min LRMSD over edges of the MST is: 0.000171
+Median LRMSD over edges of the MST is: 0.010535
+Max LRMSD over edges of the MST is: 0.563753
+
+Report...
+
+Pairwise Distances
+
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+**************************************************Statistics:
+
+Report...
+
+Sampling Diversity
+Statistics:
+Sampling diversity with cartesian coordinates statistics...
+min length in bounding box: 3.140076
+max length in bounding box: 8.170506
+median length in bounding box: 4.380018
+mean length in bounding box: 4.490008
+RMS fluctuations
+1 1.504307
+2 1.585845
+3 1.469515
+4 1.577500
+5 1.466010
+6 1.569276
+7 1.463562
+8 1.570309
+9 1.472755
+10 1.614579
+11 1.611321
+12 1.452020
+13 1.363573
+14 1.348322
+15 1.316547
+16 1.325095
+17 1.317806
+18 1.328084
+19 1.319862
+20 1.326090
+21 1.316585
+22 1.425154
+23 1.572702
+24 1.412929
+25 1.410351
+26 1.368132
+27 1.388172
+28 1.351570
+29 1.376996
+30 1.358978
+31 1.388838
+32 1.390577
+33 1.434060
+34 1.517179
+35 1.512831
+36 1.530523
+37 1.476858
+38 1.522058
+39 1.494331
+40 1.533207
+41 1.507876
+42 1.541891
+43 1.528037
+44 1.549280
+45 1.625671
+46 1.569678
+47 1.489640
+48 1.569861
+49 1.465590
+50 1.560358
+51 1.454608
+52 1.547277
+53 1.444751
+54 1.531547
+55 1.429536
+56 1.549768
+57 1.508273
+58 1.552252
+59 1.557124
+60 1.532386
+61 1.578174
+62 1.562210
+63 1.601404
+64 1.579687
+65 1.612346
+66 1.588362
+67 1.614111
+68 1.584293
+69 1.614673
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- Sampling Diversity: 0.668576
+-- Pairwise Distances: 5512.274778
+-- NNG Builder: 594.763124
+-- MST Analysis: 0.040282
+-- MTB Analysis: 1.431547
+Total: 6109.178307
+
