@@ -291,7 +291,7 @@ A calculation is launched as follows:
 
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-analysis-euclid__f_himmelbleau_noisy_weighted_transition_graph__landmarks_himmelbleau_landmarks__landmarks_paths.xml"> Landmarks xml file </a></td> <td> List of shortest paths passing through the landmarks </td></tr>
 
-<tr><td align="left" colspan="2"><b>Module persistence based topographical analysis: Morse based analysis and DG morphology</b></td></tr>
+<tr><td align="left" colspan="2"><b>Module persistence based topographical analysis: Morse based theory analysis, disconnectivy graph morphology</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-analysis-euclid__f_himmelbleau_noisy_weighted_transition_graph__landmarks_himmelbleau_landmarks__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
 
