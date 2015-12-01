@@ -10,7 +10,14 @@ LOGOS
 
 Others:
 
--- Energy_landscape_comparison: there are a couple of \fc{}
+-- Terminology: added a def for the MSW complex, whish appears in EL Analysis
+
+-- Conformational_ensemble_analysis, output files: pairwise distances not mentioned
+
+-- EL analysis:
+"module topology analysis" -> "module topological analysis"
+
+
 
 -- Find a way to automatically check broken links in:
 * files listed in the Output sections
