@@ -7,7 +7,7 @@ Number of loaded conformations ensembles: 1
 Details for each ensemble:
 -- ensemble 1:
 -- -- Dimension: 207
--- -- Number of conformations: 10000
+-- -- Number of conformations: 100
 
 NNG Builder
 Constructing the vertices...
@@ -23,31 +23,31 @@ Constructing the edges...
 ***************************************************
 Statistics:
 Nearest Neighbors Graph statistics...
-#vertices, #edges: 10000 66979
-distances (min / median / max): 0.000171 0.016022 0.616874
-vertices degree (min / median / max): 9 13 29
+#vertices, #edges: 100 617
+distances (min / median / max): 0.001285 0.026507 0.300237
+vertices degree (min / median / max): 9 12 20
 
 Report...
 
 MTB Analysis
 Statistics:
-Number of critical vertices of index 0: 335
-Number of regular critical vertices of index 1: 199
-Number of degenerated critical vertices (num, #faces):  (115, 3) (61, 4) (25, 5) (12, 6) (2, 7) (1, 8) (1, 9)
-Number of connected components, i.e Betti_0: 47
-Size of connected components (num, size): (4, 10) (4, 11) (2, 12) (4, 13) (1, 15) (3, 16) (1, 17) (2, 18) (2, 19) (3, 20) (2, 23) (1, 30) (1, 31) (3, 32) (1, 33) (1, 37) (1, 38) (1, 41) (1, 42) (1, 43) (1, 61) (1, 71) (1, 87) (1, 117) (1, 146) (1, 201) (1, 589) (1, 7917)
-Number of cycles (after simplification), i.e Betti_1: 511
-Number of clusters for stable manifold partition: 335
-Size of stable manifolds, i.e Watershed (num, size): (10, 2) (5, 3) (6, 4) (11, 5) (6, 6) (7, 7) (7, 8) (8, 9) (12, 10) (10, 11) (10, 12) (14, 13) (11, 14) (12, 15) (11, 16) (13, 17) (17, 18) (6, 19) (10, 20) (9, 21) (7, 22) (3, 23) (3, 24) (6, 25) (4, 26) (3, 27) (5, 28) (4, 29) (9, 30) (7, 31) (3, 32) (5, 33) (2, 34) (2, 35) (2, 36) (2, 37) (1, 38) (5, 40) (4, 41) (1, 42) (3, 43) (3, 44) (3, 45) (3, 46) (4, 47) (2, 50) (4, 52) (1, 53) (1, 54) (1, 55) (3, 57) (1, 60) (1, 62) (1, 63) (1, 64) (1, 67) (1, 68) (1, 71) (1, 72) (1, 76) (1, 77) (1, 78) (1, 81) (2, 82) (1, 87) (2, 88) (1, 89) (1, 95) (1, 97) (1, 100) (1, 109) (1, 130) (1, 135) (1, 141) (1, 143) (1, 154) (1, 156) (1, 159) (1, 160) (1, 167) (1, 179) (1, 209) (1, 387)
+Number of critical vertices of index 0: 5
+Number of regular critical vertices of index 1: 2
+Number of degenerated critical vertices (num, #faces): 
+Number of connected components, i.e Betti_0: 3
+Size of connected components (num, size): (1, 27) (1, 30) (1, 43)
+Number of cycles (after simplification), i.e Betti_1: 0
+Number of clusters for stable manifold partition: 5
+Size of stable manifolds, i.e Watershed (num, size): (1, 8) (1, 21) (2, 22) (1, 27)
 
 Report...
 
 MST Analysis
 Statistics:
 Statistics over the MST of NNG
-Min LRMSD over edges of the MST is: 0.000171
-Median LRMSD over edges of the MST is: 0.010535
-Max LRMSD over edges of the MST is: 0.563753
+Min LRMSD over edges of the MST is: 0.001285
+Median LRMSD over edges of the MST is: 0.013946
+Max LRMSD over edges of the MST is: 0.276652
 
 Report...
 
@@ -62,80 +62,80 @@ Report...
 Sampling Diversity
 Statistics:
 Sampling diversity with cartesian coordinates statistics...
-min length in bounding box: 3.140076
-max length in bounding box: 8.170506
-median length in bounding box: 4.380018
-mean length in bounding box: 4.490008
+min length in bounding box: 0.078819
+max length in bounding box: 1.709379
+median length in bounding box: 0.505481
+mean length in bounding box: 0.516392
 RMS fluctuations
-1 1.504307
-2 1.585845
-3 1.469515
-4 1.577500
-5 1.466010
-6 1.569276
-7 1.463562
-8 1.570309
-9 1.472755
-10 1.614579
-11 1.611321
-12 1.452020
-13 1.363573
-14 1.348322
-15 1.316547
-16 1.325095
-17 1.317806
-18 1.328084
-19 1.319862
-20 1.326090
-21 1.316585
-22 1.425154
-23 1.572702
-24 1.412929
-25 1.410351
-26 1.368132
-27 1.388172
-28 1.351570
-29 1.376996
-30 1.358978
-31 1.388838
-32 1.390577
-33 1.434060
-34 1.517179
-35 1.512831
-36 1.530523
-37 1.476858
-38 1.522058
-39 1.494331
-40 1.533207
-41 1.507876
-42 1.541891
-43 1.528037
-44 1.549280
-45 1.625671
-46 1.569678
-47 1.489640
-48 1.569861
-49 1.465590
-50 1.560358
-51 1.454608
-52 1.547277
-53 1.444751
-54 1.531547
-55 1.429536
-56 1.549768
-57 1.508273
-58 1.552252
-59 1.557124
-60 1.532386
-61 1.578174
-62 1.562210
-63 1.601404
-64 1.579687
-65 1.612346
-66 1.588362
-67 1.614111
-68 1.584293
-69 1.614673
+1 0.255418
+2 0.224869
+3 0.245250
+4 0.215988
+5 0.242513
+6 0.219530
+7 0.256108
+8 0.235796
+9 0.297499
+10 0.361881
+11 0.272465
+12 0.481610
+13 0.713851
+14 0.511038
+15 0.428463
+16 0.349714
+17 0.326414
+18 0.284815
+19 0.285813
+20 0.288577
+21 0.312672
+22 0.343648
+23 0.236593
+24 0.227771
+25 0.241951
+26 0.233132
+27 0.249709
+28 0.247438
+29 0.256045
+30 0.273228
+31 0.279136
+32 0.306278
+33 0.299380
+34 0.293267
+35 0.246349
+36 0.243931
+37 0.243547
+38 0.221566
+39 0.226460
+40 0.202154
+41 0.208279
+42 0.194251
+43 0.201513
+44 0.201349
+45 0.427195
+46 0.195749
+47 0.200123
+48 0.184128
+49 0.200338
+50 0.182738
+51 0.207296
+52 0.190414
+53 0.221349
+54 0.211156
+55 0.250378
+56 0.237793
+57 0.257094
+58 0.227844
+59 0.215066
+60 0.211446
+61 0.201509
+62 0.205361
+63 0.196930
+64 0.197334
+65 0.199637
+66 0.199861
+67 0.214814
+68 0.214300
+69 0.236754
 
 Report...
 
@@ -144,10 +144,10 @@ End Run
 General Statistics:
 
 Times elapsed for computations (in seconds):
--- Sampling Diversity: 0.668576
--- Pairwise Distances: 5512.274778
--- NNG Builder: 594.763124
--- MST Analysis: 0.040282
--- MTB Analysis: 1.431547
-Total: 6109.178307
+-- Sampling Diversity: 0.004708
+-- Pairwise Distances: 0.346390
+-- NNG Builder: 1.692545
+-- MST Analysis: 0.000191
+-- MTB Analysis: 0.011988
+Total: 2.055822
 
