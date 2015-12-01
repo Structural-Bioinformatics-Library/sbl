@@ -268,7 +268,7 @@ build(void)
   this->m_conformations_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
 
   this->m_sampling_diversity = this->m_workflow.template register_module<Sampling_diversity_module>("Sampling Diversity");
-  this->m_pairwise_distances = this->m_workflow.template register_module<Pairwise_distances_module>("Pairwise_distances");
+  this->m_pairwise_distances = this->m_workflow.template register_module<Pairwise_distances_module>("Pairwise Distances");
     
   this->m_nng = this->m_workflow.template register_module<NNG_module>("NNG Builder");
 
