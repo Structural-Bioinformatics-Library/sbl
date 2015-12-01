@@ -103,7 +103,7 @@ fictitious 2D landscape.
 \sbl_end_fig
 
 
-\subsubsection sec-ela-using-prereqs-paths Transition graphs: paths
+\subsubsection sec-ela-using-prereqs-paths Transition graphs: paths from minima to saddles
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
 Consider a transition graph, and assume that selected minima called
@@ -134,11 +134,15 @@ before computing the statistics just defined
 \subsubsection sec-ela-using-prereqs-Morse Morse based analysis
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
+Morse theory and topological persistence provide a number of concepts
+and tools which are highly relevant to study energy landscapes.
+We describe a few of them in the sequel, and refer the reader to the
+terminology section \sbl_ref{sbl-terminology} 
+for a quick recap on central notions such as 
+sublevel set, key saddle, Morse-Smale-Witten complex.
 
-Topological persistence provides a number of concepts and tools which are highly 
-relevant to study energy landscapes.
 
-Of particular interest is the pairing between local minima and their
+<p> Of particular interest is the pairing between local minima and their
 key saddles (see def.  \ref def-key-saddle). This pairing, and more
 specifically the elevation drop between the key saddle and its minimum
 indeed defines the barrier height.  The elevation of the
@@ -278,11 +282,12 @@ A calculation is launched as follows:
 
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-analysis-euclid__f_himmelbleau_noisy_weighted_transition_graph__landmarks_himmelbleau_landmarks__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \eql{\sblELAE} </td></tr>
 
-<tr><td align="left" colspan="2"><b>Module topology analysis: topology and Betti numbers</b></td></tr>
+
+<tr><td align="left" colspan="2"><b>Module topological analysis: topology and Betti numbers</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-analysis-euclid__f_himmelbleau_noisy_weighted_transition_graph__landmarks_himmelbleau_landmarks__topology.xml"> Topology analysis xml file </a></td> <td> Topology analysis serialized using Boost into an XML archive </td></tr>
 
-<tr><td align="left" colspan="2"><b>Module landmark paths analysis: TG paths</b></td></tr>
+<tr><td align="left" colspan="2"><b>Module landmark paths analysis: paths through landmarks on transition graphs</b></td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-analysis-euclid__f_himmelbleau_noisy_weighted_transition_graph__landmarks_himmelbleau_landmarks__landmarks_paths.xml"> Landmarks xml file </a></td> <td> List of shortest paths passing through the landmarks </td></tr>
 
