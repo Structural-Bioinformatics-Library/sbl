@@ -264,7 +264,7 @@ namespace SBL
     T_Conformational_ensemble_pairwise_distances_module<ModuleTraits>::
     report(const  std::string& prefix)
     {
-      std::ofstream out((prefix + "._pairwise_distances.txt").c_str());
+      std::ofstream out((prefix + "_pairwise_distances.txt").c_str());
 
       for(unsigned i = 0; i < this->m_distances.size(); i++)
 	{
