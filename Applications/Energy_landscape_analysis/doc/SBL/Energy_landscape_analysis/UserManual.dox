@@ -312,7 +312,7 @@ A calculation is launched as follows:
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-analysis-euclid__f_himmelbleau_noisy_weighted_transition_graph__landmarks_himmelbleau_landmarks__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
 
 </table>
-<b> Output files for the runs described in section \ref  sec-ela-using-input, classified by modules -- see Fig. fig-ela-workflow .</b>
+<b> Output files for the runs described in section \ref  sec-ela-using-input, classified by modules -- see Fig. \ref fig-ela-workflow .</b>
 </center>
 
 \section sec-ela-algos Algorithms and Methods

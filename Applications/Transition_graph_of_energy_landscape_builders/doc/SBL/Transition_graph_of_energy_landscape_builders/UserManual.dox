@@ -137,7 +137,7 @@ always to the first specified file.
 <tr><td><a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_database__tg.xml"> Transition graph XML archive </a></td> <td> Output transition graph serializedinto an XML archive </td></tr>
 
 </table>
-<b> Output files for the runs described in section \ref  sec-Transition_graph_of_energy_landscape_builders-using-database-input, classified by modules -- see Fig. fig-tgb-workflow .</b>
+<b> Output files for the runs described in section \ref  sec-Transition_graph_of_energy_landscape_builders-using-database-input, classified by modules -- see Fig. \ref fig-tgb-workflow .</b>
 </center>
 
 

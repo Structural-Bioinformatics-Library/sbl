@@ -193,7 +193,7 @@ as follows:
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__common_conformations.txt"> Conformation matches text file </a></td> <td> List the pair of indices of conformations that match </td></tr>
 
 </table>
-<b> Output files for the runs described in section \ref  sec-cec-using-input, classified by modules -- see Fig. fig-cec-workflow .</b>
+<b> Output files for the runs described in section \ref  sec-cec-using-input, classified by modules -- see Fig. \ref fig-cec-workflow .</b>
 </center>
 
 \section sec-cec-algos Algorithms and Methods
