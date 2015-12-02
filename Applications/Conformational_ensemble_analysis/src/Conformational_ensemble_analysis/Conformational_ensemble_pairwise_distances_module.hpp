@@ -205,19 +205,22 @@ namespace SBL
       assert(this->m_ensemble != NULL);
       boost::progress_display* show_progress = NULL;
       if(verbose)
-	show_progress = new boost::progress_display(this->m_ensemble->size()*(this->m_ensemble->size()-1)/2, out);
+	show_progress = new boost::progress_display(this->m_ensemble->size()*(this->m_ensemble->size()+1)/2, out);
 
       this->m_distances.clear();
-      this->m_distances.resize(this->m_ensemble->size(), std::vector<FT>(this->m_ensemble->size(), 0));
+      this->m_distances.resize(this->m_ensemble->size(), std::vector<FT>());
+      for(unsigned i = 0; i < this->m_distances.size(); i++)
+	this->m_distances[i].resize(this->m_ensemble->size(), 0);
+		
       Distance distance;
-      
+
       for(unsigned i = 0; i < this->m_ensemble->size(); i++)
 	for(unsigned j = i+1; j < this->m_ensemble->size(); j++)
 	  {
 	    this->m_distances[i][j] = distance((*this->m_ensemble)[i], (*this->m_ensemble)[j]);
 	    this->m_distances[j][i] = this->m_distances[i][j];
 	    if(verbose)
-	      ++show_progress;
+	      ++(*show_progress);
 	  }
       
       if(verbose)
@@ -261,7 +264,7 @@ namespace SBL
     T_Conformational_ensemble_pairwise_distances_module<ModuleTraits>::
     report(const  std::string& prefix)
     {
-      std::ofstream out((prefix + "._pairwise_distances.txt").c_str());
+      std::ofstream out((prefix + "_pairwise_distances.txt").c_str());
 
       for(unsigned i = 0; i < this->m_distances.size(); i++)
 	{

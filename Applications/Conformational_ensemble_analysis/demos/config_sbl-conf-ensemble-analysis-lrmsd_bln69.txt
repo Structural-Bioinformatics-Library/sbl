@@ -1,5 +1,6 @@
 points-file        = data/bln69_sampling.txt
 sampling-diversity = true
+pairwise-distances = true
 nng-builder        = true
 num-neighbors      = 10
 mst                = true
