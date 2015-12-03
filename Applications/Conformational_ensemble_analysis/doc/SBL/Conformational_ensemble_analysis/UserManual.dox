@@ -261,7 +261,7 @@ calculation is launched as follows:
 <tr> <td> <a HREF="../demos/results/sbl-conf-ensemble-analysis-lrmsd__points_file_bln69_sampling__number_neighbors_10__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
 
 </table>
-<b> Output files for the runs described in section \ref  sec-cea-using-input, classified by modules -- see Fig. fig-cea-workflow .</b>
+<b> Output files for the runs described in section \ref  sec-cea-using-input, classified by modules -- see Fig. \ref fig-cea-workflow .</b>
 </center>
 
 \section sec-cea-algos Algorithms and Methods

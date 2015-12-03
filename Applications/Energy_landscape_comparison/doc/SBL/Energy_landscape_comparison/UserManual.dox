@@ -335,7 +335,7 @@ stored in XML archives. A calculation is launched as follows:
 <tr> <td> <a HREF="../demos/results/sbl-energy-landscape-comparison-euclid__f_himmelbleau_transition_graph_noisy__f_himmelbleau_transition_graph_simplified__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__symmetric_mode__transportation_plan_symmetric.dot"> EMD graph graphviz file </a></td> <td> Graph representation of EMD from target to source (see \Graphviz) </td></tr>
 
 </table>
-<b> Output files for the runs described in section \ref  sec-elc-using-input, classified by modules -- see Fig. fig-elc-workflow  .</b>
+<b> Output files for the runs described in section \ref  sec-elc-using-input, classified by modules -- see Fig. \ref fig-elc-workflow  .</b>
 </center>
 
 \section sec-elc-algos Algorithms and Methods
