@@ -773,7 +773,7 @@ namespace SBL
 
 	  if(boost::get<0>(c)->get_particle().is_partner() && boost::get<1>(c)->get_particle().is_partner())
 	    bicolor_cc.push_back(*(*it)->data());
-	  else if(boost::get<0>(c)->get_particle().is_mediator() xor boost::get<1>(c)->get_particle().is_mediator())
+	  else if(boost::get<0>(c)->get_particle().is_mediator() != boost::get<1>(c)->get_particle().is_mediator())
 	    mediated_cc.push_back(*(*it)->data());
 	  else
 	    assert(false);
