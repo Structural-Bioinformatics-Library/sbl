@@ -74,6 +74,20 @@
 #include <boost/archive/binary_iarchive.hpp>
 #endif
 
+namespace SBL
+{
+  namespace IO
+  {
+    //! \brief Check that the input archive is a main archive.
+    //! \details By default, any archive is not a main
+    //! archive. Use partial template specialization for overriding
+    //! this method for a particular archive type that you want to be a main one.
+    template <class Archive>
+    inline static bool is_main_archive(Archive& ar)
+    {
+      return false;
+    }
+
 #else
 
 #define BOOST_ARCHIVE_SOURCE 
