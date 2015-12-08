@@ -23,13 +23,6 @@ http://stackoverflow.com/questions/291813/recommended-way-to-embed-pdf-in-html
 
 -- (FYI) Terminology: added a def for the MSW complex, which appears in EL Analysis
 
--- (todo td) Conformational_ensemble_analysis, output files: pairwise distances not mentioned
-
--- (todo td) EL analysis:
-"module topology analysis" -> "module topological analysis"
-
--- (todo td) push onto web site
-
 -- send vorlume.exe (Windows) to S Redon: he will test within Samson
 
 Mics:
