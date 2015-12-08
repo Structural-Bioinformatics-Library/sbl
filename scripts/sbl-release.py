@@ -222,6 +222,7 @@ class New_release_maker:
         self.make_documentation()
 
         #7 return to develop branch
+        os.chdir(self.get_sbl_dir())
         self.execute("git checkout develop")  
         
     def run_major_release(self, filename):
