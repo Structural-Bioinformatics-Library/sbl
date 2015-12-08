@@ -87,6 +87,8 @@ namespace SBL
     {
       return false;
     }
+  }//end namespace IO
+}//end namespace SBL
 
 #else
 
