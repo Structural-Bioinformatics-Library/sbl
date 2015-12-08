@@ -85,25 +85,29 @@ namespace SBL
       //! \brief IG is the only root of the hierarchy, and H1, L1, H2, L2 are the leaves of the hierarchy.  
       inline static Label get_parent_of(Label label)
       {
+	Label l = label;
 	switch(label)
 	  {
-	  case L_LABEL  : return IG_LABEL;
-	  case H_LABEL  : return IG_LABEL;
-	  case IG_LABEL : return IG_LABEL;
+	  case L_LABEL  : l = IG_LABEL;
+	  case H_LABEL  : l = IG_LABEL;
+	  case IG_LABEL : l = IG_LABEL;
 	  default     :assert(false);
 	  }
+	return l;
       }
 
       //! \brief Return a string representing the label.
       static std::string to_string(Label label)
       {
+	std::string s;
 	switch(label)
 	  {
-	  case L_LABEL  : return "L";
-	  case H_LABEL  : return "H";
-	  case IG_LABEL : return "IG";
+	  case L_LABEL  : s = "L";
+	  case H_LABEL  : s = "H";
+	  case IG_LABEL : s = "IG";
 	  default     :assert(false);
 	  }
+	return s;
       }
 
       //! \brief Functor returning a pair classifying a particle.

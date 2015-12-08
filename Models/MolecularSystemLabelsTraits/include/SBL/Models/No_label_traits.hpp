@@ -92,6 +92,7 @@ namespace SBL
 	  {
 	  default     :assert(false);
 	  }
+	return label;
       }
 
       //! \brief Return a string representing the label.
@@ -101,6 +102,7 @@ namespace SBL
 	  {
 	  default     :assert(false);
 	  }
+	return "";
       }
 
       //! \brief Functor returning a pair classifying a particle.
