@@ -102,6 +102,8 @@ class New_release_maker:
                 relative_packages.append("Core/%s" % package)
             if os.path.isdir("%s/Models/%s" % (self.get_sbl_dir(), package)):
                 relative_packages.append("Models/%s" % package)
+            if os.path.isdir("%s/Third_party_libraries/%s" % (self.get_sbl_dir(), package)):
+                relative_packages.append("Third_party_libraries/%s" % package)
 
         return sorted(set(relative_packages))
 
