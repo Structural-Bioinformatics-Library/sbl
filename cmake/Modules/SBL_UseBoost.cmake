@@ -1,6 +1,6 @@
 message(STATUS "Looking for Boost library...")
 
-if(BUILD_STATIC_SBL)
+if(BUILD_STATIC_SBL AND NOT (WIN32 OR WIN64))
   set(Boost_USE_STATIC_LIBS ON)
 else()
   add_definitions(-DBOOST_ALL_DYN_LINK)
