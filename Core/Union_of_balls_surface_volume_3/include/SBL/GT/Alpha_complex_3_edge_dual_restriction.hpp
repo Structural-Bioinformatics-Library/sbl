@@ -825,8 +825,8 @@ namespace SBL
     is_degenerated(const Facet& start, const Facet& end)const
     {
       if( 
-	 (start.first != end.first or start.second != end.second) &&
-	 (start.first != this->m_alpha_complex->mirror_facet(end).first or 
+	 (start.first != end.first || start.second != end.second) &&
+	 (start.first != this->m_alpha_complex->mirror_facet(end).first ||
 	  start.second != this->m_alpha_complex->mirror_facet(end).second)
 	  )
 	return false;

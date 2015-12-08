@@ -37,7 +37,7 @@ if(CGAL_FOUND)
       set(CGAL_LINK ${CGAL_INSTALL_PREFIX}/lib/libCGAL.a ${CGAL_INSTALL_PREFIX}/lib/libCGAL_Core.a)
     endif()
   else()
-    set(CGAL_LINK "CGAL CGAL_Core")
+    set(CGAL_LINK CGAL CGAL_Core)
   endif()
 
 
