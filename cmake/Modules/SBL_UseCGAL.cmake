@@ -8,7 +8,11 @@ if(CGAL_FOUND)
   #look for CGAL_INSTALL_PREFIX in CGALConfig.cmake for include and link
   file(STRINGS "${CGAL_DIR}/CGALConfig.cmake" cgal_prefix_line REGEX "CGAL_INSTALL_PREFIX")
 
-  string(REGEX MATCH "CGAL_INSTALL_PREFIX \"(.*)\"" cgal_prefix ${cgal_prefix_line}) 
+  if(WIN32 OR WIN64)
+    string(REGEX MATCH CGAL_INSTALL_PREFIX "(.*)" cgal_prefix ${cgal_prefix_line}) 
+  else()
+    string(REGEX MATCH "CGAL_INSTALL_PREFIX \"(.*)\"" cgal_prefix ${cgal_prefix_line})
+  endif()
   set(CGAL_INSTALL_PREFIX "${CMAKE_MATCH_1}")
 
   if(NOT CGAL_INSTALL_PREFIX)
