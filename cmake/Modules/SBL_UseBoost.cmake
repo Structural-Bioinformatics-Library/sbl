@@ -1,12 +1,12 @@
 message(STATUS "Looking for Boost library...")
 
-if(BUILD_STATIC_SBL AND NOT (WIN32 OR WIN64))
+if(BUILD_STATIC_SBL)
   set(Boost_USE_STATIC_LIBS ON)
 else()
   add_definitions(-DBOOST_ALL_DYN_LINK)
 endif()
 
-find_package(Boost COMPONENTS regex program_options filesystem serialization thread system date_time REQUIRED)
+find_package(Boost COMPONENTS regex program_options filesystem serialization thread system date_time exception REQUIRED)
 
 if(Boost_FOUND)
   
