@@ -3,6 +3,9 @@ LOGOS
 
 Others:
 
+
+-- Documentation: put main files into a grid, as for the 3 categories of users?
+
 -- Presentation of results in tables:
 
 * we have too many types: jpg, png, pdf, eps, xml 
