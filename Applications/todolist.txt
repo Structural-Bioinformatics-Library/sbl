@@ -3,6 +3,7 @@ LOGOS
 
 Others:
 
+-- Install scripts: do not install in ~/
 
 -- Documentation: put main files into a grid, as for the 3 categories of users?
 
