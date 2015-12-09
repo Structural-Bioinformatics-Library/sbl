@@ -36,10 +36,10 @@ class Atom_data(object):
         self._is_buried = isb
         self._is_at_interface = iai
         self._sas_expansion_radius = ser
-        
+        #
         # we compute the packing ourselves
         self._compute_packing()
-        
+
     def _compute_packing(self):
         assert(self._volume is not None and self._radius is not None)
         self._packing = self._volume / (Atom_data.FOUR_THIRD_PI * 
@@ -116,8 +116,8 @@ class Atom_data(object):
 
     @is_at_interface.setter
     def is_at_interface(self, is_at_interface):
-        self._residue._notify_atom_is_at_interface_change()
         self._is_at_interface = is_at_interface 
+        self._residue._notify_atom_is_at_interface_change()
 
     @property
     def sas_expansion_radius(self):
@@ -165,6 +165,22 @@ class Residue_contact_data(object):
             self._crosses_interface = ci
         else:
             self._crosses_interface = self._crosses_interface or ci
+        #
+        # DEBUG
+        if ci:
+            """
+            if not (self._residue1.is_at_interface or self._residue2.is_at_interface):
+                print(self._residue1)
+                print(self._residue2)
+                print("##############")
+                for ak in self._residue1.atoms:
+                    print("%s: %s" % (self._residue1.atoms[ak].atom_serial_number, self._residue1.atoms[ak].is_at_interface))
+                print("--------------")
+                for ak in self._residue2.atoms:
+                    print("%s: %s" % (self._residue2.atoms[ak].atom_serial_number, self._residue2.atoms[ak].is_at_interface))
+                print("##############")
+            """
+            assert(self._residue1.is_at_interface or self._residue2.is_at_interface)
 
     @property
     def pdb_id(self):
@@ -185,6 +201,11 @@ class Residue_contact_data(object):
     @property
     def contact_type(self):
         return self._contact_type
+
+    @property
+    def crosses_interface(self):
+        return self._crosses_interface
+
 
     def __str__(self):
         ret = ["Interface_residue_contact_data"]
@@ -554,9 +575,12 @@ class Complex_data_collector(object):
                         self._residue_matchings[(self._bound_pdb_id, b_chain, int(b_seq_num), b_insert)] = \
                             (pdb_id_unbound, u_chain, int(u_seq_num), u_insert)
 
+    # Important: First vorlume then vorshell
     def _fetch_bound_file_data(self):
-        self._fetch_vorlume_data(self._bound_pdb_id, self._bound_file_data)
+        restrictions_data = self._fetch_vorlume_data(self._bound_pdb_id, self._bound_file_data)
         self._fetch_vorshell_data(self._bound_pdb_id, self._bound_file_data)
+        self._fetch_atom_and_residue_contact_areas(self._bound_pdb_id, restrictions_data, self._bound_file_data)
+                    
 
     def _fetch_unbound_file_data(self):
         # Ugly way to get the relevant sub-directories. Maybe there's
@@ -641,15 +665,6 @@ class Complex_data_collector(object):
                 file_data.residue_contacts[res_contact_key] = Residue_contact_data(pdb_id, res1, res2, 0, None)
             file_data.residue_contacts[res_contact_key].update_area(area)
             file_data.residue_contacts[res_contact_key].update_crosses_interface(is_at_interface)
-
-            # DEBUG
-            # if res1_key == ('1A2K', 'C', 220, ' '):
-            #     print(item.find("particle_1/is_atom").text)
-            #     print(is_atom1)
-            # if res2_key == ('1A2K', 'C', 220, ' '):
-            #     print(item.find("particle_2/is_atom").text)
-            #     print(is_atom2)
-
             
     def _fetch_vorlume_data(self, pdb_id, file_data, results_directory = None):
         if results_directory is None:
@@ -728,8 +743,8 @@ class Complex_data_collector(object):
                                      iai=False)
                 residue.add_atom(atom)
         try :
-            restriction_areas = db.get_all_elements_from_database("restriction_areas/item")[0]
-            self._fetch_atom_and_residue_contact_areas(pdb_id, restriction_areas, file_data)
+            restrictions_area = db.get_all_elements_from_database("restriction_areas/item")[0]
+            return restrictions_area
         except ParseError as e:
             print("Complex_data_collector::fetch_vorlume_data(): exception raised when fetching contact area information ")
             print("This can be ignored if you do not need the contact area information.")
@@ -737,6 +752,8 @@ class Complex_data_collector(object):
             print("Exeption value:")
             print(e)
             pass
+        return []
+        
 
     ## NB: vorshell only outputs atoms at interface.
     def _fetch_vorshell_data(self, pdb_id, file_data, results_directory = None):
@@ -800,8 +817,7 @@ class Complex_data_collector(object):
                 atom = Atom_data(pid=pdb_id, res=residue, asn=ser_num,
                                      so=shelling_order, iai=True,
                                      isb=True)
-                residue.add_atom(atom)
-    
+                residue.add_atom(atom)     
 
     @property
     def results_directory(self):
