@@ -1,8 +1,24 @@
 message(STATUS "Looking for Eigen library...")
 
 
-include(${CMAKE_ROOT}/Modules/FindPkgConfig.cmake)
-pkg_search_module(EIGEN eigen3)
+if(NOT WIN32 AND NOT WIN34)
+  include(${CMAKE_ROOT}/Modules/FindPkgConfig.cmake)
+  pkg_search_module(EIGEN eigen3)
+endif()
+
+if(NOT EIGEN_FOUND)
+
+  if(DEFINED $ENV{EIGEN_DIR})
+     set(EIGEN_INCLUDE_DIRS $ENV{EIGEN_DIR})
+     set(EIGEN_FOUND ON)
+  else()
+    if(DEFINED $ENV{EIGEN_INC_DIR})
+       set(EIGEN_INCLUDE_DIRS $ENV{EIGEN_DIR})
+       set(EIGEN_FOUND ON)
+    endif()
+  endif()
+
+endif()
 
 if(EIGEN_FOUND)
   message(STATUS "Eigen library found: ${EIGEN_INCLUDE_DIRS}")
