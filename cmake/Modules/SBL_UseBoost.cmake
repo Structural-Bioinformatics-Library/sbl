@@ -6,7 +6,7 @@ else()
   add_definitions(-DBOOST_ALL_DYN_LINK)
 endif()
 
-find_package(Boost COMPONENTS regex program_options filesystem serialization thread system date_time exception REQUIRED)
+find_package(Boost COMPONENTS regex program_options filesystem serialization thread system date_time REQUIRED)
 
 if(Boost_FOUND)
   
