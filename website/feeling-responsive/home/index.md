@@ -27,8 +27,9 @@ permalink: /index.html
 slider:
   - image: /images/wordle/wordle-space-filling-models.png
   - image: /images/sbl-logo-space-filling-models.png
-  - image: /images/sbl-logo-large-assemblies.png
+  - image: /images/wordle/wordle-conformational-analysis.png
   - image: /images/sbl-logo-conformational-analysis.png
+  - image: /images/sbl-logo-large-assemblies.png
   - image: /images/sbl-architecture.jpg
 mosaic:
   - group:

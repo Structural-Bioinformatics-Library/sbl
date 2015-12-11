@@ -5,8 +5,6 @@ Others:
 
 -- Install guide: comments for vmd and pymol  plugins
 
--- Wordle for Eland
-
 
 
 -- Presentation of results in tables:
