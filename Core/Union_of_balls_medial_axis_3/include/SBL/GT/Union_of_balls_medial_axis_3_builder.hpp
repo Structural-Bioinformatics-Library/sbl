@@ -1227,7 +1227,7 @@ namespace SBL
       
 	bool b2 = this->tag_oppose_all_unlabel_Voronoi_vertices_in_cell(delaunay, v, start);
 
-	return b1 or b2;
+	return b1 || b2;
       }
 
       //////////////////////////////////////////////////////////////////////////////

@@ -1,6 +1,7 @@
 #If Win32, forbids the use of some packages(like Hierarchical Serialization)
 if("${WIN32}" OR "${WIN64}")
     add_definitions(-DWINDOWS_PLATFORM)
+    set(CMAKE_CXX_FLAGS "/EHsc")
 endif()
 
 
@@ -45,7 +46,7 @@ if(BUILD_STATIC_SBL)
   else()
     if("${WIN32}" OR "${WIN64}")
       message(STATUS "Building as most as possible STATIC executables...")
-      set(CMAKE_CXX_FLAGS "/bigobj")
+      set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /bigobj")
     else()
       message(STATUS "Building STATIC executables...")
       set(CMAKE_EXE_LINKER_FLAGS "-static")
