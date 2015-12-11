@@ -7,11 +7,8 @@
 layout: page
 plugins:
   - platform:
-    title: For Linux 64 bits
-    source: /applications/sbl-plugins-installer-linux.sh
-  - platform:
-    title: For MacOS
-    source: /applications/sbl-plugins-installer-macos.sh
+    title: For MacOS and Linux 64 bits
+    source: /applications/sbl-plugins-installer-unix.py
 mosaic:
   - group:
     - name: "Space Filling Models"
