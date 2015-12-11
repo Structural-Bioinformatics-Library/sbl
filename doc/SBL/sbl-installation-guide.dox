@@ -19,8 +19,9 @@ follows:
 dependencies of the \SBL library, with references to the main pages of
 the corresponding libraries.
 
-\li The section \ref install-quick shows two simple ways to use the
-\SBL library, without and with installation.
+\li \sbl_begin{blue}The section \ref install-quick shows three simple
+ways to use the \SBL library, without installation, with static
+programs installation and with source installation\sbl_end{blue}.
 
 \li The section \ref install-advanced shows different common options
 to compile the library.
@@ -153,6 +154,42 @@ one's local git repository.  However, note that the examples, tests
 and programs have to be compiled one by one. Therefore, using the
 library without installing it is only recommended for those willing to
 use the \SBL library as a header-only library.
+
+\subsection install-quick-git-install Installation from Pre-compiled Static Programs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+It is also possible to install the library through a script that:
+
+<ul>
+
+<li> (i) clones the \SBL,</li>
+
+<li> (ii) downloads the pre-compiled static programs</li>,
+
+<li> (iii) installs the VMD and PyMOL plugins for using the SBL programs through a visual
+interface.</li>
+
+This is done through the script sbl-plugins-installer-unix.py,
+available on the <a
+href="http://sbl.inria.fr/applications">Applications page of the
+official website</a>. The option <em>--help</em> will print all
+available options for this script. If the \SBL is not already
+installed, the following command will perform the
+tasks (i), (ii) and (iii) for a Linux platform :
+
+\verbatim
+> python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=clone --platform=linux
+\endverbatim
+
+If the \SBL is already installed, and the environment variable SBL_DIR
+is already defined, then the following command will perform the tasks
+(ii) and (iii) for a Linux platform :
+
+\verbatim
+> python sbl-plugins-installer-unix.py --platform=linux
+\endverbatim
+
+For running the script for MacOS , just replace linux by macos.
 
 \subsection install-quick-git-install Installation from Sources
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
