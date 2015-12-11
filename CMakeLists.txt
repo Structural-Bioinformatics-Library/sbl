@@ -118,7 +118,7 @@ if ( SBL_VMD_PLUGINS )
   if(IS_DIRECTORY ${SBL_VMD_PLUGINS})
   else()
     set(SBL_VMD_PLUGINS "$ENV{HOME}/sblvmdplugins")
-    if(IS DIRECTORY ${SBL_VMD_PLUGINS})
+    if(IS_DIRECTORY ${SBL_VMD_PLUGINS})
 
     else()
       set(SBL_VMD_PLUGINS_NEW_DIR ON)
