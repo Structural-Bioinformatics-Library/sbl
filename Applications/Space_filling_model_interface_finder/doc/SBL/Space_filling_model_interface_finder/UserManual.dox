@@ -150,17 +150,17 @@ to define the \sbl_ref{def-SAS-model} of the input molecule.
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td align="left" colspan="2"><b>General: log file</b></td></tr>
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \latex{\bifEC} </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \latex{\bifEC} </td></tr>
 
-<tr><td align="left" colspan="2"><b>Module BIF: binary interfaces graph</b></td></tr>
+<tr><td align="left" colspan="3"><b>Module BIF: binary interfaces graph</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__interfaces_graph.xml, 150}</td>  <td> <a HREF="../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
+<tr><td>\sbl_embedded_dot{../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__interfaces_graph.dot, 150}</td>  <td> <a HREF="../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-bif-using-chains-input, classified by modules -- see Fig. fig-bif-workflow .</b>
@@ -254,17 +254,17 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels da
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td align="left" colspan="2"><b>General</b></td></tr>
+<tr><td align="left" colspan="3"><b>General</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \latex{\bifED} </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \latex{\bifED} </td></tr>
 
-<tr><td align="left" colspan="2"><b>BIF</b></td></tr>
+<tr><td align="left" colspan="3"><b>BIF</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.xml, 150}</td> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
+<tr><td>\sbl_embedded_dot{../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.dot, 150}</td> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-bif-using-domains-output .</b>

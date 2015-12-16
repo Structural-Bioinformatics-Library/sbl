@@ -2078,6 +2078,7 @@ ALIASES                += "sbl_embedded_eps{2}=<img align=\"MIDDLE\" src="../fig
 ALIASES                += "sbl_embedded_xml{2}=\htmlonly<iframe src="\1" height=\"\2\" width=\"\2\"></iframe>\endhtmlonly"
 ALIASES                += "sbl_embedded_txt{2}=No preview"
 ALIASES                += "sbl_embedded_vmd{2}=No preview"
+ALIASES                += "sbl_embedded_dot{2}=No preview"
 
 
 
