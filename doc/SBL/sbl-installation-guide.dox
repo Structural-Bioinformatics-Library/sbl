@@ -155,7 +155,7 @@ and programs have to be compiled one by one. Therefore, using the
 library without installing it is only recommended for those willing to
 use the \SBL library as a header-only library.
 
-\subsection install-quick-git-install Installation from Pre-compiled Static Programs
+\subsection install-quick-precompiled Installation from Pre-compiled Static Programs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 It is also possible to install the library using the script
@@ -192,7 +192,7 @@ is already defined, then the following command will perform the tasks
 
 On MacOS, just replace linux by macos.
 
-\subsection install-quick-git-install Compilation from Source Code
+\subsection install-quick-compile-source Compilation from Source Code
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 To compile and installing the library from sources, \CMake is
