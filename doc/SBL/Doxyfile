@@ -2073,7 +2073,7 @@ ALIASES                += "sbl_end_fig=</td></tr></table></center>"
 
 ALIASES                += "sbl_embedded_png{2}=<a href=\"\1\"><img src=\"\1\" alt=\"Click it\"  width=\"\2\" height=\"\2\" border=\"0\"/></a>"
 ALIASES                += "sbl_embedded_jpg{2}=<a href=\"\1\"><img src=\"/\1\" alt=\"Click it\"  width=\"\2\" height=\"\2\" border=\"0\"/></a>"
-ALIASES                += "sbl_embedded_pdf{2}=<object data=\"\1\" type=\"application/pdf\" width=\"\2\" height=\"\2\"></object>"
+ALIASES                += "sbl_embedded_pdf{2}=\htmlonly<object data=\"\1\" type=\"application/pdf\" width=\"\2\" height=\"\2\"></object>\endhtmlonly"
 ALIASES                += "sbl_embedded_eps{2}=<img align=\"MIDDLE\" src="../fig/eps-file-icon.png" height=\"\2\" width=\"\2\"/>"
 ALIASES                += "sbl_embedded_xml{2}=\htmlonly<iframe src="\1" height=\"\2\" width=\"\2\"></iframe>\endhtmlonly"
 ALIASES                += "sbl_embedded_txt{2}=\htmlonly<iframe src="\1" height=\"\2\" width=\"\2\"></iframe>\endhtmlonly"
