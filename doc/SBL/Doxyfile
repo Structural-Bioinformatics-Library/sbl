@@ -1607,7 +1607,7 @@ DOT_PATH               =
 # contain dot files that are included in the documentation (see the
 # \dotfile command).
 
-DOTFILE_DIRS           = "fig"
+DOTFILE_DIRS           = "fig" "demos/results"
 
 # The MSCFILE_DIRS tag can be used to specify one or more directories that
 # contain msc files that are included in the documentation (see the
@@ -2076,9 +2076,9 @@ ALIASES                += "sbl_embedded_jpg{2}=<a href=\"\1\"><img src=\"/\1\" a
 ALIASES                += "sbl_embedded_pdf{2}=<object data=\"\1\" type=\"application/pdf\" width=\"\2\" height=\"\2\"></object>"
 ALIASES                += "sbl_embedded_eps{2}=<img align=\"MIDDLE\" src="../fig/eps-file-icon.png" height=\"\2\" width=\"\2\"/>"
 ALIASES                += "sbl_embedded_xml{2}=\htmlonly<iframe src="\1" height=\"\2\" width=\"\2\"></iframe>\endhtmlonly"
-ALIASES                += "sbl_embedded_txt{2}=No preview"
-ALIASES                += "sbl_embedded_vmd{2}=No preview"
-ALIASES                += "sbl_embedded_dot{2}=No preview"
+ALIASES                += "sbl_embedded_txt{2}=\htmlonly<iframe src="\1" height=\"\2\" width=\"\2\"></iframe>\endhtmlonly"
+ALIASES                += "sbl_embedded_vmd{2}=\htmlonly<iframe src="\1" height=\"\2\" width=\"\2\"></iframe>\endhtmlonly"
+ALIASES                += "sbl_embedded_dot{2}=\dotfile \"\1\" \"\" height=\2" 
 
 
 
