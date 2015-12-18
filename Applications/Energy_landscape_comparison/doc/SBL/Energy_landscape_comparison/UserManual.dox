@@ -338,6 +338,62 @@ stored in XML archives. A calculation is launched as follows:
 <b> Output files for the runs described in section \ref  sec-elc-using-input, classified by modules -- see Fig. \ref fig-elc-workflow  .</b>
 </center>
 
+\section sec-elc-using-lrmsd Using sbl-energy-landscape-comparison-lrmsd.exe
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-elc-using-input-lrmsd Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The input are transition graphs of energy landscapes of the same BLN
+69 molecule. They are produced by programs of the application
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders}, and
+stored in XML archives. A calculation is launched as follows:
+
+\verbatim
+> sbl-energy-landscape-comparison-lrmsd.exe --transition-graph data/bln69_transition_graph.xml --transition-graph data/bln69_transition_graph.xml --with-connectivity-constraints -v -o -l -d results 
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-energy-landscape-comparison-lrmsd.exe}
+\sbl_program_option_string{--transition-graph, transition graph XML archives (used twice for target and source transition graphs)}
+\sbl_program_option_string{--with-connectivity-constraints, run Earth Mover Distance with connectivity constraints}
+\sbl_end{options}
+
+\anchor table-elc-lrmsd-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/bln69_transition_graph.xml"> XML transition graph </a></td> <td> Transition graph of BLN69 energy landscape </td></tr>
+</table>
+<b> Input files for the run described in section \ref sec-elc-using-input-lrmsd .</b>
+</center>
+
+\subsection sec-elc-using-output-lrmsd Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-elc-output-files-lrmsd
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-energy-landscape-comparison-lrmsd__f_bln69_transition_graph__f_bln69_transition_graph__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-energy-landscape-comparison-lrmsd__f_bln69_transition_graph__f_bln69_transition_graph__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b sbl-energy-landscape-comparison-lrmsd.exe </td></tr>
+
+<tr><td align="left" colspan="3"><b>Module EMD comparisons: Earth Mover distance with and without connectivity constraints</b></td></tr>
+
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-energy-landscape-comparison-lrmsd__f_bln69_transition_graph__f_bln69_transition_graph__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__emd_engine.xml, 150}</td> <td> <a HREF="../demos/results/sbl-energy-landscape-comparison-lrmsd__f_bln69_transition_graph__f_bln69_transition_graph__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__emd_engine.xml"> EMD XML archive </a></td> <td> Low level information on the run of EMD from source to target</td></tr>
+
+<tr><td>\sbl_embedded_dot{sbl-energy-landscape-comparison-lrmsd__f_bln69_transition_graph__f_bln69_transition_graph__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__transportation_plan.dot, 150}</td> <td> <a HREF="../demos/results/sbl-energy-landscape-comparison-lrmsd__f_bln69_transition_graph__f_bln69_transition_graph__with_cc_constraints__algo_regular__edge_selection_min_cost__recursion_refined__transportation_plan.dot"> EMD graph graphviz file </a></td> <td> Graph representation of EMD from source to target (see \Graphviz) </td></tr>
+
+</table>
+<b> Output files for the runs described in section \ref  sec-elc-using-input-lrmsd, classified by modules -- see Fig. \ref fig-elc-workflow  .</b>
+</center>
+
+
 \section sec-elc-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
