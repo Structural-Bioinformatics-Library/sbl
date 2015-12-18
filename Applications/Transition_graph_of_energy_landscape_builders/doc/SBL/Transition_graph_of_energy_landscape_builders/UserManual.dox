@@ -130,11 +130,11 @@ always to the first specified file.
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
-<tr><td align="left" colspan="2"><b>General: log file</b></td></tr>
-<tr><td><a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_database__log.txt"> Log text file </a></td> <td> High level information on the run </td></tr>
-<tr><td align="left" colspan="2"><b>Moduel TG builder from DB</b></td></tr>
-<tr><td><a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_database__tg.xml"> Transition graph XML archive </a></td> <td> Output transition graph serializedinto an XML archive </td></tr>
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-lrmsd_bln69_database__log.txt, 150}</td><td><a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_database__log.txt"> Log text file </a></td> <td> High level information on the run </td></tr>
+<tr><td align="left" colspan="3"><b>Moduel TG builder from DB</b></td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-lrmsd_bln69_database__tg.xml, 150}</td><td><a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_database__tg.xml"> Transition graph XML archive </a></td> <td> Output transition graph serializedinto an XML archive </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref  sec-Transition_graph_of_energy_landscape_builders-using-database-input, classified by modules -- see Fig. \ref fig-tgb-workflow .</b>
@@ -219,33 +219,29 @@ A calculation is launched as follows:
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td> </tr>
+<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td align="left" colspan="2"><b>General: log file and weighted TG</b></td></tr>
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__log.txt"> Log file </a></td> <td> Log file containing high level information on the run </td></tr>
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__weighted_transition_graph.xml"> Transition graph XML archive </a></td> <td> Transition graph of input sampling serialized into an XML archive</td></tr>
+<tr><td align="left" colspan="3"><b>General: log file and weighted TG</b></td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__log.txt"> Log file </a></td> <td> Log file containing high level information on the run </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__weighted_transition_graph.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__weighted_transition_graph.xml"> Transition graph XML archive </a></td> <td> Transition graph of input sampling serialized into an XML archive</td></tr>
 
-<tr><td align="left" colspan="2"><b>Module NNG builder</b></td></tr>
+<tr><td align="left" colspan="3"><b>Module MTB analysis: minima weights in TG</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__nng.xml"> NNG xml file </a></td> <td> Nearest neighbor graph serialized using Boost into an XML archive </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__MSW_chain_complex.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
 
-<tr><td align="left" colspan="2"><b>Module MTB analysis: minima weights in TG</b></td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__stable_manifold_partition.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__stable_manifold_partition.xml"> Stable manifold partition xml file </a></td> <td> XML archive listing the samples repartition by persistent basin </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
+<tr><td>\sbl_embedded_eps{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__disconnectivity_forest.eps, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file formnat </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__stable_manifold_partition.xml"> Stable manifold partition xml file </a></td> <td> XML archive listing the samples repartition by persistent basin </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.txt, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.txt"> Sorted basins plain text file </a></td> <td> List of all basins sorted by persistence </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file formnat </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.plot, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.plot"> Persistence diagram plot script </a></td> <td> Gnuplot script for the persistence diagram </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.txt"> Sorted basins plain text file </a></td> <td> List of all basins sorted by persistence </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.txt, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.txt"> Persistences plain text file </a></td> <td> List of all finite persistences </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.plot"> Persistence diagram plot script </a></td> <td> Gnuplot script for the persistence diagram </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.r, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.r"> Persistence histogram plot script </a></td> <td> R script for the persistence histogram </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.txt"> Persistences plain text file </a></td> <td> List of all finite persistences </td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.r"> Persistence histogram plot script </a></td> <td> R script for the persistence histogram </td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
+<tr><td>\sbl_embedded_pdf{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_historgram.pdf, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
 
 </table>
 <b> Output files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-el-input, classified by modules -- see Fig. \ref fig-tgb-workflow .</b>
@@ -313,37 +309,37 @@ A calculation is launched as follows:
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td> </tr>
+<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td align="left" colspan="2"><b>General: log file</b></td></tr>
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__weighted_transition_graph.xml"> Transition graph XML archive </a></td> <td> Transition graph of input sampling serialized into an XML archive</td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__weighted_transition_graph.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__weighted_transition_graph.xml"> Transition graph XML archive </a></td> <td> Transition graph of input sampling serialized into an XML archive</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__log.txt"> Log file </a></td> <td> Log file containing high level information on the run </td></tr>
+<tr> <td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__log.txt"> Log file </a></td> <td> Log file containing high level information on the run </td></tr>
 
-<tr><td align="left" colspan="2"><b>Module NNG builder</b></td></tr>
+<tr><td align="left" colspan="3"><b>Module NNG builder</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__nng.xml"> NNG xml file </a></td> <td> Nearest neighbor graph serialized using Boost into an XML archive </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__nng.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__nng.xml"> NNG xml file </a></td> <td> Nearest neighbor graph serialized using Boost into an XML archive </td></tr>
 
-<tr><td align="left" colspan="2"><b>Module MTB abalysis: minima weights in TG</b></td></tr>
+<tr><td align="left" colspan="3"><b>Module MTB abalysis: minima weights in TG</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__MSW_chain_complex.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__stable_manifold_partition.xml"> Stable manifold partition xml file </a></td> <td> XML archive listing the samples repartition by persistent basin </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__stable_manifold_partition.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__stable_manifold_partition.xml"> Stable manifold partition xml file </a></td> <td> XML archive listing the samples repartition by persistent basin </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file formnat </td></tr>
+<tr><td>\sbl_embedded_eps{../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__disconnectivity_forest.eps, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file formnat </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.txt"> Sorted basins plain text file </a></td> <td> List of all basins sorted by persistence </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.txt, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.txt"> Sorted basins plain text file </a></td> <td> List of all basins sorted by persistence </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.plot"> Persistence diagram plot script </a></td> <td> Gnuplot script for the persistence diagram </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.plot, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.plot"> Persistence diagram plot script </a></td> <td> Gnuplot script for the persistence diagram </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.pdf"> Persistence diagram image </a></td> <td> Persistence diagram drawn by gnuplot in pdf file format </td></tr>
+<tr><td>\sbl_embedded_pdf{../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.pdf, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_diagram.pdf"> Persistence diagram image </a></td> <td> Persistence diagram drawn by gnuplot in pdf file format </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.txt"> Persistences plain text file </a></td> <td> List of all finite persistences </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.txt, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.txt"> Persistences plain text file </a></td> <td> List of all finite persistences </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.r"> Persistence histogram plot script </a></td> <td> R script for the persistence histogram </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.r, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.r"> Persistence histogram plot script </a></td> <td> R script for the persistence histogram </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
+<tr><td>\sbl_embedded_pdf{../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.pdf, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__points_file_himmelbleau_sampling__energies_himmelbleau_heights__number_neighbors_8__persistence_10__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
 
 </table>
 <b> Output files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-homogen-input, classified by modules -- see Fig. \ref fig-tgb-workflow .</b>
