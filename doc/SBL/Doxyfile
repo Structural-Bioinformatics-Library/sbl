@@ -1607,7 +1607,7 @@ DOT_PATH               =
 # contain dot files that are included in the documentation (see the
 # \dotfile command).
 
-DOTFILE_DIRS           = "fig"
+DOTFILE_DIRS           = "fig" "demos/results"
 
 # The MSCFILE_DIRS tag can be used to specify one or more directories that
 # contain msc files that are included in the documentation (see the
@@ -2066,6 +2066,27 @@ ALIASES                += "sbl_def_fig{2}=\anchor \1 \image html \"\1\" \"\2\""
 ALIASES                += "sbl_begin_fig{4}=\anchor \3 <center> <table  border=\"1\" class=\"image\"> <tr><td> <IMG align=\"MIDDLE\" src=\"../fig/\1\" height=\"\4\"/></td></tr><tr><td class=\"caption\"> <b>\2</b><br/>"
 ALIASES                += "sbl_begin_fig{3}=\anchor \3 <center> <table  border=\"1\" class=\"image\"> <tr><td> <IMG align=\"MIDDLE\" src=\"../fig/\1\" height=\"500\"/></td></tr><tr><td class=\"caption\"><b>\2</b><br/>"
 ALIASES                += "sbl_end_fig=</td></tr></table></center>"
+
+
+# Adding embedded figures
+########################################
+
+ALIASES                += "sbl_embedded_png{2}=\htmlonly<a href=\"\1\"><img src=\"\1\" alt=\"Click it\"  width=\"\2\" height=\"\2\" border=\"0\"/></a>\endhtmlonly"
+ALIASES                += "sbl_embedded_jpg{2}=\htmlonly<a href=\"\1\"><img src=\"/\1\" alt=\"Click it\"  width=\"\2\" height=\"\2\" border=\"0\"/></a>\endhtmlonly"
+ALIASES                += "sbl_embedded_pdf{2}=\htmlonly<object data=\"\1\" type=\"application/pdf\" width=\"\2\" height=\"\2\"></object>\endhtmlonly"
+ALIASES                += "sbl_embedded_eps{2}=<img align=\"MIDDLE\" src="../fig/eps-file-icon.png" height=\"\2\" width=\"\2\"/>"
+ALIASES                += "sbl_embedded_xml{2}=<img align=\"MIDDLE\" src="../fig/xml-file-icon.png" height=\"\2\" width=\"\2\"/>"
+#ALIASES                += "sbl_embedded_xml{2}=\htmlonly<iframe src="\1" height=\"\2\" width=\"\2\"></iframe>\endhtmlonly"
+ALIASES                += "sbl_embedded_json{2}=<img align=\"MIDDLE\" src="../fig/json-file-icon.png" height=\"\2\" width=\"\2\"/>"
+#ALIASES                += "sbl_embedded_json{2}=\htmlonly<iframe src="\1" height=\"\2\" width=\"\2\"></iframe>\endhtmlonly"
+ALIASES                += "sbl_embedded_txt{2}=<img align=\"MIDDLE\" src="../fig/txt-file-icons.png" height=\"\2\" width=\"\2\"/>"
+#ALIASES                += "sbl_embedded_txt{2}=\htmlonly<iframe src="\1" height=\"\2\" width=\"\2\"></iframe>\endhtmlonly"
+ALIASES                += "sbl_embedded_vmd{2}=\htmlonly<iframe src="\1" height=\"\2\" width=\"\2\"></iframe>\endhtmlonly"
+#ALIASES                += "sbl_embedded_dot{2}=\dotfile \"\1\" \"\" height=\2" 
+ALIASES                += "sbl_embedded_dot{2}=\sbl_comment{\dotfile \"\1.dot\"} \sbl_embedded_png{dot_\1.png, \2}" 
+
+
+
 
 
 # Latex maths
