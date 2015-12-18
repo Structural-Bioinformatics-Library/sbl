@@ -44,6 +44,11 @@
 
 //Requirements for modules
 
+#ifndef _CGAL_CARTESIAN_H_
+#define _CGAL_CARTESIAN_H_
+#include <CGAL/Cartesian.h>
+#endif
+
 #ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #endif

@@ -40,6 +40,10 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
+#ifndef _SBL_GT_POINT_CLOUD_RIGID_REGISTRATION_3_HPP_
+#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
+#endif
+
 #ifndef _BOOST_SERIALIZATION_NVP_HPP_
 #define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
