@@ -277,21 +277,21 @@ calculation is launched as follows:
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td align="left" colspan="2"><b>General: log file</b></td></tr>
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \latex{\intervorEABW} </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \latex{\intervorEABW} </td></tr>
 
-<tr><td align="left" colspan="2"><b>Module structure classifier: molecular system's labels and geometric model</b></td></tr>
+<tr><td align="left" colspan="3"><b>Module structure classifier: molecular system's labels and geometric model</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__structure_classifier.xml"> AB structure classifier xml file </a></td> <td> XML archive listing particles per partner and contacts between partners </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__structure_classifier.xml, 150}</td> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__structure_classifier.xml"> AB structure classifier xml file </a></td> <td> XML archive listing particles per partner and contacts between partners </td></tr>
 
-<tr><td align="left" colspan="2"><b>Module molecular interfaces builder: Voronoi interfaces</b></td></tr>
+<tr><td align="left" colspan="3"><b>Module molecular interfaces builder: Voronoi interfaces</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__AB__interfaces.xml"> AB Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between A and B </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__AB__interfaces.xml, 150}</td> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__AB__interfaces.xml"> AB Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between A and B </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__AB__interfaces.vmd"> AB  Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between A and B for the VMD software</tr>
+<tr><td>\sbl_embedded_png{../fig/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__AB__interfaces_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__AB__interfaces.vmd"> AB  Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between A and B for the VMD software</tr>
 
 </table>
 <b> Output files for the runs described in section \ref intervor-abw-input, classified by modules -- see Fig. fig-intervor-workflow .</b>
@@ -515,33 +515,33 @@ specified separately, namely: <em> -igL A -igH B -ag C</em>).
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td align="left" colspan="2"><b>General</b></td></tr>
+<tr><td align="left" colspan="3"><b>General</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \latex{\intervorEIGAGW} </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \latex{\intervorEIGAGW} </td></tr>
 
-<tr><td align="left" colspan="2"><b>Structure classifier</b></td></tr>
+<tr><td align="left" colspan="3"><b>Structure classifier</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__structure_classifier.xml"> IGAgW structure classifier xml file </a></td> <td> XML archive listing particles per partner and contacts between partners </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__structure_classifier.xml, 150}</td> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__structure_classifier.xml"> IGAgW structure classifier xml file </a></td> <td> XML archive listing particles per partner and contacts between partners </td></tr>
 
-<tr><td align="left" colspan="2"><b>Molecular interfaces builder</b></td></tr>
+<tr><td align="left" colspan="3"><b>Molecular interfaces builder</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__AgIG__interfaces.xml"> AgIG Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between Ag and IG </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__AgIG__interfaces.xml, 150} </td> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__AgIG__interfaces.xml"> AgIG Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between Ag and IG </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__AgIG__interfaces.vmd"> AgIG  Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between Ag and IG for the VMD software</tr>
+<tr><td>\sbl_embedded_png{../fig/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__AgIG__interfaces_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__AgIG__interfaces.vmd"> AgIG  Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between Ag and IG for the VMD software</tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__HAg__interfaces.xml"> AgH Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the heavy chain of IG and Ag </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__HAg__interfaces.xml, 150}</td> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__HAg__interfaces.xml"> AgH Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the heavy chain of IG and Ag </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__HAg__interfaces.vmd"> AgH Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the heavy chain of IG and Ag for the VMD software</tr>
+<tr><td>\sbl_embedded_png{../fig/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__HAg__interfaces_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__HAg__interfaces.vmd"> AgH Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the heavy chain of IG and Ag for the VMD software</tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LAg__interfaces.xml"> AgL Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the light chain of IG and Ag </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LAg__interfaces.xml, 150}</td><td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LAg__interfaces.xml"> AgL Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the light chain of IG and Ag </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LAg__interfaces.vmd"> AgL Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the light chain of IG and Ag for the VMD software</tr>
+<tr><td>\sbl_embedded_png{../fig/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LAg__interfaces_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LAg__interfaces.vmd"> AgL Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the light chain of IG and Ag for the VMD software</tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LH__interfaces.xml"> LH Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the light and heavy chains of IG </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LH__interfaces.xml, 150}</td> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LH__interfaces.xml"> LH Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the light and heavy chains of IG </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LH__interfaces.vmd"> LH Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the light and heavy chains of IG for the VMD software</tr>
+<tr><td>\sbl_embedded_png{../fig/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LH__interfaces_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LH__interfaces.vmd"> LH Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the light and heavy chains of IG for the VMD software</tr>
 
 </table>
 <b> Output files for the runs described in section \ref intervor-hierarchical-input.</b>

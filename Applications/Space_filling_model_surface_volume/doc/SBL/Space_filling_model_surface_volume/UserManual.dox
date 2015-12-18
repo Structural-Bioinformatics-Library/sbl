@@ -196,19 +196,19 @@ union of balls, the Betti numbers, etc..).
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
+<tr><td>Preview></td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td align="left" colspan="2"><b>General: log file</b></td></tr>
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\vorlumeET} </td></tr>General
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\vorlumeET} </td></tr>General
 
-<tr><td align="left" colspan="2"><b>Module boundary</b></td></tr>
+<tr><td align="left" colspan="3"><b>Module boundary</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__boundary.vmd"> Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D balls </td></tr>
+<tr><td>\sbl_embedded_png{../fig/sbl-vorlume-txt__f_spheres__alpha_0__boundary_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__boundary.vmd"> Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D balls </td></tr>
 
-<tr><td align="left" colspan="2"><b>Moduel surface / volume</b></td></tr>
+<tr><td align="left" colspan="3"><b>Moduel surface / volume</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__surface_volumes.xml"> Surfaces-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__surface_volumes.xml, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__surface_volumes.xml"> Surfaces-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-vorlume-using-txt-input, classified by modules -- see Fig. fig-vorlume-workflow .</b>
@@ -273,19 +273,19 @@ classified by particle.
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
+<tr><td>Preview></td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td align="left" colspan="2"><b>General: log file</b></td></tr>
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\vorlumeEP} </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\vorlumeEP} </td></tr>
 
-<tr><td align="left" colspan="2"><b>Module boundary</b></td></tr>
+<tr><td align="left" colspan="3"><b>Module boundary</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__boundary.vmd">  Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D particles </td></tr>
+<tr><td>\sbl_embedded_png{../fig/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__boundary_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__boundary.vmd">  Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D particles </td></tr>
 
-<tr><td align="left" colspan="2"><b>Module surface / volume</b></td></tr>
+<tr><td align="left" colspan="3"><b>Module surface / volume</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-vorlume-using-pdb-input .</b>
