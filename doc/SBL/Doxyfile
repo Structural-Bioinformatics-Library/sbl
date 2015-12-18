@@ -2082,7 +2082,8 @@ ALIASES                += "sbl_embedded_json{2}=<img align=\"MIDDLE\" src="../fi
 ALIASES                += "sbl_embedded_txt{2}=<img align=\"MIDDLE\" src="../fig/txt-file-icons.png" height=\"\2\" width=\"\2\"/>"
 #ALIASES                += "sbl_embedded_txt{2}=\htmlonly<iframe src="\1" height=\"\2\" width=\"\2\"></iframe>\endhtmlonly"
 ALIASES                += "sbl_embedded_vmd{2}=\htmlonly<iframe src="\1" height=\"\2\" width=\"\2\"></iframe>\endhtmlonly"
-ALIASES                += "sbl_embedded_dot{2}=\dotfile \"\1\" \"\" height=\2" 
+#ALIASES                += "sbl_embedded_dot{2}=\dotfile \"\1\" \"\" height=\2" 
+ALIASES                += "sbl_embedded_dot{2}=\sbl_comment{\dotfile \"\1.dot\"} \sbl_embedded_png{dot_\1.png, \2}" 
 
 
 
