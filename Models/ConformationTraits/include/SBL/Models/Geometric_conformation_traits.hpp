@@ -1,5 +1,5 @@
-#ifndef _SBL_MODELS_SAMPLE_AS_POINT_D_HPP_
-#define _SBL_MODELS_SAMPLE_AS_POINT_D_HPP_
+#ifndef _SBL_MODELS_GEOMETRIC_CONFORMATION_TRAITS_HPP_
+#define _SBL_MODELS_GEOMETRIC_CONFORMATION_TRAITS_HPP_
 
 #ifndef _CGAL_CARTESIAN_D_H_
 #define _CGAL_CARTESIAN_D_H_
@@ -21,22 +21,21 @@ namespace SBL
   {
 
     //List of classes
-    template <class NumberType> class T_Sample_as_point_d;
+    template <class NumberType> class T_Conformation_as_point_d;
+    template <class NumberType> class T_Geometric_conformation_traits;
 
-    template <class NumberType = double>
-    class T_Sample_as_point_d : public CGAL::Cartesian_d<NumberType>::Point_d
+    template <class NumberType>
+    class T_Conformation_as_point_d : public CGAL::Cartesian_d<NumberType>::Point_d
     {
 
 
     public:
 
-      typedef T_Sample_as_point_d<NumberType>               Self; 
+      typedef T_Conformation_as_point_d<NumberType>         Self; 
 
       typedef NumberType                                    FT;
       
       typedef typename CGAL::Cartesian_d<FT>::Point_d       Base;
-
-      typedef CGAL::Cartesian_d<FT>                         Kernel;
 
     private:
 
@@ -46,12 +45,12 @@ namespace SBL
 
     public:
 
-      inline T_Sample_as_point_d(void);
+      inline T_Conformation_as_point_d(void);
 
-      inline T_Sample_as_point_d(const Base& other);
+      inline T_Conformation_as_point_d(const Base& other);
 
       template <class InputIterator>
-      inline T_Sample_as_point_d(unsigned dim, InputIterator begin, InputIterator end);
+      inline T_Conformation_as_point_d(unsigned dim, InputIterator begin, InputIterator end);
 
     public:
 
@@ -70,31 +69,47 @@ namespace SBL
 	return this->m_index != other.m_index;
       }
 
-    };//end class T_Sample_as_point_d
+    };//end class T_Conformation_as_point_d
+
+    template <class NumberType = double>
+    class T_Geometric_conformation_traits
+    {
+
+    public:
+
+      typedef T_Geometric_conformation_traits<NumberType>  Self;
+
+      typedef NumberType                                   FT;
+
+      typedef CGAL::Cartesian_d<FT>                        Geometric_kernel;
+
+      typedef T_Conformation_as_point_d<FT>                Conformation;
+
+    };//end class T_Geometric_conformation_traits
 
     //Implementation
 
     template <class NumberType>
-    unsigned T_Sample_as_point_d<NumberType>::s_count = 0;
+    unsigned T_Conformation_as_point_d<NumberType>::s_count = 0;
 
     template <class NumberType>
-    T_Sample_as_point_d<NumberType>::
-    T_Sample_as_point_d(void)
+    T_Conformation_as_point_d<NumberType>::
+    T_Conformation_as_point_d(void)
       : Base()
     {
     }
 
     template <class NumberType>
-    T_Sample_as_point_d<NumberType>::
-    T_Sample_as_point_d(const Base& other)
+    T_Conformation_as_point_d<NumberType>::
+    T_Conformation_as_point_d(const Base& other)
       : Base(other)
     {
     }
 
     template <class NumberType>
     template <class InputIterator>
-    T_Sample_as_point_d<NumberType>::
-    T_Sample_as_point_d(unsigned dim, InputIterator begin, InputIterator end)
+    T_Conformation_as_point_d<NumberType>::
+    T_Conformation_as_point_d(unsigned dim, InputIterator begin, InputIterator end)
       : Base(dim, begin, end),
 	m_index(s_count++)
     {
@@ -111,7 +126,7 @@ namespace boost
   {
     
     template <class Archive, class NumberType>
-    inline void save(Archive& ar, const SBL::Models::T_Sample_as_point_d<NumberType>& p, typename boost::serialization::version_type flags)
+    inline void save(Archive& ar, const SBL::Models::T_Conformation_as_point_d<NumberType>& p, typename boost::serialization::version_type flags)
     {
       if(!SBL::IO::is_main_archive(ar))
 	{
@@ -121,18 +136,18 @@ namespace boost
     }
 
     template <class Archive, class NumberType>
-    inline void load(Archive& ar,  SBL::Models::T_Sample_as_point_d<NumberType>& p, typename boost::serialization::version_type flags)
+    inline void load(Archive& ar,  SBL::Models::T_Conformation_as_point_d<NumberType>& p, typename boost::serialization::version_type flags)
     {
       if(!SBL::IO::is_main_archive(ar))
 	{
 	  std::list<double> coords;
 	  ar & boost::serialization::make_nvp("coordinates", coords);
-	  p =  SBL::Models::T_Sample_as_point_d<NumberType>(coords.size(), coords.begin(), coords.end());
+	  p =  SBL::Models::T_Conformation_as_point_d<NumberType>(coords.size(), coords.begin(), coords.end());
 	}
     }
 
     template<class Archive, class NumberType>
-    inline void serialize(Archive& ar,  SBL::Models::T_Sample_as_point_d<NumberType>& p, typename boost::serialization::version_type flags)
+    inline void serialize(Archive& ar,  SBL::Models::T_Conformation_as_point_d<NumberType>& p, typename boost::serialization::version_type flags)
     {
       split_free(ar, p, flags); 
     }

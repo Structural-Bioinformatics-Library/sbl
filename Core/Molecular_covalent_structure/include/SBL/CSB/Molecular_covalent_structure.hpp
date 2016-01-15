@@ -105,10 +105,12 @@ namespace SBL
     public:
 
       typedef T_Molecular_covalent_structure<ParticleType>                                                 Self;
+
+      typedef ParticleType                                                                                 Particle_type;
   
       typedef typename ParticleType::FT                                                                    FT; 
 
-      typedef boost::graph::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, ParticleType, FT> Covalent_structure_graph;
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, ParticleType, FT> Covalent_structure_graph;
       
       typedef boost::graph_traits<Covalent_structure_graph>                                                Covalent_structure_graph_traits;
 
@@ -176,7 +178,7 @@ namespace SBL
 
       inline Particle_rep add_particle(const Particle_type& p);
 
-      inline std::pair<bool, Bond_rep> add_bond(Particle_rep p, Particle_rep q);
+      inline std::pair<Bond_rep, bool> add_bond(Particle_rep p, Particle_rep q);
 	
       //! @}
       //! \name Traversal
@@ -370,18 +372,18 @@ namespace SBL
       
     template <class ParticleType>
     std::pair<bool ,typename T_Molecular_covalent_structure<ParticleType>::Bond_rep>
-    T_Molecular_covalent_structure<ParticleType>get_bond_rep(Particle_rep p, Particle_rep q)const
+    T_Molecular_covalent_structure<ParticleType>::get_bond_rep(Particle_rep p, Particle_rep q)const
     {
-      std::pair<Bond_rep, bool> b = boost::edge(p, q this->_graph);
+      std::pair<Bond_rep, bool> b = boost::edge(p, q, this->_graph);
       return std::make_pair(b.second, b.first);
     }
       
     template <class ParticleType>
     typename T_Molecular_covalent_structure<ParticleType>::Bond_rep
-    T_Molecular_covalent_structure<ParticleType>get_mirror_bond_rep(Bond_rep u)const
+    T_Molecular_covalent_structure<ParticleType>::get_mirror_bond_rep(Bond_rep u)const
     {
       std::pair<Particle_rep, Particle_rep> p = this->get_particles(u);
-      return this->get_bond_rep(v, u).second; 
+      return this->get_bond_rep(p.second, p.first).second; 
     }
       
     template <class ParticleType>
@@ -411,14 +413,14 @@ namespace SBL
       
     
     template <class ParticleType>
-    T_Molecular_covalent_structure<ParticleType>::Particle_rep
-    T_Molecular_covalent_structure<ParticleType>::add_particle(const Particle_rep& p)
+    typename T_Molecular_covalent_structure<ParticleType>::Particle_rep
+    T_Molecular_covalent_structure<ParticleType>::add_particle(const Particle_type& p)
     {
-      return boost::add_vertex(p, this>m_graph);
+      return boost::add_vertex(p, this->m_graph);
     }
 
     template <class ParticleType>
-    std::pair<bool, T_Molecular_covalent_structure<ParticleType>::Bond_rep> 
+    std::pair<typename T_Molecular_covalent_structure<ParticleType>::Bond_rep, bool> 
     T_Molecular_covalent_structure<ParticleType>::add_bond(Particle_rep p, Particle_rep q)
     {
       return boost::add_edge(p, q, this->m_graph);
@@ -426,21 +428,21 @@ namespace SBL
     
 
     template <class ParticleType>
-    T_Molecular_covalent_structure<ParticleType>::Particles_iterator
+    typename T_Molecular_covalent_structure<ParticleType>::Particles_iterator
     T_Molecular_covalent_structure<ParticleType>::particles_begin(void)const
     {
       return boost::vertices(this->m_graph).first;
     }
 
     template <class ParticleType>
-    T_Molecular_covalent_structure<ParticleType>::Particles_iterator
+    typename T_Molecular_covalent_structure<ParticleType>::Particles_iterator
     T_Molecular_covalent_structure<ParticleType>::particles_end(void)const
     {
       return boost::vertices(this->m_graph).second;
     }
 
     template <class ParticleType>
-    T_Molecular_covalent_structure<ParticleType>::Bonds_iterator
+    typename T_Molecular_covalent_structure<ParticleType>::Bonds_iterator
     T_Molecular_covalent_structure<ParticleType>::bonds_begin(void)const
     {
       return boost::edges(this->m_graph).first;
@@ -448,21 +450,21 @@ namespace SBL
     }
 
     template <class ParticleType>
-    T_Molecular_covalent_structure<ParticleType>::Bonds_iterator
+    typename T_Molecular_covalent_structure<ParticleType>::Bonds_iterator
     T_Molecular_covalent_structure<ParticleType>::bonds_end(void)const
     {
       return boost::edges(this->m_graph).second;
     }
 
     template <class ParticleType>
-    T_Molecular_covalent_structure<ParticleType>::Incident_bonds_iterator
+    typename T_Molecular_covalent_structure<ParticleType>::Incident_bonds_iterator
     T_Molecular_covalent_structure<ParticleType>::incident_bonds_begin(Particle_rep p)const
     {
       return boost::out_edges(p, this->m_graph).first;
     }
 
     template <class ParticleType>
-    T_Molecular_covalent_structure<ParticleType>::Incident_bonds_iterator
+    typename T_Molecular_covalent_structure<ParticleType>::Incident_bonds_iterator
     T_Molecular_covalent_structure<ParticleType>::incident_bonds_end(Particle_rep p)const
     {
       return boost::out_edges(p, this->m_graph).second;
@@ -515,9 +517,11 @@ namespace SBL
 	      jt != this->bonds_end(p.second); jt++)
 	    for(Incident_bonds_iterator kt = this->bonds_begin(p.second);
 		kt != this->bonds_end(p.second); kt++)
-	      std::pair<bool, Torsion_angle_rep> b = this->get_torsion_angle_rep(this->get_mirror_bond_rep(*jt), *it, *kt);
-	    if(b.first)
-	      *out = this->get_torsion_angle(b.second);
+	      {
+		std::pair<bool, Torsion_angle_rep> b = this->get_torsion_angle_rep(this->get_mirror_bond_rep(*jt), *it, *kt);
+		if(b.first)
+		  *out = this->get_torsion_angle(b.second);
+	      }
 	}
       return out;
     }
@@ -550,9 +554,8 @@ namespace SBL
 	      std::pair<bool, Bond_angle_rep> b = this->get_bond_angle_rep(*jt, *kt);
 	      if(b.first)
 		*out = this->get_signed_squared_cosine_of_bond_angle(b.second);
-      
+	    }
       return out;
-
     }
 
     template <class ParticleType>
@@ -574,6 +577,7 @@ namespace SBL
 	      if(b.first)
 		*out = this->get_signed_squared_cosine_of_torsion_angle(b.second);
 	    }
+	}
 	return out;
     }
 
