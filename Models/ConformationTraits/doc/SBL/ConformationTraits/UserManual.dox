@@ -1,0 +1,32 @@
+/**
+\sbl_new_Models_package{ConformationTraits, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{ConformationTraits}
+
+\sbl_add_logo_legend{ConformationTraits}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\section sec-ConformationTraits-introduction  Introduction: bla bla
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-ConformationTraits-user Using existing SBL models in existing Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-ConformationTraits-developer Using existing SBL models for new Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-ConformationTraits-contributor Developing new SBL models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-ConformationTraits-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_end_package_user_manual{ConformationTraits}
+*/

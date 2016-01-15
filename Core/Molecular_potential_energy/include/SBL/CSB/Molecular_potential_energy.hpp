@@ -301,6 +301,38 @@ namespace SBL
       return e*MolecularForceFieldsParameters::bond_length_force_constant;
     }
 
+    /*
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters,
+	      class GetMolecularConformationParticleName, class GetMolecularConformationSecondaryStructure> 
+    void
+    T_Molecular_bonded_potential_energy_default<MolecularCovalentStructure, MolecularForceFieldsParameters,
+						GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::
+    get_bond_length_potential_energy_gradient_contribution(const MolecularCovalentStructure& C, std::vector<FT>& gradient)const
+    {      
+      FT e = 0;
+      for(typename MolecularCovalentStructure::Bonds_iterator it = C.bonds_begin(); it != C.bonds_end(); it++)
+	{
+	  FT df = MolecularForceFieldsParameters::bond_length_force_constant*
+	    (1. - 1./ C.get_distance(C,
+				     C.get_particles(*it).first,
+				     C.get_particles(*it).second));
+	     
+	  gradient[C.get_particles(*it).first *3 + 0] += df*(C.get_particle(C.get_particles(*it).second).x() -
+							     C.get_particle(C.get_particles(*it).first).x()); 
+	  gradient[C.get_particles(*it).first *3 + 1] += df*(C.get_particle(C.get_particles(*it).second).y() -
+							     C.get_particle(C.get_particles(*it).first).y()); 
+	  gradient[C.get_particles(*it).first *3 + 2] += df*(C.get_particle(C.get_particles(*it).second).z() -
+							     C.get_particle(C.get_particles(*it).first).z()); 
+	  gradient[C.get_particles(*it).second*3 + 0] += df*(C.get_particle(C.get_particles(*it).first).x() -*
+							     C.get_particle(C.get_particles(*it).second).x()); 
+	  gradient[C.get_particles(*it).second*3 + 1] += df*(C.get_particle(C.get_particles(*it).first).y() -
+							     C.get_particle(C.get_particles(*it).second).y());
+	  gradient[C.get_particles(*it).second*3 + 2] += df*(C.get_particle(C.get_particles(*it).first).z() -
+							     C.get_particle(C.get_particles(*it).second).z()); 
+	}
+    }
+    */
+    
     template <class MolecularCovalentStructure, class MolecularForceFieldsParameters,
 	      class GetMolecularConformationParticleName, class GetMolecularConformationSecondaryStructure> 
     typename T_Molecular_bonded_potential_energy_default<MolecularCovalentStructure, MolecularForceFieldsParameters,
