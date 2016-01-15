@@ -547,6 +547,7 @@ namespace SBL
       //! an edge from a vertex u to a vertex v if v is compared less
       //! than u with the partial order, and if there is no other
       //! vertex w such that v is less than w and w is less than u.
+      //! Note that each element has to be unique (i.e multiplicity is not allowed).
       //! \param begin Starts the set of elements of the partially ordered set.
       //! \param end   Ends the set of elements of the partially ordered set.
       //! \param order Functor representing a partial ordering over the elements in [begin, end).
