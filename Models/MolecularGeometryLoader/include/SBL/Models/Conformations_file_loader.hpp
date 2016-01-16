@@ -248,6 +248,12 @@ namespace SBL
       //! Return the name of the ith input file.
       inline const std::string& get_input_file_name(unsigned i)const;
 
+      //! \brief Add manually the name of an input PDB file.
+      static inline void add_input_pdb_file_name(const std::string& file_name);
+
+      //! \brief Add manually the name of an input Points file.
+      static inline void add_input_points_file_name(const std::string& file_name);
+      
       //! Return the number of the model used in the PDB files.
       inline unsigned get_model_number(void)const;
 
@@ -467,6 +473,23 @@ namespace SBL
 	 "Save each loaded ensemble in Point_d format in a plain text file.");
 
       return options;
+    }
+
+
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    add_input_pdb_file_name(const std::string& file_name)
+    {
+      Self::s_pdb_file_names.push_back(file_name);
+    }
+    
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    add_input_points_file_name(const std::string& file_name)
+    {
+      Self::s_points_file_names.push_back(file_name);
     }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>

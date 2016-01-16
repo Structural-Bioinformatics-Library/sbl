@@ -19,23 +19,21 @@ namespace SBL
   {
 
     //List of classes
-    template <class ConformationBase, class ParticleTraits> class T_Conformation_with_covalent_structure;
-    template <class ConformationTraitsBase, class ParticleTraits> class T_Conformation_with_covalent_structure_traits;
+    template <class ConformationBase, class ParticleType> class T_Conformation_with_covalent_structure;
+    template <class ParticleType, class ConformationTraitsBase> class T_Conformation_with_covalent_structure_traits;
 
-    template <class ConformationBase, class ParticleTraits>
+    template <class ConformationBase, class ParticleType>
     class T_Conformation_with_covalent_structure : public ConformationBase
     {
 
 
     public:
 
-      typedef T_Conformation_with_covalent_structureConformationBase, ParticleTraits>  Self; 
+      typedef T_Conformation_with_covalent_structure<ConformationBase, ParticleType> Self; 
       
       typedef ConformationBase                                                         Base;
 
-      typedef ParticleTraits                                                           Particle_traits;
-
-      typedef typename ParticleTraits::Particle_type                                   Particle_type;
+      typedef ParticleType                                                             Particle_type;
       
       typedef SBL::CSB::T_Molecular_covalent_structure<Particle_type>                  Covalent_structure;
       
@@ -66,44 +64,45 @@ namespace SBL
 
     };//end class T_Conformation_with_covalent_structure
 
-    template <class ConformationTraitsBase = SBL::Models::T_Geometric_conformation_traits<>, class ParticleTraits = SBL::Models::T_Geometric_particle_traits<> >
+    template <class ParticleType = typename SBL::Models::T_Geometric_particle_traits<>::Particle_type,
+	      class ConformationTraitsBase = SBL::Models::T_Geometric_conformation_traits<> >
     class T_Conformation_with_covalent_structure_traits
     {
 
     public:
 
-      typedef T_Conformation_with_covalent_structure_traits<ConformationTraitsBase, ParticleTraits> Self;
+      typedef T_Conformation_with_covalent_structure_traits<ParticleType, ConformationTraitsBase> Self;
 
-      typedef ParticleTraits                                                                        Particle_traits;
+      typedef ParticleType                                                                        Particle_type;
 
-      typedef typename ConformationTraitsBase::FT                                                   FT;
+      typedef typename ConformationTraitsBase::Geometric_kernel::FT                                         FT;
 
       typedef typename ConformationTraitsBase::Geometric_kernel                                     Geometric_kernel;
 
-      typedef T_Conformation_with_ovalent_structure<typename ConformationTraitsBase::Conformation,
-						    ParticleTraits>                                 Conformation;
+      typedef T_Conformation_with_covalent_structure<typename ConformationTraitsBase::Conformation,
+						    ParticleType>                                 Conformation;
 
     };//end class T_Conformation_with_covalent_structure_traits
 
     //Implementation
 
-    template <class ConformationBase, class ParticleTraits>
-    T_Conformation_with_covalent_structure<ConformationBase, ParticleTraits>::
+    template <class ConformationBase, class ParticleType>
+    T_Conformation_with_covalent_structure<ConformationBase, ParticleType>::
     T_Conformation_with_covalent_structure(void)
       : Base()
     {
     }
 
-    template <class ConformationBase, class ParticleTraits>
-    T_Conformation_with_covalent_structure<ConformationBase, ParticleTraits>::
+    template <class ConformationBase, class ParticleType>
+    T_Conformation_with_covalent_structure<ConformationBase, ParticleType>::
     T_Conformation_with_covalent_structure(const Base& other)
       : Base(other)
     {
     }
 
-    template <class ConformationBase, class ParticleTraits>
+    template <class ConformationBase, class ParticleType>
     template <class InputIterator>
-    T_Conformation_with_covalent_structure<ConformationBase, ParticleTraits>::
+    T_Conformation_with_covalent_structure<ConformationBase, ParticleType>::
     T_Conformation_with_covalent_structure(unsigned dim, InputIterator begin, InputIterator end)
       : Base(dim, begin, end)
     {
@@ -118,8 +117,8 @@ namespace boost
 
   namespace serialization
   {
-    template<class Archive, class ConformationBase, class ParticleTraits>
-    inline void serialize(Archive& ar,  SBL::Models::T_Conformation_with_covalent_structure<ConformationBase, ParticleTraits>& p, typename boost::serialization::version_type flags)
+    template<class Archive, class ConformationBase, class ParticleType>
+    inline void serialize(Archive& ar,  SBL::Models::T_Conformation_with_covalent_structure<ConformationBase, ParticleType>& p, typename boost::serialization::version_type flags)
     {
       boost::serialization::serialize(ar, boost::serialization::base_object<ConformationBase>(p), flags);
     }
