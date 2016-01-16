@@ -405,7 +405,7 @@ namespace SBL
       std::pair<Particle_rep, Particle_rep> pb1 = this->get_particles(b_1);
       std::pair<Particle_rep, Particle_rep> pb2 = this->get_particles(b_2);
       std::pair<Particle_rep, Particle_rep> pb3 = this->get_particles(b_3);
-      if(pb1.second == pb2.first && pb2.second == pb3.first && pb1.first != pb3.second)
+      if(pb1.second == pb2.first && pb2.second == pb3.first && pb1.first != pb3.second && pb1.first != pb2.second && pb2.first != pb3.second)
 	return std::make_pair(true, Torsion_angle_rep(b_1, b_2, b_3));
       else
 	return std::make_pair(false, Torsion_angle_rep());
@@ -755,6 +755,7 @@ namespace SBL
       FT dot_product_uv_uv = x_normal_uv*x_normal_uv + y_normal_uv*y_normal_uv + z_normal_uv*z_normal_uv;
       FT dot_product_vw_vw = x_normal_vw*x_normal_vw + y_normal_vw*y_normal_vw + z_normal_vw*z_normal_vw;
 
+      
       return CGAL::sign(dot_product_uv_vw)*dot_product_uv_vw*dot_product_uv_vw/(dot_product_uv_uv*dot_product_vw_vw);
     }
 
