@@ -374,7 +374,7 @@ namespace SBL
     std::pair<bool ,typename T_Molecular_covalent_structure<ParticleType>::Bond_rep>
     T_Molecular_covalent_structure<ParticleType>::get_bond_rep(Particle_rep p, Particle_rep q)const
     {
-      std::pair<Bond_rep, bool> b = boost::edge(p, q, this->_graph);
+      std::pair<Bond_rep, bool> b = boost::edge(p, q, this->m_graph);
       return std::make_pair(b.second, b.first);
     }
       
@@ -640,7 +640,7 @@ namespace SBL
     typename T_Molecular_covalent_structure<ParticleType>::FT
     T_Molecular_covalent_structure<ParticleType>::get_distance(Particle_rep p, Particle_rep q)const
     {
-      return CGAL::sqrt(this->get_squared_distance(this->get_particle(p), this->get_particle(q)));
+      return CGAL::sqrt(this->get_squared_distance(p, q));
     }
 
     template <class ParticleType>
