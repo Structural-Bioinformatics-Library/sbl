@@ -38,8 +38,8 @@
 
 //Biological models
 
-#ifndef _SBL_MODELS_SAMPLE_AS_POINT_D_HPP_
-#include <SBL/Models/Sample_as_point_d.hpp>
+#ifndef _SBL_MODELS_GEOMETIC_CONFORMATION_TRAITS_HPP_
+#include<SBL/Models/Geometric_conformation_traits.hpp>
 #endif
 
 //Requirements for modules
@@ -86,7 +86,8 @@ class T_Conformational_ensemble_analysis_traits
 {
 public:
 
-  typedef SBL::Models::T_Sample_as_point_d<typename GeometricKernel::FT>               Conformation;
+  typedef SBL::Models::T_Geometric_conformation_traits<>              Conformation_traits;
+  typedef Conformation_traits::Conformation                           Conformation;
 
   class Distance : public DistanceFunction
   {
