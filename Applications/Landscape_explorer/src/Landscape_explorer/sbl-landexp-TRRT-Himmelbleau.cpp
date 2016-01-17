@@ -4,15 +4,12 @@
 #include "Example_height_functions.hpp"
 
 //Geometry
-#include <CGAL/Cartesian_d.h>
-#include <CGAL/Cartesian.h>
-
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 
 //Explorer
-#include <SBL/Models/Sample_as_point_d.hpp>
-#include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
+#include <SBL/Models/Geometric_conformation_traits.hpp>
+#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
 #include <SBL/CSB/Real_value_function_minimizer.hpp>
 #include "Exploration_algorithm_TRRT_with_quench.hpp"
 #include "Exploration_parameters.hpp"
@@ -22,9 +19,7 @@
 #include "Landscape_explorer_workflow.hpp"
 #include "Landscape_explorer_traits.hpp"
 
-typedef double                                                    FT;
-typedef CGAL::Cartesian_d<FT>                                     K;
-typedef T_BLN_conformation<K>                                     Sample_type;
+typedef  double                                                   FT;
 
 typedef T_Himmelblau_function_traits<FT>                          Polynomial_function_traits;
 
@@ -32,8 +27,10 @@ typedef Polynomial_function_traits::Get_height                    Get_height;
 
 typedef Polynomial_function_traits::Get_gradient                  Get_gradient;
 
-typedef SBL::Models::T_Elevated_sample_with_implicit_height
-<Get_height, Sample_type>                                         EL_sample_type;
+typedef SBL::Models::T_Conformation_with_implicit_height_traits
+<Get_height>                                                      EL_sample_traits;
+
+typedef EL_sample_traits::Conformation                            EL_sample_type;
 
 typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 
@@ -44,9 +41,9 @@ typedef SBL::CSB::T_Real_value_function_minimizer
 //Generation of a random 2D point
 class Sample_random_generator
 {
-    boost::mt19937 rng;
-    boost::uniform_real<>  distribution;
-    boost::variate_generator<boost::mt19937, boost::uniform_real<> > dice;
+  boost::mt19937 rng;
+  boost::uniform_real<>  distribution;
+  boost::variate_generator<boost::mt19937, boost::uniform_real<> > dice;
 public:
   Sample_random_generator()
     : rng(std::time(NULL)),

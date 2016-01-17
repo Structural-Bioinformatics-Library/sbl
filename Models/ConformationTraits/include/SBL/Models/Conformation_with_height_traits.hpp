@@ -27,7 +27,7 @@ namespace SBL
 
       typedef typename Base::FT                                            FT;
 
-      typedef typename HeightType                                          Height_type;
+      typedef HeightType                                                   Height_type;
 
     private:
 
@@ -172,7 +172,7 @@ namespace boost
     template <class Archive, class ConformationBase, class HeightType>
     inline void save(Archive& ar, const SBL::Models::T_Conformation_with_height<ConformationBase, HeightType>& p, typename boost::serialization::version_type flags)
     {
-      boost::serialization::serialize(ar, boost::serialization::base_object<ConformationBase>(p), flags);
+      boost::serialization::save(ar, boost::serialization::base_object<ConformationBase>(p), flags);
       HeightType h = p.get_height();
       ar & boost::serialization::make_nvp("height", h);
     }
@@ -180,7 +180,7 @@ namespace boost
     template <class Archive, class ConformationBase, class HeightType>
     inline void load(Archive& ar,  SBL::Models::T_Conformation_with_height<ConformationBase, HeightType>& p, typename boost::serialization::version_type flags)
     {
-      boost::serialization::serialize(ar, boost::serialization::base_object<ConformationBase>(p), flags);
+      boost::serialization::load(ar, boost::serialization::base_object<ConformationBase>(p), flags);
       HeightType h;
       ar & boost::serialization::make_nvp("height", h);
       p.set_height(h);

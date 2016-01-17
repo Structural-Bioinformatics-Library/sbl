@@ -37,12 +37,6 @@
 
  */
 
-//Biological models
-
-#ifndef _SBL_MODELS_SAMPLE_AS_POINT_D_HPP_
-#include <SBL/Models/Sample_as_point_d.hpp>
-#endif
-
 //Requirements for modules
 
 #ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_

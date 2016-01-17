@@ -2,12 +2,12 @@
 
 #include "Conformational_ensemble_comparison_traits.hpp"
 #include "Conformational_ensemble_comparison_workflow.hpp"
-#include <CGAL/Cartesian_d.h>
 #include<SBL/CSB/Least_RMSD_cartesian.hpp>
-#include<SBL/Models/Sample_as_point_d.hpp>
-  
-typedef CGAL::Cartesian_d<double> K;
-typedef SBL::Models::T_Sample_as_point_d<double>                    Sample;
+#include<SBL/Models/Geometric_conformation_traits.hpp>
+
+typedef SBL::Models::T_Geometric_conformation_traits<>              Conformation_traits;
+typedef Conformation_traits::Conformation                           Sample;
+typedef Conformation_traits::Geometric_kernel                       K;
 typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Sample>     Distance;
 
 typedef T_Conformational_ensemble_comparison_traits<K, Distance> Traits;

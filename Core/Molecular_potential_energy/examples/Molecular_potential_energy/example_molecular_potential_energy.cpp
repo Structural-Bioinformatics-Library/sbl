@@ -1,6 +1,7 @@
 #include <iostream>
 
 #include <SBL/CSB/Molecular_potential_energy.hpp>
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/Models/Conformation_with_covalent_structure_traits.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
 #include <SBL/Models/Potential_energy_parameters_BLN.hpp>
@@ -168,36 +169,30 @@ const Potential_energy_parameters::Secondary_structure_name BLN69_particle::seco
    Potential_energy_parameters::E,
    Potential_energy_parameters::E};
 
-typedef SBL::Models::T_Conformation_with_covalent_structure_traits<BLN69_particle> Conformation_traits;
-typedef Conformation_traits::Conformation                                          Conformation;
+typedef SBL::CSB::T_Molecular_covalent_structure<BLN69_particle> Covalent_structure;
 
-class BLN69_conformation_builder
+class Covalent_structure_builder
 {
 public:
-      template<class PointD>
-      inline Conformation operator()(const PointD& p)
+  template <class ConformationType>
+  inline void operator()(ConformationType& C)
+  {
+    for(unsigned i = 0; i < C.dimension()/3; i++)
       {
-	Conformation C(p.dimension(), p.cartesian_begin(), p.cartesian_end());
-	for(unsigned i = 0; i < p.dimension()/3; i++)
-	  {
-	    BLN69_particle q(p[i*3], p[i*3+1], p[i*3+2]);
-	    q.particle_name = BLN69_particle::sequence[i];
-	    q.secondary_structure_name = BLN69_particle::secondary_structure[i];
-	    C.get_covalent_structure().add_particle(q);
-	    if(i > 0)
-	      C.get_covalent_structure().add_bond(i-1, i);
-	  }
-	return C;
+	BLN69_particle p(C[i*3], C[i*3+1], C[i*3+2]);
+	p.particle_name = BLN69_particle::sequence[i];
+	p.secondary_structure_name = BLN69_particle::secondary_structure[i];
+	C.get_covalent_structure().add_particle(p);
+	if(i > 0)
+	  C.get_covalent_structure().add_bond(i-1, i);
       }
-      template <class ESBTLMolecularSystem>
-      inline Conformation operator()(const ESBTLMolecularSystem& system, unsigned model)
-      {
-	return Conformation();
-      }  
+  }
 };
 
+typedef SBL::Models::T_Conformation_with_covalent_structure_traits<Covalent_structure, Covalent_structure_builder> Conformation_traits;
+typedef Conformation_traits::Conformation                                          Conformation;
 
-typedef SBL::Models::T_Conformations_file_loader<Conformation, BLN69_conformation_builder>      Molecular_geometry_loader;
+typedef SBL::Models::T_Conformations_file_loader<Conformation>      Molecular_geometry_loader;
 
 typedef SBL::CSB::T_Molecular_potential_energy<Conformation::Covalent_structure, Potential_energy_parameters> Potential_energy;
 

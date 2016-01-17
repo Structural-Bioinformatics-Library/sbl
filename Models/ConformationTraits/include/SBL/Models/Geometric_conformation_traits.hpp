@@ -10,6 +10,11 @@
 #include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif
 
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
 #ifndef _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
 #define _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
 #include <boost/serialization/split_free.hpp>
@@ -129,21 +134,21 @@ namespace boost
     inline void save(Archive& ar, const SBL::Models::T_Conformation_as_point_d<NumberType>& p, typename boost::serialization::version_type flags)
     {
       if(!SBL::IO::is_main_archive(ar))
-	{
-	  std::list<double> coords(p.cartesian_begin(), p.cartesian_end());
-	  ar & boost::serialization::make_nvp("coordinates", coords);
-	}
+      	{
+      	  std::list<double> coords(p.cartesian_begin(), p.cartesian_end());
+      	  ar & boost::serialization::make_nvp("coordinates", coords);
+      	}
     }
 
     template <class Archive, class NumberType>
     inline void load(Archive& ar,  SBL::Models::T_Conformation_as_point_d<NumberType>& p, typename boost::serialization::version_type flags)
     {
       if(!SBL::IO::is_main_archive(ar))
-	{
-	  std::list<double> coords;
-	  ar & boost::serialization::make_nvp("coordinates", coords);
-	  p =  SBL::Models::T_Conformation_as_point_d<NumberType>(coords.size(), coords.begin(), coords.end());
-	}
+      	{
+      	  std::list<double> coords;
+      	  ar & boost::serialization::make_nvp("coordinates", coords);
+      	  p =  SBL::Models::T_Conformation_as_point_d<NumberType>(coords.size(), coords.begin(), coords.end());
+      	}
     }
 
     template<class Archive, class NumberType>

@@ -1,15 +1,15 @@
 //! \sbl_add_program_to_Applications{sbl-tg-builder-euclid.exe, Build a transition graph from conformational ensembles or from database of conformations, Transition_graph_of_energy_landscape_builders}
 
+#include <SBL/Models/Conformation_with_height_traits.hpp>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
+
 #include "Transition_graph_builder_from_sampled_energy_landscape_traits.hpp"
 #include "Transition_graph_builder_from_sampled_energy_landscape_workflow.hpp"
 
-#include <CGAL/Cartesian_d.h>
-#include <SBL/Models/Elevated_sample.hpp>
-#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
-typedef CGAL::Cartesian_d<double>                                   K;
-typedef SBL::Models::T_Sample_as_point_d<K::FT>                     Sample;
-typedef SBL::Models::T_Elevated_sample<Sample>                      EL_sample;
+typedef SBL::Models::T_Conformation_with_height_traits<> Conformation_traits;
+typedef Conformation_traits::Conformation                EL_sample;
+typedef Conformation_traits::Geometric_kernel            K;
 
 class Distance
 {
