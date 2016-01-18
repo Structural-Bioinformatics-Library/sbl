@@ -3,3 +3,6 @@ nat:
 
 nato:
 	pdflatex natm
+
+txt:
+	pdftotext natm.pdf natm.txt; wc natm.txt

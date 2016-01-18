@@ -81,8 +81,9 @@ performance and its applicability to other experimental systems.
 
 \begin{abstract}
 %BEGINBLOCK abs
-The \sbl is a generic C++/python library providing software to solve
-complex problems in computational structural biology (CSB).
+The \sbl (\url{http://sbl.inria.fr}) is a generic C++/python
+cross-platform library providing software to solve complex problems in
+computational structural biology (CSB).
 %%
 For end-users, the \sbl provides ready to use, state-of-the-art
 applications to model macro-molecules and their complexes at various
@@ -95,83 +96,54 @@ of complex applications.
 %ENDBLOCK  
 \end{abstract}
 
+todo: define CSB
 
-
-\paragraph{\mysblsymbol Web site:} \url{http://sbl.inria.fr}
-
-\paragraph{\mysblsymbol The \sbl: overview.}
-
-\medskip
-
-For Biologists, the key advantages are:
-\begin{itemize}
-\item comprehensive in silico environment providing applications,
-\item answering complex bio-physical problems,
-\item in a robust, fast and reproducible way.
-\end{itemize}
+\section{\mysblsymbol Software for computational structural biology (CSB).}
+Computational structural biology is concerned with the investigation
+of the relationship between the structure and dynamics of biomolecules
+on the one hand, and their function on the other hand.
 %%
-For Developers, the striking facts are:
-\begin{itemize}
-\item broad C++/python toolbox,
-\item with modular design and careful specifications,
-\item fostering the development of complex applications.
-\end{itemize}
-
-
-%%\td{for the moment, no portability on Windows: issue with MPFI library unsolved}
-
-
-
-
-
-\paragraph{ \mysblsymbol\sblcore: the \sbl for low-level developers and contributors.} 
-Low level developments may use classes from / contribute classes
-to \sblcore and \sblmodels. In fact, such developments are equivalent
-to those based upon C++ libraries such as CGAL
-(\url{http://www.cgal.org/}) or boost C++ libraries
-(\url{http://www.boost.org/}). It should be noticed that the \sbl
-heavily relies on these libraries. The \sblcore is organized into into
-four sub-sections:
-
-\begin{itemize}
-\item CADS : Combinatorial Algorithms and Data Structures.
-
-\item GT : Computational geometry and computational topology.
-
-\item CSB : Computational Structural Biology.
-
-\item IO : Input / Output.
-\end{itemize}
+The questions in this realm are especially challenging due various
+intrinsic features, including the dynamic nature of selected
+phenomena, the size of systems manipulated, the variety of data
+handled.
 %%
-It should also be stressed that these packages implement algorithms not
-available elsewhere, or available in a non-generic guise. Due to the
-modular structure of the library, should valuable implementations be
-made available outside the \sbl (e.g. in CGAL or boost), a
-substitution may occur.
+\fc{argue context: give masses, time scales etc}
 
 
 
+This complex states of affairs is such that
+ a very large number of application and libraries 
+have been developed in CSB. As a matter of fact, 
+the following portal
+\url{http://www.ks.uiuc.edu/Development/biosoftdb/biosoft.cgi}
+lists more than 400 of them, organized into categories
+including
+%%
+docking, structure prediction, experimental techniques
+(crystallography, NMR, cryo electron microscopy), homology modeling,
+electrostatics, force fields, chemical modeling, quantum modeling,
+simulation techniques (molecular dynamics, Monte Carlo methods),
+integrative modeling, databases, structural data handling (checking,
+verification, curation), visualization, etc.
 
 
-
-\section{The \sbl for structural biologists}
+\section{\mysblsymbol The \sbl for end-users: overview}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+The previous enumeration clearly shows the difficulty  
+for a particular user to choose a particular application, especially when 
+the problem addressed in multi-scale 
 
-For Biologists:
+For Biologists, the key advantages are:
 
-* answering complex bio-physical problems,
+comprehensive in silico environment providing applications,
 
-* comprehensive in silico environment providing applications,
+\subsection{Structure}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-* in a robust, fast and reproducible way.
+\paragraph{Sc. assessment.} 
 
-* integrated
-
-\paragraph{\mysblsymbol The \sbl for end-users: \sblapplis.} End
-users will find in the \sbl portable applications running on all
-platforms (Linux, MacOS, Windows). These applications split into the
-following categories:
 
 \begin{itemize}
 \item {\bf Space Filling Models:} applications dealing with molecular
@@ -185,6 +157,8 @@ following categories:
   macro-molecular assemblies involving from tens to hundreds of
   macro-molecules.
 
+\item {\bf \tored Integrated analysis:}
+
 \item {\bf Data Analysis:} applications providing novel data analysis - statistical analysis tools.
 
 \item {\bf Data Management:} applications to handle input data and
@@ -194,6 +168,47 @@ following categories:
   calculations with applications, statistical analysis and plots are a
   handful of python lines away.
 \end{itemize}
+
+\paragraph{Versatility.} In the \sbl, an application is a set of programs characterized by 
+identical inputs and outputs. Exple: case of interfaces. 
+
+
+\paragraph{Visualization friendly.} Whenever relevant, applications from the \sbl are coupled to visualization  plugins for VMD and pymol. In fact, the installation script provided
+with the \sbl automatically installs these plugins.
+
+\paragraph{answering complex multi-scale bio-physical problems.}
+
+\paragraph{Extensible.}
+
+\paragraph{Robustness and performances.} 
+In dealing with structural data, which are geometric in nature,
+require handling possibly degenerate situations with care, to
+guarantee robustness and accuracy of results. 
+
+Likewise, algorithms used  are generally state-of-the art, guaranteeing 
+
+
+
+\paragraph{Reproducibility.}
+
+\paragraph{ using perennial data formats.} Programs from the \sbl  generate results in 
+perennial data format, in particular XML. The structure of XML, albeit
+slightly verbose, warrants easy exploitation, based on the XPath query
+language, and avoids writing dedicated parsers.
+
+
+
+
+
+\paragraph{Cross platform.} The version of the \sbl currently released runs
+on all major platforms (Linux and MacOS: done; Windows: on the way).
+
+
+
+
+
+\paragraph{\mysblsymbol Interactivity.}
+
 
 \paragraph{\mysblsymbol  Interoperability.} The \sbl is interoperable with existing
 molecular modeling systems, at several levels:
@@ -217,9 +232,48 @@ Pymol (\url{http://www.pymol.org/}).
 \end{itemize}
 
 
+\subsection{Example packages}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+We illustrate the previous design choices by stressing one application in each folder.
+
+\paragraph{Space Filling Models:} applications dealing with molecular
+  models defined by unions of balls.
+
+
+\paragraph {Conformational Analysis:} applications dealing with
+  molecular flexibility.
+
+\paragraph {Large assemblies:} applications dealing with
+  macro-molecular assemblies involving from tens to hundreds of
+  macro-molecules.
+
+\paragraph {Integrated analysis:}
+
+\paragraph {Data Analysis:} applications providing novel data analysis - statistical analysis tools.
+
+\paragraph{Data Management.} 
+
 
 \section{The \sbl for developers}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+the variety of applications also raises: letting along the .... reusability - algorithms?
+
+
+
+\paragraph{ \mysblsymbol\sblcore: the \sbl for low-level developers and contributors.} 
+
+%%
+For Developers, the striking facts are:
+\begin{itemize}
+\item broad C++/python toolbox,
+\item with modular design and careful specifications,
+\item fostering the development of complex applications.
+\end{itemize}
+
+
 
 \paragraph{\mysblsymbol The \sbl: rationale and design.}
 Software development generally faces a dichotomy, with on the one hand generic
@@ -282,6 +336,34 @@ the \sblcore with specific biophysical models from
 output. With modules, an application workflow consists of
 interconnected modules.
 \end{itemize}
+
+
+
+Low level developments may use classes from / contribute classes
+to \sblcore and \sblmodels. In fact, such developments are equivalent
+to those based upon C++ libraries such as CGAL
+(\url{http://www.cgal.org/}) or boost C++ libraries
+(\url{http://www.boost.org/}). It should be noticed that the \sbl
+heavily relies on these libraries. The \sblcore is organized into into
+four sub-sections:
+
+\begin{itemize}
+\item CADS : Combinatorial Algorithms and Data Structures.
+
+\item GT : Computational geometry and computational topology.
+
+\item CSB : Computational Structural Biology.
+
+\item IO : Input / Output.
+\end{itemize}
+%%
+It should also be stressed that these packages implement algorithms not
+available elsewhere, or available in a non-generic guise. Due to the
+modular structure of the library, should valuable implementations be
+made available outside the \sbl (e.g. in CGAL or boost), a
+substitution may occur.
+
+
 
 
 \paragraph{\mysblsymbol The \sbl for developers: \sblcore, \sblmodels and \sblmodules.}
