@@ -71,10 +71,77 @@
 \begin{document}
 \maketitle
 
+\begin{comment}
+More importantly, please keep in mind that the journal is aimed at a
+large, interdisciplinary audience and places a strong emphasis on the
+practical relevance of the work presented. We therefore strongly
+encourage the inclusion of all information relevant to the method's
+performance and its applicability to other experimental systems.
+\end{comment}
 
 
-More importantly, please keep in mind that the journal is aimed at a large, interdisciplinary audience and places a strong emphasis on the practical relevance of the work presented. We therefore strongly encourage the inclusion of all information relevant to the method's performance and its applicability to other experimental systems. 
 
+\paragraph{\mysblsymbol Web site:} \url{http://sbl.inria.fr}
+
+\paragraph{\mysblsymbol The \sbl: overview.}
+The \sbl is a generic C++/python library providing algorithms and
+applications to solve complex problems in computational structural
+biology (CSB).
+\medskip
+
+For Biologists, the key advantages are:
+\begin{itemize}
+\item comprehensive in silico environment providing applications,
+\item answering complex bio-physical problems,
+\item in a robust, fast and reproducible way.
+\end{itemize}
+%%
+For Developers, the striking facts are:
+\begin{itemize}
+\item broad C++/python toolbox,
+\item with modular design and careful specifications,
+\item fostering the development of complex applications.
+\end{itemize}
+
+
+%%\td{for the moment, no portability on Windows: issue with MPFI library unsolved}
+
+
+
+
+
+\paragraph{ \mysblsymbol\sblcore: the \sbl for low-level developers and contributors.} 
+Low level developments may use classes from / contribute classes
+to \sblcore and \sblmodels. In fact, such developments are equivalent
+to those based upon C++ libraries such as CGAL
+(\url{http://www.cgal.org/}) or boost C++ libraries
+(\url{http://www.boost.org/}). It should be noticed that the \sbl
+heavily relies on these libraries. The \sblcore is organized into into
+four sub-sections:
+
+\begin{itemize}
+\item CADS : Combinatorial Algorithms and Data Structures.
+
+\item GT : Computational geometry and computational topology.
+
+\item CSB : Computational Structural Biology.
+
+\item IO : Input / Output.
+\end{itemize}
+%%
+It should also be stressed that these packages implement algorithms not
+available elsewhere, or available in a non-generic guise. Due to the
+modular structure of the library, should valuable implementations be
+made available outside the \sbl (e.g. in CGAL or boost), a
+substitution may occur.
+
+
+
+
+
+
+\section{The \sbl for structural biologists}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 For Biologists:
@@ -87,12 +154,159 @@ For Biologists:
 
 * integrated
 
+\paragraph{\mysblsymbol The \sbl for end-users: \sblapplis.} End
+users will find in the \sbl portable applications running on all
+platforms (Linux, MacOS, Windows). These applications split into the
+following categories:
 
+\begin{itemize}
+\item {\bf Space Filling Models:} applications dealing with molecular
+  models defined by unions of balls.
+
+
+\item {\bf Conformational Analysis:} applications dealing with
+  molecular flexibility.
+
+\item {\bf Large assemblies:} applications dealing with
+  macro-molecular assemblies involving from tens to hundreds of
+  macro-molecules.
+
+\item {\bf Data Analysis:} applications providing novel data analysis - statistical analysis tools.
+
+\item {\bf Data Management:} applications to handle input data and
+  results, using standard tools revolving around the XML file format
+  (in particular the XPath query language). These tools allow
+  automating data storage, parsing and retrieval, so that upon running
+  calculations with applications, statistical analysis and plots are a
+  handful of python lines away.
+\end{itemize}
+
+\paragraph{\mysblsymbol  Interoperability.} The \sbl is interoperable with existing
+molecular modeling systems, at several levels:
+\begin{itemize}
+\item 
+At the library level, our state-of-the-art algorithms (e.g. the
+computation of molecular surfaces and volumes) can be integrated
+within existing software (e.g. molecular dynamics software), by
+instantiating the required classes from \sblcore, or using the
+adequate modules.
+
+\item At the application level, our applications can easily be integrated
+within processing pipelines, since the format used for input and
+output are standard ones.  (For input, the PDB format can always be
+used. For output, our applications generate XML files.)
+
+\item Finally, for visualization purposes, our applications generate outputs
+for  the two reference molecular modeling environments, namely Visual
+Molecular Dynamics (\url{http://www.ks.uiuc.edu/Research/vmd/}) and
+Pymol (\url{http://www.pymol.org/}).
+\end{itemize}
+
+
+
+\section{The \sbl for developers}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\paragraph{\mysblsymbol The \sbl: rationale and design.}
+Software development generally faces a dichotomy, with on the one hand generic
+libraries providing methods of ubiquitous interest, and on the other
+hand application driven libraries targeting specific application
+areas.
+%%
+Libraries in the former category typically provide state-of-the art
+low level algorithms carefully specified, at the detriment of high
+level applications.
+%%
+Libraries in the latter category are generally high level and
+user-friendly, but the lack of formalism often makes it difficult to
+couple them to low level algorithms with formal specifications.
+%%
+The \sbl ambitions to reconcile both software development
+philosophies, based on an advanced design suited for all classes of
+users and developers.
+\medskip
+
+In terms of high-level operations, the \sbl provides various
+applications revolving around the problem of understanding the
+relationship between the structure and the function of macro-molecules
+and their complexes (see below).
+%%
+In terms of low-level operations, the design of the \sbl is meant to
+accommodate both 
+%%
+the variety of models coding the physical and chemical properties of
+macro-molecular systems (models based on unions of balls such as van
+der Walls models or solvent accessible models, or models based on
+conformations and conformational ensembles),
+%%
+as well as the variety of operations (geometric, topological, and
+combinatorial) undertaken on these models.
+
+More precisely, the \sbl consists of the following software
+components, detailed below:
+
+\begin{itemize}
+\item 
+{\bf \sblapplis:} high level applications solving specific applied
+problems.
+
+\item
+{\bf \sblcore:} low-level generic C++ classes
+templated by traits classes specifying C++ concepts
+\footnote{The design has
+been guided by that used in the Computational Geometry Algorithm
+Library (CGAL), see \url{http://www.cgal.org}}.
+
+\item
+{\bf \sblmodels:} C++ {\em models} matching the C++ concepts required
+to instantiate  classes from \sblcore.
+
+\item
+{\bf \sblmodules:} C++ classes instantiating classes from
+the \sblcore with specific biophysical models from
+\sblmodels. A module may be seen as a black box transforming an input into an
+output. With modules, an application workflow consists of
+interconnected modules.
+\end{itemize}
+
+
+\paragraph{\mysblsymbol The \sbl for developers: \sblcore, \sblmodels and \sblmodules.}
+The \sbl makes it easy to develop novel high-level applications, by
+providing high level ready to use C++ classes instantiating various
+biophysical models.
+
+In particular, modules allow the development of applications without
+the burden of instantiating low level classes.  In fact, once modules
+are available, designing an application merely consists of connecting
+modules.
+
+
+\tored
 For Developers:
 
     broad C++/python toolbox,
     with modular design and carefull specifications,
     fostering the development of complex applications.
+\toblack
+
+
+
+\paragraph{\mysblsymbol Releases, distribution,  and license.}
+The \sbl is released  under a proprietary open source license, see
+\url{http://sbl.inria.fr/license/}.
+%%
+% In a nutshell, academic users can use and modify the code at their
+% discretion, for private purposes. But distributing these changes, or
+% doing business with the \sbl is forbidden.
+% %%
+% However, novel capabilities matching the design choices of the library
+% will be welcome, and may be integrated.
+
+
+The source code is distributed from \url{http://sbl.inria.fr}, using
+tarballs and a git repository. Bugzilla is used to handle user's
+feedback and bug tracking.
+
 
 
 \bibliographystyle{alpha}
