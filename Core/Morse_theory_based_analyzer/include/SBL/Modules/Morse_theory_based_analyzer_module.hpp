@@ -975,7 +975,7 @@ namespace SBL
 	  std::ostringstream threshold_oss;
 	  threshold_oss << Self::s_sublevelset_threshold;
 	  std::string threshold = threshold_oss.str();
-	  int i = threshold.find_first_of('.');
+	  std::size_t i = threshold.find_first_of('.');
 	  if(i != std::string::npos)
 	    threshold = threshold.replace(i, 1, "_dot_");
 	  prefix += "_sublevelset_" + threshold + "_";
@@ -986,7 +986,7 @@ namespace SBL
 	  std::ostringstream threshold_oss;
 	  threshold_oss << Self::s_persistence_threshold;
 	  std::string threshold = threshold_oss.str();
-	  int i = threshold.find_first_of('.');
+	  std::size_t i = threshold.find_first_of('.');
 	  if(i != std::string::npos)
 	    threshold = threshold.replace(i, 1, "_dot_");
 	  prefix += "_persistence_" + threshold + "_";

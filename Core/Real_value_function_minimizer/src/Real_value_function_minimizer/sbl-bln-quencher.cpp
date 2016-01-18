@@ -1,10 +1,10 @@
 
-#include <BLN/BLN_energy_evaluator.hpp>
+#include "BLN69_traits.hpp"
 #include <BLN/BLN_gradient_evaluator.hpp>
-#include <SBL/Models/Sample_as_point_d.hpp>
+#include <BLN/BLN_toolbox.hpp>
+#include <SBL/CSB/Molecular_potential_energy.hpp>
+#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
 
-#include <CGAL/Cartesian_d.h>
-#include <CGAL/Cartesian.h>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <SBL/CSB/Real_value_function_minimizer.hpp>
 
@@ -14,29 +14,51 @@
 #include <fstream>
 #include <boost/program_options.hpp>
 
+typedef BLN69_traits::K                                           K;
+typedef BLN69_traits::Conformation                                Sample_type;
 
-typedef CGAL::Cartesian_d<double>                                 K;
-typedef SBL::Models::T_Sample_as_point_d<double>                  Sample_type;
+class Energy_evaluator : public SBL::CSB::T_Molecular_potential_energy<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> 
+{
+public:
+  typedef SBL::CSB::T_Molecular_potential_energy<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Base;
+  
+  //For the minimizer, the input is a const array of double. We make a
+  //sample and compute the energy from the sample.
+  inline K::FT operator()(double* const C)const
+  {
+    std::vector<K::FT> coords;
+    for(unsigned i = 0; i < 207; i++)
+      coords.push_back(C[i]);
+    Sample_type s(coords.size(), coords.begin(), coords.end());
+    return Base::operator()(s.get_covalent_structure());
+  }
+  
+  template <class ConformationWithCovalentStructure>
+  inline K::FT operator()(const ConformationWithCovalentStructure& C)const
+  {
+    return Base::operator()(C.get_covalent_structure());
+  }
+};
 
 class Distance
 {
 public:
   typedef double      FT;
   typedef Sample_type* Point;
-  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<K::Point_d> Lrmsd;
+  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Sample_type> Lrmsd;
   
   FT operator()(const Point& p, const Point& q)const
   {
-    return Lrmsd()(p->get_point(), q->get_point());
+    return Lrmsd()(*p, *q);
   }
 };
 
-typedef double FT;
+typedef K::FT                                                     FT;
 
 //Quench a conformation of BLN69
 typedef SBL::CSB::T_Real_value_function_minimizer
 <Sample_type,
- T_BLN_energy_evaluator<FT>,
+ Energy_evaluator,
  T_BLN_gradient_evaluator<FT> >                                   Quencher;
 
 
@@ -142,7 +164,7 @@ int main(int argv, char** argc){
   
   Quencher quench;
   quench.set_tolerance(options.tolerance);
-  T_BLN_energy_evaluator<FT> energy_comp;
+  Energy_evaluator energy_comp;
   
   std::vector<std::pair<bool, Sample_type*> > quenched(conformations.size());
   std::vector<double> energies(conformations.size());

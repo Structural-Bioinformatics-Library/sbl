@@ -4,10 +4,10 @@
 #define IS_SAMPLE_MOLECULE
 
 //BLN69 Model
-#include <BLN/BLN_energy_evaluator.hpp>
+#include "BLN69_traits.hpp"
 #include <BLN/BLN_gradient_evaluator.hpp>
 #include <BLN/BLN_toolbox.hpp>
-#include <SBL/Models/BLN_conformation.hpp>
+#include <SBL/CSB/Molecular_potential_energy.hpp>
 
 //Geometry
 #include <CGAL/Cartesian_d.h>
@@ -17,7 +17,7 @@
 #include <SBL/CADS/ANN_meta.hpp>
 
 //Explorer
-#include <SBL/Models/Elevated_sample_with_implicit_height.hpp>
+#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
 #include <SBL/CSB/Real_value_function_minimizer.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_algorithm_basins_hopping_hybridized.hpp"
@@ -29,11 +29,36 @@
 #include "Landscape_explorer_workflow.hpp"
 #include "Landscape_explorer_traits.hpp"
 
-typedef double                                                    FT;
-typedef CGAL::Cartesian_d<FT>                                     K;
-typedef T_BLN_conformation<K>                                     Sample_type;
-typedef SBL::Models::T_Elevated_sample_with_implicit_height
-<T_BLN_energy_evaluator<FT>, Sample_type>                         EL_sample_type;
+
+typedef BLN69_traits::K                                           K;
+typedef K::FT                                                     FT;
+typedef BLN69_traits::Conformation                                Sample_type;
+
+class Energy_evaluator : public SBL::CSB::T_Molecular_potential_energy<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> 
+{
+public:
+  typedef SBL::CSB::T_Molecular_potential_energy<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Base;
+  
+  //For the minimizer, the input is a const array of double. We make a
+  //sample and compute the energy from the sample.
+  inline FT operator()(double* const C)const
+  {
+    std::vector<FT> coords;
+    for(unsigned i = 0; i < 207; i++)
+      coords.push_back(C[i]);
+    Sample_type s(coords.size(), coords.begin(), coords.end());
+    return Base::operator()(s.get_covalent_structure());
+  }
+  
+  template <class ConformationWithCovalentStructure>
+  inline FT operator()(const ConformationWithCovalentStructure& C)const
+  {
+    return Base::operator()(C.get_covalent_structure());
+  }
+};
+typedef SBL::Models::T_Conformation_with_implicit_height_traits
+<Energy_evaluator, BLN69_traits::Conformation_traits>             EL_sample_traits;
+typedef EL_sample_traits::Conformation                            EL_sample_type;
 
 //typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;
 typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
@@ -41,7 +66,7 @@ typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 //Quench a conformation of BLN69
 typedef SBL::CSB::T_Real_value_function_minimizer
 <EL_sample_type, 
- T_BLN_energy_evaluator<FT>,
+ Energy_evaluator,
  T_BLN_gradient_evaluator<FT> >                                   Quencher;
 
 //Generation of a random conformation of BLN69

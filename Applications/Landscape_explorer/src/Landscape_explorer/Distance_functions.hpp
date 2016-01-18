@@ -28,7 +28,7 @@
 #define _DISTANCE_FUNCTIONS_HPP_
 
 /**
-\file Distance_functions.hpp
+   \file Distance_functions.hpp
 
    \brief Models for the distance functions used by the landscape explorer algorithms.
 
@@ -49,7 +49,6 @@
 #endif
 
 #ifndef _SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
-#define _SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #endif
 
@@ -75,13 +74,13 @@ template <class ELSampleType, class NumberType> class T_Lrmsd_distance;
 template <class ELSampleType, class NumberType>
 class T_Euclidean_distance
 {
-  public:
+public:
   typedef NumberType      FT;
   typedef ELSampleType*   Point;
   FT operator()(const Point& p, const Point& q)const
-    {
-      return CGAL::sqrt((p->get_point() - q->get_point()).squared_length());
-    }
+  {
+    return CGAL::sqrt((p->get_point() - q->get_point()).squared_length());
+  }
 };
 
 
