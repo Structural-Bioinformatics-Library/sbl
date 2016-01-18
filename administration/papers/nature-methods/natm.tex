@@ -1,3 +1,78 @@
+
+
+
+
+\documentclass{article}
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}%% proof etc
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}%%[draft] : do not embed figs/picts
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+
+%% writing in French!
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes} % \textquote{}
+
+%% Misc 
+\usepackage{xparse}   % \NewDocumentCommand
+\usepackage{pifont}
+\usepackage{marvosym}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+%\usepackage{eurosym}  % \euro symbol
+%\usepackage{bibtopic}
+
+\usepackage[usenames,dvipsnames]{xcolor}
+
+\usepackage{fullpage}
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+\input{\wmysty/macros-envs.sty}
+\input{\wmysty/macros-comments.sty}
+\input{\wmysty/macros-code.sty}
+\input{\wmysty/macros-symbols.sty}
+
+\input{\wmysty/macros-algorithms.sty}
+\input{\wmysty/macros-probas-stats-information-theory.sty}
+\input{\wmysty/macros-delaunay-voronoi.sty}
+
+\input{\wmysty/macros-SBL.sty}
+\input{\wmysty/macros-space-filling-models.sty}
+\input{\wmysty/macros-conformational-analysis.sty}
+
+%\input{macros-local.sty}
+%\renewcommand{\tored}{\color{black}}
+%\renewcommand{\toblue}{\color{black}}
+
+\title{}
+\author{Me}
+
+%% Main
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\maketitle
+
+
+
 More importantly, please keep in mind that the journal is aimed at a large, interdisciplinary audience and places a strong emphasis on the practical relevance of the work presented. We therefore strongly encourage the inclusion of all information relevant to the method's performance and its applicability to other experimental systems. 
 
 
@@ -19,3 +94,14 @@ For Developers:
     with modular design and carefull specifications,
     fostering the development of complex applications.
 
+
+\bibliographystyle{alpha}
+\bibliographystyle{unsrt}
+\bibliography{\wmybib/biogeom,\wmybib/mcs,\wmybib/abs,\wmybib/abs-sub}
+
+%% For journals like Proteins etc
+%\renewcommand{\figurename}{Figure S\hspace{-.05cm}~}
+%\renewcommand{\tablename}{Table S~}
+%\setcounter{figure}{0}
+%\setcounter{table}{0}
+\end{document}
