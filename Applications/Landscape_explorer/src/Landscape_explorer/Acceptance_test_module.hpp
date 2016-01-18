@@ -66,6 +66,22 @@
 #include <limits>
 #endif
 
+//TODO : separate:
+
+//-- parameters are removed
+
+//-- insertion is removed
+
+//-- creation of class Acceptance_test without information on explorer. It requires:
+// * the conformations
+// * current temperature
+// * possibly energy range
+// * constants (Boltz ?)
+
+//-- this module calls Acceptance_test and only do acceptance test.
+
+//-- create UpdateParams  module and RecordNewSample module
+
 
 namespace SBL
 {

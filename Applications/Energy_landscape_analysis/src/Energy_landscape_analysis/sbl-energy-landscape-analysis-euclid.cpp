@@ -3,14 +3,12 @@
 #include "Energy_landscape_analysis_traits.hpp"
 #include "Energy_landscape_analysis_workflow.hpp"
 
-#include <CGAL/Cartesian_d.h>
-
-#include <SBL/Models/Elevated_sample.hpp>
-
-typedef CGAL::Cartesian_d<double>                                                K;
+#include <SBL/Models/Conformation_with_height_traits.hpp>
 
 
-typedef SBL::Models::T_Elevated_sample<SBL::Models::T_Sample_as_point_d<K::FT> > EL_sample;
+typedef SBL::Models::T_Conformation_with_height_traits<> Conformation_traits;
+typedef Conformation_traits::Conformation                EL_sample;
+typedef Conformation_traits::Geometric_kernel            K;
 class Distance
 {
 public:

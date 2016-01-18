@@ -37,6 +37,10 @@
 
 */
 
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
+#endif
+
 #ifndef _CGAL_CARTESIAN_H_
 #define _CGAL_CARTESIAN_H_
 #include <CGAL/Cartesian.h>
@@ -45,6 +49,11 @@
 #ifndef _BOSST_SERIALIZATION_NVP_HPP_
 #define _BOSST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
+#endif
+
+#ifndef _BOSST_SERIALIZATION_LIST_HPP_
+#define _BOSST_SERIALIZATION_LIST_HPP_
+#include <boost/serialization/list.hpp>
 #endif
 
 //List of classes

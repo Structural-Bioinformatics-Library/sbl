@@ -61,7 +61,7 @@
 
 //List of classes
 template <class Traits> 
-class T_Landscape_explorer_workflow
+class T_Landscape_explorer_workflow;
 
 
 /**

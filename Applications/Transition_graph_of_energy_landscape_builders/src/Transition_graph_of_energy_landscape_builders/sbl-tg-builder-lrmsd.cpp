@@ -3,13 +3,13 @@
 #include "Transition_graph_builder_from_sampled_energy_landscape_traits.hpp"
 #include "Transition_graph_builder_from_sampled_energy_landscape_workflow.hpp"
 
-#include <CGAL/Cartesian_d.h>
-#include <SBL/Models/Elevated_sample.hpp>
+#include <SBL/Models/Conformation_with_height_traits.hpp>
+
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
-typedef CGAL::Cartesian_d<double>                                   K;
-typedef SBL::Models::T_Sample_as_point_d<K::FT>                     Sample;
-typedef SBL::Models::T_Elevated_sample<Sample>                      EL_sample;
+typedef SBL::Models::T_Conformation_with_height_traits<> Conformation_traits;
+typedef Conformation_traits::Conformation                EL_sample;
+typedef Conformation_traits::Geometric_kernel            K;
 typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<EL_sample>  Distance;
 template <class Graph>
 class T_Get_height
