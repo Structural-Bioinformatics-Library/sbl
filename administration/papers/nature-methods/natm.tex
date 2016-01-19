@@ -96,10 +96,8 @@ of complex applications.
 %ENDBLOCK  
 \end{abstract}
 
-todo: define CSB
-
-\section{\mysblsymbol Software for computational structural biology (CSB).}
-Computational structural biology is concerned with the investigation
+\section{Software for computational structural biology.}
+Computational structural biology (CSB) is concerned with the investigation
 of the relationship between the structure and dynamics of biomolecules
 on the one hand, and their function on the other hand.
 %%
@@ -131,11 +129,13 @@ verification, curation), visualization, etc.
 \section{The \sbl for end-users}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-The previous enumeration clearly shows the difficulty  
-for a particular user to choose a particular application, especially when 
-the problem addressed in multi-scale 
-
-For end-users, the \sbl provides applications classified as follows:
+The variety of software platforms make it especially difficult for a
+user to choose a particular application, especially when the problem
+addressed in multi-scale. 
+%%
+To avoid this difficulty, the \sbl follows an integrated approach,
+providing applications ascribed to the following categories:
+%%
 \begin{itemize}
 \item {\bf Space Filling Models:} applications dealing with molecular
   models defined by unions of balls.
@@ -176,7 +176,9 @@ large assemblies.
 These applications are characterized by the following features:
 
 
-\noindent$\triangleright${\bf Sc relevance.} methods yielding state-of-the art results. see examples below.
+\noindent$\triangleright${\bf Sc relevance.}  The \sbl ambitions to make accessible some of
+the best methods addressing specific problems.
+\fc{todo: give 1 exple per category}
 \medskip
 
 \noindent$\triangleright${\bf Versatility.} In the \sbl, an
@@ -209,42 +211,46 @@ Broadly speaking, the modeling problems faced in CSB may be ascribed
 to three categories. 
 %%
 Atomic resolution models aim at unveiling fine structural and
-dynamical properties of a molecule or (small) complex. Such models
+dynamical properties of molecules or small complexes.  Such models
 typically deal with flexible properties, and ideally aim at delivering
-thermodynamic and/or kinetic quantities.
+thermodynamic and/or kinetic quantities. Of paramount importance are
+structures reconstructed by X ray crystallography or NMR.
 %%
-Coarse-grain models aim at unveiling the structure of large
-assemblies, by giving access to pairwise contacts and possibly 
-
-Such models typically rely on various experimental data such as
-mass spectrometry, cryo-EM or XXX.
+Coarse-grain models aim at unveiling the structure of larger systems,
+by giving access to the overall shape, and possibly to pairwise
+contacts within an assembly.  Such models typically rely on various
+experimental data such as mass spectrometry, cryo-EM or SAXS.
 %%
-Finally, hybrid models aim at producing
+Finally, hybrid models aim at approaching atomic resolution models, by
+combining low resolution models of an assembly with high resolution
+structures of subunits.
 
-Surprisingly, a number of problems in all these realms can be tackled
-using the same representations, namely union of balls and associated
-quantities. In doing so, the \sbl provides a coherent framework to tackle
-these problems in a coherent way, which eases data passing.
+Interestingly, most of the problems in these three realms can be
+tackled using homogeneous representations, namely union of balls and
+associated quantities. The \sbl follows this route, providing a
+coherent modeling framework which eases inter-connections between
+atomic resolution, low resolution, and hybrid models.
 \medskip
 
-\noindent$\triangleright${\bf Extensible.} The coherence between the representations used also makes it easy to 
-develop novels applications -- see {\em the \sbl for developers} below.
+\noindent$\triangleright${\bf Extensible.}  The coherence between the
+representations just discussed  makes it easy to develop novels applications
+-- see {\em the \sbl for developers} below.
 \medskip
 
 
-\noindent$\triangleright${\bf Robustness and performances.} 
-In dealing with structural data, which are geometric in nature,
-require handling possibly degenerate situations with care, to
-guarantee robustness and accuracy of results.
+\noindent$\triangleright${\bf Robustness and performances.}
+Structural data are geometric in nature, which requires handling
+possibly degenerate situations so as to guarantee robustness and
+accuracy of results.
 %%
-For example, the seemingly simple problem of computing the volume of a
-molecule, so as e.g. to assess the packing properties of atoms and
-check steric clashes, if implemented in a straightforward way (using
-so-called floating point numbers), yields typical errors of 5-10\%
-\cite{}.
+To see why, consider the seemingly simple problem of computing the
+volume of a molecule, so as e.g. to assess the packing properties of
+atoms and check steric clashes. This calculation is generally
+undertaken using floating point numbers, which typically yields errors
+of 5-10\% \cite{}.
 %%
-In the \sbl, all operations are numerically certified, which warrants robust programs
-and accurate results.
+The \sbl resorts to numerically certified operations insetead, which
+warrants robust programs and accurate results.
 %%
 Likewise, the algorithm have been optimized, so as to guarantee that their
 complexity scales ideally as a function of the data size.
@@ -255,6 +261,17 @@ complexity scales ideally as a function of the data size.
  installation scripts provided with the \sbl automatically installs
  these plugins, so that all applications are available from the VMD
  and pymol menus.
+\medskip
+
+\noindent$\triangleright${\bf Documentation and workflow.}
+All applications are properly documented, with in particular a clear specification 
+of pre-requisites, inputs and outputs.
+%%
+Most importantly, each application comes with a {\em workflow}, namely
+a graph specifying the sequence of operations
+undertaken. (Practically, workflows are automatically generated and
+maintained, using so-called modules, see below, a pledge for ease of
+maintenance.)
 \medskip
 
 \noindent$\triangleright${\bf Perennial data formats.} Programs from the \sbl  generate results in 
@@ -308,67 +325,72 @@ We illustrate the previous design choices by stressing one application in each f
 \section{The \sbl for developers}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+% Software development generally faces a dichotomy, with on the one hand generic
+% libraries providing methods of ubiquitous interest, and on the other
+% hand application driven libraries targeting specific application
+% areas.
+% %%
 
-the variety of applications also raises: letting along the .... reusability - algorithms?
+% %%
+% The \sbl ambitions to reconcile both software development
+% philosophies, based on an advanced design suited for all classes of
+% users and developers.
+% \medskip
 
 
-lib rather than stand-alone applis: reusability / factoring out code
-
-
-\noindent$\triangleright${\bf  \mysblsymbol\sblcore: the \sbl for low-level developers and contributors.} 
-
+\paragraph{Design principles.}
+Software in CSB inherently mixes two categories  of ingredients.
 %%
-For Developers, the striking facts are:
+The first one relates to models from biophysics at large, namely
+models from physics (e.g., potential and free energy models),
+chemistry (e.g., force fields), and biology (e.g., sequence -
+structure information, functional annotations, etc).
+%%
+The second one consists of concepts and algorithms essentially
+covering the whole spectrum of computer science and applied
+mathematics, including combinatorial algorithms and data structures
+(e.g., sorting and searching methods, graph algorithms), numerics
+(e.g, number types, optimization methods), geometric and topological
+methods (e.g., Delaunay and Voronoi representations, spatial search
+data structures), data analysis.
+%%
+Components in these two categories have specific features, as
+biophysical models are generally quite focused, whereas algorithms are
+in essence generic, often formalized, at the detriment of the ease of
+integration.
+
+The \sbl aims at accommodating these features, through two main goals:
+%%
 \begin{itemize}
-\item broad C++/python toolbox,
-\item with modular design and careful specifications,
-\item fostering the development of complex applications.
+\item Goal 1: a broad C++/python toolbox, fostering code re-usability
+  and the development of complex applications with clear workflow.
+
+\item Goal 2: modular design fostering the integration and exchange of
+  core building blocks, be they from CS or biophysics.
 \end{itemize}
 
 
+\paragraph{Structure of the \sbl.}
+To further describe the structure of the \sbl, some familiarity with
+generic softare in general and C++ in particular is essential.
+%%
+A {\em template class} is a class working with different data types
+providing the same pre-requisites, upon so-called {\em instantiation}.
+For example, a simple list may be a list of integers, floats,
+proteins, complexes, etc. This mechanism avoids rewriting basic
+classes for specific types.
+%%
+The requirements of a template class are provided by a {\em traits
+  class}, i.e. a concept class listing types and methods.
+%%
+Finally,  a {\em model} for a concept is a class which implements these requirements.
+%%
 
-\noindent$\triangleright${\bf \mysblsymbol The \sbl: rationale and design.}
-Software development generally faces a dichotomy, with on the one hand generic
-libraries providing methods of ubiquitous interest, and on the other
-hand application driven libraries targeting specific application
-areas.
-%%
-Libraries in the former category typically provide state-of-the art
-low level algorithms carefully specified, at the detriment of high
-level applications.
-%%
-Libraries in the latter category are generally high level and
-user-friendly, but the lack of formalism often makes it difficult to
-couple them to low level algorithms with formal specifications.
-%%
-The \sbl ambitions to reconcile both software development
-philosophies, based on an advanced design suited for all classes of
-users and developers.
-\medskip
-
-In terms of high-level operations, the \sbl provides various
-applications revolving around the problem of understanding the
-relationship between the structure and the function of macro-molecules
-and their complexes (see below).
-%%
-In terms of low-level operations, the design of the \sbl is meant to
-accommodate both 
-%%
-the variety of models coding the physical and chemical properties of
-macro-molecular systems (models based on unions of balls such as van
-der Walls models or solvent accessible models, or models based on
-conformations and conformational ensembles),
-%%
-as well as the variety of operations (geometric, topological, and
-combinatorial) undertaken on these models.
-
-More precisely, the \sbl consists of the following software
-components, detailed below:
-
+This said,the structure of the \sbl is as follows:
 \begin{itemize}
 \item 
 {\bf \sblapplis:} high level applications solving specific applied
-problems.
+problems, as described above.
 
 \item
 {\bf \sblcore:} low-level generic C++ classes
@@ -380,13 +402,17 @@ Library (CGAL), see \url{http://www.cgal.org}}.
 \item
 {\bf \sblmodels:} C++ {\em models} matching the C++ concepts required
 to instantiate  classes from \sblcore.
+%%
+In particular, models encompass biophysics models, which, as described
+above, encompass physical, chemical and biological pieces of
+information.
 
 \item
 {\bf \sblmodules:} C++ classes instantiating classes from
 the \sblcore with specific biophysical models from
 \sblmodels. A module may be seen as a black box transforming an input into an
-output. With modules, an application workflow consists of
-interconnected modules.
+output. With modules, an application workflow is merely a graph of
+interconnected modules, whose automatic traversal generates the application workflow.
 \end{itemize}
 
 
@@ -396,9 +422,9 @@ to \sblcore and \sblmodels. In fact, such developments are equivalent
 to those based upon C++ libraries such as CGAL
 (\url{http://www.cgal.org/}) or boost C++ libraries
 (\url{http://www.boost.org/}). It should be noticed that the \sbl
-heavily relies on these libraries. The \sblcore is organized into into
-four sub-sections:
-
+heavily relies on these libraries. The \sblcore is organized into
+four groups:
+%%
 \begin{itemize}
 \item CADS : Combinatorial Algorithms and Data Structures.
 
@@ -409,53 +435,61 @@ four sub-sections:
 \item IO : Input / Output.
 \end{itemize}
 %%
-It should also be stressed that these packages implement algorithms not
-available elsewhere, or available in a non-generic guise. Due to the
-modular structure of the library, should valuable implementations be
-made available outside the \sbl (e.g. in CGAL or boost), a
-substitution may occur.
+Note that this structure makes it especially simple to replace one
+building block by another one, provided coherent specifications.
+\medskip
 
 
+% It should also be stressed that these packages implement algorithms not
+% available elsewhere, or available in a non-generic guise. Due to the
+% modular structure of the library, should valuable implementations be
+% made available outside the \sbl (e.g. in CGAL or boost), a
+% substitution may occur.
 
+Using this structure, software development  may be undertaken at two levels.
 
-\noindent$\triangleright${\bf \mysblsymbol The \sbl for developers: \sblcore, \sblmodels and \sblmodules.}
-The \sbl makes it easy to develop novel high-level applications, by
-providing high level ready to use C++ classes instantiating various
-biophysical models.
-
+On the one hand, the \sbl makes it easy to develop novel high-level
+applications, by providing high level ready to use C++ classes
+instantiating various biophysical models.
+%%
 In particular, modules allow the development of applications without
 the burden of instantiating low level classes.  In fact, once modules
 are available, designing an application merely consists of connecting
 modules.
 
+On the other hand, experienced C++ programmers may develop novels
+models and algorithms, to be combined into modules, themselves
+assembled into applications.
 
-\tored
-For Developers:
 
-    broad C++/python toolbox,
-    with modular design and carefull specifications,
-    fostering the development of complex applications.
-\toblack
+%% \noindent$\triangleright${\bf  The \sbl for developers: \sblcore, \sblmodels and \sblmodules.}
 
 
 
-\noindent$\triangleright${\bf \mysblsymbol Releases, distribution,  and license.}
+\paragraph{License, releases, distribution.}
 The \sbl is released  under a proprietary open source license, see
 \url{http://sbl.inria.fr/license/}.
 %%
-% In a nutshell, academic users can use and modify the code at their
-% discretion, for private purposes. But distributing these changes, or
-% doing business with the \sbl is forbidden.
-% %%
+In a nutshell, academic users can use and modify the code at their
+discretion, for research purposes -- commercial exploitation of the \sbl requires
+a specific license.
+%%
+Contributions from the outside are also welcome, provided that they
+comply with the development philosophy.
+
 % However, novel capabilities matching the design choices of the library
 % will be welcome, and may be integrated.
-
 
 The source code is distributed from \url{http://sbl.inria.fr}, using
 tarballs and a git repository. Bugzilla is used to handle user's
 feedback and bug tracking.
 
-
+\fc{todo:
+  \begin{itemize}
+  \item main pointers to get started
+\item comment on major  / minor releases
+  \end{itemize}
+}
 
 \bibliographystyle{alpha}
 \bibliographystyle{unsrt}

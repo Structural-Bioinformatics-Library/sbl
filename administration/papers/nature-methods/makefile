@@ -6,3 +6,6 @@ nato:
 
 txt:
 	pdftotext natm.pdf natm.txt; wc natm.txt
+
+all:
+	make nato; make txt
