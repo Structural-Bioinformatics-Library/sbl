@@ -128,116 +128,165 @@ integrative modeling, databases, structural data handling (checking,
 verification, curation), visualization, etc.
 
 
-\section{\mysblsymbol The \sbl for end-users: overview}
+\section{The \sbl for end-users}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 The previous enumeration clearly shows the difficulty  
 for a particular user to choose a particular application, especially when 
 the problem addressed in multi-scale 
 
-For Biologists, the key advantages are:
-
-comprehensive in silico environment providing applications,
-
-\subsection{Structure}
-%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
-
-\paragraph{Sc. assessment.} 
-
-
+For end-users, the \sbl provides applications classified as follows:
 \begin{itemize}
 \item {\bf Space Filling Models:} applications dealing with molecular
   models defined by unions of balls.
+%%
+Prototypical applications: modeling binary interfaces, computing molecular surfaces and volumes,
+modeling binding patches.
 
 
 \item {\bf Conformational Analysis:} applications dealing with
   molecular flexibility.
+%%
+Prototypical applications: analyzing and comparing conformational
+ensembles, exploring and modeling energy landscapes.
 
 \item {\bf Large assemblies:} applications dealing with
   macro-molecular assemblies involving from tens to hundreds of
   macro-molecules.
+%%
+Prototypical applications: solving connectivity inference problems,
+assessing large assembly models plagued with uncertainties (coming 
+next).
 
-\item {\bf \tored Integrated analysis:}
+
+\item {\bf \tored Integrated analysis:} applications involving models and algorithms 
+operating at multiple resolutions (atomic and coarse grain).
+%%
+Prototypical applications: estimating binding affinities, modeling
+large assemblies.
 
 \item {\bf Data Analysis:} applications providing novel data analysis - statistical analysis tools.
 
 \item {\bf Data Management:} applications to handle input data and
-  results, using standard tools revolving around the XML file format
-  (in particular the XPath query language). These tools allow
-  automating data storage, parsing and retrieval, so that upon running
-  calculations with applications, statistical analysis and plots are a
-  handful of python lines away.
+  results, using standard tools revolving around the XML file format.
+
 \end{itemize}
+\medskip
 
-\paragraph{Versatility.} In the \sbl, an application is a set of programs characterized by 
-identical inputs and outputs. Exple: case of interfaces. 
+These applications are characterized by the following features:
 
 
-\paragraph{Visualization friendly.} Whenever relevant, applications from the \sbl are coupled to visualization  plugins for VMD and pymol. In fact, the installation script provided
-with the \sbl automatically installs these plugins.
+\noindent$\triangleright${\bf Sc relevance.} methods yielding state-of-the art results. see examples below.
+\medskip
 
-\paragraph{answering complex multi-scale bio-physical problems.}
+\noindent$\triangleright${\bf Versatility.} In the \sbl, an
+application is a set of programs characterized by inputs and outputs
+obeying the same semantics.  An application is developed using generic
+yet versatile concepts, which we illustrate with the notion of {\em
+  interface} in a biomolecular complex.
+%%
+Intuitively, and interface between two partners in a complex separates
+these partners, and should therefore be oblivious to their nature
+(proteins, nucleic acids, metabolites, etc).  Similarly, one may
+define an interface for models at various resolution--atomic or coarse
+grain. On the other hand, the notion of interface should cover cases
+where the partners have a specific structure.  For example, in
+modeling an antibody - antigen complex, the antibody partner may be
+decomposed hierarchically into so-called complementarity determining
+regions and framework regions.
 
-\paragraph{Extensible.}
+As suggested by this example, the \sbl resorts to generic and
+versatile concepts which are {\em instantiated} for specific {\em
+  models}. For example, the application NAMEIT provides programs
+called xxx and xxx. which are derived from the same template.
+%%
+This template makes is easy to derive new interface models for custom
+molecules or complexes, making the library especially versatile.
+\medskip
 
-\paragraph{Robustness and performances.} 
+\noindent$\triangleright${\bf Answering complex multi-scale bio-physical problems.}  
+Broadly speaking, the modeling problems faced in CSB may be ascribed
+to three categories. 
+%%
+Atomic resolution models aim at unveiling fine structural and
+dynamical properties of a molecule or (small) complex. Such models
+typically deal with flexible properties, and ideally aim at delivering
+thermodynamic and/or kinetic quantities.
+%%
+Coarse-grain models aim at unveiling the structure of large
+assemblies, by giving access to pairwise contacts and possibly 
+
+Such models typically rely on various experimental data such as
+mass spectrometry, cryo-EM or XXX.
+%%
+Finally, hybrid models aim at producing
+
+Surprisingly, a number of problems in all these realms can be tackled
+using the same representations, namely union of balls and associated
+quantities. In doing so, the \sbl provides a coherent framework to tackle
+these problems in a coherent way, which eases data passing.
+\medskip
+
+\noindent$\triangleright${\bf Extensible.} The coherence between the representations used also makes it easy to 
+develop novels applications -- see {\em the \sbl for developers} below.
+\medskip
+
+
+\noindent$\triangleright${\bf Robustness and performances.} 
 In dealing with structural data, which are geometric in nature,
 require handling possibly degenerate situations with care, to
-guarantee robustness and accuracy of results. 
+guarantee robustness and accuracy of results.
+%%
+For example, the seemingly simple problem of computing the volume of a
+molecule, so as e.g. to assess the packing properties of atoms and
+check steric clashes, if implemented in a straightforward way (using
+so-called floating point numbers), yields typical errors of 5-10\%
+\cite{}.
+%%
+In the \sbl, all operations are numerically certified, which warrants robust programs
+and accurate results.
+%%
+Likewise, the algorithm have been optimized, so as to guarantee that their
+complexity scales ideally as a function of the data size.
+\medskip
 
-Likewise, algorithms used  are generally state-of-the art, guaranteeing 
+\noindent$\triangleright${\bf Visualization friendly.} Whenever relevant, applications from the \sbl
+ are coupled to visualization plugins for VMD and pymol. In fact, the
+ installation scripts provided with the \sbl automatically installs
+ these plugins, so that all applications are available from the VMD
+ and pymol menus.
+\medskip
 
+\noindent$\triangleright${\bf Perennial data formats.} Programs from the \sbl  generate results in 
+perennial data format, in particular XML. The structure of XML, in
+conjunction with the XPath query language, allows automating data
+storage, parsing and retrieval, so that upon running calculations with
+applications, statistical analysis and plots are a handful of python
+lines away. Allows easy coupling with analysis modules such as
+bla bla \url{http://scikit-learn.org/stable/}.
+\medskip
 
+\noindent$\triangleright${\bf Reproducibility.} A critical point in bionformatics is the ability to 
+reproduce results \cite{vihinen2015no}. The \sbl emphasizes this , by
+providing tools to configure and execute large scale computer
+experiments.
+\medskip
 
-\paragraph{Reproducibility.}
-
-\paragraph{ using perennial data formats.} Programs from the \sbl  generate results in 
-perennial data format, in particular XML. The structure of XML, albeit
-slightly verbose, warrants easy exploitation, based on the XPath query
-language, and avoids writing dedicated parsers.
-
-
-
-
-
-\paragraph{Cross platform.} The version of the \sbl currently released runs
-on all major platforms (Linux and MacOS: done; Windows: on the way).
-
-
-
-
-
-\paragraph{\mysblsymbol Interactivity.}
-
-
-\paragraph{\mysblsymbol  Interoperability.} The \sbl is interoperable with existing
-molecular modeling systems, at several levels:
-\begin{itemize}
-\item 
-At the library level, our state-of-the-art algorithms (e.g. the
-computation of molecular surfaces and volumes) can be integrated
-within existing software (e.g. molecular dynamics software), by
-instantiating the required classes from \sblcore, or using the
-adequate modules.
-
-\item At the application level, our applications can easily be integrated
-within processing pipelines, since the format used for input and
-output are standard ones.  (For input, the PDB format can always be
-used. For output, our applications generate XML files.)
-
-\item Finally, for visualization purposes, our applications generate outputs
-for  the two reference molecular modeling environments, namely Visual
-Molecular Dynamics (\url{http://www.ks.uiuc.edu/Research/vmd/}) and
-Pymol (\url{http://www.pymol.org/}).
-\end{itemize}
+\noindent$\triangleright${\bf Interoperability.} Applications of the  \sbl are inter-operable in two respects.
+On the one hand, integration of applications within bioinformatics
+pipelines is made easy by the formats generated (XML).
+%%
+On the other hand, the source code can be used for direct embedding
+within external applications, upon compilation.
 
 
+\begin{comment}
 \subsection{Example packages}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 We illustrate the previous design choices by stressing one application in each folder.
 
-\paragraph{Space Filling Models:} applications dealing with molecular
+\noindent$\triangleright${\bf Space Filling Models:} applications dealing with molecular
   models defined by unions of balls.
 
 
@@ -252,7 +301,8 @@ We illustrate the previous design choices by stressing one application in each f
 
 \paragraph {Data Analysis:} applications providing novel data analysis - statistical analysis tools.
 
-\paragraph{Data Management.} 
+\noindent$\triangleright${\bf Data Management.} 
+\end{comment}
 
 
 \section{The \sbl for developers}
@@ -262,8 +312,10 @@ We illustrate the previous design choices by stressing one application in each f
 the variety of applications also raises: letting along the .... reusability - algorithms?
 
 
+lib rather than stand-alone applis: reusability / factoring out code
 
-\paragraph{ \mysblsymbol\sblcore: the \sbl for low-level developers and contributors.} 
+
+\noindent$\triangleright${\bf  \mysblsymbol\sblcore: the \sbl for low-level developers and contributors.} 
 
 %%
 For Developers, the striking facts are:
@@ -275,7 +327,7 @@ For Developers, the striking facts are:
 
 
 
-\paragraph{\mysblsymbol The \sbl: rationale and design.}
+\noindent$\triangleright${\bf \mysblsymbol The \sbl: rationale and design.}
 Software development generally faces a dichotomy, with on the one hand generic
 libraries providing methods of ubiquitous interest, and on the other
 hand application driven libraries targeting specific application
@@ -366,7 +418,7 @@ substitution may occur.
 
 
 
-\paragraph{\mysblsymbol The \sbl for developers: \sblcore, \sblmodels and \sblmodules.}
+\noindent$\triangleright${\bf \mysblsymbol The \sbl for developers: \sblcore, \sblmodels and \sblmodules.}
 The \sbl makes it easy to develop novel high-level applications, by
 providing high level ready to use C++ classes instantiating various
 biophysical models.
@@ -387,7 +439,7 @@ For Developers:
 
 
 
-\paragraph{\mysblsymbol Releases, distribution,  and license.}
+\noindent$\triangleright${\bf \mysblsymbol Releases, distribution,  and license.}
 The \sbl is released  under a proprietary open source license, see
 \url{http://sbl.inria.fr/license/}.
 %%
