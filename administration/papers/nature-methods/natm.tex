@@ -191,7 +191,7 @@ semantics of the balls which differs. The \sbl handles all such cases
 at once.
 %%
 The second one deals with the notion of {\em interface} in a
-biomolecular complex.
+biomolecular complex (Fig. \ref{fig:versatility}).
 %%
 Intuitively, and interface between two partners separates these
 partners, and should therefore be oblivious to their nature (proteins,
@@ -333,7 +333,7 @@ within external applications, upon compilation.
 % \medskip
 
 \paragraph{Design principles.}
-In the perspective of software development,the design of the \sbl has
+In the perspective of software development, the design of the \sbl has
 been guided by two main principles, which are:
 %%
 \begin{itemize}
@@ -344,15 +344,15 @@ been guided by two main principles, which are:
   core building blocks, be they from CS or biophysics.
 \end{itemize}
 %%
-These principles aim at accommodating specific features inherent to
-software in CSB, which inherently mixes two categories of ingredients.
+These principles aim at accommodating the complexity of software in
+CSB, which inherently mixes two difficulties.
 %%
-The first one relates to the variety of models used in biophysics at large, namely
-models from physics (e.g., potential and free energy models),
-chemistry (e.g., force fields), and biology (e.g., sequence -
+The first one relates to the variety of models used in biophysics at
+large, namely models from physics (e.g., potential and free energy
+models), chemistry (e.g., force fields), and biology (e.g., sequence -
 structure information, functional annotations, etc).
 %%
-The second pertains to the variety of concepts and algorithms
+The second one pertains to the variety of concepts and algorithms
 essentially covering the whole spectrum of computer science and
 applied mathematics, including combinatorial algorithms and data
 structures (e.g., sorting and searching methods, graph algorithms),
@@ -365,8 +365,9 @@ software components in these two reals, which also warrants code
 re-usability and the development of novel applications.
 
 \paragraph{Structure of the \sbl.}
-To further describe the structure of the \sbl, some familiarity with
-generic softare in general and C++ in particular is essential.
+To further describe the structure of the \sbl
+(Fig. \ref{fig:overall-architecture}), some familiarity with generic
+softare in general and C++ in particular is essential.
 %%
 In C++, a {\em template class} is a class working with different data
 types providing the same pre-requisites, upon so-called {\em
@@ -434,9 +435,35 @@ In fact, such developments are equivalent to those based upon C++
 libraries such as CGAL (\url{http://www.cgal.org/}) or boost C++
 libraries (\url{http://www.boost.org/}). In fact, the \sbl heavily
 relies on these libraries.
+\medskip
 
-Note also that the \sbl makes it especially simple to replace one
-building block by another one, provided coherent specifications.
+The role of packages from \sblcore cannot be understated, as basic
+algorithm underlie essentially all complex data processing tasks,
+which we illustrate with two examples.
+%%
+In the {\bf Space Filling Models} group, essentially all applications
+require computing Voronoi diagrams and so-called $\alpha$-shapes,
+which provide parameter free models of macro-molecules and their
+complexes. Such calculations are notoriously difficult from the
+combinatorial and numerical standpoint, and our solution relies on a mix of
+packages from \cgal and developed with the \sbl.
+%%
+For applications dealing with {\bf Conformational Analysis}, a
+critical operation to deal with large ensembles of conformations is to
+perform so-called nearest neighbor queries, to report e.g. the
+conformation in a set most similar to a query conformation. Depending
+on the metric used, these operations require advanced algorithms in
+metric spaces, which are provided with the \sbl.
+%%
+Finally, in the {\bf Large assemblies} group, a key problem is to
+accommodate uncertainties on models. A fundamental tool to assess
+stable geometric and topological features of such models is
+topological persistence, and again, the \sbl provides several key
+algorithms in this realm.
+
+Most importantly, the modular structure of the \sbl makes it simple to
+replace one building block by another one, provided coherent
+specifications.
 \medskip
 
 
@@ -475,6 +502,7 @@ feedback and bug tracking.
   \begin{itemize}
   \item main pointers to get started
 \item comment on major  / minor releases
+  \end{itemize}
 }
 
 
@@ -490,29 +518,22 @@ feedback and bug tracking.
 \caption{{\bf Example end-user applications from the Space Filling
     Models group, see \url{http://sbl.inria.fr/} $>$ Applications.}
 %%
-\codec{Space\_filling\_model\_interface}: a package to model interface in
-  molecular complexes, accommodating all resolutions.
+\codec{Space\_filling\_model\_interface}: a package to model interfaces of
+  molecular complexes.
 %%
 \codec{Space\_filling\_model\_surface\_volume}: a package to compute molecular
 surfaces and volumes of models represented by unions of balls (van der
-Waals models, solvent accessible models, \dots), at all resolutions.
+Waals models, solvent accessible models, \dots).
 %%
 \codec{Space\_filling\_model\_shelling\_diagram\_surface\_encoding}: a package 
 modeling  binding patches  using so-called {\em shelling order}, which generalize
 core-rim models.
 %%
 \codec{Binding\_affinity\_predictions}: a package to perform binding affinity estimation
-from high resolution structure--reaching accuracies  of about  1kcal/mol on the 
+from high resolution structures--reaching accuracies  of about  1kcal/mol on the 
 Structure Affinity Benchmark.}
 \label{fig:applis-SFM} 
 \end{figure} 
-
-\begin{figure}[H] 
-%\centerline{ \includegraphics[height=cm]{}}
-
-\label{fig:} 
-\end{figure} 
-
 
 \begin{figure}[H] 
 %\centerline{ \includegraphics[height=cm]{}}
@@ -521,7 +542,7 @@ Structure Affinity Benchmark.}
     Applications.} 
 %%
 \codec{Conformational\_ensemble\_analysis} and
-\codec{Conformational\_ensemble\_comparison}: package presenting analysis and
+\codec{Conformational\_ensemble\_comparison}: a package presenting analysis and
 comparison tools for ensembles of conformations.
 %%
 %%
@@ -555,7 +576,8 @@ assembly using native mass spectrometry data.
 %%\centerline{\includegraphics[height=cm]{}}
 \caption{{\bf On the versatility of applications from the \sbl.}  An
   application is a set of programs characterized by inputs and outputs
-  obeying the same semantics, which we illustrate with the problem of modeling interfaces.
+  obeying the same semantics, illustrated with the problem of modeling
+  interfaces.
 %%
 An interface is a concept used to model the contact between two
 partners, and this concept may be instantiated in several settings.
