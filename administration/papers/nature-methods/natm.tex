@@ -131,6 +131,7 @@ verification, curation), visualization, etc.
 \fc{docking?}
 
 \section{The \sbl for end-users}
+\label{sec:applis}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 The variety of software platforms make it especially difficult for a
@@ -138,12 +139,7 @@ user to choose a particular application, especially when the problem
 addressed in multi-scale. 
 %%
 To avoid this difficulty, the \sbl follows an integrated approach,
-providing applications ascribed to the following categories (
-
-
-
-
-
+providing applications ascribed to the following categories:
 %%
 \begin{itemize}
 \item {\bf Space Filling Models:} applications dealing with molecular
@@ -187,11 +183,12 @@ application is a set of programs characterized by inputs and outputs
 obeying the same semantics.  An application is developed using generic
 yet versatile concepts, which we illustrate with two examples.
 %%
-The first one is the problem of computing the volume of a union of
-balls. These balls may represent atoms in a protein (3D), carbon atoms
-in a nanomaterial (3D), or galaxies in space (3D). In all these cases,
-the basic operation is the same, and it is only the semantics of the
-balls which differs. The \sbl handles all such cases at once.
+The first one is the problem of computing the volume of the 3D domain
+defined by a union of balls. These balls may represent atoms in a
+protein, carbon atoms in a nanomaterial, or galaxies in space. In all
+these cases, the basic operation is the same, and it is only the
+semantics of the balls which differs. The \sbl handles all such cases
+at once.
 %%
 The second one deals with the notion of {\em interface} in a
 biomolecular complex.
@@ -199,18 +196,60 @@ biomolecular complex.
 Intuitively, and interface between two partners separates these
 partners, and should therefore be oblivious to their nature (proteins,
 nucleic acids, metabolites, etc).  Similarly, one may define an
-interface for models at various resolution--atomic or coarse grain. On
-the other hand, the notion of interface should cover cases where the
-partners have a specific structure.  For example, in modeling an
-antibody - antigen complex, the antibody partner may be decomposed
-hierarchically into so-called complementarity determining regions and
-framework regions. Again, the \sbl handles all such cases at once,
-resorting to generic concepts {\em instantiated} for specific {\em
-  models}, each of them carrying a particular semantic.
+interface for models at various resolution--atomic or coarse grain.
+However, the notion of interface should cover cases where the partners
+have a specific structure.  For example, in modeling an antibody -
+antigen complex, the antibody partner may be decomposed hierarchically
+into so-called complementarity determining regions and framework
+regions. The \sbl handles all such cases at once, resorting to a
+generic concept of interface, which is {\em instantiated} for specific
+{\em models}, each of them carrying a particular semantic.
+
+Summarizing, the \sbl makes it easy to derive new {\em programs} for
+application areas not covered in the release, by instantiating generic
+concepts.
 \medskip
 
 % This template makes is easy to derive new interface models for custom
 % molecules or complexes, making the library especially versatile.
+
+\noindent$\triangleright${\bf Specifications, workflows.}  All
+applications applications come with a sharp specification of
+pre-requisites, inputs and outputs.
+%%
+Most importantly, each application comes with a {\em workflow}, namely
+a graph specifying the sequence of operations, each undertaken by a so-called
+module (Fig. \ref{fig:workflow-modules}).
+%%
+Workflows are instrumental to view an application at a glance, and to
+envision new data processing pipelines connecting modules.
+\medskip
+
+\noindent$\triangleright${\bf Perennial data formats.} Programs from
+the \sbl generate results in perennial data format, in particular
+XML. The structure of XML, in conjunction with the XPath query
+language, allows automating data storage, parsing and retrieval, so
+that upon running calculations with applications, statistical analysis
+and plots are a handful of python lines away. Allows easy coupling
+with analysis modules such as bla bla
+\url{http://scikit-learn.org/stable/}.
+\medskip
+
+\noindent$\triangleright${\bf Reproducibility.} A critical point in
+bionformatics is the ability to reproduce results
+\cite{vihinen2015no}. The \sbl emphasizes this , by providing tools to
+configure, execute and repeat large scale computer experiments.
+Automating computer experiments is indeed critical when randomness is
+at play, e.g. in cross validation experiments, Monte Carlo based
+exploration of conformational spaces, or non convex optimization.
+\medskip
+
+\noindent$\triangleright${\bf Visualization.} Whenever relevant,
+applications from the \sbl are coupled to visualization plugins for
+VMD and pymol. In fact, the installation scripts provided with the
+\sbl automatically installs these plugins, so that all applications
+are available from the VMD and pymol menus.
+\medskip
 
 \noindent$\triangleright${\bf Ability to handle complex multi-scale
   biophysical problems.}  Broadly speaking, the modeling problems
@@ -233,11 +272,11 @@ Finally, hybrid models aim at approaching atomic resolution models, by
 combining low resolution models of an assembly with high resolution
 structures of subunits.
 
-Interestingly, most of the problems in these three realms can be
-tackled using two types of representations, based on union of balls on
-the one hand (van der Walls, solvent accessible models, coarse grain
-models), and coordinate based representations on the other hand
-(internal coordinates or Cartesian coordinates).  
+Most of the problems in these three realms can be tackled using two
+types of representations, based on union of balls on the one hand (van
+der Walls, solvent accessible models, coarse grain models), and
+coordinate based representations on the other hand (internal
+coordinates or Cartesian coordinates).
 %%
 The \sbl provides such formats, with easy conversion between them, so
 as to foster inter-connections between atomic resolution, low
@@ -268,42 +307,10 @@ between the representations just discussed, and the highly modular
 structure of the library as detailed below.
 \medskip
 
-\noindent$\triangleright${\bf Visualization friendly.} Whenever
-relevant, applications from the \sbl are coupled to visualization
-plugins for VMD and pymol. In fact, the installation scripts provided
-with the \sbl automatically installs these plugins, so that all
-applications are available from the VMD and pymol menus.
-\medskip
-
-\noindent$\triangleright${\bf Documentation and workflow.}
-All applications are properly documented, with in particular a clear specification 
-of pre-requisites, inputs and outputs.
-%%
-Most importantly, each application comes with a {\em workflow}, namely
-a graph specifying the sequence of operations
-undertaken. (Practically, workflows are automatically generated and
-maintained, using so-called modules, see below, a pledge for ease of
-maintenance.)
-\medskip
-
-\noindent$\triangleright${\bf Perennial data formats.} Programs from the \sbl  generate results in 
-perennial data format, in particular XML. The structure of XML, in
-conjunction with the XPath query language, allows automating data
-storage, parsing and retrieval, so that upon running calculations with
-applications, statistical analysis and plots are a handful of python
-lines away. Allows easy coupling with analysis modules such as
-bla bla \url{http://scikit-learn.org/stable/}.
-\medskip
-
-\noindent$\triangleright${\bf Reproducibility.} A critical point in bionformatics is the ability to 
-reproduce results \cite{vihinen2015no}. The \sbl emphasizes this , by
-providing tools to configure and execute large scale computer
-experiments.
-\medskip
-
-\noindent$\triangleright${\bf Interoperability.} Applications of the  \sbl are inter-operable in two respects.
-On the one hand, integration of applications within bioinformatics
-pipelines is made easy by the formats generated (XML).
+\noindent$\triangleright${\bf Interoperability.} Applications of the
+\sbl are inter-operable in two respects.  On the one hand, integration
+of applications within bioinformatics pipelines is made easy by the
+formats generated (XML).
 %%
 On the other hand, the source code can be used for direct embedding
 within external applications, upon compilation.
@@ -325,49 +332,47 @@ within external applications, upon compilation.
 % users and developers.
 % \medskip
 
-\fc{todo: stress code reuse with exples}
-
 \paragraph{Design principles.}
-Software in CSB inherently mixes two categories  of ingredients.
+In the perspective of software development,the design of the \sbl has
+been guided by two main principles, which are:
 %%
-The first one relates to models from biophysics at large, namely
+\begin{itemize}
+\item Provide a broad C++/python toolbox, fostering code re-usability
+  and the development of complex applications with clear workflow.
+
+\item Offer a modular design fostering the integration and exchange of
+  core building blocks, be they from CS or biophysics.
+\end{itemize}
+%%
+These principles aim at accommodating specific features inherent to
+software in CSB, which inherently mixes two categories of ingredients.
+%%
+The first one relates to the variety of models used in biophysics at large, namely
 models from physics (e.g., potential and free energy models),
 chemistry (e.g., force fields), and biology (e.g., sequence -
 structure information, functional annotations, etc).
 %%
-The second one consists of concepts and algorithms essentially
-covering the whole spectrum of computer science and applied
-mathematics, including combinatorial algorithms and data structures
-(e.g., sorting and searching methods, graph algorithms), numerics
-(e.g, number types, optimization methods), geometric and topological
-methods (e.g., Delaunay and Voronoi representations, spatial search
-data structures), data analysis.
-%%
-Components in these two categories have specific features, as
-biophysical models are generally quite focused, whereas algorithms are
-in essence generic, often formalized, at the detriment of the ease of
-integration.
+The second pertains to the variety of concepts and algorithms
+essentially covering the whole spectrum of computer science and
+applied mathematics, including combinatorial algorithms and data
+structures (e.g., sorting and searching methods, graph algorithms),
+numerics (e.g, number types, optimization methods), geometric and
+topological methods (e.g., Delaunay and Voronoi representations,
+spatial search data structures), data analysis.
 
-The \sbl aims at accommodating these features, through two main goals:
-%%
-\begin{itemize}
-\item Goal 1: a broad C++/python toolbox, fostering code re-usability
-  and the development of complex applications with clear workflow.
-
-\item Goal 2: modular design fostering the integration and exchange of
-  core building blocks, be they from CS or biophysics.
-\end{itemize}
-
+Through its modular design, the \sbl fosters the integration of
+software components in these two reals, which also warrants code
+re-usability and the development of novel applications.
 
 \paragraph{Structure of the \sbl.}
 To further describe the structure of the \sbl, some familiarity with
 generic softare in general and C++ in particular is essential.
 %%
-A {\em template class} is a class working with different data types
-providing the same pre-requisites, upon so-called {\em instantiation}.
-For example, a simple list may be a list of integers, floats,
-proteins, complexes, etc. This mechanism avoids rewriting basic
-classes for specific types.
+In C++, a {\em template class} is a class working with different data
+types providing the same pre-requisites, upon so-called {\em
+  instantiation}.  For example, a simple list may be a list of
+integers, floats, proteins, complexes, etc. This mechanism avoids
+rewriting basic classes for specific types.
 %%
 The requirements of a template class are provided by a {\em traits
   class}, i.e. a concept class listing types and methods.
@@ -379,7 +384,7 @@ This said,the structure of the \sbl is as follows:
 \begin{itemize}
 \item 
 {\bf \sblapplis:} high level applications solving specific applied
-problems, as described above.
+problems, as described in section \ref{sec:applis}.
 
 \item
 {\bf \sblcore:} low-level generic C++ classes
@@ -387,6 +392,12 @@ templated by traits classes specifying C++ concepts
 \footnote{The design has
 been guided by that used in the Computational Geometry Algorithm
 Library (CGAL), see \url{http://www.cgal.org}}.
+%%
+The core itself is organized into packages pertaining to
+\codec{CADS : Combinatorial Algorithms and Data Structures},
+\codec{GT : Computational geometry and computational topology},
+\codec{CSB : Computational Structural Biology},
+\codec{IO : Input / Output}.
 
 \item
 {\bf \sblmodels:} C++ {\em models} matching the C++ concepts required
@@ -403,28 +414,28 @@ the \sblcore with specific biophysical models from
 output. With modules, an application workflow is merely a graph of
 interconnected modules, whose automatic traversal generates the application workflow.
 \end{itemize}
+\medskip
 
 
+Using this structure, software development  may be undertaken at two levels.
 
-Low level developments may use classes from / contribute classes
-to \sblcore and \sblmodels. In fact, such developments are equivalent
-to those based upon C++ libraries such as CGAL
-(\url{http://www.cgal.org/}) or boost C++ libraries
-(\url{http://www.boost.org/}). It should be noticed that the \sbl
-heavily relies on these libraries. The \sblcore is organized into
-four groups:
+On the one hand, the \sbl makes it easy to develop novel high-level
+applications, since \sblmodels and \sblmodules provide high level
+ready to use C++ classes, performing high level tasks.
 %%
-\begin{itemize}
-\item CADS : Combinatorial Algorithms and Data Structures.
+In particular, recall that using modules, the development of a novel
+application merely requires connecting these modules.
 
-\item GT : Computational geometry and computational topology.
-
-\item CSB : Computational Structural Biology.
-
-\item IO : Input / Output.
-\end{itemize}
+On the other hand, experienced C++ programmers may instantiates
+(existing or novel) classes from \sblcore, using models from
+\sblmodels, ultimately yielding novel applications.
 %%
-Note that this structure makes it especially simple to replace one
+In fact, such developments are equivalent to those based upon C++
+libraries such as CGAL (\url{http://www.cgal.org/}) or boost C++
+libraries (\url{http://www.boost.org/}). In fact, the \sbl heavily
+relies on these libraries.
+
+Note also that the \sbl makes it especially simple to replace one
 building block by another one, provided coherent specifications.
 \medskip
 
@@ -435,20 +446,7 @@ building block by another one, provided coherent specifications.
 % made available outside the \sbl (e.g. in CGAL or boost), a
 % substitution may occur.
 
-Using this structure, software development  may be undertaken at two levels.
 
-On the one hand, the \sbl makes it easy to develop novel high-level
-applications, by providing high level ready to use C++ classes
-instantiating various biophysical models.
-%%
-In particular, modules allow the development of applications without
-the burden of instantiating low level classes.  In fact, once modules
-are available, designing an application merely consists of connecting
-modules.
-
-On the other hand, experienced C++ programmers may develop novels
-models and algorithms, to be combined into modules, themselves
-assembled into applications.
 
 
 %% \noindent$\triangleright${\bf  The \sbl for developers: \sblcore, \sblmodels and \sblmodules.}
@@ -477,12 +475,6 @@ feedback and bug tracking.
   \begin{itemize}
   \item main pointers to get started
 \item comment on major  / minor releases
-\item figs: 
-(1) one with 4 key results: example applications 
-(2) genericity / other systems: interfaces
-(3) example clickable workflow 
-(4) overall archi 
-  \end{itemize}
 }
 
 
@@ -586,9 +578,10 @@ with different biophysical models.}
   of interconnected modules. 
 %%
 The workflow displayed on the figure is automatically generated by the
-application, and nodes of the workflow are clickable--they point to
-the documentation of the software components.  Practically, modules
-are C++ classes parameterized by classes from the Core and Models.  }
+application itself, alleviating maintenance costs, and nodes of the
+workflow are clickable--they point to the documentation of the
+software components.  Practically, modules are C++ classes
+parameterized by classes from the Core and Models.  }
 \label{fig:workflow-modules} 
 \end{figure} 
 
