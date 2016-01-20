@@ -1,7 +1,3 @@
-
-
-
-
 \documentclass{article}
 %% packages
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -81,18 +77,29 @@ performance and its applicability to other experimental systems.
 
 \begin{abstract}
 %BEGINBLOCK abs
-The \sbl (\url{http://sbl.inria.fr}) is a generic C++/python
+The \sbllong (\sbl, \url{http://sbl.inria.fr}) is a generic C++/python
 cross-platform library providing software to solve complex problems in
 computational structural biology (CSB).
 %%
 For end-users, the \sbl provides ready to use, state-of-the-art
 applications to model macro-molecules and their complexes at various
 resolutions, and store results in perennial and easy to use data
-format.
+formats.
 %%
 For developers, the \sbl provides a broad C++/python toolbox with
-modular design and carefull specifications, fostering the development
-of complex applications.
+modular design. %% and carefull specifications.
+%%
+This hybrid status targetting both end-users and developers stems from
+an advanced software design involving four software components, namely
+applications, core algorithms, biophysical models, and modules. 
+%%
+This modular design offers a rich and versatile framework allowing the
+development of novel applications requiring well specified complex
+operations, without compromising robustness and performances.
+
+The \sbl comes with a thorough documentation consisting of user and
+reference manuals, and a bugzilla platform to handle community
+feedback. It is available from \url{http://sbl.inria.fr}.
 %ENDBLOCK  
 \end{abstract}
 
@@ -127,6 +134,9 @@ integrative modeling, databases, structural data handling (checking,
 verification, curation), visualization, etc.
 
 \fc{comment on main dvpts / libs: gromacs, imp, vmd, pymol, samson etc; gmin, rosetta}
+
+\fc{comment on the main limitations ... repeat  design principles in a nutshell; and 
+stress the fact that sbl adapts to a very large number of situations}
 
 \fc{docking?}
 
@@ -193,7 +203,7 @@ at once.
 The second one deals with the notion of {\em interface} in a
 biomolecular complex (Fig. \ref{fig:versatility}).
 %%
-Intuitively, and interface between two partners separates these
+Intuitively, an interface between two partners separates these
 partners, and should therefore be oblivious to their nature (proteins,
 nucleic acids, metabolites, etc).  Similarly, one may define an
 interface for models at various resolution--atomic or coarse grain.
@@ -214,7 +224,7 @@ concepts.
 % molecules or complexes, making the library especially versatile.
 
 \noindent$\triangleright${\bf Specifications, workflows.}  All
-applications applications come with a sharp specification of
+ applications come with a sharp specification of
 pre-requisites, inputs and outputs.
 %%
 Most importantly, each application comes with a {\em workflow}, namely
@@ -230,7 +240,7 @@ the \sbl generate results in perennial data format, in particular
 XML. The structure of XML, in conjunction with the XPath query
 language, allows automating data storage, parsing and retrieval, so
 that upon running calculations with applications, statistical analysis
-and plots are a handful of python lines away. Allows easy coupling
+and plots are a handful of Python lines away. Allows easy coupling
 with analysis modules such as bla bla
 \url{http://scikit-learn.org/stable/}.
 \medskip
@@ -246,9 +256,9 @@ exploration of conformational spaces, or non convex optimization.
 
 \noindent$\triangleright${\bf Visualization.} Whenever relevant,
 applications from the \sbl are coupled to visualization plugins for
-VMD and pymol. In fact, the installation scripts provided with the
+\vmd and \pymol. In fact, the installation scripts provided with the
 \sbl automatically installs these plugins, so that all applications
-are available from the VMD and pymol menus.
+are available from the \vmd and \pymol menus.
 \medskip
 
 \noindent$\triangleright${\bf Ability to handle complex multi-scale
@@ -294,7 +304,7 @@ atoms and check steric clashes. This calculation is generally
 undertaken using floating point numbers, which typically yields errors
 of 5-10\% \cite{}.
 %%
-The \sbl resorts to numerically certified operations insetead, which
+The \sbl resorts to numerically certified operations instead, which
 warrants robust programs and accurate results.
 %%
 Likewise, the algorithms have been optimized, so as to guarantee that
@@ -341,7 +351,7 @@ been guided by two main principles, which are:
   and the development of complex applications with clear workflow.
 
 \item Offer a modular design fostering the integration and exchange of
-  core building blocks, be they from CS or biophysics.
+  core building blocks, be they from computer science or biophysics.
 \end{itemize}
 %%
 These principles aim at accommodating the complexity of software in
@@ -363,6 +373,12 @@ spatial search data structures), data analysis.
 Through its modular design, the \sbl fosters the integration of
 software components in these two reals, which also warrants code
 re-usability and the development of novel applications.
+
+
+\td{Structure of the SBL, notion de concept et traits melanges. Les
+  classes du Core ne sont pas forcement templatées par des traits
+  (juste les modules).}
+
 
 \paragraph{Structure of the \sbl.}
 To further describe the structure of the \sbl
