@@ -113,13 +113,11 @@ handled.
 
 
 
-This complex states of affairs is such that
- a very large number of application and libraries 
-have been developed in CSB. As a matter of fact, 
-the following portal
-\url{http://www.ks.uiuc.edu/Development/biosoftdb/biosoft.cgi}
-lists more than 400 of them, organized into categories
-including
+This state of affairs is such that a very large number of application
+and libraries have been developed in CSB. As a matter of fact, the
+following portal
+\url{http://www.ks.uiuc.edu/Development/biosoftdb/biosoft.cgi} lists
+more than 400 of them, organized into categories including
 %%
 docking, structure prediction, experimental techniques
 (crystallography, NMR, cryo electron microscopy), homology modeling,
@@ -127,6 +125,8 @@ electrostatics, force fields, chemical modeling, quantum modeling,
 simulation techniques (molecular dynamics, Monte Carlo methods),
 integrative modeling, databases, structural data handling (checking,
 verification, curation), visualization, etc.
+
+\fc{comment on main dvpts / libs: gromacs, imp, vmd, pymol, samson etc}
 
 
 \section{The \sbl for end-users}
@@ -137,7 +137,8 @@ user to choose a particular application, especially when the problem
 addressed in multi-scale. 
 %%
 To avoid this difficulty, the \sbl follows an integrated approach,
-providing applications ascribed to the following categories:
+providing applications ascribed to the following categories (
+Figs. \ref{fig:applis-SFM},  \ref{fig:applis-CA} \ref{fig:applis-LA}):
 %%
 \begin{itemize}
 \item {\bf Space Filling Models:} applications dealing with molecular
@@ -162,11 +163,11 @@ assessing large assembly models plagued with uncertainties (coming
 next).
 
 
-\item {\bf \tored Integrated analysis:} applications involving models and algorithms 
-operating at multiple resolutions (atomic and coarse grain).
-%%
-Prototypical applications: estimating binding affinities, modeling
-large assemblies.
+% \item {\bf \tored Integrated analysis:} applications involving models and algorithms 
+% operating at multiple resolutions (atomic and coarse grain).
+% %%
+% Prototypical applications: estimating binding affinities, modeling
+% large assemblies.
 
 \item {\bf Data Analysis:} applications providing novel data analysis - statistical analysis tools.
 
@@ -498,6 +499,132 @@ feedback and bug tracking.
 (4) overall archi 
   \end{itemize}
 }
+
+
+
+
+\newpage
+\section{Artwork}
+
+
+
+\begin{figure}[H] 
+%\centerline{\includegraphics[height=cm]{}}
+\caption{{\bf Example end-user applications from the Space Filling
+    Models group, see \url{http://sbl.inria.fr/} $>$ Applications.}
+%%
+\codec{Space\_filling\_model\_interface}: a package to model interface in
+  molecular complexes, accommodating all resolutions.
+%%
+\codec{Space\_filling\_model\_surface\_volume}: a package to compute molecular
+surfaces and volumes of models represented by unions of balls (van der
+Waals models, solvent accessible models, \dots), at all resolutions.
+%%
+\codec{Space\_filling\_model\_shelling\_diagram\_surface\_encoding}: a package 
+modeling  binding patches  using so-called {\em shelling order}, which generalize
+core-rim models.
+%%
+\codec{Binding\_affinity\_predictions}: a package to perform binding affinity estimation
+from high resolution structure--reaching accuracies  of about  1kcal/mol on the 
+Structure Affinity Benchmark.}
+\label{fig:applis-SFM} 
+\end{figure} 
+
+\begin{figure}[H] 
+%\centerline{ \includegraphics[height=cm]{}}
+
+\label{fig:} 
+\end{figure} 
+
+
+\begin{figure}[H] 
+%\centerline{ \includegraphics[height=cm]{}}
+\caption{{\bf Example end-user applications from the Conformational
+    Analysis group, see see \url{http://sbl.inria.fr/} $>$
+    Applications.} 
+%%
+\codec{Conformational\_ensemble\_analysis} and
+\codec{Conformational\_ensemble\_comparison}: package presenting analysis and
+comparison tools for ensembles of conformations.
+%%
+%%
+\codec{Energy\_landscape\_analysis} and \codec{Energy\_landscape\_comparison}: package
+presenting analysis and comparison tools for sampled energy
+landscapes.
+%%
+\codec{Landscape\_explorer}: a package providing sampling in the Monte Carlo
+realm, namely, basin hopping, rapidly expanding random trees, and
+hybrid algorithms.  
+}
+\label{fig:applis-CA} 
+\end{figure} 
+
+
+\begin{figure}[H] 
+%\centerline{ \includegraphics[height=cm]{}}
+\caption{{\bf Example end-user applications from the Large assemblies
+    group, see see \url{http://sbl.inria.fr/} $>$ Applications.}.
+%%
+\codec{Connectivity\_inference:} a package inferring pairwise contacts between subunits of a large
+assembly using native mass spectrometry data.
+%%
+\fc{add page for coming next applis: those from the thesis}}
+\label{fig:applis-LA}
+\end{figure} 
+
+
+
+\begin{figure}[H] 
+%%\centerline{\includegraphics[height=cm]{}}
+\caption{{\bf On the versatility of applications from the \sbl.}  An
+  application is a set of programs characterized by inputs and outputs
+  obeying the same semantics, which we illustrate with the problem of modeling interfaces.
+%%
+An interface is a concept used to model the contact between two
+partners, and this concept may be instantiated in several settings.
+(I) the interface may plainly separate two proteins, or one protein
+and a ligand.  (II) the interface may be used to model the contacts
+between two molecules, one of which has a complex structure, for
+example the CDR and framework regions of an antibody. (III) The
+partners may be modeled at atomic or coarse grain resolution.
+%%
+In the \sbl, all such cases are handled coherently, namely be instantiating the same generic C++ code
+with different biophysical models.}
+\label{fig:versatility} 
+\end{figure} 
+
+\begin{figure}[H] 
+%\centerline{\includegraphics[height=cm]{}}
+\caption{{\bf The structure of applications as a workflow connecting
+    modules.}  In the \sbl, a module is a black box transforming an
+  input into an output. With modules, an application workflow consists
+  of interconnected modules. 
+%%
+The workflow displayed on the figure is automatically generated by the
+application, and nodes of the workflow are clickable--they point to
+the documentation of the software components.  Practically, modules
+are C++ classes parameterized by classes from the Core and Models.  }
+\label{fig:workflow-modules} 
+\end{figure} 
+
+\begin{figure}[H] 
+%\centerline{ \includegraphics[height=cm]{}}
+\caption{{\bf Overall architecture.}
+The \sbl is organized in focus areas for end-users, developers, and contributors.
+%%
+For end-users, Applications provide programs with 
+%%
+For developers, the \sbl provides models and modules, reducing the development 
+of novel applications into the connection of modules into a workflow--see Fig. \ref{fig:workflow-modules}.
+%%
+For low level developers and contributors, the \sbl proposes core algorithmic packages dedicated to
+specific processing (); the corresponding packages are interchangeable with specific libraries, such 
+as the BOOST C++ libraries or CGAL.}
+\label{fig:overall-architecture} 
+\end{figure} 
+
+
+
 
 \bibliographystyle{alpha}
 \bibliographystyle{unsrt}
