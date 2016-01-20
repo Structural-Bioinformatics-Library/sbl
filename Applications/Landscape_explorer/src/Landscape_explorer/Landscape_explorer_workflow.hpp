@@ -55,6 +55,14 @@
 #include "Acceptance_test_module.hpp"
 #endif
 
+#ifndef _EXPLORATION_PARAMETERS_UPDATE_MODULE_HPP_
+#include "Exploration_parameters_update_module.hpp"
+#endif
+
+#ifndef _RECORD_NEW_SAMPLE_MODULE_HPP_
+#include "Record_new_sample_module.hpp"
+#endif
+
 #ifndef _STOP_CRITERION_MODULE_HPP_
 #include "Stop_criterion_module.hpp"
 #endif
@@ -68,7 +76,7 @@ class T_Landscape_explorer_workflow;
    \sbl_add_package_main_class{Landscape_explorer, T_Landscape_explorer_workflow, 
     Generic workflow of \sbl_ref_package{Landscape_explorer} for reading the command line options of the applications and running the calculations.,  
 
-    \details This workflow instantiates one loader and four modules:
+    \details This workflow instantiates one loader and six modules:
 
     \li T_Landscape_explorer_workflow::Exploration_parameters : initializes the parameters.
 
@@ -76,7 +84,11 @@ class T_Landscape_explorer_workflow;
 
     \li T_Landscape_explorer_workflow::Sample_extender_module : extends the selected sample to a new sample.
 
-    \li T_Landscape_explorer_workflow::Acceptance_test_module : checks if the new sample should be accepted\, and inserts it if is accepted.
+    \li T_Landscape_explorer_workflow::Acceptance_test_module : checks if the new sample should be accepted. 
+
+    \li T_Landscape_explorer_workflow::Record_new_sample_module : inserts the new sample it if is accepted.
+
+    \li T_Landscape_explorer_workflow::Exploration_parameters_update_module : updates the parameters after acceptance.
 
     \li T_Landscape_explorer_workflow::Stop_criterion_module : checks if the algorithm should continue or not.
 
@@ -101,6 +113,18 @@ public:
   
   //! \copydoc SBL::Modules::T_Acceptance_test_module
   typedef SBL::Modules::T_Acceptance_test_module<Traits>                                   Acceptance_test_module;
+
+  //! Predicate for the condition module to know if the sample is inserted.
+  class Is_accepting_sample;
+
+  //! Condition module depending on the results of the acceptance test module for deciding if a sample should be inserted.
+  typedef SBL::Modules::T_Module_condition<Acceptance_test_module, Is_accepting_sample>    Is_accepting_module;
+  
+  //! \copydoc SBL::Modules::T_Exploration_parameters_update_module
+  typedef SBL::Modules::T_Exploration_parameters_update_module<Traits>                     Exploration_parameters_update_module;
+  
+  //! \copydoc SBL::Modules::T_Record_new_sample_module
+  typedef SBL::Modules::T_Record_new_sample_module<Traits>                                 Record_new_sample_module;
 
   //! \copydoc SBL::Modules::T_Stop_criterion_module
   typedef SBL::Modules::T_Stop_criterion_module<Traits>                                    Stop_criterion_module;
@@ -140,7 +164,13 @@ private:
   
   Workflow_vertex                             m_acceptance_test;
   
+  Workflow_vertex                             m_record_sample;
+  
+  Workflow_vertex                             m_update_parameters;
+  
   Workflow_vertex                             m_stop_criterion;
+  
+  Is_continuing_algorithm                     m_is_accepting_sample;
   
   Is_continuing_algorithm                     m_is_continuing_algorithm;
   
@@ -179,14 +209,26 @@ private :
   //! Does nothing, since extender module knows what is the selection from the algorithm data structure.
   static inline void set_extender_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
   
-  //! Sets selection and extension for the accpetance module.
+  //! Sets selection and extension for the acceptance module.
   static inline void set_accept_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  
+  //! Sets selection for the recorder module.
+  static inline void set_recorder_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  
+  //! Sets selection and extension for the update module.
+  static inline void set_update_input_from_pred(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  
+  //! Sets selection and extension for the update module.
+  static inline void set_update_input_from_recorder(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
   
   //! Does nothing, since the stop criterion relies only on the algorithm data structure.
   static inline void set_stop_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   //! Sets the output boolean of the stop criterion to the predicate of the condition module.
-  static inline void update_predicate(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void update_stop_predicate(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
+  //! Sets the output boolean of the stop criterion to the predicate of the condition module.
+  static inline void update_accept_predicate(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void)
@@ -199,7 +241,15 @@ private :
   
     ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_exploration_parameters() = this->m_parameters;
     ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_exploration_algorithm() = &this->m_explorer;
+    if(Exploration_parameters_update_module::get_accept_mode() == SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE)
+      ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_is_tuning_by_energy_range() = true;
   
+    ((Record_new_sample_module&)this->m_workflow.get_module(this->m_record_sample)).get_exploration_parameters() = this->m_parameters;
+    ((Record_new_sample_module&)this->m_workflow.get_module(this->m_record_sample)).get_exploration_algorithm() = &this->m_explorer;
+  
+    ((Exploration_parameters_update_module&)this->m_workflow.get_module(this->m_update_parameters)).get_exploration_parameters() = this->m_parameters;
+    ((Exploration_parameters_update_module&)this->m_workflow.get_module(this->m_update_parameters)).get_exploration_algorithm() = &this->m_explorer;
+    
     ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_exploration_parameters() = this->m_parameters;
     ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_exploration_algorithm() = &this->m_explorer;
     ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).set_report_at_end(this->m_workflow.get_report_at_end());
@@ -216,6 +266,8 @@ private :
     this->m_extender = this->m_workflow.template register_module<Sample_extender_module>("Extender");
     ((Sample_extender_module&)this->m_workflow.get_module(this->m_extender)).set_extender(this->m_explorer.get_extender());
     this->m_acceptance_test = this->m_workflow.template register_module<Acceptance_test_module>("Acceptance Test");
+    this->m_record_sample = this->m_workflow.template register_module<Record_new_sample_module>("Record Sample");
+    this->m_update_parameters = this->m_workflow.template register_module<Exploration_parameters_update_module>("Update Parameters");
     this->m_stop_criterion = this->m_workflow.template register_module<Stop_criterion_module>("Stop Criterion");
 
     this->m_workflow.set_start_module(this->m_selector);
@@ -225,10 +277,16 @@ private :
     Workflow_vertex selector_and_extender =
       this->m_workflow.template make_conjunction<Sample_selector_module, Sample_extender_module>(this->m_selector, this->m_extender);
     this->m_workflow.make_module_flow(selector_and_extender, this->m_acceptance_test, &set_accept_input, "selected and extended samples");
-  
-    this->m_workflow.make_module_flow(this->m_acceptance_test, this->m_stop_criterion, &set_stop_input, "");
-  
-    Workflow_vertex is_continuing = this->m_workflow.template make_condition<Stop_criterion_module>(this->m_stop_criterion, this->m_is_continuing_algorithm, &update_predicate, "Continue Algorithm");
+    
+    Workflow_vertex is_accepted = this->m_workflow.template make_condition<Acceptance_test_module>(this->m_acceptance_test, this->m_is_accepting_sample, &update_accept_predicate, "Accept Sample");
+    this->m_workflow.make_module_flow(is_accepted, this->m_record_sample, &set_recorder_input, "");
+
+    this->m_workflow.make_module_flow(is_accepted, this->m_update_parameters, &set_update_input_from_pred, "");
+    this->m_workflow.make_module_flow(this->m_record_sample, this->m_update_parameters, &set_update_input_from_recorder, "");
+    
+    this->m_workflow.make_module_flow(this->m_update_parameters, this->m_stop_criterion, &set_stop_input, "");
+    
+    Workflow_vertex is_continuing = this->m_workflow.template make_condition<Stop_criterion_module>(this->m_stop_criterion, this->m_is_continuing_algorithm, &update_stop_predicate, "Continue Algorithm");
     this->m_workflow.make_module_flow(is_continuing, this->m_selector, &set_selector_input, "");
   
     // workflow.set_end_module(this->m_selector);
@@ -241,6 +299,17 @@ private :
 };//end class T_Landscape_explorer_workflow
 
 //Implementation
+
+template <class Traits>
+class T_Landscape_explorer_workflow<Traits>::Is_accepting_sample
+{
+public:
+  bool is_accepting;
+  typename Traits::EL_sample_rep selected_sample;
+  typename Traits::EL_sample_type* extended_sample;
+  Is_accepting_sample(void) : is_accepting(true), selected_sample(), extended_sample(NULL){}
+  bool operator()(void){return is_accepting;}
+};
 
 template <class Traits>
 class T_Landscape_explorer_workflow<Traits>::Is_continuing_algorithm
@@ -281,7 +350,6 @@ T_Landscape_explorer_workflow<Traits>::
 set_extender_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
 }
-
 template <class Traits>
 void
 T_Landscape_explorer_workflow<Traits>::
@@ -298,6 +366,43 @@ set_accept_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base
 template <class Traits>
 void
 T_Landscape_explorer_workflow<Traits>::
+update_accept_predicate(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  ((Is_accepting_module&)module_out).get_predicate()->is_accepting = ((Acceptance_test_module&)module_in).get_is_accepted();
+  ((Is_accepting_module&)module_out).get_predicate()->selected_sample = ((Acceptance_test_module&)module_in).get_selected_sample();
+  ((Is_accepting_module&)module_out).get_predicate()->extended_sample = ((Acceptance_test_module&)module_in).get_extended_sample();
+}
+
+template <class Traits>
+void
+T_Landscape_explorer_workflow<Traits>::
+set_recorder_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  ((Record_new_sample_module&)module_out).get_selected_sample() = ((Is_accepting_module&)module_in).get_predicate()->selected_sample;
+  ((Record_new_sample_module&)module_out).get_extended_sample() = ((Is_accepting_module&)module_in).get_predicate()->extended_sample;
+}
+
+template <class Traits>
+void
+T_Landscape_explorer_workflow<Traits>::
+set_update_input_from_pred(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  ((Exploration_parameters_update_module&)module_out).get_selected_sample() = ((Record_new_sample_module&)module_in).get_selected_sample();
+  ((Exploration_parameters_update_module&)module_out).get_extended_sample() = ((Record_new_sample_module&)module_in).get_extended_sample();
+}
+
+template <class Traits>
+void
+T_Landscape_explorer_workflow<Traits>::
+set_update_input_from_recorder(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  ((Exploration_parameters_update_module&)module_out).get_selected_sample() = ((Acceptance_test_module&)module_in).get_selected_sample();
+  ((Exploration_parameters_update_module&)module_out).get_extended_sample() = ((Acceptance_test_module&)module_in).get_extended_sample();
+}
+
+template <class Traits>
+void
+T_Landscape_explorer_workflow<Traits>::
 set_stop_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
 
@@ -306,7 +411,7 @@ set_stop_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& 
 template <class Traits>
 void
 T_Landscape_explorer_workflow<Traits>::
-update_predicate(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+update_stop_predicate(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
   ((Is_stoping_module&)module_out).get_predicate()->is_continuing = !((Stop_criterion_module&)module_in).has_to_stop();
 }
