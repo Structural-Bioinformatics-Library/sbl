@@ -126,8 +126,9 @@ simulation techniques (molecular dynamics, Monte Carlo methods),
 integrative modeling, databases, structural data handling (checking,
 verification, curation), visualization, etc.
 
-\fc{comment on main dvpts / libs: gromacs, imp, vmd, pymol, samson etc}
+\fc{comment on main dvpts / libs: gromacs, imp, vmd, pymol, samson etc; gmin, rosetta}
 
+\fc{docking?}
 
 \section{The \sbl for end-users}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -138,30 +139,28 @@ addressed in multi-scale.
 %%
 To avoid this difficulty, the \sbl follows an integrated approach,
 providing applications ascribed to the following categories (
-Figs. \ref{fig:applis-SFM},  \ref{fig:applis-CA} \ref{fig:applis-LA}):
+
+
+
+
+
 %%
 \begin{itemize}
 \item {\bf Space Filling Models:} applications dealing with molecular
-  models defined by unions of balls.
-%%
-Prototypical applications: modeling binary interfaces, computing molecular surfaces and volumes,
-modeling binding patches.
-
+  models defined by unions of balls, e.g. van der Waals or solvent
+  accessible models. Prototypical applications aim at modeling
+  macro-molecules and their complexes, all the way to binding affinity
+  estimations (Fig. \ref{fig:applis-SFM}).
 
 \item {\bf Conformational Analysis:} applications dealing with
-  molecular flexibility.
-%%
-Prototypical applications: analyzing and comparing conformational
-ensembles, exploring and modeling energy landscapes.
+  molecular flexibility, addressing the broad problems of sampling conformational
+spaces and modeling the associated energy landscapes (Fig. \ref{fig:applis-CA}).
 
 \item {\bf Large assemblies:} applications dealing with
   macro-molecular assemblies involving from tens to hundreds of
-  macro-molecules.
-%%
-Prototypical applications: solving connectivity inference problems,
-assessing large assembly models plagued with uncertainties (coming 
-next).
-
+  subunits.  Prototypical applications deal with the processing of
+  specific data (e.g., mass spectrometry data), and the assessment of
+  hybrid models (Fig. \ref{fig:applis-LA}).
 
 % \item {\bf \tored Integrated analysis:} applications involving models and algorithms 
 % operating at multiple resolutions (atomic and coarse grain).
@@ -169,11 +168,11 @@ next).
 % Prototypical applications: estimating binding affinities, modeling
 % large assemblies.
 
-\item {\bf Data Analysis:} applications providing novel data analysis - statistical analysis tools.
+\item {\bf Data Analysis:} applications providing novel data analysis
+  - statistical analysis tools.
 
-\item {\bf Data Management:} applications to handle input data and
-  results, using standard tools revolving around the XML file format.
-
+\item {\bf Data Management:} applications meant to foster data
+  manipulation and statistical processing of results.
 \end{itemize}
 \medskip
 
