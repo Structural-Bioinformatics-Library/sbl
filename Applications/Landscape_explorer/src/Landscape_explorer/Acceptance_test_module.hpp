@@ -60,24 +60,6 @@
 #include <limits>
 #endif
 
-//TODO : separate:
-
-//-- parameters are removed : Problem: there are multiple updates that
-//should be handled. I have to find a way to do it nicely ?
-
-//-- insertion is removed : OK
-
-//-- creation of class Acceptance_test without information on explorer. It requires:
-// * the conformations
-// * current temperature
-// * possibly energy range
-// * constants (Boltz ?)
-
-//-- this module calls Acceptance_test and only do acceptance test.
-
-//-- create UpdateParams  module and RecordNewSample module
-
-
 namespace SBL
 {
 
