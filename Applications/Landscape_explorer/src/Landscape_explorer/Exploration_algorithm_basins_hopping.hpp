@@ -414,7 +414,7 @@ public:
                            
     while(!q.first)
       {
-	EL_sample_type* e = moveset(explorer, parameters, explorer.get_selection());
+	EL_sample_type* e = moveset(parameters.get_displace_delta(explorer), *explorer.get_sample(explorer.get_selection()));
 	q = this->m_quencher(e);
 	
 	this->m_nb_attempts++;
