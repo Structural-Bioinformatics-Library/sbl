@@ -1,17 +1,18 @@
-//! \sbl_add_program_to_Applications{sbl-landexp-TRRT-Himmelbleau.exe, Landscape exploration of Himmelbleau function using TRRT algorithm, Landscape_explorer}
+//! \sbl_add_program_to_Applications{sbl-landexp-BH-Rastrigin.exe, Landscape exploration of Rastrigin function using basins hopping algorithm\, with the Euclidean distance, Landscape_explorer}
+
 
 //2D Models
 #include "Example_height_functions.hpp"
 
 //Geometry
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
-#include <SBL/CADS/ANN_meta.hpp>
+#include <CGAL/Cartesian_d.h>
+#include <CGAL/Cartesian.h>
 
 //Explorer
 #include <SBL/Models/Geometric_conformation_traits.hpp>
 #include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
 #include <SBL/CSB/Real_value_function_minimizer.hpp>
-#include "Exploration_algorithm_TRRT_with_quench.hpp"
+#include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_parameters.hpp"
 #include "Distance_functions.hpp"
 
@@ -21,7 +22,7 @@
 
 typedef  double                                                   FT;
 
-typedef T_Himmelblau_function_traits<FT>                          Polynomial_function_traits;
+typedef T_Rastrigin_function_traits<FT>                           Polynomial_function_traits;
 
 typedef Polynomial_function_traits::Get_height                    Get_height;
 
@@ -64,27 +65,19 @@ public:
 //Base parameters used for exploring
 typedef T_Exploration_parameters_default<FT, Distance>             Exploration_parameters_base;
 
-//Base selector for TRRT
-typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>            ANN_proximity_tree;
-typedef SBL::CADS::T_ANN_meta
-<ANN_proximity_tree, Exploration_parameters_base::Is_lower_sample> Search_engine;
+//Base selector for algorithm basins hopping
+typedef T_Sample_selector_for_BH
+<EL_sample_type, Sample_random_generator>                          Sample_selector;
 
-typedef T_Sample_selector_for_TRRT<EL_sample_type,
-				   Sample_random_generator,
-				   Search_engine>                         Sample_selector;
+typedef T_Sample_extender_for_BH<EL_sample_type, Quencher>                Sample_extender;
 
-typedef T_Sample_extender_for_TRRT<EL_sample_type>                        Sample_extender;
+//Base data structure for algorithm basins hopping
+typedef T_Exploration_algorithm_basins_hopping<EL_sample_type,
+					       Sample_selector,
+					       Sample_extender>              Exploration_algorithm;
 
-//Data structure for algorithm TRRT
-typedef T_Exploration_algorithm_TRRT
-<EL_sample_type, Sample_selector, Sample_extender>                        Exploration_algorithm; 
-
-//Advanced parameters used for exploring (requirement of a map from
-//sample types to sample reps for finding the nearest neighbor in the
-//explorer data structure)
-typedef T_Exploration_parameters_with_sample_map
-<Exploration_parameters_base,
- EL_sample_type, Exploration_algorithm::EL_sample_rep>                       Exploration_parameters;  
+typedef T_Exploration_parameters_with_reinit
+<Exploration_parameters_base>                                      Exploration_parameters;  
 
 typedef T_Landscape_explorer_traits<Exploration_algorithm,
 				    Exploration_parameters,
@@ -94,7 +87,7 @@ typedef T_Landscape_explorer_workflow<Traits>                             Workfl
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-landexp-TRRT-Himmelbleau", "This explorer is designed for the Himmelbleau function using TRRT algorithm with Euclidean distance.");
+  Workflow workflow("sbl-landexp-BH-Rastrigin", "This explorer is designed for Rastrigin function using basins hopping algorithm, with the Euclidean distance.");
   workflow.start(argc, argv);
   return 0;
 }

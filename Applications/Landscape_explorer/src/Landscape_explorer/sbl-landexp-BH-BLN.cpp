@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-landexp-hybrid-BH-TRRT-BLN.exe, Landscape exploration of BLN69 using basins hopping algorithm\, with the lRMSD, Landscape_explorer}
+//! \sbl_add_program_to_Applications{sbl-landexp-BH-BLN.exe, Landscape exploration of BLN69 using basins hopping algorithm\, with the lRMSD, Landscape_explorer}
 
 //! Allows atomic moveset in the class T_Sample_extender_module
 #define IS_SAMPLE_MOLECULE
