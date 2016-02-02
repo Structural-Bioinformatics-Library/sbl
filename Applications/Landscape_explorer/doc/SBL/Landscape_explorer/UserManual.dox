@@ -5,16 +5,117 @@
 /**
 \sbl_start_package_user_manual{Landscape_explorer}
 
-\sbl_add_authors{F.Cazals, C. Robert, A. Roth}
+\sbl_add_authors{F.Cazals, T. Dreyfus, C. Robert, A. Roth}
 
 \sbl_add_logo_legend{Landscape_explorer}
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
-
-\section sec-landexp-goals  Goals: bla bla
+\section sec-landexp-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In this package, we consider the problem of sampling a landscape, that
+is a height function defined as the real valued multivariate function.
+Our focus is on Monte Carlo based methods.
+
+The precise meaning of <em>sampling</em> shall depend on the
+specific algorithms presented, as one may want in particular to:
+
+<ul>
+
+<li> Locate the low lying local minima of the function, with
+potentially a focus on the global minimum.</li>
+
+<li> Generate conformation ensembles meeting specific
+  properties. Typically, speaking of biomolecular systems, one may
+  wish the conformations generated to comply with \boltz's law.</li>
+
+</ul>
+
+We actually provide a generic framework to develop such algorithms,
+providing instantiations for classical algorithms as well as
+algorithms developed recently.  The algorithms proposed use different
+ingredients, including (i) evaluation of the gradient of the function,
+and (ii) spatial data structures for nearest neighbor searches.
+
+\section sec-landexp-using-mh Using the Metropolis Hasting (MH)
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+For the sake of illustration and completeness, we provide a standard
+implementation of the Metropolis- Hasting algorithm with simulated
+annealing (temperature cooling), meeting the generic framework just
+presented. See algorithm 2.
+
+\subsection sec-landexp-using-mh-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+algorithm description...
+
+\subsection sec-landexp-using-mh-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\verbatim
+> sbl-conf-ensemble-analysis.exe --points-file data/bln69_sampling.txt --sampling-diversity --nng-builder --num-neighbors 10 --mst --mtb -d results -v -o -l 
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-conf-ensemble-analysis.exe}
+\sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points}
+\sbl_program_option{--sampling-diversity, run Sampling Diversity Analysis}
+\sbl_program_option{--nng-builder, run the NNG Builder}
+\sbl_program_option_int{--num-neighbors, Target number of neighbors for each vertex}
+\sbl_program_option{--mst, run Minimal Spanning Tree Analysis}
+\sbl_program_option{--mtb, run Morse Theory Based Analysis}
+\sbl_end{options}
+
+\anchor table-landexp-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-landexp-using-input .</b>
+</center>
+
+\subsection sec-landexp-using-mh-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\section sec-landexp-using-bh Using the Basins Hopping (BH)
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-landexp-using-bh-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-landexp-using-bh-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-landexp-using-bh-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\section sec-landexp-using-trrt Using Transition based Rapidly Exploring Random Trees (T-RRT)
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-landexp-using-trrt-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-landexp-using-trrt-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-landexp-using-trrt-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\section sec-landexp-using-hybrid Using a hybrid algorithm (Hybrid) combining BH and T-RRT
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-landexp-using-hybrid-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-landexp-using-hybrid-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-landexp-using-hybrid-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \section sec-landexp-using Using Landspace Explorer
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
