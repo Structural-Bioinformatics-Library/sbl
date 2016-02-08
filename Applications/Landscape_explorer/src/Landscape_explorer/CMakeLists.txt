@@ -14,7 +14,7 @@ if (SBL_FOUND)
   #create_sbl_application(sbl-landexp-stratified-TRRT-BLN)
   create_sbl_application(sbl-landexp-BH-Rastrigin)
   create_sbl_application(sbl-landexp-TRRT-Rastrigin)
-  create_sbl_application(sbl-landexp-hybrid-BH-TRRT-Rastrigin)
+  #create_sbl_application(sbl-landexp-hybrid-BH-TRRT-Rastrigin)
 
 
 endif()
