@@ -55,20 +55,19 @@ algorithm description...
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \verbatim
-> sbl-conf-ensemble-analysis.exe --points-file data/bln69_sampling.txt --sampling-diversity --nng-builder --num-neighbors 10 --mst --mtb -d results -v -o -l 
+> sbl-landexp-BH-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --extender global --adapt 5 --accept probability --nb-samples 100 -d results
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{sbl-conf-ensemble-analysis.exe}
-\sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points}
-\sbl_program_option{--sampling-diversity, run Sampling Diversity Analysis}
-\sbl_program_option{--nng-builder, run the NNG Builder}
-\sbl_program_option_int{--num-neighbors, Target number of neighbors for each vertex}
-\sbl_program_option{--mst, run Minimal Spanning Tree Analysis}
-\sbl_program_option{--mtb, run Morse Theory Based Analysis}
+\sbl_program_options_header{sbl-landexp-BH-Rastrigin.exe}
+\sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
+\sbl_program_option{--extender, moveset method (atomic, global or interpolation)}
+\sbl_program_option{--adapt, number of steps after what the algorithm attempts to adapt}
+\sbl_program_option{--accept, updating method after the acceptance test (default, probability or energy-range}
+\sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
 \sbl_end{options}
 
-\anchor table-landexp-input-files
+\anchor table-landexp-mh-input-files
 <center>
 <table  border="1" class="image">
 
@@ -90,8 +89,50 @@ algorithm description...
 \subsection sec-landexp-using-bh-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\verbatim
+> sbl-landexp-BH-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --extender global --adapt 5 --accept probability --nb-samples 100 -d results
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-landexp-BH-Rastrigin.exe}
+\sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
+\sbl_program_option{--extender, moveset method (atomic, global or interpolation)}
+\sbl_program_option{--adapt, number of steps after what the algorithm attempts to adapt}
+\sbl_program_option{--accept, updating method after the acceptance test (default, probability or energy-range}
+\sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
+\sbl_end{options}
+
+\anchor table-landexp-bh-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+<tr><td><a HREF="../demos/data/origin-2d.txt"> 2d points text file </a></td> <td> List of 2D points for initializing the engine </td></tr>
+</table>
+<b> Input files for the run described in section \ref sec-landexp-using-bh-input .</b>
+</center>
+
 \subsection sec-landexp-using-bh-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-landexp-bh-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-BH-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__stepsize_5__amode_probability__nb_samples_100__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-BH-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__stepsize_5__amode_probability__nb_samples_100__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-BH-Rastrigin.exe </td></tr>
+
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-BH-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__stepsize_5__amode_probability__nb_samples_100__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-BH-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__stepsize_5__amode_probability__nb_samples_100__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations, one conformation per line </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-BH-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__stepsize_5__amode_probability__nb_samples_100__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-BH-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__stepsize_5__amode_probability__nb_samples_100__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima, one conformation per line</td></tr>
+
+</table>
+<b> Output files for the run described in section \ref sec-landexp-using-bh-input .</b>
+</center>
 
 \section sec-landexp-using-trrt Using Transition based Rapidly Exploring Random Trees (T-RRT)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -102,8 +143,49 @@ algorithm description...
 \subsection sec-landexp-using-trrt-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\verbatim
+> sbl-landexp-TRRT-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --extender global --nb-samples 100 -d results
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-landexp-TRRT-Rastrigin.exe}
+\sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
+\sbl_program_option{--extender, moveset method (atomic, global or interpolation)}
+\sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
+\sbl_end{options}
+
+\anchor table-landexp-trrt-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+<tr><td><a HREF="../demos/data/origin-2d.txt"> 2d points text file </a></td> <td> List of 2D points for initializing the engine </td></tr>
+</table>
+<b> Input files for the run described in section \ref sec-landexp-using-trrt-input .</b>
+</center>
+
+
 \subsection sec-landexp-using-trrt-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-landexp-trrt-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__nb_samples_100__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__nb_samples_100__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-TRRT-Rastrigin.exe </td></tr>
+
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__nb_samples_100__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__nb_samples_100__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations, one conformation per line </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__nb_samples_100__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__nb_samples_100__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima, one conformation per line</td></tr>
+
+</table>
+<b> Output files for the run described in section \ref sec-landexp-using-trrt-input .</b>
+</center>
 
 \section sec-landexp-using-hybrid Using a hybrid algorithm (Hybrid) combining BH and T-RRT
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -114,78 +196,49 @@ algorithm description...
 \subsection sec-landexp-using-hybrid-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-landexp-using-hybrid-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\section sec-landexp-using Using Landspace Explorer
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-landexp-using-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-landexp-using-input Input: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The input is a list of conformations of the same molecule, and can be provided with several format:
-
-<ul>
-<li> PDB files: the input is a file listing PDB files of the same molecule</li>
-<li> Conformation file: the input is a file listing each conformation as a D-dimensional point, i.e the dimension of the conformation followed by the (x, y, z) coordinates of all the atoms, just separated by a blank
 \verbatim
-6 x11 y11 z11 x12 y12 z12
-6 x21 y21 z21 x22 y22 z22
-6 x31 y31 z31 x32 y32 z32
-...
-\endverbatim
-</li>
-<li> Gromacs xtc file: the input is a file generated by the Gromacs software</li>
-</ul>
-
-It is also possible to provide an XML archive containing a boost graph
-representing the precomputed nearest neighbours graph (in order to
-skip the sometimes time consuming construction of the nng). All
-analysis are optional, so that they have to be specified in the
-command-line. For example, running analysis over the sampling
-diversity is done using the option <em>--sampling-diversity</em>. Note
-that all other analysis require the computation of the nng, meaning
-that the option <em>--nng-builder</em> should be used. Thus, a
-calculation is launched as follows:
-
-\verbatim
-> sbl-conf-ensemble-analysis.exe --points-file data/bln69_sampling.txt --sampling-diversity --nng-builder --num-neighbors 10 --mst --mtb -d results -v -o -l 
+> sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --nb-main-selector 10 --extender global --nb-samples 100 -d results
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{sbl-conf-ensemble-analysis.exe}
-\sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points}
-\sbl_program_option{--sampling-diversity, run Sampling Diversity Analysis}
-\sbl_program_option{--nng-builder, run the NNG Builder}
-\sbl_program_option_int{--num-neighbors, Target number of neighbors for each vertex}
-\sbl_program_option{--mst, run Minimal Spanning Tree Analysis}
-\sbl_program_option{--mtb, run Morse Theory Based Analysis}
+\sbl_program_options_header{sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe}
+\sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
+\sbl_program_option{--extender, moveset method (atomic, global or interpolation)}
+\sbl_program_option_int{--nb-main-selector, number of consecutive steps using the main selector before switching to the hybrid selector}
+\sbl_program_option_int{--nb-hybrid-selector = 1, number of consecutive steps using the hybrid selector before switching to the main selector}
+\sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
 \sbl_end{options}
 
-\anchor table-landexp-input-files
+\anchor table-landexp-hybrid-input-files
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td> </tr>
-
+<tr><td><a HREF="../demos/data/origin-2d.txt"> 2d points text file </a></td> <td> List of 2D points for initializing the engine </td></tr>
 </table>
-<b> Input files for the run described in section \ref sec-landexp-using-input .</b>
+<b> Input files for the run described in section \ref sec-landexp-using-hybrid-input .</b>
 </center>
 
-\subsection sec-landexp-using-output Output: Specifications and File Types
+\subsection sec-landexp-using-hybrid-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor table-landexp-output-files
+\anchor table-landexp-hybrid-output-files
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
+<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe </td></tr>
+
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations, one conformation per line </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima, one conformation per line</td></tr>
 
 </table>
-<b> Output files for the runs described in section \ref  sec-landexp-using-input .</b>
+<b> Output files for the run described in section \ref sec-landexp-using-hybrid-input .</b>
 </center>
 
 \section sec-landexp-algos Algorithms and Methods
@@ -212,8 +265,6 @@ T_Landscape_explorer_workflow:
 \anchor fig-landexp-workflow 
 
 \dotfile "sbl-landexp-TRRT-BLN__workflow.dot"
-
-
 
 \sbl_end_package_user_manual{Landscape_explorer}
 */

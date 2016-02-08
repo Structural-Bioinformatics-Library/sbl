@@ -1,7 +1,7 @@
 v = 1
 l = true
 o = IMPLICIT
-init-sample = "data/origin-2D.txt"
+init-sample = data/origin-2D.txt
 extender = global
 adapt = 5
 accept = probability
