@@ -25,13 +25,13 @@
 // Contact       : sbl-contact@inria.fr
 //
 
-#ifndef _EXPLORATION_PARAMETERS_UPDATE_MODULE_MODULE_HPP_
-#define _EXPLORATION_PARAMETERS_UPDATE_MODULE_MODULE_HPP_
+#ifndef _EXPLORATION_PARAMETERS_UPDATE_MODULE_HPP_
+#define _EXPLORATION_PARAMETERS_UPDATE_MODULE_HPP_
 
 /**
    \file Exploration_parameters_update_module.hpp
 
-   \brief Module for checking if a sample is accepted during the explorer algorithm.
+   \brief Module for tuning the exploration parameters after the acceptance test.
 
    \author Frederic Cazals and Tom Dreyfus and Christine Roth
 
@@ -55,12 +55,6 @@
 #define _STL_LIMITS_
 #include <limits>
 #endif
-
-//TODO : separate:
-
-//-- parameters are removed : Problem: there are multiple updates that
-//should be handled. I have to find a way to do it nicely ?
-
 
 namespace SBL
 {
@@ -125,9 +119,9 @@ namespace SBL
 
        \class T_Exploration_parameters_update_module
 
-       \brief Module for checking if a sample is accepted duringthe explorer algorithm.
+       \brief Module for tuning the exploration parameters after the acceptance test.
 
-       \details Module for checking if a sample is accepted duringthe explorer algorithm.
+       \details Module for tuning the exploration parameters after the acceptance test.
 
        \tparam ModuleTraits Traits class defining the types Exploration_parameters\, Exploration_algorithm\, EL_sample_type and FT.
        }
@@ -160,7 +154,7 @@ namespace SBL
 
       //Parameters
 
-      //Mode for accepting a sample
+      //Mode for tuning the parameters
       static Tuning_mode s_tuning_mode;
 
       //Number of consecutive rejects before tuning the temperature.
@@ -221,7 +215,7 @@ namespace SBL
 
       inline bool& get_is_accepted(void);
       
-      static inline Tuning_mode get_accept_mode(void);
+      static inline Tuning_mode get_tuning_mode(void);
       
       //! @}
       //! \name Mandatory Requirements
@@ -376,7 +370,7 @@ namespace SBL
     template <class ModuleTraits>
     Tuning_mode
     T_Exploration_parameters_update_module<ModuleTraits>::
-    get_accept_mode(void)
+    get_tuning_mode(void)
     {
       return Self::s_tuning_mode;
     }
@@ -412,10 +406,6 @@ namespace SBL
     T_Exploration_parameters_update_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      if(this->m_is_accepted)
-	out << "Accepted sample at temperature " << this->m_parameters->get_temperature(this->m_explorer) << std::endl;
-      else
-	out << "Rejected sample at temperature " << this->m_parameters->get_temperature(this->m_explorer) << std::endl;
     }
 
     template <class ModuleTraits>
@@ -439,10 +429,10 @@ namespace SBL
     T_Exploration_parameters_update_module<ModuleTraits>::
     add_options(void)const
     {
-      boost::program_options::options_description options("Acceptance Test");
+      boost::program_options::options_description options("Update Parameters");
 
       options.add_options()
-	("acceptance-mode", boost::program_options::value<Tuning_mode>(&Self::s_tuning_mode)->default_value(TEMPERATURE_TUNING), "Accept mode:\n   -- default\n   -- probability\n   -- energy-range")
+	("tuning-mode", boost::program_options::value<Tuning_mode>(&Self::s_tuning_mode)->default_value(TEMPERATURE_TUNING), "Tuning mode:\n   -- default\n   -- probability\n   -- energy-range")
 	("nb-reject-max", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_rejects_max)->default_value(30), "Number of consecutive rejects before updating the temperature (mode default).")
 	("proba-accept", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.3), "Probability to accept a sample.")
 	("nb-tests-tuning", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_tests)->default_value(30), "Number of consecutive tests before tuning the temperature (mode probability).");
