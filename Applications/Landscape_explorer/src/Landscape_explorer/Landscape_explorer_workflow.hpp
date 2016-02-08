@@ -387,8 +387,8 @@ void
 T_Landscape_explorer_workflow<Traits>::
 set_update_input_from_pred(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
-  ((Exploration_parameters_update_module&)module_out).get_selected_sample() = ((Record_new_sample_module&)module_in).get_selected_sample();
-  ((Exploration_parameters_update_module&)module_out).get_extended_sample() = ((Record_new_sample_module&)module_in).get_extended_sample();
+  ((Exploration_parameters_update_module&)module_out).get_selected_sample() = ((Is_accepting_module&)module_in).get_predicate()->selected_sample;
+  ((Exploration_parameters_update_module&)module_out).get_extended_sample() = ((Is_accepting_module&)module_in).get_predicate()->extended_sample;
 }
 
 template <class Traits>
@@ -396,8 +396,8 @@ void
 T_Landscape_explorer_workflow<Traits>::
 set_update_input_from_recorder(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
-  ((Exploration_parameters_update_module&)module_out).get_selected_sample() = ((Acceptance_test_module&)module_in).get_selected_sample();
-  ((Exploration_parameters_update_module&)module_out).get_extended_sample() = ((Acceptance_test_module&)module_in).get_extended_sample();
+  ((Exploration_parameters_update_module&)module_out).get_selected_sample() = ((Record_new_sample_module&)module_in).get_selected_sample();
+  ((Exploration_parameters_update_module&)module_out).get_extended_sample() = ((Record_new_sample_module&)module_in).get_extended_sample();
 }
 
 template <class Traits>
