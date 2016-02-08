@@ -56,6 +56,9 @@
 #include <limits>
 #endif
 
+//TODO : Metropolis update from simulated annealing (always decrease
+//temperature at a fixed number of steps , accepted or rejected)
+
 namespace SBL
 {
 
@@ -384,7 +387,7 @@ namespace SBL
       assert(this->m_explorer->get_sample(this->m_selected_sample)->has_height());
 
       if(!this->m_is_initialized_energies &&
-	 Self::s_accept_mode == METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE)
+	 Self::s_tuning_mode == TEMPERATURE_TUNING_AND_ENERGY_RANGE)
 	this->update_energy_bounds(this->m_explorer->get_sample(this->m_selected_sample)->get_height());
       
       this->m_nb_tests++;

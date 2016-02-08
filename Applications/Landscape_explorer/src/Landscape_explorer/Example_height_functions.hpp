@@ -55,6 +55,7 @@ template <class NumberType> class T_Peaks_function_traits;
 template <class NumberType> class T_PeaksE_function_traits;
 template <class NumberType> class T_Gauss6A_function_traits;
 template <class NumberType> class T_Gauss6B_function_traits;
+template <class NumberType> class T_Complex_function_traits;
 
 
 /**
@@ -493,6 +494,70 @@ public:
 
 template <class NumberType>
 const unsigned T_Gauss6B_function_traits<NumberType>::dimension = 2;
+
+/**
+   \sbl_add_package_internal_class{Landscape_explorer,
+
+   \class T_Complex_function_traits
+
+   \brief Traits class defining a complex function example and its gradient.
+
+   \details Traits class defining a complex function example and its gradient (deduced from Mapple).
+
+   \tparam NumberType Output number type of the distance.
+   }
+*/
+template <class NumberType = double>
+class T_Complex_function_traits
+{
+public:
+  
+  static const unsigned dimension;
+
+  class Get_height
+  {
+  public:
+    typedef NumberType FT;
+    double operator()(double* p)const
+    {
+      double x = p[0];
+      double y = p[1];
+      return std::pow((x*std::sin(20*y) + y*sin(20*x)), 2) * std::cosh(std::sin(10*x)*x) +
+	std::pow((x*std::cos(10*y) - y*sin(10*x)), 2) * std::cosh(std::cos(20*y)*y);
+    }
+    template <class PointType>
+    FT operator()(PointType& s)const
+    {
+      double* p = new double[2];
+      p[0] = s[0];
+      p[1] = s[1];
+      return (*this)(p);
+    }
+  };
+
+  class Get_gradient
+  {
+  public:
+    typedef NumberType FT;
+    double* operator()(double* p, double* q)const
+    {
+      double x = p[0];
+      double y = p[1];
+    
+      q[0] = 0;
+
+      
+      q[1] = 0;
+
+      return q;
+    }
+    
+  };
+
+};//end class T_Complex_function_traits
+
+template <class NumberType>
+const unsigned T_Complex_function_traits<NumberType>::dimension = 2;
 
 
 #endif
