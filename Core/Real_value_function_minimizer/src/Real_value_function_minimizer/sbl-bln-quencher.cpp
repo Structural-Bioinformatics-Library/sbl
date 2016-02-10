@@ -1,8 +1,7 @@
 
 #include "BLN69_traits.hpp"
-#include <BLN/BLN_gradient_evaluator.hpp>
-#include <BLN/BLN_toolbox.hpp>
 #include <SBL/CSB/Molecular_potential_energy.hpp>
+#include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 #include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
@@ -55,11 +54,14 @@ public:
 
 typedef K::FT                                                     FT;
 
+
+typedef SBL::CSB::T_Molecular_potential_energy_gradient<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Gradient_evaluator;
+
 //Quench a conformation of BLN69
 typedef SBL::CSB::T_Real_value_function_minimizer
 <Sample_type,
  Energy_evaluator,
- T_BLN_gradient_evaluator<FT> >                                   Quencher;
+ Gradient_evaluator>                                   Quencher;
 
 
 struct Is_lower_sample

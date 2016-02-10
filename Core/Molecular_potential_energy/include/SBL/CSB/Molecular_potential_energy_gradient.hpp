@@ -1,22 +1,91 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
+//
 #ifndef _SBL_CSB_MOLECULAR_POTENTIAL_ENERGY_GRADIENT_HPP_
 #define _SBL_CSB_MOLECULAR_POTENTIAL_ENERGY_GRADIENT_HPP_
 
-#include <stdc-predef.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <math.h>
-#include <assert.h>
 
-#include "AD_buffer.hpp"
-#include "AD_stack.hpp"
+/**
+   \file Molecular_potential_energy_gradient.hpp
+   \brief Potential energy gradient calculation of a molecular conformation from its covalent structure.
+   \author Frederic Cazals and Tom Dreyfus
+   \details
+   <b>Namespace</b>: CSB\n
+
+  <b>Dependency level</b>: 0\n
+ 
+   <b>Dependency list</b> : None\n
+
+   <b>External Dependency list</b> : 
+
+*/
+
+#ifndef _STL_STDC_PREDEF_H_
+#define _STL_STDC_PREDEF_H_
+#include <stdc-predef.h>
+#endif
+
+#ifndef _STL_MATH_H_
+#define _STL_MATH_H_
+#include <math.h>
+#endif
+
+#ifndef _STL_ASSERT_H_
+#define _STL_ASSERT_H_
+#include <assert.h>
+#endif
+
+#ifndef _SBL_CSB_AD_BUFFER_HPP_
+#include <SBL/CSB/AD_buffer.hpp>
+#endif
 
 namespace SBL
 {
   namespace CSB
   {
   
+    //List of classes
+    template <class MolecularCovalentStructure,
+	      class MolecularForceFieldsParameters>
+    class T_Molecular_potential_energy_gradient;
 
-    template <class Dummy = void>
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_gradient,
+       
+       Potential energy gradient calculation of a molecular conformation from its covalent structure.,
+
+       \details Potential energy gradient calculation of a molecular conformation from its covalent structure.
+
+
+       \tparam MolecularCovalentStructure Representation of the covalent structure of a molecule.
+
+       \tparam MolecularForceFieldsParameters Model of parameters used for defining the equilibrium bond lengths\, bond angles and torsion angles.
+       }
+    */    
+    template <class MolecularCovalentStructure,
+	      class MolecularForceFieldsParameters>
     class T_Molecular_potential_energy_gradient
     {
 
@@ -3504,37 +3573,82 @@ namespace SBL
 								   );
       }
 
+      inline void operator()(double * const C, double * G)const
+      {
+	Conformation_type Ca;
+	Conformation_type_b Cb;
+	Conformation_type_b Cd;
+	double res, resd, respeps, resmeps, resb, saveval, eps, diffdiv;
+	int testi,testj ;
+	double ddres[69][3], tgtres[69][3] ;
+	double* coords = new double[207];
+	for(unsigned j = 0; j < 69; j++)
+	  {
+	    double x = C[3*j];
+	    double y = C[3*j+1];
+	    double z = C[3*j+2];
+	    Ca.particles[j].index = j;
+	    Ca.particles[j].coordinates[0] = x;
+	    Ca.particles[j].coordinates[1] = y;
+	    Ca.particles[j].coordinates[2] = z;
+	    Ca.particles[j].particle_name = Conformation_particle_name[j];
+	    Ca.particles[j].secondary_structure_name = Conformation_secondary_structure[j];
+	    Cb.particles[j].coordinates[0] = 0.0 ;
+	    Cb.particles[j].coordinates[1] = 0.0 ;
+	    Cb.particles[j].coordinates[2] = 0.0 ;
+	    Cd.particles[j].coordinates[0] = 0.0 ;
+	    Cd.particles[j].coordinates[1] = 0.0 ;
+	    Cd.particles[j].coordinates[2] = 0.0 ;
+	    if(j > 0)
+	      {
+		Ca.bonds[j-1].first  = j-1;
+		Ca.bonds[j-1].second = j;
+	      }
+	  }
+      
+	resb = 1.0 ;
+	PotentialEnergy_get_potential_energy_b(&Ca, &Cb, resb) ;
+
+	for(unsigned j = 0; j < 69; j++)
+	  {
+	    G[3*j] = Cb.particles[j].coordinates[0];
+	    G[3*j+1] = Cb.particles[j].coordinates[1];
+	    G[3*j+2] = Cb.particles[j].coordinates[2];
+	  }
+
+      }
+
     };//end class T_Molecular_potential_energy_gradient
 
-    template <class Dummy>
-    const unsigned T_Molecular_potential_energy_gradient<Dummy>::Conformation_number_of_particle_types = 3;
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const unsigned T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::Conformation_number_of_particle_types = 3;
 
-    template <class Dummy>
-    const unsigned T_Molecular_potential_energy_gradient<Dummy>::Conformation_number_of_sse_types = 3;
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const unsigned T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::Conformation_number_of_sse_types = 3;
 
-    template <class Dummy>
-    const unsigned T_Molecular_potential_energy_gradient<Dummy>::Conformation_number_of_particles = 69;
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const unsigned T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::Conformation_number_of_particles = 69;
       
-    template <class Dummy>
-    const char T_Molecular_potential_energy_gradient<Dummy>::Conformation_particle_name[69] =
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const char T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::Conformation_particle_name[69] =
 	{'B','B','B','B','B','B','B','B','B','N','N','N','L','B','L','B','L','B','L','B','N','N','N','B','B','B','B','B','B','B','B','B','N','N','N','L','B','L','B','L','B','L','B','N','N','N','B','B','B','B','B','B','B','B','B','N','N','N','L','B','L','B','L','B','L','B','L','B','L'};
     
-    template <class Dummy>
-    const char T_Molecular_potential_energy_gradient<Dummy>::Conformation_secondary_structure[69] =
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const char T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::Conformation_secondary_structure[69] =
 	{'E','E','E','E','E','E','E','T','T','T','T','E','E','E','E','E','E','E','T','T','T','T','E','E','E','E','E','E','E','E','T','T','T','T','E','E','E','E','E','E','E','T','T','T','T','E','E','E','E','E','E','E','E','T','T','T','T','E','E','E','E','E','E','E','E','E','E','E','E'};
 
-    template <class Dummy>
-    const double T_Molecular_potential_energy_gradient<Dummy>::ForceFieldsParameters_equilibrium_bond_length[9] =
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const double T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::ForceFieldsParameters_equilibrium_bond_length[9] =
       {
 	1, 1, 1,
 	1, 1, 1,
 	1, 1, 1
       };
-    template <class Dummy>
-    const double T_Molecular_potential_energy_gradient<Dummy>::ForceFieldsParameters_bond_length_force_constant = 231.2/2;
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const double T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::ForceFieldsParameters_bond_length_force_constant = 231.2/2;
       
-    template <class Dummy>
-    const double T_Molecular_potential_energy_gradient<Dummy>::ForceFieldsParameters_equilibrium_bond_angle[27] =
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const double T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::ForceFieldsParameters_equilibrium_bond_angle[27] =
 	{
 	  1.8326, 1.8326, 1.8326,
 	  1.8326, 1.8326, 1.8326,
@@ -3549,22 +3663,22 @@ namespace SBL
 	  1.8326, 1.8326, 1.8326	  
 	};
     
-    template <class Dummy>
-    const double T_Molecular_potential_energy_gradient<Dummy>::ForceFieldsParameters_bond_angle_force_constant = 20 / 2;
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const double T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::ForceFieldsParameters_bond_angle_force_constant = 20 / 2;
     
-    template <class Dummy>
-    const double T_Molecular_potential_energy_gradient<Dummy>::ForceFieldsParameters_dihedral_coefficients[12] =
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const double T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::ForceFieldsParameters_dihedral_coefficients[12] =
       {
 	1.2, 0, 1.2, 0,
 	1.2, 0, 1.2, 0,
 	0  , 0, 0.2, 0
       };
   
-    template <class Dummy>
-    const unsigned T_Molecular_potential_energy_gradient<Dummy>::ForceFieldsParameters_DIHEDRAL_DEGREE = 3;
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const unsigned T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::ForceFieldsParameters_DIHEDRAL_DEGREE = 3;
     
-    template <class Dummy>
-    const double T_Molecular_potential_energy_gradient<Dummy>::ForceFieldsParameters_equilibrium_torsion_angle[81] =
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const double T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::ForceFieldsParameters_equilibrium_torsion_angle[81] =
       {
       	  
 	1.8326, 1.8326, 1.8326,
@@ -3607,19 +3721,19 @@ namespace SBL
       	  
       };
     
-    template <class Dummy>
-    const double T_Molecular_potential_energy_gradient<Dummy>::ForceFieldsParameters_torsion_angle_force_constant = 0;
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const double T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::ForceFieldsParameters_torsion_angle_force_constant = 0;
 
-    template <class Dummy>
-    const double T_Molecular_potential_energy_gradient<Dummy>::ForceFieldsParameters_Lennard_Jones_attractive_constants[9] =
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const double T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::ForceFieldsParameters_Lennard_Jones_attractive_constants[9] =
       {
 	-1.  , 2./3., 0.,
 	2./3., 2./3., 0.,
 	0.   , 0.   , 0.
       };
     
-    template <class Dummy>
-    const double T_Molecular_potential_energy_gradient<Dummy>::ForceFieldsParameters_Lennard_Jones_repulsive_constants[9] =
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters>
+    const double T_Molecular_potential_energy_gradient<MolecularCovalentStructure, MolecularForceFieldsParameters>::ForceFieldsParameters_Lennard_Jones_repulsive_constants[9] =
       {
 	1.   , 2./3., 1.,
 	2./3., 2./3., 1.,

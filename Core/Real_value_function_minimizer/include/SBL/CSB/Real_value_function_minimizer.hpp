@@ -38,7 +38,6 @@
 #include <boost/math/constants/constants.hpp>
 #endif
 
-#include "BLN/BLN_toolbox.hpp"
 namespace SBL
 {
 
@@ -85,8 +84,6 @@ namespace SBL
       RealValueFunction m_func;
 
       GradientFunction  m_grad;
-      
-      BLN_toolbox       m_bln_toolbox;
 
     public:
 
@@ -328,7 +325,6 @@ namespace SBL
     T_Minimizer_parameters_without_constraint<PointType, RealValueFunction, GradientFunction>::
     eval_f(Ipopt::Index n, const Ipopt::Number* x, bool new_x, Ipopt::Number& obj_value)
     {
-      //attention x represents a vector internal coordinates that will be processed in bln toolbox in order to get the energy
       obj_value = this->m_func(const_cast<Ipopt::Number*>(x));
       return true;
     }

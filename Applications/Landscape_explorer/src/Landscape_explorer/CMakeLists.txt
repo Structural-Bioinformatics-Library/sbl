@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 2.6)
 
 find_package(SBL)
-set(SBL_USE_LIBS Ipopt CGAL Boost BLN Eigen)
+set(SBL_USE_LIBS Ipopt CGAL Boost Eigen)
 
 if (SBL_FOUND)
 
@@ -14,7 +14,7 @@ if (SBL_FOUND)
   #create_sbl_application(sbl-landexp-stratified-TRRT-BLN)
   create_sbl_application(sbl-landexp-BH-Rastrigin)
   create_sbl_application(sbl-landexp-TRRT-Rastrigin)
-  #create_sbl_application(sbl-landexp-hybrid-BH-TRRT-Rastrigin)
+  create_sbl_application(sbl-landexp-hybrid-BH-TRRT-Rastrigin)
 
 
 endif()
