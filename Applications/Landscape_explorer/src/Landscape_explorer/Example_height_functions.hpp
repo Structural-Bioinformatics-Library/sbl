@@ -36,7 +36,6 @@
 
 */
 
-
 #ifndef _CMATH_
 #define _CMATH_
 #include <cmath>
@@ -516,14 +515,15 @@ public:
 
   class Get_height
   {
+  private:
   public:
     typedef NumberType FT;
     double operator()(double* p)const
     {
-      double x = p[0];
-      double y = p[1];
-      return std::pow((x*std::sin(20*y) + y*sin(20*x)), 2) * std::cosh(std::sin(10*x)*x) +
-	std::pow((x*std::cos(10*y) - y*sin(10*x)), 2) * std::cosh(std::cos(20*y)*y);
+      FT x = p[0];
+      FT y = p[1];
+      return std::pow((x*std::sin(20*y) + y*std::sin(20*x)), 2) * std::cosh(std::sin(10*x)*x) +
+	std::pow((x*std::cos(10*y) - y*std::sin(10*x)), 2) * std::cosh(std::cos(20*y)*y);
     }
     template <class PointType>
     FT operator()(PointType& s)const
@@ -543,11 +543,20 @@ public:
     {
       double x = p[0];
       double y = p[1];
-    
-      q[0] = 0;
 
+	 
+      q[0] =
+	std::pow((x*std::sin(20*y) + y*std::sin(20*x)), 2)*(10*x*std::cos(10*x) + std::sin(10*x))*std::sinh(x*std::sin(10*x)) +
+	(x*std::sin(20*y) + y*std::sin(20*x))*(40*y*std::cos(20*x) + 2*std::sin(20*y))*std::cosh(x*std::sin(10*x)) +
+	
+	(x*std::cos(10*y) - y*std::sin(10*x))*(-20*y*std::cos(10*x) + 2*std::cos(10*y))*std::cosh(y*std::cos(20*y));
       
-      q[1] = 0;
+      
+      q[1] =
+	(-20*x*std::sin(10*y) - 2*std::sin(10*x))*(x*std::cos(10*y) - y*std::sin(10*x))*std::cosh(y*std::cos(20*y)) +
+
+	(x*std::sin(20*y) + y*std::sin(20*x))*(40*x*std::cos(20*y) + 2*std::sin(20*x))*std::cosh(x*std::sin(10*x)) +
+	std::pow((x*std::cos(10*y) - y*std::sin(10*x)), 2)*(-20*y*std::sin(20*y) + std::cos(20*y))*std::sinh(y*std::cos(20*y));
 
       return q;
     }
