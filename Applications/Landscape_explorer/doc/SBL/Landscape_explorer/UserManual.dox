@@ -125,7 +125,7 @@ algorithm description...
 
 <tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-BH-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__stepsize_5__amode_probability__nb_samples_100__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-BH-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__stepsize_5__amode_probability__nb_samples_100__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-BH-Rastrigin.exe </td></tr>
 
-<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+<tr><td align="left" colspan="3"><b>Samples</b></td></tr>
 
 <tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-BH-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__stepsize_5__amode_probability__nb_samples_100__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-BH-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__stepsize_5__amode_probability__nb_samples_100__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations, one conformation per line </td></tr>
 <tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-BH-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__stepsize_5__amode_probability__nb_samples_100__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-BH-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__stepsize_5__amode_probability__nb_samples_100__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima, one conformation per line</td></tr>
@@ -178,7 +178,7 @@ algorithm description...
 
 <tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__nb_samples_100__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__nb_samples_100__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-TRRT-Rastrigin.exe </td></tr>
 
-<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+<tr><td align="left" colspan="3"><b>Samples</b></td></tr>
 
 <tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__nb_samples_100__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__nb_samples_100__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations, one conformation per line </td></tr>
 <tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__nb_samples_100__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__nb_samples_100__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima, one conformation per line</td></tr>
@@ -196,12 +196,27 @@ algorithm description...
 \subsection sec-landexp-using-hybrid-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+We show the use of the hybrid algorithm with three different kind of functions :
+<ul>
+<li>the Rastrigin function, a 2D function;</li>
+<li>an arbitrary complex 2D function;</li>
+<li>the potential energy of BLN69.</li>
+</ul>
+
 \verbatim
 > sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --nb-main-selector 10 --extender global --nb-samples 100 -d results
 \endverbatim
 
+\verbatim
+> sbl-landexp-hybrid-BH-TRRT-Complex.exe -v 1 -o -l --init-sample data/origin-2D.txt --nb-main-selector 100 --extender global --nb-samples 1000 -d results
+\endverbatim
+
+\verbatim
+> sbl-landexp-hybrid-BH-TRRT-BLN69.exe -v 1 -o -l --init-sample data/bln69_global_minimum.txt --nb-main-selector 10 --extender atomic --nb-samples 100 -d results
+\endverbatim
+
 \sbl_begin{options}
-\sbl_program_options_header{sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe}
+\sbl_program_options_header{sbl-landexp-hybrid-BH-TRRT-*.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
 \sbl_program_option{--extender, moveset method (atomic, global or interpolation)}
 \sbl_program_option_int{--nb-main-selector, number of consecutive steps using the main selector before switching to the hybrid selector}
@@ -216,7 +231,9 @@ algorithm description...
 <tr><td>File Name </td> <td> Description </td> </tr>
 <tr><td><a HREF="../demos/data/origin-2d.txt"> 2d points text file </a></td> <td> List of 2D points for initializing the engine </td></tr>
 </table>
-<b> Input files for the run described in section \ref sec-landexp-using-hybrid-input .</b>
+<tr><td><a HREF="../demos/data/bln69_global_minimum.txt"> D-dimensional points text file </a></td> <td> Global minimum of the potential energy function of the BLN69 energy landscape </td></tr>
+</table>
+<b> Input files for the runs described in section \ref sec-landexp-using-hybrid-input .</b>
 </center>
 
 \subsection sec-landexp-using-hybrid-output Output: Specifications and File Types
@@ -232,13 +249,26 @@ algorithm description...
 
 <tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe </td></tr>
 
-<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-Complex.exe </td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations, one conformation per line </td></tr>
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima, one conformation per line</td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-Complex.exe </td></tr>
+
+<tr><td align="left" colspan="3"><b>Samples</b></td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations of the Rastrigin function, one conformation per line </td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima of the Rastrigin function, one conformation per line</td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations of the Complex function, one conformation per line </td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima of the Complex function, one conformation per line</td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations of BLN69, one conformation per line </td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima of BLN69, one conformation per line</td></tr>
 
 </table>
-<b> Output files for the run described in section \ref sec-landexp-using-hybrid-input .</b>
+<b> Output files for the runs described in section \ref sec-landexp-using-hybrid-input .</b>
 </center>
 
 \section sec-landexp-algos Algorithms and Methods
