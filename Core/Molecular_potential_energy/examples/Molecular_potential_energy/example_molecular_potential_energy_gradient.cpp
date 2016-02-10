@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include <SBL/CSB/Molecular_potential_energy.hpp>
+#include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/Models/Conformation_with_covalent_structure_traits.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
@@ -194,10 +194,7 @@ typedef Conformation_traits::Conformation                                       
 
 typedef SBL::Models::T_Conformations_file_loader<Conformation>      Molecular_geometry_loader;
 
-typedef SBL::CSB::T_Molecular_potential_energy<Conformation::Covalent_structure, Potential_energy_parameters> Potential_energy;
-
-#include <Molecular_potential_energy_gradient.hpp>
-typedef SBL::CSB::T_Molecular_potential_energy_gradient<> Gradient_calculator;
+typedef SBL::CSB::T_Molecular_potential_energy_gradient<Covalent_structure, Potential_energy_parameters> Gradient_calculator;
 
 
 int main(int argc, char *argv[])
@@ -209,49 +206,24 @@ int main(int argc, char *argv[])
   Molecular_geometry_loader loader;
   loader.add_input_points_file_name(argv[1]);
   loader.load(true, std::cout);
+      
 
   std::ofstream out("gradient.txt");
+  Gradient_calculator gradient;
   
-  for(unsigned i = 0; i < loader.get_geometric_model_ensemble().size(); i++)
+  for(unsigned i = 0; i < loader.get_geometric_model_ensemble(0).size(); i++)
     {
-      Gradient_calculator::Conformation_type C;
-      Gradient_calculator::Conformation_type_b Cb;
-      Gradient_calculator::Conformation_type_b Cd;
-      double res, resd, respeps, resmeps, resb, saveval, eps, diffdiv;
-      int testi,testj ;
-      double ddres[69][3], tgtres[69][3] ;
-      for(unsigned j = 0; j < loader.get_geometric_model_ensemble()[i].dimension()/3; j++)
-	{
-          double x = loader.get_geometric_model_ensemble()[i][3*j];
-          double y = loader.get_geometric_model_ensemble()[i][3*j+1];
-          double z = loader.get_geometric_model_ensemble()[i][3*j+2];
-          C.particles[j].index = j;
-          C.particles[j].coordinates[0] = x;
-          C.particles[j].coordinates[1] = y;
-          C.particles[j].coordinates[2] = z;
-          C.particles[j].particle_name = Gradient_calculator::Conformation_particle_name[j];
-          C.particles[j].secondary_structure_name = Gradient_calculator::Conformation_secondary_structure[j];
-          Cb.particles[j].coordinates[0] = 0.0 ;
-          Cb.particles[j].coordinates[1] = 0.0 ;
-          Cb.particles[j].coordinates[2] = 0.0 ;
-          Cd.particles[j].coordinates[0] = 0.0 ;
-          Cd.particles[j].coordinates[1] = 0.0 ;
-          Cd.particles[j].coordinates[2] = 0.0 ;
-          if(j > 0)
-            {
-              C.bonds[j-1].first  = j-1;
-              C.bonds[j-1].second = j;
-            }
-	}
-      
-      resb = 1.0 ;
-      Gradient_calculator::PotentialEnergy_get_potential_energy_b(&C, &Cb, resb) ;
+      double* C = new double[207];
+      double* G = new double[207];
+      for(unsigned j = 0; j < loader.get_geometric_model_ensemble(0)[i].dimension(); j++)
+	C[j] = loader.get_geometric_model_ensemble(0)[i][j];
+      gradient(C, G);
 
-      out << loader.get_geometric_model_ensemble()[i].dimension();
-      for(unsigned j = 0; j < loader.get_geometric_model_ensemble()[i].dimension()/3; j++)
-	out << " " << Cb.particles[j].coordinates[0] << " " << Cb.particles[j].coordinates[1] << " " << Cb.particles[j].coordinates[2];
+      out << loader.get_geometric_model_ensemble(0)[i].dimension();
+      for(unsigned j = 0; j < loader.get_geometric_model_ensemble(0)[i].dimension(); j++)
+	out << " " << G[j];
       out << std::endl;
-      
+
     }
 
   out.close();
