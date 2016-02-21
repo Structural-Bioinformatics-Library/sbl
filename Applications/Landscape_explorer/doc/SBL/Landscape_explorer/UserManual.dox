@@ -28,7 +28,7 @@ potentially a focus on the global minimum.</li>
 
 <li> Generate conformation ensembles meeting specific
   properties. Typically, speaking of biomolecular systems, one may
-  wish the conformations generated to comply with \boltz's law.</li>
+  wish the conformations generated to comply with \sbl_latex{\boltz}'s law.</li>
 
 </ul>
 
@@ -37,6 +37,217 @@ providing instantiations for classical algorithms as well as
 algorithms developed recently.  The algorithms proposed use different
 ingredients, including (i) evaluation of the gradient of the function,
 and (ii) spatial data structures for nearest neighbor searches.
+
+\subsection sec-landexp-goals-template A generic / template algorithm
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We first introduce a generic algorithm, thanks to which we shall
+instantiate all our algorithms.
+
+<b>Generic algorithm.</b> A generic template (Algorithm \ref landexp-alg-generic) describes the algorithms of interest in this work
+(\sbl_latex{\algoBH}, \sbl_latex{\algoTRRT}, \sbl_latex{\algoHY}). In
+addition to a stop condition (e.g., stating whether the number of
+conformations desired has been reached), this template consists of six
+main steps, namely:
+
+<ul>
+
+<li> \sbl_latex{\selectConf}: a function selecting the conformation to be
+extended, denoted \eql{p_n}.</li>
+
+<li> \sbl_latex{\extendConf}: a function generating a new conformation, denoted
+  \eql{p_e}, from the conformation just selected. As detailed below, an
+  <em> extension </em> is an operation consisting of one or several calls
+  to a <em> move set</em> operation.</li>
+
+<li> \sbl_latex{\acceptConf}: Test of the Metropolis type, stating whether the new
+conformation is accepted or not.</li>
+
+<li> \sbl_latex{\recordConf}: A function incorporating the sample just accepted
+into a data structure representing the growing set of
+configurations.</li>
+
+<li> \sbl_latex{\updateMoveSetParams}: adaptation of the move set parameters, used
+by the extension algorithm. (Intuitively, the extension should not
+call too many move steps.)</li>
+
+<li> \sbl_latex{\updateAcceptParams}: update of the parameters governing the
+acceptance test---in particular temperature adaption. Intuitively, the
+acceptance ratio should not fall below a prescribed value.</li>
+  
+</ul>
+
+\anchor landexp-alg-generic
+
+\f{algorithm}{
+\begin{algorithmic}
+\REQUIRE{$\energyP{p}$: potential energy function of a given
+    conformation $p$}
+\REQUIRE{Parameters governing the exploration, typically
+  the temperature $T$ and the step size $\delta$}
+\REQUIRE{$P:$ data structure hosting the conformations harvested}
+
+\STATE{}
+\STATE{Initialize the set $P$ with one conformation}
+\WHILE{\stopCond = False}
+
+
+\STATE{$p_{n} \leftarrow \selectConf{P}$}
+
+\STATE{}
+\STATE{//Extend, i.e. iteratively generate a new conformation until success}
+\STATE{//and possibly update the generation parameters}
+\STATE{//via a function call to $\updateMoveSetParams$}
+
+\STATE{$p_{e}\leftarrow \extendConf{p_{n}}$}
+
+\STATE{}
+\IF{$\acceptConf{p_{n}, p_{e}}$}
+\STATE{$\recordConf{p_e, P}$}
+\ENDIF
+\STATE{$\updateAcceptParams$}
+
+\ENDWHILE
+\end{algorithmic}
+\caption{{\bf Algorithm \gensampler: a generic sampling algorithm for
+  potential energy landscapes.}}
+\f}
+
+<b>Parameters of the algorithm.</b> The <b>parameters</b> of an algorithm are the <b>variables</b> and <b>constants</b> which shape its behavior.  We distinguish four types of parameters (Fig. \ref landexp-fig-explo-params):
+
+<ul>
+<li> Exploration variables: the core variables governing the exploration. The typical such variables are the temperature \eql{T} and the step size
+\eql{\delta} -- the step size is used by the move set. These variables
+are generally global, but may also be made local so as to account for
+specific features of the landscape. For example, the values of \eql{\delta} and \eql{T} may
+be adapted to the topography of the landscape.
+When  necessary, in  presenting the algos, we distinguish:
+
+<ul>
+<li> Exploration variable</li>
+<li> Acceptance variables </li>
+</ul></li>
+
+<li> Tuning constants: multiplicative values used to
+  evolve the exploration variables.</li>
+
+<li> Control constants: the constants controlling how exploration
+  variables are evolved.  The typical constants are: </li>
+
+<ul>
+
+<li> Exploration variables:
+ target  probability for the success of an extension.</li>
+
+
+<li> Acceptance variables: the target probability for the acceptance
+  of a sample, number of rejections of the acceptance test before
+  tuning the parameters. </li>
+</ul></li>
+
+<li> Identity constants:  constants used to 
+decide whether two conformations have the same energy
+(threshold \eql{\boundEner}), or to decide whether two conformations
+are identical (distance threshold \eql{\boundDist}, say on the \eql{\lrmsd}).</li>
+</ul>
+
+\sbl_begin_fig{explo-params.png, Exploration parameters, landexp-fig-explo-params}
+Parameters i.e. variables and constants used by the algorithms.
+\sbl_end_fig
+
+
+<b>Details for \sbl_latex{\selectConf}.</b>
+The function \sbl_latex{\selectConf}, which selects  the conformation to be
+extended, may require a distance threshold (see e.g. \sbl_latex{\algoTRRT}),
+denoted \eql{\boundDist} in the sequel.
+To speed-up the execution of the algorithm, it may also resort to
+specific data structures providing fast retrieval of nearest neighbors
+in metric space. This is in particular the case if the \eql{\lrmsd} is used
+as a distance.
+
+<b>Details for \sbl_latex{\extendConf}.</b>
+A <em>move set</em> is a unitary operation thanks to which a new
+conformation is generated from a given conformation.  The function
+accomplishing this task, \sbl_latex{\extendConf}, typically requires a distance
+\eql{\delta} at which the novel conformation is created. This distance is
+called the <em>step size</em>.
+
+
+To perform an extension, see function \sbl_latex{\extendConf} above, it might be
+necessary to iterate the generation step until some conditions are
+fulfilled, which we illustrate with two specific algorithms:
+
+<ul>  
+<li> Algorithm \sbl_latex{\algoBH}: iteratively generates a new conformation,
+  until the new conformation is located in a new catchment
+  basin--i.e. the basin of a novel local minimum.
+
+NB: this check requires an energy minimization (aka quenching), that
+is an algorithm to descent the negative gradient. Several alternatives
+can be used: using the full gradient (all partial derivatives), a
+truncated gradient (one may selected the largest partial derivatives)
+a randomized one-dimensional gradient (one partial derivative chosen
+at random), etc.</li>
+
+<li> Algorithm \sbl_latex{\algoTRRT}: iteratively generates a new conformation,
+  until the new conformation lies in the current Voronoi cell, i.e. in
+  the Voronoi cell of the sample chosen for extension--as one may
+  indeed generate a new conformation outside this Voronoi cell.
+
+NB: the check requires finding the nearest neighbor of the
+conformation generated amidst the collection of conformations already
+generated. A linear scan being prohibitively expensive, this operation
+is best accomplished in used data structures for nearest neighbor
+searches.</li>
+</ul>
+
+Because the previous checks are general expensive operations, an
+adaptation mechanism for the parameters governing the move set is
+called for, whence the function \sbl_latex{\updateMoveSetParams}.
+
+<b>Details for \sbl_latex{\acceptConf}.</b>
+The prototypical acceptance test is the Metropolis criterion, which 
+merely requires a temperature \eql{T} \cite landau2014guide .
+Depending on the context, the energy range of the conformations
+discovered so far may also be used \cite landau2014guide .
+
+To maintain a satisfactory acceptance rate, one uses a
+target acceptance ratio.
+
+
+<b>Details for \sbl_latex{\recordConf}.</b>
+Recording  a  conformation may  be  trivial,  if the  conformation  is
+plainly added to a container.  In  some cases, though, the question of
+monitoring the redundancy of  the conformations generated arises.  For
+example,  if  an exploration  algorithm  generates  local minima,  one
+should identify local minima discovered several times.  This is indeed
+critical, as  energy minimizations  initialized at  different starting
+points may end up in the neighborhood of the same local minimum.
+Tracking redundancies is generally done using filters on energies
+and/or distances.
+
+Filtering on energy commonly consists of checking that the energy of a
+newly found conformation differs by an amount \eql{\boundEner} from those
+collected so far. Filtering on energies is in general not sufficient
+though, since the set, in conformational space, of conformations
+having a prescribed energy is generically a \eql{d-1} manifold, with \eql{d}
+the dimension of the conformational space.
+
+To filter on distances (e.g., using the least root-mean-square
+deviation, \eql{\lrmsd}), several alternatives are possible.
+One approach consists of mapping an energy (bin) to all local minima
+having energy in this bin. Upon discovering a novel minimum, it is
+then sufficient to compute distances from local minima stored with
+that energy, retaining the new candidate provided that its nearest
+neighbor is at least at some predefined distance \eql{\boundDist}.
+A second approach consists of using data structures supporting
+(approximate) nearest neighbor queries \cite samet2006foundations .
+For queries under the \eql{\lrmsd} distance in particular, one may use
+metric trees ~\cite yianilos1993data or generalizations such as
+proximity forests~\cite o2013you .
+This strategy also allows guaranteeing a minimum distance
+\eql{\boundDist} between any two conformations.
+
 
 \section sec-landexp-using-mh Using the Metropolis Hasting (MH)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -61,9 +272,9 @@ algorithm description...
 \sbl_begin{options}
 \sbl_program_options_header{sbl-landexp-BH-Rastrigin.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
-\sbl_program_option{--extender, moveset method (atomic, global or interpolation)}
+\sbl_program_option{--extender, moveset method (atomic\, global or interpolation)}
 \sbl_program_option{--adapt, number of steps after what the algorithm attempts to adapt}
-\sbl_program_option{--accept, updating method after the acceptance test (default, probability or energy-range}
+\sbl_program_option{--accept, updating method after the acceptance test (default\, probability or energy-range}
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
 \sbl_end{options}
 
@@ -74,7 +285,7 @@ algorithm description...
 <tr><td>File Name </td> <td> Description </td> </tr>
 
 </table>
-<b> Input files for the run described in section \ref sec-landexp-using-input .</b>
+<b> Input files for the run described in section \ref sec-landexp-using-mh-input .</b>
 </center>
 
 \subsection sec-landexp-using-mh-output Output: Specifications and File Types
@@ -96,9 +307,9 @@ algorithm description...
 \sbl_begin{options}
 \sbl_program_options_header{sbl-landexp-BH-Rastrigin.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
-\sbl_program_option{--extender, moveset method (atomic, global or interpolation)}
+\sbl_program_option{--extender, moveset method (atomic\, global or interpolation)}
 \sbl_program_option{--adapt, number of steps after what the algorithm attempts to adapt}
-\sbl_program_option{--accept, updating method after the acceptance test (default, probability or energy-range}
+\sbl_program_option{--accept, updating method after the acceptance test (default\, probability or energy-range}
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
 \sbl_end{options}
 
@@ -150,7 +361,7 @@ algorithm description...
 \sbl_begin{options}
 \sbl_program_options_header{sbl-landexp-TRRT-Rastrigin.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
-\sbl_program_option{--extender, moveset method (atomic, global or interpolation)}
+\sbl_program_option{--extender, moveset method (atomic\, global or interpolation)}
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
 \sbl_end{options}
 
@@ -217,8 +428,8 @@ We show the use of the hybrid algorithm with three different kind of functions :
 
 \sbl_begin{options}
 \sbl_program_options_header{sbl-landexp-hybrid-BH-TRRT-*.exe}
-\sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
-\sbl_program_option{--extender, moveset method (atomic, global or interpolation)}
+\sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initalizing the explorer}
+\sbl_program_option{--extender, moveset method (atomic\, global or interpolation)}
 \sbl_program_option_int{--nb-main-selector, number of consecutive steps using the main selector before switching to the hybrid selector}
 \sbl_program_option_int{--nb-hybrid-selector = 1, number of consecutive steps using the hybrid selector before switching to the main selector}
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
