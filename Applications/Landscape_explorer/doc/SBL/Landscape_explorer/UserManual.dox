@@ -11,6 +11,11 @@
 
 \tableofcontents
 
+\todo do the Metropolis Hasting algorithm
+
+\todo get results for Metropolis Hasting algorithm, and for hybrid for
+BLN, Rastrigin and Complex
+
 \section sec-landexp-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -44,7 +49,7 @@ and (ii) spatial data structures for nearest neighbor searches.
 We first introduce a generic algorithm, thanks to which we shall
 instantiate all our algorithms.
 
-<b>Generic algorithm.</b> A generic template (Algorithm \ref landexp-alg-generic) describes the algorithms of interest in this work
+<b>Generic algorithm.</b> A generic template (Algorithm \ref alg-landexp-generic) describes the algorithms of interest in this work
 (\sbl_latex{\algoBH}, \sbl_latex{\algoTRRT}, \sbl_latex{\algoHY}). In
 addition to a stop condition (e.g., stating whether the number of
 conformations desired has been reached), this template consists of six
@@ -77,7 +82,7 @@ acceptance ratio should not fall below a prescribed value.</li>
   
 </ul>
 
-\anchor landexp-alg-generic
+\anchor alg-landexp-generic
 
 \f{algorithm}{
 \begin{algorithmic}
@@ -113,7 +118,7 @@ acceptance ratio should not fall below a prescribed value.</li>
   potential energy landscapes.}}
 \f}
 
-<b>Parameters of the algorithm.</b> The <b>parameters</b> of an algorithm are the <b>variables</b> and <b>constants</b> which shape its behavior.  We distinguish four types of parameters (Fig. \ref landexp-fig-explo-params):
+<b>Parameters of the algorithm.</b> The <b>parameters</b> of an algorithm are the <b>variables</b> and <b>constants</b> which shape its behavior.  We distinguish four types of parameters (Fig. \ref fig-landexp-explo-params):
 
 <ul>
 <li> Exploration variables: the core variables governing the exploration. The typical such variables are the temperature \eql{T} and the step size
@@ -151,7 +156,7 @@ decide whether two conformations have the same energy
 are identical (distance threshold \eql{\boundDist}, say on the \eql{\lrmsd}).</li>
 </ul>
 
-\sbl_begin_fig{explo-params.png, Exploration parameters, landexp-fig-explo-params}
+\sbl_begin_fig{explo-params.png, Exploration parameters, fig-landexp-explo-params}
 Parameters i.e. variables and constants used by the algorithms.
 \sbl_end_fig
 
@@ -248,19 +253,89 @@ proximity forests~\cite o2013you .
 This strategy also allows guaranteeing a minimum distance
 \eql{\boundDist} between any two conformations.
 
+\subsection sec-landexp-goals-extendConf Prototypical functions for ExtendConformation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Three classical alternatives to generate a new conformation are the
+following ones:
+
+<ul>
+<li> atomic moveset: each atom is moved to a sphere centered on its
+  current location in parameter space,</li>
+
+<li> global moveset: the whole molecule is moved to a sphere centered
+  on its current location in parameter space,</li>
+
+<li> interpolation moveset: the new conformation lies on the
+  line-segment joining two conformations, typically the one selected
+  for extension, and a random conformation.</li>
+</ul>
+
+\subsection sec-landexp-goals-updateAcceptParams Prototypical functions for UpdateAcceptanceTestParams
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\fc{names should be consistent with --help}
+
+Various updates of the accept parameters are used:
+<ul>
+<li>
+in algorithm \sbl_latex{\algoBH}---see algorithm \ref alg-adaptTd-algoBH , the
+temperature adaptation aims at ensuring that the fraction of accepted
+samples reaches a specified value.</li>
+
+<li>
+in algorithm \sbl_latex{\algoTRRT}---see algorithm \ref alg-adaptTd-algoTRRT , the
+temperature adaptation taking into account the maximal energy
+variation of the conformational ensemble generated.</li>
+</ul>
+
+
+\subsection sec-landexp-goals-updateMoveSetParams Prototypical functions for  UpdateMoveSetParams
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\fc{Tom: list the main options; then, refer to it while explaining the basic algos ie 
+\sbl_latex{\algoBH}, \sbl_latex{\algoHY}, \sbl_latex{\algoTRRT}}
+
 
 \section sec-landexp-using-mh Using the Metropolis Hasting (MH)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 For the sake of illustration and completeness, we provide a standard
-implementation of the Metropolis- Hasting algorithm with simulated
-annealing (temperature cooling), meeting the generic framework just
-presented. See algorithm 2.
+implementation of the Metropolis algorithm \cite brooks2011handbook
+with simulated annealing (temperature cooling), meeting the generic
+framework just presented.  See algorithm \ref algo-metropolis-hasting.
 
 \subsection sec-landexp-using-mh-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-algorithm description...
+\anchor algo-metropolis-hasting
+
+\f{algorithm}{
+\begin{algorithmic}
+\STATE\COMMENT{Initialization}
+\STATE{$T \gets T_{high}$}
+\STATE{$x\leftarrow$ initial state}
+\STATE{}
+
+\STATE{}\COMMENT{Stop condition}
+\WHILE{$T > T_{low}$}
+\FOR{repeat $M$ times}
+
+\STATE{}\COMMENT{Extend conformation}
+\STATE{choose random neighbor $y \in Nx$}
+
+\STATE{}\COMMENT{Acceptance test}
+\IF{($E(y) < E(x)$ or Metropolis\_test(x, y)}
+\STATE{$x \gets  y$}
+\ENDIF
+\ENDFOR
+
+\STATE{}\COMMENT{Update parameters; e.g. $\lambda=0.9$}
+\STATE{$T \gets T * \lambda$}
+\ENDWHILE
+\end{algorithmic}
+\caption{Metropolis algorithm with simulated annealing}
+\f}
 
 \subsection sec-landexp-using-mh-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -296,6 +371,67 @@ algorithm description...
 
 \subsection sec-landexp-using-bh-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Instantiation for \sbl_latex{\algoBH}.</b>
+We now present the functions used by \sbl_latex{\algoBH}, and explain how the
+parameters of the algorithm (temperature \eql{T}, step size \eql{\delta}) are
+adapted:
+
+<ul>
+<li> \sbl_latex{\selectConf}:  for \sbl_latex{\algoBH}, this function simply returns the last local minimum generated.</li>
+
+<li> \sbl_latex{\extendConf}: a function applying  a move set to the conformation
+  to be extended, then quenching it. See Eq. \ref eq-move-set-BH for the definition used in this work. </li>
+
+<li> \sbl_latex{\acceptConf}: Transition test (Metropolis).</li>
+
+<li> \sbl_latex{\recordConf}: Adds the local minimum just accepted to the
+  path of local minima being generated.</li>
+
+<li> \sbl_latex{\updateMoveSetParams}: In the \sbl_latex{\algoBH} used here, the stepsize \eql{\delta} is adapted so as to reach
+  a target probability representing the fraction of extended
+  samples that belong to a different basin than the sample chosen for extension.
+  The update is performed at a predetermined frequency with respect to the
+  number of extension attempts.
+
+NB: in other words, the  extension requires generating samples until a sample
+belonging to a different basin is found.</li>
+
+<li> \sbl_latex{\updateAcceptParams}: Temperature adaptation is performed to
+  achieve a target fraction of accepted samples. If the target value
+  is surpassed, the temperature is decreased, otherwise it is
+  increased after a fixed number of iterations.</li>
+</ul>
+
+\anchor alg-adaptTd-algoBH
+
+\f{algorithm}{
+\begin{algorithmic}
+\REQUIRE{$current\_proba$: fraction of so far accepted points\\
+         $target\_proba$: desired value for $current\_proba$\\
+         $nb\_accepts$: number of accepted points\\
+         $nb\_attempts$:  number of attempts for the previous\\
+         $nb\_temp\_check$: frequency at which  the condition on
+         $target\_proba$ is checked}
+
+
+\IF{$nb\_attempts  \%  nb\_temp\_check == 0$}
+\STATE{$current\_proba  \leftarrow nb\_accepts / nb\_attempts$}
+\IF{$current\_proba > target\_proba$}
+\STATE{$T \leftarrow T * \lambda$}
+\ELSE
+\STATE{$T \leftarrow T / \lambda$}
+\ENDIF
+\ENDIF
+\end{algorithmic}
+\caption{{\bf Temperature adaptation for \algoBH.}
+The temperature $T$ is adapted in \algoBH (and also \algoHY) as to
+tend towards a target probability, representing the fraction of
+accepted samples desired.}
+\f}
+
+\sbl_begin_fig{basin-hopping-transform.png, The basin hopping algorithm, fig-landexp-bassin-hopping-transform}
+\sbl_end_fig
 
 \subsection sec-landexp-using-bh-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -351,6 +487,104 @@ algorithm description...
 \subsection sec-landexp-using-trrt-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+<b>Instantiation for \sbl_latex{\algoTRRT}.</b>
+Following \cite jaillet2011randomized , the steps are:
+
+<ul>
+<li> \sbl_latex{\selectConf}: this function generates uniformly at random a
+  configuration \eql{p_r} in the conformational space, and returns the
+  local minimum \eql{p_n} nearest to it.
+This strategy promotes samples with large Voronoi regions-- intuitively
+corresponding to regions with low sampling density-- as a sample is
+selected with a probability proportional to the volume of its Voronoi
+region~\cite kuffner2000rrt . We call this property the Voronoi bias
+(selection) rule hereafter.</li>
+
+<li>\sbl_latex{\extendConf}: the new conformation \eql{p_e} is obtained by linearly
+  interpolating between \eql{p_r} and \eql{p_n}, at a predefined distance
+  \eql{\delta} from \eql{p_n}..  Note that by the convexity of Voronoi
+  regions, the new sample remains within the Voronoi cell of \eql{p_n}.</li>
+  
+<li> \sbl_latex{\acceptConf}: Metropolis test as for \sbl_latex{\algoBH}. (See also  remark \ref rmk-energy-range .)</li>
+  
+<li> \sbl_latex{\recordConf}: the accepted sample is used to
+add the edge \eql{(p_n, p_e)} to the random tree grown.</li>
+
+<li> \sbl_latex{\updateMoveSetParams}: in \sbl_latex{\algoTRRT}, the step size is constant.
+
+NB: the previous is sufficient when using an interpolation scheme to
+extend the point selected. (If the euclidean distance is used, by
+convexity of Voronoi regions, any point on the line-segment
+\eql{[p_n,p_i]} lies in the Voronoi cell of \eql{p_n}.) The situation differs
+in using a move set, since the point generated might be located
+outside the Voronoi region targeted. In that case, the extension
+requires generating samples until a point in the Voronoi region
+targeted has been found. This may require a step size adaptation---a
+situation analogous to that faced in \sbl_latex{\algoBH}.</li>
+
+<li> \sbl_latex{\updateAcceptParams}: upon accepting a sample with increasing energy,
+  the temperature is tuned using the range of energies of samples
+  already inserted into the tree (supplemental algorithm \ref alg-adaptTd-algoBH and \cite devaurs2013multi).</li>
+</ul>
+
+
+\sbl_begin{remark}
+  Practically, the Voronoi diagram for the set of samples
+cannot be built, as its complexity is exponential in the dimension.
+The Voronoi bias rule thus exploits the structure of the
+Voronoi diagram implicitly, via nearest neighbor searches.
+\sbl_end{remark}
+
+\anchor rmk-energy-range
+\sbl_begin{remark}
+  In \cite devaurs2013multi, \cite devaurs2013enhancing , the range of energies associated
+  with samples discovered is maintained. This range is used to tune
+  the temperature as follows (algorithm \ref alg-adaptTd-algoTRRT):
+
+<ul>
+<li> If we transition to a point at a lower energy, the temperature is not changed;</li>
+
+<li> Otherwise, the transition is subject to the Metropolis criterion:
+ \f{align}{
+ T \text{ decreased upon acceptance: } & T /= 2^{(E(p_n)-E(p_e))/energyRange*0.1}\\
+ T \text{ increased upon rejection: } & T *= 2^c, \text{ with } c \text{ fixed.}
+  \f}
+  </li>
+</ul>
+\sbl_end{remark}
+
+\anchor alg-adaptTd-algoTRRT
+
+\f{algorithm}{
+\begin{algorithmic}
+
+\REQUIRE{$E_{new}$: energy of the point to be inserted\\
+         $E_{old}$: energy of the currently processed point\\
+         $lambda$: preset parameter\\
+         $C$: the current conformational ensemble\\
+         $energyRange$: the current maximal energy variation of the conformational ensemble}
+
+
+\IF{$ E_{new} > E_{old} $}
+\IF{$p_{new}$ is accepted}
+\STATE{$T \leftarrow T / 2^{(E_{new}-E_{old})/0.1 * energyRange(C)}$}
+\ELSE
+\STATE{$T \leftarrow T * 2^{\lambda}$}
+\ENDIF
+\ENDIF
+\end{algorithmic}
+\caption{{\bf Temperature adaptation for \algoTRRT.}
+In \algoTRRT, the adaptation takes into account the maximal energy
+variation of the present conformational ensemble, as in
+\cite{devaurs2013multi}.}
+\f}
+
+\sbl_begin_fig{TRRT-growing-tree.png, Rapidly exploring random trees, fig-landexp-trrt}
+Picture from \cite jaillet2011randomized
+\sbl_end_fig
+
+\fc{picture: ask Juan once the pict will be on line?}
+
 \subsection sec-landexp-using-trrt-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -403,6 +637,87 @@ algorithm description...
 
 \subsection sec-landexp-using-hybrid-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Intuitively, our hybrid algorithm may be seen as a variant of \sbl_latex{\algoBH}
+in which, instead of systematically extending the local minimum just
+found, the Voronoi bias rule from \sbl_latex{\algoTRRT} is used every \eql{b ( > 1)}
+\sbl_latex{\algoBH} steps, in order to select the local minimum to be
+extended.
+In the following, the parameter \eql{b} is called the <em>switch</em> parameter.
+Similarly to \sbl_latex{\algoTRRT}, the algorithm generates a tree
+connecting local minima. In \sbl_latex{\algoHY}, however, this tree can be partitioned into
+<em>threads</em>, each thread consisting of local minima generated by
+a contiguous sequence of extensions and quenches of \sbl_latex{\algoBH}
+(Fig. \ref fig-landexp-algoHY).
+
+More precisely, \sbl_latex{\algoHY} uses the following five functions to
+instantiate the generic algorithm~\ref alg-landexp-generic :
+
+<ul>
+<li> \sbl_latex{\selectConf}:  once every \eql{b} steps, the Voronoi bias is used to
+  select the local minimum to be extended. For the remaining steps,
+  the sample to be extended is the last local minimum generated.</li>
+
+<li> \sbl_latex{\extendConf}: the extension strategy is identical to that used in
+  \sbl_latex{\algoBH}. (NB: this departs from \sbl_latex{\algoTRRT} in that here a move set is used,
+  as opposed to an interpolation scheme.)</li>
+  
+<li> \sbl_latex{\acceptConf}: the acceptance test  is identical to that used in
+  \sbl_latex{\algoBH}.</li>
+
+<li> \sbl_latex{\recordConf}: the record step  is identical to that used in
+  \sbl_latex{\algoBH}.</li>
+
+<li> \sbl_latex{\updateMoveSetParams}: upon starting a new thread, i.e. upon
+  selecting a sample to extend using the Voronoi bias rule, the step size
+is re-initialized.</li>
+
+<li> \sbl_latex{\updateAcceptParams}: similar to \sbl_latex{\updateMoveSetParams} --
+  temperature is re-initialized.</li>
+  </ul>
+
+The following important remarks are in order:
+
+<ul>
+<li> The switch parameter \eql{b} can be optimized to best exploit
+  features of a given PEL \cite roth2015hybridizing .</li>
+
+<li> For the extension strategy, using a move set (rather than the
+interpolation in  \sbl_latex{\algoTRRT}) provides much more
+flexibility. This turns out to be critical to focus the exploration on
+low energy regions.</li>
+
+<li> In the parameter update step, resetting the parameters upon
+  starting a new thread is also critical, as this allows
+  locally adapting the parameters to the
+  landscape. Because \sbl_latex{\algoTRRT} explores very diverse regions of the
+  PEL thanks to the Voronoi bias rule, failure to reinitialize may
+  result in using inappropriate parameter values.
+  We note in passing that an alternative to the reset was tested in which
+  each local minimum was stored with the parameters it was discovered
+  with--see  comments on the memory mechanism in the Results section.</li>
+
+<li> A key operation in \sbl_latex{\algoTRRT} is that of locating the nearest
+  neighbor \eql{p_n} of the random sample \eql{p_r}, as \eql{p_n} is the node
+  undergoing the extension.  To facilitate this step, we use data
+  structures designed for searching nearest neighbors in metric
+  spaces, namely random forests of metric trees
+  \cite yianilos1993data, \cite o2013you .
+Practically, since the move set is implemented in Cartesian coordinates,
+the metric used for nearest neighbor queries is the RMSD.</li>
+</ul>
+
+
+\sbl_begin_fig{hybrid-is-threads.png, The \sbl_latex{\algoHY} algorithm, fig-landexp-algoHY}
+\sbl_latex{\algoHY} consists of interleaving
+  calls to \sbl_latex{\algoTRRT} and \sbl_latex{\algoBH}.  In this cartoon, starting from the
+  initial configuration (black dot), one step of \sbl_latex{\algoTRRT} is
+  performed after every three steps of \sbl_latex{\algoBH} (i.e., \eql{b=3}).  The
+  local minima generated by a contiguous sequence of \sbl_latex{\algoBH}
+  extensions and quenches are represented with the same color.  Each
+  such set of local minima is also called a <em>thread</em>.  Thus, in
+  this example, \sbl_latex{\algoHY} has generated four threads of size three.
+\sbl_end_fig
 
 \subsection sec-landexp-using-hybrid-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
