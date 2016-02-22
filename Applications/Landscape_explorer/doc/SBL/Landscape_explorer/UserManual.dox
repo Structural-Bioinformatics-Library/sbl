@@ -11,10 +11,7 @@
 
 \tableofcontents
 
-\todo do the Metropolis Hasting algorithm
-
-\todo get results for Metropolis Hasting algorithm, and for hybrid for
-BLN, Rastrigin and Complex
+\todo do the Metropolis Hasting algorithm and reportthe results
 
 \section sec-landexp-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -279,7 +276,7 @@ following ones:
 Various updates of the accept parameters are used:
 <ul>
 <li>
-in algorithm \sbl_latex{\algoBH}---see algorithm \ref alg-adaptTd-algoBH , the
+in algorithm \sbl_latex{\algoBH}---see algorithm \ref alg-adaptTd-algoBH, the
 temperature adaptation aims at ensuring that the fraction of accepted
 samples reaches a specified value.</li>
 
@@ -293,12 +290,20 @@ variation of the conformational ensemble generated.</li>
 \subsection sec-landexp-goals-updateMoveSetParams Prototypical functions for  UpdateMoveSetParams
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{Tom: list the main options; then, refer to it while explaining the basic algos ie 
-\sbl_latex{\algoBH}, \sbl_latex{\algoHY}, \sbl_latex{\algoTRRT}}
+Various updates of the moveset parameters are used:
+<ul>
+<li>
+in algorithm \sbl_latex{\algoBH}---see algorithm \ref alg-adaptTd-algoBH , the
+step size adaptation aims at ensuring that new generated samples are not in the same basin as the last accepted sample.</li>
 
+<li>
+in algorithm \sbl_latex{\algoTRRT}---see algorithm \ref alg-adaptTd-algoTRRT , there is no parameter to be updated.</li>
+</ul>
 
 \section sec-landexp-using-mh Using the Metropolis Hasting (MH)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\td{MH is unclear\,  not well studied\, should be removed}
 
 For the sake of illustration and completeness, we provide a standard
 implementation of the Metropolis algorithm \cite brooks2011handbook
@@ -756,7 +761,6 @@ We show the use of the hybrid algorithm with three different kind of functions :
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 <tr><td><a HREF="../demos/data/origin-2d.txt"> 2d points text file </a></td> <td> List of 2D points for initializing the engine </td></tr>
-</table>
 <tr><td><a HREF="../demos/data/bln69_global_minimum.txt"> D-dimensional points text file </a></td> <td> Global minimum of the potential energy function of the BLN69 energy landscape </td></tr>
 </table>
 <b> Input files for the runs described in section \ref sec-landexp-using-hybrid-input .</b>
@@ -777,7 +781,7 @@ We show the use of the hybrid algorithm with three different kind of functions :
 
 <tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-Complex.exe </td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-Complex.exe </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-BLN.exe </td></tr>
 
 <tr><td align="left" colspan="3"><b>Samples</b></td></tr>
 
