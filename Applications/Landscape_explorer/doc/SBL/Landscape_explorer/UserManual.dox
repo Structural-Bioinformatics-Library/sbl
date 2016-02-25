@@ -11,7 +11,45 @@
 
 \tableofcontents
 
-\todo do the Metropolis Hasting algorithm and reportthe results
+\todo wild cards in Dynamic_annotator
+
+\todo Sequence_alignments in CSB (after the other todo)
+
+\todo RM MH
+
+\todo fig in terminology for Complex (rename trigo-terrain), do from mapple or matlab
+
+\todo For trrt, generate the fig + add the tree from TRRT
+
+\todo Upload Juan image
+
+\todo logo check rights
+
+\todo make sure that options are named and explained in the doc
+
+\todo rename variables tau dmf and lambda tmf
+
+\todo add remark : Tapenade and automatic diff for computing the gradient
+
+\todo rename extender-mode -> moveset-mode
+
+\todo rename adaptative-stepsize -> adaptive-displace-delta
+
+\todo rename proba-stepsize -> target-proba-displace-delta
+
+\todo rename tuning-mode -> temperature-tuning-mode
+
+\todo rename nb-reject-max -> temperature-max-reject 
+
+\todo proba-accept -> target-proba-acceptance
+
+todo rename check-points - landmarks (in general) + quenched mode in stop criterion by quenched-to-landmarks
+
+\todo make a proposition for default mode of tuning-mode
+
+
+\todo rerun to generate BLN69 stats in paper
+
 
 \section sec-landexp-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
