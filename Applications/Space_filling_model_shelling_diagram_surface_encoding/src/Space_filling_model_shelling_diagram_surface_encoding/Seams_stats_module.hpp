@@ -138,7 +138,7 @@ namespace SBL
       //! @{
 
       //! Runs the module following the input options.
-      void run(bool verbose = true, std::ostream& out = std::cout);
+      void run(unsigned verbose = 3, std::ostream& out = std::cout);
 
       //! Checks that al the input options were set
       bool is_runnable(void)const;
@@ -199,7 +199,7 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Seams_stats_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {}
 
     template <class ModuleTraits>

@@ -290,7 +290,7 @@ class  Partners_inferencer(object):
         self.exception_handlers = exc_handlers
         self.temp_dir_name = "temp_intervor/complex_inference_" + \
                             os.path.splitext(os.path.basename(self.file_name))[0]
-        self.intervor_exec_name = "sbl-bif-chains-atomic.exe"
+        self.intervor_exec_name = "sbl-bif-chainsW-atomic.exe"
 
         self._retrieve_correct_chains(self.ig_ag_spec.heavy_chains_infos, 
                                       self.h_chain_ids)
