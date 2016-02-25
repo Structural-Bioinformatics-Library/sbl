@@ -15,6 +15,8 @@
 
 \todo Sequence_alignments in CSB (after the other todo)
 
+\todo see in boost program options, problem of rounding error of double (1.4 -> 1.3999999999)
+
 \todo RM MH
 
 \todo fig in terminology for Complex (rename trigo-terrain), do from mapple or matlab
