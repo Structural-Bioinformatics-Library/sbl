@@ -167,7 +167,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
                 # get the match_prop between the chains
                 with open(tmp_fpath) as fh:
                     for line in fh:
-                        if '# Residue sequence idenity' in line:
+                        if '# Residue sequence identity' in line:
                             match_prop = float(line.strip().split(" ")[4])
                             match_props[(match_prop, tmp_fpath)] = (bound_chain, unbound_chain)
                             break
@@ -175,6 +175,9 @@ class PDB_complex_to_unbound_partners_matcher(object):
             match_props_sorted = sorted([(x, match_props[x]) for x in match_props], 
                                        key=lambda x: x[0][0], 
                                        reverse=True)
+            # DEBUG
+            assert(match_props_sorted)
+            #
             for elt in match_props_sorted:
                 current_bound_chain = elt[1][0]
                 current_matching_path = elt[0][1]
@@ -182,8 +185,6 @@ class PDB_complex_to_unbound_partners_matcher(object):
                     used_complex_chains.add(current_bound_chain)
                     max_atom_fpath = current_matching_path
                     break
-            # DEBUG
-            assert(match_props_sorted)
 
             max_residue_fpath = max_atom_fpath.replace("atom", "residue")
             
