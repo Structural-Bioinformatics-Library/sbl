@@ -206,13 +206,13 @@ namespace SBL
 
       inline std::string get_output_prefix(void)const;
 
-      inline bool load(bool verbose, std::ostream& out);
+      inline bool load(unsigned verbose, std::ostream& out);
 
       inline std::string get_name(void)const;
 
     private:
 
-      inline bool load(const std::string& file_name, bool verbose, std::ostream& out);
+      inline bool load(const std::string& file_name, unsigned verbose, std::ostream& out);
 
 
       //! \name Functor
@@ -465,7 +465,7 @@ namespace SBL
 
     template <class SetDynamicAnnotation>
     bool 
-    T_Dynamic_annotator_for_residues<SetDynamicAnnotation>::load(bool verbose, std::ostream& out)
+    T_Dynamic_annotator_for_residues<SetDynamicAnnotation>::load(unsigned verbose, std::ostream& out)
     {
       for(unsigned i = 0; i < Self::s_annotations_file_names.size(); i++)
 	{
@@ -484,7 +484,7 @@ namespace SBL
 
     template <class SetDynamicAnnotation>
     bool
-    T_Dynamic_annotator_for_residues<SetDynamicAnnotation>::load(const std::string& file_name, bool verbose, std::ostream& out)
+    T_Dynamic_annotator_for_residues<SetDynamicAnnotation>::load(const std::string& file_name, unsigned verbose, std::ostream& out)
     { 
       this->m_annotations_map.push_back(std::map<std::string, Dynamic_annotation>());
 

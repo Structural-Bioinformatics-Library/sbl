@@ -64,6 +64,11 @@
 #include <ESBTL/default.h>
 #endif
 
+#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
+#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
+#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
+#endif
+
 #ifndef _ESBTL_LINE_READER_WITH_INFO_H_
 #define _ESBTL_LINE_READER_WITH_INFO_H_
 #include <ESBTL/line_reader_with_info.h>
@@ -354,7 +359,7 @@ namespace SBL
       inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::IO::Loader_base::load
-      inline bool load(bool verbose, std::ostream& out);
+      inline bool load(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::IO::Loader_base::check_options
       inline bool check_options(std::string& message)const;
@@ -699,7 +704,7 @@ namespace SBL
     template <class ESBTLMolecularSystem, class PDBLineFormat>
     bool
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
-    load(bool verbose, std::ostream& out)
+    load(unsigned verbose, std::ostream& out)
     {
       std::string message;
       if(!this->check_options(message))

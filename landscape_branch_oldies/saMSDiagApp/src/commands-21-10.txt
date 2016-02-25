@@ -1,0 +1,6 @@
+./saMSDiag-BLN-k.exe -s bln2__data/bln_10_100_s1.dat -m
+bln2__data/bln_10_100_m2.dat -t bln2__data/bln_10_100_t.dat -k 10 -o
+-d new_results -g n
+./saMSDiag-BLN-k.exe -s bln2__data/bln_10_100_s1.dat -m
+bln2__data/bln_10_100_m2.dat -t bln2__data/bln_10_100_t.dat -k 15 -o
+-d new_results -g n

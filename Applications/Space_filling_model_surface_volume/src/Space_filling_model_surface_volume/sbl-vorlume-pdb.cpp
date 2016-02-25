@@ -29,11 +29,15 @@ public:
 
 typedef T_Space_filling_model_surface_volume_traits<Particle_traits, Molecular_geometry_loader, 
 						    Particle_annotator,  Particles_container,
-						    Particles_builder>                         Traits;
+						    Particles_builder>                            Traits;
+
 //multiple archives used for skipping useless info on particles in the xml file
-//typedef T_Space_filling_model_surface_volume_workflow<Traits>                                  Workflow;
+#ifdef WINDOWS_PLATFORM
+typedef T_Space_filling_model_surface_volume_workflow<Traits>                                     Workflow;
+#else
 typedef T_Space_filling_model_surface_volume_workflow
-<Traits, SBL::IO::T_Multiple_archives_serialization_xml_oarchive<Traits::Alpha_complex::Vertex> >   Workflow;
+<Traits, SBL::IO::T_Multiple_archives_serialization_xml_oarchive<Traits::Alpha_complex::Vertex> > Workflow;
+#endif
 
 int main(int argc, char *argv[])
 {

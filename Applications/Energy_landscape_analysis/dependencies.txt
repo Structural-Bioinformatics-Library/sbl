@@ -1,0 +1,27 @@
+
+Dependencies (from Energy_landscape_analysis):
+
+-- in Core: 
+      Core/Betti_numbers
+      Core/Dijkstra_shortest_paths_with_landmarks
+      Core/Directed_acyclic_graph
+      Core/Module_base
+      Core/Molecular_distances
+      Core/Morse_Smale_Witten_chain_complex
+      Core/Morse_theory_based_analyzer
+      Core/Multiple_archives_serialization
+      Core/Point_cloud_rigid_registration_3
+      Core/Transition_graph_traits
+      Core/Union_find
+-- in Models: 
+      Models/SampleRepresentation
+-- external: 
+      Boost
+      CGAL
+      Eigen
+
+List of Modules:
+
+      Energy_landscape_transition_graph_landmarks_paths_module
+      Energy_landscape_transition_graph_topology_module
+      Morse_theory_based_analyzer_module

@@ -113,9 +113,9 @@ private:
 	}
       
       //if discarded, what is discarded ?
-      else if((line_format.record_type()==PDB::ATOM or line_format.record_type()==PDB::HETATM) && is_hydrogen(std::make_pair(line_format,line)))
+      else if((line_format.record_type()==PDB::ATOM || line_format.record_type()==PDB::HETATM) && is_hydrogen(std::make_pair(line_format,line)))
 	h_discarded++;
-      else if((line_format.record_type()==PDB::ATOM or line_format.record_type()==PDB::HETATM) && is_water(std::make_pair(line_format,line)))
+      else if((line_format.record_type()==PDB::ATOM || line_format.record_type()==PDB::HETATM) && is_water(std::make_pair(line_format,line)))
 	hoh_discarded++;
       else if(line_format.record_type()==PDB::ATOM)
 	atm_discarded++;

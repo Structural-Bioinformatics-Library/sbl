@@ -119,6 +119,7 @@ class SBL_VMD_plugin_maker:
     def __declare_variables__(self, fp):
 
         fp.write("  global env\n\n")
+        fp.write("  global tcl_platform\n\n")
 
         fp.write("  #Window handles\n")
         fp.write("  variable w  ;\n\n")
@@ -283,15 +284,15 @@ class SBL_VMD_plugin_maker:
 
     def __make_command_line__(self, fp):
 
-        fp.write("  set commandline \"%s.exe -v 3 -l -d . $::%s::otheroptions" % (self.program_name, self.short_application_name))
+        fp.write("  set commandline \"%s.exe -v 3 -l -d . $::%s::otheroptions\"\n" % (self.program_name, self.short_application_name))
         for option_name in self.options.keys():
             for i in range(len(self.options[option_name])):
                 if self.options[option_name][i][2] not in "bool":
-                    fp.write(" --%s $::%s::%s_%d" % (option_name, self.short_application_name, self.get_formated_option_name(option_name), i+1))
+                    fp.write(" if {[string compare $::%s::%s_%d \"\"] != 0} {set commandline \"$commandline --%s $::%s::%s_%d\"}\n" % (self.short_application_name, self.get_formated_option_name(option_name), i+1, option_name, self.short_application_name, self.get_formated_option_name(option_name), i+1))
         for option_name in self.hidden_options.keys():
             for i in range(len(self.hidden_options[option_name])):
-                fp.write(" --%s %s" % (option_name, self.hidden_options[option_name][i]))
-        fp.write("\"\n")
+                fp.write("  set commandline \"$commandline --%s %s\"\n" % (option_name, self.hidden_options[option_name][i]))
+        fp.write("\n")
         
         for option_name in self.options.keys():
             for i in range(len(self.options[option_name])):
@@ -303,7 +304,7 @@ class SBL_VMD_plugin_maker:
     def __run_command_line__(self, fp):
 
         fp.write("  puts \"Running $commandline\"\n")
-        fp.write("  set error [catch { exec /bin/bash -c $commandline}]\n")
+        fp.write("  if [string match \"windows\" $::tcl_platform(platform) {set error [catch { exec [eval $commandline] &}]} else {set error [catch { exec /bin/bash -c $commandline &}]}\n" % self.program_name)
         fp.write("  if {$error != 0} {tk_messageBox -title \"%s - Error\" -message \"Error while running $commandline\" -type ok -icon error ; return}\n" % self.program_name_formated)
 
     def __load_VMD_files__(self, fp):
@@ -354,6 +355,7 @@ class SBL_VMD_plugin_maker:
     def __make_package_index_file__(self):
 
         fp = open("%s/Applications/%s/plugins/vmd/%s1.0/pkgIndex.tcl" % (SBL.get_env_or_die("SBL_DIR"), self.application_name, self.program_name_formated), "w")
+        fp.write("##vmd_install_extension %s %s \"SBL/%s/%s\"\n" % (self.program_name_formated, self.program_name_formated, self.short_application_name, self.program_name_formated))
         fp.write("package ifneeded %s 1.0 [list tclPkgSetup $dir %s 1.0 {{%s.tcl source %s}}]\n" % (self.program_name_formated, self.program_name_formated, self.program_name_formated, self.program_name_formated))
         fp.close()
                 

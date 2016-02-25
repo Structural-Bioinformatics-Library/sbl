@@ -173,7 +173,7 @@ namespace SBL
       inline Weight_vector& get_data(void);
 
       //! Once the command line options were parsed, build the containers of weights from the input files.
-      inline bool load(bool verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
 
       //! Print high level statistics on the loaded weights.
       inline void statistics(std::ostream& out)const;
@@ -319,7 +319,7 @@ namespace SBL
     template <class FT>
     bool
     T_Weights_file_loader<FT>::
-    load(bool verbose, std::ostream& out)
+    load(unsigned verbose, std::ostream& out)
     {
       this->m_weights.clear();
       for(unsigned i = 0; i < Self::s_file_names.size(); i++)

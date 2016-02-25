@@ -165,7 +165,7 @@ namespace SBL
 	return this->m_annotator_1.get_output_prefix() + this->m_annotator_2.get_output_prefix();
       }
 
-      inline bool load(bool verbose, std::ostream& out)
+      inline bool load(unsigned verbose, std::ostream& out)
       { 
 	bool b1 = this->m_annotator_1.load(verbose, out);
 	bool b2 = this->m_annotator_2.load(verbose, out);

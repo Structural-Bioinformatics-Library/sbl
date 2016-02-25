@@ -1,3 +1,5 @@
+\newcommand{\mysblsymbol}{\ensuremath{\blacktriangleright}\xspace}
+
 %% macros for the ABS-core
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -23,11 +25,12 @@
 
 %% Misc names for the SBL
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 \newcommand{\sbl}{\codecx{SBL}}
 \newcommand{\sblshort}{\codecx{SBL}}
-
 \newcommand{\sblLong}{Structural Bioinformatics Library\xspace}
 \newcommand{\sbllong}{\sblLong}
+\newcommand{\sblweb}{\url{http://sbl.inria.fr}}
 
 \newcommand{\sblapplis}{\codecx{SBL-APPLICATIONS}}
 \newcommand{\sblcore}{\codecx{SBL-CORE}}
@@ -54,7 +57,6 @@
 
 \newcommand{\intervorEABW}{\codecx{sbl-intervor-ABW-atomic.exe}}
 \newcommand{\intervorEIGAGW}{\codecx{sbl-intervor-IGAgW-atomic.exe}}
-\newcommand{\intervorEDW}{\codecx{sbl-intervor-domainsW-atomic.exe}}
 \newcommand{\bifEC}{\codecx{sbl-bif-chainsW-atomic.exe}}
 \newcommand{\bifED}{\codecx{sbl-bif-domainsW-atomic.exe}}
 \newcommand{\vorlumeEP}{\codecx{sbl-vorlume-pdb.exe}}
@@ -140,13 +142,18 @@
 
 \newcommand{\scap}[1]{K^{i}_{#1}}
 \newcommand{\scapij}[0]{K_{ij}}
-\newcommand{\hij}[0]{h_{ij}}
-\newcommand{\oij}[0]{o_{ij}}
-\newcommand{\piij}[0]{\pi_{ij}}
+
 \newcommand{\carc}[1]{A_{#1}}
 
-\newcommand{\uballs}[0]{\bigcup B_i}
-\newcommand{\buballs}[0]{\partial \bigcup B_i}
+% now in macros-symbols
+%\newcommand{\hij}[0]{h_{ij}}
+%\newcommand{\oij}[0]{o_{ij}}
+%\newcommand{\piij}[0]{\pi_{ij}}
+
+
+% now in macros-delaunay-voronoi
+%\newcommand{\uballs}[0]{\bigcup B_i}
+%\newcommand{\buballs}[0]{\partial \bigcup B_i}
 
 
 %%--------------------------------------------------------------------------------
@@ -251,11 +258,6 @@
 % node of the shelling graph associated with a shell
 \newcommand{\sgnode}[1]{N_{SG}(#1)}
 
-% fc: used to be \lrmsd: conflict with the one from sty-abs
-\newcommand{\lrmsdBP}[2]{{\text{l-rmsd}}(#1,#2)}
-\newcommand{\rmsdd}{RMSD_d}
-
-
 \newcommand{\score}[1]{s(#1)} % s : generic score
 \newcommand{\scorem}[1]{s_m(#1)} % m : morphology of the trees
 \newcommand{\scoreg}[1]{s_g(#1)} % g : geometry ie quasi-isometric sets
@@ -310,3 +312,53 @@
 %% affinity
 \newcommand{\Dasa}{\Delta ASA}     % delta ASA
 
+
+%%Temp
+\newcommand{\voratom}{\codecx{Voratom}}
+
+
+%% Conformational Analysis
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%% Conformational Analysis: Programs
+%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--
+
+\newcommand{\sblpackCEA}{Conformational ensemble analysis\xspace}
+\newcommand{\sblConfEnsAnalysis}{\codecx{sbl-conf-ensemble-analysis.exe}}
+\newcommand{\sblCEA}{\sblConfEnsAnalysis}
+\newcommand{\sblCEAL}{\codecx{sbl-conf-ensemble-analysis-lrmsd.exe}}
+
+\newcommand{\sblpackCEC}{Conformational ensemble comparison\xspace}
+\newcommand{\sblConfEnsComparison}{\codecx{sbl-conf-ensemble-comparison.exe}}
+\newcommand{\sblCEC}{\sblConfEnsComparison}
+\newcommand{\sblCECL}{\codecx{sbl-conf-ensemble-comparison-lrmsd.exe}}
+
+\newcommand{\sblpackELA}{Energy landscape analysis\xspace}
+\newcommand{\sblELandAnalysis}{\codecx{sbl-energy-landscape-analysis.exe}}
+\newcommand{\sblELA}{\sblELandAnalysis}
+\newcommand{\sblELAL}{\codecx{sbl-energy-landscape-analysis-lrmsd.exe}}
+\newcommand{\sblELAE}{\codecx{sbl-energy-landscape-analysis-euclid.exe}}
+
+\newcommand{\sblpackELC}{Energy landscape comparison\xspace}
+\newcommand{\sblELandComparison}{\codecx{sbl-energy-landscape-comparison.exe}}
+\newcommand{\sblELC}{\sblELandComparison}
+\newcommand{\sblELCL}{\codecx{sbl-energy-landscape-comparison-lrmsd.exe}}
+\newcommand{\sblELCE}{\codecx{sbl-energy-landscape-comparison-euclid.exe}}
+
+\newcommand{\sblpackTGB}{Transition graph builders\xspace}
+\newcommand{\sblTGT}{\codecx{sbl-transition-graph-builder-from-DB-of-critical-points.exe}}
+\newcommand{\sblTGB}{\codecx{sbl-tg-builder.exe}}
+\newcommand{\sblTGBL}{\codecx{sbl-tg-builder-lrmsd.exe}}
+
+\newcommand{\sblMTBAMSW}{\codecx{sbl-Morse-theory-based-analyzer-MSW.exe}}
+
+\newcommand{\sblMTBAnngeuclid}{\codecx{sbl-Morse-theory-based-analyzer-nng-euclid.exe}}
+
+%%Other world packages:
+
+\newcommand{\feedback}{\codecx{sbl-ddbc-step-1-discrepancy.py}}
+\newcommand{\ddbcClustering}{\codecx{sbl-ddbc-step-2-clustering.py}}
+\newcommand{\ddbcPlotClustering}{\codecx{sbl-ddbc-step-3-cluster-plot
+s.py}}
+\newcommand{\ddbcPlot}{\codecx{sbl-ddbc-disc-based-colored-embedding.
+py}}

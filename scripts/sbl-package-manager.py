@@ -40,6 +40,7 @@ class SBL_package_creator:
 
         if not options.list_packages and options.package_type in "Applications":
             self.application_group = options.application_group
+        if options.authors:
             self.authors = options.authors
 
         self.sbl = self.getenv("SBL_DIR")
@@ -421,6 +422,9 @@ class SBL_package_creator:
 
         f.write("\\subsection sec-%s-using-output Output: Specifications and File Types\n" % self.package_name)
         f.write("\\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}\n\n")
+
+        f.write("\\section sec-%s-plugins  Visualization, Plugins, GUIs\n" % self.package_name)
+        f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
         f.write("\\section sec-%s-algos   Algorithms and Methods\n" % self.package_name)
         f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")

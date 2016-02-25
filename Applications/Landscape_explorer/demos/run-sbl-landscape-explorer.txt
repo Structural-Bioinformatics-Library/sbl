@@ -1,0 +1,1 @@
+trrt-BLN.exe -v -c -f data/trrt-BLN-config-file-example.txt -e a --test-number 2 -d results

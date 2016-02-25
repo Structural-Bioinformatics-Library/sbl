@@ -1,0 +1,79 @@
+Running:  ../src/Energy_landscape_analysis/build/sbl-energy-landscape-analysis-euclid.exe --transition-graph data/himmelbleau_noisy_weighted_transition_graph.xml --topology --Morse --landmarks --landmarks-filename data/himmelbleau_landmarks.txt -v -o -l -d results
+
+Transition Graph Loader
+Statistics:
+
+Persistence Based Topographical Analysis
+Statistics:
+Number of critical vertices of index 0: 92
+Number of regular critical vertices of index 1: 298
+Number of degenerated critical vertices (num, #faces): 
+Number of connected components, i.e Betti_0: 1
+Size of connected components (num, size): (1, 390)
+Number of cycles (after simplification), i.e Betti_1: 207
+Number of clusters for stable manifold partition: 92
+Size of stable manifolds, i.e Watershed (num, size): (4, 1) (12, 2) (18, 3) (18, 4) (19, 5) (10, 6) (7, 7) (4, 8)
+
+Report...
+
+Landmark Paths Analysis
+Computing the edge weights...
+
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+***************************************************
+Loading the landmark's indices...
+Computing the shortest paths with landmarks...
+Computing for the 1th landmark...
+Storing the shortest paths to the 1th landmark...
+Computing for the 2th landmark...
+Storing the shortest paths to the 2th landmark...
+Computing for the 3th landmark...
+Storing the shortest paths to the 3th landmark...
+Computing for the 4th landmark...
+Storing the shortest paths to the 4th landmark...
+Statistics:
+Transition Graph Landmark Paths statistics...
+Path from 0 to 1: distance: 4.029312, length: 6
+Path from 0 to 9: distance: 6.071393, length: 4
+Path from 0 to 26: distance: 8.370009, length: 3
+Path from 1 to 9: distance: 9.316410, length: 5
+Path from 1 to 26: distance: 7.281820, length: 2
+Path from 9 to 26: distance: 6.256772, length: 3
+Distances min / median / max: 4.029312 7.281820 9.316410
+
+Report...
+
+Topology Analysis
+Computing the distances...
+
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+***************************************************
+Sorting the distances...
+Computing number of connected components and cycles...
+Statistics:
+Transition Graph topology and paths statistics...
+Number of vertices: 92
+Number of edges: 298
+Number of edges per vertex (min, median, mean, max): 1 6 6.478261 18 
+Weights over vertices (min, median, mean, max): 0.000100 0.001400 0.010616 0.101500 
+Number of connected components: 1
+Number of cycles: 207
+Number of loops over one minimum: 0
+Number of minima with loops: 0
+Number of loops over one minimum in largest connected component: 0
+Distances between samples (min / median / max): 0.202000 0.614458 7.253039
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- Topology Analysis: 0.001011
+-- Landmark Paths Analysis: 0.001770
+-- Persistence Based Topographical Analysis: 0.021734
+Total: 0.024515
+

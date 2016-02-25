@@ -136,10 +136,13 @@ public:
   }
 
   Secondary_structure_element& add_secondary_structure_element(const Secondary_structure_element& sse){
+
+    Secondary_structure_element* added_sse = NULL;
+
     if(sse.type() == Secondary_structure_element::HELIX_TYPE)
       {
 	helix_container_.push_back(Secondary_structure_element(sse, this));
-	return helix_container_.back();
+	added_sse = &helix_container_.back();
       }
     else if(sse.type() == Secondary_structure_element::SHEET_TYPE)
       {
@@ -150,11 +153,12 @@ public:
 	  it = sheet_container_.insert(std::make_pair(sse.identifier(), std::list<Secondary_structure_element>()));
 
 	it->second.push_back(Secondary_structure_element(sse, this));
-	return it->second.back();
+	added_sse = &it->second.back();
       }
     else
       assert(false);
 
+    return *added_sse;
   }
 
 

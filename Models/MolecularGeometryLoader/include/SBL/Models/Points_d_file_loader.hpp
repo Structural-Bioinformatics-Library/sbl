@@ -27,7 +27,7 @@
 
 /** \file Points_d_file_loader.hpp
    \brief Loader for one or more txt files listing dD points.
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: None\n
 
@@ -148,6 +148,9 @@ namespace SBL
     
     public:
 
+      //! Access to all the containers of points (const).
+      inline std::vector<std::string>& get_file_names(void);
+      
       //! Number of containers of points.
       inline unsigned get_number_of_loaded_geometric_model_ensembles(void)const;
 
@@ -164,7 +167,7 @@ namespace SBL
       inline Molecular_geometric_model_ensemble& get_geometric_model_ensemble(void);
 
       //! Once the command line options were parsed, build the containers of points from the input files.
-      inline bool load(bool verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
 
       //! Print high level statistics on the loaded points.
       inline void statistics(std::ostream& out)const;
@@ -197,6 +200,13 @@ namespace SBL
       return options;
     }
 
+    template <class PointD>
+    std::vector<std::string>&
+    T_Points_d_file_loader<PointD>::get_file_names(void)
+    {
+      return Self::s_file_names;
+    }
+    
     template <class PointD>
     unsigned
     T_Points_d_file_loader<PointD>::
@@ -295,7 +305,7 @@ namespace SBL
     template <class PointD>
     bool
     T_Points_d_file_loader<PointD>::
-    load(bool verbose, std::ostream& out)
+    load(unsigned verbose, std::ostream& out)
     {
       this->m_points.clear();
       for(unsigned i = 0; i < Self::s_file_names.size(); i++)

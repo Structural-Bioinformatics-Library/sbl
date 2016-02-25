@@ -102,6 +102,8 @@ class New_release_maker:
                 relative_packages.append("Core/%s" % package)
             if os.path.isdir("%s/Models/%s" % (self.get_sbl_dir(), package)):
                 relative_packages.append("Models/%s" % package)
+            if os.path.isdir("%s/Third_party_libraries/%s" % (self.get_sbl_dir(), package)):
+                relative_packages.append("Third_party_libraries/%s" % package)
 
         return sorted(set(relative_packages))
 
@@ -220,6 +222,7 @@ class New_release_maker:
         self.make_documentation()
 
         #7 return to develop branch
+        os.chdir(self.get_sbl_dir())
         self.execute("git checkout develop")  
         
     def run_major_release(self, filename):
@@ -276,6 +279,7 @@ class New_release_maker:
         options.sbl = self.get_sbl_dir()
         options.cleaning = True
         options.Bibtex = False
+        options.Macros = False
         options.Check = False
         manager = sbl_doc_manager.SBL_package_doc_manager(options)
         manager.run()

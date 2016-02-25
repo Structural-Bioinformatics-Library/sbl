@@ -65,6 +65,27 @@ format: post
 </div><!-- /.row -->
 
 <div class="row t60">
+  {% if page.plugins%}
+  <i><center><h1>Applications: VMD and PyMOL Plugins</h1></center></i>
+  <i><center><h2>Platform specific auto-install scripts</h2></center></i>
+  
+  <center>
+    <table>
+	{% for platforms in page.plugins %}
+	<tr>
+	  <td>
+	    <center><a href= "{{ platforms.source }}">
+		{{platforms.title}}
+	    </a></center>
+	  </td>
+	</tr>
+	{% endfor %}
+    </table>
+  </center>
+
+  {% endif %}
+
+  
   {% if page.mosaic %}
   <i><center><h1>Applications: Direct Access</h1></center></i>
   {% for groups in page.mosaic %}
@@ -93,9 +114,14 @@ format: post
 	  <center><a href="{{ images.image.url }}">
 	      <font size="4">{{ images.image.caption }}</font>
 	  </a></center>
-	  {% if images.image.bin %}
-	  </br><center><a href="{{ images.image.bin }}">
-	      <font size="4">{{ images.image.bin }}</font>
+          {% if images.image.binlinux %}
+	  </br><center><a href="{{ images.image.binlinux }}">
+	      <font size="4">{{ images.image.binlinux }}</font>
+	  </a></center>
+	  {% endif %}
+	  {% if images.image.binmacos %}
+          </br><center><a href="{{ images.image.binmacos }}">
+              <font size="4">{{ images.image.binmacos }}</font>
 	  </a></center>
 	  {% endif %}
 	</td>

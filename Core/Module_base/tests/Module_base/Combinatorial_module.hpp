@@ -60,7 +60,7 @@ public:
 
   // Third, re-implement the required functions, which are virtual in the base class
 
-  void run(bool verbose, std::ostream& out)
+  void run(unsigned verbose, std::ostream& out)
   {
     int f1 = 1;
     for(int i = 1; i <= T_Combinatorial_module<Dummy>::s_number_1; i++)
