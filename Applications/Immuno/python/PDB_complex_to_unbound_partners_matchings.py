@@ -79,10 +79,13 @@ class PDB_complex_to_unbound_partners_matcher(object):
         return fname.replace(".pdb", "")
 
     def write_matchings_files(self):
-        # for homo-multimers with only one correponding unbound chain
+        # The number of bound chains may be greater than the number of
+        # unbound chains for homo-multimers with only one unbound
+        # chain corresponding to all the bound ones
         assert(len(self._bound_chains) >= len(self._unbound_chains))
-
         try:
+            # multiple bound chains corresponding to the same single
+            # unbound chain
             if self._chain_matchings:
                 for bound_chain in self._chain_matchings:
                     unbound_chain = self._chain_matchings[bound_chain]
@@ -90,17 +93,21 @@ class PDB_complex_to_unbound_partners_matcher(object):
                                             unbound_chain)
                     self._write_one_to_one_matchings(bound_chain, unbound_chain,
                                                      self._output_directory, prefix)
+            # one bound chain corresponding to one unbound chain
             elif len(self._bound_chains) == 1:
                 prefix = "%s_%s_%s" % (self._get_unbound_pdb_id(), self._bound_chains[0], 
                                         self._unbound_chains[0])
                 self._write_one_to_one_matchings(self._bound_chains[0], self._unbound_chains[0],
                                                  self._output_directory, prefix)
+            # All other cases where pairwise alignments are needed to
+            # find out which bound chain corresponding to which
+            # unbound chain
             else:
                 self._write_best_matchings()
         except subprocess.CalledProcessError as e:
             sys.stderr.write("PDB_complex_to_unbound_partners_matcher::_write_best_matchings(): Exception raised < %s >\n\n" % e)
 
-
+    # Matching between two chains
     def _write_one_to_one_matchings(self, bound_chain, unbound_chain, out_dir, prefix, cleanup=True):       
         if not os.path.isdir(out_dir):
             os.makedirs(out_dir)
@@ -137,7 +144,10 @@ class PDB_complex_to_unbound_partners_matcher(object):
         os.chdir(self._base_dir)
         if cleanup:
             shutil.rmtree(self._tmp_out_dir)
-        
+
+    # Find the pairs of most similar (after alignment) bound and
+    # unbound chains For now the algo is very naive: take the best
+    # scoring pair iteratively until none are left.
     def _write_best_matchings(self):
         # which chains have already been matched
         used_complex_chains = set()
@@ -157,8 +167,8 @@ class PDB_complex_to_unbound_partners_matcher(object):
                 # get the match_prop between the chains
                 with open(tmp_fpath) as fh:
                     for line in fh:
-                        if line[0] == '#':
-                            match_prop = float(line.strip().split(" ")[2])
+                        if '# Residue sequence idenity' in line:
+                            match_prop = float(line.strip().split(" ")[4])
                             match_props[(match_prop, tmp_fpath)] = (bound_chain, unbound_chain)
                             break
             # keep, rename and move file with highest match_props
@@ -173,7 +183,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
                     max_atom_fpath = current_matching_path
                     break
             # DEBUG
-            assert(match_props_sorted != [])
+            assert(match_props_sorted)
 
             max_residue_fpath = max_atom_fpath.replace("atom", "residue")
             
@@ -220,13 +230,13 @@ class PDB_complex_to_unbound_partners_matcher(object):
     def pdb_sequence_alignment_executable_path(self):
         return self._pdb_sequence_alignment_executable_path
 
-    @property
-    def emboss_needle_executable_path(self):
-        return self._emboss_needle_executable_path
+    # @property
+    # def emboss_needle_executable_path(self):
+    #     return self._emboss_needle_executable_path
 
-    @property
-    def emboss_needle_scoring_matrix_path(self):
-        return self._emboss_needle_scoring_matrix_path
+    # @property
+    # def emboss_needle_scoring_matrix_path(self):
+    #     return self._emboss_needle_scoring_matrix_path
 
     def __str__(self):
         ret = ["PDB_complex_to_unbound_partners_matcher:\n"]
@@ -239,7 +249,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
         ret.append("  residue_matchings_file_suffix: %s\n" %          self._residue_matchings_file_suffix)
         ret.append("  occupancy_policy_index: %s\n" %                 self._occupancy_policy_index)
         ret.append("  pdb_sequence_alignment_executable_path: %s\n" % self._pdb_sequence_alignment_executable_path)
-        ret.append("  emboss_needle_executable_path: %s\n" %          self._emboss_needle_executable_path)
-        ret.append("  emboss_needle_scoring_matrix_path: %s\n" %      self._emboss_needle_scoring_matrix_path)
+        # ret.append("  emboss_needle_executable_path: %s\n" %          self._emboss_needle_executable_path)
+        # ret.append("  emboss_needle_scoring_matrix_path: %s\n" %      self._emboss_needle_scoring_matrix_path)
         ret.append("  base_dir: %s\n" %                               self._base_dir)
         return "".join(ret)

@@ -193,7 +193,7 @@ namespace SBL
     public:
 
       //! Runs the module following the input options.
-      virtual void run(bool verbose = true, std::ostream& out = std::cout) = 0;
+      virtual void run(unsigned verbose = 0, std::ostream& out = std::cout) = 0;
 
       //! Reports high-level statistics on the module.
       virtual void statistics(std::ostream& out) = 0;
@@ -224,6 +224,12 @@ namespace SBL
 
       //! Checks that this module defines a logical operator.
       virtual bool is_logical_module(void)const {return false;}
+
+      //! Checks that this module defines a condition operator.
+      virtual bool is_condition_module(void)const {return false;}
+
+      //! Only for condition modules, for returning the predicate value.
+      virtual bool operator()(void) {return false;}
 
       //! Checks that this module defines a collection of modules.
       virtual bool is_modules_collection(void)const {return false;}

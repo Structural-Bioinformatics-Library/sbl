@@ -196,16 +196,22 @@ union of balls, the Betti numbers, etc..).
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
+<tr><td>Preview></td><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\vorlumeET} </td></tr>
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__boundary.vmd"> Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D balls </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\vorlumeET} </td></tr>General
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__surface_volumes.xml"> Surfaces-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
+<tr><td align="left" colspan="3"><b>Module boundary</b></td></tr>
+
+<tr><td>\sbl_embedded_png{../fig/sbl-vorlume-txt__f_spheres__alpha_0__boundary_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__boundary.vmd"> Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D balls </td></tr>
+
+<tr><td align="left" colspan="3"><b>Moduel surface / volume</b></td></tr>
+
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__surface_volumes.xml, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__surface_volumes.xml"> Surfaces-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
 
 </table>
-<b> Output files for the runs described in section \ref sec-vorlume-using-txt-input .</b>
+<b> Output files for the runs described in section \ref sec-vorlume-using-txt-input, classified by modules -- see Fig. fig-vorlume-workflow .</b>
 </center>
 
 For visualizing the halfedges of the boundary, we recommend you to install
@@ -267,22 +273,52 @@ classified by particle.
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
+<tr><td>Preview></td><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\vorlumeEP} </td></tr>
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__boundary.vmd">  Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D particles </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\vorlumeEP} </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
+<tr><td align="left" colspan="3"><b>Module boundary</b></td></tr>
+
+<tr><td>\sbl_embedded_png{../fig/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__boundary_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__boundary.vmd">  Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D particles </td></tr>
+
+<tr><td align="left" colspan="3"><b>Module surface / volume</b></td></tr>
+
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-vorlume-using-pdb-input .</b>
 </center>
 
+\section sec-volume-plugins Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_applications_plugins_section_header{\vorlumepack}
+
+<ul>
+<li> (for VMD only) the  edges (circle arcs) found on the boundary of the union of balls representing the atoms.</li>
+</ul>
+
+The new command "sbl_vorlume" is also defined: given a selection of
+atoms, it returns the volume and the solvent accessible surface area
+of this selection. For the sake of illustration, let us assume that
+the selection consists of all atoms.  For \VMD, the syntax is:
+
+\verbatim
+> sbl_vorlume [atomselect top "all"]
+\endverbatim
+
+For \PyMOL, the syntax is:
+
+\verbatim
+> sbl_vorlume("all")
+\endverbatim
+
 \section sec-volume-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \vorlumepack described above are based on generic C++
+The programs of \vorlumepack described above are based on generic C++
 classes, so that additional versions can easily be developed.
 
 In order to derive such versions, there are two important ingredients:

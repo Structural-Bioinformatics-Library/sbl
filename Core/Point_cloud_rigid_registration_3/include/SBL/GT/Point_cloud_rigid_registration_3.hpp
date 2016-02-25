@@ -127,6 +127,11 @@ namespace SBL
   
       //! Same as before, but points are represented by input iterators.
       template <class InputIterator1, class InputIterator2, class OutputIterator>
+      inline OutputIterator operator()(unsigned size_1, InputIterator1 begin_1, InputIterator1 end_1,
+				       unsigned size_2, InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)const;
+  
+      //! Same as before, but points are represented by input iterators.
+      template <class InputIterator1, class InputIterator2, class OutputIterator>
       inline OutputIterator operator()(InputIterator1 begin_1, InputIterator1 end_1,
 				       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)const;
   
@@ -201,6 +206,108 @@ namespace SBL
       for(unsigned i = 0; i < x.size(); i++)
 	for(unsigned j = 0; j < dimension; j++)
 	  *out = reverse_converter_1(U_X(j, i)) + centroid_y[j];
+
+      return out;
+    }
+  
+    template <class FT>
+    template <class InputIterator1, class InputIterator2, class OutputIterator>
+    OutputIterator
+    T_Point_cloud_rigid_registration_3<FT>::operator()(unsigned size_1, InputIterator1 begin_1, InputIterator1 end_1,
+						       unsigned size_2, InputIterator2 begin_2, InputIterator2 end_2,
+						       OutputIterator out)const
+    {
+      CGAL::NT_converter<FT, FT> converter_1;
+      CGAL::NT_converter<FT, FT> reverse_converter_1;
+      CGAL::NT_converter<FT, FT> converter_2;
+      
+      unsigned dimension = 3;
+      unsigned nb_points_1 = size_1 / dimension;
+      unsigned nb_points_2 = size_2 / dimension;
+      Matrix X(dimension, nb_points_1);
+      Matrix Y(dimension, nb_points_2);
+    
+      // 1a. compute the centroids, and use them to fill the matrices
+      // 1b. fill the two 3xn matrices, and translate wrt to respective centroids
+      unsigned i = 0;
+      unsigned j = 0;
+      FT x = 0; FT y = 0; FT z = 0;
+      for(InputIterator1 it_1 = begin_1; it_1 != end_1; it_1++, i++)
+	{
+	  X(i, j) = converter_1(*it_1);
+	  switch(i % 3)
+	    {
+	    case 0 : x += X(i, j); break;
+	    case 1 : y += X(i, j); break;
+	    case 2 : z += X(i, j); j++; break;
+	    }
+	}
+      x /= nb_points_1; y /= nb_points_1; z /= nb_points_1;
+      for(unsigned j = 0; j < nb_points_1; j++)
+	{
+	  X(0, j) -= x;
+	  X(1, j) -= y;
+	  X(2, j) -= z;
+	}
+      
+      i = 0;
+      j = 0;
+      x = 0; y = 0; z = 0;
+      for(InputIterator2 it_2 = begin_2; it_2 != end_2; it_2++, i++)
+	{
+	  Y(i, j) = converter_2(*it_2);
+	  switch(i % 3)
+	    {
+	    case 0 : x += Y(i, j); break;
+	    case 1 : y += Y(i, j); break;
+	    case 2 : z += Y(i, j); j++; break;
+	    }
+	}
+      x /= nb_points_2; y /= nb_points_2; z /= nb_points_2;
+      for(unsigned j = 0; j < nb_points_2; j++)
+	{
+	  Y(0, j) -= x;
+	  Y(1, j) -= y;
+	  Y(2, j) -= z;
+	}
+	 
+    
+      // 2. opt translation
+      // 2a. Computes covariance matrix C = X * Y^t; then, decompose C as C = V S W^t
+      Matrix C  = X * Y.transpose();
+
+      // 3 Computes SVD decomposition C = V S W^t
+      Eigen::JacobiSVD<Matrix> svd(C, Eigen::ComputeFullU | Eigen::ComputeFullV);
+      Matrix V = svd.matrixU();
+      Matrix W = svd.matrixV();
+
+      //4 Computes sign of determinant of covariance matrix
+      //assert failed : not exact calculations...
+      // assert(V.determinant() == 1);
+      // assert(W.determinant() == 1);
+      assert(CGAL::sign(C.determinant()) == CGAL::ZERO || CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
+
+
+      //5 Computes the optimal rotation as U = W * E * V^t
+      Matrix E(dimension,dimension);
+      for(unsigned i = 0; i < dimension; i++)
+	for(unsigned j = 0; j < dimension; j++)
+	  if(i == j && i + 1 < dimension)
+	    E(i, j) = 1;
+	  else if(i == j && i + 1 == dimension)
+	    E(i, j) = CGAL::sign(C.determinant());
+	  else
+	    E(i, j) = 0;
+      Matrix U = W * E * V.transpose();
+
+      //6. rotates X to Y, and translates it back from the centroid of Y
+      Matrix U_X = U*X; // 2nd struct transformed 
+      for(unsigned i = 0; i < nb_points_1; i++)
+	{
+	  *out = reverse_converter_1(U_X(0, i)) + x;
+	  *out = reverse_converter_1(U_X(1, i)) + y;
+	  *out = reverse_converter_1(U_X(2, i)) + z;
+	}
 
       return out;
     }

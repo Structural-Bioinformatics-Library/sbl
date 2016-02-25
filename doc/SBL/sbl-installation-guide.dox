@@ -19,8 +19,9 @@ follows:
 dependencies of the \SBL library, with references to the main pages of
 the corresponding libraries.
 
-\li The section \ref install-quick shows two simple ways to use the
-\SBL library, without and with installation.
+\li The section \ref install-quick shows three simple ways to use the
+\SBL library, namely (i) without compilation, (ii) with static
+programs installation, and (iii) with compilation from source code.
 
 \li The section \ref install-advanced shows different common options
 to compile the library.
@@ -135,7 +136,7 @@ environment variable needs to point to the root directory of the
 \section install-quick Quick Start
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection install-quick-git-no-install Using SBL Without Installation
+\subsection install-quick-git-no-install Using SBL without Compilation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Since the \SBL library is generic, it is possible to use it without
@@ -154,7 +155,44 @@ and programs have to be compiled one by one. Therefore, using the
 library without installing it is only recommended for those willing to
 use the \SBL library as a header-only library.
 
-\subsection install-quick-git-install Installation from Sources
+\subsection install-quick-precompiled Installation from Pre-compiled Static Programs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+It is also possible to install the library using the script
+sbl-plugins-installer-unix.py (works for linux and macos), available from
+<a href="http://sbl.inria.fr/applications"> the website Applications page</a>.
+
+This script:
+<ul>
+
+<li> (i) clones the \SBL,</li>
+
+<li> (ii) downloads the pre-compiled static programs</li>,
+
+<li> (iii) installs the VMD and PyMOL plugins, allowing one to use
+the SBL programs through a GUI.</li>
+
+
+
+ The option <em>--help</em> prints all available options for this
+script. If the \SBL is not already installed, the following command
+performs the tasks (i), (ii) and (iii) for a Linux platform :
+
+\verbatim
+> python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=clone --platform=linux
+\endverbatim
+
+If the \SBL is already installed, and the environment variable SBL_DIR
+is already defined, then the following command will perform the tasks
+(ii) and (iii) for a Linux platform :
+
+\verbatim
+> python sbl-plugins-installer-unix.py --platform=linux
+\endverbatim
+
+On MacOS, just replace linux by macos.
+
+\subsection install-quick-compile-source Compilation from Source Code
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 To compile and installing the library from sources, \CMake is

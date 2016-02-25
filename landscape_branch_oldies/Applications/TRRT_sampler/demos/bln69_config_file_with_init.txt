@@ -1,0 +1,9 @@
+nb_samples 1000
+prefix bln69_1000_delta_0_8_lambda_1_001_moveset_a_with_init
+R_gas 8.31
+#kb 3.297e-27 8.31
+FailsMin 10
+FailsTrans 100
+LambdaTmf 1.001
+Delta 0.83
+TempInit 1

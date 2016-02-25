@@ -191,7 +191,7 @@ namespace SBL
       inline std::vector<SecondaryData*>& get_secondary_data(void);
 
       //! Once the command line options were parsed, build the containers of spheres from the input files.
-      inline bool load(bool verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
 
       //! Print high level statistics on the loaded spheres.
       inline void statistics(std::ostream& out)const;
@@ -366,7 +366,7 @@ namespace SBL
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
     bool
     T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
-    load(bool verbose, std::ostream& out)
+    load(unsigned verbose, std::ostream& out)
     {
       this->m_data.clear();
       for(unsigned i = 0; i < this->m_secondary_data.size(); i++)

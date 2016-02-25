@@ -266,7 +266,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
@@ -420,7 +420,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
@@ -542,7 +542,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
@@ -660,7 +660,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
@@ -780,7 +780,7 @@ namespace SBL
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     void
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       if(Self::s_MSW_filename.compare("") != 0)
 	{
@@ -870,7 +870,7 @@ namespace SBL
       out << std::endl;
 
       typename Betti_numbers_1::result_type res = Betti_numbers_1()(this->m_MSW->get_directed_acyclic_graph().get_graph());
-      out << "Number of connected components, i.e Betti_0: " << res.get<0>() << std::endl;
+      out << "Number of connected components, i.e Betti_0: " << boost::get<0>(res) << std::endl;
 
       //Show the composition of connected components by kipping sublevelsets with infinite value
       Sublevelsets_connected_components ccs;
@@ -883,7 +883,7 @@ namespace SBL
 	out << " (" << size_of_ccs.count(*it) << ", " << *it << ")";
       out << std::endl;
 
-      out << "Number of cycles (after simplification), i.e Betti_1: " << res.get<1>() << std::endl;
+      out << "Number of cycles (after simplification), i.e Betti_1: " << boost::get<1>(res) << std::endl;
 
       if(Self::s_sublevelset_threshold != 0)
 	{
@@ -975,7 +975,7 @@ namespace SBL
 	  std::ostringstream threshold_oss;
 	  threshold_oss << Self::s_sublevelset_threshold;
 	  std::string threshold = threshold_oss.str();
-	  int i = threshold.find_first_of('.');
+	  std::size_t i = threshold.find_first_of('.');
 	  if(i != std::string::npos)
 	    threshold = threshold.replace(i, 1, "_dot_");
 	  prefix += "_sublevelset_" + threshold + "_";
@@ -986,7 +986,7 @@ namespace SBL
 	  std::ostringstream threshold_oss;
 	  threshold_oss << Self::s_persistence_threshold;
 	  std::string threshold = threshold_oss.str();
-	  int i = threshold.find_first_of('.');
+	  std::size_t i = threshold.find_first_of('.');
 	  if(i != std::string::npos)
 	    threshold = threshold.replace(i, 1, "_dot_");
 	  prefix += "_persistence_" + threshold + "_";
@@ -1321,7 +1321,7 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       if(Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
 	{
@@ -1452,7 +1452,7 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       if(Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
 	{
@@ -1562,7 +1562,7 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       if(Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
 	{

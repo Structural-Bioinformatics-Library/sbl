@@ -360,8 +360,8 @@ namespace SBL
 
       //! \copybrief SBL::CADS::T_Directed_acyclic_graph::build_from_partially_ordered_set
       //! \details The range [begin, end) defines a set of pairs
-      //! (element, height) allowing to associate an height to each
-      //! element of the partially ordered set.
+      //! (height, element) allowing to associate an height to each
+      //! element of the partially ordered set. Note that each element has to be unique (i.e multiplicity is not allowed).
       //! \pre get_height(u) != get_height(v).
       //! \pre get_height(u) > get_height(v) iff the graph is maximal root oriented.
       template <class PartialOrderPredicate, class InputIterator>

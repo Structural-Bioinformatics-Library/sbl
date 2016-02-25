@@ -162,7 +162,7 @@ namespace SBL
       //! Number of nearest neighbors to search for building the neaerst neighbors graph.
       static unsigned                s_number_of_neighbors;
 
-      static typename Nearest_neighbors_distance::FT s_range_of_neighbors;
+      static typename ModuleTraits::FT s_range_of_neighbors;
 
       static unsigned                s_is_connected;
 
@@ -202,7 +202,7 @@ namespace SBL
       inline bool is_runnable(void)const;
 
       //! run the model following the input options.
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       inline void reset(void);
 
@@ -215,9 +215,14 @@ namespace SBL
       inline void report(const std::string& prefix);
 
       //! @}
-      //! \name Access
+      //! \name Parameters
       //! @{
     
+    public:
+
+      //! @}
+      //! \name Access
+      //! @{
     
     public:
 
@@ -236,10 +241,12 @@ namespace SBL
       inline void load_nng(void);
 
       template <class InputIterator>
-      inline void build_nn_query(InputIterator begin, InputIterator end, bool verbose, std::ostream& out);
+      inline void build_nn_query(InputIterator begin, InputIterator end, unsigned verbose, std::ostream& out);
 
       template <class InputIterator>
-      inline void build_nng(InputIterator begin, InputIterator end, bool verbose, std::ostream& out);
+      inline void build_nng(InputIterator begin, InputIterator end, unsigned verbose, std::ostream& out);
+    
+    public:
 
       inline bool is_nng_connected(void)const;
 
@@ -253,7 +260,7 @@ namespace SBL
     unsigned T_Nearest_neighbors_graph_builder_module<ModuleTraits>::s_number_of_neighbors = 0;
 
     template <class ModuleTraits>
-    typename T_Nearest_neighbors_graph_builder_module<ModuleTraits>::Nearest_neighbors_distance::FT
+    typename ModuleTraits::FT
     T_Nearest_neighbors_graph_builder_module<ModuleTraits>::s_range_of_neighbors = 0;
 
     template <class ModuleTraits>
@@ -271,7 +278,7 @@ namespace SBL
 
       typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
 
-      typedef typename Nearest_neighbors_distance::FT                                               FT;
+      typedef typename ModuleTraits::FT                                                FT;
 
     private:
 
@@ -337,7 +344,7 @@ namespace SBL
       boost::program_options::options_description options("Nearest Neighbors Graph");
       options.add_options()
 	("num-neighbors", boost::program_options::value<unsigned>(&Self::s_number_of_neighbors),"Target number  of neighbors for each vertex.")
-	("distance-range", boost::program_options::value<typename Nearest_neighbors_distance::FT>(&Self::s_range_of_neighbors),"Distance range specification.")
+	("distance-range", boost::program_options::value<typename ModuleTraits::FT>(&Self::s_range_of_neighbors),"Distance range specification.")
 	("nng-connected", boost::program_options::value<unsigned>(&Self::s_is_connected),"Attempt connecting the NNG by iteratively increasing the number of neighbors; halt if NNG is connected, or if the prescribed num of neighbors is reached.")
 	("nng-file", boost::program_options::value<std::string>(&Self::s_graph_file_name),"Skip calculations by loading the NNG from a file.");
       return options;
@@ -437,7 +444,7 @@ namespace SBL
 
     template <class ModuleTraits>
     void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       if(Self::s_number_of_neighbors <= 0 && Self::s_range_of_neighbors <= 0  && Self::s_graph_file_name.compare("") == 0)
 	return;
@@ -525,6 +532,31 @@ namespace SBL
       if(Self::s_number_of_neighbors <= 0 && Self::s_range_of_neighbors <= 0  && Self::s_graph_file_name.compare("") == 0)
 	return;
 
+      out << "Nearest Neighbors Graph statistics..." << std::endl;
+      out << "#vertices, #edges: " << boost::num_vertices(this->m_graph) << " " << boost::num_edges(this->m_graph) << std::endl;
+
+      std::vector<typename ModuleTraits::FT> distances;
+      for(typename boost::graph_traits<typename ModuleTraits::Nearest_neighbors_graph>::edge_iterator 
+	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
+	distances.push_back(boost::get(boost::edge_weight, this->m_graph, *it));
+      std::sort(distances.begin(), distances.end());
+
+      out << "distances (min / median / max): " 
+	  << distances.front() << " " 
+	  << distances[distances.size()/2] << " " 
+	  << distances.back() << std::endl;
+
+      std::vector<unsigned> degrees;
+      for(typename boost::graph_traits<typename ModuleTraits::Nearest_neighbors_graph>::vertex_iterator 
+	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
+	degrees.push_back(boost::degree(*it, this->m_graph));
+      std::sort(degrees.begin(), degrees.end());
+
+      out << "vertices degree (min / median / max): " 
+	  << degrees.front() << " " 
+	  << degrees[degrees.size()/2] << " " 
+	  << degrees.back() << std::endl;
+
     }
 
     template <class ModuleTraits>
@@ -598,7 +630,7 @@ namespace SBL
     template <class ModuleTraits>
     template <class InputIterator>
     void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
-    build_nn_query(InputIterator begin, InputIterator end, bool verbose, std::ostream& out)
+    build_nn_query(InputIterator begin, InputIterator end, unsigned verbose, std::ostream& out)
     {
       if(this->m_is_full_nn_query)
 	return;
@@ -622,7 +654,7 @@ namespace SBL
     template <class ModuleTraits>
     template <class InputIterator>
     void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
-    build_nng(InputIterator begin, InputIterator end, bool verbose, std::ostream& out)
+    build_nng(InputIterator begin, InputIterator end, unsigned verbose, std::ostream& out)
     {
       if(verbose)
 	out << "Constructing the vertices..."<< std::endl;

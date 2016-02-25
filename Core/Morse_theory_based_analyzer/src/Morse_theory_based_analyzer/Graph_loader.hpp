@@ -161,7 +161,7 @@ namespace SBL
       inline GraphType& get_graph(void);
 
       //! Once the command line options were parsed, build the containers of weights from the input files.
-      inline bool load(bool verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
 
       //! Print high level statistics on the loaded weights.
       inline void statistics(std::ostream& out)const;
@@ -312,7 +312,7 @@ namespace SBL
     template <class GraphType, class FT>
     bool
     T_Graph_loader<GraphType, FT>::
-    load(bool verbose, std::ostream& out)
+    load(unsigned verbose, std::ostream& out)
     {
       this->m_graph.clear();
 

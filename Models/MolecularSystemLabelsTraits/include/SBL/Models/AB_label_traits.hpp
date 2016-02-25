@@ -98,23 +98,27 @@ namespace SBL
       //! \brief All labels being primitives, return the input label itself.
       inline static Label get_parent_of(Label label)
       {
+	Label l = label;
 	switch(label)
 	  {
-	  case A_LABEL : return A_LABEL;
-	  case B_LABEL : return B_LABEL;
+	  case A_LABEL : l = A_LABEL;
+	  case B_LABEL : l = B_LABEL;
 	  default     :assert(false);
 	  }
+	return l;
       }
 
       //! \brief Return the string representation of the labels.
       static std::string to_string(Label label)
       {
+	std::string s;
 	switch(label)
 	  {
-	  case A_LABEL : return "A";
-	  case B_LABEL : return "B";
+	  case A_LABEL : s = "A";
+	  case B_LABEL : s = "B";
 	  default     :assert(false);
 	  }
+	return s;
       }
 
       //! \brief Functor returning a pair classifying a particle.
@@ -164,7 +168,7 @@ namespace SBL
 	  return prefix;
 	}
 
-	inline bool load(bool verbose, std::ostream& out)
+	inline bool load(unsigned verbose, std::ostream& out)
 	{
 	  if(verbose)
 	    {

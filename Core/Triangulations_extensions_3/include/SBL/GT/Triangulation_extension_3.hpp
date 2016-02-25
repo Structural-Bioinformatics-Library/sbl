@@ -179,8 +179,7 @@ namespace SBL
     };//end class T_Triangulation_extension_3
     
     //Implementation
-
-
+    
     //! \brief Canonical representation of an edge in the 3D Triangulation.
     //! \details It is a pair of vertices such that the first vertex
     //! compare less than the second one.

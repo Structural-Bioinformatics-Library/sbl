@@ -1,0 +1,12 @@
+nb_samples 1000000
+prefix gauss6a_1000000
+R_gas 8.31
+FailsMin 10
+FailsTrans 100
+LambdaTmf 1.1
+Delta 0.1
+TempInit 100
+#starting point in form dim + coords
+InitPoint 2 15 25
+#bounding box dim + min, max for every dimension; 
+BoundingBox  2 -1000 1000 -1000 1000

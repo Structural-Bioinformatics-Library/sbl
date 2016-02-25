@@ -1,0 +1,13 @@
+/**
+\newCADSPackage{Persistence, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Persistence}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\sbl_end_package_user_manual{Persistence}
+*/

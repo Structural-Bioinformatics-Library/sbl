@@ -109,7 +109,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
@@ -194,7 +194,7 @@ namespace SBL
     template <class ModuleOrLoader1, class ModuleOrLoader2>
     void
     T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
     }
 

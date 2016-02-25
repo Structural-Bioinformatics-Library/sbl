@@ -1,0 +1,37 @@
+/**
+\sbl_new_Conformational_package{Landscape_analysis, F. Cazals and T. Dreyfus and A. Roth, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Landscape_analysis}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and A. Roth}
+
+\sbl_add_logo_legend{Landscape_analysis}
+
+\tableofcontents
+
+
+
+
+samples
+
+local minima (approximations of)
+
+transition i.e. index one saddles (approximations of)
+
+
+
+Coverage.
+
+
+
+
+
+
+
+
+
+
+\sbl_end_package_user_manual{Landscape_analysis}
+*/

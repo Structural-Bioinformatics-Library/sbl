@@ -237,6 +237,40 @@ Exact Constructions from \CGAL.
 
 The reader is referred to \CGAL for further details.
 
+
+\toblue{the following text has to be polished and integrated}
+
+<p><b>Dealing with number types.</b> Classical number types used to
+represent coordinates are floating point numbers, or possibly rational
+numbers (e.g., to accommodate the precision provided in PDB files).
+
+On the other hand, selected geometric models require number types
+supporting exact operations (see \ref def-robust-geometric-software).
+
+This duality calls for two comments.
+
+<ul>
+
+<li> When moving from cartesian to internal coordinates, calculations
+of bond lengths require root square operations, while calculations of
+angles require arc cosine operations. Thus, if the Cartesian
+coordinate is an exact number type, as for example a rational
+type, this property is lost.</li>
+
+<li>
+In order to be able to run exact calculations (e.g with rational numbers),
+Using the class 
+SBL::CSB::T\_Molecular\_internal\_coordinates,
+it  is possible to retain specific properties of the exact number type, for:
+<ul>
+<li> the squared bond length, </li>
+<li> the signed squared cosine of the angles. Note that the sign of
+  the squared cosine is the sign of the cosine that is lost in the
+  squaring operation.</li>
+</ul>
+</ul>
+
+
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 \section devel-for-sbl-lib-architecture Library Architecture
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

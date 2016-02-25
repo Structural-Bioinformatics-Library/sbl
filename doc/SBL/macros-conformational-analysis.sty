@@ -22,13 +22,85 @@
 {d_{\calC}}
 {d_{\calC}(#1,#2)}
 }
+\NewDocumentCommand\extendConf{g}{
+\IfNoValueTF{#1}
+{\codec{ExtendConformation}}
+{\codec{ExtendConformation}(#1)}
+}
+\NewDocumentCommand\selectConf{g}{
+\IfNoValueTF{#1}
+{\codec{SelectConformationToExtend}}
+{\codec{SelectConformationToExtend}(#1)}
+}
+\NewDocumentCommand\acceptConf{g}{
+\IfNoValueTF{#1}
+{\codec{AcceptConformation}}
+{\codec{AcceptConformation}(#1)}
+}
+\NewDocumentCommand\recordConf{g}{
+\IfNoValueTF{#1}
+{\codec{RecordNewConformation}}
+{\codec{RecordNewConformation}(#1)}
+}
+%\newcommand{\updateParams}{\codec{UpdateParams}}
+\newcommand{\updateMoveSetParams}{\codec{UpdateMoveSetParams}}
+\newcommand{\updateAcceptParams}{\codec{UpdateAcceptanceTestParams}}
 
 
+\newcommand{\gensampler}{\codec{GenericPELSampler}}
+
+\NewDocumentCommand\energyP{gg}{
+\IfNoValueTF{#1}
+{\codec{E}}
+{\codec{E}(#1)}
+}
+
+\newcommand{\stopCond}{\codec{StopCondition}}
+
+\NewDocumentCommand\sampleConfUnif{gg}{
+\IfNoValueTF{#1}
+{\codec{SampleConformationUniformly}}
+{\codec{SampleConformationUniformly}(#1)} }
+
+\NewDocumentCommand\sampleConfMoveSet{gg}{
+\IfNoValueTF{#1}
+{\codec{SampleConformationWithMoveSet}}
+{\codec{SampleConformationWithMoveSet}(#1,#2)}}
+
+% exploration parameters
+\newcommand{\tuningDelta}{\ensuremath{\lambda_{\delta}}}
+\newcommand{\tuningTemp}{\ensuremath{\lambda_T}}
+
+\newcommand{\boundDist}{\tau_d}
+\newcommand{\boundEner}{\tau_E}
+
+
+% fc: used to be \lrmsd: conflict with the one from sty-abs
+\newcommand{\lrmsdBP}[2]{{\text{l-rmsd}}(#1,#2)}
+\newcommand{\rmsdd}{\ensuremath{RMSD_d}\xspace}
+\newcommand{\rmsdc}{\ensuremath{RMSD_c}\xspace}
+
+
+% aligned conformations
+\newcommand{\alignedConf}[1]{\tilde{#1}}
+\newcommand{\alignedconf}[1]{\tilde{#1}}
+
+% Minimum Spanning Forests analysis
+\newcommand{\msfavewatoc}{\overline{w}^{MSF}_{A\rightarrow C}}
+\newcommand{\msfavewctoa}{\overline{w}^{MSF}_{C\rightarrow A}}
+%\newcommand{\msfavewatoc}{\overline{w}^{MSF}_{1\rightarrow 2}}
+%\newcommand{\msfavewctoa}{\overline{w}^{MSF}_{2\rightarrow 1}}
+\newcommand{\msfavewa}{\overline{w}^{MSF}_{1\rightarrow 2}}
+\newcommand{\msfavew}{\overline{w}^{MSF}_{2\rightarrow 1}}
 
 
 
 %% landscapes, sampling, etc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% the Metropolis Hastings family
+\newcommand{\algoMH}{\codecx{MH}}
+\newcommand{\algoMetro}{\codecx{Metropolis}}
 
 %% the BH family
 \newcommand{\algoBH}{\codecx{BH}}
@@ -66,28 +138,11 @@
 \newcommand{\algoCMAES}{\codecx{CMA-ES}}
 
 
-
-
-
-\newcommand{\sblConfEnsAnalysis}{\codecx{sbl-conf-ensemble-analysis.exe}}
-\newcommand{\sblCEA}{\sblConfEnsAnalysis}
-
-\newcommand{\sblConfEnsComparison}{\codecx{sbl-conf-ensemble-comparison.exe}}
-\newcommand{\sblCEC}{\sblConfEnsComparison}
-
-\newcommand{\sblELandAnalysis}{\codecx{sbl-energy-landscape--analysis.exe}}
-\newcommand{\sblELA}{\sblELandAnalysis}
-
-\newcommand{\sblELandComparison}{\codecx{sbl-energy-landscape-comparison.exe}}
-\newcommand{\sblELC}{\sblELandComparison}
-
-\newcommand{\sblTGT}{\codecx{sbl-transition-graph-builder-from-DB-of-critical-points.exe}}
-\newcommand{\sblTGB}{\codecx{sbl-transition-graph-builder-from-sampled-energy-landscape.exe}}
-
-\newcommand{\sblMTBAnngeuclid}{\codecx{sbl-Morse-theory-based-analyzer-nng-euclid.exe}}
-
 % papers: EMD and landscape-analysis
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\epl}{\text{EPL}}
+\newcommand{\eplPath}{\text{EPL}_{path}}
+\newcommand{\eplRand}{\text{EPL}_{rand.}}
 
 %% masses in transport plans
 \newcommand{\wpp}[1]{w_{p_{#1}}}
@@ -123,6 +178,8 @@
 % \newcommand{\PELdemandmin}[1]{m^{(d)}_{#1}}
 \newcommand{\PELsourcemin}[1]{s_{#1}}
 \newcommand{\PELdemandmin}[1]{d_{#1}}
+
+\newcommand{\basinof}[1]{B(#1)}
 
 \newcommand{\flowSD}[2]{\text{Flow}(#1, #2)}
 % source and demand basins weights
@@ -181,6 +238,9 @@
 \newcommand{\pbEMDCCC}{\codecx{EMD-CCC}}
 \newcommand{\pbemdccc}{\codecx{EMD-CCC}}
 
+\newcommand{\pbEMDFCC}{\codecx{EMD-FCC}}
+\newcommand{\pbemdfcc}{\codecx{EMD-FCC}}
+
 
 %% EMD LP: problem
 \newcommand{\numedgesPemd}{M_{\text{EMD}}}
@@ -188,18 +248,30 @@
 \newcommand{\costPemd}{C_{\text{EMD}}}
 \newcommand{\distPemd}{d_{\text{EMD}}}
 
+% below I keep -LP to stress the LP nature of the pb
+\newcommand{\flowemdlp}{F_{\text{EMD-LP}}}
+\newcommand{\costemdlp}{C_{\text{EMD-LP}}}
+\newcommand{\distemdlp}{d_{\text{EMD-LP}}}
+
 %% EMD CC: problem
 \newcommand{\numedgesPemdcc}{M_{\text{EMD-CC}}}
 \newcommand{\flowPemdcc}{F_{\text{EMD-CC}}}
 \newcommand{\costPemdcc}{C_{\text{EMD-CC}}}
 \newcommand{\distPemdcc}{d_{\text{EMD-CC}}}
 
+%% EMD FCC: problem
+\newcommand{\numedgesPemdfcc}{M_{\text{EMD-FCC}}}
+\newcommand{\flowPemdfcc}{F_{\text{EMD-FCC}}}
+\newcommand{\costPemdfcc}{C_{\text{EMD-FCC}}}
+\newcommand{\distPemdfcc}{d_{\text{EMD-FCC}}}
+\newcommand{\maximumdegreePemdfcc}{D_{\text{EMD-FCC}}}
 
 %% EMD CCC: problem
 \newcommand{\numedgesPemdccc}{M_{\text{EMD-CCC}}}
 \newcommand{\flowPemdccc}{F_{\text{EMD-CCC}}}
 \newcommand{\costPemdccc}{C_{\text{EMD-CCC}}}
 \newcommand{\distPemdccc}{d_{\text{EMD-CCC}}}
+\newcommand{\maximumdegreePemdccc}{D_{\text{EMD-CCC}}}
 
 %% EMD CCC: algo
 \newcommand{\numedgesAemdccc}{M_{\algoemdcccg}}
@@ -231,3 +303,8 @@
 % \newcommand{\percECCTrue}{\%_{\text{edges}_{\text{E}}}}
 
 \newcommand{\relSize}{RS}
+
+%% Persistence paper with David Wales
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\ebarrier}{\ensuremath{\Delta E_{\,\rm KS}}\xspace}
+

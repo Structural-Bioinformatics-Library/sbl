@@ -71,8 +71,8 @@
 #include <SBL/Modules/Module_conjunction.hpp>
 #endif
 
-#ifndef _SBL_MODULES_MODULE_DISJUNCTION_HPP_
-#include <SBL/Modules/Module_disjunction.hpp>
+#ifndef _SBL_MODULES_MODULE_CONDITION_HPP_
+#include <SBL/Modules/Module_condition.hpp>
 #endif
 
 #ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
@@ -168,7 +168,7 @@ namespace SBL
 
     private:
 
-      template <class Module1, class Module2, bool IsConjunction, bool IsFirst>
+      template <class Module1, class Module2, bool IsFirst>
       class T_Set_module;
 
       class Is_next_from_module_default;
@@ -182,7 +182,7 @@ namespace SBL
 	
 	//! Module representation
 	Module_base*     module;
-		
+	
 	inline Vertex_property(void)
 	: is_internal(false),
 	  module(NULL)
@@ -345,6 +345,8 @@ namespace SBL
 
       bool                                                              m_is_colored_log;
 
+      bool                                                              m_report_at_end;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -366,7 +368,7 @@ namespace SBL
 
       inline std::string get_name(void)const;
 
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       inline bool is_runnable(void)const;
 
@@ -424,6 +426,8 @@ namespace SBL
       inline void make_options(void);
 
     public:
+
+      inline bool get_report_at_end(void)const;
 
       //! Set the helper of the application.
       inline void add_helper(const std::string& helper);
@@ -491,8 +495,6 @@ namespace SBL
       
       inline void make_end_vertex(void);
       
-      inline Vertex get_start_vertex(void)const;
-      
       inline Vertex get_end_vertex(void)const;
       
       inline bool is_start_vertex(Vertex u)const;
@@ -503,6 +505,8 @@ namespace SBL
 
       inline bool is_logical_module_vertex(Vertex u)const;
 
+      inline bool is_condition_module_vertex(Vertex u)const;
+
       inline bool is_modules_collection_vertex(Vertex u)const;
 
       inline void set_to_be_reported(Vertex u, bool b = true);
@@ -510,6 +514,8 @@ namespace SBL
       inline bool is_to_be_reported(Vertex u)const;
 
     public:
+      
+      inline Vertex get_start_vertex(void)const;
 
       inline IO::Loader_base& get_loader(unsigned i);
 
@@ -541,9 +547,9 @@ namespace SBL
       template <class Module1, class Module2>
       inline Vertex make_conjunction(Vertex u, Vertex v);
 
-      //! Make a module that is the disjunction of the two input modules.
-      template <class Module1, class Module2>
-      inline Vertex make_disjunction(Vertex u, Vertex v);
+      //! Make a condition module with exactly two possible outflows, and a predicate for checking which one to follow.
+      template <class Module, class UpdatePredicate, class Predicate>
+      inline Vertex make_condition(Vertex u, Predicate& P, const UpdatePredicate& update, const std::string& predicate_name);
 
       //! @}
       //! \name Flows
@@ -571,22 +577,22 @@ namespace SBL
 
     private:
 
-      inline void run_loader(IO::Loader_base& loader, bool verbose, std::ostream& out);
+      inline void run_loader(IO::Loader_base& loader, unsigned verbose, std::ostream& out);
 
-      inline void run_module(Vertex u, bool verbose, std::ostream& out);
+      inline void run_module(Vertex u, unsigned verbose, std::ostream& out);
 
-      inline void run_vertex(Vertex u, bool verbose, std::ostream& out);
+      inline void run_vertex(Vertex u, unsigned verbose, std::ostream& out);
 
       inline void update_stack(Edge e, std::deque<Vertex>& vertices);
 
-      inline void finalize_run(bool verbose, std::ostream& out);
+      inline void finalize_run(unsigned verbose, std::ostream& out);
 
       //! Checks that the workflow is connected from start to end vertex
       inline bool is_connected_workflow(unsigned& n)const;
 
     public:
 
-      inline bool is_valid_workflow(bool verbose, std::ostream& out)const;
+      inline bool is_valid_workflow(unsigned verbose, std::ostream& out)const;
 
       //! Parses the command line options and store the values of the options: the check_options method is called for all loaders and all modules.
       inline void parse_command_line(int argc, char *argv[]);
@@ -639,9 +645,9 @@ namespace SBL
 
     //Implementation
 
-    //! Set the input module of a conjunction or disjunction module.
+    //! Set the input module of a conjunction module.
     template <class Dummy>
-    template <class Module1, class Module2, bool IsConjunction, bool IsFirst>
+    template <class Module1, class Module2, bool IsFirst>
     class T_Module_based_workflow<Dummy>::T_Set_module
     {
     public:
@@ -651,19 +657,13 @@ namespace SBL
 	  {
 	    Module1* module_1 = dynamic_cast<Module1*>(&module_in);
 	    assert(module_1 != NULL);
-	    if(IsConjunction)
-	      ((SBL::Modules::T_Module_conjunction<Module1, Module2>&)module_out).get_conjunction_1() = module_1;
-	    else
-	      ((SBL::Modules::T_Module_disjunction<Module1, Module2>&)module_out).get_disjunction_1() = module_1;
+	    ((SBL::Modules::T_Module_conjunction<Module1, Module2>&)module_out).get_conjunction_1() = module_1;
 	  }
 	else
 	  {
 	    Module2* module_2 = dynamic_cast<Module2*>(&module_in);
 	    assert(module_2 != NULL);
-	    if(IsConjunction)
-	      ((SBL::Modules::T_Module_conjunction<Module1, Module2>&)module_out).get_conjunction_2() = module_2;
-	    else
-	      ((SBL::Modules::T_Module_disjunction<Module1, Module2>&)module_out).get_disjunction_2() = module_2;
+	    ((SBL::Modules::T_Module_conjunction<Module1, Module2>&)module_out).get_conjunction_2() = module_2;
 	  }
       }
     };//end class T_Set_module
@@ -707,9 +707,9 @@ namespace SBL
 	else if(this->m_self->is_end_vertex(v))
 	  out <<  ">, shape=diamond, fillcolor=gray, style=filled]"; 
 
-	else if(this->m_self->is_logical_module_vertex(v))
+	else if(this->m_self->is_logical_module_vertex(v) || this->m_self->is_condition_module_vertex(v))
 	  out <<  ">, shape=triangle, fillcolor=gray, style=filled]";
-
+	
 	else if(this->m_self->is_module_vertex(v))
 	  {
 	    if(this->m_self->get_option_names_list(v).compare("") != 0)
@@ -760,6 +760,13 @@ namespace SBL
 		out << "[fontsize=10, label=\"" << this->m_self->get_edge_name(e) << "\"]";
 	      }
 		  
+	  }
+	//If the edge is the output of a condition module
+	if(this->m_self->is_condition_module_vertex(boost::source(e, this->m_self->m_graph)))
+	  {
+	    //it it is the first, it is the true one (solid arrow), otherwise it is the false one (dashed arrow)
+	    if(*boost::out_edges(boost::source(e, this->m_self->m_graph), this->m_self->m_graph).first != e)
+	      out << "[style=dashed]";
 	  }
       }
     };//end class Edge_property_label_writer
@@ -851,34 +858,33 @@ namespace SBL
 	bool has_logical_operator = false;
 	for(typename Workflow_graph_traits::vertex_iterator 
 	      it = boost::vertices(this->m_self->m_graph).first; it != boost::vertices(this->m_self->m_graph).second && !has_collection; it++)
-	  if(this->m_self->is_logical_module_vertex(*it))
+	  if(this->m_self->is_logical_module_vertex(*it) || this->m_self->is_condition_module_vertex(*it))
 	    has_logical_operator = true;
 	if(has_logical_operator)
 	  {
-	    out <<  "l5Ina[style=invis];" << std::endl;
-	    out <<  "l5Inb[style=invis];" << std::endl;
 	    out <<  "l6Ina[style=invis];" << std::endl;
 	    out <<  "l6Inb[style=invis];" << std::endl;
-	    out <<  "{rank=same l5Ina l5Inb l6Ina l6Inb};" << std::endl;
+	    out <<  "l7Ina[style=invis];" << std::endl;
+	    out <<  "{rank=same l6Ina l6Inb, l7Ina};" << std::endl;
 
-	    out <<  last_vertex_name << " -> l5Ina [style=invis];" << std::endl;
-	    out <<  last_vertex_name << " -> l5Inb [style=invis];" << std::endl;
 	    out <<  last_vertex_name << " -> l6Ina [style=invis];" << std::endl;
 	    out <<  last_vertex_name << " -> l6Inb [style=invis];" << std::endl;
+	    out <<  last_vertex_name << " -> l7Ina [style=invis];" << std::endl;
 
-	    out <<  "l5[fontsize=10, label=< <font color=\"black\"><b>OR</b></font> >, shape=triangle, style=filled];;" << std::endl;
-	    out <<  "l6[fontsize=10, label=< <font color=\"black\"><b>AND</b></font> >, shape=triangle, style=filled];;" << std::endl;
-	    out <<  "{rank=same l5 l6};" << std::endl;
-	    out <<  "l5Ina -> l5;" << std::endl;
-	    out <<  "l5Inb -> l5;" << std::endl;
+	    out <<  "l6[fontsize=10, label=< <font color=\"black\"><b>AND</b></font> >, shape=triangle, style=filled];" << std::endl;
+	    out <<  "l7[fontsize=10, label=< <font color=\"black\"><b>IF</b></font> >, shape=triangle, style=filled];" << std::endl;
+	    out <<  "{rank=same l6 l7};" << std::endl;
 	    out <<  "l6Ina -> l6;" << std::endl;
 	    out <<  "l6Inb -> l6;" << std::endl;
+	    out <<  "l7Ina -> l7;" << std::endl;
 
-	    out <<  "l5Out [style=invis];" << std::endl;
 	    out <<  "l6Out [style=invis];" << std::endl;
+	    out <<  "l7Outa [style=invis];" << std::endl;
+	    out <<  "l7Outb [style=invis];" << std::endl;
 
-	    out <<  "l5 -> l5Out;" << std::endl;
 	    out <<  "l6 -> l6Out;" << std::endl;
+	    out <<  "l7 -> l7Outa[fontsize=10, label=< <font color=\"black\"><i>true</i></font> >];" << std::endl;
+	    out <<  "l7 -> l7Outb[style=dashed, fontsize=10, label=< <font color=\"black\"><i>false</i></font> >];" << std::endl;
 	  }
 
 	out <<  "}" << std::endl;
@@ -919,7 +925,8 @@ namespace SBL
 	m_is_uid_prefix(false),
 	m_uid_prefix(""),
 	m_output_directory("."),
-      m_is_colored_log(false)
+	m_is_colored_log(false),
+	m_report_at_end(false)
 
     {
       this->make_start_vertex();
@@ -955,9 +962,9 @@ namespace SBL
     }
 
     template <class Dummy>
-    void T_Module_based_workflow<Dummy>::run_loader(IO::Loader_base& loader, bool verbose, std::ostream& out)
+    void T_Module_based_workflow<Dummy>::run_loader(IO::Loader_base& loader, unsigned verbose, std::ostream& out)
     {
-      if(verbose)
+      if(verbose > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[32;4m";
@@ -967,7 +974,7 @@ namespace SBL
 	  out << ":"  << std::endl;
 	}
       loader.load(verbose, out);
-      if(verbose)
+      if(verbose > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m";
@@ -976,13 +983,16 @@ namespace SBL
     }
 
     template <class Dummy>
-    void T_Module_based_workflow<Dummy>::run_module(Vertex u, bool verbose, std::ostream& out)
+    void T_Module_based_workflow<Dummy>::run_module(Vertex u, unsigned verbose, std::ostream& out)
     {
       assert(this->is_module_vertex(u) && this->get_module(u).is_runnable());
 
-      this->get_module(u).run(verbose, out);
+      if(verbose == 2)
+	this->get_module(u).run(0, out);
+      else
+	this->get_module(u).run(verbose, out);
 
-      if(!this->is_logical_module_vertex(u) && verbose)
+      if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && verbose > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[32;4m";
@@ -995,23 +1005,25 @@ namespace SBL
 	    out << "\x1b[0m";
 	  out << std::endl;
 	}
-      if(!this->is_logical_module_vertex(u) && this->is_to_be_reported(u))
-	{
-	  if(verbose)
-	    {
-	      if(this->m_is_colored_log)
-		out << "\x1b[34m";
-	      out << "Report";
-	      if(this->m_is_colored_log)
-		out << "\x1b[0m" << "\x1b[0m";
-	      out << "..."  << std::endl << std::endl;
-	    }
-	  this->get_module(u).report(this->get_output_prefix());
-	}
+      
+      if(!this->m_report_at_end)
+	if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && this->is_to_be_reported(u))
+	  {
+	    if(verbose > 1)
+	      {
+		if(this->m_is_colored_log)
+		  out << "\x1b[34m";
+		out << "Report";
+		if(this->m_is_colored_log)
+		  out << "\x1b[0m" << "\x1b[0m";
+		out << "..."  << std::endl << std::endl;
+	      }
+	    this->get_module(u).report(this->get_output_prefix());
+	  }
     }
 
     template <class Dummy>
-    void T_Module_based_workflow<Dummy>::run_vertex(Vertex u, bool verbose, std::ostream& out)
+    void T_Module_based_workflow<Dummy>::run_vertex(Vertex u, unsigned verbose, std::ostream& out)
     {
       //run the module in the vertex, dump statistics, and report if necessary
       this->step_begin(u);
@@ -1041,7 +1053,6 @@ namespace SBL
       //update the module of v.
       if(this->is_module_vertex(u))
 	this->m_graph[e].join_modules(this->get_module(u), this->get_module(v));
-
 	
       //push v if it is runnable
       if(this->get_module(v).is_runnable())
@@ -1052,9 +1063,9 @@ namespace SBL
     }
 
     template <class Dummy>
-    void T_Module_based_workflow<Dummy>::finalize_run(bool verbose, std::ostream& out)
+    void T_Module_based_workflow<Dummy>::finalize_run(unsigned verbose, std::ostream& out)
     {
-      if(verbose)
+      if(verbose > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[31;1m";
@@ -1063,10 +1074,26 @@ namespace SBL
 	    out << "\x1b[0m";
 	  out << std::endl << std::endl;
 	}
+      if(this->m_report_at_end)
+	{
+	  for(typename std::set<Vertex>::const_iterator it = this->m_reports.begin(); it != this->m_reports.end(); it++)
+	    {
+	      if(verbose > 1)
+		{
+		  if(this->m_is_colored_log)
+		    out << "\x1b[34m";
+		  out << "Report " << this->get_step_name(*it);
+		  if(this->m_is_colored_log)
+		    out << "\x1b[0m" << "\x1b[0m";
+		  out << "..."  << std::endl << std::endl;
+		}
+	      this->get_module(*it).report(this->get_output_prefix());
+	    }
+	}
     }
     
     template <class Dummy>
-    void T_Module_based_workflow<Dummy>::run(bool verbose, std::ostream& out)
+    void T_Module_based_workflow<Dummy>::run(unsigned verbose, std::ostream& out)
     {
       //Init the stack
       std::deque<Vertex> vertices;
@@ -1084,9 +1111,19 @@ namespace SBL
 	  if(!this->is_start_vertex(u))
 	    this->run_vertex(u, verbose, out);
 
-	  for(typename Workflow_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
-	      it != boost::out_edges(u, this->m_graph).second; it++)
-	    this->update_stack(*it, vertices);
+	  //The first out-flow of a condition module is followed iff the predicate returns true.
+	  if(this->is_condition_module_vertex(u))
+	    {
+	      typename Workflow_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
+	      if(!this->get_module(u)())
+		it++;
+	      if(it != boost::out_edges(u, this->m_graph).second)
+		this->update_stack(*it, vertices);
+	    }
+	  else
+	    for(typename Workflow_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
+		it != boost::out_edges(u, this->m_graph).second; it++)
+	      this->update_stack(*it, vertices);
 	}
 
       this->finalize_run(verbose, out);
@@ -1105,7 +1142,7 @@ namespace SBL
     void  
     T_Module_based_workflow<Dummy>::statistics(std::ostream& out)
     {   
-      if(this->verbose())
+      if(this->verbose() > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[32;4m";
@@ -1113,7 +1150,11 @@ namespace SBL
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m\x1b[32m";
 	  out << ":"  << std::endl;
-	  this->print_time_summary();
+	}
+      if(this->verbose())
+	this->print_time_summary();
+      if(this->verbose() > 1)
+	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m";
 	  out << std::endl;
@@ -1164,6 +1205,7 @@ namespace SBL
 	  for(unsigned i = 0; i < this->get_number_of_loaders(); i++)
 	    prefix += this->get_loader(i).get_output_prefix();
 
+
 	  std::set<std::string> individual_prefixes;
 	  for(typename Workflow_graph_traits::vertex_iterator
 		it = boost::vertices(this->m_graph).first;  it != boost::vertices(this->m_graph).second; it++)
@@ -1177,7 +1219,6 @@ namespace SBL
 		  }
 	      }
 	}
-
       if(this->m_is_uid_prefix)
 	prefix += "_" + this->m_uid_prefix + "_";
       return prefix;
@@ -1295,6 +1336,12 @@ namespace SBL
     }
 
     template <class Dummy>
+    bool T_Module_based_workflow<Dummy>::get_report_at_end(void)const
+    {
+      return this->m_report_at_end;
+    }
+                                           
+    template <class Dummy>
     void 
     T_Module_based_workflow<Dummy>::make_default_options(void)
     { 
@@ -1313,8 +1360,8 @@ namespace SBL
 	 boost::program_options::value<bool>(&this->m_is_log)->implicit_value(true)->default_value(false), 
 	 "Put the log in a file.")
 	("verbose,v", 
-	 boost::program_options::value<unsigned>(&this->m_verbose)->implicit_value(1)->default_value(0), 
-	 "Dumps high level statistics.")
+	 boost::program_options::value<unsigned>(&this->m_verbose)->implicit_value(3)->default_value(0), 
+	 "Dumps high level statistics:\n   -- 0 : nothing\n   -- 1 : run\n   -- 2 : statistics\n   -- 3 : all.")
 	("colored-log,c", 
 	 boost::program_options::value<bool>(&this->m_is_colored_log)->implicit_value(1)->default_value(0), 
 	 "Color the log (red for module and loader names, green for statistics, blue for report).")
@@ -1329,7 +1376,10 @@ namespace SBL
 	 "Add a unique identifier to file prefixes based on local time.")
 	("indices-from-1",
 	 boost::program_options::value<bool>(&SBL::IO::T_Index_wrapper<>::is_starting_at_1())->default_value(false)->implicit_value(true), 
-	 "Printed indices start from 1 rather than 0.");
+	 "Printed indices start from 1 rather than 0.")
+	("report-at-end",
+	 boost::program_options::value<bool>(&this->m_report_at_end)->default_value(false)->implicit_value(true), 
+	 "Make all reports at the end rather than at each step.");
       
     }
 
@@ -1430,7 +1480,7 @@ namespace SBL
     void 
     T_Module_based_workflow<Dummy>::step_begin(Vertex u)
     {
-      if(!this->is_logical_module_vertex(u) && this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
+      if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && this->verbose() > 1 && !this->is_start_vertex(u) && !this->is_end_vertex(u))
 	{
 	  if(this->m_is_colored_log)
 	    this->log() << "\x1b[31;1m";
@@ -1503,10 +1553,10 @@ namespace SBL
     void
     T_Module_based_workflow<Dummy>::print_time_summary(void)
     {
-      this->log() << "Times elapsed for computations (in seconds):" << std::endl;
+      this->log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
       for(typename Workflow_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
 	  it != boost::vertices(this->m_graph).second; it++)
-	if(!this->is_logical_module_vertex(*it) && !this->is_start_vertex(*it) && !this->is_end_vertex(*it))
+	if(!this->is_logical_module_vertex(*it) && !this->is_condition_module_vertex(*it) && !this->is_start_vertex(*it) && !this->is_end_vertex(*it))
 	  if(this->m_optional_modules_tags.find(*it) == this->m_optional_modules_tags.end() || 
 	     this->m_optional_modules_tags.find(*it)->second)
 	    this->log() << "-- " << this->get_step_name(*it) << ": " << this->get_time(*it) << std::endl;
@@ -1567,6 +1617,13 @@ namespace SBL
     T_Module_based_workflow<Dummy>::is_logical_module_vertex(Vertex u)const
     {
       return this->is_module_vertex(u) && m_graph[u].module->is_logical_module();
+    }
+      
+    template <class Dummy>   
+    bool
+    T_Module_based_workflow<Dummy>::is_condition_module_vertex(Vertex u)const
+    {
+      return this->is_module_vertex(u) && m_graph[u].module->is_condition_module();
     }
       
     template <class Dummy>   
@@ -1702,25 +1759,32 @@ namespace SBL
     typename T_Module_based_workflow<Dummy>::Vertex 
     T_Module_based_workflow<Dummy>::make_conjunction(Vertex u, Vertex v)
     {
+      assert(!this->is_start_vertex(u) && !this->is_start_vertex(v));
+      
       Vertex w = this->template register_module<SBL::Modules::T_Module_conjunction<Module1, Module2> >("AND");
       if(this->is_module_vertex(u))
-	this->make_module_flow(u, w, T_Set_module<Module1, Module2, true, true>());
+	this->make_module_flow(u, w, T_Set_module<Module1, Module2, true>());
       if(this->is_module_vertex(v))
-	this->make_module_flow(v, w, T_Set_module<Module1, Module2, true, false>());
+	this->make_module_flow(v, w, T_Set_module<Module1, Module2, false>());
       return w;
     }
 
     template <class Dummy> 
-    template <class Module1, class Module2>
+      template <class Module, class UpdatePredicate, class Predicate>
     typename T_Module_based_workflow<Dummy>::Vertex 
-    T_Module_based_workflow<Dummy>::make_disjunction(Vertex u, Vertex v)
+    T_Module_based_workflow<Dummy>::make_condition(Vertex u, Predicate& P, const UpdatePredicate& update, const std::string& predicate_name)
     {
-      Vertex w = this->template register_module<SBL::Modules::T_Module_disjunction<Module1, Module2> >("OR");
+      Vertex v = this->template register_module<SBL::Modules::T_Module_condition<Module, Predicate> >("IF: "+ predicate_name);
+      ((SBL::Modules::T_Module_condition<Module, Predicate>&)this->get_module(v)).get_predicate() = &P;
+      ((SBL::Modules::T_Module_condition<Module, Predicate>&)this->get_module(v)).set_predicate_name(predicate_name);
       if(this->is_module_vertex(u))
-	this->make_module_flow(u, w, T_Set_module<Module1, Module2, false, true>());
-      if(this->is_module_vertex(v))
-	this->make_module_flow(v, w, T_Set_module<Module1, Module2, false, false>());
-      return w;
+	{
+	  ((SBL::Modules::T_Module_condition<Module, Predicate>&)this->get_module(v)).get_module() = (Module*)this->m_graph[u].module;
+	  this->make_module_flow(u, v, update);
+	}
+      else if(this->is_start_vertex(u))
+	this->set_start_module(v);
+      return v;
     }
 
     template <class Dummy> 
@@ -1751,7 +1815,8 @@ namespace SBL
     void
     T_Module_based_workflow<Dummy>::set_end_module(Vertex u)
     {
-      this->set_to_be_reported(u);
+      if(!this->is_condition_module_vertex(u))
+	this->set_to_be_reported(u);
       boost::add_edge(u, this->get_end_vertex(), this->m_graph);
     }
 
@@ -1762,7 +1827,9 @@ namespace SBL
     {
       assert(this->is_module_vertex(u));
       assert(this->is_module_vertex(v));
-
+      assert(!this->is_logical_module_vertex(v) || boost::in_degree(v, this->m_graph) < 2);
+      assert(!this->is_condition_module_vertex(u) || boost::out_degree(u, this->m_graph) < 2);
+	
       Transformer* new_join = new Transformer(join);
 
       Edge e = boost::add_edge(u, v, this->m_graph).first;
@@ -1804,12 +1871,13 @@ namespace SBL
 
     //! Check the following properties :
     //! -- the workflow is connected
-    //! -- each module that is the start of a loop is the start of one loop
-    //! -- modules in loop cannot be in not nested loops
+    //! -- each module that is not logical or condition has exactly one input
+    //! -- each logical operator has exactly two input
+    //! -- each condition operator has exactly one input and two output
     template <class Dummy>    
     bool
     T_Module_based_workflow<Dummy>::
-    is_valid_workflow(bool verbose, std::ostream& out)const
+    is_valid_workflow(unsigned verbose, std::ostream& out)const
     {
       unsigned n;
       if(!this->is_connected_workflow(n))
@@ -1820,10 +1888,28 @@ namespace SBL
 		out << "Error: workflow is not connected ! " << n << " vertices are not reachable !" << std::endl;
 	      else
 		out << "Error: workflow is not connected ! " << n << " vertex is not reachable !" << std::endl;
+	    }
+	  return false;
+	}
+
+      for(typename Workflow_graph_traits::vertex_iterator 
+	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
+	{
+	  if(this->is_start_vertex(*it) || this->is_end_vertex(*it))
+	    continue;
+	  if(this->is_logical_module_vertex(*it) && boost::in_degree(*it, this->m_graph) != 2)
+	    {
+	      if(verbose)
+		out << "Error: " << *it << " is a logical operator with " << boost::in_degree(*it, this->m_graph) << " in-edges !" << std::endl;
+	      return false;
+	    }
+	  if(this->is_condition_module_vertex(*it) && (boost::out_degree(*it, this->m_graph) > 2 || boost::out_degree(*it, this->m_graph) == 0))
+	    {
+	      if(verbose)
+		out << "Error: " << *it << " is a condition operator and has " << boost::out_degree(*it, this->m_graph) << " out-edges !" << std::endl;
 	      return false;
 	    }
 	}
-
       return true;
     }
 
@@ -1879,7 +1965,6 @@ namespace SBL
 	  if(pos != std::string::npos)
 	    this->m_uid_prefix = this->m_uid_prefix.replace(pos, 1, "");
 	}
-
       if(this->m_print_workflow)
 	{
 	  this->report(this->m_application_name + "_");
@@ -1911,7 +1996,7 @@ namespace SBL
       //First, load the data
       for(unsigned i = 0; i < this->get_number_of_loaders(); i++)
 	{
-	  if(this->verbose())
+	  if(this->verbose() > 1)
 	    {
 	      if(this->m_is_colored_log)
 		this->log() << "\x1b[31;1m";

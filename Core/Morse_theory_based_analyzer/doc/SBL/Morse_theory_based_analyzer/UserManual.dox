@@ -18,7 +18,6 @@
 \section sec-mtba-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
 This package offers a set of topological analysis inspired by Morse
 theory, namely the study of real valued function defined on a
 topological space.  While Morse theory is classically defined in the

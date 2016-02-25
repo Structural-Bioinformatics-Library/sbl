@@ -1,0 +1,12 @@
+v = 1
+l = true
+init-sample = "/proj/abs/data/tmp/croth/mols_archives/landscapes/bln/oakley_wales_data/gmin.txt"
+extender = atomic
+adapt = 5
+accept = energy-range
+nb-samples = 10000
+d = results-trrt
+displace-delta = 0.1
+lambda-Tmf = 0.95
+temperature = 1
+nb-reject-max = 10

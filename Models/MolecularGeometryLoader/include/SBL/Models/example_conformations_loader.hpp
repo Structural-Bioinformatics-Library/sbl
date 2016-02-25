@@ -6,7 +6,7 @@ public:
   
   //Virtual methods from Loader_base
   boost::program_options::options_description add_options(void)const;
-  bool load(bool verbose, std::ostream& out);
+  bool load(unsigned verbose, std::ostream& out);
   bool check_options(std::string& message)const;
   std::string get_output_prefix(void)const;
   std::string get_name(void)const;

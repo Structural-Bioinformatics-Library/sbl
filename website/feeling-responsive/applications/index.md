@@ -5,64 +5,108 @@
 # this work, you have to use › layout: frontpage
 #
 layout: page
+plugins:
+  - platform:
+    title: For MacOS and Linux 64 bits
+    source: /applications/sbl-plugins-installer-unix.py
 mosaic:
   - group:
     - name: "Space Filling Models"
     - row:
       - image:
           source: /images/space-filling-models/Space_filling_model_interface_finder_logo.png
-          url: http://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html
+          url: "http://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html"
           caption: Finding interfaces
-          bin: sbl-bif-linux-64.tgz
+          binlinux: sbl-bif-linux-64.tgz
+          binmacos: sbl-bif-macos.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_coarse_graining_logo.png
-          url: http://sbl.inria.fr/doc/Space_filling_model_coarse_graining-user-manual.html
+          url: "http://sbl.inria.fr/doc/Space_filling_model_coarse_graining-user-manual.html"
           caption: Designing coarse grain models
-          bin: sbl-ballcovor-linux-64.tgz
+          binlinux: sbl-ballcovor-linux-64.tgz
+          binmacos: sbl-ballcovor-macos.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_shelling_diagram_surface_encoding_logo.png
-          url: http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_surface_encoding-user-manual.html
+          url: "http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_surface_encoding-user-manual.html"
           caption: "Shelling diagrams: encoding"
-          bin: sbl-vorshell-linux-64.tgz
+          binlinux: sbl-vorshell-linux-64.tgz
+          binmacos: sbl-vorshell-macos.tgz
     - row:
       - image:
           source: /images/space-filling-models/Space_filling_model_interface_logo.png
-          url: http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html
+          url: "http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html"
           caption: Dissecting interfaces
-          bin: sbl-intervor-linux-64.tgz
+          binlinux: sbl-intervor-linux-64.tgz
+          binmacos: sbl-intervor-macos.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_surface_volume_logo.png
-          url: http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html
+          url: "http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html"
           caption: Molecular surfaces, volumes and packing
-          bin: sbl-vorlume-linux-64.tgz
+          binlinux: sbl-vorlume-linux-64.tgz
+          binmacos: sbl-vorlume-macos.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_shelling_diagram_comparison_logo.png
-          url: http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_comparison-user-manual.html
+          url: "http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_comparison-user-manual.html"
           caption: "Shelling diagrams: comparison"
-          bin: sbl-compatch-linux-64.tgz
+          binlinux: sbl-compatch-linux-64.tgz
+          binmacos: sbl-compatch-macos.tgz
+  - group:
+    - name: "Conformational Analysis"
+    - row:
+      - image:
+          source: /images/conformational-analysis/Conformational_ensemble_analysis_logo.png
+          url: "http://sbl.inria.fr/doc/Conformational_ensemble_analysis-user-manual.html"
+          caption: Conformational ensemble analysis
+          binlinux: sbl-conf-ensemble-analysis-linux-64.tgz  
+          binmacos: sbl-conf-ensemble-analysis-macos.tgz
+      - image:
+          source: /images/conformational-analysis/Conformational_ensemble_comparison_logo.png
+          url: "http://sbl.inria.fr/doc/Conformational_ensemble_comparison-user-manual.html"
+          caption: Conformational ensembles comparison
+          binlinux: sbl-conf-ensemble-comparison-linux-64.tgz
+          binmacos: sbl-conf-ensemble-comparison-macos.tgz
+      - image:
+          source: /images/conformational-analysis/Transition_graph_of_energy_landscape_builders_logo.png
+          url: "http://sbl.inria.fr/doc/Transition_graph_of_energy_landscape_builders-user-manual.html"
+          caption: Transition graphs
+          binlinux: sbl-tg-builder-linux-64.tgz
+          binmacos: sbl-tg-builder-macos.tgz
+    - row:
+      - image:
+          source: /images/conformational-analysis/Energy_landscape_analysis_logo.png
+          url: "http://sbl.inria.fr/doc/Energy_landscape_analysis-user-manual.html"
+          caption: Energy landscape analysis
+          binlinux: sbl-energy-landscape-analysis-linux-64.tgz
+          binmacos: sbl-energy-landscape-analysis-macos.tgz
+      - image:
+          source: /images/conformational-analysis/Energy_landscape_comparison_logo.png
+          url: "http://sbl.inria.fr/doc/Energy_landscape_comparison-user-manual.html"
+          caption: Energy landscapes comparison
+          binlinux: sbl-energy-landscape-comparison-linux-64.tgz
+          binmacos: sbl-energy-landscape-comparison-macos.tgz
   - group:
     - name: "Large Assemblies"
     - row:
       - image:
           source: /images/large-assemblies/Connectivity_inference_logo.png
-          url: http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html
-          caption: Connectivity inference
+          url: "http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html"
+          caption: Connectivity inference  
   - group:
     - name: "Data Management"
     - row:
       - image:
           source: /images/data-management/PALSE_logo.png
-          url: http://sbl.inria.fr/doc/PALSE-user-manual.html
+          url: "http://sbl.inria.fr/doc/PALSE-user-manual.html"
           caption: XML data parsing and analysis
       - image:
           source: /images/data-management/Batch_manager_logo.png
-          url: http://sbl.inria.fr/doc/Batch_manager-user-manual.html
+          url: "http://sbl.inria.fr/doc/Batch_manager-user-manual.html"
           caption: Managing multiple runs
   - group:
     - name: "Data Analysis"
     - row:
       - image:
           source: /images/data-analysis/Density_difference_based_clustering_logo.png
-          url: http://sbl.inria.fr/doc/Density_difference_based_clustering-user-manual.html
+          url: "http://sbl.inria.fr/doc/Density_difference_based_clustering-user-manual.html"
           caption: Density difference based clustering
 ---

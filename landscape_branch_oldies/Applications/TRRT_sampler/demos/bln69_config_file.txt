@@ -1,0 +1,9 @@
+nb_samples 10000
+prefix bln69_10000_d_0_1_cart
+R_gas 3.297e-27 
+#kb 3.297e-27 8.31
+FailsMin 10
+FailsTrans 100
+LambdaTmf 1.0001
+Delta 1
+TempInit 100

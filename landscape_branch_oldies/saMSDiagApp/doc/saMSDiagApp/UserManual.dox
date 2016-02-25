@@ -1,0 +1,119 @@
+/**
+\newApplicationsPackage{saMSDiagApp, Morse Decomposition algorithms}
+*/
+
+/**
+\sbl_start_package_user_manual{saMSDiagApp}
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section sec-goals     Goals
+
+\li Overview:
+ Morse theory provides a powerful framework to study the topology of a
+manifold from a function defined on it, but discrete constructions
+have remained elusive due to the difficulty of translating smooth
+concepts to the discrete setting.
+\li Problem tackled:
+ Consider the problem of approximating the Morse Smale (MS) complex of
+a Morse function from a point cloud and an associated nearest neighbor
+graph (NNG). We present novel concepts for critical points of any
+index, and the associated Morse-Smale diagram. Our framework follows
+the constructive proof of the Morse homology theorem, a key difficulty
+handled being the confluence of orbits in the discrete setting, a
+phenomenon absent from the smooth setting.
+\li Framework:
+ Our framework has three key advantages. First, it requires elementary
+data structures and operations, and is thus suitable for
+high-dimensional data processing. Second, it is gradient free, which
+makes it suitable to investigate functions whose gradient is unknown
+or expensive to compute. Third, in case of under-sampling and even if
+the exact (unknown) MS diagram is not found, the output conveys
+information in terms of ambiguous flow, and the Morse theoretical
+version of topological persistence.
+
+
+
+\section sec-starting  Getting started
+
+\todo FC/AR From one simple (2,5D example): introduce the main concepts and
+the quantities computed.
+
+\section sec-fullspec  Full specification
+
+\subsection Input
+
+Requires an instance of Energy_landscape_graph_data_structure, namely a data structure that encodes the elevated point cloud and its neighbourhood graph 
+
+\subsection Output
+The output of this application consists in:
+
+\li A discrete equivalent of a Morse vector field, an instance of Discrete_Morse_vector_field_data_structure
+\li A data structure encoding the set of critical point of the Morse function under study and their connexions, 
+an instance of Morse_complex_data_structure
+
+\section sec-worlflow  Workflow
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+\section samsdiagapp-application-flow Application Flow
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection sec-instantiation Energy_landscape_graph_data_stuctures
+
+The class Energy_landscape_graph_data_stuctures contains an instance of the NN graph and a container of EL samples
+
+\subsection sec-ms-sample MS_sample
+
+The MS_sample is a class inheriting from EL_sample with extra information about the index of its vertex in the NN graph (respectively PS graph) and most importantly, their 'role' in the Morse decomposition.
+
+In the context of the Morse decomposition, the EL Samples are to be added
+additional features:
+
+\li a tag related to their classification in the Morse decomposition( e.g. regular, critical,etc)
+\li the attractor : a MS sample which is the limit of the discrete flow line passing through the MS sample
+\li index in the MS decomposition
+
+
+\subsection Discrete_Morse_vector_field_data_structure
+
+This class defines a directed graph (Morse vector field graph - MVF), with the same node set as the NN graph, and a subset of its edges as edge set.
+The MVF graph will be dynamically modified in terms of edges by the Morse_decomposition algorithm.
+The information carried by the nodes includes a pointer to an MS_sample, as defined above.
+The edges of the graph will eventually be linking a node to one of its neighbours in the NN graph that represents the stepeast descent.
+
+Note that there is a direct access between the nodes of the NN graph and the ones in the MVF graph, as the nodes are inserted 
+in the two respective graphs in the same order.
+
+In the initialization phase the MVF graph will be connecting
+a vertex to its 'lowest' neighbour and the attractors of the MS samples contained in the node will all be minima.
+Upon processing, the MVF edge set is refined, upon discovering new information like higher index saddles and will yield a better approximation of (discrete) 
+the Morse gradient vector field.
+
+Note that we don't have any information on the NN graph in this data structure, as the Morse decomposition algorithm will have access to both graphs.
+
+\subsection Morse_complex_data_structure
+
+This class defines (and contains) a DAG, whose vertices are MS samples that have been tagged critical and the set of edges represents the connections between index k critical points and index k-1 critical points.
+
+
+\subsection Morse_decomposition
+
+This class represents the algorithm perfoming the decomposition.
+It has access to input data structure , an instance of Energy_landscape_graph and builds the resulting data structures, namely an instance of Discrete_Morse_vector_field_data_structure and  Morse_complex_data_structure.
+
+
+\section sec-depend    External dependencies
+
+The following dependencies are to be noted:
+
+\li Boost Graph Library, served to represent the graphs
+\li the DAG in ABS-soft-suite
+\li
+
+
+\sbl_end_package_user_manual{saMSDiagApp}
+*/

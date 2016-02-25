@@ -90,21 +90,25 @@ namespace SBL
       //! \brief Since there is only one label, return the label itself.  
       inline static Label get_parent_of(Label label)
       {
+	Label l = label;
 	switch(label)
 	  {
-	  case X_LABEL : return X_LABEL;
+	  case X_LABEL : l = X_LABEL;
 	  default     :assert(false);
 	  }
+	return l;
       }
 
       //! \brief Return a string representing the label.
       static std::string to_string(Label label)
       {
+	std::string s;
 	switch(label)
 	  {
-	  case X_LABEL : return "X";
+	  case X_LABEL : s = "X";
 	  default     :assert(false);
 	  }
+	return s;
       }
 
       //! \brief Functor returning a pair classifying a particle.
@@ -127,7 +131,7 @@ namespace SBL
 	  return "";
 	}
 
-	inline bool load(bool verbose, std::ostream& out)
+	inline bool load(unsigned verbose, std::ostream& out)
 	{
 	  return true;
 	}

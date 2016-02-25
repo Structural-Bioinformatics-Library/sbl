@@ -104,7 +104,7 @@ namespace SBL
       //! \copydoc SBL::CSB::T_Molecular_structure_traits
       typedef T_Molecular_structure_traits<ParticleWithSystemLabelTraits>          Molecular_structure_traits;
 
-      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Partner_labels_traits
+      //! \copybrief SBL::CSB::T_Molecular_structure_traits::Partner_labels_traits
       typedef typename Molecular_structure_traits::Partner_labels_traits           Partner_labels_traits;
    
       typedef typename Partner_labels_traits::Label                                Partner_label;

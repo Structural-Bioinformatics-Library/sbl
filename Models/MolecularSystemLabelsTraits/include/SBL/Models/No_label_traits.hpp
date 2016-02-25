@@ -92,6 +92,7 @@ namespace SBL
 	  {
 	  default     :assert(false);
 	  }
+	return label;
       }
 
       //! \brief Return a string representing the label.
@@ -101,6 +102,7 @@ namespace SBL
 	  {
 	  default     :assert(false);
 	  }
+	return "";
       }
 
       //! \brief Functor returning a pair classifying a particle.
@@ -123,7 +125,7 @@ namespace SBL
 	  return "";
 	}
 
-	inline bool load(bool verbose, std::ostream& out)
+	inline bool load(unsigned verbose, std::ostream& out)
 	{
 	  return true;
 	}

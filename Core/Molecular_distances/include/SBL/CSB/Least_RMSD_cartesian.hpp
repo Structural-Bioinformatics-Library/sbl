@@ -109,6 +109,8 @@ namespace SBL
 
       inline T_Least_RMSD_cartesian(void);
 
+      inline T_Least_RMSD_cartesian(const Self& other);
+
       inline ~T_Least_RMSD_cartesian(void);
 
     public: 
@@ -168,17 +170,27 @@ namespace SBL
   
     template <class Conformation, class GetParticle, class MolecularAlignment>
     T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::
+    T_Least_RMSD_cartesian(const Self& other)
+      : m_alignment(new MolecularAlignment()),
+	m_is_internal_alignment(true),
+	m_get_particle(new GetParticle()),
+	m_is_internal_get_particle(true)
+    {
+    }
+  
+    template <class Conformation, class GetParticle, class MolecularAlignment>
+    T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::
     ~T_Least_RMSD_cartesian(void)
     {
-      if(this->m_is_internal_alignment)
+      if(this->m_is_internal_alignment && this->m_alignment != NULL)
 	delete this->m_alignment; 
       this->m_alignment = NULL;
 
-      if(this->m_is_internal_get_particle)
+      if(this->m_is_internal_get_particle && this->m_get_particle != NULL)
 	delete this->m_get_particle; 
       this->m_get_particle = NULL;
     }
-  
+    
     template <class Conformation, class GetParticle, class MolecularAlignment>
     void
     T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::
@@ -217,22 +229,28 @@ namespace SBL
 
       std::vector<Particle_rep> points_1(n);
       for(unsigned i = 0; i < n; i++)
-	points_1[i] = (*this->m_get_particle)(p, i);
+      	points_1[i] = (*this->m_get_particle)(p, i);
     
       std::vector<Particle_rep> points_2(n);
       for(unsigned i = 0; i < n; i++)
-	points_2[(*this->m_alignment)(i)] = (*this->m_get_particle)(q, i);
+      	points_2[(*this->m_alignment)(i)] = (*this->m_get_particle)(q, i);
 
       std::vector<FT> points_2_mapped;
       this->m_registration(points_1, points_2, std::back_inserter(points_2_mapped));
+    
       FT d = 0;
-      for(unsigned i = 0; i < n; i++)
-	{
-	  unsigned dim = points_1[i].dimension();
-	  for(unsigned j = 0; j < dim; j++)
-	    d += (points_1[i][j] - points_2_mapped[3*i + j])*(points_1[i][j] - points_2_mapped[3*i + j]);
-	}
+      for(int i = 0; i < p.dimension() / 3; i++)
+      	{
+      	  int dim = points_1[i].dimension();
+      	  for(int j = 0; j < dim; j++)
+      	    d += (points_1[i][j] - points_2_mapped[3*i + j])*(points_1[i][j] - points_2_mapped[3*i + j]);
+      	}
       
+      // std::vector<FT> points_2_mapped;
+      // this->m_registration(p.dimension(), p.cartesian_begin(), p.cartesian_end(), q.dimension(), q.cartesian_begin(), q.cartesian_end(), std::back_inserter(points_2_mapped));
+      // FT d = 0;
+      // for(unsigned i = 0; i < p.dimension(); i++)
+      // 	d += (p[i] - points_2_mapped[i])*(p[i] - points_2_mapped[i]);
       return CGAL::sqrt(d/n);
 	
     }
@@ -245,7 +263,7 @@ namespace SBL
       FT d = Base::operator()(p, q);
 
       std::vector<FT> coordinates;
-      for(unsigned i = 0; i < q.dimension(); i++)
+      for(int i = 0; i < q.dimension(); i++)
 	coordinates.push_back(-q[i]);
       Conformation q_mirror(coordinates.size(), coordinates.begin(), coordinates.end());
 

@@ -254,7 +254,7 @@ T_PDB_sequence_alignment<Alignment_traits>::write_atom_matchings(void)
   std::ofstream atoms_ofs(atom_matchings_filename.c_str());
   assert(atoms_ofs.good());
 
-  atoms_ofs << "# Identity: " <<  this->match_proportion << std::endl;
+  atoms_ofs << "# Residue sequence identity: " <<  this->match_proportion << std::endl;
   atoms_ofs << "# chains " << this->chain_ids.first << " " << this->chain_ids.second  << std::endl;
     
   atoms_ofs << std::endl << "# Atom matches" << std::endl;
@@ -277,7 +277,7 @@ T_PDB_sequence_alignment<Alignment_traits>::write_residue_matchings(void)
   std::ofstream residues_ofs(residue_matchings_filename.c_str());
   assert(residues_ofs.good());
 
-  residues_ofs << "# Identity: " <<  this->match_proportion << std::endl;
+  residues_ofs << "# Residue sequence identity: " <<  this->match_proportion << std::endl;
   residues_ofs << "# chains " << this->chain_ids.first << " " << this->chain_ids.second  << std::endl;
 
   residues_ofs << std::endl << "# Residue matches" << std::endl;
@@ -370,9 +370,9 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::pair<st
   //   std::cout << sequences[i] << std::endl;
 }
 
-// return the atom serial number of matching atoms in residues.
-// Warning: this assumes same residues. One cannot match the atoms in
-// a Gly with those in a Trp.
+// return the atom serial number of matching atoms in residues.  This
+// assumes both residues are the same. One cannot match the atoms in a
+// Gly with those in a Trp.
 template <class Alignment_traits>
 void 
 T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecular_system::Chain::Residues_iterator rit1,
@@ -406,7 +406,9 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecula
   // ATOM     23  CG  PRO E   4      11.946 -14.499  18.577  1.00 33.19           C  
   // ATOM     24  CD  PRO E   4      10.720 -15.117  19.226  1.00 20.90           C 
   std::vector<Molecular_system::Residue::Atoms_iterator> to_be_ordered1;
-  std::vector<Molecular_system::Residue::Atoms_iterator> to_be_ordered2;  
+  std::vector<Molecular_system::Residue::Atoms_iterator> to_be_ordered2;
+
+  // First, we try to match the atoms in the order they come in the file
   for(; ait1 != rit1->atoms_end(); ++ait1, ++ait2)
     {
       if (ait1->atom_name().compare("OXT") + ait2->atom_name().compare("OXT") == 0)
@@ -414,12 +416,14 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecula
       if (ait1->atom_name().compare(ait2->atom_name()) == 0)
 	this->atom_matches.push_back(std::make_pair<unsigned, unsigned>(ait1->atom_serial_number(), 
 									ait2->atom_serial_number()));
+      // the atoms have a different name, put them in a list to be sorted latter
       else
 	{
 	  to_be_ordered1.push_back(ait1);
 	  to_be_ordered2.push_back(ait2);
 	}
     }
+  // reorder the atoms by name and try to match them
   std::sort(to_be_ordered1.begin(), to_be_ordered1.end(), less_than_atom_name());
   std::sort(to_be_ordered2.begin(), to_be_ordered2.end(), less_than_atom_name());      
   for (unsigned i = 0; i < to_be_ordered1.size(); i++)

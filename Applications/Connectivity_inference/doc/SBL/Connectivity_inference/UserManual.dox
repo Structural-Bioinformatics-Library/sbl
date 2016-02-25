@@ -418,17 +418,17 @@ For the first command line above, one gets files containing:
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_solutions.txt"> Solutions File (txt) </a></td> <td> File summaring the solutions </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_solutions.txt, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_solutions.txt"> Solutions File (txt) </a></td> <td> File summaring the solutions </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_solutions.json"> Solutions File (json) </a></td> <td> Serialized archive of solutions </td></tr>
+<tr><td>\sbl_embedded_json{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_solutions.json, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_solutions.json"> Solutions File (json) </a></td> <td> Serialized archive of solutions </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__consensus_solutions.txt"> Consensus Solutions File </a></td> <td> File summaring the consensus solutions </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__consensus_solutions.txt, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__consensus_solutions.txt"> Consensus Solutions File </a></td> <td> File summaring the consensus solutions </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_contact_distribution.eps"> Contact Scores Plot </a></td> <td>Distribution of contacts' scores, see Fig. \sbl_ref{fig-contact-scores-yeast-exosome-without-Csl4}</td></tr>
+<tr><td>\sbl_embedded_eps{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_contact_distribution.eps"> Contact Scores Plot </a></td> <td>Distribution of contacts' scores, see Fig. \sbl_ref{fig-contact-scores-yeast-exosome-without-Csl4}</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__consensus_contact_distribution.eps"> Consensus Contact Scores Plot </a></td> <td>Distribution of consensus contacts' scores, see Fig. \sbl_ref{fig-contact-scores-yeast-exosome-without-Csl4}</td></tr>
+<tr><td>\sbl_embedded_eps{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__consensus_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__consensus_contact_distribution.eps"> Consensus Contact Scores Plot </a></td> <td>Distribution of consensus contacts' scores, see Fig. \sbl_ref{fig-contact-scores-yeast-exosome-without-Csl4}</td></tr>
 </table>
 <b> Output files for the first run described in section \ref sec-MWCI-input.</b>
 </center>
@@ -443,14 +443,14 @@ With respect to the previous call, the following new files are generated:
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__all_assessment.txt"> Contacts Assessments </a></td> <td>  Assessment of contacts (sensitivity, specificity and coverage score)</td></tr>
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__all_assessment.txt, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__all_assessment.txt"> Contacts Assessments </a></td> <td>  Assessment of contacts (sensitivity, specificity and coverage score)</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__consensus_assessment.txt"> Consensus Contacts Assessments </a></td> <td>  Assessment of consensus contacts (sensitivity, specificity and coverage score)</td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__consensus_assessment.txt, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__consensus_assessment.txt"> Consensus Contacts Assessments </a></td> <td>  Assessment of consensus contacts (sensitivity, specificity and coverage score)</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__all_contact_distribution.eps"> Contact Signed Scores Plot </a></td> <td>Distribution of contacts' signed scores, see Fig. \sbl_ref{fig-signed-contact-scores-yeast-exosome-without-Csl4}</td></tr>
+<tr><td>\sbl_embedded_eps{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__all_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__all_contact_distribution.eps"> Contact Signed Scores Plot </a></td> <td>Distribution of contacts' signed scores, see Fig. \sbl_ref{fig-signed-contact-scores-yeast-exosome-without-Csl4}</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__consensus_contact_distribution.eps"> Consensus Contact Signed Scores Plot </a></td> <td>Distribution of consensus contacts' signed scores, see Fig.  \sbl_ref{fig-signed-contact-scores-yeast-exosome-without-Csl4}</td></tr>
+<tr><td>\sbl_embedded_eps{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__consensus_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__consensus_contact_distribution.eps"> Consensus Contact Signed Scores Plot </a></td> <td>Distribution of consensus contacts' signed scores, see Fig.  \sbl_ref{fig-signed-contact-scores-yeast-exosome-without-Csl4}</td></tr>
 </table>
 <b> Output files for the second run described in section \ref sec-MWCI-input.</b>
 </center>
@@ -549,21 +549,21 @@ The output files of the run described in section
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_solutions.txt"> Solutions File (txt) </a></td> <td> File summaring the solutions </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_solutions.txt, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_solutions.txt"> Solutions File (txt) </a></td> <td> File summaring the solutions </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_solutions.json"> Solutions File (json) </a></td> <td> Serialized archive of solutions </td></tr>
+<tr><td>\sbl_embedded_json{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_solutions.json, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_solutions.json"> Solutions File (json) </a></td> <td> Serialized archive of solutions </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_solutions.txt"> Consensus Solutions File </a></td> <td> File summaring the consensus solutions </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_solutions.txt, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_solutions.txt"> Consensus Solutions File </a></td> <td> File summaring the consensus solutions </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_assessment.txt"> Contacts Assessments </a></td> <td>  Assessment of contacts (sensitivity, specificity and coverage score)</td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_assessment.txt, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_assessment.txt"> Contacts Assessments </a></td> <td>  Assessment of contacts (sensitivity, specificity and coverage score)</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_assessment.txt"> Consensus Contacts Assessments </a></td> <td>  Assessment of consensus contacts (sensitivity, specificity and coverage score)</td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_assessment.txt, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_assessment.txt"> Consensus Contacts Assessments </a></td> <td>  Assessment of consensus contacts (sensitivity, specificity and coverage score)</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_contact_distribution.eps"> Contact Scores Plot </a></td> <td>Distribution of signed contacts' scores</td></tr>
+<tr><td>\sbl_embedded_eps{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_contact_distribution.eps"> Contact Scores Plot </a></td> <td>Distribution of signed contacts' scores</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_contact_distribution.eps"> Consensus Contact Scores Plot </a></td> <td>Distribution of signed consensus contacts' scores</td></tr>
+<tr><td>\sbl_embedded_eps{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_contact_distribution.eps"> Consensus Contact Scores Plot </a></td> <td>Distribution of signed consensus contacts' scores</td></tr>
 </table>
 <b> Output files for the run described in section \ref sec-MWCI-weighted-yeast-input.</b>
 </center>
@@ -576,7 +576,7 @@ The output files of the run described in section
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The set of consensus contacts computed on solving the MWCI is a
-backbone of the protein assembly. It has ben observed \cite unveiling2015agarwal
+backbone of the protein assembly. It has ben observed \cite agarwal2015unveiling
 that the consensus contacts are small in number
 but are characterized by high specificity which is of great interest
 from strucutral point of view. We therefore seek to extend the set of
@@ -644,11 +644,11 @@ There are three additional output file for this run, listed in Table
 <center>
 <table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td></tr>
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_set_of_contacts.txt"> Set of Contacts from Bootstrap </a></td> <td> Set of contacts obtained from the bootstrap procedure </td></tr>
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_assessment.txt"> Bootstrap Assessment File </a></td> <td> File summaring the bootstrap statistics </td></tr>
-<tr> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_contact_distribution.eps"> Bootstrap Contacts Distribution File </a></td> <td> Histogram of distribution of contacts from the bootstrap procedure </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_set_of_contacts.txt, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_set_of_contacts.txt"> Set of Contacts from Bootstrap </a></td> <td> Set of contacts obtained from the bootstrap procedure </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_assessment.txt, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_assessment.txt"> Bootstrap Assessment File </a></td> <td> File summaring the bootstrap statistics </td></tr>
+<tr><td>\sbl_embedded_eps{../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_contact_distribution.eps"> Bootstrap Contacts Distribution File </a></td> <td> Histogram of distribution of contacts from the bootstrap procedure </td></tr>
 </table>
 <b> Additional output files for the run described in section \ref sec-MWCI-boot-yeast-input .</b>
 </center>
@@ -660,7 +660,7 @@ There are three additional output file for this run, listed in Table
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-<p> As shown in \cite unveiling2015agarwal , the weighted and
+<p> As shown in \cite agarwal2015unveiling , the weighted and
 unweighted cases can be handled at once by solving an optimization
 problem involving the following criterion \eql{C}, with \eql{\alpha} a real
 number in \eql{[0,1]} and \eql{w(e)} the weight of edge \eql{e}:
@@ -692,14 +692,14 @@ Enumerating the solutions of the optimization problem with criterion
 
 To enumerate the solutions of the previous combinatorial problem, a
 Mixed Integer Linear Programming (MILP) exact formulation is resorted
-to.  See \cite agarwal2013connectivity and \cite unveiling2015agarwal
+to.  See \cite agarwal2013connectivity and \cite agarwal2015unveiling
 for further details on these algorithms.
 
-<p> The reader is also referred to  \cite unveiling2015agarwal
+<p> The reader is also referred to  \cite agarwal2015unveiling
 for a detailed presentation of the bootstrap method.
 
 \sbl_comment{
-\cite unveiling2015agarwal ,
+\cite agarwal2015unveiling ,
 \cite agarwal2013connectivity and
 
 Once weights have been specified, the algorithm:

@@ -777,7 +777,7 @@ namespace SBL
 	  assert(u != NULL);
 	  Union_find_vertex* v = this->m_union_find.find_vertex((*it).second);
 	  assert(v != NULL);
-	  if(u == NULL or v == NULL)
+	  if(u == NULL || v == NULL)
 	    std::cerr << "Null Pointer exception !!!" << std::endl;
 	  unsigned so_u = uf_to_shelling_order[u];
 	  unsigned so_v = uf_to_shelling_order[v];

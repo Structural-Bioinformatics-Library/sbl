@@ -215,7 +215,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(bool verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
@@ -324,7 +324,7 @@ namespace SBL
     template <class ModuleTraits, class ExactNT>
     void
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
-    run(bool verbose, std::ostream& out)
+    run(unsigned verbose, std::ostream& out)
     {
       this->run(*this->get_alpha_complex());
     }
@@ -411,6 +411,7 @@ namespace SBL
 	{
 	  std::ofstream out((prefix + "_boundary.vmd").c_str());
 	  SBL::IO::VMD_viewer viewer(out);
+	  viewer.set_cloning(true);
 	  viewer.set_color_id(viewer.get_color_id("red"));
 	  for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
 	      it != this->m_boundary->halfedges_end(); it++)
@@ -438,6 +439,7 @@ namespace SBL
 	{
 	  std::ofstream out((prefix + "_boundary.py").c_str());
 	  SBL::IO::PyMOL_viewer viewer(out);
+	  viewer.set_cloning(true);
 	  for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
 	      it != this->m_boundary->halfedges_end(); it++)
 	    {
