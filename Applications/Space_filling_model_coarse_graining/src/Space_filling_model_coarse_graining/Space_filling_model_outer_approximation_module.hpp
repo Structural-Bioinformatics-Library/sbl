@@ -406,7 +406,7 @@ namespace SBL
     {
       boost::program_options::options_description options("Outer Approximation");
       options.add_options()
-	("epsilon-sampling",boost::program_options::value<double>(&Self::s_epsilon_sampling)->default_value(0.1),"epsilon value for the sampling");
+	("epsilon-sampling",boost::program_options::value<double>(&Self::s_epsilon_sampling)->default_value(0.1, "0.1"),"epsilon value for the sampling");
       return options;
     }
 

@@ -144,12 +144,12 @@ public:
       boost::program_options::options_description options("Landscape Explorer Parameters");
 
       options.add_options()
-	("temperature", boost::program_options::value<FT>(&Self::s_temperature_init)->default_value(2), "Initial temperature to start with.")
-	("lambda-Tmf", boost::program_options::value<FT>(&Self::s_lambda_Tmf)->default_value(0.95), "Multiplicative factor for adjusting the temperature.")
-	("displace-delta", boost::program_options::value<FT>(&Self::s_displace_delta_init)->default_value(0.2), "Radius of the sphere from which a sample is extended.")
-	("tau-Dmf", boost::program_options::value<FT>(&Self::s_tau_Dmf)->default_value(0.95), "Multiplicative factor when changing the displace delta.")
+	("temperature", boost::program_options::value<FT>(&Self::s_temperature_init)->default_value(2, "2"), "Initial temperature to start with.")
+	("lambda-Tmf", boost::program_options::value<FT>(&Self::s_lambda_Tmf)->default_value(0.95, "0.95"), "Multiplicative factor for adjusting the temperature.")
+	("displace-delta", boost::program_options::value<FT>(&Self::s_displace_delta_init)->default_value(0.2, "0.2"), "Radius of the sphere from which a sample is extended.")
+	("tau-Dmf", boost::program_options::value<FT>(&Self::s_tau_Dmf)->default_value(0.95, "0.95"), "Multiplicative factor when changing the displace delta.")
 	("height-epsilon", boost::program_options::value<FT>(&Self::s_height_epsilon)->default_value(0.001), "Epsilon value on the height under which two samples are considered to be identical.")
-	("distance-epsilon", boost::program_options::value<FT>(&Self::s_distance_epsilon)->default_value(0), "Second epsilon value on the distance under which two samples are considered to be identical (if not positive, not used).");
+	("distance-epsilon", boost::program_options::value<FT>(&Self::s_distance_epsilon)->default_value(0, "0"), "Second epsilon value on the distance under which two samples are considered to be identical (if not positive, not used).");
 
       return options;
   }
