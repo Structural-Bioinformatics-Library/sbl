@@ -438,7 +438,7 @@ namespace SBL
       options.add_options()
 	("tuning-mode", boost::program_options::value<Tuning_mode>(&Self::s_tuning_mode)->default_value(TEMPERATURE_TUNING), "Tuning mode:\n   -- default\n   -- probability\n   -- energy-range")
 	("nb-reject-max", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_rejects_max)->default_value(30), "Number of consecutive rejects before updating the temperature (mode default).")
-	("proba-accept", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.3), "Probability to accept a sample.")
+	("proba-accept", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.3, "0.3"), "Probability to accept a sample.")
 	("nb-tests-tuning", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_tests)->default_value(30), "Number of consecutive tests before tuning the temperature (mode probability).");
 
       return options;
