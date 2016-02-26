@@ -9,6 +9,7 @@ import glob
 import ntpath
 import itertools
 import math
+import numpy as np
 from xml.etree.ElementTree import ParseError
 import analysis_utils as utils
 
@@ -370,8 +371,6 @@ class Igag_data_collector:
 
     # Check that the values between hierarchical labels are consistent
     def check_hierarchical_data_consistency(self, check_values):
-        # needed to avoid false positives in case of rounding error
-        prec = 0.00001
         sum_cdrh = 0
         sum_cdrl = 0
         sum_frh = 0
@@ -405,46 +404,46 @@ class Igag_data_collector:
         sumig = sumh + suml
     
         if "H_CDR" in check_values:
-            if(abs(sum_cdrh - check_values["H_CDR"]) > prec):
+            if np.isclose(sum_cdrh, check_values["H_CDR"]):
                 print("@H_CDR")
                 print(sum_cdrh, check_values["H_CDR"])
         if "L_CDR" in check_values:
-            if(abs(sum_cdrl - check_values["L_CDR"]) > prec):
+            if np.isclose(sum_cdrl, check_values["L_CDR"]):
                 print("@L_CDR")
                 print(sum_cdrl, check_values["L_CDR"])
         if "H_FR" in check_values:
-            if(abs(sum_frh - check_values["H_FR"]) > prec):
+            if np.isclose(sum_frh, check_values["H_FR"]):
                 print("@H_FR")
                 print(sum_frh, check_values["H_FR"])
         if "L_FR" in check_values:
-            if(abs(sum_frl - check_values["L_FR"]) > prec):
+            if np.isclose(sum_frl, check_values["L_FR"]):
                 print("@L_FR")
                 print(sum_frl, check_values["L_FR"])
         if "H" in check_values:
-            if(abs(sumh - check_values["H"]) > prec):
+            if np.isclose(sumh, check_values["H"]):
                 print("@H")
                 print(sumh, check_values["H"])
         if "L" in check_values:
-            if(abs(suml - check_values["L"]) > prec):
+            if np.isclose(suml, check_values["L"]):
                 print("@L")
                 print(suml, check_values["L"])
         if "IG" in check_values:
-            if(abs(sumig - check_values["IG"]) > prec):
+            if np.isclose(sumig, check_values["IG"]):
                 print("@IG")
                 print(sumig, check_values["IG"])
 
-    def prepare_PALSE_database(self, fname):
-        palse_db = PALSE_xml_DB()
-        # temporary disabling of PALSE output on stdout
-        tmp = sys.stdout
-        sys.stdout = open("/dev/null", "w")
-        palse_db.load_from_directory(self.current_result_dir, fname)
-        sys.stdout.close()
-        sys.stdout = tmp
-        if len(palse_db.database) == 0: # empty file
-            print("    File %s/%s was empty" % (self.current_result_dir, fname))
-            return None
-        return palse_db
+    # def prepare_PALSE_database(self, fname):
+    #     palse_db = PALSE_xml_DB()
+    #     # temporary disabling of PALSE output on stdout
+    #     tmp = sys.stdout
+    #     sys.stdout = open("/dev/null", "w")
+    #     palse_db.load_from_directory(self.current_result_dir, fname)
+    #     sys.stdout.close()
+    #     sys.stdout = tmp
+    #     if len(palse_db.database) == 0: # empty file
+    #         print("    File %s/%s was empty" % (self.current_result_dir, fname))
+    #         return None
+    #     return palse_db
         
     def _compute_nb_residues_at_interface_by_cdr(self, particles, container):
         residues_set = set()
@@ -470,7 +469,7 @@ class Igag_data_collector:
         cplx_name = self.label_re.match(fname).group(1) # e.g. AgH_CDR1 
         ig_side_name = cplx_name[2:] # e.g H_CDR1 
         
-        intervor_interf_DB = self.prepare_PALSE_database(fname)
+        intervor_interf_DB = utils.prepare_PALSE_database(".", fname)
         if not intervor_interf_DB:
             return False
         
@@ -603,7 +602,7 @@ class Igag_data_collector:
 
     def fetch_XML_interface_BSA(self, fpath, entry, check_area_values):
         fname = ntpath.basename(fpath)
-        intervor_bsa_DB = self.prepare_PALSE_database(fname)
+        intervor_bsa_DB = utils.prepare_PALSE_database(".", fname)
         if not intervor_bsa_DB:
             return False    
         for label in entry.hierarchical_data_bsa:
@@ -615,7 +614,7 @@ class Igag_data_collector:
     
     def fetch_XML_shelling_info(self, fpath, entry, entry_container):
         fname = ntpath.basename(fpath)
-        vorshell_DB = self.prepare_PALSE_database(fname)
+        vorshell_DB = utils.prepare_PALSE_database(".", fname)
         if not vorshell_DB:
             return False    
         items = vorshell_DB.get_all_elements_from_database("shelling_order_by_label/item")[0]
@@ -631,8 +630,8 @@ class Igag_data_collector:
     def fetch_XML_packing_info(self, fpath_ig, fpath_ag, entry):
         fname_ig = ntpath.basename(fpath_ig)
         # fname_ag = ntpath.basename(fpath_ag)
-        vorshell_packing_DB_ig = self.prepare_PALSE_database(fname_ig)
-        # vorshell_packing_DB_ag = self.prepare_PALSE_database(fname_ag)
+        vorshell_packing_DB_ig = utils.prepare_PALSE_database(".", fname_ig)
+        # vorshell_packing_DB_ag = utils.prepare_PALSE_database(".", fname_ag)
         # if not (vorshell_packing_DB_ig and vorshell_packing_DB_ag):
         #     return False
         if not (vorshell_packing_DB_ig):
@@ -652,7 +651,7 @@ class Igag_data_collector:
 
     def fetch_XML_volume_info(self, fpath, entry):
         fname = ntpath.basename(fpath)
-        vorlume_DB = self.prepare_PALSE_database(fname)
+        vorlume_DB = utils.prepare_PALSE_database(".", fname)
         if not vorlume_DB:
             return False
         items = vorlume_DB.get_all_elements_from_database("restrictions/item")[0]
@@ -672,7 +671,7 @@ class Igag_data_collector:
     # @profile
     def fetch_XML_frontiers_lengths_info(self, fpath, entry_container):
         fname = ntpath.basename(fpath)
-        frontiers_DB = self.prepare_PALSE_database(fname)
+        frontiers_DB = utils.prepare_PALSE_database(".", fname)
         if not frontiers_DB:
             return False
         frontiers = frontiers_DB.get_all_elements_from_database("frontiers_between_labels_lengths/item")[0]
@@ -688,7 +687,7 @@ class Igag_data_collector:
 
     def fetch_XML_label_stats_info(self, fpath, entry):
         fname = ntpath.basename(fpath)
-        classifier_DB = self.prepare_PALSE_database(fname)
+        classifier_DB = utils.prepare_PALSE_database(".", fname)
         if not classifier_DB:
             return False
         labels = classifier_DB.get_all_elements_from_database("particles_by_label/item")[0]

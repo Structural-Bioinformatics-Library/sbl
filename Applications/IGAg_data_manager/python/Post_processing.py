@@ -9,6 +9,7 @@ import IMGT_DS
 from Exception_handling import *
 from HL_chain_enum import HL_enum
 import Intervor_bif_handler
+import analysis_utils as utils
 
 # logging stuff
 import logging
@@ -291,6 +292,7 @@ class  Partners_inferencer(object):
         self.temp_dir_name = "temp_intervor/complex_inference_" + \
                             os.path.splitext(os.path.basename(self.file_name))[0]
         self.intervor_exec_name = "sbl-bif-chainsW-atomic.exe"
+        self.sbl_bif_output_file_name = "sbl-bif-chainsW-atomic__interfaces_graph.xml"
 
         self._retrieve_correct_chains(self.ig_ag_spec.heavy_chains_infos, 
                                       self.h_chain_ids)
@@ -390,18 +392,19 @@ class  Partners_inferencer(object):
     ## and L chains, one counting the number of contacts between all Ag and H or 
     ## L chains.
     def _get_info_from_xml(self, dir_name, lh_contact_dict, ag_contact_dict):
-        interface_db = PALSE.PALSE_xml_DB()
+        interface_db = utils.prepare_PALSE_database(dir_name, self.sbl_bif_output_file_name)
         all_chains = self.l_chain_ids | self.h_chain_ids | self.ag_chain_ids
 
-        # Get file (and prevent messy output in the shell)
-        try:
-            sys.stdout = open("IGAg_data_manager_intervor_bif_log.txt", "a")
-        except IOError:
-            sys.exit("Could not open IGAg_data_manager_intervor_bif_log.txt")
+        # interface_db = PALSE.PALSE_xml_DB()
+        # # Get file (and prevent messy output in the shell)
+        # try:
+        #     sys.stdout = open("IGAg_data_manager_intervor_bif_log.txt", "a")
+        # except IOError:
+        #     sys.exit("Could not open IGAg_data_manager_intervor_bif_log.txt")
            
-        interface_db.load_from_directory(dir_name, "sbl-bif-chains-atomic__interfaces_graph.xml")
-        sys.stdout.close()
-        sys.stdout = sys.__stdout__
+        # interface_db.load_from_directory(dir_name, self.sbl_bif_output_file_name)
+        # sys.stdout.close()
+        # sys.stdout = sys.__stdout__
         
         try:
             contacts = interface_db.get_all_elements_from_database(
