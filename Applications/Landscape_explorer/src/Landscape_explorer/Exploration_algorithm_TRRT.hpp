@@ -377,7 +377,7 @@ private:
   template <class ExplorationParameters>
   inline bool is_existing(ExplorationParameters& parameters, ELSampleType* s)
   {
-    return parameters.are_identical(s, this->find_nearest_sample(s));
+    return this->m_search_engine.get_number_of_points() > 0 && parameters.are_identical(s, this->find_nearest_sample(s));
   }
 
 private:
@@ -451,7 +451,7 @@ public:
   template <class ExplorationAlgorithm, class ExplorationParameters, class Moveset>
   typename ExplorationAlgorithm::EL_sample_type* operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters, Moveset& moveset)
   {
-    return moveset(explorer, parameters, explorer.get_selection());
+    return moveset(parameters.get_displace_delta(explorer), *explorer.get_sample(explorer.get_selection()));
   }
  
 };//end class T_Sample_extender_for_TRRT

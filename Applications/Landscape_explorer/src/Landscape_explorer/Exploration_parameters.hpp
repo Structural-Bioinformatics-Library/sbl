@@ -225,7 +225,7 @@ public:
   }
 
   template <class ExplorationAlgorithm>
-  inline void update_after_acceptance_test(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
+  inline void update_after_tuning(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
     //no update
   }
@@ -514,7 +514,7 @@ public:
   }
 
   template <class ExplorationAlgorithm>
-  inline void update_after_acceptance_test(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
+  inline void update_after_tuning(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
     //no update
   }
@@ -731,9 +731,9 @@ public:
   }
 
   template <class ExplorationAlgorithm>
-  inline void update_after_acceptance_test(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
+  inline void update_after_tuning(ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s)
   {
-    Base::update_after_acceptance_test(explorer, s);
+    Base::update_after_tuning(explorer, s);
     this->m_temperature_map[s] = Base::get_temperature(explorer);
     this->m_displace_delta_map[s] = Base::get_displace_delta(explorer);
   }

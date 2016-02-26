@@ -22,6 +22,57 @@
 {d_{\calC}}
 {d_{\calC}(#1,#2)}
 }
+\NewDocumentCommand\extendConf{g}{
+\IfNoValueTF{#1}
+{\codec{ExtendConformation}}
+{\codec{ExtendConformation}(#1)}
+}
+\NewDocumentCommand\selectConf{g}{
+\IfNoValueTF{#1}
+{\codec{SelectConformationToExtend}}
+{\codec{SelectConformationToExtend}(#1)}
+}
+\NewDocumentCommand\acceptConf{g}{
+\IfNoValueTF{#1}
+{\codec{AcceptConformation}}
+{\codec{AcceptConformation}(#1)}
+}
+\NewDocumentCommand\recordConf{g}{
+\IfNoValueTF{#1}
+{\codec{RecordNewConformation}}
+{\codec{RecordNewConformation}(#1)}
+}
+%\newcommand{\updateParams}{\codec{UpdateParams}}
+\newcommand{\updateMoveSetParams}{\codec{UpdateMoveSetParams}}
+\newcommand{\updateAcceptParams}{\codec{UpdateAcceptanceTestParams}}
+
+
+\newcommand{\gensampler}{\codec{GenericPELSampler}}
+
+\NewDocumentCommand\energyP{gg}{
+\IfNoValueTF{#1}
+{\codec{E}}
+{\codec{E}(#1)}
+}
+
+\newcommand{\stopCond}{\codec{StopCondition}}
+
+\NewDocumentCommand\sampleConfUnif{gg}{
+\IfNoValueTF{#1}
+{\codec{SampleConformationUniformly}}
+{\codec{SampleConformationUniformly}(#1)} }
+
+\NewDocumentCommand\sampleConfMoveSet{gg}{
+\IfNoValueTF{#1}
+{\codec{SampleConformationWithMoveSet}}
+{\codec{SampleConformationWithMoveSet}(#1,#2)}}
+
+% exploration parameters
+\newcommand{\tuningDelta}{\ensuremath{\lambda_{\delta}}}
+\newcommand{\tuningTemp}{\ensuremath{\lambda_T}}
+
+\newcommand{\boundDist}{\tau_d}
+\newcommand{\boundEner}{\tau_E}
 
 
 % fc: used to be \lrmsd: conflict with the one from sty-abs
@@ -46,6 +97,10 @@
 
 %% landscapes, sampling, etc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% the Metropolis Hastings family
+\newcommand{\algoMH}{\codecx{MH}}
+\newcommand{\algoMetro}{\codecx{Metropolis}}
 
 %% the BH family
 \newcommand{\algoBH}{\codecx{BH}}
@@ -183,6 +238,9 @@
 \newcommand{\pbEMDCCC}{\codecx{EMD-CCC}}
 \newcommand{\pbemdccc}{\codecx{EMD-CCC}}
 
+\newcommand{\pbEMDFCC}{\codecx{EMD-FCC}}
+\newcommand{\pbemdfcc}{\codecx{EMD-FCC}}
+
 
 %% EMD LP: problem
 \newcommand{\numedgesPemd}{M_{\text{EMD}}}
@@ -190,18 +248,30 @@
 \newcommand{\costPemd}{C_{\text{EMD}}}
 \newcommand{\distPemd}{d_{\text{EMD}}}
 
+% below I keep -LP to stress the LP nature of the pb
+\newcommand{\flowemdlp}{F_{\text{EMD-LP}}}
+\newcommand{\costemdlp}{C_{\text{EMD-LP}}}
+\newcommand{\distemdlp}{d_{\text{EMD-LP}}}
+
 %% EMD CC: problem
 \newcommand{\numedgesPemdcc}{M_{\text{EMD-CC}}}
 \newcommand{\flowPemdcc}{F_{\text{EMD-CC}}}
 \newcommand{\costPemdcc}{C_{\text{EMD-CC}}}
 \newcommand{\distPemdcc}{d_{\text{EMD-CC}}}
 
+%% EMD FCC: problem
+\newcommand{\numedgesPemdfcc}{M_{\text{EMD-FCC}}}
+\newcommand{\flowPemdfcc}{F_{\text{EMD-FCC}}}
+\newcommand{\costPemdfcc}{C_{\text{EMD-FCC}}}
+\newcommand{\distPemdfcc}{d_{\text{EMD-FCC}}}
+\newcommand{\maximumdegreePemdfcc}{D_{\text{EMD-FCC}}}
 
 %% EMD CCC: problem
 \newcommand{\numedgesPemdccc}{M_{\text{EMD-CCC}}}
 \newcommand{\flowPemdccc}{F_{\text{EMD-CCC}}}
 \newcommand{\costPemdccc}{C_{\text{EMD-CCC}}}
 \newcommand{\distPemdccc}{d_{\text{EMD-CCC}}}
+\newcommand{\maximumdegreePemdccc}{D_{\text{EMD-CCC}}}
 
 %% EMD CCC: algo
 \newcommand{\numedgesAemdccc}{M_{\algoemdcccg}}

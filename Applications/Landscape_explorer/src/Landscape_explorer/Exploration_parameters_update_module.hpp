@@ -25,13 +25,13 @@
 // Contact       : sbl-contact@inria.fr
 //
 
-#ifndef _EXPLORATION_PARAMETERS_UPDATE_MODULE_MODULE_HPP_
-#define _EXPLORATION_PARAMETERS_UPDATE_MODULE_MODULE_HPP_
+#ifndef _EXPLORATION_PARAMETERS_UPDATE_MODULE_HPP_
+#define _EXPLORATION_PARAMETERS_UPDATE_MODULE_HPP_
 
 /**
    \file Exploration_parameters_update_module.hpp
 
-   \brief Module for checking if a sample is accepted during the explorer algorithm.
+   \brief Module for tuning the exploration parameters after the acceptance test.
 
    \author Frederic Cazals and Tom Dreyfus and Christine Roth
 
@@ -56,22 +56,8 @@
 #include <limits>
 #endif
 
-//TODO : separate:
-
-//-- parameters are removed : Problem: there are multiple updates that
-//should be handled. I have to find a way to do it nicely ?
-
-//-- insertion is removed : OK
-
-//-- creation of class Acceptance_test without information on explorer. It requires:
-// * the conformations
-// * current temperature
-// * possibly energy range
-
-//-- this module calls Acceptance_test and only do acceptance test.
-
-//-- create UpdateParams  module and RecordNewSample module
-
+//TODO : Metropolis update from simulated annealing (always decrease
+//temperature at a fixed number of steps , accepted or rejected)
 
 namespace SBL
 {
@@ -83,11 +69,11 @@ namespace SBL
     template <class ModuleTraits>
     class T_Exploration_parameters_update_module;
 
-    enum Acceptance_test_mode
+    enum Tuning_mode
       {
-	METROPOLIS_WITH_TEMPERATURE_TUNING,
-	METROPOLIS_WITH_TEMPERATURE_TUNING_PROBA,
-	METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE
+	TEMPERATURE_TUNING,
+	TEMPERATURE_TUNING_PROBA,
+	TEMPERATURE_TUNING_AND_ENERGY_RANGE
       };
   }
 
@@ -95,29 +81,29 @@ namespace SBL
 
 namespace std
 {
-  inline std::istream& operator>>(std::istream& in, SBL::Modules::Acceptance_test_mode& accept_mode)
+  inline std::istream& operator>>(std::istream& in, SBL::Modules::Tuning_mode& tuning_mode)
   {
     std::string s;
     in >> s;
     if(s.compare("default") == 0)
-      accept_mode = SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING;
+      tuning_mode = SBL::Modules::TEMPERATURE_TUNING;
     if(s.compare("probability") == 0)
-      accept_mode = SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING_PROBA;
+      tuning_mode = SBL::Modules::TEMPERATURE_TUNING_PROBA;
     else if(s.compare("energy-range") == 0)
-      accept_mode = SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE;
+      tuning_mode = SBL::Modules::TEMPERATURE_TUNING_AND_ENERGY_RANGE;
     else
       {
         assert(false);
       }
     return in;
   }
-  inline std::ostream& operator<<(std::ostream& out, const SBL::Modules::Acceptance_test_mode& accept_mode)
+  inline std::ostream& operator<<(std::ostream& out, const SBL::Modules::Tuning_mode& tuning_mode)
   {
-    switch(accept_mode)
+    switch(tuning_mode)
       {
-      case SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING : out << "default"; break;
-      case SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING_PROBA : out << "probability"; break;
-      case SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE : out << "energy-range"; break;
+      case SBL::Modules::TEMPERATURE_TUNING : out << "default"; break;
+      case SBL::Modules::TEMPERATURE_TUNING_PROBA : out << "probability"; break;
+      case SBL::Modules::TEMPERATURE_TUNING_AND_ENERGY_RANGE : out << "energy-range"; break;
       default : assert(false);
       }
     return out;
@@ -136,9 +122,9 @@ namespace SBL
 
        \class T_Exploration_parameters_update_module
 
-       \brief Module for checking if a sample is accepted duringthe explorer algorithm.
+       \brief Module for tuning the exploration parameters after the acceptance test.
 
-       \details Module for checking if a sample is accepted duringthe explorer algorithm.
+       \details Module for tuning the exploration parameters after the acceptance test.
 
        \tparam ModuleTraits Traits class defining the types Exploration_parameters\, Exploration_algorithm\, EL_sample_type and FT.
        }
@@ -171,8 +157,8 @@ namespace SBL
 
       //Parameters
 
-      //Mode for accepting a sample
-      static Acceptance_test_mode s_accept_mode;
+      //Mode for tuning the parameters
+      static Tuning_mode s_tuning_mode;
 
       //Number of consecutive rejects before tuning the temperature.
       static unsigned             s_nb_consecutive_rejects_max;
@@ -232,7 +218,7 @@ namespace SBL
 
       inline bool& get_is_accepted(void);
       
-      static inline Acceptance_test_mode get_accept_mode(void);
+      static inline Tuning_mode get_tuning_mode(void);
       
       //! @}
       //! \name Mandatory Requirements
@@ -297,8 +283,8 @@ namespace SBL
     //Immplementation
 
     template <class ModuleTraits>
-    SBL::Modules::Acceptance_test_mode 
-    T_Exploration_parameters_update_module<ModuleTraits>::s_accept_mode = METROPOLIS_WITH_TEMPERATURE_TUNING;
+    SBL::Modules::Tuning_mode 
+    T_Exploration_parameters_update_module<ModuleTraits>::s_tuning_mode = TEMPERATURE_TUNING;
 
     template <class ModuleTraits>
     unsigned
@@ -385,11 +371,11 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    Acceptance_test_mode
+    Tuning_mode
     T_Exploration_parameters_update_module<ModuleTraits>::
-    get_accept_mode(void)
+    get_tuning_mode(void)
     {
-      return Self::s_accept_mode;
+      return Self::s_tuning_mode;
     }
       
     template <class ModuleTraits>
@@ -400,7 +386,8 @@ namespace SBL
       assert(this->m_extended_sample->has_height());
       assert(this->m_explorer->get_sample(this->m_selected_sample)->has_height());
 
-      if(!this->m_is_initialized_energies)
+      if(!this->m_is_initialized_energies &&
+	 Self::s_tuning_mode == TEMPERATURE_TUNING_AND_ENERGY_RANGE)
 	this->update_energy_bounds(this->m_explorer->get_sample(this->m_selected_sample)->get_height());
       
       this->m_nb_tests++;
@@ -408,13 +395,13 @@ namespace SBL
       if(!this->m_is_accepted)
 	this->m_nb_rejects++;
 
-      if(Self::s_accept_mode == METROPOLIS_WITH_TEMPERATURE_TUNING_PROBA)
+      if(Self::s_tuning_mode == TEMPERATURE_TUNING_PROBA)
 	this->update_parameters_from_probability();
       else
 	this->update_parameters_default();
 
       if(this->m_is_accepted &&
-	 Self::s_accept_mode == METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE)
+	 Self::s_tuning_mode == TEMPERATURE_TUNING_AND_ENERGY_RANGE)
 	this->update_energy_bounds(this->m_extended_sample->get_height());
     }
 
@@ -423,10 +410,6 @@ namespace SBL
     T_Exploration_parameters_update_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      if(this->m_is_accepted)
-	out << "Accepted sample at temperature " << this->m_parameters->get_temperature(this->m_explorer) << std::endl;
-      else
-	out << "Rejected sample at temperature " << this->m_parameters->get_temperature(this->m_explorer) << std::endl;
     }
 
     template <class ModuleTraits>
@@ -450,10 +433,10 @@ namespace SBL
     T_Exploration_parameters_update_module<ModuleTraits>::
     add_options(void)const
     {
-      boost::program_options::options_description options("Acceptance Test");
+      boost::program_options::options_description options("Update Parameters");
 
       options.add_options()
-	("acceptance-mode", boost::program_options::value<Acceptance_test_mode>(&Self::s_accept_mode)->default_value(METROPOLIS_WITH_TEMPERATURE_TUNING), "Accept mode:\n   -- default\n   -- probability\n   -- energy-range")
+	("tuning-mode", boost::program_options::value<Tuning_mode>(&Self::s_tuning_mode)->default_value(TEMPERATURE_TUNING), "Tuning mode:\n   -- default\n   -- probability\n   -- energy-range")
 	("nb-reject-max", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_rejects_max)->default_value(30), "Number of consecutive rejects before updating the temperature (mode default).")
 	("proba-accept", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.3), "Probability to accept a sample.")
 	("nb-tests-tuning", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_tests)->default_value(30), "Number of consecutive tests before tuning the temperature (mode probability).");
@@ -475,8 +458,8 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::ostringstream oss;
-      if(Self::s_accept_mode != METROPOLIS_WITH_TEMPERATURE_TUNING)
-	oss << "_amode_" << Self::s_accept_mode << "_";
+      if(Self::s_tuning_mode != TEMPERATURE_TUNING)
+	oss << "_amode_" << Self::s_tuning_mode << "_";
       std::string prefix = oss.str();
       while(prefix.find_first_of('.') != std::string::npos)
        	prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
@@ -504,19 +487,19 @@ namespace SBL
     get_multiplicative_factor(void)const
     {      
       FT factor = 1;
-      switch(Self::s_accept_mode)
+      switch(Self::s_tuning_mode)
         {
-        case METROPOLIS_WITH_TEMPERATURE_TUNING :
+        case TEMPERATURE_TUNING :
           {
             factor = 1./this->m_parameters->get_lambda_Tmf(*this->m_explorer);
             break;
           }
-        case METROPOLIS_WITH_TEMPERATURE_TUNING_PROBA :
+        case TEMPERATURE_TUNING_PROBA :
           {
             factor = 1./this->m_parameters->get_lambda_Tmf(*this->m_explorer);
             break;
           }
-        case METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE:
+        case TEMPERATURE_TUNING_AND_ENERGY_RANGE:
           {
 	    if(this->m_is_accepted)
 	      {
@@ -582,7 +565,7 @@ namespace SBL
 	    }
 	}
       
-      this->m_parameters->update_after_acceptance_test(*this->m_explorer, this->m_selected_sample);
+      this->m_parameters->update_after_tuning(*this->m_explorer, this->m_selected_sample);
     }
 
     template <class ModuleTraits>
@@ -590,7 +573,7 @@ namespace SBL
     T_Exploration_parameters_update_module<ModuleTraits>::
     update_energy_bounds(const FT& energy)
     {
-      assert(Self::s_accept_mode == METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE);
+      assert(Self::s_tuning_mode == TEMPERATURE_TUNING_AND_ENERGY_RANGE);
 	
       if(!this->m_is_initialized_energies)
 	{

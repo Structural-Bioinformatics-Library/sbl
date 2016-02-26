@@ -6,7 +6,9 @@ find_package(SBL)
 if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
-
-  create_sbl_program(example_molecular_potential_energy)
-
+  include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+  
+  create_sbl_program(example_molecular_potential_energy) 
+  create_sbl_program(example_molecular_potential_energy_gradient)
+  
 endif()

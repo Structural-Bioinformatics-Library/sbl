@@ -231,7 +231,7 @@ private:
 	{
 	  typename SampleSelectorBH::EL_sample_type* s = new typename SampleSelectorBH::EL_sample_type();
 	  in >> *s;
-	  if(in.eof() || s->dimension() == 0)
+	  if(s->dimension() == 0)
 	    delete s;
 	  else
 	    {
