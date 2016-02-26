@@ -1,29 +1,78 @@
 
+\newcommand{\ie}{{\em i.e.}\xspace}
+\newcommand{\et}{{\em e.g.}\xspace}
+
+\newcommand{\oom}{{\em OOM}\xspace}
+
+
+%% pij wij and stuff
+%% suffixes as follows: s:squared dim: dimension as exponent
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\NewDocumentCommand\pointj{g}{%
+\IfNoValueTF{#1}
+{p^{(j)}}{p^{(#1)}}
+}
+
 \newcommand{\wpq}[1]{w_{#1}} % weight
 
-\NewDocumentCommand\pij{g}{%
-\IfNoValueTF{#1}
-{p_{ij}}
-{p_{#1}}
-}
+\NewDocumentCommand\aij{g}{%
+\IfNoValueTF{#1}{a_{ij}}{a_{#1}}}
 
-\NewDocumentCommand\qij{g}{%
-\IfNoValueTF{#1}
-{q_{ij}}
-{q_{#1}}
-}
+\NewDocumentCommand\alphaij{g}{%
+\IfNoValueTF{#1}{{\alpha}_{ij}}{{\alpha}_{#1}}}
+\NewDocumentCommand\betaij{g}{%
+\IfNoValueTF{#1}{{\beta}_{ij}}{{\beta}_{#1}}}
+\NewDocumentCommand\sigmaij{g}{%
+\IfNoValueTF{#1}{{\sigma}_{ij}}{{\sigma}_{#1}}}
+
+\NewDocumentCommand\bij{g}{%
+\IfNoValueTF{#1}{b_{ij}}{b_{#1}}}
+
+\NewDocumentCommand\cij{g}{%
+\IfNoValueTF{#1}{c_{ij}}{c_{#1}}}
+
+% dij and dij squared
+\NewDocumentCommand\dij{g}{%
+\IfNoValueTF{#1}{d_{ij}}{d_{#1}}}
+\NewDocumentCommand\dijs{g}{%
+\IfNoValueTF{#1}{d_{ij}^2}{d_{#1}^2}}
 
 \NewDocumentCommand\fij{g}{%
-\IfNoValueTF{#1}
-{f_{ij}}
-{f_{#1}}
-}
+\IfNoValueTF{#1}{f_{ij}}{f_{#1}}}
+
+\NewDocumentCommand\gij{g}{%
+\IfNoValueTF{#1}{g_{ij}}{g_{#1}}}
+
+\newcommand{\gijdim}[2]{ {g_{#1}^{(#2)}} }
+
+
+
+\NewDocumentCommand\hij{g}{%
+\IfNoValueTF{#1}{h_{ij}}{h_{#1}}}
+
+
+
+\NewDocumentCommand\oij{g}{%
+\IfNoValueTF{#1}{o_{ij}}{o_{#1}}}
+
+\NewDocumentCommand\pij{g}{%
+\IfNoValueTF{#1}{p_{ij}}{p_{#1}}}
+
+\NewDocumentCommand\qij{g}{%
+\IfNoValueTF{#1}{q_{ij}}{q_{#1}}}
+
+\NewDocumentCommand\xij{g}{%
+\IfNoValueTF{#1}{x_{ij}}{x_{#1}}}
+
+
+\NewDocumentCommand\uij{g}{%
+\IfNoValueTF{#1}{u_{ij}}{u_{#1}}}
+\NewDocumentCommand\vij{g}{%
+\IfNoValueTF{#1}{v_{ij}}{v_{#1}}}
 
 \NewDocumentCommand\wij{g}{%
-\IfNoValueTF{#1}
-{w_{ij}}
-{w_{#1}}
-}
+\IfNoValueTF{#1}{w_{ij}}{w_{#1}}}
 
 
 
@@ -128,6 +177,7 @@
 %% diameter
 \newcommand{\diam}[1]{\text{diam}(#1)}
 
+
 %vectors
 \newcommand{\twoPtsVec}[2]{{\bf #1#2}}
 %\newcommand{\bvm}[1]{{\bf #1}} %vector with bold font
@@ -159,21 +209,30 @@
 \IfNoValueTF{#1}
 {\left\lVert \cdot \right\rVert}{\left\lVert {#1} \right\rVert}
 }
-% p norm ie ||_p
-\NewDocumentCommand\vvnormp{g}{
-\IfNoValueTF{#1}
-{\left\lVert \cdot \right\rVert_p}{\left\lVert {#1} \right\rVert_p}
+
+%% with parm: contain the 3 versions below
+\NewDocumentCommand\vvnormpar{m+g}{%
+\IfNoValueTF{#2}
+{\left\lVert #1 \right\rVert_p}
+{\left\lVert {#2} \right\rVert_{#1}}
 }
-% k norm ie ||_k
-\NewDocumentCommand\vvnormk{g}{
-\IfNoValueTF{#1}
-{\left\lVert \cdot \right\rVert_k}{\left\lVert {#1} \right\rVert_k}
-}
-% euclid norm ie ||_2
-\NewDocumentCommand\vvnormt{g}{
-\IfNoValueTF{#1}
-{\left\lVert \cdot \right\rVert_2}{\left\lVert {#1} \right\rVert_2}
-}
+
+
+% % p norm ie ||_p
+% \NewDocumentCommand\vvnormp{g}{
+% \IfNoValueTF{#1}
+% {\left\lVert \cdot \right\rVert_p}{\left\lVert {#1} \right\rVert_p}
+% }
+% % k norm ie ||_k
+% \NewDocumentCommand\vvnormk{g}{
+% \IfNoValueTF{#1}
+% {\left\lVert \cdot \right\rVert_k}{\left\lVert {#1} \right\rVert_k}
+% }
+% % euclid norm ie ||_2
+% \NewDocumentCommand\vvnormt{g}{
+% \IfNoValueTF{#1}
+% {\left\lVert \cdot \right\rVert_2}{\left\lVert {#1} \right\rVert_2}
+% }
 
 
 % \newcommand{\vvnorms}[1]{\left\lVert {#1} \right\rVert^2}
@@ -216,6 +275,9 @@
 
 \newcommand{\stirlingtwo}[2]{\genfrac{\{}{\}}{0pt}{}{#1}{#2}}
 
+
+%% todo: move into delaunay - voronoi or union of balls
+
 %%eq of a sphere. (center,radius,variable)
 \newcommand{\sphereeq}[3]
  {{#3}^2 -2\dotp{#3}{#1}+{#1}^2-{#2}^2}
@@ -256,8 +318,22 @@
 \newcommand{\TaylorOneTwo}[3]{\TaylorOne{#1}{#2}{#3} + \TaylorTwo{#1}{#2}{#3}}
 
 %% matrices
-\newcommand{\idmatrix}[1]{{\bf I}_{#1}} %%#1: dimension
-\newcommand{\Idmatrix}[1]{{\bf I}_{#1}}
+%% \mathbb{1} 
+\NewDocumentCommand\idmatrix{g}{%
+\IfNoValueTF{#1}
+{{\bf I}}
+{{\bf I}_{#1}}
+}
+%\newcommand{\idmatrix}[1]{{\bf I}_{#1}} %%#1: dimension
+%\newcommand{\Idmatrix}[1]{{\bf I}_{#1}}
+
+\newcommand{\onematrix}[1]{{\bf 1}_{#1}} %%#1: dimension
+
+%%^\intercal A^\mathsf{T}
+%\newcommand{\mattrans}[1]{{#1}^{\mathsf{T}}}
+\newcommand{\mattrans}[1]{{#1}^{\mathsf{T}}}
+\newcommand{\transpose}[1]{{#1}^{\mathsf{T}}}
+\newcommand{\transp}[1]{{#1}^{\mathsf{T}}}
 
 %% vector fields
 
@@ -347,8 +423,6 @@
 {\text{MST}(#1)}
 }
 
-% nearest neighbor
-\newcommand{\NN}[2]{\text{NN}(#1,#2)}
 
 % equal sign with Def above it
 \newcommand{\equaldef}{\overset{\mbox{def}}{=}}
@@ -360,6 +434,9 @@
 \newcommand{\Kon}{\ensuremath{K_{\text{on}}}\xspace}            % dissociation constant 
 
 \newcommand{\DeltaGd}{\ensuremath{\Delta G_d}\xspace}
+
+\newcommand{\ICfifty}{\ensuremath{IC_{50}}\xspace}
+\newcommand{\Ki}{\ensuremath{K_i}\xspace}
 
 %% differential topology / Morse theory
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -386,20 +463,21 @@
 
 %% misc algorithms
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\getsv}{\leftarrow}
+\newcommand{\val}{\leftarrow}
+\newcommand{\puts}{\rightarrow}
+\newcommand{\tends}{\rightarrow}
+\newcommand{\follows}{\sim}
+
 
 \newcommand{\algoLASSOlong}{Least Absolute Shrinkage and Selection  Operator\xspace}
 \newcommand{\algolassolong}{\algoLASSOlong\xspace}
 \newcommand{\algoLASSO}{\text{LASSO}\xspace}
 \newcommand{\algolasso}{\text{LASSO}\xspace}
 
-%% probas
-%% see also macros in the course for Centrale
-%% in the apres T on mmd
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\newcommand{\probaL}[1]{\text{Pr}(#1)} % L for local
-
 
 %% misc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\Emax}{E_{\text{max}}}
+
+

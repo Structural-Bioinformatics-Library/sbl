@@ -4,6 +4,8 @@
 #include <SBL/Models/Conformation_with_covalent_structure_traits.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
 #include <SBL/Models/Potential_energy_parameters_BLN.hpp>
+#include <boost/random.hpp>
+#include <boost/generator_iterator.hpp>
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 
@@ -51,6 +53,135 @@ public:
   
   typedef SBL::Models::T_Conformation_with_covalent_structure_traits<Covalent_structure, Covalent_structure_builder> Conformation_traits;
   typedef Conformation_traits::Conformation                                          Conformation;
+  
+  //Generation of a random conformation of BLN69
+  template <class ELSampleType>
+  class T_BLN69_random_generator
+  {
+  public:
+    boost::mt19937             rng;
+    boost::uniform_real<>      distribution;
+    boost::variate_generator
+      <boost::mt19937,
+       boost::uniform_real<> > dice;
+    inline T_BLN69_random_generator(void)
+      : rng(std::time(NULL)),
+	distribution(boost::uniform_real<>(-CGAL_PI, CGAL_PI)),
+	dice(boost::variate_generator<boost::mt19937, boost::uniform_real<> >(this->rng, this->distribution))
+    {}
+  public:
+    inline ELSampleType operator()(void)
+    {
+      std::vector<K::FT> ic(207, 0);
+
+      //bond lengths
+      for(unsigned i = 1; i < ic.size()/3; i++)
+	ic[3*i] = 1.;
+      
+      //bond angles
+      for(unsigned i = 2; i < ic.size()/3; i++)
+	ic[3*i+1] = 1.8326;
+      
+      //torsion angles
+      for(unsigned i = 3; i < ic.size()/3; i++)
+	ic[3*i+2] = this->dice();
+
+      std::vector<K::FT> coords;
+      this->ic2cart(ic, coords);
+
+      return ELSampleType(coords.size(), coords.begin(), coords.end());
+    }
+    
+  private:
+
+    inline K::FT& get_x(std::vector<K::FT>& cc, unsigned i)const
+    {
+      return cc[3*(i-1)];
+    }
+
+    inline K::FT& get_y(std::vector<K::FT>& cc, unsigned i)const
+    {
+      return cc[3*(i-1)+1];
+    }
+
+    inline K::FT& get_z(std::vector<K::FT>& cc, unsigned i)const
+    {
+      return cc[3*(i-1)+2];
+    }
+
+    inline const K::FT& get_bond_distance(const std::vector<K::FT>& ic, unsigned i)const
+    {
+      return ic[3*(i-1)];
+    }
+
+    inline const K::FT& get_bond_angle(const std::vector<K::FT>& ic, unsigned i)const
+    {
+      return ic[3*(i-1)+1];
+    }
+
+    inline const K::FT& get_torsion_angle(const std::vector<K::FT>& ic, unsigned i)const
+    {
+      return ic[3*(i-1)+2];
+    }
+
+    inline void ic2cart(const std::vector<K::FT>& ic, std::vector<K::FT>& cc)const
+    {
+      cc.clear();
+      cc.reserve(ic.size());
+      cc.resize(ic.size(), 0);
+
+      this->get_x(cc, 1) = 0;
+      this->get_y(cc, 1) = 0;
+      this->get_z(cc, 1) = 0;
+      this->get_x(cc, 2) = 0;
+      this->get_y(cc, 2) = 0;
+      this->get_z(cc, 2) = this->get_bond_distance(ic, 2);
+      this->get_x(cc, 3) = 0;
+      this->get_y(cc, 3) = std::sin(this->get_bond_angle(ic, 3))*this->get_bond_distance(ic, 3);
+      this->get_z(cc, 3) = this->get_z(cc, 2) - std::cos(this->get_bond_angle(ic, 3))*this->get_bond_distance(ic, 3);
+
+      for(unsigned i = 4; i <= ic.size()/3; i++)
+	{
+	  K::FT r = this->get_bond_distance(ic, i);
+	  K::FT theta = this->get_bond_angle(ic, i);
+	  K::FT psi = this->get_torsion_angle(ic, i);
+	  K::FT D21 = -r*std::cos(theta);
+	  K::FT D22 = r*std::sin(theta)*std::cos(psi);
+	  K::FT D23 = r*std::sin(theta)*std::sin(psi);
+	  K::FT AB1 = (this->get_x(cc, i-2)-this->get_x(cc, i-3))/this->get_bond_distance(ic, i-2);
+	  K::FT AB2 = (this->get_y(cc, i-2)-this->get_y(cc, i-3))/this->get_bond_distance(ic, i-2);
+	  K::FT AB3 = (this->get_z(cc, i-2)-this->get_z(cc, i-3))/this->get_bond_distance(ic, i-2);
+	  K::FT BC1 = (this->get_x(cc, i-1)-this->get_x(cc, i-2))/this->get_bond_distance(ic, i-1);
+	  K::FT BC2 = (this->get_y(cc, i-1)-this->get_y(cc, i-2))/this->get_bond_distance(ic, i-1);
+	  K::FT BC3 = (this->get_z(cc, i-1)-this->get_z(cc, i-2))/this->get_bond_distance(ic, i-1);
+	  K::FT N1 = AB2*BC3 - BC2*AB3;
+	  K::FT N2 = BC1*AB3 - AB1*BC3;
+	  K::FT N3 = AB1*BC2 - BC1*AB2;
+	  K::FT DN = std::sqrt(N1*N1 + N2*N2 + N3*N3);
+	  N1 /= DN; N2 /= DN; N3 /= DN;
+	  K::FT Y1 = N2*BC3 - BC2*N3;
+	  K::FT Y2 = BC1*N3 - N1*BC3;
+	  K::FT Y3 = N1*BC2 - BC1*N2;
+	  K::FT M11 = BC1;
+	  K::FT M21 = BC2;
+	  K::FT M31 = BC3;
+	  K::FT M12 = Y1;
+	  K::FT M22 = Y2;
+	  K::FT M32 = Y3;
+	  K::FT M13 = N1;
+	  K::FT M23 = N2;
+	  K::FT M33 = N3;
+	  K::FT D1 = M11*D21 + M12*D22 + M13*D23;
+	  K::FT D2 = M21*D21 + M22*D22 + M23*D23;
+	  K::FT D3 = M31*D21 + M32*D22 + M33*D23;
+
+	  this->get_x(cc, i) = this->get_x(cc, i-1) + D1;
+	  this->get_y(cc, i) = this->get_y(cc, i-1) + D2;
+	  this->get_z(cc, i) = this->get_z(cc, i-1) + D3;
+	}
+    }
+    
+  };//end class T_BLN69_random_generator
 
 };//end class BLN69_traits
   

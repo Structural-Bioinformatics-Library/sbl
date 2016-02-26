@@ -5,9 +5,8 @@
 
 //BLN69 Model
 #include "BLN69_traits.hpp"
-#include <BLN/BLN_gradient_evaluator.hpp>
-#include <BLN/BLN_toolbox.hpp>
 #include <SBL/CSB/Molecular_potential_energy.hpp>
+#include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 
 //Geometry
 #include <CGAL/Cartesian_d.h>
@@ -56,6 +55,9 @@ public:
     return Base::operator()(C.get_covalent_structure());
   }
 };
+
+typedef SBL::CSB::T_Molecular_potential_energy_gradient<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Gradient_evaluator;
+
 typedef SBL::Models::T_Conformation_with_implicit_height_traits
 <Energy_evaluator, BLN69_traits::Conformation_traits>             EL_sample_traits;
 typedef EL_sample_traits::Conformation                            EL_sample_type;
@@ -67,28 +69,10 @@ typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 typedef SBL::CSB::T_Real_value_function_minimizer
 <EL_sample_type, 
  Energy_evaluator,
- T_BLN_gradient_evaluator<FT> >                                   Quencher;
+ Gradient_evaluator>                                   Quencher;
 
 //Generation of a random conformation of BLN69
-class Sample_random_generator
-{
-public:
-  inline EL_sample_type operator()(void)const
-  {
-    BLN_toolbox bln_toolbox;
-    // cartesian coords
-    double q[BLN_DIMENSION];
-    // internal coords
-    double myga_ic[BLN_DIMENSION];
-      
-    bln_toolbox.get_randombln(myga_ic, q);
-    std::vector<FT> coords;
-    for(unsigned i = 0; i < BLN_DIMENSION; i++ ) { 
-      coords.push_back(q[i]);
-    }
-    return EL_sample_type(coords.size(), coords.begin(), coords.end());
-  }
-};
+typedef BLN69_traits::T_BLN69_random_generator<EL_sample_type> Sample_random_generator;
 
 //Base parameters used for exploring
 typedef T_Exploration_parameters_default<FT, Distance>             Exploration_parameters_base;

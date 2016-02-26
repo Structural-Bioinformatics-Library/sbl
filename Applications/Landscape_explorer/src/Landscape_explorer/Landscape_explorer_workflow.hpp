@@ -241,7 +241,7 @@ private :
   
     ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_exploration_parameters() = this->m_parameters;
     ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_exploration_algorithm() = &this->m_explorer;
-    if(Exploration_parameters_update_module::get_accept_mode() == SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE)
+    if(Exploration_parameters_update_module::get_tuning_mode() == SBL::Modules::TEMPERATURE_TUNING_AND_ENERGY_RANGE)
       ((Acceptance_test_module&)this->m_workflow.get_module(this->m_acceptance_test)).get_is_tuning_by_energy_range() = true;
   
     ((Record_new_sample_module&)this->m_workflow.get_module(this->m_record_sample)).get_exploration_parameters() = this->m_parameters;
@@ -387,8 +387,8 @@ void
 T_Landscape_explorer_workflow<Traits>::
 set_update_input_from_pred(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
-  ((Exploration_parameters_update_module&)module_out).get_selected_sample() = ((Record_new_sample_module&)module_in).get_selected_sample();
-  ((Exploration_parameters_update_module&)module_out).get_extended_sample() = ((Record_new_sample_module&)module_in).get_extended_sample();
+  ((Exploration_parameters_update_module&)module_out).get_selected_sample() = ((Is_accepting_module&)module_in).get_predicate()->selected_sample;
+  ((Exploration_parameters_update_module&)module_out).get_extended_sample() = ((Is_accepting_module&)module_in).get_predicate()->extended_sample;
 }
 
 template <class Traits>
@@ -396,8 +396,8 @@ void
 T_Landscape_explorer_workflow<Traits>::
 set_update_input_from_recorder(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
-  ((Exploration_parameters_update_module&)module_out).get_selected_sample() = ((Acceptance_test_module&)module_in).get_selected_sample();
-  ((Exploration_parameters_update_module&)module_out).get_extended_sample() = ((Acceptance_test_module&)module_in).get_extended_sample();
+  ((Exploration_parameters_update_module&)module_out).get_selected_sample() = ((Record_new_sample_module&)module_in).get_selected_sample();
+  ((Exploration_parameters_update_module&)module_out).get_extended_sample() = ((Record_new_sample_module&)module_in).get_extended_sample();
 }
 
 template <class Traits>

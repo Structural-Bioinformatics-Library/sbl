@@ -44,6 +44,18 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
+#ifndef _SBL_MODELS_MOVESET_ATOMIC_HPP_
+#include <SBL/Models/Moveset_atomic.hpp>
+#endif
+
+#ifndef _SBL_MODELS_MOVESET_GLOBAL_HPP_
+#include <SBL/Models/Moveset_global.hpp>
+#endif
+
+#ifndef _SBL_MODELS_MOVESET_INTERPOLATION_HPP_
+#include <SBL/Models/Moveset_interpolation.hpp>
+#endif
+
 #ifndef _BOOST_FORMAT_HPP_
 #define _BOOST_FORMAT_HPP_
 #include <boost/format.hpp>
@@ -53,32 +65,6 @@
 #define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
 #endif
-
-#ifndef _BOOST_RANDOM_HPP_
-#define _BOOST_RANDOM_HPP_
-#include <boost/random.hpp>
-#endif
-
-#ifndef _BOOST_GENERATOR_ITERATOR_HPP_
-#define _BOOST_GENERATOR_ITERATOR_HPP_
-#include <boost/generator_iterator.hpp>
-#endif
-
-#ifndef _BOOST_MATH_DISTRIBUTIONS_NORMAL_HPP_
-#define _BOOST_MATH_DISTRIBUTIONS_NORMAL_HPP_
-#include <boost/math/distributions/normal.hpp>
-#endif
-
-#ifndef _BOOST_DATE_TIME_POSIX_TIME_POSIX_TIME_HPP_
-#define _BOOST_DATE_TIME_POSIX_TIME_POSIX_TIME_HPP_
-#include <boost/date_time/posix_time/posix_time.hpp>
-#endif
-
-#ifndef _STL_LIMITS_
-#define _STL_LIMITS_
-#include <limits>
-#endif
-
 
 namespace SBL
 {
@@ -188,20 +174,20 @@ namespace SBL
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
 
       typedef typename EL_sample_type::FT                              FT;
-
-      typedef boost::mt19937                                           RNG_type;
       
 #ifdef IS_SAMPLE_MOLECULE
-      class Moveset_atomic;
+      typedef SBL::Models::T_Moveset_atomic<EL_sample_type>            Moveset_atomic;
 #endif
-      class Moveset_global;
+      typedef SBL::Models::T_Moveset_global<EL_sample_type>            Moveset_global;
 
-      class Moveset_interpolation;
+      class Distance_for_moveset;
+      
+      typedef SBL::Models::T_Moveset_interpolation<EL_sample_type,
+						   Distance_for_moveset> Moveset_interpolation;
 
       //Attributes
 
     private:
-
 
       //Input
 
@@ -301,145 +287,21 @@ namespace SBL
 
     };//end class T_Sample_extender_module
 
-    //Immplementation
+    //Implementation
+
     
-#ifdef IS_SAMPLE_MOLECULE
     template <class ModuleTraits>
-    class T_Sample_extender_module<ModuleTraits>::Moveset_atomic
+    class T_Sample_extender_module<ModuleTraits>::Distance_for_moveset
     {
-    private:
-      
-      RNG_type                                m_rng;
-      boost::uniform_real<>                   m_distribution_uniform;
-      boost::variate_generator<RNG_type, boost::uniform_real<> > m_dice_uniform;
-      
     public:
-
-      Moveset_atomic(void)
-	: m_rng(std::time(NULL)),
-	  m_distribution_uniform(boost::uniform_real<>(0,1)),
-	  m_dice_uniform(boost::variate_generator<RNG_type, boost::uniform_real<> >(this->m_rng, this->m_distribution_uniform))
+      typedef EL_sample_type            Point;
+      typedef typename Point::FT        FT;
+      inline FT operator()(const Point& p, const Point& q)const
       {
+	return Distance()(&p, &q);
       }
-      
-      template <class ExplorationAlgorithm, class ExplorationParameters>
-      inline EL_sample_type* operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters, typename ExplorationAlgorithm::EL_sample_rep s)
-      {
-	std::vector<FT> coordinates;
-	this->make_uniform_displace(parameters.get_displace_delta(explorer), explorer, s, std::back_inserter(coordinates));
-	return new EL_sample_type(coordinates.size(), coordinates.begin() ,coordinates.end());
-      }
-
-    private:
-      template <class ExplorationAlgorithm, class OutputIterator>
-      inline OutputIterator make_uniform_displace(const FT& delta, ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s, OutputIterator out)
-      {
-	for(unsigned i = 0; i < explorer.get_sample(s)->dimension()/3; i++)
-	  {
-	    FT alpha = 2*CGAL_PI*this->m_dice_uniform();
-	    FT r  = 2*this->m_dice_uniform() - 1;
-	  
-	    FT dx = delta*CGAL::sqrt(1 - r*r) * std::cos(alpha);
-	    FT dy = delta*CGAL::sqrt(1 - r*r) * std::sin(alpha);
-	    FT dz = delta*r;
-
-	    *out = (*explorer.get_sample(s))[3*i  ] + dx;
-	    *out = (*explorer.get_sample(s))[3*i+1] + dy;
-	    *out = (*explorer.get_sample(s))[3*i+2] + dz;
-	  }
-
-	return out;
-      }
-    };
-#endif
-
-    template <class ModuleTraits>
-    class T_Sample_extender_module<ModuleTraits>::Moveset_global
-    {
-
-    private:
-      
-      RNG_type                                m_rng;      
-      boost::normal_distribution<>            m_distribution_normal;
-      boost::variate_generator<RNG_type, boost::normal_distribution<> > m_dice_normal;
-      
-    public:
-
-      Moveset_global(void)
-	: m_rng(std::time(NULL)),
-	  m_distribution_normal(),
-	  m_dice_normal(boost::variate_generator<RNG_type, boost::normal_distribution<> >(this->m_rng, this->m_distribution_normal))
-      {
-      }
-      
-      template <class ExplorationAlgorithm, class ExplorationParameters>
-      inline EL_sample_type* operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters, typename ExplorationAlgorithm::EL_sample_rep s)
-      {
-	std::vector<FT> coordinates;
-	this->make_uniform_displace_on_sphere(parameters.get_displace_delta(explorer), explorer, s, std::back_inserter(coordinates));
-	return new EL_sample_type(coordinates.size(), coordinates.begin(), coordinates.end());
-      }
-
-    private:
- 
-      template <class ExplorationAlgorithm, class OutputIterator>
-      inline OutputIterator make_uniform_displace_on_sphere(const FT& delta, ExplorationAlgorithm& explorer, typename ExplorationAlgorithm::EL_sample_rep s, OutputIterator out)
-    {
-      std::vector<FT> displaces;
-      for(unsigned i = 0; i < explorer.get_sample(s)->dimension(); i++)
-	displaces.push_back(this->m_dice_normal());
-
-      FT squared_norm = 0;
-      for(unsigned i = 0; i < explorer.get_sample(s)->dimension(); i++)
-	squared_norm += displaces[i]*displaces[i];
-      
-      FT norm = CGAL::sqrt(squared_norm);
-
-      for(unsigned i = 0; i < explorer.get_sample(s)->dimension(); i++)
-	*out = (*explorer.get_sample(s))[i] + delta * displaces[i]/norm;
-	
-      return out;
-    }
-    };
-
-    template <class ModuleTraits>
-    class T_Sample_extender_module<ModuleTraits>::Moveset_interpolation
-    {
-
-    private:
-      
-      Distance                                m_distance;
-
-      Moveset_global                          m_moveset_global;
-            
-    public:
-
-      Moveset_interpolation(void)
-	: m_distance(),
-	  m_moveset_global()
-      {
-      }
-      
-      template <class ExplorationAlgorithm, class ExplorationParameters>
-      inline EL_sample_type* operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters, typename ExplorationAlgorithm::EL_sample_rep s)
-      {
-	//for the first iteration, there is no last generated sample,                                                                      
-	//but it is not necessary since we can extend in any direction                                                                       
-	//because we have only the initial point. We have to treat this                                                                      
-	//special case.
-	EL_sample_type* direction = explorer.get_last_generated_sample();
-	if(direction == NULL)
-	  return this->m_moveset_global(explorer, parameters, s);
-
-	FT distance = this->m_distance(explorer.get_sample(s), direction);
-	assert(distance > 0);
-	typename CGAL::Cartesian_d<FT>::Vector_d v = (direction->get_point() - explorer.get_sample(s)->get_point())/ (distance / parameters.get_displace_delta(explorer));
-	typename CGAL::Cartesian_d<FT>::Point_d  interpolated = explorer.get_sample(s)->get_point() + v;
-
-	return new EL_sample_type(interpolated.dimension(), interpolated.cartesian_begin(), interpolated.cartesian_end());
-      }
-    };
-
+    };//end class Distance_for_moveset
+        
     template <class ModuleTraits>
     Sample_extender_mode 
     T_Sample_extender_module<ModuleTraits>::s_extender_mode = EXTENDER_GLOBAL;
@@ -612,8 +474,15 @@ namespace SBL
 #ifdef IS_SAMPLE_MOLECULE
 	case EXTENDER_ATOMIC        : return (*this->m_sample_extender)(*this->m_explorer, *this->m_parameters, this->m_moveset_atomic); break;
 #endif
-	case EXTENDER_GLOBAL        : return (*this->m_sample_extender)(*this->m_explorer, *this->m_parameters, this->m_moveset_global); break;
-	case EXTENDER_INTERPOLATION : return (*this->m_sample_extender)(*this->m_explorer, *this->m_parameters, this->m_moveset_interpolation); break;
+	case EXTENDER_GLOBAL        :return (*this->m_sample_extender)(*this->m_explorer, *this->m_parameters, this->m_moveset_global); break;
+	  
+	case EXTENDER_INTERPOLATION :
+	  {
+	    if(this->m_explorer->get_last_generated_sample() != NULL)
+	      this->m_moveset_interpolation.set_reference_conformation(*this->m_explorer->get_last_generated_sample());
+	    return (*this->m_sample_extender)(*this->m_explorer, *this->m_parameters, this->m_moveset_interpolation);
+	    break;
+	  }
 	default                     : assert(false);
 	}
     }
