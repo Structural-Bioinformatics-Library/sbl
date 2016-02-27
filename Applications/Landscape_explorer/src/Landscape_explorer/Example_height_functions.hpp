@@ -54,7 +54,7 @@ template <class NumberType> class T_Peaks_function_traits;
 template <class NumberType> class T_PeaksE_function_traits;
 template <class NumberType> class T_Gauss6A_function_traits;
 template <class NumberType> class T_Gauss6B_function_traits;
-template <class NumberType> class T_Complex_function_traits;
+template <class NumberType> class T_Trigo_terrain_function_traits;
 
 
 /**
@@ -497,7 +497,7 @@ const unsigned T_Gauss6B_function_traits<NumberType>::dimension = 2;
 /**
    \sbl_add_package_internal_class{Landscape_explorer,
 
-   \class T_Complex_function_traits
+   \class T_Trigo_terrain_function_traits
 
    \brief Traits class defining a complex function example and its gradient.
 
@@ -507,7 +507,7 @@ const unsigned T_Gauss6B_function_traits<NumberType>::dimension = 2;
    }
 */
 template <class NumberType = double>
-class T_Complex_function_traits
+class T_Trigo_terrain_function_traits
 {
 public:
   
@@ -563,10 +563,10 @@ public:
     
   };
 
-};//end class T_Complex_function_traits
+};//end class T_Trigo_terrain_function_traits
 
 template <class NumberType>
-const unsigned T_Complex_function_traits<NumberType>::dimension = 2;
+const unsigned T_Trigo_terrain_function_traits<NumberType>::dimension = 2;
 
 
 #endif
