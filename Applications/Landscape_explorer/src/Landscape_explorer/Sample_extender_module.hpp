@@ -76,48 +76,48 @@ namespace SBL
     template <class ModuleTraits>
     class T_Sample_extender_module;
     
-    enum Sample_extender_mode
+    enum Moveset_mode
       {
 #ifdef IS_SAMPLE_MOLECULE
-	EXTENDER_ATOMIC,
+	MOVESET_ATOMIC,
 #endif
-        EXTENDER_INTERPOLATION,
-	EXTENDER_GLOBAL
+        MOVESET_INTERPOLATION,
+	MOVESET_GLOBAL
       };
   }
 }
 
 namespace std
 {
-  inline std::istream& operator>>(std::istream& in, SBL::Modules::Sample_extender_mode& extender_mode)
+  inline std::istream& operator>>(std::istream& in, SBL::Modules::Moveset_mode& moveset_mode)
   {
     std::string s;
     in >> s;
 #ifdef IS_SAMPLE_MOLECULE
     if(s.compare("atomic") == 0)
-      extender_mode = SBL::Modules::EXTENDER_ATOMIC;
+      moveset_mode = SBL::Modules::MOVESET_ATOMIC;
     else
 #endif
       if(s.compare("interpolation") == 0)
-      extender_mode = SBL::Modules::EXTENDER_INTERPOLATION;
+      moveset_mode = SBL::Modules::MOVESET_INTERPOLATION;
     else
       if(s.compare("global") == 0)
-      extender_mode = SBL::Modules::EXTENDER_GLOBAL;
+      moveset_mode = SBL::Modules::MOVESET_GLOBAL;
     else
       {
         assert(false);
       }
     return in;
   }
-  inline std::ostream& operator<<(std::ostream& out, const SBL::Modules::Sample_extender_mode& extender_mode)
+  inline std::ostream& operator<<(std::ostream& out, const SBL::Modules::Moveset_mode& moveset_mode)
   {
-    switch(extender_mode)
+    switch(moveset_mode)
       {
 #ifdef IS_SAMPLE_MOLECULE
-      case SBL::Modules::EXTENDER_ATOMIC : out << "atomic"; break;
+      case SBL::Modules::MOVESET_ATOMIC : out << "atomic"; break;
 #endif
-      case SBL::Modules::EXTENDER_INTERPOLATION : out << "interpolation"; break;
-      case SBL::Modules::EXTENDER_GLOBAL : out << "global"; break;
+      case SBL::Modules::MOVESET_INTERPOLATION : out << "interpolation"; break;
+      case SBL::Modules::MOVESET_GLOBAL : out << "global"; break;
       default : assert(false);
       }
     return out;
@@ -203,19 +203,19 @@ namespace SBL
 
       Sample_extender*                  m_sample_extender;
 
-      std::vector<EL_sample_type*>            m_extended_samples;
+      std::vector<EL_sample_type*>      m_extended_samples;
 
 #ifdef IS_SAMPLE_MOLECULE
-      Moveset_atomic                          m_moveset_atomic;
+      Moveset_atomic                    m_moveset_atomic;
 #endif
       
-      Moveset_global                          m_moveset_global;
+      Moveset_global                    m_moveset_global;
 
-      Moveset_interpolation                   m_moveset_interpolation;
+      Moveset_interpolation             m_moveset_interpolation;
 
       //Parameters
 
-      static Sample_extender_mode       s_extender_mode;
+      static Moveset_mode               s_moveset_mode;
 
     public:
 
@@ -303,8 +303,8 @@ namespace SBL
     };//end class Distance_for_moveset
         
     template <class ModuleTraits>
-    Sample_extender_mode 
-    T_Sample_extender_module<ModuleTraits>::s_extender_mode = EXTENDER_GLOBAL;
+    Moveset_mode 
+    T_Sample_extender_module<ModuleTraits>::s_moveset_mode = MOVESET_GLOBAL;
 
     template <class ModuleTraits>
     T_Sample_extender_module<ModuleTraits>::T_Sample_extender_module(void)
@@ -412,15 +412,15 @@ namespace SBL
     {
       boost::program_options::options_description options("Sample Extender");
 
-      std::string extend_mode_helper = "Extender mode:";
-      extend_mode_helper += "\n   -- global";
+      std::string moveset_mode_helper = "Extender mode:";
+      moveset_mode_helper += "\n   -- global";
 #ifdef IS_SAMPLE_MOLECULE
-      extend_mode_helper += "\n   -- atomic";
+      moveset_mode_helper += "\n   -- atomic";
 #endif
-      extend_mode_helper += "\n   -- interpolation";
+      moveset_mode_helper += "\n   -- interpolation";
       
       options.add_options()      
-	("extender-mode", boost::program_options::value<Sample_extender_mode>(&Self::s_extender_mode)->default_value(EXTENDER_GLOBAL), extend_mode_helper.c_str());
+	("moveset-mode", boost::program_options::value<Moveset_mode>(&Self::s_moveset_mode)->default_value(MOVESET_GLOBAL), moveset_mode_helper.c_str());
       this->m_sample_extender->add_options(options);
       return options;
     }
@@ -439,8 +439,8 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::ostringstream oss;
-      if(Self::s_extender_mode != EXTENDER_GLOBAL)
-	oss << "_emode_" << Self::s_extender_mode << "_";
+      if(Self::s_moveset_mode != MOVESET_GLOBAL)
+	oss << "_moveset-mode_" << Self::s_moveset_mode << "_";
 
       std::string prefix = oss.str() + this->m_sample_extender->get_output_prefix();
       while(prefix.find_first_of('.') != std::string::npos)
@@ -469,14 +469,14 @@ namespace SBL
     T_Sample_extender_module<ModuleTraits>::
     get_moveset(void)
     {
-      switch(Self::s_extender_mode)
+      switch(Self::s_moveset_mode)
 	{
 #ifdef IS_SAMPLE_MOLECULE
-	case EXTENDER_ATOMIC        : return (*this->m_sample_extender)(*this->m_explorer, *this->m_parameters, this->m_moveset_atomic); break;
+	case MOVESET_ATOMIC        : return (*this->m_sample_extender)(*this->m_explorer, *this->m_parameters, this->m_moveset_atomic); break;
 #endif
-	case EXTENDER_GLOBAL        :return (*this->m_sample_extender)(*this->m_explorer, *this->m_parameters, this->m_moveset_global); break;
+	case MOVESET_GLOBAL        :return (*this->m_sample_extender)(*this->m_explorer, *this->m_parameters, this->m_moveset_global); break;
 	  
-	case EXTENDER_INTERPOLATION :
+	case MOVESET_INTERPOLATION :
 	  {
 	    if(this->m_explorer->get_last_generated_sample() != NULL)
 	      this->m_moveset_interpolation.set_reference_conformation(*this->m_explorer->get_last_generated_sample());

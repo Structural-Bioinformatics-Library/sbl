@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-landexp-hybrid-BH-TRRT-Complex.exe, Landscape exploration of an arbitrary complex function using hybrid algorithm with basins hopping and TTRT with quench\, with the Euclidean distance, Landscape_explorer}
+//! \sbl_add_program_to_Applications{sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe, Landscape exploration of an arbitrary complex function using hybrid algorithm with basins hopping and TTRT with quench\, with the Euclidean distance, Landscape_explorer}
 
 //2D Models
 #include "Example_height_functions.hpp"
@@ -25,7 +25,7 @@
 
 typedef  double                                                   FT;
 
-typedef T_Complex_function_traits<FT>                             Polynomial_function_traits;
+typedef T_Trigo_terrain_function_traits<FT>                       Polynomial_function_traits;
 
 typedef Polynomial_function_traits::Get_height                    Get_height;
 
@@ -107,7 +107,7 @@ typedef T_Landscape_explorer_workflow<Traits>                             Workfl
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-landexp-hybrid-BH-TRRT-Complex", "This explorer is designed for an arbitrary complex function using hybrid algorithm with basins hopping and TRRT algorithm, with the Euclidean distance.");
+  Workflow workflow("sbl-landexp-hybrid-BH-TRRT-trigo-terrain", "This explorer is designed for an arbitrary complex function using hybrid algorithm with basins hopping and TRRT algorithm, with the Euclidean distance.");
   workflow.start(argc, argv);
   return 0;
 }

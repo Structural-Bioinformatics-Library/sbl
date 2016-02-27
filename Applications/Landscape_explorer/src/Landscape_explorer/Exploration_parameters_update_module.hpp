@@ -69,7 +69,7 @@ namespace SBL
     template <class ModuleTraits>
     class T_Exploration_parameters_update_module;
 
-    enum Tuning_mode
+    enum Temperature_tuning_mode
       {
 	TEMPERATURE_TUNING,
 	TEMPERATURE_TUNING_PROBA,
@@ -81,25 +81,25 @@ namespace SBL
 
 namespace std
 {
-  inline std::istream& operator>>(std::istream& in, SBL::Modules::Tuning_mode& tuning_mode)
+  inline std::istream& operator>>(std::istream& in, SBL::Modules::Temperature_tuning_mode& temperature_tuning_mode)
   {
     std::string s;
     in >> s;
     if(s.compare("default") == 0)
-      tuning_mode = SBL::Modules::TEMPERATURE_TUNING;
+      temperature_tuning_mode = SBL::Modules::TEMPERATURE_TUNING;
     if(s.compare("probability") == 0)
-      tuning_mode = SBL::Modules::TEMPERATURE_TUNING_PROBA;
+      temperature_tuning_mode = SBL::Modules::TEMPERATURE_TUNING_PROBA;
     else if(s.compare("energy-range") == 0)
-      tuning_mode = SBL::Modules::TEMPERATURE_TUNING_AND_ENERGY_RANGE;
+      temperature_tuning_mode = SBL::Modules::TEMPERATURE_TUNING_AND_ENERGY_RANGE;
     else
       {
         assert(false);
       }
     return in;
   }
-  inline std::ostream& operator<<(std::ostream& out, const SBL::Modules::Tuning_mode& tuning_mode)
+  inline std::ostream& operator<<(std::ostream& out, const SBL::Modules::Temperature_tuning_mode& temperature_tuning_mode)
   {
-    switch(tuning_mode)
+    switch(temperature_tuning_mode)
       {
       case SBL::Modules::TEMPERATURE_TUNING : out << "default"; break;
       case SBL::Modules::TEMPERATURE_TUNING_PROBA : out << "probability"; break;
@@ -158,15 +158,15 @@ namespace SBL
       //Parameters
 
       //Mode for tuning the parameters
-      static Tuning_mode s_tuning_mode;
+      static Temperature_tuning_mode s_temperature_tuning_mode;
 
       //Number of consecutive rejects before tuning the temperature.
-      static unsigned             s_nb_consecutive_rejects_max;
+      static unsigned             s_temperature_max_reject;
 
       //Number of consecutive tests before tuning the temperature.
       static unsigned             s_nb_consecutive_tests;
 
-      static FT                   s_target_proba_min;
+      static FT                   s_target_proba_acceptance;
       
       //Input
 
@@ -218,7 +218,7 @@ namespace SBL
 
       inline bool& get_is_accepted(void);
       
-      static inline Tuning_mode get_tuning_mode(void);
+      static inline Temperature_tuning_mode get_temperature_tuning_mode(void);
       
       //! @}
       //! \name Mandatory Requirements
@@ -283,12 +283,12 @@ namespace SBL
     //Immplementation
 
     template <class ModuleTraits>
-    SBL::Modules::Tuning_mode 
-    T_Exploration_parameters_update_module<ModuleTraits>::s_tuning_mode = TEMPERATURE_TUNING;
+    SBL::Modules::Temperature_tuning_mode 
+    T_Exploration_parameters_update_module<ModuleTraits>::s_temperature_tuning_mode = TEMPERATURE_TUNING;
 
     template <class ModuleTraits>
     unsigned
-    T_Exploration_parameters_update_module<ModuleTraits>::s_nb_consecutive_rejects_max = 30;
+    T_Exploration_parameters_update_module<ModuleTraits>::s_temperature_max_reject = 30;
 
     template <class ModuleTraits>
     unsigned
@@ -296,7 +296,7 @@ namespace SBL
     
     template <class ModuleTraits>
     typename T_Exploration_parameters_update_module<ModuleTraits>::FT
-    T_Exploration_parameters_update_module<ModuleTraits>::s_target_proba_min = 0.3;
+    T_Exploration_parameters_update_module<ModuleTraits>::s_target_proba_acceptance = 0.3;
 
     template <class ModuleTraits>
     T_Exploration_parameters_update_module<ModuleTraits>::T_Exploration_parameters_update_module(void)
@@ -371,11 +371,11 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    Tuning_mode
+    Temperature_tuning_mode
     T_Exploration_parameters_update_module<ModuleTraits>::
-    get_tuning_mode(void)
+    get_temperature_tuning_mode(void)
     {
-      return Self::s_tuning_mode;
+      return Self::s_temperature_tuning_mode;
     }
       
     template <class ModuleTraits>
@@ -387,7 +387,7 @@ namespace SBL
       assert(this->m_explorer->get_sample(this->m_selected_sample)->has_height());
 
       if(!this->m_is_initialized_energies &&
-	 Self::s_tuning_mode == TEMPERATURE_TUNING_AND_ENERGY_RANGE)
+	 Self::s_temperature_tuning_mode == TEMPERATURE_TUNING_AND_ENERGY_RANGE)
 	this->update_energy_bounds(this->m_explorer->get_sample(this->m_selected_sample)->get_height());
       
       this->m_nb_tests++;
@@ -395,13 +395,13 @@ namespace SBL
       if(!this->m_is_accepted)
 	this->m_nb_rejects++;
 
-      if(Self::s_tuning_mode == TEMPERATURE_TUNING_PROBA)
+      if(Self::s_temperature_tuning_mode == TEMPERATURE_TUNING_PROBA)
 	this->update_parameters_from_probability();
       else
 	this->update_parameters_default();
 
       if(this->m_is_accepted &&
-	 Self::s_tuning_mode == TEMPERATURE_TUNING_AND_ENERGY_RANGE)
+	 Self::s_temperature_tuning_mode == TEMPERATURE_TUNING_AND_ENERGY_RANGE)
 	this->update_energy_bounds(this->m_extended_sample->get_height());
     }
 
@@ -436,9 +436,9 @@ namespace SBL
       boost::program_options::options_description options("Update Parameters");
 
       options.add_options()
-	("tuning-mode", boost::program_options::value<Tuning_mode>(&Self::s_tuning_mode)->default_value(TEMPERATURE_TUNING), "Tuning mode:\n   -- default\n   -- probability\n   -- energy-range")
-	("nb-reject-max", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_rejects_max)->default_value(30), "Number of consecutive rejects before updating the temperature (mode default).")
-	("proba-accept", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.3, "0.3"), "Probability to accept a sample.")
+	("temperature-tuning-mode", boost::program_options::value<Temperature_tuning_mode>(&Self::s_temperature_tuning_mode)->default_value(TEMPERATURE_TUNING), "Temperature tuning mode:\n   -- default\n   -- probability\n   -- energy-range")
+	("temperature-max-reject", boost::program_options::value<unsigned>(&Self::s_temperature_max_reject)->default_value(30), "Number of consecutive rejects before updating the temperature (mode default).")
+	("target-proba-acceptance", boost::program_options::value<FT>(&Self::s_target_proba_acceptance)->default_value(0.3, "0.3"), "Probability to accept a sample.")
 	("nb-tests-tuning", boost::program_options::value<unsigned>(&Self::s_nb_consecutive_tests)->default_value(30), "Number of consecutive tests before tuning the temperature (mode probability).");
 
       return options;
@@ -458,8 +458,8 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::ostringstream oss;
-      if(Self::s_tuning_mode != TEMPERATURE_TUNING)
-	oss << "_amode_" << Self::s_tuning_mode << "_";
+      if(Self::s_temperature_tuning_mode != TEMPERATURE_TUNING)
+	oss << "_temperature_tuning_mode_" << Self::s_temperature_tuning_mode << "_";
       std::string prefix = oss.str();
       while(prefix.find_first_of('.') != std::string::npos)
        	prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
@@ -487,16 +487,16 @@ namespace SBL
     get_multiplicative_factor(void)const
     {      
       FT factor = 1;
-      switch(Self::s_tuning_mode)
+      switch(Self::s_temperature_tuning_mode)
         {
         case TEMPERATURE_TUNING :
           {
-            factor = 1./this->m_parameters->get_lambda_Tmf(*this->m_explorer);
+            factor = 1./this->m_parameters->get_lambda_T(*this->m_explorer);
             break;
           }
         case TEMPERATURE_TUNING_PROBA :
           {
-            factor = 1./this->m_parameters->get_lambda_Tmf(*this->m_explorer);
+            factor = 1./this->m_parameters->get_lambda_T(*this->m_explorer);
             break;
           }
         case TEMPERATURE_TUNING_AND_ENERGY_RANGE:
@@ -513,7 +513,7 @@ namespace SBL
 	      }
 	    else
 	      {
-		factor = std::pow(2., this->m_parameters->get_lambda_Tmf(*this->m_explorer));
+		factor = std::pow(2., this->m_parameters->get_lambda_T(*this->m_explorer));
 	      }
             break;
           }
@@ -534,7 +534,7 @@ namespace SBL
 	{
 	  FT factor = this->get_multiplicative_factor();
 	  FT p = (FT)(this->m_nb_tests - this->m_nb_rejects)/(FT)this->m_nb_tests;
-	  if(p > Self::s_target_proba_min)
+	  if(p > Self::s_target_proba_acceptance)
 	    this->m_parameters->set_temperature(*this->m_explorer, this->m_parameters->get_temperature(*this->m_explorer) / factor);
 	  else
 	    this->m_parameters->set_temperature(*this->m_explorer, this->m_parameters->get_temperature(*this->m_explorer) * factor);
@@ -559,7 +559,7 @@ namespace SBL
       else
 	{
 	  this->m_nb_consecutive_rejects++;
-	  if(this->m_nb_consecutive_rejects % Self::s_nb_consecutive_rejects_max == 0)
+	  if(this->m_nb_consecutive_rejects % Self::s_temperature_max_reject == 0)
 	    {
 	      this->m_parameters->set_temperature(*this->m_explorer, this->m_parameters->get_temperature(*this->m_explorer) * factor);
 	    }
@@ -573,7 +573,7 @@ namespace SBL
     T_Exploration_parameters_update_module<ModuleTraits>::
     update_energy_bounds(const FT& energy)
     {
-      assert(Self::s_tuning_mode == TEMPERATURE_TUNING_AND_ENERGY_RANGE);
+      assert(Self::s_temperature_tuning_mode == TEMPERATURE_TUNING_AND_ENERGY_RANGE);
 	
       if(!this->m_is_initialized_energies)
 	{

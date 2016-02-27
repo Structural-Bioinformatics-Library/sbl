@@ -90,8 +90,8 @@ namespace SBL
     enum Stop_criterion_mode
       {
 	STOP_CRITERION_NUMBER_OF_SAMPLES,
-	STOP_CRITERION_CHECK_POINTS,
-	STOP_CRITERION_CHECK_POINTS_QUENCHED,
+	STOP_CRITERION_LANDMARKS,
+	STOP_CRITERION_LANDMARKS_QUENCHED,
 	STOP_CRITERION_CONNECTED
       };
   }
@@ -106,10 +106,10 @@ namespace std
     in >> s;
     if(s.compare("nb-samples") == 0)
       stop_mode = SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES;
-    else if(s.compare("check-points") == 0)
-      stop_mode = SBL::Modules::STOP_CRITERION_CHECK_POINTS;
-    else if(s.compare("quenched") == 0)
-      stop_mode = SBL::Modules::STOP_CRITERION_CHECK_POINTS_QUENCHED;
+    else if(s.compare("landmarks") == 0)
+      stop_mode = SBL::Modules::STOP_CRITERION_LANDMARKS;
+    else if(s.compare("quenched-to-landmarks") == 0)
+      stop_mode = SBL::Modules::STOP_CRITERION_LANDMARKS_QUENCHED;
     else if(s.compare("connected") == 0)
       stop_mode = SBL::Modules::STOP_CRITERION_CONNECTED;
     else
@@ -123,8 +123,8 @@ namespace std
     switch(stop_mode)
       {
       case SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES : out << "nb-samples"; break;
-      case SBL::Modules::STOP_CRITERION_CHECK_POINTS : out << "check-points"; break;
-      case SBL::Modules::STOP_CRITERION_CHECK_POINTS_QUENCHED : out << "quenched"; break;
+      case SBL::Modules::STOP_CRITERION_LANDMARKS : out << "landmarks"; break;
+      case SBL::Modules::STOP_CRITERION_LANDMARKS_QUENCHED : out << "quenched-to-landmarks"; break;
       case SBL::Modules::STOP_CRITERION_CONNECTED : out << "connected"; break;
       default : assert(false);
       }
@@ -191,11 +191,11 @@ namespace SBL
       static unsigned            s_nb_samples;
 
       //If by number of samples, number of samples when the exploration stop.
-      static std::string         s_check_points_filename;
+      static std::string         s_landmarks_filename;
 
-      EL_sample_set              m_check_points;
+      EL_sample_set              m_landmarks;
 
-      unsigned                   m_nb_visited_check_points;
+      unsigned                   m_nb_visited_landmarks;
 
       //Input
       
@@ -283,13 +283,13 @@ namespace SBL
 
     private:
 
-      inline void load_check_points(void);
+      inline void load_landmarks(void);
 
       inline bool is_stoping_by_nb_samples(void);
 
-      inline bool is_stoping_by_check_points(void);
+      inline bool is_stoping_by_landmarks(void);
 
-      inline bool is_stoping_by_check_points_quenched(void);
+      inline bool is_stoping_by_landmarks_quenched(void);
 
       inline bool is_stoping_by_connected(void);
 
@@ -312,13 +312,13 @@ namespace SBL
 
     template <class ModuleTraits>
     std::string
-    T_Stop_criterion_module<ModuleTraits>::s_check_points_filename = "";
+    T_Stop_criterion_module<ModuleTraits>::s_landmarks_filename = "";
 
     template <class ModuleTraits>
     T_Stop_criterion_module<ModuleTraits>::T_Stop_criterion_module(void)
 	: Base(),
-	  m_check_points(),
-	  m_nb_visited_check_points(0),
+	  m_landmarks(),
+	  m_nb_visited_landmarks(0),
 	  m_explorer(NULL),
 	  m_parameters(NULL),
 	  m_has_to_stop(false),
@@ -331,8 +331,8 @@ namespace SBL
     template <class ModuleTraits>
     T_Stop_criterion_module<ModuleTraits>::T_Stop_criterion_module(const Self& other)
       : Base(other),
-	m_check_points(),
-	m_nb_visited_check_points(0),
+	m_landmarks(),
+	m_nb_visited_landmarks(0),
 	m_explorer(other.m_explorer),
 	m_parameters(other.m_parameters),
 	m_has_to_stop(false),
@@ -380,8 +380,8 @@ namespace SBL
       switch(Self::s_stop_mode)
 	{
 	case STOP_CRITERION_NUMBER_OF_SAMPLES : this->m_has_to_stop = this->is_stoping_by_nb_samples(); break;
-        case STOP_CRITERION_CHECK_POINTS : this->m_has_to_stop = this->is_stoping_by_check_points(); break;
-        case STOP_CRITERION_CHECK_POINTS_QUENCHED : this->m_has_to_stop = this->is_stoping_by_check_points_quenched(); break;	
+        case STOP_CRITERION_LANDMARKS : this->m_has_to_stop = this->is_stoping_by_landmarks(); break;
+        case STOP_CRITERION_LANDMARKS_QUENCHED : this->m_has_to_stop = this->is_stoping_by_landmarks_quenched(); break;	
         case STOP_CRITERION_CONNECTED : this->m_has_to_stop = this->is_stoping_by_connected(); break;
 	default: assert(false);
 	}
@@ -392,8 +392,8 @@ namespace SBL
 	  switch(Self::s_stop_mode)
 	    {
 	    case STOP_CRITERION_NUMBER_OF_SAMPLES : oss << (Self::s_nb_samples - this->m_explorer->get_number_of_samples()) << " remaining samples"; break;
-	    case STOP_CRITERION_CHECK_POINTS : oss << (this->m_check_points.size()) << " remaining check points"; break;
-	    case STOP_CRITERION_CHECK_POINTS_QUENCHED :  oss << (this->m_check_points.size()) << " remaining check points"; break;  
+	    case STOP_CRITERION_LANDMARKS : oss << (this->m_landmarks.size()) << " remaining landmarks"; break;
+	    case STOP_CRITERION_LANDMARKS_QUENCHED :  oss << (this->m_landmarks.size()) << " remaining landmarks"; break;  
 	    case STOP_CRITERION_CONNECTED : oss << (this->m_explorer->get_number_of_connected_components()) << " connected components"; break;
 	    default: assert(false);
 	    }
@@ -434,7 +434,7 @@ namespace SBL
 	{
 	case SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES : out << "Number of recorded samples: " << this->m_explorer->get_number_of_samples() << " / " << Self::s_nb_samples << std::endl; break;
 	case SBL::Modules::STOP_CRITERION_CONNECTED         : out << "Number of connected components: " << this->m_explorer->get_number_of_connected_components() << std::endl; break;
-	default                                             : out << "Number of remaining check points: " << this->m_check_points.size() << std::endl; break;
+	default                                             : out << "Number of remaining landmarks: " << this->m_landmarks.size() << std::endl; break;
 	}
       
     }
@@ -463,9 +463,9 @@ namespace SBL
       boost::program_options::options_description options("Stop Criterion");
 
       options.add_options()
-	("stop-mode", boost::program_options::value<Stop_criterion_mode>(&Self::s_stop_mode)->default_value(STOP_CRITERION_NUMBER_OF_SAMPLES), "Stop mode:\n   -- nb-samples\n   -- check-points\n   -- quenched\n   -- connected")
+	("stop-mode", boost::program_options::value<Stop_criterion_mode>(&Self::s_stop_mode)->default_value(STOP_CRITERION_NUMBER_OF_SAMPLES), "Stop mode:\n   -- nb-samples\n   -- landmarks\n   -- quenched-to-landmarks\n   -- connected")
         ("nb-samples", boost::program_options::value<unsigned>(&Self::s_nb_samples)->default_value(100), "If the mode is set, number of samples for stoping the algorithm.")
-        ("check-points", boost::program_options::value<std::string>(&Self::s_check_points_filename), "If the mode is set, file listingthe check points to visit before stoping the algorithm.");
+        ("landmarks", boost::program_options::value<std::string>(&Self::s_landmarks_filename), "If the mode is set, file listing the landmarks to visit before stoping the algorithm.");
 
       return options;
     }
@@ -481,15 +481,15 @@ namespace SBL
 	  return false;
 	}
       if(Self::s_stop_mode != STOP_CRITERION_NUMBER_OF_SAMPLES && Self::s_stop_mode != STOP_CRITERION_CONNECTED &&
-	 Self::s_check_points_filename.compare("") == 0)
+	 Self::s_landmarks_filename.compare("") == 0)
 	{
-	  message = "Error: when stopping with check points, input filename is mandatory !";
+	  message = "Error: when stopping with landmarks, input filename is mandatory !";
 	  return false;
 	}
       if((Self::s_stop_mode == STOP_CRITERION_NUMBER_OF_SAMPLES || Self::s_stop_mode == STOP_CRITERION_CONNECTED) &&
-	 Self::s_check_points_filename.compare("") != 0)
+	 Self::s_landmarks_filename.compare("") != 0)
 	{
-	  message = "Error: input filename is required only when stopping using check points !";
+	  message = "Error: input filename is required only when stopping using landmarks !";
 	  return false;
 	}
 
@@ -497,13 +497,13 @@ namespace SBL
 	{
 	  try
 	    {
-	      std::ifstream in(Self::s_check_points_filename.c_str());
+	      std::ifstream in(Self::s_landmarks_filename.c_str());
 	      in.close();
 	    }
 	  catch(std::exception e)
 	    {
 	      std::ostringstream oss;
-	      oss << "Error: cannot read check points filename : " << Self::s_check_points_filename;
+	      oss << "Error: cannot read landmarks filename : " << Self::s_landmarks_filename;
 	      message = oss.str();
 	      return false;
 	    }
@@ -523,7 +523,7 @@ namespace SBL
 	{
 	case SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES : oss << "_nb_samples_" << Self::s_nb_samples << "_"; break;
 	case SBL::Modules::STOP_CRITERION_CONNECTED         : break;
-	default                                             : oss << "_checkpoints_" << boost::filesystem::path(Self::s_check_points_filename).stem().string() << "_"; break; 
+	default                                             : oss << "_landmarks_" << boost::filesystem::path(Self::s_landmarks_filename).stem().string() << "_"; break; 
 	}
       
       return oss.str();
@@ -601,13 +601,13 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Stop_criterion_module<ModuleTraits>::
-    load_check_points(void)
+    load_landmarks(void)
     {
-      std::ifstream in(Self::s_check_points_filename.c_str());
+      std::ifstream in(Self::s_landmarks_filename.c_str());
       while(!in.eof())
 	{
 	  EL_sample_type* s;
-	  this->m_check_points.insert(s);
+	  this->m_landmarks.insert(s);
 	}
       in.close();
     }
@@ -623,29 +623,29 @@ namespace SBL
     template <class ModuleTraits>
     bool
     T_Stop_criterion_module<ModuleTraits>::
-    is_stoping_by_check_points(void)
+    is_stoping_by_landmarks(void)
     {
-      if(this->m_check_points.empty())
-	this->load_check_points();
+      if(this->m_landmarks.empty())
+	this->load_landmarks();
       EL_sample_type* s = this->m_explorer->get_sample(this->m_explorer->get_last_sample());
-      if(this->m_check_points.find(s) != this->m_check_points.end())
-	this->m_check_points.erase(s);
-      return this->m_check_points.empty();
+      if(this->m_landmarks.find(s) != this->m_landmarks.end())
+	this->m_landmarks.erase(s);
+      return this->m_landmarks.empty();
     }
 
     template <class ModuleTraits>
     bool
     T_Stop_criterion_module<ModuleTraits>::
-    is_stoping_by_check_points_quenched(void)
+    is_stoping_by_landmarks_quenched(void)
     {
-      if(this->m_check_points.empty())
-	this->load_check_points();
+      if(this->m_landmarks.empty())
+	this->load_landmarks();
       std::pair<bool, EL_sample_type*> s(this->m_quencher(this->m_explorer->get_sample(this->m_explorer->get_last_sample())));
-      if(s.first && this->m_check_points.find(s.second) != this->m_check_points.end())
-	this->m_check_points.erase(s.second);
+      if(s.first && this->m_landmarks.find(s.second) != this->m_landmarks.end())
+	this->m_landmarks.erase(s.second);
       if(s.first)
 	delete s.second;
-      return this->m_check_points.empty();
+      return this->m_landmarks.empty();
     }
 
     template <class ModuleTraits>

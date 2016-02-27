@@ -15,40 +15,15 @@
 
 \todo Sequence_alignments in CSB (after the other todo)
 
-\todo see in boost program options, problem of rounding error of double (1.4 -> 1.3999999999)
+\todo fig in terminology for trigo-terrain, do from mapple or matlab
 
-\todo RM MH
-
-\todo fig in terminology for Complex (rename trigo-terrain), do from mapple or matlab
-
-\todo For trrt, generate the fig + add the tree from TRRT
-
-\todo Upload Juan image
-
-\todo logo check rights
+\todo For trrt, generate the fig + add the tree from TRRT instead of Upload Juan image
 
 \todo make sure that options are named and explained in the doc
 
-\todo rename variables tau dmf and lambda tmf
+\todo check options and variable names in the documentation
 
 \todo add remark : Tapenade and automatic diff for computing the gradient
-
-\todo rename extender-mode -> moveset-mode
-
-\todo rename adaptative-stepsize -> adaptive-displace-delta
-
-\todo rename proba-stepsize -> target-proba-displace-delta
-
-\todo rename tuning-mode -> temperature-tuning-mode
-
-\todo rename nb-reject-max -> temperature-max-reject 
-
-\todo proba-accept -> target-proba-acceptance
-
-todo rename check-points - landmarks (in general) + quenched mode in stop criterion by quenched-to-landmarks
-
-\todo make a proposition for default mode of tuning-mode
-
 
 \todo rerun to generate BLN69 stats in paper
 
@@ -315,6 +290,12 @@ following ones:
 
 Various updates of the accept parameters are used:
 <ul>
+
+<li> \sbl_begin{blue}the default temperature tuning consists on decreasing the
+temperature when a conformation is accepted, and increasing the
+temperature if the algorithm reject consecutively a given number of
+conformations.\sbl_end{blue}</li>
+
 <li>
 in algorithm \sbl_latex{\algoBH}---see algorithm \ref alg-adaptTd-algoBH, the
 temperature adaptation aims at ensuring that the fraction of accepted
@@ -339,77 +320,6 @@ step size adaptation aims at ensuring that new generated samples are not in the 
 <li>
 in algorithm \sbl_latex{\algoTRRT}---see algorithm \ref alg-adaptTd-algoTRRT , there is no parameter to be updated.</li>
 </ul>
-
-\section sec-landexp-using-mh Using the Metropolis Hasting (MH)
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\td{MH is unclear\,  not well studied\, should be removed}
-
-For the sake of illustration and completeness, we provide a standard
-implementation of the Metropolis algorithm \cite brooks2011handbook
-with simulated annealing (temperature cooling), meeting the generic
-framework just presented.  See algorithm \ref algo-metropolis-hasting.
-
-\subsection sec-landexp-using-mh-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\anchor algo-metropolis-hasting
-
-\f{algorithm}{
-\begin{algorithmic}
-\STATE\COMMENT{Initialization}
-\STATE{$T \gets T_{high}$}
-\STATE{$x\leftarrow$ initial state}
-\STATE{}
-
-\STATE{}\COMMENT{Stop condition}
-\WHILE{$T > T_{low}$}
-\FOR{repeat $M$ times}
-
-\STATE{}\COMMENT{Extend conformation}
-\STATE{choose random neighbor $y \in Nx$}
-
-\STATE{}\COMMENT{Acceptance test}
-\IF{($E(y) < E(x)$ or Metropolis\_test(x, y)}
-\STATE{$x \gets  y$}
-\ENDIF
-\ENDFOR
-
-\STATE{}\COMMENT{Update parameters; e.g. $\lambda=0.9$}
-\STATE{$T \gets T * \lambda$}
-\ENDWHILE
-\end{algorithmic}
-\caption{Metropolis algorithm with simulated annealing}
-\f}
-
-\subsection sec-landexp-using-mh-input Input: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\verbatim
-> sbl-landexp-BH-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --extender global --adapt 5 --accept probability --nb-samples 100 -d results
-\endverbatim
-
-\sbl_begin{options}
-\sbl_program_options_header{sbl-landexp-BH-Rastrigin.exe}
-\sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
-\sbl_program_option{--extender, moveset method (atomic\, global or interpolation)}
-\sbl_program_option{--adapt, number of steps after what the algorithm attempts to adapt}
-\sbl_program_option{--accept, updating method after the acceptance test (default\, probability or energy-range}
-\sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
-\sbl_end{options}
-
-\anchor table-landexp-mh-input-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>File Name </td> <td> Description </td> </tr>
-
-</table>
-<b> Input files for the run described in section \ref sec-landexp-using-mh-input .</b>
-</center>
-
-\subsection sec-landexp-using-mh-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \section sec-landexp-using-bh Using the Basins Hopping (BH)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -770,7 +680,7 @@ the metric used for nearest neighbor queries is the RMSD.</li>
 We show the use of the hybrid algorithm with three different kind of functions :
 <ul>
 <li>the Rastrigin function, a 2D function;</li>
-<li>an arbitrary complex 2D function;</li>
+<li>\sbl_begin{blue} a trigonometric terrain 2D function \sbl_end{blue};</li>
 <li>the potential energy of BLN69.</li>
 </ul>
 
@@ -779,7 +689,7 @@ We show the use of the hybrid algorithm with three different kind of functions :
 \endverbatim
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-Complex.exe -v 1 -o -l --init-sample data/origin-2D.txt --nb-main-selector 100 --extender global --nb-samples 1000 -d results
+> sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe -v 1 -o -l --init-sample data/origin-2D.txt --nb-main-selector 100 --extender global --nb-samples 1000 -d results
 \endverbatim
 
 \verbatim
@@ -819,7 +729,7 @@ We show the use of the hybrid algorithm with three different kind of functions :
 
 <tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe </td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-Complex.exe </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-trigo-terrain__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-trigo-terrain__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe </td></tr>
 
 <tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-BLN.exe </td></tr>
 
@@ -829,9 +739,9 @@ We show the use of the hybrid algorithm with three different kind of functions :
 
 <tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_10__stepsize_5__nb_samples_100__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima of the Rastrigin function, one conformation per line</td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations of the Complex function, one conformation per line </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-trigo-terrain__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-trigo-terrain__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations of the trigonometric function, one conformation per line </td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Complex__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima of the Complex function, one conformation per line</td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-trigo-terrain__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-trigo-terrain__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_origin-2D__main_select_100__stepsize_5__nb_samples_1000__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima of the trigonometric function, one conformation per line</td></tr>
 
 <tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_0_dot_2__epsh_0_dot_001__init_file_bln69_global_minimum__main_select_10__emode_atomic__stepsize_5__nb_samples_100__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations of BLN69, one conformation per line </td></tr>
 
