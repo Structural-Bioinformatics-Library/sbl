@@ -435,7 +435,7 @@ namespace SBL
 	("edge-selection", boost::program_options::value<Edge_selection_strategy>(&Self::s_edge_selection)->default_value(ESS_min_cost), "With connectivity constraints, edge selection: min-cost or first-found -- default is min-cost.")
 	("recursion-mode", boost::program_options::value<Recursion_mode>(&Self::s_recursion_mode)->default_value(RM_refined), "With connectivity constraints, recursion mode: refined or coarse -- default is refined")
 	("symmetric-mode", boost::program_options::value<bool>(&Self::s_symmetric_mode)->default_value(false)->implicit_value(true), "With connectivity constraints,  compute EMD-CC both ways (N.B: EMD is symmetric).")
-	("dot-flow-threshold", boost::program_options::value<typename EMD_distance_base::FT>(&Self::s_flow_threshold_dot)->default_value(0), "Removes edges with smaller flow than the threhold from the dot file.");
+	("dot-flow-threshold", boost::program_options::value<typename EMD_distance_base::FT>(&Self::s_flow_threshold_dot)->default_value(0, "0"), "Removes edges with smaller flow than the threhold from the dot file.");
       return options;
     }
     

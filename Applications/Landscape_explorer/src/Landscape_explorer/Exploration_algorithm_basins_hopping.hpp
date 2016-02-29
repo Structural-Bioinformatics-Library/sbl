@@ -374,7 +374,7 @@ public:
   {
     options.add_options()
       ("adaptative-stepsize", boost::program_options::value<unsigned>(&Self::s_adaptative_stepsize)->default_value(5), "Adapt the step size each N fails to extend (default is 5).")
-      ("proba-stepsize", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.8), "Probability to change the step size each N fails to extend.");
+      ("proba-stepsize", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.8, "0.8"), "Probability to change the step size each N fails to extend.");
   }
   
   bool check_options(std::string& message)const

@@ -687,7 +687,7 @@ namespace SBL
 	 "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbbiden, default)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
 
 	("B-factor-limit,B",
-	 boost::program_options::value<double>(&Self::s_water_B_factor_limit)->default_value(80),
+	 boost::program_options::value<double>(&Self::s_water_B_factor_limit)->default_value(80, "80"),
 	 "Threshold for temperature factors (default max value is 80).")
 
 	("model-number,m", 

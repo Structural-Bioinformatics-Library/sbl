@@ -969,7 +969,7 @@ namespace SBL
       boost::program_options::options_description options("Atom Shelling Forests Comparison");
       options.add_options()
 	("comparison-mode",boost::program_options::value<char>(&Get_cost::mode)->default_value('t'),"Mode for the cost calculation: t for topological (default) and g for geometric")
-	("comparison-epsilon",boost::program_options::value<double>(&Is_product_edge::epsilon)->default_value(Get_geometric_cost::get_equal_distance_threshold()),"For geometric comparisons, error on the distance comparison");
+	("comparison-epsilon",boost::program_options::value<double>(&Is_product_edge::epsilon)->default_value(Get_geometric_cost::get_equal_distance_threshold(), "1"),"For geometric comparisons, error on the distance comparison");
 
       return options;
     }
