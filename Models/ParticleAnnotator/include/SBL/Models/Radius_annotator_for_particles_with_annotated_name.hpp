@@ -264,7 +264,7 @@ namespace SBL
 	options.add_options()
 	  ("group-radii",boost::program_options::value<std::string>(&Self::s_radii_file_name),"Group radii file name")
 	  ("radius-water", 
-	   boost::program_options::value<double>(&Self::s_radius_water)->default_value(1.4), 
+	   boost::program_options::value<double>(&Self::s_radius_water)->default_value(1.4, "1.4"), 
 	   "Radius of the water probe for SAS model (default is 1.4).");
 	return true;
       }

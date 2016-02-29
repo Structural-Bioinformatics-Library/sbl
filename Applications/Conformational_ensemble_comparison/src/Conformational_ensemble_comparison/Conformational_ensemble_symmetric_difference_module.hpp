@@ -203,7 +203,7 @@ namespace SBL
     {
       boost::program_options::options_description options("Symmetric Difference");
       options.add_options()
-	("identity-threshold", boost::program_options::value<double>(&Self::s_epsilon)->default_value(0.00001), "Threshold below which two conformations are considered identical for the considered distance (e.g. least-RMSD).");
+	("identity-threshold", boost::program_options::value<double>(&Self::s_epsilon)->default_value(0.00001, "0.00001"), "Threshold below which two conformations are considered identical for the considered distance (e.g. least-RMSD).");
       return options;
     }
   

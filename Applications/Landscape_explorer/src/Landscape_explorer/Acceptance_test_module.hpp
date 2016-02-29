@@ -322,7 +322,7 @@ namespace SBL
       boost::program_options::options_description options("Acceptance Test");
 
       options.add_options()
-	("Boltzmann-constant", boost::program_options::value<FT>(&Self::s_Boltz_K)->default_value(1), "Boltzmann constant for computing Metropolis criterion (default is 1, i.e ignored).");
+	("Boltzmann-constant", boost::program_options::value<FT>(&Self::s_Boltz_K)->default_value(1, "1"), "Boltzmann constant for computing Metropolis criterion (default is 1, i.e ignored).");
 
       return options;
     }

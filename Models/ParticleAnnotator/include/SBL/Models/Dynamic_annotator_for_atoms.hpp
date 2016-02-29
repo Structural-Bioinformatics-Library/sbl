@@ -567,6 +567,10 @@ namespace SBL
 	  std::string key = this->make_key_from_particle(p, this->m_key_types[i]);
 	  if(this->m_annotations_map[i].find(key) != this->m_annotations_map[i].end())
 	    SetDynamicAnnotation()(this->m_annotations_map[i].find(key)->second, p);
+	  else
+	    {
+	      //if not found, we have to look for wild cards
+	    }
 	}
     }
 

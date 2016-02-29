@@ -437,7 +437,7 @@ namespace SBL
       boost::program_options::options_description options("Alpha-complex");
       options.add_options()
 	("alpha",
-	 boost::program_options::value<typename Alpha_complex::FT>(&Self::s_alpha)->default_value(0), "alpha value for the alpha-complex");
+	 boost::program_options::value<typename Alpha_complex::FT>(&Self::s_alpha)->default_value(0, "0"), "alpha value for the alpha-complex");
       return options;
     }
 
