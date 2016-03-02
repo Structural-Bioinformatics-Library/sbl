@@ -505,7 +505,7 @@ namespace SBL
     }
 
     template<class GetDistance, bool ExcludedPivots>
-    const Point& T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
+    const typename T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::Point& T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
     get_point(unsigned i)const
     {
       return this->m_points[i];
