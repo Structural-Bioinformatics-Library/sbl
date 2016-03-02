@@ -7,7 +7,7 @@ import time
 # my debuging functions
 import user
 
-from IMGT_analyzer import IMGT_analyzer
+from SBL import IMGT_analyzer
 
 ##################################################################################
 ## Main program
