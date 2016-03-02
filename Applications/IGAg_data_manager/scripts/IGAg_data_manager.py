@@ -8,6 +8,7 @@ import time
 import user
 
 from SBL import IMGT_analyzer
+from IMGT_analyzer import IMGT_analyzer
 
 ##################################################################################
 ## Main program
