@@ -454,7 +454,9 @@ namespace SBL
     {
       std::vector<Label_property> labels;
       for(unsigned i = 1; i <= MolecularSystemLabelsTraits::get_number_of_labels(); i++)
-	labels.push_back(Label_property((Label)i));
+	{
+	  labels.push_back(Label_property((Label)i));
+	}
       this->m_dag.build_from_partially_ordered_set(labels.begin(), 
 						   labels.end(),
 						   Is_child_of_label());

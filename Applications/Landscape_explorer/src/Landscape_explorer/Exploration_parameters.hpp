@@ -77,8 +77,8 @@ class T_Exploration_parameters_with_sample_map;
 
    \details 
 
-   The default parameters are the temperature\, lambda Tmf\, the
-   displace delta and tau Dmf. There are also epsilon values on the
+   The default parameters are the temperature\, lambda_T\, the
+   displace delta and lambda_D. There are also epsilon values on the
    energies and distances between conformations when checking if two
    conformations are similar. In order to initialize the parameters
    when starting the algorithm\, this class is a loader (see package
@@ -121,11 +121,11 @@ private:
 
   static FT     s_temperature_init;
 
-  static FT     s_lambda_Tmf;
+  static FT     s_lambda_T;
 
   static FT     s_displace_delta_init;
 
-  static FT     s_tau_Dmf;
+  static FT     s_lambda_D;
 
   static FT     s_height_epsilon;
 
@@ -145,9 +145,9 @@ public:
 
       options.add_options()
 	("temperature", boost::program_options::value<FT>(&Self::s_temperature_init)->default_value(2, "2"), "Initial temperature to start with.")
-	("lambda-Tmf", boost::program_options::value<FT>(&Self::s_lambda_Tmf)->default_value(0.95, "0.95"), "Multiplicative factor for adjusting the temperature.")
+	("lambda-T", boost::program_options::value<FT>(&Self::s_lambda_T)->default_value(0.95, "0.95"), "Multiplicative factor for adjusting the temperature.")
 	("displace-delta", boost::program_options::value<FT>(&Self::s_displace_delta_init)->default_value(0.2, "0.2"), "Radius of the sphere from which a sample is extended.")
-	("tau-Dmf", boost::program_options::value<FT>(&Self::s_tau_Dmf)->default_value(0.95, "0.95"), "Multiplicative factor when changing the displace delta.")
+	("lambda-D", boost::program_options::value<FT>(&Self::s_lambda_D)->default_value(0.95, "0.95"), "Multiplicative factor when changing the displace delta.")
 	("height-epsilon", boost::program_options::value<FT>(&Self::s_height_epsilon)->default_value(0.001), "Epsilon value on the height under which two samples are considered to be identical.")
 	("distance-epsilon", boost::program_options::value<FT>(&Self::s_distance_epsilon)->default_value(0, "0"), "Second epsilon value on the distance under which two samples are considered to be identical (if not positive, not used).");
 
@@ -164,14 +164,14 @@ public:
   inline bool check_options(std::string& message)const
   {
     std::ostringstream oss;
-    if(Self::s_lambda_Tmf <= 0 || Self::s_lambda_Tmf > 1)
+    if(Self::s_lambda_T <= 0 || Self::s_lambda_T > 1)
       {
-	oss << "Error: lambda Tmf should be in (0, 1] but is " << Self::s_lambda_Tmf << std::endl;
+	oss << "Error: lambda_T should be in (0, 1] but is " << Self::s_lambda_T << std::endl;
 	return false;
       }
-    if(Self::s_tau_Dmf <= 0 || Self::s_tau_Dmf > 1)
+    if(Self::s_lambda_D <= 0 || Self::s_lambda_D > 1)
       {
-	oss << "Error: tau Dmf should be in (0, 1] but is set to " << Self::s_tau_Dmf << " !";
+	oss << "Error: lambda_D should be in (0, 1] but is set to " << Self::s_lambda_D << " !";
 	message = oss.str();
 	return false;
       }
@@ -198,11 +198,11 @@ public:
   {
     std::ostringstream oss;
     oss << "_temp_" << Self::s_temperature_init << "_";
-    if(Self::s_lambda_Tmf != 0.95)
-      oss << "_lambda_Tmf_" << Self::s_lambda_Tmf << "_";
+    if(Self::s_lambda_T != 0.95)
+      oss << "_lambda_T_" << Self::s_lambda_T << "_";
     oss << "_delta_" << Self::s_displace_delta_init << "_";
-    if(Self::s_tau_Dmf != 0.95)
-      oss << "_tau_Dmf_" << Self::s_tau_Dmf << "_";
+    if(Self::s_lambda_D != 0.95)
+      oss << "_lambda_D_" << Self::s_lambda_D << "_";
     oss << "_epsh_" << Self::s_height_epsilon << "_";
     if(Self::s_distance_epsilon > 0)
       oss << "_epsd_" << Self::s_distance_epsilon << "_";                
@@ -269,9 +269,9 @@ public:
       this->m_temperatures.push_back(temperature);
   }
   template <class ExplorationAlgorithm>
-  inline const FT& get_lambda_Tmf(ExplorationAlgorithm& explorer)const
+  inline const FT& get_lambda_T(ExplorationAlgorithm& explorer)const
   {
-    return Self::s_lambda_Tmf;
+    return Self::s_lambda_T;
   }
   template <class ExplorationAlgorithm>
   inline const FT& get_displace_delta(ExplorationAlgorithm& explorer)const
@@ -285,9 +285,9 @@ public:
       this->m_displace_deltas.push_back(displace_delta);
   }
   template <class ExplorationAlgorithm>
-  inline const FT& get_tau_Dmf(ExplorationAlgorithm& explorer)const
+  inline const FT& get_lambda_D(ExplorationAlgorithm& explorer)const
   {
-    return Self::s_tau_Dmf;
+    return Self::s_lambda_D;
   }
   template <class ExplorationAlgorithm>
   inline const FT& get_epsilon_height(ExplorationAlgorithm& explorer)const
@@ -317,13 +317,13 @@ template <class FT, class Distance>
 FT T_Exploration_parameters_default<FT, Distance>::s_temperature_init = 2;
 
 template <class FT, class Distance>
-FT T_Exploration_parameters_default<FT, Distance>::s_lambda_Tmf = 0.95;
+FT T_Exploration_parameters_default<FT, Distance>::s_lambda_T = 0.95;
 
 template <class FT, class Distance>
 FT T_Exploration_parameters_default<FT, Distance>::s_displace_delta_init = 0.2;
     
 template <class FT, class Distance>
-FT T_Exploration_parameters_default<FT, Distance>::s_tau_Dmf = 0.95;
+FT T_Exploration_parameters_default<FT, Distance>::s_lambda_D = 0.95;
 
 template <class FT, class Distance>
 FT T_Exploration_parameters_default<FT, Distance>::s_height_epsilon = 0.001;
@@ -343,8 +343,7 @@ Distance T_Exploration_parameters_default<FT, Distance>::s_distance;
 
    \details It works as the class T_Exploration_parameters_default
    except that it is possible to initialize different layers of
-   parameters\, each layer initializing its own temperature\, lambda
-   Tmf\, displace delta and tau Dmf. Each layer is defined by a
+   parameters\, each layer initializing its own temperature\, lambda_T\, displace delta and lambda_D. Each layer is defined by a
    (possibly infinite) interval of energy for which the parameters are
    adapted and make more sense for the algorithm.
 
