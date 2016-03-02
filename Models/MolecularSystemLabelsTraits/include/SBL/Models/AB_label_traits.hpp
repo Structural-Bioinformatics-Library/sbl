@@ -101,8 +101,8 @@ namespace SBL
 	Label l = label;
 	switch(label)
 	  {
-	  case A_LABEL : l = A_LABEL;
-	  case B_LABEL : l = B_LABEL;
+	  case A_LABEL : l = A_LABEL;break;
+	  case B_LABEL : l = B_LABEL;break;
 	  default     :assert(false);
 	  }
 	return l;
@@ -114,8 +114,8 @@ namespace SBL
 	std::string s;
 	switch(label)
 	  {
-	  case A_LABEL : s = "A";
-	  case B_LABEL : s = "B";
+	  case A_LABEL : s = "A";break;
+	  case B_LABEL : s = "B";break;
 	  default     :assert(false);
 	  }
 	return s;

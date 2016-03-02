@@ -93,7 +93,7 @@ namespace SBL
 	Label l = label;
 	switch(label)
 	  {
-	  case W_LABEL : l = W_LABEL;
+	  case W_LABEL : l = W_LABEL;break;
 	  default     :assert(false);
 	  }
 	return l;
@@ -105,7 +105,7 @@ namespace SBL
 	std::string s;
 	switch(label)
 	  {
-	  case W_LABEL : s = "W";
+	  case W_LABEL : s = "W";break;
 	  default     :assert(false);
 	  }
 	return s;
