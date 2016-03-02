@@ -337,7 +337,6 @@ namespace SBL
   
       Packing_oserialization packing(this->m_ball_shelling_forest, this->m_volume);
       *xml << boost::serialization::make_nvp("packing", packing);
-      
       delete xml;
       out.close();
     }

@@ -321,7 +321,7 @@ std::string T_Sample_selector_for_BH<ELSampleType, SampleRandomGenerator>::s_ini
 
    \brief Model of extender engine for BH.
 
-   \details It uses an adaptative strategy for extending a selected
+   \details It uses an adaptive strategy for extending a selected
    conformation w.r.t a given moveset:
 
    \li a selected sample is extended according to the input moveset\,
@@ -358,9 +358,9 @@ private:
 
   unsigned              m_nb_fails_delta;
 
-  static unsigned       s_adaptative_stepsize;
+  static unsigned       s_adaptive_displace_delta;
 
-  static FT             s_target_proba_min;
+  static FT             s_target_proba_displace_delta;
   
 public:
   
@@ -373,16 +373,16 @@ public:
   void add_options(boost::program_options::options_description& options)const
   {
     options.add_options()
-      ("adaptative-stepsize", boost::program_options::value<unsigned>(&Self::s_adaptative_stepsize)->default_value(5), "Adapt the step size each N fails to extend (default is 5).")
-      ("proba-stepsize", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.8, "0.8"), "Probability to change the step size each N fails to extend.");
+      ("adaptive-displace-delta", boost::program_options::value<unsigned>(&Self::s_adaptive_displace_delta)->default_value(5), "Adapt the step size each N fails to extend (default is 5).")
+      ("target-proba-displace-delta", boost::program_options::value<FT>(&Self::s_target_proba_displace_delta)->default_value(0.8, "0.8"), "Probability to change the step size each N fails to extend.");
   }
   
   bool check_options(std::string& message)const
   {
     std::ostringstream oss;
-    if(Self::s_target_proba_min < 0 || Self::s_target_proba_min > 1)
+    if(Self::s_target_proba_displace_delta < 0 || Self::s_target_proba_displace_delta > 1)
       {
-	oss << "Error: probability of changing step size should be in [0, 1] but is set to " << Self::s_target_proba_min << " !";
+	oss << "Error: probability of changing step size should be in [0, 1] but is set to " << Self::s_target_proba_displace_delta << " !";
 	message = oss.str();
 	return false;
       }
@@ -394,10 +394,10 @@ public:
   {
     std::ostringstream oss;
     
-    if(Self::s_adaptative_stepsize > 0)
-      oss << "_stepsize_" << Self::s_adaptative_stepsize << "_";
-    if(Self::s_target_proba_min != 0.8)
-      oss << "_proba_stepsize_" << Self::s_target_proba_min << "_";
+    if(Self::s_adaptive_displace_delta > 0)
+      oss << "_displace_delta_" << Self::s_adaptive_displace_delta << "_";
+    if(Self::s_target_proba_displace_delta != 0.8)
+      oss << "_target_proba_displace_delta_" << Self::s_target_proba_displace_delta << "_";
 
     std::string prefix = oss.str();
     while(prefix.find_first_of('.') != std::string::npos)
@@ -441,13 +441,13 @@ private:
   template <class ExplorationAlgorithm, class ExplorationParameters>
   inline FT get_new_displace_delta(ExplorationAlgorithm& explorer, ExplorationParameters& parameters)
   {
-    if(this->m_nb_attempts % Self::s_adaptative_stepsize == 0)
+    if(this->m_nb_attempts % Self::s_adaptive_displace_delta == 0)
       {
 	FT proba = 1 - (double)this->m_nb_fails_delta / (double) this->m_nb_attempts;
-	if(proba < Self::s_target_proba_min)
-	  return parameters.get_displace_delta(explorer) / parameters.get_tau_Dmf(explorer);
+	if(proba < Self::s_target_proba_displace_delta)
+	  return parameters.get_displace_delta(explorer) / parameters.get_lambda_D(explorer);
 	else
-	  return parameters.get_displace_delta(explorer) * parameters.get_tau_Dmf(explorer);
+	  return parameters.get_displace_delta(explorer) * parameters.get_lambda_D(explorer);
       }
     return parameters.get_displace_delta(explorer);
   }
@@ -456,10 +456,10 @@ private:
 
 template <class ELSampleType, class Quencher>
 unsigned
-T_Sample_extender_for_BH<ELSampleType, Quencher>::s_adaptative_stepsize = 5;
+T_Sample_extender_for_BH<ELSampleType, Quencher>::s_adaptive_displace_delta = 5;
     
 template <class ELSampleType, class Quencher>
 typename T_Sample_extender_for_BH<ELSampleType, Quencher>::FT
-T_Sample_extender_for_BH<ELSampleType, Quencher>::s_target_proba_min = 0.8;
+T_Sample_extender_for_BH<ELSampleType, Quencher>::s_target_proba_displace_delta = 0.8;
 
 #endif
