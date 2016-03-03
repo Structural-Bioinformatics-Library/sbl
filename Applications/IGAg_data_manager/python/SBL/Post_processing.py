@@ -27,7 +27,7 @@ logger.propagate = False
 # Use PALSE if available
 IS_PALSE_FOUND = False
 try:
-    import PALSE
+    from SBL import PALSE
     IS_PALSE_FOUND = True
 except ImportError:
     err_msg = "WARNING: Could not find the PALSE module. Check that it is part of the" + \

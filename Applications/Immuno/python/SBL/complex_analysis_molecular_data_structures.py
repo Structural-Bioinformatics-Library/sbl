@@ -2,8 +2,6 @@
 ## classes were designed to collect and/or store data from the SBL
 ## output
 
-## Collector and data structure for the output of the IGAg project
-# import igag_analysis as igag
 from __future__ import division
 import os
 import math
