@@ -12,8 +12,9 @@ rajouter.
 Doc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+-- explorer:  faire la superposition function + graphe
 
-* doc trop complique: il manque au debut de chaque appli. qques lignes "appli pour les nuls", donnant
+--  doc en genral:  trop complique: il manque au debut de chaque appli. qques lignes "appli pour les nuls", donnant
 un exple simple avec ligne de commande et images.
 
 
