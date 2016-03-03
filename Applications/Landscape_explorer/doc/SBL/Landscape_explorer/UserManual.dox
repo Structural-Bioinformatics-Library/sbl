@@ -5,7 +5,7 @@
 /**
 \sbl_start_package_user_manual{Landscape_explorer}
 
-\sbl_add_authors{F.Cazals, T. Dreyfus, C. Robert, A. Roth}
+\sbl_add_authors{F.Cazals and T. Dreyfusand C. Robert and A. Roth}
 
 \sbl_add_logo_legend{Landscape_explorer}
 
@@ -18,12 +18,6 @@
 \todo fig in terminology for trigo-terrain, do from mapple or matlab
 
 \todo For trrt, generate the fig + add the tree from TRRT instead of Upload Juan image
-
-\todo make sure that options are named and explained in the doc
-
-\todo check options and variable names in the documentation
-
-\todo add remark : Tapenade and automatic diff for computing the gradient
 
 \todo rerun to generate BLN69 stats in paper
 
@@ -53,7 +47,13 @@ We actually provide a generic framework to develop such algorithms,
 providing instantiations for classical algorithms as well as
 algorithms developed recently.  The algorithms proposed use different
 ingredients, including (i) evaluation of the gradient of the function,
-and (ii) spatial data structures for nearest neighbor searches.
+and (ii) spatial data structures for nearest neighbor
+searches. \sbl_begin{blue} Note that the code for the gradient of the
+potential energy is semi-automatically generated using the <a
+href="http://www-sop.inria.fr/tropics/tapenade.html"> Tapenade </a>
+software : it allows in a near future to adapt the algorithms describe
+in this documentation to different potential energy
+functions.\sbl_end{blue}
 
 \subsection sec-landexp-goals-template A generic / template algorithm
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -173,22 +173,30 @@ Parameters i.e. variables and constants used by the algorithms.
 \sbl_end_fig
 
 
-<b>Details for \sbl_latex{\selectConf}.</b>
-The function \sbl_latex{\selectConf}, which selects  the conformation to be
-extended, may require a distance threshold (see e.g. \sbl_latex{\algoTRRT}),
-denoted \eql{\boundDist} in the sequel.
-To speed-up the execution of the algorithm, it may also resort to
-specific data structures providing fast retrieval of nearest neighbors
-in metric space. This is in particular the case if the \eql{\lrmsd} is used
-as a distance.
+<b>Details for \sbl_latex{\selectConf}.</b> The function
+\sbl_latex{\selectConf}, which selects the conformation to be
+extended, may require a distance threshold, denoted \eql{\boundDist},
+\sbl_begin{blue}and an energy threshold, denoted \eql{\boundEner} (see
+e.g. \sbl_latex{\algoTRRT}). Those two thresholds can be set through
+the options <em>--distance-epsilon</em> and
+<em>--height-epsilon</em>. Note also that the algorithms may require
+one or more conformations for initializing the selector. Those
+conformations can be specified in a plain text file through the option
+<em>--init-sample</em> (see the section \ref def-loading-d-points for more details on the file format).\sbl_end{blue} To speed-up the execution of the
+algorithm, it may also resort to specific data structures providing
+fast retrieval of nearest neighbors in metric space. This is in
+particular the case if the \eql{\lrmsd} is used as a distance.
 
-<b>Details for \sbl_latex{\extendConf}.</b>
-A <em>move set</em> is a unitary operation thanks to which a new
-conformation is generated from a given conformation.  The function
-accomplishing this task, \sbl_latex{\extendConf}, typically requires a distance
-\eql{\delta} at which the novel conformation is created. This distance is
-called the <em>step size</em>.
-
+<b>Details for \sbl_latex{\extendConf}.</b> A <em>move set</em> is a
+unitary operation thanks to which a new conformation is generated from
+a given conformation.  \sbl_begin{blue}Three types of move sets are
+available : atomic (for molecules only), global and interpolation. The
+type of move set is set through the option
+<em>--moveset-mode</em>.\sbl_end{blue} The function accomplishing this
+task, \sbl_latex{\extendConf}, typically requires a distance
+\eql{\delta} at which the novel conformation is created. This distance
+is called the <em>step size</em> \sbl_begin{blue}, and is set through
+the option <em>--displace-delta</em>\sbl_end{blue}.
 
 To perform an extension, see function \sbl_latex{\extendConf} above, it might be
 necessary to iterate the generation step until some conditions are
@@ -220,17 +228,48 @@ searches.</li>
 
 Because the previous checks are general expensive operations, an
 adaptation mechanism for the parameters governing the move set is
-called for, whence the function \sbl_latex{\updateMoveSetParams}.
+called for, whence the function
+\sbl_latex{\updateMoveSetParams}. \sbl_begin{blue}The option
+<em>--adaptive-displace-delta</em> sets the number of consecutive
+fails to extend parameters should be updated. The option
+<em>--target-proba-displace-delta</em> sets a target probability of
+updating the step size each time the number of consecutive fails
+reaches that target number. \sbl_end{blue}
 
-<b>Details for \sbl_latex{\acceptConf}.</b>
-The prototypical acceptance test is the Metropolis criterion, which 
-merely requires a temperature \eql{T} \cite landau2014guide .
-Depending on the context, the energy range of the conformations
-discovered so far may also be used \cite landau2014guide .
+<b>Details for \sbl_latex{\acceptConf}.</b> The prototypical
+acceptance test is the Metropolis criterion, which merely requires a
+temperature \eql{T} \cite landau2014guide .\sbl_begin{blue} The
+initial temperature used in the algorithm can be set through the
+option <em>--temperature</em>. The Metropolis criterion is
+parametrized by the Boltzmann constant, whose value can be set through
+the option <em>--Boltzmann-constant</em>.\sbl_end{blue} 
 
-To maintain a satisfactory acceptance rate, one uses a
-target acceptance ratio.
+\sbl_begin{blue} <b>Details for \sbl_latex{\updateAcceptParams}.</b>
+After the acceptance test is performed, the temperature can be updated
+through a multiplicative factor \eql{\lambda_T}. This parameter is set
+through the option <em>--lambda-T</em>. There are three modes for
+updating the temperature that can be set through the option
+<em>--temperature-tuning-mode</em>:
 
+<ul>
+
+<li>the default method consists on decreasing the temperature each
+time a sample is accepted, and increasing the temperature after a
+number of consecutive fails. The number of consecutive fails is set
+through the option <em>--temperature-max-reject</em></li>
+
+<li>the probability method attempts to reach a given target ratio of
+acceptance. In this mode, each \eql{N} steps, a dice is rolled and the
+temperature is updated iff the dice is lower than the target
+ratio. The target ratio is set through the option
+<em>--target-proba-acceptance</em> and \eql{N} through the option
+<em>--nb-tests-tuning</em></li>
+
+<li> the energy-range method used energy range of the conformations
+discovered so far for udpating the temperature \cite landau2014guide</li>
+
+</ul>
+\sbl_end{blue}
 
 <b>Details for \sbl_latex{\recordConf}.</b>
 Recording  a  conformation may  be  trivial,  if the  conformation  is
@@ -264,6 +303,27 @@ metric trees ~\cite yianilos1993data or generalizations such as
 proximity forests~\cite o2013you .
 This strategy also allows guaranteeing a minimum distance
 \eql{\boundDist} between any two conformations.
+
+\sbl_begin{blue}
+<b>Details for \sbl_latex{\stopCond}.</b> There are four different
+criteria for the algorithm to stop (see option <em>--stop-mode</em>) :
+
+<ul>
+<li> the number of samples criterion : the algorithm stops when a number of registered conformations is reached. The option <em>--nb-samples</em> allows to set this number of samples.</li>
+
+<li> the landmarks criterion : the algorithm stops once given landmarks have been visited.The option <em>--landmarks</em> allows to specify a file listing the landmarks (see the section \ref def-loading-d-points for more details on the file format). </li>
+
+<li> the "quenched to landmarks" criterion : the algorithm stops once the basins corresponding to each input landmark has been visited.</li>
+
+<li> the connected criterion : the algorithm stops once the graph
+represented the exploration is connected. Note that In BH, the graph
+is a path and is always connected. This option is usefull only for
+TRRT when several conformations were used for initializing the
+algorithm.</li>
+
+</ul>
+
+\sbl_end{blue}
 
 \subsection sec-landexp-goals-extendConf Prototypical functions for ExtendConformation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -373,9 +433,9 @@ belonging to a different basin is found.</li>
 \IF{$nb\_attempts  \%  nb\_temp\_check == 0$}
 \STATE{$current\_proba  \leftarrow nb\_accepts / nb\_attempts$}
 \IF{$current\_proba > target\_proba$}
-\STATE{$T \leftarrow T * \lambda$}
+\STATE{$T \leftarrow T * \lambda_T$}
 \ELSE
-\STATE{$T \leftarrow T / \lambda$}
+\STATE{$T \leftarrow T / \lambda_T$}
 \ENDIF
 \ENDIF
 \end{algorithmic}
@@ -392,15 +452,15 @@ accepted samples desired.}
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \verbatim
-> sbl-landexp-BH-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --extender global --adapt 5 --accept probability --nb-samples 100 -d results
+> sbl-landexp-BH-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --moveset-mode global --adaptive-displace-delta 5 --temperature-tuning-mode probability --nb-samples 100 -d results
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{sbl-landexp-BH-Rastrigin.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
-\sbl_program_option{--extender, moveset method (atomic\, global or interpolation)}
-\sbl_program_option{--adapt, number of steps after what the algorithm attempts to adapt}
-\sbl_program_option{--accept, updating method after the acceptance test (default\, probability or energy-range}
+\sbl_program_option{--moveset-mode, moveset method (atomic\, global or interpolation)}
+\sbl_program_option{--adaptive-displace-delta, number of steps after what the algorithm attempts to adapt}
+\sbl_program_option{--temperature-tuning-mode, updating method after the acceptance test (default\, probability or energy-range}
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
 \sbl_end{options}
 
@@ -544,13 +604,13 @@ Picture from \cite jaillet2011randomized
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \verbatim
-> sbl-landexp-TRRT-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --extender global --nb-samples 100 -d results
+> sbl-landexp-TRRT-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --moveset-mode global --nb-samples 100 -d results
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{sbl-landexp-TRRT-Rastrigin.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
-\sbl_program_option{--extender, moveset method (atomic\, global or interpolation)}
+\sbl_program_option{--moveset-mode, moveset method (atomic\, global or interpolation)}
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
 \sbl_end{options}
 
@@ -685,21 +745,21 @@ We show the use of the hybrid algorithm with three different kind of functions :
 </ul>
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --nb-main-selector 10 --extender global --nb-samples 100 -d results
+> sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --nb-main-selector 10 --moveset-mode global --nb-samples 100 -d results
 \endverbatim
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe -v 1 -o -l --init-sample data/origin-2D.txt --nb-main-selector 100 --extender global --nb-samples 1000 -d results
+> sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe -v 1 -o -l --init-sample data/origin-2D.txt --nb-main-selector 100 --moveset-mode global --nb-samples 1000 -d results
 \endverbatim
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-BLN69.exe -v 1 -o -l --init-sample data/bln69_global_minimum.txt --nb-main-selector 10 --extender atomic --nb-samples 100 -d results
+> sbl-landexp-hybrid-BH-TRRT-BLN69.exe -v 1 -o -l --init-sample data/bln69_global_minimum.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 -d results
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{sbl-landexp-hybrid-BH-TRRT-*.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initalizing the explorer}
-\sbl_program_option{--extender, moveset method (atomic\, global or interpolation)}
+\sbl_program_option{--moveset-mode, moveset method (atomic\, global or interpolation)}
 \sbl_program_option_int{--nb-main-selector, number of consecutive steps using the main selector before switching to the hybrid selector}
 \sbl_program_option_int{--nb-hybrid-selector = 1, number of consecutive steps using the hybrid selector before switching to the main selector}
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
