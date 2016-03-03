@@ -1,0 +1,25 @@
+
+ESBTL
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Q. polypeptide chain in ESBTL: is it possible for a chain to know its
+domains, if any? 
+
+A. Tom. Comme pour les structures secondaires, il faudrait les
+rajouter.
+
+
+Doc
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+* doc trop complique: il manque au debut de chaque appli. qques lignes "appli pour les nuls", donnant
+un exple simple avec ligne de commande et images.
+
+
+
+Web
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- sur la page Applis du web: bleu trop clair -> invisible. aussi, le noms des fichiers des exes est trop gros.
+
