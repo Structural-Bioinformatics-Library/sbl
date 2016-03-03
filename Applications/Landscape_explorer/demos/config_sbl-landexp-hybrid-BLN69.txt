@@ -3,6 +3,6 @@ l = true
 o = IMPLICIT
 init-sample = data/bln69_global_minimum.txt
 nb-main-selector = 10
-extender = atomic
+moveset-mode = atomic
 nb-samples = 100
 d = results

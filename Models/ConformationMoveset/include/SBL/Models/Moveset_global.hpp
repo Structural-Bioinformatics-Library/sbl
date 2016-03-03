@@ -121,16 +121,16 @@ namespace SBL
       inline OutputIterator make_uniform_displace_on_sphere(const FT& delta, const ConformationType& C, OutputIterator out)
       {
 	std::vector<FT> displaces;
-	for(unsigned i = 0; i < C.dimension(); i++)
+	for(int i = 0; i < C.dimension(); i++)
 	  displaces.push_back(this->m_dice_normal());
 
 	FT squared_norm = 0;
-	for(unsigned i = 0; i < C.dimension(); i++)
+	for(int i = 0; i < C.dimension(); i++)
 	  squared_norm += displaces[i]*displaces[i];
       
 	FT norm = CGAL::sqrt(squared_norm);
 
-	for(unsigned i = 0; i < C.dimension(); i++)
+	for(int i = 0; i < C.dimension(); i++)
 	  *out = C[i] + delta * displaces[i]/norm;
 	
 	return out;
