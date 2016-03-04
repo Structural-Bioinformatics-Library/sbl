@@ -592,9 +592,9 @@ namespace SBL
 	    {
 	      bool found_matching_expression = false;
 	      for(unsigned j = 0; j < this->m_wild_cards_annotations_map[i].size() && !found_matching_expression; j++)
-		{      
+		{
 		  //for each element in the expression, check that the element value of the expression is the same as the element value of the particle.
-		  bool matching_key = true;
+		  bool matching_key = true;		    
 		  for(typename std::map<Key_element_type, std::string>::const_iterator it = this->m_wild_cards_annotations_map[i][j].first.begin();
 		      it != this->m_wild_cards_annotations_map[i][j].first.end() && matching_key; it++)
 		    if((*it).second != this->get_key_from_particle(p, (*it).first))
@@ -671,12 +671,40 @@ namespace SBL
     template <class SetDynamicAnnotation>
     template <class InputIterator>
     void
-    T_Dynamic_annotator_for_atoms<SetDynamicAnnotation>::register_wild_cards_expression(const std::string& key, const Dynamic_annotation& annotation, InputIterator begin, InputIterator end)
+    T_Dynamic_annotator_for_atoms<SetDynamicAnnotation>::register_wild_cards_expression(std::string key, const Dynamic_annotation& annotation, InputIterator begin, InputIterator end)
     {
       this->m_wild_cards_annotations_map.back().push_back(std::make_pair(std::map<Key_element_type, std::string>(), annotation));
-      std::string sorted_key = this->make_sorted_key_from_string(key, begin, end);
+
+      //sort key elements with their order
+      std::map<Key_element_type, unsigned> sorted_elements;
+      unsigned i = 0;
+      for(InputIterator it = begin; it != end; it++, i++)
+	sorted_elements.insert(std::make_pair(*it, i));
+
+      //separate the element values in the key
+
+      std::size_t pos = key.find_first_of("-");
+      while(pos != std::string::npos)
+	{
+	  key.replace(pos, 1, " ");
+	  pos = key.find_first_of("-");
+	}
       
-      //Now, 
+      std::istringstream iss(key);
+      std::vector<std::string> element_values;
+      while(iss)
+	{
+	  std::string key_element_str;
+	  iss >> key_element_str;
+	  if(key_element_str.compare("") == 0)
+	    continue;
+	  element_values.push_back(key_element_str);
+	}
+
+      //for each value that is not a wild card, store it with its key value
+      for(typename std::map<Key_element_type, unsigned>::const_iterator it = sorted_elements.begin(); it != sorted_elements.end(); it++)
+	if(element_values[(*it).second].find_first_of("*") == std::string::npos)
+	  this->m_wild_cards_annotations_map.back().back().first.insert(std::make_pair((*it).first, element_values[(*it).second]));
     }
 
     template <class SetDynamicAnnotation>
