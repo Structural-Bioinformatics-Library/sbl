@@ -22,7 +22,4 @@ un exple simple avec ligne de commande et images.
 Web
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- sur la page Applis du web: le noms des fichiers des exes est trop gros.
-
--- remplacer les noms par les logos (penguin pomme)
 
