@@ -569,7 +569,14 @@ namespace SBL
 	    SetDynamicAnnotation()(this->m_annotations_map[i].find(key)->second, p);
 	  else
 	    {
+	      //TODO
 	      //if not found, we have to look for wild cards
+	      
+	      //we have to store separatly the expressions with wild
+	      //cards: we iterate over them, then: For each non wild
+	      //card in the key, we look if it matches the actual
+	      //particle. If it is, then we stop and set the
+	      //corresponding annotation
 	    }
 	}
     }
@@ -621,6 +628,13 @@ namespace SBL
     }
 
     template <class SetDynamicAnnotation>
+    bool
+    T_Dynamic_annotator_for_atoms<SetDynamicAnnotation>::is_containing_wild_cards(const std::string& key)const
+    {
+      return key.find_first_of("*") != std::string::npos;
+    }
+
+    template <class SetDynamicAnnotation>
     template <class InputIterator>
     std::string 
     T_Dynamic_annotator_for_atoms<SetDynamicAnnotation>::make_sorted_key_from_string(std::string key, InputIterator begin, InputIterator end)const
@@ -636,7 +650,7 @@ namespace SBL
 	  key.replace(pos, 1, " ");
 	  pos = key.find_first_of("-");
 	}
-      
+
       std::istringstream iss(key);
       std::vector<std::string> element_values;
       while(iss)
