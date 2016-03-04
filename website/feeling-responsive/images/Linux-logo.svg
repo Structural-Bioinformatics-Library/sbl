@@ -13,7 +13,7 @@
    id="svg2"
    version="1.1"
    inkscape:version="0.91 r13725"
-   sodipodi:docname="NewTux.svg">
+   sodipodi:docname="Linux-logo-svg.svg">
   <metadata
      id="metadata95">
     <rdf:RDF>
@@ -40,7 +40,7 @@
      id="namedview93"
      showgrid="false"
      inkscape:zoom="0.62933333"
-     inkscape:cx="350.13998"
+     inkscape:cx="60.945063"
      inkscape:cy="299.65314"
      inkscape:window-x="0"
      inkscape:window-y="35"
@@ -471,7 +471,9 @@
   </defs>
   <g
      id="g1369"
-     transform="translate(-333.22401,-160.88062)">
+     transform="translate(-333.22401,-160.88062)"
+     inkscape:export-xdpi="76.235298"
+     inkscape:export-ydpi="76.235298">
     <path
        transform="matrix(1.4177,0,0,0.414745,-38.7944,222.194)"
        d="m 670.88202,1166.6423 a 203.89551,186.63016 0 1 1 -407.79102,0 203.89551,186.63016 0 1 1 407.79102,0 z"
@@ -641,15 +643,4 @@
        style="fill:url(#linearGradient1439);stroke:none"
        inkscape:connector-curvature="0" />
   </g>
-  <text
-     xml:space="preserve"
-     style="font-style:normal;font-weight:normal;font-size:60px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-     x="120.22313"
-     y="676.96722"
-     id="text4223"
-     sodipodi:linespacing="125%"><tspan
-       sodipodi:role="line"
-       id="tspan4225"
-       x="120.22313"
-       y="676.96722">Executables</tspan></text>
 </svg>
