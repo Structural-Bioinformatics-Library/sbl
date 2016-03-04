@@ -35,15 +35,15 @@
      guidetolerance="10"
      inkscape:pageopacity="1"
      inkscape:pageshadow="2"
-     inkscape:window-width="1397"
-     inkscape:window-height="968"
+     inkscape:window-width="931"
+     inkscape:window-height="927"
      id="namedview93"
      showgrid="false"
-     inkscape:zoom="0.62933333"
-     inkscape:cx="40.783892"
-     inkscape:cy="299.65314"
+     inkscape:zoom="0.44500587"
+     inkscape:cx="319.32808"
+     inkscape:cy="171.69123"
      inkscape:window-x="0"
-     inkscape:window-y="35"
+     inkscape:window-y="76"
      inkscape:window-maximized="0"
      inkscape:current-layer="svg2" />
   <defs
@@ -471,7 +471,7 @@
   </defs>
   <g
      id="g1369"
-     transform="translate(-333.22401,-160.88062)"
+     transform="matrix(0.76952964,0,0,0.7270522,-189.58281,-40.987574)"
      inkscape:export-xdpi="76.235298"
      inkscape:export-ydpi="76.235298">
     <path
