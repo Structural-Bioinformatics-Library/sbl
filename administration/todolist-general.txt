@@ -23,3 +23,5 @@ Web
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
+-- add Python logo for packages which provide python: 
+see website/feeling-responsive/images/Python-logo.svg 
