@@ -12,7 +12,7 @@ namespace seqan {
   // for amino acids.  For this, we first create a new tag.
   struct IdentityMatrix {};
 
-  // Then, we specialize the class ScoringMatrix_.
+  // Then, we specialize the class ScoringMatrix_
   template <>
   struct ScoringMatrixData_<int, AminoAcid, IdentityMatrix>
   {
@@ -22,6 +22,7 @@ namespace seqan {
         TAB_SIZE = VALUE_SIZE * VALUE_SIZE
       };
 
+    // Identity matrix for closely related sequences
     static inline int const * getData()
     {
       static int const _data[TAB_SIZE] =
@@ -120,7 +121,7 @@ public:
 template <bool FreeEndsAlignment, class ScoringMatrix>
 typename Aligner<FreeEndsAlignment, ScoringMatrix>::TValue
 Aligner<FreeEndsAlignment, ScoringMatrix>::align(std::string seq1_, std::string seq2_,
-						 Aligner< FreeEndsAlignment, ScoringMatrix>::AlignedSequences &alignment_)
+						 Aligner<FreeEndsAlignment, ScoringMatrix>::AlignedSequences &alignment_)
 {
   
   TSequence seq1=seq1_, seq2=seq2_;    // conversion from std::string to seqan::String<char>

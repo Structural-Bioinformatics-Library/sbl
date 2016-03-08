@@ -99,12 +99,12 @@ class Entry:
         # volume for interface atoms of the Ig when removing the ligand
         self.volume_by_atom_ig_side_no_ag = []
 
-        # Frontiers between the CDR indexed by CDR label pair.
-        self.frontiers_between_cdr_lengths_at_interface = {}
-        self.frontiers_between_cdr_lengths = {}
+        # Seams between the CDR indexed by CDR label pair.
+        self.seams_between_cdr_lengths_at_interface = {}
+        self.seams_between_cdr_lengths = {}
         for label_pair in itertools.combinations(Entry.cdr_labels, 2):
-            self.frontiers_between_cdr_lengths_at_interface[label_pair] = 0
-            self.frontiers_between_cdr_lengths[label_pair] = 0
+            self.seams_between_cdr_lengths_at_interface[label_pair] = 0
+            self.seams_between_cdr_lengths[label_pair] = 0
 
     # Return a list with a meaningfull ordering from the 
     # internal dictionary representation
@@ -150,12 +150,12 @@ class Entry:
         res.append("\n%s  # Volume of atoms at interface of the Ig after removal of the Ag" % offset)
         for val in self.volume_by_atom_ig_side_no_ag:
             res.append(offset2 + str(val))
-        res.append("\n%s  # Cumulative length of edges at frontiers between CDR (atoms at interface)" % offset)
-        for val in self.frontiers_between_cdr_lengths_at_interface:
-            res.append("%s%s - %s: %s" % (offset2, val[0], val[1], self.frontiers_between_cdr_lengths_at_interface[val]))
-        res.append("\n%s  # Cumulative length of edges at frontiers between CDR (all atoms)" % offset)
-        for val in self.frontiers_between_cdr_lengths:
-            res.append("%s%s - %s: %s" % (offset2, val[0], val[1], self.frontiers_between_cdr_lengths[val]))
+        res.append("\n%s  # Cumulative length of edges at seams between CDR (atoms at interface)" % offset)
+        for val in self.seams_between_cdr_lengths_at_interface:
+            res.append("%s%s - %s: %s" % (offset2, val[0], val[1], self.seams_between_cdr_lengths_at_interface[val]))
+        res.append("\n%s  # Cumulative length of edges at seams between CDR (all atoms)" % offset)
+        for val in self.seams_between_cdr_lengths:
+            res.append("%s%s - %s: %s" % (offset2, val[0], val[1], self.seams_between_cdr_lengths[val]))
         res.append("\n")           
         return "\n".join(res)
 
@@ -214,8 +214,8 @@ class Igag_data_collector:
              |- vorshell_packing_file_name_ig
              |- vorshell_packing_file_name_ag
              |- vorlume_file_name
-             |- frontiers_length_at_interface_file_name
-             |- frontiers_lengths_file_name
+             |- seams_length_at_interface_file_name
+             |- seams_lengths_file_name
              |- label_stats_file_name
           |- res_subdir_prefix_ID2
           ...
@@ -234,8 +234,8 @@ class Igag_data_collector:
        -- One or more intervor results files are empty
        -- vorshell_file_name is missing or contains no data
        -- vorshell_packing_file_name is missing or contains no data
-       -- frontiers_lengths_at_interface_file_name is missing or contains no data
-       -- frontiers_lengths_file_name is missing or contains no data
+       -- seams_lengths_at_interface_file_name is missing or contains no data
+       -- seams_lengths_file_name is missing or contains no data
       Note that this is independent from the is_valid_entry check
     """
 
@@ -254,8 +254,8 @@ class Igag_data_collector:
                  vpfnag = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__AgIG_packing.xml",
                  vlfn =   "sbl-vorlume-pdb-whole-output__surface_volumes.xml",
                  vsfn =   "sbl-vorshell-bp-IGAgW-fine-grained-atomic__IGAg_shelling_order_by_label.xml",
-                 flaifn = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__IGAg_frontiers_between_labels_lengths.xml",
-                 flfn =   "sbl-vorshell-bp-IGAgW-fine-grained-atomic-outside-interface__IGAg_frontiers_between_labels_lengths.xml",
+                 flaifn = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__IGAg_seams_between_labels_lengths.xml",
+                 flfn =   "sbl-vorshell-bp-IGAgW-fine-grained-atomic-outside-interface__IGAg_seams_between_labels_lengths.xml",
                  lsfn =   "sbl-intervor-IGAgW-fine-grained-atomic__structure_classifier.xml",
                  xfg =    "Ag*__interfaces.xml",
                  aid = False,
@@ -269,8 +269,8 @@ class Igag_data_collector:
         self.vorshell_packing_file_name_ig = vpfnig
         self.vorshell_packing_file_name_ag = vpfnag
         self.vorlume_file_name = vlfn
-        self.frontiers_lengths_at_interface_file_name = flaifn
-        self.frontiers_lengths_file_name = flfn
+        self.seams_lengths_at_interface_file_name = flaifn
+        self.seams_lengths_file_name = flfn
         self.label_stats_file_name = lsfn
         self.dir_paths = sorted(glob.glob(self.res_dir_name + "/" + \
                                    self.res_subdir_prefix + "*"))
@@ -369,6 +369,7 @@ class Igag_data_collector:
                 print("Error in PDB %s: unknown resolution (%s)" % (entry.pdb_id, fh.readline().strip()))
 
     # Check that the values between hierarchical labels are consistent
+    # For debuging purposes mostly
     def check_hierarchical_data_consistency(self, check_values):
         sum_cdrh = 0
         sum_cdrl = 0
@@ -403,31 +404,31 @@ class Igag_data_collector:
         sumig = sumh + suml
     
         if "H_CDR" in check_values:
-            if np.isclose(sum_cdrh, check_values["H_CDR"]):
+            if not np.isclose(sum_cdrh, check_values["H_CDR"]):
                 print("@H_CDR")
                 print(sum_cdrh, check_values["H_CDR"])
         if "L_CDR" in check_values:
-            if np.isclose(sum_cdrl, check_values["L_CDR"]):
+            if not np.isclose(sum_cdrl, check_values["L_CDR"]):
                 print("@L_CDR")
                 print(sum_cdrl, check_values["L_CDR"])
         if "H_FR" in check_values:
-            if np.isclose(sum_frh, check_values["H_FR"]):
+            if not np.isclose(sum_frh, check_values["H_FR"]):
                 print("@H_FR")
                 print(sum_frh, check_values["H_FR"])
         if "L_FR" in check_values:
-            if np.isclose(sum_frl, check_values["L_FR"]):
+            if not np.isclose(sum_frl, check_values["L_FR"]):
                 print("@L_FR")
                 print(sum_frl, check_values["L_FR"])
         if "H" in check_values:
-            if np.isclose(sumh, check_values["H"]):
+            if not np.isclose(sumh, check_values["H"]):
                 print("@H")
                 print(sumh, check_values["H"])
         if "L" in check_values:
-            if np.isclose(suml, check_values["L"]):
+            if not np.isclose(suml, check_values["L"]):
                 print("@L")
                 print(suml, check_values["L"])
         if "IG" in check_values:
-            if np.isclose(sumig, check_values["IG"]):
+            if not np.isclose(sumig, check_values["IG"]):
                 print("@IG")
                 print(sumig, check_values["IG"])
 
@@ -668,20 +669,20 @@ class Igag_data_collector:
         return True
 
     # @profile
-    def fetch_XML_frontiers_lengths_info(self, fpath, entry_container):
+    def fetch_XML_seams_lengths_info(self, fpath, entry_container):
         fname = ntpath.basename(fpath)
-        frontiers_DB = utils.prepare_PALSE_database(self.current_result_dir, fname)
-        if not frontiers_DB:
+        seams_DB = utils.prepare_PALSE_database(self.current_result_dir, fname)
+        if not seams_DB:
             return False
-        frontiers = frontiers_DB.get_all_elements_from_database("frontiers_between_labels_lengths/item")[0]
-        for frontier in frontiers:
-            partner_labels  = (frontier.find("first/first").text, 
-                               frontier.find("first/second").text)
+        seams = seams_DB.get_all_elements_from_database("seams_between_labels_lengths/item")[0]
+        for seam in seams:
+            partner_labels  = (seam.find("first/first").text, 
+                               seam.find("first/second").text)
             # discard unwanted pairs
             if partner_labels not in entry_container:
                 continue
-            frontier_size = float(frontier.find("second").text)
-            entry_container[partner_labels] = frontier_size
+            seam_size = float(seam.find("second").text)
+            entry_container[partner_labels] = seam_size
         return True
 
     def fetch_XML_label_stats_info(self, fpath, entry):
@@ -733,13 +734,13 @@ class Igag_data_collector:
         if not ret and not self.allow_incomplete_data:
             return None
 
-        ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_at_interface_file_name, 
-                                                    entry.frontiers_between_cdr_lengths_at_interface)
+        ret = self.fetch_XML_seams_lengths_info(self.seams_lengths_at_interface_file_name, 
+                                                    entry.seams_between_cdr_lengths_at_interface)
         if not ret and not self.allow_incomplete_data:
             return None
 
-        ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_file_name, 
-                                                    entry.frontiers_between_cdr_lengths)
+        ret = self.fetch_XML_seams_lengths_info(self.seams_lengths_file_name, 
+                                                    entry.seams_between_cdr_lengths)
         if not ret and not self.allow_incomplete_data:
             return None
 
@@ -767,8 +768,8 @@ class Igag_data_collector:
         res.append("  Vorshell_Packing file name IG side: %s"            % self.vorshell_packing_file_name_ig)
         res.append("  Vorshell_Packing file name Ag side: %s"            % self.vorshell_packing_file_name_ag)
         res.append("  Vorlume file name: %s"                             % self.vorlume_file_name)
-        res.append("  Frontiers lengths at interface file name: %s"      % self.frontiers_lengths_at_interface_file_name)
-        res.append("  Frontiers lengths file name: %s"                   % self.frontiers_lengths_file_name)
+        res.append("  Seams lengths at interface file name: %s"          % self.seams_lengths_at_interface_file_name)
+        res.append("  Seams lengths file name: %s"                       % self.seams_lengths_file_name)
         res.append("  Label stats file name: %s"                         % self.dir_paths)
         res.append("  All paths: %s"                                     % self.label_stats_file_name)
         res.append("  XML file glob regexp: %s"                          % self.xml_files_glob)

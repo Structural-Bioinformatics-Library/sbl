@@ -21,7 +21,6 @@ class T_PDB_sequence_alignment{
 private:
   typedef typename ESBTL::Molecular_system<ESBTL::Default_system_items, CGAL::Point_3<CGAL::Filtered_kernel<ESBTL::CGAL::Kernel_with_atom<double> > > > Molecular_system;
   typedef typename Alignment_traits::Alignment_algorithm Alignment_algorithm;
-  // typedef typename Alignment_traits::Alignment_loader Alignment_loader;
     
 private:
   struct less_than_atom_name
@@ -54,10 +53,11 @@ private:
   std::vector<std::pair<std::string, std::string> >   residue_seq_pos_matches;  
   std::vector<std::pair<char, char> > residue_mismatches;
   std::vector<std::pair<char, char> > residue_gap_mismatches;
+  
   // atom serial number
   std::vector<std::pair<unsigned, unsigned> > atom_matches;
 
-  // three letters code to one letter code
+  // amino-acid three letters code to one letter code
   const static std::map<std::string, char> _t_to_o;
 
   // proportion of matches
@@ -84,8 +84,6 @@ public:
     file_loader(file_loader_),
     chain_ids(chain_ids_),
     aligner(new Alignment_algorithm),
-    // align_loader(Alignment_loader()),
-    // gap_symbol(this->align_loader.get_gap_symbol()),
     gap_symbol('-'),
     model_number1(mn1_),
     model_number2(mn2_),
@@ -229,10 +227,6 @@ T_PDB_sequence_alignment<Alignment_traits>::align(void)
   std::pair<std::string, std::string> aligned_sequences;
   std::map<std::string, float> stats;
   this->_get_sequences_from_PDB(sequences);
-  // this->aligner->run_alignment(sequences);
-  // this->align_loader.set_alignment_file_path(this->aligner->get_output_alignment_path());
-  // this->align_loader.read_alignment_and_statistics(aligned_sequences, stats);
-  // this->aligner->clean_temporary_files(); 
   this->aligner->align(sequences.first, sequences.second, aligned_sequences);
   this->_match_residues_and_atoms(aligned_sequences);
   this->match_proportion = this->get_match_proportion();
@@ -504,6 +498,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::pair<
 	  // record the mismatch
 	  this->residue_mismatches.push_back(std::make_pair<char, char>(this->_three_letters_to_one_letter_aa_code(rit1->residue_name()), 
 									this->_three_letters_to_one_letter_aa_code(rit2->residue_name())));
+	  // DEBUG
 	  //std::cout << (*rit1).residue_name()
 	  //<< (*rit2).residue_name() << std::endl;
 	  ++rit1;

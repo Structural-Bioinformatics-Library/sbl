@@ -3,11 +3,31 @@
 ## output
 
 from __future__ import division
+import sys
 import os
 import math
 import glob
 import analysis_utils as utils
+# from SBL import PALSE
 from xml.etree.ElementTree import ParseError
+
+# def prepare_PALSE_database(m_dir, fname):
+#     palse_db = PALSE.PALSE_xml_DB()
+#     # temporary disabling of PALSE output on stdout
+#     tmp = sys.stdout
+#     sys.stdout = open("/dev/null", "w")
+#     # PALSE actually takes a regex as its second parameter.
+#     # Here we make sure the file is uniquely identified
+#     fname_exact = "".join(["^", fname.replace(".", r"\."), "$"])
+#     if not m_dir.strip():
+#         m_dir = "."
+#     palse_db.load_from_directory(m_dir, fname_exact)
+#     sys.stdout.close()
+#     sys.stdout = tmp
+#     if len(palse_db.database) == 0: # empty file
+#         sys.stderr.write("    File %s was empty\n" % os.path.join(m_dir, fname))
+#         return None
+#     return palse_db
 
 
 #i################################################################################
@@ -744,12 +764,12 @@ class Complex_data_collector(object):
             restrictions_area = db.get_all_elements_from_database("restriction_areas/item")[0]
             return restrictions_area
         except ParseError as e:
-            print("Complex_data_collector::fetch_vorlume_data(): exception raised when fetching contact area information ")
-            print("This can be ignored if you do not need the contact area information.")
-            print("Otherwise, consider using the \"--restrictions-area option\" of vorlume")
-            print("Exeption value:")
-            print(e)
-            pass
+            sys.stderr.write("Complex_data_collector::fetch_vorlume_data(): exception raised when fetching contact area information\n")
+            sys.stderr.write("This can be ignored if you do not need the contact area information.\n")
+            sys.stderr.write("Otherwise, consider using the \"--restrictions-area option\" of vorlume\n")
+            sys.stderr.write("Exeption value:\n")
+            sys.stderr.write(str(e))
+            sys.stderr.write("\n")
         return []
         
 
