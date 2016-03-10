@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-landexp-TRRT-Himmelbleau.exe, Landscape exploration of Himmelbleau function using TRRT algorithm, Landscape_explorer}
+//! \sbl_add_program_to_Applications{sbl-landexp-TRRT-Rastrigin.exe, Landscape exploration of Rastrigin function using TRRT algorithm, Landscape_explorer}
 
 //2D Models
 #include "Example_height_functions.hpp"
