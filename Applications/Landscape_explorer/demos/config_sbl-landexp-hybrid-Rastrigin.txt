@@ -3,6 +3,6 @@ l = true
 o = IMPLICIT
 init-sample = data/origin-2d.txt
 nb-main-selector = 10
-extender = global
+moveset-mode = global
 nb-samples = 100
 d = results

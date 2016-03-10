@@ -39,7 +39,7 @@ public:
     template <class ConformationType>
     inline void operator()(ConformationType& C)
     {
-      for(unsigned i = 0; i < C.dimension()/3; i++)
+      for(int i = 0; i < C.dimension()/3; i++)
 	{
 	  BLN69_particle p(C[i*3], C[i*3+1], C[i*3+2]);
 	  p.particle_name = BLN69_particle::sequence[i];

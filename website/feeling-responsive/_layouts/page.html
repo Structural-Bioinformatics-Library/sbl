@@ -115,13 +115,12 @@ format: post
 	      <font size="4">{{ images.image.caption }}</font>
 	  </a></center>
           {% if images.image.binlinux %}
-	  </br><center><a href="{{ images.image.binlinux }}">
-	      <font size="4">{{ images.image.binlinux }}</font>
-	  </a></center>
-	  {% endif %}
-	  {% if images.image.binmacos %}
-          </br><center><a href="{{ images.image.binmacos }}">
-              <font size="4">{{ images.image.binmacos }}</font>
+	  </br>
+	  <center><a href="{{ images.image.binlinux }}">
+	   <img src="/images/Linux-logo.png" width="47" height="50"/>
+	    </a>
+	    <a href="{{ images.image.binmacos }}">
+	   <img src="/images/Apple-logo-rainbow.png" width="50" height="50"/>
 	  </a></center>
 	  {% endif %}
 	</td>

@@ -370,7 +370,7 @@ namespace SBL
       if (x != NULL) 
 	{
 	  std::vector<Ipopt::Number> coords;
-	  for (unsigned i =0 ; i < this->m_point->dimension(); i++)
+	  for (int i =0 ; i < this->m_point->dimension(); i++)
 	    coords.push_back(x[i]);
 	  this->m_minimum = new Point(coords.size(), coords.begin(), coords.end());
 	}

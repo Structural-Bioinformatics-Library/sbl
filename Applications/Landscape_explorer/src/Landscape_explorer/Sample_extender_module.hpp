@@ -201,9 +201,9 @@ namespace SBL
 
       //Internal
 
-      Sample_extender*                  m_sample_extender;
-
       std::vector<EL_sample_type*>      m_extended_samples;
+
+      Sample_extender*                  m_sample_extender;
 
 #ifdef IS_SAMPLE_MOLECULE
       Moveset_atomic                    m_moveset_atomic;
@@ -311,9 +311,9 @@ namespace SBL
 	: Base(),
 	  m_parameters(NULL),
 	  m_explorer(NULL),
-	  m_sample_extender(NULL),
 	  m_extended_sample(),
-	  m_extended_samples()
+	  m_extended_samples(),
+	  m_sample_extender(NULL)
 	  
       {
       }
@@ -323,9 +323,9 @@ namespace SBL
       : Base(other),
 	m_parameters(other.m_parameters),
 	m_explorer(other.m_explorer),
-	m_sample_extender(NULL),
 	m_extended_sample(NULL),
-	m_extended_samples()
+	m_extended_samples(),
+	m_sample_extender(NULL)
     {
     }
     
