@@ -18,7 +18,7 @@ private:
   char gap_symbol;
 
   std::vector<std::pair<char, char> > alignment; 
-  double match_proportion;
+  // double match_proportion;
   bool verbose;
 
 public:
@@ -35,16 +35,17 @@ public:
   }
  
   std::pair<std::string, std::string> align(std::string & seq1, std::string & seq2);
-  double get_match_proportion(void){return (match_proportion);}
+  // double get_match_proportion(void){return (match_proportion);}
   Alignment_algorithm get_aligner(void){return *(aligner);}
 
-  double _get_match_proportion(std::pair<std::string, std::string> & aligned_sequences);
+  // double _get_match_proportion(std::pair<std::string, std::string> & aligned_sequences);
 };
 
 // implementation
 
 // internals
 
+/*
 template <class Alignment_traits>    
 double
 T_sequences_alignment<Alignment_traits>::_get_match_proportion(std::pair<std::string, std::string> & aligned_sequences)
@@ -68,6 +69,7 @@ T_sequences_alignment<Alignment_traits>::_get_match_proportion(std::pair<std::st
 
   return static_cast<double>(match) / total;
 }
+*/
 
 // public interface
 
@@ -77,7 +79,7 @@ T_sequences_alignment<Alignment_traits>::align(std::string & seq1, std::string &
 {
   std::pair<std::string, std::string> aligned_sequences;
   this->aligner->align(seq1, seq2, aligned_sequences);
-  this->match_proportion = this->_get_match_proportion(aligned_sequences);
+  // this->match_proportion = this->_get_match_proportion(aligned_sequences);
   return aligned_sequences;
 }
 
