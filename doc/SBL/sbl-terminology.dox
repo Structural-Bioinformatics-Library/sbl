@@ -118,24 +118,34 @@ application \latex{\bifED}.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \sbl_begin{blue} In the \SBL, each particle is annotated with
-properties. Depending on the context, the annotations may be compulsory
-or optional. For example, in a context where the particles are
-represented by 3D balls, it is compulsory to annotate the particles
-with a radius (see section \ref def-atomic-radii for more details). In
-such a case, for each particle, there is a memory space statically
-(i.e, at compile time) reserved for the compulsory annotation. See
-section \ref subsec-particle-annotator-compulsory for more details
+properties.  Depending on the context, the annotations may be
+compulsory or optional.
+
+\fc{the paragraph tag does not seem to work}
+
+<p> A <b>compulsory annotation</b> is such that memory space to store
+it within each particle is allocated at compile time to store it.  As
+the name suggests, such annotations are mandatory in a given context.
+See section \ref subsec-particle-annotator-compulsory for more details
 about compulsory annotations.
 
-It is also possible that a user wants to add annotations to particles
-only in the purpose of further analysis of the results of a \SBL
-program. In such a case, the user has the possibility to specify
-dynamically (i.e, at run time) the annotations from a file when
-running the \SBL program using the option <em>--annotations-file</em>
-. Any number of annotations can be loaded just by repeating the option
-for each file of annotations. See section \ref
-subsec-particle-annotator-optional for more details on the
-specifications of optional annotations.
+As an example, one may consider the case of particles represented by
+3D balls: annotating such particles with a radius is mandatory. See
+section \ref def-atomic-radii for more details.
+
+<p> On the opposite, <b>optional annotations</b> are loaded on the fly
+-- no storage reserved at compile time.  Such annotations are
+typically used to further analyze the results of a \SBL program.
+Optional annotations are dynamics, i.e.  dynamically loaded using the
+option <em>--annotations-file</em>, while running the \SBL program.
+Note that any number of annotations can be loaded just by repeating
+the option for each annotation file.
+
+\fc{add ref to the file for solvation params}
+
+As an example of optional annotations, one may consider solvation
+parameters, on a per particle (atom) basis. See section \ref
+subsec-particle-annotator-optional for more details.
 
 A precise description of the annotation's system is described in the
 package \sbl_ref_package{ParticleAnnotator}.
@@ -146,57 +156,69 @@ package \sbl_ref_package{ParticleAnnotator}.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\sbl_begin{blue}
-The \SBL relies on the \ESBTL library for loading all possible
-information from a PDB file to the \SBL data structures. The \ESBTL
-library is highly adaptable to the input source format and allows to
-take care of a high number of particular cases. It defines a
-hierarchical representation of a protein, from the whole molecule to
-each atom of the protein. Each step of the hierarchy is represented by
-a data structure that can be replaced by a custom data structure. When
-loading the data from a PDB file, it is possible to define which
-fields of a PDB file will be used, and how the different data
+\sbl_begin{blue} The \SBL relies on the Easy Structural Biology
+Template Library (\ESBTL) to load the pieces of information contained
+in a PDB file into \SBL data structures. The \ESBTL library is highly
+adaptable when it comes to the input source format.
+
+It defines a hierarchical representation of a protein, from the whole
+molecule to each atom of the protein. Each level of the hierarchy is
+represented by a data structure, which may be replaced by a custom
+one.  When loading the data from a PDB file, it is possible to define
+which fields of a PDB file will be used, and how the different data
 structures will be filled with these fields.
 
-The hierarchy of data structures in the \ESBTL library is, from bottom to top :
+The hierarchy of data structures in the \ESBTL library is, from bottom
+to top, is the following one:
 
 <ul>
+<li>the molecular atom : the bottom of the hierarchy, meant to
+represent an atom in a molecule; by default, all the fields stored in
+a PDB file are stored.</li>
 
-<li>the molecular atom : it is the bottom of the hierarchy and
-represents an atom of the molecule. It contains all the information
-about an atom that is available from the input PDB file.</li>
-
-<li>the molecular residue : it is a container of molecular atoms
+<li>the molecular residue : a container of molecular atoms
 representing a residue. In particular, it is possible to visit all the
 atoms in the residue.</li>
 
-<li>the molecular chain : it is a container of molecular residues
+<li>the molecular chain : a container of molecular residues
 representing a polypeptidic chain. In particular, it is possible to visit all the
 residues in the chain.</li>
 
-<li>the molecular model : it is a container of molecular chains
-representing a geometric model of the molecule, i.e where atoms have a
-set of coordinates determined in the corresponding model in the PDB
-file.  In particular, it is possible to visit all the chains in the
-model.</li>
+<li>the molecular model : a container of molecular chains
+representing a geometric model of a  molecule or complex, a model
+being determined by  a set of coordinates. For example, if the PDB file
+contains several NMR models, there will be as many \ESBTL models.
+Given a model, an iterator to visit its chains is provided.
+</li>
 
-<li>the molecular secondary structure element : it is a container of
+<li>the molecular system : the root representation.  In the simplest
+setting, the root corresponds to the whole molecule or systems.  But
+as seen earlier with labels, the molecule or complex may have been
+split into pieces, in which case, there are as many systems as pieces.
+
+
+Given a system, an iterator to visit its models is provided.
+</ul>
+
+\sbl_begin{remark}(Advanced)
+There are subtle differences differences between the \SBL and the \ESBTL 
+definitions of models and systems. In particular, the \SBL has a notion of 
+hierarchy for labels---which is not the case for \ESBTL systems.
+
+Also, models from \ESBTL are strongly coupled to NMR models, while those
+from the \SBL are more general.
+\sbl_end{remark}
+
+
+\fc{todo: SSE are coupled to the geometry of the polypeptide chain}
+
+the molecular secondary structure element : it is a container of
 residues representing a secondary structure element independently from
 the model. In particular, given a model number, it is possible to
 visit all residues or atoms in the secondary structure element within
-the specified input model.</li>
+the specified input model.
 
-<li>the molecular system : it is the root representation of the
-molecule, that can be either the whole molecule, or part of it (e.g, a
-chain or a group of chains). It contains an ensemble of models and
-secondary structure elements that can be visited independently. Note
-that a whole molecule can be represented by several independent
-molecular systems (e.g, one molecular system by polypeptidic
-chain). However, since the \SBL has its own mechanisms for dealing
-with molecular systems, the molecules loaded through \ESBTL in the
-\SBL programs are always represented by a unique \ESBTL molecular
-system </li>
-</ul>
+
 \sbl_end{blue}
 
   
