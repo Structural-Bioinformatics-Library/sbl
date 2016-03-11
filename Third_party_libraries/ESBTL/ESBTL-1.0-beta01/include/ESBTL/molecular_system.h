@@ -387,6 +387,8 @@ public:
   DECLARE_AND_ACCESS(terminal_residue_sequence_number,int)
   DECLARE_AND_ACCESS(terminal_residue_insertion_code,char)
 
+private:
+
   //specific to helices
   DECLARE_AND_ACCESS(helix_serial_number,int)
   DECLARE_AND_ACCESS(helix_class,Helix_class)
