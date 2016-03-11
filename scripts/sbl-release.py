@@ -281,6 +281,7 @@ class New_release_maker:
         options.Bibtex = False
         options.Macros = False
         options.Check = False
+        options.server_based_search = True
         manager = sbl_doc_manager.SBL_package_doc_manager(options)
         manager.run()
 

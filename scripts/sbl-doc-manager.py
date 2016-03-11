@@ -32,6 +32,8 @@ class SBL_package_doc_manager:
 
         self.cleaning = options.cleaning
 
+        self.server_based_search = options.server_based_search
+
         if self.sbl in "NULL":
             self.sbl = self.getenv("SBL_DIR")
 
@@ -137,6 +139,14 @@ class SBL_package_doc_manager:
             doxy_internal.close()
             doxyfile.close()
 
+        doxyfile = open("Doxyfile", "a")
+        if self.server_based_search:
+            doxyfile.write("\nSERVER_BASED_SEARCH    = YES\n")
+        else:
+            doxyfile.write("\nSERVER_BASED_SEARCH    = NO\n")
+        doxyfile.close()
+
+            
         os.system("doxygen Doxyfile > doxy.log")
 
         self.add_packages_logo()
@@ -158,13 +168,14 @@ class SBL_package_doc_manager:
 
 #i################################################################################
     def check_doc(self):
+        
         self.__create_ackrc_sbl_file__()
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox todo %s/share/doc" % (self.output_directory,self.output_directory))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\toblue' %s/share/doc" % (self.output_directory,self.output_directory))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox \"sbl_begin{blue}\" %s/share/doc" % (self.output_directory,self.output_directory))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\tored' %s/share/doc" % (self.output_directory,self.output_directory))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox \"sbl_begin{red}\" %s/share/doc" % (self.output_directory,self.output_directory))
-        
+                    
 #i################################################################################
                 
     def run(self):
@@ -200,6 +211,7 @@ if __name__ == '__main__':
     parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
     parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
     parser.add_option("-M", dest="Macros", action="store_true", default=False, help="Renice the macros-*.sty  files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
+    parser.add_option("-s", dest="server_based_search", action="store_true", default=False, help="Use a servber based approach for search engine in the documentation (used when the documentation is set on a server).")
 
     parser.add_option("-C", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
 

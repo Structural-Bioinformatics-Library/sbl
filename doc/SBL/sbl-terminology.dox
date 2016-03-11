@@ -65,8 +65,6 @@ i.e. \sbl_ref{sbl-applications-sfm}.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-
-
 A <b> molecular system </b> is a grouping of the particles of a
 molecular structure. Such grouping are used when the groups formed
 have specific properties, or when one wishes to investigate
@@ -115,6 +113,91 @@ application \latex{\bifED}.
   are provided. These classifiers follow a generic pattern
 (a C++ concept to perform a hierarchical decomposition), as defined in
   the package   \sbl_ref_package{MolecularSystemLabelsTraits}.
+
+\subsection def-particle-annotations Particle Annotations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{blue} In the \SBL, each particle is annotated with
+properties. Depending on the context, the annotations may be compulsory
+or optional. For example, in a context where the particles are
+represented by 3D balls, it is compulsory to annotate the particles
+with a radius (see section \ref def-atomic-radii for more details). In
+such a case, for each particle, there is a memory space statically
+(i.e, at compile time) reserved for the compulsory annotation. See
+section \ref subsec-particle-annotator-compulsory for more details
+about compulsory annotations.
+
+It is also possible that a user wants to add annotations to particles
+only in the purpose of further analysis of the results of a \SBL
+program. In such a case, the user has the possibility to specify
+dynamically (i.e, at run time) the annotations from a file when
+running the \SBL program using the option <em>--annotations-file</em>
+. Any number of annotations can be loaded just by repeating the option
+for each file of annotations. See section \ref
+subsec-particle-annotator-optional for more details on the
+specifications of optional annotations.
+
+A precise description of the annotation's system is described in the
+package \sbl_ref_package{ParticleAnnotator}.
+\sbl_end{blue}
+
+
+\subsection def-EBSTL The ESBTL Framework
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\sbl_begin{blue}
+The \SBL relies on the \ESBTL library for loading all possible
+information from a PDB file to the \SBL data structures. The \ESBTL
+library is highly adaptable to the input source format and allows to
+take care of a high number of particular cases. It defines a
+hierarchical representation of a protein, from the whole molecule to
+each atom of the protein. Each step of the hierarchy is represented by
+a data structure that can be replaced by a custom data structure. When
+loading the data from a PDB file, it is possible to define which
+fields of a PDB file will be used, and how the different data
+structures will be filled with these fields.
+
+The hierarchy of data structures in the \ESBTL library is, from bottom to top :
+
+<ul>
+
+<li>the molecular atom : it is the bottom of the hierarchy and
+represents an atom of the molecule. It contains all the information
+about an atom that is available from the input PDB file.</li>
+
+<li>the molecular residue : it is a container of molecular atoms
+representing a residue. In particular, it is possible to visit all the
+atoms in the residue.</li>
+
+<li>the molecular chain : it is a container of molecular residues
+representing a polypeptidic chain. In particular, it is possible to visit all the
+residues in the chain.</li>
+
+<li>the molecular model : it is a container of molecular chains
+representing a geometric model of the molecule, i.e where atoms have a
+set of coordinates determined in the corresponding model in the PDB
+file.  In particular, it is possible to visit all the chains in the
+model.</li>
+
+<li>the molecular secondary structure element : it is a container of
+residues representing a secondary structure element independently from
+the model. In particular, given a model number, it is possible to
+visit all residues or atoms in the secondary structure element within
+the specified input model.</li>
+
+<li>the molecular system : it is the root representation of the
+molecule, that can be either the whole molecule, or part of it (e.g, a
+chain or a group of chains). It contains an ensemble of models and
+secondary structure elements that can be visited independently. Note
+that a whole molecule can be represented by several independent
+molecular systems (e.g, one molecular system by polypeptidic
+chain). However, since the \SBL has its own mechanisms for dealing
+with molecular systems, the molecules loaded through \ESBTL in the
+\SBL programs are always represented by a unique \ESBTL molecular
+system </li>
+</ul>
+\sbl_end{blue}
 
   
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
