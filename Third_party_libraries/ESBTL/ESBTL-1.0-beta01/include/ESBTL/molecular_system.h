@@ -373,6 +373,8 @@ private:
 
   System* system;
 
+public:
+
   //common
   DECLARE_AND_ACCESS(type,SSE_type)
   DECLARE_AND_ACCESS(identifier,std::string)
