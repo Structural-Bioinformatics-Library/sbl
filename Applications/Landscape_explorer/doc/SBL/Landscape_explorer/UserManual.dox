@@ -249,6 +249,15 @@ the C/C++ code, using e.g. the
 <a href="http://www-sop.inria.fr/tropics/tapenade.html"> Tapenade </a>
 software.  This solution is flexible as any energy function can easily
 be differentiated.  
+
+toto
+NB: this check requires an energy minimization (aka quenching), that
+is an algorithm to descent the negative gradient. Several alternatives
+can be used: using the full gradient (all partial derivatives), a
+truncated gradient (one may selected the largest partial derivatives)
+a randomized one-dimensional gradient (one partial derivative chosen
+at random), etc.
+
 \sbl_end{remark}
 
 Because the extension is in general an expensive operations, an
@@ -390,31 +399,22 @@ initialize the algorithm.</li>
 \subsection sec-landexp-using-bh-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<b>Instantiation for \sbl_latex{\algoBH}.</b>
-We now present the functions used by \sbl_latex{\algoBH}, and explain how the
-parameters of the algorithm (temperature \eql{T}, step size \eql{\delta}) are
-adapted:
+<b>Instantiation for \sbl_latex{\algoBH}.</b>  We now present the
+functions used by \sbl_latex{\algoBH}, explaining in particular how
+the parameters of the algorithm (temperature \eql{T}, step size
+\eql{\delta}) are adapted:
 
 <ul>
 <li> \sbl_latex{\selectConf}: for \sbl_latex{\algoBH}, this function
 simply returns the last local minimum generated.</li>
 
 <li> \sbl_latex{\extendConf}: a function applying a move set to the
-  conformation to be extended, then quenching it. See Eq. \ref
-  eq-move-set-BH for the definition used in this work. </li>
+  conformation to be extended, then quenching it.  This process is
+  iterated until a novel local minimum is discovered--equivalently,
+  the conformation generated must leave the catchment basin of the
+  local minimum being extended.
 
-
-Algorithm \sbl_latex{\algoBH}: iteratively generates a new conformation,
-  until the new conformation is located in a new catchment
-  basin--i.e. the basin of a novel local minimum.
-
-NB: this check requires an energy minimization (aka quenching), that
-is an algorithm to descent the negative gradient. Several alternatives
-can be used: using the full gradient (all partial derivatives), a
-truncated gradient (one may selected the largest partial derivatives)
-a randomized one-dimensional gradient (one partial derivative chosen
-at random), etc.
-
+toto
 
 <li> \sbl_latex{\acceptConf}: Transition test (Metropolis).</li>
 
