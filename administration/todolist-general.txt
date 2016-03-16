@@ -11,21 +11,25 @@ rajouter.
 Doc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-(3) -- explorer:  faire la superposition function + graphe
+(2) -- explorer:  faire la superposition function + graphe
 
 --  doc en genral:  trop complique: il manque au debut de chaque appli. qques lignes "appli pour les nuls", donnant
 un exple simple avec ligne de commande et images.
 
 
+(0) -- check Landscape_explorer documentation.
+
 
 Code
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-(5)-- Alignments skeleton:
+(1)-- Alignments skeleton:
 * package
 * mother virtual class
 * 2 generic classes inheriting from the mother class: for structural and sequence based
 alignments
+
+-- bug in the MSW.
 
 
 
@@ -76,8 +80,9 @@ A new minor release (administration/releases/release-2.1.0) have been
 done for releasing recent packages, for updating the documentation,
 the website and some packages. After this release, two remarks :
 
--- the new Models packages ConformationTraits and ConformationMoveset
-   have no logo
+-- the new Models packages ConformationTraits, ConformationMoveset and
+   PotentielEnergyParameters have no logo and user manuals are not
+   prepared. I removed the user manuals for now.
 
 -- the Models package SampleRepresentation should disappear
 
