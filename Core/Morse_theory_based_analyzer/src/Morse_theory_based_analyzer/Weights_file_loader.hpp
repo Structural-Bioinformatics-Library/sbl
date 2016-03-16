@@ -366,7 +366,7 @@ namespace SBL
 	      it++;
 	      FT interval = it->first - last->first;
 	      for(; it != sorted_weights.end(); it++, last++)
-		if(it->first - last->first > 0 && it->first - last->first < interval)
+		if(it->first - last->first > 0 && (interval == 0 || it->first - last->first < interval))
 		  interval = it->first - last->first;
 	      if(verbose)
 		out << "Perturbation of all weights with delta: " << interval << std::endl;
