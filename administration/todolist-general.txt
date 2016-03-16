@@ -13,8 +13,10 @@ rajouter.
 Doc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+(Done)
 (1) -- search engine
 
+(Done)
 -- terminology: tom, please blue text
 
 (3) -- explorer:  faire la superposition function + graphe
@@ -38,6 +40,6 @@ alignments
 Web
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-
+(Done)
 (2) -- add Python logo for packages which provide python: 
 see website/feeling-responsive/images/Python-logo.svg 

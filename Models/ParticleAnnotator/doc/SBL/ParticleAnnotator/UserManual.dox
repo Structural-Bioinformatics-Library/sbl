@@ -126,7 +126,7 @@ In the example below: double.
 Note that the character '#' on a line allows to discard the entire line.
 
 <b>Optional annotation file: the example of Eisenberg's solvation
-parameters, see \cite eisenberg1.</b>
+parameters to estimate solvation free energies \cite eisenberg1.</b>
 
 
 \verbatim
@@ -139,22 +139,22 @@ ALA-C 18
 ...
 \endverbatim
 
-\sbl_begin{blue}Note that it is possible to use wild cards to specify
-the same value for several keys. For example, if one wants to set the
-solvation parameter to -9 for all atoms named N, or to set a default
-value (e.g 0) for all atoms the following expressions are valid:
+Note that it is possible to use wild cards to specify the same value
+for several keys.
 
+\sbl_begin{example}
+If one wants to set the solvation parameter to -9 for all atoms named
+N, or to set a default value (e.g 0) for all atoms the following
+expressions are valid:
 \verbatim
 *-N -9
 *-* 0
 \endverbatim
+\sbl_end{example}
 
 Note that for a given particle, wild cards are evaluated iff there is
 no key that matches this particle. Note also that if several
-expressions with wild cards are valid for the same particle, only the
-first valid expression in the annotations file will be used to annotate the
-particle.
-\sbl_end{blue}
+expressions with wild cards are valid for the same particle, annotation stems from the first valid expression encountered.
 
 \subsection sec-particle-annotator-examples-user Example : Running a Program With a Particle Annotator
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
