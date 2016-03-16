@@ -65,16 +65,15 @@ framework. We illustrate it by providing explorer in two settings:
 see section \ref sec-CA-example-landscapes-bln,
 </li> 
 
-\fc{todo:mention here the 3 move sets}
-
-<li> For  real valued function of several variables. We provide two illustrations,
-based on
-the 
-<a HREF="https://en.wikipedia.org/wiki/Rastrigin_function"> Rastrigin function </a>,
-and  trigonometric terrain defined in \cite robert2013monte, page 161.
+<li> For real valued function of several variables, namely the 2D
+Rastrigin function and the trigonometric terrain presented in section
+\ref sec-CA-example-landscapes.
 </li>
 </ul>
 
+Needless to stress that these are simple examples, and that
+instantiations of our exploration algorithms are easily derived by
+instantiating our generic classes.
 
 \subsection sec-landexp-goals-template A generic / template algorithm
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -93,7 +92,7 @@ this template consists of six main steps, namely:
 extended, denoted \eql{p_n}.</li>
 
 <li> \sbl_latex{\extendConf}: a function generating a new conformation, denoted
-  \eql{p_e}, from the conformation just selected. As detailed below, an
+  \eql{p_e}, from the conformation just selected. As we shall see below, an
   <em> extension </em> is an operation consisting of one or several calls
   to a <em> move set</em> operation.</li>
 
@@ -221,19 +220,8 @@ The main options are:
 unitary operation thanks to which a new conformation is generated from
 a given conformation, typically at a predefined distance called
 the <em> step size</em> denoted \eql{\delta}.  Three classical move
-sets are the following ones:
-
-<ul>
-<li> atomic moveset: each atom is moved to a sphere centered on its
-  current location in parameter space,</li>
-
-<li> global moveset: the whole molecule is moved to a sphere centered
-  on its current location in parameter space,</li>
-
-<li> interpolation moveset: the new conformation lies on the
-  line-segment joining two conformations, typically the one selected
-  for extension, and a random conformation.</li>
-</ul>
+sets are the so-called global moveset, interpolation moveset, and
+atomic moveset, as detailed in section \ref bln-movesets.
 
 To perform an extension, see function \sbl_latex{\extendConf} above,
 it might be necessary to iterate the generation step using the move
