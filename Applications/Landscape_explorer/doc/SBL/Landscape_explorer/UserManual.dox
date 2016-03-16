@@ -60,7 +60,7 @@ and \sbl_latex{\algoTRRT} \cite{roth2015hybridizing}.
 </li>
 </ul>
 
-
+\fc{ a few words on the spec of the system}
 
 
 
@@ -191,16 +191,20 @@ Parameters i.e. variables and constants used by the algorithms.
 <b>Details for \sbl_latex{\selectConf}.</b> The function
 \sbl_latex{\selectConf}, which selects the conformation to be
 extended, may require a distance threshold, denoted \eql{\boundDist},
-\sbl_begin{blue}and an energy threshold, denoted \eql{\boundEner} (see
-e.g. \sbl_latex{\algoTRRT}). Those two thresholds can be set through
-the options <em>--distance-epsilon</em> and
-<em>--height-epsilon</em>. Note also that the algorithms may require
-one or more conformations for initializing the selector. Those
-conformations can be specified in a plain text file through the option
-<em>--init-sample</em> (see the section \ref def-loading-d-points for more details on the file format).\sbl_end{blue} To speed-up the execution of the
-algorithm, it may also resort to specific data structures providing
-fast retrieval of nearest neighbors in metric space. This is in
-particular the case if the \eql{\lrmsd} is used as a distance.
+and an energy threshold, denoted \eql{\boundEner} (see
+e.g. \sbl_latex{\algoTRRT}).  When the selection is performed amidst a
+large database of conformations, the execution speed may be improved
+using data structures providing fast retrieval of nearest
+neighbors. This is in particular the case if the \eql{\lrmsd} is used
+as a distance. In any case, to initialize the algorithm, a database
+(possibly reducing to a single conformation0 of samples to select
+conformations from must be passed.
+
+\sbl_begin{options}
+\sbl_program_option_string{--distance-epsilon, distance threshold below which conformations are identical}
+\sbl_program_option_string{--height-epsilon,  threshold below which energies are identical}
+\sbl_program_option_string{--init-sample, a set of conformations to initialize the selection process}
+\sbl_end{options}
 
 <b>Details for \sbl_latex{\extendConf}.</b> A <em>move set</em> is a
 unitary operation thanks to which a new conformation is generated from
@@ -220,15 +224,12 @@ sets are the following ones:
   for extension, and a random conformation.</li>
 </ul>
 
-The type of move set is set through the option
-<em>--moveset-mode</em>. The distance \eql{\delta} is set through the
-option <em>--displace-delta</em>
-
-
 To perform an extension, see function \sbl_latex{\extendConf} above,
 it might be necessary to iterate the generation step using the move
 set until some conditions are fulfilled, see algorithms
 \sbl_latex{\algoBH} and \sbl_latex{\algoTRRT} below.
+
+
 
 \sbl_begin{remark} In selected cases, the extension requires minimizing
 the potential energy, aka quenching. While computing the gradient can
@@ -243,48 +244,65 @@ be differentiated.
 Because the extension is in general an expensive operations, an
 adaptation mechanism for the parameters governing the move set is
 called for, whence the function
-\sbl_latex{\updateMoveSetParams}. \sbl_begin{blue}The option
-<em>--adaptive-displace-delta</em> sets the number of consecutive
-fails to extend parameters should be updated. The option
-<em>--target-proba-displace-delta</em> sets a target probability of
+\sbl_latex{\updateMoveSetParams}. 
+
+\sbl_begin{options}
+\sbl_program_option_string{--moveset-mode, setting the move set}
+\sbl_program_option_string{--displace-delta, setting the step size for the move set}
+
+\sbl_program_option_string{--adaptive-displace-delta, 
+setting the number of consecutive fails to extend parameters should be updated}
+\sbl_program_option_string{--target-proba-displace-delta,
+setting the  target probability of
 updating the step size each time the number of consecutive fails
-reaches that target number. \sbl_end{blue}
+reaches that target number.}
+\sbl_end{options}
 
 <b>Details for \sbl_latex{\acceptConf}.</b> The prototypical
 acceptance test is the Metropolis criterion, which merely requires a
-temperature \eql{T} \cite landau2014guide .\sbl_begin{blue} The
-initial temperature used in the algorithm can be set through the
-option <em>--temperature</em>. The Metropolis criterion is
-parametrized by the Boltzmann constant, whose value can be set through
-the option <em>--Boltzmann-constant</em>.\sbl_end{blue} 
+temperature \eql{T} \cite landau2014guide.
 
-\sbl_begin{blue} <b>Details for \sbl_latex{\updateAcceptParams}.</b>
+
+\sbl_begin{options}
+\sbl_program_option_string{--temperature,  setting the initial temperature used in the Metropolis test}
+\sbl_program_option_string{--Boltzmann-constant,  changing  the value
+of the constant if one wishes to go beyond the Boltzmann value}
+\sbl_end{options}
+
+
+<b>Details for \sbl_latex{\updateAcceptParams}.</b>
 After the acceptance test is performed, the temperature can be updated
-through a multiplicative factor \eql{\lambda_T}. This parameter is set
-through the option <em>--lambda-T</em>. There are three modes for
-updating the temperature that can be set through the option
-<em>--temperature-tuning-mode</em>:
+through a multiplicative factor \eql{\lambda_T}.
 
-
+Yet, several default tuning modes are offered:
 
 <ul>
 <li>the default method consists on decreasing the temperature each
 time a sample is accepted, and increasing the temperature after a
-number of consecutive fails. The number of consecutive fails is set
-through the option <em>--temperature-max-reject</em></li>
+number of consecutive failures.
 
-<li>the probability method attempts to reach a given target ratio of
-acceptance. In this mode, each \eql{N} steps, a dice is rolled and the
-temperature is updated iff the dice is lower than the target
-ratio. The target ratio is set through the option
-<em>--target-proba-acceptance</em> and \eql{N} through the option
-<em>--nb-tests-tuning</em></li>
+<li>the probability method attempts to reach a given target acceptance
+ratio for the acceptance test.  In this mode, every \eql{N} acceptance
+tests, the acceptance ratio observed since the beginning of the run is
+computed. A temperature update is triggered if this ratio is less than
+the target.
 
 <li> the energy-range method used energy range of the conformations
 discovered so far for udpating the temperature \cite landau2014guide</li>
-
 </ul>
-\sbl_end{blue}
+
+\fc{list the tags / keywords for all the modes, and mention in the option?}
+
+\sbl_begin{options}
+\sbl_program_option_string{--temperature-tuning-mode, setting the temperature tuning mode}
+\sbl_program_option_string{--lambda-T, setting the multiplicative factor to tune the temperature}
+
+\sbl_program_option_string{--temperature-max-reject, number of consecutive rejections triggering an increase of the temperature}
+\sbl_program_option_string{--target-proba-acceptance, target acceptance ratio for the Metropolis test}
+\sbl_program_option_string{--nb-tests-tuning, frequency to check whether the acceptance ratio is above or below the target probability}
+\sbl_end{options}
+
+
 
 <b>Details for \sbl_latex{\recordConf}.</b>
 Recording  a  conformation may  be  trivial,  if the  conformation  is
@@ -319,45 +337,45 @@ proximity forests~\cite o2013you .
 This strategy also allows guaranteeing a minimum distance
 \eql{\boundDist} between any two conformations.
 
-\sbl_begin{blue}
-<b>Details for \sbl_latex{\stopCond}.</b> There are four different
-criteria for the algorithm to stop (see option <em>--stop-mode</em>) :
+
+<b>Details for \sbl_latex{\stopCond}.</b>  Four different stop
+criteria are currently offered:
 
 <ul>
-<li> the number of samples criterion : the algorithm stops when a number of registered conformations is reached. The option <em>--nb-samples</em> allows to set this number of samples.</li>
+<li> the number of samples criterion : the algorithm stops when a
+number of registered conformations is reached.</li>
 
-<li> the landmarks criterion : the algorithm stops once given landmarks have been visited.The option <em>--landmarks</em> allows to specify a file listing the landmarks (see the section \ref def-loading-d-points for more details on the file format). </li>
+<li> the landmarks criterion: the algorithm stops once given specified
+landmarks have been visited---up to a distance criterion.</li>
 
-<li> the "quenched to landmarks" criterion : the algorithm stops once the basins corresponding to each input landmark has been visited.</li>
+<li> the </em>quenched to landmarks</em> criterion: each sample is
+quenched, and the algorithm halts when the local minima specified have
+been visited---up to a distance criterion.</li>
 
 <li> the connected criterion : the algorithm stops once the graph
-represented the exploration is connected. Note that In BH, the graph
-is a path and is always connected. This option is usefull only for
-TRRT when several conformations were used for initializing the
-algorithm.</li>
-
+represented the exploration is connected. Note that \algoBH, the graph
+is a path and is always connected. In fact, this option is useful for
+\algoTRRT or \algoHY, when several conformations are used to
+initialize the algorithm.</li>
 </ul>
 
-\sbl_end{blue}
+\fc{as above, list the tags for the options}
+
+\sbl_begin{options}
+\sbl_program_option_string{--stop-mode, stop mode out of the four offered options}
+\sbl_program_option_string{--nb-samples ,  stop when reaching a predefined number of samples}
+\sbl_program_option_string{--landmarks ,  stop when all the specified landmarks have been visited (up to a distance threshold)}
+\sbl_end{options}
+
+\fc{files of conformations / landmarks: re-mention the point-D format}
 
 
 
-
-\subsection sec-landexp-goals-updateMoveSetParams Prototypical functions for  UpdateMoveSetParams
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Various updates of the moveset parameters are used:
-<ul>
-<li>
-in algorithm \sbl_latex{\algoBH}---see algorithm \ref alg-adaptTd-algoBH , the
-step size adaptation aims at ensuring that new generated samples are not in the same basin as the last accepted sample.</li>
-
-<li>
-in algorithm \sbl_latex{\algoTRRT}---see algorithm \ref alg-adaptTd-algoTRRT , there is no parameter to be updated.</li>
-</ul>
 
 \section sec-landexp-using-bh Using Basin Hopping (BH)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
 
 \subsection sec-landexp-using-bh-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -392,11 +410,12 @@ at random), etc.
 <li> \sbl_latex{\recordConf}: Adds the local minimum just accepted to the
   path of local minima being generated.</li>
 
-<li> \sbl_latex{\updateMoveSetParams}: In the \sbl_latex{\algoBH} used here, the stepsize \eql{\delta} is adapted so as to reach
-  a target probability representing the fraction of extended
-  samples that belong to a different basin than the sample chosen for extension.
-  The update is performed at a predetermined frequency with respect to the
-  number of extension attempts.
+<li> \sbl_latex{\updateMoveSetParams}: In the \sbl_latex{\algoBH} used
+  here, the stepsize \eql{\delta} is adapted so as to reach a target
+  probability representing the fraction of extended samples that
+  belong to a different basin than the sample chosen for extension.
+  The update is performed at a predetermined frequency with respect to
+  the number of extension attempts.
 
 NB: in other words, the  extension requires generating samples until a sample
 belonging to a different basin is found.</li>
