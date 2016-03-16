@@ -25,9 +25,8 @@ un exple simple avec ligne de commande et images.
 
 -- check why bugzilla does not send any;ore the alerts
 
--- comment in Morse_theory_based_analyzer : check that there is no
-   duplicate in input points (it may corrupt all the calculations and
-   leads to uncertain behaviour)
+-- comment in Morse_theory_based_analyzer : warn the user that its
+   input cannot contain duplicated points.
 
 
 Code
@@ -38,8 +37,6 @@ Code
 * mother virtual class
 * 2 generic classes inheriting from the mother class: for structural and sequence based
 alignments
-
--- bug in the MSW.
 
 -- check Jenkins
 
@@ -83,6 +80,19 @@ sbl-doc-manager.py, sbl-release.py and sbl-web-admin.py have been
 updated for using (if wanted) an external search engine. Note that new
 software have been installed on the sbl.inria.fr server (bison and
 xapian) for using the external search engine.
+
+
+-- bug in the MSW.
+
+COMMENT : 2 things : identical heights were not detected (bug solved)
+and identical points are not detected (not solved). This last bug is
+harder to solve since it increases the complexity of the algorithm. It
+should be let to the user's care. This warning should be documented. 
+
+
+-- check Landscape_explorer documentation.
+
+COMMENT : partially checked, first priority for the next time.
 
 --------
 Remarks:
