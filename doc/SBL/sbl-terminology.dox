@@ -117,11 +117,9 @@ application \latex{\bifED}.
 \subsection def-particle-annotations Particle Annotations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\sbl_begin{blue} In the \SBL, each particle is annotated with
-properties.  Depending on the context, the annotations may be
+In the \SBL, each particle is annotated with
+properties. Depending on the context, the annotations may be
 compulsory or optional.
-
-\fc{the paragraph tag does not seem to work}
 
 <p> A <b>compulsory annotation</b> is such that memory space to store
 it within each particle is allocated at compile time to store it.  As
@@ -141,22 +139,19 @@ option <em>--annotations-file</em>, while running the \SBL program.
 Note that any number of annotations can be loaded just by repeating
 the option for each annotation file.
 
-\fc{add ref to the file for solvation params}
-
-As an example of optional annotations, one may consider solvation
-parameters, on a per particle (atom) basis. See section \ref
+As an example of optional annotations, one may consider <a
+href="../ParticleAnnotator/eisenberg_solvation_parameters.txt">solvation
+parameters</a>, on a per particle (atom) basis. See section \ref
 subsec-particle-annotator-optional for more details.
 
 A precise description of the annotation's system is described in the
 package \sbl_ref_package{ParticleAnnotator}.
-\sbl_end{blue}
-
 
 \subsection def-EBSTL The ESBTL Framework
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\sbl_begin{blue} The \SBL relies on the Easy Structural Biology
+The \SBL relies on the Easy Structural Biology
 Template Library (\ESBTL) to load the pieces of information contained
 in a PDB file into \SBL data structures. The \ESBTL library is highly
 adaptable when it comes to the input source format.
@@ -168,7 +163,7 @@ one.  When loading the data from a PDB file, it is possible to define
 which fields of a PDB file will be used, and how the different data
 structures will be filled with these fields.
 
-The hierarchy of data structures in the \ESBTL library is, from bottom
+The hierarchy of data structures in the \ESBTL library, from bottom
 to top, is the following one:
 
 <ul>
@@ -204,20 +199,17 @@ Given a system, an iterator to visit its models is provided.
 There are subtle differences differences between the \SBL and the \ESBTL 
 definitions of models and systems. In particular, the \SBL has a notion of 
 hierarchy for labels---which is not the case for \ESBTL systems.
-
 Also, models from \ESBTL are strongly coupled to NMR models, while those
 from the \SBL are more general.
 \sbl_end{remark}
 
+\sbl_begin{blue}
 
-\fc{todo: SSE are coupled to the geometry of the polypeptide chain}
-
-the molecular secondary structure element : it is a container of
-residues representing a secondary structure element independently from
-the model. In particular, given a model number, it is possible to
-visit all residues or atoms in the secondary structure element within
-the specified input model.
-
+The \ESBTL offers also the possibility to visit the secondary
+structure elements (SSE) when they are available from the input
+PDB. The SSE are containers of residues accessible from the molecular
+chains. In particular, it is possible to query the type of the SSE, or
+to visit all residues or atoms in the SSE.
 
 \sbl_end{blue}
 
