@@ -2,9 +2,10 @@
 ESBTL
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Q. polypeptide chain in ESBTL: is it possible for a chain to know its
-domains, if any? 
+-- SSE: move into chain?
 
+-- Q. polypeptide chain in ESBTL: is it possible for a chain to know its
+domains, if any? 
 A. Tom. Comme pour les structures secondaires, il faudrait les
 rajouter.
 
@@ -12,10 +13,25 @@ rajouter.
 Doc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+-- search engine
+
+-- terminology: tom, please blue text
+
 -- explorer:  faire la superposition function + graphe
 
 --  doc en genral:  trop complique: il manque au debut de chaque appli. qques lignes "appli pour les nuls", donnant
 un exple simple avec ligne de commande et images.
+
+
+
+Code
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- Alignments skeleton:
+* package
+* mother virtual class
+* 2 generic classes inheriting from the mother class: for structural and sequence based
+alignments
 
 
 

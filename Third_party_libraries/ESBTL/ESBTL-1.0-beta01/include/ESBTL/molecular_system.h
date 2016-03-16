@@ -373,6 +373,8 @@ private:
 
   System* system;
 
+public:
+
   //common
   DECLARE_AND_ACCESS(type,SSE_type)
   DECLARE_AND_ACCESS(identifier,std::string)
@@ -384,6 +386,8 @@ private:
   DECLARE_AND_ACCESS(terminal_chain_identifier,char)
   DECLARE_AND_ACCESS(terminal_residue_sequence_number,int)
   DECLARE_AND_ACCESS(terminal_residue_insertion_code,char)
+
+private:
 
   //specific to helices
   DECLARE_AND_ACCESS(helix_serial_number,int)
