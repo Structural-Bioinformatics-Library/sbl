@@ -140,10 +140,13 @@ class SBL_package_doc_manager:
             doxyfile.close()
 
         doxyfile = open("Doxyfile", "a")
-        if self.server_based_search:
+        if self.server_based_search != None:
             doxyfile.write("\nSERVER_BASED_SEARCH    = YES\n")
+            doxyfile.write("SEARCHENGINE_URL        = %s/doxysearch.cgi\n" % self.server_based_search)
+            doxyfile.write("EXTERNAL_SEARCH         = YES\n")
         else:
             doxyfile.write("\nSERVER_BASED_SEARCH    = NO\n")
+            doxyfile.write("EXTERNAL_SEARCH         = NO\n")
         doxyfile.close()
 
             
@@ -156,6 +159,11 @@ class SBL_package_doc_manager:
         
         else:
             print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
+
+        #If an external search engine, create the database and move it in html directory using doxyindexer
+        if self.server_based_search != None:
+            os.system("doxyindexer searchdata.xml")
+            os.system("mv doxysearch.db html")
 
 #i################################################################################
     def __create_ackrc_sbl_file__(self):
@@ -211,7 +219,7 @@ if __name__ == '__main__':
     parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
     parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
     parser.add_option("-M", dest="Macros", action="store_true", default=False, help="Renice the macros-*.sty  files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
-    parser.add_option("-s", dest="server_based_search", action="store_true", default=False, help="Use a servber based approach for search engine in the documentation (used when the documentation is set on a server).")
+    parser.add_option("-s", dest="server_based_search", default=None, help="Use a server based approach for search engine in the documentation at the specified url (used when the documentation is set on a server).")
 
     parser.add_option("-C", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
 
