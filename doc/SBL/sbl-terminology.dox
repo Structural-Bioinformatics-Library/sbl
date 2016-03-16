@@ -203,15 +203,12 @@ Also, models from \ESBTL are strongly coupled to NMR models, while those
 from the \SBL are more general.
 \sbl_end{remark}
 
-\sbl_begin{blue}
-
 The \ESBTL offers also the possibility to visit the secondary
 structure elements (SSE) when they are available from the input
 PDB. The SSE are containers of residues accessible from the molecular
-chains. In particular, it is possible to query the type of the SSE, or
-to visit all residues or atoms in the SSE.
-
-\sbl_end{blue}
+chains. In particular, it is possible to query the type of the SSE
+according to the PDB nomenclature, or to visit all residues or atoms
+in the SSE.
 
   
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
