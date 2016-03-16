@@ -25,6 +25,10 @@ un exple simple avec ligne de commande et images.
 
 -- check why bugzilla does not send any;ore the alerts
 
+-- comment in Morse_theory_based_analyzer : check that there is no
+   duplicate in input points (it may corrupt all the calculations and
+   leads to uncertain behaviour)
+
 
 Code
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
