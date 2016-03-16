@@ -19,6 +19,12 @@ un exple simple avec ligne de commande et images.
 
 (0) -- check Landscape_explorer documentation.
 
+-- add logos and do user manual for ConformationTraits, ConformationMoveset and PotentielEnergyParameters
+
+-- user manual in the Core
+
+-- check why bugzilla does not send any;ore the alerts
+
 
 Code
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -30,6 +36,8 @@ Code
 alignments
 
 -- bug in the MSW.
+
+-- check Jenkins
 
 
 
