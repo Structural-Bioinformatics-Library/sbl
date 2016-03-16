@@ -2,9 +2,6 @@
 ESBTL
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-(Done)
-(4) -- SSE: move into chain?
-
 -- Q. polypeptide chain in ESBTL: is it possible for a chain to know its
 domains, if any? 
 A. Tom. Comme pour les structures secondaires, il faudrait les
@@ -13,12 +10,6 @@ rajouter.
 
 Doc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-(Done)
-(1) -- search engine
-
-(Done)
--- terminology: tom, please blue text
 
 (3) -- explorer:  faire la superposition function + graphe
 
@@ -41,6 +32,47 @@ alignments
 Web
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-(Done)
-(2) -- add Python logo for packages which provide python: 
-see website/feeling-responsive/images/Python-logo.svg 
+
+
+Fait le 16 Mars 2016 :
+======================
+
+--------
+Planned:
+--------
+
+-- SSE: move into chain?
+
+COMMENT : because SSE are independent from  the NMR model in the PDB
+format, the storage and access remains in the molecular
+system. However, accessors and iterators are available from the
+molecular chain level
+
+-- terminology: tom, please blue text
+
+COMMENT : the text in ParticleAnnotator and in Terminology has been
+checked and validated (about annotations, wild cards in annotations
+and ESBTL short presentation)
+
+-- add Python logo for packages which provide python: 
+see website/feeling-responsive/images/Python-logo.svg
+
+COMMENT : quickly done, just add an icon field in the layout of the
+page Applications.
+
+-- search engine
+
+COMMENT : using external search engine with doxygen. The scripts
+sbl-doc-manager.py, sbl-release.py and sbl-web-admin.py have been
+updated for using (if wanted) an external search engine. Note that new
+software have been installed on the sbl.inria.fr server (bison and
+xapian) for using the external search engine.
+
+------
+Suppl:
+------
+
+A new minor release have been done for releasing recent packages (see
+file administration/releases/release-2.1.0) and for updating the
+documentation and packages.
+
