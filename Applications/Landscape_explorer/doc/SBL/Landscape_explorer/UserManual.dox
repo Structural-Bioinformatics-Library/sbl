@@ -11,13 +11,6 @@
 
 \tableofcontents
 
-\todo Sequence_alignments in CSB (after the other todo)
-
-\todo fig in terminology for trigo-terrain, do from mapple or matlab
-
-\todo For trrt, generate the fig + add the tree from TRRT instead of Upload Juan image
-
-\todo rerun to generate BLN69 stats in paper
 
 
 \section sec-landexp-goals  Goals
@@ -25,13 +18,12 @@
 
 In this package, we consider the problem of sampling a landscape, that
 is a height function defined as the real valued multivariate function.
-Our focus is on Monte Carlo based methods, in a broad sense.
-
-The precise meaning of <em>sampling</em> shall depend on the
-specific algorithms presented, as one may want in particular to:
+The algorithms presented fall in the realm of Monte Carlo based
+methods, in a broad sense.  The precise meaning of <em>sampling</em>
+shall depend on the specific algorithms presented, as one may want in
+particular to:
 
 <ul>
-
 <li> Locate the low lying local minima of the function, with
 potentially a focus on the global minimum.</li>
 
@@ -47,23 +39,41 @@ Of particular interest in the sequel are the following three algorithms:
 
 <ul>
 <li> \sbl_latex{\algoBH}: the basin hopping algorithm, which performs a random walk in the
-space of local minima \cite{li1987monte-basin-hopping}, \cite{wales1997global}.
+space of local minima \cite li1987monte-basin-hopping, \cite wales1997global.
 </li>
 
 <li> \sbl_latex{\algoTRRT}: the rapidly exploring random trees
 algorithm, which favors the exploration of yet unexplored space
-based upon the Voronoi bias \cite{jaillet2011randomized}.
+based upon the Voronoi bias \cite jaillet2011randomized.
 </li>
 
 <li>\sbl_latex{\algoHY}: a hybrid algorithm mixing the merits of \sbl_latex{\algoBH}
-and \sbl_latex{\algoTRRT} \cite{roth2015hybridizing}.
+and \sbl_latex{\algoTRRT} \cite roth2015hybridizing.
 </li>
 </ul>
 
-\fc{ a few words on the spec of the system}
 
+Practically, our main focus is on landscapes encoding the potential
+energy of a molecular system. Yet, our algorithms also handle the case
+of a multivariate real-valued function void of biophysical
+meaning. The  ability to handle such diverse cases owes to a generic
+framework. We illustrate it by providing explorer in two settings:
 
+<ul>
+<li> For a protein model known as BLN69, defined
+ over a configuration space of dimension 3x69=207,
+see section \ref sec-CA-example-landscapes-bln,
+</li> 
 
+<li> For  real valued function of several variables. We provide two illustrations,
+based on
+the 
+<a HREF="https://en.wikipedia.org/wiki/Rastrigin_function"> Rastrigin function </a>,
+and  trigonometric terrain defined in \cite robert2013monte, page 161.
+</li>
+</ul>
+
+\fc{don't we have these models in the model page?}
 
 
 \subsection sec-landexp-goals-template A generic / template algorithm
@@ -386,7 +396,8 @@ parameters of the algorithm (temperature \eql{T}, step size \eql{\delta}) are
 adapted:
 
 <ul>
-<li> \sbl_latex{\selectConf}:  for \sbl_latex{\algoBH}, this function simply returns the last local minimum generated.</li>
+<li> \sbl_latex{\selectConf}: for \sbl_latex{\algoBH}, this function
+simply returns the last local minimum generated.</li>
 
 <li> \sbl_latex{\extendConf}: a function applying a move set to the
   conformation to be extended, then quenching it. See Eq. \ref
@@ -623,7 +634,7 @@ Voronoi diagram implicitly, via nearest neighbor searches.
 \caption{{\bf Temperature adaptation for \algoTRRT.}
 In \algoTRRT, the adaptation takes into account the maximal energy
 variation of the present conformational ensemble, as in
-\cite{devaurs2013multi}.}
+\cite devaurs2013multi.}
 \f}
 
 \sbl_begin_fig{TRRT-growing-tree.png, Rapidly exploring random trees, fig-landexp-trrt}
