@@ -38,17 +38,16 @@ algorithms developed recently.
 Of particular interest in the sequel are the following three algorithms:
 
 <ul>
-<li> \sbl_latex{\algoBH}: the basin hopping algorithm, which performs a random walk in the
-space of local minima \cite li1987monte-basin-hopping, \cite wales1997global.
+<li> \sbl_latex{\algoBH}: the basin hopping algorithm, which performs a random walk in the space of local minima \cite li1987monte-basin-hopping , \cite wales1997global .
 </li>
 
 <li> \sbl_latex{\algoTRRT}: the rapidly exploring random trees
 algorithm, which favors the exploration of yet unexplored space
-based upon the Voronoi bias \cite jaillet2011randomized.
+based upon the Voronoi bias \cite jaillet2011randomized .
 </li>
 
 <li>\sbl_latex{\algoHY}: a hybrid algorithm mixing the merits of \sbl_latex{\algoBH}
-and \sbl_latex{\algoTRRT} \cite roth2015hybridizing.
+and \sbl_latex{\algoTRRT} \cite roth2015hybridizing .
 </li>
 </ul>
 
@@ -279,7 +278,7 @@ reaches that target number.}
 
 <b>Details for \sbl_latex{\acceptConf}.</b> The prototypical
 acceptance test is the Metropolis criterion, which merely requires a
-temperature \eql{T} \cite landau2014guide.
+temperature \eql{T} \cite landau2014guide .
 
 
 \sbl_begin{options}
@@ -367,14 +366,14 @@ number of registered conformations is reached.</li>
 <li> the landmarks criterion: the algorithm stops once given specified
 landmarks have been visited---up to a distance criterion.</li>
 
-<li> the </em>quenched to landmarks</em> criterion: each sample is
+<li> the <em>quenched to landmarks</em> criterion: each sample is
 quenched, and the algorithm halts when the local minima specified have
 been visited---up to a distance criterion.</li>
 
 <li> the connected criterion : the algorithm stops once the graph
-represented the exploration is connected. Note that \algoBH, the graph
+represented the exploration is connected. Note that \eql{\algoBH}, the graph
 is a path and is always connected. In fact, this option is useful for
-\algoTRRT or \algoHY, when several conformations are used to
+\eql{\algoTRRT} or \eql{\algoHY}, when several conformations are used to
 initialize the algorithm.</li>
 </ul>
 
@@ -634,7 +633,7 @@ Voronoi diagram implicitly, via nearest neighbor searches.
 \caption{{\bf Temperature adaptation for \algoTRRT.}
 In \algoTRRT, the adaptation takes into account the maximal energy
 variation of the present conformational ensemble, as in
-\cite devaurs2013multi.}
+\cite devaurs2013multi .}
 \f}
 
 \sbl_begin_fig{TRRT-growing-tree.png, Rapidly exploring random trees, fig-landexp-trrt}
