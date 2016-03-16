@@ -47,16 +47,16 @@ Of particular interest in the sequel are the following three algorithms:
 
 <ul>
 <li> \sbl_latex{\algoBH}: the basin hopping algorithm, which performs a random walk in the
-space of local minima \cite{li1987monte-basin-hopping}, \cite{wales1997global}.
+space of local minima \cite li1987monte-basin-hopping , \cite wales1997global .
 </li>
 
 <li> \sbl_latex{\algoTRRT}: the rapidly exploring random trees
 algorithm, which favors the exploration of yet unexplored space
-based upon the Voronoi bias \cite{jaillet2011randomized}.
+based upon the Voronoi bias \cite jaillet2011randomized .
 </li>
 
 <li>\sbl_latex{\algoHY}: a hybrid algorithm mixing the merits of \sbl_latex{\algoBH}
-and \sbl_latex{\algoTRRT} \cite{roth2015hybridizing}.
+and \sbl_latex{\algoTRRT} \cite roth2015hybridizing .
 </li>
 </ul>
 
@@ -623,7 +623,7 @@ Voronoi diagram implicitly, via nearest neighbor searches.
 \caption{{\bf Temperature adaptation for \algoTRRT.}
 In \algoTRRT, the adaptation takes into account the maximal energy
 variation of the present conformational ensemble, as in
-\cite{devaurs2013multi}.}
+\cite devaurs2013multi .}
 \f}
 
 \sbl_begin_fig{TRRT-growing-tree.png, Rapidly exploring random trees, fig-landexp-trrt}
