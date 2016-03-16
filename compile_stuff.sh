@@ -28,9 +28,23 @@ make -j 3
 mv *.exe $SBL_BIN_DIR
 cd $SBL_DIR
 
-cd Applications/Immuno/src/protein_sequence_alignment/build
+# cd Applications/Immuno/src/protein_sequence_alignment/build
+# cmake-clean.py
+# cmake ..
+# make -j 3
+# mv *.exe $SBL_BIN_DIR
+# cd $SBL_DIR
+
+cd Applications/Immuno/src/protein_sequence_alignment_for_module/build
 cmake-clean.py
 cmake ..
+make -j 3
+mv *.exe $SBL_BIN_DIR
+cd $SBL_DIR
+
+cd Core/Morse_theory_based_analyzer/build_release
+cmake-clean.py
+cmake ../src/Morse_theory_based_analyzer
 make -j 3
 mv *.exe $SBL_BIN_DIR
 cd $SBL_DIR
