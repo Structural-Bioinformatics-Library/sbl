@@ -68,7 +68,7 @@ class Project:
         cmd += "sudo ln -s /srv/www/demos /srv/www/_site/demos;"
         cmd += "sudo ln -s /srv/www/fig /srv/www/_site/fig;"
         cmd += "sudo ln -s /srv/www/git /srv/www/_site/git;"   
-        cmd += "sudo ln -s /var/www/doxysearch.cgi /srv/www/_site/doxysearch.cgi;"
+        cmd += "sudo ln -s /var/www/cgi-bin/doxysearch.cgi /srv/www/_site/doxysearch.cgi;"
         cmd += "sudo ln -s /srv/www/_site/doc/doxysearch.db /srv/www/_site/doxysearch.db;"
 
         cmd += "'"
