@@ -25,7 +25,7 @@
 
 In this package, we consider the problem of sampling a landscape, that
 is a height function defined as the real valued multivariate function.
-Our focus is on Monte Carlo based methods.
+Our focus is on Monte Carlo based methods, in a broad sense.
 
 The precise meaning of <em>sampling</em> shall depend on the
 specific algorithms presented, as one may want in particular to:
@@ -38,20 +38,33 @@ potentially a focus on the global minimum.</li>
 <li> Generate conformation ensembles meeting specific
   properties. Typically, speaking of biomolecular systems, one may
   wish the conformations generated to comply with \sbl_latex{\boltz}'s law.</li>
-
 </ul>
 
 We actually provide a generic framework to develop such algorithms,
 providing instantiations for classical algorithms as well as
-algorithms developed recently.  The algorithms proposed use different
-ingredients, including (i) evaluation of the gradient of the function,
-and (ii) spatial data structures for nearest neighbor
-searches. \sbl_begin{blue} Note that the code for the gradient of the
-potential energy is semi-automatically generated using the <a
-href="http://www-sop.inria.fr/tropics/tapenade.html"> Tapenade </a>
-software : it allows in a near future to adapt the algorithms describe
-in this documentation to different potential energy
-functions.\sbl_end{blue}
+algorithms developed recently.  
+Of particular interest in the sequel are the following three algorithms:
+
+<ul>
+<li> \sbl_latex{\algoBH}: the basin hopping algorithm, which performs a random walk in the
+space of local minima \cite{li1987monte-basin-hopping}, \cite{wales1997global}.
+</li>
+
+<li> \sbl_latex{\algoTRRT}: the rapidly exploring random trees
+algorithm, which favors the exploration of yet unexplored space
+based upon the Voronoi bias \cite{jaillet2011randomized}.
+</li>
+
+<li>\sbl_latex{\algoHY}: a hybrid algorithm mixing the merits of \sbl_latex{\algoBH}
+and \sbl_latex{\algoTRRT} \cite{roth2015hybridizing}.
+</li>
+</ul>
+
+
+
+
+
+
 
 \subsection sec-landexp-goals-template A generic / template algorithm
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -59,12 +72,11 @@ functions.\sbl_end{blue}
 We first introduce a generic algorithm, thanks to which we shall
 instantiate all our algorithms.
 
-<b>Generic algorithm.</b> A generic template (Algorithm \ref alg-landexp-generic) describes the algorithms of interest in this work
-(\sbl_latex{\algoBH}, \sbl_latex{\algoTRRT}, \sbl_latex{\algoHY}). In
-addition to a stop condition (e.g., stating whether the number of
-conformations desired has been reached), this template consists of six
-main steps, namely:
-
+<b>Generic algorithm.</b> A generic template (Algorithm \ref
+alg-landexp-generic) describes the three aforementioned algorithms,
+and a number of variants.  In addition to a stop condition (stating
+e.g. whether the number of conformations desired has been reached),
+this template consists of six main steps, namely:
 <ul>
 
 <li> \sbl_latex{\selectConf}: a function selecting the conformation to be
@@ -128,25 +140,30 @@ acceptance ratio should not fall below a prescribed value.</li>
   potential energy landscapes.}}
 \f}
 
-<b>Parameters of the algorithm.</b> The <b>parameters</b> of an algorithm are the <b>variables</b> and <b>constants</b> which shape its behavior.  We distinguish four types of parameters (Fig. \ref fig-landexp-explo-params):
+<b>Parameters of the algorithm.</b>  By <b>parameters</b> of an
+algorithm, we refer to the <b>variables</b> and <b>constants</b> which
+shape its behavior.  We distinguish four types of parameters
+(Fig. \ref fig-landexp-explo-params):
 
 <ul>
-<li> Exploration variables: the core variables governing the exploration. The typical such variables are the temperature \eql{T} and the step size
-\eql{\delta} -- the step size is used by the move set. These variables
-are generally global, but may also be made local so as to account for
-specific features of the landscape. For example, the values of \eql{\delta} and \eql{T} may
-be adapted to the topography of the landscape.
-When  necessary, in  presenting the algos, we distinguish:
+<li> <em>Exploration variables</em>: the core variables governing the
+exploration. The typical such variables are the temperature \eql{T}
+and the step size \eql{\delta} -- the step size is used by the move
+set. These variables are generally global, but may also be made local
+so as to account for specific features of the landscape. For example,
+the values of \eql{\delta} and \eql{T} may be <em>locally</em> adapted
+to the topography of the landscape.  When necessary, in presenting the
+algos, we distinguish:
 
 <ul>
 <li> Exploration variable</li>
 <li> Acceptance variables </li>
 </ul></li>
 
-<li> Tuning constants: multiplicative values used to
+<li> <em>Tuning constants</em>: multiplicative values used to
   evolve the exploration variables.</li>
 
-<li> Control constants: the constants controlling how exploration
+<li> <em>Control constants</em>: the constants controlling how exploration
   variables are evolved.  The typical constants are: </li>
 
 <ul>
@@ -187,44 +204,43 @@ particular the case if the \eql{\lrmsd} is used as a distance.
 
 <b>Details for \sbl_latex{\extendConf}.</b> A <em>move set</em> is a
 unitary operation thanks to which a new conformation is generated from
-a given conformation.  \sbl_begin{blue}Three types of move sets are
-available : atomic (for molecules only), global and interpolation. The
-type of move set is set through the option
-<em>--moveset-mode</em>.\sbl_end{blue} The function accomplishing this
-task, \sbl_latex{\extendConf}, typically requires a distance
-\eql{\delta} at which the novel conformation is created. This distance
-is called the <em>step size</em> \sbl_begin{blue}, and is set through
-the option <em>--displace-delta</em>\sbl_end{blue}.
+a given conformation, typically at a predefined distance called
+the <em> step size</em> denoted \eql{\delta}.  Three classical move
+sets are the following ones:
 
-To perform an extension, see function \sbl_latex{\extendConf} above, it might be
-necessary to iterate the generation step until some conditions are
-fulfilled, which we illustrate with two specific algorithms:
+<ul>
+<li> atomic moveset: each atom is moved to a sphere centered on its
+  current location in parameter space,</li>
 
-<ul>  
-<li> Algorithm \sbl_latex{\algoBH}: iteratively generates a new conformation,
-  until the new conformation is located in a new catchment
-  basin--i.e. the basin of a novel local minimum.
+<li> global moveset: the whole molecule is moved to a sphere centered
+  on its current location in parameter space,</li>
 
-NB: this check requires an energy minimization (aka quenching), that
-is an algorithm to descent the negative gradient. Several alternatives
-can be used: using the full gradient (all partial derivatives), a
-truncated gradient (one may selected the largest partial derivatives)
-a randomized one-dimensional gradient (one partial derivative chosen
-at random), etc.</li>
-
-<li> Algorithm \sbl_latex{\algoTRRT}: iteratively generates a new conformation,
-  until the new conformation lies in the current Voronoi cell, i.e. in
-  the Voronoi cell of the sample chosen for extension--as one may
-  indeed generate a new conformation outside this Voronoi cell.
-
-NB: the check requires finding the nearest neighbor of the
-conformation generated amidst the collection of conformations already
-generated. A linear scan being prohibitively expensive, this operation
-is best accomplished in used data structures for nearest neighbor
-searches.</li>
+<li> interpolation moveset: the new conformation lies on the
+  line-segment joining two conformations, typically the one selected
+  for extension, and a random conformation.</li>
 </ul>
 
-Because the previous checks are general expensive operations, an
+The type of move set is set through the option
+<em>--moveset-mode</em>. The distance \eql{\delta} is set through the
+option <em>--displace-delta</em>
+
+
+To perform an extension, see function \sbl_latex{\extendConf} above,
+it might be necessary to iterate the generation step using the move
+set until some conditions are fulfilled, see algorithms
+\sbl_latex{\algoBH} and \sbl_latex{\algoTRRT} below.
+
+\sbl_begin{remark} In selected cases, the extension requires minimizing
+the potential energy, aka quenching. While computing the gradient can
+be done using symbolic differentiation tools such as Maple or
+Mathematica, it can also be computed by automatic differentiation of
+the C/C++ code, using e.g. the
+<a href="http://www-sop.inria.fr/tropics/tapenade.html"> Tapenade </a>
+software.  This solution is flexible as any energy function can easily
+be differentiated.  
+\sbl_end{remark}
+
+Because the extension is in general an expensive operations, an
 adaptation mechanism for the parameters governing the move set is
 called for, whence the function
 \sbl_latex{\updateMoveSetParams}. \sbl_begin{blue}The option
@@ -249,8 +265,9 @@ through the option <em>--lambda-T</em>. There are three modes for
 updating the temperature that can be set through the option
 <em>--temperature-tuning-mode</em>:
 
-<ul>
 
+
+<ul>
 <li>the default method consists on decreasing the temperature each
 time a sample is accepted, and increasing the temperature after a
 number of consecutive fails. The number of consecutive fails is set
@@ -323,47 +340,7 @@ algorithm.</li>
 
 \sbl_end{blue}
 
-\subsection sec-landexp-goals-extendConf Prototypical functions for ExtendConformation
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Three classical alternatives to generate a new conformation are the
-following ones:
-
-<ul>
-<li> atomic moveset: each atom is moved to a sphere centered on its
-  current location in parameter space,</li>
-
-<li> global moveset: the whole molecule is moved to a sphere centered
-  on its current location in parameter space,</li>
-
-<li> interpolation moveset: the new conformation lies on the
-  line-segment joining two conformations, typically the one selected
-  for extension, and a random conformation.</li>
-</ul>
-
-\subsection sec-landexp-goals-updateAcceptParams Prototypical functions for UpdateAcceptanceTestParams
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\fc{names should be consistent with --help}
-
-Various updates of the accept parameters are used:
-<ul>
-
-<li> \sbl_begin{blue}the default temperature tuning consists on decreasing the
-temperature when a conformation is accepted, and increasing the
-temperature if the algorithm reject consecutively a given number of
-conformations.\sbl_end{blue}</li>
-
-<li>
-in algorithm \sbl_latex{\algoBH}---see algorithm \ref alg-adaptTd-algoBH, the
-temperature adaptation aims at ensuring that the fraction of accepted
-samples reaches a specified value.</li>
-
-<li>
-in algorithm \sbl_latex{\algoTRRT}---see algorithm \ref alg-adaptTd-algoTRRT , the
-temperature adaptation taking into account the maximal energy
-variation of the conformational ensemble generated.</li>
-</ul>
 
 
 \subsection sec-landexp-goals-updateMoveSetParams Prototypical functions for  UpdateMoveSetParams
@@ -379,7 +356,7 @@ step size adaptation aims at ensuring that new generated samples are not in the 
 in algorithm \sbl_latex{\algoTRRT}---see algorithm \ref alg-adaptTd-algoTRRT , there is no parameter to be updated.</li>
 </ul>
 
-\section sec-landexp-using-bh Using the Basins Hopping (BH)
+\section sec-landexp-using-bh Using Basin Hopping (BH)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-landexp-using-bh-prereqs Pre-requisites
@@ -393,8 +370,22 @@ adapted:
 <ul>
 <li> \sbl_latex{\selectConf}:  for \sbl_latex{\algoBH}, this function simply returns the last local minimum generated.</li>
 
-<li> \sbl_latex{\extendConf}: a function applying  a move set to the conformation
-  to be extended, then quenching it. See Eq. \ref eq-move-set-BH for the definition used in this work. </li>
+<li> \sbl_latex{\extendConf}: a function applying a move set to the
+  conformation to be extended, then quenching it. See Eq. \ref
+  eq-move-set-BH for the definition used in this work. </li>
+
+
+Algorithm \sbl_latex{\algoBH}: iteratively generates a new conformation,
+  until the new conformation is located in a new catchment
+  basin--i.e. the basin of a novel local minimum.
+
+NB: this check requires an energy minimization (aka quenching), that
+is an algorithm to descent the negative gradient. Several alternatives
+can be used: using the full gradient (all partial derivatives), a
+truncated gradient (one may selected the largest partial derivatives)
+a randomized one-dimensional gradient (one partial derivative chosen
+at random), etc.
+
 
 <li> \sbl_latex{\acceptConf}: Transition test (Metropolis).</li>
 
@@ -413,7 +404,13 @@ belonging to a different basin is found.</li>
 <li> \sbl_latex{\updateAcceptParams}: Temperature adaptation is performed to
   achieve a target fraction of accepted samples. If the target value
   is surpassed, the temperature is decreased, otherwise it is
-  increased after a fixed number of iterations.</li>
+  increased after a fixed number of iterations.
+
+ the
+temperature adaptation aims at ensuring that the fraction of accepted
+samples reaches a specified value.
+
+</li>
 </ul>
 
 \anchor alg-adaptTd-algoBH
@@ -518,6 +515,17 @@ region~\cite kuffner2000rrt . We call this property the Voronoi bias
   \eql{\delta} from \eql{p_n}..  Note that by the convexity of Voronoi
   regions, the new sample remains within the Voronoi cell of \eql{p_n}.</li>
   
+ Algorithm \sbl_latex{\algoTRRT}: iteratively generates a new conformation,
+  until the new conformation lies in the current Voronoi cell, i.e. in
+  the Voronoi cell of the sample chosen for extension--as one may
+  indeed generate a new conformation outside this Voronoi cell.
+
+NB: the check requires finding the nearest neighbor of the
+conformation generated amidst the collection of conformations already
+generated. A linear scan being prohibitively expensive, this operation
+is best accomplished in used data structures for nearest neighbor
+searches.
+
 <li> \sbl_latex{\acceptConf}: Metropolis test as for \sbl_latex{\algoBH}. (See also  remark \ref rmk-energy-range .)</li>
   
 <li> \sbl_latex{\recordConf}: the accepted sample is used to
@@ -535,9 +543,16 @@ requires generating samples until a point in the Voronoi region
 targeted has been found. This may require a step size adaptation---a
 situation analogous to that faced in \sbl_latex{\algoBH}.</li>
 
-<li> \sbl_latex{\updateAcceptParams}: upon accepting a sample with increasing energy,
-  the temperature is tuned using the range of energies of samples
-  already inserted into the tree (supplemental algorithm \ref alg-adaptTd-algoBH and \cite devaurs2013multi).</li>
+<li> \sbl_latex{\updateAcceptParams}: upon accepting a sample with
+  increasing energy, the temperature is tuned using the range of
+  energies of samples already inserted into the tree (supplemental
+  algorithm \ref alg-adaptTd-algoBH and \cite devaurs2013multi).
+
+
+temperature adaptation taking into account the maximal energy
+variation of the conformational ensemble generated
+
+</li>
 </ul>
 
 
@@ -811,6 +826,17 @@ We show the use of the hybrid algorithm with three different kind of functions :
 
 \section sec-landexp-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\fc{list building blocks}
+
+The algorithms proposed use different ingredients, including (i)
+evaluation of the gradient of the function, and (ii) spatial data
+structures for nearest neighbor searches.
+
+
+
+
 
 \section sec-landexp-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
