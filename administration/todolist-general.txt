@@ -2,6 +2,7 @@
 ESBTL
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+(Done)
 (4) -- SSE: move into chain?
 
 -- Q. polypeptide chain in ESBTL: is it possible for a chain to know its
