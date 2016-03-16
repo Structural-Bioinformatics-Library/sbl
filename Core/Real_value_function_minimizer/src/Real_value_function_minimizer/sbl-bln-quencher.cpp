@@ -1,10 +1,9 @@
 
-#include <BLN/BLN_energy_evaluator.hpp>
-#include <BLN/BLN_gradient_evaluator.hpp>
-#include <SBL/Models/Sample_as_point_d.hpp>
+#include "BLN69_traits.hpp"
+#include <SBL/CSB/Molecular_potential_energy.hpp>
+#include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
+#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
 
-#include <CGAL/Cartesian_d.h>
-#include <CGAL/Cartesian.h>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <SBL/CSB/Real_value_function_minimizer.hpp>
 
@@ -14,30 +13,55 @@
 #include <fstream>
 #include <boost/program_options.hpp>
 
+typedef BLN69_traits::K                                           K;
+typedef BLN69_traits::Conformation                                Sample_type;
 
-typedef CGAL::Cartesian_d<double>                                 K;
-typedef SBL::Models::T_Sample_as_point_d<double>                  Sample_type;
+class Energy_evaluator : public SBL::CSB::T_Molecular_potential_energy<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> 
+{
+public:
+  typedef SBL::CSB::T_Molecular_potential_energy<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Base;
+  
+  //For the minimizer, the input is a const array of double. We make a
+  //sample and compute the energy from the sample.
+  inline K::FT operator()(double* const C)const
+  {
+    std::vector<K::FT> coords;
+    for(unsigned i = 0; i < 207; i++)
+      coords.push_back(C[i]);
+    Sample_type s(coords.size(), coords.begin(), coords.end());
+    return Base::operator()(s.get_covalent_structure());
+  }
+  
+  template <class ConformationWithCovalentStructure>
+  inline K::FT operator()(const ConformationWithCovalentStructure& C)const
+  {
+    return Base::operator()(C.get_covalent_structure());
+  }
+};
 
 class Distance
 {
 public:
   typedef double      FT;
   typedef Sample_type* Point;
-  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<K::Point_d> Lrmsd;
+  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Sample_type> Lrmsd;
   
   FT operator()(const Point& p, const Point& q)const
   {
-    return Lrmsd()(p->get_point(), q->get_point());
+    return Lrmsd()(*p, *q);
   }
 };
 
-typedef double FT;
+typedef K::FT                                                     FT;
+
+
+typedef SBL::CSB::T_Molecular_potential_energy_gradient<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Gradient_evaluator;
 
 //Quench a conformation of BLN69
 typedef SBL::CSB::T_Real_value_function_minimizer
 <Sample_type,
- T_BLN_energy_evaluator<FT>,
- T_BLN_gradient_evaluator<FT> >                                   Quencher;
+ Energy_evaluator,
+ Gradient_evaluator>                                   Quencher;
 
 
 struct Is_lower_sample
@@ -86,9 +110,9 @@ void parse_command_line(int argc, char *argv[], Options& options)
     ("conformations,c", boost::program_options::value<std::string>(&options.conformations_fn), "List of conformations")
     ("output-prefix,o", boost::program_options::value<std::string>(&options.output_prefix), "Output prefix to add to all the output files")
     ("use-quencher,q", boost::program_options::value<bool>(&options.use_quencher)->implicit_value(true)->default_value(false), "If true, quench all the conformations before comparison")
-    ("tau_e,e", boost::program_options::value<double>(&options.tau_e)->default_value(0.001), "Epsilon value over the energy under which two conformations are considered equal")
-    ("tau_d,d", boost::program_options::value<double>(&options.tau_d)->default_value(0.001), "Epsilon value over the distance under which two conformations are considered equal")
-    ("tolerance,t", boost::program_options::value<double>(&options.tolerance)->default_value(0.001), "Tolerance factor for the minimizer");
+    ("tau_e,e", boost::program_options::value<double>(&options.tau_e)->default_value(0.001, "0.001"), "Epsilon value over the energy under which two conformations are considered equal")
+    ("tau_d,d", boost::program_options::value<double>(&options.tau_d)->default_value(0.001, "0.001"), "Epsilon value over the distance under which two conformations are considered equal")
+    ("tolerance,t", boost::program_options::value<double>(&options.tolerance)->default_value(0.001, "0.001"), "Tolerance factor for the minimizer");
 
   boost::program_options::variables_map vm; 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
@@ -142,7 +166,7 @@ int main(int argv, char** argc){
   
   Quencher quench;
   quench.set_tolerance(options.tolerance);
-  T_BLN_energy_evaluator<FT> energy_comp;
+  Energy_evaluator energy_comp;
   
   std::vector<std::pair<bool, Sample_type*> > quenched(conformations.size());
   std::vector<double> energies(conformations.size());

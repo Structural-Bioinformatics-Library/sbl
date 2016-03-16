@@ -37,18 +37,6 @@
 
  */
 
-//Biological models
-
-#ifndef _SBL_MODELS_SAMPLE_AS_POINT_D_HPP_
-#include <SBL/Models/Sample_as_point_d.hpp>
-#endif
-
-//Distance
-
-#ifndef _SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
-#include <SBL/CSB/Least_RMSD_cartesian.hpp>
-#endif
-
 //Requirements for modules
 
 #ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
@@ -65,7 +53,7 @@
 #endif
 
 //List of classes
-template <class GeometricKernel>
+template <class GeometricKernel, class DistanceFunctor>
 class T_Conformational_ensemble_comparison_traits;
 
 
@@ -77,19 +65,23 @@ class T_Conformational_ensemble_comparison_traits;
 
    \li what is the representation of a conformation (e.g number type of coordinates)
 
+   \li what is the distance between two conformations (e.g Euclidean or lRMSD)
+
    \tparam GeometricKernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library
+
+   \tparam DistanceFunctor Functor computing the distance between two conformations. It has to define the type Point representing the geometric representation of a conformation and the type FT representing the number type of the distance.
  }
 */
-template <class GeometricKernel>
+template <class GeometricKernel, class DistanceFunctor>
 class T_Conformational_ensemble_comparison_traits
 {
 
 public:
 
-  typedef SBL::Models::T_Sample_as_point_d<typename GeometricKernel::FT>                          Conformation;
+  typedef DistanceFunctor                                                                Distance;
 
-  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Conformation>                  Distance;
-
+  typedef typename Distance::Point                                                       Conformation;
+  
   typedef std::vector<Conformation>                                                      Points_container;
 
   typedef SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<Distance> > Approximated_spatial_search_engine;

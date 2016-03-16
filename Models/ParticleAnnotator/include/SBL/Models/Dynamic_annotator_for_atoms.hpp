@@ -189,6 +189,12 @@ namespace SBL
 
       std::vector<std::map<std::string, Dynamic_annotation> > m_annotations_map;
 
+      //from outside to inside:
+      //a vector to store for each input annotations file
+      //for each file, a vector for representing each wild cards expression
+      //for each expression, a pair: the map from the key to its value, and the corresponding annotation
+      std::vector<std::vector<std::pair<std::map<Key_element_type, std::string>, Dynamic_annotation> > > m_wild_cards_annotations_map;
+
       std::vector<Key_type>                                  m_key_types;
 
       //! \name Constructor / Destructor
@@ -219,7 +225,6 @@ namespace SBL
 
       inline bool load(const std::string& file_name, unsigned verbose, std::ostream& out);
 
-
       //! \name Functor
 
     public:
@@ -233,14 +238,23 @@ namespace SBL
 
     private:
 
-    template <class OutputIterator>
-    inline OutputIterator find_key_elements(std::string key_type_str, OutputIterator out);
+      template <class OutputIterator>
+      inline OutputIterator find_key_elements(std::string key_type_str, OutputIterator out);
 
-    template <class InputIterator>
-    inline std::string make_sorted_key_from_string(std::string key, InputIterator begin, InputIterator end)const;
+      inline bool is_containing_wild_cards(const std::string& key)const;
+      
+      //Save in a map the wild cards expression
+      template <class InputIterator>
+      inline void register_wild_cards_expression(std::string key, const Dynamic_annotation& annotation, InputIterator begin, InputIterator end);
 
-    template <class Particle>
-    inline std::string make_key_from_particle(const Particle& p, const Key_type& key_type)const;
+      template <class InputIterator>
+      inline std::string make_sorted_key_from_string(std::string key, InputIterator begin, InputIterator end)const;
+
+      template <class Particle>
+      inline std::string make_key_from_particle(const Particle& p, const Key_type& key_type)const;
+      
+      template <class Particle>
+      inline std::string get_key_from_particle(const Particle& p, const Key_type& key_type)const;
 
     };//end class T_Dynamic_annotator_for_atoms
 
@@ -492,7 +506,8 @@ namespace SBL
     T_Dynamic_annotator_for_atoms<SetDynamicAnnotation>::load(const std::string& file_name, unsigned verbose, std::ostream& out)
     { 
       this->m_annotations_map.push_back(std::map<std::string, Dynamic_annotation>());
-
+      this->m_wild_cards_annotations_map.push_back(std::vector<std::pair<std::map<Key_element_type, std::string>, Dynamic_annotation> >());
+      
       if(file_name.compare("") == 0)
 	{
 	  return true;
@@ -544,11 +559,15 @@ namespace SBL
 	      Dynamic_annotation annotation;
 	      annotation.name = name;
 	      annotation.value_type = value_type;
-	      iss >> key;
-	      key = this->make_sorted_key_from_string(key, key_elements.begin(), key_elements.end());
-	      iss >> annotation;
-	      //we assume that it is ordered (but probably, it will change)
-	      this->m_annotations_map.back().insert(std::make_pair(key, annotation));
+	      iss >> key >> annotation;
+	      if(this->is_containing_wild_cards(key))
+		this->register_wild_cards_expression(key, annotation, key_elements.begin(), key_elements.end());
+	      else
+		{
+		  key = this->make_sorted_key_from_string(key, key_elements.begin(), key_elements.end());
+		  //we assume that it is ordered (but probably, it will change)
+		  this->m_annotations_map.back().insert(std::make_pair(key, annotation));
+		}
 	    }
 
 	  nb_read_lines++;
@@ -566,7 +585,31 @@ namespace SBL
 	{
 	  std::string key = this->make_key_from_particle(p, this->m_key_types[i]);
 	  if(this->m_annotations_map[i].find(key) != this->m_annotations_map[i].end())
-	    SetDynamicAnnotation()(this->m_annotations_map[i].find(key)->second, p);
+	    {
+	      SetDynamicAnnotation()(this->m_annotations_map[i].find(key)->second, p);
+	    }
+	  else
+	    {
+	      bool found_matching_expression = false;
+	      for(unsigned j = 0; j < this->m_wild_cards_annotations_map[i].size() && !found_matching_expression; j++)
+		{
+		  //for each element in the expression, check that the element value of the expression is the same as the element value of the particle.
+		  bool matching_key = true;		    
+		  for(typename std::map<Key_element_type, std::string>::const_iterator it = this->m_wild_cards_annotations_map[i][j].first.begin();
+		      it != this->m_wild_cards_annotations_map[i][j].first.end() && matching_key; it++)
+		    if((*it).second != this->get_key_from_particle(p, (*it).first))
+		      matching_key = false;
+
+		  //if all elements are found, it is a matching key
+		  if(matching_key)
+		    {
+		      found_matching_expression = true;
+		      SetDynamicAnnotation()(this->m_wild_cards_annotations_map[i][j].second, p);	      
+		    }
+
+		  //otherwise we continue.
+		}
+	    }
 	}
     }
 
@@ -617,6 +660,54 @@ namespace SBL
     }
 
     template <class SetDynamicAnnotation>
+    bool
+    T_Dynamic_annotator_for_atoms<SetDynamicAnnotation>::is_containing_wild_cards(const std::string& key)const
+    {
+      return key.find_first_of("*") != std::string::npos;
+    }
+
+
+    //Save in a map the wild cards expression
+    template <class SetDynamicAnnotation>
+    template <class InputIterator>
+    void
+    T_Dynamic_annotator_for_atoms<SetDynamicAnnotation>::register_wild_cards_expression(std::string key, const Dynamic_annotation& annotation, InputIterator begin, InputIterator end)
+    {
+      this->m_wild_cards_annotations_map.back().push_back(std::make_pair(std::map<Key_element_type, std::string>(), annotation));
+
+      //sort key elements with their order
+      std::map<Key_element_type, unsigned> sorted_elements;
+      unsigned i = 0;
+      for(InputIterator it = begin; it != end; it++, i++)
+	sorted_elements.insert(std::make_pair(*it, i));
+
+      //separate the element values in the key
+
+      std::size_t pos = key.find_first_of("-");
+      while(pos != std::string::npos)
+	{
+	  key.replace(pos, 1, " ");
+	  pos = key.find_first_of("-");
+	}
+      
+      std::istringstream iss(key);
+      std::vector<std::string> element_values;
+      while(iss)
+	{
+	  std::string key_element_str;
+	  iss >> key_element_str;
+	  if(key_element_str.compare("") == 0)
+	    continue;
+	  element_values.push_back(key_element_str);
+	}
+
+      //for each value that is not a wild card, store it with its key value
+      for(typename std::map<Key_element_type, unsigned>::const_iterator it = sorted_elements.begin(); it != sorted_elements.end(); it++)
+	if(element_values[(*it).second].find_first_of("*") == std::string::npos)
+	  this->m_wild_cards_annotations_map.back().back().first.insert(std::make_pair((*it).first, element_values[(*it).second]));
+    }
+
+    template <class SetDynamicAnnotation>
     template <class InputIterator>
     std::string 
     T_Dynamic_annotator_for_atoms<SetDynamicAnnotation>::make_sorted_key_from_string(std::string key, InputIterator begin, InputIterator end)const
@@ -632,7 +723,7 @@ namespace SBL
 	  key.replace(pos, 1, " ");
 	  pos = key.find_first_of("-");
 	}
-      
+
       std::istringstream iss(key);
       std::vector<std::string> element_values;
       while(iss)
@@ -653,6 +744,29 @@ namespace SBL
 	  sorted_key += element_values[(*it).second];
 	}
       return sorted_key;
+    }
+
+    template <class SetDynamicAnnotation>
+    template <class Particle>
+    std::string 
+    T_Dynamic_annotator_for_atoms<SetDynamicAnnotation>::get_key_from_particle(const Particle& p, const Key_type& key_type)const
+    {
+      std::ostringstream key;
+
+      if(key_type % CHAIN_TYPE == 0)
+	key << p.chain_identifier();
+      else if(key_type % RES_NAME_TYPE == 0)
+	key << p.residue_name();
+      else if(key_type % RES_ID_TYPE == 0)
+	key << p.residue_sequence_number();
+      else if(key_type % ATOM_NAME_TYPE == 0)
+	key << p.atom_name();
+      else if(key_type % ATOM_ID_TYPE == 0)
+	key << p.atom_serial_number();
+      else if(key_type % ELEMENT_TYPE == 0)
+	key << p.element();
+
+      return key.str();
     }
 
     template <class SetDynamicAnnotation>

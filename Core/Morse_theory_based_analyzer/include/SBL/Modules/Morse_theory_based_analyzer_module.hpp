@@ -944,11 +944,11 @@ namespace SBL
     { 
       boost::program_options::options_description options("Morse Theory Based Analyzer");
       options.add_options()
-	("persistence-threshold", boost::program_options::value<double>(&Self::s_persistence_threshold)->default_value(-1),"Persistence threshold (default -1, i.e no persistence).")
-	("sublevelset-threshold", boost::program_options::value<double>(&Self::s_sublevelset_threshold)->default_value(0),"Sublevelset threshold (default 0, i.e no sublevelset).")
+	("persistence-threshold", boost::program_options::value<double>(&Self::s_persistence_threshold)->default_value(-1, "-1"),"Persistence threshold (default -1, i.e no persistence).")
+	("sublevelset-threshold", boost::program_options::value<double>(&Self::s_sublevelset_threshold)->default_value(0, "0"),"Sublevelset threshold (default 0, i.e no sublevelset).")
 	("no-popup", boost::program_options::value<bool>(&Self::s_no_popup)->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
 	("keep-largest-ccs", boost::program_options::value<unsigned>(&Self::s_keep_largest_ccs)->default_value(0),"Keep only the n ccs with the largest number of points (default: keep all ccs.")
-	("club-saddles", boost::program_options::value<double>(&Self::s_delta_height)->default_value(-1),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
+	("club-saddles", boost::program_options::value<double>(&Self::s_delta_height)->default_value(-1, "-1"),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
 	("view-labels", boost::program_options::value<bool>(&Self::s_is_dg_with_labels)->default_value(false)->implicit_value(true),"Add labels to the leaves of the disconnectivity forest.")
 	("split-basins", boost::program_options::value<bool>(&Self::s_report_full_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).")
 	("MSW-filename", boost::program_options::value<std::string>(&Self::s_MSW_filename)->default_value(""),"Load the MSW chain complex instead of computing it.");
@@ -975,7 +975,7 @@ namespace SBL
 	  std::ostringstream threshold_oss;
 	  threshold_oss << Self::s_sublevelset_threshold;
 	  std::string threshold = threshold_oss.str();
-	  int i = threshold.find_first_of('.');
+	  std::size_t i = threshold.find_first_of('.');
 	  if(i != std::string::npos)
 	    threshold = threshold.replace(i, 1, "_dot_");
 	  prefix += "_sublevelset_" + threshold + "_";
@@ -986,7 +986,7 @@ namespace SBL
 	  std::ostringstream threshold_oss;
 	  threshold_oss << Self::s_persistence_threshold;
 	  std::string threshold = threshold_oss.str();
-	  int i = threshold.find_first_of('.');
+	  std::size_t i = threshold.find_first_of('.');
 	  if(i != std::string::npos)
 	    threshold = threshold.replace(i, 1, "_dot_");
 	  prefix += "_persistence_" + threshold + "_";

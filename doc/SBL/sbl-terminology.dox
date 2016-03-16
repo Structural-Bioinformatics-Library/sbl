@@ -65,8 +65,6 @@ i.e. \sbl_ref{sbl-applications-sfm}.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-
-
 A <b> molecular system </b> is a grouping of the particles of a
 molecular structure. Such grouping are used when the groups formed
 have specific properties, or when one wishes to investigate
@@ -115,6 +113,102 @@ application \latex{\bifED}.
   are provided. These classifiers follow a generic pattern
 (a C++ concept to perform a hierarchical decomposition), as defined in
   the package   \sbl_ref_package{MolecularSystemLabelsTraits}.
+
+\subsection def-particle-annotations Particle Annotations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In the \SBL, each particle is annotated with
+properties. Depending on the context, the annotations may be
+compulsory or optional.
+
+<p> A <b>compulsory annotation</b> is such that memory space to store
+it within each particle is allocated at compile time to store it.  As
+the name suggests, such annotations are mandatory in a given context.
+See section \ref subsec-particle-annotator-compulsory for more details
+about compulsory annotations.
+
+As an example, one may consider the case of particles represented by
+3D balls: annotating such particles with a radius is mandatory. See
+section \ref def-atomic-radii for more details.
+
+<p> On the opposite, <b>optional annotations</b> are loaded on the fly
+-- no storage reserved at compile time.  Such annotations are
+typically used to further analyze the results of a \SBL program.
+Optional annotations are dynamics, i.e.  dynamically loaded using the
+option <em>--annotations-file</em>, while running the \SBL program.
+Note that any number of annotations can be loaded just by repeating
+the option for each annotation file.
+
+As an example of optional annotations, one may consider <a
+href="../ParticleAnnotator/eisenberg_solvation_parameters.txt">solvation
+parameters</a>, on a per particle (atom) basis. See section \ref
+subsec-particle-annotator-optional for more details.
+
+A precise description of the annotation's system is described in the
+package \sbl_ref_package{ParticleAnnotator}.
+
+\subsection def-EBSTL The ESBTL Framework
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+The \SBL relies on the Easy Structural Biology
+Template Library (\ESBTL) to load the pieces of information contained
+in a PDB file into \SBL data structures. The \ESBTL library is highly
+adaptable when it comes to the input source format.
+
+It defines a hierarchical representation of a protein, from the whole
+molecule to each atom of the protein. Each level of the hierarchy is
+represented by a data structure, which may be replaced by a custom
+one.  When loading the data from a PDB file, it is possible to define
+which fields of a PDB file will be used, and how the different data
+structures will be filled with these fields.
+
+The hierarchy of data structures in the \ESBTL library, from bottom
+to top, is the following one:
+
+<ul>
+<li>the molecular atom : the bottom of the hierarchy, meant to
+represent an atom in a molecule; by default, all the fields stored in
+a PDB file are stored.</li>
+
+<li>the molecular residue : a container of molecular atoms
+representing a residue. In particular, it is possible to visit all the
+atoms in the residue.</li>
+
+<li>the molecular chain : a container of molecular residues
+representing a polypeptidic chain. In particular, it is possible to visit all the
+residues in the chain.</li>
+
+<li>the molecular model : a container of molecular chains
+representing a geometric model of a  molecule or complex, a model
+being determined by  a set of coordinates. For example, if the PDB file
+contains several NMR models, there will be as many \ESBTL models.
+Given a model, an iterator to visit its chains is provided.
+</li>
+
+<li>the molecular system : the root representation.  In the simplest
+setting, the root corresponds to the whole molecule or systems.  But
+as seen earlier with labels, the molecule or complex may have been
+split into pieces, in which case, there are as many systems as pieces.
+
+
+Given a system, an iterator to visit its models is provided.
+</ul>
+
+\sbl_begin{remark}(Advanced)
+There are subtle differences differences between the \SBL and the \ESBTL 
+definitions of models and systems. In particular, the \SBL has a notion of 
+hierarchy for labels---which is not the case for \ESBTL systems.
+Also, models from \ESBTL are strongly coupled to NMR models, while those
+from the \SBL are more general.
+\sbl_end{remark}
+
+The \ESBTL offers also the possibility to visit the secondary
+structure elements (SSE) when they are available from the input
+PDB. The SSE are containers of residues accessible from the molecular
+chains. In particular, it is possible to query the type of the SSE
+according to the PDB nomenclature, or to visit all residues or atoms
+in the SSE.
 
   
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -614,6 +708,101 @@ are labelled \eql{\ebarrier} here.
 \sbl_end{comment}
 
 
+
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\subsection sec-CA-example-landscapes Example Landscapes
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This section briefly presents selected landscapes used to test our
+sampling algorithms.
+
+\subsubsection sec-CA-example-landscapes-himm Himmelblau
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As a simple illustration, we use the Himmelblau function, see Fig. \ref fig-himmelblau and also
+<a href="https://en.wikipedia.org/wiki/Himmelblau's_function">Himmelblau's function on Wikipedia</a>.
+
+\sbl_begin_fig{himmelblau.jpg, The Himmeblau function, fig-himmelblau}
+\sbl_end_fig
+
+<b>Function value.</b> The function value is a degree
+two bivariate polynomial:
+
+\sbl_eqlc{f(x,y) = (x^2 + y - 11)^2 + (x+y^2-7)^2.}
+
+<b>Gradient.</b> Easily computed by hand.
+
+<b>Movet set to generate a new sample.</b>
+To generate a new conformation, one picks a random conformations at a 
+predefined distance \eql{\delta} of the current sample.
+
+\subsubsection sec-CA-example-landscapes-trig The trigonometric terrain
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\fc{The example \eql{h(x,y)} from \cite robert2013monte}
+
+\subsubsection sec-CA-example-landscapes-bln Model protein used: BLN69
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+To illustrate our sampling algorithms, we use a 69 residue BLN model
+protein \cite Brown2003 , whose landscape has been extensively sampled
+\cite w-el-03, \cite oakley2011energy .
+
+The BLN model represents each protein residue as one of 3 types
+of beads, namely hydrophobic(B), hydrophilic(L) and neutral(N). 
+
+<b>Function value: potential energy.</b>
+The potential energy of the BLN69 model is given by:
+
+\anchor eq-bln-potential
+\f{align}{
+V = \frac{1}{2} K_r \sum_{i}^{N-1} (R_{i,i+1} - R_\text{e})^2 
++ \frac{1}{2} K_\theta \sum_{i}^{N-2} (\theta_{i} - \theta_\text{e})^2
+\\ + \epsilon \sum_{i}^{N-3} [A_i (1 + \cos \phi_{i}) + B_i(1 + \cos 3\phi_{i})]
+\\ + 4 \epsilon \sum_{i}^{N-2} \sum_{j=i+2}^{N} C_{i,j} [ (\frac{\sigma}{R_{i,j}})^{12} - D_{i,j} (\frac{\sigma}{R_{i,j}})^6 ].
+\f}
+
+Note that the first three terms are bonded terms, while the fourth is
+the non bonded term (Lennard-Jones potential). Parameter definitions and values
+are as specified in \cite w-el-03 .
+
+<b>Gradient.</b> To compute the gradient of expression \ref eq-bln-potential ,
+we use the automatic differentiation tools
+\sbl_latex{\tapenade}~\cite hascoet2013tapenade .
+
+
+<b>Movet set to generate a new sample.</b>
+For the \sbl_latex{\extendConf} function, a moveset was chosen in order to
+decouple the \eql{d = 3N - 6} degrees of freedom in the BLN protein on a
+per pseudo-atom basis. 
+Designing move sets for condensed matter in general and proteins
+in particular is a topic in itself, as one wishes to avoid useless
+conformations (e.g., steric clashes).  For our BLN model, a simple
+move set was resorted to, in which, for each extension attempt, all
+pseudo-atoms were moved simultaneously to produce an RMSD step of size
+\eql{\delta}.  Let \eql{\eps=\delta/\sqrt{N}}, with \eql{N} the number of
+pseudo-atoms.
+Denoting \eql{(x_i,y_i,z_i)} the coordinates of the \eql{i}th atom,
+the new coordinates are generated uniformly at random on the unit
+sphere of radius \eql{\eps} centered \eql{(x_i,y_i,z_i)}. That is, with \eql{u}
+and \eql{z} uniform random numbers in \eql{[0,1]} and \eql{[-1,1]}:
+\anchor eq-move-set-BH
+
+\f{equation}{
+\begin{cases}
+x^{'}_i &= x_i + \eps \sqrt{1-z^2} \cos 2\pi u,\\
+y^{'}_i &= y_i + \eps \sqrt{1-z^2} \sin 2\pi u,\\
+z^{'}_i  &= z_i + \eps z_i.
+\end{cases}
+\f}
+
+
+\sbl_begin_fig{bln69-visu7305.jpg,  Example conformation of the BLN69 model, fig-bln69-exple}
+The three types of beads are represented as follows: hydrophobic (B)
+in red, hydrophylic (L) in blue, and neutral (N) in green.
+Note the formation of a hydrophobic core clubbing the hydrophobic
+\sbl_end_fig
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 \sbl_comment{\section sec-large-assemblies Work Package: Large Assemblies}

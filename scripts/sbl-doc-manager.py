@@ -32,6 +32,8 @@ class SBL_package_doc_manager:
 
         self.cleaning = options.cleaning
 
+        self.server_based_search = options.server_based_search
+
         if self.sbl in "NULL":
             self.sbl = self.getenv("SBL_DIR")
 
@@ -137,6 +139,17 @@ class SBL_package_doc_manager:
             doxy_internal.close()
             doxyfile.close()
 
+        doxyfile = open("Doxyfile", "a")
+        if self.server_based_search != None:
+            doxyfile.write("\nSERVER_BASED_SEARCH    = YES\n")
+            doxyfile.write("SEARCHENGINE_URL        = %s/doxysearch.cgi\n" % self.server_based_search)
+            doxyfile.write("EXTERNAL_SEARCH         = YES\n")
+        else:
+            doxyfile.write("\nSERVER_BASED_SEARCH    = NO\n")
+            doxyfile.write("EXTERNAL_SEARCH         = NO\n")
+        doxyfile.close()
+
+            
         os.system("doxygen Doxyfile > doxy.log")
 
         self.add_packages_logo()
@@ -146,6 +159,11 @@ class SBL_package_doc_manager:
         
         else:
             print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
+
+        #If an external search engine, create the database and move it in html directory using doxyindexer
+        if self.server_based_search != None:
+            os.system("doxyindexer searchdata.xml")
+            os.system("mv doxysearch.db html")
 
 #i################################################################################
     def __create_ackrc_sbl_file__(self):
@@ -158,13 +176,14 @@ class SBL_package_doc_manager:
 
 #i################################################################################
     def check_doc(self):
+        
         self.__create_ackrc_sbl_file__()
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox todo %s/share/doc" % (self.output_directory,self.output_directory))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\toblue' %s/share/doc" % (self.output_directory,self.output_directory))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox \"sbl_begin{blue}\" %s/share/doc" % (self.output_directory,self.output_directory))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\tored' %s/share/doc" % (self.output_directory,self.output_directory))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox \"sbl_begin{red}\" %s/share/doc" % (self.output_directory,self.output_directory))
-        
+                    
 #i################################################################################
                 
     def run(self):
@@ -200,6 +219,7 @@ if __name__ == '__main__':
     parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
     parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
     parser.add_option("-M", dest="Macros", action="store_true", default=False, help="Renice the macros-*.sty  files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
+    parser.add_option("-s", dest="server_based_search", default=None, help="Use a server based approach for search engine in the documentation at the specified url (used when the documentation is set on a server).")
 
     parser.add_option("-C", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
 

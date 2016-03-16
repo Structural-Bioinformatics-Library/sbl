@@ -67,14 +67,26 @@ class Project:
         cmd += "sudo ln -s /srv/www/doc /srv/www/_site/doc;"
         cmd += "sudo ln -s /srv/www/demos /srv/www/_site/demos;"
         cmd += "sudo ln -s /srv/www/fig /srv/www/_site/fig;"
-        cmd += "sudo ln -s /srv/www/git /srv/www/_site/git;"    
+        cmd += "sudo ln -s /srv/www/git /srv/www/_site/git;"   
+        cmd += "sudo ln -s /var/www/doxysearch.cgi /srv/www/_site/doxysearch.cgi;"
+        cmd += "sudo ln -s /srv/www/_site/doc/doxysearch.db /srv/www/_site/doxysearch.db;"
 
         cmd += "'"
         os.system(cmd)
 
     def start_local_server(self):
         os.chdir("%s/website/feeling-responsive" % getenv_or_die("SBL_DIR"))
-        cmd = "jekyll serve --detach --config %s/website/feeling-responsive/_config.yml,%s/website/feeling-responsive/_config_dev.yml --destination /tmp/_site" % (getenv_or_die("SBL_DIR"), getenv_or_die("SBL_DIR"))
+        cmd = "jekyll serve --detach --config %s/website/feeling-responsive/_config.yml,%s/website/feeling-responsive/_config_dev.yml --destination /tmp/_site;" % (getenv_or_die("SBL_DIR"), getenv_or_die("SBL_DIR"))
+
+        if os.path.isfile("/var/www/cgi-bin/doxysearch.cgi"):
+            cmd += "ln -s /var/www/cgi-bin/doxysearch.cgi /tmp/_site/doxysearch.cgi;"
+        else:
+            print("Warning: /var/www/cgi-bin/doxysearch.cgi does not exist")
+        if os.path.isdir("%s/share/doc/SBL/html/doxysearch.db" % getenv_or_die("SBL_DIR_DOC")):
+            cmd += "ln -s %s/share/doc/SBL/html/doxysearch.db /tmp/_site/doxysearch.db;" % getenv_or_die("SBL_DIR_DOC")
+        else:
+            print("Warning:  %s/share/doc/SBL/html/doxysearch.db does not exist" % getenv_or_die("SBL_DIR_DOC"))
+        print(cmd)
         os.system(cmd)
 
 

@@ -90,7 +90,8 @@ mosaic:
       - image:
           source: /images/large-assemblies/Connectivity_inference_logo.png
           url: "http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html"
-          caption: Connectivity inference  
+          caption: Connectivity inference 
+          python: true 
   - group:
     - name: "Data Management"
     - row:
@@ -98,10 +99,12 @@ mosaic:
           source: /images/data-management/PALSE_logo.png
           url: "http://sbl.inria.fr/doc/PALSE-user-manual.html"
           caption: XML data parsing and analysis
+          python: true
       - image:
           source: /images/data-management/Batch_manager_logo.png
           url: "http://sbl.inria.fr/doc/Batch_manager-user-manual.html"
           caption: Managing multiple runs
+          python: true
   - group:
     - name: "Data Analysis"
     - row:
@@ -109,4 +112,5 @@ mosaic:
           source: /images/data-analysis/Density_difference_based_clustering_logo.png
           url: "http://sbl.inria.fr/doc/Density_difference_based_clustering-user-manual.html"
           caption: Density difference based clustering
+          python: true
 ---

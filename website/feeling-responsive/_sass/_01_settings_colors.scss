@@ -33,13 +33,15 @@ $ci-5: #DF4949;		// red
 $ci-6: #A1D044;     // green
 $ci-7: #FF8C00;      // dark orange
 $ci-8: #66CCFF;		// light blue
+$ci-9: #6699FF;		// less light blue
 
 
 /* Foundation Color Variables
 ------------------------------------------------------------------- */
 
 /*$primary-color: $ci-1;*/
-$primary-color: $ci-8;
+$primary-color: $ci-9;
+/*$primary-color: $ci-8;*/
 $secondary-color: $ci-6;
 $alert-color: $ci-5;
 $success-color: $ci-6;
