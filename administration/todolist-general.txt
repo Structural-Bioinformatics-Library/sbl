@@ -11,6 +11,8 @@ rajouter.
 Doc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+-- add trigo terrain in terminoly (see fc's maple wsheet)
+
 (2) -- explorer:  faire la superposition function + graphe
 
 --  doc en genral:  trop complique: il manque au debut de chaque appli. qques lignes "appli pour les nuls", donnant
@@ -31,6 +33,9 @@ un exple simple avec ligne de commande et images.
 
 Code
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+(0) movesets; the module should not impose a list of move sets;these should come 
+with the particular model handled
 
 (1)-- Alignments skeleton:
 * mother class : should be completed
