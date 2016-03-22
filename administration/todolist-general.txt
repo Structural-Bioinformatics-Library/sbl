@@ -33,8 +33,7 @@ Code
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 (1)-- Alignments skeleton:
-* package
-* mother virtual class
+* mother class : should be completed
 * 2 generic classes inheriting from the mother class: for structural and sequence based
 alignments
 
@@ -110,3 +109,66 @@ the website and some packages. After this release, two remarks :
 
 Tests have to be run for checking the stability of this minor release.
 
+
+Fait le 22 Mars 2016 :
+======================
+
+--------
+Planned:
+--------
+
+(1)-- Alignments skeleton:
+
+I discussed with Romain and Simon for a full specification of the
+problem. We have reach the following conclusions:
+
+-- Abstraction of the algorithm itself, every statistics that a
+   sequence aligner provides should be provided also by a structure
+   aligner.
+
+-- The term "aligner" being confusing (algorithm or engine ?), we use
+   the terms alignment engine to refer to the classes of the package.
+
+-- The main class T_Alignment_engine should be parametrized by the input type, and the
+   algorithm (or a wrapper of the algorithm)
+
+-- T_Alignment_engine  should provide the main functionality, that is :
+
+   * run the algorithm over two input molecules (either structures
+     or sequences)
+   * access to the alignment as a sequence of pairs
+   * access to the score of the algorithm
+   * access to the identity score of the alignment
+   * access to the similarity score of the alignment
+
+   Note that the two last scores require a substitution matrix, that
+   should be encoded in the main class.
+
+-- A specialization of T_Alignment_engine is T_Alignment_engine_seqan
+   and provides the wrapper for using seqan within this framework. In
+   particular, the parameters of T_Alignment_engine_sequences_seqan should be
+   the parameters of seqan, and the substituion matrix should be
+   deducted from the substitution matrix of T_Alignment_engine
+
+-- A specialization of T_Alignment_engine is T_Alignment_engine_structures
+   and provides additional analysis such as the Difference Distance
+   Matrix (DDM), the dRMSD and the lRMSD. A specialization of
+   T_Alignment_engine_structures is T_Alignment_engine_structures_apurva.
+
+The package has been successfully created : Alignment_engines
+
+Examples and tests have been successfully created.
+
+The main class has been successfully created T_Alignment_engine, but
+analysis are not yet implemented.
+
+A main problem is the representation of the substitution matrix, that
+should be discussed in more details the next time.
+
+------
+Suppl:
+------
+
+Bug in Batch_manager : in the NFO, relative path to files or
+directories were not supported. This has been fixed (see
+http://sbl.inria.fr/bugzilla/show_bug.cgi?id=10)
