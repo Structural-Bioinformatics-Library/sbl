@@ -174,6 +174,12 @@ should be discussed in more details the next time.
 Suppl:
 ------
 
-Bug in Batch_manager : in the NFO, relative path to files or
+-- Bug in Batch_manager (Romain) : in the NFO, relative path to files or
 directories were not supported. This has been fixed (see
 http://sbl.inria.fr/bugzilla/show_bug.cgi?id=10)
+
+-- Using DDBC (Simon) : there was a missing file for running DDBC
+   (file not generated at step 2). It was a missing option
+   (--deltaMax). However, we agreed that it was enough documented on
+   the documentation and that could be solved by a more careful read
+   of the documentation.
