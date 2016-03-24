@@ -86,20 +86,10 @@ namespace SBL
     //List of classes
     template <class MoleculeType, class AlignerAlgorithm, class FT>
     class T_Alignment_engine;
-
-    //Input : Molecule / Sequence ?
-    //Algorithm : where to determine ?
-    //Common output : the alignment itself, i.e, the pairs + the correspondency + common statistics (score, similarity, identity)
-    //Internal : the Substitution Matrix
-
-    //The sequence alignment will provide algorithm by Seqan (possibly see for other possibilities)
-    //Typically, the structural alignment will provide more information.
     
     /**
-       \sbl_add_package_main_class{Alignment_engines,
-       \class T_Alignment_engine
-
-       \brief Base engine for making alignments between structures and sequences.
+       \sbl_add_package_main_class{Alignment_engines, T_Alignment_engine,
+       Base engine for making alignments between structures and sequences.,
 
        \details 
        
@@ -109,7 +99,7 @@ namespace SBL
        type of algorithms. For a data structure that is more specific
        to structural alignments\, see the class T_Alignement_engine_for_structures
 
-       \tparam MoleculeType Representation of a molecule : it requires in particular to define the type Particle_type for the base representation of a particle to align (e.g a residue or a nucleotid)\, the type Particle_rep for indexing the particles in the molecule, and the operator [Particle_rep] for accessing to the corresponding particle of the molecule.
+       \tparam MoleculeType Representation of a molecule : it requires in particular to define the type Particle_type for the base representation of a particle to align (e.g a residue or a nucleotid)\, the type Particle_name for the representation of the name of the particle (e.g ALA)\, Particle_rep for indexing the particles in the molecule\, the method get_name() to return the name of the particle\, size() to return the length of the sequence\, and the operator [Particle_rep] for accessing to the corresponding particle of the molecule.
 
        \tparam AlignerAlgorithm Base functor for the algorithm that makes the alignment between the two input molecules : it requires to define a type Score_type for the score (e.g a double, or a pair of doubles if two scores are required)\, to take two input molecules and an output iterator over pairs of Particle_rep for the output alignment\, and to return the score of the algorithm
 
@@ -129,6 +119,9 @@ namespace SBL
       //! Type for a particle (e.g residue or nucleotid)
       typedef typename MoleculeType::Particle_type                   Particle_type;
 
+      //! Representation of the name of a particle.
+      typedef typename MoleculeType::Particle_name                    Particle_name;
+
       //! Representation of a particle for index purposes.
       typedef typename MoleculeType::Particle_rep                    Particle_rep;
 
@@ -141,27 +134,53 @@ namespace SBL
       //! Representation of an alignment as a sequence of aligned particles.
       typedef std::vector<Aligned_pair>                              Alignment_type;
 
-      //! Representation of the subtitution matrix as a function taking two indices and returning a value.
-      typedef boost::function2<FT, int, int>                         Substitution_matrix;
+      //! Representation of two particle names.
+      typedef std::pair<Particle_name, Particle_name>                Name_pair;
 
-      enum Substitution_matrix_type
-	{
-	  IDENTITY_RESIDUES_MATRIX,
-	  IDENTITY_NUCLEOTIDS_MATRIX,
-	  CUSTOM_MATRIX
-	};
-
-      //! Representation of the custom subtitution matrix.
-      typedef std::vector<std::vector<FT> >                          Custom_substitution_matrix;
-
-      class Custom_matrix_function
+      //! Predicate for comparing two pairs whatever the order of Particle_rep in each pair.
+      class Is_lower_name_pair
       {
-	Custom_substitution_matrix* m_matrix;
       public:
-	inline Custom_matrix_function(Custom_substitution_matrix& matrix) : m_matrix(&matrix){}
-	FT operator()(int i, int j) {assert(i < this->m_matrix->size() && j < (*this->m_matrix)[0].size()); return (*this->m_matrix)[i][j];}
+	inline bool operator()(const Name_pair& p1, const Name_pair& p2)const
+	{
+	  Name_pair q1 = p1;
+	  Name_pair q2 = p2;
+	  if(q1.first > q1.second)
+	    q1 = std::make_pair(q1.second, q1.first);
+	  if(q2.first > q2.second)
+	    q2 = std::make_pair(q2.second, q2.first);
+
+	  return q1.first < q2.first || (q1.first == q2.first && q1.second < q2.second);
+	}
       };
       
+      //! Representation of the storage of values of the subtitution matrix.
+      typedef std::map<Name_pair, FT, Is_lower_name_pair>  Substitution_matrix;
+
+      //! Functor for the substitution matrix. Is imposed the following properties: (i) symmetry, (ii) elements of the diagonal are 1, (iii) undefined values are 0. Thus, it is just enough to specify non null values on only one triangle of the matrix.
+      class Matrix_function
+      {
+	Substitution_matrix* m_matrix;
+      public:
+	inline Matrix_function(Substitution_matrix& matrix) : m_matrix(&matrix) {}
+	FT operator()(const Particle_name& p, const Particle_name& q)const
+	{
+	  if(p == q)
+	    return 1;
+	  typename Substitution_matrix::const_iterator f = this->m_matrix->find(std::make_pair(p, q));
+	  return (f == this->m_matrix->end()) ? 0 : f->second;
+	}
+      };
+
+      //! Enum for selecting the length of the sequence to consider when computing the similarity / identity percentages.
+      enum Sequence_length_type
+	{
+	  ALIGNMENT_SEQUENCE_LENGTH,
+	  SMALLEST_SEQUENCE_LENGTH,
+	  LARGEST_SEQUENCE_LENGTH,
+	  MEAN_SEQUENCE_LENGTH
+	};
+            
       //! @}
       //! \name Attributes
       //! @{
@@ -186,18 +205,14 @@ namespace SBL
       
       //Internal
       
-      //! Algorithm for the alignment : pointer for possibility to parametrize the algorithm itself.
+      //! Algorithm for the alignment.
       AlignerAlgorithm    m_aligner;
 
       //Analysis
 
-      Substitution_matrix        m_matrix_function;
+      Substitution_matrix m_matrix;
 
-      Substitution_matrix_type   m_matrix_type;
-
-      Custom_substitution_matrix m_custom_matrix;
-
-      Custom_matrix_function     m_custom_function;
+      Matrix_function     m_matrix_function;
       
       //! @}
       //! \name Constructors
@@ -246,17 +261,19 @@ namespace SBL
 
     public:
 
-      inline void switch_substitution_type(Substitution_matrix_type type);
+      //! The input is a map from pairs of Particle_name to the associated score. Note that by construction, it is enough to specify non null values on a half of the matrix, diagonal excluded.
+      inline void set_substitution_matrix(const Substitution_matrix& matrix);
 
-      inline void set_custom_substitution_matrix(const Custom_substitution_matrix& matrix);
+      //! Loads directly the substitution matrix from a file of the format : Particle_name Particle_name Value. If duplicated values, the last one is taken.
+      inline void load_substitution_matrix(const std::string& matrix_filename);
 
       inline Substitution_matrix& get_substitution_matrix(void);
 
-      inline FT get_substitution_score(int i, int j);
+      inline FT get_substitution_score(const Particle_name& p, const Particle_name& q)const;
 
-    private:
-
-      inline static FT identity_matrix(int i, int j);
+      inline FT get_identity_percentage(Sequence_length_type type = SMALLEST_SEQUENCE_LENGTH)const;
+      
+      inline FT get_similarity_percentage(Sequence_length_type type = SMALLEST_SEQUENCE_LENGTH)const;
 
       //! @}
     
@@ -269,10 +286,8 @@ namespace SBL
       : m_aligner(),
 	m_mol_1(mol_1),
 	m_mol_2(mol_2),
-	m_matrix_function(Self::identity_matrix),
-	m_matrix_type(IDENTITY_RESIDUES_MATRIX),
-	m_custom_matrix(),
-	m_custom_function(this->m_custom_matrix)
+	m_matrix(),
+	m_matrix_function(this->m_matrix)
     {
     }
     
@@ -328,23 +343,34 @@ namespace SBL
     
     template <class MoleculeType, class AlignerAlgorithm, class FT>
     void
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::switch_substitution_type(Substitution_matrix_type type)
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_substitution_matrix(const Substitution_matrix& matrix)
     {
-      this->m_matrix_type = type;
-      switch(this->m_matrix_type)
-	{
-	case IDENTITY_RESIDUES_MATRIX   : this->m_matrix_function = identity_matrix;break;
-	case IDENTITY_NUCLEOTIDS_MATRIX : this->m_matrix_function = identity_matrix;break;
-	case CUSTOM_MATRIX              : this->m_matrix_function = this->m_custom_function;break;
-	default                         : assert(false);
-	}
+      this->m_matrix = matrix;
     }
-    
+
     template <class MoleculeType, class AlignerAlgorithm, class FT>
     void
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_custom_substitution_matrix(const Custom_substitution_matrix& custom_matrix)
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::
+    load_substitution_matrix(const std::string& matrix_filename)
     {
-      this->m_custom_matrix = custom_matrix;
+      std::ifstream in(matrix_filename.c_str());
+      if(!in.is_open())
+	return;
+
+      this->m_matrix.clear();
+      
+      while(!in.eof())
+	{
+	  Particle_name p, q;
+	  FT v;
+	  in >> p >> q >> v;
+	  if(this->m_matrix.find(std::make_pair(p, q)) != this->m_matrix.end())
+	    this->m_matrix[std::make_pair(p, q)] = v;
+	  else
+	    this->m_matrix.insert(std::make_pair(p, q), v);
+	}
+
+      in.close();
     }
     
     template <class MoleculeType, class AlignerAlgorithm, class FT>
@@ -356,19 +382,51 @@ namespace SBL
     
     template <class MoleculeType, class AlignerAlgorithm, class FT>
     FT
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_substitution_score(int i, int j)
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_substitution_score(const Particle_name& p, const Particle_name& q)const
     {
-      return this->m_matrix_function(i, j);
+      return this->m_matrix_function(p, q);
     }
-
+    
     template <class MoleculeType, class AlignerAlgorithm, class FT>
     FT
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::identity_matrix(int i, int j)
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_identity_percentage(Sequence_length_type type)const
     {
-      if(i == j)
-	return 1;
-      else
-	return 0;
+      FT p = 0;
+      for(typename Alignment_type::const_iterator it = this->m_alignment.begin(); it != this->m_alignment.end(); it++)
+	if(this->m_mol_1[(*it).first].get_name() == this->m_mol_2[(*it).second].get_name())
+	  p += 1;
+
+      switch(type)
+	{
+	case ALIGNMENT_SEQUENCE_LENGTH :  this->m_alignment.empty() ? p = 0 : p /= this->m_alignment.size(); break;
+	case SMALLEST_SEQUENCE_LENGTH  : (this->m_mol_1.size() == 0 || this->m_mol_2.size() == 0) ? p = 0 : p /= std::min(this->m_mol_1.size(), this->m_mol_2.size()); break;
+	case LARGEST_SEQUENCE_LENGTH   : (this->m_mol_1.size() == 0 && this->m_mol_2.size() == 0) ? p = 0 : p /= std::max(this->m_mol_1.size(), this->m_mol_2.size()); break;
+	case MEAN_SEQUENCE_LENGTH      : (this->m_mol_1.size() == 0 && this->m_mol_2.size() == 0) ? p = 0 : p /= (this->m_mol_1.size() + this->m_mol_2.size())/2.; break;
+	default                        : assert(false);
+	}
+
+      return p;
+    }
+    
+    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    FT
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_similarity_percentage(Sequence_length_type type)const
+    {
+      FT p = 0;
+      for(typename Alignment_type::const_iterator it = this->m_alignment.begin(); it != this->m_alignment.end(); it++)
+	if(this->get_substitution_score(this->m_mol_1[(*it).first].get_name(), this->m_mol_2[(*it).second].get_name()) > 0)
+	  p += 1;
+
+      switch(type)
+	{
+	case ALIGNMENT_SEQUENCE_LENGTH :  this->m_alignment.empty() ? p = 0 : p /= this->m_alignment.size(); break;
+	case SMALLEST_SEQUENCE_LENGTH  : (this->m_mol_1.size() == 0 || this->m_mol_2.size() == 0) ? p = 0 : p /= std::min(this->m_mol_1.size(), this->m_mol_2.size()); break;
+	case LARGEST_SEQUENCE_LENGTH   : (this->m_mol_1.size() == 0 && this->m_mol_2.size() == 0) ? p = 0 : p /= std::max(this->m_mol_1.size(), this->m_mol_2.size()); break;
+	case MEAN_SEQUENCE_LENGTH      : (this->m_mol_1.size() == 0 && this->m_mol_2.size() == 0) ? p = 0 : p /= (this->m_mol_1.size() + this->m_mol_2.size())/2.; break;
+	default                        : assert(false);
+	}
+
+      return p;
     }
 
       

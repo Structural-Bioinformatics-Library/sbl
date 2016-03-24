@@ -12,16 +12,16 @@ typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            P
 
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
 
-class Molecule
+struct Particle_type_base
+{
+  inline std::string get_name(void)const{return "";}
+};
+class Molecule : public std::vector<Particle_type_base>
 {
 public:
-  typedef std::string Particle_type;
-  typedef int         Particle_rep;
-  std::vector<Particle_type> m_container;
-  inline const Particle_type& operator[](Particle_rep i)const
-  {
-    return m_container[i];
-  }
+  typedef Particle_type_base Particle_type;
+  typedef std::string        Particle_name;
+  typedef int                Particle_rep;
 };
 
 class Aligner_algorithm
@@ -51,10 +51,15 @@ int main(int argc, char *argv[])
   Molecule mol_1;
   Molecule mol_2;
   Alignment_engine engine(mol_1, mol_2);
+  //If not filled, M is the identity matrix
+  Alignment_engine::Substitution_matrix M;
+  engine.set_substitution_matrix(M);
   engine.align();
   std::cout << engine.get_score() << std::endl;
-  std::cout << engine.get_substitution_score(1, 10) << std::endl;
-  std::cout << engine.get_substitution_score(25, 25) << std::endl;
+  std::cout << engine.get_substitution_score("ALA", "LEU") << std::endl;
+  std::cout << engine.get_substitution_score("GLU", "GLU") << std::endl;
+  std::cout << engine.get_identity_percentage() << std::endl;
+  std::cout << engine.get_similarity_percentage() << std::endl;
   
 
   return 0;

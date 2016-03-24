@@ -254,7 +254,7 @@ namespace SBL
       return CGAL::sqrt(d/n);
 	
     }
-  
+    
     template <class Conformation, class GetParticle, class MolecularAlignment>
     typename T_Least_RMSD_cartesian_with_chirality<Conformation, GetParticle, MolecularAlignment>::FT
     T_Least_RMSD_cartesian_with_chirality<Conformation, GetParticle, MolecularAlignment>::
