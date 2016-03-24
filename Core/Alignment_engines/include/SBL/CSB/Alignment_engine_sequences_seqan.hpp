@@ -1,0 +1,424 @@
+// Copyright (c) 2008-2016 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+//                 Simon Marillet
+//                 Romain Tetley
+// Contact       : sbl-contact@inria.fr
+//                
+//                
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_SEQUENCES_SEQAN_HPP_
+#define _SBL_CSB_ALIGNMENT_ENGINE_SEQUENCES_SEQAN_HPP_
+
+/**
+   \file Alignment_engine_sequences_seqan.hpp
+   \brief Base engine for making alignments between structures and sequences.
+   \author Frederic Cazals and Tom Dreyfus and Simon Marillet and Romain Tetley
+   \details
+   <b>Namespace</b>: CSB\n
+
+   <b>Dependency level</b>: 0\n
+ 
+   <b>Dependency list</b> : None\n
+ 
+   <b>External Dependency list</b> : None
+*/
+
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_HPP_
+#include <SBL/CSB/Alignment_engine.hpp>
+#endif
+
+#ifndef _SEQAN_ALIGN_H_
+#define _SEQAN_ALIGN_H_
+#include <seqan/align.h>
+#endif
+
+// Extend SeqAn by a user-define scoring matrix.
+namespace seqan{
+
+  // We have to create a new specialization of the ScoringMatrix_ class
+  // for amino acids.  For this, we first create a new tag.
+  struct CustomAminoAcidMatrix {};
+
+  // Then, we specialize the class ScoringMatrix_
+  template <>
+  struct ScoringMatrixData_<int, AminoAcid, CustomAminoAcidMatrix>
+  {
+    enum
+      {
+        VALUE_SIZE = ValueSize<AminoAcid>::VALUE,
+        TAB_SIZE = VALUE_SIZE * VALUE_SIZE
+      };
+
+    //TODO: we need a way to fill this matrix with the matrix defined in T_Alignment_engine
+    
+    // Custom matrix
+    static inline int const * getData()
+    {
+      static int const _data[TAB_SIZE] =
+        {
+	  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 
+	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 
+	  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1 
+        };
+      return _data;
+    }
+
+  };//end struct ScoringMatrixData_
+  
+};//end namespace seqan
+
+namespace SBL
+{
+
+  namespace CSB
+  {
+
+    //List of classes
+    template <class Dummy> class T_Default_amino_acid_seqan_sequence_converter;
+    template <class MoleculeSeqanSequenceConverter,
+	      bool FreeEndsAlignment,
+	      class ScoreType,
+	      class SeqanParticleType,
+	      class SeqanCustomMatrix>
+    class T_Aligner_sequence_seqan_wrapper;
+    template <class MoleculeType,
+	      class MoleculeSeqanSequenceConverter,
+	      bool FreeEndsAlignment,
+	      class ScoreType,
+	      class SeqanParticleType,
+	      class SeqanCustomMatrix>
+    class T_Alignment_engine_sequences_seqan;
+
+    /**
+       \sbl_add_package_internal_class{Alignment_engine
+       \class T_Default_amino_acid_seqan_sequence_converter
+       \brief Default converter that justs returns the input name as the seqan amino acid name, and recirpocally.
+       }
+    */
+    template <class Dummy = void>
+    class T_Default_amino_acid_seqan_sequence_converter
+    {
+    public:
+      inline char to_seqan_sequence_unit(char name)const{return name;}
+      inline char to_particle_name(char name)const{return name;}
+    };//end class T_Default_amino_acid_seqan_sequence_converter
+
+    /**
+       \sbl_add_package_main_class{Alignment_engine,
+       T_Aligner_sequence_seqan_wrapper,
+       Wrapper of the Seqan algorithm for aligning pairwise sequences,
+
+       \details 
+       It is specialized by default for amino acids with a custom score matrix filled with integers.
+
+       \tparam MoleculeSeqanSequenceConverter Converter between particle names in a Molecule defined in the SBL and a unit of a Seqan sequence. It defines the two methods to_seqan_sequence and to_particle_name.
+
+       \tparam FreeEndsAlignment Seqan parameter (true by default) (see Simon)
+
+       \tparam ScoreType Returned score type (int by default)
+
+       \tparam SeqanParticleType Particle type in Seqan\, that could be amino acid or nucleotid (AminoAcid by default)
+
+       \tparam SeqanCustomMatrix Seqan matrix defined in this header file for adapting the seqan matrix notation to this engine matrix notation (default is custom for amino acids)
+       }
+    */
+    template <class MoleculeSeqanSequenceConverter = T_Default_amino_acid_seqan_sequence_converter<>,
+	      bool FreeEndsAlignment = true,
+	      class ScoreType = int,
+	      class SeqanParticleType = seqan::AminoAcid,
+	      class SeqanCustomMatrix = seqan::CustomAminoAcidMatrix>
+    class T_Aligner_sequence_seqan_wrapper
+    {
+
+      //Types
+
+    public:
+
+      typedef T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter,
+					       FreeEndsAlignment,
+					       ScoreType,
+					       SeqanParticleType,
+					       SeqanCustomMatrix>                Self;
+
+      //! Scoring matrix in Seqan
+      typedef seqan::Score<ScoreType, seqan::ScoreMatrix<SeqanParticleType,
+							 SeqanCustomMatrix> >    Scoring_matrix;
+      
+      typedef typename seqan::Value<Scoring_matrix>::Type                        Score_type;
+      
+      //! Sequence type
+      typedef seqan::String<char>                                                TSequence;
+
+      //! Container for strings
+      typedef seqan::StringSet<TSequence> TStringSet;
+
+      //! Dependent string set
+      typedef seqan::StringSet<TSequence, seqan::Dependent<> >                   TDepStringSet;
+
+      //! Alignment graph
+      typedef seqan::Graph<seqan::Alignment<TDepStringSet> >                     TAlignGraph;
+
+      //! Return type independent of seqan's objects
+      typedef typename std::pair<std::string, std::string>                       AlignedSequences;
+      
+      //! \name Attributes
+      //! @{
+
+    private:
+      
+      char m_gap_symbol;
+      
+      Score_type m_gap_open_score, m_gap_extend_score;
+      
+      Scoring_matrix m_scoring_scheme;
+      
+      //! @}
+      //! \name Constructors
+      //! @{
+
+    public:
+      
+      inline T_Aligner_sequence_seqan_wrapper(Score_type gap_open_score = -10, Score_type gap_extend_score = -1);
+      
+      //! @}
+      //! \name Accessors / Modifiers
+      //! @{
+
+    public:
+
+      inline char get_gap_symbol(void)const;
+
+      inline void set_gap_symbol(char gap_symbol);
+
+      inline const Score_type& get_gap_open_score(void)const;
+
+      inline void set_gap_open_score(const Score_type& gap_open_score);
+
+      inline const Score_type& get_gap_extend_score(void)const;
+
+      inline void set_gap_extend_score(const Score_type& gap_extend_score);
+      
+      //! @}
+      //! \name Functor
+      //! @{
+
+    public:
+
+      template <class MoleculeType, class OutputIterator>
+      inline Score_type operator()(const MoleculeType& mol_1, constMoleculeType& mol_2, OutputIterator out);      
+      
+      //! @}
+
+    };//end class T_Aligner_sequence_seqan_wrapper
+
+    /**
+       \sbl_add_package_main_class{Alignment_engine,
+       T_Alignment_engine_sequences_seqan,
+       Engine for making alignments between sequences using Seqan.,
+
+       \details 
+       
+       It provides a generic interface for wrapping existing
+       algorithms aligning pairs of sequences or structures. It is
+       designed such that it provides all common statistics to both
+       type of algorithms. For a data structure that is more specific
+       to structural alignments\, see the class T_Alignement_engine_for_structures
+
+       \tparam MoleculeType Representation of a molecule : it requires in particular to define the type Particle_type for the base representation of a particle to align (e.g a residue or a nucleotid)\, the type Particle_rep for indexing the particles in the molecule\, the method size() to return the length of the sequence\, and the operator [Particle_rep] for accessing to the corresponding particle of the molecule.
+
+       \tparam MoleculeSeqanSequenceConverter Converter between particle names in a Molecule defined in the SBL and a unit of a Seqan sequence. It defines the two methods to_seqan_sequence and to_particle_name.
+
+       \tparam FreeEndsAlignment Seqan parameter (true by default) (see Simon)
+
+       \tparam ScoreType Returned score type (int by default)
+
+       \tparam SeqanParticleType Particle type in Seqan\, that could be amino acid or nucleotid (AminoAcid by default)
+
+       \tparam SeqanCustomMatrix Seqan matrix defined in this header file for adapting the seqan matrix notation to this engine matrix notation (default is custom for amino acids)
+       }
+    */
+    template <class MoleculeType,
+	      class MoleculeSeqanSequenceConverter = T_Default_amino_acid_seqan_sequence_converter<>,
+	      bool FreeEndsAlignment = true,
+	      class ScoreType = int,
+	      class SeqanParticleType = seqan::AminoAcid,
+	      class SeqanCustomMatrix = seqan::CustomAminoAcidMatrix>
+    class T_Alignment_engine_sequences_seqan :
+      public T_Alignment_engine<MoleculeType,
+				T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter,
+								 FreeEndsAlignment,
+								 ScoreType,
+								 SeqanParticleType,
+								 SeqanCustomMatrix>,
+				double>
+    {
+    public:
+      typedef T_Alignment_engine_sequences_seqan<MoleculeType,
+						 MoleculeSeqanSequenceConverter,
+						 FreeEndsAlignment,
+						 ScoreType,
+						 SeqanParticleType,
+						 SeqanCustomMatrix>               Self;
+
+      typedef T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter,
+					       FreeEndsAlignment,
+					       ScoreType,
+					       SeqanParticleType,
+					       SeqanCustomMatrix>                 Aligner_algorithm;
+      
+      typedef T_Alignment_engine<MoleculeType, Aligner_algorithm, double>         Base;
+      
+      inline T_Alignment_engine_sequences_seqan(const MoleculeType& mol_1, const MoleculeType& mol_2, const AlignerAlgorithm& aligner = AlignerAlgorithm())
+	: Base(mol_1, mol_2, aligner)
+      {
+      }      
+    };//end class T_Alignment_engine_sequences_seqan
+
+      //Implementation
+      
+    template <class MoleculeSeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
+    T_Aligner_sequence_seqan_wrapper(Score_type gap_open_score, Score_type gap_extend_score)
+      : m_gap_symbol('-'),
+	m_gap_open_score(gap_open_score),
+	m_gap_extend_score(gap_extend_score),
+	m_scoring_scheme(this->m_gap_extend_score, this->m_gap_open_score)
+    {
+      seqan::setScoreGapOpen(  this->m_scoring_scheme, this->m_gap_open_score  );
+      seqan::setScoreGapExtend(this->m_scoring_scheme, this->m_gap_extend_score);
+    }
+
+    template <class MoleculeSeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    char
+    T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::get_gap_symbol(void)const
+    {
+      return this->m_gap_symbol;
+    }
+    
+    template <class MoleculeSeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    void
+    T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::set_gap_symbol(char gap_symbol)
+    {
+      this->m_gap_symbol = gap_symbol;
+    }
+
+    template <class MoleculeSeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    const typename T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::Score_type& 
+    T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::get_gap_open_score(void)const
+    {
+      return this->m_gap_open_score;
+    }
+
+    template <class MoleculeSeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    void
+    T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::set_gap_open_score(const Score_type& gap_open_score)
+    {
+      this->m_gap_open_score = gap_open_symbol;
+      seqan::setScoreGapOpen(this->m_scoring_scheme, this->m_gap_open_score);
+    }
+
+    template <class MoleculeSeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    const typename T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::Score_type& 
+    T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::get_gap_extend_score(void)const
+    {
+      return this->m_gap_extend_score;
+    }
+
+    template <class MoleculeSeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    void
+    T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::set_gap_extend_score(const Score_type& gap_extend_score)
+    {
+      this->m_gap_extend_score = gap_extend_symbol;
+      seqan::setScoreGapExtend(this->m_scoring_scheme, this->m_gap_extend_score);
+    }
+
+    template <class MoleculeSeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    template <class MoleculeType, class OutputIterator>
+    typename T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::Score_type
+    T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
+    operator()(const MoleculeType& mol_1, constMoleculeType& mol_2, OutputIterator out)
+    {
+      TSequence seq1, seq2;
+      MoleculeSeqanSequenceConverter convert;
+      for(std::size_t i = 0; i < mol_1.dimension(); i++)
+	seq1.push_back(convert.to_seqan_sequence_unit(mol_1[i].get_name()));
+      for(std::size_t i = 0; i < mol_1.dimension(); i++)
+	seq2.push_back(convert.to_seqan_sequence_unit(mol_2[i].get_name()));
+
+      TStringSet sequences;
+
+      seqan::appendValue(sequences, seq1);
+      seqan::appendValue(sequences, seq2);
+  
+      TAlignGraph alignG(sequences);
+      
+      TValue score = seqan::globalAlignment(*alignG,
+					    this->m_scoring_scheme,
+					    seqan::AlignConfig
+					    <FreeEndsAlignment,
+					    FreeEndsAlignment,
+					    FreeEndsAlignment,
+					    FreeEndsAlignment>());
+  
+      // concatenated aligned sequences from the alignment graph
+      seqan::String<char> align;
+      seqan::convertAlignment(alignG, align);
+
+      // Conversion to the seqan-independent return type
+      std::size_t align_size = seqan::length(align);
+      // first half: first (aligned) sequence, second half: second (aligned) sequence
+      std::size_t half_size = align_size / 2;
+
+      for(std::size_t i = 0; i < half_size; i++)
+	*out = std::make_pair(convert.to_particle_name(align[i]), convert.to_particle_name(align[i+half_size)));
+	
+      return score;
+    }
+    
+  }//end namespace CSB
+      
+}//end namespace SBL
+
+#endif

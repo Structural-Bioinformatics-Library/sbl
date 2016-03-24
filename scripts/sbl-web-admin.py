@@ -56,20 +56,17 @@ class Project:
         
         cmd += "ssh -t -oStrictHostKeyChecking=no sbl.inria.fr '"
 
-        #some sleep for the process to be really killed
-        cmd += "sudo killall ruby-mri; sudo sleep 10;"        
+        #IMPORTANT NOTES: now the SBL server is started using httpd service
+        #: the symbolic links and the run of jekyll are done at the
+        #service start in the file
+        #/usr/lib/systemd/system/httpd-sbl.service at the sbl.inria.fr
+        #server
+        #
+        #If something wrong happened, the command journalctl -u httpd-sbl gives the log !
+        cmd += "sudo service httpd-sbl stop;"
         cmd += "sudo rm -rf /srv/www/feeling-responsive /srv/www/_site;"
         cmd += "sudo mv ~/feeling-responsive /srv/www/feeling-responsive;"
-        cmd += "sudo nohup /srv/www/feeling-responsive/_run_jekyll < /dev/null > ~/jekyll_out 2> ~/jekyll_err;"
-
-        #update symbolic links
-        cmd += "sudo ln -s /srv/www/bugzilla /srv/www/_site/bugzilla;"
-        cmd += "sudo ln -s /srv/www/doc /srv/www/_site/doc;"
-        cmd += "sudo ln -s /srv/www/demos /srv/www/_site/demos;"
-        cmd += "sudo ln -s /srv/www/fig /srv/www/_site/fig;"
-        cmd += "sudo ln -s /srv/www/git /srv/www/_site/git;"   
-        cmd += "sudo ln -s /var/www/cgi-bin/doxysearch.cgi /srv/www/_site/doxysearch.cgi;"
-        cmd += "sudo ln -s /srv/www/_site/doc/doxysearch.db /srv/www/_site/doxysearch.db;"
+        cmd += "sudo service httpd-sbl start;"
 
         cmd += "'"
         os.system(cmd)

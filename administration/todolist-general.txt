@@ -38,9 +38,8 @@ Code
 with the particular model handled
 
 (1)-- Alignments skeleton:
-* mother class : should be completed
-* 2 generic classes inheriting from the mother class: for structural and sequence based
-alignments
+* finish seqan adapter
+* do apurva adapter
 
 -- check Jenkins
 
@@ -183,3 +182,57 @@ http://sbl.inria.fr/bugzilla/show_bug.cgi?id=10)
    (--deltaMax). However, we agreed that it was enough documented on
    the documentation and that could be solved by a more careful read
    of the documentation.
+
+
+Fait le 24 Mars 2016 :
+======================
+
+-- Update the sbl.inria.fr server:
+
+In order to run jekyll after the update, I had to install : nodejs
+(yum), hitimes (gem), ffi (yum), rubygem-ffi (yum)
+
+Also, the server is now run using httpd service : see file
+/usr/lib/systemd/system/httpd-sbl.service on sbl.inria.fr. This allows
+to run the website as a service and to manipulate the service easily using the
+command :
+sudo service httpd-sbl [start|stop|restart]
+
+The post-processing is included in the service file (creation of symbolic
+links for diverse accesses)
+
+The script sbl-web-admin.py has been updated so that it does not
+create the symbolic links anymore, and it runs the service rather than
+jekyll directly.
+
+Note the command
+journalctl -u httpd-sbl
+in order  to see the log of the service (possible errors, warnings, etc...)
+
+After upgrade of F23, the following libs have been reinstalled:
+rubygem-hitimes (dnf) libffi-devel (dnf), xapian (dnf) and bison (dnf). I also had to cleanup old
+version of installed gems, producing conflicts.
+
+Also : doxyindexer and doxysearch.cgi does not work anymore on
+sbl.inria.fr (previously, I was compiling them on F21 on my local
+machine, then copying them onto sbl.inria.fr): I had to install
+doxygen utilities manually on the server (not available from dnf), to
+generate the search database of the documentation and the search
+engine (doxysearch.db and doxysearch.cgi) The FLEX library had to be
+installed (dnf)
+
+Now, everything is working fine.
+
+
+
+
+(1)-- Alignments skeleton:
+* mother class : should be completed : DONE has specified
+
+The class T_Alignment_engine_structures has been created.
+
+The class T_Alignment_engine_sequences_seqan has been created (from
+Simon's code) but not yet finished. Remaining : problem with the
+Substitution matrix data structure. We should find a way to adapt it
+properly.
+
