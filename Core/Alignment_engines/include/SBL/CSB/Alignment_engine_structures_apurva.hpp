@@ -46,6 +46,12 @@
 #include <SBL/CSB/Alignment_engine_structures.hpp>
 #endif
 
+
+#ifndef _APURVA_APURVA_H_
+#define _APURVA_APURVA_H_
+#include <Apurva/Apurva.h>
+#endif
+
 namespace SBL
 {
 
@@ -53,8 +59,54 @@ namespace SBL
   {
 
     //List of classes
-    template <class MoleculeType, class AlignerAlgorithm, class FT, class MolecularDistance>
+    template <class MoleculeType>
+    class T_Aligner_structure_apurva_wrapper;
+    template <class MoleculeType, class FT, class MolecularDistance>
     class T_Alignment_engine_structures_apurva;
+
+    /**
+       \sbl_add_package_main_class{Alignment_engine,
+       T_Aligner_structure_apurva_wrapper,
+       Wrapper of the Apurva algorithm for aligning pairwise structures,
+
+       \details Wrapper of the Apurva algorithm for aligning pairwise structures.
+
+       \tparam MoleculeType Representation of a molecule (structure)
+       }
+    */
+    template <class MoleculeType>
+    class T_Aligner_structure_apurva_wrapper
+    {
+
+    public:
+
+      typedef T_Aligner_structure_apurva_wrapper<MoleculeType> Self;
+      
+      typedef int                                              Score_type;
+
+      typedef T_Apurva<MoleculeType>                           Apurva;
+      
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      Apurva m_aligner;
+      
+      //! @}
+      //! \name Functor
+      //! @{
+
+    public:
+
+      template <class OutputIterator>
+      inline Score_type operator()(const MoleculeType& mol_1, const MoleculeType& mol_2, OutputIterator out);
+      
+      //! @}
+
+      
+
+    };//end class T_Aligner_structure_apurva_wrapper
 
     /**
        \sbl_add_package_main_class{Alignment_engines, T_Alignment_engine_structures_apurva,
@@ -80,24 +132,26 @@ namespace SBL
 
        \tparam MoleculeType Representation of a molecule : it requires in particular to define the type Particle_type for the geometric representation of a particle to align (e.g a residue or a nucleotid with associated 3D coordinates)\, the type Particle_rep for indexing the particles in the molecule\, the method size() to return the length of the sequence\, and the operator [Particle_rep] for accessing to the corresponding particle of the molecule.
 
-       \tparam AlignerAlgorithm Base functor for the algorithm that makes the alignment between the two input molecules : it requires to define a type Score_type for the score (e.g a double, or a pair of doubles if two scores are required)\, to take two input molecules and an output iterator over pairs of Particle_rep for the output alignment\, and to return the score of the algorithm
-
        \tparam FT Number type representation used for all statistics except the algorithm score.
 
        \tparam MolecularDistance Distance functor between two molecular structures (default is lRMSD).
        }
     */
-    template <class MoleculeType, class AlignerAlgorithm, class FT = double, class MolecularDistance = T_Least_RMSD_cartesian<typename CGAL::Cartesian_d<FT>::Point_d> >
-    class T_Alignment_engine_structures_apurva : public T_Alignment_engine_structures<MoleculeType, AlignerAlgorithm, FT>
+    template <class MoleculeType,
+	      class FT = double,
+	      class MolecularDistance = T_Least_RMSD_cartesian<typename CGAL::Cartesian_d<FT>::Point_d> >
+    class T_Alignment_engine_structures_apurva : public T_Alignment_engine_structures<MoleculeType, T_Aligner_structure_apurva_wrapper<MoleculeType>, FT>
     {
 
       //Types
 
     public:
 
-      typedef T_Alignment_engine_structures_apurva<MoleculeType, AlignerAlgorithm, FT, MolecularDistance> Self;
+      typedef T_Alignment_engine_structures_apurva<MoleculeType, FT, MolecularDistance> Self;
 
-      typedef T_Alignment_engine_structures<MoleculeType, AlignerAlgorithm, FT> Base;
+      typedef T_Aligner_structure_apurva_wrapper<MoleculeType>                          Aligner_algorithm;
+
+      typedef T_Alignment_engine_structures<MoleculeType, Aligner_algorithm, FT>        Base;
 
       //! \copydoc T_Alignment_engine::Particle_type
       typedef typename Base::Particle_type                                      Particle_type;
@@ -139,7 +193,7 @@ namespace SBL
     public:
 
       //!Constructor initializing the input molecules and possibly the aligner algorithm.
-      inline T_Alignment_engine_structures_apurva(const MoleculeType& mol_1, const MoleculeType& mol_2, const AlignerAlgorithm& aligner = AlignerAlgorithm());
+      inline T_Alignment_engine_structures_apurva(const MoleculeType& mol_1, const MoleculeType& mol_2, const Aligner_algorithm& aligner = Aligner_algorithm());
           
       //! @}
     
@@ -147,10 +201,23 @@ namespace SBL
 
     //Implementation
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT, class MolecularDistance>
-    T_Alignment_engine_structures_apurva<MoleculeType, AlignerAlgorithm, FT, MolecularDistance>::T_Alignment_engine_structures_apurva(const MoleculeType& mol_1, const MoleculeType& mol_2, const AlignerAlgorithm& aligner)
-      : Base(mol_1, mol_2, aligner),
-	m_ddm()
+    template <class MoleculeType>
+    template <class OutputIterator>
+    typename T_Aligner_structure_apurva_wrapper<MoleculeType>::Score_type
+    T_Aligner_structure_apurva_wrapper<MoleculeType>::operator()(const MoleculeType& mol_1, const MoleculeType& mol_2, OutputIterator out)
+    {
+      std::vector<std::pair<unsigned, unsigned> > alignment;
+      Score_type score = this->m_aligner.work(mol_1, mol_2, alignment);
+      for(unsigned i = 0; i < alignment.size(); i++)
+	*out = std::make_pair(alignment[i].first, alignment[i].second);
+
+      return score;
+    }
+    
+    template <class MoleculeType, class FT, class MolecularDistance>
+    T_Alignment_engine_structures_apurva<MoleculeType, FT, MolecularDistance>::
+    T_Alignment_engine_structures_apurva(const MoleculeType& mol_1, const MoleculeType& mol_2, const Aligner_algorithm& aligner)
+      : Base(mol_1, mol_2, aligner)
     {
     }
       
