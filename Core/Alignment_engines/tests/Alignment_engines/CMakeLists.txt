@@ -9,8 +9,16 @@ if(SBL_FOUND)
   create_sbl_program(test_alignment_engine_sequences)
   create_sbl_program(test_alignment_engine_structures)
 
-  add_test(test_alignment_engine_sequences_tmp test_alignment_engine_sequences.exe)
-  add_test(test_alignment_engine_structures_tmp test_alignment_engine_structures.exe)
+  file(GLOB TEST_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data" "${CMAKE_CURRENT_SOURCE_DIR}/data/*.txt")
+  foreach(f ${TEST_DATA_SET})
+    file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" PDB_PARTNERS)
+    list(GET PDB_PARTNERS 0 PDB_PARTNER_A)
+    list(GET PDB_PARTNERS 1 PDB_PARTNER_B)
+    list(GET PDB_PARTNERS 2 PDB_PARTNER_CHAINS_A)
+    list(GET PDB_PARTNERS 3 PDB_PARTNER_CHAINS_B)
+    add_test(test_alignment_engine_sequences_${f} test_alignment_engine_sequences.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${PDB_PARTNER_A}" "${PDB_PARTNER_CHAINS_A}" "${CMAKE_CURRENT_SOURCE_DIR}/data/${PDB_PARTNER_B}" "${PDB_PARTNER_CHAINS_B}" "4")
+  endforeach()
+    #add_test(test_alignment_engine_structures_tmp test_alignment_engine_structures.exe)
   
   include(CTest)
 

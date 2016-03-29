@@ -65,6 +65,7 @@ char to_one_letter_code(const std::string& name)
 }
 
 typedef char Particle_name_type;
+
 class Particle_type_base
 {
   Particle_name_type m_name;
@@ -80,6 +81,7 @@ public:
   typedef int                Particle_rep;
   inline std::size_t dimension(void)const{return this->size();}
 };
+
 
 typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Molecule>  Alignment_engine;
 
