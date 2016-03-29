@@ -346,6 +346,15 @@ namespace SBL
     
     public:
 
+      //! Set the occupancy factor for all input PDB
+      static inline void set_occupancy_factor(unsigned i);
+
+      //! Set the loaded chains (if only one or none were given)
+      static inline void set_loaded_chains(const std::string& chains);
+
+      //! Set the loaded chains (if as many as loaded PDB files)
+      static inline void set_loaded_chains(unsigned i, const std::string& chains);
+
       //! Checks that water molecules are loaded.
       static inline void set_loaded_water(bool b);
 
@@ -641,6 +650,40 @@ namespace SBL
     get_geometric_model(void)
     {
       return this->get_geometric_model(0, Self::get_model_number());
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
+    set_occupancy_factor(unsigned i)
+    {
+      Self::s_occupancy_mode = i;
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
+    set_loaded_chains(const std::string& chains)
+    {
+      if(Self::s_loaded_chains.empty())
+	Self::s_loaded_chains.push_back(chains);
+      else
+	Self::s_loaded_chains[0] = chains;
+    }
+
+
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
+    set_loaded_chains(unsigned i, const std::string& chains)
+    {
+      while(Self::s_loaded_chains.size() < i)
+	Self::s_loaded_chains.push_back("");
+
+      if(Self::s_loaded_chains.size() == i)
+	Self::s_loaded_chains.push_back(chains);
+      else
+	Self::s_loaded_chains[i] = chains;
     }
 
     template <class ESBTLMolecularSystem, class PDBLineFormat>

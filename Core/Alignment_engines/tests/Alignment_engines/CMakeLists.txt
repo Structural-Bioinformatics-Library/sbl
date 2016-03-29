@@ -6,9 +6,11 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
 
-  create_sbl_program(test_alignment_engine_sequence)
+  create_sbl_program(test_alignment_engine_sequences)
+  create_sbl_program(test_alignment_engine_structures)
 
-  add_test(test_alignment_engine_sequence_tmp test_alignment_engine_sequence.exe)
+  add_test(test_alignment_engine_sequences_tmp test_alignment_engine_sequences.exe)
+  add_test(test_alignment_engine_structures_tmp test_alignment_engine_structures.exe)
   
   include(CTest)
 
