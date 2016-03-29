@@ -71,41 +71,25 @@ namespace seqan{
     //TODO: we need a way to fill this matrix with the matrix defined in T_Alignment_engine
     
     // Custom matrix
-    static inline int const * getData()
-    {
-      static int const _data[TAB_SIZE] =
-        {
-	  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 
-	  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 
-	  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1 
-        };
-      return _data;
-    }
+    static inline int * getData();
 
   };//end struct ScoringMatrixData_
+
+  //Default : return the identity matrix. We now needs to set it as
+  //the same as the one defined in Aligner_engine.
+  int * ScoringMatrixData_<int, AminoAcid, CustomAminoAcidMatrix>::getData()
+  {
+    static int _data[TAB_SIZE];
+    for(unsigned i = 0;  i < VALUE_SIZE; i++)
+      for(unsigned j = 0;  j < VALUE_SIZE; j++)
+	if(i == j)
+	  _data[i + j*VALUE_SIZE] = 1;
+	else if(j + 1 == VALUE_SIZE)
+	  _data[i + j*VALUE_SIZE] = -1;
+    else
+	  _data[i + j*VALUE_SIZE] = 0;	  
+    return _data;
+  }
   
 };//end namespace seqan
 
@@ -141,6 +125,42 @@ namespace SBL
     class T_Default_amino_acid_seqan_sequence_converter
     {
     public:
+
+      //Default indexing system for Seqan for amino acids
+      inline char to_seqan_sequence_unit(unsigned index)const
+      {
+	switch(index)
+	  {
+	  case 0  : return 'A';break;
+	  case 1  : return 'B';break;
+	  case 2  : return 'C';break;
+	  case 3  : return 'D';break;
+	  case 4  : return 'E';break;
+	  case 5  : return 'F';break;
+	  case 6  : return 'G';break;
+	  case 7  : return 'H';break;
+	  case 8  : return 'I';break;
+	  case 9  : return 'J';break;
+	  case 10 : return 'K';break;
+	  case 11 : return 'L';break;
+	  case 12 : return 'M';break;
+	  case 13 : return 'N';break;
+	  case 14 : return 'O';break;
+	  case 15 : return 'P';break;
+	  case 16 : return 'Q';break;
+	  case 17 : return 'R';break;
+	  case 18 : return 'S';break;
+	  case 19 : return 'T';break;
+	  case 20 : return 'U';break;
+	  case 21 : return 'V';break;
+	  case 22 : return 'W';break;
+	  case 23 : return 'Y';break;
+	  case 24 : return 'Z';break;
+	  case 25 : return 'X';break;
+	  case 26 : return '*';break;
+	  default : assert(false);
+	  }
+      }
       inline char to_seqan_sequence_unit(char name)const{return name;}
       inline char to_particle_name(char name)const{return name;}
     };//end class T_Default_amino_acid_seqan_sequence_converter
@@ -239,6 +259,8 @@ namespace SBL
       inline const Score_type& get_gap_extend_score(void)const;
 
       inline void set_gap_extend_score(const Score_type& gap_extend_score);
+
+      inline void set_substitution_score(char x, char y, const Score_type& score);
       
       //! @}
       //! \name Functor
@@ -247,7 +269,7 @@ namespace SBL
     public:
 
       template <class MoleculeType, class OutputIterator>
-      inline Score_type operator()(const MoleculeType& mol_1, constMoleculeType& mol_2, OutputIterator out);      
+      inline Score_type operator()(const MoleculeType& mol_1, const MoleculeType& mol_2, OutputIterator out);    
       
       //! @}
 
@@ -310,10 +332,13 @@ namespace SBL
       
       typedef T_Alignment_engine<MoleculeType, Aligner_algorithm, double>         Base;
       
-      inline T_Alignment_engine_sequences_seqan(const MoleculeType& mol_1, const MoleculeType& mol_2, const AlignerAlgorithm& aligner = AlignerAlgorithm())
-	: Base(mol_1, mol_2, aligner)
-      {
-      }      
+      inline T_Alignment_engine_sequences_seqan(const MoleculeType& mol_1, const MoleculeType& mol_2, const Aligner_algorithm& aligner = Aligner_algorithm());
+
+    private:
+
+      //! Initialize the substitution matrix of Seqan with the inherited one.
+      inline void set_seqan_substitution_matrix(void);
+      
     };//end class T_Alignment_engine_sequences_seqan
 
       //Implementation
@@ -355,7 +380,7 @@ namespace SBL
     void
     T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::set_gap_open_score(const Score_type& gap_open_score)
     {
-      this->m_gap_open_score = gap_open_symbol;
+      this->m_gap_open_score = gap_open_score;
       seqan::setScoreGapOpen(this->m_scoring_scheme, this->m_gap_open_score);
     }
 
@@ -370,38 +395,43 @@ namespace SBL
     void
     T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::set_gap_extend_score(const Score_type& gap_extend_score)
     {
-      this->m_gap_extend_score = gap_extend_symbol;
+      this->m_gap_extend_score = gap_extend_score;
       seqan::setScoreGapExtend(this->m_scoring_scheme, this->m_gap_extend_score);
     }
 
     template <class MoleculeSeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    void
+    T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::set_substitution_score(char x, char y, const Score_type& score)
+    {
+      seqan::setScore(this->m_scoring_scheme, x, y, score);
+    }
+    
+    template <class MoleculeSeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
     template <class MoleculeType, class OutputIterator>
     typename T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::Score_type
     T_Aligner_sequence_seqan_wrapper<MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
-    operator()(const MoleculeType& mol_1, constMoleculeType& mol_2, OutputIterator out)
+    operator()(const MoleculeType& mol_1, const MoleculeType& mol_2, OutputIterator out)
     {
-      TSequence seq1, seq2;
+      TStringSet sequences;
+      seqan::resize(sequences, 2);
+      seqan::resize(sequences[0],  mol_1.dimension());
+      seqan::resize(sequences[1],  mol_2.dimension());
       MoleculeSeqanSequenceConverter convert;
       for(std::size_t i = 0; i < mol_1.dimension(); i++)
-	seq1.push_back(convert.to_seqan_sequence_unit(mol_1[i].get_name()));
+	sequences[0][i] = convert.to_seqan_sequence_unit(mol_1[i].get_name());
       for(std::size_t i = 0; i < mol_1.dimension(); i++)
-	seq2.push_back(convert.to_seqan_sequence_unit(mol_2[i].get_name()));
-
-      TStringSet sequences;
-
-      seqan::appendValue(sequences, seq1);
-      seqan::appendValue(sequences, seq2);
+	sequences[1][i] = convert.to_seqan_sequence_unit(mol_2[i].get_name());
   
       TAlignGraph alignG(sequences);
       
-      TValue score = seqan::globalAlignment(*alignG,
-					    this->m_scoring_scheme,
-					    seqan::AlignConfig
-					    <FreeEndsAlignment,
-					    FreeEndsAlignment,
-					    FreeEndsAlignment,
-					    FreeEndsAlignment>());
-  
+      Score_type score = seqan::globalAlignment(alignG,
+						this->m_scoring_scheme,
+						seqan::AlignConfig
+						<FreeEndsAlignment,
+						FreeEndsAlignment,
+						FreeEndsAlignment,
+						FreeEndsAlignment>());
+      
       // concatenated aligned sequences from the alignment graph
       seqan::String<char> align;
       seqan::convertAlignment(alignG, align);
@@ -412,9 +442,46 @@ namespace SBL
       std::size_t half_size = align_size / 2;
 
       for(std::size_t i = 0; i < half_size; i++)
-	*out = std::make_pair(convert.to_particle_name(align[i]), convert.to_particle_name(align[i+half_size)));
+	*out = std::make_pair(convert.to_particle_name(align[i]), convert.to_particle_name(align[i+half_size]));
 	
       return score;
+    }
+    
+    template <class MoleculeType,
+	      class MoleculeSeqanSequenceConverter,
+	      bool FreeEndsAlignment,
+	      class ScoreType,
+	      class SeqanParticleType,
+	      class SeqanCustomMatrix>
+    T_Alignment_engine_sequences_seqan<MoleculeType, MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
+    T_Alignment_engine_sequences_seqan(const MoleculeType& mol_1, const MoleculeType& mol_2, const Aligner_algorithm& aligner)
+      : Base(mol_1, mol_2, aligner)
+    {
+      this->set_seqan_substitution_matrix();
+    }   
+    
+    template <class MoleculeType,
+	      class MoleculeSeqanSequenceConverter,
+	      bool FreeEndsAlignment,
+	      class ScoreType,
+	      class SeqanParticleType,
+	      class SeqanCustomMatrix>
+    void
+    T_Alignment_engine_sequences_seqan<MoleculeType, MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
+    set_seqan_substitution_matrix(void)
+    {
+      MoleculeSeqanSequenceConverter convert;
+      //The Seqan matrix has a default last row and column for gap
+      //penalties that we do not take into account.
+      for(unsigned i = 0; i + 1 < seqan::ValueSize<SeqanParticleType>::VALUE; i++)
+       	for(unsigned j = 0; j + 1 < seqan::ValueSize<SeqanParticleType>::VALUE; j++)
+	  {
+	    char x = convert.to_seqan_sequence_unit(i);
+	    char y = convert.to_seqan_sequence_unit(j);
+	    Base::get_aligner().set_substitution_score
+	      (i, j, Base::get_substitution_score(convert.to_particle_name(x),
+						  convert.to_particle_name(y)));
+	  }
     }
     
   }//end namespace CSB
