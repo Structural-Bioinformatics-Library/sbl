@@ -38,8 +38,11 @@ Code
 with the particular model handled
 
 (1)-- Alignments skeleton:
-* finish seqan adapter
-* do apurva adapter
+* clean Apurva (see problem with c alpha id from resid, and pdb
+related stuffs
+* finish structures examples
+* replace Particle by ResidueOrNucleotid everywhere
+* replace Molecule by StructureOrSequence , Structure or Sequence in selected files
 
 -- check Jenkins
 
@@ -236,3 +239,31 @@ Simon's code) but not yet finished. Remaining : problem with the
 Substitution matrix data structure. We should find a way to adapt it
 properly.
 
+
+
+Fait le 29 Mars 2016 :
+======================
+
+The Alignment_engines main classes are done.
+
+For Seqan, we had to adapt to the matrices and re-implement them to
+share easy and quick access to the available matrices in seqan. Note
+that difficulties appear from wrong documentation (27 amino acids in
+the documentation instead of 26 in the code, Simon send a bug report
+to the seqan team)
+
+Examples and tests have been written for sequences alignments, tests
+are conclusive with Simon data and results.
+
+Note also that Apurva has been integrated in the SBL, but two tasks
+remain:
+
+-- (i) a problem in the verison of Romain, where APurva is dependent
+   from the PDB Format, that should not happen. (in particular,
+   C_alpha ids from res ids)
+
+-- (ii) in the example, the coordinates of the res id should be
+   deduced from the coordinates of its C_alpha
+
+Note also that I sent the signed contract with Inria together with the
+required papers.
