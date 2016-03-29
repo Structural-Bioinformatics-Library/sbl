@@ -157,18 +157,21 @@ namespace SBL
       //! Representation of the storage of values of the subtitution matrix.
       typedef std::map<Name_pair, FT, Is_lower_name_pair>  Substitution_matrix;
 
-      //! Functor for the substitution matrix. Is imposed the following properties: (i) symmetry, (ii) elements of the diagonal are 1, (iii) undefined values are 0. Thus, it is just enough to specify non null values on only one triangle of the matrix.
+      //! Functor for the substitution matrix. Is imposed the following properties: (i) symmetry, (ii) undefined values are 0. Thus, it is just enough to specify non null values on only one triangle of the matrix.
       class Matrix_function
       {
-	Substitution_matrix* m_matrix;
       public:
+	Substitution_matrix* m_matrix;
 	inline Matrix_function(Substitution_matrix& matrix) : m_matrix(&matrix) {}
 	FT operator()(const Particle_name& p, const Particle_name& q)const
 	{
-	  if(p == q)
-	    return 1;
-	  typename Substitution_matrix::const_iterator f = this->m_matrix->find(std::make_pair(p, q));
-	  return (f == this->m_matrix->end()) ? 0 : f->second;
+	  if(this->m_matrix->empty())
+	    return (p == q) ? 1 : 0;
+	  else
+	    {
+	      typename Substitution_matrix::const_iterator f = this->m_matrix->find(std::make_pair(p, q));
+	      return (f == this->m_matrix->end()) ? 0 : f->second;
+	    }
 	}
       };
 
@@ -180,6 +183,7 @@ namespace SBL
 	  LARGEST_SEQUENCE_LENGTH,
 	  MEAN_SEQUENCE_LENGTH
 	};
+      
             
       //! @}
       //! \name Attributes
@@ -265,27 +269,46 @@ namespace SBL
       inline void set_substitution_matrix(const Substitution_matrix& matrix);
 
       //! Loads directly the substitution matrix from a file of the format : Particle_name Particle_name Value. If duplicated values, the last one is taken.
-      inline void load_substitution_matrix(const std::string& matrix_filename);
+      inline void load_substitution_matrix(const std::string& matrix_filename, unsigned nb_particles_names);
+
+      //! Set the current matrix as the BLOSUM30 matrix as defined in Seqan 2.0
+      inline void set_blosum_30(void);
+      //! Set the current matrix as the BLOSUM45 matrix as defined in Seqan 2.0
+      inline void set_blosum_45(void);
+      //! Set the current matrix as the BLOSUM62 matrix as defined in Seqan 2.0
+      inline void set_blosum_62(void);
+      //! Set the current matrix as the BLOSUM80 matrix as defined in Seqan 2.0
+      inline void set_blosum_80(void);
+      //! Set the current matrix as the PAM40 matrix as defined in Seqan 2.0
+      inline void set_pam_40(void);
+      //! Set the current matrix as the PAM120 matrix as defined in Seqan 2.0
+      inline void set_pam_120(void);
+      //! Set the current matrix as the PAM200 matrix as defined in Seqan 2.0
+      inline void set_pam_200(void);
+      //! Set the current matrix as the PAM250 matrix as defined in Seqan 2.0
+      inline void set_pam_250(void);
+      //! Set the current matrix as the VTML200 matrix as defined in Seqan 2.0
+      inline void set_vtml_200(void);
 
       inline Substitution_matrix& get_substitution_matrix(void);
 
       inline FT get_substitution_score(const Particle_name& p, const Particle_name& q)const;
 
-      inline FT get_identity_percentage(Sequence_length_type type = SMALLEST_SEQUENCE_LENGTH)const;
+      inline FT get_identity_percentage(Sequence_length_type type = ALIGNMENT_SEQUENCE_LENGTH)const;
       
-      inline FT get_similarity_percentage(Sequence_length_type type = SMALLEST_SEQUENCE_LENGTH)const;
+      inline FT get_similarity_percentage(Sequence_length_type type = ALIGNMENT_SEQUENCE_LENGTH)const;
 
       //! @}
     
     };//end class T_Alignment_engine
 
-    //Implementation
+    //Implementation    
     
     template <class MoleculeType, class AlignerAlgorithm, class FT>
     T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::T_Alignment_engine(const MoleculeType& mol_1, const MoleculeType& mol_2, const AlignerAlgorithm& aligner)
-      : m_aligner(),
-	m_mol_1(mol_1),
+      : m_mol_1(mol_1),
 	m_mol_2(mol_2),
+	m_aligner(aligner),
 	m_matrix(),
 	m_matrix_function(this->m_matrix)
     {
@@ -351,26 +374,90 @@ namespace SBL
     template <class MoleculeType, class AlignerAlgorithm, class FT>
     void
     T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::
-    load_substitution_matrix(const std::string& matrix_filename)
+    load_substitution_matrix(const std::string& matrix_filename, unsigned nb_particles_names)
     {
       std::ifstream in(matrix_filename.c_str());
       if(!in.is_open())
 	return;
 
       this->m_matrix.clear();
-      
       while(!in.eof())
 	{
 	  Particle_name p, q;
 	  FT v;
-	  in >> p >> q >> v;
+	  in >> p;
+	  if(in.eof())
+	    continue;
+	  in >> q >> v;
 	  if(this->m_matrix.find(std::make_pair(p, q)) != this->m_matrix.end())
 	    this->m_matrix[std::make_pair(p, q)] = v;
 	  else
-	    this->m_matrix.insert(std::make_pair(p, q), v);
+	    this->m_matrix.insert(std::make_pair(std::make_pair(p, q), v));
 	}
-
+      
+      unsigned c = nb_particles_names*(nb_particles_names + 1)/2;
+      assert(this->m_matrix.size() == c);
+      if(this->m_matrix.size() != c)
+	{
+	  std::ostringstream oss;
+	  oss << "Number of matrix entries does not match number of values : " << this->m_matrix.size() << "/" << c;
+	  throw std::invalid_argument(oss.str().c_str());
+	}
       in.close();
+    }
+    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    void    
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_blosum_30(void)
+    {
+#include "blosum_30.hpp"
+    }
+    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    void    
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_blosum_45(void)
+    {
+#include "blosum_45.hpp"
+    }
+    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    void    
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_blosum_62(void)
+    {
+#include "blosum_62.hpp"
+    }
+    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    void    
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_blosum_80(void)
+    {
+#include "blosum_80.hpp"
+    }
+    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    void    
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_pam_40(void)
+    {
+#include "pam_40.hpp"
+    }
+    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    void    
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_pam_120(void)
+    {
+#include "pam_120.hpp"
+    }
+    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    void    
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_pam_200(void)
+    {
+#include "pam_200.hpp"
+    }
+    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    void    
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_pam_250(void)
+    {
+#include "pam_250.hpp"
+    }
+    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    void    
+    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_vtml_200(void)
+    {
+#include "vtml_200.hpp"
     }
     
     template <class MoleculeType, class AlignerAlgorithm, class FT>
@@ -393,9 +480,13 @@ namespace SBL
     {
       FT p = 0;
       for(typename Alignment_type::const_iterator it = this->m_alignment.begin(); it != this->m_alignment.end(); it++)
-	if(this->m_mol_1[(*it).first].get_name() == this->m_mol_2[(*it).second].get_name())
-	  p += 1;
-
+	{
+	  if((*it).first >= 0 &&
+	     (*it).second >= 0 &&
+	     this->m_mol_1[(*it).first].get_name() == this->m_mol_2[(*it).second].get_name())
+	    p += 1;
+	}
+      
       switch(type)
 	{
 	case ALIGNMENT_SEQUENCE_LENGTH :  this->m_alignment.empty() ? p = 0 : p /= this->m_alignment.size(); break;
@@ -414,7 +505,9 @@ namespace SBL
     {
       FT p = 0;
       for(typename Alignment_type::const_iterator it = this->m_alignment.begin(); it != this->m_alignment.end(); it++)
-	if(this->get_substitution_score(this->m_mol_1[(*it).first].get_name(), this->m_mol_2[(*it).second].get_name()) > 0)
+	if((*it).first >= 0 &&
+	   (*it).second >= 0 &&
+	   this->get_substitution_score(this->m_mol_1[(*it).first].get_name(), this->m_mol_2[(*it).second].get_name()) > 0)
 	  p += 1;
 
       switch(type)

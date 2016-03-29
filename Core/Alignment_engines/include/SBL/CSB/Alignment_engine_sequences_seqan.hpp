@@ -129,6 +129,36 @@ namespace SBL
       //Default indexing system for Seqan for amino acids
       inline char to_seqan_sequence_unit(unsigned index)const
       {
+#if SEQAN_VERSION_MAJOR < 2
+	switch(index)
+	  {
+	  case 0  : return 'A';break;
+	  case 1  : return 'R';break;
+	  case 2  : return 'N';break;
+	  case 3  : return 'D';break;
+	  case 4  : return 'C';break;
+	  case 5  : return 'Q';break;
+	  case 6  : return 'E';break;
+	  case 7  : return 'G';break;
+	  case 8  : return 'H';break;
+	  case 9  : return 'I';break;
+	  case 10 : return 'L';break;
+	  case 11 : return 'K';break;
+	  case 12 : return 'M';break;
+	  case 13 : return 'F';break;
+	  case 14 : return 'P';break;
+	  case 15 : return 'S';break;
+	  case 16 : return 'T';break;
+	  case 17 : return 'W';break;
+	  case 18 : return 'Y';break;
+	  case 19 : return 'V';break;
+	  case 20 : return 'B';break;
+	  case 21 : return 'Z';break;
+	  case 22 : return 'X';break;
+	  case 23 : return '*';break;
+	  default : assert(false);
+	  }
+#else
 	switch(index)
 	  {
 	  case 0  : return 'A';break;
@@ -160,9 +190,16 @@ namespace SBL
 	  case 26 : return '*';break;
 	  default : assert(false);
 	  }
+#endif
       }
-      inline char to_seqan_sequence_unit(char name)const{return name;}
-      inline char to_particle_name(char name)const{return name;}
+      inline char to_seqan_sequence_unit(char name)const
+      {
+	return name;
+      }
+      inline char to_particle_name(char name)const
+      {
+	return name;
+      }
     };//end class T_Default_amino_acid_seqan_sequence_converter
 
     /**
@@ -338,6 +375,14 @@ namespace SBL
 
       //! Initialize the substitution matrix of Seqan with the inherited one.
       inline void set_seqan_substitution_matrix(void);
+
+    public:
+
+      //! Overwritten method for setting the seqan substitution matrix before the alignment.
+      inline void align(void);
+
+      //!  Overwritten method for checking that all pairs in the matrix are correctly loaded.
+      inline void load_seqan_substitution_matrix(const std::string& matrix_filename);
       
     };//end class T_Alignment_engine_sequences_seqan
 
@@ -441,8 +486,23 @@ namespace SBL
       // first half: first (aligned) sequence, second half: second (aligned) sequence
       std::size_t half_size = align_size / 2;
 
+      unsigned i_1 = 0;
+      unsigned i_2 = 0;
       for(std::size_t i = 0; i < half_size; i++)
-	*out = std::make_pair(convert.to_particle_name(align[i]), convert.to_particle_name(align[i+half_size]));
+	{
+	  if(align[i+half_size] == '-')
+	    {
+	      *out = std::make_pair(i_1, -1);
+	      i_1++;
+	    }
+	  else if(align[i] == '-')
+	    {
+	      *out = std::make_pair(-1, i_2);
+	      i_2++;
+	    }
+	  else
+	    *out = std::make_pair(i_1, i_2);  
+	}
 	
       return score;
     }
@@ -473,15 +533,42 @@ namespace SBL
       MoleculeSeqanSequenceConverter convert;
       //The Seqan matrix has a default last row and column for gap
       //penalties that we do not take into account.
-      for(unsigned i = 0; i + 1 < seqan::ValueSize<SeqanParticleType>::VALUE; i++)
-       	for(unsigned j = 0; j + 1 < seqan::ValueSize<SeqanParticleType>::VALUE; j++)
+      for(unsigned i = 0; i < seqan::ValueSize<SeqanParticleType>::VALUE; i++)
+       	for(unsigned j = 0; j < seqan::ValueSize<SeqanParticleType>::VALUE; j++)
 	  {
 	    char x = convert.to_seqan_sequence_unit(i);
 	    char y = convert.to_seqan_sequence_unit(j);
 	    Base::get_aligner().set_substitution_score
-	      (i, j, Base::get_substitution_score(convert.to_particle_name(x),
+	      (x, y, Base::get_substitution_score(convert.to_particle_name(x),
 						  convert.to_particle_name(y)));
 	  }
+    }
+    
+    template <class MoleculeType,
+	      class MoleculeSeqanSequenceConverter,
+	      bool FreeEndsAlignment,
+	      class ScoreType,
+	      class SeqanParticleType,
+	      class SeqanCustomMatrix>
+    void
+    T_Alignment_engine_sequences_seqan<MoleculeType, MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
+    align(void)
+    {
+      this->set_seqan_substitution_matrix();
+      Base::align();
+    }
+    
+    template <class MoleculeType,
+	      class MoleculeSeqanSequenceConverter,
+	      bool FreeEndsAlignment,
+	      class ScoreType,
+	      class SeqanParticleType,
+	      class SeqanCustomMatrix>
+    void
+    T_Alignment_engine_sequences_seqan<MoleculeType, MoleculeSeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
+    load_seqan_substitution_matrix(const std::string& matrix_filename)
+    {
+      Base::load_substitution_matrix(matrix_filename, seqan::ValueSize<SeqanParticleType>::VALUE);
     }
     
   }//end namespace CSB

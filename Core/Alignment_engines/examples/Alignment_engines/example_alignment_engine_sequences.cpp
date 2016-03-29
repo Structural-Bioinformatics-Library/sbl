@@ -1,3 +1,5 @@
+//Example call : ./example_alignment_engine_sequences.exe pdb1 chains1 pdb2 chains2 occupancy
+
 #include <iostream>
 
 //Representation of the atoms, with attached system's label
@@ -12,61 +14,63 @@ typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            P
 
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
 
-char three_to_one_letter_code(const std::string& code)
+char to_one_letter_code(const std::string& name)
 {
-  if(code.compare("ALA") == 0)
+  if(name.compare("ALA") == 0)
     return 'A';
-  else if(code.compare("ARG") == 0)
+  else if(name.compare("ARG") == 0)
     return 'R';
-  else if(code.compare("ASN") == 0)
+  else if(name.compare("ASN") == 0)
     return 'N';
-  else if(code.compare("ASP") == 0)
+  else if(name.compare("ASP") == 0)
     return 'D';
-  else if(code.compare("ASX") == 0)
+  else if(name.compare("ASX") == 0)
     return 'B';
-  else if(code.compare("CYS") == 0)
+  else if(name.compare("CYS") == 0)
     return 'C';
-  else if(code.compare("GLU") == 0)
+  else if(name.compare("GLU") == 0)
     return 'E';
-  else if(code.compare("GLN") == 0)
+  else if(name.compare("GLN") == 0)
     return 'Q';
-  else if(code.compare("GLX") == 0)
+  else if(name.compare("GLX") == 0)
     return 'Z';
-  else if(code.compare("GLY") == 0)
+  else if(name.compare("GLY") == 0)
     return 'G';
-  else if(code.compare("HIS") == 0)
+  else if(name.compare("HIS") == 0)
     return 'H';
-  else if(code.compare("ILE") == 0)
+  else if(name.compare("ILE") == 0)
     return 'I';
-  else if(code.compare("LEU") == 0)
+  else if(name.compare("LEU") == 0)
     return 'L';
-  else if(code.compare("LYS") == 0)
+  else if(name.compare("LYS") == 0)
     return 'K';
-  else if(code.compare("MET") == 0)
+  else if(name.compare("MET") == 0)
     return 'M';
-  else if(code.compare("PHE") == 0)
+  else if(name.compare("PHE") == 0)
     return 'F';
-  else if(code.compare("PRO") == 0)
+  else if(name.compare("PRO") == 0)
     return 'P';
-  else if(code.compare("SER") == 0)
+  else if(name.compare("SER") == 0)
     return 'S';
-  else if(code.compare("THR") == 0)
+  else if(name.compare("THR") == 0)
     return 'T';
-  else if(code.compare("TRP") == 0)
+  else if(name.compare("TRP") == 0)
     return 'W';
-  else if(code.compare("TYR") == 0)
+  else if(name.compare("TYR") == 0)
     return 'Y';
-  else if(code.compare("VAL") == 0)
+  else if(name.compare("VAL") == 0)
     return 'V';
   else
-    return ' ';
+    return 'X';
 }
+
+typedef char Particle_name_type;
 class Particle_type_base
 {
-  char m_name;
+  Particle_name_type m_name;
 public:
-  Particle_type_base(char name) : m_name(name) {}
-  inline char get_name(void)const{return this->m_name;}
+  Particle_type_base(Particle_name_type name) : m_name(name) {}
+  inline Particle_name_type get_name(void)const{return this->m_name;}
 };
 class Molecule : public std::vector<Particle_type_base>
 {
@@ -81,37 +85,41 @@ typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Molecule>  Alignment_engine
 
 int main(int argc, char *argv[])
 {
-  if(argc < 3)
+  if(argc < 6)
     return -1;
   
   //Loads a PDB file.
   Molecular_geometry_loader loader;
-  loader.add_input_file_name(argv[1]);
-  loader.add_input_file_name(argv[2]);
   loader.set_loaded_water(false);
+  loader.set_occupancy_factor(atoi(argv[5]));
+  loader.add_input_file_name(argv[1]);
+  loader.set_loaded_chains(0, argv[2]);
+  loader.add_input_file_name(argv[3]);
+  loader.set_loaded_chains(1, argv[4]);
   loader.load(true, std::cout);
 
   Molecule mol_1;
   for(Molecular_geometry_loader::ESBTL_molecular_system::Model::Residues_iterator it = loader.get_geometric_model(0).residues_begin();
       it != loader.get_geometric_model(0).residues_end(); it++)
-    if(three_to_one_letter_code((*it).residue_name()) != ' ')
-      mol_1.push_back(Particle_type_base(three_to_one_letter_code((*it).residue_name())));
+    mol_1.push_back(Particle_type_base(to_one_letter_code((*it).residue_name())));
     
   Molecule mol_2;
   for(Molecular_geometry_loader::ESBTL_molecular_system::Model::Residues_iterator it = loader.get_geometric_model(1).residues_begin();
       it != loader.get_geometric_model(1).residues_end(); it++)
-    if(three_to_one_letter_code((*it).residue_name()) != ' ')
-      mol_2.push_back(Particle_type_base(three_to_one_letter_code((*it).residue_name())));
+    mol_2.push_back(Particle_type_base(to_one_letter_code((*it).residue_name())));
 
   
   Alignment_engine engine(mol_1, mol_2);
-  //If not filled, M is the identity matrix
-  Alignment_engine::Substitution_matrix M;
-  engine.set_substitution_matrix(M);
+  //These matrices contain 26X26 values from seqn 2.0.0
+  //  engine.set_blosum_30();
+  //  engine.set_blosum_45();
+  //  engine.set_blosum_62();
+    engine.set_blosum_80();
+  
   engine.align();
-  std::cout << engine.get_score() << std::endl;
-  std::cout << engine.get_identity_percentage() << std::endl;
-  std::cout << engine.get_similarity_percentage() << std::endl;
+  std::cout << "Algorithm score : " << engine.get_score() << std::endl;
+  std::cout << "Identity percentage : " << engine.get_identity_percentage() << std::endl;
+  std::cout << "Similarity percentage : " << engine.get_similarity_percentage() << std::endl;
   
 
   return 0;
