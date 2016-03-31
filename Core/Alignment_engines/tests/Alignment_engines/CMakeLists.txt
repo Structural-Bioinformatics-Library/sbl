@@ -17,8 +17,8 @@ if(SBL_FOUND)
     list(GET PDB_PARTNERS 2 PDB_PARTNER_CHAINS_A)
     list(GET PDB_PARTNERS 3 PDB_PARTNER_CHAINS_B)
     add_test(test_alignment_engine_sequences_${f} test_alignment_engine_sequences.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${PDB_PARTNER_A}" "${PDB_PARTNER_CHAINS_A}" "${CMAKE_CURRENT_SOURCE_DIR}/data/${PDB_PARTNER_B}" "${PDB_PARTNER_CHAINS_B}" "4")
+    add_test(test_alignment_engine_structures_${f} test_alignment_engine_structures.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${PDB_PARTNER_A}" "${PDB_PARTNER_CHAINS_A}" "${CMAKE_CURRENT_SOURCE_DIR}/data/${PDB_PARTNER_B}" "${PDB_PARTNER_CHAINS_B}" "4")
   endforeach()
-    #add_test(test_alignment_engine_structures_tmp test_alignment_engine_structures.exe)
   
   include(CTest)
 

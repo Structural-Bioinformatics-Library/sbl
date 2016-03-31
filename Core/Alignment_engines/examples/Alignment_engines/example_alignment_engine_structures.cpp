@@ -64,23 +64,24 @@ char to_one_letter_code(const std::string& name)
     return 'X';
 }
 
-typedef char Particle_name_type;
-
-class Particle_type_base
+class Residue
 {
+public:
+  typedef char Residue_name;
+private:
   Particle_traits::Molecular_system::Residue* m_res;
   Particle_traits::Molecular_system::Atom*    m_calpha;
 public:
-  Particle_type_base(Particle_traits::Molecular_system::Residue& res)
+  Residue(Particle_traits::Molecular_system::Residue& res)
     : m_res(&res),
       m_calpha(NULL)
   {
-    for(Particle_traits::Molecular_system::Residue::Atoms_iterator it = this->m_res->atoms_begin(); it != this->m_res->atoms_end() && this->m_calpha == NULL; it++)
+    for(Particle_traits::Molecular_system::Residue::Atoms_iterator
+	  it = this->m_res->atoms_begin(); it != this->m_res->atoms_end() && this->m_calpha == NULL; it++)
       if((*it).atom_name().compare("CA") == 0)
 	this->m_calpha = &*it;
   }
-  inline Particle_name_type get_name(void)const{return to_one_letter_code(this->m_res->residue_name());}
-  inline int get_id(void)const{return this->m_res->residue_sequence_number();}
+  inline Residue_name get_name(void)const{return to_one_letter_code(this->m_res->residue_name());}
   inline const Particle_traits::Molecular_system::Residue& residue(void)const{return *this->m_res;}
   //Here, we should get the Residue instead of the simple name, and
   //then acccess to the coordinates of the Calpha
@@ -88,29 +89,31 @@ public:
   inline double y(void)const{return this->m_calpha->y();}
   inline double z(void)const{return this->m_calpha->z();}
 };
-class Molecule : public std::vector<Particle_type_base>
+class Structure : public std::vector<Residue>
 {
 public:
-  typedef Particle_type_base Particle_type;
-  typedef char               Particle_name;
-  typedef int                Particle_rep;
-  inline std::size_t dimension(void)const{return this->size();}
+  typedef Residue               Alignment_unit;
+  typedef Residue::Residue_name Alignment_unit_name;
+  typedef int                   Alignment_unit_rep;
 };
 
+//Specialization of the structure to access in Apurva:
+//-- the residue sequence number
+//-- the sse starts and ends residue sequence numbers
 template <>
-class T_Specialized_structure_accessor<Molecule>
+class T_Specialized_structure_accessor<Structure>
 {
 public:
-  typedef Molecule::Particle_rep    Residue_rep;
-  typedef Molecule::Particle_rep    Residue_index;
+  typedef Structure::Alignment_unit_rep    Residue_rep;
+  typedef Structure::Alignment_unit_rep    Residue_index;
 private:
-  const Molecule* m_mol;
+  const Structure* m_structure;
 public:
-  inline T_Specialized_structure_accessor(const Molecule& mol): m_mol(&mol) {}
+  inline T_Specialized_structure_accessor(const Structure& structure): m_structure(&structure) {}
   template <class OutputIterator>
   inline OutputIterator sse_resid_starts(OutputIterator out)const
   {
-    const Particle_traits::Molecular_system& s = this->m_mol->front().residue().chain().model().system();
+    const Particle_traits::Molecular_system& s = this->m_structure->front().residue().chain().model().system();
     for(Particle_traits::Molecular_system::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
       *out = (*it).initial_residue_sequence_number();
     for(Particle_traits::Molecular_system::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
@@ -121,7 +124,7 @@ public:
   template <class OutputIterator>
   inline OutputIterator sse_resid_ends(OutputIterator out)const
   {
-    const Particle_traits::Molecular_system& s = this->m_mol->front().residue().chain().model().system();
+    const Particle_traits::Molecular_system& s = this->m_structure->front().residue().chain().model().system();
     for(Particle_traits::Molecular_system::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
       *out = (*it).terminal_residue_sequence_number();
     for(Particle_traits::Molecular_system::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
@@ -129,11 +132,11 @@ public:
 	*out = (*jt).terminal_residue_sequence_number();
     return out;
   }
-  inline Residue_index index(Residue_rep rep)const{return (*this->m_mol)[rep].get_id();}
+  inline Residue_index index(Residue_rep rep)const{return (*this->m_structure)[rep].residue().residue_sequence_number();}
 };
 
 
-typedef SBL::CSB::T_Alignment_engine_structures_apurva<Molecule>  Alignment_engine;
+typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>  Alignment_engine;
 
 int main(int argc, char *argv[])
 {
@@ -150,18 +153,18 @@ int main(int argc, char *argv[])
   loader.set_loaded_chains(1, argv[4]);
   loader.load(true, std::cout);
 
-  Molecule mol_1;
+  Structure struct_1;
   for(Molecular_geometry_loader::ESBTL_molecular_system::Model::Residues_iterator it = loader.get_geometric_model(0).residues_begin();
       it != loader.get_geometric_model(0).residues_end(); it++)
-    mol_1.push_back(Particle_type_base(*it));
+    struct_1.push_back(Residue(*it));
     
-  Molecule mol_2;
+  Structure struct_2;
   for(Molecular_geometry_loader::ESBTL_molecular_system::Model::Residues_iterator it = loader.get_geometric_model(1).residues_begin();
       it != loader.get_geometric_model(1).residues_end(); it++)
-    mol_2.push_back(Particle_type_base(*it));
+    struct_2.push_back(Residue(*it));
 
   
-  Alignment_engine engine(mol_1, mol_2);
+  Alignment_engine engine(struct_1, struct_2);
   //These matrices contain 26X26 values from seqn 2.0.0
   //  engine.set_blosum_30();
   //  engine.set_blosum_45();

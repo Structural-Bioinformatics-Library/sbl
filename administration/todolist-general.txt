@@ -292,8 +292,9 @@ This bug was only for Firefox. I modified the file on the server
 
 
 -- Apurva has been integrated "a minima" in the SBL. It requires to be
-   polished in order to be fully in the SBL coding conventions. The
-   files Apurva.h and contact_map.h has been modified :
+   polished in order to be fully in the SBL coding conventions. All
+   warnings have been removed. The files Apurva.h and contact_map.h
+   has been modified :
 
    * Apurva.h : the work method returns the score in addition of the
    status, and the returned alignment is made of ids of the residues
@@ -307,3 +308,18 @@ This bug was only for Firefox. I modified the file on the server
      terminal res ids and res ids of residues). The class works with
      partial template specialization and should be specialized for our
      type of residues (see example)
+
+-- types have been renamed in the Alignment_engines to be more
+   explicit. In particular, the word "Particle" has been replaced by
+   the word "Alignment_unit", while the word "Molecule" by
+   "SequenceOrStructure", "Sequence", or "Structure" depending on the
+   context.
+
+-- bug in Apurva : the aa_contact_map was indexed on resids, but
+   resids are not necessarily consecutives, or starting at 0. I
+   introduced a map from the resids to the container index of
+   residues, avoiding the failure in the general case.
+
+-- tests have been generated for the structure alignments
+
+.

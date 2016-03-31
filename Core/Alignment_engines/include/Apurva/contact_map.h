@@ -75,9 +75,12 @@ public:
     
     typename Particle_container::iterator it;
     T_Specialized_structure_accessor<Particle_container> access(particles);
-    //WARNING : THERE IS A SUPPLEMENTAL REQUIRED METHOD THAT IS residue_sequence_number()
+    //NOTE: I had to create a map from indices to residue_rep due to
+    //not consecutive res ids starting at 1 or more
+    std::map<int, int> index_to_rep;
     for(unsigned i = 0; i < particles.size(); i++){
       ca_number = access.index(i);
+      index_to_rep.insert(std::make_pair(ca_number, i));
       cx = particles[i].x();
       cy = particles[i].y();
       cz = particles[i].z();
@@ -133,7 +136,7 @@ public:
       for (int j(i+1); j<nb_sse; ++j){
 	for(int k( sse_start[i] ); k<= sse_end[i]; ++k){
 	  for(int l( sse_start[j] ); l<= sse_end[j]; ++l){
-	    if( aa_contact_map[k][l] == 1 ){
+	    if( aa_contact_map[index_to_rep[k] ][index_to_rep[l] ] == 1 ){
 	      sse_map[i][j] += 1;
 	      sse_map[j][i] += 1;
 	      sum_sse_edges++;

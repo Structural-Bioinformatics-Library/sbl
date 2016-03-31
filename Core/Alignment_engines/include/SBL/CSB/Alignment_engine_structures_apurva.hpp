@@ -126,11 +126,11 @@ namespace SBL
        </ul>
 
        Due to geometric nature of the structural alignment\, the
-       structure type requires that its particles define 3D
-       coordinates\, i.e the Particle_type defines methods x()\, y()
+       structure type requires that its units define 3D
+       coordinates\, i.e the Alignment_unit defines methods x()\, y()
        and z().
 
-       \tparam StructureType Representation of a structure : it requires in particular to define the type Particle_type for the geometric representation of a particle to align (e.g a residue or a nucleotid with associated 3D coordinates)\, the type Particle_rep for indexing the particles in the structure\, the method size() to return the length of the sequence\, and the operator [Particle_rep] for accessing to the corresponding particle of the structure.
+       \tparam StructureType Representation of a structure : it requires in particular to define the type Alignment_unit for the geometric representation of a unit to align (e.g a residue or a nucleotid with associated 3D coordinates)\, the type Alignment_unit_rep for indexing the units in the structure\, the method size() to return the length of the sequence\, and the operator [Alignment_unit_rep] for accessing to the corresponding unit of the structure.
 
        \tparam FT Number type representation used for all statistics except the algorithm score.
 
@@ -153,14 +153,14 @@ namespace SBL
 
       typedef T_Alignment_engine_structures<StructureType, Aligner_algorithm, FT>        Base;
 
-      //! \copydoc T_Alignment_engine::Particle_type
-      typedef typename Base::Particle_type                                      Particle_type;
+      //! \copydoc T_Alignment_engine::Alignment_unit
+      typedef typename Base::Alignment_unit                                      Alignment_unit;
 
-      //! \copydoc T_Alignment_engine::Particle_rep
-      typedef typename Base::Particle_rep                                       Particle_rep;
+      //! \copydoc T_Alignment_engine::Alignment_unit_rep
+      typedef typename Base::Alignment_unit_rep                                       Alignment_unit_rep;
 
-      //! \copydoc T_Alignment_engine::Particle_name
-      typedef typename Base::Particle_name                                      Particle_name;
+      //! \copydoc T_Alignment_engine::Alignment_unit_name
+      typedef typename Base::Alignment_unit_name                                      Alignment_unit_name;
 
       //! \copydoc T_Alignment_engine::Score_type
       typedef typename Base::Score_type                                         Score_type;
