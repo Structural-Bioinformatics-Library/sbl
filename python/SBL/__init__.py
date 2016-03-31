@@ -2,6 +2,7 @@ import os
 import sys
 import imp
 import re
+from modulegraph.modulegraph import ModuleGraph
 
 ## accessing env variable
 ##################################################################################
@@ -25,21 +26,13 @@ __all__ = []
 if SBL_DIR is not None:
     SBL_APPLICATIONS_DIR = "%s/Applications" % SBL_DIR
     if os.path.isdir(SBL_APPLICATIONS_DIR):
+
+        #Here, we need to add to the modules, but not to import them
+        #directly (only the user should load them if required): it
+        #will solve dependencies issues + speed up the module loading.
         for application in os.listdir(SBL_APPLICATIONS_DIR):
             modules_path = "%s/python/SBL" % os.path.join(SBL_APPLICATIONS_DIR, application)
             sys.path.append(modules_path)
             error_in_import_application = False
             if os.path.isdir(modules_path):
-                for module in os.listdir(modules_path):
-                    if os.path.isfile(os.path.join(modules_path, module)):
-                        rem_pyfile = re.search(r'(.*)\.py$', module)
-                        if rem_pyfile:
-                            try:
-                                globals()[rem_pyfile.group(1)] = imp.load_source(rem_pyfile.group(1), os.path.join(modules_path, module))
-                                __all__.append(rem_pyfile.group(1))
-                            except:
-                                print("Cannot import from %s" % (application))
-                                print("%s in %s: %s" % (sys.exc_info()[0], rem_pyfile.group(1), sys.exc_info()[1]))
-                                error_in_import_application = True
-                    if error_in_import_application:
-                        break
+                __path__.append(modules_path)

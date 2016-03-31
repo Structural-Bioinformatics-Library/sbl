@@ -258,7 +258,7 @@ are conclusive with Simon data and results.
 Note also that Apurva has been integrated in the SBL, but two tasks
 remain:
 
--- (i) a problem in the verison of Romain, where APurva is dependent
+-- (i) a problem in the verison of Romain, where Apurva is dependent
    from the PDB Format, that should not happen. (in particular,
    C_alpha ids from res ids)
 
@@ -267,3 +267,27 @@ remain:
 
 Note also that I sent the signed contract with Inria together with the
 required papers.
+
+
+Fait le 31 Mars 2016 :
+======================
+
+-- added Apurva to the Core packages in Alignment_engines
+
+-- bug solved in SBL python importing : in file
+   python/SBL/__init__.py, packages are not anymore imported, allowing
+   to resolve dependencies issues, time speed issues, and import of
+   not wanted packages. Instead, only the path to the packages is
+   added, so that it is possible to import the packages using "from
+   SBL import *"
+
+-- bug solved in bugzilla search engine :
+
+"https://bugzilla.mozilla.org/show_bug.cgi?id=1175211"
+
+This bug was only for Firefox. I modified the file on the server
+/srv/www/bugzilla/Bugzilla/CGI.pm, line 244:
+- $param{'-type'} = SERVER_PUSH($boundary);
++ $param{'-type'} = CGI::SERVER_PUSH($boundary);
+
+
