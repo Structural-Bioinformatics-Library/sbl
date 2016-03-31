@@ -258,7 +258,7 @@ are conclusive with Simon data and results.
 Note also that Apurva has been integrated in the SBL, but two tasks
 remain:
 
--- (i) a problem in the verison of Romain, where APurva is dependent
+-- (i) a problem in the verison of Romain, where Apurva is dependent
    from the PDB Format, that should not happen. (in particular,
    C_alpha ids from res ids)
 
@@ -267,3 +267,9 @@ remain:
 
 Note also that I sent the signed contract with Inria together with the
 required papers.
+
+
+Fait le 31 Mars 2016 :
+======================
+
+-- added Apurva to the Core packages in Alignment_engines
