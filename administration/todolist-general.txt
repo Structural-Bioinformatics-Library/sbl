@@ -38,12 +38,25 @@ Code
 with the particular model handled
 
 (1)-- Alignments skeleton:
-* clean Apurva (see problem with c alpha id from resid, and pdb
-related stuffs
-* finish structures examples
-* replace Particle by ResidueOrNucleotid everywhere
-* replace Molecule by StructureOrSequence , Structure or Sequence in selected files
+   * integrate the viewers from Romain in the modules
+   
+   * simplify as most as possible the way a module should be
+   instantiated (for instance, the structural one requires a
+   specialization of a class that is not trivial, this should be
+   provided for simple types)
 
+   * manage the input so that it is easy to connect the output of the
+     pdb loader with the input of the modules.
+
+   * finish the examples and tests on the modules (they are almost
+     done, just the input from the pdb file is not set)
+
+   * user manual to do
+
+   * separate Apurva and provides a Core package
+
+   * generalize Apurva
+   
 -- check Jenkins
 
 
@@ -322,4 +335,18 @@ This bug was only for Firefox. I modified the file on the server
 
 -- tests have been generated for the structure alignments
 
-.
+-- two modules have been created, for sequences and for
+   structures. Four remaining things :
+
+   * integrate the viewers from Romain in the modules
+   
+   * simplify as most as possible the way a module should be
+   instantiated (for instance, the structural one requires a
+   specialization of a class that is not trivial, this should be
+   provided for simple types)
+
+
+   * manage the input so that it is easy to connect the output of the
+     pdb loader with the input of the modules.
+
+   * finish the examples and tests on the modules (they are almost done, just the input from the pdb file is not set) 

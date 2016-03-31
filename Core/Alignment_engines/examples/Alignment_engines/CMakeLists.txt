@@ -8,5 +8,7 @@ if(SBL_FOUND)
 
   create_sbl_program(example_alignment_engine_sequences)
   create_sbl_program(example_alignment_engine_structures)
+  create_sbl_program(example_alignment_sequences_module)
+  create_sbl_program(example_alignment_structures_module)
 
 endif()
