@@ -18,6 +18,7 @@
 #include<vector>
 #include<math.h>
 #include<string>
+#include<Apurva/SSE_iterator_accessors.hpp>
 
 using namespace std;
 
@@ -73,13 +74,9 @@ public:
     vector<int> sheet_end;
     
     typename Particle_container::iterator it;
-    //WARNING PATCH : SPEAK WITH ROMAIN ABOUT CA_NUMBER
-    unsigned i = 0;
-    for(it = particles.begin(); it != particles.end(); it++, i++){
-      //Atoms in the container are all C alpha atoms!!!
-      assert(false);
-      //ca_number = (*it).residue_sequence_number();
-      ca_number = i;
+    //WARNING : THERE IS A SUPPLEMENTAL REQUIRED METHOD THAT IS resid()
+    for(it = particles.begin(); it != particles.end(); it++){
+      ca_number = (*it).resid();
       cx = (*it).x();
       cy = (*it).y();
       cz = (*it).z();
@@ -91,7 +88,11 @@ public:
     }
     
     nb_aa = pdb_aa_number.size();
-    
+
+    //For the SSE, we should work with Partial template
+    //specializations : We define default methods for accessing the
+    //SSE (by default, do nothing), and the user specializes them.
+
     //sorting sse in the sequence
     for(int i(0); i<nb_aa; ++i){
       for(size_t j(0); j<helix_start.size(); ++j){
