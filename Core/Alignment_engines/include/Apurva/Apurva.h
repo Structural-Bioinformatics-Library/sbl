@@ -32,7 +32,7 @@ using namespace std;
 
 namespace po = boost::program_options;
 
-template<class MolecularSystem, class ParticleContainer = std::vector<typename MolecularSystem::Model::Atom*> >
+template<class ParticleContainer>
 class T_Apurva{
 public:
 
@@ -41,9 +41,8 @@ public:
 	 */
 
   typedef ParticleContainer                                        Particle_container;
-  typedef MolecularSystem                                          Molecular_system;
-  typedef T_Apurva<Molecular_system, Particle_container>            Apurva;
-  typedef T_Contact_Map_T<Molecular_system, Particle_container>     Contact_Map_T;
+  typedef T_Apurva<Particle_container>            Apurva;
+  typedef T_Contact_Map_T<Particle_container>     Contact_Map_T;
   typedef lambda_matrix<graph>                                     lambda_matrix_t;
   typedef dp_mat_apurva<graph, lambda_matrix_t>                    dp_t;
   typedef problem<graph, dp_t, lambda_matrix_t, parameters>        problem_t;
@@ -391,6 +390,16 @@ private:
 				align.push_back(make_pair(pid_row, pid_col));
 			}}
 	};
+  void fill_alignment(std::vector< std::pair<unsigned, unsigned> >& align){
+		int row, pid_col, pid_row;
+		for(int col(0); col<res_alignment.size(); ++col){
+			row = res_alignment[col];
+			if(row != -1){
+				pid_col = CM2.get_pdb_number(col);
+				pid_row = CM1.get_pdb_number(row);
+				align.push_back(make_pair(row, col));
+			}}
+	};
 
 	int alignment_length(){
 		int al(0);
@@ -516,7 +525,8 @@ private:
 
 public:
 
-  int work(const Particle_container& one, const Particle_container& two, std::vector< std::pair<unsigned, unsigned> >& align){
+	//work returns now the score in addition of the status, and has a verbose mode.
+	int work(const Particle_container& one, const Particle_container& two, std::vector< std::pair<unsigned, unsigned> >& align, double& score, bool verbose = true){
 		int status(0);
 
 		//Start time counter
@@ -528,7 +538,8 @@ public:
 		status = CM1.load_particles(one, dthr);
 		if(status){	return 1;}
 		if(CM1.get_nb_aa() == 0 || CM1.get_nb_aa_contact() == 0){
-			cout << "No residue or contact in the first protein\n";
+		  if(verbose)
+		    cout << "No residue or contact in the first protein\n";
 			return 1;
 		}
 
@@ -536,7 +547,8 @@ public:
 		status = CM2.load_particles(two, dthr);
 		if(status){	return 1;}
 		if(CM2.get_nb_aa() == 0 || CM2.get_nb_aa_contact() == 0){
-		        cout << "No residue or contact in the second protein\n";
+		  if(verbose)
+		    cout << "No residue or contact in the second protein\n";
 		        return 1;
 		}
 
@@ -570,18 +582,26 @@ public:
 		int tic2 = times(&end);
 		double total_time = ((double)tic2 - (double)tic1) / (double)tic_per_sec;
 
-		cout << "RES : score = " << -2* UB/(nb_edge1 + nb_edge2) << "\n";
-		if(disp_level >= 1){
-			cout << "      |E1| = " << nb_edge1 <<"\n";
-			cout << "      |E2| = " << nb_edge2 <<"\n";
-			cout << "      UB = " << max(-LB, -UB) <<"\n";
-			cout << "      LB = " << -UB <<"\n";
-			cout << "      |V1| = " << nb_node1 <<"\n";
-			cout << "      |V2| = " << nb_node2 <<"\n";
-			cout << "      #aligned node = " << alignment_length() << "\n";
-			cout << "      T(sec) = " << total_time <<"\n\n";
-		}
-	        fill_alignment_vector_pdbid(align);
+		score = -2* UB/(nb_edge1 + nb_edge2);
+		if(verbose)
+		  {
+		    cout << "RES : score = " << score << "\n";
+		    if(disp_level >= 1){
+		      cout << "      |E1| = " << nb_edge1 <<"\n";
+		      cout << "      |E2| = " << nb_edge2 <<"\n";
+		      cout << "      UB = " << max(-LB, -UB) <<"\n";
+		      cout << "      LB = " << -UB <<"\n";
+		      cout << "      |V1| = " << nb_node1 <<"\n";
+		      cout << "      |V2| = " << nb_node2 <<"\n";
+		      cout << "      #aligned node = " << alignment_length() << "\n";
+		      cout << "      T(sec) = " << total_time <<"\n\n";
+		    }
+		  }
+		//WARNING: do not fill anymore related to the res id,
+	        //but related to the position of the residue in the
+	        //input container.
+	        //fill_alignment_vector_pdbid(align);
+	        fill_alignment(align);
 		return(status);
 	};
 

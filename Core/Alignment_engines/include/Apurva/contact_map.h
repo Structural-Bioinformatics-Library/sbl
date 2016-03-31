@@ -22,16 +22,15 @@
 
 using namespace std;
 
-template<class MolecularSystem, class ParticleContainer>
+template<class ParticleContainer>
 class T_Contact_Map_T
 {
 
 public:
 
   typedef ParticleContainer                                     Particle_container;
-  typedef MolecularSystem                                        Molecular_system;
   typedef typename ParticleContainer::value_type                Particle_type;
-  typedef T_Contact_Map_T<ParticleContainer, Molecular_system>  Contact_Map_T;
+  typedef T_Contact_Map_T<ParticleContainer>                    Contact_Map_T;
   
 private:
 	
@@ -92,8 +91,8 @@ public:
     nb_aa = pdb_aa_number.size();
 
     //Only to access the SSE
-    load_alpha_helices(access.helices_begin(), access.helices_end());
-    load_beta_sheets(access.sheets_begin(), access.sheets_end());
+    access.sse_resid_starts(std::back_inserter(sse_start));
+    access.sse_resid_ends(std::back_inserter(sse_end));
     
     nb_sse = sse_start.size();
     
@@ -157,26 +156,26 @@ public:
   };
 
 
-  template <class InputIterator>
-  inline void load_beta_sheets(InputIterator sheet_begin, InputIterator sheet_end){
-    while(sheet_begin != sheet_end){
-      sse_start.push_back( sheet_begin->initial_residue_sequence_number() );
-      sse_end.push_back( sheet_begin->terminal_residue_sequence_number() );
-      sse_type.push_back('b');
-      sheet_begin++;
-    }
-  };
+  /* template <class InputIterator> */
+  /* inline void load_beta_sheets(InputIterator sheet_begin, InputIterator sheet_end){ */
+  /*   while(sheet_begin != sheet_end){ */
+  /*     sse_start.push_back( sheet_begin->initial_residue_sequence_number() ); */
+  /*     sse_end.push_back( sheet_begin->terminal_residue_sequence_number() ); */
+  /*     sse_type.push_back('b'); */
+  /*     sheet_begin++; */
+  /*   } */
+  /* }; */
 
 
-  template <class InputIterator>
-  inline void load_alpha_helices(InputIterator helices_begin, InputIterator helices_end){
-    while(helices_begin != helices_end){
-      sse_start.push_back( helices_begin->initial_residue_sequence_number() );
-      sse_end.push_back( helices_begin->terminal_residue_sequence_number() );
-      sse_type.push_back('H');
-      helices_begin++;
-    }
-  };
+  /* template <class InputIterator> */
+  /* inline void load_alpha_helices(InputIterator helices_begin, InputIterator helices_end){ */
+  /*   while(helices_begin != helices_end){ */
+  /*     sse_start.push_back(helices_begin->initial_residue_sequence_number() ); */
+  /*     sse_end.push_back( helices_begin->terminal_residue_sequence_number() ); */
+  /*     sse_type.push_back('H'); */
+  /*     helices_begin++; */
+  /*   } */
+  /* }; */
   
   //there should be accessors
   inline int get_nb_aa(){	return(nb_aa);	};
