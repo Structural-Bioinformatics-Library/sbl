@@ -1,6 +1,7 @@
 #ifndef __B_AND_B__
 #define __B_AND_B__
 
+#include <limits>
 #include <algorithm>
 
 using namespace std;
@@ -170,8 +171,8 @@ template<class problem> class branch_and_bound
             solve_time = 0.;
             max_visited_depth = 0;
             visited_nodes = 0;
-            ub =  INFINITY;
-            lb = -INFINITY;
+            ub =  std::numeric_limits<float>::max();
+            lb = -std::numeric_limits<float>::max();
             best_solution.clear();
         };
 

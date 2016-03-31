@@ -1,5 +1,8 @@
 #ifndef PARAMETERS_1
 #define PARAMETERS_1
+
+#include <limits>
+
 using namespace std;
 
 /**
@@ -49,7 +52,7 @@ class parameters
                    max_node(1000000),
                    time_limit(1800.0),
                    epsilon(0.0),
-                   limit_lb(INFINITY),
+		     limit_lb(std::numeric_limits<float>::max()),
                    gamma(1.),
                    theta(0.9) /*0.5*/
                    {};
@@ -57,7 +60,7 @@ class parameters
         /**
         * Constructor not used anymore, should be removed...
         */
-        parameters(int iter, int node, double time, double eps, float ub=INFINITY) :
+        parameters(int iter, int node, double time, double eps, float ub=std::numeric_limits<float>::max()) :
                 max_iteration(iter),
                 max_node(node),
                 time_limit(time),

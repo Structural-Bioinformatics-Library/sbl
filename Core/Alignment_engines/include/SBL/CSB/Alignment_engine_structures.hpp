@@ -62,7 +62,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class MoleculeType, class AlignerAlgorithm, class FT, class MolecularDistance>
+    template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
     class T_Alignment_engine_structures;
 
     /**
@@ -83,30 +83,30 @@ namespace SBL
        </ul>
 
        Due to geometric nature of the structural alignment\, the
-       molecule type requires that its particles define 3D
+       structure type requires that its particles define 3D
        coordinates\, i.e the Particle_type defines methods x()\, y()
        and z().
 
-       \tparam MoleculeType Representation of a molecule : it requires in particular to define the type Particle_type for the geometric representation of a particle to align (e.g a residue or a nucleotid with associated 3D coordinates)\, the type Particle_rep for indexing the particles in the molecule\, the method size() to return the length of the sequence\, and the operator [Particle_rep] for accessing to the corresponding particle of the molecule.
+       \tparam StructureType Representation of a structure : it requires in particular to define the type Particle_type for the geometric representation of a particle to align (e.g a residue or a nucleotid with associated 3D coordinates)\, the type Particle_rep for indexing the particles in the structure\, the method size() to return the length of the sequence\, and the operator [Particle_rep] for accessing to the corresponding particle of the structure.
 
-       \tparam AlignerAlgorithm Base functor for the algorithm that makes the alignment between the two input molecules : it requires to define a type Score_type for the score (e.g a double, or a pair of doubles if two scores are required)\, to take two input molecules and an output iterator over pairs of Particle_rep for the output alignment\, and to return the score of the algorithm
+       \tparam AlignerAlgorithm Base functor for the algorithm that makes the alignment between the two input structures : it requires to define a type Score_type for the score (e.g a double, or a pair of doubles if two scores are required)\, to take two input structures and an output iterator over pairs of Particle_rep for the output alignment\, and to return the score of the algorithm
 
        \tparam FT Number type representation used for all statistics except the algorithm score.
 
        \tparam MolecularDistance Distance functor between two molecular structures (default is lRMSD).
        }
     */
-    template <class MoleculeType, class AlignerAlgorithm, class FT = double, class MolecularDistance = T_Least_RMSD_cartesian<typename CGAL::Cartesian_d<FT>::Point_d> >
-    class T_Alignment_engine_structures : public T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>
+    template <class StructureType, class AlignerAlgorithm, class FT = double, class MolecularDistance = T_Least_RMSD_cartesian<typename CGAL::Cartesian_d<FT>::Point_d> >
+    class T_Alignment_engine_structures : public T_Alignment_engine<StructureType, AlignerAlgorithm, FT>
     {
 
       //Types
 
     public:
 
-      typedef T_Alignment_engine_structures<MoleculeType, AlignerAlgorithm, FT, MolecularDistance> Self;
+      typedef T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance> Self;
 
-      typedef T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>            Base;
+      typedef T_Alignment_engine<StructureType, AlignerAlgorithm, FT>            Base;
 
       //! \copydoc T_Alignment_engine::Particle_type
       typedef typename Base::Particle_type                                      Particle_type;
@@ -157,8 +157,8 @@ namespace SBL
 
     public:
 
-      //!Constructor initializing the input molecules and possibly the aligner algorithm.
-      inline T_Alignment_engine_structures(const MoleculeType& mol_1, const MoleculeType& mol_2, const AlignerAlgorithm& aligner = AlignerAlgorithm());
+      //!Constructor initializing the input structures and possibly the aligner algorithm.
+      inline T_Alignment_engine_structures(const StructureType& struct_1, const StructureType& struct_2, const AlignerAlgorithm& aligner = AlignerAlgorithm());
     
       //! @}
       //! \name Overloaded Algorithm
@@ -190,25 +190,25 @@ namespace SBL
 
     //Implementation
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT, class MolecularDistance>
-    T_Alignment_engine_structures<MoleculeType, AlignerAlgorithm, FT, MolecularDistance>::T_Alignment_engine_structures(const MoleculeType& mol_1, const MoleculeType& mol_2, const AlignerAlgorithm& aligner)
-      : Base(mol_1, mol_2, aligner),
+    template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
+    T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::T_Alignment_engine_structures(const StructureType& struct_1, const StructureType& struct_2, const AlignerAlgorithm& aligner)
+      : Base(struct_1, struct_2, aligner),
 	m_ddm()
     {
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT, class MolecularDistance>
+    template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
     void
-    T_Alignment_engine_structures<MoleculeType, AlignerAlgorithm, FT, MolecularDistance>::
+    T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
     align(void)
     {
       Base::align();
       this->m_ddm.clear();
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT, class MolecularDistance>
-    const typename T_Alignment_engine_structures<MoleculeType, AlignerAlgorithm, FT, MolecularDistance>::Distance_difference_matrix&
-    T_Alignment_engine_structures<MoleculeType, AlignerAlgorithm, FT, MolecularDistance>::
+    template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
+    const typename T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::Distance_difference_matrix&
+    T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
     get_difference_distance_matrix(void)
     {
       if(this->m_ddm.empty())
@@ -216,9 +216,9 @@ namespace SBL
       return this->m_ddm;
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT, class MolecularDistance>
+    template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
     FT
-    T_Alignment_engine_structures<MoleculeType, AlignerAlgorithm, FT, MolecularDistance>::
+    T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
     get_dRMSD(void)
     {
       //This first call to the accessor allows to compute the ddm if
@@ -240,21 +240,21 @@ namespace SBL
       return CGAL::sqrt(d/n);
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT, class MolecularDistance>
+    template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
     FT
-    T_Alignment_engine_structures<MoleculeType, AlignerAlgorithm, FT, MolecularDistance>::
+    T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
     get_lRMSD(void)
     {
       std::vector<FT> coords_1;
       std::vector<FT> coords_2;
       for(unsigned i = 0; i < this->get_alignment().size(); i++)
 	{
-	  coords_1.push_back(this->get_first_molecule()[this->get_alignment()[i].first].x());
-	  coords_1.push_back(this->get_first_molecule()[this->get_alignment()[i].first].y());
-	  coords_1.push_back(this->get_first_molecule()[this->get_alignment()[i].first].z());
-	  coords_2.push_back(this->get_second_molecule()[this->get_alignment()[i].second].x());
-	  coords_2.push_back(this->get_second_molecule()[this->get_alignment()[i].second].y());
-	  coords_2.push_back(this->get_second_molecule()[this->get_alignment()[i].second].z());
+	  coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].x());
+	  coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].y());
+	  coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].z());
+	  coords_2.push_back(this->get_second_sos()[this->get_alignment()[i].second].x());
+	  coords_2.push_back(this->get_second_sos()[this->get_alignment()[i].second].y());
+	  coords_2.push_back(this->get_second_sos()[this->get_alignment()[i].second].z());
 	}
 
       if(this->get_alignment().empty())
@@ -265,9 +265,9 @@ namespace SBL
       return MolecularDistance()(align_1, align_2);
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT, class MolecularDistance>
+    template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
     void
-    T_Alignment_engine_structures<MoleculeType, AlignerAlgorithm, FT, MolecularDistance>::
+    T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
     compute_difference_distance_matrix(void)
     {
       this->m_ddm.clear();
@@ -278,12 +278,12 @@ namespace SBL
 
       for(std::size_t i = 0; i < this->get_alignment().size(); i++)
 	{
-	  const Particle_type& p1 = this->get_first_molecule()[this->get_alignment()[i].first];
-	  const Particle_type& p2 = this->get_second_molecule()[this->get_alignment()[i].second];
+	  const Particle_type& p1 = this->get_first_sos()[this->get_alignment()[i].first];
+	  const Particle_type& p2 = this->get_second_sos()[this->get_alignment()[i].second];
 	  for(std::size_t j = i+1; j < this->get_alignment().size(); j++)
 	    {
-	      const Particle_type& q1 = this->get_first_molecule()[this->get_alignment()[j].first];
-	      const Particle_type& q2 = this->get_second_molecule()[this->get_alignment()[j].second];
+	      const Particle_type& q1 = this->get_first_sos()[this->get_alignment()[j].first];
+	      const Particle_type& q2 = this->get_second_sos()[this->get_alignment()[j].second];
 	      FT d1 = CGAL::sqrt(
 				 (q1.x() - p1.x())*(q1.x() - p1.x()) +
 				 (q1.y() - p1.y())*(q1.y() - p1.y()) +

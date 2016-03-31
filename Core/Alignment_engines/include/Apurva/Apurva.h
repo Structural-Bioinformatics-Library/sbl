@@ -78,17 +78,17 @@ private:
 	/** the distance threshold used for defining contact between residues */
 	double dthr;
 
-	/** allowed steps around matched secondary structures */
-	int sse_res_thr;
+	/** display alignments ? */
+	int disp_level;
 
-	/** level of SSE filtering */
-	int sse_filter_param;
+	/** only produce SSE alignment */
+	int sse_only;
 
 	/** hierarchical alignment ? */
 	int h_filter_param;
 
-	/** solvant accessibility based filtering ? */
-	int solv_filter_param;
+	/** level of SSE filtering */
+	int sse_filter_param;
 
 	/** branch and bound node limit */
 	int n_limit_param;
@@ -99,27 +99,27 @@ private:
 	/** Total timelimit */
 	float t_limit;
 
-	/** only produce SSE alignment */
-	int sse_only;
-
-	/** display alignments ? */
-	int disp_level;
-
 	/** set the outup to vmd files */
 	int vmd;
+
+	/** allowed steps around matched secondary structures */
+	int sse_res_thr;
+
+	/** solvant accessibility based filtering ? */
+	int solv_filter_param;
 
 
 public:
 
   T_Apurva(void) : dthr(7.5), 
 		   disp_level(1), 
-		   vmd(0), 
 		   sse_only(0), 
 		   h_filter_param(0), 
 		   sse_filter_param(0),
 		   n_limit_param(10000000), 
 		   iter_limit_param(4000),
-		   t_limit(1.) //3600.) //XRT: Change the time limit for trial purposes
+		   t_limit(1.), //3600.) //XRT: Change the time limit for trial purposes
+		   vmd(0) 
   { };
 
 public:
@@ -391,12 +391,10 @@ private:
 			}}
 	};
   void fill_alignment(std::vector< std::pair<unsigned, unsigned> >& align){
-		int row, pid_col, pid_row;
-		for(int col(0); col<res_alignment.size(); ++col){
+    int row;
+		for(size_t col(0); col<res_alignment.size(); ++col){
 			row = res_alignment[col];
 			if(row != -1){
-				pid_col = CM2.get_pdb_number(col);
-				pid_row = CM1.get_pdb_number(row);
 				align.push_back(make_pair(row, col));
 			}}
 	};
@@ -559,7 +557,7 @@ public:
 
 		//allocate node-mapping filter matrix
 		forbidden_res.resize(nb_node2);
-		for(size_t i(0); i< nb_node2; ++i){
+		for(int i(0); i< nb_node2; ++i){
 			forbidden_res[i].resize(nb_node1);
 			fill(forbidden_res[i].begin(), forbidden_res[i].end(), 0);
 		}
