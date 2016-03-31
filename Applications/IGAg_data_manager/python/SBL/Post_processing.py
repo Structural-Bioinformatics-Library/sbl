@@ -1,6 +1,4 @@
 #  file Post_processing.py
-from __future__ import print_function
-
 import os.path
 import sys
 import shutil
@@ -58,7 +56,7 @@ class File_specification_processor(object):
         self.exception_handlers = exc_handlers
         self.partners_inferencer = Partners_inferencer(file_spec, exc_handlers)
         self._file_specification_policy = None
-
+        
     @property
     def file_specification_policy(self):
         return self._file_specification_policy

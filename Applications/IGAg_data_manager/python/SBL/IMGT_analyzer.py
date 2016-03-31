@@ -15,9 +15,9 @@ import SBL_IGAg_handler             # to call SBL applications
 from HL_chain_enum import HL_enum
 from Exception_handling import *
 
-from get_logger mport get_logger
+from get_logger import get_logger
 logger = get_logger(__name__)
-
+        
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
         sys.exit(("The env. %s must be defined. exiting." % name))
