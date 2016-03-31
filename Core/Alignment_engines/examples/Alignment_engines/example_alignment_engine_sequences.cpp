@@ -64,26 +64,29 @@ char to_one_letter_code(const std::string& name)
     return 'X';
 }
 
-typedef char Particle_name_type;
-
-class Particle_type_base
-{
-  Particle_name_type m_name;
-public:
-  Particle_type_base(Particle_name_type name) : m_name(name) {}
-  inline Particle_name_type get_name(void)const{return this->m_name;}
-};
-class Molecule : public std::vector<Particle_type_base>
+class Residue
 {
 public:
-  typedef Particle_type_base Particle_type;
-  typedef char               Particle_name;
-  typedef int                Particle_rep;
-  inline std::size_t dimension(void)const{return this->size();}
+  typedef char Residue_name;
+private:
+  Particle_traits::Molecular_system::Residue* m_res;
+public:
+  Residue(Particle_traits::Molecular_system::Residue& res)
+    : m_res(&res)
+  {
+  }
+  inline Residue_name get_name(void)const{return to_one_letter_code(this->m_res->residue_name());}
+};
+class Sequence : public std::vector<Residue>
+{
+public:
+  typedef Residue                              Alignment_unit;
+  typedef Residue::Residue_name                Alignment_unit_name;
+  typedef int                                  Alignment_unit_rep;
 };
 
 
-typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Molecule>  Alignment_engine;
+typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Sequence>  Alignment_engine;
 
 int main(int argc, char *argv[])
 {
@@ -100,18 +103,18 @@ int main(int argc, char *argv[])
   loader.set_loaded_chains(1, argv[4]);
   loader.load(true, std::cout);
 
-  Molecule mol_1;
+  Sequence seq_1;
   for(Molecular_geometry_loader::ESBTL_molecular_system::Model::Residues_iterator it = loader.get_geometric_model(0).residues_begin();
       it != loader.get_geometric_model(0).residues_end(); it++)
-    mol_1.push_back(Particle_type_base(to_one_letter_code((*it).residue_name())));
+    seq_1.push_back(Residue(*it));
     
-  Molecule mol_2;
+  Sequence seq_2;
   for(Molecular_geometry_loader::ESBTL_molecular_system::Model::Residues_iterator it = loader.get_geometric_model(1).residues_begin();
       it != loader.get_geometric_model(1).residues_end(); it++)
-    mol_2.push_back(Particle_type_base(to_one_letter_code((*it).residue_name())));
+    seq_2.push_back(Residue(*it));
 
   
-  Alignment_engine engine(mol_1, mol_2);
+  Alignment_engine engine(seq_1, seq_2);
   //These matrices contain 26X26 values from seqn 2.0.0
   //  engine.set_blosum_30();
   //  engine.set_blosum_45();

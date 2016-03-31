@@ -104,14 +104,14 @@ namespace SBL
     template <class SeqanSequenceConverter,
 	      bool FreeEndsAlignment,
 	      class ScoreType,
-	      class SeqanParticleType,
+	      class SeqanUnitType,
 	      class SeqanCustomMatrix>
     class T_Aligner_sequence_seqan_wrapper;
     template <class SequenceType,
 	      class SeqanSequenceConverter,
 	      bool FreeEndsAlignment,
 	      class ScoreType,
-	      class SeqanParticleType,
+	      class SeqanUnitType,
 	      class SeqanCustomMatrix>
     class T_Alignment_engine_sequences_seqan;
 
@@ -196,7 +196,7 @@ namespace SBL
       {
 	return name;
       }
-      inline char to_particle_name(char name)const
+      inline char to_unit_name(char name)const
       {
 	return name;
       }
@@ -210,13 +210,13 @@ namespace SBL
        \details 
        It is specialized by default for amino acids with a custom score matrix filled with integers.
 
-       \tparam SeqanSequenceConverter Converter between particle names in a sequence defined in the SBL and a unit of a Seqan sequence. It defines the two methods to_seqan_sequence and to_particle_name.
+       \tparam SeqanSequenceConverter Converter between unit names in a sequence defined in the SBL and a unit of a Seqan sequence. It defines the two methods to_seqan_sequence and to_unit_name.
 
        \tparam FreeEndsAlignment Seqan parameter (true by default) (see Simon)
 
        \tparam ScoreType Returned score type (int by default)
 
-       \tparam SeqanParticleType Particle type in Seqan\, that could be amino acid or nucleotid (AminoAcid by default)
+       \tparam SeqanUnitType Unit type in Seqan\, that could be amino acid or nucleotid (AminoAcid by default)
 
        \tparam SeqanCustomMatrix Seqan matrix defined in this header file for adapting the seqan matrix notation to this engine matrix notation (default is custom for amino acids)
        }
@@ -224,7 +224,7 @@ namespace SBL
     template <class SeqanSequenceConverter = T_Default_amino_acid_seqan_sequence_converter<>,
 	      bool FreeEndsAlignment = true,
 	      class ScoreType = int,
-	      class SeqanParticleType = seqan::AminoAcid,
+	      class SeqanUnitType = seqan::AminoAcid,
 	      class SeqanCustomMatrix = seqan::CustomAminoAcidMatrix>
     class T_Aligner_sequence_seqan_wrapper
     {
@@ -236,11 +236,11 @@ namespace SBL
       typedef T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter,
 					       FreeEndsAlignment,
 					       ScoreType,
-					       SeqanParticleType,
+					       SeqanUnitType,
 					       SeqanCustomMatrix>                Self;
 
       //! Scoring matrix in Seqan
-      typedef seqan::Score<ScoreType, seqan::ScoreMatrix<SeqanParticleType,
+      typedef seqan::Score<ScoreType, seqan::ScoreMatrix<SeqanUnitType,
 							 SeqanCustomMatrix> >    Scoring_matrix;
       
       typedef typename seqan::Value<Scoring_matrix>::Type                        Score_type;
@@ -325,15 +325,15 @@ namespace SBL
        type of algorithms. For a data structure that is more specific
        to structural alignments\, see the class T_Alignement_engine_for_structures
 
-       \tparam SequenceType Representation of a sequence : it requires in particular to define the type Particle_type for the base representation of a particle to align (e.g a residue or a nucleotid)\, the type Particle_rep for indexing the particles in the sequence\, the method size() to return the length of the sequence\, and the operator [Particle_rep] for accessing to the corresponding particle of the sequence.
+       \tparam SequenceType Representation of a sequence : it requires in particular to define the type Alignment_unit for the base representation of a unit to align (e.g a residue or a nucleotid)\, the type Alignment_unit_rep for indexing the units in the sequence\, the method size() to return the length of the sequence\, and the operator [Alignment_unit_rep] for accessing to the corresponding unit of the sequence.
 
-       \tparam SeqanSequenceConverter Converter between particle names in a sequence defined in the SBL and a unit of a Seqan sequence. It defines the two methods to_seqan_sequence and to_particle_name.
+       \tparam SeqanSequenceConverter Converter between unit names in a sequence defined in the SBL and a unit of a Seqan sequence. It defines the two methods to_seqan_sequence and to_unit_name.
 
        \tparam FreeEndsAlignment Seqan parameter (true by default) (see Simon)
 
        \tparam ScoreType Returned score type (int by default)
 
-       \tparam SeqanParticleType Particle type in Seqan\, that could be amino acid or nucleotid (AminoAcid by default)
+       \tparam SeqanUnitType Unit type in Seqan\, that could be amino acid or nucleotid (AminoAcid by default)
 
        \tparam SeqanCustomMatrix Seqan matrix defined in this header file for adapting the seqan matrix notation to this engine matrix notation (default is custom for amino acids)
        }
@@ -342,14 +342,14 @@ namespace SBL
 	      class SeqanSequenceConverter = T_Default_amino_acid_seqan_sequence_converter<>,
 	      bool FreeEndsAlignment = true,
 	      class ScoreType = int,
-	      class SeqanParticleType = seqan::AminoAcid,
+	      class SeqanUnitType = seqan::AminoAcid,
 	      class SeqanCustomMatrix = seqan::CustomAminoAcidMatrix>
     class T_Alignment_engine_sequences_seqan :
       public T_Alignment_engine<SequenceType,
 				T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter,
 								 FreeEndsAlignment,
 								 ScoreType,
-								 SeqanParticleType,
+								 SeqanUnitType,
 								 SeqanCustomMatrix>,
 				double>
     {
@@ -358,13 +358,13 @@ namespace SBL
 						 SeqanSequenceConverter,
 						 FreeEndsAlignment,
 						 ScoreType,
-						 SeqanParticleType,
+						 SeqanUnitType,
 						 SeqanCustomMatrix>               Self;
 
       typedef T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter,
 					       FreeEndsAlignment,
 					       ScoreType,
-					       SeqanParticleType,
+					       SeqanUnitType,
 					       SeqanCustomMatrix>                 Aligner_algorithm;
       
       typedef T_Alignment_engine<SequenceType, Aligner_algorithm, double>         Base;
@@ -388,8 +388,8 @@ namespace SBL
 
       //Implementation
       
-    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
-    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
+    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanUnitType, class SeqanCustomMatrix>
+    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::
     T_Aligner_sequence_seqan_wrapper(Score_type gap_open_score, Score_type gap_extend_score)
       : m_gap_symbol('-'),
 	m_gap_open_score(gap_open_score),
@@ -400,71 +400,71 @@ namespace SBL
       seqan::setScoreGapExtend(this->m_scoring_scheme, this->m_gap_extend_score);
     }
 
-    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanUnitType, class SeqanCustomMatrix>
     char
-    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::get_gap_symbol(void)const
+    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::get_gap_symbol(void)const
     {
       return this->m_gap_symbol;
     }
     
-    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanUnitType, class SeqanCustomMatrix>
     void
-    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::set_gap_symbol(char gap_symbol)
+    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::set_gap_symbol(char gap_symbol)
     {
       this->m_gap_symbol = gap_symbol;
     }
 
-    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
-    const typename T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::Score_type& 
-    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::get_gap_open_score(void)const
+    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanUnitType, class SeqanCustomMatrix>
+    const typename T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::Score_type& 
+    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::get_gap_open_score(void)const
     {
       return this->m_gap_open_score;
     }
 
-    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanUnitType, class SeqanCustomMatrix>
     void
-    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::set_gap_open_score(const Score_type& gap_open_score)
+    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::set_gap_open_score(const Score_type& gap_open_score)
     {
       this->m_gap_open_score = gap_open_score;
       seqan::setScoreGapOpen(this->m_scoring_scheme, this->m_gap_open_score);
     }
 
-    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
-    const typename T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::Score_type& 
-    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::get_gap_extend_score(void)const
+    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanUnitType, class SeqanCustomMatrix>
+    const typename T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::Score_type& 
+    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::get_gap_extend_score(void)const
     {
       return this->m_gap_extend_score;
     }
 
-    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanUnitType, class SeqanCustomMatrix>
     void
-    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::set_gap_extend_score(const Score_type& gap_extend_score)
+    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::set_gap_extend_score(const Score_type& gap_extend_score)
     {
       this->m_gap_extend_score = gap_extend_score;
       seqan::setScoreGapExtend(this->m_scoring_scheme, this->m_gap_extend_score);
     }
 
-    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanUnitType, class SeqanCustomMatrix>
     void
-    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::set_substitution_score(char x, char y, const Score_type& score)
+    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::set_substitution_score(char x, char y, const Score_type& score)
     {
       seqan::setScore(this->m_scoring_scheme, x, y, score);
     }
     
-    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanParticleType, class SeqanCustomMatrix>
+    template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanUnitType, class SeqanCustomMatrix>
     template <class SequenceType, class OutputIterator>
-    typename T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::Score_type
-    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
+    typename T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::Score_type
+    T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::
     operator()(const SequenceType& seq_1, const SequenceType& seq_2, OutputIterator out)
     {
       TStringSet sequences;
       seqan::resize(sequences, 2);
-      seqan::resize(sequences[0],  seq_1.dimension());
-      seqan::resize(sequences[1],  seq_2.dimension());
+      seqan::resize(sequences[0],  seq_1.size());
+      seqan::resize(sequences[1],  seq_2.size());
       SeqanSequenceConverter convert;
-      for(std::size_t i = 0; i < seq_1.dimension(); i++)
+      for(std::size_t i = 0; i < seq_1.size(); i++)
 	sequences[0][i] = convert.to_seqan_sequence_unit(seq_1[i].get_name());
-      for(std::size_t i = 0; i < seq_1.dimension(); i++)
+      for(std::size_t i = 0; i < seq_2.size(); i++)
 	sequences[1][i] = convert.to_seqan_sequence_unit(seq_2[i].get_name());
   
       TAlignGraph alignG(sequences);
@@ -511,9 +511,9 @@ namespace SBL
 	      class SeqanSequenceConverter,
 	      bool FreeEndsAlignment,
 	      class ScoreType,
-	      class SeqanParticleType,
+	      class SeqanUnitType,
 	      class SeqanCustomMatrix>
-    T_Alignment_engine_sequences_seqan<SequenceType, SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
+    T_Alignment_engine_sequences_seqan<SequenceType, SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::
     T_Alignment_engine_sequences_seqan(const SequenceType& seq_1, const SequenceType& seq_2, const Aligner_algorithm& aligner)
       : Base(seq_1, seq_2, aligner)
     {
@@ -524,23 +524,23 @@ namespace SBL
 	      class SeqanSequenceConverter,
 	      bool FreeEndsAlignment,
 	      class ScoreType,
-	      class SeqanParticleType,
+	      class SeqanUnitType,
 	      class SeqanCustomMatrix>
     void
-    T_Alignment_engine_sequences_seqan<SequenceType, SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
+    T_Alignment_engine_sequences_seqan<SequenceType, SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::
     set_seqan_substitution_matrix(void)
     {
       SeqanSequenceConverter convert;
       //The Seqan matrix has a default last row and column for gap
       //penalties that we do not take into account.
-      for(unsigned i = 0; i < seqan::ValueSize<SeqanParticleType>::VALUE; i++)
-       	for(unsigned j = 0; j < seqan::ValueSize<SeqanParticleType>::VALUE; j++)
+      for(unsigned i = 0; i < seqan::ValueSize<SeqanUnitType>::VALUE; i++)
+       	for(unsigned j = 0; j < seqan::ValueSize<SeqanUnitType>::VALUE; j++)
 	  {
 	    char x = convert.to_seqan_sequence_unit(i);
 	    char y = convert.to_seqan_sequence_unit(j);
 	    Base::get_aligner().set_substitution_score
-	      (x, y, Base::get_substitution_score(convert.to_particle_name(x),
-						  convert.to_particle_name(y)));
+	      (x, y, Base::get_substitution_score(convert.to_unit_name(x),
+						  convert.to_unit_name(y)));
 	  }
     }
     
@@ -548,10 +548,10 @@ namespace SBL
 	      class SeqanSequenceConverter,
 	      bool FreeEndsAlignment,
 	      class ScoreType,
-	      class SeqanParticleType,
+	      class SeqanUnitType,
 	      class SeqanCustomMatrix>
     void
-    T_Alignment_engine_sequences_seqan<SequenceType, SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
+    T_Alignment_engine_sequences_seqan<SequenceType, SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::
     align(void)
     {
       this->set_seqan_substitution_matrix();
@@ -562,13 +562,13 @@ namespace SBL
 	      class SeqanSequenceConverter,
 	      bool FreeEndsAlignment,
 	      class ScoreType,
-	      class SeqanParticleType,
+	      class SeqanUnitType,
 	      class SeqanCustomMatrix>
     void
-    T_Alignment_engine_sequences_seqan<SequenceType, SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanParticleType, SeqanCustomMatrix>::
+    T_Alignment_engine_sequences_seqan<SequenceType, SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::
     load_seqan_substitution_matrix(const std::string& matrix_filename)
     {
-      Base::load_substitution_matrix(matrix_filename, seqan::ValueSize<SeqanParticleType>::VALUE);
+      Base::load_substitution_matrix(matrix_filename, seqan::ValueSize<SeqanUnitType>::VALUE);
     }
     
   }//end namespace CSB

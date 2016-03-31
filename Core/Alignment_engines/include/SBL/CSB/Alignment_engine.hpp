@@ -99,9 +99,9 @@ namespace SBL
        type of algorithms. For a data structure that is more specific
        to structural alignments\, see the class T_Alignement_engine_for_structures
 
-       \tparam SequenceOrStructure Representation of a sequence or structure (sos) : it requires in particular to define the type Particle_type for the base representation of a particle to align (e.g a residue or a nucleotid)\, the type Particle_name for the representation of the name of the particle (e.g ALA)\, Particle_rep for indexing the particles in the sos\, the method get_name() to return the name of the particle\, size() to return the length of the sequence\, and the operator [Particle_rep] for accessing to the corresponding particle of the sos.
+       \tparam SequenceOrStructure Representation of a sequence or structure (sos) : it requires in particular to define the type Alignment_unit for the base representation of a residue or a nucleotid to align\, the type Alignment_unit_name for the representation of the name of the unit (e.g ALA)\, Alignment_unit_rep for indexing the units in the sos\, the method get_name() to return the name of the unit\, size() to return the length of the sequence\, and the operator [Alignment_unit_rep] for accessing to the corresponding unit of the sos.
 
-       \tparam AlignerAlgorithm Base functor for the algorithm that makes the alignment between the two input sos : it requires to define a type Score_type for the score (e.g a double, or a pair of doubles if two scores are required)\, to take two input sos and an output iterator over pairs of Particle_rep for the output alignment\, and to return the score of the algorithm
+       \tparam AlignerAlgorithm Base functor for the algorithm that makes the alignment between the two input sos : it requires to define a type Score_type for the score (e.g a double, or a pair of doubles if two scores are required)\, to take two input sos and an output iterator over pairs of Alignment_unit_rep for the output alignment\, and to return the score of the algorithm
 
        \tparam FT Number type representation used for all statistics except the algorithm score.
        }
@@ -116,28 +116,28 @@ namespace SBL
 
       typedef T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT> Self;
 
-      //! Type for a particle (e.g residue or nucleotid)
-      typedef typename SequenceOrStructure::Particle_type                   Particle_type;
+      //! Type for a unit (e.g residue or nucleotid)
+      typedef typename SequenceOrStructure::Alignment_unit                   Alignment_unit;
 
-      //! Representation of the name of a particle.
-      typedef typename SequenceOrStructure::Particle_name                    Particle_name;
+      //! Representation of the name of a unit.
+      typedef typename SequenceOrStructure::Alignment_unit_name                    Alignment_unit_name;
 
-      //! Representation of a particle for index purposes.
-      typedef typename SequenceOrStructure::Particle_rep                    Particle_rep;
+      //! Representation of a unit for index purposes.
+      typedef typename SequenceOrStructure::Alignment_unit_rep                    Alignment_unit_rep;
 
       //! Representation of the score of the algorithm.
       typedef typename AlignerAlgorithm::Score_type                  Score_type;
 
-      //! Representation of two aligned particles.
-      typedef std::pair<Particle_rep, Particle_rep>                  Aligned_pair;
+      //! Representation of two aligned units.
+      typedef std::pair<Alignment_unit_rep, Alignment_unit_rep>                  Aligned_pair;
 
-      //! Representation of an alignment as a sequence of aligned particles.
+      //! Representation of an alignment as a sequence of aligned units.
       typedef std::vector<Aligned_pair>                              Alignment_type;
 
-      //! Representation of two particle names.
-      typedef std::pair<Particle_name, Particle_name>                Name_pair;
+      //! Representation of two unit names.
+      typedef std::pair<Alignment_unit_name, Alignment_unit_name>                Name_pair;
 
-      //! Predicate for comparing two pairs whatever the order of Particle_rep in each pair.
+      //! Predicate for comparing two pairs whatever the order of Alignment_unit_rep in each pair.
       class Is_lower_name_pair
       {
       public:
@@ -163,7 +163,7 @@ namespace SBL
       public:
 	Substitution_matrix* m_matrix;
 	inline Matrix_function(Substitution_matrix& matrix) : m_matrix(&matrix) {}
-	FT operator()(const Particle_name& p, const Particle_name& q)const
+	FT operator()(const Alignment_unit_name& p, const Alignment_unit_name& q)const
 	{
 	  if(this->m_matrix->empty())
 	    return (p == q) ? 1 : 0;
@@ -201,7 +201,7 @@ namespace SBL
 
       //Output
 
-      //! Representation of the output alignment as a sequence of pair of indices representing the position of particles in their respective sos.
+      //! Representation of the output alignment as a sequence of pair of indices representing the position of units in their respective sos.
       Alignment_type      m_alignment;
 
       //! Score from the aligner.
@@ -267,11 +267,11 @@ namespace SBL
 
     public:
 
-      //! The input is a map from pairs of Particle_name to the associated score. Note that by construction, it is enough to specify non null values on a half of the matrix, diagonal excluded.
+      //! The input is a map from pairs of Alignment_unit_name to the associated score. Note that by construction, it is enough to specify non null values on a half of the matrix, diagonal excluded.
       inline void set_substitution_matrix(const Substitution_matrix& matrix);
 
-      //! Loads directly the substitution matrix from a file of the format : Particle_name Particle_name Value. If duplicated values, the last one is taken.
-      inline void load_substitution_matrix(const std::string& matrix_filename, unsigned nb_particles_names);
+      //! Loads directly the substitution matrix from a file of the format : Alignment_unit_name Alignment_unit_name Value. If duplicated values, the last one is taken.
+      inline void load_substitution_matrix(const std::string& matrix_filename, unsigned nb_units_names);
 
       //! Set the current matrix as the BLOSUM30 matrix as defined in Seqan 2.0
       inline void set_blosum_30(void);
@@ -294,7 +294,7 @@ namespace SBL
 
       inline Substitution_matrix& get_substitution_matrix(void);
 
-      inline FT get_substitution_score(const Particle_name& p, const Particle_name& q)const;
+      inline FT get_substitution_score(const Alignment_unit_name& p, const Alignment_unit_name& q)const;
 
       inline FT get_identity_percentage(Sequence_length_type type = ALIGNMENT_SEQUENCE_LENGTH)const;
       
@@ -376,7 +376,7 @@ namespace SBL
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::
-    load_substitution_matrix(const std::string& matrix_filename, unsigned nb_particles_names)
+    load_substitution_matrix(const std::string& matrix_filename, unsigned nb_units_names)
     {
       std::ifstream in(matrix_filename.c_str());
       if(!in.is_open())
@@ -385,7 +385,7 @@ namespace SBL
       this->m_matrix.clear();
       while(!in.eof())
 	{
-	  Particle_name p, q;
+	  Alignment_unit_name p, q;
 	  FT v;
 	  in >> p;
 	  if(in.eof())
@@ -397,7 +397,7 @@ namespace SBL
 	    this->m_matrix.insert(std::make_pair(std::make_pair(p, q), v));
 	}
       
-      unsigned c = nb_particles_names*(nb_particles_names + 1)/2;
+      unsigned c = nb_units_names*(nb_units_names + 1)/2;
       assert(this->m_matrix.size() == c);
       if(this->m_matrix.size() != c)
 	{
@@ -471,7 +471,7 @@ namespace SBL
     
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     FT
-    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_substitution_score(const Particle_name& p, const Particle_name& q)const
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_substitution_score(const Alignment_unit_name& p, const Alignment_unit_name& q)const
     {
       return this->m_matrix_function(p, q);
     }
