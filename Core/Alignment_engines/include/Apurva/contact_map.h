@@ -18,19 +18,20 @@
 #include<vector>
 #include<math.h>
 #include<string>
-#include<Apurva/SSE_iterator_accessors.hpp>
+#include<Apurva/Specialized_structure_accessor.hpp>
 
 using namespace std;
 
-template<class ParticleContainer>
+template<class MolecularSystem, class ParticleContainer>
 class T_Contact_Map_T
 {
 
 public:
 
-  typedef ParticleContainer                  Particle_container;
-  typedef typename ParticleContainer::value_type      Particle_type;
-  typedef T_Contact_Map_T<ParticleContainer> Contact_Map_T;
+  typedef ParticleContainer                                     Particle_container;
+  typedef MolecularSystem                                        Molecular_system;
+  typedef typename ParticleContainer::value_type                Particle_type;
+  typedef T_Contact_Map_T<ParticleContainer, Molecular_system>  Contact_Map_T;
   
 private:
 	
@@ -74,12 +75,13 @@ public:
     vector<int> sheet_end;
     
     typename Particle_container::iterator it;
-    //WARNING : THERE IS A SUPPLEMENTAL REQUIRED METHOD THAT IS resid()
-    for(it = particles.begin(); it != particles.end(); it++){
-      ca_number = (*it).resid();
-      cx = (*it).x();
-      cy = (*it).y();
-      cz = (*it).z();
+    T_Specialized_structure_accessor<Particle_container> access(particles);
+    //WARNING : THERE IS A SUPPLEMENTAL REQUIRED METHOD THAT IS residue_sequence_number()
+    for(unsigned i = 0; i < particles.size(); i++){
+      ca_number = access.index(i);
+      cx = particles[i].x();
+      cy = particles[i].y();
+      cz = particles[i].z();
       pdb_aa_number.push_back( ca_number );
       coord_x.push_back( cx );
       coord_y.push_back( cy );
@@ -89,28 +91,9 @@ public:
     
     nb_aa = pdb_aa_number.size();
 
-    //For the SSE, we should work with Partial template
-    //specializations : We define default methods for accessing the
-    //SSE (by default, do nothing), and the user specializes them.
-
-    //sorting sse in the sequence
-    for(int i(0); i<nb_aa; ++i){
-      for(size_t j(0); j<helix_start.size(); ++j){
-	if( pdb_aa_number[i] == helix_start[j]){
-	  sse_start.push_back( i );
-	  sse_end.push_back( pdb_aa_number[ i+ helix_end[j] - helix_start[j] -1] );
-	  sse_type.push_back('H');
-	}
-      }
-      
-      for(size_t j(0); j<sheet_start.size(); ++j){
-	if( pdb_aa_number[i] == sheet_start[j]){
-	  sse_start.push_back( i );
-	  sse_end.push_back( pdb_aa_number[ i+ sheet_end[j] - sheet_start[j] -1] );
-	  sse_type.push_back('b');
-	}
-      }
-    }
+    //Only to access the SSE
+    load_alpha_helices(access.helices_begin(), access.helices_end());
+    load_beta_sheets(access.sheets_begin(), access.sheets_end());
     
     nb_sse = sse_start.size();
     
@@ -171,6 +154,28 @@ public:
     }
     
     return(0);
+  };
+
+
+  template <class InputIterator>
+  inline void load_beta_sheets(InputIterator sheet_begin, InputIterator sheet_end){
+    while(sheet_begin != sheet_end){
+      sse_start.push_back( sheet_begin->initial_residue_sequence_number() );
+      sse_end.push_back( sheet_begin->terminal_residue_sequence_number() );
+      sse_type.push_back('b');
+      sheet_begin++;
+    }
+  };
+
+
+  template <class InputIterator>
+  inline void load_alpha_helices(InputIterator helices_begin, InputIterator helices_end){
+    while(helices_begin != helices_end){
+      sse_start.push_back( helices_begin->initial_residue_sequence_number() );
+      sse_end.push_back( helices_begin->terminal_residue_sequence_number() );
+      sse_type.push_back('H');
+      helices_begin++;
+    }
   };
   
   //there should be accessors
