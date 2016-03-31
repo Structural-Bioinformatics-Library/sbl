@@ -19,19 +19,8 @@ import Post_processing
 from Exception_handling import *
 from HL_chain_enum import HL_enum
 
-# logging stuff
-#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-import logging
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-# create a file handler
-log_handler = logging.FileHandler('IGAg_data_manager_log.txt')
-log_handler.setLevel(logging.INFO)
-logger.addHandler(log_handler)
-# No output on stdout
-logger.propagate = False
-#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-
+from get_logger import get_logger
+logger = get_logger(__name__)
 
 # DEBUG
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -155,7 +144,7 @@ class IMGT_proteolytic_frags_aka_receptors_labels(object):
         # light chain
         self.L_receptor2chain = dict()
         self.L_receptor2domains = dict() 
-    
+
     ## label : of a chain or domain
     def infer_HL_type_from_chain_description(self, file_name, chain_label):
         if  chain_label in self.H_receptor2chain.values():
@@ -316,7 +305,7 @@ class IMGT_PDB_parser(object):
         self.allowed_chains = a_chains
         self.proteolytic_labels_file_name = plfname
         self.file_spec_policy = fs_policy
-        
+
     def parse_IMGT_pdb(self, fname, ig_ag_specs):
 
         """
@@ -350,8 +339,6 @@ class IMGT_PDB_parser(object):
                 Proteolytic_label_exception, Chain_description_exception, Stoichiometry_exception,
                 Not_enough_chains_left_exception) as e:
             sys.exit("Error: no such exception should sneak up until here.\n%s" % e)
-            #logger.info("Error: no such exception should sneak up until here.")
-            #logger.info(e)
         except (IMGT_exception, Blocking_exception) as e:
             self.exception_handlers["special"].record(e)
         except PDB_exception as e:

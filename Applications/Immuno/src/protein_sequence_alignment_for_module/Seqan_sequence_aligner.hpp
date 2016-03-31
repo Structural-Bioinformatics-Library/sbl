@@ -106,8 +106,8 @@ public:
        boost::program_options::value<TValue>(&this->m_gap_extend_score)->default_value(-1),
        "Cost for appending a gap to another gap");
 
-    setScoreGapOpen(m_scoring_scheme, this->m_gap_open_score);
-    setScoreGapExtend(m_scoring_scheme, this->m_gap_extend_score);
+    seqan::setScoreGapOpen(m_scoring_scheme, this->m_gap_open_score);
+    seqan::setScoreGapExtend(m_scoring_scheme, this->m_gap_extend_score);
   }
   
   TValue align(std::string seq1_, std::string seq2_, AlignedSequences &alignment_);

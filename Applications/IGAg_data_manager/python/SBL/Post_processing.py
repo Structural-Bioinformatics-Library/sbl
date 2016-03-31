@@ -11,18 +11,8 @@ from HL_chain_enum import HL_enum
 import Intervor_bif_handler
 import analysis_utils as utils
 
-# logging stuff
-import logging
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-
-# create a file handler
-log_handler = logging.FileHandler('IGAg_data_manager_log.txt')
-log_handler.setLevel(logging.INFO)
-logger.addHandler(log_handler)
-# No output on stdout
-logger.propagate = False
-# end logging stuff
+from get_logger import get_logger
+logger = get_logger(__name__)
 
 # Use PALSE if available
 IS_PALSE_FOUND = False
@@ -34,7 +24,7 @@ except ImportError:
               " $PYTHONPATH environment variable.\nThe analysis will go on" + \
               " without partners inference."
     logger.warning(err_msg)
-    print(err_msg, file=sys.stderr)
+    sys.stderr.write(err_msg + "\n")
 
 # For Partners_inferencer
 # minimum number of contacts considered to be significant

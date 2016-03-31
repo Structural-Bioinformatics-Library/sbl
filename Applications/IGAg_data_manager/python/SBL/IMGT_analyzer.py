@@ -4,30 +4,19 @@ from __future__ import print_function
 
 import os
 import os.path
-import re  #regular expressions 
-import sys #misc system
+import re  # regular expressions 
+import sys # misc system
 import shutil
 import pdb # debug
 import glob
 
-import IMGT_parser                              # IMGT parsing
-import SBL_IGAg_handler                         # to call SBL applications
+import IMGT_parser                  # IMGT parsing
+import SBL_IGAg_handler             # to call SBL applications
 from HL_chain_enum import HL_enum
 from Exception_handling import *
 
-# Globals
-#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-# logging stuff
-import logging
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-# create a file handler
-log_handler = logging.FileHandler('IGAg_data_manager_log.txt')
-log_handler.setLevel(logging.INFO)
-logger.addHandler(log_handler)
-# No output on stdout
-logger.propagate = False
-# end logging stuff
+from get_logger mport get_logger
+logger = get_logger(__name__)
 
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
@@ -91,7 +80,7 @@ class IMGT_analyzer(object):
         self.current_file = ""
         self.current_allowed_chains = set()
         self.imgt_parser = None
- 
+
     def __del__(self):
         self.report_file_handler.close()
 

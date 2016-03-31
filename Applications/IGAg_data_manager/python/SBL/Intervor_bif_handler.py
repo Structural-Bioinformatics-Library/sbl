@@ -4,18 +4,8 @@ from __future__ import print_function
 import sys
 import os.path
 
-# logging stuff
-import logging
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-
-# create a file handler
-log_handler = logging.FileHandler('IGAg_data_manager_log.txt')
-log_handler.setLevel(logging.INFO)
-logger.addHandler(log_handler)
-# No output on stdout
-logger.propagate = False
-# end logging stuff
+from get_logger import get_logger
+logger = get_logger(__name__)
 
 #i#
 

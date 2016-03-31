@@ -43,3 +43,6 @@ if SBL_DIR is not None:
                                 error_in_import_application = True
                     if error_in_import_application:
                         break
+
+## Simon: temporary hack
+globals()["complex_analysis_molecular_data_structures"] = imp.load_source("complex_analysis_molecular_data_structures", os.path.join(SBL_APPLICATIONS_DIR, "Immuno/python/SBL/complex_analysis_molecular_data_structures.py"))

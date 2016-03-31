@@ -12,19 +12,6 @@ from HL_chain_enum import HL_enum
 from Exception_handling import *
 import IMGT_bounds as imgt_bounds
 
-# logging stuff
-import logging
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-
-# create a file handler
-log_handler = logging.FileHandler('IGAg_data_manager_log.txt')
-log_handler.setLevel(logging.INFO)
-logger.addHandler(log_handler)
-# No output on stdout
-logger.propagate = False
-# end logging stuff
-
 ##\sbl_add_package_internal_class{IGAg_data_manager,
 ##                             \class  IMGT_DS::IMGT_ligand
 ##                             \brief Contains the information parsed in a ligand block.

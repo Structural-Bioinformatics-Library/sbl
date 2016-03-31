@@ -10,20 +10,8 @@ import sys
 # import copy_reg
 # import types
 
-# logging stuff
-import logging
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-
-# create a file handler
-log_handler = logging.FileHandler('IGAg_data_manager_log.txt')
-log_handler.setLevel(logging.INFO)
-logger.addHandler(log_handler)
-# No output on stdout
-logger.propagate = False
-# end logging stuff
-
-#i#
+from get_logger import get_logger
+logger = get_logger(__name__)
 
 #i#
 ##\addPackageComponent{IGAg_data_manager, SBL_handler::SBL_IGAg_handler, 
