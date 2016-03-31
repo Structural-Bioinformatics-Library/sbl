@@ -180,6 +180,8 @@ namespace SBL
 
       inline FT get_lRMSD(void);
 
+      inline void statistics(std::ostream& out, Sequence_length_type type);
+
     private:
 
       inline void compute_difference_distance_matrix(void);
@@ -263,6 +265,17 @@ namespace SBL
       Conformation align_1(coords_1.size(), coords_1.begin(), coords_1.end());
       Conformation align_2(coords_2.size(), coords_2.begin(), coords_2.end());
       return MolecularDistance()(align_1, align_2);
+    }
+    
+    
+    template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
+    void
+    T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
+    statistics(std::ostream& out, Sequence_length_type type)
+    {
+      Base::statistics(out, type);
+      out << "Alignment lRMSD : " << this->get_lRMSD() << std::endl;
+      out << "Alignment dRMSD : " << this->get_dRMSD() << std::endl;
     }
     
     template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>

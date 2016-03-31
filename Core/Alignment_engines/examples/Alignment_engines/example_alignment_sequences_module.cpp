@@ -1,0 +1,122 @@
+//Example call : ./example_alignment_engine_sequences.exe pdb1 chains1 pdb2 chains2 occupancy
+
+#include <iostream>
+
+//Representation of the atoms, with attached system's label
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
+
+//Load a PDB file
+#include <SBL/Models/PDB_file_loader.hpp>
+
+#include <SBL/Modules/Alignment_sequences_module.hpp>
+
+typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            Particle_traits;
+
+typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
+
+char to_one_letter_code(const std::string& name)
+{
+  if(name.compare("ALA") == 0)
+    return 'A';
+  else if(name.compare("ARG") == 0)
+    return 'R';
+  else if(name.compare("ASN") == 0)
+    return 'N';
+  else if(name.compare("ASP") == 0)
+    return 'D';
+  else if(name.compare("ASX") == 0)
+    return 'B';
+  else if(name.compare("CYS") == 0)
+    return 'C';
+  else if(name.compare("GLU") == 0)
+    return 'E';
+  else if(name.compare("GLN") == 0)
+    return 'Q';
+  else if(name.compare("GLX") == 0)
+    return 'Z';
+  else if(name.compare("GLY") == 0)
+    return 'G';
+  else if(name.compare("HIS") == 0)
+    return 'H';
+  else if(name.compare("ILE") == 0)
+    return 'I';
+  else if(name.compare("LEU") == 0)
+    return 'L';
+  else if(name.compare("LYS") == 0)
+    return 'K';
+  else if(name.compare("MET") == 0)
+    return 'M';
+  else if(name.compare("PHE") == 0)
+    return 'F';
+  else if(name.compare("PRO") == 0)
+    return 'P';
+  else if(name.compare("SER") == 0)
+    return 'S';
+  else if(name.compare("THR") == 0)
+    return 'T';
+  else if(name.compare("TRP") == 0)
+    return 'W';
+  else if(name.compare("TYR") == 0)
+    return 'Y';
+  else if(name.compare("VAL") == 0)
+    return 'V';
+  else
+    return 'X';
+}
+
+//Module Traits
+class Module_traits
+{
+public:
+
+  typedef double FT;
+  
+  class Residue
+  {
+  public:
+    typedef char Residue_name;
+  private:
+    Particle_traits::Molecular_system::Residue* m_res;
+  public:
+    Residue(Particle_traits::Molecular_system::Residue& res)
+      : m_res(&res)
+    {
+    }
+    inline Residue_name get_name(void)const{return to_one_letter_code(this->m_res->residue_name());}
+  };
+  
+  class Sequence : public std::vector<Residue>
+  {
+  public:
+    typedef Residue               Alignment_unit;
+    typedef Residue::Residue_name Alignment_unit_name;
+    typedef int                   Alignment_unit_rep;
+  };
+
+};//end class Module_traits;
+
+typedef SBL::Modules::T_Alignment_sequences_module<Module_traits>  Alignment_sequences_module;
+
+int main(int argc, char *argv[])
+{
+  if(argc < 6)
+    return -1;
+  
+  //Loads a PDB file.
+  Molecular_geometry_loader loader;
+  loader.set_loaded_water(false);
+  loader.set_occupancy_factor(atoi(argv[5]));
+  loader.add_input_file_name(argv[1]);
+  loader.set_loaded_chains(0, argv[2]);
+  loader.add_input_file_name(argv[3]);
+  loader.set_loaded_chains(1, argv[4]);
+  loader.load(true, std::cout);
+
+  //Runs the alignment and dump statistics.
+  Alignment_sequences_module alignment_module;
+  //alignment_module.get_first_sequence() = &;
+  //alignment_module.get_second_sequence() = &;
+  alignment_module.run(true, std::cout);
+  alignment_module.statistics(std::cout);
+  alignment_module.report("alignment_module_");
+}

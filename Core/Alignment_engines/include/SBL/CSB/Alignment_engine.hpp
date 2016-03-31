@@ -116,6 +116,12 @@ namespace SBL
 
       typedef T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT> Self;
 
+      //! Type for representing the sequences or the structures to align.      
+      typedef SequenceOrStructure                                            Sequence_or_structure;
+
+      //! Core algorithm performing the alignment.
+      typedef AlignerAlgorithm                                               Aligner_algorithm;
+
       //! Type for a unit (e.g residue or nucleotid)
       typedef typename SequenceOrStructure::Alignment_unit                   Alignment_unit;
 
@@ -183,6 +189,33 @@ namespace SBL
 	  LARGEST_SEQUENCE_LENGTH,
 	  MEAN_SEQUENCE_LENGTH
 	};
+
+      friend std::istream& operator>>(std::istream& in, Sequence_length_type& length_type)
+      {
+	std::string s;
+	in >> s;
+	if(s.compare("alignment") == 0)
+	  length_type = ALIGNMENT_SEQUENCE_LENGTH;
+	else if(s.compare("smallest") == 0)
+	  length_type = SMALLEST_SEQUENCE_LENGTH;
+	else if(s.compare("largest") == 0)
+	  length_type = LARGEST_SEQUENCE_LENGTH;
+	else if(s.compare("mean") == 0)
+	  length_type = MEAN_SEQUENCE_LENGTH;
+	return in;
+      }
+      
+      friend std::ostream& operator<<(std::ostream& out, const Sequence_length_type& length_type)
+      {
+	switch(length_type)
+	  {
+	  case ALIGNMENT_SEQUENCE_LENGTH : out << "alignment";break;
+	  case SMALLEST_SEQUENCE_LENGTH : out << "smallest";break;
+	  case LARGEST_SEQUENCE_LENGTH : out << "largest";break;
+	  case MEAN_SEQUENCE_LENGTH : out << "mean";break;
+	  }
+	return out;
+      }
       
             
       //! @}
@@ -299,6 +332,8 @@ namespace SBL
       inline FT get_identity_percentage(Sequence_length_type type = ALIGNMENT_SEQUENCE_LENGTH)const;
       
       inline FT get_similarity_percentage(Sequence_length_type type = ALIGNMENT_SEQUENCE_LENGTH)const;
+      
+      inline void statistics(std::ostream& out, Sequence_length_type type)const;
 
       //! @}
     
@@ -522,6 +557,15 @@ namespace SBL
 	}
 
       return p;
+    }
+    
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    void
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::statistics(std::ostream& out, Sequence_length_type type)const
+    {
+      out << "Alignment score : " << this->get_score() << std::endl;
+      out << "Alignment identity percentage: " << this->get_identity_percentage() << std::endl;
+      out << "Alignment similarity percentage: " << this->get_similarity_percentage() << std::endl;
     }
 
       
