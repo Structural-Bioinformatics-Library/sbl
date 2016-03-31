@@ -21,7 +21,7 @@ from HL_chain_enum import HL_enum
 
 from get_logger import get_logger
 logger = get_logger(__name__)
-
+        
 # DEBUG
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 def dump_hash_table(dico, msg):
@@ -143,7 +143,7 @@ class IMGT_proteolytic_frags_aka_receptors_labels(object):
         self.H_receptor2domains = dict()
         # light chain
         self.L_receptor2chain = dict()
-        self.L_receptor2domains = dict() 
+        self.L_receptor2domains = dict()
 
     ## label : of a chain or domain
     def infer_HL_type_from_chain_description(self, file_name, chain_label):

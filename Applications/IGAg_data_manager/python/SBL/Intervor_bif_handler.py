@@ -7,8 +7,6 @@ import os.path
 from get_logger import get_logger
 logger = get_logger(__name__)
 
-#i#
-
 # Class Intervor_bif_handler: handles binary interface search calculation with Intervor_binary_interfaces_finder.
 
 #i#
