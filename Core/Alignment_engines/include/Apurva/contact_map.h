@@ -21,15 +21,16 @@
 
 using namespace std;
 
-template<class ParticleContainer>
+template<class MolecularSystem, class ParticleContainer>
 class T_Contact_Map_T
 {
 
 public:
 
-  typedef ParticleContainer                  Particle_container;
-  typedef typename ParticleContainer::value_type      Particle_type;
-  typedef T_Contact_Map_T<ParticleContainer> Contact_Map_T;
+  typedef ParticleContainer                                     Particle_container;
+  typedef MolecularSystem                                        Molecular_system;
+  typedef typename ParticleContainer::value_type                Particle_type;
+  typedef T_Contact_Map_T<ParticleContainer, Molecular_system>  Contact_Map_T;
   
 private:
 	
@@ -73,16 +74,14 @@ public:
     vector<int> sheet_end;
     
     typename Particle_container::iterator it;
-    //WARNING PATCH : SPEAK WITH ROMAIN ABOUT CA_NUMBER
-    unsigned i = 0;
-    for(it = particles.begin(); it != particles.end(); it++, i++){
+    
+    for(it = particles.begin(); it != particles.end(); it++){
       //Atoms in the container are all C alpha atoms!!!
-      assert(false);
-      //ca_number = (*it).residue_sequence_number();
-      ca_number = i;
-      cx = (*it).x();
-      cy = (*it).y();
-      cz = (*it).z();
+      
+      ca_number = (*it)->residue_sequence_number();
+      cx = (*it)->x();
+      cy = (*it)->y();
+      cz = (*it)->z();
       pdb_aa_number.push_back( ca_number );
       coord_x.push_back( cx );
       coord_y.push_back( cy );
@@ -93,23 +92,31 @@ public:
     nb_aa = pdb_aa_number.size();
     
     //sorting sse in the sequence
-    for(int i(0); i<nb_aa; ++i){
-      for(size_t j(0); j<helix_start.size(); ++j){
-	if( pdb_aa_number[i] == helix_start[j]){
-	  sse_start.push_back( i );
-	  sse_end.push_back( pdb_aa_number[ i+ helix_end[j] - helix_start[j] -1] );
-	  sse_type.push_back('H');
-	}
-      }
+    //DEPRECIATED
+    // for(int i(0); i<nb_aa; ++i){
+    //   for(size_t j(0); j<helix_start.size(); ++j){
+    // 	if( pdb_aa_number[i] == helix_start[j]){
+    // 	  sse_start.push_back( i );
+    // 	  sse_end.push_back( pdb_aa_number[ i+ helix_end[j] - helix_start[j] -1] );
+    // 	  sse_type.push_back('H');
+    // 	}
+    //   }
       
-      for(size_t j(0); j<sheet_start.size(); ++j){
-	if( pdb_aa_number[i] == sheet_start[j]){
-	  sse_start.push_back( i );
-	  sse_end.push_back( pdb_aa_number[ i+ sheet_end[j] - sheet_start[j] -1] );
-	  sse_type.push_back('b');
-	}
-      }
-    }
+    //   for(size_t j(0); j<sheet_start.size(); ++j){
+    // 	if( pdb_aa_number[i] == sheet_start[j]){
+    // 	  sse_start.push_back( i );
+    // 	  sse_end.push_back( pdb_aa_number[ i+ sheet_end[j] - sheet_start[j] -1] );
+    // 	  sse_type.push_back('b');
+    // 	}
+    //   }
+    // }
+
+    //Only to access the SSE
+    Molecular_system s = particles[0]->residue().chain().model().system();
+    typename Molecular_system::Sheet_identifiers_iterator s_it;
+    load_alpha_helices(s.helices_begin(), s.helices_end());
+    for(s_it = s.sheet_identifiers_begin(); s_it != s.sheet_identifiers_end(); s_it++)
+      load_beta_sheets(s.sheet_begin(*s_it), s.sheet_end(*s_it));
     
     nb_sse = sse_start.size();
     
@@ -170,6 +177,28 @@ public:
     }
     
     return(0);
+  };
+
+
+  template <class InputIterator>
+  inline void load_beta_sheets(InputIterator sheet_begin, InputIterator sheet_end){
+    while(sheet_begin != sheet_end){
+      sse_start.push_back( sheet_begin->initial_residue_sequence_number() );
+      sse_end.push_back( sheet_begin->terminal_residue_sequence_number() );
+      sse_type.push_back('b');
+      sheet_begin++;
+    }
+  };
+
+
+  template <class InputIterator>
+  inline void load_alpha_helices(InputIterator helices_begin, InputIterator helices_end){
+    while(helices_begin != helices_end){
+      sse_start.push_back( helices_begin->initial_residue_sequence_number() );
+      sse_end.push_back( helices_begin->terminal_residue_sequence_number() );
+      sse_type.push_back('H');
+      helices_begin++;
+    }
   };
   
   //there should be accessors
