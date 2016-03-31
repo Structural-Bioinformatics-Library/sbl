@@ -7,27 +7,8 @@ import sys
 import os
 import math
 import glob
-import analysis_utils as utils
-# from SBL import PALSE
 from xml.etree.ElementTree import ParseError
-
-# def prepare_PALSE_database(m_dir, fname):
-#     palse_db = PALSE.PALSE_xml_DB()
-#     # temporary disabling of PALSE output on stdout
-#     tmp = sys.stdout
-#     sys.stdout = open("/dev/null", "w")
-#     # PALSE actually takes a regex as its second parameter.
-#     # Here we make sure the file is uniquely identified
-#     fname_exact = "".join(["^", fname.replace(".", r"\."), "$"])
-#     if not m_dir.strip():
-#         m_dir = "."
-#     palse_db.load_from_directory(m_dir, fname_exact)
-#     sys.stdout.close()
-#     sys.stdout = tmp
-#     if len(palse_db.database) == 0: # empty file
-#         sys.stderr.write("    File %s was empty\n" % os.path.join(m_dir, fname))
-#         return None
-#     return palse_db
+import analysis_utils as utils
 
 
 #i################################################################################
