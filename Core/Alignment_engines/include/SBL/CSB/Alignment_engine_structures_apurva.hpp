@@ -82,7 +82,7 @@ namespace SBL
 
       typedef T_Aligner_structure_apurva_wrapper<MoleculeType> Self;
       
-      typedef int                                              Score_type;
+      typedef double                                           Score_type;
 
       typedef T_Apurva<MoleculeType>                           Apurva;
       
@@ -207,10 +207,10 @@ namespace SBL
     T_Aligner_structure_apurva_wrapper<MoleculeType>::operator()(const MoleculeType& mol_1, const MoleculeType& mol_2, OutputIterator out)
     {
       std::vector<std::pair<unsigned, unsigned> > alignment;
-      Score_type score = this->m_aligner.work(mol_1, mol_2, alignment);
+      Score_type score = 0;
+      this->m_aligner.work(mol_1, mol_2, alignment, score, false);
       for(unsigned i = 0; i < alignment.size(); i++)
 	*out = std::make_pair(alignment[i].first, alignment[i].second);
-
       return score;
     }
     

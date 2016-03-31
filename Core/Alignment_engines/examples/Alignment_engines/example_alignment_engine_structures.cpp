@@ -68,15 +68,25 @@ typedef char Particle_name_type;
 
 class Particle_type_base
 {
-  Particle_name_type m_name;
+  Particle_traits::Molecular_system::Residue* m_res;
+  Particle_traits::Molecular_system::Atom*    m_calpha;
 public:
-  Particle_type_base(Particle_name_type name) : m_name(name) {}
-  inline Particle_name_type get_name(void)const{return this->m_name;}
+  Particle_type_base(Particle_traits::Molecular_system::Residue& res)
+    : m_res(&res),
+      m_calpha(NULL)
+  {
+    for(Particle_traits::Molecular_system::Residue::Atoms_iterator it = this->m_res->atoms_begin(); it != this->m_res->atoms_end() && this->m_calpha == NULL; it++)
+      if((*it).atom_name().compare("CA") == 0)
+	this->m_calpha = &*it;
+  }
+  inline Particle_name_type get_name(void)const{return to_one_letter_code(this->m_res->residue_name());}
+  inline int get_id(void)const{return this->m_res->residue_sequence_number();}
+  inline const Particle_traits::Molecular_system::Residue& residue(void)const{return *this->m_res;}
   //Here, we should get the Residue instead of the simple name, and
   //then acccess to the coordinates of the Calpha
-  inline double x(void)const{assert(false);return 0;}
-  inline double y(void)const{assert(false);return 0;}
-  inline double z(void)const{assert(false);return 0;}
+  inline double x(void)const{return this->m_calpha->x();}
+  inline double y(void)const{return this->m_calpha->y();}
+  inline double z(void)const{return this->m_calpha->z();}
 };
 class Molecule : public std::vector<Particle_type_base>
 {
@@ -85,6 +95,41 @@ public:
   typedef char               Particle_name;
   typedef int                Particle_rep;
   inline std::size_t dimension(void)const{return this->size();}
+};
+
+template <>
+class T_Specialized_structure_accessor<Molecule>
+{
+public:
+  typedef Molecule::Particle_rep    Residue_rep;
+  typedef Molecule::Particle_rep    Residue_index;
+private:
+  const Molecule* m_mol;
+public:
+  inline T_Specialized_structure_accessor(const Molecule& mol): m_mol(&mol) {}
+  template <class OutputIterator>
+  inline OutputIterator sse_resid_starts(OutputIterator out)const
+  {
+    const Particle_traits::Molecular_system& s = this->m_mol->front().residue().chain().model().system();
+    for(Particle_traits::Molecular_system::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
+      *out = (*it).initial_residue_sequence_number();
+    for(Particle_traits::Molecular_system::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
+      for(Particle_traits::Molecular_system::Sheet_const_iterator jt = s.sheet_begin(*it); jt != s.sheet_end(*it); jt++)
+	*out = (*jt).initial_residue_sequence_number();
+    return out;
+  }
+  template <class OutputIterator>
+  inline OutputIterator sse_resid_ends(OutputIterator out)const
+  {
+    const Particle_traits::Molecular_system& s = this->m_mol->front().residue().chain().model().system();
+    for(Particle_traits::Molecular_system::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
+      *out = (*it).terminal_residue_sequence_number();
+    for(Particle_traits::Molecular_system::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
+      for(Particle_traits::Molecular_system::Sheet_const_iterator jt = s.sheet_begin(*it); jt != s.sheet_end(*it); jt++)
+	*out = (*jt).terminal_residue_sequence_number();
+    return out;
+  }
+  inline Residue_index index(Residue_rep rep)const{return (*this->m_mol)[rep].get_id();}
 };
 
 
@@ -108,12 +153,12 @@ int main(int argc, char *argv[])
   Molecule mol_1;
   for(Molecular_geometry_loader::ESBTL_molecular_system::Model::Residues_iterator it = loader.get_geometric_model(0).residues_begin();
       it != loader.get_geometric_model(0).residues_end(); it++)
-    mol_1.push_back(Particle_type_base(to_one_letter_code((*it).residue_name())));
+    mol_1.push_back(Particle_type_base(*it));
     
   Molecule mol_2;
   for(Molecular_geometry_loader::ESBTL_molecular_system::Model::Residues_iterator it = loader.get_geometric_model(1).residues_begin();
       it != loader.get_geometric_model(1).residues_end(); it++)
-    mol_2.push_back(Particle_type_base(to_one_letter_code((*it).residue_name())));
+    mol_2.push_back(Particle_type_base(*it));
 
   
   Alignment_engine engine(mol_1, mol_2);

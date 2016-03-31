@@ -25,12 +25,12 @@
 // Contact       : sbl-contact@inria.fr
 //                
 //                
-#ifndef _APURVA_SSE_ITERATOR_ACCESSORS_HPP_
-#define _APURVA_SSE_ITERATOR_ACCESSORS_HPP_
+#ifndef _APURVA_SPECIALIZED_STRUCTURE_ACCESSOR_HPP_
+#define _APURVA_SPECIALIZED_STRUCTURE_ACCESSOR_HPP_
 
 /**
-   \file SSE_iterator_accessors.hpp
-   \brief Partial template specialization of SSE iterators, for using SSE even when they do not exist !
+   \file Specialized_structure_accessor.hpp
+   \brief Partial template specialization for accessing properties of a structure (res id of a residue, SSE iterators)
    \author Frederic Cazals and Tom Dreyfus and Simon Marillet and Romain Tetley
    \details
    <b>Namespace</b>: None\n
@@ -42,20 +42,21 @@
    <b>External Dependency list</b> : None
 */
 
-template <class ResidueType, class SSEIterator>
-class T_SSE_iterator_accessor
+template <class StructureType>
+class T_Specialized_structure_accessor
 {
 public:
-  inline SSEIterator begin(ResidueType& res){return SSEIterator();}
-  inline SSEIterator end(ResidueType& res){return SSEIterator();}
-};
-
-template <class ResidueType>
-class T_SSE_iterator_accessor<ResidueType, void*>
-{
+  typedef int                       Residue_rep;
+  typedef int                       Residue_index;
+private:
+  const StructureType* m_structure;
 public:
-  inline void* begin(ResidueType& res){return NULL;}
-  inline void* end(ResidueType& res){return NULL;}
+  inline T_Specialized_structure_accessor(const StructureType& structure): m_structure(&structure) {}
+  template <class OutputIterator>
+  inline OutputIterator sse_resid_starts(OutputIterator out)const{return out;}
+  template <class OutputIterator>
+  inline OutputIterator sse_resid_ends(OutputIterator out)const{return out;}
+  inline Residue_index index(Residue_rep rep)const{return rep;}
 };
 
 #endif
