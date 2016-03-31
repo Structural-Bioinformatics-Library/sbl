@@ -32,7 +32,7 @@ using namespace std;
 
 namespace po = boost::program_options;
 
-template<class ParticleContainer>
+template<class MolecularSystem, class ParticleContainer = std::vector<typename MolecularSystem::Model::Atom*> >
 class T_Apurva{
 public:
 
@@ -40,13 +40,14 @@ public:
 	 * Defining the types
 	 */
 
-  typedef ParticleContainer                                 Particle_container;
-  typedef T_Apurva<Particle_container>                      Apurva;
-  typedef T_Contact_Map_T<Particle_container>               Contact_Map_T;
-	typedef lambda_matrix<graph> lambda_matrix_t;
-	typedef dp_mat_apurva<graph, lambda_matrix_t> dp_t;
-	typedef problem<graph, dp_t, lambda_matrix_t, parameters> problem_t;
-	typedef branch_and_bound<problem_t> bandb_t;
+  typedef ParticleContainer                                        Particle_container;
+  typedef MolecularSystem                                          Molecular_system;
+  typedef T_Apurva<Molecular_system, Particle_container>            Apurva;
+  typedef T_Contact_Map_T<Molecular_system, Particle_container>     Contact_Map_T;
+  typedef lambda_matrix<graph>                                     lambda_matrix_t;
+  typedef dp_mat_apurva<graph, lambda_matrix_t>                    dp_t;
+  typedef problem<graph, dp_t, lambda_matrix_t, parameters>        problem_t;
+  typedef branch_and_bound<problem_t>                              bandb_t;
 
 private:
 	/******
@@ -121,6 +122,23 @@ public:
 		   iter_limit_param(4000),
 		   t_limit(1.) //3600.) //XRT: Change the time limit for trial purposes
   { };
+
+public:
+
+  void set_dthr(double new_threshold){ dthr = new_threshold; };
+
+  void set_sse_only(int sse){ sse_only = sse; };
+
+  void set_h_filter_param(int h_filter){ h_filter_param = h_filter; };
+
+  void set_sse_filter_param(int sse_filter){ sse_filter_param = sse_filter; };
+
+  void set_n_limit_param(int n_limit){ n_limit_param = n_limit; };
+
+  void set_iter_limit_param(int iter_limit){ iter_limit_param = iter_limit; };
+
+  void set_t_limit(float t){ t_limit = t; };
+  
 
 private:
 
