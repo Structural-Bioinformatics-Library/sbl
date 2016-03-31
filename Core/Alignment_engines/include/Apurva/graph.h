@@ -22,6 +22,14 @@ using namespace std;
 class graph
 {
 protected :
+
+	int nb_node;
+
+	vector<vector<int> > node_to_ind;
+	vector<vector<int> > ind_to_node;
+
+	vector<vector<int> > & edge_col;
+	vector<vector<int> > & edge_row;
 	/**
 	 * Number of columns.
 	 */
@@ -31,14 +39,6 @@ protected :
 	 * Number of rows.
 	 */
 	int nb_row;
-
-	int nb_node;
-
-	vector<vector<int> > node_to_ind;
-	vector<vector<int> > ind_to_node;
-
-	vector<vector<int> > & edge_col;
-	vector<vector<int> > & edge_row;
 
 	// neighbourhood
 	vector<int> nb_next_col;

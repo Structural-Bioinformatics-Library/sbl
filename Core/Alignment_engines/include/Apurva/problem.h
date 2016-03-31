@@ -1,5 +1,8 @@
 #ifndef PROBLEM_APURVA
 #define PROBLEM_APURVA
+
+#include <limits>
+
 using namespace std;
 
 /**
@@ -800,28 +803,29 @@ public:
 	    return(X_node - Sum_Y_edge);
 	};
 
-public :
+ public :
 
 	/**
 	 * Constructors : create a root problem.
 	 */
-	problem(graph & g1, dp_mat & dp1, lambda_mat & lb1) :
-		size(g1.get_nb_col()),
-		ub(INFINITY),
-		lb(-INFINITY),
-		lb_father(-INFINITY),
-		ub_father(INFINITY),
-		status(INITIALIZED),
-		is_split(0),
-		solve_time(0),
-		iter(0),
-		up(g1.get_nb_col(), (g1.get_nb_row() - 1)),
-		lo(g1.get_nb_col(), 0),
-		solution(g1.get_nb_col(), -1),
-		best_solution(g1.get_nb_col(), -1),
-		g(g1),
-		dp(dp1),
-		lb_mat(lb1)
+ problem(graph & g1, dp_mat & dp1, lambda_mat & lb1)
+   : size(g1.get_nb_col()),
+	  up(g1.get_nb_col(), (g1.get_nb_row() - 1)),
+	  lo(g1.get_nb_col(), 0),
+	  best_solution(g1.get_nb_col(), -1),
+	  ub(std::numeric_limits<float>::max()),
+	  lb(-std::numeric_limits<float>::max()),
+	  lb_father(-std::numeric_limits<float>::max()),
+	  ub_father(std::numeric_limits<float>::max()),
+	  status(INITIALIZED),
+	  is_split(0),
+	  solve_time(0),
+	  iter(0),
+	  solution(g1.get_nb_col(), -1),
+	  g(g1),
+	  dp(dp1),
+	  lb_mat(lb1)
+		
 	{};
 
 	/**
@@ -829,7 +833,10 @@ public :
 	 */
 	problem(problem & p, vector<int> & lo1, vector<int> & up1):
 		size(p.get_size()),
-		ub(INFINITY),
+		up(up1),
+		lo(lo1),
+		best_solution(p.get_graph().get_nb_col(), -1),
+		ub(std::numeric_limits<float>::max()),
 		lb(p.get_lb()),
 		lb_father(p.get_lb()),
 		ub_father(p.get_ub()),
@@ -837,10 +844,7 @@ public :
 		is_split(0),
 		solve_time(0),
 		iter(0),
-		up(up1),
-		lo(lo1),
 		solution(p.get_graph().get_nb_col(), -1),
-		best_solution(p.get_graph().get_nb_col(), -1),
 		g(p.get_graph()),
 		dp(p.get_dp_mat_apurva()),
 		lb_mat(p.get_lambda_mat())

@@ -64,7 +64,7 @@ public:
 
   inline int load_particles(Particle_container particles, double d_threshold){
     
-    char at_name[16], at_number[16], at_x[16], at_y[16], at_z[16], s_type[16], s_start[16], s_end[16];
+    /* char at_name[16], at_number[16], at_x[16], at_y[16], at_z[16], s_type[16], s_start[16], s_end[16]; */
     int ca_number;
     double cx,cy,cz, dij;
 

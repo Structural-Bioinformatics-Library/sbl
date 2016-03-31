@@ -84,7 +84,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     class T_Alignment_engine;
     
     /**
@@ -99,14 +99,14 @@ namespace SBL
        type of algorithms. For a data structure that is more specific
        to structural alignments\, see the class T_Alignement_engine_for_structures
 
-       \tparam MoleculeType Representation of a molecule : it requires in particular to define the type Particle_type for the base representation of a particle to align (e.g a residue or a nucleotid)\, the type Particle_name for the representation of the name of the particle (e.g ALA)\, Particle_rep for indexing the particles in the molecule\, the method get_name() to return the name of the particle\, size() to return the length of the sequence\, and the operator [Particle_rep] for accessing to the corresponding particle of the molecule.
+       \tparam SequenceOrStructure Representation of a sequence or structure (sos) : it requires in particular to define the type Particle_type for the base representation of a particle to align (e.g a residue or a nucleotid)\, the type Particle_name for the representation of the name of the particle (e.g ALA)\, Particle_rep for indexing the particles in the sos\, the method get_name() to return the name of the particle\, size() to return the length of the sequence\, and the operator [Particle_rep] for accessing to the corresponding particle of the sos.
 
-       \tparam AlignerAlgorithm Base functor for the algorithm that makes the alignment between the two input molecules : it requires to define a type Score_type for the score (e.g a double, or a pair of doubles if two scores are required)\, to take two input molecules and an output iterator over pairs of Particle_rep for the output alignment\, and to return the score of the algorithm
+       \tparam AlignerAlgorithm Base functor for the algorithm that makes the alignment between the two input sos : it requires to define a type Score_type for the score (e.g a double, or a pair of doubles if two scores are required)\, to take two input sos and an output iterator over pairs of Particle_rep for the output alignment\, and to return the score of the algorithm
 
        \tparam FT Number type representation used for all statistics except the algorithm score.
        }
     */
-    template <class MoleculeType, class AlignerAlgorithm, class FT = double>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT = double>
     class T_Alignment_engine
     {
 
@@ -114,16 +114,16 @@ namespace SBL
 
     public:
 
-      typedef T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT> Self;
+      typedef T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT> Self;
 
       //! Type for a particle (e.g residue or nucleotid)
-      typedef typename MoleculeType::Particle_type                   Particle_type;
+      typedef typename SequenceOrStructure::Particle_type                   Particle_type;
 
       //! Representation of the name of a particle.
-      typedef typename MoleculeType::Particle_name                    Particle_name;
+      typedef typename SequenceOrStructure::Particle_name                    Particle_name;
 
       //! Representation of a particle for index purposes.
-      typedef typename MoleculeType::Particle_rep                    Particle_rep;
+      typedef typename SequenceOrStructure::Particle_rep                    Particle_rep;
 
       //! Representation of the score of the algorithm.
       typedef typename AlignerAlgorithm::Score_type                  Score_type;
@@ -193,15 +193,15 @@ namespace SBL
 
       //Input
 
-      //! First molecule to align.
-      const MoleculeType& m_mol_1;
+      //! First sos to align.
+      const SequenceOrStructure& m_sos_1;
 
-      //! Second molecule to align.
-      const MoleculeType& m_mol_2;
+      //! Second sos to align.
+      const SequenceOrStructure& m_sos_2;
 
       //Output
 
-      //! Representation of the output alignment as a sequence of pair of indices representing the position of particles in their respective molecule.
+      //! Representation of the output alignment as a sequence of pair of indices representing the position of particles in their respective sos.
       Alignment_type      m_alignment;
 
       //! Score from the aligner.
@@ -224,8 +224,8 @@ namespace SBL
 
     public:
 
-      //!Constructor initializing the input molecules and possibly the aligner algorithm.
-      inline T_Alignment_engine(const MoleculeType& mol_1, const MoleculeType& mol_2, const AlignerAlgorithm& aligner = AlignerAlgorithm());
+      //!Constructor initializing the input sos and possibly the aligner algorithm.
+      inline T_Alignment_engine(const SequenceOrStructure& sos_1, const SequenceOrStructure& sos_2, const AlignerAlgorithm& aligner = AlignerAlgorithm());
     
       //! @}
       //! \name Accessors
@@ -237,9 +237,11 @@ namespace SBL
 
       inline AlignerAlgorithm& get_aligner(void);
 
-      inline const MoleculeType& get_first_molecule(void)const;
+      //! Returns the first sequence or structure of the alignment.
+      inline const SequenceOrStructure& get_first_sos(void)const;
 
-      inline const MoleculeType& get_second_molecule(void)const;
+      //! Returns the second sequence or structure of the alignment.
+      inline const SequenceOrStructure& get_second_sos(void)const;
     
       //! @}
       //! \name Algorithm
@@ -304,76 +306,76 @@ namespace SBL
 
     //Implementation    
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::T_Alignment_engine(const MoleculeType& mol_1, const MoleculeType& mol_2, const AlignerAlgorithm& aligner)
-      : m_mol_1(mol_1),
-	m_mol_2(mol_2),
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::T_Alignment_engine(const SequenceOrStructure& sos_1, const SequenceOrStructure& sos_2, const AlignerAlgorithm& aligner)
+      : m_sos_1(sos_1),
+	m_sos_2(sos_2),
 	m_aligner(aligner),
 	m_matrix(),
 	m_matrix_function(this->m_matrix)
     {
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     const AlignerAlgorithm&
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_aligner(void)const
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_aligner(void)const
     {
       return this->m_aligner;
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     AlignerAlgorithm&
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_aligner(void)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_aligner(void)
     {
       return this->m_aligner;
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
-    const MoleculeType&
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_first_molecule(void)const
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    const SequenceOrStructure&
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_first_sos(void)const
     {
-      return this->m_mol_1;
+      return this->m_sos_1;
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
-    const MoleculeType&
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_second_molecule(void)const
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    const SequenceOrStructure&
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_second_sos(void)const
     {
-      return this->m_mol_2;
+      return this->m_sos_2;
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::align(void)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::align(void)
     {
       this->m_alignment.empty();
-      this->m_score = this->m_aligner(this->m_mol_1, this->m_mol_2, std::back_inserter(this->m_alignment));
+      this->m_score = this->m_aligner(this->m_sos_1, this->m_sos_2, std::back_inserter(this->m_alignment));
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
-    const typename T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::Score_type&
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_score(void)const
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    const typename T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::Score_type&
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_score(void)const
     {
       return this->m_score;
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
-    const typename T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::Alignment_type&
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_alignment(void)const
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    const typename T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::Alignment_type&
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_alignment(void)const
     {
       return this->m_alignment;
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_substitution_matrix(const Substitution_matrix& matrix)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_substitution_matrix(const Substitution_matrix& matrix)
     {
       this->m_matrix = matrix;
     }
 
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::
     load_substitution_matrix(const std::string& matrix_filename, unsigned nb_particles_names)
     {
       std::ifstream in(matrix_filename.c_str());
@@ -405,117 +407,117 @@ namespace SBL
 	}
       in.close();
     }
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_blosum_30(void)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_blosum_30(void)
     {
 #include "blosum_30.hpp"
     }
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_blosum_45(void)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_blosum_45(void)
     {
 #include "blosum_45.hpp"
     }
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_blosum_62(void)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_blosum_62(void)
     {
 #include "blosum_62.hpp"
     }
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_blosum_80(void)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_blosum_80(void)
     {
 #include "blosum_80.hpp"
     }
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_pam_40(void)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_pam_40(void)
     {
 #include "pam_40.hpp"
     }
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_pam_120(void)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_pam_120(void)
     {
 #include "pam_120.hpp"
     }
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_pam_200(void)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_pam_200(void)
     {
 #include "pam_200.hpp"
     }
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_pam_250(void)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_pam_250(void)
     {
 #include "pam_250.hpp"
     }
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::set_vtml_200(void)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_vtml_200(void)
     {
 #include "vtml_200.hpp"
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
-    typename T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::Substitution_matrix&
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_substitution_matrix(void)
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    typename T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::Substitution_matrix&
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_substitution_matrix(void)
     {
       return this->m_matrix_function;
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     FT
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_substitution_score(const Particle_name& p, const Particle_name& q)const
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_substitution_score(const Particle_name& p, const Particle_name& q)const
     {
       return this->m_matrix_function(p, q);
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     FT
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_identity_percentage(Sequence_length_type type)const
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_identity_percentage(Sequence_length_type type)const
     {
       FT p = 0;
       for(typename Alignment_type::const_iterator it = this->m_alignment.begin(); it != this->m_alignment.end(); it++)
 	{
 	  if((*it).first >= 0 &&
 	     (*it).second >= 0 &&
-	     this->m_mol_1[(*it).first].get_name() == this->m_mol_2[(*it).second].get_name())
+	     this->m_sos_1[(*it).first].get_name() == this->m_sos_2[(*it).second].get_name())
 	    p += 1;
 	}
       
       switch(type)
 	{
 	case ALIGNMENT_SEQUENCE_LENGTH :  this->m_alignment.empty() ? p = 0 : p /= this->m_alignment.size(); break;
-	case SMALLEST_SEQUENCE_LENGTH  : (this->m_mol_1.size() == 0 || this->m_mol_2.size() == 0) ? p = 0 : p /= std::min(this->m_mol_1.size(), this->m_mol_2.size()); break;
-	case LARGEST_SEQUENCE_LENGTH   : (this->m_mol_1.size() == 0 && this->m_mol_2.size() == 0) ? p = 0 : p /= std::max(this->m_mol_1.size(), this->m_mol_2.size()); break;
-	case MEAN_SEQUENCE_LENGTH      : (this->m_mol_1.size() == 0 && this->m_mol_2.size() == 0) ? p = 0 : p /= (this->m_mol_1.size() + this->m_mol_2.size())/2.; break;
+	case SMALLEST_SEQUENCE_LENGTH  : (this->m_sos_1.size() == 0 || this->m_sos_2.size() == 0) ? p = 0 : p /= std::min(this->m_sos_1.size(), this->m_sos_2.size()); break;
+	case LARGEST_SEQUENCE_LENGTH   : (this->m_sos_1.size() == 0 && this->m_sos_2.size() == 0) ? p = 0 : p /= std::max(this->m_sos_1.size(), this->m_sos_2.size()); break;
+	case MEAN_SEQUENCE_LENGTH      : (this->m_sos_1.size() == 0 && this->m_sos_2.size() == 0) ? p = 0 : p /= (this->m_sos_1.size() + this->m_sos_2.size())/2.; break;
 	default                        : assert(false);
 	}
 
       return p;
     }
     
-    template <class MoleculeType, class AlignerAlgorithm, class FT>
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     FT
-    T_Alignment_engine<MoleculeType, AlignerAlgorithm, FT>::get_similarity_percentage(Sequence_length_type type)const
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_similarity_percentage(Sequence_length_type type)const
     {
       FT p = 0;
       for(typename Alignment_type::const_iterator it = this->m_alignment.begin(); it != this->m_alignment.end(); it++)
 	if((*it).first >= 0 &&
 	   (*it).second >= 0 &&
-	   this->get_substitution_score(this->m_mol_1[(*it).first].get_name(), this->m_mol_2[(*it).second].get_name()) > 0)
+	   this->get_substitution_score(this->m_sos_1[(*it).first].get_name(), this->m_sos_2[(*it).second].get_name()) > 0)
 	  p += 1;
 
       switch(type)
 	{
 	case ALIGNMENT_SEQUENCE_LENGTH :  this->m_alignment.empty() ? p = 0 : p /= this->m_alignment.size(); break;
-	case SMALLEST_SEQUENCE_LENGTH  : (this->m_mol_1.size() == 0 || this->m_mol_2.size() == 0) ? p = 0 : p /= std::min(this->m_mol_1.size(), this->m_mol_2.size()); break;
-	case LARGEST_SEQUENCE_LENGTH   : (this->m_mol_1.size() == 0 && this->m_mol_2.size() == 0) ? p = 0 : p /= std::max(this->m_mol_1.size(), this->m_mol_2.size()); break;
-	case MEAN_SEQUENCE_LENGTH      : (this->m_mol_1.size() == 0 && this->m_mol_2.size() == 0) ? p = 0 : p /= (this->m_mol_1.size() + this->m_mol_2.size())/2.; break;
+	case SMALLEST_SEQUENCE_LENGTH  : (this->m_sos_1.size() == 0 || this->m_sos_2.size() == 0) ? p = 0 : p /= std::min(this->m_sos_1.size(), this->m_sos_2.size()); break;
+	case LARGEST_SEQUENCE_LENGTH   : (this->m_sos_1.size() == 0 && this->m_sos_2.size() == 0) ? p = 0 : p /= std::max(this->m_sos_1.size(), this->m_sos_2.size()); break;
+	case MEAN_SEQUENCE_LENGTH      : (this->m_sos_1.size() == 0 && this->m_sos_2.size() == 0) ? p = 0 : p /= (this->m_sos_1.size() + this->m_sos_2.size())/2.; break;
 	default                        : assert(false);
 	}
 
