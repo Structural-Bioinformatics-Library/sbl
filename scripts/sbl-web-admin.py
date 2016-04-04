@@ -56,25 +56,34 @@ class Project:
         
         cmd += "ssh -t -oStrictHostKeyChecking=no sbl.inria.fr '"
 
-        #some sleep for the process to be really killed
-        cmd += "sudo killall ruby-mri; sudo sleep 10;"        
+        #IMPORTANT NOTES: now the SBL server is started using httpd service
+        #: the symbolic links and the run of jekyll are done at the
+        #service start in the file
+        #/usr/lib/systemd/system/httpd-sbl.service at the sbl.inria.fr
+        #server
+        #
+        #If something wrong happened, the command journalctl -u httpd-sbl gives the log !
+        cmd += "sudo service httpd-sbl stop;"
         cmd += "sudo rm -rf /srv/www/feeling-responsive /srv/www/_site;"
         cmd += "sudo mv ~/feeling-responsive /srv/www/feeling-responsive;"
-        cmd += "sudo nohup /srv/www/feeling-responsive/_run_jekyll < /dev/null > ~/jekyll_out 2> ~/jekyll_err;"
-
-        #update symbolic links
-        cmd += "sudo ln -s /srv/www/bugzilla /srv/www/_site/bugzilla;"
-        cmd += "sudo ln -s /srv/www/doc /srv/www/_site/doc;"
-        cmd += "sudo ln -s /srv/www/demos /srv/www/_site/demos;"
-        cmd += "sudo ln -s /srv/www/fig /srv/www/_site/fig;"
-        cmd += "sudo ln -s /srv/www/git /srv/www/_site/git;"    
+        cmd += "sudo service httpd-sbl start;"
 
         cmd += "'"
         os.system(cmd)
 
     def start_local_server(self):
         os.chdir("%s/website/feeling-responsive" % getenv_or_die("SBL_DIR"))
-        cmd = "jekyll serve --detach --config %s/website/feeling-responsive/_config.yml,%s/website/feeling-responsive/_config_dev.yml --destination /tmp/_site" % (getenv_or_die("SBL_DIR"), getenv_or_die("SBL_DIR"))
+        cmd = "jekyll serve --detach --config %s/website/feeling-responsive/_config.yml,%s/website/feeling-responsive/_config_dev.yml --destination /tmp/_site;" % (getenv_or_die("SBL_DIR"), getenv_or_die("SBL_DIR"))
+
+        if os.path.isfile("/var/www/cgi-bin/doxysearch.cgi"):
+            cmd += "ln -s /var/www/cgi-bin/doxysearch.cgi /tmp/_site/doxysearch.cgi;"
+        else:
+            print("Warning: /var/www/cgi-bin/doxysearch.cgi does not exist")
+        if os.path.isdir("%s/share/doc/SBL/html/doxysearch.db" % getenv_or_die("SBL_DIR_DOC")):
+            cmd += "ln -s %s/share/doc/SBL/html/doxysearch.db /tmp/_site/doxysearch.db;" % getenv_or_die("SBL_DIR_DOC")
+        else:
+            print("Warning:  %s/share/doc/SBL/html/doxysearch.db does not exist" % getenv_or_die("SBL_DIR_DOC"))
+        print(cmd)
         os.system(cmd)
 
 
