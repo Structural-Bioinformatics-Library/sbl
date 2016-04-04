@@ -56,23 +56,9 @@ class PDB_complex_to_unbound_partners_matcher(object):
                                                                         "align_PDB_sequences.exe")
         else:
             self._pdb_sequence_alignment_executable_path = pdbxp
-        #
-        # if enxp is None:
-        #     self._emboss_needle_executable_path = os.path.join(os.environ["SBL_DIR"],
-        #                                                        "Third_party_libraries/EMBOSS-6.6.0/emboss/needle")
-        # else:
-        #     self._emboss_needle_executable_path = enxp
-        #
-        # if ensmp is None:
-        #     self._emboss_needle_scoring_matrix_path = os.path.join(os.environ["SBL_DIR"],
-        #                                                            "Applications/Immuno/src/protein_sequence_alignment/data/id_matrix.txt")
-        # else:
-        #     self._emboss_needle_scoring_matrix_path = ensmp
 
         # DEBUG
         assert(os.path.isfile(self._pdb_sequence_alignment_executable_path))
-        # assert(os.path.isfile(self._emboss_needle_executable_path))
-        # assert(os.path.isfile(self._emboss_needle_scoring_matrix_path))
 
     def _get_unbound_pdb_id(self):
         fname = os.path.basename(self._unbound_pdb_file_path)
@@ -121,8 +107,6 @@ class PDB_complex_to_unbound_partners_matcher(object):
                             "-f", os.path.join(self._base_dir, self._unbound_pdb_file_path),
                             "--load-chains", bound_chain, 
                             "--load-chains", unbound_chain, 
-                            # "-x", os.path.join(self._base_dir, self._emboss_needle_executable_path),
-                            # "--matrix", os.path.join(self._base_dir, self._emboss_needle_scoring_matrix_path),
                             "--output-dir-and-prefix", os.path.join(self._base_dir, out_dir, prefix),
                             "-p ", str(self._occupancy_policy_index),
                             "--model-number1", str(self._model_number1),
@@ -231,13 +215,6 @@ class PDB_complex_to_unbound_partners_matcher(object):
     def pdb_sequence_alignment_executable_path(self):
         return self._pdb_sequence_alignment_executable_path
 
-    # @property
-    # def emboss_needle_executable_path(self):
-    #     return self._emboss_needle_executable_path
-
-    # @property
-    # def emboss_needle_scoring_matrix_path(self):
-    #     return self._emboss_needle_scoring_matrix_path
 
     def __str__(self):
         ret = ["PDB_complex_to_unbound_partners_matcher:\n"]
@@ -250,7 +227,5 @@ class PDB_complex_to_unbound_partners_matcher(object):
         ret.append("  residue_matchings_file_suffix: %s\n" %          self._residue_matchings_file_suffix)
         ret.append("  occupancy_policy_index: %s\n" %                 self._occupancy_policy_index)
         ret.append("  pdb_sequence_alignment_executable_path: %s\n" % self._pdb_sequence_alignment_executable_path)
-        # ret.append("  emboss_needle_executable_path: %s\n" %          self._emboss_needle_executable_path)
-        # ret.append("  emboss_needle_scoring_matrix_path: %s\n" %      self._emboss_needle_scoring_matrix_path)
         ret.append("  base_dir: %s\n" %                               self._base_dir)
         return "".join(ret)
