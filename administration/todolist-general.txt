@@ -2,8 +2,6 @@
 ESBTL
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- SSE: move into chain?
-
 -- Q. polypeptide chain in ESBTL: is it possible for a chain to know its
 domains, if any? 
 A. Tom. Comme pour les structures secondaires, il faudrait les
@@ -13,25 +11,53 @@ rajouter.
 Doc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- search engine
+-- add trigo terrain in terminoly (see fc's maple wsheet)
 
--- terminology: tom, please blue text
-
--- explorer:  faire la superposition function + graphe
+(2) -- explorer:  faire la superposition function + graphe
 
 --  doc en genral:  trop complique: il manque au debut de chaque appli. qques lignes "appli pour les nuls", donnant
 un exple simple avec ligne de commande et images.
 
 
+(0) -- check Landscape_explorer documentation.
+
+-- add logos and do user manual for ConformationTraits, ConformationMoveset and PotentielEnergyParameters
+
+-- user manual in the Core
+
+-- check why bugzilla does not send any;ore the alerts
+
+-- comment in Morse_theory_based_analyzer : warn the user that its
+   input cannot contain duplicated points.
+
 
 Code
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- Alignments skeleton:
-* package
-* mother virtual class
-* 2 generic classes inheriting from the mother class: for structural and sequence based
-alignments
+(0) movesets; the module should not impose a list of move sets;these should come 
+with the particular model handled
+
+(1)-- Alignments skeleton:
+   * integrate the viewers from Romain in the modules
+   
+   * simplify as most as possible the way a module should be
+   instantiated (for instance, the structural one requires a
+   specialization of a class that is not trivial, this should be
+   provided for simple types)
+
+   * manage the input so that it is easy to connect the output of the
+     pdb loader with the input of the modules.
+
+   * finish the examples and tests on the modules (they are almost
+     done, just the input from the pdb file is not set)
+
+   * user manual to do
+
+   * separate Apurva and provides a Core package
+
+   * generalize Apurva
+   
+-- check Jenkins
 
 
 
@@ -39,5 +65,288 @@ Web
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
+
+Fait le 16 Mars 2016 :
+======================
+
+--------
+Planned:
+--------
+
+-- SSE: move into chain?
+
+COMMENT : because SSE are independent from  the NMR model in the PDB
+format, the storage and access remains in the molecular
+system. However, accessors and iterators are available from the
+molecular chain level
+
+-- terminology: tom, please blue text
+
+COMMENT : the text in ParticleAnnotator and in Terminology has been
+checked and validated (about annotations, wild cards in annotations
+and ESBTL short presentation)
+
 -- add Python logo for packages which provide python: 
-see website/feeling-responsive/images/Python-logo.svg 
+see website/feeling-responsive/images/Python-logo.svg
+
+COMMENT : quickly done, just add an icon field in the layout of the
+page Applications.
+
+-- search engine
+
+COMMENT : using external search engine with doxygen. The scripts
+sbl-doc-manager.py, sbl-release.py and sbl-web-admin.py have been
+updated for using (if wanted) an external search engine. Note that new
+software have been installed on the sbl.inria.fr server (bison and
+xapian) for using the external search engine.
+
+
+-- bug in the MSW.
+
+COMMENT : 2 things : identical heights were not detected (bug solved)
+and identical points are not detected (not solved). This last bug is
+harder to solve since it increases the complexity of the algorithm. It
+should be let to the user's care. This warning should be documented. 
+
+
+-- check Landscape_explorer documentation.
+
+COMMENT : partially checked, first priority for the next time.
+
+--------
+Remarks:
+--------
+
+A new minor release (administration/releases/release-2.1.0) have been
+done for releasing recent packages, for updating the documentation,
+the website and some packages. After this release, two remarks :
+
+-- the new Models packages ConformationTraits, ConformationMoveset and
+   PotentielEnergyParameters have no logo and user manuals are not
+   prepared. I removed the user manuals for now.
+
+-- the Models package SampleRepresentation should disappear
+
+Tests have to be run for checking the stability of this minor release.
+
+
+Fait le 22 Mars 2016 :
+======================
+
+--------
+Planned:
+--------
+
+(1)-- Alignments skeleton:
+
+I discussed with Romain and Simon for a full specification of the
+problem. We have reach the following conclusions:
+
+-- Abstraction of the algorithm itself, every statistics that a
+   sequence aligner provides should be provided also by a structure
+   aligner.
+
+-- The term "aligner" being confusing (algorithm or engine ?), we use
+   the terms alignment engine to refer to the classes of the package.
+
+-- The main class T_Alignment_engine should be parametrized by the input type, and the
+   algorithm (or a wrapper of the algorithm)
+
+-- T_Alignment_engine  should provide the main functionality, that is :
+
+   * run the algorithm over two input molecules (either structures
+     or sequences)
+   * access to the alignment as a sequence of pairs
+   * access to the score of the algorithm
+   * access to the identity score of the alignment
+   * access to the similarity score of the alignment
+
+   Note that the two last scores require a substitution matrix, that
+   should be encoded in the main class.
+
+-- A specialization of T_Alignment_engine is T_Alignment_engine_seqan
+   and provides the wrapper for using seqan within this framework. In
+   particular, the parameters of T_Alignment_engine_sequences_seqan should be
+   the parameters of seqan, and the substituion matrix should be
+   deducted from the substitution matrix of T_Alignment_engine
+
+-- A specialization of T_Alignment_engine is T_Alignment_engine_structures
+   and provides additional analysis such as the Difference Distance
+   Matrix (DDM), the dRMSD and the lRMSD. A specialization of
+   T_Alignment_engine_structures is T_Alignment_engine_structures_apurva.
+
+The package has been successfully created : Alignment_engines
+
+Examples and tests have been successfully created.
+
+The main class has been successfully created T_Alignment_engine, but
+analysis are not yet implemented.
+
+A main problem is the representation of the substitution matrix, that
+should be discussed in more details the next time.
+
+------
+Suppl:
+------
+
+-- Bug in Batch_manager (Romain) : in the NFO, relative path to files or
+directories were not supported. This has been fixed (see
+http://sbl.inria.fr/bugzilla/show_bug.cgi?id=10)
+
+-- Using DDBC (Simon) : there was a missing file for running DDBC
+   (file not generated at step 2). It was a missing option
+   (--deltaMax). However, we agreed that it was enough documented on
+   the documentation and that could be solved by a more careful read
+   of the documentation.
+
+
+Fait le 24 Mars 2016 :
+======================
+
+-- Update the sbl.inria.fr server:
+
+In order to run jekyll after the update, I had to install : nodejs
+(yum), hitimes (gem), ffi (yum), rubygem-ffi (yum)
+
+Also, the server is now run using httpd service : see file
+/usr/lib/systemd/system/httpd-sbl.service on sbl.inria.fr. This allows
+to run the website as a service and to manipulate the service easily using the
+command :
+sudo service httpd-sbl [start|stop|restart]
+
+The post-processing is included in the service file (creation of symbolic
+links for diverse accesses)
+
+The script sbl-web-admin.py has been updated so that it does not
+create the symbolic links anymore, and it runs the service rather than
+jekyll directly.
+
+Note the command
+journalctl -u httpd-sbl
+in order  to see the log of the service (possible errors, warnings, etc...)
+
+After upgrade of F23, the following libs have been reinstalled:
+rubygem-hitimes (dnf) libffi-devel (dnf), xapian (dnf) and bison (dnf). I also had to cleanup old
+version of installed gems, producing conflicts.
+
+Also : doxyindexer and doxysearch.cgi does not work anymore on
+sbl.inria.fr (previously, I was compiling them on F21 on my local
+machine, then copying them onto sbl.inria.fr): I had to install
+doxygen utilities manually on the server (not available from dnf), to
+generate the search database of the documentation and the search
+engine (doxysearch.db and doxysearch.cgi) The FLEX library had to be
+installed (dnf)
+
+Now, everything is working fine.
+
+
+
+
+(1)-- Alignments skeleton:
+* mother class : should be completed : DONE has specified
+
+The class T_Alignment_engine_structures has been created.
+
+The class T_Alignment_engine_sequences_seqan has been created (from
+Simon's code) but not yet finished. Remaining : problem with the
+Substitution matrix data structure. We should find a way to adapt it
+properly.
+
+
+
+Fait le 29 Mars 2016 :
+======================
+
+The Alignment_engines main classes are done.
+
+For Seqan, we had to adapt to the matrices and re-implement them to
+share easy and quick access to the available matrices in seqan. Note
+that difficulties appear from wrong documentation (27 amino acids in
+the documentation instead of 26 in the code, Simon send a bug report
+to the seqan team)
+
+Examples and tests have been written for sequences alignments, tests
+are conclusive with Simon data and results.
+
+Note also that Apurva has been integrated in the SBL, but two tasks
+remain:
+
+-- (i) a problem in the verison of Romain, where Apurva is dependent
+   from the PDB Format, that should not happen. (in particular,
+   C_alpha ids from res ids)
+
+-- (ii) in the example, the coordinates of the res id should be
+   deduced from the coordinates of its C_alpha
+
+Note also that I sent the signed contract with Inria together with the
+required papers.
+
+
+Fait le 31 Mars 2016 :
+======================
+
+-- added Apurva to the Core packages in Alignment_engines
+
+-- bug solved in SBL python importing : in file
+   python/SBL/__init__.py, packages are not anymore imported, allowing
+   to resolve dependencies issues, time speed issues, and import of
+   not wanted packages. Instead, only the path to the packages is
+   added, so that it is possible to import the packages using "from
+   SBL import *"
+
+-- bug solved in bugzilla search engine :
+
+"https://bugzilla.mozilla.org/show_bug.cgi?id=1175211"
+
+This bug was only for Firefox. I modified the file on the server
+/srv/www/bugzilla/Bugzilla/CGI.pm, line 244:
+- $param{'-type'} = SERVER_PUSH($boundary);
++ $param{'-type'} = CGI::SERVER_PUSH($boundary);
+
+
+-- Apurva has been integrated "a minima" in the SBL. It requires to be
+   polished in order to be fully in the SBL coding conventions. All
+   warnings have been removed. The files Apurva.h and contact_map.h
+   has been modified :
+
+   * Apurva.h : the work method returns the score in addition of the
+   status, and the returned alignment is made of ids of the residues
+   in their containers rather than the resid of the pdb (allowing to
+   use apurva with entry that are not pdb).
+
+   * contact_map.h : it has been modified so that it does not depend
+     on the pdb format. More precisely, a new class has been created :
+     T_Specialized_structure_accessor, that allows to specify how some
+     properties of a structure should be accessed (SSE initial and
+     terminal res ids and res ids of residues). The class works with
+     partial template specialization and should be specialized for our
+     type of residues (see example)
+
+-- types have been renamed in the Alignment_engines to be more
+   explicit. In particular, the word "Particle" has been replaced by
+   the word "Alignment_unit", while the word "Molecule" by
+   "SequenceOrStructure", "Sequence", or "Structure" depending on the
+   context.
+
+-- bug in Apurva : the aa_contact_map was indexed on resids, but
+   resids are not necessarily consecutives, or starting at 0. I
+   introduced a map from the resids to the container index of
+   residues, avoiding the failure in the general case.
+
+-- tests have been generated for the structure alignments
+
+-- two modules have been created, for sequences and for
+   structures. Four remaining things :
+
+   * integrate the viewers from Romain in the modules
+   
+   * simplify as most as possible the way a module should be
+   instantiated (for instance, the structural one requires a
+   specialization of a class that is not trivial, this should be
+   provided for simple types)
+
+
+   * manage the input so that it is easy to connect the output of the
+     pdb loader with the input of the modules.
+
+   * finish the examples and tests on the modules (they are almost done, just the input from the pdb file is not set) 

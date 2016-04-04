@@ -66,8 +66,8 @@ class Python_dico_vs_XML_Etree:
         ## \name Internal Methods
         ## @{
 
-	##Recursive function that converts an etree node tree into a dict. Should not be called directly !
-	@staticmethod
+        ##Recursive function that converts an etree node tree into a dict. Should not be called directly !
+        @staticmethod
 	def elem_to_dict(node):
 		
 		d = {}
@@ -77,7 +77,7 @@ class Python_dico_vs_XML_Etree:
 			return d
 		value = {}
 		for e in node.iterchildren():
-			value = dict(value.items() + Python_dico_vs_XML_Etree.elem_to_dict(e).items())
+                        value = dict(value.items() + Python_dico_vs_XML_Etree.elem_to_dict(e).items())
 		d[key] = value
 		return d
 

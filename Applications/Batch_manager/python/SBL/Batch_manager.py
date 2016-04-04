@@ -730,7 +730,10 @@ class BM_NFO_set:
                 while is_tuple:
                         tuple_rem = re.search(r'\(\s*(\S+)\s*,\s*(.*)\s*\)', tuple_str)
                         if tuple_rem:
-                                L.append(tuple_rem.group(1))
+                                if os.path.isdir(tuple_rem.group(1)) or os.path.isfile(tuple_rem.group(1)):
+                                        L.append(os.path.abspath(tuple_rem.group(1)))
+                                else:
+                                        L.append(tuple_rem.group(1))
                                 tuple_str = "(" + tuple_rem.group(2) + ")"
 
                         else:
@@ -738,7 +741,10 @@ class BM_NFO_set:
                                 #if found it is the last element of the tuple
                                 if tuple_rem:
                                         is_tuple = False
-                                        L.append(tuple_rem.group(1))
+                                        if os.path.isdir(tuple_rem.group(1)) or os.path.isfile(tuple_rem.group(1)):
+                                                L.append(os.path.abspath(tuple_rem.group(1)))
+                                        else:
+                                                L.append(tuple_rem.group(1))
                                 #it is an error otherwise
                                 else:
                                         print "Error at BM_NFO_set::_get_list_from_tuple_as_string String does not represent a tuple"
@@ -1143,16 +1149,23 @@ class BM_Batch:
                                 if self.NFO.option_names.count(nvp[0]) > 0:
                                         i = self.NFO.option_names.index(nvp[0])
                                         if len(self.NFO.option_values[i]) > 1:
-                                                batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1]) 
+                                                if os.path.isdir(nvp[1]) or os.path.isfile(nvp[1]):
+                                                        batches[-1].output_directory += "-%s%s" % (nvp[0], os.path.splitext(os.path.basename(nvp[1]))[0])
+                                                else:
+                                                        batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1])
                                 #otherwise, it is a coupled option, so we can add it freely
                                 else:
-                                        batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1])    
+                                        if os.path.isdir(nvp[1]) or os.path.isfile(nvp[1]):
+                                                batches[-1].output_directory += "-%s%s" % (nvp[0], os.path.splitext(os.path.basename(nvp[1]))[0])
+                                        else:
+                                                batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1])
 
                         for IFO_options in self.IFO.get_options_list():
                                 batches[-1].IFO.add_option_from_nvp_list(IFO_options)
 
 
                         batches[-1].build_run_commands()
+                        #print(batches[-1].print_batch())
 
                 return batches
 
