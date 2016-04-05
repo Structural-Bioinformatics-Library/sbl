@@ -10,7 +10,7 @@
 
 #include <SBL/Modules/Alignment_sequences_module.hpp>
 
-#include "residue_to_one_letter_code.hpp"
+#include "Sequence.hpp"
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            Particle_traits;
 
@@ -22,33 +22,8 @@ class Module_traits
 public:
 
   typedef double FT;
-  
-  class Residue
-  {
-  public:
-    typedef char Residue_name;
-  private:
-    Particle_traits::Molecular_system::Residue* m_res;
-  public:
-    Residue(Particle_traits::Molecular_system::Residue& res)
-      : m_res(&res)
-    {
-    }
-    inline Residue_name get_name(void)const{return residue_to_one_letter_code(*this->m_res);}
-  };
-  
-  class Sequence : public std::vector<Residue>
-  {
-  public:
-    typedef Residue               Alignment_unit;
-    typedef Residue::Residue_name Alignment_unit_name;
-    typedef int                   Alignment_unit_rep;
-    template <class InputIterator>
-    inline Sequence(InputIterator begin, InputIterator end)
-    {
-      std::copy(begin, end, std::back_inserter(*this));
-    }
-  };
+
+  typedef T_Sequence<Particle_traits::Molecular_system::Residue>  Sequence;
 
 };//end class Module_traits;
 

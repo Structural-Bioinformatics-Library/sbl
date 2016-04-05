@@ -10,82 +10,13 @@
 
 #include <SBL/CSB/Alignment_engine_structures_apurva.hpp>
 
-#include "residue_to_one_letter_code.hpp"
+#include "Structure.hpp"
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            Particle_traits;
 
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
 
-class Residue
-{
-public:
-  typedef char Residue_name;
-private:
-  Particle_traits::Molecular_system::Residue* m_res;
-  Particle_traits::Molecular_system::Atom*    m_calpha;
-public:
-  Residue(Particle_traits::Molecular_system::Residue& res)
-    : m_res(&res),
-      m_calpha(NULL)
-  {
-    for(Particle_traits::Molecular_system::Residue::Atoms_iterator
-	  it = this->m_res->atoms_begin(); it != this->m_res->atoms_end() && this->m_calpha == NULL; it++)
-      if((*it).atom_name().compare("CA") == 0)
-	this->m_calpha = &*it;
-  }
-  inline Residue_name get_name(void)const{return residue_to_one_letter_code(*this->m_res);}
-  inline const Particle_traits::Molecular_system::Residue& residue(void)const{return *this->m_res;}
-  //Here, we should get the Residue instead of the simple name, and
-  //then acccess to the coordinates of the Calpha
-  inline double x(void)const{return this->m_calpha->x();}
-  inline double y(void)const{return this->m_calpha->y();}
-  inline double z(void)const{return this->m_calpha->z();}
-};
-class Structure : public std::vector<Residue>
-{
-public:
-  typedef Residue               Alignment_unit;
-  typedef Residue::Residue_name Alignment_unit_name;
-  typedef int                   Alignment_unit_rep;
-};
-
-//Specialization of the structure to access in Apurva:
-//-- the residue sequence number
-//-- the sse starts and ends residue sequence numbers
-template <>
-class T_Specialized_structure_accessor<Structure>
-{
-public:
-  typedef Structure::Alignment_unit_rep    Residue_rep;
-  typedef Structure::Alignment_unit_rep    Residue_index;
-private:
-  const Structure* m_structure;
-public:
-  inline T_Specialized_structure_accessor(const Structure& structure): m_structure(&structure) {}
-  template <class OutputIterator>
-  inline OutputIterator sse_resid_starts(OutputIterator out)const
-  {
-    const Particle_traits::Molecular_system& s = this->m_structure->front().residue().chain().model().system();
-    for(Particle_traits::Molecular_system::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
-      *out = (*it).initial_residue_sequence_number();
-    for(Particle_traits::Molecular_system::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
-      for(Particle_traits::Molecular_system::Sheet_const_iterator jt = s.sheet_begin(*it); jt != s.sheet_end(*it); jt++)
-	*out = (*jt).initial_residue_sequence_number();
-    return out;
-  }
-  template <class OutputIterator>
-  inline OutputIterator sse_resid_ends(OutputIterator out)const
-  {
-    const Particle_traits::Molecular_system& s = this->m_structure->front().residue().chain().model().system();
-    for(Particle_traits::Molecular_system::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
-      *out = (*it).terminal_residue_sequence_number();
-    for(Particle_traits::Molecular_system::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
-      for(Particle_traits::Molecular_system::Sheet_const_iterator jt = s.sheet_begin(*it); jt != s.sheet_end(*it); jt++)
-	*out = (*jt).terminal_residue_sequence_number();
-    return out;
-  }
-  inline Residue_index index(Residue_rep rep)const{return (*this->m_structure)[rep].residue().residue_sequence_number();}
-};
+typedef T_Structure<Particle_traits::Molecular_system::Residue> Structure;
 
 
 typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>  Alignment_engine;
@@ -105,16 +36,12 @@ int main(int argc, char *argv[])
   loader.set_loaded_chains(1, argv[4]);
   loader.load(true, std::cout);
 
-  Structure struct_1;
-  for(Molecular_geometry_loader::ESBTL_molecular_system::Model::Residues_iterator it = loader.get_geometric_model(0).residues_begin();
-      it != loader.get_geometric_model(0).residues_end(); it++)
-    struct_1.push_back(Residue(*it));
-    
-  Structure struct_2;
-  for(Molecular_geometry_loader::ESBTL_molecular_system::Model::Residues_iterator it = loader.get_geometric_model(1).residues_begin();
-      it != loader.get_geometric_model(1).residues_end(); it++)
-    struct_2.push_back(Residue(*it));
-
+  Structure struct_1
+    (loader.get_geometric_model(0).residues_begin(),
+     loader.get_geometric_model(0).residues_end());
+  Structure struct_2
+    (loader.get_geometric_model(1).residues_begin(),
+     loader.get_geometric_model(1).residues_end());
   
   Alignment_engine engine(struct_1, struct_2);
   //These matrices contain 26X26 values from seqn 2.0.0
