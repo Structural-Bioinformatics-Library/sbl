@@ -116,9 +116,9 @@ namespace SBL
     class T_Alignment_engine_sequences_seqan;
 
     /**
-       \sbl_add_package_internal_class{Alignment_engine
+       \sbl_add_package_internal_class{Alignment_engines,
        \class T_Default_amino_acid_seqan_sequence_converter
-       \brief Default converter that justs returns the input name as the seqan amino acid name, and recirpocally.
+       \brief Default converter that justs returns the input name as the seqan amino acid name\, and recirpocally.
        }
     */
     template <class Dummy = void>
@@ -203,8 +203,7 @@ namespace SBL
     };//end class T_Default_amino_acid_seqan_sequence_converter
 
     /**
-       \sbl_add_package_main_class{Alignment_engine,
-       T_Aligner_sequence_seqan_wrapper,
+       \sbl_add_package_main_class{Alignment_engines,T_Aligner_sequence_seqan_wrapper,
        Wrapper of the Seqan algorithm for aligning pairwise sequences,
 
        \details 
@@ -313,8 +312,7 @@ namespace SBL
     };//end class T_Aligner_sequence_seqan_wrapper
 
     /**
-       \sbl_add_package_main_class{Alignment_engine,
-       T_Alignment_engine_sequences_seqan,
+       \sbl_add_package_main_class{Alignment_engines,T_Alignment_engine_sequences_seqan,
        Engine for making alignments between sequences using Seqan.,
 
        \details 

@@ -86,10 +86,8 @@ namespace SBL
     template <class ParticleType> class T_Molecular_covalent_structure;
 
     /**
-       \sbl_add_package_main_class{Molecular_covalent_structure,
-       \class T_Molecular_covalent_structure
-     
-       \brief Representation of the covalent structure of a molecular conformation.
+       \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure,
+       Representation of the covalent structure of a molecular conformation.,
 
        \details It uses a boost graph for encoding that covalent structure and offers the possibility to access internal and cartesian coordinates of the structure.
 

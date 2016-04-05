@@ -65,8 +65,7 @@ namespace SBL
     class T_Alignment_engine_structures_apurva;
 
     /**
-       \sbl_add_package_main_class{Alignment_engine,
-       T_Aligner_structure_apurva_wrapper,
+       \sbl_add_package_main_class{Alignment_engines,T_Aligner_structure_apurva_wrapper,
        Wrapper of the Apurva algorithm for aligning pairwise structures,
 
        \details Wrapper of the Apurva algorithm for aligning pairwise structures.
@@ -109,7 +108,7 @@ namespace SBL
     };//end class T_Aligner_structure_apurva_wrapper
 
     /**
-       \sbl_add_package_main_class{Alignment_engines, T_Alignment_engine_structures_apurva,
+       \sbl_add_package_main_class{Alignment_engines,T_Alignment_engine_structures_apurva,
        Base engine for making alignments between structures using Apurva.,
 
        \details 

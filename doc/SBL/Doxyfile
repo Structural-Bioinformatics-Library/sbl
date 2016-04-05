@@ -339,9 +339,11 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "cbc=\cbc{CBC / Coin-OR}" \
                          "cplex{1}=<a HREF=\"http://www-01.ibm.com/software/commerce/optimization/cplex-optimizer\">\1</a>" \
                          "cplex=\cplex{CPLEX}" \
+                         "seqan{1}=<a HREF=\"http://www.seqan.de\">\1</a>" \
+                         "seqan=\seqan{Seqan}" \
                          "sage{1}=<a HREF=\"http://www.sagemath.org\">\1</a>" \
                          "sage=\sage{SAGE}" \
-                         "sbl_begin{1}=<div class=\"\1\">" \
+			 "sbl_begin{1}=<div class=\"\1\">" \
                          "sbl_end{1}=</div><br/>" \
                          "sbl_comment{1}=" \
                          "tored{1}= <b class= tored>\1</b>" \
