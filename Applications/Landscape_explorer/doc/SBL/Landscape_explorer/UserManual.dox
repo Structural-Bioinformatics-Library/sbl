@@ -358,9 +358,9 @@ quenched, and the algorithm halts when the local minima specified have
 been visited---up to a distance criterion.</li>
 
 <li> the connected criterion : the algorithm stops once the graph
-represented the exploration is connected. Note that \eql{\algoBH}, the graph
+represented the exploration is connected. Note that \sbl_latex{\algoBH}, the graph
 is a path and is always connected. In fact, this option is useful for
-\eql{\algoTRRT} or \eql{\algoHY}, when several conformations are used to
+\sbl_latex{\algoTRRT} or \sbl_latex{\algoHY}, when several conformations are used to
 initialize the algorithm.</li>
 </ul>
 
@@ -764,7 +764,7 @@ the metric used for nearest neighbor queries is the RMSD.</li>
 \subsection sec-landexp-using-hybrid-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We illustrate \algoHY using the three landscapes mentioned in Introduction:
+We illustrate \sbl_latex{\algoHY} using the three landscapes mentioned in Introduction:
 
 \verbatim
 > sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --nb-main-selector 10 --moveset-mode global --nb-samples 100 -d results
@@ -843,13 +843,13 @@ Yet, some noticeable building blocks are the following ones:
 \fc{complete description}
 
 <ul>
-<li> \algoBH.
+<li> \sbl_latex{\algoBH}.
 </li>
 
-<li> \algoTRRT.
+<li> \sbl_latex{\algoTRRT}.
 </li>
 
-<li>\algoHY.
+<li>\sbl_latex{\algoHY}.
 </li>
 
 </ul>

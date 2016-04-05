@@ -38,15 +38,18 @@ Code
 with the particular model handled
 
 (1)-- Alignments skeleton:
-   * viewers in module : should be tested
 
-   * user manual to do
+   * add a logo to the package
+   
+   * viewers in module : should be tested
 
    * separate Apurva and provides a Core package
 
    * generalize Apurva
    
 -- check Jenkins
+
+-- be sure that we are compatible with c++11 !!
 
 
 
@@ -347,6 +350,12 @@ Fait le 5 Avril 2016 :
 -- Bug dans le fichier python/SBL/__init__.py : import modulegraph was
    obsolete, it has been removed.
 
+-- PALSE : Romain had some troubles to make a clean script for
+   analyzing its data. I helped him to find out zhich methods in PALSE
+   he had to use.
+
+
+--Alignment_engines :
    
    * simplify as most as possible the way a module should be
    instantiated (for instance, the structural one requires a
@@ -358,6 +367,8 @@ Fait le 5 Avril 2016 :
 
    * finish the examples and tests on the modules (they are almost
      done, just the input from the pdb file is not set)
+
+   * user manual to do
      
 -- Modules in Alignment_engines have been updated, examples have been
    polished. In particular, the definition of sequences and structures
@@ -365,4 +376,9 @@ Fait le 5 Avril 2016 :
 
 -- Viewers have been added to Alignment_engines modules, but they have
    to be tested (see Romain). Also, Graphviz have been added for
-   visualizing the sequence alignments (even for structures)
+   visualizing the sequence alignments (even for structures). Tests
+   have been done and are now conclusive.
+
+-- Simon is integrating the code from Alignment_engines, I am helping
+   him. In particular, he has to move to c++11 due to seqan 2.1 using
+   c++11 specs. I also helped him to debug its integration.
