@@ -23,18 +23,8 @@ private:
   const static std::map<std::string, char> _t_to_o;
 
 public:
-  char operator() (std::string &tlc) const
-  {
-    std::map<std::string, char>::const_iterator it = _t_to_o.find(tlc);
-    if (it == _t_to_o.end())
-      {
-	// std::cerr << "Three_letters_to_one_letter_aa_code::operator() Error: Unknown residue: " 
-	// 	  << tlc << std::endl;
-	// std::exit(EXIT_FAILURE);
-	return 'X';
-      }
-    return it->second;
-  }  
+  static char convert(const std::string &tlc);
+
 };
   
 const std::map<std::string, char>
@@ -44,6 +34,20 @@ Three_letters_to_one_letter_aa_code::_t_to_o =
   ("LYS",'K') ("LEU",'L') ("MET",'M') ("ASN",'N') ("PRO",'P') 
   ("GLN",'Q') ("ARG",'R') ("SER",'S') ("THR",'T') ("VAL",'V') 
   ("TRP",'W') ("TYR",'Y');
+
+char
+Three_letters_to_one_letter_aa_code::convert(const std::string &tlc)
+{
+  std::map<std::string, char>::const_iterator it = Three_letters_to_one_letter_aa_code::_t_to_o.find(tlc);
+  if (it == Three_letters_to_one_letter_aa_code::_t_to_o.end())
+    {
+      // std::cerr << "Three_letters_to_one_letter_aa_code::operator() Error: Unknown residue: " 
+      // 	  << tlc << std::endl;
+      // std::exit(EXIT_FAILURE);
+      return 'X';
+    }
+  return it->second;
+}
 
 
 // Classes needed by the aligner
@@ -57,16 +61,30 @@ public:
   typedef Particle_traits::Molecular_system::Residue Residue_type;
   
 private:
-  Three_letters_to_one_letter_aa_code t_to_o;
-  Residue_type* m_res;
+  // Three_letters_to_one_letter_aa_code t_to_o;
+  const Residue_type* m_res;
   
 public:
-  Alignment_item(Residue_type& res)
+
+  Alignment_item(void)
+    : m_res(NULL)
+  {}
+
+  Alignment_item(const Residue_type& res)
     : m_res(&res)
   {}
-  
-  inline Residue_name get_name(void)const{return t_to_o(this->m_res->residue_name());}
-  inline Residue_type get_residue(void)const{return *m_res;}
+
+  Alignment_item(const Alignment_item &other)
+    : m_res(other.m_res)
+  {}
+
+  // inline Residue_name get_name(void)const{return t_to_o(this->m_res->residue_name());}
+  inline Residue_name get_name(void)const
+  {
+    assert(m_res != NULL);
+    return Three_letters_to_one_letter_aa_code::convert(this->m_res->residue_name());
+  }
+  inline const Residue_type* get_residue(void)const{return m_res;}
 };
 
 
@@ -94,17 +112,17 @@ private:
 private:
   struct less_than_atom_name
   {
-    inline bool operator() (const Molecular_system::Residue::Atoms_iterator e1,
-			    const Molecular_system::Residue::Atoms_iterator e2)
+    inline bool operator() (const Molecular_system::Residue::Atoms_const_iterator e1,
+			    const Molecular_system::Residue::Atoms_const_iterator e2)
     {
       return (e1->atom_name() < e2->atom_name());
     }
   };
 
 private:
-  Three_letters_to_one_letter_aa_code t_to_o;
+  // Three_letters_to_one_letter_aa_code t_to_o;
   boost::program_options::options_description options;
-  SBL::Models::T_PDB_file_loader<> *file_loader;
+  SBL::Models::T_PDB_file_loader<Molecular_system> *file_loader;
   std::pair<char, char> chain_ids;
   std::string outdir_and_prefix;
 
@@ -133,14 +151,17 @@ private:
   bool verbose;
 
 private:
-  void _get_sequences_from_PDB(std::pair<Alignment_engine::, std::string> &sequences);
-  void _match_residues_and_atoms(Alignment_type &aligned_sequences);
-  void _match_atoms_serial_numbers(Molecular_system::Chain::Residues_iterator it1,
-				   Molecular_system::Chain::Residues_iterator t2);
-
+  // void _get_sequences_from_PDB(std::pair<std::string, std::string> &sequences);
+  void _get_sequences_from_PDB(std::pair<Sequence, Sequence> &sequences);
+  void _match_residues_and_atoms(std::pair<Sequence,  Sequence> &sequences,
+				 Alignment_type &aligned_sequences);
+  // void _match_atoms_serial_numbers(Molecular_system::Chain::Residues_iterator it1,
+  //	      			      Molecular_system::Chain::Residues_iterator t2);
+  void _match_atoms_serial_numbers(const Alignment_item::Residue_type *r1,
+				   const Alignment_item::Residue_type *r2);
 public:
   
-  PDB_residues_and_atoms_matching(SBL::Models::T_PDB_file_loader<> *file_loader_ = new SBL::Models::T_PDB_file_loader<>,
+  PDB_residues_and_atoms_matching(SBL::Models::T_PDB_file_loader<Molecular_system> *file_loader_ = new SBL::Models::T_PDB_file_loader<Molecular_system>,
 				  std::pair<char, char> chain_ids_ = std::pair<char, char>(),
 				  unsigned mn1_= 1,
 				  unsigned mn2_ = 1,
@@ -278,7 +299,8 @@ PDB_residues_and_atoms_matching::parse_command_line(int argc, char **argv)
 void 
 PDB_residues_and_atoms_matching::align(void)
 {
-  std::pair<std::string, std::string> sequences;
+  // std::pair<std::string, std::string> sequences;
+  std::pair<Sequence,  Sequence> sequences;
   // std::pair<std::string, std::string> aligned_sequences;
   // Alignment_type is a std::vector of std::pair<Alignment_unit_rep,
   // Alignment_unit_rep> (see class Sequence in the current file)
@@ -287,9 +309,9 @@ PDB_residues_and_atoms_matching::align(void)
   this->_get_sequences_from_PDB(sequences); // Uses the default identity matrix
   this->aligner = new Alignment_engine(sequences.first, sequences.second);
   this->aligner->align();
-  this->aligned_sequences = this->aligner->get_sequences();
+  aligned_sequences = this->aligner->get_alignment();
   // this->aligner->align(sequences.first, sequences.second, aligned_sequences);
-  this->_match_residues_and_atoms(aligned_sequences);
+  this->_match_residues_and_atoms(sequences, aligned_sequences);
   this->match_proportion = this->get_match_proportion();
   // DEBUG
   // std::cout << sequences.first << std::endl;
@@ -359,7 +381,8 @@ PDB_residues_and_atoms_matching::get_match_proportion(void)
 // extract the residue sequences from two PDB files
 // todo: adapt to fill Sequence instead of std::pair<std::string, std::string>
 void 
-PDB_residues_and_atoms_matching::_get_sequences_from_PDB(std::pair<std::string, std::string> &sequences)
+// PDB_residues_and_atoms_matching::_get_sequences_from_PDB(std::pair<std::string, std::string> &sequences)
+PDB_residues_and_atoms_matching::_get_sequences_from_PDB(std::pair<Sequence, Sequence> &sequences)
 {
   this->file_loader->load(false, std::cerr);
   
@@ -371,37 +394,50 @@ PDB_residues_and_atoms_matching::_get_sequences_from_PDB(std::pair<std::string, 
     }  
 
   // first sequence
-  std::stringstream ss1;
-  Molecular_system::Model mol_mod1 = this->file_loader->get_geometric_model(0, this->model_number1);
-  Molecular_system::Chain mol_chain1 = mol_mod1.get_chain(this->chain_ids.first);
+  // std::stringstream ss1;
+  Molecular_system::Model &mol_mod1 = this->file_loader->get_geometric_model(0, this->model_number1);
+  Molecular_system::Chain const &mol_chain1 = mol_mod1.get_chain(this->chain_ids.first);
 
   // iterators on the residues of the chain
-  Molecular_system::Chain::Residues_iterator it1 = mol_chain1.residues_begin(), end1 = mol_chain1.residues_end();  
+  Molecular_system::Chain::Residues_const_iterator it1 = mol_chain1.residues_begin(), end1 = mol_chain1.residues_end();
   // convert and store the sequence
   for (; it1 != end1; ++it1)
-    ss1 << Three_letters_to_one_letter_aa_code(it1->residue_name());
+    {
+      // ss1 << Three_letters_to_one_letter_aa_code::convert(it1->residue_name());
+      // DEBUG
+      // std::cerr << Three_letters_to_one_letter_aa_code::convert(it1->residue_name())
+      //        << " " << it1->residue_name() << std::endl;
+      sequences.first.push_back(Alignment_item(*it1));
+    }
 
   // second sequence
-  std::stringstream ss2;
-  Molecular_system::Model mol_mod2 = this->file_loader->get_geometric_model(1, this->model_number2);
-  Molecular_system::Chain mol_chain2 = mol_mod2.get_chain(this->chain_ids.second);
+  // std::stringstream ss2;
+  Molecular_system::Model &mol_mod2 = this->file_loader->get_geometric_model(1, this->model_number2);
+  Molecular_system::Chain const &mol_chain2 = mol_mod2.get_chain(this->chain_ids.second);
 
   // iterators on the residues of the chain
-  Molecular_system::Chain::Residues_iterator it2 = mol_chain2.residues_begin(), end2 = mol_chain2.residues_end();  
+  Molecular_system::Chain::Residues_const_iterator it2 = mol_chain2.residues_begin(), end2 = mol_chain2.residues_end();  
   // convert and store the sequence
   for (; it2 != end2; ++it2)
-    ss2 << Three_letters_to_one_letter_aa_code(it2->residue_name());
+    {
+      // ss2 << Three_letters_to_one_letter_aa_code::convert(it2->residue_name());
+      // DEBUG
+      // std::cerr << Three_letters_to_one_letter_aa_code::convert(it2->residue_name())
+      //	   << " " << it2->residue_name() << std::endl;
+      sequences.second.push_back(Alignment_item(*it2));
+    }
 
-  std::string str1 = ss1.str();
-  std::string str2 = ss2.str();
-  if (str1.empty() || str2.empty())
+  // std::string str1 = ss1.str();
+  // std::string str2 = ss2.str();
+  // if (str1.empty() || str2.empty())
+  if (sequences.first.size() == 0 || sequences.second.size() == 0)
     {
       std::cerr << "PDB_residues_and_atoms_matching::_get_sequences_from_PDB() Error: "
 		<< "could not load sequences (you should specify the chains with "
 		<< "--load-chains)" << std::endl;
       std::exit(EXIT_FAILURE);
     }
-  sequences = std::make_pair(str1, str2);
+  // sequences = std::make_pair(str1, str2);
   
   // DEBUG
   // for (unsigned i = 0; i < sequences.size(); i++)
@@ -412,27 +448,30 @@ PDB_residues_and_atoms_matching::_get_sequences_from_PDB(std::pair<std::string, 
 // assumes both residues are the same. One cannot match the atoms in a
 // Gly with those in a Trp.
 void 
-PDB_residues_and_atoms_matching::_match_atoms_serial_numbers(Molecular_system::Chain::Residues_iterator rit1,
-							     Molecular_system::Chain::Residues_iterator rit2)
-{
-  assert(rit1->residue_name() == rit2->residue_name());
+// PDB_residues_and_atoms_matching::_match_atoms_serial_numbers(Molecular_system::Chain::Residues_iterator rit1,
+// 							     Molecular_system::Chain::Residues_iterator rit2)
+PDB_residues_and_atoms_matching::_match_atoms_serial_numbers(const Alignment_item::Residue_type *r1,
+							     const Alignment_item::Residue_type *r2)
 
-  if (rit1->number_of_atoms() != rit2->number_of_atoms())
+{
+  assert(r1->residue_name() == r2->residue_name());
+
+  if (r1->number_of_atoms() != r2->number_of_atoms())
     {
       if(this->verbose)
 	{
 	  std::cerr << "WARNING: Number of atoms mismatch between residues " 
-		    << rit1->residue_sequence_number() << " and " 
-		    << rit2->residue_sequence_number() << " (" 
-		    << Three_letters_to_one_letter_aa_code(rit1->residue_name()) << " and " 
-		    << Three_letters_to_one_letter_aa_code(rit2->residue_name())
-		    << "): " <<  rit1->number_of_atoms() << " != "
-		    << rit2->number_of_atoms() << std::endl;
+		    << r1->residue_sequence_number() << " and " 
+		    << r2->residue_sequence_number() << " (" 
+		    << Three_letters_to_one_letter_aa_code::convert(r1->residue_name()) << " and " 
+		    << Three_letters_to_one_letter_aa_code::convert(r2->residue_name())
+		    << "): " <<  r1->number_of_atoms() << " != "
+		    << r2->number_of_atoms() << std::endl;
 	}
       return;
     }
-  Molecular_system::Residue::Atoms_iterator ait1 = rit1->atoms_begin();
-  Molecular_system::Residue::Atoms_iterator ait2 = rit2->atoms_begin();
+  Molecular_system::Residue::Atoms_const_iterator ait1 = r1->atoms_begin();
+  Molecular_system::Residue::Atoms_const_iterator ait2 = r2->atoms_begin();
   // If the atoms are numbered differently, we have to sort them by
   // name first and match them afterwards.
   // E.g.:
@@ -442,16 +481,16 @@ PDB_residues_and_atoms_matching::_match_atoms_serial_numbers(Molecular_system::C
   // File 2:
   // ATOM     23  CG  PRO E   4      11.946 -14.499  18.577  1.00 33.19           C  
   // ATOM     24  CD  PRO E   4      10.720 -15.117  19.226  1.00 20.90           C 
-  std::vector<Molecular_system::Residue::Atoms_iterator> to_be_ordered1;
-  std::vector<Molecular_system::Residue::Atoms_iterator> to_be_ordered2;
+  std::vector<Molecular_system::Residue::Atoms_const_iterator> to_be_ordered1;
+  std::vector<Molecular_system::Residue::Atoms_const_iterator> to_be_ordered2;
 
   // First, we try to match the atoms in the order they come in the file
-  for(; ait1 != rit1->atoms_end(); ++ait1, ++ait2)
+  for(; ait1 != r1->atoms_end(); ++ait1, ++ait2)
     {
       if (ait1->atom_name().compare("OXT") + ait2->atom_name().compare("OXT") == 0)
 	continue;
       if (ait1->atom_name().compare(ait2->atom_name()) == 0)
-	this->atom_matches.push_back(std::make_pair<unsigned, unsigned>(ait1->atom_serial_number(), 
+	this->atom_matches.push_back(std::make_pair(ait1->atom_serial_number(), 
 									ait2->atom_serial_number()));
       // the atoms have a different name, put them in a list to be sorted latter
       else
@@ -466,59 +505,64 @@ PDB_residues_and_atoms_matching::_match_atoms_serial_numbers(Molecular_system::C
   for (unsigned i = 0; i < to_be_ordered1.size(); i++)
     {
       if (to_be_ordered1[i]->atom_name().compare(to_be_ordered2[i]->atom_name()) == 0)      
-	this->atom_matches.push_back(std::make_pair<unsigned, unsigned>(to_be_ordered1[i]->atom_serial_number(), 
+	this->atom_matches.push_back(std::make_pair(to_be_ordered1[i]->atom_serial_number(), 
 									to_be_ordered2[i]->atom_serial_number()));
     }
 }
 
 void
-PDB_residues_and_atoms_matching::_match_residues_and_atoms(PDB_residues_and_atoms_matching::Alignment_type &aligned_sequences)
+PDB_residues_and_atoms_matching::_match_residues_and_atoms(std::pair<Sequence,  Sequence> &sequences,
+							   PDB_residues_and_atoms_matching::Alignment_type &aligned_sequences)
 // PDB_residues_and_atoms_matching::_match_residues_and_atoms(std::pair<std::string, std::string> &aligned_sequences)
 {
-
   for (PDB_residues_and_atoms_matching::Alignment_type::iterator it = aligned_sequences.begin();
        it != aligned_sequences.end(); ++it)
     {
-      Alignment_item ai1 = it->first, rai2 = it->second;
-      Alignment_item::Residue_type r1 = ai1.get_residue(), r2 = ai2.get_residue();
-      Alignment_item::Residue_name n1 = ai1.get_name(), n2 = ai2.get_name();
-      
-      if (n1 == n2)
+      if (it->first != -1 && it->second != -1) // no gaps
 	{
-
-	  this->residue_matches.push_back(std::make_pair<char, char>(ai1.get_name(),
-								     ai2.get_name()));
-	  std::stringstream ss;
-	  if (r1->insertion_code() == ' ')
-	    ss << r1->residue_sequence_number() << ".-";
-	  else
-	    ss << r1->residue_sequence_number() << "." << r1->insertion_code();
-	  std::string position1 = ss.str();
+	  Alignment_item &ai1 = sequences.first[it->first], &ai2 = sequences.second[it->second];
+	  const Alignment_item::Residue_type *r1 = ai1.get_residue(), *r2 = ai2.get_residue();
+	  Alignment_item::Residue_name n1 = ai1.get_name(), n2 = ai2.get_name();
 	  
-	  ss.str("");
-	  ss.clear();
-	  if (r2->insertion_code() == ' ')
-	    ss << r2->residue_sequence_number() << ".-";
-	  else
-	    ss << r2->residue_sequence_number() << "." << r2->insertion_code();
-	  std::string position2 = ss.str();
+	  if (n1 == n2) // match
+	    {
+	      this->residue_matches.push_back(std::make_pair(ai1.get_name(),
+							     ai2.get_name()));
+	      std::stringstream ss;
+	      if (r1->insertion_code() == ' ')
+		ss << r1->residue_sequence_number() << ".-";
+	      else
+		ss << r1->residue_sequence_number() << "." << r1->insertion_code();
+	      std::string position1 = ss.str();
 	  
-	  this->residue_seq_pos_matches.push_back(std::make_pair<std::string, std::string>(position1, 
-											   position2));
-	  this->_match_atoms_serial_numbers(r1, r2);
+	      ss.str("");
+	      ss.clear();
+	      if (r2->insertion_code() == ' ')
+		ss << r2->residue_sequence_number() << ".-";
+	      else
+		ss << r2->residue_sequence_number() << "." << r2->insertion_code();
+	      std::string position2 = ss.str();
+	  
+	      this->residue_seq_pos_matches.push_back(std::make_pair(position1, 
+								     position2));
+	      this->_match_atoms_serial_numbers(r1, r2);
+	    }
+	  else // mismatch
+	    this->residue_mismatches.push_back(std::make_pair(n1, n2));
 	}
-
-      // gap in sequence 0: only move to the next residue in the PBD of sequence 1
-      // else if (aligned_sequences.first[i] == this->gap_symbol)
-      else if (n1 == "-")
-	this->residue_gap_mismatches.push_back(std::make_pair<char, char>(this->gap_symbol, n2));
-      // gap in sequence 1: only move to the next residue in the PBD of sequence 0
-      // else if (aligned_sequences.second[i] == this->gap_symbol)
-      else if (n2 == "-")
-	this->residue_gap_mismatches.push_back(std::make_pair<char, char>(n1, this->gap_symbol));
-      // mismatch: go to next residue in the PDB
-      else
-	this->residue_mismatches.push_back(std::make_pair<char, char>(n1, n2));
+      else // gaps
+	{
+	  if (it->first == -1)
+	    {
+	      Alignment_item::Residue_name n2 = sequences.second[it->second].get_name();
+	      this->residue_gap_mismatches.push_back(std::make_pair(this->gap_symbol, n2));
+	    }
+	  else // (it->second == -1)
+	    {
+	      Alignment_item::Residue_name n1 = sequences.first[it->first].get_name();
+	      this->residue_gap_mismatches.push_back(std::make_pair(n1, this->gap_symbol));
+	    }
+	}
     }
 }
 

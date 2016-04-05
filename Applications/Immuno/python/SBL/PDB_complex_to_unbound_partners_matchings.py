@@ -30,8 +30,9 @@ class PDB_complex_to_unbound_partners_matcher(object):
                  rmfs="_residue_matchings.txt",
                  occ=1, mn1=1, mn2=1,
                  tod = "_tmp_matchings_dir",
-                 cm={}, verb=False,
-                 gos=-3, ges=-1):
+                 cm={}, verb=False #,
+                 # gos=-3, ges=-1
+    ):
         #
         self._bound_pdb_file_path = bpfp
         self._unbound_pdb_file_path = upfp
@@ -48,8 +49,8 @@ class PDB_complex_to_unbound_partners_matcher(object):
         self._base_dir = os.getcwd()
         self._verbose = verb
         #
-        self._gap_open_score = gos
-        self._gap_extend_score = ges
+        # self._gap_open_score = gos
+        # self._gap_extend_score = ges
         #
         if pdbxp is None:
             self._pdb_sequence_alignment_executable_path = os.path.join(os.environ["SBL_BIN_DIR"],
@@ -111,8 +112,8 @@ class PDB_complex_to_unbound_partners_matcher(object):
                             "-p ", str(self._occupancy_policy_index),
                             "--model-number1", str(self._model_number1),
                             "--model-number2", str(self._model_number2),
-                            "--gapopen", str(self._gap_open_score),
-                            "--gapextend", str(self._gap_extend_score),
+                            # "--gapopen", str(self._gap_open_score),
+                            # "--gapextend", str(self._gap_extend_score),
                             "-v" if self._verbose else ""])
         
         if self._verbose:
