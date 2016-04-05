@@ -501,7 +501,11 @@ namespace SBL
 	      i_2++;
 	    }
 	  else
-	    *out = std::make_pair(i_1, i_2);  
+	    {
+	      *out = std::make_pair(i_1, i_2);
+	      i_1++;
+	      i_2++;
+	    }
 	}
 	
       return score;
