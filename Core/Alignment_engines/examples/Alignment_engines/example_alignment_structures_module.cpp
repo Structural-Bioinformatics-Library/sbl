@@ -10,7 +10,7 @@
 
 #include <SBL/Modules/Alignment_structures_module.hpp>
 
-#include "residue_to_one_letter_code.hpp"
+#include "Structure.hpp"
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            Particle_traits;
 
@@ -23,82 +23,12 @@ class Module_traits
 public:
 
   typedef double FT;
-  
-  typedef SBL::CSB::T_Least_RMSD_cartesian<typename CGAL::Cartesian_d<FT>::Point_d> Molecular_distance;
-  
-  class Residue
-  {
-  public:
-    typedef char Residue_name;
-  private:
-    Particle_traits::Molecular_system::Residue* m_res;
-    Particle_traits::Molecular_system::Atom*    m_calpha;
-  public:
-    Residue(Particle_traits::Molecular_system::Residue& res)
-      : m_res(&res),
-	m_calpha(NULL)
-    {
-      for(Particle_traits::Molecular_system::Residue::Atoms_iterator
-	    it = this->m_res->atoms_begin(); it != this->m_res->atoms_end() && this->m_calpha == NULL; it++)
-	if((*it).atom_name().compare("CA") == 0)
-	  this->m_calpha = &*it;
-    }
-    inline Residue_name get_name(void)const{return residue_to_one_letter_code(*this->m_res);}
-    inline const Particle_traits::Molecular_system::Residue& residue(void)const{return *this->m_res;}
-    //Here, we should get the Residue instead of the simple name, and
-    //then acccess to the coordinates of the Calpha
-    inline double x(void)const{return this->m_calpha->x();}
-    inline double y(void)const{return this->m_calpha->y();}
-    inline double z(void)const{return this->m_calpha->z();}
-  };
-  
-  class Structure : public std::vector<Residue>
-  {
-  public:
-    typedef Residue               Alignment_unit;
-    typedef Residue::Residue_name Alignment_unit_name;
-    typedef int                   Alignment_unit_rep;
-  };
+
+  typedef T_Structure<Particle_traits::Molecular_system::Residue>          Structure;
+
+  typedef SBL::CSB::T_Least_RMSD_cartesian<CGAL::Cartesian_d<FT>::Point_d> Molecular_distance;
 
 };//end class Module_traits;
-
-//Specialization of the structure to access in Apurva:
-//-- the residue sequence number
-//-- the sse starts and ends residue sequence numbers
-template <>
-class T_Specialized_structure_accessor<Module_traits::Structure>
-{
-public:
-  typedef Module_traits::Structure::Alignment_unit_rep    Residue_rep;
-  typedef Module_traits::Structure::Alignment_unit_rep    Residue_index;
-private:
-  const Module_traits::Structure* m_structure;
-public:
-  inline T_Specialized_structure_accessor(const Module_traits::Structure& structure): m_structure(&structure) {}
-  template <class OutputIterator>
-  inline OutputIterator sse_resid_starts(OutputIterator out)const
-  {
-    const Particle_traits::Molecular_system& s = this->m_structure->front().residue().chain().model().system();
-    for(Particle_traits::Molecular_system::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
-      *out = (*it).initial_residue_sequence_number();
-    for(Particle_traits::Molecular_system::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
-      for(Particle_traits::Molecular_system::Sheet_const_iterator jt = s.sheet_begin(*it); jt != s.sheet_end(*it); jt++)
-	*out = (*jt).initial_residue_sequence_number();
-    return out;
-  }
-  template <class OutputIterator>
-  inline OutputIterator sse_resid_ends(OutputIterator out)const
-  {
-    const Particle_traits::Molecular_system& s = this->m_structure->front().residue().chain().model().system();
-    for(Particle_traits::Molecular_system::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
-      *out = (*it).terminal_residue_sequence_number();
-    for(Particle_traits::Molecular_system::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
-      for(Particle_traits::Molecular_system::Sheet_const_iterator jt = s.sheet_begin(*it); jt != s.sheet_end(*it); jt++)
-	*out = (*jt).terminal_residue_sequence_number();
-    return out;
-  }
-  inline Residue_index index(Residue_rep rep)const{return (*this->m_structure)[rep].residue().residue_sequence_number();}
-};
 
 
 typedef SBL::Modules::T_Alignment_structures_module<Module_traits>  Alignment_structures_module;
@@ -120,8 +50,12 @@ int main(int argc, char *argv[])
 
   //Runs the alignment and dump statistics.
   Alignment_structures_module alignment_module;
-  //alignment_module.get_first_structure() = &;
-  //alignment_module.get_second_structure() = &;
+  alignment_module.get_first_structure() = new Module_traits::Structure
+    (loader.get_geometric_model(0).residues_begin(),
+     loader.get_geometric_model(0).residues_end());
+  alignment_module.get_second_structure() = new Module_traits::Structure
+    (loader.get_geometric_model(1).residues_begin(),
+     loader.get_geometric_model(1).residues_end());
   alignment_module.run(true, std::cout);
   alignment_module.statistics(std::cout);
   alignment_module.report("alignment_module_");

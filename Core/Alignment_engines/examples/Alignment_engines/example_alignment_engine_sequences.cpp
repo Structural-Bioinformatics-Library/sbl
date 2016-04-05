@@ -10,34 +10,14 @@
 
 #include <SBL/CSB/Alignment_engine_sequences_seqan.hpp>
 
-#include "residue_to_one_letter_code.hpp"
+#include "Sequence.hpp"
+
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            Particle_traits;
 
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
 
-class Residue
-{
-public:
-  typedef char Residue_name;
-private:
-  Particle_traits::Molecular_system::Residue* m_res;
-public:
-  Residue(Particle_traits::Molecular_system::Residue& res)
-    : m_res(&res)
-  {
-  }
-  inline Residue_name get_name(void)const{return residue_to_one_letter_code(*this->m_res);}
-};
-class Sequence : public std::vector<Residue>
-{
-public:
-  typedef Residue                              Alignment_unit;
-  typedef Residue::Residue_name                Alignment_unit_name;
-  typedef int                                  Alignment_unit_rep;
-};
-
-
+typedef T_Sequence<Particle_traits::Molecular_system::Residue>  Sequence;
 typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Sequence>  Alignment_engine;
 
 int main(int argc, char *argv[])
@@ -55,15 +35,13 @@ int main(int argc, char *argv[])
   loader.set_loaded_chains(1, argv[4]);
   loader.load(true, std::cout);
 
-  Sequence seq_1;
-  for(Molecular_geometry_loader::ESBTL_molecular_system::Model::Residues_iterator it = loader.get_geometric_model(0).residues_begin();
-      it != loader.get_geometric_model(0).residues_end(); it++)
-    seq_1.push_back(Residue(*it));
+  Sequence seq_1
+    (loader.get_geometric_model(0).residues_begin(),
+     loader.get_geometric_model(0).residues_end());
     
-  Sequence seq_2;
-  for(Molecular_geometry_loader::ESBTL_molecular_system::Model::Residues_iterator it = loader.get_geometric_model(1).residues_begin();
-      it != loader.get_geometric_model(1).residues_end(); it++)
-    seq_2.push_back(Residue(*it));
+  Sequence seq_2
+    (loader.get_geometric_model(1).residues_begin(),
+     loader.get_geometric_model(1).residues_end());
 
   
   Alignment_engine engine(seq_1, seq_2);
