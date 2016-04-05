@@ -400,20 +400,20 @@ namespace SBL
     report(const std::string& prefix)
     {
       //Dot graph
-      std::ofstream dot_out((prefix + "__alignment.dot").c_str());
+      std::ofstream dot_out((prefix + "_alignment.dot").c_str());
       this->m_engine->print_alignment(dot_out);
       dot_out.close();
 
       //Molecular viewers
 
       
-      std::string f_name_vmd_1 = prefix + "__alignment_1.vmd";
-      std::string f_name_vmd_2 = prefix + "__alignment_2.vmd";
+      std::string f_name_vmd_1 = prefix + "_alignment_1.vmd";
+      std::string f_name_vmd_2 = prefix + "_alignment_2.vmd";
       std::ofstream* vmd_out = NULL;
       SBL::IO::VMD_viewer* vmd_viewer = NULL;
 
-      std::string f_name_pymol_1 = prefix + "__alignment_1.py";
-      std::string f_name_pymol_2 = prefix + "__alignment_2.py";
+      std::string f_name_pymol_1 = prefix + "_alignment_1.py";
+      std::string f_name_pymol_2 = prefix + "_alignment_2.py";
       std::ofstream* pymol_out = NULL;
       SBL::IO::PyMOL_viewer* pymol_viewer = NULL;
       

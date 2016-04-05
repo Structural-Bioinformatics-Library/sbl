@@ -581,21 +581,22 @@ namespace SBL
 
       for(unsigned i = 0; i < this->m_sos_1.size(); i++)
 	{
-	  out << "V" << (i+1) << "[label=\"" << this->m_sos_1[i].get_name() << "\", shape=\"rectangle\"];" << std::endl;
+	  out << "V" << i << "[label=\"" << this->m_sos_1[i].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"green\"];" << std::endl;
 	  if(i > 0)
-	    out << "V" << i << " -- V" << (i+1) << ";" << std::endl;
+	    out << "V" << (i-1) << " -- V" << i << ";" << std::endl;
 	}
 
       for(unsigned i = 0; i < this->m_sos_2.size(); i++)
 	{
-	  out << "U" << (i+1) << "[label=\"" << this->m_sos_2[i].get_name() << "\", shape=\"rectangle\"];" << std::endl;
+	  out << "U" << i << "[label=\"" << this->m_sos_2[i].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"red\"];" << std::endl;
 	  if(i > 0)
-	    out << "U" << i << " -- U" << (i+1) << ";" << std::endl;
+	    out << "U" << (i-1) << " -- U" << i << ";" << std::endl;
 	}
 
       for(unsigned i = 0; i < this->get_alignment().size(); i++)
-	{
-	  out << "V" << this->get_alignment()[i].first << " -- U" << this->get_alignment()[i].second << " [style=\"dotted\"];" << std::endl;
+	if(this->get_alignment()[i].first >= 0 && this->get_alignment()[i].second >= 0)
+	  {
+	    out << "{rank=same; V" << this->get_alignment()[i].first << "; U" << this->get_alignment()[i].second << "; V" << this->get_alignment()[i].first << " -- U" << this->get_alignment()[i].second << " [style=\"dotted\"];}" << std::endl;
 	}      
       
       out << "}" << std::endl;
