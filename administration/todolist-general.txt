@@ -350,3 +350,10 @@ This bug was only for Firefox. I modified the file on the server
      pdb loader with the input of the modules.
 
    * finish the examples and tests on the modules (they are almost done, just the input from the pdb file is not set) 
+
+
+Fait le 5 Avril 2016 :
+======================
+
+-- Bug dans le fichier python/SBL/__init__.py : import modulegraph was
+   obsolete, it has been removed.
