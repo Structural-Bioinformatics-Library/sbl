@@ -8,6 +8,8 @@ if(SBL_FOUND)
 
   create_sbl_program(test_alignment_engine_sequences)
   create_sbl_program(test_alignment_engine_structures)
+  create_sbl_program(test_alignment_sequences_module)
+  create_sbl_program(test_alignment_structures_module)
 
   file(GLOB TEST_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data" "${CMAKE_CURRENT_SOURCE_DIR}/data/*.txt")
   foreach(f ${TEST_DATA_SET})

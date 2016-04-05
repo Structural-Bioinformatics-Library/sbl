@@ -38,18 +38,7 @@ Code
 with the particular model handled
 
 (1)-- Alignments skeleton:
-   * integrate the viewers from Romain in the modules
-   
-   * simplify as most as possible the way a module should be
-   instantiated (for instance, the structural one requires a
-   specialization of a class that is not trivial, this should be
-   provided for simple types)
-
-   * manage the input so that it is easy to connect the output of the
-     pdb loader with the input of the modules.
-
-   * finish the examples and tests on the modules (they are almost
-     done, just the input from the pdb file is not set)
+   * viewers in module : should be tested
 
    * user manual to do
 
@@ -357,3 +346,23 @@ Fait le 5 Avril 2016 :
 
 -- Bug dans le fichier python/SBL/__init__.py : import modulegraph was
    obsolete, it has been removed.
+
+   
+   * simplify as most as possible the way a module should be
+   instantiated (for instance, the structural one requires a
+   specialization of a class that is not trivial, this should be
+   provided for simple types)
+
+   * manage the input so that it is easy to connect the output of the
+     pdb loader with the input of the modules.
+
+   * finish the examples and tests on the modules (they are almost
+     done, just the input from the pdb file is not set)
+     
+-- Modules in Alignment_engines have been updated, examples have been
+   polished. In particular, the definition of sequences and structures
+   have been separated from the examples, for a better view of the examples.
+
+-- Viewers have been added to Alignment_engines modules, but they have
+   to be tested (see Romain). Also, Graphviz have been added for
+   visualizing the sequence alignments (even for structures)

@@ -1,5 +1,7 @@
 #include "residue_to_one_letter_code.hpp"
 
+#include <SBL/IO/ESBTL_residue_view.hpp>
+
 template<class ResidueBase>
 class T_Residue
 {
@@ -13,6 +15,13 @@ public:
   {
   }
   inline Residue_name get_name(void)const{return residue_to_one_letter_code(*this->m_res);}
+  
+  //VMD and PyMOL drawing
+  template <class MolecularViewer>
+  static void Molecular_view(MolecularViewer& viewer, const T_Residue<ResidueBase>& res)
+  {
+    viewer << *res.m_res;
+  }
 };
   
 template<class ResidueBase>

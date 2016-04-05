@@ -1,5 +1,7 @@
 #include "residue_to_one_letter_code.hpp"
 
+#include <SBL/IO/ESBTL_residue_view.hpp>
+
 template <class ResidueBase>
 class T_Residue
 {
@@ -40,6 +42,13 @@ public:
   inline double x(void)const{return this->m_x;}
   inline double y(void)const{return this->m_y;}
   inline double z(void)const{return this->m_z;}
+
+  //VMD and PyMOL drawing
+  template <class MolecularViewer>
+  static void Molecular_view(MolecularViewer& viewer, const T_Residue<ResidueBase>& res)
+  {
+    viewer << *res.m_res;
+  }
 };
   
 template <class ResidueBase>
@@ -97,4 +106,3 @@ public:
   }
   inline Residue_index index(Residue_rep rep)const{return (*this->m_structure)[rep].residue().residue_sequence_number();}
 };
-

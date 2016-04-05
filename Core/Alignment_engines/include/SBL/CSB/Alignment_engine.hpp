@@ -335,6 +335,9 @@ namespace SBL
       
       inline void statistics(std::ostream& out, Sequence_length_type type)const;
 
+      //! Print the alignment as a dot graph.
+      inline void print_alignment(std::ostream& out)const;
+
       //! @}
     
     };//end class T_Alignment_engine
@@ -566,6 +569,38 @@ namespace SBL
       out << "Alignment score : " << this->get_score() << std::endl;
       out << "Alignment identity percentage: " << this->get_identity_percentage() << std::endl;
       out << "Alignment similarity percentage: " << this->get_similarity_percentage() << std::endl;
+    }
+    
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    void
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::print_alignment(std::ostream& out)const
+    {
+
+      out << "graph Alignment{" << std::endl;
+      out << "rankdir=LR;" << std::endl;
+
+      for(unsigned i = 0; i < this->m_sos_1.size(); i++)
+	{
+	  out << "V" << i << "[label=\"" << this->m_sos_1[i].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"green\"];" << std::endl;
+	  if(i > 0)
+	    out << "V" << (i-1) << " -- V" << i << ";" << std::endl;
+	}
+
+      for(unsigned i = 0; i < this->m_sos_2.size(); i++)
+	{
+	  out << "U" << i << "[label=\"" << this->m_sos_2[i].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"red\"];" << std::endl;
+	  if(i > 0)
+	    out << "U" << (i-1) << " -- U" << i << ";" << std::endl;
+	}
+
+      for(unsigned i = 0; i < this->get_alignment().size(); i++)
+	if(this->get_alignment()[i].first >= 0 && this->get_alignment()[i].second >= 0)
+	  {
+	    out << "{rank=same; V" << this->get_alignment()[i].first << "; U" << this->get_alignment()[i].second << "; V" << this->get_alignment()[i].first << " -- U" << this->get_alignment()[i].second << " [style=\"dotted\"];}" << std::endl;
+	}      
+      
+      out << "}" << std::endl;
+
     }
 
       
