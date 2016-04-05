@@ -2,7 +2,6 @@ import os
 import sys
 import imp
 import re
-from modulegraph.modulegraph import ModuleGraph
 
 ## accessing env variable
 ##################################################################################
