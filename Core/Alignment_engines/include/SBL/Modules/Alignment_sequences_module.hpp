@@ -46,17 +46,14 @@
  */
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
-#define _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
 #ifndef _SBL_IO_VMD_VIEWER_HPP_
-#define _SBL_IO_VMD_VIEWER_HPP_
 #include <SBL/IO/VMD_viewer.hpp>
 #endif
 
 #ifndef _SBL_IO_PYMOL_VIEWER_HPP_
-#define _SBL_IO_PYMOL_VIEWER_HPP_
 #include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
@@ -134,10 +131,6 @@ namespace SBL
 
       Sequence* m_seq_2;
 
-      // Outputs
-  
-      Alignment_type         m_alignment;
-
       // Engine
 
       Aligner_algorithm    m_algorithm;
@@ -177,8 +170,6 @@ namespace SBL
       inline Sequence*& get_first_sequence(void);
 
       inline Sequence*& get_second_sequence(void);
-
-      inline Alignment_type& get_alignment(void);
 
       inline const Alignment_type& get_alignment(void)const;
 
@@ -238,11 +229,6 @@ namespace SBL
   
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
-
-    private:
-  
-      // void recover_full_chain(const Particles_container& particles, Particles_container& full_chain);
-  
   
       //! @}
   
@@ -265,7 +251,8 @@ namespace SBL
       : Base(),
 	m_seq_1(NULL),
 	m_seq_2(NULL),
-	m_alignment()
+	m_algorithm(),
+	m_engine(NULL)
     {
     }
 
@@ -275,7 +262,6 @@ namespace SBL
       : Base(),
 	m_seq_1(NULL),
 	m_seq_2(NULL),
-	m_alignment(),
 	m_algorithm(),
 	m_engine(NULL)
     {
@@ -300,19 +286,11 @@ namespace SBL
     }
 
     template <class ModuleTraits, class AlignerAlgorithm>
-    typename T_Alignment_sequences_module<ModuleTraits, AlignerAlgorithm>::Alignment_type&
-    T_Alignment_sequences_module<ModuleTraits, AlignerAlgorithm>::
-    get_alignment(void)
-    {
-      return this->m_alignment;
-    }
-
-    template <class ModuleTraits, class AlignerAlgorithm>
     const typename T_Alignment_sequences_module<ModuleTraits, AlignerAlgorithm>::Alignment_type&
     T_Alignment_sequences_module<ModuleTraits, AlignerAlgorithm>::
     get_alignment(void)const
     {
-      return this->m_alignment;
+      return this->m_engine->get_alignment();
     }
 
     template <class ModuleTraits, class AlignerAlgorithm>
@@ -415,110 +393,63 @@ namespace SBL
       return Base::check_options(message);
     }
 
+
     template <class ModuleTraits, class AlignerAlgorithm>
     void
     T_Alignment_sequences_module<ModuleTraits, AlignerAlgorithm>::
     report(const std::string& prefix)
     {
+      //Dot graph
+      std::ofstream dot_out((prefix + "__alignment.dot").c_str());
+      this->m_engine->print_alignment(dot_out);
+      dot_out.close();
+
+      //Molecular viewers
+
+      
+      std::string f_name_vmd_1 = prefix + "__alignment_1.vmd";
+      std::string f_name_vmd_2 = prefix + "__alignment_2.vmd";
+      std::ofstream* vmd_out = NULL;
+      SBL::IO::VMD_viewer* vmd_viewer = NULL;
+
+      std::string f_name_pymol_1 = prefix + "__alignment_1.py";
+      std::string f_name_pymol_2 = prefix + "__alignment_2.py";
+      std::ofstream* pymol_out = NULL;
+      SBL::IO::PyMOL_viewer* pymol_viewer = NULL;
+      
+      if(Self::s_molecular_viewer_name.compare("vmd") == 0)
+	{
+    	  vmd_out = new std::ofstream(f_name_vmd_1.c_str());
+	  vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
+	  vmd_viewer->set_cloning(true);
+	  *vmd_viewer << std::make_pair("Sequence_1", std::make_pair(this->m_seq_1->begin(), this->m_seq_1->end()));
+	  delete vmd_viewer;
+	  delete vmd_out;
+	  
+    	  vmd_out = new std::ofstream(f_name_vmd_2.c_str());
+	  vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
+	  vmd_viewer->set_cloning(true);
+	  *vmd_viewer << std::make_pair("Sequence_2", std::make_pair(this->m_seq_2->begin(), this->m_seq_2->end()));
+	  delete vmd_viewer;
+	  delete vmd_out;	  
+	}
+      else if(Self::s_molecular_viewer_name.compare("pymol") == 0)
+	{
+    	  pymol_out = new std::ofstream(f_name_pymol_1.c_str());
+	  pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
+	  pymol_viewer->set_cloning(true);
+	  *pymol_viewer << std::make_pair("Sequence_1", std::make_pair(this->m_seq_1->begin(), this->m_seq_1->end()));
+	  delete pymol_viewer;
+	  delete pymol_out;
+	  
+    	  pymol_out = new std::ofstream(f_name_pymol_2.c_str());
+	  pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
+	  pymol_viewer->set_cloning(true);
+	  *pymol_viewer << std::make_pair("Sequence_2", std::make_pair(this->m_seq_2->begin(), this->m_seq_2->end()));
+	  delete pymol_viewer;
+	  delete pymol_out;
+	}        
     }
-
-    // template<class ModuleTraits, class AlignerAlgorithm>
-    // void 
-    // T_Alignment_sequences_module<ModuleTraits, AlignerAlgorithm>::
-    // recover_full_chain(const Particles_container& particles, Particles_container& full_chain)
-    // {
-    //   for(typename Particles_container::const_iterator it = particles.begin(); it != particles.end(); it++)
-    //     {
-    //       typename Molecular_system::Residue& res = 
-    // 	const_cast<typename Molecular_system::Residue&>((*it)->residue());
-    //       typename Molecular_system::Residue::Atoms_iterator a_it;
-    //       for(a_it = res.atoms_begin(); a_it != res.atoms_end(); a_it++)
-    // 	{
-    // 	  //build the new particle and add it to the full chain
-    // 	  Particle_type_ptr p(&*a_it);
-    // 	  full_chain.push_back(p);
-    // 	}
-    //     }
-    // }
-
-    // template<class ModuleTraits, class AlignerAlgorithm>
-    // void 
-    // T_Alignment_sequences_module<ModuleTraits, AlignerAlgorithm>::
-    // write_pymol_script(const std::string& filename)
-    // {
-    //   std::ofstream out;
-    //   SBL::IO::PyMOL_viewer* pymol_viewer;
-    //   Particles_container full_chain_one, full_chain_two;
-  
-    //   // int last_index, first_index;
-    //   std::stringstream ss1, ss2;
-    //   typename Alignment_type::iterator it = m_alignment.begin();
-    //   boost::filesystem::path path_one(m_file_name_one);
-    //   boost::filesystem::path path_two(m_file_name_two);
-
-    //   recover_full_chain(m_particles_one, full_chain_one);
-    //   recover_full_chain(m_particles_two, full_chain_two);
-
-    //   out.open(filename.c_str());
-    //   pymol_viewer = new SBL::IO::PyMOL_viewer(out);
-    //   //pymol_viewer->set_cloning(true);
-    //   *pymol_viewer << std::make_pair("Particles 1", std::make_pair(full_chain_one.begin(), full_chain_one.end()));
-    //   *pymol_viewer << std::make_pair("Particles 2", std::make_pair(full_chain_two.begin(), full_chain_two.end()));
-    //   *pymol_viewer << "cmd.select(\"sele\" , \"chain " << m_chain_one << " and " << path_one.stem().string() << " or " 
-    // 		<< "chain " << m_chain_two << " and " << path_two.stem().string() << "\")\n"  
-    //                 << "cmd.remove(\"!sele\")\n";
-    //   ss1 << it->first;
-    //   ss2 << it->second;
-    //   it++;
-    //   for(; it != m_alignment.end(); it++)
-    //     {
-    //       ss1 << "+" << it->first;
-    //       ss2 << "+" << it->second;
-    //     }
-    //   *pymol_viewer << "cmd.remove(\"not (alt ''+A)\")";
-    //   *pymol_viewer << "cmd.alter(\"all\", \"alt=''\")";
-    //   *pymol_viewer << "cmd.select(\"alignment_atoms_A\", \"" << path_one.stem().string() << "///" << ss1.str() << "/CA" << "\")\n";
-    //   *pymol_viewer << "cmd.select(\"alignment_atoms_B\", \"" << path_two.stem().string() << "///" << ss2.str() << "/CA" << "\")\n";
-    //   *pymol_viewer << "cmd.select(\"motif_A\", \"" << path_one.stem().string() << "///" << ss1.str() << "/\")\n";
-    //   *pymol_viewer << "cmd.select(\"motif_B\", \"" << path_two.stem().string() << "///" << ss2.str() << "/\")\n";
-    //   *pymol_viewer << "cmd.pair_fit(\"alignment_atoms_A\", \"alignment_atoms_B\")\n";
-    //   *pymol_viewer << "cmd.hide(\"lines\", \"all\")\n";
-    //   *pymol_viewer << "cmd.show(\"cartoon\", \"all\")\n";
-    //   *pymol_viewer << "cmd.color(\"wheat\",\"" << path_one.stem().string() << "\")\n";
-    //   *pymol_viewer << "cmd.color(\"grey\",\"" << path_two.stem().string() << "\")\n";
-    //   *pymol_viewer << "cmd.color(\"ruby\",\"alignment_atoms_A\")\n";
-    //   *pymol_viewer << "cmd.color(\"skyblue\",\"alignment_atoms_B\")\n";
-    //   *pymol_viewer << "cmd.show(\"spheres\",\"alignment_atoms_A\")\n";
-    //   *pymol_viewer << "cmd.show(\"spheres\",\"alignment_atoms_B\")\n";
-    //   *pymol_viewer << "cmd.set(\"seq_view\", \"on\")\n";
-    //   delete pymol_viewer;
-    //   out.close();
-    // }
-
-    // template<class ModuleTraits, class AlignerAlgorithm>
-    // template <class Archive>
-    // void 
-    // T_Alignment_sequences_module<ModuleTraits, AlignerAlgorithm>::
-    // serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-    // {
-    //   std::list<string> domains_one, domains_two;
-    //   std::list<Particle_type_ptr> atoms_one, atoms_two, temp_atoms_one, temp_atoms_two;
-    //   create_domains_list(domains_one, m_particles_one);
-    //   create_domains_list(domains_two, m_particles_two);
-
-    //   get_alignment_atoms_one(atoms_one);
-    //   get_alignment_atoms_two(atoms_two);
-  
-    //   ar & boost::serialization::make_nvp("first_motif_atoms", atoms_one);
-    //   ar & boost::serialization::make_nvp("first_motif_domains", domains_one);
-    //   ar & boost::serialization::make_nvp("first_motif_number_cc", m_num_cc_one);
-    //   ar & boost::serialization::make_nvp("second_motif_atoms", atoms_two);
-    //   ar & boost::serialization::make_nvp("second_motif_domains", domains_two);
-    //   ar & boost::serialization::make_nvp("second_motif_number_cc", m_num_cc_two);
-    //   ar & boost::serialization::make_nvp("alignment_size", this->m_alignment_size);
-    //   ar & boost::serialization::make_nvp("lrmsd", this->m_alignment_lRMSD);
-    //   ar & boost::serialization::make_nvp("drmsd", this->m_distance_RMSD);
-    // }
     
   }//end namespace Modules
 }//end namespace SBL
