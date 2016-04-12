@@ -382,10 +382,19 @@ Fait le 5 Avril 2016 :
 -- Simon is integrating the code from Alignment_engines, I am helping
    him. In particular, he has to move to c++11 due to seqan 2.1 using
    c++11 specs. I also helped him to debug its integration.
-
+d 
 Fait le 12 Avril 2016 :
 =======================
 
 -- Bug Ubuntu Ipopt : Requires the tag HAVE_CSTDDEF to be defined :
    this is patched by defining the tag if not existing before
    including the library, then removing the tag if it was undefined.
+
+
+-- Bug Molecular_potential_energy : in the method
+   get_signed_squared_cosine_of_bond_angle, the sign was always
+   negative, while the sign depends on the dot product of the two
+   vectors u and v. It has been corrected, and now the old energy
+   calculations match exactly the new one. Note that it was a tricky
+   catch since the lowest minima of BLN 69 have the same energy
+   calculations in both cases
