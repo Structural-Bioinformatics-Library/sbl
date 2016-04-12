@@ -20,7 +20,18 @@
 
 #ifndef _COIN_IPTNLP_HPP_
 #define _COIN_IPTNLP_HPP_
+
+#ifndef HAVE_CSTDDEF
+#define HAVE_CSTDDEF
+#define UNDEFINED_HAVE_CSTDDEF
+#endif
+
 #include "coin/IpTNLP.hpp"
+
+#ifdef UNDEFINED_HAVE_CSTDDEF
+#undef HAVE_CSTDDEF
+#endif
+
 #endif
 
 #ifndef _COIN_IPIPOPTAPPLICATION_HPP_
