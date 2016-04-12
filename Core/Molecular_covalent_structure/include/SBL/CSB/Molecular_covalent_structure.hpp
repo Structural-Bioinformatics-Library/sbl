@@ -720,9 +720,8 @@ namespace SBL
       FT dot_product_vv = this->get_dot_product(v, v);
       FT dot_product_uv = this->get_dot_product(u, v);
 
-      //Note that the cosine of the bond angle should be negative, but its
-      //squared from remove the sign. We add the sign here to remember it  
-      return -dot_product_uv*dot_product_uv/(dot_product_uu*dot_product_vv);
+      //Note that sign of the cosine of the bond angle is removed with the square operation. We add the sign here to remember it.
+      return -CGAL::sign(dot_product_uv)*dot_product_uv*dot_product_uv/(dot_product_uu*dot_product_vv);
     }
 
     template <class ParticleType>
