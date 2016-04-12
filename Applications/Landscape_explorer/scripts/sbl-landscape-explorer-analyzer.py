@@ -36,8 +36,8 @@ class Landscape_explorer_run_analysis:
         
     __sbl_applications_dir__ = "%s/Applications" % SBL.get_env_or_die("SBL_DIR")
     __energy_path__ = "%s/src/build/BLN_energy.exe" % SBL.get_env_or_die("BLN_DIR")
-    __analyzer_path__ = "%s/Conformational_ensemble_analysis/src/Conformational_ensemble_analysis/build/sbl-conf-ensemble-analysis.exe" % __sbl_applications_dir__
-    __comparator_path__ = "%s/Conformational_ensemble_comparison/src/Conformational_ensemble_comparison/build/sbl-conf-ensemble-comparison.exe" % __sbl_applications_dir__
+    __analyzer_path__ = "%s/Conformational_ensemble_analysis/src/Conformational_ensemble_analysis/build/sbl-conf-ensemble-analysis-lrmsd.exe" % __sbl_applications_dir__
+    __comparator_path__ = "%s/Conformational_ensemble_comparison/src/Conformational_ensemble_comparison/build/sbl-conf-ensemble-comparison-lrmsd.exe" % __sbl_applications_dir__
 
     def __init__(self, minima_file = "", verbose = False):
 
@@ -130,7 +130,7 @@ class Landscape_explorer_run_analysis:
     def upload_statistics_from_comparison(self):
 
         self.minima_found = []
-        fp_comp = open("tmp/sbl-conf-ensemble-comparison__symmetric_difference.txt", "r")
+        fp_comp = open("tmp/sbl-conf-ensemble-comparison-lrmsd__common_conformations.txt", "r")
         for line in fp_comp:
             rem_line = re.search(r"\d+\s+(\d+)", line)
             if rem_line:
