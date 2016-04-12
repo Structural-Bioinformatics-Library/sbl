@@ -269,9 +269,6 @@ namespace SBL
 						GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::
     operator()(const MolecularCovalentStructure& C)const
     {
-      std::cout << "bond length : " << this->get_bond_length_potential_energy_contribution(C) << std::endl;
-      std::cout << "bond angle : " << this->get_bond_angle_potential_energy_contribution(C) << std::endl;
-      std::cout << "torsion angle : " << this->get_torsion_angle_potential_energy_contribution(C) << std::endl;
       return
 	this->get_bond_length_potential_energy_contribution(C)   +
 	this->get_bond_angle_potential_energy_contribution(C)    +
@@ -340,6 +337,7 @@ namespace SBL
     get_bond_angle_potential_energy_contribution(const MolecularCovalentStructure& C)const
     {    
       FT e = 0;
+      unsigned i = 0;
       for(typename MolecularCovalentStructure::Bonds_iterator it = C.bonds_begin(); it != C.bonds_end(); it++)
 	for(typename MolecularCovalentStructure::Incident_bonds_iterator jt = C.incident_bonds_begin(C.get_particles(*it).second);
 	    jt != C.incident_bonds_end(C.get_particles(*it).second); jt++)
@@ -347,6 +345,7 @@ namespace SBL
 	    std::pair<bool, Bond_angle_rep> b = C.get_bond_angle_rep(*it, *jt);
 	    if(b.first)
 	      {
+		i++;
 		FT d = C.get_bond_angle(b.second) -
 		  MolecularForceFieldsParameters::equilibrium_bond_angle
 		  [GetMolecularConformationParticleName()(C, C.get_particles(*it).first)]
