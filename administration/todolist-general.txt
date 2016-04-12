@@ -382,3 +382,10 @@ Fait le 5 Avril 2016 :
 -- Simon is integrating the code from Alignment_engines, I am helping
    him. In particular, he has to move to c++11 due to seqan 2.1 using
    c++11 specs. I also helped him to debug its integration.
+
+Fait le 12 Avril 2016 :
+=======================
+
+-- Bug Ubuntu Ipopt : Requires the tag HAVE_CSTDDEF to be defined :
+   this is patched by defining the tag if not existing before
+   including the library, then removing the tag if it was undefined.
