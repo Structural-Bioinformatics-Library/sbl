@@ -269,6 +269,9 @@ namespace SBL
 						GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::
     operator()(const MolecularCovalentStructure& C)const
     {
+      std::cout << "bond length : " << this->get_bond_length_potential_energy_contribution(C) << std::endl;
+      std::cout << "bond angle : " << this->get_bond_angle_potential_energy_contribution(C) << std::endl;
+      std::cout << "torsion angle : " << this->get_torsion_angle_potential_energy_contribution(C) << std::endl;
       return
 	this->get_bond_length_potential_energy_contribution(C)   +
 	this->get_bond_angle_potential_energy_contribution(C)    +
