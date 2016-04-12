@@ -61,6 +61,12 @@
 #include <SBL/CSB/AD_buffer.hpp>
 #endif
 
+
+#ifndef _CGAL_CARTESIAN_D_H_
+#define _CGAL_CARTESIAN_D_H_
+#include <CGAL/Cartesian_d.h>
+#endif
+
 namespace SBL
 {
   namespace CSB
@@ -533,7 +539,7 @@ namespace SBL
 
 	//Note that the cosine of the bond angle should be negative, but its
 	//squared from remove the sign. We add the sign here to remember it  
-	return -dot_product_uv*dot_product_uv/(dot_product_uu*dot_product_vv);
+	return -CGAL::sign(dot_product_uv)*dot_product_uv*dot_product_uv/(dot_product_uu*dot_product_vv);
       }
       
       static double InternalCoordinates_get_bond_angle(const Conformation_type* C, const Bond_type* u, const Bond_type* v)
@@ -1535,9 +1541,9 @@ namespace SBL
 	dot_product_uub = 0.0;
 	dot_product_uvb = 0.0;
 	dot_product_vvb = 0.0;
-	tempb = -(InternalCoordinates_get_signed_squared_cosine_of_bond_angleb/(
+	tempb = -CGAL::sign(dot_product_uv)*(InternalCoordinates_get_signed_squared_cosine_of_bond_angleb/(
 										dot_product_uu*dot_product_vv));
-	tempb0 = -(dot_product_uv*dot_product_uv*tempb/(dot_product_uu*
+	tempb0 = -CGAL::sign(dot_product_uv)*(dot_product_uv*dot_product_uv*tempb/(dot_product_uu*
 							dot_product_vv));
 	dot_product_uvb = dot_product_uvb + 2*dot_product_uv*tempb;
 	dot_product_uub = dot_product_uub + dot_product_vv*tempb0;
