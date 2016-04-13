@@ -35,7 +35,7 @@ import math
 class Landscape_explorer_run_analysis:
         
     __sbl_applications_dir__ = "%s/Applications" % SBL.get_env_or_die("SBL_DIR")
-    __energy_path__ = "%s/src/build/BLN_energy.exe" % SBL.get_env_or_die("BLN_DIR")
+    __energy_path__ = "%s/Core/Molecular_potential_energy/examples/Molecular_potential_energy/build/example_molecular_potential_energy.exe" % SBL.get_env_or_die("SBL_DIR")
     __analyzer_path__ = "%s/Conformational_ensemble_analysis/src/Conformational_ensemble_analysis/build/sbl-conf-ensemble-analysis-lrmsd.exe" % __sbl_applications_dir__
     __comparator_path__ = "%s/Conformational_ensemble_comparison/src/Conformational_ensemble_comparison/build/sbl-conf-ensemble-comparison-lrmsd.exe" % __sbl_applications_dir__
 
