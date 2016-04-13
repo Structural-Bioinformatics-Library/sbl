@@ -4,6 +4,22 @@ if(DEFINED ENV{CMAKE_PREFIX_PATH})
 endif()
 
 #Optionals first 
+if(WITH_GROMACS)
+if(SBL_USE_LIBS)
+  set(SBL_USE_LIBS "${SBL_USE_LIBS} Gromacs")
+else()
+  set(SBL_USE_LIBS Gromacs)
+endif()
+endif()
+
+if(WITH_OPENMP)
+if(SBL_USE_LIBS)
+  set(SBL_USE_LIBS "${SBL_USE_LIBS} OpenMP")
+else()
+  set(SBL_USE_LIBS OpenMP)
+endif()
+endif()
+  
 if(SBL_USE_LIBS)
   foreach(comp ${SBL_USE_LIBS})    
     if(EXISTS ${SBL_CMAKE_DIR}/SBL_Use${comp}.cmake)

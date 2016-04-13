@@ -411,3 +411,7 @@ Fait le 12 Avril 2016 :
    before. In particular, the displace delta seems similar while the
    temperature does not follow at all the same distribution. The
    energies in time are not in the same range neither.
+
+-- After multiple tests, I finally got the same statistics over the
+   runs. I prepared the commands for running a full batch of 10
+   runs. It will be run and analyzed in the week. 
