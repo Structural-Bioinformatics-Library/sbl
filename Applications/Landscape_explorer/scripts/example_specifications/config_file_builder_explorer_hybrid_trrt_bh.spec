@@ -1,5 +1,5 @@
 #The executable.
-EXECUTABLE $SBL_DIR/Applications/Landscape_explorer/scripts/config_file_builder.py
+EXECUTABLE /user/tdreyfus/home/projects/sbl/Applications/Landscape_explorer/scripts/config_file_builder.py
 
 #There is no Input File Option.
 IFO-ASSOC-RULE none
@@ -13,6 +13,7 @@ NFO fails-temp 30
 NFO lambda-temp 0.95
 NFO tau-delta 0.95
 NFO fails-delta 5
-NFO points-file "$SBL_DIR/Applications/Landscape_explorer/scripts/pathsample-mins-ordered-10-lowest.pointd"
+NFO points-file "/user/tdreyfus/home/projects/sbl/Applications/Landscape_explorer/scripts/bln69_global_minimum.txt"
 NFO num-point 1
-NFO e "a"
+NFO e "atomic"
+NFO reinit 100
