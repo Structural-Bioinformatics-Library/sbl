@@ -1,15 +1,16 @@
 from __future__ import division
 
 import sys
+from itertools import combinations
+from operator import ge, le
 
 from numpy import array, ndarray, random, median, empty, ravel, abs, hsplit, floor, ceil, copy, std
 from scipy import stats, misc
 from sklearn import cross_validation
-from itertools import combinations
-from operator import ge, le
 
 import multiprocessing as mp
-import MethodType_pickle
+# import MethodType_pickle
+import Binding_affinity_utils
 
 
 class Combinations_of_variables_model_evaluation(object):
