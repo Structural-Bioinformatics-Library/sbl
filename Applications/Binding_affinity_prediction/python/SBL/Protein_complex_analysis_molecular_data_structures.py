@@ -1,14 +1,14 @@
 ## Contains the data structures for the analysis of molecules Tese
 ## classes were designed to collect and/or store data from the SBL
 ## output
-
 from __future__ import division
+
 import sys
 import os
 import math
 import glob
 from xml.etree.ElementTree import ParseError
-import analysis_utils as utils
+from SBL import Binding_affinity_utils as ba_utils
 
 
 ## The properties of an atom as given by
@@ -23,7 +23,7 @@ class Atom_data(object):
         self._pdb_id = pid
         self._residue = res
         self._atom_serial_number = asn
-        #
+        
         self._shelling_order = so
         self._volume = vol
         self._packing = pack
@@ -34,7 +34,7 @@ class Atom_data(object):
         self._is_buried = isb
         self._is_at_interface = iai
         self._sas_expansion_radius = ser
-        #
+        
         # we compute the packing ourselves
         self._compute_packing()
 
@@ -153,7 +153,7 @@ class Residue_contact_data(object):
         self._area = area
         self._contact_type = None
         self._crosses_interface = ci
-        #
+        
         assert((self._residue1 is not None) and (self._residue2 is not None))
         self._contact_type = tuple(sorted([self._residue1.residue_type,
                                            self._residue2.residue_type]))
@@ -166,7 +166,7 @@ class Residue_contact_data(object):
             self._crosses_interface = ci
         else:
             self._crosses_interface = self._crosses_interface or ci
-        #
+        
         # DEBUG
         if ci:
             """
@@ -279,7 +279,7 @@ class Residue_data(object):
         self._residue_sequence_number = rsn
         self._insertion_code = ic
         self._residue_name = rn
-        #
+        
         self._volume = vol
         self._sasa = sasa
         self._is_buried = isb
@@ -288,7 +288,7 @@ class Residue_data(object):
             self._atoms = dict()
         else:
             self._atoms = at
-        #
+        
         self._set_residue_type()
 
     def _set_residue_type(self):
@@ -349,26 +349,26 @@ class Residue_data(object):
     def add_atom(self, atom):
         assert(atom.pdb_id == self._pdb_id)
         assert(atom.residue == self)
-        #
+        
         atom_key = (atom.pdb_id, atom.atom_serial_number)
         self._atoms[atom_key] = atom
-        #
+        
         if atom.volume is not None:
             if self._volume is None:
                 self._volume = 0
             self._volume += atom.volume
-        #
+        
         if atom.sasa is not None:
             if self._sasa is None:
                 self._sasa = 0
             self._sasa += atom.sasa
-        #
+        
         if atom.is_buried is not None:
             if self._is_buried is None:
                 self._is_buried = atom.is_buried
             else:
                 self._is_buried = self._is_buried and atom.is_buried
-        #
+        
         if atom.is_at_interface is not None:
             if self._is_at_interface is None:
                 self._is_at_interface = atom.is_at_interface
@@ -504,7 +504,7 @@ class File_data(object):
         return "\n" .join(ret)
 
 ## The class responsible for parsing the directory structure output by
-## sbl-binding-affinity-run_sbl_applications.py, and filling the data
+## sbl-binding-affinity-run-applications.py, and filling the data
 ## structures with the gathered information.
 class Complex_data_collector(object):
     def  __init__(self, rd, bdo = False,
@@ -517,20 +517,20 @@ class Complex_data_collector(object):
         self._bound_data_only = bdo
         self._bound_pdb_id = os.path.basename(rd)[:4]
         self._unbound_pdb_ids = set()
-        #
+        
         self._vorlume_file_name = vlfn
         self._vorshell_file_names = vpfns
         self._intervor_file_name = ifn
-        #
+        
         self._atom_matchings_suffix = ams
         self._residue_matchings_suffix = rms
-        #
+        
         self._atom_matchings = {}
         self._residue_matchings = {}
         self._chain_matchings = {}
         self._bound_file_data = File_data(self._bound_pdb_id)
         self._unbound_files_data = {}
-        #
+        
         self._interface_atom_contacts = set()
         
     def fetch_data(self):
@@ -649,10 +649,10 @@ class Complex_data_collector(object):
     def _fetch_vorlume_data(self, pdb_id, file_data, results_directory = None):
         if results_directory is None:
             results_directory = self._results_directory
-        #
-        db = utils.prepare_PALSE_database(results_directory, self._vorlume_file_name) 
+        
+        db = ba_utils.prepare_PALSE_database(results_directory, self._vorlume_file_name) 
         items = db.get_all_elements_from_database("restrictions/item")[0]
-        #        
+                
         for item in items:
             ser_num = int(item.find("particle/atom_serial_number").text)
             volume = float(item.find("total_volume").text)
@@ -745,9 +745,9 @@ class Complex_data_collector(object):
         if results_directory is None:
             results_directory = self._results_directory
         
-        db = utils.prepare_PALSE_database(results_directory, self._vorshell_file_names[0])
+        db = ba_utils.prepare_PALSE_database(results_directory, self._vorshell_file_names[0])
         particles_packing = db.get_all_elements_from_database("packing/particle_packing")[0]
-        db = utils.prepare_PALSE_database(results_directory, self._vorshell_file_names[1])
+        db = ba_utils.prepare_PALSE_database(results_directory, self._vorshell_file_names[1])
         particles_packing.extend(db.get_all_elements_from_database("packing/particle_packing")[0])
         
         for part in particles_packing:

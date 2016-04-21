@@ -9,7 +9,6 @@ unbuffered_std_out = os.fdopen(sys.stdout.fileno(), 'w', 0)
 sys.stdout.close()
 sys.stdout = unbuffered_std_out
 
-
 class PDB_complex_to_unbound_partners_matcher(object):
     """
     Given two PDB files and their respective selected chains, infer
