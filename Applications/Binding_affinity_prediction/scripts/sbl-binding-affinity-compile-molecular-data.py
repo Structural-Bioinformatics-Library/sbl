@@ -7,7 +7,7 @@ import argparse
 import itertools
 
 from SBL import Binding_affinity_utils as ba_utils
-from SBL import Protein_complex_analysis_molecular_data_structures.py as pcamds
+from SBL import Protein_complex_analysis_molecular_data_structures as pcamds
 
 
 class SBL_results_compiler(object):
@@ -579,8 +579,6 @@ class SBL_results_compiler(object):
                 continue
             if self._verbose:
                 print("Processing %s" % res_dir)
-            # DEBUG
-            print(res_dir)
             #
             cdc = pcamds.Complex_data_collector(abs_res_dir, bdo=self._bound_only)
             cdc.fetch_data()

@@ -1,0 +1,4 @@
+cd results/
+sbl-binding-affinity-run-applications.py -i data/example_data.xml -s data/eisenberg_solvation_parameters.txt -p data/structures -n 2
+sbl-binding-affinity-compile-molecular-data.py -f data/example_data.xml
+sbl-binding-affinity-models-analysis.py -f affinity_dataset.xml -m 3 -a 0.8 -n 2 -r 100 -p 100 -o example
