@@ -70,10 +70,6 @@ parser.add_argument("-p", "--nb-pval-permutations", dest="nb_pval_perms",
                     action="store", type=int, default=1000,
                     help="Number of permutations used to compute the p-value")
 
-# parser.add_argument("-H", "--high-resolution-dataset", dest="high_res",
-#                     action="store_true",
-#                     help="Set to use the high-resolution complexes only")
-
 parser.add_argument("-u", "--irmsd-upper-bound", dest="irmsd_upper_bound",
                     action="store", type=float, default=sys.float_info.max,
                     metavar="ub",
@@ -104,21 +100,6 @@ args = parser.parse_args()
 #i################################################################################
 ## Globals
 
-# /user/smarille/home/projects/proj-research/simon-papers/trunk/affinity/results/new_results_all_merge_no-w-vorlume/data_vol.txt
-# /user/smarille/home/projects/proj-research/simon-papers/trunk/affinity/results/data_generation/data_vol.txt
-
-# PDB_WITH_LOWER_BOUND = ("1IQD", "1NSN", "1UUG")
-# resolution > 2.5 \AA for both bound and unbound form with some
-# complexes removed to match the dataset of  Erijsman et al.
-# PDB_HIGH_RESOLUTION = ["1DQJ", "1E96", "1EWY", "1FQJ", "1GPW",
-#                        "1HIA", "1IQD", "1JPS", "1JTG", "1KXQ",
-#                        "1LFD", "1OPH", "1P2C", "1PPE", "1R0R",
-#                        "1R6Q", "1US7", "1UUG", "1WEJ", "1Z0K",
-#                        "2A9K", "2C0L", "2FJU", "2GOX", "2HLE",
-#                        "2HQS", "2HRK", "2I25", "2MTA", "2OOB",
-#                        "2PCC", "2PTC", "2SIC", "2SNI", "2UUY",
-#                        "3BZD", "3SGB"]
-
 ids_and_chains =  []
 delta_g = []
 features_list = []
@@ -142,33 +123,6 @@ feature_names = []
 first_entry = True
 for entry in entries:
     pdb_id = entry.find("pdb_id").text
-    # if args.high_res:
-    #     if pdb_id.upper() not in PDB_HIGH_RESOLUTION:
-    #         continue
-    # if pdb_id.upper() in PDB_WITH_LOWER_BOUND:
-    #     continue
-    
-    for elt in entry:
-        elt_type = elt.get("type")
-        if first_entry:
-            if elt_type == "feature":
-                feature_names.append(elt.tag)
-        if elt_type == "dep_var":
-            ## current_dg = float(entry.find("delta_g").text)
-            current_dg = float(elt.text)
-            delta_g.append(current_dg)
-        # make sure we do not find a tag which was not found in the first
-        # entry (forbidden, all entries should have the same tags)
-        # print(elt_type != "feature")
-        # print((elt_type == "feature" and elt.tag in feature_names))
-        # print(elt_type, elt.tag)
-        # print(feature_names)
-        assert(elt_type != "feature" or (elt_type == "feature" and elt.tag in feature_names))
-
-    current_features = []
-    for feature_name in feature_names:
-        current_features.append(float(entry.find(feature_name).text))
-    features_list.append(current_features)
 
     # Only output for bound + unbound results
     prop_atoms_matched_elt = entry.find("prop_atoms_matched")
@@ -181,10 +135,28 @@ for entry in entries:
     irmsd_elt = entry.find("irmsd")
     if irmsd_elt is not None:
         irmsd = float(irmsd_elt.text)
-        irmsd_list.append(irmsd)
         if lesser_than(irmsd, args.irmsd_lower_bound) or \
            greater_than(irmsd, args.irmsd_upper_bound):
             continue
+        irmsd_list.append(irmsd)
+    
+    for elt in entry:
+        elt_type = elt.get("type")
+        if first_entry:
+            if elt_type == "feature":
+                feature_names.append(elt.tag)
+        if elt_type == "dep_var":
+            ## current_dg = float(entry.find("delta_g").text)
+            current_dg = float(elt.text)
+            delta_g.append(current_dg)
+        # make sure we do not find a tag which was not found in the first
+        # entry (forbidden, all entries should have the same tags)
+        assert(elt_type != "feature" or (elt_type == "feature" and elt.tag in feature_names))
+
+    current_features = []
+    for feature_name in feature_names:
+        current_features.append(float(entry.find(feature_name).text))
+    features_list.append(current_features)
     first_entry = False
     
 features_array = np.array(features_list)
@@ -222,6 +194,7 @@ correlation_based_overall_analysis = covme.Overall_default_anaysis(results, 0.01
 write_results(correlation_based_overall_analysis, args.output_file_prefix, "correlation_based", feature_names)
 
 
+
 ## sm: not sure wether to keep this
 
 #i################################################################################
@@ -230,7 +203,7 @@ write_results(correlation_based_overall_analysis, args.output_file_prefix, "corr
 if irmsd_list:
     fig = plt.figure()
     ax = fig.add_subplot(1,1,1)
-    errors = correlation_based_overall_analysis.sorted_model_performances[0]["model_error_per_sample"],
+    errors = correlation_based_overall_analysis.sorted_model_performances[0]["model_error_per_sample"]
     names = "+".join([feature_names[x] for x in correlation_based_overall_analysis.sorted_model_performances[0]["variable_indices"]])
     max_x = np.ceil(max(irmsd_list)) 
     ax.set_xlim((0, max_x))
