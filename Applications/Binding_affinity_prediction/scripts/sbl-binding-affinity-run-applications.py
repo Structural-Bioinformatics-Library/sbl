@@ -1,0 +1,280 @@
+#!/usr/bin/python
+
+import sys
+import os
+import argparse
+import multiprocessing as mp
+
+from SBL import PDB_complex_to_unbound_partners_matchings as cup_match
+from SBL import Binding_affinity_utils as ba_utils
+
+"""
+Runs various SBL programs on the data to be analysed in the context of
+affinity prediction or Delta Delta G prediction
+
+"""
+
+class SBL_runner_for_affinity(object):
+  
+    
+    def __init__(self, icfp=None, pdp=None, sfp=None, nbp=1, bo=False, gca=False,
+                 verb=False, alt={}, ep=None, opi=4, aip=False):
+        self._id_and_chains_fpath   = icfp if icfp is None else os.path.abspath(icfp)
+        self._pdb_dir_path          = pdp if pdp is None else os.path.abspath(pdp)
+        self._solv_fpath            = sfp if sfp is None else os.path.abspath(sfp)
+        self._nb_process            = nbp
+        self._bound_only            = bo
+        self._get_contacts_area     = gca
+        self._verbose               = verb
+        self._defined_alternates    = alt
+        self._exec_path             = ep if ep is None else os.path.abspath(ep)
+        # see the SBL's doc (1 = All, 2 = forbidden, 3 = None, 4 = Max, 5 = min)
+        self._occupancy_policy      = opi
+        #
+        self._vorshell                = None
+        self._vorlume_wo              = None
+        # self._intervor                = None
+        self._vorshell_opts           = None
+        self._bound_vorlume_wo_opts   = None
+        # self._intervor_opts           = None
+        self._unbound_vorlume_wo_opts = None
+        self._runner = None
+        #
+        self._current_out_dir = None
+        self._current_bound_partner_r_chains = None
+        self._current_bound_partner_l_chains = None
+        self._current_complex_pdb_file_path = None
+
+    def parse_command_line(self):
+        args_parser = argparse.ArgumentParser(description="Run SBL binaries for affinity prediction.")
+
+        args_parser.add_argument("-i", "--ids-and-chains-file-path", dest="id_and_chains_fpath", action="store", type=str,
+                                 help="File containing the PDB ids and chains of the complexes and unbound partners",
+                                 required=True)
+
+        args_parser.add_argument("-p", "--pdb-dir-path", dest="pdb_dir_path", action="store", type=str,
+                                 help="Directory containing the PDB files", required=True)
+
+        args_parser.add_argument("-s", "--solvation-file-path", dest="solv_fpath", action="store", type=str,
+                                 help="Annotation file for the atomic solvation parameters", required=True)
+
+        args_parser.add_argument("-n", "--nb-process", dest="nb_process", action="store", type=int,
+                                 help="Number of parallel processes to spawn", default=1)
+
+        args_parser.add_argument("-b", "--bound-only", dest="bound_only", action="store_true",
+                                 help="Do not run on the unbound structures")
+
+        args_parser.add_argument("-c", "--contacts-area", dest="get_contacts_area", action="store_true",
+                                 help="Compute the area of the Voronoi facet between atoms and residues")
+        
+        args_parser.add_argument("-v", "--verbose", dest="verbose", action="store_true", help="Verbose output")
+        
+        args_parser.add_argument("-x", "--executables-path", dest="exec_path", action="store", type=str,
+                                 help="Location of the executable to be run (if not provided, $SBL_BIN_DIR must be set)",
+                                 default=None)
+        
+        args_parser.add_argument("-o", "--occupancy-policy", dest="occupancy_policy", action="store", type=int,
+                                 help="Occupancy policy for atoms to be passed to the SBL executables", default=4)
+
+        
+        args = args_parser.parse_args()
+        self._id_and_chains_fpath = args.id_and_chains_fpath
+        self._pdb_dir_path = args.pdb_dir_path
+        self._solv_fpath = args.solv_fpath
+        self._nb_process = args.nb_process
+        self._bound_only = args.bound_only
+        self._get_contacts_area = args.get_contacts_area
+        self._verbose = args.verbose       
+        self._exec_path = args.exec_path
+        self._occupancy_policy = args.occupancy_policy
+        
+    def _run_match(self, match_object):
+        match_object.write_matchings_files()
+
+    def _prepare_runner(self, options_template, ex, file_path, chainsa, chainsb, out_dir, option_alternates):
+        opts = "-f %s " % file_path 
+        opts += options_template.replace("_PARTS1_", chainsa).replace("_PARTS2_", chainsb)
+        opts = opts.replace("_OUT_DIR_", out_dir)
+        opts += option_alternates
+        self._runner.bind_args_to_executable(opts, ex)
+
+
+    def _prepare_bound_run(self, entry, option_alternates, complex_pdb_id):
+        self._current_bound_partner_r_chains = entry.find("chainsA").text
+        self._current_bound_partner_l_chains = entry.find("chainsB").text
+        self._current_complex_pdb_file_path = os.path.join(self._pdb_dir_path, complex_pdb_id + ".pdb")
+
+        self._current_out_dir = os.path.join(os.getcwd(), "%s_%s_%s" % \
+                                             (complex_pdb_id,
+                                              self._current_bound_partner_r_chains,
+                                              self._current_bound_partner_l_chains))
+        if os.path.exists(self._current_out_dir):
+            print("Directory %s already_exists. Skipped." % self._current_out_dir)
+            return
+        else:
+            os.makedirs(self._current_out_dir)
+
+        self._prepare_runner(self._vorshell_opts, self._vorshell,
+                             self._current_complex_pdb_file_path,
+                             self._current_bound_partner_r_chains,
+                             self._current_bound_partner_l_chains,
+                             self._current_out_dir,
+                             option_alternates)
+
+        self._prepare_runner(self._bound_vorlume_wo_opts, self._vorlume_wo,
+                             self._current_complex_pdb_file_path,
+                             self._current_bound_partner_r_chains,
+                             self._current_bound_partner_l_chains,
+                             self._current_out_dir,
+                             option_alternates)    
+
+        # self._prepare_runner(self._intervor_opts, self._intervor,
+        #                      self._current_complex_pdb_file_path,
+        #                      self._current_bound_partner_r_chains,
+        #                      self._current_bound_partner_l_chains,
+        #                      self._current_out_dir,
+        #                      option_alternates)    
+
+    # NB: Assumes out_dir has been created by prepare_unbound_run()
+    def _prepare_unbound_run(self, entry, option_alternates, complex_pdb_id):
+        unbound_partner_r_pdb_id = entry.find("UnboundPDBA").text
+        unbound_partner_l_pdb_id = entry.find("UnboundPDBB").text
+        unbound_partner_r_chains = entry.find("chainsUA").text
+        unbound_partner_l_chains = entry.find("chainsUB").text
+
+        matchers = []
+
+        # complex_pdb_file_path = os.path.join(self._pdb_dir_path, complex_pdb_id + ".pdb")
+        unbound_receptor_pdb_path = os.path.join(self._pdb_dir_path, unbound_partner_r_pdb_id + ".pdb")
+        unbound_ligand_pdb_path = os.path.join(self._pdb_dir_path, unbound_partner_l_pdb_id + ".pdb")
+
+
+        id_and_chains = "%s_%s" % (unbound_partner_r_pdb_id, unbound_partner_r_chains)
+        sub_out_dir = os.path.join(self._current_out_dir, id_and_chains)
+        os.makedirs(sub_out_dir)
+
+        self._prepare_runner(self._unbound_vorlume_wo_opts, self._vorlume_wo,
+                             unbound_receptor_pdb_path,
+                             unbound_partner_r_chains, "", sub_out_dir,
+                             option_alternates)
+        #
+        id_and_chains = "%s_%s" % (unbound_partner_l_pdb_id, unbound_partner_l_chains)
+        sub_out_dir = os.path.join(self._current_out_dir, id_and_chains)
+        os.makedirs(sub_out_dir)
+
+        self._prepare_runner(self._unbound_vorlume_wo_opts, self._vorlume_wo,
+                             unbound_ligand_pdb_path, "",
+                             unbound_partner_l_chains, sub_out_dir,
+                             option_alternates)
+
+        # NB: parameter "occ" occupancy policy < 1" see
+        # SBL::Models::PDB_file_loader
+        receptor_matcher = cup_match.PDB_complex_to_unbound_partners_matcher(self._current_complex_pdb_file_path,
+                                                                             unbound_receptor_pdb_path,
+                                                                             self._current_bound_partner_r_chains,
+                                                                             unbound_partner_r_chains,
+                                                                             self._current_out_dir, occ=self._occupancy_policy,
+                                                                             tod=os.path.join(self._current_out_dir, "_tmp_receptor"),
+                                                                             verb=self._verbose)
+        matchers.append(receptor_matcher)
+
+        ligand_matcher = cup_match.PDB_complex_to_unbound_partners_matcher(self._current_complex_pdb_file_path,
+                                                                           unbound_ligand_pdb_path,
+                                                                           self._current_bound_partner_l_chains,
+                                                                           unbound_partner_l_chains, 
+                                                                           self._current_out_dir, occ=self._occupancy_policy,
+                                                                           tod=os.path.join(self._current_out_dir, "_tmp_ligand_mod"),
+                                                                           verb=self._verbose)
+        matchers.append(ligand_matcher)
+        # parallel execution of the matchers
+        if self._nb_process == 1:
+            map(self._run_match, matchers)
+        else:
+            pool = mp.Pool(self._nb_process)
+            pool.map(self._run_match, matchers)
+
+
+    def _init(self):
+        self._runner = ba_utils.Exec_runner(nb_cores=self._nb_process, verbose=self._verbose)
+        
+        if self._id_and_chains_fpath is None:
+            sys.exit("SBL_runner_for_affinity Error: id_and_chains_fpath must be specified")
+        if self._pdb_dir_path is None:
+            sys.exit("SBL_runner_for_affinity Error: pdb_dir_path must be specified")
+        if self._solv_fpath is None:
+            sys.exit("SBL_runner_for_affinity Error: solv_fpath must be specified")
+        if not self._exec_path:
+            try:
+                EXEC_DIR = os.environ["SBL_BIN_DIR"]
+            except KeyError:
+                sys.exit("Error: no path to the exectuables was provided (-x flag) and $SBL_BIN_DIR is not set")
+        else:
+            EXEC_DIR = self._exec_path
+
+        solv_fname = os.path.splitext(os.path.basename(self._solv_fpath))[0]
+        self._vorshell_opts            = ("--load-chains _PARTS1__PARTS2_ -P _PARTS1_ -P _PARTS2_ --no-boundary-shell "
+                                          "-v -l --hetatoms -p %s --volume --packing -d _OUT_DIR_" % \
+                                          self._occupancy_policy)
+        # DEBUG
+        # self._vorshell_opts += "--patch-viewer vmd"
+        #
+        self._bound_vorlume_wo_opts    = ("--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --annotations-file %s "
+                                          "-o %s%s -p %s -d _OUT_DIR_" % \
+                                          (self._solv_fpath, "sbl-vorlume_", solv_fname, self._occupancy_policy))
+        # DEBUG
+        # self._bound_vorlume_wo_opts += " --boundary-viewer vmd"
+        #
+        # self._intervor_opts            = ("--load-chains _PARTS1__PARTS2_ -P _PARTS1_ -P _PARTS2_ -v -l --hetatoms -p %s "
+        #                                   "--extra-interfaces -d _OUT_DIR_" % \
+        #                                   self._occupancy_policy)
+        self._unbound_vorlume_wo_opts  = ("--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --annotations-file %s -o %s%s "
+                                          "-p %s -d _OUT_DIR_" % \
+                                          (self._solv_fpath, "sbl-vorlume_", solv_fname, self._occupancy_policy))
+        #
+        if self._get_contacts_area:
+            self._bound_vorlume_wo_opts += " --restrictions-area"
+            self._unbound_vorlume_wo_opts += " --restrictions-area"
+        #
+        self._vorshell   = os.path.join(EXEC_DIR, "sbl-vorshell-bp-ABW-atomic.exe")
+        self._vorlume_wo = os.path.join(EXEC_DIR, "sbl-vorlume-pdb-whole-output.exe")
+        # self._intervor = os.path.join(EXEC_DIR, "sbl-intervor-ABW-atomic.exe")
+        self._runner.add_exec(self._vorshell)
+        self._runner.add_exec(self._vorlume_wo)
+        # self._runner.add_exec(self._intervor)
+
+
+    def run(self):
+        self._init()
+        
+        ids_and_chains_path, ids_and_chains_fname = os.path.split(self._id_and_chains_fpath)
+        db = ba_utils.prepare_PALSE_database(ids_and_chains_path, ids_and_chains_fname)
+        entries = db.get_all_elements_from_database("entry")[0]
+
+        # DEBUG
+        # for entry in entries[34:40]:
+        for entry in entries:
+            complex_pdb_id = entry.find("complex_pdb").text
+            if self._verbose:
+                print("Currently processing: %s" % complex_pdb_id)
+            option_alternates = ""
+            if complex_pdb_id in self._defined_alternates:
+                option_alternates = " -a %s" % self._defined_alternates[complex_pdb_id]
+            self._prepare_bound_run(entry, option_alternates, complex_pdb_id)
+            if (not self._bound_only):
+                self._prepare_unbound_run(entry, option_alternates, complex_pdb_id)
+            # DEBUG
+            # break
+
+        self._runner.run()
+
+        
+
+if __name__ == "__main__":
+    # manually curated alternate conformations for the SAB
+    defined_alternates = {"1AY7":"A", "1DQJ":"A", "1R0R":"A",
+                          "1XD3":"A", "2HQS":"A", "2O3B":"A",
+                          "2UUY":"A", "2WPT":"A"}
+
+    sr = SBL_runner_for_affinity(alt=defined_alternates)
+    sr.parse_command_line()
+    sr.run()
