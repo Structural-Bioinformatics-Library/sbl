@@ -422,17 +422,20 @@ public:
 	if(!q.first)
 	  continue;
 
+	e->set_height();
 	q.second->set_height();
 	if(parameters.are_identical(explorer.get_sample(explorer.get_selection()), q.second))
 	  {
 	    q.first = false;
 	    delete q.second;
 	    this->m_nb_fails_delta++;
+	    std::cout << "energies : " << explorer.get_sample(explorer.get_selection())->get_height() << " / " << q.second->get_height()  << " / " << e->get_height() << std::endl;
+
 	    parameters.set_displace_delta(explorer, this->get_new_displace_delta(explorer, parameters));
 	  }
 	               
       }       
-    
+
     return q.second;
   }
 
@@ -444,6 +447,7 @@ private:
     if(this->m_nb_attempts % Self::s_adaptive_displace_delta == 0)
       {
 	FT proba = 1 - (double)this->m_nb_fails_delta / (double) this->m_nb_attempts;
+	std::cout << "extension proba : 1 - " << this->m_nb_fails_delta << " / " << this->m_nb_attempts << " = " << proba << std::endl;
 	if(proba < Self::s_target_proba_displace_delta)
 	  return parameters.get_displace_delta(explorer) / parameters.get_lambda_D(explorer);
 	else
