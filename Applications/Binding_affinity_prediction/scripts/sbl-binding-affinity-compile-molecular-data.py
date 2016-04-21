@@ -76,7 +76,6 @@ class SBL_results_compiler(object):
         self._current_bound_chain_ids = None
         self._current_prop_atoms_matched = None
         self._current_ivwipl = None
-        self._current_ivs = None
         self._current_sum_atoms_at_interface_so_1_volume_differences = None
         self._current_sum_atoms_at_interface_so_gt_1_volume_differences = None
         self._current_sum_atoms_not_at_interface_buried_volume_differences = None
@@ -162,17 +161,6 @@ class SBL_results_compiler(object):
             if m_residue_type not in p_nis_container:
                 p_nis_container[m_residue_type] = 0
             p_nis_container[m_residue_type] += 1
-
-    ## Compute the inverse volume of an atom
-    def _update_ivs(self, p_atom):
-        assert(p_atom.is_at_interface is not None)
-        assert(p_atom.volume is not None)
-        assert(p_atom.volume != 0)
-        #
-        if p_atom.is_at_interface:
-                return 1 / p_atom.volume
-        else:
-            return 0
     
     ## Compute the shelling order divided by atom volume for an interface
     ## atom possibly limited to particular shelling orders
@@ -359,7 +347,6 @@ class SBL_results_compiler(object):
     def _compile_bound(self, cdc):
         nis_bound_no_matchings = {}
         ivwipl = 0
-        ivs = 0
         bound_solvent_interaction = 0
         bound_polar_surface = 0
         nb_atoms = 0
@@ -387,7 +374,6 @@ class SBL_results_compiler(object):
                     nb_atoms += 1
                     #
                     ivwipl += self._update_ivwipl(bound_atom)
-                    ivs += self._update_ivs(bound_atom)
                     #
                     bound_solvent_interaction += bound_atom.sasa * bound_atom.solvation
                     bound_polar_surface += self._update_polar_surface(bound_atom, self._eisen_solvation_threshold_for_polar)
@@ -396,7 +382,6 @@ class SBL_results_compiler(object):
         bound_nis_charged_percent = nis_bound_no_matchings["charged"] / nb_bound_surface_residues
 
         self._current_ivwipl = ivwipl
-        self._current_ivs = ivs
         self._current_bound_solvent_interaction = bound_solvent_interaction
         self._current_bound_polar_surface = bound_polar_surface
         self._current_bound_nis_polar_percent = bound_nis_polar_percent
@@ -517,7 +502,6 @@ class SBL_results_compiler(object):
         # fh.write('<kd>' + kd + '</kd>\n')
         fh.write('<delta_g type="dep_var">' + str(delta_g) + '</delta_g>\n')
         fh.write('<ivwipl type="feature">' + str(self._current_ivwipl) + '</ivwipl>\n')
-        fh.write('<ivs type="feature">' + str(self._current_ivs) + '</ivs>\n')
         fh.write('<nis_polar type="feature">' + str(self._current_bound_nis_polar_percent) + '</nis_polar>\n')
         fh.write('<nis_charged type="feature">' + str(self._current_bound_nis_charged_percent) + '</nis_charged>\n')
         fh.write('<solvation_eisen type="feature">' + str(self._current_bound_solvent_interaction) + '</solvation_eisen>\n')

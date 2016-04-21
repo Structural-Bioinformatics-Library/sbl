@@ -9,7 +9,6 @@ from scipy import stats, misc
 from sklearn import cross_validation
 
 import multiprocessing as mp
-# import MethodType_pickle
 import Binding_affinity_utils
 
 
@@ -101,7 +100,7 @@ class Combinations_of_variables_model_evaluation(object):
         # DEBUG
         return self._per_model_analysis.run(var_indices, predictions)
 
-    ## Generates the combinations of variables and runs the analsysis
+    ## Generates the combinations of variables and runs the analysis
     ## on each of them using multiple processes
     def evaluate_models(self):
         var_indices = [var_indices for order in range(1, self._max_order + 1) \
