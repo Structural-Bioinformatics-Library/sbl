@@ -82,8 +82,8 @@ Fait le 16 Mars 2016 :
 ======================
 
 jour-date 16.03.2016
-jour-tag 
-jour-desc
+jour-tag M-b M-f M-i
+jour-desc <MSW> <sse/doc> <minor-release>
 
 --------
 Planned:
@@ -148,6 +148,10 @@ Tests have to be run for checking the stability of this minor release.
 
 Fait le 22 Mars 2016 :
 ======================
+
+jour-date 22.03.2016
+jour-tag M-f M-b 
+jour-desc <alignments> <batch/ddbc>
 
 --------
 Planned:
@@ -219,6 +223,10 @@ http://sbl.inria.fr/bugzilla/show_bug.cgi?id=10)
 Fait le 24 Mars 2016 :
 ======================
 
+jour-date 24.03.2016
+jour-tag D M-i
+jour-desc <alignments> <sbl.inria.fr>
+
 -- Update the sbl.inria.fr server:
 
 In order to run jekyll after the update, I had to install : nodejs
@@ -273,6 +281,11 @@ properly.
 Fait le 29 Mars 2016 :
 ======================
 
+
+jour-date 29.03.2016
+jour-tag D I
+jour-desc <alignments> <apurva>
+
 The Alignment_engines main classes are done.
 
 For Seqan, we had to adapt to the matrices and re-implement them to
@@ -300,6 +313,11 @@ required papers.
 
 Fait le 31 Mars 2016 :
 ======================
+
+jour-date 31.03.2016
+jour-tag D I M-b M-i
+jour-desc <alignments> <apurva> <python> <bugzilla>
+
 
 -- added Apurva to the Core packages in Alignment_engines
 
@@ -371,6 +389,10 @@ This bug was only for Firefox. I modified the file on the server
 Fait le 5 Avril 2016 :
 ======================
 
+jour-date 05.04.2016
+jour-tag D I M-b M-f
+jour-desc <alignments> <alignments> <python> <palse>
+
 -- Bug dans le fichier python/SBL/__init__.py : import modulegraph was
    obsolete, it has been removed.
 
@@ -406,9 +428,13 @@ Fait le 5 Avril 2016 :
 -- Simon is integrating the code from Alignment_engines, I am helping
    him. In particular, he has to move to c++11 due to seqan 2.1 using
    c++11 specs. I also helped him to debug its integration.
-d 
+
 Fait le 12 Avril 2016 :
 =======================
+
+jour-date 12.04.2016
+jour-tag M-b
+jour-desc <ipopt/energy/landexp>
 
 -- Bug Ubuntu Ipopt : Requires the tag HAVE_CSTDDEF to be defined :
    this is patched by defining the tag if not existing before
@@ -442,6 +468,10 @@ Fait le 12 Avril 2016 :
 
 Fait le 21 Avril 2016 :
 =======================
+
+jour-date 21.04.2016
+jour-tag M-b M-f
+jour-desc <landexp> <graph-decomposition/alignments>
 
 -- Landscape exploration : the 10 runs and their analysis have been
    done. In particular, the scripts build_and_run.py,
