@@ -9,12 +9,12 @@ import os
 import pdb
 import sys
 import re
+import numpy
 import rpy2.robjects as robjects
 from optparse import OptionParser
 from optparse import OptionGroup
 from Batch_manager import *
 from PALSE import *
-import numpy
 import matplotlib
 import matplotlib.pyplot as pyplot
 import math
@@ -431,7 +431,7 @@ class Landscape_explorer_batch_analysis:
                 max_stat = max(parameters[i])
 
         #setting up R object for stat values                                                                                
-        rcommand1 = "pdf(\"%s__%s.pdf\")" % (self.batch_name, parameter_name)
+        rcommand1 = "pdf(\"%s__%s.pdf\")" % (self.batch_name, parameter_name)                                         
         robjects.r(rcommand1)
         robjects.r("par(ps=10)")
         for i in range(len(parameters)):
@@ -930,11 +930,11 @@ if (options.directory or options.sub_directory) and options.list_models:
     sys.exit("Conflict in options: directory and list-models.")
 
 if options.energy_path:
-    Lanscape_explorer_run_analysis.__energy_path__ = options.energy_path
+    Landscape_explorer_run_analysis.__energy_path__ = options.energy_path
 if options.analyzer_path:
-    Lanscape_explorer_run_analysis.__analyzer_path__ = options.analyzer_path
+    Landscape_explorer_run_analysis.__analyzer_path__ = options.analyzer_path
 if options.comparator_path:
-    Lanscape_explorer_run_analysis.__comparator_path__ = options.comparator_path
+    Landscape_explorer_run_analysis.__comparator_path__ = options.comparator_path
     
 if options.filename:
     analyzer = Landscape_explorer_run_analysis(options.filename, options.verbose)

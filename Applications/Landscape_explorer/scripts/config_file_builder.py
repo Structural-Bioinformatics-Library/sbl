@@ -25,7 +25,7 @@ class Landscape_explorer_configuration_file_builder:
         
     def write_init_point(self, fp, point):
 
-        fp.write("init-sample = %s" % point)
+        fp.write("init-sample = %s\n" % point)
 
     def run(self, options):
 

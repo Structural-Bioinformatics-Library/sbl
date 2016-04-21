@@ -456,7 +456,7 @@ private:
 
 template <class ELSampleType, class Quencher>
 unsigned
-T_Sample_extender_for_BH<ELSampleType, Quencher>::s_adaptive_displace_delta = 5;
+T_Sample_extender_for_BH<ELSampleType, Quencher>::s_adaptive_displace_delta = 30;
     
 template <class ELSampleType, class Quencher>
 typename T_Sample_extender_for_BH<ELSampleType, Quencher>::FT

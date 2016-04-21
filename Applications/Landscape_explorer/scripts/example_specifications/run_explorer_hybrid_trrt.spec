@@ -8,3 +8,4 @@ IFO config-file ".*txt"
 
 NFO l
 NFO v 1
+NFO temperature-tuning-mode probability

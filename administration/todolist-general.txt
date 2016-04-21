@@ -1,4 +1,24 @@
 
+
+Architecture of Bon de Commande
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Les categories:
+
+-- D: eveloppement 
+
+-- I: Integration
+
+-- M: Maintenance (M-i : infrastructure, M-b: bug tracking, M-f: ajout de
+   fonctionnalites dans packages existants)
+
+Ajouter pour chaque jour les 3 lignes suivantes:
+
+
+jour-date 16.03.2016
+jour-tag I D M-b M-f M-i
+jour-desc <seqan> <alignments> <Morse> <sse> <doc-annotations>
+
 ESBTL
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -60,6 +80,10 @@ Web
 
 Fait le 16 Mars 2016 :
 ======================
+
+jour-date 16.03.2016
+jour-tag 
+jour-desc
 
 --------
 Planned:
@@ -415,3 +439,60 @@ Fait le 12 Avril 2016 :
 -- After multiple tests, I finally got the same statistics over the
    runs. I prepared the commands for running a full batch of 10
    runs. It will be run and analyzed in the week. 
+
+Fait le 21 Avril 2016 :
+=======================
+
+-- Landscape exploration : the 10 runs and their analysis have been
+   done. In particular, the scripts build_and_run.py,
+   config_file_builder.py and sbl-landscape-explorer-analyzer.py have
+   been updated. Due to difficulties for compiling Ipopt in static
+   mode, the executables of landexp have been generated in their
+   dynamic version. Ipopt has been installed on the target
+   engines. For now, behavior of temperature is incoherent : in
+   particular, as expected it is around 2.5 for the actual runs. We
+   observe some weird temperatures in some runs. The old runs, the
+   temperature was usually at 1.5, even with the reinit... Results are
+   ...
+   It happens that the default mode for hybrid is tuning temperature
+   related to a target probability, that was not the case in the
+   current settings (curent settings were default for trrt default
+   temperature tunning)
+
+
+   
+-- Alignments : I helped Romain a little for him to integrate the
+   alignments engine into his works.
+
+-- Dorian's problem specification : package is Graph_decomposition. It
+   will contains for now 4 classes :
+
+   * the fast algorithm for decomposing trees
+
+   * the algorithm for decomposing graphs
+
+   * the generic engine that is parametrized by the output graph, and
+     allows either to select automatically the algorithm used for the
+     decomposition, either take the algorithm as input.
+
+   * the specialized engine for simple output boost graphs with
+     weighted vertices.
+
+
+   The algorithms are functors taking as input the input graph, and as output
+   (parameter of the functor) the output graph.
+
+   The engines are also functors with two possible sets of parameters:
+
+   * either void, meaning that the algorithm is automatically
+     determined,
+
+   * either Algorithm, meaning that the algorithm used by the engine
+     is the input algorithm.
+
+   The input graph of the engine is set through a method (it will be
+   stored as a pointer), The computed output graph is accessible using
+   an accessor (it will be directly stored in the engine).
+
+   The two base algorithms will be also accessibles from the engine,
+   if any parameter needs to be set.
