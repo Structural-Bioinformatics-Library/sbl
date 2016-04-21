@@ -13,28 +13,31 @@
 
 \section sec-alignment-intro Introduction
 
-This package aims to unify the two main ways of doing alignments in
-bioinformatics : sequence alignments and structural alignments:
+Define an alignment engine as an alignment algorithms producing
+suitable statistics. This package unifies the two main ways alignments
+are done in bioinformatics, namely sequence alignments and structural
+alignments:
 
 <ul>
 
 <li>sequence alignments aim to match units (amino acids or nucleotids)
 of multiple sequences only regarding their positions in the sequences
-and some similarity between the units. Typically, a substitution score
-matrix determines the penalties for matching units that are not
+and some similarity between these  units. Typically, a substitution score
+matrix determines the penalties for matched units that are not
 identical, or for creating or prolonging gaps (i.e, sequences of
 units that do not match any unit in the other sequences).</li>
 
 <li>structural alignments consider also the geometry, meaning that the
 position of the atoms will play a fundamental role in the matching of
 the units of the structure.</li>
-
 </ul>
 
-This package provides a common framework for existing alignment
-algorithms. Note that no algorithm are provided in this package,
-the algorithms for sequence and structural alignments being kept
-from other libraries or packages of the \SBL .
+Defining a common framework for both allows factoring out common bits,
+in particular statistics on the aligned sequences.  Note also that
+this package does not provide any algorithm, per se, as sequence and
+structural alignments are borrowed from external libraries.
+
+\fc{score type undefined}
 
 \section sec-alignment-implementation Implementation
 
@@ -45,17 +48,16 @@ explain the design choices.
 
 \subsection sec-alignment-implementation-terminology Terminology
 
-\sbl_begin{definition}
-An <em> alignment unit </em> , or <em> unit </em> for short, is the
-smallest biophysical entity that is used in the alignment
-algorithms. In general, a unit is an amino-acid or a nucleotid.
+\sbl_begin{definition} An <em> alignment unit </em> , or <em>
+unit </em> for short, is the smallest biophysical entity to be
+aligned.  In general, a unit is an amino-acid or a nucleotide.
 \sbl_end{definition}
 
-\sbl_begin{definition}
-A <em> sequence </em> is a succession of units, each unit being
-characterized by a name and a position in the sequence. The position
-of a unit in the sequence is also referred as the <em>index</em> of
-the unit within the sequence.
+\sbl_begin{definition} A <em> sequence </em> is a succession of units,
+each unit being characterized by a name and a position in the
+sequence. The position of a unit in the sequence is also referred as
+the <em>index</em> of the unit within the sequence. Indices follow the
+\eql{0..n-1} convention.
 \sbl_end{definition}
 
 \sbl_begin{definition}
@@ -69,11 +71,12 @@ referred as the <em>index</em> of the unit within the structure.
 A <em> SOS </em> is an abstract entity representing either a Sequence Or a Structure. 
 \sbl_end{definition}
 
+
 \sbl_begin{definition}
-An <em> aligner </em> is an algorithm that aligns multiple SOS. An
+An <em> aligner </em> is an algorithm  aligning multiple SOS. An
 <em>alignment</em> is the output of an aligner, that is a list
 of tuples of indices of matching units. Gaps are represented by
-negative indices.
+negative indices (-1 by default).
 \sbl_end{definition}
 
 \sbl_begin{definition}
@@ -84,7 +87,7 @@ the output of the aligner.
 
 \sbl_begin{remark}
 The alignment engines provided by this package handle only pairwise
-alignments.
+alignments, so that the tuples are pairs of indices.
 \sbl_end{remark}
 
 \subsection sec-alignment-implementation-design Design
@@ -104,7 +107,16 @@ main classes :
 
 <li> SBL::CSB::T_Alignment_engine\<\sbl_tparam{SequenceOrStructure}, \sbl_tparam{AlignerAlgorithm}, \sbl_tparam{FT}\> : the base class for sequence alignments. The parameter \sbl_tparam{SequenceOrStructure} is the representation of a SOS, \sbl_tparam{AlignerAlgorithm} is the aligner itself, and \sbl_tparam{FT} is the number type used for rendering the analysis.</li>
 
-<li> SBL::CSB::T_Alignment_engine_structures\<\sbl_tparam{StructureType}, \sbl_tparam{AlignerAlgorithm}, \sbl_tparam{FT}, \sbl_tparam{MolecularDistance}\> : the base class for structure alignments. The parameter \sbl_tparam{StructureType} is the representation of a structure, \sbl_tparam{AlignerAlgorithm} is the structural aligner itself, \sbl_tparam{FT} is the number type used for rendering the analysis, and \sbl_tparam{MolecularDistance} is a distance between two structures for comparing the output alignments.</li>
+<li>
+SBL::CSB::T_Alignment_engine_structures\<\sbl_tparam{StructureType},
+\sbl_tparam{AlignerAlgorithm}, \sbl_tparam{FT},
+\sbl_tparam{MolecularDistance}\> : the base class for structural
+alignments. The parameter \sbl_tparam{StructureType} is the
+representation of a structure, \sbl_tparam{AlignerAlgorithm} is the
+structural aligner itself, \sbl_tparam{FT} is the number type used for
+rendering the analysis, and \sbl_tparam{MolecularDistance} is a
+distance between two structures for comparing the output
+alignments.</li>
 
 </ul>
 
@@ -117,19 +129,20 @@ The different template parameters have a number of requirements :
 the engine (Alignment_unit, Alignment_unit_name for the name of the
 unit, and Alignment_unit_rep for the index of the unit), and provides
 an array operator for accessing to any unit of the SOS at a given
-index. The type Alignment_unit has to provide the method <em>get_name()</em> that
-returns the name of the unit.</li>
+index. The type Alignment_unit must provide the method <em>get_name()</em> 
+returning the name of the unit.</li>
 
 <li> \sbl_tparam{StructureType} : in addition to the requirements
-\sbl_tparam{SequenceOrStructure}, the type Alignment_unit has to also
-provide the methods <em>x()</em>, <em>y()</em> and <em>z()</em> that
-return the cartesian coordinates of the unit.</li>
+for \sbl_tparam{SequenceOrStructure}, the type Alignment_unit has to also
+provide the methods <em>x()</em>, <em>y()</em> and <em>z()</em> 
+returning the cartesian coordinates of the unit.</li>
 
-<li> \sbl_tparam{AlignerAlgorithm}: it is a simple functor that takes
-as argument references to the two SOS to align, and return the score
+<li> \sbl_tparam{AlignerAlgorithm}: a simple functor taking as
+argument references to the two SOS to align, and returning the score
 of the algorithm together with the alignment.</li>
 
-<li> \sbl_tparam{FT}: there is no particular requirement, and is always set by default to double.</li>
+<li> \sbl_tparam{FT}: there is no particular requirement, and 
+the default type used is double. </li>
 
 <li> \sbl_tparam{MolecularDistance}: see the package
 \sbl_ref_package{Molecular_distances} for a complete description of
@@ -163,7 +176,8 @@ of a unit in \sbl_tparam{SequenceType} to the name of a unit in \seqan
 SBL::CSB::T_Alignment_engine_structures_apurva\<\sbl_tparam{StructureType},
 \sbl_tparam{FT}, \sbl_tparam{MolecularDistance}\> : specialization of
 the structural alignment engine with aligners from the package
-\sbl_ref_package{Apurva}. All parameters have been already described
+\sbl_ref_package{Apurva} \cite cmo-revisited-11.
+All parameters have been already described
 previously.</li>
 
 </ul>
@@ -177,7 +191,7 @@ Three sets of functionality should be discussed :
 <li>the generic alignment analysis : all engines provide at least the
 score of the aligner, the percentage of identity and similarity of an
 alignment given an input substitution matrix, and the possibility to
-view the alignment using \Graphviz </li>
+view the alignment using \Graphviz .</li>
 
 <li>the structural alignment analysis : structural alignment engines
 provide in addition the Distance Difference Matrix (DDM), the dRMSD
@@ -193,6 +207,10 @@ SBL::Modules::T_Alignment_structures_module </li>
 
 
 \section sec-alignment-examples Examples
+
+\fc{Tom: please add the functionality checking all pairs in the cartesian product
+of the chains contained in the 2 files, and return the best match -- or matches
+if the max is obtained several times}
 
 The following examples show how to use the two specializations of the
 alignment engines with \seqan and \sbl_ref_package{Apurva}, and how to
@@ -231,7 +249,7 @@ The definition of the Structure data structure is :
 \include "Alignment_engines/Structure.hpp"
 
 Note that \sbl_ref_package{Apurva} can filter the alignment with
-Secondary Structure Elements (SSE) when they are provided. The
+Secondary Structure Elements (SSE), if these are provided. The
 Structure data structure is designed so that \sbl_ref_package{Apurva}
 uses the SSE information in the PDB file to filter the alignment.
 
