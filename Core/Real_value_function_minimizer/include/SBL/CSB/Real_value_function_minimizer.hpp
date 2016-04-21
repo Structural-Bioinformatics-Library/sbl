@@ -425,7 +425,9 @@ namespace SBL
       Ipopt::ApplicationReturnStatus status;
       status = app->Initialize();
       if (status != Ipopt::Solve_Succeeded)
-	std::cout << std::endl << std::endl << "*** Error during initialization!" << std::endl;
+	{
+	  std::cout << std::endl << std::endl << "*** Error during initialization!" << std::endl;
+	}
       
 
       // Ask Ipopt to solve the problem

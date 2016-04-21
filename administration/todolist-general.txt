@@ -487,7 +487,11 @@ jour-desc <landexp> <graph-decomposition/alignments>
    It happens that the default mode for hybrid is tuning temperature
    related to a target probability, that was not the case in the
    current settings (curent settings were default for trrt default
-   temperature tunning)
+   temperature tunning). I also fixed a bug in updating the
+   temperature (always considering rejection). Now temperature is
+   fine, but displace delta is problematic. To be noted : the quencher
+   quenches very well : it seems that the samples are always quenched
+   to the original one, even if they are far away ! To be continued...
 
 
    
