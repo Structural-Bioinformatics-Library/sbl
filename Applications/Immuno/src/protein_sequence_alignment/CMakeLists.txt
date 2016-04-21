@@ -1,4 +1,4 @@
-project(Protein_sequence_alignment)
+project(Binding_affinity_prediction)
 cmake_minimum_required(VERSION 2.6)
 
 set(SBL_USE_LIBS CGAL ESBTL Boost Seqan)
@@ -6,12 +6,10 @@ find_package(SBL)
 
 if(SBL_FOUND)
   include(${SBL_USE_FILE})
-  # include_directories(/run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Third_party_libraries/seqan/seqan-seqan-v2.0.0/include/)
 
-  # SET(${SBL_COMMON_LIBS} "${SBL_COMMON_LIBS} BaseLib")
   SET(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -W -Wall -Wextra -std=c++11 -g")
   SET(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -W -Wall -Wextra -std=c++11")
 
-  add_executable(align_PDB_sequences.exe align_PDB_sequences.cpp)
-  target_link_libraries(align_PDB_sequences.exe ${SBL_COMMON_LIBS} ) # BaseLib)
+  add_executable(match_PDB_residues_and_atoms.exe match_PDB_residues_and_atoms.cpp)
+  target_link_libraries(match_PDB_residues_and_atoms.exe ${SBL_COMMON_LIBS} )
 endif()

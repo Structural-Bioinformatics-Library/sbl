@@ -83,6 +83,10 @@ class Entry:
         for label in Entry.cdr_labels:
             self.hierarchical_data_nb_residues_by_cdr[label] = 0
 
+        self.hierarchical_data_shelling_volume_by_cdr = {}
+        for label in Entry.cdr_labels:
+            self.hierarchical_data_shelling_volume_by_cdr[label] = []
+            
         # each entry contains a list of the number of atoms
         # with shelling order equal to their index in the list
         self.cdr_shelling_order_at_interface = {}
@@ -95,6 +99,10 @@ class Entry:
         # Packing properties for each interface atom + shelling order
         # type of elements: tuple (shelling order, volume_ratio)
         self.packing_shelling_volume_by_atom_ig_side = []
+
+        # Similar but indexed by residue ID, sued to get the paking
+        # and shelling of interface atoms for each CDR.
+        self.shelling_volume_by_atom_ig_side = {}
 
         # volume for interface atoms of the Ig when removing the ligand
         self.volume_by_atom_ig_side_no_ag = []
@@ -472,9 +480,9 @@ class Igag_data_collector:
         intervor_interf_DB = utils.prepare_PALSE_database(self.current_result_dir, fname)
         if not intervor_interf_DB:
             return False
-        
-        intervor_interf_DB.duplicate_boost_archive_references()
         # prepare the tag names to be searched
+        intervor_interf_DB.duplicate_boost_archive_references()
+        
         # if there is only a mediated interface
         name_med = "AgW-" + ig_side_name + "W"
         # if there is a bicolor or a (bicolor + mediated interface = tricolor) interface
@@ -495,7 +503,7 @@ class Igag_data_collector:
         except ParseError:
             name = name_med
             disp_name = name.replace("W-", "").replace("W", "")
-            # NB: this will exit if this second try did not work. This is the expected 
+            # NB: this will fail if this second try did not work. This is the expected 
             # behaviour because every file should have either a tricolor (possibly only 
             # bicolor) or a mediated interface.
             dummy = intervor_interf_DB.get_leftmost_data_values_from_database(
@@ -521,7 +529,16 @@ class Igag_data_collector:
         current_particles = intervor_interf_DB.get_all_elements_from_database(
             "%s_interface_output//%s_interface_details/connected_component/particles/particle" % (name, name))[0]
         self._compute_nb_residues_at_interface_by_cdr(current_particles,
-                                                      entry.hierarchical_data_nb_residues_at_interface_by_cdr)       
+                                                      entry.hierarchical_data_nb_residues_at_interface_by_cdr)
+        # TOCHECK, ivwipl per cdr
+        # rule out FR and OTHERS
+        if disp_name in entry.hierarchical_data_shelling_volume_by_cdr:
+            for part in current_particles:
+                atoms_serial_number = int(part.find("atom_serial_number").text)
+                # intervor atoms are a superset of vorshell atoms and we only keep IG atoms
+                if atoms_serial_number in entry.shelling_volume_by_atom_ig_side:
+                    shelling_order, volume = entry.shelling_volume_by_atom_ig_side[atoms_serial_number]
+                    entry.hierarchical_data_shelling_volume_by_cdr[disp_name].append((shelling_order, volume))
 
         ### only for the whole complex
         if (cplx_name == "AgIG"):
@@ -644,7 +661,9 @@ class Igag_data_collector:
             volume = float(part.find("volume").text)
             serial_number = int(part.find("particle/atom_serial_number").text)
             data_by_sernum_ig.append((serial_number, shelling_order, volume_ratio, volume))
-            entry.interface_atoms_serial_number_ig_side.add(serial_number)
+            # TOCHECK
+            entry.shelling_volume_by_atom_ig_side[serial_number] = (shelling_order, volume)
+            # entry.interface_atoms_serial_number_ig_side.add(serial_number)
         data_by_sernum_ig.sort(key=lambda x: x[0])
         entry.packing_shelling_volume_by_atom_ig_side.extend([x[1:4] for x in data_by_sernum_ig])
         return True
@@ -658,7 +677,9 @@ class Igag_data_collector:
         data_by_sernum = []
         for item in items:
             serial_number = int(item.find("particle/atom_serial_number").text)
-            if serial_number in entry.interface_atoms_serial_number_ig_side:
+            # TOCHECK
+            if serial_number in entry.shelling_volume_by_atom_ig_side:
+            # if serial_number in entry.interface_atoms_serial_number_ig_side:
                 volume = float(item.find("total_volume").text)
                 radius = float(item.find("particle/annotations/radius").text)
                 # Volume of the restriction divided by the volume of the SAS of atom
