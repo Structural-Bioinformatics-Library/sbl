@@ -1,0 +1,58 @@
+Running:  /user/smarille/home/projects/proj-soft/sbl/sbl_bin/sbl-vorlume-pdb-whole-output.exe -f ../data/structures/1ATN.pdb --load-chains AD --hetatoms -v -l --no-water --annotations-file ../data/eisenberg_solvation_parameters.txt -o sbl-vorlume_eisenberg_solvation_parameters -p 4 -d /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-research/simon-papers/trunk/affinity/sbl_example/results/1ATN_A_D --restrictions-area
+
+Particle Annotator
+Statistics:
+
+Molecular Geometry Loader
+Statistics:
+Number of loaded PDB files: 1
+Details for each file:
+-- file 1:
+-- -- Number of models: 1
+-- -- Number of loaded atoms: 5019
+-- -- Number of discarded waters: 0
+-- -- Number of discarded hetatoms: 0
+-- -- Number of discarded hydrogens: 0
+-- -- Number of discarded atoms: 0
+-- -- No alternate location
+-- -- Number of atoms with not null occupancy < 1: 0
+-- -- Number of atoms with null occupancy: 0
+
+Alpha Complex
+Statistics:
+Triangulation: 
+-- number of finite simplices (from vertices to tetrahedra): 5019 38674 67233 33577
+Alpha-complex: 
+-- number of finite simplices (from vertices to tetrahedra): 5019 34264 55704 26425
+-- Betti numbers (d=0, 1, 2): 1 7 40
+-- Euler characteristic: 34
+
+Boundary
+Statistics:
+Number of items on the boundary: 
+-- (vertices / halfedges / faces): 5708 17134 2932
+Number of cavities: 40
+
+Report...
+
+Surface / Volume
+Statistics:
+Surface area: 
+ -- Exterior: 25352.45879
+ -- Cavities: 171.60247
+ -- Total   : 25524.06127
+Volume      : 
+ -- Inside  : 115752.09540
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- Alpha Complex: 0.252161
+-- Boundary: 0.198302
+-- Surface / Volume: 4.415378
+Total: 4.865841
+
