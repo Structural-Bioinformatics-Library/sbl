@@ -10,6 +10,6 @@ if(SBL_FOUND)
   SET(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -W -Wall -Wextra -std=c++11 -g")
   SET(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -W -Wall -Wextra -std=c++11")
 
-  add_executable(match_PDB_residues_and_atoms.exe match_PDB_residues_and_atoms.cpp)
-  target_link_libraries(match_PDB_residues_and_atoms.exe ${SBL_COMMON_LIBS} )
+  add_executable(sbl-match_PDB_residues_and_atoms.exe sbl-match_PDB_residues_and_atoms.cpp)
+  target_link_libraries(sbl-match_PDB_residues_and_atoms.exe ${SBL_COMMON_LIBS} )
 endif()
