@@ -46,48 +46,48 @@ class Combinations_of_variables_model_evaluation(object):
     ##                     a 2D array containing the predictions: one
     ##                     row per sample and one column per repeat.
     ##
-    ## n_folds: the number of folds to be used during cross-validation
+    ## nb_folds: the number of folds to be used during cross-validation
     ##
-    ## n_repeats: how many repetition of the cross-validation
+    ## nb_repeats: how many repetition of the cross-validation
     ##            procedure should be performed.
     ##
-    ## n_pval_permutations: how many permutation of the dependent
+    ## nb_pval_permutations: how many permutation of the dependent
     ##                      variable should be performed when
     ##                      computing the permutaiton p-value.
     ##
-    ## n_jobs: number of processes which can be spawned.
+    ## nb_process: number of processes which can be spawned.
     ##
     def __init__(self, estimator, X, y, max_order,
                  per_model_analysis,
-                 n_folds=10,
-                 n_repeats=100,
-                 n_pval_permutations=1000,
-                 n_jobs=1):
+                 nb_folds=10,
+                 nb_repeats=100,
+                 nb_pval_permutations=1000,
+                 nb_process=1):
         self._estimator = estimator
         self._X = X
-        self._n_samples = self._X.shape[0]
-        self._n_variables =  self._X.shape[1]
+        self._nb_samples = self._X.shape[0]
+        self._nb_variables =  self._X.shape[1]
         self._y = y
-        assert(self._n_samples == len(self._y))
-        self._max_order = max_order
+        assert(self._nb_samples == len(self._y))
+        self._max_order = min(max_order, self._nb_variables)
         self._per_model_analysis = per_model_analysis
-        self._n_folds = n_folds
-        self._n_repeats = n_repeats
-        self._n_pval_permutations = n_pval_permutations
-        self._n_jobs = n_jobs
-        # Sum_{k=1}^{max_order} (n_variable choose k)
-        self._n_models = int(sum([misc.comb(self._n_variables, i) for i in xrange(1, self._max_order + 1)]))
+        self._nb_folds = nb_folds
+        self._nb_repeats = nb_repeats
+        self._nb_pval_permutations = nb_pval_permutations
+        self._nb_process = nb_process
+        # Sum_{k=1}^{max_order} (nb_variable choose k)
+        self._nb_models = int(sum([misc.comb(self._nb_variables, i) for i in xrange(1, self._max_order + 1)]))
 
     ## Returns the predictions of repeated cross-validation in a 2D
     ## array with samples as rows and repeats as columns.
     def _repeated_cross_val_predict(self, variable_indices):
         # no randomness is involved in leave-one-out
-        if self._n_folds == self._n_samples:
+        if self._nb_folds == self._nb_samples:
             repeats = 1
         # samples in row, repetitions in columns
-        predictions = ndarray(shape=(self._n_samples, self._n_repeats))         
-        for i in xrange(self._n_repeats):
-            cv_generator = cross_validation.KFold(self._n_samples, self._n_folds, shuffle=True)
+        predictions = ndarray(shape=(self._nb_samples, self._nb_repeats))         
+        for i in xrange(self._nb_repeats):
+            cv_generator = cross_validation.KFold(self._nb_samples, self._nb_folds, shuffle=True)
             tmp = cross_validation.cross_val_predict(self._estimator, self._X[:, variable_indices],
                                                      self._y, cv=cv_generator)
             predictions[:, i] = tmp
@@ -97,15 +97,20 @@ class Combinations_of_variables_model_evaluation(object):
     ## cross-validated predictions on a single model
     def _evaluate_one_model(self, var_indices):
         predictions = self._repeated_cross_val_predict(var_indices)
+        # DEBUG
         return self._per_model_analysis.run(var_indices, predictions)
 
     ## Generates the combinations of variables and runs the analsysis
     ## on each of them using multiple processes
     def evaluate_models(self):
-        pool = mp.Pool(self._n_jobs)
         var_indices = [var_indices for order in range(1, self._max_order + 1) \
-                       for var_indices in combinations(xrange(self._n_variables), order)]
-        results = pool.map(self._evaluate_one_model, var_indices)
+                       for var_indices in combinations(xrange(self._nb_variables), order)]
+        #
+        if self._nb_process == 1:
+            results = map(self._evaluate_one_model, var_indices)
+        else:
+            pool = mp.Pool(self._nb_process)
+            results = pool.map(self._evaluate_one_model, var_indices)
         # DEBUG for profiling
         # results = map(self._evaluate_one_model, var_indices)
         #
@@ -148,10 +153,10 @@ class Overall_default_anaysis(object):
         self._sorted_model_performances = sorted(model_performances, key=lambda x: x[sorting_criterion],
                                                  reverse=reverse_criterion)
         self._model_selection_pval_cutoff = model_selection_pval_cutoff
-        self._n_models = len(self._sorted_model_performances)
+        self._nb_models = len(self._sorted_model_performances)
         #
-        models_per_repeat_errors = [x[per_repeat_performance] for x in self._sorted_model_performances]
-        self._last_best_model_rank = self._best_models_selection(models_per_repeat_errors)
+        models_per_repeat_perfs = [x[per_repeat_performance] for x in self._sorted_model_performances]
+        self._last_best_model_rank = self._best_models_selection(models_per_repeat_perfs)
          
     ## Subset of best, statistically similar models.
     ##
@@ -182,16 +187,16 @@ class Overall_default_anaysis(object):
     ## previous_last_index = last_index (the sequence of shrinking /
     ## expands has converged) The number of calls to
     ## stats.mstats.kruskalwallis() is therefore O(n) for n models.
-    def _best_models_selection(self, models_per_repeat_errors):
-        if len(models_per_repeat_errors[0]) <= 1:
+    def _best_models_selection(self, models_per_repeat_perfs):
+        if len(models_per_repeat_perfs[0]) <= 1:
             return None
         # keeps track of the last index of last_rank before the interval must be
         # expanded
         previous_last_rank = 0
         # rank to be returned
-        last_rank = self._n_models - 1
+        last_rank = self._nb_models - 1
         while True:
-            perf = models_per_repeat_errors[0:(last_rank + 1)]
+            perf = models_per_repeat_perfs[0:(last_rank + 1)]
             pval = stats.mstats.kruskalwallis(perf)[1]
             #
             if pval < self._model_selection_pval_cutoff:
@@ -208,9 +213,9 @@ class Overall_default_anaysis(object):
                 previous_last_rank = last_rank
                 last_rank = last_rank + int(floor( (last_rank - tmp) / 2))
             #
-            if last_rank >= self._n_models:
+            if last_rank >= self._nb_models:
                 # simlar distribs from the start
-                return (self._n_models - 1)
+                return (self._nb_models - 1)
             #
             if last_rank == 0:
                 # only one remains (after shrinking)
@@ -241,11 +246,13 @@ class Overall_default_anaysis(object):
 class Per_model_default_analysis(object):
     """
     Analysis for each model provided in our paper: 
-    -- overall error and correlation
-    -- error and correlation per repeat and per smaple
-    -- p-value
-    -- proportion of smaples predicted below 1,2 and 3 orders of
-       magnitude respectively.
+      -- overall absolute error and correlation
+      -- absolute error per repeat and per sample
+      -- error per sample
+      -- p-values for both error and correlation 
+      -- proportion of samples predicted with errors below 1,2 and 3
+         orders of magnitude respectively.
+
     """
     
     dg_to_kd_orders_of_magnitude = (1.4, 2.8, 4.2)
@@ -257,26 +264,30 @@ class Per_model_default_analysis(object):
     ## 
     ## y: 1D array representing the response or dependent variable.
     ##
-    ## n_folds: the number of folds to be used during cross-validation
+    ## nb_folds: the number of folds to be used during cross-validation
     ##
-    ## n_pval_permutations: how many permutation of the dependent
+    ## nb_pval_permutations: how many permutation of the dependent
     ##                      variable should be performed when
     ##                      computing the permutaiton p-value.
     ##
     def __init__(self, estimator,
                  X, y, 
-                 n_folds=5,
-                 n_pval_permutations=1000):
+                 nb_folds=5,
+                 nb_pval_permutations=1000):
         self._estimator = estimator
         self._X = X
-        self._n_samples = self._X.shape[0]
+        self._nb_samples = self._X.shape[0]
         self._y = y
-        self._n_folds = n_folds
-        self._n_pval_permutations = n_pval_permutations
+        self._nb_folds = nb_folds
+        self._nb_pval_permutations = nb_pval_permutations
         #
         self._variable_indices = None
         self._predictions = None
-        self._n_repeats = None
+        self._nb_repeats = None
+        #
+        # DEBUG
+        # print(self._y)
+        # print(self._predictions)
 
     ## variable_indices: list of indices of variables that shall be
     ## used by the model for the p-calue computation
@@ -288,62 +299,55 @@ class Per_model_default_analysis(object):
     def run(self, variable_indices, predictions):
         self._variable_indices = variable_indices
         self._predictions = predictions
-        n_samples_pred = predictions.shape[0]
-        assert(self._n_samples == n_samples_pred)
-        assert(n_samples_pred == len(self._y))
-        self._n_repeats = predictions.shape[1]
+        nb_samples_pred = predictions.shape[0]
+        assert(self._nb_samples == nb_samples_pred)
+        assert(nb_samples_pred == len(self._y))
+        self._nb_repeats = predictions.shape[1]
 
-        model_error_per_sample = \
+        model_abs_error_per_sample = \
                 self._performance_per_dimension(0, self._median_abs_difference)
-        model_error_per_repeat = \
+        model_error_per_sample = \
+                self._performance_per_dimension(0, lambda pred,truth: median(pred - truth))
+        model_abs_error_per_repeat = \
                 self._performance_per_dimension(1, self._median_abs_difference)
-        overall_error = median(model_error_per_sample)
+        overall_abs_error = median(model_abs_error_per_sample)
         #
         pearson_correlation_per_repeat = self._performance_per_dimension(1, self._pearson_correlation)
         median_pearson_correlation = median(pearson_correlation_per_repeat)
         #
-        error_p_value = self._compute_pvalue(overall_error, self._median_abs_difference, ge)
+        abs_error_p_value = self._compute_pvalue(overall_abs_error, self._median_abs_difference, ge)
         correlation_p_value = self._compute_pvalue(median_pearson_correlation, self._pearson_correlation, le)
-        #
-        # predictions_by_order_of_magnitude = [
-        #     sum(model_error_per_sample < x) / self._n_samples \
-        #     for x in Per_model_default_analysis.dg_to_kd_orders_of_magnitude]
         median_predictions_proportions_by_order_of_magnitude, std_dev_predictions_proportions_by_order_of_magnitude = self._predictions_oder_of_magnitude(predictions)
-        # DEBUG
-        # print("\n########################################")
-        # print(predictions_by_order_of_magnitude)
-        # print(median_predictions_proportions_by_order_of_magnitude)
-        # print(std_dev_predictions_proportions_by_order_of_magnitude)
         #
-        #
-        return {"variable_indices" : self._variable_indices,
-                "complexity" : len(self._variable_indices),
-                "model_error_per_sample" : model_error_per_sample,
-                "model_error_per_repeat" : model_error_per_repeat,
-                "overall_error" : overall_error,
-                "pearson_correlation_per_repeat" : pearson_correlation_per_repeat,
-                "median_pearson_correlation" : median_pearson_correlation,
-                "error_p_value" : error_p_value,
-                "correlation_p_value" : correlation_p_value,
-                "median_predictions_by_order_of_magnitude" : median_predictions_proportions_by_order_of_magnitude,
+        return {"variable_indices"                          : self._variable_indices,
+                "complexity"                                : len(self._variable_indices),
+                "model_abs_error_per_sample"                : model_abs_error_per_sample,
+                "model_error_per_sample"                    : model_error_per_sample,
+                "model_abs_error_per_repeat"                : model_abs_error_per_repeat,
+                "overall_abs_error"                         : overall_abs_error,
+                "pearson_correlation_per_repeat"            : pearson_correlation_per_repeat,
+                "median_pearson_correlation"                : median_pearson_correlation,
+                "abs_error_p_value"                         : abs_error_p_value,
+                "correlation_p_value"                       : correlation_p_value,
+                "median_predictions_by_order_of_magnitude"  : median_predictions_proportions_by_order_of_magnitude,
                 "std_dev_predictions_by_order_of_magnitude" : std_dev_predictions_proportions_by_order_of_magnitude}
 
     
     def _predictions_oder_of_magnitude(self, predictions):
-        all_errors = empty(shape=(self._n_repeats, self._n_samples))
-        predictions_proportions_1om = empty(self._n_repeats)
-        predictions_proportions_2om = empty(self._n_repeats)
-        predictions_proportions_3om = empty(self._n_repeats)
+        all_errors = empty(shape=(self._nb_repeats, self._nb_samples))
+        predictions_proportions_1om = empty(self._nb_repeats)
+        predictions_proportions_2om = empty(self._nb_repeats)
+        predictions_proportions_3om = empty(self._nb_repeats)
         # over samples
-        for i in range(self._n_samples):
+        for i in range(self._nb_samples):
             # over repeats
-            for j in range(self._n_repeats):
+            for j in range(self._nb_repeats):
                 all_errors[j, i] = self._abs_difference(predictions[i, j], self._y[i])
         # over repetitions
-        for i in range(self._n_repeats):
-            predictions_proportions_1om[i] = sum(all_errors[i] < Per_model_default_analysis.dg_to_kd_orders_of_magnitude[0]) / self._n_samples
-            predictions_proportions_2om[i] = sum(all_errors[i] < Per_model_default_analysis.dg_to_kd_orders_of_magnitude[1]) / self._n_samples
-            predictions_proportions_3om[i] = sum(all_errors[i] < Per_model_default_analysis.dg_to_kd_orders_of_magnitude[2]) / self._n_samples
+        for i in range(self._nb_repeats):
+            predictions_proportions_1om[i] = sum(all_errors[i] < Per_model_default_analysis.dg_to_kd_orders_of_magnitude[0]) / self._nb_samples
+            predictions_proportions_2om[i] = sum(all_errors[i] < Per_model_default_analysis.dg_to_kd_orders_of_magnitude[1]) / self._nb_samples
+            predictions_proportions_3om[i] = sum(all_errors[i] < Per_model_default_analysis.dg_to_kd_orders_of_magnitude[2]) / self._nb_samples
         #
         median_predictions_proportions_by_order_of_magnitude = (median(predictions_proportions_1om),
                                                                 median(predictions_proportions_2om),
@@ -388,12 +392,12 @@ class Per_model_default_analysis(object):
     ##
     def _performance_per_dimension(self, dimension, measure):
         assert(dimension == 0 or dimension == 1)
-        perfs = empty(self._n_samples if dimension == 0 else self._n_repeats)
+        perfs = empty(self._nb_samples if dimension == 0 else self._nb_repeats)
         if dimension == 0:
-            for i in xrange(self._n_samples):
+            for i in xrange(self._nb_samples):
                 perfs[i] = measure(self._predictions[i, :], self._y[i])
         else:
-            for i in xrange(self._n_repeats):
+            for i in xrange(self._nb_repeats):
                 perfs[i] = measure(self._predictions[:, i], self._y)
         return perfs
     
@@ -402,15 +406,15 @@ class Per_model_default_analysis(object):
     ## comparison_operator must be >= aka ge. If it represent a
     ## score (higher means better, e.g. correlation)
     ## comparison_operator must be <= aka le.
-    def _compute_pvalue(self, overall_error, measure, comparison_operator = ge):
-        if self._n_pval_permutations == 0:
+    def _compute_pvalue(self, overall_perf, measure, comparison_operator = ge):
+        if self._nb_pval_permutations == 0:
             return None
-        null_distrib = empty(self._n_pval_permutations)
+        null_distrib = empty(self._nb_pval_permutations)
         perm_y = copy(self._y[:])
-        for i in xrange(self._n_pval_permutations):
+        for i in xrange(self._nb_pval_permutations):
             random.shuffle(perm_y)
             predictions = cross_validation.cross_val_predict(self._estimator, self._X,
-                                                             perm_y, cv=self._n_folds)
+                                                             perm_y, cv=self._nb_folds)
             null_distrib[i] = measure(predictions, self._y)
-        return (sum(comparison_operator(overall_error, null_distrib)) + 1) / (self._n_pval_permutations + 1)
+        return (sum(comparison_operator(overall_perf, null_distrib)) + 1) / (self._nb_pval_permutations + 1)
     

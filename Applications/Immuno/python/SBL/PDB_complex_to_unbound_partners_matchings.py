@@ -9,6 +9,7 @@ unbuffered_std_out = os.fdopen(sys.stdout.fileno(), 'w', 0)
 sys.stdout.close()
 sys.stdout = unbuffered_std_out
 
+
 class PDB_complex_to_unbound_partners_matcher(object):
     """
     Given two PDB files and their respective selected chains, infer
@@ -131,7 +132,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
             shutil.rmtree(self._tmp_out_dir)
 
     # Find the pairs of most similar (after alignment) bound and
-    # unbound chains For now the algo is very naive: take the best
+    # unbound chains. For now the algo is very naive: take the best
     # scoring pair iteratively until none are left.
     def _write_best_matchings(self):
         # which chains have already been matched
