@@ -9,3 +9,4 @@ IFO config-file ".*txt"
 NFO l
 NFO v 1
 NFO temperature-tuning-mode probability
+NFO distance-epsilon        0.001
