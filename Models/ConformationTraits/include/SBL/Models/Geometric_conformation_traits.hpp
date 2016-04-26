@@ -6,6 +6,16 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
+#ifndef _STL_IOSTREAM_H_
+#define _STL_IOSTREAM_H_
+#include <iostream>
+#endif
+
+#ifndef _STL_FSTREAM_H_
+#define _STL_FSTREAM_H_
+#include <fstream>
+#endif
+
 #ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
 #include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif

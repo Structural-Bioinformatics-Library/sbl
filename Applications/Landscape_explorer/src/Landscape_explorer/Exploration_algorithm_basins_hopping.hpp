@@ -165,6 +165,8 @@ public:
   template <class ExplorationParameters>
   inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
+    if(!s->has_height())
+      s->set_height();
     if(this->m_sample_selector.is_existing(parameters, s))
       return;
     this->m_samples.push_back(s);
@@ -408,7 +410,7 @@ public:
   
   template <class ExplorationAlgorithm, class ExplorationParameters, class Moveset>
   typename ExplorationAlgorithm::EL_sample_type* operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters, Moveset& moveset)
-  {
+  {    
     std::pair<bool, EL_sample_type*> q;
     q.first = false;
                            
@@ -429,8 +431,6 @@ public:
 	    q.first = false;
 	    delete q.second;
 	    this->m_nb_fails_delta++;
-	    std::cout << "energies : " << explorer.get_sample(explorer.get_selection())->get_height() << " / " << q.second->get_height()  << " / " << e->get_height() << std::endl;
-
 	    parameters.set_displace_delta(explorer, this->get_new_displace_delta(explorer, parameters));
 	  }
 	               
@@ -447,7 +447,6 @@ private:
     if(this->m_nb_attempts % Self::s_adaptive_displace_delta == 0)
       {
 	FT proba = 1 - (double)this->m_nb_fails_delta / (double) this->m_nb_attempts;
-	std::cout << "extension proba : 1 - " << this->m_nb_fails_delta << " / " << this->m_nb_attempts << " = " << proba << std::endl;
 	if(proba < Self::s_target_proba_displace_delta)
 	  return parameters.get_displace_delta(explorer) / parameters.get_lambda_D(explorer);
 	else

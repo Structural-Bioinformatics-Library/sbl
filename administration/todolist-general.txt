@@ -544,3 +544,19 @@ jour-desc <landexp> <graph-decomposition/alignments>
 
    The two base algorithms will be also accessibles from the engine,
    if any parameter needs to be set.
+
+Fait le 26 Avril 2016 :
+=======================
+
+jour-date 26.04.2016
+jour-tag M-b
+jour-desc <landexp>
+
+-- Landscape exploration : the bug about displace delta was solved :
+   the problem was that the config_file_builder.py was not taking
+   account of the moveset mode, always running with global
+   moveset. This was due to a duplication of the setting of extend
+   mode in old code, one for prefixing output data, one for setting
+   the mode. Now, it has been unified, and temperatures and deltas
+   are similar to old runs. I am waiting for the 10 runs to terminate
+   for analyzing the output.

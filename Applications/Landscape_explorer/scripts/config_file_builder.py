@@ -75,6 +75,8 @@ class Landscape_explorer_configuration_file_builder:
             self.write_init_point(fp, options.init_points)
         if options.reinit:
             fp.write("reinit-number = %d\n" % options.reinit)
+        if options.extend_mode:
+            fp.write("moveset-mode = %s\n" % options.extend_mode)
         fp.close()
 
   ## parsing the command line
@@ -94,7 +96,7 @@ parser.add_option("--tau-delta", dest="tau_delta", type=float, help="Multiplicat
 parser.add_option("--points-file", dest="init_points", type=str, help="File listing initial dD-points")
 parser.add_option("--num-point", dest="num_init_point", type=int, help="Index of the init point to take in the points file.")
 parser.add_option("--suffix", dest="suffix", type=str, help="Suffix to add to the configuration file.")
-parser.add_option("-e", "--extend-mode", dest="extend_mode", type=str, default="g", help="Extend mode: g or i.")
+parser.add_option("-e", "--extend-mode", dest="extend_mode", type=str, default="g", help="Extend mode: atomic, global or interpolation.")
 parser.add_option("-r", "--reinit", dest="reinit", type=int, default="0", help="Number of steps before reinit (0 for no reinit).")
 
 
