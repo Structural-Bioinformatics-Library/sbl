@@ -92,6 +92,8 @@ namespace SBL
       typedef boost::mt19937                     RNG_type;
       
     private:
+
+      boost::posix_time::time_duration        m_diff;
       
       RNG_type                                m_rng;
 
@@ -102,7 +104,8 @@ namespace SBL
     public:
 
       T_Moveset_atomic(void)
-	: m_rng(std::time(NULL)),
+	: m_diff(boost::posix_time::microsec_clock::local_time().time_of_day()),
+	  m_rng(this->m_diff.total_microseconds()),
 	  m_distribution_uniform(boost::uniform_real<>(0,1)),
 	  m_dice_uniform(boost::variate_generator<RNG_type, boost::uniform_real<> >(this->m_rng, this->m_distribution_uniform))
       {
@@ -124,7 +127,6 @@ namespace SBL
 	  {
 	    FT alpha = 2*CGAL_PI*this->m_dice_uniform();
 	    FT r  = 2*this->m_dice_uniform() - 1;
-	  
 	    FT dx = delta*CGAL::sqrt(1 - r*r) * std::cos(alpha);
 	    FT dy = delta*CGAL::sqrt(1 - r*r) * std::sin(alpha);
 	    FT dz = delta*r;
