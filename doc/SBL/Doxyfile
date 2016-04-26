@@ -1786,7 +1786,8 @@ EXTRA_PACKAGES         = comment \
                          "../macros-data-analysis" \
                          "../macros-conformational-analysis" \
                          "../macros-probas-stats-information-theory-al" \
-                         "../macros-delaunay-voronoi"
+                         "../macros-delaunay-voronoi" \
+                         "../macros-affinity"
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for the
 # generated LaTeX document. The header should contain everything until the first
