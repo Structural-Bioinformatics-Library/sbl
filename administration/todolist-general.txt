@@ -58,8 +58,6 @@ Code
 with the particular model handled
 
 (1)-- Alignments skeleton:
-
-   * add a logo to the package
    
    * viewers in module : should be tested
 
@@ -71,6 +69,8 @@ with the particular model handled
 
 -- be sure that we are compatible with c++11 !!
 
+-- gradient should be generalized : for now, only work with BLN69 with
+   a given energy function.
 
 
 Web
