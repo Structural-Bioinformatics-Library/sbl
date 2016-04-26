@@ -49,8 +49,6 @@ un exple simple avec ligne de commande et images.
 
 -- user manual in the Core
 
--- check why bugzilla does not send any;ore the alerts
-
 -- comment in Morse_theory_based_analyzer : warn the user that its
    input cannot contain duplicated points.
 
@@ -61,6 +59,8 @@ Infrastructure: TODOLIST
 -- check Jenkins
 
 -- be sure that we are compatible with c++11 !!
+
+-- check why bugzilla does not send any;ore the alerts
 
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
