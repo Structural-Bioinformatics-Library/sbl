@@ -25,26 +25,21 @@ class PDB_complex_to_unbound_partners_matcher(object):
     """
 
     def __init__(self, bpfp, upfp, bc, uc, od=".", 
-                 pdbxp=None, # enxp=None, ensmp=None, 
-                 amfs="_atom_matchings.txt", 
-                 rmfs="_residue_matchings.txt",
                  occ=1, mn1=1, mn2=1,
-                 tod = "_tmp_matchings_dir",
                  cm={}, verb=False #,
                  # gos=-3, ges=-1
     ):
-        #
         self._bound_pdb_file_path = bpfp
         self._unbound_pdb_file_path = upfp
         self._bound_chains = bc
         self._unbound_chains = uc
         self._output_directory = od
-        self._atom_matchings_file_suffix = amfs
-        self._residue_matchings_file_suffix = rmfs
+        self._atom_matchings_file_suffix = "_atom_matchings.txt"
+        self._residue_matchings_file_suffix = "_residue_matchings.txt",
         self._occupancy_policy_index = occ
         self._model_number1 = mn1
         self._model_number2 = mn2
-        self._tmp_out_dir = tod
+        # self._tmp_out_dir = "_tmp_matchings_dir"
         self._chain_matchings = cm
         self._base_dir = os.getcwd()
         self._verbose = verb
@@ -52,11 +47,8 @@ class PDB_complex_to_unbound_partners_matcher(object):
         # self._gap_open_score = gos
         # self._gap_extend_score = ges
         #
-        if pdbxp is None:
-            self._pdb_sequence_alignment_executable_path = os.path.join(os.environ["SBL_BIN_DIR"],
-                                                                        "align_PDB_sequences.exe")
-        else:
-            self._pdb_sequence_alignment_executable_path = pdbxp
+        self._pdb_sequence_alignment_executable_path = os.path.join(os.environ["SBL_BIN_DIR"],
+                                                                    "align_PDB_sequences.exe")
 
         # DEBUG
         assert(os.path.isfile(self._pdb_sequence_alignment_executable_path))
@@ -97,13 +89,13 @@ class PDB_complex_to_unbound_partners_matcher(object):
             sys.stderr.write("PDB_complex_to_unbound_partners_matcher::_write_best_matchings(): Exception raised < %s >\n\n" % e)
 
     # Matching between two chains
-    def _write_one_to_one_matchings(self, bound_chain, unbound_chain, out_dir, prefix, cleanup=True):       
+    def _write_one_to_one_matchings(self, bound_chain, unbound_chain, out_dir, prefix) # , cleanup=True):       
         if not os.path.isdir(out_dir):
             os.makedirs(out_dir)
-        if not os.path.isdir(self._tmp_out_dir):
-            os.mkdir(self._tmp_out_dir)
-        # run external programs in the result directory
-        os.chdir(self._tmp_out_dir)
+        # if not os.path.isdir(self._tmp_out_dir):
+        #     os.mkdir(self._tmp_out_dir)
+        # # run external programs in the result directory
+        # os.chdir(self._tmp_out_dir)
 
         command = " ".join([self._pdb_sequence_alignment_executable_path, 
                             "-f", os.path.join(self._base_dir, self._bound_pdb_file_path),
@@ -123,14 +115,14 @@ class PDB_complex_to_unbound_partners_matcher(object):
         try:
             subprocess.check_call(command, shell=True)
         except subprocess.CalledProcessError as e:
-            os.chdir(self._base_dir)
+            # os.chdir(self._base_dir)
             raise e
         if self._verbose:
             print("PDB_complex_to_unbound_partners_matcher::_write_one_to_one_matchings(): Done < %s >\n\n" % command)
         #
-        os.chdir(self._base_dir)
-        if cleanup:
-            shutil.rmtree(self._tmp_out_dir)
+        # os.chdir(self._base_dir)
+        # if cleanup:
+        #     shutil.rmtree(self._tmp_out_dir)
 
     # Find the pairs of most similar (after alignment) bound and
     # unbound chains. For now the algo is very naive: take the best
