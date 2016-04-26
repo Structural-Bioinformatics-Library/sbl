@@ -49,8 +49,6 @@ un exple simple avec ligne de commande et images.
 
 -- user manual in the Core
 
--- check why bugzilla does not send any;ore the alerts
-
 -- comment in Morse_theory_based_analyzer : warn the user that its
    input cannot contain duplicated points.
 
@@ -61,6 +59,8 @@ Infrastructure: TODOLIST
 -- check Jenkins
 
 -- be sure that we are compatible with c++11 !!
+
+-- check why bugzilla does not send any;ore the alerts
 
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -550,8 +550,8 @@ Fait le 26 Avril 2016 :
 =======================
 
 jour-date 26.04.2016
-jour-tag M-b
-jour-desc <landexp>
+jour-tag M-b I
+jour-desc <landexp> <bap>
 
 -- Landscape exploration : the bug about displace delta was solved :
    the problem was that the config_file_builder.py was not taking
@@ -560,4 +560,12 @@ jour-desc <landexp>
    mode in old code, one for prefixing output data, one for setting
    the mode. Now, it has been unified, and temperatures and deltas
    are similar to old runs. I am waiting for the 10 runs to terminate
-   for analyzing the output.
+   for analyzing the output. 6 runs terminated today, 1 is currently
+   running, 3 seems blocked.
+
+-- Binding_affinity_prediction : the doc is integrated in the immuno
+   branch up to general pre requisites. The integration of scripts and
+   srtc in Binding_affinity_prediction has not yet been checked
+
+-- The integration of the src in Alignments_engine has been checked
+   but needs to be polished a little.
