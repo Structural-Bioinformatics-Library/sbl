@@ -386,8 +386,7 @@ namespace SBL
 	  this->m_minimum = new Point(coords.size(), coords.begin(), coords.end());
 	}
       // here is where we would store the solution to variables, or write to a file, etc
-      // so we could use the solution. Since the solution is displayed to the console,
-      // we currently do nothing here.
+      // so we could use the solution. 
     }
 
     template <class PointType, class RealValueFunction, class GradientFunction, class MinimizerConstraints>
