@@ -17,7 +17,7 @@
 
 \usepackage{xspace}
 \usepackage{nicefrac}
-%\usepackage{underscore}
+\usepackage{underscore}
 
 \usepackage{comment}
 \usepackage{soul}
@@ -87,34 +87,111 @@ Pour la periode Avril - Mai 2016, ces besoins sont les suivants:
 \begin{enumerate}
 \item Developpement d'un module C++ permettant de gerer de facon
   coherente les alignements a la fois de sequences de proteines, et de
-  structures de proteines.
-%% #jours: 
+  structures de proteines. 
+%% #jours: 4
 
 \item Gestion de structures secondaires de proteines: re-design du 
 code de la ESBTL.
+%% #jours: 0.5
 
 \item Tests et debogage des algorithmes d'exploration de paysages
   energetiques de systemes macro-moleculaires.
+%% #jours: 3
 
 \item Infrastructure de la SBL. Mise en place d'un moteur de
   recherche, effectuant une recherche exhaustive dans toute la
-  documentation. 
-
-\item Redaction du document general de presentation de la philosophie
-de developpement dans la SBL.
+  documentation. Debug de l'interface Bugzilla pour la SBL
+%% #jours: 1.5
 
 \item Integration dans la SBL du module d'estimation d'affinite de liaison
 pour complexes proteine - proteine, a partir de code developpe dans le cadre
-de la these de Simon Marillet. (1,5j)
+de la these de Simon Marillet. 
+%% #jours: 2
 
 \item Documentation. Finalisation de la documentation des packages
- a integrer, a savoir: \todo{list them} 
-%% (3j)
+  a integrer, a savoir:
+
+  \begin{itemize}
+
+    \item Models/ConformationalMoveset
+      %% #jours: 0.75
+    \item Models/ConformationTraits
+      %% #jours: 0.75
+    \item Models/PotentialEnergyParameters
+      %% #jours: 0.75
+    \item Core/Molecular_covalent_structure
+      %% #jours: 0.75
+    \item Core/Molecular_potential_energy
+      %% #jours: 0.75
+    \item Core/Real_value_function_minimizer
+      %% #jours: 0.75
+    \item Core/Transition_graph_traits
+      %% #jours: 0.75
+    \item Applications/Landscape_explorer
+      %% #jours: 0.75
+
+  \end{itemize}
+  %% #jours: 6 jours
+
+  \begin{comment}
+
+\item Redaction du document general de presentation de la philosophie
+de developpement dans la SBL.
+%% #jours: 4
+
+\item Documentation. Finalisation de la documentation des packages
+  deja integres, a savoir:
+
+  \begin{itemize}
+    \item Core/Earth_mover_distance
+      %% #jours: 0.75
+    \item Core/Cell_complex_shelling_diagram
+      %% #jours: 0.75
+    \item Core/Dijkstra_shortest_paths_with_landmarks
+      %% #jours: 0.75
+    \item Core/Maximum_clique
+      %% #jours: 0.75
+    \item Core/Minimal_oriented_spanning_forest
+      %% #jours: 0.75
+    \item Core/Nearest_neighbors_graph_builder
+      %% #jours: 0.75
+    \item Core/Ordered_forest_edit_distance
+      %% #jours: 0.75
+    \item Core/Product_graph
+      %% #jours: 0.75
+    \item Core/Spatial_search
+      %% #jours: 0.75
+    \item Core/Morse_Smale_Witten_chain_complex
+      %% #jours: 0.75
+    \item Core/Point_cloud_rigid_registration_3
+      %% #jours: 0.75
+    \item Core/Union_of_balls_boundary_3
+      %% #jours: 0.75
+    \item Core/Union_of_balls_medial_axis_3
+      %% #jours: 0.75
+    \item Core/Molecular_distances
+      %% #jours: 0.75
+    \item Core/Molecular_geometric_model_classifier
+      %% #jours: 0.75
+    \item Core/Molecular_viewers
+      %% #jours: 0.75
+  \end{itemize}
+  %% #jours: 12
+
+  \end{comment}
 
 \item Design d'une interface C++ en vue de l'integration de divers
-algorithmes de decomposition de graphes. 
-%% (1/2j)
+  algorithmes de decomposition de graphes. 
+%% #jours: 1
 
+\item Publication d'une nouvelle Release de la SBL contenant en
+  particulier :
+  \begin{itemize}
+  \item Applications/Landscape_explorer
+  \item Core/Alignments_engine
+  \item Applications/Binding_affinity_prediction
+  \end{itemize}
+  %% #jours: 0.5
 
 \end{enumerate}
 
