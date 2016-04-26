@@ -15,9 +15,333 @@ these parameters and selects the most accurate ones. } */
 
 \tableofcontents
 
-\section sec-Binding_affinity_prediction-goals  Goals: Generating and evaluating predictive models for binding affinity.
+\section sec-Binding_affinity_prediction-goals  Goals: Generating and evaluating predictive models for binding affinity
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+This package provides tools to (i) select binding affinity prediction
+models from atomic coordinates, typically crystal structures of the
+partners and/or of the complex, and to (ii) exploit such models to
+perform affinity predictions.
+
+At the selection stage, given a set of predefined variables coding
+structural and biochemical properties of the partners and of the
+complex, the approach consists of building sparse regression models
+which are subsequently evaluated and ranked using repeated
+cross-validation \cite marillet2015affinity .
+
+At the exploitation stage, the variables selected are used to build a
+predictive model on a training dataset, and predict the affinity on a
+test dataset.
+
+More precisely, the approach runs through 3 steps:
+
+<ul>
+<li> <b>Pre-processing</b>: a set of complexes is pre-processed, so as
+  to compute the variables used in the model selection and/or
+  exploitation.</li>
+
+<li> <b>Model selection</b>: sparse regressors using subsets of the
+  previous variables are built, and the best ones selected.</li>
+
+<li> <b>Model exploitation</b>: given a set of variables selected from
+  a given dataset, affinity predictions on another dataset can be
+  performed.</li>
+</ul>
+
+\section sec-Binding_affinity_prediction-pre-reqs  General pre-requisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Binding_affinity_prediction-pre-reqs-free-energy Binding affinity and dissociation free energy
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider two species \eql{A} and \eql{B} forming a complex \eql{AB}.  The
+dissociation is defined by \eql{\Kd = [A][B]/[AB]}, namely the ratio
+between the concentration of individual partners and bound partners.
+
+The strength of this association is quantified by the dissociation
+free energy \sbl_latex{\deltag}, which, in the \eql{c^{\circ} = 1M} standard state,
+satisfies with \eql{R} Boltzmann's constant and \eql{T} the temperature:
+
+\anchor eq-DeltaG
+\eqlc{\deltag = -RT \ln \Kd /c^{\circ} = \Delta H - T\Delta S.}
+
+This equation shows that \eql{\deltag} has two components coding the
+enthalpic (\eql{\Delta H}) and entropic (\eql{\Delta S}) changes upon
+binding.  As stated above, we wish to estimate these quantities from
+atomic coordinates, typically crystal structures of the partners
+and/or the complex.
+
+
+\subsection sec-Binding_affinity_prediction-pre-reqs-constructions Key geometric constructions
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p><b>Parameters</b></p>
+
+\fc{Tom: below, we need to ref the general doc and the packages doing the job}
+
+The parameters used in this package are based on the following key
+geometric constructions:
+
+<ul>
+<li> <b>Solvent accessible surface and its area</b>. The solvent
+  accessible surface of a molecular model is the boundary of its
+  constituting balls. The associated surface area (\sbl_latex{\SASA} for short) is
+  the sum of the surface areas exposed by the individual atoms.
+  Upon complex formation, the {\em buried surface area} (BSA) is the
+  surface area of the partners buried at the interface, namely the
+  \sbl_latex{\SASA} lost by the individual atoms.
+  The solvent accessible surface areas are computed using \sbl_latex{\vorlumeEP}.</li>
+
+<li> <b>Buried surface and binding patches</b>. Upon formation of a
+  complex, the BSA is the surface area of the partners which gets
+  buried.  Also, the exposed surface of the atoms contributing to the
+  BSA define a {\em binding patch} (patch for short)
+  \cite bgnc-svipp-09 .
+  The BSA and binding patches are computed using \sbl_latex{\vorshellE}.</li>
+
+<li> <b>Atomic packing</b>. Consider the Voronoi (power) diagram of an
+  atomic model, using its solvent accessible representation.
+  The {\em restriction} of an atom as the intersection between its ball
+  in the solvent accessible model and its cell in the Voronoi
+  diagram.
+  We denote  \eql{\volumeb{a}} (resp. \eql{\volumeu{a}}) the volume of
+  the Voronoi restriction of an atom \eql{a} in the bound form
+  (resp. unbound form).
+  The volumes are computed using \sbl_latex{\vorlumeEP}.</li>
+  
+<li> <b>Shelling order (SO).</b> The shelling order of an atom from a
+  binding patch is its least distance, counted in integer steps, to
+  the nearest atom from the non-interacting surface (NIS, atoms which
+  are not located at the interface). That is, the atoms on the border
+  of the patch have a SO of 1 and the remaining ones have a \eql{SO>1}
+  Thus, the SO generalizes core-rim models \cite jbc-ppiqs-08 , since
+  the rim corresponds to \eql{SO=1}, and the core to \eql{SO>1}.
+  The shelling order of interface atoms is computed using \sbl_latex{\vorshellE}.</li>
+</ul>
+
+Using the previous notions, we define  four categories of atoms of a complex:
+
+<ul>
+<li>
+  For interface atoms, denoted \eql{\interf}, we define two groups, those
+  found on the rim (\eql{\calI, SO=1}), retaining solvent accessibility, and
+  the remaining ones (\eql{\calI, SO>1}).</li> 
+
+<li>
+  For the set of non interface atoms, denoted \eql{\notinterf}, we
+  distinguish between those retaining solvent accessibility
+  (\eql{\notinterf} and \eql{\SASA>0} in the complex), and those which do not
+  (\eql{\notinterf} and \eql{\SASA = 0} in the complex).</li>
+</ul>
+
+<p><b>Biophysical rationale.</b></p>
+Before defining our parameters, we raise several simple observations
+underlying their design:
+
+<ul>
+<li> <b>Generalizing the BSA.</b>  The BSA is known to exhibit
+  remarkable correlations with various biophysical quantities of
+  protein complexes \cite jbc-ppiqs-08 .  However, it does not account
+  for the interface geometry, as the same surface area may be observed
+  for morphologies as diverse as a perfectly isotropic patch, or a
+  long and skinny patch, letting alone curvature. The obliviousness to
+  interface morphology is intuitively detrimental, since morphology
+  relates to the cooperativity of phenomena inherent to non-bonded
+  interactions.
+  As we shall see below, we define a parameter generalizing the BSA by
+  taking into account the SO of interface atoms and their packing
+  properties.</li>
+
+<li> <b>Packing.</b> A closely packed environment yields favorable
+  interactions by increasing the number of neighbors. But it also
+  entails an entropic penalty for that atom, illustrating the
+  classical enthalpy - entropy compensation, which holds in particular
+  for biological systems involving weak interactions
+  \cite dunitz1995win,chodera2013entropy .
+  We therefore use atomic volumes and their variations upon
+  binding (Eq. (\ref eq-atom-volume-variation)) to model both the
+  interaction energy and the entropic changes upon binding.</li>
+
+<li> <b>Entropy.</b>  Assessing entropic variations requires taking
+  several components into account, in particular configurational
+  entropy and vibrational entropy. Large conformational changes
+  yielding structured elements correspond to entropic penalties, and
+  can be assessed using the interface root mean square deviation
+  (\eql{\irmsd}).
+  In the sequel, we refine this measure using atomic packing
+  properties. Indeed, packing properties are intuitively related to
+  the vibrational entropy of atoms.</li>
+</ul>
+
+\subsection sec-Binding_affinity_prediction-pre-reqs-vars Associated variables
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Using the quantities defined in section \ref sec-Binding_affinity_prediction-pre-reqs, we define
+the following variables:
+
+<p><b>Interface terms.</p></b>
+<ul>
+<li> \IVWIPL, see Eq. (\ref eq-ivwipl): the sum over interface atoms
+  of their shelling order normalized by their packing. Note that since
+  a packed interface is more likely to result in a high affinity, the
+  shelling order is weighted by the inverse of the volume, yielding
+  the {\em inverse volume-weighted internal path length}.</li>
+
+<li> \irmsd = \text{Interface RMSD}: the least RMSD for interface atoms.</li> 
+</ul>
+
+<p><b>Packing terms.</p></b>
+Consider the volume variation of \eql{\diffvol{a}}, see
+Eq. (\ref eq-atom-volume-variation).  As recalled above, packing
+properties are important in several respects.  Adding up volume
+variations yields the following four {\em sum of volumes differences (VD)}
+parameters:
+
+<ul>
+<li>  \sbl_latex{\svdsoo} (\eql{\calI, SO(a)=1}; Eq. (\ref eq-svdsoo)): sum of VD for the rim interface atoms.</li>
+
+<li> \sbl_latex{\svdsogto} (\eql{\calI, SO(a)>1}; Eq. (\ref eq-svdsogto)): sum of VD for interface atoms in the interface core.</li>
+
+<li> \sbl_latex{\svdnibur} (\eql{\notinterf, \SASA{a} = 0}; Eq. (\ref eq-svdnibur)):
+  sum of VD for buried non interface atoms.</li>
+
+<li> \sbl_latex{\svdnisurf} (\eql{\notinterf, \SASA{a}>0}; Eq. (\ref eq-svdnisurf)):
+  sum of VD for exposed non interface atoms.</li>
+</ul>
+
+<p><b>Solvent interactions and electrostatics.</p></b>
+The interaction between a protein molecule and water molecules is
+complex. In particular, the exposition to the solvent of non-polar
+groups hinders the ability of water molecules to engage into hydrogen
+bonding, yielding an entropic loss for such water molecules. We define
+the following terms:
+
+<ul>
+<li>\sbl_latex{\NISPOL},  see Eq. (\ref eq-nispol):
+the fraction of charged a.a. on the non interacting surface, as defined in \cite Kastritis2014 .</li> 
+
+<li> \sbl_latex{\NISCHAR}, see Eq. (\ref eq-nischar):
+the fraction of polar a.a. on the non interacting surface \cite Kastritis2014 .</li>
+
+<li> \sbl_latex{\POLARSASA}, see (Eq. (\ref eq-polar_sasa): an
+  intermediate-grained description of the non-interacting surface
+  which consists in the atomic-wise polar area of the complex. The
+  corresponding term, \sbl_latex{\POLARSASA} (Eq. (\ref eq-polar_sasa)), is a
+  weighed sum of exposed areas.</li>
+
+<li> \sbl_latex{\NISPOLDIFF}, see Eq. (\ref eq-nispoldiff): 
+variation of \NISPOL, to account for
+conformational changes upon binding, </li>
+
+<li>\sbl_latex{\NISCHARDIFF}, see Eq. (\ref eq-nischardiff): variation of
+  \sbl_latex{\NISCHAR}, to account for conformational changes upon binding,</li> 
+
+<li> \sbl_latex{\SOLVEISEN}, see Eq. (\ref eq-solvation_eisenberg): To challenge
+  amino-acid terms with their atomic counterparts and see which ones
+  are best suited to perform affinity predictions, we also included
+  the atomic solvation energy from Eisenberg et al
+  \cite eisenberg1989interpretation , describing the free energies of
+  transfer from 1-octanol to water per surface unit (\sbl_latex{\AA}\eql{^2}).  The
+  corresponding variable, \sbl_latex{\SOLVEISEN}, is a weighted sum of atomic
+  solvent accessible surface areas
+  (Eq. (\ref eq-solvation_eisenberg)), and may be seen as the
+  atomic-scale counterparts of \sbl_latex{\NISCHAR} and \sbl_latex{\NISPOL}.</li>
+
+</ul>
+
+<p><b>Parameters used to estimate binding affinities.</b></p> There
+are three groups of parameters (see the next equations for their
+definition):
+
+<ul>
+
+<li> atomic level parameters : \sbl_latex{\IVWIPL},
+\sbl_latex{\svdsoo}, \sbl_latex{\svdsogto}, \sbl_latex{\svdnibur},
+\sbl_latex{\svdnisurf}, \sbl_latex{\SOLVEISEN} and
+\sbl_latex{\POLARSASA}.</li>
+
+<li> residue level parameters : \sbl_latex{\NISPOL},
+\sbl_latex{\NISCHAR}, \sbl_latex{\NISPOLDIFF} and
+\sbl_latex{\NISCHARDIFF}.</li>
+
+<li> interface level parameter : \sbl_latex{\irmsd}.</li>
+
+</ul>
+
+The acronyms read as follows (see text for details):
+
+<ul>
+
+<li><b>S</b>um of <b>V</b>olume <b>D</b>ifferences;</li>
+
+<li><b>S</b>helling <b>O</b>rder;</li>
+
+<li><b>I</b>nverse <b>V</b>olume <b>W</b>eighted;</li>
+
+<li><b>I</b>nternal <b>P</b>ath <b>L</b>ength;</li>
+
+<li><b>N</b>on <b>I</b>nteracting <b>B</b>uried/<b>E</b>xposed;</li>
+
+<li><b>N</b>on <b>I</b>nteracting <b>S</b>urface;</li>
+
+<li><b>S</b>olvent <b>A</b>ccessible <b>S</b>urface <b>A</b>rea;</li>
+
+</ul>
+
+\anchor eq-atom-volume-variation
+\sbl_eqlc{\diffvol{a} = \volumeb{a} - \volumeu{a}}
+
+\anchor eq-ivwipl
+\sbl_eqlc{\IVWIPL = \sum_{a \in\calI} \frac{\text{SO}(a)}{\volumeb{a}}}
+	  
+\anchor eq-svdsoo
+\sbl_eqlc{\svdsoo = \sum_{a \in\calI, SO(a)=1} \diffvol{a}}
+	  
+\anchor eq-svdsogto
+\sbl_eqlc{\svdsogto = \sum_{a \in\calI, SO(a)>1} \diffvol{a}}
+	  
+\anchor eq-svdnibur
+\sbl_eqlc{\svdnibur= \sum_{a \in \notinterf, \SASA{a} = 0} \diffvol{a}}
+	  
+\anchor eq-svdnisurf
+\sbl_eqlc{\svdnisurf= \sum_{a \in \notinterf,\SASA{a} > 0} \diffvol{a}}
+	  
+\anchor eq-nispol
+\sbl_eqlc{\NISPOL = \frac{\# \text{solvent accessible polar residues}}{\# \text{solvent accessible residues}}}
+	  
+\anchor eq-nischar
+\sbl_eqlc{\NISCHAR = \frac{\# \text{solvent accessible charged residues}}{\# \text{solvent accessible residues}}}
+	  
+\anchor eq-nispoldiff
+\sbl_eqlc{\NISPOLDIFF = \NISPOL_{bound} - \NISPOL_{unbound}}
+	  
+\anchor eq-nischardiff
+\sbl_eqlc{\NISCHARDIFF = \NISCHAR_{bound} - \NISCHAR_{unbound}}
+	  
+\anchor eq-solvation_eisenberg
+\sbl_eqlc{\SOLVEISEN = \sum_{a \in \notinterf} SASA(a)  \cdot \sigma(a)}
+	  
+\anchor eq-polar_sasa
+\sbl_eqlc{\POLARSASA = \sum_{a \in \notinterf \text{and } \sigma(a) < 0} SASA(a)}
+	  
+\anchor eq-interface
+\sbl_eqlc{\irmsd = \text{Interface RMSD}}
+
+
+\subsection sec-Binding_affinity_prediction-pre-reqs-matching Atoms' matching
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+For variables describing a change between the bound and unbound forms
+of the partners e.g. \sbl_latex{\svdsoo} or \sbl_latex{\NISCHARDIFF},
+it is necessary to match the atoms of the bound partners to those of
+the unbound partners.  For this, the amino-acid sequences of the
+partners are extracted from the PDB files and aligned. Then, the atoms
+of every pair of corresponding residues, are matched using their name.
+
+Since missing residues and missing atoms are common in crystal
+structures, the proportion of matched atoms is computed as to
+investigate and discard entries for which the alignment is not good
+enough.
 
 \section sec-Binding_affinity_prediction-using  Using Binding_affinity_prediction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
