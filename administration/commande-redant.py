@@ -1,16 +1,20 @@
 #! /usr/bin/python
 
 import re  #regular expressions 
+import pdb
 
 #jour-date 16.03.2016
 #jour-tag I D M-b M-f M-i
 #jour-desc <seqan> <alignments> <Morse> <sse> <doc-annotations>
 
-lines = open("todolist-general.txt").read()
-for block in lines.split("jour-date"):
-    lines = block.split()
-    line1 = lines[0]
-    line2 = lines[1]
-    line3 = lines[2]
+lines = open("todolist-general.txt").readlines()
+#lines = open("toto.txt").readlines()
 
-    print line1,"\n",line2,"\n",line3,"\n"
+i = 0; nb = 0
+while(i<len(lines)):
+    line=lines[i]
+    if re.search("jour-date", line):
+        print line,lines[i+1],lines[i+2]
+        i = i+3; nb = nb+1 ; print "\n"
+    else: i = i+1
+print "Nb of days:",nb

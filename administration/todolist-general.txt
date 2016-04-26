@@ -1,7 +1,8 @@
 
-
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Architecture of Bon de Commande
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 
 Les categories:
 
@@ -19,7 +20,8 @@ jour-date 16.03.2016
 jour-tag I D M-b M-f M-i
 jour-desc <seqan> <alignments> <Morse> <sse> <doc-annotations>
 
-ESBTL
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ESBTL: TODOLIST
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 -- Q. polypeptide chain in ESBTL: is it possible for a chain to know its
@@ -27,9 +29,11 @@ domains, if any?
 A. Tom. Comme pour les structures secondaires, il faudrait les
 rajouter.
 
-
-Doc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Doc: TODOLIST
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- SBL story: architecture de la lib: rajout de packages etc
 
 -- add trigo terrain in terminoly (see fc's maple wsheet)
 
@@ -50,9 +54,19 @@ un exple simple avec ligne de commande et images.
 -- comment in Morse_theory_based_analyzer : warn the user that its
    input cannot contain duplicated points.
 
-
-Code
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Infrastructure: TODOLIST
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- check Jenkins
+
+-- be sure that we are compatible with c++11 !!
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Code: TODOLIST
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 
 (0) movesets; the module should not impose a list of move sets;these should come 
 with the particular model handled
@@ -65,23 +79,24 @@ with the particular model handled
 
    * generalize Apurva
    
--- check Jenkins
-
--- be sure that we are compatible with c++11 !!
 
 -- gradient should be generalized : for now, only work with BLN69 with
    a given energy function.
-
-
-Web
+   
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Web: TODOLIST
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+DONE
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 Fait le 16 Mars 2016 :
 ======================
 
-jour-date 16.03.2016
+jour-date 16.03.2016, bimois 1
 jour-tag M-b M-f M-i
 jour-desc <MSW> <sse/doc> <minor-release>
 
@@ -149,7 +164,7 @@ Tests have to be run for checking the stability of this minor release.
 Fait le 22 Mars 2016 :
 ======================
 
-jour-date 22.03.2016
+jour-date 22.03.2016, bimois 1
 jour-tag M-f M-b 
 jour-desc <alignments> <batch/ddbc>
 
@@ -223,7 +238,7 @@ http://sbl.inria.fr/bugzilla/show_bug.cgi?id=10)
 Fait le 24 Mars 2016 :
 ======================
 
-jour-date 24.03.2016
+jour-date 24.03.2016 bimois 1
 jour-tag D M-i
 jour-desc <alignments> <sbl.inria.fr>
 
@@ -282,7 +297,7 @@ Fait le 29 Mars 2016 :
 ======================
 
 
-jour-date 29.03.2016
+jour-date 29.03.2016 bimois 1
 jour-tag D I
 jour-desc <alignments> <apurva>
 
@@ -314,7 +329,7 @@ required papers.
 Fait le 31 Mars 2016 :
 ======================
 
-jour-date 31.03.2016
+jour-date 31.03.2016, bimois 1
 jour-tag D I M-b M-i
 jour-desc <alignments> <apurva> <python> <bugzilla>
 
@@ -389,7 +404,7 @@ This bug was only for Firefox. I modified the file on the server
 Fait le 5 Avril 2016 :
 ======================
 
-jour-date 05.04.2016
+jour-date 05.04.2016, bimois 1
 jour-tag D I M-b M-f
 jour-desc <alignments> <alignments> <python> <palse>
 
@@ -432,7 +447,7 @@ jour-desc <alignments> <alignments> <python> <palse>
 Fait le 12 Avril 2016 :
 =======================
 
-jour-date 12.04.2016
+jour-date 12.04.2016, bimois 1
 jour-tag M-b
 jour-desc <ipopt/energy/landexp>
 
@@ -469,7 +484,7 @@ jour-desc <ipopt/energy/landexp>
 Fait le 21 Avril 2016 :
 =======================
 
-jour-date 21.04.2016
+jour-date 21.04.2016, bimois 1
 jour-tag M-b M-f
 jour-desc <landexp> <graph-decomposition/alignments>
 
