@@ -63,7 +63,7 @@ free energy \sbl_latex{\deltag}, which, in the \eql{c^{\circ} = 1M} standard sta
 satisfies with \eql{R} Boltzmann's constant and \eql{T} the temperature:
 
 \anchor eq-DeltaG
-\eqlc{\deltag = -RT \ln \Kd /c^{\circ} = \Delta H - T\Delta S.}
+\sbl_eqlc{\deltag = -RT \ln \Kd /c^{\circ} = \Delta H - T\Delta S.}
 
 This equation shows that \eql{\deltag} has two components coding the
 enthalpic (\eql{\Delta H}) and entropic (\eql{\Delta S}) changes upon
@@ -77,27 +77,26 @@ and/or the complex.
 
 <p><b>Parameters</b></p>
 
-\fc{Tom: below, we need to ref the general doc and the packages doing the job}
-
 The parameters used in this package are based on the following key
 geometric constructions:
 
-<ul>
-<li> <b>Solvent accessible surface and its area</b>. The solvent
-  accessible surface of a molecular model is the boundary of its
-  constituting balls. The associated surface area (\sbl_latex{\SASA} for short) is
-  the sum of the surface areas exposed by the individual atoms.
-  Upon complex formation, the {\em buried surface area} (BSA) is the
-  surface area of the partners buried at the interface, namely the
-  \sbl_latex{\SASA} lost by the individual atoms.
-  The solvent accessible surface areas are computed using \sbl_latex{\vorlumeEP}.</li>
+<ul> <li> <b>Solvent accessible surface and its area</b>. The solvent
+accessible surface of a molecular model is the boundary of its
+constituting balls. The associated surface area (\sbl_latex{\SASA} for
+short) is the sum of the surface areas exposed by the individual
+atoms.  Upon complex formation, the {\em buried surface area} (BSA) is
+the surface area of the partners buried at the interface, namely the
+\sbl_latex{\SASA} lost by the individual atoms.  The solvent
+accessible surface areas are computed using
+\sbl_latex{\vorlumeEP}. See section \ref def-SAS-model for more details</li>
 
 <li> <b>Buried surface and binding patches</b>. Upon formation of a
   complex, the BSA is the surface area of the partners which gets
   buried.  Also, the exposed surface of the atoms contributing to the
-  BSA define a {\em binding patch} (patch for short)
-  \cite bgnc-svipp-09 .
-  The BSA and binding patches are computed using \sbl_latex{\vorshellE}.</li>
+  BSA define a {\em binding patch} (patch for short) \cite
+  bgnc-svipp-09 .  The BSA and binding patches are computed using
+  \sbl_latex{\vorshellE}. See section \ref
+  def-bsa-core-rim-models for more details.</li>
 
 <li> <b>Atomic packing</b>. Consider the Voronoi (power) diagram of an
   atomic model, using its solvent accessible representation.
@@ -115,9 +114,10 @@ geometric constructions:
   are not located at the interface). That is, the atoms on the border
   of the patch have a SO of 1 and the remaining ones have a \eql{SO>1}
   Thus, the SO generalizes core-rim models \cite jbc-ppiqs-08 , since
-  the rim corresponds to \eql{SO=1}, and the core to \eql{SO>1}.
-  The shelling order of interface atoms is computed using \sbl_latex{\vorshellE}.</li>
-</ul>
+  the rim corresponds to \eql{SO=1}, and the core to \eql{SO>1}.  The
+  shelling order of interface atoms is computed using
+  \sbl_latex{\vorshellE}. See section \ref def-bsa-core-rim-models for
+  more details.</li> </ul>
 
 Using the previous notions, we define  four categories of atoms of a complex:
 
@@ -181,13 +181,13 @@ the following variables:
 
 <p><b>Interface terms.</p></b>
 <ul>
-<li> \IVWIPL, see Eq. (\ref eq-ivwipl): the sum over interface atoms
+<li> \sbl_latex{\IVWIPL}, see Eq. (\ref eq-ivwipl): the sum over interface atoms
   of their shelling order normalized by their packing. Note that since
   a packed interface is more likely to result in a high affinity, the
   shelling order is weighted by the inverse of the volume, yielding
   the {\em inverse volume-weighted internal path length}.</li>
 
-<li> \irmsd = \text{Interface RMSD}: the least RMSD for interface atoms.</li> 
+<li> \sbl_latex{\irmsd} = Interface RMSD : the least RMSD for interface atoms.</li> 
 </ul>
 
 <p><b>Packing terms.</p></b>
@@ -230,7 +230,7 @@ the fraction of polar a.a. on the non interacting surface \cite Kastritis2014 .<
   weighed sum of exposed areas.</li>
 
 <li> \sbl_latex{\NISPOLDIFF}, see Eq. (\ref eq-nispoldiff): 
-variation of \NISPOL, to account for
+variation of \sbl_latex{\NISPOL}, to account for
 conformational changes upon binding, </li>
 
 <li>\sbl_latex{\NISCHARDIFF}, see Eq. (\ref eq-nischardiff): variation of
@@ -353,20 +353,18 @@ This step consists of two sub-steps:
 
 <ul>
 
-<li> Step 1: Variables describing geometrical and physico-chemical
+<li> \sbl_latex{\bapERun}: Variables describing geometrical and physico-chemical
   are computed, using various constructions provided in the SBL. Two
   settings are supported:
   <ul>
   <li> Crystal structures of the  complex and the unbound partners are given,</li>
   <li> Only the  crystal structure of the complex  is given.</li>
-  </ul>
-   Corresponding script:   {\tt sbl-binding-affinity-run-applications.py}.</li>
+  </ul></li>
 
-<li>Step 2: Information from the individual runs is assembled.  The
-  result may be seen as a matrix of complexes, each defined by its
-  variables.
-
-  Corresponding script:   {\tt sbl-binding-affinity-compile-molecular-data.py}.</li>
+<li>\sbl_latex{\bapECompile}: Information from the individual runs is
+  assembled.  The result may be seen as a matrix of complexes, each
+  defined by its variables.</li>
+  
 </ul>
 
 \sbl_begin{remark}
@@ -375,110 +373,92 @@ In section \ref sec-Binding_affinity_prediction-using-pre-proc-input, we explain
 
 
 
-\subsection sec-Binding_affinity_prediction-using-pre-proc-input Input: specifications and file types}
+\subsection sec-Binding_affinity_prediction-using-pre-proc-input Input: specifications and file types
 
 The input of the pre-processing step consists in:
 <ul>
 <li>An XML file complying with the following format:</li>
   <ul>
-  <li>each entry should be contained in an \verb#<entry># element</li>
-  <li>the PDB ID of the complex (tag \verb#<complex_pdb>#)</li>
-  <li>optionally (flag {\tt -b} not used) the PDB IDs of the unbound
-    partners (tags \verb#<UnboundPDBA># and \verb#<UnboundPDBA>#),</li>
-  <li>the chains of the complex (tags \verb#<chainsA>#, \verb#<chainsB>#)</li>
-  <li>optionally (flag {\tt -b} not used) the chains of the unbound
-    partners (tags \verb#<chainsUA># and \verb#<chainsUB>#)</li>
-  <li>the experimental $\Delta G$ (tag \verb#<dG>#)</li>
-  <li>optionally the \irmsd (tag \verb#I-RMSD>#)</li>
+  <li>each entry should be contained in an <em>\<entry\></em> element</li>
+  <li>the PDB ID of the complex (tag <em>\<complex_pdb\></em>)</li>
+  <li>optionally (flag <em>-b</em> not used) the PDB IDs of the unbound
+    partners (tags <em>\<UnboundPDBA\></em> and <em>\<UnboundPDBA\></em>),</li>
+  <li>the chains of the complex (tags <em>\<chainsA\></em>, <em>\<chainsB\></em>)</li>
+  <li>optionally (flag <em>-b</em> not used) the chains of the unbound
+    partners (tags <em>\<chainsUA\></em> and <em>\<chainsUB\></em>)</li>
+  <li>the experimental \eql{\Delta G} (tag <em>\<dG\></em>)</li>
+  <li>optionally the \eql{\irmsd} (tag <em>\<I-RMSD\></em>)</li>
   </ul>
-    of the entries to be processed should be provided.
 <li>A path to the directory containing the corresponding PDB files.</li>
-<li>A file containing atomic solvation parameters. \sm{Format
-  dictated by \vorlumeEP. Refer to its doc?}</li>
+<li>A file containing atomic solvation parameters (see \sbl_ref_package{ParticleAnnotator} for details on annotations}).</li>
 </ul>
 
-Example of an entry (from the structure affinity benchmark):
+<p><b>Step 1.</b></p>
+
+The first step of the workflow is performed by the script \sbl_latex{\bapERun} which is called as follows:
+
 \verbatim
-<?xml version="1.0"?>
-<data>
-  <entry>
-    <complex_pdb>1a2k</complex_pdb>
-    <chainsA>AB</chainsA>
-    <chainsB>C</chainsB>
-    <UnboundPDBA>1OUN</UnboundPDBA>
-    <chainsUA>AB</chainsUA>
-    <UnboundPDBB>1QG4</UnboundPDBB>
-    <chainsUB>A</chainsUB>
-    <dG>9.31</dG>
-    <I-RMSD>1.11</I-RMSD>
-  </entry>
-</data>
+sbl-bap-step-1-run-applications.py -i  PDB_structure_MAP_reordered_modif_merge_affinity_benchmark_modif.xml -s data/eisenberg_solvation_parameters.txt -p structures -n 1 -c
 \endverbatim
 
+\sbl_begin{options}
+\sbl_program_options_header{\sbl_latex{\bapERun}}
+\sbl_program_option_string{(-i\, --ids-and-chains-file-path),input XML file containing the PDB ids and chains of the complexes and unbound partners (required)}
+\sbl_program_option_string{(-p\, --pdb-dir-path),sdirectory containing the PDB files to be analyzed (required)}
+\sbl_program_option_int{(-n\, --nb-process),number of processes on which to dispatch the execution}
+\sbl_program_option_bool{(-b\, --bound-only),False, toggle computations on the bound structures (complexes) only i.e. not on the unbound partners}
+\sbl_program_option_bool{(-c\, --contacts-area),False, toggle the computation of the area of the Voronoi facets between atoms and residues (uses \eql{\vorlumeEP})}
+\sbl_program_option_string{(-x\, --executables-path),$SBL_BIN_DIR, path to the directory containing the executables.}
+\sbl_program_option_bool{(-v\, --verbose), False, toggle verbose output}
+\sbl_end{options}
 
-<p>Step 1.</p>
 
-The first step of the workflow is performed by the script
-\verb#sbl-binding-affinity-run-applications.py# whose options are:
+\anchor table-bapERun-input-files
+<center>
+<table  border="1" class="image">
 
-<ul>
-<li>(-i, --ids-and-chains-file-path): input XML file containing the PDB ids
-  and chains of the complexes and unbound partners (required).</li>
-<li>(-p, --pdb-dir-path): directory containing the PDB files to be
-  analyzed (required).</li>
-<li>(-s, --solvation-file-path): annotation file for the atomic
-  solvation parameters (required).</li>
-<li>(-n, --nb-process): number of processes on which to dispatch the
-  execution.</li>
-<li>(-b, --bound-only): toggle computations on the bound structures
-  (complexes) only i.e. not on the unbound partners.</li>
-<li>(-c, --contacts-area): toggle the computation of the area of the
-  Voronoi facets between atoms and residues (uses \vorlumeEP).</li>
-<li>(-x, --executables-path): path to the directory containing the
-  executables. If not provided, the environment variable
-  \verb#$SBL_BIN_DIR# must be set.</li>
-<li>(-v, --verbose): toggle verbose output.</li>
-</ul>
+<tr><td>File Name </td> <td> Description </td> </tr>
 
-Example:
-\verbatim
-sbl-binding-affinity-run-applications.py \
-    -i  PDB_structure_MAP_reordered_modif_merge_affinity_benchmark_modif.xml \
-    -s data/eisenberg_solvation_parameters.txt -p structures -n 1 -c
-\endverbatim
+<tr><td><a HREF="../demos/data/eisenberg_solvation_parameters.txt"> Plain text annotations file </a></td> <td> Eisenberg Solvation Parameters </td></tr>
 
-<p>Step 2.</p>
+<tr><td><a HREF="../demos/data/example_data.xml"> XML file </a></td> <td> PDB ids and chains of complexes and unbound partners </td></tr>
+
+<tr><td><a HREF="../demos/data/structures/1A19.pdb"> PDB file </a></td> <td> Example PDB file in the input directory of option <em>-p</em> </td></tr>
+
+</table>
+<b> Input files for the first step described in section \ref sec-Binding_affinity_prediction-using-pre-proc-input .</b>
+</center>
+
+<p><b>Step 2.</b></p>
 The second step of the workflow is performed by the script
-\verb#sbl-binding-affinity-compile-molecular-data.py# which must be run in the directory
-containing the outputs from the previous step. Its options are:
+\sbl_latex{\bapECompile} which must be run in the directory
+containing the outputs from the previous step. It is called as follows:
 
-<ul>
-<li>(-f, sab-file-path): path to the XML file containing the affinity (and
-  optionally \irmsd) data for the entries (required)</li>
-<li>(-o, --output-file-name): name of the output file</li>
-<li>(-b, --bound-only): if set, the program does not try to fetch
-  data about the unbound partners (to be used in conjunction with the
-  -b option from step 1)</li>
-<li>(-d, --data-directory): path to the directory containing the
-  data (defaults to the current directory)</li>
-<li>(-v, --verbose): toggle verbose output</li>
-</ul>
-
-Example:
 \verbatim
-sbl-binding-affinity-compile-molecular-data.py -f PDB_structure_MAP_reordered_modif_merge_affinity_benchmark_modif.xml
+sbl-bap-step-2-compile-molecular-data.py -f PDB_structure_MAP_reordered_modif_merge_affinity_benchmark_modif.xml
 \endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\sbl_latex{\bapECompile}}
+\sbl_program_option_string{(-f\, sab-file-path), path to the XML file containing the affinity (and optionally \eql{\irmsd}) data for the entries (required)}
+\sbl_program_option_string{(-o\, --output-file-name), name of the output file}
+\sbl_program_option_bool{(-b\, --bound-only):,False, if set\, the program does not try to fetch
+  data about the unbound partners (to be used in conjunction with the -b option from step 1)}
+\sbl_program_option_string{(-d\, --data-directory), path to the directory containing the data (defaults to the current directory)}
+\sbl_program_option_bool{(-v\, --verbose), False, toggle verbose output}
+\sbl_end{options}
 
 \subsection sec-Binding_affinity_prediction-using-pre-proc-output Output: specifications and file types
 
-<p> Step 1.</p>
+<p><b>Step 1.</b></p>
 
 Practically, this first step consists in running
-\verb#match_PDB_residues_and_atoms.exe# (through \\
-\verb#PDB_complex_to_unbound_partners_matchings.py#), \vorlumeEP and
-\vorshellE on various entries of the dataset. For each entry, a
-directory named after the following scheme is created in the current
-working directory: \\ \verb# <PDB_ID>_<chains_A>_<chains_B>#\\
+\sbl_latex{\alignPDBRA} (through
+SBL::PDB_complex_to_unbound_partners_matchings::PDB_complex_to_unbound_partners_matcher ), \sbl_latex{\vorlumeEP}
+and \sbl_latex{\vorshellE} on various entries of the dataset. For each
+entry, a directory named after the following scheme is created in the
+current working directory:
+<em>\<PDB_ID\>_\<chains_A\>_\<chains_B\></em>
 
 Each directory is structured as follows:
 \verbatim
@@ -510,37 +490,413 @@ Each directory is structured as follows:
 \endverbatim
 
 This example is for entry 1A2K with partners AB and C. All
-\verb#*_matchings.txt# files contain the matchings between atoms or
+<em>*_matchings.txt</em> files contain the matchings between atoms or
 residues of the bound and unbound structures. Directories
-\verb#1OUN_AB# and \verb#1QG4_A# are for the unbound partners. All
-\verb#sbl-*# files contain the results of the SBL executables.
-If verbose output is toggled (-v flag), various information will be
+<em>1OUN_AB</em> and <em>\1QG4_A</em> are for the unbound partners. All
+<em>sbl-*</em> files contain the results of the SBL executables.
+If verbose output is toggled (<em>-v</em>flag), various information will be
 output on the standard and error output.
 
-<p>Step 2.</p>
+<p><b>Step 2.</b></p>
 
-This step outputs a single file (\verb#affinity_data.xml# by default)
-containing the computed quantities and additional information for each
-entry.
+\anchor table-bapECompile-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+
+<tr><td>\sbl_embedded_xml{../demos/results/affinity_dataset.xml, 150}</td> <td> <a HREF="../demos/results/affinity_dataset.xml"> XML archive </a></td> <td> Compiled results of runs of step 1</td></tr>
+
+</table>
+<b> Output files for the step 2 described in section \ref sec-Binding_affinity_prediction-using-pre-proc-input </b>
+</center>
+
+\section sec-Binding_affinity_prediction-using-selection Model selection : selecting affinity prediction models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\subsection sec-Binding_affinity_prediction-using-prereqs Pre-requisites
+In this section, we explain how to select a binding affinity model
+maximizing a performance criterion, using the script \sbl_latex{\bapESelect}. Two points worth
+noticing are:
+
+<ul>
+
+<li> <b>Performance criterion:</b> the default criterion used is the
+  correlation between predictions and experimental values. But any
+  other criterion of the kind such as the median absolute error, root
+  mean squared error... is eligible.</li>
+
+<li> <b>Variables used:</b> the default variables used are those
+  introduced in section \ref sec-Binding_affinity_prediction-pre-reqs-constructions . But
+  variables stemming from different analysis can be incorporated to
+  the model section, provided that they comply with the input format
+  specified in section \ref sec-Binding_affinity_prediction-using-selection-input .  In both
+  cases, we plainly refer to the <em>pool of variables</em> in the
+  sequel.</li>
+
+</ul>
+
+\subsection sec-Binding_affinity_prediction-using-selection-prereqs Pre-requisites : Statistical Methods
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Binding_affinity_prediction-using-input Input: Specifications and File Types
+In the sequel, we explain how to predict \sbl_latex{\deltagexp} of
+complexes from a dataset \eql{\calD}, using the methodology summarized
+on Fig \ref fig-bap-workflow .  Estimation is performed on a per
+complex basis, from which performances at the whole dataset level are
+derived.
+
+Our predictions rely on three related concepts defined precisely
+hereafter (see also Fig \ref fig-bap-workflow):
+
+<ul>
+
+<li>Template:  a fixed set of variables from \eql{\calV},</li>
+
+<li>Model: a regression model consisting in a template plus the
+  associated coefficients. As we shall see, such models are associated
+  with cross-validation folds.</li>
+
+<li> Predictive model for \eql{\calD}: the machinery returning one binding
+affinity estimate  \eql{\hatgi} per complex from \eql{\calD}, using \eql{\NXV} repetitions
+  of the \eql{k}-fold cross validation.</li>
+
+</ul>
+
+<p><b>Templates.</b></p>
+Denote \eql{\calV} the pool of variables.  Let a <em>template</em> be a set
+of variables, i.e. a subset of \eql{\calV}.  To define parsimonious
+templates from the set \eql{\calV}, we generate subsets of \eql{\calV}
+involving up to at most five variables.  This defines a pool of
+templates \eql{\calT = \{ T_1, \dots, T_{N}\}}.
+
+<p><b>Cross-validation.</b></p>
+In the following a <em>model</em> is associated to both a template
+\eql{T_l\in \calT} and a dataset \eql{\calD}. More precisely, a model refers
+to a regression model, i.e. the variables of the template plus the
+associated coefficients.
+
+Practically, models are defined during \eql{k}-fold cross-validation (with
+\eql{k=5}), and a number of \eql{\NXV} (=10000) of repetitions
+(see Fig \ref fig-bap-workflow). Consider one repetition, which thus
+consists of splitting at random \eql{\calD} into 5 subsets called folds.
+For one fold, a regression model associated with \eql{T_l} is trained on 4/5 of the
+dataset \eql{\calD}, and predictions are run on the remaining 1/5 of
+complexes.  Processing the five folds yields one repetition of the
+cross validation procedure, resulting in one prediction \sbl_latex{\hatgij} for the
+\sbl_latex{\deltagexp} of each complex.
+The set of all predictions in one repeat, say the \eql{j}th one, is denoted
+
+\sbl_eqlc{\hatGj = \\{ \hatgij \\}_{i = 1, \dots , \mid \calD \mid}.}
+
+Note again that these predictions stem from \eql{k} regression models
+associated with \eql{T_l}, namely one per fold.
+
+<p><b>Statistics per template.</b></p>
+Considering one cross-validation repetition, we define the correlation
+\sbl_latex{\corrj} as the correlation between the experimental values \eql{\{
+\deltagexp \}} and the predictions \eql{\hatGj}.
+An overall assessment of the template \eql{T_l} using the \eql{\NXV}
+repetitions is obtained by the following <em>median of correlations</em>
+
+\anchor eq-median_cor
+\sbl_eqlc{\corrdv{T_l}{\calD} = \text{median}_j\ \corrj.}
+
+For a complex,  we define the binding affinity <em>prediction</em> \sbl_latex{\hatgi} as the median across repetitions i.e.
+
+\anchor eq-hatgi
+\sbl_eqlc{\hatgi = \text{median}_j\ \hatgij.}
+
+The <em>median prediction error</em> is defined by
+
+\anchor eq-median_error_cplx
+\sbl_eqlc{\errorcplxshort \equiv \errorcplx{T_l}{\calD} = \text{median}_j(\deltagexp - \hatgij),}
+
+and the <em>median absolute prediction error</em> by:
+
+\anchor eq-median_abs_error_cplx
+\sbl_eqlc{\abserrorcplxshort \equiv \abserrorcplx{T_l}{\calD} = \text{median}_j(|\deltagexp - \hatgij|).}
+
+Using this latter value, we define the <em>prediction ratio</em>
+\eql{\pdeltaG{\delta}} as the percentage of cases such that the
+dissociation free energy is off by a specified amount \eql{\delta}:
+
+\anchor eq-pdeltaG
+\sbl_eqlc{\pdeltaG{\delta}=\% \ \text{cases in } \calD \text{ such that } \abserrorcplx{T_l}{\calD} \leq \delta.}
+
+In particular, setting \eql{\delta} to 1.4, 2.8 and 4.2 kcal/mol in the
+previous equation yields cases whose \sbl_latex{\Kd} is approximated within one,
+two and three orders of magnitude respectively.
+
+Finally, a permutation test yields a p-value for each predictive model
+\cite phipson2010permutation .
+
+In a nutshell, the rationale consists of generating randomized
+datasets by shuffling their \sbl_latex{\deltagexp} values.  Then, one computes
+ a performance criterion (e.g. correlation or error) 
+for each such dataset, from which the p-value is inferred (see Algorithm~\ref alg-p-val).
+
+
+<p><b>Model selection.</b></p>
+Define the best predictive model as the one maximizing the
+median correlation \sbl_latex{\corrdv{T_l}{\calD}} (Eq. (\ref eq-median_cor)),
+called the <em>performance criterion</em> for short in the sequel.
+We wish to single out the best predictive models, i.e. those that
+cannot be statistically distinguished from the best predictive model.
+More precisely, consider a pool of predictive models \eql{\calT}, out of
+which we wish to identify a subset of predictive models whose
+distribution cannot be distinguished from that of the best predictive
+model.
+To this end, let H0 be the null hypothesis stating that two predictive
+models yield identical performance distributions.
+We decompose the predictive models as \eql{\calT = \calT_1 \cup \calT_2}
+such that :
+
+<ul>
+<li>  (i) the best predictive model is in \eql{\calT_1},</li>
+
+<li> (ii) in comparing two predictive models from \eql{\calT_1}, one does not
+reject H0, and </li>
+
+<li> (iii) in comparing one predictive model from \eql{\calT_1}
+against one predictive model from \eql{\calT_2}, one rejects H0.</li>
+</ul>
+
+The predictive models in \eql{\calT_1} are called the <em>specific models</em> for the dataset \eql{\calD}. The corresponding procedure is based on the Kruskal-Wallis test, see
+\cite marillet2015affinity .
+
+The  p-value threshold is set to \eql{\alpha=0.01}.
+
+\sbl_begin_fig{bap-workflow-v2.jpg, Running binding affinity predictions for a dataset \eql{\calD} i.e. a subset of the structure affinity benchmark: graphical outline of the statistical methodology., fig-bap-workflow}
+<b>(Templates)</b>
+From the pool of variables, templates are generated.
+
+<b>(Cross-validation)</b> Each template undergoes a number \eql{\NXV} of
+repetitions of cross-validation, yielding one binding affinity
+prediction per complex for each repetition.
+
+<b>(Statistics)</b> Various statistics are computed to assess  the
+performances yielded by the predictive model associated to each template.
+
+<b>(Model selection)</b> Predictive models are compared, and the best ones selected.
+\sbl_end_fig
+
+
+\subsection sec-Binding_affinity_prediction-using-selection-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Binding_affinity_prediction-using-output Output: Specifications and File Types
+Model generation and selection is performed by the script \sbl_latex{\bapESelect} which is executed as follows :
+
+\verbatim
+# Quick example: maximum 2-variables models, 10 repetitions and p-value permutations,
+# flexible complexes only (irmsd > 1.5 A), run on a single process
+sbl-bap-step-3-models-analysis.py -f affinity_data.txt -m 2 -n 1 -r 10 -p 10  -l 1.5 -o flex_quick
+\endverbatim
+
+\verbatim
+# Heavier example: maximum 4-variables models, 100 repetitions and
+# 1000 p-value permutations, all complexes, run on three
+# processes. Performs k-nearest neighbors regression with 10 neighbors
+sbl-bap-step-3-models-analysis.py -f affinity_data.txt -m 4 -n 3 -r 100 -p 1000 -k 10 -o all_heavier
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\sbl_latex{\bapESelect}}
+\sbl_program_option_string{(-f\, --data-file-path), path to the file resulting from running \sbl_latex{\bapECompile}(required)}
+\sbl_program_option_int{(-m\, --max-order), maximum order (i.e. number of variables) to be included in a model (required)}
+\sbl_program_option_float{(-a\, --matching-atoms-filter), 0.8, minimum proportion of atoms matched from a complex structure to its unbound partners structures required for an entry to be included}
+\sbl_program_option_int{(-n\, -nb-process), 1, number of processes on which to dispatch the execution}
+\sbl_program_option_int{(-d\, --nb-folds), 5, number of folds of the cross-validation}
+\sbl_program_option_int{(-r\, --nb-repeats), 1000, number of repetitions of the cross-validation procedure}
+\sbl_program_option_int{(-p\, --nb-pval-permutations), 1000, number of permutations used to
+  compute the p-value of a model}
+\sbl_program_option_float{(-u\, --irmsd-upper-bound), maximum \irmsd allowed for an entry to be included}
+\sbl_program_option_float{(-l\, --irmsd-lower-bound), minimum \irmsd allowed for an entry to be included}
+\sbl_program_option_bool{(-i\, --inclusive-bounds), False, set if the previous bounds specified by the -i and -l flags should be inclusive instead of strict}
+\sbl_program_option_string{(-o\, --output-file-prefix), prefix for the output file}
+\sbl_program_option_bool{(-k\, --knn), False, toggle knn regression instead of linear regression with the given number of neighbors}
+\sbl_end{options}
+
+The XML file specified by option <em>-f</em> should comply with the following format:
+<ul>
+<li> Each entry should be contained in an <em>\<entry\></em> element</li>
+<li> Each entry should contain the same elements</li>
+<li> Each element within an entry should have an attribute <em>type</em> set to one of the following values:
+<ul>
+    <li> "info": for general information (e.g. PDB ID, chains, ...)
+      which will not be used during the model selection</li>
+    <li> "dep_var": for the dependent variable, i.e. the one to be
+      predicted</li>
+    <li> "feature": for the variables to be used during the
+      regression</li>
+</ul></li>
+</ul>
+
+
+\anchor table-bapESelect-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/results/affinity_dataset.xml"> XML archive file </a></td> <td> Compiled data generated from \sbl_latex{\bapECompile} </td></tr>
+
+</table>
+<b> Input files for the third step described in section \ref sec-Binding_affinity_prediction-using-selection-input .</b>
+</center>
+
+\subsection sec-Binding_affinity_prediction-using-selection-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+This step outputs three files:
+<ul>
+<li> Files 1 and 2 are text files with the following structure:
+<ul>
+<li> A line giving the (0-based) index of the last significantly best
+  model. All models ranked higher are statistically equally good, and
+  all models ranked lower are statistically worse.</li> 
+<li> A table with models as rows and various metrics associated
+  (error, correlation, p-values, ...)</li> 
+</ul>
+In the first one, the index and the ranks are computed on the
+cross-validated median absolute error of the model. In the second they
+are computed on the median cross-validation correlation coefficient.</li> 
+
+<li> File 3: an optional PDF file output only when the \sbl_latex{\irmsd}
+  is provided. The file contains a scatter plot of the prediction
+  error (Eq. \ref eq-median_error_cplx) made by the best predictive
+  model for each complex against its \sbl_latex{\irmsd}.</li> 
+</ul>
+
+\anchor table-bapESelect-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/example_correlation_based_results.txt, 150}</td> <td> <a HREF="../demos/results/example_correlation_based_results.txt"> Plain text file </a></td> <td> File 1</td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/example_error_based_results.txt, 150}</td> <td> <a HREF="../demos/results/example_error_based_results.txt"> Plain text file </a></td> <td> File 2</td></tr>
+
+<tr><td>\sbl_embedded_pdf{../demos/results/example_irmsd_vs_error.pdf, 150}</td> <td> <a HREF="../demos/results/example_irmsd_vs_error.pdf"> PDF file </a></td> <td> Scatter plot of the prediction
+  error</td></tr>
+
+</table>
+<b> Output files for the step 3 described in section \ref sec-Binding_affinity_prediction-using-selection-input </b>
+</center>
+
+\subsection sec-Binding_affinity_prediction-using-selection-exploitation Model exploitation: predicting affinities
+
+Once a set of variable has been selected during the previous step, it
+can be used to estimate a model.\tored{Recall that a model is a
+function returning an estimate for binding affinity of a complex.}
+For this, one needs a training set and a regressor, i.e. an object
+able to use the training set to predict the affinity of a new dataset
+(for instance, linear least-squares fitting, \eql{k} nearest
+neighbors, regression trees, ...).  An example of the procedure to
+train such a regressor on the whole Structure Affinity Benchmark and
+predict its own entries (that is to perform predictions without
+cross-validation) is given in a demo file
+(<em>sbl-binding-affinity-model-exploitation-example.py</em>).
 
 \section sec-Binding_affinity_prediction-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_section sec-Binding_affinity_prediction-code  Programmer's Workflow
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+We now describe two algorithms used by this package.
+The first simply computes an approximate (upper bound on the)
+permutation p-value for a given statistic
+\cite phipson2010permutation .
+The pseudo-code is given on Algorithm \ref alg-p-val .
 
-\sbl_section sec-Binding_affinity_prediction-depend  External dependencies
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The second algorithm is used to divide a pool of models into two
+groups, namely \eql{\calT = \calT_1 \cup \calT_2}, as discussed in the
+section \ref sec-Binding_affinity_prediction-using-selection .  The corresponding procedure is
+based on the Kruskal-Wallis test, and can be found in \cite marillet2015affinity .
+
+
+\anchor alg-p-val
+
+\f{algorithm}{
+\begin{algorithmic}
+\REQUIRE{$\calD$: dataset; $T_l$: a template; $p_{T_l}$:  a performance
+  criterion  for $Tx_l$; $\Nperm$: number of repetitions}
+    \FOR{ $q \in \{1 \dots \Nperm\}$}
+        \STATE{Randomly permute the dependent variable in $\calD$ (here the
+          affinity) to obtain $\calD^{perm}_q$}
+        \STATE{Perform 5-fold cross-validation of regression models using
+          the variables in $T_l$ on $\calD^{perm}_q$}
+        \STATE{Store the  performance criterion  in $p^{perm}_{T_l}$}
+      \ENDFOR
+      Report the approximate p-value for $T_l$ to be
+      $\frac{B+1}{\Nperm + 1}$, with $B$ the number of elements
+      in $p^{perm}_{T_l}$ which are   more extreme than 
+      $p_{T_l}$.
+\end{algorithmic}
+\caption{{\bf Computing a permutation p-value for a  binding affinity predictive model specified by a template $T_l$.} The p-value is based on a permutation test, which uses the prediction performances
+obtained on random datasets, each such dataset being obtained by
+permuting the dependent variable (i.e. the affinity) over the
+dataset.}
+\f}
+
+\section sec-Binding_affinity_prediction-code  Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Binding_affinity_prediction-code-preproc Pre-processing
+
+We describe successively the 2 steps of section \ref sec-Binding_affinity_prediction-using-pre-proc .
+
+<p><b>Step 1.</b></p>
+
+The script \sbl_latex{\bapERun} runs applications from the SBL on the
+bound and unbound partners.
+
+The matching between atoms (section \ref sec-Binding_affinity_prediction-pre-reqs-matching) is done
+using the python module SBL::PDB_complex_to_unbound_partners_matchings which is a wrapper
+around the executable \sbl_latex{\alignPDBRA} .  This
+executable performs the matching using the class SBL::CSB::T_Alignment_engine_sequences_seqan, from the package \sbl_ref_package{Alignment_engines}, which itself uses the <a
+href="http://www.seqan.de/">Seqan</a> library to perform the sequence
+alignment subsequently match residue and atoms based on the alignment
+found.
+
+In order to compute shelling orders and packing properties, the
+executables \sbl_latex{\vorlumeEP} and \sbl_latex{\vorshellE} are also
+run on the complex, and \sbl_latex{\vorlumeEP} is run on the unbound
+partners.
+
+<p><b>Step 2.</b></p>
+
+The script \sbl_latex{\bapECompile} compiles
+  the previous results and computes the variables listed in section
+  \ref sec-Binding_affinity_prediction-pre-reqs-vars for each entry of the dataset.
+
+
+Data structures to store the properties of entities such as atoms,
+residues, chains and files are grouped in the python module
+SBL::Protein_complex_analysis_molecular_data_structures . To fill
+these data structures it also provides a class used to traverse the
+directory structure and parse the files resulting from step 1.
+
+\subsection sec-Binding_affinity_prediction-code-selection Model selection
+
+The machinery used to build, evaluate and rank various models using
+the previously computed variables can be found in the python module
+SBL::Combinations_of_variables_model_evaluation::Combinations_of_variables_model_evaluation
+.
+
+\subsection sec-Binding_affinity_prediction-code-exploitation Model exploitation
+
+Once a set of variables has been selected, model fitting on a training
+set and prediction of a new dataset can be done using any software or
+language.
+An example script is given using python and scikit-learn in file \sbl_latex{\bapESelect}
+
+\section sec-Binding_affinity_prediction-depend  External dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The seqan library \cite doring2008seqan (BSD, <a
+href="http://www.seqan.de/">Seqan</a>) is necessary when computing the
+variables which encode the variations between bound and unbound
+partners.
 
 \sbl_end_package_user_manual{Binding_affinity_prediction}
 */
