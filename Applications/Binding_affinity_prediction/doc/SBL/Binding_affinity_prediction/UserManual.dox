@@ -343,8 +343,185 @@ structures, the proportion of matched atoms is computed as to
 investigate and discard entries for which the alignment is not good
 enough.
 
-\section sec-Binding_affinity_prediction-using  Using Binding_affinity_prediction
+\section sec-Binding_affinity_prediction-using-pre-proc Pre-processing structural data
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In this section we explain how to compute the variables presented in section
+\ref  sec-Binding_affinity_prediction-pre-reqs-vars . 
+
+This step consists of two sub-steps:
+
+<ul>
+
+<li> Step 1: Variables describing geometrical and physico-chemical
+  are computed, using various constructions provided in the SBL. Two
+  settings are supported:
+  <ul>
+  <li> Crystal structures of the  complex and the unbound partners are given,</li>
+  <li> Only the  crystal structure of the complex  is given.</li>
+  </ul>
+   Corresponding script:   {\tt sbl-binding-affinity-run-applications.py}.</li>
+
+<li>Step 2: Information from the individual runs is assembled.  The
+  result may be seen as a matrix of complexes, each defined by its
+  variables.
+
+  Corresponding script:   {\tt sbl-binding-affinity-compile-molecular-data.py}.</li>
+</ul>
+
+\sbl_begin{remark}
+In section \ref sec-Binding_affinity_prediction-using-pre-proc-input, we explain how other variables can be used.
+\sbl_end{remark}
+
+
+
+\subsection sec-Binding_affinity_prediction-using-pre-proc-input Input: specifications and file types}
+
+The input of the pre-processing step consists in:
+<ul>
+<li>An XML file complying with the following format:</li>
+  <ul>
+  <li>each entry should be contained in an \verb#<entry># element</li>
+  <li>the PDB ID of the complex (tag \verb#<complex_pdb>#)</li>
+  <li>optionally (flag {\tt -b} not used) the PDB IDs of the unbound
+    partners (tags \verb#<UnboundPDBA># and \verb#<UnboundPDBA>#),</li>
+  <li>the chains of the complex (tags \verb#<chainsA>#, \verb#<chainsB>#)</li>
+  <li>optionally (flag {\tt -b} not used) the chains of the unbound
+    partners (tags \verb#<chainsUA># and \verb#<chainsUB>#)</li>
+  <li>the experimental $\Delta G$ (tag \verb#<dG>#)</li>
+  <li>optionally the \irmsd (tag \verb#I-RMSD>#)</li>
+  </ul>
+    of the entries to be processed should be provided.
+<li>A path to the directory containing the corresponding PDB files.</li>
+<li>A file containing atomic solvation parameters. \sm{Format
+  dictated by \vorlumeEP. Refer to its doc?}</li>
+</ul>
+
+Example of an entry (from the structure affinity benchmark):
+\verbatim
+<?xml version="1.0"?>
+<data>
+  <entry>
+    <complex_pdb>1a2k</complex_pdb>
+    <chainsA>AB</chainsA>
+    <chainsB>C</chainsB>
+    <UnboundPDBA>1OUN</UnboundPDBA>
+    <chainsUA>AB</chainsUA>
+    <UnboundPDBB>1QG4</UnboundPDBB>
+    <chainsUB>A</chainsUB>
+    <dG>9.31</dG>
+    <I-RMSD>1.11</I-RMSD>
+  </entry>
+</data>
+\endverbatim
+
+
+<p>Step 1.</p>
+
+The first step of the workflow is performed by the script
+\verb#sbl-binding-affinity-run-applications.py# whose options are:
+
+<ul>
+<li>(-i, --ids-and-chains-file-path): input XML file containing the PDB ids
+  and chains of the complexes and unbound partners (required).</li>
+<li>(-p, --pdb-dir-path): directory containing the PDB files to be
+  analyzed (required).</li>
+<li>(-s, --solvation-file-path): annotation file for the atomic
+  solvation parameters (required).</li>
+<li>(-n, --nb-process): number of processes on which to dispatch the
+  execution.</li>
+<li>(-b, --bound-only): toggle computations on the bound structures
+  (complexes) only i.e. not on the unbound partners.</li>
+<li>(-c, --contacts-area): toggle the computation of the area of the
+  Voronoi facets between atoms and residues (uses \vorlumeEP).</li>
+<li>(-x, --executables-path): path to the directory containing the
+  executables. If not provided, the environment variable
+  \verb#$SBL_BIN_DIR# must be set.</li>
+<li>(-v, --verbose): toggle verbose output.</li>
+</ul>
+
+Example:
+\verbatim
+sbl-binding-affinity-run-applications.py \
+    -i  PDB_structure_MAP_reordered_modif_merge_affinity_benchmark_modif.xml \
+    -s data/eisenberg_solvation_parameters.txt -p structures -n 1 -c
+\endverbatim
+
+<p>Step 2.</p>
+The second step of the workflow is performed by the script
+\verb#sbl-binding-affinity-compile-molecular-data.py# which must be run in the directory
+containing the outputs from the previous step. Its options are:
+
+<ul>
+<li>(-f, sab-file-path): path to the XML file containing the affinity (and
+  optionally \irmsd) data for the entries (required)</li>
+<li>(-o, --output-file-name): name of the output file</li>
+<li>(-b, --bound-only): if set, the program does not try to fetch
+  data about the unbound partners (to be used in conjunction with the
+  -b option from step 1)</li>
+<li>(-d, --data-directory): path to the directory containing the
+  data (defaults to the current directory)</li>
+<li>(-v, --verbose): toggle verbose output</li>
+</ul>
+
+Example:
+\verbatim
+sbl-binding-affinity-compile-molecular-data.py -f PDB_structure_MAP_reordered_modif_merge_affinity_benchmark_modif.xml
+\endverbatim
+
+\subsection sec-Binding_affinity_prediction-using-pre-proc-output Output: specifications and file types
+
+<p> Step 1.</p>
+
+Practically, this first step consists in running
+\verb#match_PDB_residues_and_atoms.exe# (through \\
+\verb#PDB_complex_to_unbound_partners_matchings.py#), \vorlumeEP and
+\vorshellE on various entries of the dataset. For each entry, a
+directory named after the following scheme is created in the current
+working directory: \\ \verb# <PDB_ID>_<chains_A>_<chains_B>#\\
+
+Each directory is structured as follows:
+\verbatim
+1A2K_AB_C
+|-- 1OUN_A_A_atom_matchings.txt
+|-- 1OUN_A_A_residue_matchings.txt
+|-- 1OUN_AB
+|   |-- sbl-vorlume_eisenberg_solvation_parameters__log.txt
+|   |-- sbl-vorlume_eisenberg_solvation_parameters__surface_volumes.xml
+|-- 1OUN_B_A_atom_matchings.txt
+|-- 1OUN_B_A_residue_matchings.txt
+|-- 1QG4_A
+|   |-- sbl-vorlume_eisenberg_solvation_parameters__log.txt
+|   |-- sbl-vorlume_eisenberg_solvation_parameters__surface_volumes.xml
+|-- 1QG4_C_A_atom_matchings.txt
+|-- 1QG4_C_A_residue_matchings.txt
+|-- sbl-vorlume_eisenberg_solvation_parameters__log.txt
+|-- sbl-vorlume_eisenberg_solvation_parameters__surface_volumes.xml
+|-- sbl-vorshell-bp-ABW-atomic__AB_ball_shelling_forest.dot
+|-- sbl-vorshell-bp-ABW-atomic__AB_ball_shelling_forest.xml
+|-- sbl-vorshell-bp-ABW-atomic__AB_packing.xml
+|-- sbl-vorshell-bp-ABW-atomic__BA_ball_shelling_forest.dot
+|-- sbl-vorshell-bp-ABW-atomic__BA_ball_shelling_forest.xml
+|-- sbl-vorshell-bp-ABW-atomic__BA_packing.xml
+|-- sbl-vorshell-bp-ABW-atomic__interface_AB.pdb
+|-- sbl-vorshell-bp-ABW-atomic__interface_BA.pdb
+|-- sbl-vorshell-bp-ABW-atomic__log.txt
+|-- sbl-vorshell-bp-ABW-atomic__surface_volumes.xml
+\endverbatim
+
+This example is for entry 1A2K with partners AB and C. All
+\verb#*_matchings.txt# files contain the matchings between atoms or
+residues of the bound and unbound structures. Directories
+\verb#1OUN_AB# and \verb#1QG4_A# are for the unbound partners. All
+\verb#sbl-*# files contain the results of the SBL executables.
+If verbose output is toggled (-v flag), various information will be
+output on the standard and error output.
+
+<p>Step 2.</p>
+
+This step outputs a single file (\verb#affinity_data.xml# by default)
+containing the computed quantities and additional information for each
+entry.
 
 
 \subsection sec-Binding_affinity_prediction-using-prereqs Pre-requisites
