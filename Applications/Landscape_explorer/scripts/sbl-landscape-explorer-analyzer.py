@@ -645,7 +645,8 @@ class Landscape_explorer_batch_comparator:
         self.verbose = verbose
 
         self.data_models = {}
-        self.plotted_variable_names = {"time":"Run time", "nb_minima": "Num. minima", "minima_nb_found_minima" : "Num. minima",  "minima_found_minima_overall" : "Num. minima", "minima_bbox_medians": "BBox side: median length", "minima_diameters": "BBox: diameter", "minima_bbox_volumes" : "BBox: volume", "minima_mean_rmsf": "Mean RMSF", "minima_mean_energy": "Mean energy", "minima_median_energy": "Median energy", "minima_nb_unfound_minima": "Num. novel minima"}
+        #self.plotted_variable_names = {"time":"Run time", "nb_minima": "Num. minima", "minima_nb_found_minima" : "Num. minima",  "minima_found_minima_overall" : "Num. minima", "minima_bbox_medians": "BBox side: median length", "minima_diameters": "BBox: diameter", "minima_bbox_volumes" : "BBox: volume", "minima_mean_rmsf": "Mean RMSF", "minima_mean_energy": "Mean energy", "minima_median_energy": "Median energy", "minima_nb_unfound_minima": "Num. novel minima"}
+        self.plotted_variable_names = {"time":"Run time", "nb_minima": "Num. minima", "minima_nb_found_minima" : "Num. minima", "minima_bbox_medians": "BBox side: median length", "minima_diameters": "BBox: diameter", "minima_bbox_volumes" : "BBox: volume", "minima_mean_rmsf": "Mean RMSF", "minima_mean_energy": "Mean energy", "minima_median_energy": "Median energy"}
         
     def load_statistics(self, model):
 
@@ -873,8 +874,10 @@ class Landscape_explorer_batch_comparator:
 
         for model in models_list.split(";"):
             self.data_models[model] = self.load_statistics(model)
-
+        print(self.plotted_variable_names)
         for plotted_variable_name in self.plotted_variable_names.keys():
+            print("POULPE")
+            print(plotted_variable_name)
             self.plot(plotted_variable_name)
             
 ## Parser
