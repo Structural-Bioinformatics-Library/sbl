@@ -48,7 +48,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
         # self._gap_extend_score = ges
         #
         self._pdb_sequence_alignment_executable_path = os.path.join(os.environ["SBL_BIN_DIR"],
-                                                                    "align_PDB_sequences.exe")
+                                                                    "sbl-match-PDB-residues-and-atoms.exe")
 
         # DEBUG
         assert(os.path.isfile(self._pdb_sequence_alignment_executable_path))
