@@ -569,3 +569,35 @@ jour-desc <landexp> <bap>
 
 -- The integration of the src in Alignments_engine has been checked
    but needs to be polished a little.
+
+Fait le 28 Avril 2016 :
+=======================
+
+jour-date 28.04.2016
+jour-tag M-b I M-f I
+jour-desc <landexp> <bap> <system-labels> <alignments>
+
+-- Alignment_engines : I helped Romain to integrate the engine in its
+   own code.
+
+-- Binding_affinity_prediction : the doc is fully integrated in the immuno
+   branch. Missing files have been also added. I wait for Frederic and
+   Simon to feed back on the doc.
+   
+-- Landscape exploration : runs have been analyzed. The whole batch
+   seems slightly different from the old one, while the energy
+   histograms look similar. Generally, the new algorithm is faster,
+   but explorer a little less. There is 0.1 degree more for the mean
+   temperature in the new version, the delta is totally similar. Note
+   : there are small differences between the two algorithms that can
+   explain small changes. For example, checking the existence of a
+   minima while discovering it was not homogeneously done in the old
+   version (some times the check is forced, some times it is optional).
+
+-- Domain_labels_traits : I added a new functionality for a user to be
+   able to load several hierarchies of labels. In particular, if a
+   user needs to load several molecules, each of them having its own
+   hierarchy of labels, it is possible now to load several hierarchies
+   of labels from different files, and to dynamically switch to a
+   target hierarchy depending on the one that has to be used. Note
+   that two different hierarchies cannot be used in the same time.
