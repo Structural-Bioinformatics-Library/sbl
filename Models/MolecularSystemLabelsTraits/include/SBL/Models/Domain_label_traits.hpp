@@ -156,13 +156,16 @@ namespace SBL
 	return Self::s_strings[Self::s_current_set_of_labels_index][label - 1];
       }
 
-      inline static unsigned get_current_set_of_labels_index(void)
+      //! Return the current index of set of labels to be used
+      inline static int get_current_set_of_labels_index(void)
       {
 	return Self::s_current_set_of_labels_index;
       }
 
+      //! Set the current index of set of labels to be used
       inline static void set_current_set_of_labels_index(unsigned i)
       {
+	assert(i >= 0 && i < Self::s_strings.size());
 	Self::s_current_set_of_labels_index = i;
       }
 
