@@ -65,11 +65,11 @@ satisfies with \eql{R} Boltzmann's constant and \eql{T} the temperature:
 \anchor eq-DeltaG
 \sbl_eqlc{\deltag = -RT \ln \Kd /c^{\circ} = \Delta H - T\Delta S.}
 
-This equation shows that \eql{\deltag} has two components coding the
-enthalpic (\eql{\Delta H}) and entropic (\eql{\Delta S}) changes upon
-binding.  As stated above, we wish to estimate these quantities from
-atomic coordinates, typically crystal structures of the partners
-and/or the complex.
+This equation shows that \eql{\deltag} has two components respectively
+coding the enthalpic (\eql{\Delta H}), and entropic (\eql{\Delta S})
+changes upon binding.  As stated above, we wish to estimate these
+quantities from atomic coordinates, typically crystal structures of
+the partners and/or the complex.
 
 
 \subsection sec-Binding_affinity_prediction-pre-reqs-constructions Key geometric constructions
@@ -84,23 +84,24 @@ geometric constructions:
 accessible surface of a molecular model is the boundary of its
 constituting balls. The associated surface area (\sbl_latex{\SASA} for
 short) is the sum of the surface areas exposed by the individual
-atoms.  Upon complex formation, the {\em buried surface area} (BSA) is
-the surface area of the partners buried at the interface, namely the
-\sbl_latex{\SASA} lost by the individual atoms.  The solvent
-accessible surface areas are computed using
-\sbl_latex{\vorlumeEP}. See section \ref def-SAS-model for more details</li>
+atoms.  Upon complex formation, the <em> buried surface area </em>
+(BSA) is the surface area of the partners buried at the interface,
+namely the \sbl_latex{\SASA} lost by the individual atoms.  The
+solvent accessible surface areas are computed using
+\sbl_latex{\vorlumeEP}. See section \ref def-SAS-model for more
+details</li>
 
 <li> <b>Buried surface and binding patches</b>. Upon formation of a
   complex, the BSA is the surface area of the partners which gets
   buried.  Also, the exposed surface of the atoms contributing to the
-  BSA define a {\em binding patch} (patch for short) \cite
+  BSA define a <em> binding patch</em> (patch for short) \cite
   bgnc-svipp-09 .  The BSA and binding patches are computed using
-  \sbl_latex{\vorshellE}. See section \ref
-  def-bsa-core-rim-models for more details.</li>
+  \sbl_latex{\vorshellE}. See section \ref def-bsa-core-rim-models for
+  more details.</li>
 
 <li> <b>Atomic packing</b>. Consider the Voronoi (power) diagram of an
   atomic model, using its solvent accessible representation.
-  The {\em restriction} of an atom as the intersection between its ball
+  The \em restriction of an atom as the intersection between its ball
   in the solvent accessible model and its cell in the Voronoi
   diagram.
   We denote  \eql{\volumeb{a}} (resp. \eql{\volumeu{a}}) the volume of
@@ -157,7 +158,7 @@ underlying their design:
   entails an entropic penalty for that atom, illustrating the
   classical enthalpy - entropy compensation, which holds in particular
   for biological systems involving weak interactions
-  \cite dunitz1995win,chodera2013entropy .
+  \cite dunitz1995win \cite chodera2013entropy .
   We therefore use atomic volumes and their variations upon
   binding (Eq. (\ref eq-atom-volume-variation)) to model both the
   interaction energy and the entropic changes upon binding.</li>
@@ -166,7 +167,7 @@ underlying their design:
   several components into account, in particular configurational
   entropy and vibrational entropy. Large conformational changes
   yielding structured elements correspond to entropic penalties, and
-  can be assessed using the interface root mean square deviation
+  can be assessed using the root mean square deviation of interface atoms
   (\eql{\irmsd}).
   In the sequel, we refine this measure using atomic packing
   properties. Indeed, packing properties are intuitively related to
@@ -185,7 +186,7 @@ the following variables:
   of their shelling order normalized by their packing. Note that since
   a packed interface is more likely to result in a high affinity, the
   shelling order is weighted by the inverse of the volume, yielding
-  the {\em inverse volume-weighted internal path length}.</li>
+  the <em> inverse volume-weighted internal path length </em>.</li>
 
 <li> \sbl_latex{\irmsd} = Interface RMSD : the least RMSD for interface atoms.</li> 
 </ul>
@@ -194,7 +195,7 @@ the following variables:
 Consider the volume variation of \eql{\diffvol{a}}, see
 Eq. (\ref eq-atom-volume-variation).  As recalled above, packing
 properties are important in several respects.  Adding up volume
-variations yields the following four {\em sum of volumes differences (VD)}
+variations yields the following four <em> sum of volumes differences (VD)</em>
 parameters:
 
 <ul>
@@ -336,12 +337,12 @@ of the partners e.g. \sbl_latex{\svdsoo} or \sbl_latex{\NISCHARDIFF},
 it is necessary to match the atoms of the bound partners to those of
 the unbound partners.  For this, the amino-acid sequences of the
 partners are extracted from the PDB files and aligned. Then, the atoms
-of every pair of corresponding residues, are matched using their name.
+of every pair of corresponding residues are matched using their name.
 
 Since missing residues and missing atoms are common in crystal
 structures, the proportion of matched atoms is computed as to
-investigate and discard entries for which the alignment is not good
-enough.
+investigate potential wrong matchings, and discard entries for which
+the alignment is not good enough.
 
 \section sec-Binding_affinity_prediction-using-pre-proc Pre-processing structural data
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -431,8 +432,7 @@ sbl-bap-step-1-run-applications.py -i  PDB_structure_MAP_reordered_modif_merge_a
 
 <p><b>Step 2.</b></p>
 The second step of the workflow is performed by the script
-\sbl_latex{\bapECompile} which must be run in the directory
-containing the outputs from the previous step. It is called as follows:
+\sbl_latex{\bapECompile} which is called as follows:
 
 \verbatim
 sbl-bap-step-2-compile-molecular-data.py -f PDB_structure_MAP_reordered_modif_merge_affinity_benchmark_modif.xml
@@ -490,11 +490,11 @@ Each directory is structured as follows:
 \endverbatim
 
 This example is for entry 1A2K with partners AB and C. All
-<em>*_matchings.txt</em> files contain the matchings between atoms or
+<tt>*_matchings.txt</tt> files contain the matchings between atoms or
 residues of the bound and unbound structures. Directories
-<em>1OUN_AB</em> and <em>\1QG4_A</em> are for the unbound partners. All
-<em>sbl-*</em> files contain the results of the SBL executables.
-If verbose output is toggled (<em>-v</em>flag), various information will be
+<tt>1OUN_AB</tt> and <tt>1QG4_A</tt> are for the unbound partners. All
+<tt>sbl-*</tt> files contain the results of the SBL executables.
+If verbose output is toggled (<tt>-v</tt> flag), various information will be
 output on the standard and error output.
 
 <p><b>Step 2.</b></p>
@@ -566,7 +566,7 @@ affinity estimate  \eql{\hatgi} per complex from \eql{\calD}, using \eql{\NXV} r
 Denote \eql{\calV} the pool of variables.  Let a <em>template</em> be a set
 of variables, i.e. a subset of \eql{\calV}.  To define parsimonious
 templates from the set \eql{\calV}, we generate subsets of \eql{\calV}
-involving up to at most five variables.  This defines a pool of
+involving up to at most \eql{M} variables.  This defines a pool of
 templates \eql{\calT = \{ T_1, \dots, T_{N}\}}.
 
 <p><b>Cross-validation.</b></p>
@@ -575,16 +575,17 @@ In the following a <em>model</em> is associated to both a template
 to a regression model, i.e. the variables of the template plus the
 associated coefficients.
 
-Practically, models are defined during \eql{k}-fold cross-validation (with
-\eql{k=5}), and a number of \eql{\NXV} (=10000) of repetitions
-(see Fig \ref fig-bap-workflow). Consider one repetition, which thus
-consists of splitting at random \eql{\calD} into 5 subsets called folds.
-For one fold, a regression model associated with \eql{T_l} is trained on 4/5 of the
-dataset \eql{\calD}, and predictions are run on the remaining 1/5 of
-complexes.  Processing the five folds yields one repetition of the
-cross validation procedure, resulting in one prediction \sbl_latex{\hatgij} for the
-\sbl_latex{\deltagexp} of each complex.
-The set of all predictions in one repeat, say the \eql{j}th one, is denoted
+Practically, models are defined during \eql{k}-fold cross-validation,
+and a number of \eql{\NXV} of repetitions (see Fig \ref
+fig-bap-workflow). Consider one repetition, which thus consists of
+splitting at random \eql{\calD} into \eql{M} subsets called folds.  For one
+fold, a regression model associated with \eql{T_l} is trained on (k-1)/k
+of the dataset \eql{\calD}, and predictions are run on the remaining
+1/k of complexes.  Processing the \eql{M} folds yields one repetition
+of the cross validation procedure, resulting in one prediction
+\sbl_latex{\hatgij} for the \sbl_latex{\deltagexp} of each complex.
+The set of all predictions in one repeat, say the \eql{j}th one, is
+denoted
 
 \sbl_eqlc{\hatGj = \\{ \hatgij \\}_{i = 1, \dots , \mid \calD \mid}.}
 
@@ -592,16 +593,19 @@ Note again that these predictions stem from \eql{k} regression models
 associated with \eql{T_l}, namely one per fold.
 
 <p><b>Statistics per template.</b></p>
-Considering one cross-validation repetition, we define the correlation
-\sbl_latex{\corrj} as the correlation between the experimental values \eql{\{
-\deltagexp \}} and the predictions \eql{\hatGj}.
-An overall assessment of the template \eql{T_l} using the \eql{\NXV}
-repetitions is obtained by the following <em>median of correlations</em>
+Considering one cross-validation repetition \eql{j}, we define the
+correlation \sbl_latex{\corrj} as the correlation between the
+experimental values \eql{\{ \deltagexp \}} and the predictions
+\eql{\hatGj}.  An overall assessment of the template \eql{T_l} using
+the \eql{\NXV} repetitions is obtained by the following <em>median of
+correlations</em>
 
 \anchor eq-median_cor
 \sbl_eqlc{\corrdv{T_l}{\calD} = \text{median}_j\ \corrj.}
 
-For a complex,  we define the binding affinity <em>prediction</em> \sbl_latex{\hatgi} as the median across repetitions i.e.
+For a complex \eql{i}, we define the binding affinity
+<em>prediction</em> \sbl_latex{\hatgi} as the median across
+repetitions i.e.
 
 \anchor eq-hatgi
 \sbl_eqlc{\hatgi = \text{median}_j\ \hatgij.}
@@ -631,25 +635,22 @@ Finally, a permutation test yields a p-value for each predictive model
 \cite phipson2010permutation .
 
 In a nutshell, the rationale consists of generating randomized
-datasets by shuffling their \sbl_latex{\deltagexp} values.  Then, one computes
- a performance criterion (e.g. correlation or error) 
-for each such dataset, from which the p-value is inferred (see Algorithm~\ref alg-p-val).
+datasets by shuffling their \sbl_latex{\deltagexp} values.  Then, one
+computes the performance criterion for each such dataset, from which
+the p-value is inferred (see Algorithm~\ref alg-p-val).
 
 
 <p><b>Model selection.</b></p>
-Define the best predictive model as the one maximizing the
-median correlation \sbl_latex{\corrdv{T_l}{\calD}} (Eq. (\ref eq-median_cor)),
-called the <em>performance criterion</em> for short in the sequel.
-We wish to single out the best predictive models, i.e. those that
-cannot be statistically distinguished from the best predictive model.
-More precisely, consider a pool of predictive models \eql{\calT}, out of
-which we wish to identify a subset of predictive models whose
-distribution cannot be distinguished from that of the best predictive
-model.
-To this end, let H0 be the null hypothesis stating that two predictive
-models yield identical performance distributions.
-We decompose the predictive models as \eql{\calT = \calT_1 \cup \calT_2}
-such that :
+Define the best predictive model as the one maximizing performance
+criterion.  We wish to single out the best predictive models,
+i.e. those that cannot be statistically distinguished from the best
+predictive model.  More precisely, consider a pool of predictive
+models \eql{\calT}, out of which we wish to identify a subset of
+predictive models whose distribution cannot be distinguished from that
+of the best predictive model.  To this end, let H0 be the null
+hypothesis stating that two predictive models yield identical
+performance distributions.  We decompose the predictive models as
+\eql{\calT = \calT_1 \cup \calT_2} such that :
 
 <ul>
 <li>  (i) the best predictive model is in \eql{\calT_1},</li>
@@ -664,7 +665,7 @@ against one predictive model from \eql{\calT_2}, one rejects H0.</li>
 The predictive models in \eql{\calT_1} are called the <em>specific models</em> for the dataset \eql{\calD}. The corresponding procedure is based on the Kruskal-Wallis test, see
 \cite marillet2015affinity .
 
-The  p-value threshold is set to \eql{\alpha=0.01}.
+The  p-value threshold for this test is set to \eql{\alpha=0.01}.
 
 \sbl_begin_fig{bap-workflow-v2.jpg, Running binding affinity predictions for a dataset \eql{\calD} i.e. a subset of the structure affinity benchmark: graphical outline of the statistical methodology., fig-bap-workflow}
 <b>(Templates)</b>
@@ -762,11 +763,11 @@ In the first one, the index and the ranks are computed on the
 cross-validated median absolute error of the model. In the second they
 are computed on the median cross-validation correlation coefficient.</li> 
 
-<li> File 3: an optional PDF file output only when the \sbl_latex{\irmsd}
-  is provided. The file contains a scatter plot of the prediction
-  error (Eq. \ref eq-median_error_cplx) made by the best predictive
-  model for each complex against its \sbl_latex{\irmsd}.</li> 
-</ul>
+<li> File 3: an optional PDF file output only when the
+  \sbl_latex{\irmsd} is provided. The file contains a scatter plot of
+  the prediction error (Eq. \ref eq-median_error_cplx) made by the
+  best predictive model (correlation-wise) for each complex against
+  its \sbl_latex{\irmsd}.</li> </ul>
 
 \anchor table-bapESelect-output-files
 <center>
@@ -788,15 +789,15 @@ are computed on the median cross-validation correlation coefficient.</li>
 \subsection sec-Binding_affinity_prediction-using-selection-exploitation Model exploitation: predicting affinities
 
 Once a set of variable has been selected during the previous step, it
-can be used to estimate a model.\tored{Recall that a model is a
-function returning an estimate for binding affinity of a complex.}
-For this, one needs a training set and a regressor, i.e. an object
-able to use the training set to predict the affinity of a new dataset
-(for instance, linear least-squares fitting, \eql{k} nearest
-neighbors, regression trees, ...).  An example of the procedure to
-train such a regressor on the whole Structure Affinity Benchmark and
-predict its own entries (that is to perform predictions without
-cross-validation) is given in a demo file
+can be used to estimate a model. Recall that a model is a function
+returning an estimate for binding affinity of a complex.  For this,
+one needs a training set and a regressor, i.e. an object able to use
+the training set to predict the affinity of a new dataset (for
+instance, linear least-squares fitting, \eql{k} nearest neighbors,
+regression trees, ...).  An example of the procedure to train such a
+regressor on the whole Structure Affinity Benchmark and predict its
+own entries (that is to perform predictions without cross-validation)
+is given in a demo file
 (<em>sbl-binding-affinity-model-exploitation-example.py</em>).
 
 \section sec-Binding_affinity_prediction-algos   Algorithms and Methods
@@ -850,13 +851,16 @@ We describe successively the 2 steps of section \ref sec-Binding_affinity_predic
 The script \sbl_latex{\bapERun} runs applications from the SBL on the
 bound and unbound partners.
 
-The matching between atoms (section \ref sec-Binding_affinity_prediction-pre-reqs-matching) is done
-using the python module SBL::PDB_complex_to_unbound_partners_matchings which is a wrapper
-around the executable \sbl_latex{\alignPDBRA} .  This
-executable performs the matching using the class SBL::CSB::T_Alignment_engine_sequences_seqan, from the package \sbl_ref_package{Alignment_engines}, which itself uses the <a
+The matching between atoms (section \ref
+sec-Binding_affinity_prediction-pre-reqs-matching) is done using the
+python module SBL::PDB_complex_to_unbound_partners_matchings which is
+a wrapper around the executable \sbl_latex{\alignPDBRA} .  This
+executable performs the matching using the class
+SBL::CSB::T_Alignment_engine_sequences_seqan, from the package
+\sbl_ref_package{Alignment_engines}, which itself uses the <a
 href="http://www.seqan.de/">Seqan</a> library to perform the sequence
-alignment subsequently match residue and atoms based on the alignment
-found.
+alignment, and subsequently match residue and atoms based on the
+alignment found.
 
 In order to compute shelling orders and packing properties, the
 executables \sbl_latex{\vorlumeEP} and \sbl_latex{\vorshellE} are also

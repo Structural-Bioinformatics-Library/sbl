@@ -9,6 +9,7 @@ import itertools
 from SBL import Binding_affinity_utils as ba_utils
 from SBL import Protein_complex_analysis_molecular_data_structures as pcamds
 
+from xml.etree.ElementTree import ParseError
 
 class SBL_results_compiler(object):
 
@@ -107,7 +108,11 @@ class SBL_results_compiler(object):
             if self._bound_only:
                 irmsd = None
             else:
-                irmsd = float(entry.find("I-RMSD").text)
+                # the IRMSD is not necessarily given
+                try:
+                    irmsd = float(entry.find("I-RMSD").text)
+                except ParseError:
+                    irmsd = None
             pdb_id_and_chains = "%s_%s_%s" % (entry.find("complex_pdb").text,
                                               entry.find("chainsA").text,
                                               entry.find("chainsB").text)
