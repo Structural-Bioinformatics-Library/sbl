@@ -24,11 +24,12 @@ class PDB_complex_to_unbound_partners_matcher(object):
       5 = min).
     """
 
-    def __init__(self, bpfp, upfp, bc, uc, od=".", 
+    def __init__(self, exe_path, bpfp, upfp, bc, uc, od=".", 
                  occ=1, mn1=1, mn2=1,
                  cm={}, verb=False #,
                  # gos=-3, ges=-1
     ):
+        self._pdb_sequence_alignment_executable_path = exe_path       
         self._bound_pdb_file_path = bpfp
         self._unbound_pdb_file_path = upfp
         self._bound_chains = bc
@@ -47,8 +48,6 @@ class PDB_complex_to_unbound_partners_matcher(object):
         # self._gap_open_score = gos
         # self._gap_extend_score = ges
         #
-        self._pdb_sequence_alignment_executable_path = os.path.join(os.environ["SBL_BIN_DIR"],
-                                                                    "sbl-match-PDB-residues-and-atoms.exe")
 
         assert(os.path.isfile(self._pdb_sequence_alignment_executable_path))
 

@@ -3,7 +3,7 @@ from __future__ import division
 
 import sys
 import os.path
-import argparse
+import optparse
 
 from operator import gt, ge, lt, le
 
@@ -38,64 +38,77 @@ def write_results(analysis, prefix, name, feature_names):
 #i################################################################################
 ## Command-line
 
-parser = argparse.ArgumentParser(description="Evaluate the performance of models for affinity prediction")
+parser = optparse.OptionParser(description="Evaluate the performance of models for affinity prediction")
 
-parser.add_argument("-f", "--data-file-path", dest="data_fpath", action="store", type=str,
-                    help="Dataset for the affinity predictions", required=True)
+group_inputs = optparse.OptionGroup(parser, "Input Data")
+group_inputs.add_option("-f", "--data-file-path", dest="data_fpath", action="store", type=str,
+                  help="Dataset for the affinity predictions")
+parser.add_option_group(group_inputs)
 
-parser.add_argument("-m", "--max-order", dest="max_order",
-                    action="store", type=int,
-                    help="Maximum order of the models considered",
-                    required=True)
+group_filters = optparse.OptionGroup(parser, "Input Filters")    
+group_filters.add_option("-a", "--matching-atoms-filter",
+                         dest="matching_atoms_filter",
+                         action="store", type=float, default=0.8,
+                         metavar="filter",
+                         help="Minimum number of atoms matched between bound and unbound form for a given entry")
+group_filters.add_option("-u", "--irmsd-upper-bound", dest="irmsd_upper_bound",
+                         action="store", type=float, default=sys.float_info.max,
+                         metavar="ub",
+                         help="Upper bound on the IRMSD of a complex")
+group_filters.add_option("-l", "--irmsd-lower-bound", dest="irmsd_lower_bound",
+                         action="store", type=float, default=0,
+                         metavar="lb",
+                         help="Lower bound on the IRMSD of a complex")
+group_filters.add_option("-i", "--inclusive-bounds", dest="inclusive_bounds",
+                         action="store_true",
+                         help="Use inclusive (<=, >=) bounds on the IRMSD of a complex")
+parser.add_option_group(group_filters)
 
-parser.add_argument("-a", "--matching-atoms-filter",
-                    dest="matching_atoms_filter",
-                    action="store", type=float, default=0.8,
-                    metavar="filter",
-                    help="Minimum number of atoms matched between bound and unbound form for a given entry")
+group_outputs = optparse.OptionGroup(parser, "Output Data") 
+group_outputs.add_option("-o", "--output-file-prefix", dest="output_file_prefix",
+                         action="store",
+                         help="Prefix of the files where the results are written",
+                         default="analysis")
+parser.add_option_group(group_outputs)
 
-parser.add_argument("-n", "--nb-process", dest="nb_jobs",
-                    action="store", type=int, default=1,
-                    help="Number of jobs to run")
+#Model generation Algo parameter
+group_comp = optparse.OptionGroup(parser, "Computation Parameters") 
+group_comp.add_option("-n", "--nb-process", dest="nb_jobs",
+                      action="store", type=int, default=1,
+                      help="Number of jobs to run")
+parser.add_option_group(group_comp)
 
-parser.add_argument("-d", "--nb-folds", dest="nb_folds",
-                    action="store", type=int, default=5,
-                    help="Number of folds to be used by the cross-validation")
+group_models = optparse.OptionGroup(parser, "Model Parameters") 
+group_models.add_option("-m", "--max-order", dest="max_order",
+                        action="store", type=int,
+                        help="Maximum order of the models considered")
+group_models.add_option("-k", "--knn", dest="knn_neighbors",
+                        action="store", type=int, metavar="NB_NN",
+                        help="Toggle KNN regression with NB_NN neighbors",
+                        default=None)
+parser.add_option_group(group_models)
 
-parser.add_argument("-r", "--nb-repeats", dest="nb_repeats",
-                    action="store", type=int, default=1000,
-                    help="Number of repeats of the cross-validation")
+group_eval = optparse.OptionGroup(parser, "Evaluation Parameters") 
+group_eval.add_option("-d", "--nb-folds", dest="nb_folds",
+                      action="store", type=int, default=5,
+                      help="Number of folds to be used by the cross-validation")
+group_eval.add_option("-r", "--nb-repeats", dest="nb_repeats",
+                      action="store", type=int, default=1000,
+                      help="Number of repeats of the cross-validation")
+group_eval.add_option("-p", "--nb-pval-permutations", dest="nb_pval_perms",
+                      action="store", type=int, default=1000,
+                      help="Number of permutations used to compute the p-value")
+parser.add_option_group(group_eval)
 
-parser.add_argument("-p", "--nb-pval-permutations", dest="nb_pval_perms",
-                    action="store", type=int, default=1000,
-                    help="Number of permutations used to compute the p-value")
 
-parser.add_argument("-u", "--irmsd-upper-bound", dest="irmsd_upper_bound",
-                    action="store", type=float, default=sys.float_info.max,
-                    metavar="ub",
-                    help="Upper bound on the IRMSD of a complex")
 
-parser.add_argument("-l", "--irmsd-lower-bound", dest="irmsd_lower_bound",
-                    action="store", type=float, default=0,
-                    metavar="lb",
-                    help="Lower bound on the IRMSD of a complex")
+(options, args) = parser.parse_args()
 
-parser.add_argument("-i", "--inclusive-bounds", dest="inclusive_bounds",
-                    action="store_true",
-                    help="Use inclusive (<=, >=) bounds on the IRMSD of a complex")
-
-parser.add_argument("-o", "--output-file-prefix", dest="output_file_prefix",
-                    action="store",
-                    help="Prefix of the files where the results are written",
-                    default="analysis")
-
-parser.add_argument("-k", "--knn", dest="knn_neighbors",
-                    action="store", type=int, metavar="NB_NN",
-                    help="Toggle KNN regression with NB_NN neighbors",
-                    default=None)
-
-args = parser.parse_args()
-
+if not options.data_fpath:
+    parser.error("option -f/--data-file-path is required")
+if not options.max_order:
+    parser.error("option -m/--max-order is required")
+    
 
 #i################################################################################
 ## Globals
@@ -107,14 +120,14 @@ irmsd_list = []
 
 # reversed because we use these operators to *exclude* conmplexes, not
 # to keep them
-greater_than = gt if args.inclusive_bounds else ge
-lesser_than = lt if args.inclusive_bounds else le
+greater_than = gt if options.inclusive_bounds else ge
+lesser_than = lt if options.inclusive_bounds else le
 
 
 #i################################################################################
 ## Main
 
-data_dir, fname = os.path.split(os.path.abspath(args.data_fpath))
+data_dir, fname = os.path.split(os.path.abspath(options.data_fpath))
 db = ba_utils.prepare_PALSE_database(data_dir, fname)
 entries = db.get_all_elements_from_database("entry")[0]
 
@@ -128,15 +141,15 @@ for entry in entries:
     prop_atoms_matched_elt = entry.find("prop_atoms_matched")
     if prop_atoms_matched_elt is not None:
         prop_atoms_matched = float(prop_atoms_matched_elt.text)
-        if prop_atoms_matched < args.matching_atoms_filter:
+        if prop_atoms_matched < options.matching_atoms_filter:
             continue
 
     # irmsd may not be found in every dataset
     irmsd_elt = entry.find("irmsd")
     if irmsd_elt is not None:
         irmsd = float(irmsd_elt.text)
-        if lesser_than(irmsd, args.irmsd_lower_bound) or \
-           greater_than(irmsd, args.irmsd_upper_bound):
+        if lesser_than(irmsd, options.irmsd_lower_bound) or \
+           greater_than(irmsd, options.irmsd_upper_bound):
             continue
         irmsd_list.append(irmsd)
     
@@ -164,9 +177,9 @@ affinity_array = np.array(delta_g)
 
 print("Number of entries in dataset: %s" % len(features_list))
 
-if args.knn_neighbors is not None:
-    print("Regressor: KNN with %s neighbors" % args.knn_neighbors)
-    regressor = neighbors.KNeighborsRegressor(args.knn_neighbors, weights="uniform")
+if options.knn_neighbors is not None:
+    print("Regressor: KNN with %s neighbors" % options.knn_neighbors)
+    regressor = neighbors.KNeighborsRegressor(options.knn_neighbors, weights="uniform")
 else:
     print("Regressor: linear least-squares")
     regressor = linear_model.LinearRegression()
@@ -175,23 +188,23 @@ per_model_analysis = covme.Per_model_default_analysis(
     estimator=regressor,
     X=features_array,
     y=affinity_array,
-    nb_folds=args.nb_folds,
-    nb_pval_permutations=args.nb_pval_perms)
+    nb_folds=options.nb_folds,
+    nb_pval_permutations=options.nb_pval_perms)
 
 model_eval = covme.Combinations_of_variables_model_evaluation(estimator=regressor,
                                                               X=features_array,
                                                               y=affinity_array,
-                                                              max_order=args.max_order,
+                                                              max_order=options.max_order,
                                                               per_model_analysis=per_model_analysis,
-                                                              nb_folds=args.nb_folds,
-                                                              nb_repeats=args.nb_repeats,
-                                                              nb_process=args.nb_jobs)
+                                                              nb_folds=options.nb_folds,
+                                                              nb_repeats=options.nb_repeats,
+                                                              nb_process=options.nb_jobs)
 results = model_eval.evaluate_models()
 
 error_based_overall_analysis = covme.Overall_default_anaysis(results, 0.01, "overall_abs_error", "model_abs_error_per_repeat", False)
-write_results(error_based_overall_analysis, args.output_file_prefix, "error_based", feature_names)
+write_results(error_based_overall_analysis, options.output_file_prefix, "error_based", feature_names)
 correlation_based_overall_analysis = covme.Overall_default_anaysis(results, 0.01, "median_pearson_correlation", "pearson_correlation_per_repeat", True)
-write_results(correlation_based_overall_analysis, args.output_file_prefix, "correlation_based", feature_names)
+write_results(correlation_based_overall_analysis, options.output_file_prefix, "correlation_based", feature_names)
 
 
 
@@ -218,7 +231,7 @@ if irmsd_list:
     ax.set_ylabel("Median error per complex (kCal/mol)")
     ax.set_title(names)
     fig.tight_layout()
-    fig.savefig("%s_irmsd_vs_error.pdf" % args.output_file_prefix, type="pdf")
+    fig.savefig("%s_irmsd_vs_error.pdf" % options.output_file_prefix, type="pdf")
     plt.close(fig)
 
 
