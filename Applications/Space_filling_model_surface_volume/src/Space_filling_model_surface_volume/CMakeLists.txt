@@ -11,7 +11,6 @@ if (SBL_FOUND)
   create_sbl_application(sbl-vorlume-txt)
   create_sbl_application(sbl-vorlume-pdb)
   create_sbl_application(sbl-vorlume-pdb-whole-output)
-  # create_sbl_application(sbl-vorlume-pdb-whole-output-incomplete-pdb)
   create_sbl_application(sbl-vorlume-pdb-sse)
 
 endif()
