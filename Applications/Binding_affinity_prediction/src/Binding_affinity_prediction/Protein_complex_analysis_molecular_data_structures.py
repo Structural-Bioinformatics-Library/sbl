@@ -11,8 +11,10 @@ from xml.etree.ElementTree import ParseError
 from SBL import Binding_affinity_utils as ba_utils
 
 
-## The properties of an atom as given by
-## intervor / vorshell / vorlume.
+## \sbl_add_package_internal_class{Binding_affinity_prediction, 
+## \class Atom_data
+## \brief The properties of an atom as given by vorshell + vorlume.
+## } 
 class Atom_data(object):
 
     FOUR_THIRD_PI = 4 * math.pi  / 3 
@@ -141,9 +143,11 @@ class Atom_data(object):
         return "\n" .join(ret)
 
 
-## Information about contacts between residues.
-## Updates are necessary every time an atom belonging to a residue is
-## treated
+## \sbl_add_package_internal_class{Binding_affinity_prediction, 
+## \class Residue_contact_data
+## \brief The properties of a residue as given by vorshell + vorlume.
+## \details Updates are necessary every time an atom belonging to a residue is treated.
+## } 
 class Residue_contact_data(object):
     def __init__(self, pid=None, res1=None, res2=None, area=None,
                  ci=None):
@@ -220,7 +224,10 @@ class Residue_contact_data(object):
         return "\n".join(ret)
 
 
-## Information about contacts between atoms
+## \sbl_add_package_internal_class{Binding_affinity_prediction, 
+## \class Atomic_contact_data
+## \brief Information about contacts between atoms.
+## }
 class Atomic_contact_data(object):
     def __init__(self, pid=None, atm1=None, atm2=None, area=None,
                  ci=None):
@@ -261,8 +268,10 @@ class Atomic_contact_data(object):
         return "\n".join(ret)
 
 
-## The properties of a residue as given by
-## intervor / vorshell / vorlume
+## \sbl_add_package_internal_class{Binding_affinity_prediction, 
+## \class Residue_data
+## \brief The properties of a residue as given by vorshell + vorlume.
+## }
 class Residue_data(object):
 
     polar_residue_names = set(["CYS", "HIS", "ASN", "GLN", "SER", "THR", "TYR", "TRP"])

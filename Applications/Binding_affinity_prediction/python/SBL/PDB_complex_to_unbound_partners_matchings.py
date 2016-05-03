@@ -9,20 +9,23 @@ unbuffered_std_out = os.fdopen(sys.stdout.fileno(), 'w', 0)
 sys.stdout.close()
 sys.stdout = unbuffered_std_out
 
+
+## \sbl_add_package_main_class{Binding_affinity_prediction, PDB_complex_to_unbound_partners_matcher,
+## Given two PDB files and their respective selected chains\, infers
+## the matchings at the chain\, residue and atom level. ,
+##
+## \details The chain matching is straightforward if there is one chain specified per PDB.
+## If there are several\, we assume that several chains in the complex
+## can be matched to the same chain in the unbound version. This is
+## motivated mostly by the cases when the receptor is an homodimer
+## and one of the two chains has more missing atoms that the other.
+##
+## NB: the default occupancy policy is set to \<all\> because multiple 
+## conformations do not matter for sequence alignment.
+## see the Molecular_geometry_loader doc (1 = All\, 2 = forbidden\, 3 = None\, 4 = Max\, 
+## 5 = min).
+## }
 class PDB_complex_to_unbound_partners_matcher(object):
-    """
-    Given two PDB files and their respective selected chains, infer
-      the matchings at the chain, residue and atom level. This is
-      straightforward if there is one chain specified per PDB.
-    If there are several, we assume that several chains in the complex
-      can be matched to the same chain in the unbound version. This is
-      motivated mostly by the cases when the receptor is an homodimer
-      and one of the two chains has more missing atoms that the other.
-    NB: the default occupancy policy is set to <all> because multiple 
-      conformations do not matter for sequence alignment.
-      see the SBL's doc (1 = All, 2 = forbidden, 3 = None, 4 = Max, 
-      5 = min).
-    """
 
     def __init__(self, exe_path, bpfp, upfp, bc, uc, od=".", 
                  occ=1, mn1=1, mn2=1,
@@ -47,14 +50,16 @@ class PDB_complex_to_unbound_partners_matcher(object):
         #
         # self._gap_open_score = gos
         # self._gap_extend_score = ges
-        #
-
+        
         assert(os.path.isfile(self._pdb_sequence_alignment_executable_path))
 
+    # Get the PDB ID from a file name "<PDB ID>.pdb"
     def _get_unbound_pdb_id(self):
         fname = os.path.basename(self._unbound_pdb_file_path)
         return fname.replace(".pdb", "")
 
+    # Main method. Runs the appropriate internal methods with the
+    # appropriate parameters
     def write_matchings_files(self):
         # The number of bound chains may be greater than the number of
         # unbound chains for homo-multimers with only one unbound
@@ -86,7 +91,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
         except subprocess.CalledProcessError as e:
             sys.stderr.write("PDB_complex_to_unbound_partners_matcher::_write_best_matchings(): Exception raised < %s >\n\n" % e)
 
-    # Matching between two chains
+    # Run the alignment executable to get a matching between two chains.
     def _write_one_to_one_matchings(self, bound_chain, unbound_chain, out_dir, prefix, cleanup=True):
         if not os.path.isdir(out_dir):
             os.makedirs(out_dir)
@@ -117,7 +122,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
             raise e
         if self._verbose:
             print("PDB_complex_to_unbound_partners_matcher::_write_one_to_one_matchings(): Done < %s >\n\n" % command)
-        #
+        
         os.chdir(self._base_dir)
         if cleanup:
             shutil.rmtree(self._tmp_out_dir)
