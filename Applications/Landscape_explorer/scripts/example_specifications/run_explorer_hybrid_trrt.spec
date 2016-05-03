@@ -1,15 +1,12 @@
 #The executable.
-EXECUTABLE $SBL_DIR/Applications/Landscape_explorer/src/Landscape_explorer/hybrid-TRRT-BH-BLN.exe
+EXECUTABLE /user/tdreyfus/home/projects/sbl/Applications/Landscape_explorer/src/Landscape_explorer/build/sbl-landexp-hybrid-BH-TRRT-BLN.exe
 
 #There is no Input File Option.
 IFO-ASSOC-RULE unary
 
-IFO f ".*txt"
+IFO config-file ".*txt"
 
-NFO e a
-NFO criterion 1
-NFO test 3
-NFO switch 50
-#NFO multi ../checkpoint_gm.txt
 NFO l
-NFO v
+NFO v 1
+NFO temperature-tuning-mode probability
+NFO distance-epsilon        0.001

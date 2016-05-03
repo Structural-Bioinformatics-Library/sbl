@@ -9,12 +9,12 @@ import os
 import pdb
 import sys
 import re
+import numpy
 import rpy2.robjects as robjects
 from optparse import OptionParser
 from optparse import OptionGroup
 from Batch_manager import *
 from PALSE import *
-import numpy
 import matplotlib
 import matplotlib.pyplot as pyplot
 import math
@@ -35,9 +35,9 @@ import math
 class Landscape_explorer_run_analysis:
         
     __sbl_applications_dir__ = "%s/Applications" % SBL.get_env_or_die("SBL_DIR")
-    __energy_path__ = "%s/src/build/BLN_energy.exe" % SBL.get_env_or_die("BLN_DIR")
-    __analyzer_path__ = "%s/Conformational_ensemble_analysis/src/Conformational_ensemble_analysis/build/sbl-conf-ensemble-analysis.exe" % __sbl_applications_dir__
-    __comparator_path__ = "%s/Conformational_ensemble_comparison/src/Conformational_ensemble_comparison/build/sbl-conf-ensemble-comparison.exe" % __sbl_applications_dir__
+    __energy_path__ = "%s/Core/Molecular_potential_energy/examples/Molecular_potential_energy/build/example_molecular_potential_energy.exe" % SBL.get_env_or_die("SBL_DIR")
+    __analyzer_path__ = "%s/Conformational_ensemble_analysis/src/Conformational_ensemble_analysis/build/sbl-conf-ensemble-analysis-lrmsd.exe" % __sbl_applications_dir__
+    __comparator_path__ = "%s/Conformational_ensemble_comparison/src/Conformational_ensemble_comparison/build/sbl-conf-ensemble-comparison-lrmsd.exe" % __sbl_applications_dir__
 
     def __init__(self, minima_file = "", verbose = False):
 
@@ -130,7 +130,7 @@ class Landscape_explorer_run_analysis:
     def upload_statistics_from_comparison(self):
 
         self.minima_found = []
-        fp_comp = open("tmp/sbl-conf-ensemble-comparison__symmetric_difference.txt", "r")
+        fp_comp = open("tmp/sbl-conf-ensemble-comparison-lrmsd__common_conformations.txt", "r")
         for line in fp_comp:
             rem_line = re.search(r"\d+\s+(\d+)", line)
             if rem_line:
@@ -431,7 +431,7 @@ class Landscape_explorer_batch_analysis:
                 max_stat = max(parameters[i])
 
         #setting up R object for stat values                                                                                
-        rcommand1 = "pdf(\"%s__%s.pdf\")" % (self.batch_name, parameter_name)
+        rcommand1 = "pdf(\"%s__%s.pdf\")" % (self.batch_name, parameter_name)                                         
         robjects.r(rcommand1)
         robjects.r("par(ps=10)")
         for i in range(len(parameters)):
@@ -645,7 +645,8 @@ class Landscape_explorer_batch_comparator:
         self.verbose = verbose
 
         self.data_models = {}
-        self.plotted_variable_names = {"time":"Run time", "nb_minima": "Num. minima", "minima_nb_found_minima" : "Num. minima",  "minima_found_minima_overall" : "Num. minima", "minima_bbox_medians": "BBox side: median length", "minima_diameters": "BBox: diameter", "minima_bbox_volumes" : "BBox: volume", "minima_mean_rmsf": "Mean RMSF", "minima_mean_energy": "Mean energy", "minima_median_energy": "Median energy", "minima_nb_unfound_minima": "Num. novel minima"}
+        #self.plotted_variable_names = {"time":"Run time", "nb_minima": "Num. minima", "minima_nb_found_minima" : "Num. minima",  "minima_found_minima_overall" : "Num. minima", "minima_bbox_medians": "BBox side: median length", "minima_diameters": "BBox: diameter", "minima_bbox_volumes" : "BBox: volume", "minima_mean_rmsf": "Mean RMSF", "minima_mean_energy": "Mean energy", "minima_median_energy": "Median energy", "minima_nb_unfound_minima": "Num. novel minima"}
+        self.plotted_variable_names = {"time":"Run time", "nb_minima": "Num. minima", "minima_nb_found_minima" : "Num. minima", "minima_bbox_medians": "BBox side: median length", "minima_diameters": "BBox: diameter", "minima_bbox_volumes" : "BBox: volume", "minima_mean_rmsf": "Mean RMSF", "minima_mean_energy": "Mean energy", "minima_median_energy": "Median energy"}
         
     def load_statistics(self, model):
 
@@ -873,8 +874,10 @@ class Landscape_explorer_batch_comparator:
 
         for model in models_list.split(";"):
             self.data_models[model] = self.load_statistics(model)
-
+        print(self.plotted_variable_names)
         for plotted_variable_name in self.plotted_variable_names.keys():
+            print("POULPE")
+            print(plotted_variable_name)
             self.plot(plotted_variable_name)
             
 ## Parser
@@ -930,11 +933,11 @@ if (options.directory or options.sub_directory) and options.list_models:
     sys.exit("Conflict in options: directory and list-models.")
 
 if options.energy_path:
-    Lanscape_explorer_run_analysis.__energy_path__ = options.energy_path
+    Landscape_explorer_run_analysis.__energy_path__ = options.energy_path
 if options.analyzer_path:
-    Lanscape_explorer_run_analysis.__analyzer_path__ = options.analyzer_path
+    Landscape_explorer_run_analysis.__analyzer_path__ = options.analyzer_path
 if options.comparator_path:
-    Lanscape_explorer_run_analysis.__comparator_path__ = options.comparator_path
+    Landscape_explorer_run_analysis.__comparator_path__ = options.comparator_path
     
 if options.filename:
     analyzer = Landscape_explorer_run_analysis(options.filename, options.verbose)

@@ -7,7 +7,7 @@ import os
 import pdb
 import sys
 import re
-from Batch_manager import *
+from SBL.Batch_manager import *
 from optparse import OptionParser
 
 class Build_and_run_explorer:

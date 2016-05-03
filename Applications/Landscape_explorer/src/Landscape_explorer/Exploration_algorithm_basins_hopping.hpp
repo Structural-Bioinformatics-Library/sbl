@@ -165,6 +165,8 @@ public:
   template <class ExplorationParameters>
   inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
+    if(!s->has_height())
+      s->set_height();
     if(this->m_sample_selector.is_existing(parameters, s))
       return;
     this->m_samples.push_back(s);
@@ -408,7 +410,7 @@ public:
   
   template <class ExplorationAlgorithm, class ExplorationParameters, class Moveset>
   typename ExplorationAlgorithm::EL_sample_type* operator()(ExplorationAlgorithm& explorer, ExplorationParameters& parameters, Moveset& moveset)
-  {
+  {    
     std::pair<bool, EL_sample_type*> q;
     q.first = false;
                            
@@ -422,6 +424,7 @@ public:
 	if(!q.first)
 	  continue;
 
+	e->set_height();
 	q.second->set_height();
 	if(parameters.are_identical(explorer.get_sample(explorer.get_selection()), q.second))
 	  {
@@ -432,7 +435,7 @@ public:
 	  }
 	               
       }       
-    
+
     return q.second;
   }
 
@@ -456,7 +459,7 @@ private:
 
 template <class ELSampleType, class Quencher>
 unsigned
-T_Sample_extender_for_BH<ELSampleType, Quencher>::s_adaptive_displace_delta = 5;
+T_Sample_extender_for_BH<ELSampleType, Quencher>::s_adaptive_displace_delta = 30;
     
 template <class ELSampleType, class Quencher>
 typename T_Sample_extender_for_BH<ELSampleType, Quencher>::FT
