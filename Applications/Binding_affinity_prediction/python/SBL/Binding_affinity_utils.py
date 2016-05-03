@@ -9,13 +9,13 @@ from types import MethodType
 
 from SBL import PALSE
 
-## Specifies a way to pickle class methods which is necessary to
-## use them with mutiprocessing.
-##
-## Taken from Stack Overflow's answer
-## http://stackoverflow.com/questions/1816958/cant-pickle-type-instancemethod-when-using-pythons-multiprocessing-pool-ma/7309686#7309686
-## By Eric H. http://stackoverflow.com/users/703421/eric-h
-## Therefore, licenced under CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+# Specifies a way to pickle class methods which is necessary to
+# use them with mutiprocessing.
+#
+# Taken from Stack Overflow's answer
+# http://stackoverflow.com/questions/1816958/cant-pickle-type-instancemethod-when-using-pythons-multiprocessing-pool-ma/7309686#7309686
+# By Eric H. http://stackoverflow.com/users/703421/eric-h
+# Therefore, licenced under CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
 def _pickle_method(method):
     func_name = method.im_func.__name__
     obj = method.im_self
@@ -34,19 +34,13 @@ def _unpickle_method(func_name, obj, cls):
 
 pickle(MethodType, _pickle_method, _unpickle_method)
 
-
-    """
-    \sbl_add_package_internal_class{Binding_affinity_prediction, Exec_runner,
-   
-    \brief Here put a short
-
-    \details  HERE PUT THE DETAILS
-    } 
-    """
-##   \sbl_add_package_main_class{Binding_affinity_prediction, Exec_runner,
-##   Here put a short,
+## \sbl_add_package_main_class{Binding_affinity_prediction, Exec_runner,
+##  Runs a set of commands with their corresponding parameters.Possible on multiple processes. ,
 ##
-##   \details  HERE PUT THE DETAILS
+## \details This class\, once instanciated\, can be used in three steps:
+##   First add the paths to executable programs using add_exec(path_to_program).
+##   Second bind the parameters to their corresponding executables using bind_args_to_executable(parameters\, path_to_program).
+##   Finally\, run all the commands with run().
 ##   }
 class Exec_runner(object):    
     def __init__(self, nb_cores=2, verbose=True):

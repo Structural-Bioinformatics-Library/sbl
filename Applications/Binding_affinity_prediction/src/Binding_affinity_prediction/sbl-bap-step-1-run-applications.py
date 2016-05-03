@@ -1,4 +1,4 @@
-#\sbl_add_program_to_Applications{sbl-bap-step-1-run-applications.py, SIMON PUT YOUR SHORT, Binding_affinity_prediction}
+#\sbl_add_program_to_Applications{sbl-bap-step-1-run-applications.py, Runs applications from the SBL on PDB files. Results in a hierarchy of directories and files. , Binding_affinity_prediction}
 
 #!/usr/bin/python
 

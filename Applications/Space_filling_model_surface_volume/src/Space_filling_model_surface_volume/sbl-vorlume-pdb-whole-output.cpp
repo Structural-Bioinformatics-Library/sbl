@@ -2,8 +2,6 @@
 
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
-// #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
-// #include <SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp>
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_workflow.hpp"
 
