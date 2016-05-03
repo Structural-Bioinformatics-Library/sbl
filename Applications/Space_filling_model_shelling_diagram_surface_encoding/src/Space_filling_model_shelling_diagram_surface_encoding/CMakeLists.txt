@@ -10,7 +10,6 @@ if (SBL_FOUND)
   include(${SBL_USE_FILE}) 
 
   create_sbl_application(sbl-vorshell-bp-ABW-atomic)
-    create_sbl_application(sbl-vorshell-bp-ABW-atomic-incomplete-pdb)
   create_sbl_application(sbl-vorshell-bp-IGAgW-atomic)
   create_sbl_application(sbl-vorshell-bp-IGAgW-fine-grained-atomic)
   create_sbl_application(sbl-vorshell-bp-IGAgW-fine-grained-atomic-outside-interface)
