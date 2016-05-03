@@ -11,7 +11,7 @@ these parameters and selects the most accurate ones. } */
 
 \sbl_add_logo_legend{Binding_affinity_prediction}
 
-\sbl_add_authors{S. Marillet and F. Cazals}
+\sbl_add_authors{S. Marillet and P. Boudinot and F. Cazals}
 
 \tableofcontents
 
@@ -344,7 +344,7 @@ structures, the proportion of matched atoms is computed as to
 investigate potential wrong matchings, and discard entries for which
 the alignment is not good enough.
 
-\section sec-Binding_affinity_prediction-using-pre-proc Pre-processing structural data
+\section sec-Binding_affinity_prediction-using-pre-proc Using the programs to pre-process structural data
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section we explain how to compute the variables presented in section
@@ -511,7 +511,7 @@ output on the standard and error output.
 <b> Output files for the step 2 described in section \ref sec-Binding_affinity_prediction-using-pre-proc-input </b>
 </center>
 
-\section sec-Binding_affinity_prediction-using-selection Model selection : selecting affinity prediction models
+\section sec-Binding_affinity_prediction-using-selection Using the programs to select affinity prediction models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -896,6 +896,8 @@ An example script is given using python and scikit-learn in file \sbl_latex{\bap
 
 \section sec-Binding_affinity_prediction-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\toblue{Add scikit-learn}
 
 The seqan library \cite doring2008seqan (BSD, <a
 href="http://www.seqan.de/">Seqan</a>) is necessary when computing the

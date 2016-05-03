@@ -58,7 +58,7 @@ from Bio.PDB import PDBParser
 from Bio.PDB import parse_pdb_header
 
 ##\sbl_add_package_main_class{PALSE, Python_dico_vs_XML_Etree ,
-##                            A class performi ng manipulations between python dictionaries and XML Etrees.,
+##                            A class performing manipulations between python dictionaries and XML Etrees.,
 ##                            A class performing manipulations (from python dico to ETRee\, and vice versa) between python dictionaries and XML Etrees.
 ##                       }
 class Python_dico_vs_XML_Etree:

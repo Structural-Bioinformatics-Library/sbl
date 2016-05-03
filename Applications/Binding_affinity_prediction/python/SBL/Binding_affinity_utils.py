@@ -34,8 +34,20 @@ def _unpickle_method(func_name, obj, cls):
 
 pickle(MethodType, _pickle_method, _unpickle_method)
 
-## Run various executable with their corresonding parameters possibly
-## using multiple processes
+
+    """
+    \sbl_add_package_internal_class{Binding_affinity_prediction, Exec_runner,
+   
+    \brief Here put a short
+
+    \details  HERE PUT THE DETAILS
+    } 
+    """
+##   \sbl_add_package_main_class{Binding_affinity_prediction, Exec_runner,
+##   Here put a short,
+##
+##   \details  HERE PUT THE DETAILS
+##   }
 class Exec_runner(object):    
     def __init__(self, nb_cores=2, verbose=True):
         self._nb_cores = nb_cores
