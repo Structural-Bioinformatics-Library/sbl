@@ -1,5 +1,10 @@
 #!/usr/bin/python
 
+"""
+bugs : ajout option -d (output dir)
+
+SBL_BIN_DIR vs option -x
+"""
 import sys
 import os
 import argparse
@@ -13,7 +18,6 @@ Runs various SBL programs on the data to be analysed in the context of
 affinity prediction or Delta Delta G prediction
 
 """
-
 class SBL_runner_for_affinity(object):
   
     
@@ -174,7 +178,7 @@ class SBL_runner_for_affinity(object):
                                                                              self._current_bound_partner_r_chains,
                                                                              unbound_partner_r_chains,
                                                                              self._current_out_dir, occ=self._occupancy_policy,
-                                                                             tod=os.path.join(self._current_out_dir, "_tmp_receptor"),
+                                                                             #tod=os.path.join(self._current_out_dir, "_tmp_receptor"),
                                                                              verb=self._verbose)
         matchers.append(receptor_matcher)
 
@@ -183,7 +187,7 @@ class SBL_runner_for_affinity(object):
                                                                            self._current_bound_partner_l_chains,
                                                                            unbound_partner_l_chains, 
                                                                            self._current_out_dir, occ=self._occupancy_policy,
-                                                                           tod=os.path.join(self._current_out_dir, "_tmp_ligand_mod"),
+                                                                           #tod=os.path.join(self._current_out_dir, "_tmp_ligand_mod"),
                                                                            verb=self._verbose)
         matchers.append(ligand_matcher)
         # parallel execution of the matchers

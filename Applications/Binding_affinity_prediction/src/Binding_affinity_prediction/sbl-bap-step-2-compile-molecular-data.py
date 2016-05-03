@@ -7,7 +7,7 @@ import argparse
 import itertools
 
 from SBL import Binding_affinity_utils as ba_utils
-from SBL import Protein_complex_analysis_molecular_data_structures as pcamds
+import Protein_complex_analysis_molecular_data_structures as pcamds
 
 from xml.etree.ElementTree import ParseError
 
