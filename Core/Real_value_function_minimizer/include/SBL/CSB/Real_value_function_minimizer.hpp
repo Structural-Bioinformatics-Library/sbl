@@ -405,7 +405,7 @@ namespace SBL
       //  (use a SmartPtr, not raw)
       // Set the starting point
       Ipopt::SmartPtr<Ipopt::TNLP> nlp = new MinimizerConstraints(p);
-
+      
       // Create a new instance of IpoptApplication
       Ipopt::SmartPtr<Ipopt::IpoptApplication> app = IpoptApplicationFactory();
 
