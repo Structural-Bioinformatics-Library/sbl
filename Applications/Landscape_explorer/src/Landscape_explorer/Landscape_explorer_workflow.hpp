@@ -389,6 +389,7 @@ set_update_input_from_pred(SBL::Modules::Module_base& module_in, SBL::Modules::M
 {
   ((Exploration_parameters_update_module&)module_out).get_selected_sample() = ((Is_accepting_module&)module_in).get_predicate()->selected_sample;
   ((Exploration_parameters_update_module&)module_out).get_extended_sample() = ((Is_accepting_module&)module_in).get_predicate()->extended_sample;
+  ((Exploration_parameters_update_module&)module_out).get_is_accepted() = false;
 }
 
 template <class Traits>
@@ -398,6 +399,7 @@ set_update_input_from_recorder(SBL::Modules::Module_base& module_in, SBL::Module
 {
   ((Exploration_parameters_update_module&)module_out).get_selected_sample() = ((Record_new_sample_module&)module_in).get_selected_sample();
   ((Exploration_parameters_update_module&)module_out).get_extended_sample() = ((Record_new_sample_module&)module_in).get_extended_sample();
+  ((Exploration_parameters_update_module&)module_out).get_is_accepted() = true;
 }
 
 template <class Traits>

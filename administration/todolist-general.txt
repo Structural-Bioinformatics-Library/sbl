@@ -1,5 +1,27 @@
 
-ESBTL
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Architecture of Bon de Commande
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+Les categories:
+
+-- D: eveloppement 
+
+-- I: Integration
+
+-- M: Maintenance (M-i : infrastructure, M-b: bug tracking, M-f: ajout de
+   fonctionnalites dans packages existants)
+
+Ajouter pour chaque jour les 3 lignes suivantes:
+
+
+jour-date 16.03.2016
+jour-tag I D M-b M-f M-i
+jour-desc <seqan> <alignments> <Morse> <sse> <doc-annotations>
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ESBTL: TODOLIST
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 -- Q. polypeptide chain in ESBTL: is it possible for a chain to know its
@@ -7,9 +29,11 @@ domains, if any?
 A. Tom. Comme pour les structures secondaires, il faudrait les
 rajouter.
 
-
-Doc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Doc: TODOLIST
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- SBL story: architecture de la lib: rajout de packages etc
 
 -- add trigo terrain in terminoly (see fc's maple wsheet)
 
@@ -25,38 +49,56 @@ un exple simple avec ligne de commande et images.
 
 -- user manual in the Core
 
--- check why bugzilla does not send any;ore the alerts
-
 -- comment in Morse_theory_based_analyzer : warn the user that its
    input cannot contain duplicated points.
 
-
-Code
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Infrastructure: TODOLIST
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- check Jenkins
+
+-- be sure that we are compatible with c++11 !!
+
+-- check why bugzilla does not send any;ore the alerts
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Code: TODOLIST
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 
 (0) movesets; the module should not impose a list of move sets;these should come 
 with the particular model handled
 
 (1)-- Alignments skeleton:
+   
    * viewers in module : should be tested
-
-   * user manual to do
 
    * separate Apurva and provides a Core package
 
    * generalize Apurva
    
--- check Jenkins
 
-
-
-Web
+-- gradient should be generalized : for now, only work with BLN69 with
+   a given energy function.
+   
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Web: TODOLIST
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+DONE
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 Fait le 16 Mars 2016 :
 ======================
+
+jour-date 16.03.2016, bimois 1
+jour-tag M-b M-f M-i
+jour-desc <MSW> <sse/doc> <minor-release>
 
 --------
 Planned:
@@ -121,6 +163,10 @@ Tests have to be run for checking the stability of this minor release.
 
 Fait le 22 Mars 2016 :
 ======================
+
+jour-date 22.03.2016, bimois 1
+jour-tag M-f M-b 
+jour-desc <alignments> <batch/ddbc>
 
 --------
 Planned:
@@ -192,6 +238,10 @@ http://sbl.inria.fr/bugzilla/show_bug.cgi?id=10)
 Fait le 24 Mars 2016 :
 ======================
 
+jour-date 24.03.2016 bimois 1
+jour-tag D M-i
+jour-desc <alignments> <sbl.inria.fr>
+
 -- Update the sbl.inria.fr server:
 
 In order to run jekyll after the update, I had to install : nodejs
@@ -246,6 +296,11 @@ properly.
 Fait le 29 Mars 2016 :
 ======================
 
+
+jour-date 29.03.2016 bimois 1
+jour-tag D I
+jour-desc <alignments> <apurva>
+
 The Alignment_engines main classes are done.
 
 For Seqan, we had to adapt to the matrices and re-implement them to
@@ -273,6 +328,11 @@ required papers.
 
 Fait le 31 Mars 2016 :
 ======================
+
+jour-date 31.03.2016, bimois 1
+jour-tag D I M-b M-i
+jour-desc <alignments> <apurva> <python> <bugzilla>
+
 
 -- added Apurva to the Core packages in Alignment_engines
 
@@ -344,9 +404,19 @@ This bug was only for Firefox. I modified the file on the server
 Fait le 5 Avril 2016 :
 ======================
 
+jour-date 05.04.2016, bimois 1
+jour-tag D I M-b M-f
+jour-desc <alignments> <alignments> <python> <palse>
+
 -- Bug dans le fichier python/SBL/__init__.py : import modulegraph was
    obsolete, it has been removed.
 
+-- PALSE : Romain had some troubles to make a clean script for
+   analyzing its data. I helped him to find out zhich methods in PALSE
+   he had to use.
+
+
+--Alignment_engines :
    
    * simplify as most as possible the way a module should be
    instantiated (for instance, the structural one requires a
@@ -358,6 +428,8 @@ Fait le 5 Avril 2016 :
 
    * finish the examples and tests on the modules (they are almost
      done, just the input from the pdb file is not set)
+
+   * user manual to do
      
 -- Modules in Alignment_engines have been updated, examples have been
    polished. In particular, the definition of sequences and structures
@@ -365,4 +437,167 @@ Fait le 5 Avril 2016 :
 
 -- Viewers have been added to Alignment_engines modules, but they have
    to be tested (see Romain). Also, Graphviz have been added for
-   visualizing the sequence alignments (even for structures)
+   visualizing the sequence alignments (even for structures). Tests
+   have been done and are now conclusive.
+
+-- Simon is integrating the code from Alignment_engines, I am helping
+   him. In particular, he has to move to c++11 due to seqan 2.1 using
+   c++11 specs. I also helped him to debug its integration.
+
+Fait le 12 Avril 2016 :
+=======================
+
+jour-date 12.04.2016, bimois 1
+jour-tag M-b
+jour-desc <ipopt/energy/landexp>
+
+-- Bug Ubuntu Ipopt : Requires the tag HAVE_CSTDDEF to be defined :
+   this is patched by defining the tag if not existing before
+   including the library, then removing the tag if it was undefined.
+
+
+-- Bug Molecular_potential_energy : in the method
+   get_signed_squared_cosine_of_bond_angle, the sign was always
+   negative, while the sign depends on the dot product of the two
+   vectors u and v. It has been corrected, and now the old energy
+   calculations match exactly the new one. Note that it was a tricky
+   catch since the lowest minima of BLN 69 have the same energy
+   calculations in both cases. Note also that
+   Molecular_potential_energy_gradient has been also modified : the
+   code is halg-generated by tapenade, and a copy of the bug was in
+   the file, that has been manually replaced.
+
+-- Scripts in Landscape_explorer maintenance : scripts have been
+   updated so that they remain valid (executable names, options,
+   paths).
+
+-- One test run for hybrid switch 100 reinit with 10 000 samples. The
+   Test is not conclusive : we do not observe the same graphs as
+   before. In particular, the displace delta seems similar while the
+   temperature does not follow at all the same distribution. The
+   energies in time are not in the same range neither.
+
+-- After multiple tests, I finally got the same statistics over the
+   runs. I prepared the commands for running a full batch of 10
+   runs. It will be run and analyzed in the week. 
+
+Fait le 21 Avril 2016 :
+=======================
+
+jour-date 21.04.2016, bimois 1
+jour-tag M-b M-f
+jour-desc <landexp> <graph-decomposition/alignments>
+
+-- Landscape exploration : the 10 runs and their analysis have been
+   done. In particular, the scripts build_and_run.py,
+   config_file_builder.py and sbl-landscape-explorer-analyzer.py have
+   been updated. Due to difficulties for compiling Ipopt in static
+   mode, the executables of landexp have been generated in their
+   dynamic version. Ipopt has been installed on the target
+   engines. For now, behavior of temperature is incoherent : in
+   particular, as expected it is around 2.5 for the actual runs. We
+   observe some weird temperatures in some runs. The old runs, the
+   temperature was usually at 1.5, even with the reinit... Results are
+   ...
+   It happens that the default mode for hybrid is tuning temperature
+   related to a target probability, that was not the case in the
+   current settings (curent settings were default for trrt default
+   temperature tunning). I also fixed a bug in updating the
+   temperature (always considering rejection). Now temperature is
+   fine, but displace delta is problematic. To be noted : the quencher
+   quenches very well : it seems that the samples are always quenched
+   to the original one, even if they are far away ! To be continued...
+
+
+   
+-- Alignments : I helped Romain a little for him to integrate the
+   alignments engine into his works.
+
+-- Dorian's problem specification : package is Graph_decomposition. It
+   will contains for now 4 classes :
+
+   * the fast algorithm for decomposing trees
+
+   * the algorithm for decomposing graphs
+
+   * the generic engine that is parametrized by the output graph, and
+     allows either to select automatically the algorithm used for the
+     decomposition, either take the algorithm as input.
+
+   * the specialized engine for simple output boost graphs with
+     weighted vertices.
+
+
+   The algorithms are functors taking as input the input graph, and as output
+   (parameter of the functor) the output graph.
+
+   The engines are also functors with two possible sets of parameters:
+
+   * either void, meaning that the algorithm is automatically
+     determined,
+
+   * either Algorithm, meaning that the algorithm used by the engine
+     is the input algorithm.
+
+   The input graph of the engine is set through a method (it will be
+   stored as a pointer), The computed output graph is accessible using
+   an accessor (it will be directly stored in the engine).
+
+   The two base algorithms will be also accessibles from the engine,
+   if any parameter needs to be set.
+
+Fait le 26 Avril 2016 :
+=======================
+
+jour-date 26.04.2016
+jour-tag M-b I
+jour-desc <landexp> <bap>
+
+-- Landscape exploration : the bug about displace delta was solved :
+   the problem was that the config_file_builder.py was not taking
+   account of the moveset mode, always running with global
+   moveset. This was due to a duplication of the setting of extend
+   mode in old code, one for prefixing output data, one for setting
+   the mode. Now, it has been unified, and temperatures and deltas
+   are similar to old runs. I am waiting for the 10 runs to terminate
+   for analyzing the output. 6 runs terminated today, 1 is currently
+   running, 3 seems blocked.
+
+-- Binding_affinity_prediction : the doc is integrated in the immuno
+   branch up to general pre requisites. The integration of scripts and
+   srtc in Binding_affinity_prediction has not yet been checked
+
+-- The integration of the src in Alignments_engine has been checked
+   but needs to be polished a little.
+
+Fait le 28 Avril 2016 :
+=======================
+
+jour-date 28.04.2016
+jour-tag M-b I M-f I
+jour-desc <landexp> <bap> <system-labels> <alignments>
+
+-- Alignment_engines : I helped Romain to integrate the engine in its
+   own code.
+
+-- Binding_affinity_prediction : the doc is fully integrated in the immuno
+   branch. Missing files have been also added. I wait for Frederic and
+   Simon to feed back on the doc.
+   
+-- Landscape exploration : runs have been analyzed. The whole batch
+   seems slightly different from the old one, while the energy
+   histograms look similar. Generally, the new algorithm is faster,
+   but explorer a little less. There is 0.1 degree more for the mean
+   temperature in the new version, the delta is totally similar. Note
+   : there are small differences between the two algorithms that can
+   explain small changes. For example, checking the existence of a
+   minima while discovering it was not homogeneously done in the old
+   version (some times the check is forced, some times it is optional).
+
+-- Domain_labels_traits : I added a new functionality for a user to be
+   able to load several hierarchies of labels. In particular, if a
+   user needs to load several molecules, each of them having its own
+   hierarchy of labels, it is possible now to load several hierarchies
+   of labels from different files, and to dynamically switch to a
+   target hierarchy depending on the one that has to be used. Note
+   that two different hierarchies cannot be used in the same time.

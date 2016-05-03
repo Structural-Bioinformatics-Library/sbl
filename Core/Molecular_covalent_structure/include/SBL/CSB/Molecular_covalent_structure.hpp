@@ -86,10 +86,8 @@ namespace SBL
     template <class ParticleType> class T_Molecular_covalent_structure;
 
     /**
-       \sbl_add_package_main_class{Molecular_covalent_structure,
-       \class T_Molecular_covalent_structure
-     
-       \brief Representation of the covalent structure of a molecular conformation.
+       \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure,
+       Representation of the covalent structure of a molecular conformation.,
 
        \details It uses a boost graph for encoding that covalent structure and offers the possibility to access internal and cartesian coordinates of the structure.
 
@@ -722,9 +720,8 @@ namespace SBL
       FT dot_product_vv = this->get_dot_product(v, v);
       FT dot_product_uv = this->get_dot_product(u, v);
 
-      //Note that the cosine of the bond angle should be negative, but its
-      //squared from remove the sign. We add the sign here to remember it  
-      return -dot_product_uv*dot_product_uv/(dot_product_uu*dot_product_vv);
+      //Note that sign of the cosine of the bond angle is removed with the square operation. We add the sign here to remember it.
+      return -CGAL::sign(dot_product_uv)*dot_product_uv*dot_product_uv/(dot_product_uu*dot_product_vv);
     }
 
     template <class ParticleType>

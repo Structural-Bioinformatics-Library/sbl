@@ -81,7 +81,7 @@ namespace SBL
     template <class ModuleTraits, class AlignerAlgorithm> class T_Alignment_sequences_module;
 
     /**
-       \sbl_add_module{Alignment_engine, T_Alignment_sequences_module,
+       \sbl_add_module{Alignment_engines, T_Alignment_sequences_module,
        Module which computes a pairwise alignment of two sequences,
      
        }
@@ -107,16 +107,16 @@ namespace SBL
 
       typedef typename ModuleTraits::FT                                            FT;
       
-      //! \copydoc T_Alignment_engine
+      //! \copydoc SBL::CSB::T_Alignment_engine
       typedef SBL::CSB::T_Alignment_engine<Sequence, Aligner_algorithm, FT>      Alignment_engine;
   
-      //! \copydoc T_Alignment_engine::Alignment_unit
+      //! \copydoc SBL::CSB::T_Alignment_engine::Alignment_unit
       typedef typename Alignment_engine::Alignment_unit                            Sequence_unit;
 
-      //! \copydoc T_Alignment_engine::Alignment_type
+      //! \copydoc SBL::CSB::T_Alignment_engine::Alignment_type
       typedef typename Alignment_engine::Alignment_type                            Alignment_type;
 
-      //! \copydoc T_Alignment_engine::Sequence_length_type
+      //! \copydoc SBL::CSB::T_Alignment_engine::Sequence_length_type
       typedef typename Alignment_engine::Sequence_length_type                      Sequence_length_type;
       
       //! @}

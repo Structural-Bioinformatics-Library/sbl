@@ -88,7 +88,7 @@ namespace SBL
     class T_Alignment_engine;
     
     /**
-       \sbl_add_package_main_class{Alignment_engines, T_Alignment_engine,
+       \sbl_add_package_main_class{Alignment_engines,T_Alignment_engine,
        Base engine for making alignments between structures and sequences.,
 
        \details 
@@ -101,7 +101,7 @@ namespace SBL
 
        \tparam SequenceOrStructure Representation of a sequence or structure (sos) : it requires in particular to define the type Alignment_unit for the base representation of a residue or a nucleotid to align\, the type Alignment_unit_name for the representation of the name of the unit (e.g ALA)\, Alignment_unit_rep for indexing the units in the sos\, the method get_name() to return the name of the unit\, size() to return the length of the sequence\, and the operator [Alignment_unit_rep] for accessing to the corresponding unit of the sos.
 
-       \tparam AlignerAlgorithm Base functor for the algorithm that makes the alignment between the two input sos : it requires to define a type Score_type for the score (e.g a double, or a pair of doubles if two scores are required)\, to take two input sos and an output iterator over pairs of Alignment_unit_rep for the output alignment\, and to return the score of the algorithm
+       \tparam AlignerAlgorithm Base functor for the algorithm that makes the alignment between the two input sos : it requires to define a type Score_type for the score (e.g a double\, or a pair of doubles if two scores are required)\, to take two input sos and an output iterator over pairs of Alignment_unit_rep for the output alignment\, and to return the score of the algorithm
 
        \tparam FT Number type representation used for all statistics except the algorithm score.
        }
