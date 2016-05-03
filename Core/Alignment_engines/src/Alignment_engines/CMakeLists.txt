@@ -6,5 +6,7 @@ find_package(SBL)
 
 if(SBL_FOUND)
   include(${SBL_USE_FILE})
+  SET(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -std=c++11")
+  SET(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -std=c++11")
   create_sbl_application(sbl-match-PDB-residues-and-atoms)
 endif()
