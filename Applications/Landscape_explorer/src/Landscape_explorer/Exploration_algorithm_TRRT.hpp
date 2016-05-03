@@ -139,13 +139,13 @@ private:
 
   Sample_extender m_sample_extender;
 
-  // std::ofstream   m_out_graph;
+  std::ofstream   m_out_graph;
   
 public:
   
   inline T_Exploration_algorithm_TRRT(void)
-    : m_has_selection(false)// ,
-      // m_out_graph("trrt_graph.txt")
+    : m_has_selection(false) ,
+      m_out_graph("trrt_graph.txt")
   {
   }
   
@@ -213,8 +213,8 @@ public:
     if(this->m_has_selection)
       {
 	boost::add_edge(this->get_selection(), u, this->m_tree);
-	// EL_sample_type* t = this->m_tree[this->get_selection()];
-	// this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
+	EL_sample_type* t = this->m_tree[this->get_selection()];
+	this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
       }
     this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[this->get_selection()]);
 
@@ -222,8 +222,8 @@ public:
     if(v != this->get_selection())
       {
 	boost::add_edge(v, u, this->m_tree);
-	// EL_sample_type* t = this->m_tree[v];
-	// this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
+	EL_sample_type* t = this->m_tree[v];
+	this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
 	this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[v]);
       }
     parameters.update_after_insertion(*this, this->get_last_sample());

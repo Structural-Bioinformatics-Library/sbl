@@ -601,3 +601,38 @@ jour-desc <landexp> <bap> <system-labels> <alignments>
    of labels from different files, and to dynamically switch to a
    target hierarchy depending on the one that has to be used. Note
    that two different hierarchies cannot be used in the same time.
+
+
+Fait le 3 Mai 2016 :
+=======================
+
+jour-date 3.05.2016
+jour-tag M-b I M-f M-f
+jour-desc <landexp> <bap> <alignments> <decomposition>
+
+-- Landscape exploration : runs have been started for bh-as-hybrid, I
+   am waiting for analyzing the results. I had some issues with wrong
+   version of Ipopt that blocked me. Finally, just unsetting the
+   environment variables IPOPT_ROOT and CGAL_DIR was enough for a good
+   compilation. I also started to use the script, but unfortunately,
+   the settings right now block the TRRT explorer in a minimum. We
+   need other settings for the explorer to be able to jump to another
+   minimum
+
+-- Binding_affinity_prediction : the code has been reviewed and works
+   fine, the documentation has been corrected and reviewed by
+   Simon. Next step is integration into develop. To be denoted : all
+   the branch will not be merge : we have to pick one by one all the
+   modified packages to include, scripts, and documentation...
+
+-- Alignments : I helped Romain to solve his bugs, we also solve small
+   issues with domain labels. One question was about the compatibility
+   of the domain labels with a decomposition in sub-labels.This should
+   work fine with the actual version, but have to be tested
+
+-- Graph_decomposition : I discussed with Dorian about using the
+   exploration algorithms for solving graph decompositions, in
+   particular for the constraints, the score function, and the data
+   structures that are involved
+
+
