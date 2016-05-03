@@ -39,7 +39,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
         self._occupancy_policy_index = occ
         self._model_number1 = mn1
         self._model_number2 = mn2
-        # self._tmp_out_dir = "_tmp_matchings_dir"
+        self._tmp_out_dir = "_tmp_matchings_dir"
         self._chain_matchings = cm
         self._base_dir = os.getcwd()
         self._verbose = verb
@@ -50,7 +50,6 @@ class PDB_complex_to_unbound_partners_matcher(object):
         self._pdb_sequence_alignment_executable_path = os.path.join(os.environ["SBL_BIN_DIR"],
                                                                     "sbl-match-PDB-residues-and-atoms.exe")
 
-        # DEBUG
         assert(os.path.isfile(self._pdb_sequence_alignment_executable_path))
 
     def _get_unbound_pdb_id(self):
@@ -82,20 +81,20 @@ class PDB_complex_to_unbound_partners_matcher(object):
             # find out which bound chain corresponding to which
             # unbound chain
             else:
-                sys.exit("PDB_complex_to_unbound_partners_matcher::write_matchings_files() Error: " +
-                         "Too many chains to be matched and no chain_matchings specified")
-                # self._write_best_matchings()
+                # sys.exit("PDB_complex_to_unbound_partners_matcher::write_matchings_files() Error: " +
+                #         "Too many chains to be matched and no chain_matchings specified")
+                self._write_best_matchings()
         except subprocess.CalledProcessError as e:
             sys.stderr.write("PDB_complex_to_unbound_partners_matcher::_write_best_matchings(): Exception raised < %s >\n\n" % e)
 
     # Matching between two chains
-    def _write_one_to_one_matchings(self, bound_chain, unbound_chain, out_dir, prefix):
+    def _write_one_to_one_matchings(self, bound_chain, unbound_chain, out_dir, prefix, cleanup=True):
         if not os.path.isdir(out_dir):
             os.makedirs(out_dir)
-        # if not os.path.isdir(self._tmp_out_dir):
-        #     os.mkdir(self._tmp_out_dir)
-        # # run external programs in the result directory
-        # os.chdir(self._tmp_out_dir)
+        if not os.path.isdir(self._tmp_out_dir):
+            os.mkdir(self._tmp_out_dir)
+        # run external programs in the result directory
+        os.chdir(self._tmp_out_dir)
 
         command = " ".join([self._pdb_sequence_alignment_executable_path, 
                             "-f", os.path.join(self._base_dir, self._bound_pdb_file_path),
@@ -115,67 +114,64 @@ class PDB_complex_to_unbound_partners_matcher(object):
         try:
             subprocess.check_call(command, shell=True)
         except subprocess.CalledProcessError as e:
-            # os.chdir(self._base_dir)
+            os.chdir(self._base_dir)
             raise e
         if self._verbose:
             print("PDB_complex_to_unbound_partners_matcher::_write_one_to_one_matchings(): Done < %s >\n\n" % command)
         #
-        # os.chdir(self._base_dir)
-        # if cleanup:
-        #     shutil.rmtree(self._tmp_out_dir)
+        os.chdir(self._base_dir)
+        if cleanup:
+            shutil.rmtree(self._tmp_out_dir)
 
     # Find the pairs of most similar (after alignment) bound and
     # unbound chains. For now the algo is very naive: take the best
     # scoring pair iteratively until none are left.
-    # def _write_best_matchings(self):
+    def _write_best_matchings(self):
+        # which chains have already been matched
+        used_complex_chains = set()
+        if not os.path.isdir(self._tmp_out_dir):
+            os.mkdir(self._tmp_out_dir)
+        #
+        # try all combinations of chains
+        for bound_chain in self._bound_chains:
+            match_props = {}
+            for unbound_chain in self._unbound_chains:
+                tmp_prefix = "%s_%s_%s" % (self._get_unbound_pdb_id(), bound_chain, unbound_chain)
+                tmp_fprefix = os.path.join(self._tmp_out_dir, tmp_prefix)
+                tmp_fpath = tmp_fprefix + self._atom_matchings_file_suffix
 
-    #     print("Here")
-        
-    #     # which chains have already been matched
-    #     used_complex_chains = set()
-    #     if not os.path.isdir(self._tmp_out_dir):
-    #         os.mkdir(self._tmp_out_dir)
-    #     #
-    #     # try all combinations of chains
-    #     for bound_chain in self._bound_chains:
-    #         match_props = {}
-    #         for unbound_chain in self._unbound_chains:
-    #             tmp_prefix = "%s_%s_%s" % (self._get_unbound_pdb_id(), bound_chain, unbound_chain)
-    #             tmp_fprefix = os.path.join(self._tmp_out_dir, tmp_prefix)
-    #             tmp_fpath = tmp_fprefix + self._atom_matchings_file_suffix
+                self._write_one_to_one_matchings(bound_chain, unbound_chain, self._tmp_out_dir, tmp_prefix, False)
 
-    #             self._write_one_to_one_matchings(bound_chain, unbound_chain, self._tmp_out_dir, tmp_prefix, False)
+                # get the match_prop between the chains
+                with open(tmp_fpath) as fh:
+                    for line in fh:
+                        if '# Residue sequence identity' in line:
+                            match_prop = float(line.strip().split(" ")[4])
+                            match_props[(match_prop, tmp_fpath)] = (bound_chain, unbound_chain)
+                            break
+            # keep, rename and move file with highest match_props
+            match_props_sorted = sorted([(x, match_props[x]) for x in match_props], 
+                                       key=lambda x: x[0][0], 
+                                       reverse=True)
+            # DEBUG
+            assert(match_props_sorted)
+            #
+            for elt in match_props_sorted:
+                current_bound_chain = elt[1][0]
+                current_matching_path = elt[0][1]
+                if current_bound_chain not in used_complex_chains:
+                    used_complex_chains.add(current_bound_chain)
+                    max_atom_fpath = current_matching_path
+                    break
 
-    #             # get the match_prop between the chains
-    #             with open(tmp_fpath) as fh:
-    #                 for line in fh:
-    #                     if '# Residue sequence identity' in line:
-    #                         match_prop = float(line.strip().split(" ")[4])
-    #                         match_props[(match_prop, tmp_fpath)] = (bound_chain, unbound_chain)
-    #                         break
-    #         # keep, rename and move file with highest match_props
-    #         match_props_sorted = sorted([(x, match_props[x]) for x in match_props], 
-    #                                    key=lambda x: x[0][0], 
-    #                                    reverse=True)
-    #         # DEBUG
-    #         assert(match_props_sorted)
-    #         #
-    #         for elt in match_props_sorted:
-    #             current_bound_chain = elt[1][0]
-    #             current_matching_path = elt[0][1]
-    #             if current_bound_chain not in used_complex_chains:
-    #                 used_complex_chains.add(current_bound_chain)
-    #                 max_atom_fpath = current_matching_path
-    #                 break
-
-    #         max_residue_fpath = max_atom_fpath.replace("atom", "residue")
+            max_residue_fpath = max_atom_fpath.replace("atom", "residue")
             
-    #         atom_out_fpath = max_atom_fpath.replace(self._tmp_out_dir, self._output_directory)
-    #         residue_out_fpath = max_residue_fpath.replace(self._tmp_out_dir, self._output_directory)
-    #         os.rename(max_atom_fpath, atom_out_fpath)
-    #         os.rename(max_residue_fpath, residue_out_fpath)
+            atom_out_fpath = max_atom_fpath.replace(self._tmp_out_dir, self._output_directory)
+            residue_out_fpath = max_residue_fpath.replace(self._tmp_out_dir, self._output_directory)
+            os.rename(max_atom_fpath, atom_out_fpath)
+            os.rename(max_residue_fpath, residue_out_fpath)
 
-    #     shutil.rmtree(self._tmp_out_dir)
+        shutil.rmtree(self._tmp_out_dir)
 
     @property
     def bound_pdb_file_path(self):
