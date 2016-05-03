@@ -1,8 +1,8 @@
+#\sbl_add_program_to_Applications{sbl-bap-step-1-run-applications.py, SIMON PUT YOUR SHORT, Binding_affinity_prediction}
+
 #!/usr/bin/python
 
-"""
-option -c in step 2 manage force option in the file Protein_complex_blablabla.py
-"""
+
 import sys
 import os
 import optparse

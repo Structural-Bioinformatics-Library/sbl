@@ -1,3 +1,5 @@
+#\sbl_add_program_to_Applications{sbl-bap-step-2-compile-molecular-data.py, SIMON PUT YOUR SHORT, Binding_affinity_prediction}
+
 #!/usr/bin/python
 from __future__ import division
 
