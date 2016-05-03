@@ -1,14 +1,13 @@
 #!/usr/bin/python
 
 """
-bugs : ajout option -d (output dir)
-
-SBL_BIN_DIR vs option -x
+option -c in step 2 manage force option in the file Protein_complex_blablabla.py
 """
 import sys
 import os
-import argparse
+import optparse
 import multiprocessing as mp
+import shutil
 
 from SBL import PDB_complex_to_unbound_partners_matchings as cup_match
 from SBL import Binding_affinity_utils as ba_utils
@@ -29,14 +28,17 @@ class SBL_runner_for_affinity(object):
         self._nb_process            = nbp
         self._bound_only            = bo
         self._get_contacts_area     = gca
+        self._directory_output      = os.getcwd()
+        self._overwrite             = False
         self._verbose               = verb
         self._defined_alternates    = alt
-        self._exec_path             = ep if ep is None else os.path.abspath(ep)
         # see the SBL's doc (1 = All, 2 = forbidden, 3 = None, 4 = Max, 5 = min)
         self._occupancy_policy      = opi
         #
+        self._exec_path             = ep if ep is None else os.path.abspath(ep)
         self._vorshell                = None
         self._vorlume_wo              = None
+        self._aligner_path            = None
         # self._intervor                = None
         self._vorshell_opts           = None
         self._bound_vorlume_wo_opts   = None
@@ -48,49 +50,87 @@ class SBL_runner_for_affinity(object):
         self._current_bound_partner_r_chains = None
         self._current_bound_partner_l_chains = None
         self._current_complex_pdb_file_path = None
+        #
 
     def parse_command_line(self):
-        args_parser = argparse.ArgumentParser(description="Run SBL binaries for affinity prediction.")
-
-        args_parser.add_argument("-i", "--ids-and-chains-file-path", dest="id_and_chains_fpath", action="store", type=str,
-                                 help="File containing the PDB ids and chains of the complexes and unbound partners",
-                                 required=True)
-
-        args_parser.add_argument("-p", "--pdb-dir-path", dest="pdb_dir_path", action="store", type=str,
-                                 help="Directory containing the PDB files", required=True)
-
-        args_parser.add_argument("-s", "--solvation-file-path", dest="solv_fpath", action="store", type=str,
-                                 help="Annotation file for the atomic solvation parameters", required=True)
-
-        args_parser.add_argument("-n", "--nb-process", dest="nb_process", action="store", type=int,
-                                 help="Number of parallel processes to spawn", default=1)
-
-        args_parser.add_argument("-b", "--bound-only", dest="bound_only", action="store_true",
-                                 help="Do not run on the unbound structures")
-
-        args_parser.add_argument("-c", "--contacts-area", dest="get_contacts_area", action="store_true",
-                                 help="Compute the area of the Voronoi facet between atoms and residues")
         
-        args_parser.add_argument("-v", "--verbose", dest="verbose", action="store_true", help="Verbose output")
+        parser = optparse.OptionParser(description="Run SBL binaries for affinity prediction.")
+        parser.add_option("-v", "--verbose", dest="verbose", action="store_true", help="Verbose output")
+
+       
+
+        group_inputs = optparse.OptionGroup(parser, "Input Data")
+        group_inputs.add_option("-i", "--ids-and-chains-file-path", dest="id_and_chains_fpath",
+                                  help="File containing the PDB ids and chains of the complexes and unbound partners")
+        group_inputs.add_option("-p", "--pdb-dir-path", dest="pdb_dir_path", action="store", type=str,
+                                  help="Directory containing the PDB files")
+        group_inputs.add_option("-s", "--solvation-file-path", dest="solv_fpath", action="store", type=str,
+                                   help="Annotation file for the atomic solvation parameters")
+        group_inputs.add_option("-o", "--occupancy-policy", dest="occupancy_policy", action="store", type=int,
+                                  help="Occupancy policy for atoms to be passed to the SBL executables", default=4)
+        parser.add_option_group(group_inputs)
         
-        args_parser.add_argument("-x", "--executables-path", dest="exec_path", action="store", type=str,
-                                 help="Location of the executable to be run (if not provided, $SBL_BIN_DIR must be set)",
-                                 default=None)
         
-        args_parser.add_argument("-o", "--occupancy-policy", dest="occupancy_policy", action="store", type=int,
-                                 help="Occupancy policy for atoms to be passed to the SBL executables", default=4)
+        group_outputs = optparse.OptionGroup(parser, "Output Data")
+        group_outputs.add_option("-d", "--directory-output", dest="directory_output", action="store",
+                                 help="Path to the output directory", default=".")       
+        group_outputs.add_option("-O", "--Overwrite", dest="overwrite", action="store_true",
+                                 help="Force the program to overwrite existing data", default=False)
+        parser.add_option_group(group_outputs)
 
         
-        args = args_parser.parse_args()
-        self._id_and_chains_fpath = args.id_and_chains_fpath
-        self._pdb_dir_path = args.pdb_dir_path
-        self._solv_fpath = args.solv_fpath
-        self._nb_process = args.nb_process
-        self._bound_only = args.bound_only
-        self._get_contacts_area = args.get_contacts_area
-        self._verbose = args.verbose       
-        self._exec_path = args.exec_path
-        self._occupancy_policy = args.occupancy_policy
+        group_executables = optparse.OptionGroup(parser, "Executables Path")
+        group_executables.add_option("-x", "--executables-path", dest="exec_path", action="store", type=str,
+                                       help="Location of the executable to be run (if not provided, $SBL_BIN_DIR must be set)",
+                                       default=None)
+        group_executables.add_option("--vorlume-path", dest="vorlume_path", action="store", type=str,
+                                       help="Location of the executable sbl-vorlume-pdb-whole-output.exe",
+                                       default=None)
+        group_executables.add_option("--vorshell-path", dest="vorshell_path", action="store", type=str,
+                                       help="Location of the executable sbl-vorshell-bp-ABW-atomic.exe",
+                                       default=None)
+        group_executables.add_option("--aligner-path", dest="aligner_path", action="store", type=str,
+                                       help="Location of the executable sbl-match-PDB-residues-and-atoms.exe",
+                                       default=None)
+        parser.add_option_group(group_executables)
+
+
+        
+        group_compute = optparse.OptionGroup(parser, "Computation Parameters")
+        group_compute.add_option("-n", "--nb-process", dest="nb_process", action="store", type=int,
+                                   help="Number of parallel processes to spawn", default=1)
+        group_compute.add_option("-b", "--bound-only", dest="bound_only", action="store_true",
+                                   help="Do not run on the unbound structures")
+        group_compute.add_option("-c", "--contacts-area", dest="get_contacts_area", action="store_true",
+                                   help="Compute the area of the Voronoi facet between atoms and residues")
+        parser.add_option_group(group_compute)
+
+        
+        (options, args) = parser.parse_args()
+        
+        if not options.id_and_chains_fpath:
+            parser.error("option -i/--ids-and-chains-file-path is required")
+        if not options.pdb_dir_path:
+            parser.error("option -p/--pdb-dir-path is required")
+        if not options.solv_fpath:
+            parser.error("option -s/--solvation-file-path is required")
+        self._id_and_chains_fpath = options.id_and_chains_fpath
+        self._pdb_dir_path = options.pdb_dir_path
+        self._solv_fpath = options.solv_fpath
+        self._nb_process = options.nb_process
+        self._bound_only = options.bound_only
+        self._get_contacts_area = options.get_contacts_area
+        self._directory_output = os.path.abspath(options.directory_output)
+        self._overwrite = options.overwrite
+        self._verbose = options.verbose       
+        self._exec_path = options.exec_path
+        if options.vorlume_path and os.path.isfile(options.vorlume_path):
+            self._vorlume_wo = os.path.abspath(options.vorlume_path)
+        if options.vorshell_path and os.path.isfile(options.vorshell_path):
+            self._vorshell = os.path.abspath(options.vorshell_path)
+        if options.aligner_path and os.path.isfile(options.aligner_path):
+            self._aligner_path = os.path.abspath(options.aligner_path)
+        self._occupancy_policy = options.occupancy_policy
         
     def _run_match(self, match_object):
         match_object.write_matchings_files()
@@ -108,13 +148,17 @@ class SBL_runner_for_affinity(object):
         self._current_bound_partner_l_chains = entry.find("chainsB").text
         self._current_complex_pdb_file_path = os.path.join(self._pdb_dir_path, complex_pdb_id + ".pdb")
 
-        self._current_out_dir = os.path.join(os.getcwd(), "%s_%s_%s" % \
+        self._current_out_dir = os.path.join(self._directory_output, "%s_%s_%s" % \
                                              (complex_pdb_id,
                                               self._current_bound_partner_r_chains,
                                               self._current_bound_partner_l_chains))
         if os.path.exists(self._current_out_dir):
-            print("Directory %s already_exists. Skipped." % self._current_out_dir)
-            return
+            if not self._overwrite:
+                print("Directory %s already_exists. Skipped." % self._current_out_dir)
+                return
+            else:
+                shutil.rmtree(self._current_out_dir)
+            
         else:
             os.makedirs(self._current_out_dir)
 
@@ -173,7 +217,8 @@ class SBL_runner_for_affinity(object):
 
         # NB: parameter "occ" occupancy policy < 1" see
         # SBL::Models::PDB_file_loader
-        receptor_matcher = cup_match.PDB_complex_to_unbound_partners_matcher(self._current_complex_pdb_file_path,
+        receptor_matcher = cup_match.PDB_complex_to_unbound_partners_matcher(self._aligner_path,
+                                                                             self._current_complex_pdb_file_path,
                                                                              unbound_receptor_pdb_path,
                                                                              self._current_bound_partner_r_chains,
                                                                              unbound_partner_r_chains,
@@ -182,7 +227,8 @@ class SBL_runner_for_affinity(object):
                                                                              verb=self._verbose)
         matchers.append(receptor_matcher)
 
-        ligand_matcher = cup_match.PDB_complex_to_unbound_partners_matcher(self._current_complex_pdb_file_path,
+        ligand_matcher = cup_match.PDB_complex_to_unbound_partners_matcher(self._aligner_path,
+                                                                           self._current_complex_pdb_file_path,
                                                                            unbound_ligand_pdb_path,
                                                                            self._current_bound_partner_l_chains,
                                                                            unbound_partner_l_chains, 
@@ -207,7 +253,7 @@ class SBL_runner_for_affinity(object):
             sys.exit("SBL_runner_for_affinity Error: pdb_dir_path must be specified")
         if self._solv_fpath is None:
             sys.exit("SBL_runner_for_affinity Error: solv_fpath must be specified")
-        if not self._exec_path:
+        if not self._exec_path and (not self._vorshell or not self._vorlume_wo or not self._aligner_path):
             try:
                 EXEC_DIR = os.environ["SBL_BIN_DIR"]
             except KeyError:
@@ -239,8 +285,12 @@ class SBL_runner_for_affinity(object):
             self._bound_vorlume_wo_opts += " --restrictions-area"
             self._unbound_vorlume_wo_opts += " --restrictions-area"
         #
-        self._vorshell   = os.path.join(EXEC_DIR, "sbl-vorshell-bp-ABW-atomic.exe")
-        self._vorlume_wo = os.path.join(EXEC_DIR, "sbl-vorlume-pdb-whole-output.exe")
+        if not self._vorshell:
+            self._vorshell   = os.path.join(EXEC_DIR, "sbl-vorshell-bp-ABW-atomic.exe")
+        if not self._vorlume_wo:
+            self._vorlume_wo = os.path.join(EXEC_DIR, "sbl-vorlume-pdb-whole-output.exe")
+        if not self._aligner_path:
+            self._aligner_path = os.path.join(EXEC_DIR, "sbl-match-PDB-residues-and-atoms.exe")
         # self._intervor = os.path.join(EXEC_DIR, "sbl-intervor-ABW-atomic.exe")
         self._runner.add_exec(self._vorshell)
         self._runner.add_exec(self._vorlume_wo)

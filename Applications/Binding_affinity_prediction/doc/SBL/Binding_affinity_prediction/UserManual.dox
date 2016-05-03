@@ -399,7 +399,7 @@ The input of the pre-processing step consists in:
 The first step of the workflow is performed by the script \sbl_latex{\bapERun} which is called as follows:
 
 \verbatim
-sbl-bap-step-1-run-applications.py -i  PDB_structure_MAP_reordered_modif_merge_affinity_benchmark_modif.xml -s data/eisenberg_solvation_parameters.txt -p structures -n 1 -c
+sbl-bap-step-1-run-applications.py -i data/example_data.xml -s data/eisenberg_solvation_parameters.txt -p data/structures -n 1 -d results
 \endverbatim
 
 \sbl_begin{options}
@@ -435,7 +435,7 @@ The second step of the workflow is performed by the script
 \sbl_latex{\bapECompile} which is called as follows:
 
 \verbatim
-sbl-bap-step-2-compile-molecular-data.py -f PDB_structure_MAP_reordered_modif_merge_affinity_benchmark_modif.xml
+sbl-bap-step-2-compile-molecular-data.py -f data/example_data.xml -d results -o results/affinity_dataset.xml
 \endverbatim
 
 \sbl_begin{options}

@@ -3,7 +3,7 @@ from __future__ import division
 
 import sys
 import os
-import argparse
+import optparse
 import itertools
 
 from SBL import Binding_affinity_utils as ba_utils
@@ -20,12 +20,12 @@ class SBL_results_compiler(object):
     possible_contact_location_classes = ["all"]
     possible_contact_classes = [x for x in itertools.product(possible_contact_type_classes, possible_contact_location_classes)]
 
-    def __init__(self, eifp=None, bo=False, ofn="affinity_dataset.txt", verb=False, wc="."):
+    def __init__(self, eifp=None, bo=False, ofn="affinity_dataset.txt", verb=False):
         self._entries_info_fpath = eifp
         self._bound_only         = bo
         self._out_fname          = ofn
         self._verbose            = verb
-        self._data_directory     = wc
+        self._data_directory     = None
         #
         self._eisen_solvation_threshold_for_polar = 0
         self._entry_infos = dict()
@@ -38,39 +38,59 @@ class SBL_results_compiler(object):
         #
         # what will be computed
         self._reinitialize()
+        self._get_contacts_area = False
 
     def parse_command_line(self):
-        args_parser = argparse.ArgumentParser(description=("Compile data and compute relevant properties from "
-                                                           "the output of run_sbl_applications_for_affinity.py"))
+        parser = optparse.OptionParser(description=("Compile data and compute relevant properties from "
+                                                    "the output of run_sbl_applications_for_affinity.py"))
+        parser.add_option("-v", "--verbose", dest="verbose", action="store_true",
+                          help="Toggle verbose output", default=False)
 
-        args_parser.add_argument("-f", "--entries-info-file-path", dest="entries_info_fpath", action="store", type=str,
-                                 help="Path to the XML file containing the affinity data (and optionally irmsd datas well)",
-                                 required=True)
 
-        args_parser.add_argument("-b", "--bound-only", dest="bound_only", action="store_true",
+
+        
+        group_inputs = optparse.OptionGroup(parser, "Input Data")
+        group_inputs.add_option("-f", "--entries-info-file-path", dest="entries_info_fpath", action="store", type=str,
+                                help="Path to the XML file containing the affinity data (and optionally irmsd datas well)")
+
+        group_inputs.add_option("-d", "--data-directory", dest="data_directory", action="store", type=str,
+                                help="Path to the directory containing the data")
+        
+        parser.add_option_group(group_inputs)
+
+
+
+        
+        group_filters = optparse.OptionGroup(parser, "Input Filters")     
+        group_filters.add_option("-b", "--bound-only", dest="bound_only", action="store_true",
                                  help="Do not fetch information about the unbound partners")
-        
-        args_parser.add_argument("-o", "--output-file-name", dest="out_fname", action="store", type=str,
-                                 help="Name of the output file", default="affinity_dataset.xml")
-
-        args_parser.add_argument("-d", "--data-directory", dest="data_directory", action="store", type=str,
-                                 help="Path to the directory containing the data", default=".")
-        
-        args_parser.add_argument("-v", "--verbose", dest="verbose", action="store_true",
-                                 help="Toggle verbose output", default=False)
-
-        args_parser.add_argument("-x", "--exclude", dest="excluded", action="store",type=str,
+        group_filters.add_option("-x", "--exclude", dest="excluded", action="store",type=str,
                                  help="IDs of the complexes to be excluded, comma separated", default="")
-        
-        
-        args = args_parser.parse_args()
+        group_filters.add_option("-c", "--contacts-area", dest="get_contacts_area", action="store_true", default = False,
+                                 help="Force the use of contact area values computed from step 1")        
+        parser.add_option_group(group_filters)
 
-        self._entries_info_fpath = args.entries_info_fpath
-        self._bound_only = args.bound_only
-        self._out_fname = args.out_fname
-        self._verbose = args.verbose
-        self._data_directory = args.data_directory
-        self._excluded = set(args.excluded.split(","))
+
+        group_outputs = optparse.OptionGroup(parser, "Output Data")     
+        group_outputs.add_option("-o", "--output-file-name", dest="out_fname", action="store", type=str,
+                                 help="Name of the output file", default="affinity_dataset.xml")
+        parser.add_option_group(group_outputs)
+        
+        
+        (options, args) = parser.parse_args()
+
+        if not options.entries_info_fpath:
+            parser.error("option -f/--entries-info-file-path is required")
+        if not options.data_directory:
+            parser.error("option -d/--data-directory is required")
+            
+        self._entries_info_fpath = options.entries_info_fpath
+        self._bound_only = options.bound_only
+        self._out_fname = options.out_fname
+        self._verbose = options.verbose
+        self._data_directory = os.path.abspath(options.data_directory)
+        self._excluded = set(options.excluded.split(","))
+        self._get_contacts_area = options.get_contacts_area
 
     def _reinitialize(self):
         self._current_bound_pdb_id = None
@@ -570,7 +590,7 @@ class SBL_results_compiler(object):
                 print("Processing %s" % res_dir)
             #
             cdc = pcamds.Complex_data_collector(abs_res_dir, bdo=self._bound_only)
-            cdc.fetch_data()
+            cdc.fetch_data(self._get_contacts_area)
 
             self._compile_bound(cdc)
             if not self._bound_only:
