@@ -89,7 +89,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
             sys.stderr.write("PDB_complex_to_unbound_partners_matcher::_write_best_matchings(): Exception raised < %s >\n\n" % e)
 
     # Matching between two chains
-    def _write_one_to_one_matchings(self, bound_chain, unbound_chain, out_dir, prefix) # , cleanup=True):       
+    def _write_one_to_one_matchings(self, bound_chain, unbound_chain, out_dir, prefix):
         if not os.path.isdir(out_dir):
             os.makedirs(out_dir)
         # if not os.path.isdir(self._tmp_out_dir):
