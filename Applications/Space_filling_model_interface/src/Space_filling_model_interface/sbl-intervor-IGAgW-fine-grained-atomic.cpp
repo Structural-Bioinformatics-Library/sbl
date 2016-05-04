@@ -17,8 +17,8 @@ typedef T_Space_filling_model_interface_traits<Particle_traits_base,
 					       Partner_labels_traits,
 					       Mediator_labels_traits,
 					       Particle_annotator,
-					       Particles_builder>           Traits;
-typedef T_Space_filling_model_interface_workflow<Traits>                    Workflow;
+					       Particles_builder, true>    Traits;
+typedef T_Space_filling_model_interface_workflow<Traits>                   Workflow;
 
 int main(int argc, char *argv[])
 {
