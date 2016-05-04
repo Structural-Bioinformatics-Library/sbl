@@ -641,8 +641,8 @@ Fait le 4 Mai 2016 :
 =======================
 
 jour-date 3.05.2016
-jour-tag M-b M-f
-jour-desc <landexp> <alignments>
+jour-tag M-b M-f I D
+jour-desc <landexp> <alignments> <bap> <decomposition>
 
 -- Landscape exploration : I corrected a bug in the explorer. When
    using the distance filter, if the height filter was passed, there
@@ -663,3 +663,25 @@ jour-desc <landexp> <alignments>
    aligner_engine. This would increase the coherency of the
    dependencies between the packages, plus Romain needs this kind of
    feature. To be discussed with frederic.
+
+-- Simon's branch : I finally merge immuno branch in develop, but just
+   locally. There is just one file in PALSE we have to discuss
+   about. I did not finalize the merge, I need to discuss with Simon
+   and Frederic about policies on the code that should not be on the
+   SBL. Simon should save it in its SVN repository, then I will remove
+   it from the develop branch, finally Simon will merge the branches
+   to clean its own branch.
+
+-- Decomposition : I discussed with Dorian how to implement the
+   exploration for path decomposition. He developed a formula that I
+   can handle. The parameters are : (1) the energy function (see
+   Dorian), (2) its gradient (see Mapple, todo), (3) the data
+   structure of a conformation (todo, each vertex of the input graph
+   is represented by an interval, it should implement a functionality
+   for recovering vertices in the same path based on intersection of
+   intervals), (4) the random generation of a conformation (todo, each
+   vertex has two coordinates in between 0 and 1), (5) the moveset of
+   a conformation (todo, simplest is selecting a random coordinate and
+   moving it by delta; if larger than 1, set 1, if lower than 0, set
+   0)
+   
