@@ -85,7 +85,6 @@ namespace std
   {
     std::string s;
     in >> s;
-    std::cout << s << std::endl;
     if(s.compare("default") == 0)
       temperature_tuning_mode = SBL::Modules::TEMPERATURE_TUNING;
     else if(s.compare("probability") == 0)
