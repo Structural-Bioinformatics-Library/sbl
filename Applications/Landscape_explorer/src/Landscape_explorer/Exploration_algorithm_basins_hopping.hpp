@@ -107,11 +107,14 @@ private:
   Sample_selector   m_sample_selector;
 
   Sample_extender   m_sample_extender;
+
+  std::ofstream   m_out_graph;
   
 public:
   
   inline T_Exploration_algorithm_basins_hopping(void)
-    : m_has_selection(false)
+    : m_has_selection(false),
+      m_out_graph("bh_graph.txt")
   {
   }
 
@@ -169,6 +172,12 @@ public:
       s->set_height();
     if(this->m_sample_selector.is_existing(parameters, s))
       return;
+
+    if(!this->m_samples.empty())
+      {
+	EL_sample_type* t = this->m_samples.back();
+	this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
+      }
     this->m_samples.push_back(s);
     parameters.update_after_insertion(*this, this->get_last_sample());
   }

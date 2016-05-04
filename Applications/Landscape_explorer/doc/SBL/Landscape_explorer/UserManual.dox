@@ -457,13 +457,10 @@ the negative gradient of the energy, yielding a local minimum \eql{m_{i+1}}.
 > sbl-landexp-BH-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --moveset-mode global --adaptive-displace-delta 5 --temperature-tuning-mode probability --nb-samples 100 -d results
 \endverbatim
 
-
-\fc{we need to fix the move set: atomic does not make sense for rastri}
-
 \sbl_begin{options}
 \sbl_program_options_header{sbl-landexp-BH-Rastrigin.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
-\sbl_program_option{--moveset-mode, moveset method (atomic\, global or interpolation)}
+\sbl_program_option{--moveset-mode, moveset method (global or interpolation)}
 \sbl_program_option{--adaptive-displace-delta, number of steps after what the algorithm attempts to adapt}
 \sbl_program_option{--temperature-tuning-mode, updating method after the acceptance test (default\, probability or energy-range}
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}

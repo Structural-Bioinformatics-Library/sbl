@@ -636,3 +636,30 @@ jour-desc <landexp> <bap> <alignments> <decomposition>
    structures that are involved
 
 
+
+Fait le 4 Mai 2016 :
+=======================
+
+jour-date 3.05.2016
+jour-tag M-b M-f
+jour-desc <landexp> <alignments>
+
+-- Landscape exploration : I corrected a bug in the explorer. When
+   using the distance filter, if the height filter was passed, there
+   was no use of the distance filter. This was making the distance
+   filter accepting more conformations rather than selecting
+   more. I also made a lot of tests for generating the figures. With,
+   trrt we have nice pictures since we have a growing tree that is
+   nice on the picture. For bh, it is a lot more random and the
+   picture is less appealing. For hybrid, it is a little less random,
+   but remains not appealing. I put the trrt figures in the doc/fig
+   directory of the package. I also ran the tests for hybrid over
+   BLN. Did not finished, but as a first impression, we have no a
+   normal temperature. We have to wait to see if the volume / median
+   of the bbox is large enough, but first results seem coherent.
+
+-- Romain alignments : As we discussed before with Frederic, it would
+   be great that the optional aligner in the lRMSD matches the
+   aligner_engine. This would increase the coherency of the
+   dependencies between the packages, plus Romain needs this kind of
+   feature. To be discussed with frederic.

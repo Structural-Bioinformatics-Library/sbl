@@ -214,16 +214,16 @@ public:
       {
 	boost::add_edge(this->get_selection(), u, this->m_tree);
 	EL_sample_type* t = this->m_tree[this->get_selection()];
-	this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
       }
+
     this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[this->get_selection()]);
 
     EL_sample_rep v = parameters.get_sample_rep(this->get_selector().find_nearest_sample(s));
+    EL_sample_type* t = this->m_tree[v];
+    this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
     if(v != this->get_selection())
       {
 	boost::add_edge(v, u, this->m_tree);
-	EL_sample_type* t = this->m_tree[v];
-	this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
 	this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[v]);
       }
     parameters.update_after_insertion(*this, this->get_last_sample());

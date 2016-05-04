@@ -499,7 +499,7 @@ namespace SBL
 	{
 	  FT dist = this->get_distance(p, this->m_database[i]);
 	  CGAL::Uncertain<bool> b1(dist == 0);
-	  if(b1.is_certain() && b1)
+	  if(!self_allowed && b1.is_certain() && b1)
 	    continue;
 	  CGAL::Uncertain<bool> b2(dist < min);
 	  if(b2.is_certain() && b2)
