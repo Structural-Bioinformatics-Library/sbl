@@ -129,7 +129,7 @@ struct T_Space_filling_model_interface_traits
 
   //! \copydoc SBL::Models::T_Particle_with_system_label_traits
   typedef SBL::Models::T_Particle_with_system_label_traits
-  <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits>                 Particle_traits;
+  <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, SBL::Models::Extra_label_traits, true>                 Particle_traits;
 
   //! \brief Container for the input particles (atoms or pseudo-atoms).
   //! \details See \sbl_ref_package{ParticleTraits} for more details.

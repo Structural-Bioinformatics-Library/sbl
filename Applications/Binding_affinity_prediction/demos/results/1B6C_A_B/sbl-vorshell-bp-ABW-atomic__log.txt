@@ -1,0 +1,227 @@
+Running:  /user/smarille/home/projects/proj-soft/sbl/sbl_bin/sbl-vorshell-bp-ABW-atomic.exe -f ../data/structures/1B6C.pdb --load-chains AB -P A -P B --no-boundary-shell -v -l --hetatoms -p 4 --volume --packing -d /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-research/simon-papers/trunk/affinity/sbl_example/results/1B6C_A_B
+
+Particle Annotator
+Statistics:
+
+Molecular Geometry Loader
+Statistics:
+Number of loaded PDB files: 1
+Details for each file:
+-- file 1:
+-- -- Number of models: 1
+-- -- Number of loaded atoms: 3460
+-- -- Number of discarded waters: 66
+-- -- Number of discarded hetatoms: 15
+-- -- Number of discarded hydrogens: 0
+-- -- Number of discarded atoms: 10299
+-- -- No alternate location
+-- -- Number of atoms with not null occupancy < 1: 0
+-- -- Number of atoms with null occupancy: 92
+ATOM     18  CD  GLN A   3     -39.375   9.585 -39.709  0.00 55.81           C  
+ATOM     19  OE1 GLN A   3     -39.002   8.629 -40.410  0.00 56.71           O  
+ATOM     20  NE2 GLN A   3     -40.662   9.818 -39.428  0.00 56.54           N  
+ATOM    407  CD  LYS A  52     -20.662  18.310 -21.059  0.00 59.05           C  
+ATOM    408  CE  LYS A  52     -19.286  17.629 -20.906  0.00 60.82           C  
+ATOM    409  NZ  LYS A  52     -18.572  17.965 -19.622  0.00 61.57           N  
+ATOM   1595  CG  ASP B 269     -20.351   2.930 -29.416  0.00 82.81           C  
+ATOM   1596  OD1 ASP B 269     -21.252   3.587 -28.837  0.00 83.88           O  
+ATOM   1597  OD2 ASP B 269     -20.335   2.741 -30.656  0.00 83.09           O  
+ATOM   2031  CG  GLN B 324     -42.615  -3.015  -3.910  0.00 20.00           C  
+ATOM   2032  CD  GLN B 324     -42.480  -2.355  -2.553  0.00 20.00           C  
+ATOM   2033  OE1 GLN B 324     -41.970  -2.956  -1.607  0.00 20.00           O  
+ATOM   2034  NE2 GLN B 324     -42.869  -1.125  -2.232  0.00 20.00           N  
+ATOM   2181  CE  LYS B 343     -14.952   2.483   4.333  0.00 35.99           C  
+ATOM   2182  NZ  LYS B 343     -14.958   3.897   3.818  0.00 37.59           N  
+ATOM   2378  CG  HIS B 371     -17.945 -17.614 -25.715  0.00 20.00           C  
+ATOM   2379  ND1 HIS B 371     -18.297 -18.566 -26.649  0.00 20.00           N  
+ATOM   2380  CD2 HIS B 371     -18.129 -16.414 -26.313  0.00 20.00           C  
+ATOM   2381  CE1 HIS B 371     -18.677 -17.965 -27.764  0.00 20.00           C  
+ATOM   2382  NE2 HIS B 371     -18.583 -16.660 -27.586  0.00 20.00           N  
+ATOM   2540  CD  LYS B 391     -36.785 -31.060 -17.817  0.00 51.82           C  
+ATOM   2541  CE  LYS B 391     -38.284 -31.373 -17.863  0.00 53.23           C  
+ATOM   2542  NZ  LYS B 391     -38.524 -32.716 -18.495  0.00 54.09           N  
+ATOM   3453  CD  GLN C   3       4.852  18.475  -2.909  0.00 55.81           C  
+ATOM   3454  OE1 GLN C   3       5.262  19.512  -2.360  0.00 56.71           O  
+ATOM   3455  NE2 GLN C   3       3.574  18.084  -2.854  0.00 56.54           N  
+ATOM   3842  CD  LYS C  52      19.467  10.599 -25.236  0.00 59.05           C  
+ATOM   3843  CE  LYS C  52      20.672  11.415 -25.750  0.00 60.82           C  
+ATOM   3844  NZ  LYS C  52      21.092  11.072 -27.156  0.00 61.57           N  
+ATOM   5030  CG  ASP D 269      19.482  26.891 -17.524  0.00 82.81           C  
+ATOM   5031  OD1 ASP D 269      18.590  26.077 -17.871  0.00 83.88           O  
+ATOM   5032  OD2 ASP D 269      19.752  27.135 -16.323  0.00 83.09           O  
+ATOM   5466  CG  GLN D 324      -8.665  28.324 -36.430  0.00 20.00           C  
+ATOM   5467  CD  GLN D 324      -8.781  27.600 -37.756  0.00 20.00           C  
+ATOM   5468  OE1 GLN D 324      -8.631  28.204 -38.819  0.00 20.00           O  
+ATOM   5469  NE2 GLN D 324      -9.043  26.309 -37.929  0.00 20.00           N  
+ATOM   5616  CE  LYS D 343      16.465  26.310 -51.525  0.00 35.99           C  
+ATOM   5617  NZ  LYS D 343      16.812  24.948 -50.988  0.00 37.59           N  
+ATOM   5813  CG  HIS D 371      18.183  47.739 -22.309  0.00 20.00           C  
+ATOM   5814  ND1 HIS D 371      17.939  48.691 -21.341  0.00 20.00           N  
+ATOM   5815  CD2 HIS D 371      18.349  46.568 -21.651  0.00 20.00           C  
+ATOM   5816  CE1 HIS D 371      17.956  48.118 -20.150  0.00 20.00           C  
+ATOM   5817  NE2 HIS D 371      18.204  46.831 -20.311  0.00 20.00           N  
+ATOM   5975  CD  LYS D 391      -3.911  57.784 -25.320  0.00 51.82           C  
+ATOM   5976  CE  LYS D 391      -5.378  57.881 -24.889  0.00 53.23           C  
+ATOM   5977  NZ  LYS D 391      -5.654  59.215 -24.253  0.00 54.09           N  
+ATOM   6888  CD  GLN E   3     -11.480  19.150   2.897  0.00 55.81           C  
+ATOM   6889  OE1 GLN E   3     -12.012  20.141   2.368  0.00 56.71           O  
+ATOM   6890  NE2 GLN E   3     -10.167  18.904   2.813  0.00 56.54           N  
+ATOM   7277  CD  LYS E  52     -24.683   9.477  25.396  0.00 59.05           C  
+ATOM   7278  CE  LYS E  52     -25.960  10.149  25.943  0.00 60.82           C  
+ATOM   7279  NZ  LYS E  52     -26.312   9.747  27.352  0.00 61.57           N  
+ATOM   8465  CG  ASP F 269     -26.723  25.857  18.038  0.00 82.81           C  
+ATOM   8466  OD1 ASP F 269     -25.756  25.126  18.367  0.00 83.88           O  
+ATOM   8467  OD2 ASP F 269     -27.054  26.053  16.844  0.00 83.09           O  
+ATOM   8901  CG  GLN F 324       1.945  29.574  36.203  0.00 20.00           C  
+ATOM   8902  CD  GLN F 324       2.105  28.848  37.523  0.00 20.00           C  
+ATOM   8903  OE1 GLN F 324       1.936  29.437  38.592  0.00 20.00           O  
+ATOM   8904  NE2 GLN F 324       2.426  27.568  37.686  0.00 20.00           N  
+ATOM   9051  CE  LYS F 343     -22.941  26.326  51.486  0.00 35.99           C  
+ATOM   9052  NZ  LYS F 343     -23.230  24.952  50.943  0.00 37.59           N  
+ATOM   9248  CG  HIS F 371     -25.873  47.843  22.432  0.00 20.00           C  
+ATOM   9249  ND1 HIS F 371     -25.679  48.811  21.469  0.00 20.00           N  
+ATOM   9250  CD2 HIS F 371     -25.990  46.670  21.768  0.00 20.00           C  
+ATOM   9251  CE1 HIS F 371     -25.681  48.246  20.274  0.00 20.00           C  
+ATOM   9252  NE2 HIS F 371     -25.868  46.948  20.428  0.00 20.00           N  
+ATOM   9410  CD  LYS F 391      -4.231  58.859  25.333  0.00 51.82           C  
+ATOM   9411  CE  LYS F 391      -2.774  59.025  24.891  0.00 53.23           C  
+ATOM   9412  NZ  LYS F 391      -2.564  60.374  24.262  0.00 54.09           N  
+ATOM  10323  CD  GLN G   3      34.514  10.712  39.668  0.00 55.81           C  
+ATOM  10324  OE1 GLN G   3      34.211   9.736  40.375  0.00 56.71           O  
+ATOM  10325  NE2 GLN G   3      35.780  11.029  39.375  0.00 56.54           N  
+ATOM  10712  CD  LYS G  52      15.096  18.114  21.167  0.00 59.05           C  
+ATOM  10713  CE  LYS G  52      13.767  17.343  21.028  0.00 60.82           C  
+ATOM  10714  NZ  LYS G  52      13.021  17.626  19.750  0.00 61.57           N  
+ATOM  11900  CG  ASP H 269      15.761   2.857  29.473  0.00 82.81           C  
+ATOM  11901  OD1 ASP H 269      16.627   3.557  28.889  0.00 83.88           O  
+ATOM  11902  OD2 ASP H 269      15.753   2.679  30.714  0.00 83.09           O  
+ATOM  12336  CG  GLN H 324      38.634  -2.833   4.007  0.00 20.00           C  
+ATOM  12337  CD  GLN H 324      38.498  -2.193   2.641  0.00 20.00           C  
+ATOM  12338  OE1 GLN H 324      37.999  -2.813   1.701  0.00 20.00           O  
+ATOM  12339  NE2 GLN H 324      38.873  -0.963   2.305  0.00 20.00           N  
+ATOM  12486  CE  LYS H 343      10.945   2.210  -4.435  0.00 35.99           C  
+ATOM  12487  NZ  LYS H 343      10.931   3.631  -3.939  0.00 37.59           N  
+ATOM  12683  CG  HIS H 371      14.043 -17.442  25.895  0.00 20.00           C  
+ATOM  12684  ND1 HIS H 371      14.403 -18.377  26.844  0.00 20.00           N  
+ATOM  12685  CD2 HIS H 371      14.210 -16.231  26.478  0.00 20.00           C  
+ATOM  12686  CE1 HIS H 371      14.770 -17.756  27.952  0.00 20.00           C  
+ATOM  12687  NE2 HIS H 371      14.661 -16.455  27.756  0.00 20.00           N  
+ATOM  12845  CD  LYS H 391      33.085 -30.758  18.266  0.00 51.82           C  
+ATOM  12846  CE  LYS H 391      34.587 -31.052  18.323  0.00 53.23           C  
+ATOM  12847  NZ  LYS H 391      34.841 -32.383  18.974  0.00 54.09           N  
+
+Labels Loader
+Statistics:
+Attribution of labels:
+-- chains in partner A: A
+-- chains in partner B: B
+
+Alpha Complex
+Statistics:
+Triangulation: 
+-- number of finite simplices (from vertices to tetrahedra): 3460 26443 45896 22912
+Alpha-complex: 
+-- number of finite simplices (from vertices to tetrahedra): 3460 22961 36804 17299
+-- Betti numbers (d=0, 1, 2): 1 16 19
+-- Euler characteristic: 4
+
+Surface / Volume
+Statistics:
+Surface area: 
+ -- Exterior: 19468.44653
+ -- Cavities: 66.03760
+ -- Total   : 19534.48413
+Volume      : 
+ -- Inside  : 81634.76346
+
+Report...
+
+Structure Classifier
+Statistics:
+interface ABW : 
+-- contacts (bicolor + mediated): 407 = 391 + 16
+-- particles: (A) 118 / 831              (B) 108 / 2607              (W) 1 / 22
+
+Alpha Complex (loop over root partner labels)
+Running instance A
+Running instance B
+Statistics:
+Statistics for instance A
+Triangulation: 
+-- number of finite simplices (from vertices to tetrahedra): 831 6225 10745 5350
+Alpha-complex: 
+-- number of finite simplices (from vertices to tetrahedra): 831 5295 8379 3913
+-- Betti numbers (d=0, 1, 2): 1 1 2
+-- Euler characteristic: 2
+Statistics for instance B
+Triangulation: 
+-- number of finite simplices (from vertices to tetrahedra): 2607 19850 34418 17174
+Alpha-complex: 
+-- number of finite simplices (from vertices to tetrahedra): 2607 17128 27290 12768
+-- Betti numbers (d=0, 1, 2): 1 16 16
+-- Euler characteristic: 1
+
+Boundary of Partner (loop over alpha-complexes)
+Running instance A
+Running instance B
+Statistics:
+Statistics for instance A
+Number of items on the boundary: 
+-- (vertices / halfedges / faces): 1106 3320 559
+Number of cavities: 2
+Statistics for instance B
+Number of items on the boundary: 
+-- (vertices / halfedges / faces): 3508 10542 1779
+Number of cavities: 16
+
+Shelling of Patch at Interface (loop over pairs of boundaries)
+Running instance AB
+Running instance BA
+Statistics:
+Statistics for instance AB
+Ball Shelling Forest:
+-- maximal shelling order: 4
+-- number of connected components per shelling order: 1 2 1 2
+-- number of cells per shelling order: 47 29 22 10
+-- total number of cells: 108
+Statistics for instance BA
+Ball Shelling Forest:
+-- maximal shelling order: 3
+-- number of connected components per shelling order: 2 3 3
+-- number of cells per shelling order: 53 36 8
+-- total number of cells: 97
+
+Report...
+
+Packing of Patch at Interface
+Running instance AB
+Running instance BA
+Statistics:
+Statistics for instance AB
+Packing per shelling order:
+-- shelling order 1 (min / median / max): 0.078339 0.114309 0.558304
+-- shelling order 2 (min / median / max): 0.020770 0.081597 0.285804
+-- shelling order 3 (min / median / max): 0.065454 0.076084 0.283759
+-- shelling order 4 (min / median / max): 0.097155 0.104670 0.199081
+Statistics for instance BA
+Packing per shelling order:
+-- shelling order 1 (min / median / max): 0.084978 0.091095 0.468739
+-- shelling order 2 (min / median / max): 0.035895 0.045393 0.291817
+-- shelling order 3 (min / median / max): 0.111969 0.113955 0.268415
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- Alpha Complex: 0.169393
+-- Structure Classifier: 0.079329
+-- Alpha Complex (loop over root partner labels): 0.125400
+-- Boundary of Partner (loop over alpha-complexes): 0.150602
+-- Shelling of Patch at Interface (loop over pairs of boundaries): 0.027636
+-- Surface / Volume: 1.635536
+-- Packing of Patch at Interface: 0.004991
+Total: 2.192887
+

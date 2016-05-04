@@ -366,7 +366,6 @@ per execution with the name <b>
 run_\<output_directory_name\>_\<index\> </b>, where the index
 identifies the execution among all the executions of the batch.
 
-
 Finally, it is possible to split a batch as mentioned in section \ref
 sec-batch-manager-using-prereqs-batches, and run them separately:
 
@@ -431,6 +430,8 @@ the volume of a molecular structure, and run the batch.
 
 \li <b> batch-simple-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for computing the volume of one given molecular structure.
 
+\li <b> batch-simple-example.py </b> : python script using the \refPackage{Batch_manager} for computing the volume of one given molecular structure.
+
 \include batch-simple-example.py
 
 \subsubsection sec-batch-manager-using-example-dataset-run Specifying a Batch over a Dataset using one Specification File
@@ -442,6 +443,7 @@ splited batches. The first file corresponds to the run specification
 file of the application computing the volume of a molecular
 structure. The second file is the python script running the batches.
 
+\include batch-vorlume-pdb.spec
 \li <b> batch-vorlume-pdb.spec </b> : specification of the computation of the volume of a molecular structure.
 
 \include batch-vorlume-pdb.spec
@@ -470,6 +472,7 @@ and fourth, the main python script.
 \include generate-random-balls-3.py
 
 \li <b> batch-generate-balls-3.spec </b> : specification of the execution of the random 3D balls generator.
+\include generate-random-spheres.py
 
 \include batch-generate-balls-3.spec
 
@@ -479,7 +482,25 @@ and fourth, the main python script.
 
 \li <b> batch-create-and-run-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for generating random 3D balls and computing the volume of their union.
 
+\include batch-datageneration-example.py
+
+\li <b> generate-random-balls-3.py </b> : python script for generating random 3D balls with centers located in a bounding box.
+
+\include generate-random-balls-3.py
+
+\li <b> batch-generate-balls-3.spec </b> : specification of the execution of the random 3D balls generator.
+
+\include batch-generate-balls-3.spec
+
+\li <b> batch-vorlume-txt.spec </b> : specification of the execution of the volume computation of an union of 3D balls.
+
+\include batch-vorlume-txt.spec
+
+\li <b> batch-create-and-run-example.py </b> : python script using the \refPackage{Batch_manager} for generating random 3D balls and computing the volume of their union.
+
 \include batch-create-and-run-example.py
+>>>>>>> origin/develop
+>>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
 
 \section sec-batch-manager-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -531,4 +552,190 @@ only.
 
 \sbl_end_package_user_manual{Batch_manager}
 
+*/
+\comment{
+We organize a run tuple into two parts, namely:
+
+\li IFO (Input File Options): the input files if any, associated with
+a dataset and possibly matching rule indicating how to associate the
+files within a run.
+
+\li NFO (Non Input File OPtions): the options other than files.
+
+<b> Run specification: without association rule.</b>
+Assume that P.exe does not require  pre-existing files. For example,
+P.exe generates datafiles, e.g. random data for testing.
+
+A run spec specifies runs of P.exe: 
+
+
+\li NFO: options other than files;
+
+toto
+
+That is, a run spec specifies the creation of files arranged in the
+proper output directories. The execution can be dry (i.e. effective
+calls are not launched, in which case one retrieves the list of
+directories that would have been created. This is useful to retrieve a
+list of directories associated with datasets, as discussed above.
+
+
+<b> Run specification with an association rule.</b>
+Assume that P.exe also uses input files, as specified by a matching
+rule.
+
+\li IFO: input files associated with a dataset, as specified by a
+  matching rule;
+
+\li NFO: other options;
+
+\li ODO:  one output directory for each combination (dataset, NFO tuple).
+
+
+<b> Batch.</b> A <em> batch</em> is a pair dataset + run
+specification.  A batch can be interpreted in two ways:
+
+\li The NFO options are fixed within the batch, the IFO vary. In this
+case, an output directory is created, containing the results of all
+executions on all files, for fixed NFO.
+
+\li The NFO vary within the batch, the IFO are fixed. In this case, an
+output directory is created, containing all the results.
+
+
+In any case, the output directory name is the concatenation of the
+dataset + the invariant options (NFO or IFO) used.
+
+NB: in preparing the workflow, distinguish the listing and the disk files.
+
+
+
+
+\subsection  sec-batch-manager-goals-association-rules Dataset and Association Rules
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%\}
+
+<b> Dataset</b> A <em>dataset</em> is a coherent collection of files\,
+meant for processing by a given executable\, say P.exe in the sequel.
+
+<p> A dataset is identified by the directory containing it -- and possibly
+extra information (creator\, history\, etc).
+
+The <em> arity</em> of the dataset is the number of files required for
+one run of the computer program P.exe. Let us consider two examples:
+
+\li Arity one: a dataset of protein complexes. Assume that one has a
+computer program to investigate protein - protein interfaces. A
+typical dataset for this program consists of a collection of PDB
+files\, each containing a protein - protein complex.
+
+\li Arity two: a dataset for statistical tests. In statistics\, a
+two-sample test (TST) is a statistical test aiming at comparing two
+point clouds\, to check whether they come from the same distribution.
+Assume that one has a computer program implementing a TST: a run of
+this program requires two files. Thus\, a dataset consists of a list of
+pairs of files.
+
+
+If the arity of the dataset more than one\, a <em>matching rule</em> is
+a mechanism specifying how the pairs (more generally tuples) of files
+from the dataset are assembled. The options provided are:
+
+\tored{Tom: comment on the association rule in the spec file\}
+
+\verbatim
+arity = integer    -> number of files needed for a run
+Asso_mode = 
+unary |            -> process individual files
+one-against-all |  -> process all pairs
+
+common-regex       -> all files matching the regex processed at once
+\endverbatim
+
+\Example{ A regex can be used to specify a common-prefix. In the TST
+example discussed above\, assume that the files from the dataset
+consists of n=50 pairs of files\, say (instance_i_alice.data\,
+instance_i_bob.data)\, in such a way that n tests need to be launched
+-- one for each pair of files. The regular expression instance_i can
+be used to identify these pairs.\}
+
+\Remark{NB: we provide a mechanism checking that the number of files selected
+by a regex is consistent with the arity specified.
+\}
+
+<b> Database</b> A <em> database</em> is a collection of datasets.
+
+\subsection sec-batch-manager-goals-running-spec Running specification: with and without association rule
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%\}
+
+\subsection sec-batch-manager-code Main Classes
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%\}
+
+Main classes provided:
+
+\li Batch_manager::BM_Dataset:  data structure representing a dataset\, i.e a collection of files.
+
+\li Batch_manager::BM_Database: data structure representing a set of datasets.
+
+\li Batch_manager::BM_Run_specification_tuple: a list of name-value-pairs to specify one run.
+
+\li Batch_manager::BM_Batch: definition of a batch with a dataset\, and specification of runs.
+
+
+NB: the Program_manager typically uses 2 spec files: one for the DB\,
+one for the run spec.
+
+\subsection sec-using-workflow Workflow
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%\}
+
+
+We now use the previous mechanisms to show how to handle various
+scenarii\, such as:
+
+\li generate random test data\, then run the main exe\, then do the stats
+
+\li generate random test data and stop; run the main exe and stop;
+  do the stats.
+
+
+In the first case\, the three steps are chained.
+
+In the second one\, one breaks after each step: this happens if the
+steps are too long\, or if one wishes to perform sanity checks before
+moving on. Breaking after the data generation is also mandatory to
+reuse the same test files\, if these are generated at random.
+
+
+\verbatim
+# scenario 1
+./do_run_stats.py  -s run_spec_data_creation.txt -S exe - r run_spec_main_exe.txt -R exe --stats
+
+
+# scenario 2
+# 2a: generate the data
+./do_run_stats.py  -s run_spec_data_creation.txt -S exe
+
+# 2b: run the exe
+# note the -S dry: it is used to recover the list of directories associated with the data generation
+./do_run_stats.py  -s run_spec_data_creation.txt -S dry - r run_spec_main_exe.txt -R exe
+
+# 2c: do the stats
+# as above: the dry options are meant to recover the directory names
+# without re-generating the data and without re-launching the executions
+./do_run_stats.py  -s run_spec_data_creation.txt -S dry - r run_spec_main_exe.txt -R dry --stats
+\endverbatim
+
+In the following\, we provide three examples showing how to use the classes of this package.
+
+\section sec-algos-batch-manger Algorithms and Methods
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\}
+
+
+
+
+
+\section sec-depend-batch-manager External dependencies
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\}
+}
+
+\endPackageUserManual{Batch_manager}
 */

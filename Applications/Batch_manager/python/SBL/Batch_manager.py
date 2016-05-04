@@ -1318,8 +1318,7 @@ class BM_Batch:
                 if not self.is_built:
                         self.build_run_commands()
 
-                self.run_specifications.run(self.output_directory_prefix + "/" + self.output_directory, nb_instances)
-        
+                self.run_specifications.run(self.output_directory_prefix + "/" + self.output_directory, nb_instances)       
 
         ##\brief Synonym of run, but the number of instances has no default value.
         def repeat(self, nb_instances):

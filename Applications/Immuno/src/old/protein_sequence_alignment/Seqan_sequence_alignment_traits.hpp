@@ -1,0 +1,11 @@
+#ifndef _SEQAN_SEQUENCE_ALIGNMENT_TRAITS_HPP_
+#define _SEQAN_SEQUENCE_ALIGNMENT_TRAITS_HPP_
+
+#include "Seqan_sequence_aligner.hpp"
+#include <seqan/align.h>
+struct Seqan_sequence_alignment_traits
+{
+  typedef Aligner<false> Alignment_algorithm;
+};
+
+#endif // _SEQAN_SEQUENCE_ALIGNMENT_TRAITS_HPP_

@@ -120,6 +120,7 @@ namespace SBL
     template <class WeightedAlphaComplex3, 
 	      bool IS_CCW,
 	      class HalfedgeDSBase>                       class T_Union_of_balls_boundary_3_data_structure;      
+    
 
     
     /**
@@ -152,7 +153,6 @@ namespace SBL
       typedef std::set<Cell_handle>                        Cell_handle_set;
 
       typedef typename Cell_handle_set::const_iterator     Incident_cell_iterator;
-
       //! \name Attributes
       //! @{
 
