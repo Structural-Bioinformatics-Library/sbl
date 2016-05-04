@@ -1,0 +1,9 @@
+Peptide 
+Mus musculus (house mouse)
+IGHV8-12*01 IGHJ4*01
+IGKV3-5*01 IGKJ5*01
+10 7 7
+10 3 9
+67
+Envelope glycoprotein gp120 
+FAB-GAMMA-2A_KAPPA

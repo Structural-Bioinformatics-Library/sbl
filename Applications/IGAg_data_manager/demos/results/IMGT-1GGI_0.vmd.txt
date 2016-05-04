@@ -978,20 +978,24 @@ set trifAgIGW [molinfo top]
 set molid(74) $trifAgIGW
 graphics $trifAgIGW color 8
 
-graphics top cylinder {-1.56441 28.2656 -31.1618} {-1.19608 28.1836 -31.2338} radius 0.05
+graphics top cylinder {-9.75874 20.5738 -25.746} {-9.70764 20.5575 -25.8462} radius 0.05
+graphics top cylinder {-8.28751 19.8422 -27.52} {-9.46995 20.5639 -26.2122} radius 0.05
+graphics top cylinder {-9.70764 20.5575 -25.8462} {-9.46995 20.5639 -26.2122} radius 0.05
+graphics top cylinder {-11.0869 21.5526 -22.4646} {-9.75874 20.5738 -25.746} radius 0.05
+graphics top cylinder {-1.19608 28.1836 -31.2338} {-1.56441 28.2656 -31.1618} radius 0.05
 graphics top cylinder {-1.56441 28.2656 -31.1618} {-1.94458 28.6222 -30.9674} radius 0.05
-graphics top cylinder {-0.026115 28.1662 -33.6943} {-0.157466 28.2078 -34.0595} radius 0.05
-graphics top cylinder {-0.026115 28.1662 -33.6943} {-0.938009 27.8311 -32.6746} radius 0.05
-graphics top cylinder {-1.19608 28.1836 -31.2338} {-1.01602 27.8216 -32.5379} radius 0.05
+graphics top cylinder {-0.157466 28.2078 -34.0595} {-0.026115 28.1662 -33.6943} radius 0.05
+graphics top cylinder {-0.938009 27.8311 -32.6746} {-0.026115 28.1662 -33.6943} radius 0.05
+graphics top cylinder {-1.01602 27.8216 -32.5379} {-1.19608 28.1836 -31.2338} radius 0.05
 graphics top cylinder {-1.94458 28.6222 -30.9674} {-2.30436 28.9475 -30.7252} radius 0.05
 graphics top cylinder {-2.30436 28.9475 -30.7252} {-3.30414 28.9467 -31.09} radius 0.05
-graphics top cylinder {-3.30414 28.9467 -31.09} {-3.46283 28.731 -31.3951} radius 0.05
-graphics top cylinder {0.221737 29.5869 -35.4526} {-0.171405 28.2082 -34.1382} radius 0.05
-graphics top cylinder {-0.171405 28.2082 -34.1382} {-0.157466 28.2078 -34.0595} radius 0.05
-graphics top cylinder {-0.938009 27.8311 -32.6746} {-1.00394 27.8018 -32.5932} radius 0.05
-graphics top cylinder {-1.01602 27.8216 -32.5379} {-1.00394 27.8018 -32.5932} radius 0.05
+graphics top cylinder {-3.46283 28.731 -31.3951} {-3.30414 28.9467 -31.09} radius 0.05
+graphics top cylinder {-0.171405 28.2082 -34.1382} {0.221737 29.5869 -35.4526} radius 0.05
+graphics top cylinder {-0.157466 28.2078 -34.0595} {-0.171405 28.2082 -34.1382} radius 0.05
+graphics top cylinder {-1.00394 27.8018 -32.5932} {-0.938009 27.8311 -32.6746} radius 0.05
+graphics top cylinder {-1.00394 27.8018 -32.5932} {-1.01602 27.8216 -32.5379} radius 0.05
 graphics top cylinder {0.352966 29.7859 -35.7238} {0.879641 30.1991 -36.5651} radius 0.05
-graphics top cylinder {0.221737 29.5869 -35.4526} {0.352966 29.7859 -35.7238} radius 0.05
+graphics top cylinder {0.352966 29.7859 -35.7238} {0.221737 29.5869 -35.4526} radius 0.05
 graphics top cylinder {-6.99736 27.8197 -28.721} {-7.00847 27.9444 -28.8741} radius 0.05
 graphics top cylinder {-6.73593 27.681 -28.7764} {-6.64506 27.7377 -28.933} radius 0.05
 graphics top cylinder {-6.99736 27.8197 -28.721} {-6.73593 27.681 -28.7764} radius 0.05
@@ -1015,24 +1019,24 @@ graphics top cylinder {3.70622 27.3669 -36.6168} {3.73302 27.3011 -36.5838} radi
 graphics top cylinder {4.169 26.8524 -35.9778} {3.73302 27.3011 -36.5838} radius 0.05
 graphics top cylinder {5.95892 27.4706 -39.4496} {5.90195 27.4545 -39.4231} radius 0.05
 graphics top cylinder {5.90195 27.4545 -39.4231} {4.24173 27.5041 -38.894} radius 0.05
-graphics top cylinder {3.91858 27.0633 -36.8784} {4.18775 26.8288 -36.0024} radius 0.05
+graphics top cylinder {4.18775 26.8288 -36.0024} {3.91858 27.0633 -36.8784} radius 0.05
 graphics top cylinder {4.18775 26.8288 -36.0024} {4.169 26.8524 -35.9778} radius 0.05
-graphics top cylinder {8.90581 28.1656 -41.3081} {8.11845 27.9506 -40.746} radius 0.05
+graphics top cylinder {8.11845 27.9506 -40.746} {8.90581 28.1656 -41.3081} radius 0.05
 graphics top cylinder {6.9997 27.4495 -40.0352} {5.95892 27.4706 -39.4496} radius 0.05
-graphics top cylinder {8.11845 27.9506 -40.746} {6.9997 27.4495 -40.0352} radius 0.05
+graphics top cylinder {6.9997 27.4495 -40.0352} {8.11845 27.9506 -40.746} radius 0.05
 graphics top cylinder {7.60145 24.1685 -42.015} {7.83281 24.0587 -42.258} radius 0.05
 graphics top cylinder {4.28654 26.8022 -39.1269} {4.23562 26.6764 -39.0401} radius 0.05
 graphics top cylinder {4.28654 26.8022 -39.1269} {4.24173 27.5041 -38.894} radius 0.05
 graphics top cylinder {4.23562 26.6764 -39.0401} {3.91258 26.7124 -38.3292} radius 0.05
 graphics top cylinder {3.91258 26.7124 -38.3292} {3.69152 25.8476 -37.7066} radius 0.05
 graphics top cylinder {3.69152 25.8476 -37.7066} {3.91858 27.0633 -36.8784} radius 0.05
-graphics top cylinder {-4.89867 23.1733 -41.869} {-5.03825 23.2834 -41.0536} radius 0.05
+graphics top cylinder {-5.03825 23.2834 -41.0536} {-4.89867 23.1733 -41.869} radius 0.05
 graphics top cylinder {-3.84172 20.6921 -45.1441} {-4.13288 21.5286 -43.7334} radius 0.05
-graphics top cylinder {-4.33896 22.7219 -42.7511} {-4.89867 23.1733 -41.869} radius 0.05
-graphics top cylinder {-4.13288 21.5286 -43.7334} {-4.33896 22.7219 -42.7511} radius 0.05
-graphics top cylinder {-5.13915 21.6509 -35.692} {-5.22111 22.6579 -36.8261} radius 0.05
-graphics top cylinder {-6.08354 20.0084 -32.3902} {-5.64662 20.0865 -32.5236} radius 0.05
-graphics top cylinder {-4.76566 21.2208 -35.0174} {-5.30852 21.0005 -33.9031} radius 0.05
+graphics top cylinder {-4.89867 23.1733 -41.869} {-4.33896 22.7219 -42.7511} radius 0.05
+graphics top cylinder {-4.33896 22.7219 -42.7511} {-4.13288 21.5286 -43.7334} radius 0.05
+graphics top cylinder {-5.22111 22.6579 -36.8261} {-5.13915 21.6509 -35.692} radius 0.05
+graphics top cylinder {-5.64662 20.0865 -32.5236} {-6.08354 20.0084 -32.3902} radius 0.05
+graphics top cylinder {-5.30852 21.0005 -33.9031} {-4.76566 21.2208 -35.0174} radius 0.05
 graphics top cylinder {-5.63459 20.0972 -32.54} {-5.30852 21.0005 -33.9031} radius 0.05
 graphics top cylinder {-5.13915 21.6509 -35.692} {-4.76566 21.2208 -35.0174} radius 0.05
 graphics top cylinder {-4.10808 22.547 -38.3033} {-4.17453 22.57 -38.3647} radius 0.05
@@ -1049,12 +1053,12 @@ graphics top cylinder {1.36435 22.1439 -46.8859} {1.40223 22.2058 -46.7546} radi
 graphics top cylinder {2.20223 22.9568 -43.8624} {2.63483 23.0225 -43.7102} radius 0.05
 graphics top cylinder {2.20223 22.9568 -43.8624} {1.97143 22.8735 -44.1436} radius 0.05
 graphics top cylinder {1.40223 22.2058 -46.7546} {1.97143 22.8735 -44.1436} radius 0.05
-graphics top cylinder {7.37329 23.0606 -44.0096} {7.74052 24.0096 -42.2972} radius 0.05
+graphics top cylinder {7.74052 24.0096 -42.2972} {7.37329 23.0606 -44.0096} radius 0.05
 graphics top cylinder {7.74052 24.0096 -42.2972} {7.60145 24.1685 -42.015} radius 0.05
 graphics top cylinder {-5.64662 20.0865 -32.5236} {-5.58507 20.1202 -32.4847} radius 0.05
-graphics top cylinder {-7.60842 19.8125 -28.2273} {-6.15451 20.6687 -30.6543} radius 0.05
+graphics top cylinder {-6.15451 20.6687 -30.6543} {-7.60842 19.8125 -28.2273} radius 0.05
 graphics top cylinder {-6.15451 20.6687 -30.6543} {-6.08354 20.0084 -32.3902} radius 0.05
-graphics top cylinder {-5.63459 20.0972 -32.54} {-5.58507 20.1202 -32.4847} radius 0.05
+graphics top cylinder {-5.58507 20.1202 -32.4847} {-5.63459 20.0972 -32.54} radius 0.05
 graphics top cylinder {-3.36388 22.7086 -38.113} {-4.10808 22.547 -38.3033} radius 0.05
 graphics top cylinder {-3.39349 23.4735 -36.6814} {-3.36388 22.7086 -38.113} radius 0.05
 graphics top cylinder {-3.39349 23.4735 -36.6814} {-4.22007 23.274 -36.9299} radius 0.05
@@ -1063,8 +1067,12 @@ graphics top cylinder {-7.62717 19.7932 -28.0043} {-7.50313 19.9808 -27.9584} ra
 graphics top cylinder {-7.27217 20.6758 -28.5391} {-7.50313 19.9808 -27.9584} radius 0.05
 graphics top cylinder {-7.27217 20.6758 -28.5391} {-7.4187 20.3465 -28.3857} radius 0.05
 graphics top cylinder {-7.60842 19.8125 -28.2273} {-7.4187 20.3465 -28.3857} radius 0.05
-graphics top cylinder {-8.28751 19.8422 -27.52} {-9.46995 20.5639 -26.2122} radius 0.05
 graphics top cylinder {-8.28751 19.8422 -27.52} {-7.62717 19.7932 -28.0043} radius 0.05
-graphics top cylinder {-9.75874 20.5738 -25.746} {-9.70764 20.5575 -25.8462} radius 0.05
-graphics top cylinder {-9.70764 20.5575 -25.8462} {-9.46995 20.5639 -26.2122} radius 0.05
-graphics top cylinder {-11.0869 21.5526 -22.4646} {-9.75874 20.5738 -25.746} radius 0.05
+
+# Turn representations on
+mol on $tripAg
+mol on $tripIG
+mol on $tripW
+mol on $tricAgIGW
+mol on $trifAgIGW
+display resetview

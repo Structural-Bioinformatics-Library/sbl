@@ -355,12 +355,12 @@ class PALSE_xml_DB:
 					if not rem:
 						continue
 				#print "XML: Loading "+fname
-				try:
-					xml1 = etree.parse(dir_fname)
-					self.database.append(xml1)
-					self.filenames.append(dir_fname)
-				except:
-					print "--> XML Error: Cannot load "+fname+"\n"
+				#try:
+                                xml1 = etree.parse(dir_fname)
+                                self.database.append(xml1)
+                                self.filenames.append(dir_fname)
+                                #except:
+				#	print "--> XML Error: Cannot load "+fname+"\n"
 
 		print "XML: "+str(len(self.database))+" / "+str(xml_counter)+" files were loaded\n"
 		
@@ -399,7 +399,7 @@ class PALSE_xml_DB:
                                 for element in id_dict[object_id]:
                                         tree.append(copy.deepcopy(element))
                 else:
-                        for element in tree.iter():
+                        for element in tree.iterchildren():
                                 if element != tree:
                                         self.__duplicate_boost_id_reference_recursive__(element, id_dict)
 

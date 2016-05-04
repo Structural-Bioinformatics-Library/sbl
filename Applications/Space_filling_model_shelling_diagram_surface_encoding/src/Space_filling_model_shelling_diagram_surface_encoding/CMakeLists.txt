@@ -11,5 +11,8 @@ if (SBL_FOUND)
 
   create_sbl_application(sbl-vorshell-bp-ABW-atomic)
   create_sbl_application(sbl-vorshell-bp-IGAgW-atomic)
+  create_sbl_application(sbl-vorshell-bp-IGAgW-fine-grained-atomic)
+  create_sbl_application(sbl-vorshell-bp-IGAgW-fine-grained-atomic-outside-interface)
+
 
 endif()
