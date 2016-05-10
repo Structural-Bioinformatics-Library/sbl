@@ -9,6 +9,7 @@ import sys #misc system
 import os
 from optparse import OptionParser
 import subprocess
+import random
 
 
 # Project
@@ -42,27 +43,47 @@ class Project:
             numsegs = int(self.options.numsegs)
 
         # line([0, 0], [3, 4], color = red, linestyle = dash)
-        mpl_pref = "gr := CURVES("
+        mpl_pref = "CURVES("
         mpl_core = ""
-
-        mpl_suff = ", color = red, linestyle = dash, thickness = 5);"
+        mpl_tot = "gr := ["
+        mpl_suff_1 = ", COLOR(RGB, 0, 0, 0), linestyle = solid, thickness = 5)"
+        mpl_suff_2 = ", COLOR(RGB, 1, 0, 0), linestyle = dash, thickness = 20)"
         n = 0
+        next_hybrid = options.hybrid
         for line in lines:
             if n > numsegs: break
-            
+            n += 1
+
+            if options.hybrid > 0 and n > 0 and n == next_hybrid:
+                if next_hybrid > options.hybrid:
+                    mpl_tot += ","
+                mpl_tot += mpl_pref + "[" + mpl_core + "]" + mpl_suff_1
+                mpl_suff_1 = ", COLOR(RGB, %.2f, %.2f, %.2f), linestyle = solid, thickness = 5)" % (random.random(), random.random(), random.random())
+                
+                mpl_core = ""
+                next_hybrid += 1 + options.hybrid
+                continue
+            #elif options.hybrid > 0 and n > 0 and n == (next_hybrid + 1):
+            #    mpl_tot += "," + mpl_pref + "[" + mpl_core + "]" + mpl_suff_2
+            #    mpl_core = ""
+            #    next_hybrid += 1 + options.hybrid
+
             line = line.rstrip()
             tab = re.split('\s+', line)
-            if mpl_core != "": mpl_core += ", "
-            mpl_core += ("[[%s, %s], [%s, %s]]" % (tab[0], tab[1], tab[3], tab[4]))
-            n += 1
+            if mpl_core != "":
+                mpl_core += ", "
+            else:
+                mpl_core += "[%s, %s], " % (tab[3], tab[4])
+            mpl_core += ("[%s, %s]" % (tab[0], tab[1]))
             
         ofn = self.options.ifname
         suff = "-%s.mpl" % numsegs
         ofn = re.sub("\.txt", suff, self.options.ifname)
         ofp = open(ofn, "w")
 
-        str = mpl_pref + mpl_core + mpl_suff
-        ofp.write(str)
+        #str = mpl_pref + mpl_core + mpl_suff
+        mpl_tot += "]:"
+        ofp.write(mpl_tot)
         ofp.close()
         print "done"
 
@@ -78,6 +99,7 @@ parser = OptionParser()
 # fetch one file
 parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Line segments")
 parser.add_option("-n", "--num-segs", dest="numsegs", help="Num segments")
+parser.add_option("--hybrid", dest="hybrid", type=int, default=0, help="Num steps of hybrid")
 
 # some action
 #parser.add_option("-a", action="store_true", dest="action", default=False, help="Performa action")

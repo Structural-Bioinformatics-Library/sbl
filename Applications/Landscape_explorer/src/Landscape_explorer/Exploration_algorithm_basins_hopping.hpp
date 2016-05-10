@@ -435,14 +435,15 @@ public:
 
 	e->set_height();
 	q.second->set_height();
-	if(parameters.are_identical(explorer.get_sample(explorer.get_selection()), q.second))
+	if(CGAL::abs(explorer.get_sample(explorer.get_selection())->get_height() - q.second->get_height()) < parameters.get_epsilon_height(explorer))
+	  //if(parameters.are_identical(explorer.get_sample(explorer.get_selection()), q.second))
 	  {
 	    q.first = false;
 	    delete q.second;
 	    this->m_nb_fails_delta++;
 	    parameters.set_displace_delta(explorer, this->get_new_displace_delta(explorer, parameters));
 	  }
-	               
+	
       }       
 
     return q.second;
