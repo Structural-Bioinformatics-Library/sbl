@@ -691,8 +691,8 @@ Fait le 10 Mai 2016 :
 =======================
 
 jour-date 10.05.2016
-jour-tag M-b
-jour-desc <landexp>
+jour-tag M-b I
+jour-desc <landexp> <bap>
 
 
 -- Landscape exploration : In the old version, in the extension, the
@@ -702,4 +702,10 @@ jour-desc <landexp>
    results : hybrid explores more than BH over 10 runs. However, the
    news runs explore less than the old ones. I also generated the
    figures with the trigonometric terrain, and appended them to the
-   documentation for comparing bh, trrt and hybrid.
+   documentation for comparing bh, trrt and hybrid. I also completed
+   some part of the documentation, the only thing remaining is in
+   Algorithms and Methods, about particular functionality of each
+   algorithm (BH, TRRT and Hybrid)
+
+
+-- Simon's branch : I merge the immuno branch in develop, globally.
