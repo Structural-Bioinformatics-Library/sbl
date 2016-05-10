@@ -237,19 +237,13 @@ public:
 
   static inline bool are_identical(const typename Distance::Point& p, const typename Distance::Point& q)
   {
-    bool b1 = (CGAL::abs(q->get_height() - p->get_height()) < Self::s_height_epsilon);
-    bool b2 = (Self::s_distance_epsilon > 0)  && (Self::s_distance(p, q) < Self::s_distance_epsilon);
+    if(CGAL::abs(q->get_height() - p->get_height()) >= Self::s_height_epsilon)
+      return false;
 
-    return b1 || b2;
-    // if(CGAL::abs(q->get_height() - p->get_height()) >= Self::s_height_epsilon)
-    //   return false;
-
-    // if(Self::s_distance_epsilon <= 0)
-    //   return true;
-    // else
-    //   {
-    // 	return Self::s_distance(p, q) < Self::s_distance_epsilon;
-    //   }
+    if(Self::s_distance_epsilon <= 0)
+      return true;
+    else
+      return Self::s_distance(p, q) < Self::s_distance_epsilon;
   }
   
   template <class ExplorationAlgorithm>

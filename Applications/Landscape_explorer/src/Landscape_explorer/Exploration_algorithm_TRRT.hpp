@@ -384,7 +384,14 @@ private:
   template <class ExplorationParameters>
   inline bool is_existing(ExplorationParameters& parameters, ELSampleType* s)
   {
-    return this->m_search_engine.get_number_of_points() > 0 && parameters.are_identical(s, this->find_nearest_sample(s));
+    if(this->m_search_engine.get_number_of_points() == 0)
+      return false;
+
+    ELSampleType* t = this->find_nearest_sample(s);
+    if(t == s)
+      return true;
+    else
+      return parameters.are_identical(s, t);
   }
 
 private:
