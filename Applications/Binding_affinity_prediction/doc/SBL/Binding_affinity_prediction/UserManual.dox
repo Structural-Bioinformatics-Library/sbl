@@ -36,6 +36,7 @@ test dataset.
 More precisely, the approach runs through 3 steps:
 
 <ul>
+
 <li> <b>Pre-processing</b>: a set of complexes is pre-processed, so as
   to compute the variables used in the model selection and/or
   exploitation.</li>
@@ -46,6 +47,7 @@ More precisely, the approach runs through 3 steps:
 <li> <b>Model exploitation</b>: given a set of variables selected from
   a given dataset, affinity predictions on another dataset can be
   performed.</li>
+  
 </ul>
 
 \section sec-Binding_affinity_prediction-pre-reqs  General pre-requisites
@@ -94,8 +96,7 @@ details</li>
 <li> <b>Buried surface and binding patches</b>. Upon formation of a
   complex, the BSA is the surface area of the partners which gets
   buried.  Also, the exposed surface of the atoms contributing to the
-  BSA define a <em> binding patch</em> (patch for short) \cite
-  bgnc-svipp-09 .  The BSA and binding patches are computed using
+  BSA define a <em> binding patch</em> (patch for short) \cite bgnc-svipp-09 .  The BSA and binding patches are computed using
   \sbl_latex{\vorshellE}. See section \ref def-bsa-core-rim-models for
   more details.</li>
 
@@ -710,8 +711,8 @@ sbl-bap-step-3-models-analysis.py -f affinity_data.txt -m 4 -n 3 -r 100 -p 1000 
 \sbl_program_option_int{(-r\, --nb-repeats), 1000, number of repetitions of the cross-validation procedure}
 \sbl_program_option_int{(-p\, --nb-pval-permutations), 1000, number of permutations used to
   compute the p-value of a model}
-\sbl_program_option_float{(-u\, --irmsd-upper-bound), maximum \irmsd allowed for an entry to be included}
-\sbl_program_option_float{(-l\, --irmsd-lower-bound), minimum \irmsd allowed for an entry to be included}
+\sbl_program_option_float{(-u\, --irmsd-upper-bound), maximum \eql{\irmsd} allowed for an entry to be included}
+\sbl_program_option_float{(-l\, --irmsd-lower-bound), minimum \eql{\irmsd} allowed for an entry to be included}
 \sbl_program_option_bool{(-i\, --inclusive-bounds), False, set if the previous bounds specified by the -i and -l flags should be inclusive instead of strict}
 \sbl_program_option_string{(-o\, --output-file-prefix), prefix for the output file}
 \sbl_program_option_bool{(-k\, --knn), False, toggle knn regression instead of linear regression with the given number of neighbors}
