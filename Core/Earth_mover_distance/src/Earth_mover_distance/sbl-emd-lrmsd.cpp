@@ -1,3 +1,5 @@
+//! \sbl_add_program_to_Core{sbl-emd-lrmsd.exe, Earth Mover Distance solver for conformations using lRMSD metric, Earth_mover_distance}
+
 #include <SBL/Modules/Module_manager_base.hpp>
 #include <SBL/IO/Transition_graph_loader.hpp>
 #include <CGAL/Cartesian_d.h>

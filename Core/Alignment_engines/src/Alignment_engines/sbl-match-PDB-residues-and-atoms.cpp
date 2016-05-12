@@ -1,4 +1,4 @@
-// file main.cpp
+//! \sbl_add_program_to_Core{sbl-match-PDB-residues-and-atoms.exe, Matches two sequences of residues\, then matches the atoms of each matched residues, Alignment_engines}
 
 #include <iostream>
 #include <string>

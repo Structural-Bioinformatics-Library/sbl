@@ -86,7 +86,7 @@ the Boltzmann constant and \eql{Z} the partition function.
 
 <li>If minima are found by optimization (e.g., basin hopping), the \eql{w(B)}
 can be estimated using the eigenvalues of the Hessian (curvature)
-matrix evaluated at those points \cite w-el-03 .  Such a calculation
+matrix evaluated at those points \cite wales2003energy .  Such a calculation
 amounts to focusing on the vibrational entropy of the system.</li>
 
 <li>If, on the other hand, the samples are obtained from a thermodynamic
