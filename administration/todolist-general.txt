@@ -748,5 +748,10 @@ jour-desc <doc> <decomposition> <apurva> <landexp/align>
 -- Graph_decomposition : I discussed with Dorian on the problem, and
    agree on the three main problems : energy function design, moveset
    and distance choice. I started to write a prototype of the
-   integration of the decomposition in to landscape explorer. It is
-   almost finished and is waiting to be compiled
+   integration of the decomposition in to landscape explorer. The
+   prototype is pushed on a branch graph-decomp and compile. It
+   requires to be tested. Also, landscape explorer needs to be
+   generalized : moveset should be added more easily. Solution is :
+   template the workflow by the extender module, then select the
+   extender module in the cpp file. Default is the normal one, a
+   custom one is the decomp one for example.
