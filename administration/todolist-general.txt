@@ -6,7 +6,7 @@ Architecture of Bon de Commande
 
 Les categories:
 
--- D: eveloppement 
+-- D: Developpement 
 
 -- I: Integration
 
@@ -720,8 +720,8 @@ Fait le 12 Mai 2016 :
 
 
 jour-date 12.05.2016
-jour-tag M-b
-jour-desc <doc>
+jour-tag M-b D I M-i
+jour-desc <doc> <decomposition> <apurva> <landexp/align>
 
 -- Documentation : I cleaned the warnings and errors generated in the
    documentation. I spotted the class
@@ -731,12 +731,22 @@ jour-desc <doc>
    of this class are available from the documentation. I also added
    some executables from Core (from alignment_engines and EMD)
 
--- Alignment_engines : Wait for FC to finish the check over the doc
+-- Alignment_engines : The documentation and package are totally
+   cleaned, ready to be pushed
 
--- Landscape_explorer : Wait for FC to finish the check over the doc
+-- Landscape_explorer : I finish the modifications. I wait for
+   Frederic to commit his feed back on the text I wrote. We also
+   updated the heatmap examples. In particular for hybrid and BH, they
+   need to be redone so that they look easier to understand, and more
+   coherent.
 
--- Apurva : Package created, need to do the doc, discuss about code
-   design and add a logo. I did not find the documentation FC was
-   speaking about
+-- Apurva : Package was created, the code was integrated, together
+   with the sources. We need two things: Noel should give us a
+   documentation (see Frederic), and we need to discuss about the
+   Licence for Rumen authorship.
 
--- Graph_decomposition : ???
+-- Graph_decomposition : I discussed with Dorian on the problem, and
+   agree on the three main problems : energy function design, moveset
+   and distance choice. I started to write a prototype of the
+   integration of the decomposition in to landscape explorer. It is
+   almost finished and is waiting to be compiled
