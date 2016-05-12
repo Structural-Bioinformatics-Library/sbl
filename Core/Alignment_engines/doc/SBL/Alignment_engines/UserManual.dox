@@ -202,15 +202,23 @@ SBL::Modules::T_Alignment_structures_module </li>
 
 </ul>
 
-\sbl_begin{blue}
 In addition of these functionality, the program
-\eql{sbl-match-PDB-residues-and-atoms.exe} is provided. Given two
-sequences of residues, the program matches the residues with a
-sequence alignment, then matches the atoms of matched
-residues. Results are stored in two files, one with the serial numbers
-of matched residues, the other one with the serial numbers of matched
-atoms.
-\sbl_end{blue}
+\latex{sbl-match-PDB-residues-and-atoms.exe} provides the following functionality:
+
+<ul>
+
+<li> 1-to-1 matching : given two atomic models of two polypeptide
+chains, the program matches the residues with a sequence alignment,
+then matches the atoms of matched residues; results are stored in two
+files, one with the residue ids of the matched residues, the other one
+with the atomic serial numbers of the matched atoms;</li>
+
+<li> n-to-m matching : consider two molecular structures involving and
+n and m polypetide chains respectively, for each pair out of (n,m),
+the result of the previous calculation is reported (the number of
+matched residues and of matched atoms).</li>
+
+</ul>
 
 \section sec-alignment-examples Examples
 
