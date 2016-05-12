@@ -268,11 +268,11 @@ the C/C++ code, using e.g. the
 <a href="http://www-sop.inria.fr/tropics/tapenade.html"> Tapenade </a>
 software.  This solution is flexible as any energy function can easily
 be differentiated.  
-
 Note also that alternatives to the full gradient may be used, such as
 a truncated gradient (one may selected the largest partial
 derivatives), a randomized one-dimensional gradient (one partial
-derivative chosen at random), etc.  \sbl_end{remark}
+derivative chosen at random), etc.
+\sbl_end{remark}
 
 Because the extension is in general an expensive operations, an
 adaptation mechanism for the parameters governing the move set is
@@ -844,39 +844,28 @@ We illustrate \sbl_latex{\algoHY} using the three landscapes mentioned in Introd
 \section sec-landexp-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-All algorithms presented in this package follow the generic template of fig. \ref  alg-landexp-generic.
-
-Yet, some noticeable building blocks are the following ones:
-
-\fc{complete description}
-
-<ul>
-<li> \sbl_latex{\algoBH}.
-</li>
-
-<li> \sbl_latex{\algoTRRT}.
-</li>
-
-<li>\sbl_latex{\algoHY}.
-</li>
-
-</ul>
+All algorithms presented in this package follow the generic template
+of fig. \ref alg-landexp-generic.
 
 \sbl_begin{blue}
-
-The algorithms proposed use different ingredients, including (i)
+They use different ingredients, including (i)
 calculation of the potential energy (see packages
 \sbl_ref_package{Molecular_covalent_structure},
-\sbl_ref_package{Molecular_potential_energy} (ii) evaluation of the
+\sbl_ref_package{Molecular_potential_energy}) (ii) evaluation of the
 gradient of a real-value function (see package
 \sbl_ref_package{Real_value_function_minimizer}), and (iii) spatial
 data structures for nearest neighbor searches (see package
 \sbl_ref_package{Spatial_search}).
 
+Note that the computation of the gradient is only semi-automatized, as
+mentioned in Remark. 1 of section \ref sec-landexp-goals-template . In
+particular, the user should provide its own implementation of the
+gradient of the energy function, whatever is the source. In a near
+future, the <a href="http://www-sop.inria.fr/tropics/tapenade.html">
+Tapenade </a> software will be able to fully handle the generation of
+the gradient from C++ template code, allowing a fully automatized way
+to generate the gradient from the energy function.
 \sbl_end{blue}
-
-
-
 
 \section sec-landexp-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

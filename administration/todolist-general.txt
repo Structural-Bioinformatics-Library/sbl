@@ -51,6 +51,9 @@ un exple simple avec ligne de commande et images.
 
 -- comment in Morse_theory_based_analyzer : warn the user that its
    input cannot contain duplicated points.
+   
+-- SBL::GT::T_Triangulation_extension_3_base is documented but does
+   not appear in the online documentation.
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Infrastructure: TODOLIST
@@ -708,4 +711,30 @@ jour-desc <landexp> <bap>
    algorithm (BH, TRRT and Hybrid)
 
 
--- Simon's branch : I merge the immuno branch in develop, globally.
+-- Simon's branch : I merge the immuno branch in develop, globally. I
+   also cleaned the unwanted files.
+
+
+Fait le 12 Mai 2016 :
+=======================
+
+
+jour-date 12.05.2016
+jour-tag M-b
+jour-desc <doc>
+
+-- Documentation : I cleaned the warnings and errors generated in the
+   documentation. I spotted the class
+   SBL::GT::T_Triangulation_extension_3_base which documentation is
+   not generated, while no warning is shown. However, it is a very low
+   level class, so that it does not block anything, and all nested classes
+   of this class are available from the documentation. I also added
+   some executables from Core (from alignment_engines and EMD)
+
+-- Alignment_engines : Wait for FC to finish the check over the doc
+
+-- Landscape_explorer : Wait for FC to finish the check over the doc
+
+-- Apurva : Create the package and canvas for documentation
+
+-- Graph_decomposition :

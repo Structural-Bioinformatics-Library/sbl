@@ -36,18 +36,14 @@ test dataset.
 More precisely, the approach runs through 3 steps:
 
 <ul>
-
 <li> <b>Pre-processing</b>: a set of complexes is pre-processed, so as
   to compute the variables used in the model selection and/or
   exploitation.</li>
-
 <li> <b>Model selection</b>: sparse regressors using subsets of the
   previous variables are built, and the best ones selected.</li>
-
 <li> <b>Model exploitation</b>: given a set of variables selected from
   a given dataset, affinity predictions on another dataset can be
-  performed.</li>
-  
+  performed.</li> 
 </ul>
 
 \section sec-Binding_affinity_prediction-pre-reqs  General pre-requisites
@@ -82,7 +78,8 @@ the partners and/or the complex.
 The parameters used in this package are based on the following key
 geometric constructions:
 
-<ul> <li> <b>Solvent accessible surface and its area</b>. The solvent
+<ul>
+<li> <b>Solvent accessible surface and its area</b>. The solvent
 accessible surface of a molecular model is the boundary of its
 constituting balls. The associated surface area (\sbl_latex{\SASA} for
 short) is the sum of the surface areas exposed by the individual
@@ -92,14 +89,12 @@ namely the \sbl_latex{\SASA} lost by the individual atoms.  The
 solvent accessible surface areas are computed using
 \sbl_latex{\vorlumeEP}. See section \ref def-SAS-model for more
 details</li>
-
 <li> <b>Buried surface and binding patches</b>. Upon formation of a
   complex, the BSA is the surface area of the partners which gets
   buried.  Also, the exposed surface of the atoms contributing to the
   BSA define a <em> binding patch</em> (patch for short) \cite bgnc-svipp-09 .  The BSA and binding patches are computed using
   \sbl_latex{\vorshellE}. See section \ref def-bsa-core-rim-models for
   more details.</li>
-
 <li> <b>Atomic packing</b>. Consider the Voronoi (power) diagram of an
   atomic model, using its solvent accessible representation.
   The \em restriction of an atom as the intersection between its ball
@@ -108,8 +103,7 @@ details</li>
   We denote  \eql{\volumeb{a}} (resp. \eql{\volumeu{a}}) the volume of
   the Voronoi restriction of an atom \eql{a} in the bound form
   (resp. unbound form).
-  The volumes are computed using \sbl_latex{\vorlumeEP}.</li>
-  
+  The volumes are computed using \sbl_latex{\vorlumeEP}.</li> 
 <li> <b>Shelling order (SO).</b> The shelling order of an atom from a
   binding patch is its least distance, counted in integer steps, to
   the nearest atom from the non-interacting surface (NIS, atoms which
@@ -119,7 +113,8 @@ details</li>
   the rim corresponds to \eql{SO=1}, and the core to \eql{SO>1}.  The
   shelling order of interface atoms is computed using
   \sbl_latex{\vorshellE}. See section \ref def-bsa-core-rim-models for
-  more details.</li> </ul>
+  more details.</li>
+</ul>
 
 Using the previous notions, we define  four categories of atoms of a complex:
 
@@ -128,7 +123,6 @@ Using the previous notions, we define  four categories of atoms of a complex:
   For interface atoms, denoted \eql{\interf}, we define two groups, those
   found on the rim (\eql{\calI, SO=1}), retaining solvent accessibility, and
   the remaining ones (\eql{\calI, SO>1}).</li> 
-
 <li>
   For the set of non interface atoms, denoted \eql{\notinterf}, we
   distinguish between those retaining solvent accessibility
@@ -153,7 +147,6 @@ underlying their design:
   As we shall see below, we define a parameter generalizing the BSA by
   taking into account the SO of interface atoms and their packing
   properties.</li>
-
 <li> <b>Packing.</b> A closely packed environment yields favorable
   interactions by increasing the number of neighbors. But it also
   entails an entropic penalty for that atom, illustrating the
@@ -163,7 +156,6 @@ underlying their design:
   We therefore use atomic volumes and their variations upon
   binding (Eq. (\ref eq-atom-volume-variation)) to model both the
   interaction energy and the entropic changes upon binding.</li>
-
 <li> <b>Entropy.</b>  Assessing entropic variations requires taking
   several components into account, in particular configurational
   entropy and vibrational entropy. Large conformational changes
@@ -188,7 +180,6 @@ the following variables:
   a packed interface is more likely to result in a high affinity, the
   shelling order is weighted by the inverse of the volume, yielding
   the <em> inverse volume-weighted internal path length </em>.</li>
-
 <li> \sbl_latex{\irmsd} = Interface RMSD : the least RMSD for interface atoms.</li> 
 </ul>
 
@@ -201,12 +192,9 @@ parameters:
 
 <ul>
 <li>  \sbl_latex{\svdsoo} (\eql{\calI, SO(a)=1}; Eq. (\ref eq-svdsoo)): sum of VD for the rim interface atoms.</li>
-
 <li> \sbl_latex{\svdsogto} (\eql{\calI, SO(a)>1}; Eq. (\ref eq-svdsogto)): sum of VD for interface atoms in the interface core.</li>
-
 <li> \sbl_latex{\svdnibur} (\eql{\notinterf, \SASA{a} = 0}; Eq. (\ref eq-svdnibur)):
   sum of VD for buried non interface atoms.</li>
-
 <li> \sbl_latex{\svdnisurf} (\eql{\notinterf, \SASA{a}>0}; Eq. (\ref eq-svdnisurf)):
   sum of VD for exposed non interface atoms.</li>
 </ul>
@@ -221,23 +209,18 @@ the following terms:
 <ul>
 <li>\sbl_latex{\NISPOL},  see Eq. (\ref eq-nispol):
 the fraction of charged a.a. on the non interacting surface, as defined in \cite Kastritis2014 .</li> 
-
 <li> \sbl_latex{\NISCHAR}, see Eq. (\ref eq-nischar):
 the fraction of polar a.a. on the non interacting surface \cite Kastritis2014 .</li>
-
 <li> \sbl_latex{\POLARSASA}, see (Eq. (\ref eq-polar_sasa): an
   intermediate-grained description of the non-interacting surface
   which consists in the atomic-wise polar area of the complex. The
   corresponding term, \sbl_latex{\POLARSASA} (Eq. (\ref eq-polar_sasa)), is a
   weighed sum of exposed areas.</li>
-
 <li> \sbl_latex{\NISPOLDIFF}, see Eq. (\ref eq-nispoldiff): 
 variation of \sbl_latex{\NISPOL}, to account for
 conformational changes upon binding, </li>
-
 <li>\sbl_latex{\NISCHARDIFF}, see Eq. (\ref eq-nischardiff): variation of
   \sbl_latex{\NISCHAR}, to account for conformational changes upon binding,</li> 
-
 <li> \sbl_latex{\SOLVEISEN}, see Eq. (\ref eq-solvation_eisenberg): To challenge
   amino-acid terms with their atomic counterparts and see which ones
   are best suited to perform affinity predictions, we also included
@@ -248,7 +231,6 @@ conformational changes upon binding, </li>
   solvent accessible surface areas
   (Eq. (\ref eq-solvation_eisenberg)), and may be seen as the
   atomic-scale counterparts of \sbl_latex{\NISCHAR} and \sbl_latex{\NISPOL}.</li>
-
 </ul>
 
 <p><b>Parameters used to estimate binding affinities.</b></p> There
@@ -256,38 +238,26 @@ are three groups of parameters (see the next equations for their
 definition):
 
 <ul>
-
 <li> atomic level parameters : \sbl_latex{\IVWIPL},
 \sbl_latex{\svdsoo}, \sbl_latex{\svdsogto}, \sbl_latex{\svdnibur},
 \sbl_latex{\svdnisurf}, \sbl_latex{\SOLVEISEN} and
 \sbl_latex{\POLARSASA}.</li>
-
 <li> residue level parameters : \sbl_latex{\NISPOL},
 \sbl_latex{\NISCHAR}, \sbl_latex{\NISPOLDIFF} and
 \sbl_latex{\NISCHARDIFF}.</li>
-
 <li> interface level parameter : \sbl_latex{\irmsd}.</li>
-
 </ul>
 
 The acronyms read as follows (see text for details):
 
 <ul>
-
 <li><b>S</b>um of <b>V</b>olume <b>D</b>ifferences;</li>
-
 <li><b>S</b>helling <b>O</b>rder;</li>
-
 <li><b>I</b>nverse <b>V</b>olume <b>W</b>eighted;</li>
-
 <li><b>I</b>nternal <b>P</b>ath <b>L</b>ength;</li>
-
 <li><b>N</b>on <b>I</b>nteracting <b>B</b>uried/<b>E</b>xposed;</li>
-
 <li><b>N</b>on <b>I</b>nteracting <b>S</b>urface;</li>
-
 <li><b>S</b>olvent <b>A</b>ccessible <b>S</b>urface <b>A</b>rea;</li>
-
 </ul>
 
 \anchor eq-atom-volume-variation
@@ -354,7 +324,6 @@ In this section we explain how to compute the variables presented in section
 This step consists of two sub-steps:
 
 <ul>
-
 <li> \sbl_latex{\bapERun}: Variables describing geometrical and physico-chemical
   are computed, using various constructions provided in the SBL. Two
   settings are supported:
@@ -362,11 +331,9 @@ This step consists of two sub-steps:
   <li> Crystal structures of the  complex and the unbound partners are given,</li>
   <li> Only the  crystal structure of the complex  is given.</li>
   </ul></li>
-
 <li>\sbl_latex{\bapECompile}: Information from the individual runs is
   assembled.  The result may be seen as a matrix of complexes, each
-  defined by its variables.</li>
-  
+  defined by its variables.</li> 
 </ul>
 
 \sbl_begin{remark}
@@ -379,7 +346,7 @@ In section \ref sec-Binding_affinity_prediction-using-pre-proc-input, we explain
 
 The input of the pre-processing step consists in:
 <ul>
-<li>An XML file complying with the following format:</li>
+<li>An XML file complying with the following format:
   <ul>
   <li>each entry should be contained in an <em>\<entry\></em> element</li>
   <li>the PDB ID of the complex (tag <em>\<complex_pdb\></em>)</li>
@@ -390,7 +357,7 @@ The input of the pre-processing step consists in:
     partners (tags <em>\<chainsUA\></em> and <em>\<chainsUB\></em>)</li>
   <li>the experimental \eql{\Delta G} (tag <em>\<dG\></em>)</li>
   <li>optionally the \eql{\irmsd} (tag <em>\<I-RMSD\></em>)</li>
-  </ul>
+  </ul></li>
 <li>A path to the directory containing the corresponding PDB files.</li>
 <li>A file containing atomic solvation parameters (see \sbl_ref_package{ParticleAnnotator} for details on annotations}).</li>
 </ul>
@@ -521,12 +488,10 @@ maximizing a performance criterion, using the script \sbl_latex{\bapESelect}. Tw
 noticing are:
 
 <ul>
-
 <li> <b>Performance criterion:</b> the default criterion used is the
   correlation between predictions and experimental values. But any
   other criterion of the kind such as the median absolute error, root
   mean squared error... is eligible.</li>
-
 <li> <b>Variables used:</b> the default variables used are those
   introduced in section \ref sec-Binding_affinity_prediction-pre-reqs-constructions . But
   variables stemming from different analysis can be incorporated to
@@ -534,7 +499,6 @@ noticing are:
   specified in section \ref sec-Binding_affinity_prediction-using-selection-input .  In both
   cases, we plainly refer to the <em>pool of variables</em> in the
   sequel.</li>
-
 </ul>
 
 \subsection sec-Binding_affinity_prediction-using-selection-prereqs Pre-requisites : Statistical Methods
@@ -550,17 +514,13 @@ Our predictions rely on three related concepts defined precisely
 hereafter (see also Fig \ref fig-bap-workflow):
 
 <ul>
-
 <li>Template:  a fixed set of variables from \eql{\calV},</li>
-
 <li>Model: a regression model consisting in a template plus the
   associated coefficients. As we shall see, such models are associated
   with cross-validation folds.</li>
-
 <li> Predictive model for \eql{\calD}: the machinery returning one binding
 affinity estimate  \eql{\hatgi} per complex from \eql{\calD}, using \eql{\NXV} repetitions
   of the \eql{k}-fold cross validation.</li>
-
 </ul>
 
 <p><b>Templates.</b></p>
@@ -655,10 +615,8 @@ performance distributions.  We decompose the predictive models as
 
 <ul>
 <li>  (i) the best predictive model is in \eql{\calT_1},</li>
-
 <li> (ii) in comparing two predictive models from \eql{\calT_1}, one does not
 reject H0, and </li>
-
 <li> (iii) in comparing one predictive model from \eql{\calT_1}
 against one predictive model from \eql{\calT_2}, one rejects H0.</li>
 </ul>
@@ -763,12 +721,12 @@ This step outputs three files:
 In the first one, the index and the ranks are computed on the
 cross-validated median absolute error of the model. In the second they
 are computed on the median cross-validation correlation coefficient.</li> 
-
 <li> File 3: an optional PDF file output only when the
   \sbl_latex{\irmsd} is provided. The file contains a scatter plot of
   the prediction error (Eq. \ref eq-median_error_cplx) made by the
   best predictive model (correlation-wise) for each complex against
-  its \sbl_latex{\irmsd}.</li> </ul>
+  its \sbl_latex{\irmsd}.</li>
+</ul>
 
 \anchor table-bapESelect-output-files
 <center>
@@ -885,8 +843,7 @@ directory structure and parse the files resulting from step 1.
 
 The machinery used to build, evaluate and rank various models using
 the previously computed variables can be found in the python module
-SBL::Combinations_of_variables_model_evaluation::Combinations_of_variables_model_evaluation
-.
+SBL::Combinations_of_variables_model_evaluation::Combinations_of_variables_model_evaluation .
 
 \subsection sec-Binding_affinity_prediction-code-exploitation Model exploitation
 
@@ -897,8 +854,6 @@ An example script is given using python and scikit-learn in file \sbl_latex{\bap
 
 \section sec-Binding_affinity_prediction-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\toblue{Add scikit-learn}
 
 The seqan library \cite doring2008seqan (BSD, <a
 href="http://www.seqan.de/">Seqan</a>) is necessary when computing the

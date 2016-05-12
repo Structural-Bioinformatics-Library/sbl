@@ -343,7 +343,7 @@ boundary of the interface.</li>
 
 
 In the \SBL, topics related to conformational analysis are studied in
-the more general setting of energy landscapes \cite w-el-03.  
+the more general setting of energy landscapes \cite wales2003energy.  
 The  \SBL provides numerous tools to
 sample EL and study the resulting sets of conformations, as detailed
 in \cite cazals2015conformational and \cite roth2015hybridizing.
@@ -769,7 +769,7 @@ predefined distance \eql{\delta} from the current sample.
 
 To illustrate our sampling algorithms, we use a 69 residue BLN model
 protein \cite Brown2003 , whose landscape has been extensively sampled
-\cite w-el-03, \cite oakley2011energy .
+\cite wales2003energy, \cite oakley2011energy .
 
 The BLN model represents each protein residue as one of 3 types
 of beads, namely hydrophobic(B), hydrophilic(L) and neutral(N). 
@@ -787,7 +787,7 @@ V = \frac{1}{2} K_r \sum_{i}^{N-1} (R_{i,i+1} - R_\text{e})^2
 
 Note that the first three terms are bonded terms, while the fourth is
 the non bonded term (Lennard-Jones potential). Parameter definitions and values
-are as specified in \cite w-el-03 .
+are as specified in \cite wales2003energy .
 
 <b>Gradient.</b> To compute the gradient of expression \ref eq-bln-potential ,
 we use the automatic differentiation tool
