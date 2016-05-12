@@ -18,10 +18,7 @@
 // You should have received a copy of the license along with SBL (see LICENSE.txt). 
 // If not, see <http://sbl.inria.fr/license>
 //
-// Author(s)     : Frédéric Cazals
-//                 Tom Dreyfus
-//                 Simon Marillet
-//                 Romain Tetley
+// Author(s)     : Tom Dreyfus
 // Contact       : sbl-contact@inria.fr
 //                
 //                
@@ -31,7 +28,7 @@
 /**
    \file Specialized_structure_accessor.hpp
    \brief Partial template specialization for accessing properties of a structure (res id of a residue, SSE iterators)
-   \author Frederic Cazals and Tom Dreyfus and Simon Marillet and Romain Tetley
+   \author Tom Dreyfus
    \details
    <b>Namespace</b>: None\n
 

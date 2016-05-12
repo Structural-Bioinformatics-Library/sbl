@@ -5,13 +5,11 @@ CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
 set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
 #set (CMAKE_BUILD_TYPE Release) 
 
-set(SBL_USE_LIBS CGAL)
+set(SBL_USE_LIBS CGAL Boost)
 find_package(SBL)
 
 if ( SBL_FOUND )
   include(${SBL_USE_FILE})
-  
-  set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} boost_chrono boost_program_options boost_regex boost_serialization boost_timer boost_filesystem)
 
   create_sbl_program(sbl-transition-graph-from-voronoi-diagram)  
   create_sbl_program(sbl-emd-euclid)
@@ -19,6 +17,6 @@ if ( SBL_FOUND )
   
 else()
   
-    message(STATUS "This program requires the CGAL library, and will not be compiled.")
+    message(STATUS "This program requires the CGAL and Boost libraries, and will not be compiled.")
   
 endif()
