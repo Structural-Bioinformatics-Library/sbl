@@ -1,0 +1,27 @@
+/**
+\sbl_new_CSB_package{Apurva, N. Malod-Dognin and R. Andonov, Structural alignment ...}
+*/
+
+/**
+\sbl_start_package_user_manual{Apurva}
+
+\sbl_add_logo_legend{Apurva}
+
+\sbl_add_authors{N. Malod-Dognin and R. Andonov}
+
+\tableofcontents
+
+\section sec-Apurva-intro Introduction
+
+A_purva is a Contact Map Overlap maximization (CMO) solver.  Given two
+protein structures represented by two contact maps, A_purva computes
+the amino-acid alignment that maximizes the number of common contacts.
+
+More information about the solver can be found in \cite andonov2011 and \cite malod2008apurva .
+
+\section sec-Apurva-implementation Implementation
+
+\section sec-Apurva-examples Examples
+
+\sbl_end_package_user_manual{Apurva}
+*/

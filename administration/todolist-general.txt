@@ -735,6 +735,8 @@ jour-desc <doc>
 
 -- Landscape_explorer : Wait for FC to finish the check over the doc
 
--- Apurva : Create the package and canvas for documentation
+-- Apurva : Package created, need to do the doc, discuss about code
+   design and add a logo. I did not find the documentation FC was
+   speaking about
 
 -- Graph_decomposition : ???
