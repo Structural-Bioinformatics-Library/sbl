@@ -522,14 +522,14 @@ public:
     return p->get_height() + Self::s_height_epsilons[0] < q->get_height();
   }
   static inline bool are_identical(const typename Distance::Point& p, const typename Distance::Point& q)
-  {
+  {    
     if(CGAL::abs(q->get_height() - p->get_height()) >= Self::s_height_epsilons[0])
       return false;
 
     if(Self::s_distance_epsilons[0] <= 0)
       return true;
     else
-      return Self::s_distance(p, q) < Self::s_height_epsilons[0];
+      return Self::s_distance(p, q) < Self::s_distance_epsilons[0];
   }
 
   template <class ExplorationAlgorithm>
@@ -774,7 +774,7 @@ public:
 
   typedef ExplorationParametersBase Base;
 
-  typedef std::map<ELSampleType*, ELSampleRep, typename Base::Is_lower_sample>                EL_sample_type_to_rep_map;
+  typedef std::map<ELSampleType*, ELSampleRep>                EL_sample_type_to_rep_map;
 
 private:
 

@@ -37,8 +37,6 @@ in particular statistics on the aligned sequences.  Note also that
 this package does not provide any algorithm, per se, as sequence and
 structural alignments are borrowed from external libraries.
 
-\fc{score type undefined}
-
 \section sec-alignment-implementation Implementation
 
 Alignment engines are designed so that it is easy to wrap an existing
@@ -175,8 +173,7 @@ of a unit in \sbl_tparam{SequenceType} to the name of a unit in \seqan
 <li>
 SBL::CSB::T_Alignment_engine_structures_apurva\<\sbl_tparam{StructureType},
 \sbl_tparam{FT}, \sbl_tparam{MolecularDistance}\> : specialization of
-the structural alignment engine with aligners from the package
-\sbl_ref_package{Apurva} \cite cmo-revisited-11.
+the structural alignment engine with aligners from \Apurva \cite cmo-revisited-11.
 All parameters have been already described
 previously.</li>
 
@@ -184,7 +181,7 @@ previously.</li>
 
 \subsection sec-alignment-implementation-functionality Functionality
 
-Three sets of functionality should be discussed :
+There are three sets of functionality :
 
 <ul>
 
@@ -205,15 +202,28 @@ SBL::Modules::T_Alignment_structures_module </li>
 
 </ul>
 
+In addition of these functionality, the program
+\latex{sbl-match-PDB-residues-and-atoms.exe} provides the following functionality:
+
+<ul>
+
+<li> 1-to-1 matching : given two atomic models of two polypeptide
+chains, the program matches the residues with a sequence alignment,
+then matches the atoms of matched residues; results are stored in two
+files, one with the residue ids of the matched residues, the other one
+with the atomic serial numbers of the matched atoms;</li>
+
+<li> n-to-m matching : consider two molecular structures involving and
+n and m polypetide chains respectively, for each pair out of (n,m),
+the result of the previous calculation is reported (the number of
+matched residues and of matched atoms).</li>
+
+</ul>
 
 \section sec-alignment-examples Examples
 
-\fc{Tom: please add the functionality checking all pairs in the cartesian product
-of the chains contained in the 2 files, and return the best match -- or matches
-if the max is obtained several times}
-
 The following examples show how to use the two specializations of the
-alignment engines with \seqan and \sbl_ref_package{Apurva}, and how to
+alignment engines with \seqan and \Apurva, and how to
 use the two provided modules.
 
 \subsection sec-alignment-examples-seqan Sequence alignments with Seqan
@@ -236,7 +246,7 @@ The definition of the Sequence data structure is :
 This example loads an input set of polypeptidic chains from two PDB
 files and align their structures. The coordinates of the residues are
 the coordinates of the carbon \eql{\alpha} of the residue. Then it
-dumps the aligner score from \sbl_ref_package{Apurva}, the identity
+dumps the aligner score from \Apurva, the identity
 and similarity percentages, and the dRMSD and the lRMSD of the output
 alignment. Note that a fifth argument is required corresponding to the
 occupancy policy, i.e how atoms with an occupancy lower than 1 in the
@@ -248,9 +258,9 @@ The definition of the Structure data structure is :
 
 \include "Alignment_engines/Structure.hpp"
 
-Note that \sbl_ref_package{Apurva} can filter the alignment with
+Note that \Apurva can filter the alignment with
 Secondary Structure Elements (SSE), if these are provided. The
-Structure data structure is designed so that \sbl_ref_package{Apurva}
+Structure data structure is designed so that \Apurva
 uses the SSE information in the PDB file to filter the alignment.
 
 \subsection sec-alignment-examples-module-sequences Module for sequence alignments

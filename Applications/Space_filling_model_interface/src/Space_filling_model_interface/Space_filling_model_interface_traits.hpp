@@ -78,7 +78,7 @@
 #endif
 
 //List of classes
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticleAnnotator, class ParticlesBuilder>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticleAnnotator, class ParticlesBuilder, bool IsSerializedLabel>
 struct T_Space_filling_model_interface_traits;
 
 /**
@@ -106,9 +106,11 @@ struct T_Space_filling_model_interface_traits;
    \tparam ParticleAnnotator Follow the concept \sbl_ref_package{ParticleAnnotator}.
 
    \tparam ParticlesBuilder Functor building the input particles\, as defined in the concept \sbl_ref_package{ParticleTraits}.
+
+   \tparam IsSerializedLabel Tag for serializing the system labels with the particles.
  }
 */
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticleAnnotator, class ParticlesBuilder>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticleAnnotator, class ParticlesBuilder, bool IsSerializedLabel = false>
 struct T_Space_filling_model_interface_traits
 {
      
@@ -129,7 +131,8 @@ struct T_Space_filling_model_interface_traits
 
   //! \copydoc SBL::Models::T_Particle_with_system_label_traits
   typedef SBL::Models::T_Particle_with_system_label_traits
-  <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits>                 Particle_traits;
+  <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits,
+   SBL::Models::Extra_label_traits, IsSerializedLabel>                            Particle_traits;
 
   //! \brief Container for the input particles (atoms or pseudo-atoms).
   //! \details See \sbl_ref_package{ParticleTraits} for more details.

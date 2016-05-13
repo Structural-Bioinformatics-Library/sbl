@@ -569,11 +569,11 @@ namespace SBL
 	inline std::pair<bool, Label> operator()(const Particle& p)const
 	{
 	  assert(Self::s_current_set_of_labels_index >= 0 && s_current_set_of_labels_index < Self::s_number_of_primitive_labels.size());
-	  
-	  if(p.is_fake())
-	    return std::make_pair(false, 0);
-	
+	  	
 	  int res_id = p.residue_sequence_number();
+	  if(res_id < 0)
+	    return std::make_pair(false, 0);
+	  
 	  std::ostringstream oss; 
 	  oss << p.chain_identifier();
 	  std::string chain_id = oss.str();

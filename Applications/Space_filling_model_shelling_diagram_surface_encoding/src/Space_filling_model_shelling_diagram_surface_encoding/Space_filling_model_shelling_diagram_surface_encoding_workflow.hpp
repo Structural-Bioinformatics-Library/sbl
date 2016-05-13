@@ -491,8 +491,8 @@ initialize(void)
   Particles_builder()(this->m_molecule_loader->get_geometric_model(),
  		      std::back_inserter(*alpha_complex_module.get_particles()));
   for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
-    (*this->m_annotator)((*alpha_complex_module.get_particles())[i]); 
-
+      (*this->m_annotator)((*alpha_complex_module.get_particles())[i]); 
+  
   Structure_classifier_module& classifier_module = (Structure_classifier_module&)this->m_workflow.get_module(this->m_classifier_vertex);
   classifier_module.get_partner_classifier()  = &this->m_labels_loader->get_partner_classifier();
   classifier_module.get_mediator_classifier() = &this->m_labels_loader->get_mediator_classifier();

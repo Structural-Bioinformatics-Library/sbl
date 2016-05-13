@@ -1,0 +1,70 @@
+Running:  /user/smarille/home/projects/proj-soft/sbl/sbl_bin/sbl-vorlume-pdb-whole-output.exe -f ../data/structures/1D6O.pdb --load-chains A --hetatoms -v -l --no-water --annotations-file ../data/eisenberg_solvation_parameters.txt -o sbl-vorlume_eisenberg_solvation_parameters -p 4 -d /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-research/simon-papers/trunk/affinity/sbl_example/results/1B6C_A_B/1D6O_A --restrictions-area
+
+Particle Annotator
+Statistics:
+
+Molecular Geometry Loader
+Statistics:
+Number of loaded PDB files: 1
+Details for each file:
+-- file 1:
+-- -- Number of models: 1
+-- -- Number of loaded atoms: 838
+-- -- Number of discarded waters: 163
+-- -- Number of discarded hetatoms: 12
+-- -- Number of discarded hydrogens: 0
+-- -- Number of discarded atoms: 826
+-- -- No alternate location
+-- -- Number of atoms with not null occupancy < 1: 12
+-- -- Number of atoms with null occupancy: 0
+HETATM 1667  N   NH4 A 301      51.408 -12.644  -0.038  0.50 24.45           N  
+HETATM 1668  S   SO4 A 303      51.396 -17.777  -0.010  0.50 16.77           S  
+HETATM 1669  O1  SO4 A 303      51.931 -18.590  -1.024  0.50 28.90           O  
+HETATM 1670  O2  SO4 A 303      50.869 -18.575   1.008  0.50 23.00           O  
+HETATM 1671  O3  SO4 A 303      50.379 -16.981  -0.575  0.50 20.11           O  
+HETATM 1672  O4  SO4 A 303      52.422 -16.983   0.551  0.50 17.23           O  
+HETATM 1673  N   NH4 B 302      54.324 -29.131 -27.847  0.50  9.33           N  
+HETATM 1674  S   SO4 B 304      54.319 -34.287 -27.845  0.50 18.09           S  
+HETATM 1675  O1  SO4 B 304      54.816 -35.089 -28.876  0.50 13.55           O  
+HETATM 1676  O2  SO4 B 304      53.840 -35.100 -26.830  0.50 16.26           O  
+HETATM 1677  O3  SO4 B 304      53.272 -33.489 -28.365  0.50 17.42           O  
+HETATM 1678  O4  SO4 B 304      55.349 -33.484 -27.317  0.50 11.85           O  
+
+Alpha Complex
+Statistics:
+Triangulation: 
+-- number of finite simplices (from vertices to tetrahedra): 838 6288 10847 5396
+Alpha-complex: 
+-- number of finite simplices (from vertices to tetrahedra): 838 5373 8515 3976
+-- Betti numbers (d=0, 1, 2): 1 1 4
+-- Euler characteristic: 4
+
+Boundary
+Statistics:
+Number of items on the boundary: 
+-- (vertices / halfedges / faces): 1126 3380 573
+Number of cavities: 4
+
+Report...
+
+Surface / Volume
+Statistics:
+Surface area: 
+ -- Exterior: 5918.41447
+ -- Cavities: 10.15256
+ -- Total   : 5928.56703
+Volume      : 
+ -- Inside  : 20912.65186
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- Alpha Complex: 0.043152
+-- Boundary: 0.032384
+-- Surface / Volume: 0.741545
+Total: 0.817081
+

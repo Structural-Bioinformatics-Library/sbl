@@ -366,7 +366,6 @@ per execution with the name <b>
 run_\<output_directory_name\>_\<index\> </b>, where the index
 identifies the execution among all the executions of the batch.
 
-
 Finally, it is possible to split a batch as mentioned in section \ref
 sec-batch-manager-using-prereqs-batches, and run them separately:
 
@@ -470,6 +469,7 @@ and fourth, the main python script.
 \include generate-random-balls-3.py
 
 \li <b> batch-generate-balls-3.spec </b> : specification of the execution of the random 3D balls generator.
+\include generate-random-spheres.py
 
 \include batch-generate-balls-3.spec
 
@@ -530,5 +530,4 @@ only.
 
 
 \sbl_end_package_user_manual{Batch_manager}
-
 */

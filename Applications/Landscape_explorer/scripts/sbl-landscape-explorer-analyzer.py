@@ -876,7 +876,6 @@ class Landscape_explorer_batch_comparator:
             self.data_models[model] = self.load_statistics(model)
         print(self.plotted_variable_names)
         for plotted_variable_name in self.plotted_variable_names.keys():
-            print("POULPE")
             print(plotted_variable_name)
             self.plot(plotted_variable_name)
             

@@ -98,6 +98,7 @@
 %% Operations on sets
 \newcommand{\charFunc}[1]{{\bf 1}_{#1}}  % characteristic function
 \newcommand{\indic}[1]{{\bf 1}_{#1}}  % characteristic function
+\newcommand{\indicFunc}[1]{{\bf 1}_{#1}}  % characteristic function
 \newcommand{\indicFuncBool}[1]{{\bf 1}_{#1}}  % indicator function of a boolean
 %\newcommand{\indicfuncTwo}[2]{{\bf 1}_{#1,#2}}
 
@@ -188,7 +189,13 @@
 
 
 %scalar product
-\newcommand{\dotp}[2]{<#1, #2>}
+%%\newcommand{\dotp}[2]{<#1, #2>}
+\NewDocumentCommand\dotp{m+m+g}{%
+\IfNoValueTF{#2}
+{<#1, #2>}
+{<#1, #2>_{#3}}
+}
+
 
 %angle
 %\newcommand{\hatangle}[2]{{#1,#2}}
@@ -205,17 +212,20 @@
 \newcommand{\vnorm}[1]{\mid~{#1}~\mid}
 
 %\newcommand{\vvnorm}[1]{\left\lVert {#1} \right\rVert}
-\NewDocumentCommand\vvnorm{g}{
-\IfNoValueTF{#1}
-{\left\lVert \cdot \right\rVert}{\left\lVert {#1} \right\rVert}
-}
+% \NewDocumentCommand\vvnorm{g}{
+% \IfNoValueTF{#1}
+% {\left\lVert \cdot \right\rVert}
+% {\left\lVert {#1} \right\rVert}
+% }
 
 %% with parm: contain the 3 versions below
-\NewDocumentCommand\vvnormpar{m+g}{%
+\NewDocumentCommand\vvnorm{m+g}{%
 \IfNoValueTF{#2}
 {\left\lVert #1 \right\rVert_p}
-{\left\lVert {#2} \right\rVert_{#1}}
+{\left\lVert {#1} \right\rVert_{#2}}
 }
+
+
 
 
 % % p norm ie ||_p
@@ -271,7 +281,7 @@
 \newcommand{\kro}[2]{\delta_{#1,#2}}
 
 %dot product
-\newcommand{\dotpLG}[2]{< #1, #2>}%dot product
+%%\newcommand{\dotpLG}[2]{< #1, #2>}%dot product
 
 \newcommand{\stirlingtwo}[2]{\genfrac{\{}{\}}{0pt}{}{#1}{#2}}
 
@@ -360,7 +370,7 @@
 
 %% molecules
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand{\bsa}{BSA}
+\newcommand{\bsa}{BSA\xspace}
 
 %% 1: molecule 2: atoms index
 \newcommand{\atomi}[2]{{#1} [#2]}
@@ -434,6 +444,11 @@
 \newcommand{\Kon}{\ensuremath{K_{\text{on}}}\xspace}            % dissociation constant 
 
 \newcommand{\DeltaGd}{\ensuremath{\Delta G_d}\xspace}
+\newcommand{\deltaG}{\ensuremath{\Delta G}\xspace}
+\newcommand{\deltag}{\ensuremath{\Delta G_d}\xspace}
+\newcommand{\deltagexp}{\ensuremath{\Delta G^{exp_i}_d}\xspace}
+
+\newcommand{\ddg}{\ensuremath{\Delta \Delta G}\xspace}
 
 \newcommand{\ICfifty}{\ensuremath{IC_{50}}\xspace}
 \newcommand{\Ki}{\ensuremath{K_i}\xspace}
