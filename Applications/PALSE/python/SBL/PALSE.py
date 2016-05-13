@@ -356,11 +356,12 @@ class PALSE_xml_DB:
 						continue
 				#print "XML: Loading "+fname
 				try:
-					xml1 = etree.parse(dir_fname)
-					self.database.append(xml1)
-					self.filenames.append(dir_fname)
-				except:
-					print "--> XML Error: Cannot load "+fname+"\n"
+                                        xml1 = etree.parse(dir_fname)
+                                        self.database.append(xml1)
+                                        self.filenames.append(dir_fname)
+                                except:
+                                        print "--> XML Error: Cannot load "+fname+"\n"
+                                        raise
 
 		print "XML: "+str(len(self.database))+" / "+str(xml_counter)+" files were loaded\n"
 		
@@ -384,9 +385,8 @@ class PALSE_xml_DB:
                         if object_id not in id_dict.keys():
                                 id_dict[object_id] = tree
 
-                for element in tree.iter():
-                        if element != tree:
-                                self.__collect_boost_ids_recursive__(element, id_dict)
+                for element in tree.iterchildren():
+                        self.__collect_boost_ids_recursive__(element, id_dict)
 		
         ##In a tree, replace the boost id references for which the id exists in the dictionary
 	def __duplicate_boost_id_reference_recursive__(self, tree, id_dict):
@@ -399,7 +399,7 @@ class PALSE_xml_DB:
                                 for element in id_dict[object_id]:
                                         tree.append(copy.deepcopy(element))
                 else:
-                        for element in tree.iter():
+                        for element in tree.iterchildren():
                                 if element != tree:
                                         self.__duplicate_boost_id_reference_recursive__(element, id_dict)
 
@@ -411,14 +411,16 @@ class PALSE_xml_DB:
                 #its id)
                 for tree in self.database:
                         id_dict = {}
-                        for element in tree.iter():
-                                self.__collect_boost_ids_recursive__(element, id_dict)
+                        self.__collect_boost_ids_recursive__(tree, id_dict)
+                        #for element in tree.iter():
+                        #        self.__collect_boost_ids_recursive__(element, id_dict)
 
                 #For each element of a tree, look if there is an
                 #attribute object_id_reference: if any, duplicate the object onto the reference
                 for tree in self.database:
-                        for element in tree.iter():
-                                self.__duplicate_boost_id_reference_recursive__(element, id_dict)
+                        self.__duplicate_boost_id_reference_recursive__(tree, id_dict)
+                        #for element in tree.iter():
+                        #        self.__duplicate_boost_id_reference_recursive__(element, id_dict)
                                 
         ## @}
         ## \name Hierarchy of Dataset

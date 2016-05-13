@@ -6,7 +6,7 @@ Architecture of Bon de Commande
 
 Les categories:
 
--- D: eveloppement 
+-- D: Developpement 
 
 -- I: Integration
 
@@ -51,6 +51,9 @@ un exple simple avec ligne de commande et images.
 
 -- comment in Morse_theory_based_analyzer : warn the user that its
    input cannot contain duplicated points.
+   
+-- SBL::GT::T_Triangulation_extension_3_base is documented but does
+   not appear in the online documentation.
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Infrastructure: TODOLIST
@@ -601,3 +604,154 @@ jour-desc <landexp> <bap> <system-labels> <alignments>
    of labels from different files, and to dynamically switch to a
    target hierarchy depending on the one that has to be used. Note
    that two different hierarchies cannot be used in the same time.
+
+
+Fait le 3 Mai 2016 :
+=======================
+
+jour-date 3.05.2016
+jour-tag M-b I M-f M-f
+jour-desc <landexp> <bap> <alignments> <decomposition>
+
+-- Landscape exploration : runs have been started for bh-as-hybrid, I
+   am waiting for analyzing the results. I had some issues with wrong
+   version of Ipopt that blocked me. Finally, just unsetting the
+   environment variables IPOPT_ROOT and CGAL_DIR was enough for a good
+   compilation. I also started to use the script, but unfortunately,
+   the settings right now block the TRRT explorer in a minimum. We
+   need other settings for the explorer to be able to jump to another
+   minimum
+
+-- Binding_affinity_prediction : the code has been reviewed and works
+   fine, the documentation has been corrected and reviewed by
+   Simon. Next step is integration into develop. To be denoted : all
+   the branch will not be merge : we have to pick one by one all the
+   modified packages to include, scripts, and documentation...
+
+-- Alignments : I helped Romain to solve his bugs, we also solve small
+   issues with domain labels. One question was about the compatibility
+   of the domain labels with a decomposition in sub-labels.This should
+   work fine with the actual version, but have to be tested
+
+-- Graph_decomposition : I discussed with Dorian about using the
+   exploration algorithms for solving graph decompositions, in
+   particular for the constraints, the score function, and the data
+   structures that are involved
+
+
+
+Fait le 4 Mai 2016 :
+=======================
+
+jour-date 4.05.2016
+jour-tag M-b M-f I D
+jour-desc <landexp> <alignments> <bap> <decomposition>
+
+-- Landscape exploration : I corrected a bug in the explorer. When
+   using the distance filter, if the height filter was passed, there
+   was no use of the distance filter. This was making the distance
+   filter accepting more conformations rather than selecting
+   more. I also made a lot of tests for generating the figures. With,
+   trrt we have nice pictures since we have a growing tree that is
+   nice on the picture. For bh, it is a lot more random and the
+   picture is less appealing. For hybrid, it is a little less random,
+   but remains not appealing. I put the trrt figures in the doc/fig
+   directory of the package. I also ran the tests for hybrid over
+   BLN. Did not finished, but as a first impression, we have no a
+   normal temperature. We have to wait to see if the volume / median
+   of the bbox is large enough, but first results seem coherent.
+
+-- Romain alignments : As we discussed before with Frederic, it would
+   be great that the optional aligner in the lRMSD matches the
+   aligner_engine. This would increase the coherency of the
+   dependencies between the packages, plus Romain needs this kind of
+   feature. To be discussed with frederic.
+
+-- Simon's branch : I finally merge immuno branch in develop, but just
+   locally. There is just one file in PALSE we have to discuss
+   about. I did not finalize the merge, I need to discuss with Simon
+   and Frederic about policies on the code that should not be on the
+   SBL. Simon should save it in its SVN repository, then I will remove
+   it from the develop branch, finally Simon will merge the branches
+   to clean its own branch.
+
+-- Decomposition : I discussed with Dorian how to implement the
+   exploration for path decomposition. He developed a formula that I
+   can handle. The parameters are : (1) the energy function (see
+   Dorian), (2) its gradient (see Mapple, todo), (3) the data
+   structure of a conformation (todo, each vertex of the input graph
+   is represented by an interval, it should implement a functionality
+   for recovering vertices in the same path based on intersection of
+   intervals), (4) the random generation of a conformation (todo, each
+   vertex has two coordinates in between 0 and 1), (5) the moveset of
+   a conformation (todo, simplest is selecting a random coordinate and
+   moving it by delta; if larger than 1, set 1, if lower than 0, set
+   0)
+   
+
+
+Fait le 10 Mai 2016 :
+=======================
+
+jour-date 10.05.2016
+jour-tag M-b I
+jour-desc <landexp> <bap>
+
+
+-- Landscape exploration : In the old version, in the extension, the
+   similarity check was done only with energies, not with distance
+   filter. However, the distance filter was used every where else. I
+   corrected that in the new version, and I finally got equivalent
+   results : hybrid explores more than BH over 10 runs. However, the
+   news runs explore less than the old ones. I also generated the
+   figures with the trigonometric terrain, and appended them to the
+   documentation for comparing bh, trrt and hybrid. I also completed
+   some part of the documentation, the only thing remaining is in
+   Algorithms and Methods, about particular functionality of each
+   algorithm (BH, TRRT and Hybrid)
+
+
+-- Simon's branch : I merge the immuno branch in develop, globally. I
+   also cleaned the unwanted files.
+
+
+Fait le 12 Mai 2016 :
+=======================
+
+
+jour-date 12.05.2016
+jour-tag M-b D I M-i
+jour-desc <doc> <decomposition> <apurva> <landexp/align>
+
+-- Documentation : I cleaned the warnings and errors generated in the
+   documentation. I spotted the class
+   SBL::GT::T_Triangulation_extension_3_base which documentation is
+   not generated, while no warning is shown. However, it is a very low
+   level class, so that it does not block anything, and all nested classes
+   of this class are available from the documentation. I also added
+   some executables from Core (from alignment_engines and EMD)
+
+-- Alignment_engines : The documentation and package are totally
+   cleaned, ready to be pushed
+
+-- Landscape_explorer : I finish the modifications. I wait for
+   Frederic to commit his feed back on the text I wrote. We also
+   updated the heatmap examples. In particular for hybrid and BH, they
+   need to be redone so that they look easier to understand, and more
+   coherent.
+
+-- Apurva : Package was created, the code was integrated, together
+   with the sources. We need two things: Noel should give us a
+   documentation (see Frederic), and we need to discuss about the
+   Licence for Rumen authorship.
+
+-- Graph_decomposition : I discussed with Dorian on the problem, and
+   agree on the three main problems : energy function design, moveset
+   and distance choice. I started to write a prototype of the
+   integration of the decomposition in to landscape explorer. The
+   prototype is pushed on a branch graph-decomp and compile. It
+   requires to be tested. Also, landscape explorer needs to be
+   generalized : moveset should be added more easily. Solution is :
+   template the workflow by the extender module, then select the
+   extender module in the cpp file. Default is the normal one, a
+   custom one is the decomp one for example.

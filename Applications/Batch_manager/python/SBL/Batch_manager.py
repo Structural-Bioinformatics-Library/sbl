@@ -1037,6 +1037,7 @@ class BM_Batch:
                                 NFO_rem = re.search(r'\s*NFO\s+(.+)\n', line)
                                 if EXECUTABLE_rem:
                                         self.executable_path = which(EXECUTABLE_rem.group(1))
+                                        print(EXECUTABLE_rem.group(1))
                                         short_name_rem = re.search(r'/([^/]+)\.', self.executable_path)
                                         if self.dataset.get_directory() != None:
                                                 short_dir_rem = re.search(r'/([^/]+)$', self.dataset.get_directory())
@@ -1317,8 +1318,7 @@ class BM_Batch:
                 if not self.is_built:
                         self.build_run_commands()
 
-                self.run_specifications.run(self.output_directory_prefix + "/" + self.output_directory, nb_instances)
-        
+                self.run_specifications.run(self.output_directory_prefix + "/" + self.output_directory, nb_instances)       
 
         ##\brief Synonym of run, but the number of instances has no default value.
         def repeat(self, nb_instances):

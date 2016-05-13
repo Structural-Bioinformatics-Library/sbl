@@ -89,7 +89,6 @@ namespace SBL
       {
       }
 
-
       inline virtual ~Loader_base(void)
       {
       }

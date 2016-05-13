@@ -16,5 +16,6 @@ if(SBL_FOUND)
   create_sbl_application(sbl-intervor-IGAgW-atomic) 
   create_sbl_application(sbl-intervor-IGAgW-coarse-grain-one-per-residue) 
   create_sbl_application(sbl-intervor-IGAgW-coarse-grain-two-per-residue) 
+  create_sbl_application(sbl-intervor-IGAgW-fine-grained-atomic)
 
 endif()

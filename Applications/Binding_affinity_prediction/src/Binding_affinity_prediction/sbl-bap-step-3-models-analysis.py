@@ -1,0 +1,241 @@
+#\sbl_add_program_to_Applications{sbl-bap-step-3-models-analysis.py, Builds, evaluates and ranks statistical models from a set of variables. , Binding_affinity_prediction}
+
+
+#! /usr/bin/python
+from __future__ import division
+
+import sys
+import os.path
+import optparse
+
+from operator import gt, ge, lt, le
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn import linear_model, neighbors
+
+from SBL import Combinations_of_variables_model_evaluation as covme
+from SBL import Binding_affinity_utils as ba_utils
+
+
+def write_results(analysis, prefix, name, feature_names):    
+    last_best_rank = analysis.last_best_model_rank
+    sorted_results = analysis.sorted_model_performances
+
+    ofname = prefix + "_" + name + "_results.txt"
+    with open(ofname, "w") as ofh:
+        ofh.write("Last best model rank: %s\n" % last_best_rank)
+        ofh.write("variables complexity overall_abs_error median_pearson_correlation p1.4 p2.8 p4.2 std_p1.4 std_p2.8 std_p4.2 abs_error_p_value correlation_p_value\n")
+        for elt in sorted_results:
+            variable_names = "+".join([feature_names[x] for x in elt["variable_indices"]])
+            ofh.write("%s %s %s %s %s %s %s %s\n" % (variable_names,
+                                                  elt["complexity"],
+                                                  elt["overall_abs_error"],
+                                                  elt["median_pearson_correlation"],
+                                                  " ".join(str(x) for x in elt["median_predictions_by_order_of_magnitude"]),
+                                                  " ".join(str(x) for x in elt["std_dev_predictions_by_order_of_magnitude"]),
+                                                  elt["abs_error_p_value"],
+                                                  elt["correlation_p_value"]))    
+
+            
+#i################################################################################
+## Command-line
+
+parser = optparse.OptionParser(description="Evaluate the performance of models for affinity prediction")
+
+group_inputs = optparse.OptionGroup(parser, "Input Data")
+group_inputs.add_option("-f", "--data-file-path", dest="data_fpath", action="store", type=str,
+                  help="Dataset for the affinity predictions")
+parser.add_option_group(group_inputs)
+
+group_filters = optparse.OptionGroup(parser, "Input Filters")    
+group_filters.add_option("-a", "--matching-atoms-filter",
+                         dest="matching_atoms_filter",
+                         action="store", type=float, default=0.8,
+                         metavar="filter",
+                         help="Minimum number of atoms matched between bound and unbound form for a given entry")
+group_filters.add_option("-u", "--irmsd-upper-bound", dest="irmsd_upper_bound",
+                         action="store", type=float, default=sys.float_info.max,
+                         metavar="ub",
+                         help="Upper bound on the IRMSD of a complex")
+group_filters.add_option("-l", "--irmsd-lower-bound", dest="irmsd_lower_bound",
+                         action="store", type=float, default=0,
+                         metavar="lb",
+                         help="Lower bound on the IRMSD of a complex")
+group_filters.add_option("-i", "--inclusive-bounds", dest="inclusive_bounds",
+                         action="store_true",
+                         help="Use inclusive (<=, >=) bounds on the IRMSD of a complex")
+parser.add_option_group(group_filters)
+
+group_outputs = optparse.OptionGroup(parser, "Output Data") 
+group_outputs.add_option("-o", "--output-file-prefix", dest="output_file_prefix",
+                         action="store",
+                         help="Prefix of the files where the results are written",
+                         default="analysis")
+parser.add_option_group(group_outputs)
+
+#Model generation Algo parameter
+group_comp = optparse.OptionGroup(parser, "Computation Parameters") 
+group_comp.add_option("-n", "--nb-process", dest="nb_jobs",
+                      action="store", type=int, default=1,
+                      help="Number of jobs to run")
+parser.add_option_group(group_comp)
+
+group_models = optparse.OptionGroup(parser, "Model Parameters") 
+group_models.add_option("-m", "--max-order", dest="max_order",
+                        action="store", type=int,
+                        help="Maximum order of the models considered")
+group_models.add_option("-k", "--knn", dest="knn_neighbors",
+                        action="store", type=int, metavar="NB_NN",
+                        help="Toggle KNN regression with NB_NN neighbors",
+                        default=None)
+parser.add_option_group(group_models)
+
+group_eval = optparse.OptionGroup(parser, "Evaluation Parameters") 
+group_eval.add_option("-d", "--nb-folds", dest="nb_folds",
+                      action="store", type=int, default=5,
+                      help="Number of folds to be used by the cross-validation")
+group_eval.add_option("-r", "--nb-repeats", dest="nb_repeats",
+                      action="store", type=int, default=1000,
+                      help="Number of repeats of the cross-validation")
+group_eval.add_option("-p", "--nb-pval-permutations", dest="nb_pval_perms",
+                      action="store", type=int, default=1000,
+                      help="Number of permutations used to compute the p-value")
+parser.add_option_group(group_eval)
+
+
+
+(options, args) = parser.parse_args()
+
+if not options.data_fpath:
+    parser.error("option -f/--data-file-path is required")
+if not options.max_order:
+    parser.error("option -m/--max-order is required")
+    
+
+#i################################################################################
+## Globals
+
+ids_and_chains =  []
+delta_g = []
+features_list = []
+irmsd_list = []
+
+# reversed because we use these operators to *exclude* conmplexes, not
+# to keep them
+greater_than = gt if options.inclusive_bounds else ge
+lesser_than = lt if options.inclusive_bounds else le
+
+
+#i################################################################################
+## Main
+
+data_dir, fname = os.path.split(os.path.abspath(options.data_fpath))
+db = ba_utils.prepare_PALSE_database(data_dir, fname)
+entries = db.get_all_elements_from_database("entry")[0]
+
+feature_names = []
+
+first_entry = True
+for entry in entries:
+    pdb_id = entry.find("pdb_id").text
+
+    # Only output for bound + unbound results
+    prop_atoms_matched_elt = entry.find("prop_atoms_matched")
+    if prop_atoms_matched_elt is not None:
+        prop_atoms_matched = float(prop_atoms_matched_elt.text)
+        if prop_atoms_matched < options.matching_atoms_filter:
+            continue
+
+    # irmsd may not be found in every dataset
+    irmsd_elt = entry.find("irmsd")
+    if irmsd_elt is not None:
+        irmsd = float(irmsd_elt.text)
+        if lesser_than(irmsd, options.irmsd_lower_bound) or \
+           greater_than(irmsd, options.irmsd_upper_bound):
+            continue
+        irmsd_list.append(irmsd)
+    
+    for elt in entry:
+        elt_type = elt.get("type")
+        if first_entry:
+            if elt_type == "feature":
+                feature_names.append(elt.tag)
+        if elt_type == "dep_var":
+            ## current_dg = float(entry.find("delta_g").text)
+            current_dg = float(elt.text)
+            delta_g.append(current_dg)
+        # make sure we do not find a tag which was not found in the first
+        # entry (forbidden, all entries should have the same tags)
+        assert(elt_type != "feature" or (elt_type == "feature" and elt.tag in feature_names))
+
+    current_features = []
+    for feature_name in feature_names:
+        current_features.append(float(entry.find(feature_name).text))
+    features_list.append(current_features)
+    first_entry = False
+    
+features_array = np.array(features_list)
+affinity_array = np.array(delta_g)
+
+print("Number of entries in dataset: %s" % len(features_list))
+
+if options.knn_neighbors is not None:
+    print("Regressor: KNN with %s neighbors" % options.knn_neighbors)
+    regressor = neighbors.KNeighborsRegressor(options.knn_neighbors, weights="uniform")
+else:
+    print("Regressor: linear least-squares")
+    regressor = linear_model.LinearRegression()
+    
+per_model_analysis = covme.Per_model_default_analysis(
+    estimator=regressor,
+    X=features_array,
+    y=affinity_array,
+    nb_folds=options.nb_folds,
+    nb_pval_permutations=options.nb_pval_perms)
+
+model_eval = covme.Combinations_of_variables_model_evaluation(estimator=regressor,
+                                                              X=features_array,
+                                                              y=affinity_array,
+                                                              max_order=options.max_order,
+                                                              per_model_analysis=per_model_analysis,
+                                                              nb_folds=options.nb_folds,
+                                                              nb_repeats=options.nb_repeats,
+                                                              nb_process=options.nb_jobs)
+results = model_eval.evaluate_models()
+
+error_based_overall_analysis = covme.Overall_default_anaysis(results, 0.01, "overall_abs_error", "model_abs_error_per_repeat", False)
+write_results(error_based_overall_analysis, options.output_file_prefix, "error_based", feature_names)
+correlation_based_overall_analysis = covme.Overall_default_anaysis(results, 0.01, "median_pearson_correlation", "pearson_correlation_per_repeat", True)
+write_results(correlation_based_overall_analysis, options.output_file_prefix, "correlation_based", feature_names)
+
+
+
+## sm: not sure wether to keep this
+
+#i################################################################################
+# Plot of error versus iRMSD for the best (correlation-wise) model
+
+if irmsd_list:
+    fig = plt.figure()
+    ax = fig.add_subplot(1,1,1)
+    errors = correlation_based_overall_analysis.sorted_model_performances[0]["model_error_per_sample"]
+    names = "+".join([feature_names[x] for x in correlation_based_overall_analysis.sorted_model_performances[0]["variable_indices"]])
+    max_x = np.ceil(max(irmsd_list)) 
+    ax.set_xlim((0, max_x))
+    ax.plot((0, max_x), (1.4, 1.4),  "k--")
+    ax.plot((0, max_x), (2.8, 2.8),  "k-.")
+    ax.plot((0, max_x), (4.2, 4.2),  "k:")
+    ax.plot((0, max_x), (-1.4, -1.4),  "k--")
+    ax.plot((0, max_x), (-2.8, -2.8),  "k-.")
+    ax.plot((0, max_x), (-4.2, -4.2),  "k:")
+    ax.scatter(irmsd_list, errors, clip_on=False, lw=1, s=2, c="b")
+    ax.set_xlabel("IRMSD in $\AA$")
+    ax.set_ylabel("Median error per complex (kCal/mol)")
+    ax.set_title(names)
+    fig.tight_layout()
+    fig.savefig("%s_irmsd_vs_error.pdf" % options.output_file_prefix, type="pdf")
+    plt.close(fig)
+
+
+
