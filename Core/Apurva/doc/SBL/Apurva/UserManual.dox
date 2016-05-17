@@ -123,8 +123,6 @@ In this section, we present the executable \sbl_latex{\sblApurva}, provided with
 
 <p><b>Restrictions on PDB files.</b></p>
 
-\fc{tom: is the following valid since we use our parser?}
-
 \Apurva can process .PDB files (.pdb or .ent), with the following restrictions:
 <ul>
 <li>(1) One chain per PDB file</li>
@@ -134,12 +132,49 @@ In this section, we present the executable \sbl_latex{\sblApurva}, provided with
 
 <p><b>Options.</b></p>
 
-\fc{revised version of the command line options by Noel, see Manual.pdf}
+\sbl_begin{options}
+\sbl_program_options_header{\sbl_latex{\sblApurva} (PDB file specific options)}
+\sbl_program_option_string{--pdb1,First .pdb file (used as row)}
+\sbl_program_option_string{--pdb2,Second .pdb file (used as col)}
+\sbl_program_option_string{--chain1,Id of the chain that will be processed in the first pdb file}
+\sbl_program_option_string{--chain2,Id of the chain that will be processed in the second pdb file}
+\sbl_program_option_float{--dthr,7.5,Distance threshold for generating contacts\, in angstrom}
+\sbl_program_option_bool{--vmd,0,If set to 1\, generate visualisation file for VMD}
+\sbl_end{options}
+
+\sbl_begin{options}
+\sbl_program_options_header{\sbl_latex{\sblApurva} (Contact map specific options)}
+\sbl_program_option_string{--cm1,First contact map file (used as row)}
+\sbl_program_option_string{--cm2,Second contact map file (used as col)}
+\sbl_end{options}
+
+\sbl_begin{options}
+\sbl_program_options_header{\sbl_latex{\sblApurva} (General options)}
+\sbl_program_option_bool{--solventfilter,0,Amino-acid alignment filter based on solvent accessibility\, as derived from contact density (0->Do not use solvent accessibility filter\,1->Use solvent accessibility filter)}
+\sbl_program_option_int{--ssefilter,0,Amino-acid alignment filters based on secondary structure elements (SSE) (0->No SSE filter\, 1->Matchings between alpha helices and beta-stands are prohibited\, 2->Also prohibits matchings between secondary structure elements and loops)}
+\sbl_program_option_bool{--hierarchical,0,Amino-acid alignment filters based on secondary structure elements (SSE) (0->No SSE filter\, Hierarchical approach: first align the secondary structure 
+elements\, and second extend the alignment to the amino (0->Do not use the hierarchical approach)\, 1->Use the hierarchical approach)}
+\sbl_program_option_bool{--sseonly,0,If set to 1\, Apurva only computes secondary structure alignment}
+\sbl_program_option_int{--display,0, Set the display level of Apurva (0-> Display only the comparison scores\, 1-> Comparison scores + statistics\, 2 -> Comparison score + statistics + alignment)}
+\sbl_program_option_int{--nodelimit,10000000, Maximum number of branch and bound nodes to be explored (0 -> root node only)}
+\sbl_program_option_int{--iterlimit,4000, Maximum number of iteration per Branch and Bound node}
+\sbl_program_option_float{--timelimit,1800, Maximum execution time (in seconds). Note that the time limit is checked after each iteration\, and thus it is not very accurate.}
+\sbl_end{options}
+
 
 <p><b>Examples.</b></p>
 
-\fc{revamped version of the examples by Noel, see Manual.pdf}
+\Apurva will align the two contact maps 1amkA.hcm and 1aw2A.hcm, and will display the corresponding alignment :
 
+\verbatim
+./sbl-apurva.exe --cm1 ./1amkA.hcm --cm2 ./1aw2A.hcm --display 2
+\endverbatim
+
+\Apurva will align chain A of 1amk.pdb with chain A of 1aw2.pdb, and will generate two files for \VMD that highlight the matching between the two protein chains :
+
+\verbatim
+./sbl-apurva.exe --pdb1 1amk.pdb --chain1 A --pdb2 1aw2.pdb --chain2 A --vmd 1
+\endverbatim
 
 \sbl_end_package_user_manual{Apurva}
 */
