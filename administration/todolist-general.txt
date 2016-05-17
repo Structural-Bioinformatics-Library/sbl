@@ -761,8 +761,8 @@ Fait le 17 Mai 2016 :
 
 
 jour-date 17.05.2016
-jour-tag D M-b D I M-i
-jour-desc <decomposition> <apurva> <landexp/align>
+jour-tag D I M-f M-b
+jour-desc <decomposition> <apurva> <landexp> <romain-debug>
 
 
 -- Graph_decomposition : I started to run tests over the graph
@@ -780,4 +780,27 @@ jour-desc <decomposition> <apurva> <landexp/align>
    parameters, best case is a decomposition of width 9, instead of
    3. Important remark: when quenching a decomposition, the values in
    the interval are not anymore in between 0 and 1. We need also to
-   control that !
+   control that ! After discussion with Dorian, we decided that
+   coordinates were on R rather than [0, 1], avoiding
+   complications. Also, the division by 0 can be skipped by adding an
+   epsilon value to the squared value at the denominator : then, it
+   makes a continuous and differentiable function.
+
+-- Apurva : I integrated the Noel version of the executable and move
+   the Romain version of the executable into the examples. I compiled
+   and tested : they work. I integrated the documentation made by
+   Frederic, and start to complete it.
+
+-- Romain : I integrated the Noel version of the executable and move
+   the Romain version of the executable into the examples. I compiled
+   and tested : they work. I integrated the documentation made by
+   Frederic
+
+-- Landscape explorer : I finally generated great 2D figures for
+   illustrating the explorers on trigonometric terrain. I had to
+   adjust the parameters and run several times the algorithms for
+   having a short sampling that is great to show. I also adjusted the
+   displace delta for trrt since we need to show few samples with a
+   tree enough large to see the ramifications (before, displace delta
+   was too small, and more than 1000 samples were required to have a
+   nice picture)
