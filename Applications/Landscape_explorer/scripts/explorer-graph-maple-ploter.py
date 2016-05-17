@@ -10,6 +10,7 @@ import os
 from optparse import OptionParser
 import subprocess
 import random
+import math
 
 
 # Project
@@ -67,15 +68,24 @@ class Project:
             #    mpl_tot += "," + mpl_pref + "[" + mpl_core + "]" + mpl_suff_2
             #    mpl_core = ""
             #    next_hybrid += 1 + options.hybrid
-
+                
             line = line.rstrip()
             tab = re.split('\s+', line)
-            if mpl_core != "":
-                mpl_core += ", "
-            else:
-                mpl_core += "[%s, %s], " % (tab[3], tab[4])
-            mpl_core += ("[%s, %s]" % (tab[0], tab[1]))
             
+            if options.hybrid == 0:
+                if n > 1:
+                    mpl_core += ","
+                mpl_core  += mpl_pref + "[[%s, %s, %s], [%s, %s, %s]]" % (tab[0], tab[1], tab[2], tab[3], tab[4], tab[5]) + mpl_suff_1
+            else:
+                if mpl_core != "":
+                    mpl_core += ", "
+                else:
+                    mpl_core += "[%s, %s, %s], " % (tab[3], tab[4], tab[5])
+                mpl_core += ("[%s, %s, %s]" % (tab[0], tab[1], tab[2]))
+            
+        if options.hybrid == 0:
+            mpl_tot += mpl_core
+                
         ofn = self.options.ifname
         suff = "-%s.mpl" % numsegs
         ofn = re.sub("\.txt", suff, self.options.ifname)
