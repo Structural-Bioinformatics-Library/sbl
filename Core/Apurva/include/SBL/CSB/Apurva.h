@@ -97,6 +97,12 @@ private:
 	 * Parameters
 	 */
 
+	/** The various file names */
+	string cm_file1, cm_file2, pdb_file1, pdb_file2;
+
+	/** the PDB chain ids, if needed */
+	char chain1, chain2;
+
 	/** the distance threshold used for defining contact between residues */
 	double dthr;
 
@@ -543,6 +549,70 @@ private:
 	// 	vmd_out2.close();
 	// };
 
+	void command_line_parser(int argc, char ** argv){
+		// Command line parser
+		boost::program_options::options_description desc("\nA_purva's command line options");
+
+		boost::program_options::options_description pdboptions("Using PDB files");
+		pdboptions.add_options()
+		    ("pdb1", boost::program_options::value<string>(&pdb_file1)->default_value(""), "First PDB file")
+		    ("pdb2", boost::program_options::value<string>(&pdb_file2)->default_value(""), "Second PDB file")
+		    ("chain1", boost::program_options::value<char>(&chain1)->default_value('_'), "Chain Id for first PDB")
+		    ("chain2", boost::program_options::value<char>(&chain2)->default_value('_'), "Chain Id for second PDB")
+			("dthr", boost::program_options::value<double>(&dthr)->default_value(7.5), "Distance threshold for contacts");
+
+		boost::program_options::options_description cmapoptions("Using contact map files");
+		cmapoptions.add_options()
+		    ("cmap1", boost::program_options::value<string>(&cm_file1)->default_value(""), "First contact map file")
+		    ("cmap2", boost::program_options::value<string>(&cm_file2)->default_value(""), "Second contact map file");
+
+		boost::program_options::options_description outoptions("Output options");
+		outoptions.add_options()
+			("display", boost::program_options::value<int>(&disp_level)->default_value(0), "0-> only show Apurva's similarity score\n1-> print all Apurva's statistics\n2->Also output the alignment")
+			("vmd", boost::program_options::value<int>(&vmd)->default_value(0), "1-> generate visualisation file for VMD\n only when inputs are pdb files");
+
+		boost::program_options::options_description filteroptions("Filtering options");
+		filteroptions.add_options()
+			("sss-only", boost::program_options::value<int>(&sse_only)->default_value(0), "1-> only align SSEs")
+			("hierarchical", boost::program_options::value<int>(&h_filter_param)->default_value(0), "1-> Enable hierarchical alignment")
+			("sse-filter", boost::program_options::value<int>(&sse_filter_param)->default_value(0), "SSE filter:\n 0-> disable,\n 1-> prohibit : alpha <-> beta\n 2-> only allow : alpha <-> alpha, beta <-> beta and coil <-> coil\n");
+
+		boost::program_options::options_description adv("Advanced SGD options");
+		adv.add_options()
+		    ("banb-node-limit", boost::program_options::value<int>(&n_limit_param)->default_value(10000000), "Maximum number of BandB nodes")
+		    ("iterlimit", boost::program_options::value<int>(&iter_limit_param)->default_value(4000), "Iteration limit")
+		    ("timelimit", boost::program_options::value<float>(&t_limit)->default_value(3600.), "Time limit in second");
+
+		//desc.add(pdboptions).add(cmapoptions).add(outoptions).add(filteroptions).add(adv);
+		desc.add(pdboptions).add(cmapoptions).add(outoptions).add(adv);
+
+		//transfer command line to variable vm
+		try{
+			boost::program_options::variables_map vm;
+			boost::program_options::store(boost::program_options::parse_command_line(argc, argv, desc), vm);
+			boost::program_options::notify(vm);
+			//pull back values
+			if (vm.count("help"))	{std::cerr << desc << std::endl; exit(EXIT_FAILURE);}
+		}
+		catch(std::exception& e)
+		{
+			std::cerr << "\nError: " << e.what() << "\n\n";
+			std::cerr << desc << std::endl; exit(EXIT_FAILURE);
+		}
+
+		//checking that either pdbs or cmaps or sets
+		if((cm_file1 == "" || cm_file2 == "") && (pdb_file1 == "" || pdb_file2 == "")){
+			std::cout << "You MUST input either two pdb files or two contact map files" << std::endl;
+			std::cerr << desc << std::endl; exit(EXIT_FAILURE);
+		}
+		//if pdbfiles are chosen, check that chain IDs are set
+
+		if((pdb_file1 != "" && pdb_file2 != "") && (chain1 == '_' || chain2 == '_')){
+			std::cout << "You MUST input the chain IDs" << std::endl;
+			std::cerr << desc << std::endl; exit(EXIT_FAILURE);
+		}
+	};
+
 public:
 
 	//work returns now the score in addition of the status, and has a verbose mode.
@@ -626,174 +696,102 @@ public:
 	};
 
 	/** Process the command line, and lunch the corresponding computations */
-	/*
-	int work(int argc, char * const argv[])
-	{
-		float sse_ub(0);
-		float sse_lb(0);
 
-		//RES alignment data
-		vector<vector<int> > forbidden_res;
-		vector<int> res_alignment;
-		float res_ub(0);
-		float res_lb(0);
-
-
-
-
-		//various time check
-		double load_map_times(0.);
-		double sse_alloc_time(0.);
-		double sse_solve_time(0.);
-		double res_alloc_time(0.);
-		double res_solve_time(0.);
-		double total_time(0.);
-
-
+	int work(int argc, char ** argv){
 		int status(0);
+		command_line_parser(argc, argv);
 
+		//Start time counter
 		long tic_per_sec = sysconf(_SC_CLK_TCK);
 		struct tms start, end;
 		int tic1(times(&start));
 
-		command_line_parser(argc, argv);
-
-		if(cm_file1 == NULL && pdb_file1 == NULL){
-			cout << "You must give a first protein (contact map or pdb file)\n\n";
-			show_menu();
-			return(1);
+		//Loading first contact maps
+		if(cm_file1 != ""){
+			status = CM1.load_contact_map_file(cm_file1);
+			if(status){	exit(0);}
 		}
-		if(cm_file2 == NULL && pdb_file2 == NULL){
-			cout << "You must give a second protein (contact map or pdb file)\n\n";
-			show_menu();
-			return(1);
+		else{
+			status = CM1.load_rcsb_pdb_file(pdb_file1, chain1, dthr);
+			if(status){	exit(0);}
 		}
-		if(pdb_file1 != NULL && chain1 == '_'){
-			cout << "You must set the chain of pdb file 1\n\n";
-			show_menu();
-			return(1);
-		}
-		if(pdb_file2 != NULL && chain2 == '_'){
-			cout << "You must set the chain of pdb file 2\n\n";
-			show_menu();
-			return(1);
-		}
-		if( 0>= dthr){
-			cout << "Distance threshold cannot be negative\n\n";
-			show_menu();
-			return(1);
-		}
-		if( dthr>= 15){
-			cout << "Warning: Distance threshold >= 15, computation may be very slow...\n\n";
-		}
-		if( 0 > vmd || vmd > 1){
-			cout << "Invalid value for --vmd parameter\n\n";
-			show_menu();
-			return(1);
-		}
-		if( vmd == 1 && (pdb_file1 == NULL || pdb_file2 == NULL) ){
-			cout << "Cannot generate VMD files without pdb inputs\n\n";
-			show_menu();
-			return(1);
+		if(CM1.get_nb_aa() == 0 || CM1.get_nb_aa_contact() == 0){
+			cout << "No residue or contact in the first protein\n";
+			exit(0);
 		}
 
-
-
-		//allocate SSE contact map filter
-		int nb_sse2( CM2.get_nb_sse() );
-		int nb_sse1( CM1.get_nb_sse() );
-		int nb_node2( CM2.get_nb_aa() );
-		int nb_node1( CM1.get_nb_aa() );
-
-		forbidden_sse = new int* [nb_sse2 +1];
-		for(int sse(0); sse != nb_sse2; ++sse)
-		{
-			forbidden_sse[sse] = new int [nb_sse1+1];
-			fill_n(forbidden_sse[sse], nb_sse1, static_cast<int>(0));
+		//Loading second contact maps
+		if(cm_file2 != ""){
+			status = CM2.load_contact_map_file(cm_file2);
+			if(status){	exit(0);}
+		}
+		else{
+			status = CM2.load_rcsb_pdb_file(pdb_file2, chain2, dthr);
+			if(status){	exit(0);}
+		}
+		if(CM2.get_nb_aa() == 0 || CM2.get_nb_aa_contact() == 0){
+			cout << "No residue or contact in the second protein\n";
+			exit(0);
 		}
 
-		//alloc residues contact map filter
-		forbidden_res = new int* [nb_node2];
-		for(int col(0); col != nb_node2; ++col)
-		{
-			forbidden_res[col] = new int [nb_node1];
-			//by default all nodes are allowed
-			fill_n(forbidden_res[col], nb_node1, static_cast<int>(0));
-		}
-		//alloc solution arrays
-		res_alignment = new int [nb_node2];
-		for(int col(0); col != nb_node2; ++col)
-		{
-			res_alignment[col] = -1;
-		}
-		sse_alignment = new int [nb_sse2+1];
-		for(int sse(0); sse != nb_sse2; ++sse)
-		{
-			sse_alignment[sse] = -1;
+		nb_node1 = CM1.get_nb_aa();
+		nb_node2 = CM2.get_nb_aa();
+		nb_edge1 = CM1.get_nb_aa_contact();
+		nb_edge2 = CM2.get_nb_aa_contact();
+
+		//allocate node-mapping filter matrix
+		forbidden_res.resize(nb_node2);
+		for(size_t i(0); i< nb_node2; ++i){
+			forbidden_res[i].resize(nb_node1);
+			fill(forbidden_res[i].begin(), forbidden_res[i].end(), 0);
 		}
 
+		//allocate node_mapping
+		res_alignment.resize(nb_node2);
+		fill(res_alignment.begin(), res_alignment.end(), -1);
 
+		//apply filter, if needed (not accessible with current interface)
+		//sse_filter();
+		//solvant_access_filter();
 
+		//Align residues
+		float UB(1000000.), LB(0.);
+		double res_alloc_time(0.), res_solve_time(0.);
 
-		// Use of SSEs informations
-		if(h_filter_param)
-		{
-			//Hierachical mode
-			solve_prb(CM1.get_nb_sse(), CM1.get_sse_contact_map(), CM2.get_nb_sse(), CM2.get_sse_contact_map(), forbidden_sse, sse_alignment, sse_alloc_time, sse_solve_time, sse_ub, sse_lb);
+		solve_prb(nb_node1, CM1.get_aa_contact_map(), nb_node2, CM2.get_aa_contact_map(), forbidden_res, res_alignment, res_alloc_time, res_solve_time, UB, LB);
 
-			cout << "SSE : score = " << -2.* sse_ub/(CM1.get_sum_sse_edge() + CM2.get_sum_sse_edge() ) << "\n";
-			if(disp_level >= 1)
-			{
-				cout << "      UB = " << -sse_lb <<"\n";
-				cout << "      LB = " << -sse_ub <<"\n";
-				cout << "      Sum SSE1 = " << CM1.get_sum_sse_edge() <<"\n";
-				cout << "      Sum SSE2 = " << CM2.get_sum_sse_edge() <<"\n";
-				cout << "      T(sec) = " << sse_alloc_time + sse_solve_time <<"\n";
-			}
-			cout << "\n";
-			hierachical_filter();
-		}
-		else
-		{
-			//Apply sse filter if necessary
-			sse_filter();
-		}
-
-		// Apply solvant accessibility filter if necessary
-		if(solv_filter_param)
-		{
-			solvant_access_filter();
-		}
-
-		//Residus Stage
-		solve_prb(CM1.get_nb_aa(), CM1.get_aa_contact_map(), CM2.get_nb_aa(), CM2.get_aa_contact_map(), forbidden_res, res_alignment, res_alloc_time, res_solve_time, res_ub, res_lb);
-
+		//ending time counter
 		int tic2 = times(&end);
-		total_time = ((double)tic2 - (double)tic1) / (double)tic_per_sec;
+		double total_time = ((double)tic2 - (double)tic1) / (double)tic_per_sec;
 
-		//cout << "RES : ub = " << -res_lb << " lb = " << -res_ub << " time = " << total_time << " (s)\n\n";
-		//cout << "ub = " << -res_lb << " lb=" << -res_ub << " gap = " << (res_lb - res_ub)/res_lb << " time_mip = " << total_time << " n1= " << nb_node1 << " n2= " << nb_node2 << " narcs1= " << nb_edge1 << ", narcs2= " << nb_edge2 << ", iter= 0" << "\n";
-
-		cout << "RES : score = " << -2* res_ub/(CM1.get_nb_aa_contact() + CM2.get_nb_aa_contact()) << "\n";
-		if(disp_level >= 1)
-		{
-			cout << "      UB = " << -res_lb <<"\n";
-			cout << "      LB = " << -res_ub <<"\n";
-			cout << "      |E1| = " << CM1.get_nb_aa_contact() <<"\n";
-			cout << "      |E2| = " << CM2.get_nb_aa_contact() <<"\n";
+		cout << "RES : score = " << -2* UB/(nb_edge1 + nb_edge2) << "\n";
+		if(disp_level >= 1){
+			cout << "      |E1| = " << nb_edge1 <<"\n";
+			cout << "      |E2| = " << nb_edge2 <<"\n";
+			cout << "      UB = " << max(-LB, -UB) <<"\n";
+			cout << "      LB = " << -UB <<"\n";
+			cout << "      |V1| = " << nb_node1 <<"\n";
+			cout << "      |V2| = " << nb_node2 <<"\n";
+			cout << "      #aligned node = " << alignment_length() << "\n";
 			cout << "      T(sec) = " << total_time <<"\n";
 		}
-		cout << "\n";
 
 		if(disp_level == 2)
 		{
-			display_alignment(nb_node2, res_alignment);
+			if(cm_file1 != "" && cm_file2 != ""){
+				// display alignment based on contact map id
+				display_alignment();
+			}
+			else{
+				// display alignment based on pdb residue id
+				display_alignment_pdbid();
+			}
 		}
 
-		if(vmd == 1)
-		{
-			vmd_plugin(nb_node2, res_alignment);
-		}
-	}
-	*/
+		//if(vmd == 1)
+		//{
+		//	vmd_plugin(nb_node2, res_alignment);
+		//}
+		return(status);
+	};
 };
