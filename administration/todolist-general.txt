@@ -755,3 +755,29 @@ jour-desc <doc> <decomposition> <apurva> <landexp/align>
    template the workflow by the extender module, then select the
    extender module in the cpp file. Default is the normal one, a
    custom one is the decomp one for example.
+
+Fait le 17 Mai 2016 :
+=======================
+
+
+jour-date 17.05.2016
+jour-tag D M-b D I M-i
+jour-desc <decomposition> <apurva> <landexp/align>
+
+
+-- Graph_decomposition : I started to run tests over the graph
+   decomposition in a simple case inspired from Dorian, with Basins
+   Hopping. The case is a graph of ten vertices organized in a grid of
+   5x2. I used not default parameters : --moveset-mode decomposition
+   --displace-delta 0.00001 --height-epsilon 0.001 (as an
+   example). First, I noticed that the energy function has a termed
+   that possibly is infinite (denominator could be 0), and so the
+   function is not continuous at these points. Second, I implemented
+   the interval distance to replace the euclidean distance (with the
+   euclidean distance best width of deocmposition is 10). Third, I
+   change the random generator so that all intervals are [0,1]
+   (otherwise, Ipopt cannot compute the gradient). With these
+   parameters, best case is a decomposition of width 9, instead of
+   3. Important remark: when quenching a decomposition, the values in
+   the interval are not anymore in between 0 and 1. We need also to
+   control that !
