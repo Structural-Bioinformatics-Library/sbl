@@ -75,7 +75,7 @@ int main(int argc, char *argv[])
   Module_traits::Alpha_complex A(T);
   Module_traits::Molecular_structure_classifier structure_classifier(A, labels_loader.get_partner_classifier(), labels_loader.get_mediator_classifier(), labels_loader.get_extra_classifier());
   
-  //Runs the interfaces builder module ands dump statistics.
+  //Runs the interfaces builder module and dump statistics.
   Interfaces_module interfaces_module;
   interfaces_module.get_structure_classifier() = &structure_classifier;
   interfaces_module.run(true, std::cout);
