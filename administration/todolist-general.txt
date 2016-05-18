@@ -65,9 +65,6 @@ with the particular model handled
 (1)-- Alignments skeleton:
    
    * viewers in module : should be tested   
-
--- gradient will not be generalized : instead, move the gradient in
-   required packages.
    
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Web: TODOLIST

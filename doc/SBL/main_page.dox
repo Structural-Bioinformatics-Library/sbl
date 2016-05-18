@@ -26,28 +26,37 @@ topological, and combinatorial aspects. Software development in this
 context is especially challenging due to the interactions between
 these complex models and operations.
 
-To accommodate this complexity, software components of the \SBL are
-organized into four categories:
 
-<ul> 
+<center><b> Main software components: </b></center>
+<center>
+<table align="center"  border="1">
+<tr><td title="A package for end-user providing programs solving a specific biophysical problem, using inputs of different kinds, yet carrying the same semantic">\SBLA</td><td>An application solves a specific biophysical problem</td></tr>
 
-<li> \SBLA : a package for end-user providing programs solving a
-specific biophysical problem, using inputs of different kinds, yet
-carrying the same semantic.  </li>
+<tr><td title="Low-level generic C++ classes templated by traits classes specifying C++ concepts (the design has been guided by that used in CGAL, the Computational Geometry Algorithm Library)">\SBLC</td><td>Low-level generic C++ classes</td></tr>
+     
+<tr><td title="C++ models matching the C++ concepts required to instantiate classes from the Core">\SBLM</td><td>C++ models matching bio-physical  C++ concepts</td></tr>
+
+<tr><td title="a module is a black box transforming an input into an output. With modules, an application workflow consists of interconnected modules. Modules are C++ classes parameterized by classes from the Core and Models">\ref sbl-core-modules</td><td> Black boxed used in applications</td></tr>
+</table> 
+</center>
 
 
-<li> \SBLC : low-level generic C++ classes templated by traits classes
-     specifying C++ concepts. (The design has been guided by that used
-     in <a href="http://www.cgal.org">CGAL, the Computational Geometry
-     Algorithm Library</a>.) </li>
+<center><b> Other resources: </b></center>
+<center>
+<table align="center"  border="1">
+<tr>
+<td align="center" title="A guide through the documentation">\ref sbl-documentation-guide</td>
+<td align="center" title="Installation instructions">\ref sbl-installation-guide</td>
+<td align="center" title="How to use the applications from the  \SBL library, How to navigate across the documentation by means of examples">\ref sbl-end-user-tutorial</td>
+</tr>
+<tr>
+<td align="center" title="Guideline on the development of applications based upon the \SBL library. The aspects discussed span the range from the design of \ref  sbl-core-modules, to the compilation using cmake.">\ref sbl-devel-with-sbl-tutorial</td>
+<td align="center" title="Basic concepts and terms used throughout the library">\ref sbl-terminology "Terminology and Concepts"</td>
+<td align="center" title="References mentioned in all packages">\ref citelist "Bibliography"</td>
+</tr>
+</table> 
+</center>
 
-<li> \SBLM : C++ <b> models </b> matching the C++ concepts required
-to instantiate classes from \SBLC. </li>
-
-<li> \ref sbl-core-modules : a module is a black box transforming an input
-into an output. With modules, an application workflow consists of
-interconnected modules.  Modules are C++ classes parameterized by
-classes from the \SBLC and \SBLM.
 
 \anchor fig-intro-sbl-architecture
 <center>
@@ -91,7 +100,7 @@ with molecular flexibility and energy landscapes.</li>
   macro-molecular assemblies involving from tens to hundreds of
   macro-molecules.</li>
 
-<li> \ref sbl-applications-ia : applications solving problems requiring 
+<li> \ref sbl-applications-integrated : applications solving problems requiring 
 various building blocks  / applications from the previous work packages.
 
 <li> \ref sbl-applications-dataM : applications to handle input data and
@@ -254,36 +263,5 @@ href="http://sbl.inria.fr/downloads">download</a> page of the <a
 href="http://sbl.inria.fr"> SBL web-site</a>.
 
 Bugzilla is used to handle user's feedback and bug tracking.  
-
-
-\section  home-introduction-others Other Resources
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Seven important resources are the following ones:
-
-\li The \ref sbl-documentation-guide provides a guide through the
-documentation.
-
-\li The \ref sbl-installation-guide provides installation
-instructions.
-
-\li The \ref sbl-end-user-tutorial explains how to use the
- applications from the  \SBL library, and explains how to navigate across the 
-documentation by means of examples.
-
-\li The \ref sbl-devel-with-sbl-tutorial is a guideline on the
- development of applications based upon the \SBL library. The aspects
- discussed span the range from the design of 
-\ref  sbl-core-modules, to the compilation using cmake.
-
-\sbl_comment{\li The \ref sbl-devel-for-sbl-tutorial explains how to develop a
- package within the \SBL. The tutorial discusses the library
- architecture, the conventions used for the C++ classes, and also for
- the documentation.}
-
-\li The \ref sbl-terminology "Terminology and Concepts page" presents
-basic concepts and terms used throughout the library.
-
-\li The \ref citelist "Bibliography page" gathers the references mentioned in all packages.
 
 */
