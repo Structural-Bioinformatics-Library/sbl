@@ -87,32 +87,28 @@ any kind, see \sbl_ref_package{Space_filling_model_surface_volume}.
 
 Applications from the \SBL are ascribed to the following work packages:
 
-<ul> 
-
-<li> \ref sbl-applications-sfm : applications dealing with molecular
-geometric models defined by \ref sec-SFM "union of balls". </li>
-
-<li> \ref sbl-applications-conf : applications dealing with molecular
-geometric models defined by \ref sec-CA "conformations", and dealing
-with molecular flexibility and energy landscapes.</li>
-
-<li> \ref sbl-applications-assemblies :  applications dealing with
-  macro-molecular assemblies involving from tens to hundreds of
-  macro-molecules.</li>
-
-<li> \ref sbl-applications-integrated : applications solving problems requiring 
-various building blocks  / applications from the previous work packages.
-
-<li> \ref sbl-applications-dataM : applications to handle input data and
-  results, using standard tools revolving around the XML file format
-  (in particular the XPath query language). These tools allow
-  automating data storage, parsing and retrieval, so that upon running
-  calculations with applications, statistical analysis and plots are a
-  handful of python lines away..</li>
-
-<li> \ref sbl-applications-dataA : applications to analyze various data</li>
-</ul>
-
+<center>
+<table align="center"  border="1">
+<tr>
+<td align="center" title="Applications dealing with molecular geometric models defined by union of balls">\ref sbl-applications-sfm</td><td>Analyzing molecular geometric models defined by union of balls</td>
+</tr>
+<tr>
+<td align="center" title="Applications dealing with molecular geometric models defined by conformations, and dealing with molecular flexibility and energy landscapes">\ref sbl-applications-conf</td><td>Modeling molecular flexibility and energy landscapes</td>
+</tr>
+<tr>
+<td align="center" title="Applications dealing with macro-molecular assemblies involving from tens to hundreds of macro-molecules">\ref sbl-applications-assemblies</td><td>Modeling macro-molecular assemblies involving from tens to hundreds of macro-molecules</td>
+</tr>
+<tr>
+<td align="center" title="Applications solving problems requiring various building blocks  / applications from the previous work packages">\ref sbl-applications-integrated</td><td>Solving problems requiring various building blocks / applications</td>
+</tr>
+<tr>
+<td align="center" title="Applications to handle input data and results, using standard tools revolving around the XML file format (in particular the XPath query language). These tools allow automating data storage, parsing and retrieval, so that upon running calculations with applications, statistical analysis and plots are a handful of python lines away">\ref sbl-applications-dataM</td><td>Automating data storage, parsing and retrieval</td>
+</tr>
+<tr>
+<td align="center" title="Applications to analyze various data">\ref sbl-applications-dataA</td><td>Analyzing various data</td>
+</tr>
+</table> 
+</center>
 
 \subsection  home-introduction-end-user-plugins Applications: Visualization, Plugins, GUIs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -183,18 +179,26 @@ href="http://www.boost.org">boost C++ libraries</a> . It should be
 noticed that the \SBL heavily relies on these libraries. The \ref
 sbl-core is organized into five sub-sections:
 
-<ul>
-<li> \ref sbl-core-cads : Combinatorial Algorithms and Data Structures </li>
 
-<li> \ref sbl-core-gt : Geometry and Topology</li>
-
-<li> \ref sbl-core-csb : Computational Structural Biology</li>
-
-<li> \ref sbl-core-io : Input / Output </li>
-
-<li> \ref sbl-core-modules : Modules to define workflows </li>
-
-</ul>
+<center>
+<table align="center"  border="1">
+<tr>
+<td align="center" title="Combinatorial Algorithms and Data Structures">\ref sbl-core-cads</td><td>Combinatorial Algorithms and Data Structures</td>
+</tr>
+<tr>
+<td align="center" title="Geometry and Topology">\ref sbl-core-gt</td><td>Geometry and Topology</td>
+</tr>
+<tr>
+<td align="center" title="Computational Structural Biology">\ref sbl-core-csb</td><td> Computational Structural Biology</td>
+</tr>
+<tr>
+<td align="center" title="Input / Output">\ref sbl-core-io</td><td>Input / Output</td>
+</tr>
+<tr>
+<td align="center" title="Modules to define workflows">\ref sbl-core-modules</td><td>Modules to define workflows</td>
+</tr>
+</table> 
+</center>
 
 These packages implement algorithms not available elsewhere, or
 which available in non-generic guise. Due to the modular structure of the
