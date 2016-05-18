@@ -794,8 +794,8 @@ Fait le 18 Mai 2016 :
 
 
 jour-date 18.05.2016
-jour-tag M-f
-jour-desc <logos/documentation/gradient>
+jour-tag M-f I
+jour-desc <logos/documentation/gradient> <Apurva>
 
 Logos/Documentation : doc have been updated Frederic had added missing
 logos and I changed the one of Landscape explorer. Landscape explorer
@@ -807,3 +807,5 @@ than Core potential energy calculations, since it is specific and used
 only here. I also a unitary test in energy calculations and clean
 gradient related tests and examples.
 
+Apurva : it has been tested on new files, contact maps were generated,
+and documentation has been finished.

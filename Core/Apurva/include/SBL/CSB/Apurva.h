@@ -713,6 +713,40 @@ public:
 		}
 		else{
 			status = CM1.load_rcsb_pdb_file(pdb_file1, chain1, dthr);
+
+			// std::ofstream out ("contact_map.txt");
+			// out << CM1.get_nb_aa() << std::endl;
+			// int nb_contacts = 0;
+			// for(unsigned i = 0; i < CM1.get_nb_aa(); i++)
+			//   for(unsigned j = i+1; j < CM1.get_nb_aa(); j++)
+			//     if(CM1.get_aa_contact_map()[i][j] > 0)
+			//       nb_contacts++;
+			// out << nb_contacts << std::endl;
+			
+			// for(unsigned i = 0;i < CM1.get_nb_aa(); i++)
+			//   for(unsigned j = i+1;j < CM1.get_nb_aa(); j++)
+			//     if(CM1.get_aa_contact_map()[i][j] > 0)
+			//       out << i << " " << j << std::endl;
+
+			
+			// out << std::endl;
+			
+			// out << CM1.get_nb_sse() << std::endl;
+			// for(unsigned i = 0; i < CM1.get_nb_sse(); i++)
+			//   out << CM1.get_sse_beg()[i] << " " << CM1.get_sse_end()[i] << " " << CM1.get_sse_type()[i] << std::endl;
+			// int nb_sse_edges = 0;
+			// for(unsigned i = 0; i < CM1.get_nb_sse(); i++)
+			//   for(unsigned j = i+1; j < CM1.get_nb_sse(); j++)
+			//     if(CM1.get_sse_contact_map()[i][j] > 0)
+			//       nb_sse_edges++;
+			// out << nb_sse_edges << std::endl;
+			// for(unsigned i = 0; i < CM1.get_nb_sse(); i++)
+			//   for(unsigned j = i+1; j < CM1.get_nb_sse(); j++)
+			//     if(CM1.get_sse_contact_map()[i][j] > 0)
+			//       out << i << " " << j << " " << CM1.get_sse_contact_map()[i][j] << std::endl;
+			
+			// out.close();
+			
 			if(status){	exit(0);}
 		}
 		if(CM1.get_nb_aa() == 0 || CM1.get_nb_aa_contact() == 0){

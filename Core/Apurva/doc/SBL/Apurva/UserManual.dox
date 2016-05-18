@@ -86,11 +86,8 @@ the two SSEs.</li>
 
 </ul>
 
-\fc{Tom: change the following:}
-
-Examples of contact map files are given in the CM.zip archive. They
-correspond to the Skolnick set, and were generated using the following
-parameters:
+The contact map files correspond to the Skolnick set, and were
+generated using the following parameters:
 
 <ul>
 <li>Contact distance threshold between alpha carbons is 7.5A.</li>
@@ -98,7 +95,35 @@ parameters:
 <li>Secondary structure assignments, computed e.g. sing <a href="http://migale.jouy.inra.fr/outils/mig/kaksi">\sbl_latex{\codecx{Kaksia}}</a></li>
 </ul>
 
-\fc{Tom: small exple here}
+Here is a sample of the <a href="../fig/1vfb_contact_map.txt">contact map file</a> extracted from the file 1vfb.pdb :
+
+\verbatim
+107
+372
+0 2
+...
+104 106
+
+10
+3 6 b
+...
+101 105 b
+13
+0 2 13
+...
+8 9 9
+\endverbatim
+
+
+The first line indicates the number of residues, the second line the
+number of contacts, and then all contacts are enumerated by residue
+identifiers. After a blank line, the number of secondary structure
+elements (SSE) are indicated. Then, the start residue, the end
+residue, and the type of SSE (b for beta-sheet and H for
+alpha-helix). Finally, the number of contacts between SSE is followed
+by the SSE identifiers and the number of residues in contact between
+the two SSE.
+
 
 \section sec-Apurva-algorithm Algorithm
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
