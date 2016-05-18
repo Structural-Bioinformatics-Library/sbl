@@ -178,6 +178,10 @@ elementary topological operations.
 
 \brief Applications dealing with macro-molecular assemblies.
 
+\defgroup sbl-applications-integrated Integrated Analysis
+
+\brief Applications dealing with multiple data in integrated analysis.
+
 @}
 
 */

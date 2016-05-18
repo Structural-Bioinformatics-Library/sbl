@@ -242,7 +242,7 @@ namespace SBL
 
 	int residue_sequence_number(void)const
 	{
-	  assert(this->m_is_built && !this->m_is_fake);
+	  assert(this->m_is_built);
 	  return this->m_residue_sequence_number;
 	}
 
@@ -390,6 +390,7 @@ namespace SBL
 	    return;
 	  this->m_is_fake = true;
 	  this->m_is_built = true;
+	  this->m_residue_sequence_number = -1;
 	}
 
       public:
@@ -397,100 +398,100 @@ namespace SBL
 	inline std::string to_pdb(void)const
 	{
 	  assert(this->m_is_built && !this->m_is_fake);
+	  return ESBTL::PDB::get_atom_pdb_reduced_format(*this);
+	  // std::ostringstream pdb_line;
+	  // if(!this->m_is_atom)
+	  //   pdb_line << "HETATM";
+	  // else
+	  //   pdb_line << "ATOM  ";
+	  // if(this->m_atom_serial_number < 10)
+	  //   pdb_line << "    " << this->m_atom_serial_number;
+	  // else if(this->m_atom_serial_number < 100)
+	  //   pdb_line << "   " << this->m_atom_serial_number;
+	  // else if(this->m_atom_serial_number < 1000)
+	  //   pdb_line << "  " << this->m_atom_serial_number;
+	  // else if(this->m_atom_serial_number < 10000)
+	  //   pdb_line << " " << this->m_atom_serial_number;
+	  // else if(this->m_atom_serial_number < 100000)
+	  //   pdb_line << this->m_atom_serial_number;
+	  // else
+	  //   assert(false);
 
-	  std::ostringstream pdb_line;
-	  if(!this->m_is_atom)
-	    pdb_line << "HETATM";
-	  else
-	    pdb_line << "ATOM  ";
-	  if(this->m_atom_serial_number < 10)
-	    pdb_line << "    " << this->m_atom_serial_number;
-	  else if(this->m_atom_serial_number < 100)
-	    pdb_line << "   " << this->m_atom_serial_number;
-	  else if(this->m_atom_serial_number < 1000)
-	    pdb_line << "  " << this->m_atom_serial_number;
-	  else if(this->m_atom_serial_number < 10000)
-	    pdb_line << " " << this->m_atom_serial_number;
-	  else if(this->m_atom_serial_number < 100000)
-	    pdb_line << this->m_atom_serial_number;
-	  else
-	    assert(false);
+	  // pdb_line << " ";
 
-	  pdb_line << " ";
+	  // assert(5 > this->m_atom_name.size());
+	  // for(unsigned i = 0; i < 4 - this->m_atom_name.size(); i++)
+	  //   pdb_line << " ";
+	  // pdb_line << this->m_atom_name;
 
-	  assert(5 > this->m_atom_name.size());
-	  for(unsigned i = 0; i < 4 - this->m_atom_name.size(); i++)
-	    pdb_line << " ";
-	  pdb_line << this->m_atom_name;
+	  // pdb_line << this->m_alternate_location;
 
-	  pdb_line << this->m_alternate_location;
+	  // assert(4 > this->m_residue_name.size());
+	  // if(this->m_residue_name.size() == 0)
+	  //   pdb_line << "   ";
+	  // else if(this->m_residue_name.size() == 1)
+	  //   pdb_line << "  " << this->m_residue_name;
+	  // else if(this->m_residue_name.size() == 2)
+	  //   pdb_line << " " << this->m_residue_name;
+	  // else if(this->m_residue_name.size() == 3)
+	  //   pdb_line << this->m_residue_name;
 
-	  assert(4 > this->m_residue_name.size());
-	  if(this->m_residue_name.size() == 0)
-	    pdb_line << "   ";
-	  else if(this->m_residue_name.size() == 1)
-	    pdb_line << "  " << this->m_residue_name;
-	  else if(this->m_residue_name.size() == 2)
-	    pdb_line << " " << this->m_residue_name;
-	  else if(this->m_residue_name.size() == 3)
-	    pdb_line << this->m_residue_name;
+	  // pdb_line << " " << this->m_chain_identifier;
 
-	  pdb_line << " " << this->m_chain_identifier;
+	  // if(this->m_residue_sequence_number < 10)
+	  //   pdb_line << "   " << this->m_residue_sequence_number;
+	  // else if(this->m_residue_sequence_number < 100)
+	  //   pdb_line << "  " << this->m_residue_sequence_number;
+	  // else if(this->m_residue_sequence_number < 1000)
+	  //   pdb_line << " " << this->m_residue_sequence_number;
+	  // else if(this->m_residue_sequence_number < 10000)
+	  //   pdb_line << this->m_residue_sequence_number;
+	  // else
+	  //   assert(false);
 
-	  if(this->m_residue_sequence_number < 10)
-	    pdb_line << "   " << this->m_residue_sequence_number;
-	  else if(this->m_residue_sequence_number < 100)
-	    pdb_line << "  " << this->m_residue_sequence_number;
-	  else if(this->m_residue_sequence_number < 1000)
-	    pdb_line << " " << this->m_residue_sequence_number;
-	  else if(this->m_residue_sequence_number < 10000)
-	    pdb_line << this->m_residue_sequence_number;
-	  else
-	    assert(false);
+	  // pdb_line << this->m_insertion_code;
 
-	  pdb_line << this->m_insertion_code;
+	  // pdb_line << "   ";
 
-	  pdb_line << "   ";
+	  // std::ostringstream x; x << std::setprecision(5) << this->m_x;
+	  // for(unsigned i = 0; i < 8 - x.str().size(); i++)
+	  //   pdb_line << " ";
+	  // pdb_line << x.str();
 
-	  std::ostringstream x; x << std::setprecision(5) << this->m_x;
-	  for(unsigned i = 0; i < 8 - x.str().size(); i++)
-	    pdb_line << " ";
-	  pdb_line << x.str();
+	  // std::ostringstream y; y << std::setprecision(5) << this->m_y;
+	  // for(unsigned i = 0; i < 8 - y.str().size(); i++)
+	  //   pdb_line << " ";
+	  // pdb_line << y.str();
 
-	  std::ostringstream y; y << std::setprecision(5) << this->m_y;
-	  for(unsigned i = 0; i < 8 - y.str().size(); i++)
-	    pdb_line << " ";
-	  pdb_line << y.str();
+	  // std::ostringstream z; z << std::setprecision(5) << this->m_z;
+	  // for(unsigned i = 0; i < 8 - z.str().size(); i++)
+	  //   pdb_line << " ";
+	  // pdb_line << z.str();
 
-	  std::ostringstream z; z << std::setprecision(5) << this->m_z;
-	  for(unsigned i = 0; i < 8 - z.str().size(); i++)
-	    pdb_line << " ";
-	  pdb_line << z.str();
+	  // std::ostringstream occ; occ << std::setprecision(3) << this->m_occupancy;
+	  // for(unsigned i = 0; i < 6 - occ.str().size(); i++)
+	  //   pdb_line << " ";
+	  // pdb_line << occ.str();
 
-	  std::ostringstream occ; occ << std::setprecision(3) << this->m_occupancy;
-	  for(unsigned i = 0; i < 6 - occ.str().size(); i++)
-	    pdb_line << " ";
-	  pdb_line << occ.str();
+	  // std::ostringstream temp; temp << std::setprecision(4) << this->m_temperature_factor;
+	  // for(unsigned i = 0; i < 6 - temp.str().size(); i++)
+	  //   pdb_line << " ";
+	  // pdb_line << temp.str();
 
-	  std::ostringstream temp; temp << std::setprecision(4) << this->m_temperature_factor;
-	  for(unsigned i = 0; i < 6 - temp.str().size(); i++)
-	    pdb_line << " ";
-	  pdb_line << temp.str();
+	  // pdb_line << "          ";
 
-	  pdb_line << "          ";
+	  // if(this->m_element.size() == 1)
+	  //   pdb_line << " " << this->m_element;
+	  // else if(this->m_element.size() == 2)
+	  //   pdb_line << this->m_element;
+	  // else
+	  //   assert(false);
 
-	  if(this->m_element.size() == 1)
-	    pdb_line << " " << this->m_element;
-	  else if(this->m_element.size() == 2)
-	    pdb_line << this->m_element;
-	  else
-	    assert(false);
+	  // // pdb_line << this->m_charge;
+	  // pdb_line << "  ";
 
-	  // pdb_line << this->m_charge;
-	  pdb_line << "  ";
-
-	  assert(pdb_line.str().size() == 80);
-	  return pdb_line.str();
+	  // assert(pdb_line.str().size() == 80);
+	  // return pdb_line.str();
 	}
 
       public:

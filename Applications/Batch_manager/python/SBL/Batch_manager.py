@@ -663,7 +663,7 @@ class BM_Run_specification_ensemble:
                         os.system("mkdir -p " + output_directory)
                 cwd = os.path.abspath(os.getcwd())
                 os.chdir(output_directory)           
-
+                print output_directory
                 for run_specification in  self.run_specification_tuples:
                         print "Running : " + run_specification.build_run_command() 
                         for i in range(nb_instances):
@@ -730,7 +730,10 @@ class BM_NFO_set:
                 while is_tuple:
                         tuple_rem = re.search(r'\(\s*(\S+)\s*,\s*(.*)\s*\)', tuple_str)
                         if tuple_rem:
-                                L.append(tuple_rem.group(1))
+                                if os.path.isdir(tuple_rem.group(1)) or os.path.isfile(tuple_rem.group(1)):
+                                        L.append(os.path.abspath(tuple_rem.group(1)))
+                                else:
+                                        L.append(tuple_rem.group(1))
                                 tuple_str = "(" + tuple_rem.group(2) + ")"
 
                         else:
@@ -738,7 +741,10 @@ class BM_NFO_set:
                                 #if found it is the last element of the tuple
                                 if tuple_rem:
                                         is_tuple = False
-                                        L.append(tuple_rem.group(1))
+                                        if os.path.isdir(tuple_rem.group(1)) or os.path.isfile(tuple_rem.group(1)):
+                                                L.append(os.path.abspath(tuple_rem.group(1)))
+                                        else:
+                                                L.append(tuple_rem.group(1))
                                 #it is an error otherwise
                                 else:
                                         print "Error at BM_NFO_set::_get_list_from_tuple_as_string String does not represent a tuple"
@@ -948,7 +954,9 @@ class BM_Batch:
 
                 self.is_built = False
 
-                self.output_directory = "%s" % (os.getcwd())
+                self.output_directory_prefix = "%s" % (os.getcwd())
+
+                self.output_directory = ""
 
 
         ##\endcond
@@ -1029,15 +1037,16 @@ class BM_Batch:
                                 NFO_rem = re.search(r'\s*NFO\s+(.+)\n', line)
                                 if EXECUTABLE_rem:
                                         self.executable_path = which(EXECUTABLE_rem.group(1))
+                                        print(EXECUTABLE_rem.group(1))
                                         short_name_rem = re.search(r'/([^/]+)\.', self.executable_path)
                                         if self.dataset.get_directory() != None:
                                                 short_dir_rem = re.search(r'/([^/]+)$', self.dataset.get_directory())
                                                 if short_dir_rem:
-                                                        self.output_directory = "%s/%s-%s" % (os.getcwd(), short_name_rem.group(1), short_dir_rem.group(1))
+                                                        self.output_directory = "%s-%s" % (short_name_rem.group(1), short_dir_rem.group(1))
                                                 else:
-                                                        self.output_directory = "%s/%s-%s" % (os.getcwd(), self.dataset.get_directory(), short_dir_rem.group(1))
+                                                        self.output_directory = "%s-%s" % (self.dataset.get_directory(), short_dir_rem.group(1))
                                         else:
-                                                self.output_directory = "%s/%s" % (os.getcwd(), short_name_rem.group(1))
+                                                self.output_directory = "%s" % short_name_rem.group(1)
                                 elif IFO_REGEX_rem:
                                         self.association_rules._add_association_from_line(IFO_REGEX_rem.group(1))
                                 elif IFO_with_regex_rem:
@@ -1100,9 +1109,10 @@ class BM_Batch:
                         batches[-1].executable_path = self.executable_path
                         batches[-1].association_rules = self.association_rules
                         batches[-1].IFO.add_option_from_nvp_list(IFO_options)
+                        batches[-1].output_directory_prefix = "%s" % self.output_directory_prefix
                         batches[-1].output_directory = "%s" % self.output_directory
                         for nvp in IFO_options:
-                                short_file_rem = re.search(r'/(\w+)\.?\w*$', nvp[1])
+                                short_file_rem = re.search(r'/([^\./]+)\.?[^\./]*$', nvp[1])
                                 batches[-1].output_directory += "-%s%s" % (nvp[0], short_file_rem.group(1))
 
                         for NFO_options in self.NFO.get_options_list():
@@ -1132,6 +1142,7 @@ class BM_Batch:
                         batches[-1].dataset = self.dataset
                         batches[-1].executable_path = self.executable_path
                         batches[-1].association_rules = self.association_rules
+                        batches[-1].output_directory_prefix = "%s" % self.output_directory_prefix
                         batches[-1].output_directory = "%s" % self.output_directory
                         batches[-1].NFO.add_option_from_nvp_list(NFO_options)
                         for nvp in NFO_options:
@@ -1139,16 +1150,23 @@ class BM_Batch:
                                 if self.NFO.option_names.count(nvp[0]) > 0:
                                         i = self.NFO.option_names.index(nvp[0])
                                         if len(self.NFO.option_values[i]) > 1:
-                                                batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1]) 
+                                                if os.path.isdir(nvp[1]) or os.path.isfile(nvp[1]):
+                                                        batches[-1].output_directory += "-%s%s" % (nvp[0], os.path.splitext(os.path.basename(nvp[1]))[0])
+                                                else:
+                                                        batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1])
                                 #otherwise, it is a coupled option, so we can add it freely
                                 else:
-                                        batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1])    
+                                        if os.path.isdir(nvp[1]) or os.path.isfile(nvp[1]):
+                                                batches[-1].output_directory += "-%s%s" % (nvp[0], os.path.splitext(os.path.basename(nvp[1]))[0])
+                                        else:
+                                                batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1])
 
                         for IFO_options in self.IFO.get_options_list():
                                 batches[-1].IFO.add_option_from_nvp_list(IFO_options)
 
 
                         batches[-1].build_run_commands()
+                        #print(batches[-1].print_batch())
 
                 return batches
 
@@ -1178,6 +1196,7 @@ class BM_Batch:
                                                 batches_dict[key].dataset = self.dataset
                                                 batches_dict[key].executable_path = self.executable_path
                                                 batches_dict[key].association_rules = self.association_rules
+                                                batches_dict[key].output_directory_prefix = "%s" % self.output_directory_prefix
                                                 batches_dict[key].output_directory = "%s-%s%s" % (self.output_directory, option_name, key)
                                                 for IFO_options in self.IFO.get_options_list():
                                                         batches_dict[key].IFO.add_option_from_nvp_list(IFO_options)
@@ -1212,6 +1231,7 @@ class BM_Batch:
                                 batches_dict[key].executable_path = self.executable_path
                                 batches_dict[key].association_rules = self.association_rules
                                 short_file_rem = re.search(r'/(\w+)\.?\w*$', key)
+                                batches_dict[key].output_directory_prefix = "%s" % self.output_directory_prefix
                                 batches_dict[key].output_directory = "%s-%s%s" % (self.output_directory, option_name, short_file_rem.group(1))
                                 for NFO_options in self.NFO.get_options_list():
                                         batches_dict[key].NFO.add_option_from_nvp_list(NFO_options)
@@ -1263,7 +1283,11 @@ class BM_Batch:
         ##will not be dumped into the batch output directory
         def get_output_directory(self):
 
-                return self.output_directory
+                return self.output_directory_prefix + "/" + self.output_directory
+
+        def set_output_directory_prefix(self, prefix):
+
+                self.output_directory_prefix = prefix
 
         def set_output_directory(self, output_directory):
 
@@ -1294,8 +1318,7 @@ class BM_Batch:
                 if not self.is_built:
                         self.build_run_commands()
 
-                self.run_specifications.run(self.output_directory, nb_instances)
-        
+                self.run_specifications.run(self.output_directory_prefix + "/" + self.output_directory, nb_instances)       
 
         ##\brief Synonym of run, but the number of instances has no default value.
         def repeat(self, nb_instances):
@@ -1312,13 +1335,13 @@ class BM_Batch:
                 short_dir_rem = re.search("([^/]+)$", self.output_directory)
                 i = 0
                 for cmd in self.run_specifications.build_run_commands():
-                        os.system("mkdir -p %s" % self.output_directory)
-                        f = open("%s/run_%s_%d.py" % (self.output_directory, short_dir_rem.group(1), i), "w")
+                        os.system("mkdir -p %s/%s" % (self.output_directory_prefix, self.output_directory))
+                        f = open("%s/%s/run_%s_%d.py" % (self.output_directory_prefix, self.output_directory, short_dir_rem.group(1), i), "w")
                         f.write("#!/usr/bin/python\n")
                         f.write("import os\n")
                         f.write("os.system(\"%s\")\n" % cmd)
                         f.close()
-                        os.system("chmod u+x %s/run_%s_%d.py" % (self.output_directory, short_dir_rem.group(1), i))
+                        os.system("chmod u+x %s/%s/run_%s_%d.py" % (self.output_directory_prefix, self.output_directory, short_dir_rem.group(1), i))
                         i += 1
 
         ## @}

@@ -1,0 +1,10 @@
+v = 1
+l = true
+o = IMPLICIT
+init-sample = data/origin-2D.txt
+adaptive-displace-delta = global
+adapt = 5
+temperature-tuning-mode = probability
+nb-samples = 100
+d = results
+

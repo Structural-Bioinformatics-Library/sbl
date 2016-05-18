@@ -212,7 +212,7 @@ in the SSE.
 
   
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-SFM Work Pacakge: Space Filling Models
+\section sec-SFM Work Package: Space Filling Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 A space filling model is a molecular geometric model where each
@@ -343,7 +343,7 @@ boundary of the interface.</li>
 
 
 In the \SBL, topics related to conformational analysis are studied in
-the more general setting of energy landscapes \cite w-el-03.  
+the more general setting of energy landscapes \cite wales2003energy.  
 The  \SBL provides numerous tools to
 sample EL and study the resulting sets of conformations, as detailed
 in \cite cazals2015conformational and \cite roth2015hybridizing.
@@ -735,19 +735,57 @@ two bivariate polynomial:
 
 <b>Movet set to generate a new sample.</b>
 To generate a new conformation, one picks a random conformations at a 
-predefined distance \eql{\delta} of the current sample.
+predefined distance \eql{\delta} from the current sample.
+
+\subsubsection sec-CA-example-landscapes-rastrigin Rastrigin
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The 
+<a HREF="https://en.wikipedia.org/wiki/Rastrigin_function"> Rastrigin function </a>
+is a classical non convex function used in optimization benchmarks.
+
+
+<b>Function value.</b> Denoting \eql{X} the d-dimensional vector of coordinates, 
+the function value is defined as follows:
+
+\sbl_eqlc{f(X) = A d + \sum_{i=1,\dots,d} (x_i^2 - A \cos(2\pi x_i))}.
+
+<b>Gradient.</b> Easily computed by hand.
+
+<b>Movet set to generate a new sample.</b>
+To generate a new conformation, one picks a random conformations at a 
+predefined distance \eql{\delta} from the current sample.
+
+
+
 
 \subsubsection sec-CA-example-landscapes-trig The trigonometric terrain
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{The example \eql{h(x,y)} from \cite robert2013monte}
+The trigonometric terrain is a more complex function \cite robert2013monte, challenging exploration algorithms in the 2D case,
+see Fig. \ref fig-termino-trigo-terrain .
+
+\sbl_begin_fig{trigonometric-terrain.png, The Trigonometric terrain function, fig-termino-trigo-terrain}
+\sbl_end_fig
+
+<b>Function value.</b> The function value is :
+
+\sbl_eqlc{f(x,y) = (x\sin(20y)+y\sin(20x))^2\cosh(\sin(10x)x)+(x\cos(10y)-y\sin(10x))^2\cosh(\cos(20y)y)}
+
+<b>Gradient.</b> Computed by hand.
+
+<b>Movet set to generate a new sample.</b> To generate a new
+conformation, one picks a random conformation at a predefined distance
+\eql{\delta} from the current sample.
+
+
 
 \subsubsection sec-CA-example-landscapes-bln Model protein used: BLN69
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 To illustrate our sampling algorithms, we use a 69 residue BLN model
 protein \cite Brown2003 , whose landscape has been extensively sampled
-\cite w-el-03, \cite oakley2011energy .
+\cite wales2003energy, \cite oakley2011energy .
 
 The BLN model represents each protein residue as one of 3 types
 of beads, namely hydrophobic(B), hydrophilic(L) and neutral(N). 
@@ -765,30 +803,47 @@ V = \frac{1}{2} K_r \sum_{i}^{N-1} (R_{i,i+1} - R_\text{e})^2
 
 Note that the first three terms are bonded terms, while the fourth is
 the non bonded term (Lennard-Jones potential). Parameter definitions and values
-are as specified in \cite w-el-03 .
+are as specified in \cite wales2003energy .
 
 <b>Gradient.</b> To compute the gradient of expression \ref eq-bln-potential ,
-we use the automatic differentiation tools
-\sbl_latex{\tapenade}~\cite hascoet2013tapenade .
+we use the automatic differentiation tool
+\sbl_latex{\tapenade} \cite hascoet2013tapenade .
 
-
-<b>Movet set to generate a new sample.</b>
-For the \sbl_latex{\extendConf} function, a moveset was chosen in order to
-decouple the \eql{d = 3N - 6} degrees of freedom in the BLN protein on a
-per pseudo-atom basis. 
+\anchor bln-movesets
+<b>Move sets to generate new conformations.</b>
+A <em>move set</em> is a
+unitary operation thanks to which a new conformation is generated from
+a given conformation, typically at a predefined distance called
+the <em> step size</em> denoted \eql{\delta}.
 Designing move sets for condensed matter in general and proteins
 in particular is a topic in itself, as one wishes to avoid useless
-conformations (e.g., steric clashes).  For our BLN model, a simple
-move set was resorted to, in which, for each extension attempt, all
-pseudo-atoms were moved simultaneously to produce an RMSD step of size
-\eql{\delta}.  Let \eql{\eps=\delta/\sqrt{N}}, with \eql{N} the number of
-pseudo-atoms.
+conformations (e.g., steric clashes). 
+
+
+Three classical movesets, illustrated here for BLN69, are the
+following ones:
+
+<ul>
+<li> <em>global moveset</em>: the new conformation is chosen 
+uniformly at random on the sphere of radius \eql{\delta} centered
+on the current conformation. </li>
+
+<li> <em>interpolation moveset</em>: the new conformation is chosen (uniformly at random)
+on the   line-segment joining two conformations.</li>
+
+<li> <em>atomic moveset</em>: each atom is moved to a sphere centered on its
+  current location in parameter space,</li>
+</ul>
+
+For the sake of clarity, let us detail the atomic move set.  Denoting
+\eql{N} the number of pseudo-atoms of the BLN model.  and let
+\eql{\eps=\delta/\sqrt{N}}, with \eql{N} the number of pseudo-atoms.
 Denoting \eql{(x_i,y_i,z_i)} the coordinates of the \eql{i}th atom,
 the new coordinates are generated uniformly at random on the unit
 sphere of radius \eql{\eps} centered \eql{(x_i,y_i,z_i)}. That is, with \eql{u}
 and \eql{z} uniform random numbers in \eql{[0,1]} and \eql{[-1,1]}:
-\anchor eq-move-set-BH
 
+\anchor eq-move-set-BH
 \f{equation}{
 \begin{cases}
 x^{'}_i &= x_i + \eps \sqrt{1-z^2} \cos 2\pi u,\\
@@ -796,6 +851,9 @@ y^{'}_i &= y_i + \eps \sqrt{1-z^2} \sin 2\pi u,\\
 z^{'}_i  &= z_i + \eps z_i.
 \end{cases}
 \f}
+
+Note that in applying such a move set, the RMSD between the old and
+the new conformations is equal to \eql{\delta}.
 
 
 \sbl_begin_fig{bln69-visu7305.jpg,  Example conformation of the BLN69 model, fig-bln69-exple}

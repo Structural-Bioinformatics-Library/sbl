@@ -1,0 +1,10 @@
+v = 1
+l = true
+o = IMPLICIT
+init-sample = data/bln69_global_minimum.txt
+moveset-mode = atomic
+adaptive-displace-delta = 5
+temperature-tuning-mode = probability
+nb-samples = 100
+d = results
+

@@ -1,0 +1,285 @@
+/**
+\sbl_new_CSB_package{Alignment_engines, F. Cazals and T. Dreyfus and S. Marillet and R. Tetley, Engines performing alignments of sequences or structures}
+*/
+
+/**
+\sbl_start_package_user_manual{Alignment_engines}
+
+\sbl_add_logo_legend{Alignment_engines}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and S. Marillet and R. Tetley}
+
+\tableofcontents
+
+\section sec-alignment-intro Introduction
+
+Define an alignment engine as an alignment algorithms producing
+suitable statistics. This package unifies the two main ways alignments
+are done in bioinformatics, namely sequence alignments and structural
+alignments:
+
+<ul>
+
+<li>sequence alignments aim to match units (amino acids or nucleotids)
+of multiple sequences only regarding their positions in the sequences
+and some similarity between these  units. Typically, a substitution score
+matrix determines the penalties for matched units that are not
+identical, or for creating or prolonging gaps (i.e, sequences of
+units that do not match any unit in the other sequences).</li>
+
+<li>structural alignments consider also the geometry, meaning that the
+position of the atoms will play a fundamental role in the matching of
+the units of the structure.</li>
+</ul>
+
+Defining a common framework for both allows factoring out common bits,
+in particular statistics on the aligned sequences.  Note also that
+this package does not provide any algorithm, per se, as sequence and
+structural alignments are borrowed from external libraries.
+
+\section sec-alignment-implementation Implementation
+
+Alignment engines are designed so that it is easy to wrap an existing
+sequence or structural alignment algorithm into the engines. In order
+to do so, we first establish the terminology used in the package, then
+explain the design choices.
+
+\subsection sec-alignment-implementation-terminology Terminology
+
+\sbl_begin{definition} An <em> alignment unit </em> , or <em>
+unit </em> for short, is the smallest biophysical entity to be
+aligned.  In general, a unit is an amino-acid or a nucleotide.
+\sbl_end{definition}
+
+\sbl_begin{definition} A <em> sequence </em> is a succession of units,
+each unit being characterized by a name and a position in the
+sequence. The position of a unit in the sequence is also referred as
+the <em>index</em> of the unit within the sequence. Indices follow the
+\eql{0..n-1} convention.
+\sbl_end{definition}
+
+\sbl_begin{definition}
+A <em> structure </em> is a succession of units, each unit being
+characterized by a name, a position in the structure, and three
+cartesian coordinates. The position of a unit in the structure is also
+referred as the <em>index</em> of the unit within the structure.
+\sbl_end{definition}
+
+\sbl_begin{definition}
+A <em> SOS </em> is an abstract entity representing either a Sequence Or a Structure. 
+\sbl_end{definition}
+
+
+\sbl_begin{definition}
+An <em> aligner </em> is an algorithm  aligning multiple SOS. An
+<em>alignment</em> is the output of an aligner, that is a list
+of tuples of indices of matching units. Gaps are represented by
+negative indices (-1 by default).
+\sbl_end{definition}
+
+\sbl_begin{definition}
+An <em> alignment engine </em> is a framework that uses an aligner for
+aligning multiple SOS, and provide useful statistics for analyzing
+the output of the aligner.
+\sbl_end{definition}
+
+\sbl_begin{remark}
+The alignment engines provided by this package handle only pairwise
+alignments, so that the tuples are pairs of indices.
+\sbl_end{remark}
+
+\subsection sec-alignment-implementation-design Design
+
+The alignment engines are designed so has to be independent from the
+aligners, meaning that aligners are template parameters of the
+engines. For this reason, the main difference between structural and
+sequence alignment engines are the analysis : structural sequence
+alignment engines provide geometric analysis in addition to all the
+analysis provided by the sequence alignment engines.
+
+For this reason, structural alignment engines are seen as
+specializations of sequence alignment engines. Thus, there are two
+main classes :
+
+<ul>
+
+<li> SBL::CSB::T_Alignment_engine\<\sbl_tparam{SequenceOrStructure}, \sbl_tparam{AlignerAlgorithm}, \sbl_tparam{FT}\> : the base class for sequence alignments. The parameter \sbl_tparam{SequenceOrStructure} is the representation of a SOS, \sbl_tparam{AlignerAlgorithm} is the aligner itself, and \sbl_tparam{FT} is the number type used for rendering the analysis.</li>
+
+<li>
+SBL::CSB::T_Alignment_engine_structures\<\sbl_tparam{StructureType},
+\sbl_tparam{AlignerAlgorithm}, \sbl_tparam{FT},
+\sbl_tparam{MolecularDistance}\> : the base class for structural
+alignments. The parameter \sbl_tparam{StructureType} is the
+representation of a structure, \sbl_tparam{AlignerAlgorithm} is the
+structural aligner itself, \sbl_tparam{FT} is the number type used for
+rendering the analysis, and \sbl_tparam{MolecularDistance} is a
+distance between two structures for comparing the output
+alignments.</li>
+
+</ul>
+
+
+The different template parameters have a number of requirements : 
+
+<ul>
+
+<li> \sbl_tparam{SequenceOrStructure} : defines the base types used in
+the engine (Alignment_unit, Alignment_unit_name for the name of the
+unit, and Alignment_unit_rep for the index of the unit), and provides
+an array operator for accessing to any unit of the SOS at a given
+index. The type Alignment_unit must provide the method <em>get_name()</em> 
+returning the name of the unit.</li>
+
+<li> \sbl_tparam{StructureType} : in addition to the requirements
+for \sbl_tparam{SequenceOrStructure}, the type Alignment_unit has to also
+provide the methods <em>x()</em>, <em>y()</em> and <em>z()</em> 
+returning the cartesian coordinates of the unit.</li>
+
+<li> \sbl_tparam{AlignerAlgorithm}: a simple functor taking as
+argument references to the two SOS to align, and returning the score
+of the algorithm together with the alignment.</li>
+
+<li> \sbl_tparam{FT}: there is no particular requirement, and 
+the default type used is double. </li>
+
+<li> \sbl_tparam{MolecularDistance}: see the package
+\sbl_ref_package{Molecular_distances} for a complete description of
+this parameter. It is set by default to the class
+SBL::CSB::T_Least_RMSD_cartesian.</li>
+
+</ul>
+
+
+Both engines are generic and can handle a variety of aligners. For
+each alignment engine, a specialization with a given aligner is
+provided:
+
+<ul>
+
+<li>
+SBL::CSB::T_Alignment_engine_sequences_seqan\<\sbl_tparam{SequenceType},
+\sbl_tparam{SeqanSequenceConverter}, \sbl_tparam{FreeEndsAlignment},
+\sbl_tparam{ScoreType}, \sbl_tparam{SeqanUnitType},
+\sbl_tparam{SeqanCustomMatrix}\> : specialization of the sequence
+alignment engine with aligners from the \seqan library. The parameter
+\sbl_tparam{SequenceType} has the exact same requirements as the
+previous parameter \sbl_tparam{SequenceOrStructure}. The parameter
+\sbl_tparam{SeqanSequenceConverter} is a functor converting the name
+of a unit in \sbl_tparam{SequenceType} to the name of a unit in \seqan
+(by default, it does nothing). All other parameters are specific to
+\seqan, and we recommend the user to visit the documentation of the
+\seqan library.</li>
+
+<li>
+SBL::CSB::T_Alignment_engine_structures_apurva\<\sbl_tparam{StructureType},
+\sbl_tparam{FT}, \sbl_tparam{MolecularDistance}\> : specialization of
+the structural alignment engine with aligners from \Apurva \cite cmo-revisited-11.
+All parameters have been already described
+previously.</li>
+
+</ul>
+
+\subsection sec-alignment-implementation-functionality Functionality
+
+There are three sets of functionality :
+
+<ul>
+
+<li>the generic alignment analysis : all engines provide at least the
+score of the aligner, the percentage of identity and similarity of an
+alignment given an input substitution matrix, and the possibility to
+view the alignment using \Graphviz .</li>
+
+<li>the structural alignment analysis : structural alignment engines
+provide in addition the Distance Difference Matrix (DDM), the dRMSD
+computed from the DDM, and the molecular distance between the two
+aligned structures.</li>
+
+<li>the modules : structural and sequence alignment engines are
+embedded in two modules for a simple use within the Module framework
+of the \SBL : SBL::Modules::T_Alignment_sequences_module and
+SBL::Modules::T_Alignment_structures_module </li>
+
+</ul>
+
+In addition of these functionality, the program
+\latex{sbl-match-PDB-residues-and-atoms.exe} provides the following functionality:
+
+<ul>
+
+<li> 1-to-1 matching : given two atomic models of two polypeptide
+chains, the program matches the residues with a sequence alignment,
+then matches the atoms of matched residues; results are stored in two
+files, one with the residue ids of the matched residues, the other one
+with the atomic serial numbers of the matched atoms;</li>
+
+<li> n-to-m matching : consider two molecular structures involving and
+n and m polypetide chains respectively, for each pair out of (n,m),
+the result of the previous calculation is reported (the number of
+matched residues and of matched atoms).</li>
+
+</ul>
+
+\section sec-alignment-examples Examples
+
+The following examples show how to use the two specializations of the
+alignment engines with \seqan and \Apurva, and how to
+use the two provided modules.
+
+\subsection sec-alignment-examples-seqan Sequence alignments with Seqan
+
+This example loads an input set of polypeptidic chains from two PDB
+files and align their sequences. Then it dumps the aligner score from
+\seqan, together with the identity and similarity percentages. Note
+that a fifth argument is required corresponding to the occupancy
+policy, i.e how atoms with an occupancy lower than 1 in the PDB file
+should be treated.
+
+\include "Alignment_engines/example_alignment_engine_sequences.cpp"
+
+The definition of the Sequence data structure is :
+
+\include "Alignment_engines/Sequence.hpp"
+
+\subsection sec-alignment-examples-apurva Structural alignments with Apurva
+
+This example loads an input set of polypeptidic chains from two PDB
+files and align their structures. The coordinates of the residues are
+the coordinates of the carbon \eql{\alpha} of the residue. Then it
+dumps the aligner score from \Apurva, the identity
+and similarity percentages, and the dRMSD and the lRMSD of the output
+alignment. Note that a fifth argument is required corresponding to the
+occupancy policy, i.e how atoms with an occupancy lower than 1 in the
+PDB file should be treated.
+
+\include "Alignment_engines/example_alignment_engine_structures.cpp"
+
+The definition of the Structure data structure is :
+
+\include "Alignment_engines/Structure.hpp"
+
+Note that \Apurva can filter the alignment with
+Secondary Structure Elements (SSE), if these are provided. The
+Structure data structure is designed so that \Apurva
+uses the SSE information in the PDB file to filter the alignment.
+
+\subsection sec-alignment-examples-module-sequences Module for sequence alignments
+
+This example is similar to the example in section \ref sec-alignment-examples-seqan, except that it uses a module to perform
+the work. In particular, the alignment and the analysis are done
+within the module. It also offers the possibility to report the
+alignment into a \Graphviz file.
+
+\include "Alignment_engines/example_alignment_sequences_module.cpp"
+
+\subsection sec-alignment-examples-module-structures Module for structural alignments
+
+This example is similar to the example in section \ref sec-alignment-examples-apurva, except that it uses a module to perform
+the work. In particular, the alignment and the analysis are done within the module. It
+also offers the possibility to report the alignment into a \Graphviz
+file.
+
+\include "Alignment_engines/example_alignment_structures_module.cpp"
+
+\sbl_end_package_user_manual{Alignment_engines}
+*/

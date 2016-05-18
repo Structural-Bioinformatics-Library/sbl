@@ -52,6 +52,13 @@ namespace SBL
 	return this->m_structure;
       }
 
+      friend std::istream& operator>>(std::istream& in, Self& other)
+      {
+	in >> (ConformationBase&)other;
+	CovalentStructureBuilder()(other);
+	return in;
+      }
+
     };//end class T_Conformation_with_covalent_structure
 
     template <class CovalentStructure,

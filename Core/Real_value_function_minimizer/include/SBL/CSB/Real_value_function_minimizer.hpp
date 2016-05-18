@@ -20,7 +20,18 @@
 
 #ifndef _COIN_IPTNLP_HPP_
 #define _COIN_IPTNLP_HPP_
+
+#ifndef HAVE_CSTDDEF
+#define HAVE_CSTDDEF
+#define UNDEFINED_HAVE_CSTDDEF
+#endif
+
 #include "coin/IpTNLP.hpp"
+
+#ifdef UNDEFINED_HAVE_CSTDDEF
+#undef HAVE_CSTDDEF
+#endif
+
 #endif
 
 #ifndef _COIN_IPIPOPTAPPLICATION_HPP_
@@ -375,8 +386,7 @@ namespace SBL
 	  this->m_minimum = new Point(coords.size(), coords.begin(), coords.end());
 	}
       // here is where we would store the solution to variables, or write to a file, etc
-      // so we could use the solution. Since the solution is displayed to the console,
-      // we currently do nothing here.
+      // so we could use the solution. 
     }
 
     template <class PointType, class RealValueFunction, class GradientFunction, class MinimizerConstraints>
@@ -395,7 +405,7 @@ namespace SBL
       //  (use a SmartPtr, not raw)
       // Set the starting point
       Ipopt::SmartPtr<Ipopt::TNLP> nlp = new MinimizerConstraints(p);
-
+      
       // Create a new instance of IpoptApplication
       Ipopt::SmartPtr<Ipopt::IpoptApplication> app = IpoptApplicationFactory();
 
@@ -414,7 +424,9 @@ namespace SBL
       Ipopt::ApplicationReturnStatus status;
       status = app->Initialize();
       if (status != Ipopt::Solve_Succeeded)
-	std::cout << std::endl << std::endl << "*** Error during initialization!" << std::endl;
+	{
+	  std::cout << std::endl << std::endl << "*** Error during initialization!" << std::endl;
+	}
       
 
       // Ask Ipopt to solve the problem

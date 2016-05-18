@@ -58,6 +58,7 @@ namespace SBL
        \tparam Distance Functor returning the distance between two conformations.
        }
     */
+    /**[concept-conformation-moveset]*/
     template <class ConformationType, class Distance>
     class T_Moveset_interpolation
     {
@@ -107,6 +108,7 @@ namespace SBL
 	return new ConformationType(interpolated.dimension(), interpolated.cartesian_begin(), interpolated.cartesian_end());
       }
     };
+    /**[concept-conformation-moveset]*/
 
   }//end namespace Models
 
