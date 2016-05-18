@@ -21,7 +21,7 @@ Given a polypeptide chain, a protein contact map is a binary matrix
 such that the i-j-th element is one if the two corresponding \eql{\Calpha}
 are within a user-defined distance threshold, and zero otherwise.
 
-In the CMO approach, the similarity between two proteins by determined
+In the CMO approach, the similarity between two proteins is determined
 by the extent of overlap of their contact maps.
 
 See <a href="https://en.wikipedia.org/wiki/Protein_contact_map">Protein Contact Map</a> for more
@@ -40,7 +40,7 @@ not preserved.
 The formal definition of CMO is as follows.  Let \eql{I = (i_1 , i_2,\dots, i_s), i_1 < i_2 <\dots<i_s} and \eql{J = (j_1, j_2 ,\dots, j_s), j_1 < j_2 <\dots<j_s} be arbitrary subsets of vertices from the
 first and second contact maps, respectively.
 
-Under the alignment (matching, one-to-one map) \eql{i_k\leftrightarrow j_k, k = 1, 2,\dots, s}, the edge \eql{(k, l)} is common (an overlap occurs) if and only if both edges \eql{(i_k , i_l)} and \eql{(j_k , j_l)} exist.
+Under the alignment (matching, one-to-one map) \eql{i_k\leftrightarrow j_k, k = 1, 2,\dots, s}, the edge \eql{(k, l)} is common (an overlap occurs) if and only if both edges \eql{(i_k , i_l)} and \eql{(j_k , j_l)} exist in the two contact maps processed.
 
 The CMO problem is to find the optimal \eql{I} and \eql{J}, where optimality
 means maximum number of common edges.  Since the sets of amino-acids
@@ -64,8 +64,8 @@ three sections, separated by an empty line.
 <li>The first section describes the contacts between the
 amino-acids. The first line contains an integer value X, which is the
 number of residues. Note that residues are labelled starting from
-1. The second line contains an integer value Y, which is the number of
-contacts. The next Y lines each contain two integer values i and j,
+one. The second line contains an integer value Y, which is the number
+of contacts. The next Y lines each contain two integer values i and j,
 i<j, the tail and head residues of each contact.</li>
 
 <li>The second section describes the secondary structure assignment of
@@ -79,15 +79,14 @@ alpha-helix, or b for a beta-strand).</li>
 <li>The last section describes the contacts between the secondary
 structure elements. It starts with a line containing an integer value
 C, which is the number of contacts between the SSE. It is then
-followed by C lines, each containing three integer values $i$, $j$ and $k$,
-corresponding to the contact between SSE $i$ and the SSE $j$, $i<j$, and
-having a weight $k$, which is the number of amino-acid contacts between
+followed by C lines, each containing three integer values i, j and k,
+corresponding to the contact between SSE i and the SSE j, i<j, and
+having a weight k, which is the number of amino-acid contacts between
 the two SSEs.</li>
-
 </ul>
 
-The contact map files correspond to the Skolnick set, and were
-generated using the following parameters:
+The contact map files in the sequel were generated as follows:
+parameters:
 
 <ul>
 <li>Contact distance threshold between alpha carbons is 7.5A.</li>
@@ -95,7 +94,8 @@ generated using the following parameters:
 <li>Secondary structure assignments, computed e.g. sing <a href="http://migale.jouy.inra.fr/outils/mig/kaksi">\sbl_latex{\codecx{Kaksia}}</a></li>
 </ul>
 
-Here is a sample of the <a href="../fig/1vfb_contact_map.txt">contact map file</a> extracted from the file 1vfb.pdb :
+Here is the  <a href="../fig/1vfb_contact_map.txt">contact
+map file</a> for chain A in file 1vfb.pdb :
 
 \verbatim
 107
