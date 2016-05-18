@@ -762,8 +762,7 @@ predefined distance \eql{\delta} from the current sample.
 \subsubsection sec-CA-example-landscapes-trig The trigonometric terrain
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The trigonometric terrain is a more complex function \cite
-robert2013monte, challenging exploration algorithms in the 2D case,
+The trigonometric terrain is a more complex function \cite robert2013monte, challenging exploration algorithms in the 2D case,
 see Fig. \ref fig-termino-trigo-terrain .
 
 \sbl_begin_fig{trigonometric-terrain.png, The Trigonometric terrain function, fig-termino-trigo-terrain}
