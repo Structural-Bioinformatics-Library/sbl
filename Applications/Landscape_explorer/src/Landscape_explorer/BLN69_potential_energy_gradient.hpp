@@ -23,12 +23,12 @@
 // Contact       : sbl-contact@inria.fr
 //                
 //
-#ifndef _SBL_CSB_MOLECULAR_POTENTIAL_ENERGY_GRADIENT_HPP_
-#define _SBL_CSB_MOLECULAR_POTENTIAL_ENERGY_GRADIENT_HPP_
+#ifndef _SBL_CSB_BLN69_POTENTIAL_ENERGY_GRADIENT_HPP_
+#define _SBL_CSB_BLN69_POTENTIAL_ENERGY_GRADIENT_HPP_
 
 
 /**
-   \file Molecular_potential_energy_gradient.hpp
+   \file BLN69_potential_energy_gradient.hpp
    \brief Potential energy gradient calculation of a molecular conformation from its covalent structure.
    \author Frederic Cazals and Tom Dreyfus
    \details
@@ -78,11 +78,13 @@ namespace SBL
     class T_Molecular_potential_energy_gradient;
 
     /**
-       \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_gradient,
-       
-       Potential energy gradient calculation of a molecular conformation from its covalent structure.,
+       \sbl_add_package_internal_class{Landscape_explorer,
 
-       \details Potential energy gradient calculation of a molecular conformation from its covalent structure.
+       \class T_Molecular_potential_energy_gradient
+       
+       \brief Potential energy gradient calculation of a molecular conformation of BLN69 from its covalent structure.
+
+       \details Potential energy gradient calculation of a molecular conformation of BLN69 from its covalent structure.
 
 
        \tparam MolecularCovalentStructure Representation of the covalent structure of a molecule.
