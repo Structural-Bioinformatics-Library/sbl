@@ -763,7 +763,7 @@ predefined distance \eql{\delta} from the current sample.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \sbl_begin{blue}
-The trigonometric terrain is more complex function from \cite robert2013monte for challenging the exploration algorithms in a 2D case, see Fig. \ref fig-termino-trigo-terrain .
+The trigonometric terrain is a more complex function from \cite robert2013monte for challenging the exploration algorithms in a 2D case, see Fig. \ref fig-termino-trigo-terrain .
 
 \sbl_begin_fig{trigonometric-terrain.png, The Trigonometric terrain function, fig-termino-trigo-terrain}
 \sbl_end_fig
