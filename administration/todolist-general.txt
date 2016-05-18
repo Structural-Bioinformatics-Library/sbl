@@ -35,18 +35,6 @@ Doc: TODOLIST
 
 -- SBL story: architecture de la lib: rajout de packages etc
 
--- add trigo terrain in terminoly (see fc's maple wsheet)
-
-(2) -- explorer:  faire la superposition function + graphe
-
---  doc en genral:  trop complique: il manque au debut de chaque appli. qques lignes "appli pour les nuls", donnant
-un exple simple avec ligne de commande et images.
-
-
-(0) -- check Landscape_explorer documentation.
-
--- add logos and do user manual for ConformationTraits, ConformationMoveset and PotentielEnergyParameters
-
 -- user manual in the Core
 
 -- comment in Morse_theory_based_analyzer : warn the user that its
@@ -76,15 +64,10 @@ with the particular model handled
 
 (1)-- Alignments skeleton:
    
-   * viewers in module : should be tested
+   * viewers in module : should be tested   
 
-   * separate Apurva and provides a Core package
-
-   * generalize Apurva
-   
-
--- gradient should be generalized : for now, only work with BLN69 with
-   a given energy function.
+-- gradient will not be generalized : instead, move the gradient in
+   required packages.
    
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Web: TODOLIST
@@ -804,3 +787,23 @@ jour-desc <decomposition> <apurva> <landexp> <romain-debug>
    tree enough large to see the ramifications (before, displace delta
    was too small, and more than 1000 samples were required to have a
    nice picture)
+
+
+Fait le 18 Mai 2016 :
+=======================
+
+
+jour-date 18.05.2016
+jour-tag M-f
+jour-desc <logos/documentation/gradient>
+
+Logos/Documentation : doc have been updated Frederic had added missing
+logos and I changed the one of Landscape explorer. Landscape explorer
+documentation had been checked. The trigonometric terrain has been
+added to the terminology page, and has to be checked by Frederic
+
+Energy Gradient : I moved the gradient of BLN69 in Landscape explorer rather
+than Core potential energy calculations, since it is specific and used
+only here. I also a unitary test in energy calculations and clean
+gradient related tests and examples.
+

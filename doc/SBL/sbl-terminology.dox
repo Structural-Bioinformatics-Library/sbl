@@ -762,7 +762,23 @@ predefined distance \eql{\delta} from the current sample.
 \subsubsection sec-CA-example-landscapes-trig The trigonometric terrain
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{The example \eql{h(x,y)} from \cite robert2013monte, page 161}
+\sbl_begin{blue}
+The trigonometric terrain is more complex function from \cite robert2013monte for challenging the exploration algorithms in a 2D case, see Fig. \ref fig-termino-trigo-terrain .
+
+\sbl_begin_fig{trigonometric-terrain.png, The Trigonometric terrain function, fig-termino-trigo-terrain}
+\sbl_end_fig
+
+<b>Function value.</b> The function value is :
+
+\sbl_eqlc{f(x,y) = (x\sin(20y)+y\sin(20x))^2\cosh(\sin(10x)x)+(x\cos(10y)-y\sin(10x))^2\cosh(\cos(20y)y)}
+
+<b>Gradient.</b> Computed by hand.
+
+<b>Movet set to generate a new sample.</b>
+To generate a new conformation, one picks a random conformations at a 
+predefined distance \eql{\delta} from the current sample.
+
+\sbl_end{blue}
 
 \subsubsection sec-CA-example-landscapes-bln Model protein used: BLN69
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

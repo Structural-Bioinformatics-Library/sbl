@@ -5,12 +5,12 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
 
-#  create_sbl_program(test_molecular_potential_energy)
+  create_sbl_program(test_molecular_potential_energy)
 
-#  file(GLOB TEST_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data" "${CMAKE_CURRENT_SOURCE_DIR}/data/*")
-#  foreach(f ${TEST_DATA_SET})
-#    add_test(test_molecular_potential_energy_${f}  test_molecular_potential_energy.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
-#  endforeach()
+  file(GLOB TEST_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data" "${CMAKE_CURRENT_SOURCE_DIR}/data/*")
+  foreach(f ${TEST_DATA_SET})
+    add_test(test_molecular_potential_energy_${f}  test_molecular_potential_energy.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
+  endforeach()
 
   include(CTest)
 
