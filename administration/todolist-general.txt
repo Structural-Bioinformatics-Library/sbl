@@ -797,7 +797,10 @@ jour-desc <logos/documentation/gradient> <Apurva>
 Logos/Documentation : doc have been updated Frederic had added missing
 logos and I changed the one of Landscape explorer. Landscape explorer
 documentation had been checked. The trigonometric terrain has been
-added to the terminology page, and has to be checked by Frederic
+added to the terminology page, and has to be checked by Frederic. Main
+page has been upadted so that information is more syntethic and more
+appealing. Also, authors have been corrected in some packages
+(Energy_landscape_analysis and Conformational_ensemble_comparison)
 
 Energy Gradient : I moved the gradient of BLN69 in Landscape explorer rather
 than Core potential energy calculations, since it is specific and used
