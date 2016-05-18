@@ -1,11 +1,11 @@
 /**
-\sbl_new_Conformational_package{Energy_landscape_analysis, F. Cazals and T. Dreyfus and D. Mazauric and C. Roth, This package provides various methods to analyze sampled energy landscapes\, with in particular various statistics on its transition and connectivity graphs.}
+\sbl_new_Conformational_package{Energy_landscape_analysis, F. Cazals and T. Dreyfus and C. Roth, This package provides various methods to analyze sampled energy landscapes\, with in particular various statistics on its transition and connectivity graphs.}
 */
 
 /**
 \sbl_start_package_user_manual{Energy_landscape_analysis}
 
-\sbl_add_authors{F. Cazals and T. Dreyfus and D. Mazauric and C. Roth}
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
 
 \sbl_add_logo_legend{Energy_landscape_analysis}
 
