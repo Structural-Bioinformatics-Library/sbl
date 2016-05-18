@@ -27,7 +27,7 @@ context is especially challenging due to the interactions between
 these complex models and operations.
 
 
-<center><b> Main software components: </b></center>
+<p><b> Main software components: </b></p>
 <center>
 <table align="center"  border="1">
 <tr><td title="A package for end-user providing programs solving a specific biophysical problem, using inputs of different kinds, yet carrying the same semantic">\SBLA</td><td>An application solves a specific biophysical problem</td></tr>
@@ -41,7 +41,7 @@ these complex models and operations.
 </center>
 
 
-<center><b> Other resources: </b></center>
+<p><b> Other resources: </b></p>
 <center>
 <table align="center"  border="1">
 <tr>
@@ -57,16 +57,16 @@ these complex models and operations.
 </table> 
 </center>
 
-
+<p><b> Overview of the SBL</b></p>
 \anchor fig-intro-sbl-architecture
 <center>
 <table  border="1" class="image">
 <tr><td>
-<IMG align="MIDDLE" src="../fig/sbl-documentation-architecture.jpg" height="350"/>
+<IMG align="MIDDLE" src="../fig/sbl-documentation-architecture.jpg" height="286"/>
 </td></tr>
 <tr><td class="caption"> 
 <b>
-Overview of the SBL: main focus areas for end-users, developers, and contributors.
+Focus areas for end-users, developers, and contributors.
 </b>
 </td></tr>
 </table>
