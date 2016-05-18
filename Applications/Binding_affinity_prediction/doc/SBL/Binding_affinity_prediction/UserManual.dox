@@ -1,5 +1,5 @@
 /**
-\sbl_new_Integrated_package{Binding_affinity_prediction, S. Marillet and F. Cazals,
+\sbl_new_Integrated_package{Binding_affinity_prediction, S. Marillet and P. Boudinot and F. Cazals,
 Binding_affinity_prediction is package implementing a complete
 workflow to predict affinities from geometrical and biophysical
 parameters using bound and unbound crystallographic structures. It
