@@ -105,7 +105,7 @@ Applications from the \SBL are ascribed to the following work packages:
 <td align="center" title="Applications to handle input data and results, using standard tools revolving around the XML file format (in particular the XPath query language). These tools allow automating data storage, parsing and retrieval, so that upon running calculations with applications, statistical analysis and plots are a handful of python lines away">\ref sbl-applications-dataM</td><td>Automating data storage, parsing and retrieval</td>
 </tr>
 <tr>
-<td align="center" title="Applications to analyze various data">\ref sbl-applications-dataA</td><td>Analyzing various data</td>
+<td align="center" title="Applications to analyze various data">\ref sbl-applications-dataA</td><td>Data analysis and statistical processing</td>
 </tr>
 </table> 
 </center>
