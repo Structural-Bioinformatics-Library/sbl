@@ -53,6 +53,15 @@ Infrastructure: TODOLIST
 
 -- check why bugzilla does not send any;ore the alerts
 
+-- prepare fully the release :
+
+  * compile static landscape explorers (linux + mac)
+  * recompile all executables as static (linux + mac)
+  * compile tarball of sbl and replace old ones
+  * version number change to 1.0.0 (done)
+  * recreate the git repository on sbl.inria.fr so as to have 1.0.0 as first release of the git
+  * remove old posts on the website
+
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Code: TODOLIST
