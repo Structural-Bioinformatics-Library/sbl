@@ -19,8 +19,12 @@ find_package(Ipopt)
 	link_directories($ENV{COINHSL_DIR}/lib)
 	set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} coinhsl)
       endif()
-      
+
+     if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+      set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} lapack blas gfortran quadmath m)
+     else()      
       set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} lapack blas gfortranbegin gfortran quadmath m)
+     endif()
     else()
       set(SBL_WITH_IPOPT OFF)
     endif()
