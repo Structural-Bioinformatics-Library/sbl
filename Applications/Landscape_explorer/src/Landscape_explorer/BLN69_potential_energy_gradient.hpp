@@ -42,11 +42,6 @@
 
 */
 
-#ifndef _STL_STDC_PREDEF_H_
-#define _STL_STDC_PREDEF_H_
-#include <stdc-predef.h>
-#endif
-
 #ifndef _STL_MATH_H_
 #define _STL_MATH_H_
 #include <math.h>
