@@ -139,13 +139,13 @@ private:
 
   Sample_extender m_sample_extender;
 
-  std::ofstream   m_out_graph;
+  // std::ofstream   m_out_graph;
   
 public:
   
   inline T_Exploration_algorithm_TRRT(void)
-    : m_has_selection(false) ,
-      m_out_graph("trrt_graph.txt")
+    : m_has_selection(false)//  ,
+      // m_out_graph("trrt_graph.txt")
   {
   }
   
@@ -220,7 +220,7 @@ public:
 
     EL_sample_rep v = parameters.get_sample_rep(this->get_selector().find_nearest_sample(s));
     EL_sample_type* t = this->m_tree[v];
-    this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
+    // this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
     if(v != this->get_selection())
       {
 	boost::add_edge(v, u, this->m_tree);

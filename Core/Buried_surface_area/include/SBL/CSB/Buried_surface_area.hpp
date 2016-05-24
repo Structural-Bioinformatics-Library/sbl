@@ -317,7 +317,9 @@ namespace SBL
 	    area += volume_partner.area(v) - this->m_volume->area(v_all);
 	  }
     
-      assert(area >= 0);
+      CGAL::Uncertain<bool> b(area >= 0);
+      if(!b.is_certain() || !b)
+	area = 0;
       return area;
     }
   
@@ -348,7 +350,7 @@ namespace SBL
 	    this->m_alpha_complex->incident_edges(u, std::back_inserter(edges));
 	    bool is_adjacent_partner = false;
 	    bool is_adjacent_other_partner = false;
-	    for(unsigned i = 0; i < edges.size(); i++)
+	    for(unsigned i = 0; i < edges.size() && (!is_adjacent_partner || !is_adjacent_other_partner); i++)
 	      if(this->m_alpha_complex->classify(edges[i]) != Alpha_complex::EXTERIOR)
 		{
 		  Particle_vertex_handle v = edges[i].first->vertex(edges[i].second);
@@ -482,7 +484,9 @@ namespace SBL
 	}
 	
     
-      assert(area >= 0);
+      CGAL::Uncertain<bool> b(area >= 0);
+      if(!b.is_certain() || !b)
+	area = 0;
       return area;
     }
   

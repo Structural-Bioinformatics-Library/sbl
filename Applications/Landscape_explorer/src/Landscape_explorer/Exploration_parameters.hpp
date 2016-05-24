@@ -414,7 +414,7 @@ public:
       Self::s_temperature_inits.push_back(init);
     init = Self::s_displace_delta_inits.back();
     while(Self::s_displace_delta_inits.size() < Self::s_nb_layers)
-      Self::s_displace_delt_inits.push_back(init);
+      Self::s_displace_delta_inits.push_back(init);
     init = Self::s_height_epsilons.back();
     while(Self::s_height_epsilons.size() < Self::s_nb_layers)
       Self::s_height_epsilons.push_back(init);
@@ -464,13 +464,13 @@ public:
     for(unsigned i = 0; i < Self::s_displace_delta_inits.size(); i++)
       if(Self::s_displace_delta_inits[i] <= 0)
 	{
-	  oss << "Error: " << i << "th displace delta should be strictely positive but is " << Self::s_displace_delta_init << std::endl;
+	  oss << "Error: " << i << "th displace delta should be strictely positive but is " << Self::s_displace_delta_inits[i] << std::endl;
 	  return false;
 	}
     for(unsigned i = 0; i < Self::s_height_epsilons.size(); i++)
     if(Self::s_height_epsilons[i] <= 0)
       {
-	oss << "Error: " << i << "th epsilon value should be strictely positive but is set to " << Self::s_height_epsilon << " !";
+	oss << "Error: " << i << "th epsilon value should be strictely positive but is set to " << Self::s_height_epsilons[i] << " !";
         message = oss.str();
 	return false;
       }
@@ -491,7 +491,7 @@ public:
       oss << "_delta_" << Self::s_displace_delta_inits[i] << "_";
     for(unsigned i = 0; i < Self::s_height_epsilons.size(); i++)
       oss << "_epsh_" << Self::s_height_epsilons[i] << "_";
-    for(unsigned i = 0; i < Self::s_distance_espilons.size(); i++)
+    for(unsigned i = 0; i < Self::s_distance_epsilons.size(); i++)
       if(Self::s_distance_epsilons[i] > 0)
 	oss << "_epsd_" << Self::s_distance_epsilons[i] << "_";
     std::string prefix = oss.str();

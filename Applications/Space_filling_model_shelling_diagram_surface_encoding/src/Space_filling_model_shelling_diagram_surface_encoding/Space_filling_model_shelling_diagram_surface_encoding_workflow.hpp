@@ -216,7 +216,7 @@ private:
 
   Particle_annotator*                         m_annotator;
 
-  Molecular_geometry_loader*           m_molecule_loader;
+  Molecular_geometry_loader*                  m_molecule_loader;
 
   Labels_loader*                              m_labels_loader;
 
@@ -470,7 +470,6 @@ set_volume_and_shelling_forest_for_packing(SBL::Modules::Module_base& module_in,
 
   packing_modules.get_template_module()->get_volume() = &and_module.get_conjunction_1()->get_surface_volume();
 
-
   std::list<Individual_packing_input> individual_inputs;
   for(unsigned i = 0; i < and_module.get_conjunction_2()->get_number_of_modules(); i++)
     {
@@ -492,8 +491,8 @@ initialize(void)
   Particles_builder()(this->m_molecule_loader->get_geometric_model(),
  		      std::back_inserter(*alpha_complex_module.get_particles()));
   for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
-    (*this->m_annotator)((*alpha_complex_module.get_particles())[i]); 
-
+      (*this->m_annotator)((*alpha_complex_module.get_particles())[i]); 
+  
   Structure_classifier_module& classifier_module = (Structure_classifier_module&)this->m_workflow.get_module(this->m_classifier_vertex);
   classifier_module.get_partner_classifier()  = &this->m_labels_loader->get_partner_classifier();
   classifier_module.get_mediator_classifier() = &this->m_labels_loader->get_mediator_classifier();

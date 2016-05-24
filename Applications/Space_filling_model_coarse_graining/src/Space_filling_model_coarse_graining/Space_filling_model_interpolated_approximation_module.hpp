@@ -404,7 +404,7 @@ namespace SBL
     {
       boost::program_options::options_description options("Interpolated Approximation");
       options.add_options()
-	("epsilon-interpolation",boost::program_options::value<double>(&Self::s_epsilon_interpolation)->default_value(0.00001),"epsilon value for the interpolation");
+	("epsilon-interpolation",boost::program_options::value<double>(&Self::s_epsilon_interpolation)->default_value(0.00001, "0.00001"),"epsilon value for the interpolation");
       return options;
     }
 

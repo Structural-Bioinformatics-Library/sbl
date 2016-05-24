@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 2.6)
 
+enable_language(Fortran)
 find_package(SBL)
-set(SBL_USE_LIBS Ipopt CGAL Boost Eigen)
+set(SBL_USE_LIBS Ipopt CGAL Boost Eigen MPFR GMP)
 
 if (SBL_FOUND)
 

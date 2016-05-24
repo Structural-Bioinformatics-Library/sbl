@@ -249,7 +249,7 @@ the \sbl_ref{def-SAS-model} of the input molecule. Thus, the
 calculation is launched as follows:
 
 \verbatim
-> sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-viewer vmd
+> sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C --directory results --verbose --output-prefix --log --interface-viewer vmd
 \endverbatim
 
 \sbl_begin{options}
@@ -485,7 +485,7 @@ one we saw before, except that the heavy and light chains have to be
 specified separately, namely: <em> -igL A -igH B -ag C</em>).
 
 \verbatim
-> sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -d results -v -o -l --interface-viewer vmd
+> sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C  --directory results --verbose --output-prefix --log --interface-viewer vmd
 \endverbatim
 
 \sbl_begin{options}

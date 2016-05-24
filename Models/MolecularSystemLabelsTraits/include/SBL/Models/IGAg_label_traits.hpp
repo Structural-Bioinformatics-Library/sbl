@@ -98,10 +98,10 @@ namespace SBL
 	Label l = label;
 	switch(label)
 	  {
-	  case L_LABEL  : l = IG_LABEL;
-	  case H_LABEL  : l = IG_LABEL;
-	  case AG_LABEL : l = AG_LABEL;
-	  case IG_LABEL : l = IG_LABEL;
+	  case L_LABEL  : l = IG_LABEL;break;
+	  case H_LABEL  : l = IG_LABEL;break;
+	  case AG_LABEL : l = AG_LABEL;break;
+	  case IG_LABEL : l = IG_LABEL;break;
 	  default     :assert(false);
 	  }
 	return l;
@@ -113,10 +113,10 @@ namespace SBL
 	std::string s;
 	switch(label)
 	  {
-	  case L_LABEL  : s = "L";
-	  case H_LABEL  : s = "H";
-	  case AG_LABEL : s = "Ag";
-	  case IG_LABEL : s = "IG";
+	  case L_LABEL  : s = "L";break;
+	  case H_LABEL  : s = "H";break;
+	  case AG_LABEL : s = "Ag";break;
+	  case IG_LABEL : s = "IG";break;
 	  default     :assert(false);
 	  }
 	return s;

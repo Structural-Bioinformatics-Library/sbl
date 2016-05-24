@@ -47,7 +47,7 @@ def plot_it(points2d,local_jsd, labels):
 
     sc = plt.scatter(points2d[:,0],points2d[:,1], c=local_jsd, cmap=alphaCmap,linewidth='0')
     plt.colorbar(sc)
-
+    
     plt.figure(2)
 
     N = np.unique(labels).size

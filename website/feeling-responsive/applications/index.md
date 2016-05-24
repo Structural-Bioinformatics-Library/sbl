@@ -54,6 +54,12 @@ mosaic:
     - name: "Conformational Analysis"
     - row:
       - image:
+          source: /images/conformational-analysis/Landscape_explorer_logo.png
+          url: "http://sbl.inria.fr/doc/Landscape_explorer-user-manual.html"
+          caption: Landscape explorer
+          binlinux: sbl-landexp-linux-64.tgz  
+          binmacos: sbl-landexp-macos.tgz
+      - image:
           source: /images/conformational-analysis/Conformational_ensemble_analysis_logo.png
           url: "http://sbl.inria.fr/doc/Conformational_ensemble_analysis-user-manual.html"
           caption: Conformational ensemble analysis
@@ -65,13 +71,13 @@ mosaic:
           caption: Conformational ensembles comparison
           binlinux: sbl-conf-ensemble-comparison-linux-64.tgz
           binmacos: sbl-conf-ensemble-comparison-macos.tgz
+    - row:
       - image:
           source: /images/conformational-analysis/Transition_graph_of_energy_landscape_builders_logo.png
           url: "http://sbl.inria.fr/doc/Transition_graph_of_energy_landscape_builders-user-manual.html"
           caption: Transition graphs
           binlinux: sbl-tg-builder-linux-64.tgz
           binmacos: sbl-tg-builder-macos.tgz
-    - row:
       - image:
           source: /images/conformational-analysis/Energy_landscape_analysis_logo.png
           url: "http://sbl.inria.fr/doc/Energy_landscape_analysis-user-manual.html"
@@ -91,6 +97,14 @@ mosaic:
           source: /images/large-assemblies/Connectivity_inference_logo.png
           url: "http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html"
           caption: Connectivity inference 
+          python: true 
+  - group:
+    - name: "Integrated Analysis"
+    - row:
+      - image:
+          source: /images/integrated-analysis/Binding_affinity_prediction_logo.png
+          url: "http://sbl.inria.fr/doc/Binding_affinity_prediction-user-manual.html"
+          caption: Binding affinity prediction 
           python: true 
   - group:
     - name: "Data Management"

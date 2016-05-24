@@ -2,12 +2,7 @@ project(Conformational_ensemble_comparison)
 
 cmake_minimum_required(VERSION 2.6)
 
-if(BUILD_STATIC_SBL)
-  set(SBL_USE_LIBS ESBTL CGAL Eigen Boost OpenMP)
-else()
-  set(SBL_USE_LIBS ESBTL CGAL Gromacs Eigen Boost OpenMP)
-endif()
-
+set(SBL_USE_LIBS ESBTL CGAL Eigen Boost)
 find_package(SBL)
 
 if(SBL_FOUND)

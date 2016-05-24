@@ -312,7 +312,7 @@ namespace SBL
 		<< ratios_per_shelling_order[i].front() << " "
 		<< ratios_per_shelling_order[i][med_index] << " " 
 		<< ratios_per_shelling_order[i].back() << std::endl;
-	  else
+	    else 
 	    out << "-- shelling order " << (i+1) << " (min / median / max): " 
 		<< ratios_per_shelling_order[i].front() << " "
 		<< ratios_per_shelling_order[i].front() << " " 
@@ -337,7 +337,6 @@ namespace SBL
   
       Packing_oserialization packing(this->m_ball_shelling_forest, this->m_volume);
       *xml << boost::serialization::make_nvp("packing", packing);
-      
       delete xml;
       out.close();
     }
