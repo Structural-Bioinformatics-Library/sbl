@@ -1,104 +1,120 @@
 
+%% http://www.nature.com/nmeth/authors/article_types/index.html
 
-\fc{citations for prev work?}
 
-\section{Software for computational structural biology.}
+\section{Software for computational structural biology}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 Computational structural biology (CSB) is concerned with the investigation
 of the relationship between the structure and dynamics of biomolecules
 on the one hand, and their function on the other hand.
 %%
-The questions in this realm are especially challenging due various
-intrinsic features, including the dynamic nature of selected
-phenomena, the size of systems manipulated, the variety of data
-handled.
+The questions in this realm are especially challenging due to the
+dynamic nature of the phenomena studied and the time-scale involved,
+and the size of systems manipulated, which vary from to large
+assemblies involving hundreds of macro-molecules. Another source of
+complication is the hybrid nature of the relevant data, as insights on
+complex systems typically mix experiments (X ray crystallography, NMR,
+electron microscopy, mass spectrometry) and modeling.
 %%
-\fc{argue context: give masses, time scales etc}
-
-
-
 This state of affairs is such that a very large number of application
-and libraries have been developed in CSB. As a matter of fact, the
-following portal
-\url{http://www.ks.uiuc.edu/Development/biosoftdb/biosoft.cgi} lists
-more than 400 of them, organized into categories including
+and libraries have been developed in CSB, with more than 350
+classified
+\url{http://www.ks.uiuc.edu/Development/biosoftdb/biosoft.cgi}.
 %%
-docking, structure prediction, experimental techniques
-(crystallography, NMR, cryo electron microscopy), homology modeling,
-electrostatics, force fields, chemical modeling, quantum modeling,
-simulation techniques (molecular dynamics, Monte Carlo methods),
-integrative modeling, databases, structural data handling (checking,
-verification, curation), visualization, etc.
+This variety is clearly detrimental to the development of integrated
+pipelines. It also prevents the design of complex software solutions
+combining complementary building blocks from various libraries, as
+most libraries do not share any underlying design principle.
 
-\fc{comment on main dvpts / libs: gromacs, imp, vmd, pymol, samson etc; gmin, rosetta}
+To radically change the state of affairs, we undertook the design and
+development of the \sbllong (\sblweb), a highly modular software library
+dedicated to computational structural modeling.
+%%
+In spirit, its design matches that of comprehensive C++ libraries such
+as CGAL of the boost C++ libraries.
+%%
+However, as opposed to these low-level software environments, the \sbl
+also includes an application level providing off-the-shelf
+applications for users with little or no acquaintance with low level
+algorithms and software.
+%%
+In the sequel, we present the main software components geared towards
+end-users and developers.
 
-\fc{comment on the main limitations ... repeat  design principles in a nutshell; and 
-stress the fact that sbl adapts to a very large number of situations}
 
-\fc{docking?}
 
 \section{The \sbl for end-users}
 \label{sec:applis}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-The variety of software platforms make it especially difficult for a
-user to choose a particular application, especially when the problem
-addressed in multi-scale. 
-%%
-To avoid this difficulty, the \sbl follows an integrated approach,
-providing applications ascribed to the following categories:
+From the CSB standpoint, the \sbl aims to provide reference methods
+solving specific problems, ascribed to categories depending on the
+models manipulated:
 %%
 \begin{itemize}
 \item {\bf Space Filling Models:} applications dealing with molecular
   models defined by unions of balls, e.g. van der Waals or solvent
-  accessible models. Prototypical applications aim at modeling
-  macro-molecules and their complexes, all the way to binding affinity
-  estimations (Fig. \ref{fig:applis-SFM}).
+  accessible models. 
+%%
+Prototypical applications model molecular surfaces and volumes
+\cite{lclb-gkcsp-09,ckl-cvub-11} as well as interfaces
+\cite{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}.
 
 \item {\bf Conformational Analysis:} applications dealing with
-  molecular flexibility, addressing the broad problems of sampling conformational
-spaces and modeling the associated energy landscapes (Fig. \ref{fig:applis-CA}).
+  molecular flexibility (Fig. \ref{fig:applis-CA}).
+%%
+Reference methods are provided to sample potential energy landscapes
+\cite{roth2015hybridizing} and also to analyze and compare ensembles
+of conformations~\cite{cazals2015conformational}.
 
 \item {\bf Large assemblies:} applications dealing with
   macro-molecular assemblies involving from tens to hundreds of
-  subunits.  Prototypical applications deal with the processing of
-  specific data (e.g., mass spectrometry data), and the assessment of
-  hybrid models (Fig. \ref{fig:applis-LA}).
+  subunits.  
+%%
+Particularly noticeable is the application performing connectivity
+inference from native mass spectrometry data
+\cite{agarwal2015unveiling}, which doubles the performances of
+competing methods. In the future, reference methods will also be
+provided to perform the assessment of hybrid
+models~\cite{cazals-tom-12,cazals-tom-graphs-2013} stemming from
+reconstruction by data integration \cite{aal-iddsda-08}.
+(Fig. \ref{fig:applis-LA}
 
-% \item {\bf \tored Integrated analysis:} applications involving models and algorithms 
-% operating at multiple resolutions (atomic and coarse grain).
-% %%
-% Prototypical applications: estimating binding affinities, modeling
-% large assemblies.
+\item {\bf Integrated analysis:} Applications combining several
+  ingredients from the previous groups.
+%%
+An application is provided to estimate binding affinities of protein
+complexes, with state-of-the-art results \cite{marillet2015affinity}
+on the reference structure-affinity benchmark~\cite{Kastritis2011}.
+\end{itemize}
+%%
+To ease the reproducibility of computer experiments and the analysis
+of data, the \sbl also proposes novel data management and analysis
+methods:
+%%
+\begin{itemize}
+\item {\bf Data Management:} applications meant to foster data
+  manipulation and statistical processing of results.
 
 \item {\bf Data Analysis:} applications providing novel data analysis
   - statistical analysis tools.
-
-\item {\bf Data Management:} applications meant to foster data
-  manipulation and statistical processing of results.
 \end{itemize}
 \medskip
 
-From the scientific standpoint, the applications provided by the \sbl
-aim at providing the best methods addressing specific problems. From
-the software design standpoint, they have the hallmarks of modern
-large scale software libraries:
+From the software design standpoint, all applications meet the best
+practices of modern large scale software libraries:
 \medskip
 
 \noindent$\triangleright${\bf Versatility.} In the \sbl, an
 application is a set of programs characterized by inputs and outputs
 obeying the same semantics.  An application is developed using generic
-yet versatile concepts, which we illustrate with two examples.
-%%
-The first one is the problem of computing the volume of the 3D domain
-defined by a union of balls. These balls may represent atoms in a
-protein, carbon atoms in a nanomaterial, or galaxies in space. In all
-these cases, the basic operation is the same, and it is only the
-semantics of the balls which differs. The \sbl handles all such cases
-at once.
-%%
-The second one deals with the notion of {\em interface} in a
-biomolecular complex (Fig. \ref{fig:versatility}).
-%%
+yet versatile concepts, which make it especially easy to derive new
+{\em programs} complementing those provided, by instantiating generic
+concepts.
+
+We illustrate this possibility on the problem of modeling
+macro-molecular {\em interfaces} (Fig. \ref{fig:versatility}).
 Intuitively, an interface between two partners separates these
 partners, and should therefore be oblivious to their nature (proteins,
 nucleic acids, metabolites, etc).  Similarly, one may define an
@@ -110,14 +126,7 @@ into so-called complementarity determining regions and framework
 regions. The \sbl handles all such cases at once, resorting to a
 generic concept of interface, which is {\em instantiated} for specific
 {\em models}, each of them carrying a particular semantic.
-
-Summarizing, the \sbl makes it easy to derive new {\em programs} for
-application areas not covered in the release, by instantiating generic
-concepts.
 \medskip
-
-% This template makes is easy to derive new interface models for custom
-% molecules or complexes, making the library especially versatile.
 
 \noindent$\triangleright${\bf Specifications, workflows.}  All
  applications come with a sharp specification of
@@ -129,21 +138,24 @@ module (Fig. \ref{fig:workflow-modules}).
 %%
 Workflows are instrumental to view an application at a glance, and to
 envision new data processing pipelines connecting modules.
+%% 
+Workflows are automatically generated by the applications themselves,
+which guarantees the coherence between the code and the workflow.
 \medskip
 
 \noindent$\triangleright${\bf Perennial data formats.} Programs from
 the \sbl generate results in perennial data format, in particular
-XML. The structure of XML, in conjunction with the XPath query
-language, allows automating data storage, parsing and retrieval, so
-that upon running calculations with applications, statistical analysis
-and plots are a handful of Python lines away. Allows easy coupling
-with analysis modules such as bla bla
+XML. The hierarchical structure of XML, in conjunction with the XPath
+query language, allows automating data storage, parsing and retrieval,
+so that upon running calculations with applications, statistical
+analysis and plots are a handful of Python lines away. Allows easy
+coupling with analysis modules such as bla bla
 \url{http://scikit-learn.org/stable/}.
 \medskip
 
 \noindent$\triangleright${\bf Reproducibility.} A critical point in
 bionformatics is the ability to reproduce results
-\cite{vihinen2015no}. The \sbl emphasizes this , by providing tools to
+\cite{vihinen2015no}. To this end, the \sbl provides tools to
 configure, execute and repeat large scale computer experiments.
 Automating computer experiments is indeed critical when randomness is
 at play, e.g. in cross validation experiments, Monte Carlo based
@@ -152,9 +164,10 @@ exploration of conformational spaces, or non convex optimization.
 
 \noindent$\triangleright${\bf Visualization.} Whenever relevant,
 applications from the \sbl are coupled to visualization plugins for
-\vmd and \pymol. In fact, the installation scripts provided with the
-\sbl automatically installs these plugins, so that all applications
-are available from the \vmd and \pymol menus.
+\vmd and \pymol. In fact, automatic installation scripts are provided
+for these two environments (\url{http://sbl.inria.fr/applications/}),
+so that all executables from the \sbl are two clicks away from the
+\vmd and \pymol menus.
 \medskip
 
 \noindent$\triangleright${\bf Ability to handle complex multi-scale
@@ -188,6 +201,7 @@ The \sbl provides such formats, with easy conversion between them, so
 as to foster inter-connections between atomic resolution, low
 resolution, and hybrid models.
 \medskip
+\toblack
 
 \noindent$\triangleright${\bf Robustness and performances.}
 Structural data are geometric in nature, which requires handling
@@ -198,17 +212,21 @@ To see why, consider the seemingly simple problem of computing the
 volume of a molecule, so as e.g. to assess the packing properties of
 atoms and check steric clashes. This calculation is generally
 undertaken using floating point numbers, which typically yields errors
-of 5-10\% \cite{}.
+of 5-10\% \cite{lclb-gkcsp-09,ckl-cvub-11}.
 %%
 The \sbl resorts to numerically certified operations instead, which
-warrants robust programs and accurate results.
+warrants robust programs and accurate results. For example, the
+application computing molecular surfaces and volumes
+\url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}
+is the only one, to the best of our knowledge, providing certified
+results.
 %%
 Likewise, the algorithms have been optimized, so as to guarantee that
 their complexity scales ideally as a function of the data size.
 \medskip
 
 \noindent$\triangleright${\bf Modularity and extensibility.}  Addition
-of new software components is especially easy, due to the coherence
+of new applications is especially easy, due to the coherence
 between the representations just discussed, and the highly modular
 structure of the library as detailed below.
 \medskip
