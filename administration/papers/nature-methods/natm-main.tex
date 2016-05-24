@@ -10,26 +10,26 @@ of the relationship between the structure and dynamics of biomolecules
 on the one hand, and their function on the other hand.
 %%
 The questions in this realm are especially challenging due to the
-dynamic nature of the phenomena studied and the time-scale involved,
-and the size of systems manipulated, which vary from to large
-assemblies involving hundreds of macro-molecules. Another source of
-complication is the hybrid nature of the relevant data, as insights on
-complex systems typically mix experiments (X ray crystallography, NMR,
-electron microscopy, mass spectrometry) and modeling.
+dynamic nature of the phenomena studied and the time-scales involved,
+and the size of systems, which vary from small molecules or peptides
+to large assemblies involving hundreds of macro-molecules. Another
+source of complication is the hybrid nature of the relevant data, as
+insights on complex systems typically mix experiments (X ray
+crystallography, NMR, electron microscopy, mass spectrometry) and
+modeling.
 %%
 This state of affairs is such that a very large number of application
 and libraries have been developed in CSB, with more than 350
-classified
+classified at
 \url{http://www.ks.uiuc.edu/Development/biosoftdb/biosoft.cgi}.
 %%
 This variety is clearly detrimental to the development of integrated
 pipelines. It also prevents the design of complex software solutions
-combining complementary building blocks from various libraries, as
+combining complementary building blocks from various sources, as
 most libraries do not share any underlying design principle.
 
 To radically change the state of affairs, we undertook the design and
-development of the \sbllong (\sblweb), a highly modular software library
-dedicated to computational structural modeling.
+development of the \sbllong (\sblweb), a highly modular software library.
 %%
 In spirit, its design matches that of comprehensive C++ libraries such
 as \cgallong (CGAL, \url{http://www.cgal.org/}) or the boost C++
@@ -56,31 +56,32 @@ models manipulated:
 \begin{itemize}
 \item {\bf Space Filling Models:} applications dealing with molecular
   models defined by unions of balls, e.g. van der Waals or solvent
-  accessible models. 
+  accessible models~\cite{mg-fmr-pgvad-02} (Fig. \ref{fig:applis-SFM}).
 %%
-Prototypical applications model molecular surfaces and volumes
+Prototypical applications target molecular surfaces and volumes
 \cite{lclb-gkcsp-09,ckl-cvub-11} as well as interfaces
 \cite{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}.
 
 \item {\bf Conformational Analysis:} applications dealing with
-  molecular flexibility (Fig. \ref{fig:applis-CA}).
+  molecular
+  flexibility~\cite{wales2003energy,bowman2013introduction}. (Fig. \ref{fig:applis-CA}).
 %%
 Reference methods are provided to sample potential energy landscapes
-\cite{roth2015hybridizing} and also to analyze and compare ensembles
-of conformations~\cite{cazals2015conformational}.
+\cite{roth2015hybridizing}, to analyze and compare ensembles of
+conformations and sampled energy
+landscapes~\cite{cazals2015conformational}.
 
 \item {\bf Large assemblies:} applications dealing with
   macro-molecular assemblies involving from tens to hundreds of
-  subunits.  
+  subunits~\cite{goodsell2009machinery}.
 %%
-Particularly noticeable is the application performing connectivity
-inference from native mass spectrometry data
-\cite{agarwal2015unveiling}, which doubles the performances of
-competing methods. In the future, reference methods will also be
-provided to perform the assessment of hybrid
-models~\cite{cazals-tom-12,cazals-tom-graphs-2013} stemming from
-reconstruction by data integration \cite{aal-iddsda-08,webb2014modeling}.
-(Fig. \ref{fig:applis-LA}
+Particularly noticeable is the application inferring contacts between
+subunits of a large assembly from native mass spectrometry data
+\cite{benesch2007protein}, as it doubles performances of competing
+methods~\cite{agarwal2015unveiling}.  Future additions will focus on
+methods ~\cite{cazals-tom-12,cazals-tom-graphs-2013} to assess models
+stemming from reconstruction by data integration
+\cite{aal-iddsda-08,webb2014modeling}.  (Fig. \ref{fig:applis-LA}).
 
 \item {\bf Integrated analysis:} Applications combining several
   ingredients from the previous groups.
@@ -95,8 +96,8 @@ of data, the \sbl also proposes novel data management and analysis
 methods:
 %%
 \begin{itemize}
-\item {\bf Data Management:} applications meant to foster data
-  manipulation and statistical processing of results.
+\item {\bf Data Management:} applications fostering data manipulation
+  and easing large scale computer experiments.
 
 \item {\bf Data Analysis:} applications providing novel data analysis
   - statistical analysis tools.
