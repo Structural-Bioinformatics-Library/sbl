@@ -32,7 +32,8 @@ development of the \sbllong (\sblweb), a highly modular software library
 dedicated to computational structural modeling.
 %%
 In spirit, its design matches that of comprehensive C++ libraries such
-as CGAL of the boost C++ libraries.
+as \cgallong (CGAL, \url{http://www.cgal.org/}) or the boost C++
+libraries (\url{http://www.boost.org/}).
 %%
 However, as opposed to these low-level software environments, the \sbl
 also includes an application level providing off-the-shelf
@@ -293,6 +294,7 @@ re-usability and the development of novel applications.
   classes du Core ne sont pas forcement templatées par des traits
   (juste les modules).}
 
+\fc{fixed, I think}
 
 \paragraph{Structure of the \sbl.}
 To further describe the structure of the \sbl
@@ -314,29 +316,24 @@ Finally,  a {\em model} for a concept is a class which implements these requirem
 This said,the structure of the \sbl is as follows:
 \begin{itemize}
 \item 
-{\bf \sblapplis:} high level applications solving specific applied
+{\bf \sblapplis:} applications solving specific applied
 problems, as described in section \ref{sec:applis}.
 
 \item
-{\bf \sblcore:} low-level generic C++ classes
-templated by traits classes specifying C++ concepts
-\footnote{The design has
-been guided by that used in the Computational Geometry Algorithm
-Library (CGAL), see \url{http://www.cgal.org}}.
+{\bf \sblcore:} low-level generic C++ classes covering the main
+algorithmic requirements, namely \codecx{CADS}: Combinatorial
+Algorithms and Data Structures, \codecx{GT}: Computational geometry
+and computational topology, \codecx{CSB}: Computational Structural
+Biology, \codecx{IO}: Input / Output.
 %%
-The core itself is organized into packages pertaining to
-\codec{CADS : Combinatorial Algorithms and Data Structures},
-\codec{GT : Computational geometry and computational topology},
-\codec{CSB : Computational Structural Biology},
-\codec{IO : Input / Output}.
+Selected classes are templated by traits classes specifying C++
+concepts, namely requirements in terms of functionalities.
 
 \item
-{\bf \sblmodels:} C++ {\em models} matching the C++ concepts required
-to instantiate  classes from \sblcore.
-%%
-In particular, models encompass biophysics models, which, as described
-above, encompass physical, chemical and biological pieces of
-information.
+{\bf \sblmodels:} C++ {\em models} coding physical and/or chemical
+and/or biological knowledge. These classes match the C++ concepts
+required to instantiate those classes from \sblcore which are
+templated.
 
 \item
 {\bf \sblmodules:} C++ classes instantiating classes from
@@ -361,10 +358,6 @@ On the other hand, experienced C++ programmers may instantiates
 (existing or novel) classes from \sblcore, using models from
 \sblmodels, ultimately yielding novel applications.
 %%
-In fact, such developments are equivalent to those based upon C++
-libraries such as CGAL (\url{http://www.cgal.org/}) or boost C++
-libraries (\url{http://www.boost.org/}). In fact, the \sbl heavily
-relies on these libraries.
 \medskip
 
 The role of packages from \sblcore cannot be understated, as basic
@@ -547,9 +540,10 @@ For end-users, Applications provide programs with
 For developers, the \sbl provides models and modules, reducing the development 
 of novel applications into the connection of modules into a workflow--see Fig. \ref{fig:workflow-modules}.
 %%
-For low level developers and contributors, the \sbl proposes core algorithmic packages dedicated to
-specific processing (); the corresponding packages are interchangeable with specific libraries, such 
-as the BOOST C++ libraries or CGAL.}
+For low level developers and contributors, the \sbl proposes core
+algorithmic packages dedicated to specific processing (); the
+corresponding packages are interchangeable with specific libraries,
+such as the BOOST C++ libraries or CGAL.}
 \label{fig:overall-architecture} 
 \end{figure} 
 
