@@ -554,7 +554,7 @@ curve of the gradient vector field \eql{-\nabla h} joining \eql{c} to \eql{q(c)}
 and one says that \eql{c} <em>flows </em> to \eql{q(c)}.
 
 \sbl_begin{remark}
-Our definition of landscape does not embed a <em>move set</em>, used to
+Our definition of landscape does not embed a <em>move set</em> (see definition \ref bln-movesets), used to
 generate new conformations of the system. Move sets are typically used
 in cunjunction with exploration algorithms, though. See package \sbl_ref_package{Landscape_explorer}.
 \sbl_end{remark}

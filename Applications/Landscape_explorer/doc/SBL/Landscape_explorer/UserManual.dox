@@ -124,7 +124,7 @@ extended, denoted \eql{p_n}.</li>
 <li> \sbl_latex{\extendConf}: a function generating a new conformation, denoted
   \eql{p_e}, from the conformation just selected. As we shall see below, an
   <em> extension </em> is an operation consisting of one or several calls
-  to a <em> move set</em> operation.</li>
+  to a <em> move set</em> operation (see definition \ref bln-movesets).</li>
 
 <li> \sbl_latex{\acceptConf}: Test of the Metropolis type, stating whether the new
 conformation is accepted or not.</li>
@@ -480,7 +480,7 @@ the negative gradient of the energy, yielding a local minimum \eql{m_{i+1}}.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \verbatim
-> sbl-landexp-BH-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --moveset-mode global --adaptive-displace-delta 5 --temperature-tuning-mode probability --nb-samples 100 -d results
+> sbl-landexp-BH-Rastrigin.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --moveset-mode global --adaptive-displace-delta 5 --temperature-tuning-mode probability --nb-samples 100 --directory results
 \endverbatim
 
 \sbl_begin{options}
@@ -639,7 +639,7 @@ variation of the present conformational ensemble, as in
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \verbatim
-> sbl-landexp-TRRT-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --moveset-mode global --nb-samples 100 -d results
+> sbl-landexp-TRRT-Rastrigin.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --moveset-mode global --nb-samples 100 --directory results
 \endverbatim
 
 \sbl_begin{options}
@@ -775,15 +775,15 @@ the metric used for nearest neighbor queries is the RMSD.</li>
 We illustrate \sbl_latex{\algoHY} using the three landscapes mentioned in Introduction:
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe -v 1 -o -l --init-sample data/origin-2D.txt --nb-main-selector 10 --moveset-mode global --nb-samples 100 -d results
+> sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --nb-main-selector 10 --moveset-mode global --nb-samples 100 --directory results
 \endverbatim
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe -v 1 -o -l --init-sample data/origin-2D.txt --nb-main-selector 100 --moveset-mode global --nb-samples 1000 -d results
+> sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --nb-main-selector 100 --moveset-mode global --nb-samples 1000 --directory results
 \endverbatim
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-BLN69.exe -v 1 -o -l --init-sample data/bln69_global_minimum.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 -d results
+> sbl-landexp-hybrid-BH-TRRT-BLN69.exe --verbose 1 --output-prefix --log  --init-sample data/bln69_global_minimum.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results
 \endverbatim
 
 \sbl_begin{options}

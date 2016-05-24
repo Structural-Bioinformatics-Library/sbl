@@ -146,7 +146,7 @@ the option <em>--Hausdorff</em>. Thus, a calculation is launched
 as follows:
 
 \verbatim
-> sbl-conf-ensemble-comparison-lrmsd.exe --points-file data/bln69_sampling.txt --points-file data/bln69_10_lowest_minima.txt --Hausdorff --symmetric-difference --identity-threshold 0.01 --exact-search -v -o -l -d results 
+> sbl-conf-ensemble-comparison-lrmsd.exe --points-file data/bln69_sampling.txt --points-file data/bln69_10_lowest_minima.txt --Hausdorff --symmetric-difference --identity-threshold 0.01 --exact-search --directory results --verbose --output-prefix --log
 \endverbatim
 
 \sbl_begin{options}
