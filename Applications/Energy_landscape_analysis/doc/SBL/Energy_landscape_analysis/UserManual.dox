@@ -244,7 +244,7 @@ of an input graph that will be landmarks.
 A calculation is launched as follows:
 
 \verbatim
-> sbl-energy-landscape-analysis-euclid.exe --transition-graph data/himmelbleau_transition_graph_noisy.xml --topology --Morse --landmarks --landmarks-filename data/himmelbleau_landmarks.txt -v -o -l -d results
+> sbl-energy-landscape-analysis-euclid.exe --transition-graph data/himmelbleau_transition_graph_noisy.xml --topology --Morse --landmarks --landmarks-filename data/himmelbleau_landmarks.txt --directory results --verbose --output-prefix --log
 \endverbatim
 
 \sbl_begin{options}
@@ -327,7 +327,7 @@ produced by the programs of the application
 archives. A calculation is launched as follows:
 
 \verbatim
-> sbl-energy-landscape-analysis-lrmsd.exe --transition-graph data/bln69_transition_graph.xml --topology --Morse -v -o -l -d results
+> sbl-energy-landscape-analysis-lrmsd.exe --transition-graph data/bln69_transition_graph.xml --topology --Morse --directory results --verbose --output-prefix --log
 \endverbatim
 
 \sbl_begin{options}

@@ -53,14 +53,10 @@ Infrastructure: TODOLIST
 
 -- check why bugzilla does not send any;ore the alerts
 
+
 -- prepare fully the release :
 
-  * compile static landscape explorers (linux + mac)
-  * recompile all executables as static (linux + mac)
   * compile tarball of sbl and replace old ones
-  * version number change to 1.0.0 (done)
-  * recreate the git repository on sbl.inria.fr so as to have 1.0.0 as first release of the git
-  * remove old posts on the website
 
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -79,6 +75,7 @@ with the particular model handled
 Web: TODOLIST
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+  
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 DONE
@@ -831,3 +828,56 @@ release, all unfinished user manual have been removed so that they are
 not accessible. Instead, a user will find an empty user manual with
 the sentence "Under Construction". When existing, the abstract has
 been preserved.
+
+
+Fait le 23 Mai 2016 :
+=======================
+
+
+jour-date 23.05.2016
+jour-tag M-i
+jour-desc <new-release>
+
+-- New release : I prepared fully the new release.
+
+   I had first to compile landscape explorers in static under linux
+   64. The static version of gmp and boost provided by dnf in fedora
+   23 was not up to date, and I had hard time to understand it. I
+   downloaded and reinstall local static versions of the following
+   libraries : gmp, mpfr, boost, CGAL, coinhsl and ipopt. Note also
+   that the cmake config file of Ipopt in the SBL had a bug for the
+   static version (linker flags were note in the right order, the
+   order being noted in the local doc of ipopt).
+
+   I then recompile all executables of Applications (I corrected some
+   bugs while doing that), and updated all tgz for linux-64
+
+   I changed the version number from 2.3 to 1.0 to have a fresh
+   restart
+
+   I updated the website by adding in the applications page the two
+   newly created applications, and updated the bag of words in the diaporama
+
+   I removed the old posts and replace by a simple one annoucing the
+   new release
+
+   For Mac, I installed all necessary static libs, I jsut need to fix
+   the cmake config file for mac for compiling landscape explorer
+
+Fait le 24 Mai 2016 :
+=======================
+
+
+jour-date 24.05.2016
+jour-tag M-i
+jour-desc <new-release>
+
+
+-- New release : I finished the new release.
+
+   I compiled landscape explorer under Mac OS. Trouble was coming from
+   gfortran having libraries not in standard path...
+
+   I recompiled all other applications on Mac OS.
+
+  * compile tarball of sbl and replace old ones

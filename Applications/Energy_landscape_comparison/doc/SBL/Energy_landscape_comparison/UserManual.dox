@@ -287,7 +287,7 @@ molecule. They are produced by programs of the application
 stored in XML archives. A calculation is launched as follows:
 
 \verbatim
-> sbl-energy-landscape-comparison-euclid.exe --transition-graph data/himmelbleau_transition_graph_noisy.xml --transition-graph data/himmelbleau_transition_graph_simplified.xml --with-connectivity-constraints --symmetric-mode -v -o -l -d results 
+> sbl-energy-landscape-comparison-euclid.exe --transition-graph data/himmelbleau_transition_graph_noisy.xml --transition-graph data/himmelbleau_transition_graph_simplified.xml --with-connectivity-constraints --symmetric-mode --directory results --verbose --output-prefix --log 
 \endverbatim
 
 \sbl_begin{options}
@@ -350,7 +350,7 @@ The input are transition graphs of energy landscapes of the same BLN
 stored in XML archives. A calculation is launched as follows:
 
 \verbatim
-> sbl-energy-landscape-comparison-lrmsd.exe --transition-graph data/bln69_transition_graph.xml --transition-graph data/bln69_transition_graph.xml --with-connectivity-constraints -v -o -l -d results 
+> sbl-energy-landscape-comparison-lrmsd.exe --transition-graph data/bln69_transition_graph.xml --transition-graph data/bln69_transition_graph.xml --with-connectivity-constraints --directory results --verbose --output-prefix --log 
 \endverbatim
 
 \sbl_begin{options}
