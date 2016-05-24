@@ -1,5 +1,38 @@
-#ifndef  _EARTH_MOVER_DISTANCE_WITH_CONNECTIVITY_CONSTRAINTS_H_
-#define  _EARTH_MOVER_DISTANCE_WITH_CONNECTIVITY_CONSTRAINTS_H_
+// Copyright (c) 2008-2016 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Dorian Mazauric <dorian.mazauric@inria.fr>
+//                
+//
+#ifndef  _SBL_CADS_EARTH_MOVER_DISTANCE_WITH_CONNECTIVITY_CONSTRAINTS_H_
+#define  _SBL_CADS_EARTH_MOVER_DISTANCE_WITH_CONNECTIVITY_CONSTRAINTS_H_
+
+/**
+   \file Earth_mover_distance_transportation_plan.hpp
+
+   \brief EMD CC algorithm.
+
+   \author Frederic Cazals and Dorian Mazauric
+*/
+
 
 // From the Standard Template Library
 #include <list>
@@ -16,44 +49,13 @@
 #include <fstream> 
 #include <iostream>
 
-#include <boost/graph/adjacency_list.hpp>
-#include <boost/graph/graph_traits.hpp>
-
 #include <boost/archive/xml_oarchive.hpp>
 #include <boost/archive/xml_iarchive.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
 
-#include "Earth_mover_distance_transportation_plan.hpp"
-
-using namespace std;
-
-//i===============================================================================
-// IO 
-//i===============================================================================
-
-template<class Graph_type>
-void load_graph_archive(std::string ifname,  Graph_type& g)
-{
-  std::ifstream in(ifname.c_str());
-  boost::archive::xml_iarchive* xml_in = new boost::archive::xml_iarchive(in);
-
-  *xml_in >> boost::serialization::make_nvp("graph", g);
-  delete xml_in;
-  in.close();
-}
-
-
-template<class Graph_type>
-void dump_graph_archive(Graph_type& g, std::string ofname)
-{
-  std::ofstream out(ofname.c_str());
-  boost::archive::xml_oarchive* xml_out = new boost::archive::xml_oarchive(out);
-
-  *xml_out << boost::serialization::make_nvp("graph", g);
-  delete xml_out;
-  out.close();
-}
-
+#ifndef _SBL_CADS_EARTH_MOVER_DISTANCE_TRANSPORTATION_PLAN_HPP_
+#include <SBL/CADS/Earth_mover_distance_transportation_plan.hpp>
+#endif
 
 //i===============================================================================
 // Rep: rep. for a source or a sink
@@ -72,13 +74,11 @@ enum Recursion_mode {RM_coarse, RM_refined};
 //i===============================================================================
 // 
 //i===============================================================================
-template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
+template<class VerticesAccessor, class DistanceFunctor>
 class T_Earth_mover_distance_with_connectivity_constraints{
 public:
   
   // Graph and associated types
-
-  typedef boost::graph_traits<Graph>                                          Graph_traits;
   
   typedef typename Graph_traits::vertex_descriptor Vertex;
   typedef typename Graph_traits::vertex_iterator   Vertices_iterator;
@@ -107,7 +107,6 @@ protected:
   Recursion_mode recursion_mode;
   
   std::string fname_source, fname_demand;
-  Graph& g_source, &g_demand; // graphs: production and demand
   EMDVertexInfoAccessor info_source, info_demand;
   
   // todo: keep here attributes passed acrosss functions; if not, declare as local
@@ -127,343 +126,167 @@ protected:
   std::map<double,double> Max_cost_to_percentage_map; // 1: max cost; % of associated flow
   std::map<double,double> Total_cost_to_percentage_map; // 1: total cost; % of associated flow
   std::map<double,int> Total_cost_to_num_of_edges_map; // 1: total cost; number of associated edges
-
-  double sum_values_on_vertices(Graph& g, EMDVertexInfoAccessor& accessor); // internal function
   
-  // The result
-  Transportation_plan tplan;
-
 public:
   //#warning ("TD. new graph created but not deleted, waiting a cleaner solution")
   T_Earth_mover_distance_with_connectivity_constraints()
-    : g_source(* new Graph()), g_demand(* new Graph()) {
+  {
     algorithm_type = AT_regular;
     edge_selection_strategy = ESS_min_cost;
     recursion_mode = RM_refined;
   }
-  T_Earth_mover_distance_with_connectivity_constraints(Graph& source, Graph& demand)
-    : g_source(source), g_demand(demand) {
-    algorithm_type = AT_regular;
-    edge_selection_strategy = ESS_min_cost;
-    recursion_mode = RM_refined;
-  }
+
+  inline Transportation_plan operator()(Vertices_container& source, Vertices_container& demand)const;
+
+private:
   
-  Graph& get_graph_source() {return g_source;}
-  Graph& get_graph_demand() {return g_demand;}
-  Transportation_plan& get_transportation_plan() {return tplan;}
+  typename VerticesAccessor::FT sum_values_on_vertices(Vertices_container& C); // internal function
+  
+  void init_graph_related_DS(Vertices_container& source, Vertices_container& demand, std::ostream& out, unsigned verbose = 0);
+  void compute_flow_unit_costs(Vertices_container& source, Vertices_container& demand);
+  void initialize_internal_machinery(Vertices_container& source, Vertices_container& demand);
   
   // next edge which will receive flow
-  void greedy_edge_selection_min_cost();
-  void greedy_edge_selection_first_found();
-  void updateBoolean_for_candidate_edges();
-  void updateBooleanStar_for_candidate_edges();
-  //void init_static_masses();
-  void init_graph_related_DS(std::ostream& out, unsigned verbose = 0);
-  void compute_flow_unit_costs();
-  void initialize_internal_machinery();
-  //void run_greedy_main(bool star, int edge_selection_version);
-  void run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion_mode rec_mode, std::ostream& out = std::cout, unsigned verbose = 0);
-  //void _run_greedy(bool star, int edge_selection_version, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
-  //void _run_greedy(Algorithm_type algo_type, Edge_selection_strategy est, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
-  void _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
-
-  void load_source_graph(std::string ifname) {load_graph_archive(ifname, g_source);}
-  void load_demand_graph(std::string ifname) {load_graph_archive(ifname, g_demand);}
-
-  void set_fname_source(std::string fname) {fname_source = fname;}
-  void set_fname_demand(std::string fname) {fname_demand = fname;}
-
-  void dump_source_graph(std::string ofname) {dump_graph_archive(g_source, ofname);}
-  void dump_demand_graph(std::string ofname) {dump_graph_archive(g_demand, ofname);}
+  void greedy_edge_selection_min_cost(Vertices_container& source, Vertices_container& demand);
+  void greedy_edge_selection_first_found(Vertices_container& source, Vertices_container& demand);
   
-  void dump_transportation_plan(std::ostream& out) {tplan.dump(out);}//xfc: serialize too
+  void updateBoolean_for_candidate_edges(Vertices_container& source, Vertices_container& demand);
+  void updateBooleanStar_for_candidate_edges(Vertices_container& source, Vertices_container& demand);
   
-  // class serialization
-  template<class Archive>
-  void serialize(Archive & ar, const unsigned int version)
+  void _run_greedy(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
+  
+  Transportation_plan run_greedy_main(Vertices_container& source, Vertices_container& demand, std::ostream& out = std::cout, unsigned verbose = 0);
+
+};//end class T_Earth_mover_distance_with_connectivity_constraints
+
+
+// next edge which will receive flow
+template<class VerticesAccessor, class DistanceFunctor>
+void T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::
+greedy_edge_selection_min_cost(Vertices_container& source, Vertices_container& demand)
+{
+  int auMoinsUnCandidat = 0;
+  this->indiceSource = -1;
+  this->indiceDemande = -1;
+  Flow_cost_NT coutCourant = this->borneCoutMax;
+  Vertex v_s, v_d;
+  for(Vertices_iterator it_s = VerticesAccessor::vertices_begin(source);
+      it_s != VerticesAccessor::vertices_end(source); it_s++)
     {
-      int num_vces_s = num_vertices(g_source);
-      int num_vces_d = num_vertices(g_demand);
-      ar & boost::serialization::make_nvp("num-vertices", num_vces_s);
-      ar & boost::serialization::make_nvp("num-vertices", num_vces_d);
+      v_s = *it_s;
+      Index_type i = VerticesAccessor::get_index(source, v_s);
 
-      ar & boost::serialization::make_nvp("fname-source", fname_source);
-      ar & boost::serialization::make_nvp("fname-demand", fname_demand);
-      
-      std::list<EMD_CC_stat_triple>  stat_triples = tplan.get_stat_triples();
-      ar & boost::serialization::make_nvp("stat-triples", stat_triples);
+      for(Vertices_iterator it_d = VerticesAccessor::vertices_begin(demand);
+	  it_d != VerticesAccessor::vertices_end(demand); it_d++)
+	{
 
-    }
-
-};
-
-
-// next edge which will receive flow
-template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
-greedy_edge_selection_min_cost()
-{
-  int auMoinsUnCandidat = 0;
-  indiceSource = -1;
-  indiceDemande = -1;
-  Flow_cost_NT coutCourant = borneCoutMax;
-  Vertex v_s, v_d;
-  std::pair<Vertices_iterator, Vertices_iterator>
-    iters_source = boost::vertices(g_source);
-  for(Vertices_iterator it_s = iters_source.first; it_s != iters_source.second; it_s++){
-    v_s = *it_s;
-    //int i = g_source[v_s].get_index();
-    int i = info_source.get_index(v_s);
-    std::pair<Vertices_iterator, Vertices_iterator>
-      iters_demand = boost::vertices(g_demand);
-    for(Vertices_iterator it_d = iters_demand.first; it_d != iters_demand.second; it_d++){
-      v_d = *it_d;
-      // int j = g_demand[v_d].get_index();
-      int j = info_demand.get_index(v_d);
-      if(booleans[i][j] == 1 && costs[i][j] < coutCourant &&
-	 info_source.get_mass(v_s)>0 && // g_source[v_s].get_mass() > 0 && 
-	 info_demand.get_mass(v_d)>0 ){  //g_demand[v_d].get_mass() > 0){
-	auMoinsUnCandidat = 1;
-	indiceSource = i;
-	indiceDemande = j;
-	sommetSource = v_s;
-	sommetDemande = v_d;
-	coutCourant = costs[i][j];
-      }
-    }
-  }
-  if(auMoinsUnCandidat == 0) {
-    sommeDemandes = 0.0;
-  }
-}
-
-
-
-
-
-// next edge which will receive flow
-template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
-greedy_edge_selection_first_found()
-{
-  int auMoinsUnCandidat = 0;
-  indiceSource = -1;
-  indiceDemande = -1;
-  Flow_cost_NT coutCourant = borneCoutMax;
-  Vertex v_s, v_d;
-  std::pair<Vertices_iterator, Vertices_iterator>
-    iters_source = boost::vertices(g_source);
-  for(Vertices_iterator it_s = iters_source.first; it_s != iters_source.second && auMoinsUnCandidat == 0 ; it_s++){
-    v_s = *it_s;
-    //int i = g_source[v_s].get_index();
-    int i = info_source.get_index(v_s);
-    std::pair<Vertices_iterator, Vertices_iterator>
-      iters_demand = boost::vertices(g_demand);
-    for(Vertices_iterator it_d = iters_demand.first; it_d != iters_demand.second && auMoinsUnCandidat == 0 ; it_d++){
-      v_d = *it_d;
-      //int j = g_demand[v_d].get_index();
-      int j = info_demand.get_index(v_d);
-      if(booleans[i][j] == 1 && costs[i][j] < coutCourant && 
-	 info_source.get_mass(v_s)>0 && // g_source[v_s].get_mass() > 0 && 
-	 info_demand.get_mass(v_d)>0){  //g_demand[v_d].get_mass() > 0){
-	
-	auMoinsUnCandidat = 1;
-	indiceSource = i;
-	indiceDemande = j;
-	sommetSource = v_s;
-	sommetDemande = v_d;
-	coutCourant = costs[i][j];
-      }
-    }
-  }
-  if(auMoinsUnCandidat == 0) {
-    sommeDemandes = 0.0;
-  }
-}
-
-
-
-
-template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::updateBooleanStar_for_candidate_edges()
-{
-  Vertex v_s, v_d;
-  std::pair<Vertices_iterator, Vertices_iterator> iters_source = boost::vertices(g_source);
-  for(Vertices_iterator it_s = iters_source.first; it_s != iters_source.second; it_s++){
-    v_s = *it_s;
-    //int i = g_source[v_s].get_index();
-    int i = info_source.get_index(v_s);
-    std::pair<Vertices_iterator, Vertices_iterator>
-      iters_demand = boost::vertices(g_demand);
-    for(Vertices_iterator it_d  = iters_demand.first; it_d != iters_demand.second; it_d++) {
-      v_d = *it_d;
-      //int j = g_demand[v_d].get_index();
-      // if(g_source[v_s].get_mass() != g_source[v_s].get_mass_static() && 
-      // 	 g_demand[v_d].get_mass() != g_demand[v_d].get_mass_static()) {
-      int j = info_demand.get_index(v_d);
-      if(info_source.get_mass(v_s) != info_source.get_mass_static(v_s) && 
-	 info_demand.get_mass(v_d) != info_demand.get_mass_static(v_d)) {
-
-
-	booleans[i][j] = 0;
-      }
-    }
-  }
-}
-
-
-
-
-
-template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::updateBoolean_for_candidate_edges()
-{
-  Vertex v_s, v_d, v_ss, v_dd;
-  if(sigmas[indiceSource] - flows[indiceSource][indiceDemande] == 0) {
-    std::pair<Vertices_iterator, Vertices_iterator>
-      iters_demand = boost::vertices(g_demand);
-    for(Vertices_iterator it_d = iters_demand.first; it_d != iters_demand.second; it_d++) {
-      v_d = *it_d;
-      //int j = g_demand[v_d].get_index();
-      int j = info_demand.get_index(v_d);
-      booleans[indiceSource][j] = 0;
-    }
-    std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
-      iters_voisins_demand = boost::adjacent_vertices(sommetDemande, g_demand);
-    for(Adjacent_vertices_iterator it_vd = iters_voisins_demand.first; it_vd != iters_voisins_demand.second; it_vd++){
-      v_d = *it_vd;
-      //int j = g_demand[v_d].get_index();
-      int j = info_demand.get_index(v_d);
-      booleans[indiceSource][j] = 1;
-    }
-    std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
-      iters_voisins_source = boost::adjacent_vertices(sommetSource, g_source);
-    for(Adjacent_vertices_iterator it_vs = iters_voisins_source.first; it_vs != iters_voisins_source.second; it_vs++){
-      v_s = *it_vs;
-      //int i = g_source[v_s].get_index();
-      int i = info_source.get_index(v_s);
-      if(sigmas[i] == 0) {
-	std::pair<Vertices_iterator, Vertices_iterator>
-	  iters_demand_2 = boost::vertices(g_demand);
-	for(Vertices_iterator it_d_2 = iters_demand_2.first; it_d_2 != iters_demand_2.second; it_d_2++) {
-	  v_d = *it_d_2;
-	  //int j = g_demand[v_d].get_index();
-	  int j = info_demand.get_index(v_d);
-	  bool pasVoisinDeSommetDemande = true;
-	  std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
-	    iters_voisins_demand_2 = boost::adjacent_vertices(sommetDemande, g_demand);
-	  for(Adjacent_vertices_iterator it_vd_2 = iters_voisins_demand_2.first; it_vd_2 != iters_voisins_demand_2.second; it_vd_2++){
-	      v_dd = *it_vd_2;
-	      //int jj = g_demand[v_dd].get_index();
-	      int jj = info_demand.get_index(v_dd);
-	      if(j == jj) {
-		pasVoisinDeSommetDemande = false;
-	      }
+	  v_d = *it_d;
+	  Index_type j = VerticesAccessor::get_index(demand, v_d);
+	  
+	  if(this->booleans[i][j] == 1 && this->costs[i][j] < coutCourant &&
+	     this->m_source_masses[v_s] > 0 && this->m_demand_masses[v_d] > 0)
+	    {
+	      auMoinsUnCandidat = 1;
+	      this->indiceSource = i;
+	      this->indiceDemande = j;
+	      this->sommetSource = v_s;
+	      this->sommetDemande = v_d;
+	      coutCourant = this->costs[i][j];
 	    }
-	  if(j == indiceDemande) {
-	      pasVoisinDeSommetDemande = false;
-	  }
-	  if(pasVoisinDeSommetDemande) {
-	    booleans[i][j] = 0;
-	  }
 	}
-      }
     }
-  } else {
-    std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
-      iters_voisins_demand_3 = boost::adjacent_vertices(sommetDemande, g_demand);
-    for(Adjacent_vertices_iterator it_vd_3 = iters_voisins_demand_3.first; it_vd_3 != iters_voisins_demand_3.second; it_vd_3++) {
-      v_d = *it_vd_3;
-      //int j = g_demand[v_d].get_index();
-      int j = info_demand.get_index(v_d);
-      booleans[indiceSource][j] = 1;
-    }
-      //bool pasVoisinDeSommetDemande = true;
-      //std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
-      //	iters_voisins_demand_3 = boost::adjacent_vertices(sommetDemande, g_demand);
-      //for(Adjacent_vertices_iterator it_vd_3 = iters_voisins_demand_3.first; it_vd_3 != iters_voisins_demand_3.second; it_vd_3++){
-      //v_dd = *it_vd_3;
-      //int jj = g_demand[v_dd].get_index();
-      //if(j == jj) {
-      //  pasVoisinDeSommetDemande = false;
-      //	}
-      //}
-      //if(j == indiceDemande) {
-      //	pasVoisinDeSommetDemande = false;
-      //}
-      //if(pasVoisinDeSommetDemande) {
-      //	booleans[indiceSource][j] = 1;
-      //}
-      //}
-    std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
-      iters_voisins_source_2 = boost::adjacent_vertices(sommetSource, g_source);
-    for(Adjacent_vertices_iterator it_vs_2 = iters_voisins_source_2.first; it_vs_2 != iters_voisins_source_2.second; it_vs_2++){
-      v_s = *it_vs_2;
-      //int i = g_source[v_s].get_index();
-      int i = info_source.get_index(v_s);
-      if(sigmas[i] == 0) {
-	std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
-	  iters_voisins_demand_4 = boost::adjacent_vertices(sommetDemande, g_demand);
-	for(Adjacent_vertices_iterator it_vd_4 = iters_voisins_demand_4.first; it_vd_4 != iters_voisins_demand_4.second; it_vd_4++){
-	  v_d = *it_vd_4;
-	  //int j = g_demand[v_d].get_index();
-	  int j = info_demand.get_index(v_d);
-	  if(booleans[i][j] == 0) {
-	    booleans[i][j] = 1;
-	    std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
-	      iters_voisins_source_3 = boost::adjacent_vertices(v_s, g_source);
-	    for(Adjacent_vertices_iterator it_vs_3 = iters_voisins_source_3.first; it_vs_3 != iters_voisins_source_3.second; it_vs_3++){
-	      v_ss = *it_vs_3;
-	      //int k = g_source[v_ss].get_index();
-	      int k = info_source.get_index(v_ss);
-	      if(sigmas[k] > 0 && booleans[k][j] == 0) {
-		booleans[i][j] = 0;
-	      }
-	    }
-	  }
-	} 
-      }
-    }
-  }
+  if(auMoinsUnCandidat == 0)
+    this->sommeDemandes = 0;
 }
 
 
-
-template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
-run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion_mode rec_mode, std::ostream& out, unsigned verbose)
+// next edge which will receive flow
+template<class VerticesAccessor, class DistanceFunctor>
+void T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::
+greedy_edge_selection_first_found(Vertices_container& source, Vertices_container& demand)
 {
-  this->algorithm_type = algo_type;
-  this->edge_selection_strategy = est;
-  this->recursion_mode = rec_mode;
+  int auMoinsUnCandidat = 0;
+  this->indiceSource = -1;
+  this->indiceDemande = -1;
+  Flow_cost_NT coutCourant = this->borneCoutMax;
+  
+  Vertex v_s, v_d;
+  for(Vertices_iterator it_s = VerticesAccessor::vertices_begin(source);
+      it_s != VerticesAccessor::vertices_end(source) && auMoinsUnCandidat == 0 ; it_s++)
+    {
+      v_s = *it_s;
+      Index_type i = VerticesAccessor::get_index(source, v_s);
+
+      for(Vertices_iterator it_d = VerticesAccessor::vertices_begin(demand);
+	  it_d != VerticesAccessor::vertices_end(demand) && auMoinsUnCandidat == 0 ; it_d++)
+	{
+
+	  v_d = *it_d;
+	  Index_type j = VerticesAccessor::get_index(demand, v_d);
+
+
+	  if(this->booleans[i][j] == 1 && this->costs[i][j] < coutCourant &&
+	     this->m_source_masses[v_s] > 0 && this->m_demand_masses[v_d] > 0)
+	    {
+	      auMoinsUnCandidat = 1;
+	      this->indiceSource = i;
+	      this->indiceDemande = j;
+	      this->sommetSource = v_s;
+	      this->sommetDemande = v_d;
+	      coutCourant = this->costs[i][j];
+	    }
+	}
+    }
+  if(auMoinsUnCandidat == 0)
+    this->sommeDemandes = 0;
+
+}
+
+
+template<class VerticesAccessor, class DistanceFunctor>
+typename T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::Transportation_plan
+T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::
+operator()(Vertices_container& source, Vertices_container& demand)const
+{
+  return this->run_greedy_main(source, demand, std::cout, false);
+}
+  
+
+template<class VerticesAccessor, class DistanceFunctor>
+typename T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::Transportation_plan
+run_greedy_main(Vertices_container& source, Vertices_container& demand, std::ostream& out, unsigned verbose)
+{
+  Transportation_plan tplan;
   
   // Summarize of results
   if(verbose)
     out << boost::format("\n+++Running algo %s with edge selection %s\n\n")
-      % ((algo_type==AT_regular)?"regular":"star") % ((est==ESS_min_cost)?"one":"two");
+      % ((this->algo_type==AT_regular)?"regular":"star") % ((this->edge_selection_strategy==ESS_min_cost)?"one":"two");
 
   //this->init_static_masses(); //useless since the weight of the inisital vertices do not change
-  this->init_graph_related_DS(out, verbose);
-  this->compute_flow_unit_costs();
-  this->initialize_internal_machinery();
+  this->init_graph_related_DS(source, demand, out, verbose);
+  
+  this->compute_flow_unit_costs(source, demand);
+  
+  this->initialize_internal_machinery(source, demand);
 
   // Clear the maps
-  Max_cost_to_percentage_map.clear();
-  Total_cost_to_percentage_map.clear();
-  Total_cost_to_num_of_edges_map.clear();
+  this->Max_cost_to_percentage_map.clear();
+  this->Total_cost_to_percentage_map.clear();
+  this->Total_cost_to_num_of_edges_map.clear();
   
   if(verbose)
     out << "Running greedy_main...\n";
   
-  _run_greedy(0.0,0.0);
-  _run_greedy(borneCoutMax,borneCoutMax);
-  _run_greedy(0.0,borneCoutMax);
+  this->_run_greedy(source, demand, tplan, 0, 0);
+  this->_run_greedy(source, demand, tplan, this->borneCoutMax, this->borneCoutMax);
+  this->_run_greedy(source, demand, tplan, 0, this->borneCoutMax);
 
-  double flotMaxAvant = 0.0;
+  double flotMaxAvant = 0;
   std::map<double,double>::iterator
-    it_flows_begin = Total_cost_to_percentage_map.begin(), 
-    it_flows_end = Total_cost_to_percentage_map.end();
-  std::map<double,int>::iterator  it_edges = Total_cost_to_num_of_edges_map.begin();
+    it_flows_begin = this->Total_cost_to_percentage_map.begin(), 
+    it_flows_end = this->Total_cost_to_percentage_map.end();
+  std::map<double,int>::iterator  it_edges = this->Total_cost_to_num_of_edges_map.begin();
   
   for(; it_flows_begin != it_flows_end; it_flows_begin++, it_edges++){
     Flow_cost_NT key = it_flows_begin->first;
@@ -479,26 +302,270 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
 
     }
   }
+
+  return tplan;
+}
+
+
+template<class VerticesAccessor, class DistanceFunctor>
+typename VerticesAccessor::FT
+T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::
+sum_values_on_vertices(Vertices_container& C)
+{
+  
+  typename VerticesAccessor::FT s = 0;
+  for(Vertices_iterator it = VerticesAccessor::vertices_begin(C); it != VerticesAccessor::vertices_end(C); it++)
+    s += VerticesAccessor::get_mass(C, *it);
+  
+  return s;
+}
+
+template<class VerticesAccessor, class DistanceFunctor>
+void T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::init_graph_related_DS(Vertices_container& source, Vertices_container& demand, std::ostream& out, unsigned verbose)
+{
+  this->total_prod = this->sum_values_on_vertices(source);
+  this->total_demand = this->sum_values_on_vertices(demand);
+
+  if(verbose)
+    {
+      out << boost::format("g_source: nb of vertices = %d and nb of edges = %d\n") % VerticesAccessor::get_number_of_vertices(source) % VerticesAccessor::get_number_of_edges(source);
+      out << boost::format("Total production = %.2f\n") % this->total_prod;
+      out << boost::format("g_demand: nb of vertices = %d and nb of edges = %d\n")  VerticesAccessor::get_number_of_vertices(demand) % VerticesAccessor::get_number_of_edges(demand);
+      out << boost::format("Total demand = %.2f\n") % this->total_demand;
+    }
+
+  // Initialization of (unitary) costs and borneCoutMax
+  this->borneCoutMax = 1;
+  unsigned int size_s = VerticesAccessor::get_number_of_vertices(source);
+  unsigned int size_d = VerticesAccessor::get_number_of_vertices(demand);
+  this->costs.resize(size_s);
+  for(int i = 0; i < size_s; i++)
+    this->costs[i].resize(size_d, 1);
+  
+  
+  // Initialization of the flows and demands matrices
+  this->flows.resize(size_s);
+  this->sigmas.resize(size_s);
+  this->booleans.resize(size_s);
+  
+  // Initialization of the two matrices, on a per-row basis, and the vector of sigmas
+  for(int i=0; i < size_s; i++)
+    {
+      this->flows[i].resize(size_d, 0.);
+      this->sigmas[i] = 0.;
+      this->booleans[i].resize(size_d, true);
+    }
+}
+
+
+template<class VerticesAccessor, class DistanceFunctor>
+void
+T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::
+compute_flow_unit_costs(Vertices_container& source, Vertices_container& demand)
+{
+  Vertex v_s, v_d; // source and demand
+  
+  for(Vertices_iterator sib = VerticesAccessor::vertices_begin(source);
+      sib != VerticesAccessor::vertices_end(source); sib++)
+    {
+      v_s = *sib;
+      
+      for(Vertices_iterator dib =  VerticesAccessor::vertices_begin(demand);
+	  dib != VerticesAccessor::vertices_end(demand); dib++)
+	{
+	  v_d = *dib;
+	  
+	  Flow_cost_NT d = this->m_dist(Vertices_info_accessor::get_value(source, v_s),
+					Vertices_info_accessor::get_value(demand, v_d));
+
+	  this->costs[Vertices_info_accessor::get_index(v_s)][Vertices_info_accessor::get_index(v_d)] = d;
+      
+	  if(d > this->borneCoutMax)
+	    this->borneCoutMax = d;
+	}
+    }
+  this->borneCoutMax *= this->total_demand;
 }
 
 
 
 
+
+
+template<class VerticesAccessor, class DistanceFunctor>
+void T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::initialize_internal_machinery(Vertices_container& source, Vertices_container& demand)
+{  
+  for(Vertex_to_mass_map_iterator it = this->m_source_masses.begin();
+      it != this->m_source_masses.end(); it++)
+    it->second = VerticesAccessor::get_mass(source, it->first);
+  this->indiceSource = -1;
+
+
+  
+  this->sommeDemandes = 0;
+  for(Vertex_to_mass_map_iterator it = this->m_demand_masses.begin();
+      it != this->m_demand_masses.end(); it++)
+    {
+      it->second = VerticesAccessor::get_mass(target, it->first);
+      this->sommeDemandes += it->second;
+    }
+  this->sommeDemandesFinalTheorique = this->sommeDemandes;
+  this->indiceDemande = -1;
+
+  
+  this->numberActiveEdges = 0;
+  
+  unsigned int size_s = VerticesAccessor::get_number_of_vertices(source);
+  unsigned int size_d = VerticesAccessor::get_number_of_vertices(demand);
+  for(int i = 0 ; i < size_s ; i++)
+    for(int j = 0 ; j < size_d ; j++)
+      {
+	this->flows[i][j] = 0;
+	this->sigmas[i] = 0;
+	this->booleans[i][j] = true;
+      }  
+}
+
+template<class VerticesAccessor, class DistanceFunctor>
+void T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::updateBooleanStar_for_candidate_edges(Vertices_container& source, Vertices_container& demand)
+{
+  Vertex v_s, v_d;
+
+  for(Vertices_iterator it_s = VerticesAccessor::vertices_begin(source);
+      it_s != VerticesAccessor::vertices_end(source); it_s++)
+    {
+      v_s = *it_s;
+      Index_type i = VerticesAccessor::get_index(source, v_s);
+      for(Vertices_iterator it_d = VerticesAccessor::vertices_begin(demand);
+	  it_d != VerticesAccessor::vertices_end(demand); it_d++)
+	{
+	  v_d = *it_d;
+	  Index_type j = VerticesAccessor::get_index(demand, v_d);
+	  
+	  if(this->m_source_masses[v_s] != VerticesAccessor::get_mass(source, v_s) && 
+	     this->m_demand_masses[v_d] != VerticesAccessor::get_mass(demand, v_d)) 
+	    booleans[i][j] = 0;
+	}
+    }
+}
+
+
+
+
+
+template<class VerticesAccessor, class DistanceFunctor>
+void T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::updateBoolean_for_candidate_edges(Vertices_container& source, Vertices_container& demand)
+{
+  Vertex v_s, v_d, v_ss, v_dd;
+  if(this->sigmas[this->indiceSource] - this->flows[this->indiceSource][this->indiceDemande] == 0)
+    {
+      for(Vertices_iterator it_d = VerticesAccessor::vertices_begin(demand);
+	  it_d != VerticesAccessor::vertices_end(demand); it_d++)
+	{
+	  v_d = *it_d;
+	  Index_type j = VerticesAccessor::get_index(demand, v_d);
+	  this->booleans[this->indiceSource][j] = 0;
+	}
+      
+      for(Adjacent_vertices_iterator it_vd = VerticesAccessor::vertices_begin(demand, this->sommetDemande);
+	  it_vd != VerticesAccessor::vertices_end(demand, this->sommetDemande); it_vd++)
+	{
+	  v_d = *it_vd;
+	  Index_type j = VerticesAccessor::get_index(demand, v_d);
+	  this->booleans[this->indiceSource][j] = 1;
+	}
+    
+      for(Adjacent_vertices_iterator it_vs = VerticesAccessor::vertices_begin(source, this->sommetSource);
+	  it_vs != VerticesAccessor::vertices_end(source, this->sommetSource); it_vs++)
+	{
+	  v_s = *it_vs;
+	  Index_type i = VerticesAccessor::get_index(source, v_s);
+	  if(this->sigmas[i] == 0)
+	    {
+	      for(Vertices_iterator it_d_2 = VerticesAccessor::vertices_begin(demand);
+		  it_d_2 != VerticesAccessor::vertices_end(demand); it_d_2++)
+		{
+		  v_d = *it_d_2;
+		  Index_type j = VerticesAccessor::get_index(demand, v_d);
+		  bool pasVoisinDeSommetDemande = true;
+		  for(Adjacent_vertices_iterator it_vd_2 = VerticesAccessor::vertices_begin(demand, this->sommetDemande);
+		      it_vd_2 != VerticesAccessor::vertices_end(demand, this->sommetDemande); it_vd_2++)
+		    {
+		      v_dd = *it_vd_2;
+		      Index_type jj = VerticesAccessor::get_index(demand, v_dd);
+		      if(j == jj)
+			pasVoisinDeSommetDemande = false;
+		  
+		    }
+		  
+		  if(j == this->indiceDemande)
+		    pasVoisinDeSommetDemande = false;
+	  	  if(pasVoisinDeSommetDemande)
+		    this->booleans[i][j] = 0;
+		
+		}
+	    }
+	}
+    }
+  else
+    {
+      for(Adjacent_vertices_iterator it_vd_3 = VerticesAccessor::vertices_begin(demand, this->sommetDemande);
+	  it_vd_3 != VerticesAccessor::vertices_end(demand, this->sommetDemande); it_vd_3++)
+	{
+	  v_d = *it_vd_3;
+	  Index_type j = VerticesAccessor::get_index(demand, v_d);
+	  this->booleans[this->indiceSource][j] = 1;
+	}
+
+    
+      for(Adjacent_vertices_iterator it_vs_2 = VerticesAccessor::vertices_begin(source, this->sommetSource);
+	  it_vs_2 != VerticesAccessor::vertices_end(source, this->sommetSource); it_vs_2++)
+	{
+	  v_s = *it_vs_2;
+	  Index_type i = VerticesAccessor::get_index(source, v_s);
+	  if(this->sigmas[i] == 0)
+	    {
+	      
+	      for(Adjacent_vertices_iterator it_vd_4 = VerticesAccessor::vertices_begin(demand, this->sommetDemande);
+		  it_vd_4 != VerticesAccessor::vertices_end(demand, this->sommetDemande); it_vd_4++)
+		{
+		  v_d = *it_vd_4;
+		  Index_type j = VerticesAccessor::get_index(demand, v_d);
+		  
+		  if(this->booleans[i][j] == 0)
+		    {
+		      this->booleans[i][j] = 1;
+    
+		      for(Adjacent_vertices_iterator it_vs_3 = VerticesAccessor::vertices_begin(source, v_s);
+			  it_vs_3 != VerticesAccessor::vertices_end(source, v_s); it_vs_3++)
+			{
+			  v_ss = *it_vs_3;
+			  Index_type k = VerticesAccessor::get_index(source, v_ss);
+			  if(this->sigmas[k] > 0 && this->booleans[k][j] == 0)
+			    this->booleans[i][j] = 0;
+			}//end for adjacent vertices of v_s
+		    }//end if booleans (i,j) == 0
+		}//end for adjacent vertices of selected vertex of demand
+	    }//end if sigma of i is 0
+	}//end for adjacent vertices of selected vertex of source
+    }//end else this->sigmas[this->indiceSource] - this->flows[this->indiceSource][this->indiceDemande] == 0
+}
+
+
 //run_greedy(bool star, int edge_selection_version, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup) {
-template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
-_run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup)
+template<class VerticesAccessor, class DistanceFunctor>
+void T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::
+_run_greedy(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup)
 {  
   //PATCH: if the cout inf is larger than cout sup, it is approximation error: do nothing
   if(cout_sup < cout_inf)
     return;
 
-  //  double flotTotal = 0.0;
-  Flow_cost_NT flotTotal = 0.0;
-  Flow_cost_NT coutTotal = 0.0;
+  Flow_cost_NT flotTotal = 0;
+  Flow_cost_NT coutTotal = 0;
   Flow_cost_NT coutMax = (cout_inf + cout_sup)/2.0;
-  //printf("coutMax %f\n", coutMax);
-  initialize_internal_machinery();
+
+  this->initialize_internal_machinery(source, demand);
 
   //WARNING: I comment out this condition since it forbids to run the
   //two first calls of _run_greedy with cout_inf = cout_sup = 0 and
@@ -510,223 +577,69 @@ _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup)
   // if(cout_inf < coutMax && coutMax < cout_sup) {
 
 
-    while(sommeDemandes > 0.0 && coutTotal <= coutMax) {
+  while(this->sommeDemandes > 0 && coutTotal <= coutMax)
+    {
       // version of the edge selection algorithm
       //NB: sets indiceSource/sommetSource, and indiceDemande/sommetDemande
-      if(edge_selection_strategy == ESS_min_cost) greedy_edge_selection_min_cost();
-      else                                   greedy_edge_selection_first_found();
-      
-      //double valeurFlotIndiceSource = g_source[sommetSource].get_mass();
-      //double valeurFlotIndiceDemande = g_demand[sommetDemande].get_mass();
-      double valeurFlotIndiceSource = info_source.get_mass(sommetSource);
-      double valeurFlotIndiceDemande = info_demand.get_mass(sommetDemande);
-      if(sommeDemandes > 0.0 && coutTotal + std::min(valeurFlotIndiceSource,valeurFlotIndiceDemande) * costs[indiceSource][indiceDemande] <= coutMax) {
-	assert(indiceSource >= 0);
-	assert(indiceDemande >= 0);
-	sommeDemandes = sommeDemandes - std::min(valeurFlotIndiceSource,valeurFlotIndiceDemande);
-	if(flows[indiceSource][indiceDemande] <= 0.0) {
-	  numberActiveEdges = numberActiveEdges + 1; // update the number of active edges
-	}
-	//xfc: move into Transportation_plan?
-	flows[indiceSource][indiceDemande] += std::min(valeurFlotIndiceSource,valeurFlotIndiceDemande);
-	tplan.record_for_edge(indiceSource, indiceDemande, 	
-			      flows[indiceSource][indiceDemande], 
-			      costs[indiceSource][indiceDemande]);
+      if(this->edge_selection_strategy == ESS_min_cost)
+	this->greedy_edge_selection_min_cost(source, demand);
+      else
+	this->greedy_edge_selection_first_found(source, demand);
+      ;
+    double valeurFlotIndiceSource = this->m_source_masses[sommetSource];
+    double valeurFlotIndiceDemande = this->m_demand_masses[sommetDemande];
+    
+    if(this->sommeDemandes > 0 && coutTotal + std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande) * this->costs[this->indiceSource][this->indiceDemande] <= coutMax)
+      {
+	this->sommeDemandes -= std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande);
+	if(this->flows[this->indiceSource][this->indiceDemande] <= 0) 
+	  this->numberActiveEdges++;
 	
-	info_source.set_mass(sommetSource, 0.0+std::max(valeurFlotIndiceSource-valeurFlotIndiceDemande+0.0,0.0));
-	info_demand.set_mass(sommetDemande, 0.0+std::max(valeurFlotIndiceDemande-valeurFlotIndiceSource+0.0,0.0));
-	sigmas[indiceSource] = sigmas[indiceSource] + std::min(valeurFlotIndiceSource,valeurFlotIndiceDemande);
-	updateBoolean_for_candidate_edges();
-	if(algorithm_type == AT_star) {
-	  updateBooleanStar_for_candidate_edges(); // if star variant of the algorithm
-	}	
-	flotTotal = flotTotal + std::min(valeurFlotIndiceSource,valeurFlotIndiceDemande);
-	coutTotal = coutTotal + std::min(valeurFlotIndiceSource,valeurFlotIndiceDemande) * costs[indiceSource][indiceDemande];
+	//xfc: move into Transportation_plan?
+	this->flows[this->indiceSource][this->indiceDemande] += std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande);
+	
+	tplan.record_for_edge(this->indiceSource, this->indiceDemande, 	
+			      this->flows[this->indiceSource][this->indiceDemande], 
+			      this->costs[this->indiceSource][this->indiceDemande]);
+	
+	this->m_source_masses[this->sommetSource] = std::max(valeurFlotIndiceSource-valeurFlotIndiceDemande, 0);
+	this->m_demand_masses[this->sommetDemande] = std::max(valeurFlotIndiceDemande - valeurFlotIndiceSource, 0);
+	
+	this->sigmas[this->indiceSource] += std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande);
+	this->updateBoolean_for_candidate_edges(source, demand);
+	if(this->algorithm_type == AT_star)
+	  this->updateBooleanStar_for_candidate_edges(source, demand); // if star variant of the algorithm
+     
+	flotTotal += std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande);
+	coutTotal += std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande) * this->costs[this->indiceSource][this->indiceDemande];
       } 
-      else  sommeDemandes = 0.0;
-
+    else
+      this->sommeDemandes = 0;
     }//while sommeDemandes>0 and coutTotal<=coutMax
-    Max_cost_to_percentage_map[coutMax] = (100.0 * ((flotTotal + 0.0) / (sommeDemandesFinalTheorique + 0.0)));
-    Total_cost_to_percentage_map[coutTotal] = (100.0 * ((flotTotal + 0.0) / (sommeDemandesFinalTheorique + 0.0)));
-    Total_cost_to_num_of_edges_map[coutTotal] = numberActiveEdges;
+
+  
+  this->Max_cost_to_percentage_map[coutMax] = (100.*flotTotal)/this->sommeDemandesFinalTheorique;
+  this->Total_cost_to_percentage_map[coutTotal] = (100.*flotTotal)/this->sommeDemandesFinalTheorique;
+  this->Total_cost_to_num_of_edges_map[coutTotal] = this->numberActiveEdges;
     
-    //if cout_sup is not larger than cout_inf, we stop the recursion
-    if(cout_sup <= cout_inf)
-      return;
-    //if coutMax is out of bound, it is approximation error, so stop the recursion
-    if(coutMax <= cout_inf || cout_sup <= coutMax)
-      return;
+  //if cout_sup is not larger than cout_inf, we stop the recursion
+  if(cout_sup <= cout_inf)
+    return;
+  //if coutMax is out of bound, it is approximation error, so stop the recursion
+  if(coutMax <= cout_inf || cout_sup <= coutMax)
+    return;
 
-    // recursive calls
-    if(Max_cost_to_percentage_map[coutMax] >
-       Max_cost_to_percentage_map[cout_inf]) {
-      _run_greedy(cout_inf,coutMax);
-    }
-    if(Max_cost_to_percentage_map[coutMax] <
-       Max_cost_to_percentage_map[cout_sup]) {
-      if (recursion_mode == RM_refined)
-	_run_greedy(coutMax, cout_sup);
-    }
-  // }
-}
-
-
-/*
-template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::init_static_masses(){
-
-  Vertex v_d;
-  std::pair<Vertices_iterator, Vertices_iterator> iters_demand = boost::vertices(g_demand);
-  for(Vertices_iterator sib = iters_demand.first; sib != iters_demand.second; sib++){
-    v_d = *sib;
-    // g_demand[v_d].set_mass_static(g_demand[v_d].get_mass());
-    info_demand.set_mass_static(v_d, info_demand.get_mass(v_d));
-  }
-
-  Vertex v_s;
-  std::pair<Vertices_iterator, Vertices_iterator> iters_source = boost::vertices(g_source);
-  for(Vertices_iterator sib = iters_source.first; sib != iters_source.second; sib++){
-    v_s = *sib;
-    // g_source[v_s].set_mass_static(g_source[v_s].get_mass());
-    info_source.set_mass_static(v_s, info_source.get_mass(v_s));
-  }
-
-}
-*/
-
-template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::init_graph_related_DS(std::ostream& out, unsigned verbose)
-{
-  // compute total production and demand
-  this->info_source.init(&g_source);
-  this->info_demand.init(&g_demand);
-  total_prod = sum_values_on_vertices(g_source, info_source);
-  total_demand = sum_values_on_vertices(g_demand, info_demand);
-
-  if(verbose)
-    {
-      out << boost::format("g_source: nb of vertices = %d and nb of edges = %d\n") % num_vertices(g_source) % num_edges(g_source);
-      out << boost::format("Total production = %.2f\n") % total_prod;
-      out << boost::format("g_demand: nb of vertices = %d and nb of edges = %d\n") % num_vertices(g_demand) % num_edges(g_demand);
-      out << boost::format("Total demand = %.2f\n") % total_demand;
-    }
-
-  // Initialization of (unitary) costs and borneCoutMax
-  borneCoutMax = 1.0;
-  unsigned int size_s = num_vertices(g_source);
-  unsigned int size_d = num_vertices(g_demand);
-  costs.resize( size_s );
-  for(int i = 0; i < size_s; i++) {
-    costs[i].resize(size_d, 1.0);
-  }
+  // recursive calls
+  if(this->Max_cost_to_percentage_map[coutMax] > this->Max_cost_to_percentage_map[cout_inf]) 
+    this->_run_greedy(source, demand, tplan, cout_inf,coutMax);
   
-  // Initialization of the flows and demands matrices
-  flows.resize( size_s );
-  sigmas.resize( size_s );
-  booleans.resize( size_s );
-  // Initialization of the two matrices, on a per-row basis, and the vector of sigmas
-  for (int i=0; i < size_s; i++){
-    flows[i].resize(size_d, 0.);
-    sigmas[i] = 0.;
-    booleans[i].resize(size_d, true);
-  }
-}
-
-
-
-
-template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::compute_flow_unit_costs()
-{
-  Vertex v_s, v_d; // source and demand
-  std::pair<Vertices_iterator, Vertices_iterator> 
-    iters_source = boost::vertices(g_source),
-    iters_demand = boost::vertices(g_demand);
-  // cout << "+-+Computing the unit costs on edges of the complete bipartite graph...\n";
-  for(Vertices_iterator sib = iters_source.first; sib != iters_source.second; sib++){
-    //v_s =  g_source[*sib];
-    v_s = *sib;
-    for(Vertices_iterator dib = iters_demand.first; dib != iters_demand.second; dib++){
-      //v_d =  g_demand[*dib];
-      v_d = *dib;
-      Flow_cost_NT d = Distance_between_vertices() ( g_source[*sib], g_demand[*dib] );
-      //cout << d << " ";
-
-      //costs[v_s.get_index()][v_d.get_index()] = d;
-      costs[ info_source.get_index(v_s) ][ info_demand.get_index(v_d) ] = d;
-      
-      if(d > borneCoutMax) {
-	borneCoutMax = d;
-      }
-    }
-  }
-  borneCoutMax = borneCoutMax * total_demand;
-}
-
-
-
-
-template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::initialize_internal_machinery()
-{
-  unsigned int size_s = num_vertices(g_source);
-  unsigned int size_d = num_vertices(g_demand);
+  if(this->Max_cost_to_percentage_map[coutMax] < this->Max_cost_to_percentage_map[cout_sup]) 
+    if(this->recursion_mode == RM_refined)
+      this->_run_greedy(source, demand, tplan, coutMax, cout_sup);
   
-  this->info_source.init(&g_source);
-  this->info_demand.init(&g_demand);
-  
-  for(int i = 0 ; i < size_s ; i++){
-    for(int j = 0 ; j < size_d ; j++){
-      flows[i][j] = 0.0;
-      sigmas[i] = 0.0;
-      booleans[i][j] = true;
-    }
-  }
-
-  sommeDemandes = 0.0;
-  Vertex v_d;
-  std::pair<Vertices_iterator, Vertices_iterator> iters_demand = boost::vertices(g_demand);
-  for(Vertices_iterator sib = iters_demand.first; sib != iters_demand.second; sib++){
-    v_d = *sib;
-
-    // g_demand[v_d].set_mass(g_demand[v_d].get_mass_static());
-    // sommeDemandes = sommeDemandes + g_demand[v_d].get_mass();
-    
-    info_demand.set_mass(v_d, info_demand.get_mass_static(v_d));
-    sommeDemandes = sommeDemandes + info_demand.get_mass(v_d);
-  }
-  sommeDemandesFinalTheorique = sommeDemandes;
-  numberActiveEdges = 0;
-  
-  Vertex v_s;
-  std::pair<Vertices_iterator, Vertices_iterator> iters_source = boost::vertices(g_source);
-  for(Vertices_iterator sib = iters_source.first; sib != iters_source.second; sib++){
-    v_s = *sib;
-    //g_source[v_s].set_mass(g_source[v_s].get_mass_static());
-    info_source.set_mass(v_s, info_source.get_mass_static(v_s));
-  }
-
-  indiceSource = -1;
-  indiceDemande = -1;
 }
 
 
-
-
-
-// Example function to iterate on the vertices of a graph (sum)
-template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-double T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
-sum_values_on_vertices(Graph& g, EMDVertexInfoAccessor& accessor){
-  double s = 0.;
-  std::pair<Vertices_iterator, Vertices_iterator> iters = boost::vertices(g);
-  for(Vertices_iterator itb = iters.first; itb != iters.second; itb++){
-    // s = s + g[ *itb ].get_mass();
-    Vertex vv = *itb;
-    s += accessor.get_mass_static(vv);
-  }
-  return s;
-}
 
 
 #endif
