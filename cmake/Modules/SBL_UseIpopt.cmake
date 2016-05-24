@@ -4,6 +4,7 @@ find_package(Ipopt)
 
   #Ipopt
     if(Ipopt_FOUND)
+
       message(STATUS "Using Ipopt at ${Ipopt_LIBRARIES_DIR}")
       include_directories($ENV{IPOPT_ROOT}/include)
       link_directories($ENV{IPOPT_ROOT}/lib)
@@ -20,11 +21,8 @@ find_package(Ipopt)
 	set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} coinhsl)
       endif()
 
-     if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
       set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} lapack blas gfortran quadmath m)
-     else()      
-      set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} lapack blas gfortranbegin gfortran quadmath m)
-     endif()
+
     else()
       set(SBL_WITH_IPOPT OFF)
     endif()
