@@ -286,7 +286,7 @@ topological methods (e.g., Delaunay and Voronoi representations,
 spatial search data structures), data analysis.
 
 Through its modular design, the \sbl fosters the integration of
-software components in these two reals, which also warrants code
+software components in these two realms, which also warrants code
 re-usability and the development of novel applications.
 
 
@@ -296,7 +296,7 @@ re-usability and the development of novel applications.
 
 \fc{fixed, I think}
 
-\paragraph{Structure of the \sbl.}
+\paragraph{Structure of the \sbl and development of novel applications.}
 To further describe the structure of the \sbl
 (Fig. \ref{fig:overall-architecture}), some familiarity with generic
 softare in general and C++ in particular is essential.
@@ -336,47 +336,46 @@ required to instantiate those classes from \sblcore which are
 templated.
 
 \item
-{\bf \sblmodules:} C++ classes instantiating classes from
-the \sblcore with specific biophysical models from
-\sblmodels. A module may be seen as a black box transforming an input into an
-output. With modules, an application workflow is merely a graph of
-interconnected modules, whose automatic traversal generates the application workflow.
+{\bf \sblmodules:} C++ classes instantiating classes from the \sblcore
+with specific biophysical models from \sblmodels. A module may be seen
+as a black box transforming an input into an output. With modules, an
+application workflow is merely a graph of interconnected modules,
+whose automatic traversal generates the application workflow.
 \end{itemize}
 \medskip
 
-
-Using this structure, software development  may be undertaken at two levels.
-
-On the one hand, the \sbl makes it easy to develop novel high-level
-applications, since \sblmodels and \sblmodules provide high level
-ready to use C++ classes, performing high level tasks.
+Using this structure, novel applications may be developed in two ways.
 %%
-In particular, recall that using modules, the development of a novel
-application merely requires connecting these modules.
-
-On the other hand, experienced C++ programmers may instantiates
-(existing or novel) classes from \sblcore, using models from
-\sblmodels, ultimately yielding novel applications.
+On the one hand, novel applications may be designed by combining
+classes from \sblmodels and \sblmodules, in two ways.
 %%
-\medskip
-
-The role of packages from \sblcore cannot be understated, as basic
-algorithm underlie essentially all complex data processing tasks,
-which we illustrate with two examples.
+On the one hand, the specification of modules is such that {\em
+  connecting} modules yields an application.
 %%
-In the {\bf Space Filling Models} group, essentially all applications
-require computing Voronoi diagrams and so-called $\alpha$-shapes,
-which provide parameter free models of macro-molecules and their
-complexes. Such calculations are notoriously difficult from the
-combinatorial and numerical standpoint, and our solution relies on a mix of
-packages from \cgal and developed with the \sbl.
+On the other hand, experienced C++ programmers may instantiate
+(existing or novel) classes from \sblcore with models (of their own or
+from \sblmodels), ultimately yielding novel applications.
+
+
+\paragraph{Low level developments.}
+Basic algorithms provided in \sblcore underlie essentially all complex
+data processing tasks, which we illustrate with two examples.
+%%
+In the {\bf Space Filling Models} group of applications, essentially
+all tools provided rely on Voronoi diagrams and so-called
+$\alpha$-shapes~\cite{he-gtmg-01}, which provide parameter free models
+of macro-molecules structures and their complexes. Such calculations
+are notoriously difficult from the combinatorial and numerical
+standpoint, and our solution relies on a mix of packages from \cgal
+and developed with the \sbl.
 %%
 For applications dealing with {\bf Conformational Analysis}, a
 critical operation to deal with large ensembles of conformations is to
-perform so-called nearest neighbor queries, to report e.g. the
-conformation in a set most similar to a query conformation. Depending
-on the metric used, these operations require advanced algorithms in
-metric spaces, which are provided with the \sbl.
+perform so-called nearest neighbor queries~\cite{nearest2005indyk}, to
+report e.g. the conformation in a set most similar to a query
+conformation. Depending on the metric used, these operations require
+advanced algorithms in metric spaces, which are provided with the
+\sbl.
 %%
 Finally, in the {\bf Large assemblies} group, a key problem is to
 accommodate uncertainties on models. A fundamental tool to assess
@@ -384,24 +383,10 @@ stable geometric and topological features of such models is
 topological persistence, and again, the \sbl provides several key
 algorithms in this realm.
 
-Most importantly, the modular structure of the \sbl makes it simple to
-replace one building block by another one, provided coherent
-specifications.
+It should also be stressed that the modular structure of the \sbl
+makes it simple to replace one building block by another one, provided
+coherent specifications.
 \medskip
-
-
-% It should also be stressed that these packages implement algorithms not
-% available elsewhere, or available in a non-generic guise. Due to the
-% modular structure of the library, should valuable implementations be
-% made available outside the \sbl (e.g. in CGAL or boost), a
-% substitution may occur.
-
-
-
-
-%% \noindent$\triangleright${\bf  The \sbl for developers: \sblcore, \sblmodels and \sblmodules.}
-
-
 
 \paragraph{License, releases, distribution.}
 The \sbl is released  under a proprietary open source license, see
@@ -412,7 +397,11 @@ discretion, for research purposes -- commercial exploitation of the \sbl require
 a specific license.
 %%
 Contributions from the outside are also welcome, provided that they
-comply with the development philosophy.
+comply with the development philosophy. One such example is the
+\Apurva package
+(\url{http://sbl.inria.fr/doc/group__Apurva-package.html}), which
+provides reference methods to perform structural
+alignments~\cite{csa-alignment-2012}.
 
 % However, novel capabilities matching the design choices of the library
 % will be welcome, and may be integrated.
@@ -421,13 +410,10 @@ The source code is distributed from \url{http://sbl.inria.fr}, using
 tarballs and a git repository. Bugzilla is used to handle user's
 feedback and bug tracking.
 
-\fc{todo:
-  \begin{itemize}
-  \item main pointers to get started
-\item comment on major  / minor releases
-  \end{itemize}
-}
-
+Applications can be directly downloaded and installed from
+\url{http://sbl.inria.fr/applications/}, and the whole documentation is provided
+at 
+\url{http://sbl.inria.fr/documentation-and-tutorials/}.
 
 
 
