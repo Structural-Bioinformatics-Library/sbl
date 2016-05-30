@@ -1,11 +1,11 @@
 /**
-\sbl_new_Conformational_package{Energy_landscape_analysis, F. Cazals and T. Dreyfus and D. Mazauric and C. Roth, This package provides various methods to analyze sampled energy landscapes\, with in particular various statistics on its transition and connectivity graphs.}
+\sbl_new_Conformational_package{Energy_landscape_analysis, F. Cazals and T. Dreyfus and C. Roth, This package provides various methods to analyze sampled energy landscapes\, with in particular various statistics on its transition and connectivity graphs.}
 */
 
 /**
 \sbl_start_package_user_manual{Energy_landscape_analysis}
 
-\sbl_add_authors{F. Cazals and T. Dreyfus and D. Mazauric and C. Roth}
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
 
 \sbl_add_logo_legend{Energy_landscape_analysis}
 
@@ -244,7 +244,7 @@ of an input graph that will be landmarks.
 A calculation is launched as follows:
 
 \verbatim
-> sbl-energy-landscape-analysis-euclid.exe --transition-graph data/himmelbleau_transition_graph_noisy.xml --topology --Morse --landmarks --landmarks-filename data/himmelbleau_landmarks.txt -v -o -l -d results
+> sbl-energy-landscape-analysis-euclid.exe --transition-graph data/himmelbleau_transition_graph_noisy.xml --topology --Morse --landmarks --landmarks-filename data/himmelbleau_landmarks.txt --directory results --verbose --output-prefix --log
 \endverbatim
 
 \sbl_begin{options}
@@ -327,7 +327,7 @@ produced by the programs of the application
 archives. A calculation is launched as follows:
 
 \verbatim
-> sbl-energy-landscape-analysis-lrmsd.exe --transition-graph data/bln69_transition_graph.xml --topology --Morse -v -o -l -d results
+> sbl-energy-landscape-analysis-lrmsd.exe --transition-graph data/bln69_transition_graph.xml --topology --Morse --directory results --verbose --output-prefix --log
 \endverbatim
 
 \sbl_begin{options}

@@ -288,7 +288,7 @@ Fig. \sbl_ref{fig-vorshell-workflow, User's workflow}. An example run
 of \latex{\vorshellE} is given as follows:
 
 \verbatim
-> sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --is-tree --patch-viewer vmd
+> sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C --directory results --verbose --output-prefix --log --is-tree --patch-viewer vmd
 \endverbatim
 
 \sbl_begin{options}

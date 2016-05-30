@@ -119,7 +119,7 @@ default: removing them is done using the options <em> --no-water
 immunoglobulin-antigen complex 1vfb :
 
 \verbatim
-sbl-bif-chainsW-atomic.exe -f data/1vfb.pdb -v -o -l -d results
+sbl-bif-chainsW-atomic.exe -f data/1vfb.pdb --directory results --verbose --output-prefix --log
 \endverbatim
 
 \sbl_begin{options}
@@ -223,7 +223,7 @@ homotrimer secret-C_elegans-EFF-1, dividing its three chains onto
 their domains:
 
 \verbatim
-sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels data/secret-C_elegans-EFF-1-partners.txt -v -o -l -d results
+sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels data/secret-C_elegans-EFF-1-partners.txt --directory results --verbose --output-prefix --log
 \endverbatim
 
 \sbl_begin{options}

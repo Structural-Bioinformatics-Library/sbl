@@ -51,7 +51,7 @@ class Sample_random_generator
 public:
   Sample_random_generator()
     : rng(std::time(NULL)),
-      distribution(boost::uniform_real<>(-100,100)),
+      distribution(boost::uniform_real<>(-5,5)),
       dice(boost::variate_generator<boost::mt19937, boost::uniform_real<> >(rng, distribution))
   {
   }

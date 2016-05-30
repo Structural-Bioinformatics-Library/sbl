@@ -6,7 +6,7 @@ Architecture of Bon de Commande
 
 Les categories:
 
--- D: eveloppement 
+-- D: Developpement 
 
 -- I: Integration
 
@@ -35,22 +35,13 @@ Doc: TODOLIST
 
 -- SBL story: architecture de la lib: rajout de packages etc
 
--- add trigo terrain in terminoly (see fc's maple wsheet)
-
-(2) -- explorer:  faire la superposition function + graphe
-
---  doc en genral:  trop complique: il manque au debut de chaque appli. qques lignes "appli pour les nuls", donnant
-un exple simple avec ligne de commande et images.
-
-
-(0) -- check Landscape_explorer documentation.
-
--- add logos and do user manual for ConformationTraits, ConformationMoveset and PotentielEnergyParameters
-
 -- user manual in the Core
 
 -- comment in Morse_theory_based_analyzer : warn the user that its
    input cannot contain duplicated points.
+   
+-- SBL::GT::T_Triangulation_extension_3_base is documented but does
+   not appear in the online documentation.
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Infrastructure: TODOLIST
@@ -63,6 +54,7 @@ Infrastructure: TODOLIST
 -- check why bugzilla does not send any;ore the alerts
 
 
+
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Code: TODOLIST
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -73,20 +65,13 @@ with the particular model handled
 
 (1)-- Alignments skeleton:
    
-   * viewers in module : should be tested
-
-   * separate Apurva and provides a Core package
-
-   * generalize Apurva
-   
-
--- gradient should be generalized : for now, only work with BLN69 with
-   a given energy function.
+   * viewers in module : should be tested   
    
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Web: TODOLIST
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+  
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 DONE
@@ -601,3 +586,315 @@ jour-desc <landexp> <bap> <system-labels> <alignments>
    of labels from different files, and to dynamically switch to a
    target hierarchy depending on the one that has to be used. Note
    that two different hierarchies cannot be used in the same time.
+
+
+Fait le 3 Mai 2016 :
+=======================
+
+jour-date 3.05.2016
+jour-tag M-b I M-f M-f
+jour-desc <landexp> <bap> <alignments> <decomposition>
+
+-- Landscape exploration : runs have been started for bh-as-hybrid, I
+   am waiting for analyzing the results. I had some issues with wrong
+   version of Ipopt that blocked me. Finally, just unsetting the
+   environment variables IPOPT_ROOT and CGAL_DIR was enough for a good
+   compilation. I also started to use the script, but unfortunately,
+   the settings right now block the TRRT explorer in a minimum. We
+   need other settings for the explorer to be able to jump to another
+   minimum
+
+-- Binding_affinity_prediction : the code has been reviewed and works
+   fine, the documentation has been corrected and reviewed by
+   Simon. Next step is integration into develop. To be denoted : all
+   the branch will not be merge : we have to pick one by one all the
+   modified packages to include, scripts, and documentation...
+
+-- Alignments : I helped Romain to solve his bugs, we also solve small
+   issues with domain labels. One question was about the compatibility
+   of the domain labels with a decomposition in sub-labels.This should
+   work fine with the actual version, but have to be tested
+
+-- Graph_decomposition : I discussed with Dorian about using the
+   exploration algorithms for solving graph decompositions, in
+   particular for the constraints, the score function, and the data
+   structures that are involved
+
+
+
+Fait le 4 Mai 2016 :
+=======================
+
+jour-date 4.05.2016
+jour-tag M-b M-f I D
+jour-desc <landexp> <alignments> <bap> <decomposition>
+
+-- Landscape exploration : I corrected a bug in the explorer. When
+   using the distance filter, if the height filter was passed, there
+   was no use of the distance filter. This was making the distance
+   filter accepting more conformations rather than selecting
+   more. I also made a lot of tests for generating the figures. With,
+   trrt we have nice pictures since we have a growing tree that is
+   nice on the picture. For bh, it is a lot more random and the
+   picture is less appealing. For hybrid, it is a little less random,
+   but remains not appealing. I put the trrt figures in the doc/fig
+   directory of the package. I also ran the tests for hybrid over
+   BLN. Did not finished, but as a first impression, we have no a
+   normal temperature. We have to wait to see if the volume / median
+   of the bbox is large enough, but first results seem coherent.
+
+-- Romain alignments : As we discussed before with Frederic, it would
+   be great that the optional aligner in the lRMSD matches the
+   aligner_engine. This would increase the coherency of the
+   dependencies between the packages, plus Romain needs this kind of
+   feature. To be discussed with frederic.
+
+-- Simon's branch : I finally merge immuno branch in develop, but just
+   locally. There is just one file in PALSE we have to discuss
+   about. I did not finalize the merge, I need to discuss with Simon
+   and Frederic about policies on the code that should not be on the
+   SBL. Simon should save it in its SVN repository, then I will remove
+   it from the develop branch, finally Simon will merge the branches
+   to clean its own branch.
+
+-- Decomposition : I discussed with Dorian how to implement the
+   exploration for path decomposition. He developed a formula that I
+   can handle. The parameters are : (1) the energy function (see
+   Dorian), (2) its gradient (see Mapple, todo), (3) the data
+   structure of a conformation (todo, each vertex of the input graph
+   is represented by an interval, it should implement a functionality
+   for recovering vertices in the same path based on intersection of
+   intervals), (4) the random generation of a conformation (todo, each
+   vertex has two coordinates in between 0 and 1), (5) the moveset of
+   a conformation (todo, simplest is selecting a random coordinate and
+   moving it by delta; if larger than 1, set 1, if lower than 0, set
+   0)
+   
+
+
+Fait le 10 Mai 2016 :
+=======================
+
+jour-date 10.05.2016
+jour-tag M-b I
+jour-desc <landexp> <bap>
+
+
+-- Landscape exploration : In the old version, in the extension, the
+   similarity check was done only with energies, not with distance
+   filter. However, the distance filter was used every where else. I
+   corrected that in the new version, and I finally got equivalent
+   results : hybrid explores more than BH over 10 runs. However, the
+   news runs explore less than the old ones. I also generated the
+   figures with the trigonometric terrain, and appended them to the
+   documentation for comparing bh, trrt and hybrid. I also completed
+   some part of the documentation, the only thing remaining is in
+   Algorithms and Methods, about particular functionality of each
+   algorithm (BH, TRRT and Hybrid)
+
+
+-- Simon's branch : I merge the immuno branch in develop, globally. I
+   also cleaned the unwanted files.
+
+
+Fait le 12 Mai 2016 :
+=======================
+
+
+jour-date 12.05.2016
+jour-tag M-b D I M-i
+jour-desc <doc> <decomposition> <apurva> <landexp/align>
+
+-- Documentation : I cleaned the warnings and errors generated in the
+   documentation. I spotted the class
+   SBL::GT::T_Triangulation_extension_3_base which documentation is
+   not generated, while no warning is shown. However, it is a very low
+   level class, so that it does not block anything, and all nested classes
+   of this class are available from the documentation. I also added
+   some executables from Core (from alignment_engines and EMD)
+
+-- Alignment_engines : The documentation and package are totally
+   cleaned, ready to be pushed
+
+-- Landscape_explorer : I finish the modifications. I wait for
+   Frederic to commit his feed back on the text I wrote. We also
+   updated the heatmap examples. In particular for hybrid and BH, they
+   need to be redone so that they look easier to understand, and more
+   coherent.
+
+-- Apurva : Package was created, the code was integrated, together
+   with the sources. We need two things: Noel should give us a
+   documentation (see Frederic), and we need to discuss about the
+   Licence for Rumen authorship.
+
+-- Graph_decomposition : I discussed with Dorian on the problem, and
+   agree on the three main problems : energy function design, moveset
+   and distance choice. I started to write a prototype of the
+   integration of the decomposition in to landscape explorer. The
+   prototype is pushed on a branch graph-decomp and compile. It
+   requires to be tested. Also, landscape explorer needs to be
+   generalized : moveset should be added more easily. Solution is :
+   template the workflow by the extender module, then select the
+   extender module in the cpp file. Default is the normal one, a
+   custom one is the decomp one for example.
+
+Fait le 17 Mai 2016 :
+=======================
+
+
+jour-date 17.05.2016
+jour-tag D I M-f M-b
+jour-desc <decomposition> <apurva> <landexp> <romain-debug>
+
+
+-- Graph_decomposition : I started to run tests over the graph
+   decomposition in a simple case inspired from Dorian, with Basins
+   Hopping. The case is a graph of ten vertices organized in a grid of
+   5x2. I used not default parameters : --moveset-mode decomposition
+   --displace-delta 0.00001 --height-epsilon 0.001 (as an
+   example). First, I noticed that the energy function has a termed
+   that possibly is infinite (denominator could be 0), and so the
+   function is not continuous at these points. Second, I implemented
+   the interval distance to replace the euclidean distance (with the
+   euclidean distance best width of deocmposition is 10). Third, I
+   change the random generator so that all intervals are [0,1]
+   (otherwise, Ipopt cannot compute the gradient). With these
+   parameters, best case is a decomposition of width 9, instead of
+   3. Important remark: when quenching a decomposition, the values in
+   the interval are not anymore in between 0 and 1. We need also to
+   control that ! After discussion with Dorian, we decided that
+   coordinates were on R rather than [0, 1], avoiding
+   complications. Also, the division by 0 can be skipped by adding an
+   epsilon value to the squared value at the denominator : then, it
+   makes a continuous and differentiable function.
+
+-- Apurva : I integrated the Noel version of the executable and move
+   the Romain version of the executable into the examples. I compiled
+   and tested : they work. I integrated the documentation made by
+   Frederic, and start to complete it.
+
+-- Romain : I integrated the Noel version of the executable and move
+   the Romain version of the executable into the examples. I compiled
+   and tested : they work. I integrated the documentation made by
+   Frederic
+
+-- Landscape explorer : I finally generated great 2D figures for
+   illustrating the explorers on trigonometric terrain. I had to
+   adjust the parameters and run several times the algorithms for
+   having a short sampling that is great to show. I also adjusted the
+   displace delta for trrt since we need to show few samples with a
+   tree enough large to see the ramifications (before, displace delta
+   was too small, and more than 1000 samples were required to have a
+   nice picture)
+
+
+Fait le 18 Mai 2016 :
+=======================
+
+
+jour-date 18.05.2016
+jour-tag M-f I M-i
+jour-desc <logos/documentation/gradient> <Apurva> <new-release>
+
+Logos/Documentation : doc have been updated Frederic had added missing
+logos and I changed the one of Landscape explorer. Landscape explorer
+documentation had been checked. The trigonometric terrain has been
+added to the terminology page, and has to be checked by Frederic. Main
+page has been upadted so that information is more syntethic and more
+appealing. Also, authors have been corrected in some packages
+(Energy_landscape_analysis and Conformational_ensemble_comparison) In
+all user manual that were under construction, they have been moved to
+a file UserManual.tmp, and replaced by a new UserManual with the
+sentence : "Under Construction"
+
+Energy Gradient : I moved the gradient of BLN69 in Landscape explorer rather
+than Core potential energy calculations, since it is specific and used
+only here. I also a unitary test in energy calculations and clean
+gradient related tests and examples.
+
+Apurva : it has been tested on new files, contact maps were generated,
+and documentation has been finished.
+
+New Releases : two minor releases have been done. The first one 2.2.0 add
+landscape explorer, alignment engines and Apurva, plus update the
+documentation and the code for a number of packages listed in the
+patch file. I forgot to add Binding_affinity_prediction, so that it
+has been added in the next minor release 2.3.0. Also, in this last
+release, all unfinished user manual have been removed so that they are
+not accessible. Instead, a user will find an empty user manual with
+the sentence "Under Construction". When existing, the abstract has
+been preserved.
+
+
+Fait le 23 Mai 2016 :
+=======================
+
+
+jour-date 23.05.2016
+jour-tag M-i
+jour-desc <new-release>
+
+-- New release : I prepared fully the new release.
+
+   I had first to compile landscape explorers in static under linux
+   64. The static version of gmp and boost provided by dnf in fedora
+   23 was not up to date, and I had hard time to understand it. I
+   downloaded and reinstall local static versions of the following
+   libraries : gmp, mpfr, boost, CGAL, coinhsl and ipopt. Note also
+   that the cmake config file of Ipopt in the SBL had a bug for the
+   static version (linker flags were note in the right order, the
+   order being noted in the local doc of ipopt).
+
+   I then recompile all executables of Applications (I corrected some
+   bugs while doing that), and updated all tgz for linux-64
+
+   I changed the version number from 2.3 to 1.0 to have a fresh
+   restart
+
+   I updated the website by adding in the applications page the two
+   newly created applications, and updated the bag of words in the diaporama
+
+   I removed the old posts and replace by a simple one annoucing the
+   new release
+
+   For Mac, I installed all necessary static libs, I jsut need to fix
+   the cmake config file for mac for compiling landscape explorer
+
+Fait le 24 Mai 2016 :
+=======================
+
+
+jour-date 24.05.2016
+jour-tag M-i M-f
+jour-desc <new-release> <emd>
+
+
+-- New release : I finished the new release.
+
+   I compiled landscape explorer under Mac OS. Trouble was coming from
+   gfortran having libraries not in standard path...
+
+   I recompiled all other applications on Mac OS.
+
+   I recompiled the tarball of the sbl.
+
+   I finally pushed on the sbl.inria.fr git the new release by
+   updating all existing package, and then updated the website itself
+   with the tarballs and the newly compiled static executables.
+
+-- EMD : it required a new simpler design. In the design, EMD and
+   EMDCC are simple functor taking as input the container of vertices
+   (either a simple vector, either a graph, or even another data
+   structure). The distance can be parametrized using the constructor
+   of the functors. Any parameter of EMDCC is now static and can be
+   parametrized before running the algorithm via the functor. The
+   functor returns the Transportation plan. The data structure of the
+   container of vertices is delivered by a class VerticesAccessor
+   giving all the functionality for accessing vertices properties and
+   iterating over the data structure. This new design allows a total
+   simple genericity of the code. For now, only EMD, Transport Plan,
+   and an example have been done. I added two data structures for
+   vector and graph representation of the container of vertices. EMDCC
+   is currently under scrutiny. After, the checker has to be done,
+   then the other example, the modules, the sources and
+   Energy_landscape_comparison.

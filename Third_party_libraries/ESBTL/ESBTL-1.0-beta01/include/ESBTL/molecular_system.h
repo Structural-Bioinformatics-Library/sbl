@@ -852,7 +852,7 @@ public:
   
   Secondary_structure_element* get_secondary_structure_element_of(const Residue& res)
   {
-    if(res.chain().chain_identifier() != this->chain().chain_identifier())
+    if(res.chain().chain_identifier() != this->chain_identifier())
       return NULL;
     for(Helices_iterator it = this->helices_begin(); it != this->helices_end(); it++)
       if((*it).has_residue(res))
@@ -867,7 +867,7 @@ public:
 
   const Secondary_structure_element* get_secondary_structure_element_of(const Residue& res)const
   {
-    if(res.chain().chain_identifier() != this->chain().chain_identifier())
+    if(res.chain().chain_identifier() != this->chain_identifier())
       return NULL;
     for(Helices_const_iterator it = this->helices_begin(); it != this->helices_end(); it++)
       if((*it).has_residue(res))
@@ -882,7 +882,7 @@ public:
 
   Secondary_structure_element* get_secondary_structure_element_of(const Atom& atom)
   {
-    if(atom.residue().chain().chain_identifier() != this->chain().chain_identifier())
+    if(atom.residue().chain().chain_identifier() != this->chain_identifier())
       return NULL;
     for(Helices_iterator it = this->helices_begin(); it != this->helices_end(); it++)
       if((*it).has_atom(atom))
@@ -897,7 +897,7 @@ public:
 
   const Secondary_structure_element* get_secondary_structure_element_of(const Atom& atom)const
   {
-    if(atom.residue().chain().chain_identifier() != this->chain().chain_identifier())
+    if(atom.residue().chain().chain_identifier() != this->chain_identifier())
       return NULL;
     for(Helices_const_iterator it = this->helices_begin(); it != this->helices_end(); it++)
       if((*it).has_atom(atom))

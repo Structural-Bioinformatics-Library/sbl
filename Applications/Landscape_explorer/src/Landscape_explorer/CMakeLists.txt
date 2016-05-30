@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 2.6)
 
+enable_language(Fortran)
 find_package(SBL)
-set(SBL_USE_LIBS Ipopt CGAL Boost Eigen)
+set(SBL_USE_LIBS Ipopt CGAL Boost Eigen MPFR GMP)
 
 if (SBL_FOUND)
 
@@ -13,7 +14,9 @@ if (SBL_FOUND)
   create_sbl_application(sbl-landexp-hybrid-BH-energy-filter-TRRT-BLN)
   #create_sbl_application(sbl-landexp-stratified-TRRT-BLN)
   create_sbl_application(sbl-landexp-BH-Rastrigin)
+  create_sbl_application(sbl-landexp-BH-trigo-terrain)
   create_sbl_application(sbl-landexp-TRRT-Rastrigin)
+  create_sbl_application(sbl-landexp-TRRT-trigo-terrain)
   create_sbl_application(sbl-landexp-hybrid-BH-TRRT-Rastrigin)
   create_sbl_application(sbl-landexp-hybrid-BH-TRRT-trigo-terrain)
 

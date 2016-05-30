@@ -47,9 +47,8 @@
 #endif
 
 
-#ifndef _APURVA_APURVA_H_
-#define _APURVA_APURVA_H_
-#include <Apurva/Apurva.h>
+#ifndef _SBL_CSB_APURVA_H_
+#include <SBL/CSB/Apurva.h>
 #endif
 
 namespace SBL
