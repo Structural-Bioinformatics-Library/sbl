@@ -79,7 +79,9 @@ namespace SBL
       static inline Adjacent_vertices_iterator vertices_begin(const Vertices_container& C, Vertex_rep v){return Adjacent_vertices_iterator(C.size());}
   
       static inline Adjacent_vertices_iterator vertices_end(const Vertices_container& C, Vertex_rep v){return Adjacent_vertices_iterator(C.size());}
-  
+
+      static inline bool are_adjacent(const Vertices_container& C, Vertex_rep u, Vertex_rep v){return false;}
+      
       static inline Index_type get_index(const Vertices_container& C, Vertex_rep v){return v;}
   
       static inline Vertex_rep get_rep(const Vertices_container& C, Index_type i){return i;}

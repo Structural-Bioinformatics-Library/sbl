@@ -1,9 +1,9 @@
-#include <SBL/CADS/Earth_mover_distance.hpp>
-#include <SBL/CADS/Earth_mover_distance_vertices_accessor_vector.hpp>
+#include <SBL/CADS/Earth_mover_distance_with_connectivity_constraints.hpp>
+#include <SBL/CADS/Earth_mover_distance_vertices_accessor_graph.hpp>
 #include <CGAL/Cartesian.h>
 
 typedef CGAL::Cartesian<double>::Point_2                           Point_2;
-typedef SBL::CADS::T_Earth_mover_distance_vertices_accessor_vector
+typedef SBL::CADS::T_Earth_mover_distance_vertices_accessor_graph
 <Point_2, double>                                                  EMD_vertices_accessor;
 class Distance
 {
@@ -15,19 +15,24 @@ public:
   }
 };
 
-typedef SBL::CADS::T_Earth_mover_distance<EMD_vertices_accessor, Distance> EMD;
+typedef SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints<EMD_vertices_accessor, Distance> EMD;
+
+typedef EMD_vertices_accessor::Vertices_container Graph;
 
 int main(int argc, char *argv[])
 {
-  std::vector<EMD_vertices_accessor::Weighted_vertex> source;
-  source.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), 2));
-  source.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(1, 0), 1));
-  source.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(2, 0), 2));
-  std::vector<EMD_vertices_accessor::Weighted_vertex> demand;
-  demand.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), 1));
-  demand.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 1), 2));
-  demand.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 2), 1));
+  EMD::set_verbose_mode(1);
+  
+  Graph source;
+  boost::add_vertex(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), .4), source);
+  boost::add_vertex(EMD_vertices_accessor::Weighted_vertex(Point_2(1, 0), .2), source);
+  boost::add_vertex(EMD_vertices_accessor::Weighted_vertex(Point_2(2, 0), .4), source);
+  Graph demand;
+  boost::add_vertex(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), .25), demand);
+  boost::add_vertex(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 1), .5), demand);
+  boost::add_vertex(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 2), .25), demand);
 
+  std::cout << "Modes: " << EMD::get_algorithm_type() << ", " << EMD::get_edge_selection_strategy() << ", " << EMD::get_recursion_mode() << std::endl;
   EMD emd;
   EMD::Transportation_plan tplan = emd(source, demand);
 	  

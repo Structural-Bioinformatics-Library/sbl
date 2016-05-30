@@ -898,3 +898,72 @@ jour-desc <new-release> <emd>
    is currently under scrutiny. After, the checker has to be done,
    then the other example, the modules, the sources and
    Energy_landscape_comparison.
+
+Fait le 30 Mai 2016 :
+=======================
+
+
+jour-date 30.05.2016
+jour-tag D M-f
+jour-desc <decomposition> <emd>
+
+
+-- Graph_decomposition : We had a 2 hours discussion with COATI about
+   the graph decomposition, as a kick off of the collaboration
+   project. We agreed on the use of the continuous version, and also
+   the development of a discrete version using pseudo-gradient
+   calculations. 
+
+-- EMD : Remastering of the whole package had been done (include,
+   examples, tests and src). Energy_landscape_comparison had been
+   updated. Just notice that the EMDCC does not return the same
+   results as EMD when there is no edge, that should not be the
+   case. I have to check this behaviour.
+
+-- debug sbl script : just debug the script that checks the unfinished work
+
+
+=======================
+Summary after 19 days
+=======================
+
+
+Nom            Prevu       Fait    Status
+
+Alignments         3        3.5    Done
+
+ESBTL SSE          1        0.5    Done
+
+Landexp            3        3      Done
+
+Search SBL doc     2        1      Done
+
+BAP                2        2.5    Done
+
+User Manuals       6        2      1 over 8 Done
+
+DecompGraph        1        1.5    Done
+
+Release            1        1.5    Done
+
+Apurva             0        1      Done
+
+Conseils Integr    0        1      Done
+
+EMD                0        1.5    Done
+
+----------------------------------
+
+Sous-estimation brute : 2 jours
+
+Non prevu : 3.5 jours
+
+Total sous-estime : 5.5 jours
+
+----------------------------------
+
+Sur-estimation brute : 1.5 jour
+
+Non fait :  4 jours
+
+Total sur-estime : 5.5 jours

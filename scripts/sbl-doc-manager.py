@@ -180,9 +180,9 @@ class SBL_package_doc_manager:
         self.__create_ackrc_sbl_file__()
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox todo %s/share/doc" % (self.output_directory,self.output_directory))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\toblue' %s/share/doc" % (self.output_directory,self.output_directory))
-        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox \"sbl_begin{blue}\" %s/share/doc" % (self.output_directory,self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox 'sbl_begin.blue.' %s/share/doc" % (self.output_directory,self.output_directory))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\tored' %s/share/doc" % (self.output_directory,self.output_directory))
-        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox \"sbl_begin{red}\" %s/share/doc" % (self.output_directory,self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox 'sbl_begin.red.' %s/share/doc" % (self.output_directory,self.output_directory))
                     
 #i################################################################################
                 
