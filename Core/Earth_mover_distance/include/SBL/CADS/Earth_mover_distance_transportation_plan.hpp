@@ -25,6 +25,15 @@
 #ifndef _SBL_CADS_EARTH_MOVER_DISTANCE_TRANSPORTATION_PLAN_HPP_
 #define _SBL_CADS_EARTH_MOVER_DISTANCE_TRANSPORTATION_PLAN_HPP_
 
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_LIST_HPP_
+#define _BOOST_SERIALIZATION_LIST_HPP_
+#include <boost/serialization/list.hpp>
+#endif
 
 /**
    \file Earth_mover_distance_transportation_plan.hpp
@@ -85,29 +94,35 @@ namespace SBL
 
       typedef T_Earth_mover_distance_transportation_plan<VertexRep, FT> Self;
   
-      typedef VertexRep                                         Vertex_rep;
+      typedef VertexRep                                                 Vertex_rep;
+
+      typedef FT                                                        FT_flow_cost;
 
       // Internal types
-      typedef std::pair<Vertex_rep, Vertex_rep>                  Edge_vv;
-      typedef std::map<Edge_vv, FT>                              Edge_vv_to_flow;
-      typedef std::map<Edge_vv, FT>                              Edge_vv_to_cost;
+      typedef std::pair<Vertex_rep, Vertex_rep>                         Edge_vv;
+      
+      typedef std::map<Edge_vv, FT>                                     Edge_vv_to_flow;
+      
+      typedef std::map<Edge_vv, FT>                                     Edge_vv_to_cost;
 
       // creating a tuple t: boost::make_tuple(0, 0, 0, 0.78)                      
       // accessing the 0-th value of the tuple t : get<0>(t);
-      //typedef boost::tuples::tuple<int, int, FT>                            Flow_edge_with_indices;
+      //typedef boost::tuples::tuple<int, int, FT>                        Flow_edge_with_indices;
   
-      typedef T_EMD_CC_stat_triple<FT>                           EMD_CC_stat_triple;
+      typedef T_EMD_CC_stat_triple<FT>                                  EMD_CC_stat_triple;
+      
+      typedef std::map<Vertex_rep, std::list<Vertex_rep>* >             Outgoing_edges_map;
 
-    protected:
+    private:
+      
       // The transportation plan
-  
       std::list<EMD_CC_stat_triple> stat_triples;
-      Edge_vv_to_flow edge_to_flow;
-      Edge_vv_to_cost edge_to_cost;
+      
+      Edge_vv_to_flow               edge_to_flow;
+      
+      Edge_vv_to_cost               edge_to_cost;
 
-  
-      typedef std::map<Vertex_rep, std::list<Vertex_rep>* > Outgoing_edges_map;
-      Outgoing_edges_map omap;
+      Outgoing_edges_map            omap;
 
     public:
       T_Earth_mover_distance_transportation_plan() {}
@@ -160,8 +175,9 @@ namespace SBL
 	}
       }
 
-      bool get_target_vertices(Vertex_rep u, std::list<Vertex_rep>*& l){
-	typename Outgoing_edges_map::iterator oit = omap.find(u);
+      bool get_target_vertices(Vertex_rep u, std::list<Vertex_rep>*& l)const
+      {
+	typename Outgoing_edges_map::const_iterator oit = omap.find(u);
 	if (oit == omap.end()) return false;
 
 	l = (*oit).second;
@@ -181,6 +197,12 @@ namespace SBL
 	other.dump(out);
 	return out;
       }
+      
+      template<class Archive>
+      void serialize(Archive & ar, const unsigned int version)
+      {
+	ar & boost::serialization::make_nvp("stat-triples", stat_triples);
+      }
     };//end class T_Earth_mover_distance_transportation_plan
 
 
@@ -191,7 +213,6 @@ namespace SBL
       for(; itb != ite; itb++){
 	Edge_vv e = (*itb).first;
 	out << boost::format("Cost of flow along edge: %d %d %f\n") % e.first % e.second % (*itb).second;
-  
       }
   
     }

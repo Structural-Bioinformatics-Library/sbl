@@ -19,14 +19,16 @@ typedef SBL::CADS::T_Earth_mover_distance<EMD_vertices_accessor, Distance> EMD;
 
 int main(int argc, char *argv[])
 {
+  EMD::set_verbose_mode(1);
+  
   std::vector<EMD_vertices_accessor::Weighted_vertex> source;
-  source.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), 2));
-  source.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(1, 0), 1));
-  source.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(2, 0), 2));
+  source.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), .4));
+  source.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(1, 0), .2));
+  source.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(2, 0), .4));
   std::vector<EMD_vertices_accessor::Weighted_vertex> demand;
-  demand.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), 1));
-  demand.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 1), 2));
-  demand.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 2), 1));
+  demand.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), .25));
+  demand.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 1), .5));
+  demand.push_back(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 2), .25));
 
   EMD emd;
   EMD::Transportation_plan tplan = emd(source, demand);

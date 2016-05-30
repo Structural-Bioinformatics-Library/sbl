@@ -80,20 +80,35 @@ namespace SBL
   {  
     
     //List of classes
+    template<class VerticesAccessor> class T_EMD_distance_default;
     template<class VerticesAccessor, class DistanceFunctor> class T_Earth_mover_distance;
+    
+    template<class VerticesAccessor>
+    class T_EMD_distance_default
+    {
+    public:
+      typedef typename VerticesAccessor::FT FT;
+      typedef typename VerticesAccessor::Vertex_value Point;
+      inline FT operator()(const Point& p, const Point& q)const{return 0;}
+    };//end class T_EMD_distance_default
     
     // http://doc.cgal.org/latest/QP_solver/index.html
     
     // The VerticesAccessor gives access to vertices
     // The DistanceFunctor computes the distance for a pair of vertices
-    template<class VerticesAccessor, class DistanceFunctor>
+    template<class VerticesAccessor, class DistanceFunctor = T_EMD_distance_default<VerticesAccessor> >
     class T_Earth_mover_distance
     {
+
+      //Types
       
     public:
+  
+      typedef T_Earth_mover_distance
+      <VerticesAccessor, DistanceFunctor>                          Self;
       
       // Description of vertices
-      typedef VerticesAccessor                                     Vertices_info_accessor;
+      typedef VerticesAccessor                                     Vertices_accessor;
   
       typedef typename VerticesAccessor::Vertices_container        Vertices_container;
       
@@ -134,28 +149,65 @@ namespace SBL
 
       typedef std::map<Vertex_rep, FT_mass>                        Vertex_to_corrected_mass_map;
 
+      //Attributes
+      
     private:
 
+      //Parameters
+
+      static bool           s_verbose;
+
+      static std::ostream*  s_log;
+
+      //Internal
+
       Distance              m_dist;
+
+      //Constructor
   
     public:
       
       inline T_Earth_mover_distance(const Distance& dist = Distance());
 
+      //Parameters
+      
+    public:
+
+      static inline void set_verbose_mode(unsigned verbose);
+
+      static inline void set_log(std::ostream& out);
+
+      //Functor
+      
+    public:
+
       inline Transportation_plan operator()(Vertices_container& source, Vertices_container& demand)const;
+
+      //Internal
+
+    private:
       
       // http://en.wikipedia.org/wiki/MPS_%28format%29  : MPS file format for LP
       //void set_LP(std::list<Vertices_info>& source, std::list<Vertices_info>& demand);
       // void compute_flow_unit_costs();
       // void dump_LP_into_MPS_file(std::string ofname, FT_flow_cost reference_flow, std::ostream& out_stats, unsigned verbose);
-      inline void dump_LP_into_MPS_file(Vertices_container& source, Vertices_container& demand, const std::string& ofname, std::ostream& out_stats = std::cout, unsigned verbose = 0)const;
+      inline void dump_LP_into_MPS_file(Vertices_container& source, Vertices_container& demand, const std::string& ofname, std::ostream& out_stats, unsigned verbose)const;
       
-      inline void solve_LP(Vertices_container& source, Vertices_container& demand, const std::string& mps_fname, std::ostream& out_stats = std::cout, unsigned verbose = 0)const;
+      inline void solve_LP(Vertices_container& source, Vertices_container& demand, const std::string& mps_fname, std::ostream& out_stats, unsigned verbose)const;
       
-      inline void process_with_lp_solve(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, const std::string& ifname, std::ostream& out_stats = std::cout, unsigned verbose = 0)const;
+      inline void process_with_lp_solve(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, const std::string& ifname, std::ostream& out_stats, unsigned verbose)const;
       
     };//end class T_Earth_mover_distance
+
+    //Implementation
+
+    template<class VerticesAccessor, class DistanceFunctor>
+    bool
+    T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_verbose = false;
     
+    template<class VerticesAccessor, class DistanceFunctor>
+    std::ostream*
+    T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_log = &std::cout;
 
     template<class VerticesAccessor, class DistanceFunctor>
     T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
@@ -163,15 +215,34 @@ namespace SBL
       : m_dist(dist)
     {
     }
+    
+    template<class VerticesAccessor, class DistanceFunctor>
+    void
+    T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
+    set_verbose_mode(unsigned verbose)
+    {
+      if(verbose > 3)
+	Self::s_verbose = 3;
+      else
+	Self::s_verbose = verbose;
+    }
+    
+    template<class VerticesAccessor, class DistanceFunctor>
+    void
+    T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
+    set_log(std::ostream& out)
+    {
+      Self::s_log = &out;
+    }
 
     template<class VerticesAccessor, class DistanceFunctor>
     typename T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::Transportation_plan
     T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
     operator()(Vertices_container& source, Vertices_container& demand)const
     {
-      this->dump_LP_into_MPS_file(source, demand, "linear_program_solver_input.mps", std::cout, false);
+      this->dump_LP_into_MPS_file(source, demand, "linear_program_solver_input.mps", *Self::s_log, Self::s_verbose);
       Transportation_plan tplan;
-      this->process_with_lp_solve(source, demand, tplan, "linear_program_solver_input.mps", std::cout, false);
+      this->process_with_lp_solve(source, demand, tplan, "linear_program_solver_input.mps", *Self::s_log, Self::s_verbose);
       return tplan;
     }
     
@@ -188,17 +259,17 @@ namespace SBL
       double cumulative_mass_source = 0;
       double cumulative_mass_demand = 0;
 
-      sib =  Vertices_info_accessor::vertices_begin(source),
-	sie = Vertices_info_accessor::vertices_end(source);
+      sib =  Vertices_accessor::vertices_begin(source),
+	sie = Vertices_accessor::vertices_end(source);
   
       for( ; sib != sie; sib++)
-	cumulative_mass_source += Vertices_info_accessor::get_mass(source, *sib);
+	cumulative_mass_source += Vertices_accessor::get_mass(source, *sib);
   
-      dib =  Vertices_info_accessor::vertices_begin(demand),
-	die = Vertices_info_accessor::vertices_end(demand);
+      dib =  Vertices_accessor::vertices_begin(demand),
+	die = Vertices_accessor::vertices_end(demand);
   
       for( ; dib != die; dib++)
-	cumulative_mass_demand+= Vertices_info_accessor::get_mass(demand, *dib);
+	cumulative_mass_demand+= Vertices_accessor::get_mass(demand, *dib);
 
       //TODO:
 
@@ -209,14 +280,14 @@ namespace SBL
 
       double epsilon = 0;
       if(cumulative_mass_source < cumulative_mass_demand)
-	epsilon = 2*(cumulative_mass_demand - cumulative_mass_source) / Vertices_info_accessor::get_number_of_vertices(source);
+	epsilon = 2*(cumulative_mass_demand - cumulative_mass_source) / Vertices_accessor::get_number_of_vertices(source);
       
-      sib =  Vertices_info_accessor::vertices_begin(source),
-	sie = Vertices_info_accessor::vertices_end(source);
+      sib =  Vertices_accessor::vertices_begin(source),
+	sie = Vertices_accessor::vertices_end(source);
       for( ; sib != sie; sib++)
-	v2mass[*sib] =  Vertices_info_accessor::get_mass(source, *sib) + epsilon;
+	v2mass[*sib] =  Vertices_accessor::get_mass(source, *sib) + epsilon;
 	
-      if(verbose)
+      if(verbose % 2 == 1)
 	{
 	  out_stats << std::setprecision(20);
 	  out_stats << "cumulative mass source: " << cumulative_mass_source << std::endl;
@@ -233,7 +304,7 @@ namespace SBL
       FT_flow_cost lower_bound_parameter = std::min(cumulative_mass_source, cumulative_mass_demand);
       // FT_flow_cost upper_bound_parameter = reference_flow + 1.0;
 
-      if(verbose)
+      if(verbose % 2 == 1)
 	out_stats << "STEP: dumping the mps file for the LP i.e. " << ofname << "\n\n";
   
       Vertex_rep v_s, v_d; // source and demand
@@ -247,22 +318,22 @@ namespace SBL
       out << " N COST" << "\n";
   
       // source nodes: inequality for each vertex
-      sib =  Vertices_info_accessor::vertices_begin(source),
-	sie = Vertices_info_accessor::vertices_end(source);
+      sib =  Vertices_accessor::vertices_begin(source),
+	sie = Vertices_accessor::vertices_end(source);
       for(; sib != sie; sib++)
 	{
 	  v_s = *sib;
-	  int i = Vertices_info_accessor::get_index(source, v_s);
+	  int i = Vertices_accessor::get_index(source, v_s);
 	  std::string def_bound_production_constraints = boost::str(boost::format(" L LIM%d") % i);
 	  out << def_bound_production_constraints << "\n";
 	}
   
-      dib =  Vertices_info_accessor::vertices_begin(demand),
-	die = Vertices_info_accessor::vertices_end(demand);
+      dib =  Vertices_accessor::vertices_begin(demand),
+	die = Vertices_accessor::vertices_end(demand);
       for( ; dib != die; dib++)
 	{
 	  v_d = *dib;
-	  int j = Vertices_info_accessor::get_index(demand, v_d);
+	  int j = Vertices_accessor::get_index(demand, v_d);
 	  if(is_source_geq_demand)
 	    {
 	      // demand nodes: equality for each vertex
@@ -291,24 +362,24 @@ namespace SBL
 
       // flow: compute the unit cost for each edge of the bipartite graph;  plug these values
       //  in the functional and the constraints
-      sib = Vertices_info_accessor::vertices_begin(source),
-	sie = Vertices_info_accessor::vertices_end(source);
+      sib = Vertices_accessor::vertices_begin(source),
+	sie = Vertices_accessor::vertices_end(source);
   
       for(; sib != sie; sib++)
 	{
 	  v_s = *sib;
-	  int i = Vertices_info_accessor::get_index(source, v_s);
+	  int i = Vertices_accessor::get_index(source, v_s);
 
-	  dib =  Vertices_info_accessor::vertices_begin(demand),
-	    die = Vertices_info_accessor::vertices_end(demand);
+	  dib =  Vertices_accessor::vertices_begin(demand),
+	    die = Vertices_accessor::vertices_end(demand);
 	  for(; dib != die; dib++)
 	    {
 	      v_d = *dib;
-	      int j = Vertices_info_accessor::get_index(demand, v_d);
+	      int j = Vertices_accessor::get_index(demand, v_d);
 
 	      // FT_flow_cost c = Distance() ( g_source[*sib], g_demand[*dib] );
-	      FT_flow_cost c = this->m_dist(Vertices_info_accessor::get_value(source, *sib),
-					    Vertices_info_accessor::get_value(demand, *dib));
+	      FT_flow_cost c = this->m_dist(Vertices_accessor::get_value(source, *sib),
+					    Vertices_accessor::get_value(demand, *dib));
       
 	      // functional
 	      std::string var_cost = boost::str(boost::format(" source_%d_demand_%d COST %.20f") % i % j % c);
@@ -342,25 +413,25 @@ namespace SBL
       out << "RHS" << "\n";
   
       // source nodes: update mass in the constraints
-      sib =  Vertices_info_accessor::vertices_begin(source),
-	sie = Vertices_info_accessor::vertices_end(source);
+      sib =  Vertices_accessor::vertices_begin(source),
+	sie = Vertices_accessor::vertices_end(source);
       for( ; sib != sie; sib++)
 	{
 	  v_s = *sib;
-	  int i = Vertices_info_accessor::get_index(source, v_s);
+	  int i = Vertices_accessor::get_index(source, v_s);
 	  double sou = v2mass[v_s];
 	  std::string bound_production_constraints = boost::str(boost::format(" RHS1 LIM%d %.20f") % i % sou);
 	  out << bound_production_constraints << "\n";
 	}
 
       // demand nodes: : update mass in the constraints
-      dib =  Vertices_info_accessor::vertices_begin(demand),
-	die = Vertices_info_accessor::vertices_end(demand);
+      dib =  Vertices_accessor::vertices_begin(demand),
+	die = Vertices_accessor::vertices_end(demand);
       for(; dib != die; dib++)
 	{
 	  v_d = *dib;
-	  int j = Vertices_info_accessor::get_index(demand, v_d);
-	  double dem = Vertices_info_accessor::get_mass(demand, v_d);
+	  int j = Vertices_accessor::get_index(demand, v_d);
+	  double dem = Vertices_accessor::get_mass(demand, v_d);
 	  if(is_source_geq_demand)
 	    {
 	      std::string bound_demand_constraints = boost::str(boost::format(" RHS1 EQN%d %.20f") % j % dem);
@@ -382,19 +453,19 @@ namespace SBL
       out << "BOUNDS" << "\n";
   
       // bipartite graph: the flow must be positive
-      sib =  Vertices_info_accessor::vertices_begin(source),
-	sie = Vertices_info_accessor::vertices_end(source);
+      sib =  Vertices_accessor::vertices_begin(source),
+	sie = Vertices_accessor::vertices_end(source);
       for(; sib != sie; sib++)
 	{ 
 	  v_s = *sib;
-	  int i = Vertices_info_accessor::get_index(source, v_s);
+	  int i = Vertices_accessor::get_index(source, v_s);
       
-	  dib =  Vertices_info_accessor::vertices_begin(demand),
-	    die = Vertices_info_accessor::vertices_end(demand);
+	  dib =  Vertices_accessor::vertices_begin(demand),
+	    die = Vertices_accessor::vertices_end(demand);
 	  for(; dib != die; dib++)
 	    {
 	      v_d = *dib;
-	      int j = Vertices_info_accessor::get_index(demand, v_d);
+	      int j = Vertices_accessor::get_index(demand, v_d);
 	      std::string var_lower_bounds = boost::str(boost::format(" LO BND1 source_%d_demand_%d 0") % i % j);
 	      out << var_lower_bounds << "\n";
 	    }
@@ -425,13 +496,13 @@ namespace SBL
       // solve the program, using ET as the exact type
       Solution s = CGAL::solve_quadratic_program(qp, ET());
       // output solution
-      if(verbose)
+      if(verbose % 2 == 1)
 	out_stats << s;
 
       //http://doc.cgal.org/latest/QP_solver/classCGAL_1_1Quadratic__program__solution.html
       typename Solution::Variable_value_iterator 
 	itb = s.variable_values_begin(), ite = ite = s.variable_values_end();
-      if(verbose)
+      if(verbose % 2 == 1)
 	for(; itb != ite; itb++)
 	  out_stats << *itb;
     
@@ -453,10 +524,10 @@ namespace SBL
       //std::cout << ofname;
   
       boost::format fm("lp_solve -fmps %s > %s"); fm % ifname % ofname;
-      if(verbose)
+      if(verbose % 2 == 1)
 	out_stats << "STEP: solving the LP with lp_solve..." << std::endl;
       int code = system(fm.str().c_str());
-      if(verbose)
+      if(verbose % 2 == 1)
 	out_stats << "Done with exit code " << code << "\n\n";
   
       // regex to parse a line found in a solution generated by lp_solve:
@@ -469,8 +540,7 @@ namespace SBL
       std::string line;
       if (myfile.is_open())
 	{
-      
-	  if(verbose)
+	  if(verbose % 2 == 1)
 	    out_stats << "STEP: parsing the result from lp_solve i.e. " << ofname << "\n\n";
 	  unsigned nb_edges = 0;
 	  float cumulative_flow = 0;
@@ -495,8 +565,8 @@ namespace SBL
 		  {
 
 		    //std::cout << boost::format("Flow along edge %d %d: %.2f\n") % index_source % index_demand % \cumulative_flow;
-		    float distance = this->m_dist(Vertices_info_accessor::get_value(source, Vertices_info_accessor::get_rep(source, index_source)),
-						  Vertices_info_accessor::get_value(demand, Vertices_info_accessor::get_rep(source, index_demand)));
+		    float distance = this->m_dist(Vertices_accessor::get_value(source, Vertices_accessor::get_rep(source, index_source)),
+						  Vertices_accessor::get_value(demand, Vertices_accessor::get_rep(source, index_demand)));
 		
 		    nb_edges++;
 		    tplan.record_for_edge(index_source, index_demand, flow, distance);
