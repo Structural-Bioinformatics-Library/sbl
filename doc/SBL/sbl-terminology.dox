@@ -343,7 +343,7 @@ boundary of the interface.</li>
 
 
 In the \SBL, topics related to conformational analysis are studied in
-the more general setting of energy landscapes \cite w-el-03.  
+the more general setting of energy landscapes \cite wales2003energy.  
 The  \SBL provides numerous tools to
 sample EL and study the resulting sets of conformations, as detailed
 in \cite cazals2015conformational and \cite roth2015hybridizing.
@@ -554,7 +554,7 @@ curve of the gradient vector field \eql{-\nabla h} joining \eql{c} to \eql{q(c)}
 and one says that \eql{c} <em>flows </em> to \eql{q(c)}.
 
 \sbl_begin{remark}
-Our definition of landscape does not embed a <em>move set</em>, used to
+Our definition of landscape does not embed a <em>move set</em> (see definition \ref bln-movesets), used to
 generate new conformations of the system. Move sets are typically used
 in cunjunction with exploration algorithms, though. See package \sbl_ref_package{Landscape_explorer}.
 \sbl_end{remark}
@@ -762,14 +762,30 @@ predefined distance \eql{\delta} from the current sample.
 \subsubsection sec-CA-example-landscapes-trig The trigonometric terrain
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{The example \eql{h(x,y)} from \cite robert2013monte, page 161}
+The trigonometric terrain is a more complex function \cite robert2013monte, challenging exploration algorithms in the 2D case,
+see Fig. \ref fig-termino-trigo-terrain .
+
+\sbl_begin_fig{trigonometric-terrain.png, The Trigonometric terrain function, fig-termino-trigo-terrain}
+\sbl_end_fig
+
+<b>Function value.</b> The function value is :
+
+\sbl_eqlc{f(x,y) = (x\sin(20y)+y\sin(20x))^2\cosh(\sin(10x)x)+(x\cos(10y)-y\sin(10x))^2\cosh(\cos(20y)y)}
+
+<b>Gradient.</b> Computed by hand.
+
+<b>Movet set to generate a new sample.</b> To generate a new
+conformation, one picks a random conformation at a predefined distance
+\eql{\delta} from the current sample.
+
+
 
 \subsubsection sec-CA-example-landscapes-bln Model protein used: BLN69
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 To illustrate our sampling algorithms, we use a 69 residue BLN model
 protein \cite Brown2003 , whose landscape has been extensively sampled
-\cite w-el-03, \cite oakley2011energy .
+\cite wales2003energy, \cite oakley2011energy .
 
 The BLN model represents each protein residue as one of 3 types
 of beads, namely hydrophobic(B), hydrophilic(L) and neutral(N). 
@@ -787,7 +803,7 @@ V = \frac{1}{2} K_r \sum_{i}^{N-1} (R_{i,i+1} - R_\text{e})^2
 
 Note that the first three terms are bonded terms, while the fourth is
 the non bonded term (Lennard-Jones potential). Parameter definitions and values
-are as specified in \cite w-el-03 .
+are as specified in \cite wales2003energy .
 
 <b>Gradient.</b> To compute the gradient of expression \ref eq-bln-potential ,
 we use the automatic differentiation tool

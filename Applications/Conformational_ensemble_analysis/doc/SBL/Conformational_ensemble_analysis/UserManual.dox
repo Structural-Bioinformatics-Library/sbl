@@ -192,7 +192,7 @@ that the option <em>--nng-builder</em> should be used. Thus, a
 calculation is launched as follows:
 
 \verbatim
-> sbl-conf-ensemble-analysis-lrmsd.exe --points-file data/bln69_sampling.txt --sampling-diversity --pairwise-distances --nng-builder --num-neighbors 10 --mst --mtb -d results -v -o -l 
+> sbl-conf-ensemble-analysis-lrmsd.exe --points-file data/bln69_sampling.txt --sampling-diversity --pairwise-distances --nng-builder --num-neighbors 10 --mst --mtb --directory results --verbose --output-prefix --log
 \endverbatim
 
 \sbl_begin{options}

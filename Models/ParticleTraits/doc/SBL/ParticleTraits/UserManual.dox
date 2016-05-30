@@ -49,10 +49,10 @@ nature, but is potentially endowed with other properties. To handle
 these pieces of information, the \sbl_ref_package{ParticleTraits}
 package define classes to:
 
-\li model the geometric properties of particles, (sections \ref sec-particleTraits-models-geom, \ref particle-traits-models-default
-and \ref particle-traits-models-pseudo),
+\li model the geometric properties of particles, (sections \ref sec-ParticleTraits-models-geom, \ref sec-ParticleTraits-models-default
+and \ref sec-ParticleTraits-models-pseudo),
 
-\li decorate particles with biophysical properties (section \ref particle-traits-models-annotations)
+\li decorate particles with biophysical properties (section \ref sec-ParticleTraits-models-annotations)
 
 \li assign particles to  molecular systems (see section \ref def-molecular-system)
 
@@ -126,7 +126,7 @@ is contained in the input plain text file.
 \section sec-ParticleTraits-developer Using existing SBL Models to Develop New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-particleTraits-models-geom Geometric Representation
+\subsection sec-ParticleTraits-models-geom Geometric Representation
 
 
 The class
@@ -144,18 +144,18 @@ of the particle, which may be represented by CGAL objects such as
 Weighted_point, Point_3, Sphere_3.  The default geometric
 representation used is the Weighted_point type from \CGAL type.
 
-\subsection particle-traits-models-default Atoms
+\subsection sec-ParticleTraits-models-default Atoms
 
 The \SBL provides two main data structures for handling atoms, that
 are presented just below:
 
 \li a partially serializable (see section \ref def-IO-serialization-partial) data structure with complete information
-in section \ref particle-traits-models-default-esbtl ,
+in section \ref sec-ParticleTraits-models-default-esbtl ,
 
 \li a serializable data structure with less information than its
-counterpart in section \ref particle-traits-models-default-flat.
+counterpart in section \ref sec-ParticleTraits-models-default-flat.
 
-\subsubsection particle-traits-models-default-esbtl ESBTL Molecular Atom as Particle Type
+\subsubsection sec-ParticleTraits-models-default-esbtl ESBTL Molecular Atom as Particle Type
 
 The \ESBTL provides the hierarchical data structure
 ESBTL::Molecular_atom to represent an atom in a hierarchical
@@ -177,7 +177,7 @@ the default type from the \ESBTL library.
 Note that this data structure is only partially serializable, see section \ref def-IO-serialization-partial.
 \sbl_end{remark}
 
-\subsubsection particle-traits-models-default-flat SBL Atom as Particle Type
+\subsubsection sec-ParticleTraits-models-default-flat SBL Atom as Particle Type
 Due to the previous remark, in order to serialize an atom, the entire
 molecule containing it has to be serialized. For this reason, in the
 \SBL, the \ESBTL Molecular Atom can only be partially saved in a file,
@@ -186,9 +186,9 @@ serializable data structure, the \SBL provides a \"flat\" data
 structure, in the sense that all the information on the atom is
 contained in the atom. The \SBL provides the model
 SBL::Models::T_Atom_with_flat_info_traits\<\sbl_tparam{GeometricKernel},
-\sbl_tparam{SystemItems}\>. The two template parameters are the same ones as explained in section \ref particle-traits-models-default-esbtl .
+\sbl_tparam{SystemItems}\>. The two template parameters are the same ones as explained in section \ref sec-ParticleTraits-models-default-esbtl .
 
-\subsection particle-traits-models-pseudo Pseudo-atoms
+\subsection sec-ParticleTraits-models-pseudo Pseudo-atoms
 
 The \ESBTL provides a pseudo-atom data structure ESBTL::Coarse_atom
 to represent residues with a fix number of pseudo-atoms. As for
@@ -200,7 +200,7 @@ class:
 SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info_traits\<\sbl_tparam{GeometricKernel},
 \sbl_tparam{SystemItems}\>.
 
-\subsection particle-traits-models-annotations  Particles with Annotations
+\subsection sec-ParticleTraits-models-annotations  Particles with Annotations
 
   As explained in the user manual of the package
   \sbl_ref_package{ParticleAnnotator}, a particle may be decorated
@@ -247,7 +247,7 @@ template parameter \sbl_tparam{Annotations} (if not void) such that:
   annotations (the template parameter \sbl_tparam{Annotations} is
   void).
 
-\subsection particle-traits-models-system-label  Particles with System's Label
+\subsection sec-ParticleTraits-models-system-label  Particles with System's Label
 
   As explained in the user manual of the package
   \sbl_ref_package{MolecularSystemLabelsTraits}, when particles are

@@ -242,7 +242,7 @@ namespace SBL
 
 	int residue_sequence_number(void)const
 	{
-	  assert(this->m_is_built && !this->m_is_fake);
+	  assert(this->m_is_built);
 	  return this->m_residue_sequence_number;
 	}
 
@@ -390,6 +390,7 @@ namespace SBL
 	    return;
 	  this->m_is_fake = true;
 	  this->m_is_built = true;
+	  this->m_residue_sequence_number = -1;
 	}
 
       public:

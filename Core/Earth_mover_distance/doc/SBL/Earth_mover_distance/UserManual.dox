@@ -1,5 +1,5 @@
 /**
-\sbl_new_CADS_package{Earth_mover_distance, F. Cazals and T. Dreyfus and D. Mazauric, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Earth_mover_distance, F. Cazals and T. Dreyfus and D. Mazauric, Under Construction}
 */
 
 /**
@@ -11,7 +11,7 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+Under Construction
 
 \sbl_end_package_user_manual{Earth_mover_distance}
 */
