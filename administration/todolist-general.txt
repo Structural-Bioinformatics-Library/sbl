@@ -971,4 +971,7 @@ Total sur-estime : 5.5 jours
 
 
 
-natm / google analytics / password website / compilation static macos landexp
+natm (Done in 1.5 h)/
+google analytics /
+password website /
+compilation static macos landexp
