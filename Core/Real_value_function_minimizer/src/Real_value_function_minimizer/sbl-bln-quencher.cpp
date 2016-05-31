@@ -106,10 +106,10 @@ void parse_command_line(int argc, char *argv[], Options& options)
   boost::program_options::options_description description("Options");
 
   description.add_options()
-    ("help,h", boost::program_options::value<bool>(&options.help)->implicit_value(true)->default_value(false), "Print this help message")
+    ("help,h", boost::program_options::bool_switch(&options.help)->implicit_value(true)->default_value(false), "Print this help message")
     ("conformations,c", boost::program_options::value<std::string>(&options.conformations_fn), "List of conformations")
     ("output-prefix,o", boost::program_options::value<std::string>(&options.output_prefix), "Output prefix to add to all the output files")
-    ("use-quencher,q", boost::program_options::value<bool>(&options.use_quencher)->implicit_value(true)->default_value(false), "If true, quench all the conformations before comparison")
+    ("use-quencher,q", boost::program_options::bool_switch(&options.use_quencher)->implicit_value(true)->default_value(false), "If true, quench all the conformations before comparison")
     ("tau_e,e", boost::program_options::value<double>(&options.tau_e)->default_value(0.001, "0.001"), "Epsilon value over the energy under which two conformations are considered equal")
     ("tau_d,d", boost::program_options::value<double>(&options.tau_d)->default_value(0.001, "0.001"), "Epsilon value over the distance under which two conformations are considered equal")
     ("tolerance,t", boost::program_options::value<double>(&options.tolerance)->default_value(0.001, "0.001"), "Tolerance factor for the minimizer");

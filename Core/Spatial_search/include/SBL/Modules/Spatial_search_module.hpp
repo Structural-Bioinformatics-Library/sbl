@@ -440,7 +440,7 @@ namespace SBL
       boost::program_options::options_description options("Spatial Search");
       options.add_options()
 	("exact-search",
-	 boost::program_options::value<bool>(&Self::s_use_exact)->default_value(false)->implicit_value(true), "Use an exact search rather than approximated.");
+	 boost::program_options::bool_switch(&Self::s_use_exact)->default_value(false)->implicit_value(true), "Use an exact search rather than approximated.");
       return options;
     }
 

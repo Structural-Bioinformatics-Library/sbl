@@ -643,29 +643,29 @@ namespace SBL
       Self::s_is_exact = true;  
       options.add_options()
 	("interval",
-	 boost::program_options::value<bool>(&Self::s_is_interval)->default_value(false)->implicit_value(true), 
+	 boost::program_options::bool_switch(&Self::s_is_interval)->default_value(false)->implicit_value(true), 
 	 "Areas and Volumes are reported as intervals")
 	("precision",
 	 boost::program_options::value<unsigned>(&Self::s_precision)->default_value(5), 
 	 "Number of decimals for the output areas and volumes")
 	("restrictions-area",
-	 boost::program_options::value<bool>(&Self::s_is_restrictions_area)->default_value(false)->implicit_value(true), 
+	 boost::program_options::bool_switch(&Self::s_is_restrictions_area)->default_value(false)->implicit_value(true), 
 	 "If reported, results include also the area of the restrictions")
 	("volume-viewer",
 	 boost::program_options::value<std::string>(&Self::s_volume_viewer_name)->default_value("none"), "Viewer for the volume (vmd or pymol or none)");
 #else    
       options.add_options()
 	("exact",
-	 boost::program_options::value<bool>(&Self::s_is_exact)->default_value(false)->implicit_value(true), 
+	 boost::program_options::bool_switch(&Self::s_is_exact)->default_value(false)->implicit_value(true), 
 	 "Areas and Volumes are computed with an exact representation of the objects over a 3D sphere")
 	("interval",
-	 boost::program_options::value<bool>(&Self::s_is_interval)->default_value(false)->implicit_value(true), 
+	 boost::program_options::bool_switch(&Self::s_is_interval)->default_value(false)->implicit_value(true), 
 	 "Areas and Volumes are reported as intervals")
 	("precision",
 	 boost::program_options::value<unsigned>(&Self::s_precision)->default_value(5), 
 	 "Number of decimals for the output areas and volumes")
 	("restrictions-area",
-	 boost::program_options::value<bool>(&Self::s_is_restrictions_area)->default_value(false)->implicit_value(true), 
+	 boost::program_options::bool_switch(&Self::s_is_restrictions_area)->default_value(false)->implicit_value(true), 
 	 "If reported, results include also the area of the restrictions")
 	("volume-viewer",
 	 boost::program_options::value<std::string>(&Self::s_volume_viewer_name)->default_value("none"), "Viewer for the volume (vmd or pymol or none)");
