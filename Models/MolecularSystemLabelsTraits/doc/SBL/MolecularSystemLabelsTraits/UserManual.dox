@@ -131,7 +131,8 @@ specification is typically passed through the command line of the
 program (see e.g. sections \ref
 sec-MolecularSystemLabelsTraits-user-intervor).  If on the other hand
 the specification is more complex, e.g. the decomposition of a
-polypeptide chain into domains, a file may be used to pass it.
+polypeptide chain into user defined domains (domains for short in the
+sequel), a file may be used to pass it.
 
 To ease things, when an application involves programs resorting to
 different models of \sbl_ref_package{MolecularSystemLabelsTraits}, the
@@ -251,16 +252,18 @@ of chains making up the antigen is done using the option
 <em>--ag</em>).
 
 \li SBL::Models::Domain_label_traits: defines a hierarchy of labels
-using a decomposition of polypeptide chains into their domains, as
-specified in file loaded with the option <em>--domain-labels</em>. The
-decomposition may go to a domain level, that is a sequence of
-residues. See example of section \ref
+using a decomposition of polypeptide chains into user defined domains, as
+specified in file loaded with the option <em>--domain-labels</em>. 
+See example of section \ref
 sec-MolecularSystemLabelsTraits-user-bif for two decompositions, one
-at the chain level, the other one at the domain level. \toblue{It is
-also possible to load several decompositions from several input files
-: the current decomposition is the last loaded or can be set through
-the method
-SBL::Models::Domain_label_traits::set_current_set_of_labels_index }
+at the chain level, the other one at the domain level. 
+
+\sbl_begin{remark} It is also possible to load several decompositions
+from several input files. If so, switching between these
+decompositions is done using the method
+SBL::Models::Domain_label_traits::set_current_set_of_labels_index
+\sbl_end{remark}
+
 
 \subsection sec-MolecularSystemLabelsTraits-developer-mediators Mediator Labels Traits
 
