@@ -1,5 +1,6 @@
 #include <SBL/CADS/Earth_mover_distance_vertices_accessor_graph.hpp>
 #include <SBL/Modules/Earth_mover_distance_module.hpp>
+#include <SBL/Modules/Module_based_workflow.hpp>
 #include <CGAL/Cartesian.h>
 
 typedef CGAL::Cartesian<double>::Point_2                          Point_2;
@@ -20,31 +21,66 @@ public:
   };//end class EMD_distance
 };//end class Traits
 
-typedef SBL::Modules::T_Earth_mover_distance_module<Traits> EMD_module;
-
 typedef Traits::EMD_vertices_accessor::Vertices_container Graph;
+
+class Workflow
+{
+
+public:
+  
+  typedef SBL::Modules::T_Earth_mover_distance_module<Traits>      EMD_module;
+
+private:
+
+  typedef typename SBL::Modules::Module_based_workflow::Vertex     Workflow_vertex;
+
+private:
+
+  SBL::Modules::Module_based_workflow         m_workflow;
+  Workflow_vertex                             m_EMD;
+  EMD_module*                                 m_EMD_module;
+
+public:
+
+  inline Workflow() 
+    : m_workflow("example_emd_module")
+  {
+    this->m_workflow.add_helper("Example of instantiation of the EMD module.");
+    this->m_EMD = this->m_workflow.template register_module<EMD_module>("EMD");
+    this->m_EMD_module = (EMD_module*)&this->m_workflow.get_module(this->m_EMD);
+    this->m_workflow.set_start_module(this->m_EMD);
+    this->m_workflow.set_end_module(this->m_EMD);
+  }
+
+  inline void start(int argc, char *argv[])
+  {
+    this->m_workflow.parse_command_line(argc, argv);
+    
+    this->m_EMD_module->get_source() = new Graph();
+    boost::add_vertex(Traits::EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), .4),
+		      *this->m_EMD_module->get_source());
+    boost::add_vertex(Traits::EMD_vertices_accessor::Weighted_vertex(Point_2(1, 0), .2),
+		      *this->m_EMD_module->get_source());
+    boost::add_vertex(Traits::EMD_vertices_accessor::Weighted_vertex(Point_2(2, 0), .4),
+		      *this->m_EMD_module->get_source());
+    this->m_EMD_module->get_demand() = new Graph();
+    boost::add_vertex(Traits::EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), .25),
+		      *this->m_EMD_module->get_demand());
+    boost::add_vertex(Traits::EMD_vertices_accessor::Weighted_vertex(Point_2(0, 1), .5),
+		      *this->m_EMD_module->get_demand());
+    boost::add_vertex(Traits::EMD_vertices_accessor::Weighted_vertex(Point_2(0, 2), .25),
+		      *this->m_EMD_module->get_demand());
+    
+    this->m_workflow.start();  
+    
+  }
+};//end class Workflow
 
 int main(int argc, char *argv[])
 {  
-  Graph source;
-  boost::add_vertex(Traits::EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), .4), source);
-  boost::add_vertex(Traits::EMD_vertices_accessor::Weighted_vertex(Point_2(1, 0), .2), source);
-  boost::add_vertex(Traits::EMD_vertices_accessor::Weighted_vertex(Point_2(2, 0), .4), source);
-  Graph demand;
-  boost::add_vertex(Traits::EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), .25), demand);
-  boost::add_vertex(Traits::EMD_vertices_accessor::Weighted_vertex(Point_2(0, 1), .5), demand);
-  boost::add_vertex(Traits::EMD_vertices_accessor::Weighted_vertex(Point_2(0, 2), .25), demand);
 
-  EMD_module module;
-
-  module.get_source() = &source;
-  module.get_demand() = &demand;
-
-  module.run(true, std::cout);
-  module.statistics(std::cout);
-  
-  std::string prefix = "emd_module_example_";
-  module.report(prefix);
+  Workflow workflow;
+  workflow.start(argc, argv);
 
   return 0;
 }
