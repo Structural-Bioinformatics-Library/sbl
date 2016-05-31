@@ -2,138 +2,66 @@
 layout: default
 format: post
 ---
+
 <div class="row t30">
-	<div class="medium-8 columns{% if page.sidebar == NULL %} medium-offset-2 end{% endif %}{% if page.sidebar == "left" %} medium-push-4{% endif %}">
-		<article itemscope itemtype="http://schema.org/Article">
-			<header>
-				{% if page.image.title %}
-				<figure>
-					<img src="{{ site.urlimg }}{{ page.image.title }}" width="970" alt="{{ page.title escape_once }}" itemprop="image">
+  <div class="medium-8 columns{% if page.sidebar == NULL %} medium-offset-2 end{% endif %}{% if page.sidebar == "left" %} medium-push-4{% endif %}">
+    <article itemscope itemtype="http://schema.org/Article">
+      <header>
+	{% if page.image.title %}
+	<figure>
+	  <img src="{{ site.urlimg }}{{ page.image.title }}" width="970" alt="{{ page.title escape_once }}" itemprop="image">
 
-					{% if page.image.caption_url && page.image.caption %}
-					<figcaption class="text-right">
-						<a href="{{ page.image.caption_url }}">{{ page.image.caption }}</a>
-					</figcaption>
-					{% elsif page.image.caption %}
-					<figcaption class="text-right">
-						{{ page.image.caption }}
-					</figcaption>
-					{% endif %}
-				</figure>
-				{% endif %}
-
-				<span itemprop="name">
-					{% if page.subheadline %}<p class="subheadline">{{ page.subheadline }}</p>{% endif %}
-					<h1>{{ page.title }}</h1>
-				</span>
-			</header>
-
-
-			{% if page.teaser %}
-			<p class="teaser" itemprop="description">
-				{{ page.teaser }}
-			</p>
-			{% endif %}
-
-			<span itemprop="articleSection">
-			{{ content }}
-			</span>
-
-			{% if page.show_meta == true %}
-			{% include meta_information %}
-			{% endif %}
-
-			{% if page.comments == true %}
-			{% include comments %}
-			{% endif %}
-		</article>
-	</div><!-- /.medium-8.columns -->
-
-
-	{% if page.sidebar == "left" %}
-	<div class="medium-4 columns medium-pull-8">
-		{% include sidebar %}
-	</div><!-- /.medium-4.columns -->
+	  {% if page.image.caption_url && page.image.caption %}
+	  <figcaption class="text-right">
+	    <a href="{{ page.image.caption_url }}">{{ page.image.caption }}</a>
+	  </figcaption>
+	  {% elsif page.image.caption %}
+	  <figcaption class="text-right">
+	    {{ page.image.caption }}
+	  </figcaption>
+	  {% endif %}
+	</figure>
 	{% endif %}
 
+	<span itemprop="name">
+	  {% if page.subheadline %}<p class="subheadline">{{ page.subheadline }}</p>{% endif %}
+	  <h1>{{ page.title }}</h1>
+	</span>
+      </header>
 
-	{% if page.sidebar == "right" %}
-	<div class="medium-4 columns">
-		{% include sidebar %}
-	</div><!-- /.medium-4.columns -->
-	{% endif %}
-</div><!-- /.row -->
 
-<div class="row t60">
-  {% if page.plugins%}
-  <i><center><h1>Applications: VMD and PyMOL Plugins</h1></center></i>
-  <i><center><h2>Platform specific auto-install scripts</h2></center></i>
-  
-  <center>
-    <table>
-	{% for platforms in page.plugins %}
-	<tr>
-	  <td>
-	    <center><a href= "{{ platforms.source }}">
-		{{platforms.title}}
-	    </a></center>
-	  </td>
-	</tr>
-	{% endfor %}
-    </table>
-  </center>
+      {% if page.teaser %}
+      <p class="teaser" itemprop="description">
+	{{ page.teaser }}
+      </p>
+      {% endif %}
 
+      <span itemprop="articleSection">
+	{{ content }}
+      </span>
+
+      {% if page.show_meta == true %}
+      {% include meta_information %}
+      {% endif %}
+
+      {% if page.comments == true %}
+      {% include comments %}
+      {% endif %}
+    </article>
+  </div><!-- /.medium-8.columns -->
+
+
+  {% if page.sidebar == "left" %}
+  <div class="medium-4 columns medium-pull-8">
+    {% include sidebar %}
+  </div><!-- /.medium-4.columns -->
   {% endif %}
 
-  
-  {% if page.mosaic %}
-  <i><center><h1>Applications: Direct Access</h1></center></i>
-  {% for groups in page.mosaic %}
-  
-  {% for names in groups.group %}
-  {% if names.name %}
-  <br/><h2>{{names.name}}:</h2>
+
+  {% if page.sidebar == "right" %}
+  <div class="medium-4 columns">
+    {% include sidebar %}
+  </div><!-- /.medium-4.columns -->
   {% endif %}
-  {% endfor %}
-  
-  <center>
-    <table>
-      {% for rows in groups.group %}
-      <tr>
-	{% for images in rows.row %}
-	<td>
-	  <center><a href="{{ images.image.url }}">
-	      <img src="{{ images.image.source }}" width="200" height="200">
-	  </a></center>
-	</td>
-	{% endfor %}
-      </tr>
-      <tr>
-	{% for images in rows.row %}
-	<td class="caption">
-	  <center><a href="{{ images.image.url }}">
-	      <font size="4">{{ images.image.caption }}</font>
-	  </a></center>
-          {% if images.image.binlinux %}
-	  </br>
-	  <center><a href="{{ images.image.binlinux }}">
-	   <img src="/images/Linux-logo.png" width="47" height="50"/>
-	    </a>
-	    <a href="{{ images.image.binmacos }}">
-	   <img src="/images/Apple-logo-rainbow.png" width="50" height="50"/>
-	  </a></center>
-	  {% endif %}
-          {% if images.image.python %}
-	  </br>
-	  <center><img src="/images/Python-logo.png" width="50" height="50"/></center>
-	  {% endif %}
-	</td>
-	{% endfor %}
-      </tr>  
-      {% endfor %}
-    </table>
-  </center>
-  
-  {% endfor %}
-{% endif %}
 </div><!-- /.row -->
+

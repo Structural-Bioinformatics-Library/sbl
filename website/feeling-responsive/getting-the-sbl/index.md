@@ -3,6 +3,7 @@ title: Getting the SBL
 author: tdreyfus
 layout: page
 ---
+
 Two options are offered to get the SBL: <a HREF="#git-rep">cloning the project (Git)</a> , or <a HREF="#download-tar"> downloading the archives of the releases</a>.
 
 ## Cloning the Git repository
@@ -48,3 +49,4 @@ The SBL is under an open-source like [license][2] for research and academics. Pl
 
  [1]: http://sbl.inria.fr/downloads
  [2]: http://sbl.inria.fr/license
+ 
