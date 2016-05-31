@@ -1151,7 +1151,7 @@ namespace SBL
 	    out << "\x1b[0m\x1b[32m";
 	  out << ":"  << std::endl;
 	}
-      if(this->verbose())
+      if(this->verbose() > 1)
 	this->print_time_summary();
       if(this->verbose() > 1)
 	{
@@ -1348,22 +1348,22 @@ namespace SBL
       Self::initialize_options("General Options");
       Self::get_options()->add_options()
 	("help,h",
-	 boost::program_options::value<bool>(&this->m_is_help)->implicit_value(true)->default_value(false), 
+	 boost::program_options::bool_switch(&this->m_is_help)->default_value(false), 
 	 "Print this help message.")
-	("config-file",
+	("config-file,c",
 	 boost::program_options::value<std::string>(&this->m_configuration_file), 
 	 "Read options from a configuration file after those in command line.")
-	("workflow",
-	 boost::program_options::value<bool>(&this->m_print_workflow)->default_value(false)->implicit_value(true), 
+	("workflow,w",
+	 boost::program_options::bool_switch(&this->m_print_workflow)->default_value(false), 
 	 "Print the workflow of the application without any run.")
 	("log,l",
-	 boost::program_options::value<bool>(&this->m_is_log)->implicit_value(true)->default_value(false), 
+	 boost::program_options::bool_switch(&this->m_is_log)->default_value(false), 
 	 "Put the log in a file.")
 	("verbose,v", 
 	 boost::program_options::value<unsigned>(&this->m_verbose)->implicit_value(3)->default_value(0), 
-	 "Dumps high level statistics:\n   -- 0 : nothing\n   -- 1 : run\n   -- 2 : statistics\n   -- 3 : all.")
-	("colored-log,c", 
-	 boost::program_options::value<bool>(&this->m_is_colored_log)->implicit_value(1)->default_value(0), 
+	 "Dumps high level statistics:\n-- 0 : nothing\n-- 1 : run\n-- 2 : statistics\n-- 3 : all (default)")
+	("colored-log,C", 
+	 boost::program_options::bool_switch(&this->m_is_colored_log)->default_value(false), 
 	 "Color the log (red for module and loader names, green for statistics, blue for report).")
 	("directory-output,d",
 	 boost::program_options::value<std::string>(&this->m_output_directory)->default_value("."),
@@ -1372,13 +1372,13 @@ namespace SBL
 	 boost::program_options::value<std::string>(&this->m_default_output_prefix)->default_value("")->implicit_value("IMPLICIT"), 
 	 "Prefix to add to all output file names.")
 	("uid,u",
-	 boost::program_options::value<bool>(&this->m_is_uid_prefix)->default_value(false)->implicit_value(true), 
+	 boost::program_options::bool_switch(&this->m_is_uid_prefix)->default_value(false), 
 	 "Add a unique identifier to file prefixes based on local time.")
-	("indices-from-1",
-	 boost::program_options::value<bool>(&SBL::IO::T_Index_wrapper<>::is_starting_at_1())->default_value(false)->implicit_value(true), 
+	("indices-from-1,i",
+	 boost::program_options::bool_switch(&SBL::IO::T_Index_wrapper<>::is_starting_at_1())->default_value(false), 
 	 "Printed indices start from 1 rather than 0.")
-	("report-at-end",
-	 boost::program_options::value<bool>(&this->m_report_at_end)->default_value(false)->implicit_value(true), 
+	("report-at-end,r",
+	 boost::program_options::bool_switch(&this->m_report_at_end)->default_value(false), 
 	 "Make all reports at the end rather than at each step.");
       
     }
