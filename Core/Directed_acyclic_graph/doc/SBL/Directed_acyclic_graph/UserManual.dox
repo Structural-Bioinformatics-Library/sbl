@@ -51,11 +51,9 @@ and we observe in the DAG that \f$\{0, 1, 2\}\f$ is an ancestor of
 \image html "dag-max-poset-example.jpg"
 
 A <b>layered DAG</b> is a DAG such that each vertex is also endowed
-with an integer, which we call a \b height in the sequel. The vertices
-having the same height are grouped onto layers, inducing a partition
-of the vertices of the layered DAG.
-
-\todo range for ints: starts at 0?
+with an integer starting at 0, which we call a \b height in the
+sequel. The vertices having the same height are grouped onto layers,
+inducing a partition of the vertices of the layered DAG.
 
 This package provides classes representing a DAG and a layered
 DAG. For each class, the construction can be done in two ways:

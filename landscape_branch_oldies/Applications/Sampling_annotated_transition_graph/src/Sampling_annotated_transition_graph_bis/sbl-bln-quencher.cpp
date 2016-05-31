@@ -47,7 +47,7 @@ void parse_command_line(int argc, char *argv[], Options& options)
   boost::program_options::options_description description("Options");
 
   description.add_options()
-    ("help,h", boost::program_options::value<bool>(&options.help)->implicit_value(true)->default_value(false), "Print this help message")
+    ("help,h", boost::program_options::bool_switch(&options.help)->implicit_value(true)->default_value(false), "Print this help message")
     ("conformations,c", boost::program_options::value<std::string>(&options.conformations_fn), "List of conformations")
     ("output-prefix,o", boost::program_options::value<std::string>(&options.output_prefix), "Output prefix to add to all the output files")
     ("epsilon,e", boost::program_options::value<double>(&options.epsilon), "Epsilon value under which two energies are considered equal (and the conformations so)");

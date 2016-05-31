@@ -177,7 +177,7 @@ initialize(void)
   EMD_module& emd_module = (EMD_module&)this->m_workflow.get_module(this->m_comparator);
   if(this->m_graph_loader.get_number_of_data() == 2)
     {
-      emd_module.get_source_graph() = &this->m_graph_loader.get_data(0);
-      emd_module.get_target_graph() = &this->m_graph_loader.get_data(1);
+      emd_module.get_source() = &this->m_graph_loader.get_data(0);
+      emd_module.get_demand() = &this->m_graph_loader.get_data(1);
     }
 }

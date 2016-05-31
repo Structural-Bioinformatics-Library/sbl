@@ -342,7 +342,7 @@ namespace SBL
       boost::program_options::options_description options("Buried Surface Area");
       options.add_options()
 	("bsa-intervals",
-	 boost::program_options::value<bool>(&Self::s_is_interval)->default_value(false)->implicit_value(true), "The BSA is returned as an interval");
+	 boost::program_options::bool_switch(&Self::s_is_interval)->default_value(false)->implicit_value(true), "The BSA is returned as an interval");
 
       return options;
     }
