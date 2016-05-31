@@ -227,8 +227,6 @@ namespace SBL
       
       Vertex_rep                         m_source_vertex;//sommetSource;
       
-      int                                m_source_index;//indiceSource; // record at each step the index of the candidate source
-      
       Vertex_to_mass_map                 m_source_masses;
 
       //Demand infos
@@ -239,11 +237,7 @@ namespace SBL
       
       Vertex_rep                         m_demand_vertex;// sommetDemande;
       
-      int                                m_demand_index;//indiceDemande; // record at each step the index of the candidate demand
-      
       Vertex_to_mass_map                 m_demand_masses;
-
-      FT_mass                            m_total_demand;
 
       //Matrices, Maps
       
@@ -349,14 +343,11 @@ namespace SBL
 	m_max_cost_boundary(0),
 	m_number_active_edges(0),
 	m_source_vertex(),
-	m_source_index(0),
 	m_source_masses(),
 	m_demand_sum(0),
 	m_theoretical_final_demand_sum(0),
 	m_demand_vertex(),
-	m_demand_index(0),
 	m_demand_masses(),
-	m_total_demand(0),
 	m_flows(),
 	m_booleans(),
 	m_costs(),
@@ -435,29 +426,25 @@ namespace SBL
     greedy_edge_selection_min_cost(Vertices_container& source, Vertices_container& demand)
     {
       int auMoinsUnCandidat = 0;
-      this->m_source_index = -1;
-      this->m_demand_index = -1;
+      
       FT_flow_cost coutCourant = this->m_max_cost_boundary;
-      Vertex_rep v_s, v_d;
       for(Vertices_iterator it_s = VerticesAccessor::vertices_begin(source);
 	  it_s != VerticesAccessor::vertices_end(source); it_s++)
 	{
-	  v_s = *it_s;
+	  Vertex_rep v_s = *it_s;
 	  Index_type i = VerticesAccessor::get_index(source, v_s);
 
 	  for(Vertices_iterator it_d = VerticesAccessor::vertices_begin(demand);
 	      it_d != VerticesAccessor::vertices_end(demand); it_d++)
 	    {
 
-	      v_d = *it_d;
+	      Vertex_rep v_d = *it_d;
 	      Index_type j = VerticesAccessor::get_index(demand, v_d);
 	  
 	      if(this->m_booleans[i][j] == 1 && this->m_costs[i][j] < coutCourant &&
 		 this->m_source_masses[v_s] > 0 && this->m_demand_masses[v_d] > 0)
 		{
 		  auMoinsUnCandidat = 1;
-		  this->m_source_index = i;
-		  this->m_demand_index = j;
 		  this->m_source_vertex = v_s;
 		  this->m_demand_vertex = v_d;
 		  coutCourant = this->m_costs[i][j];
@@ -475,22 +462,19 @@ namespace SBL
     greedy_edge_selection_first_found(Vertices_container& source, Vertices_container& demand)
     {
       int auMoinsUnCandidat = 0;
-      this->m_source_index = -1;
-      this->m_demand_index = -1;
       FT_flow_cost coutCourant = this->m_max_cost_boundary;
   
-      Vertex_rep v_s, v_d;
       for(Vertices_iterator it_s = VerticesAccessor::vertices_begin(source);
 	  it_s != VerticesAccessor::vertices_end(source) && auMoinsUnCandidat == 0 ; it_s++)
 	{
-	  v_s = *it_s;
+	  Vertex_rep v_s = *it_s;
 	  Index_type i = VerticesAccessor::get_index(source, v_s);
 
 	  for(Vertices_iterator it_d = VerticesAccessor::vertices_begin(demand);
 	      it_d != VerticesAccessor::vertices_end(demand) && auMoinsUnCandidat == 0 ; it_d++)
 	    {
 
-	      v_d = *it_d;
+	      Vertex_rep v_d = *it_d;
 	      Index_type j = VerticesAccessor::get_index(demand, v_d);
 
 
@@ -498,8 +482,6 @@ namespace SBL
 		 this->m_source_masses[v_s] > 0 && this->m_demand_masses[v_d] > 0)
 		{
 		  auMoinsUnCandidat = 1;
-		  this->m_source_index = i;
-		  this->m_demand_index = j;
 		  this->m_source_vertex = v_s;
 		  this->m_demand_vertex = v_d;
 		  coutCourant = this->m_costs[i][j];
@@ -540,7 +522,7 @@ namespace SBL
       // Summarize of results
       if(verbose % 2 == 1)
 	out << boost::format("\n+++Running algo %s with edge selection %s\n\n")
-	  % ((Self::s_algo_type==EMD_regular)?"regular":"star") % ((Self::s_edge_selection_strategy==EMD_min_cost)?"one":"two");
+	  % ((Self::s_algo_type==EMD_regular)?"regular":"star") % ((Self::s_edge_selection_strategy==EMD_min_cost)?"min cost":"first edge");
 
       //this->init_static_masses(); //useless since the weight of the inisital vertices do not change
       this->init_graph_related_DS(source, demand, out, verbose);
@@ -549,14 +531,14 @@ namespace SBL
   
       this->initialize_internal_machinery(source, demand);
 
-      // Clear the maps
+      // Clear the maps 
       this->m_max_cost_to_percentage_map.clear();
       this->m_total_cost_to_percentage_map.clear();
       this->m_total_cost_to_num_of_edges_map.clear();
   
       if(verbose % 2 == 1)
 	out << "Running greedy_main...\n";
-  
+
       this->_run_greedy(source, demand, tplan, 0, 0);
       this->_run_greedy(source, demand, tplan, this->m_max_cost_boundary, this->m_max_cost_boundary);
       this->_run_greedy(source, demand, tplan, 0, this->m_max_cost_boundary);
@@ -604,28 +586,26 @@ namespace SBL
     T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::
     init_graph_related_DS(Vertices_container& source, Vertices_container& demand, std::ostream& out, unsigned verbose)
     {
-      
-      FT_mass total_prod = this->sum_values_on_vertices(source);
-      this->m_total_demand = this->sum_values_on_vertices(demand);
 
+      this->m_theoretical_final_demand_sum = this->sum_values_on_vertices(demand);
       if(verbose % 2 == 1)
 	{
+      	  FT_mass total_source = this->sum_values_on_vertices(source);
+	  FT_mass total_demand = this->m_theoretical_final_demand_sum;
+	  
 	  out << boost::format("g_source: nb of vertices = %d and nb of edges = %d\n") % VerticesAccessor::get_number_of_vertices(source) % VerticesAccessor::get_number_of_edges(source);
-	  out << boost::format("Total production = %.2f\n") % total_prod;
+	  out << boost::format("Total production = %.2f\n") % total_source;
 	  out << boost::format("g_demand: nb of vertices = %d and nb of edges = %d\n") % VerticesAccessor::get_number_of_vertices(demand) % VerticesAccessor::get_number_of_edges(demand);
-	  out << boost::format("Total demand = %.2f\n") % this->m_total_demand;
+	  out << boost::format("Total demand = %.2f\n") % total_demand;
 	}
 
       // Initialization of (unitary) costs and m_max_cost_boundary
       this->m_max_cost_boundary = 1;
       unsigned int size_s = VerticesAccessor::get_number_of_vertices(source);
-      unsigned int size_d = VerticesAccessor::get_number_of_vertices(demand);
-      this->m_costs.resize(size_s);
-      for(int i = 0; i < size_s; i++)
-	this->m_costs[i].resize(size_d, 1);
-  
+      unsigned int size_d = VerticesAccessor::get_number_of_vertices(demand);  
   
       // Initialization of the flows and demands matrices
+      this->m_costs.resize(size_s);
       this->m_flows.resize(size_s);
       this->m_sigmas.resize(size_s);
       this->m_booleans.resize(size_s);
@@ -633,6 +613,7 @@ namespace SBL
       // Initialization of the two matrices, on a per-row basis, and the vector of sigmas
       for(int i=0; i < size_s; i++)
 	{
+	  this->m_costs[i].resize(size_d, 1);
 	  this->m_flows[i].resize(size_d, 0);
 	  this->m_sigmas[i] = 0;
 	  this->m_booleans[i].resize(size_d, true);
@@ -665,7 +646,9 @@ namespace SBL
 		this->m_max_cost_boundary = d;
 	    }
 	}
-      this->m_max_cost_boundary *= this->m_total_demand;
+      
+      FT_mass total_demand = this->sum_values_on_vertices(demand);
+      this->m_max_cost_boundary *= total_demand;
     }
 
     template<class VerticesAccessor, class DistanceFunctor>
@@ -676,21 +659,11 @@ namespace SBL
       for(Vertex_to_mass_map_iterator it = this->m_source_masses.begin();
 	  it != this->m_source_masses.end(); it++)
 	it->second = VerticesAccessor::get_mass(source, it->first);
-      this->m_source_index = -1;
-
-
-  
-      this->m_demand_sum = 0;
       for(Vertex_to_mass_map_iterator it = this->m_demand_masses.begin();
 	  it != this->m_demand_masses.end(); it++)
-	{
-	  it->second = VerticesAccessor::get_mass(demand, it->first);
-	  this->m_demand_sum += it->second;
-	}
-      this->m_theoretical_final_demand_sum = this->m_demand_sum;
-      this->m_demand_index = -1;
-
+	it->second = VerticesAccessor::get_mass(demand, it->first);
   
+      this->m_demand_sum = this->m_theoretical_final_demand_sum;
       this->m_number_active_edges = 0;
   
       unsigned int size_s = VerticesAccessor::get_number_of_vertices(source);
@@ -724,7 +697,7 @@ namespace SBL
 	  
 	      if(this->m_source_masses[v_s] != VerticesAccessor::get_mass(source, v_s) && 
 		 this->m_demand_masses[v_d] != VerticesAccessor::get_mass(demand, v_d)) 
-		m_booleans[i][j] = 0;
+		this->m_booleans[i][j] = 0;
 	    }
 	}
     }
@@ -735,14 +708,14 @@ namespace SBL
     updateBoolean_for_candidate_edges(Vertices_container& source, Vertices_container& demand)
     {
       Vertex_rep v_s, v_d, v_ss, v_dd;
-      if(this->m_sigmas[this->m_source_index] - this->m_flows[this->m_source_index][this->m_demand_index] == 0)
+      if(this->m_sigmas[VerticesAccessor::get_index(source, this->m_source_vertex)] - this->m_flows[VerticesAccessor::get_index(source, this->m_source_vertex)][VerticesAccessor::get_index(demand, this->m_demand_vertex)] == 0)
 	{
 	  for(Vertices_iterator it_d = VerticesAccessor::vertices_begin(demand);
 	      it_d != VerticesAccessor::vertices_end(demand); it_d++)
 	    {
 	      v_d = *it_d;
 	      Index_type j = VerticesAccessor::get_index(demand, v_d);
-	      this->m_booleans[this->m_source_index][j] = 0;
+	      this->m_booleans[VerticesAccessor::get_index(source, this->m_source_vertex)][j] = 0;
 	    }
       
 	  for(Adjacent_vertices_iterator it_vd = VerticesAccessor::vertices_begin(demand, this->m_demand_vertex);
@@ -750,7 +723,7 @@ namespace SBL
 	    {
 	      v_d = *it_vd;
 	      Index_type j = VerticesAccessor::get_index(demand, v_d);
-	      this->m_booleans[this->m_source_index][j] = 1;
+	      this->m_booleans[VerticesAccessor::get_index(source, this->m_source_vertex)][j] = 1;
 	    }
     
 	  for(Adjacent_vertices_iterator it_vs = VerticesAccessor::vertices_begin(source, this->m_source_vertex);
@@ -776,7 +749,7 @@ namespace SBL
 		  
 			}
 		  
-		      if(j == this->m_demand_index)
+		      if(j == VerticesAccessor::get_index(demand, this->m_demand_vertex))
 			pasVoisinDeSommetDemande = false;
 		      if(pasVoisinDeSommetDemande)
 			this->m_booleans[i][j] = 0;
@@ -792,7 +765,7 @@ namespace SBL
 	    {
 	      v_d = *it_vd_3;
 	      Index_type j = VerticesAccessor::get_index(demand, v_d);
-	      this->m_booleans[this->m_source_index][j] = 1;
+	      this->m_booleans[VerticesAccessor::get_index(source, this->m_source_vertex)][j] = 1;
 	    }
 
     
@@ -826,7 +799,7 @@ namespace SBL
 		    }//end for adjacent vertices of selected vertex of demand
 		}//end if sigma of i is 0
 	    }//end for adjacent vertices of selected vertex of source
-	}//end else this->m_sigmas[this->m_source_index] - this->m_flows[this->m_source_index][this->m_demand_index] == 0
+	}//end else this->m_sigmas[VerticesAccessor::get_index(source, this->m_source_vertex)] - this->m_flows[VerticesAccessor::get_index(source, this->m_source_vertex)][VerticesAccessor::get_index(demand, this->m_demand_vertex)] == 0
     }
 
 
@@ -864,36 +837,37 @@ namespace SBL
 	    this->greedy_edge_selection_min_cost(source, demand);
 	  else
 	    this->greedy_edge_selection_first_found(source, demand);
-	  
+
 	  FT_flow_cost valeurFlotIndiceSource = this->m_source_masses[this->m_source_vertex];
 	  FT_flow_cost valeurFlotIndiceDemande = this->m_demand_masses[this->m_demand_vertex];
     
-	  if(this->m_demand_sum > 0 && coutTotal + std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande) * this->m_costs[this->m_source_index][this->m_demand_index] <= coutMax)
+	  if(this->m_demand_sum > 0 && coutTotal + std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande) * this->m_costs[VerticesAccessor::get_index(source, this->m_source_vertex)][VerticesAccessor::get_index(demand, this->m_demand_vertex)] <= coutMax)
 	    {
 	      this->m_demand_sum -= std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande);
-	      if(this->m_flows[this->m_source_index][this->m_demand_index] <= 0) 
+	      if(this->m_flows[VerticesAccessor::get_index(source, this->m_source_vertex)][VerticesAccessor::get_index(demand, this->m_demand_vertex)] <= 0) 
 		this->m_number_active_edges++;
 	
 	      //xfc: move into Transportation_plan?
-	      this->m_flows[this->m_source_index][this->m_demand_index] += std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande);
+	      this->m_flows[VerticesAccessor::get_index(source, this->m_source_vertex)][VerticesAccessor::get_index(demand, this->m_demand_vertex)] += std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande);
 	
-	      tplan.record_for_edge(this->m_source_index, this->m_demand_index, 	
-				    this->m_flows[this->m_source_index][this->m_demand_index], 
-				    this->m_costs[this->m_source_index][this->m_demand_index]);
+	      tplan.record_for_edge(VerticesAccessor::get_index(source, this->m_source_vertex), VerticesAccessor::get_index(demand, this->m_demand_vertex), 	
+				    this->m_flows[VerticesAccessor::get_index(source, this->m_source_vertex)][VerticesAccessor::get_index(demand, this->m_demand_vertex)], 
+				    this->m_costs[VerticesAccessor::get_index(source, this->m_source_vertex)][VerticesAccessor::get_index(demand, this->m_demand_vertex)]);
 	
 	      this->m_source_masses[this->m_source_vertex] = std::max(valeurFlotIndiceSource-valeurFlotIndiceDemande, 0.);
 	      this->m_demand_masses[this->m_demand_vertex] = std::max(valeurFlotIndiceDemande - valeurFlotIndiceSource, 0.);
 	
-	      this->m_sigmas[this->m_source_index] += std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande);
+	      this->m_sigmas[VerticesAccessor::get_index(source, this->m_source_vertex)] += std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande);
 	      this->updateBoolean_for_candidate_edges(source, demand);
 	      if(Self::s_algo_type == EMD_star)
 		this->updateBooleanStar_for_candidate_edges(source, demand); // if star variant of the algorithm
      
 	      flotTotal += std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande);
-	      coutTotal += std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande) * this->m_costs[this->m_source_index][this->m_demand_index];
+	      coutTotal += std::min(valeurFlotIndiceSource, valeurFlotIndiceDemande) * this->m_costs[VerticesAccessor::get_index(source, this->m_source_vertex)][VerticesAccessor::get_index(demand, this->m_demand_vertex)];
 	    } 
 	  else
 	    this->m_demand_sum = 0;
+	  
 	}//while m_demand_sum>0 and coutTotal<=coutMax
 
   
