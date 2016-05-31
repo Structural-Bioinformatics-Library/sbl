@@ -1750,7 +1750,7 @@ namespace SBL
 
       Self::s_optional_modules_description.add_options()
 	(option_name.c_str(),  
-	 boost::program_options::value<bool>(&this->m_optional_modules_tags[u])->implicit_value(true)->default_value(false), 
+	 boost::program_options::bool_switch(&this->m_optional_modules_tags[u])->implicit_value(true)->default_value(false), 
 	 option_helper.c_str());
     }
 
