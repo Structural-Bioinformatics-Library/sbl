@@ -293,7 +293,7 @@ namespace SBL
   
       FT_mass sum_values_on_vertices(Vertices_container& C); // internal function
   
-      void init_graph_related_DS(Vertices_container& source, Vertices_container& demand, std::ostream& out, unsigned verbose);
+      void init_graph_related_DS(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, std::ostream& out, unsigned verbose);
       
       void compute_flow_unit_costs(Vertices_container& source, Vertices_container& demand);
       
@@ -525,7 +525,7 @@ namespace SBL
 	  % ((Self::s_algo_type==EMD_regular)?"regular":"star") % ((Self::s_edge_selection_strategy==EMD_min_cost)?"min cost":"first edge");
 
       //this->init_static_masses(); //useless since the weight of the inisital vertices do not change
-      this->init_graph_related_DS(source, demand, out, verbose);
+      this->init_graph_related_DS(source, demand, tplan, out, verbose);
   
       this->compute_flow_unit_costs(source, demand);
   
@@ -584,14 +584,16 @@ namespace SBL
     template<class VerticesAccessor, class DistanceFunctor>
     void
     T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::
-    init_graph_related_DS(Vertices_container& source, Vertices_container& demand, std::ostream& out, unsigned verbose)
+    init_graph_related_DS(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, std::ostream& out, unsigned verbose)
     {
 
       this->m_theoretical_final_demand_sum = this->sum_values_on_vertices(demand);
+      FT_mass total_source = this->sum_values_on_vertices(source);
+      FT_mass total_demand = this->m_theoretical_final_demand_sum;
+      tplan.set_total_source_flow(total_source);
+      tplan.set_total_demand_flow(total_demand);
       if(verbose % 2 == 1)
 	{
-      	  FT_mass total_source = this->sum_values_on_vertices(source);
-	  FT_mass total_demand = this->m_theoretical_final_demand_sum;
 	  
 	  out << boost::format("g_source: nb of vertices = %d and nb of edges = %d\n") % VerticesAccessor::get_number_of_vertices(source) % VerticesAccessor::get_number_of_edges(source);
 	  out << boost::format("Total production = %.2f\n") % total_source;
@@ -647,7 +649,7 @@ namespace SBL
 	    }
 	}
       
-      FT_mass total_demand = this->sum_values_on_vertices(demand);
+      FT_mass total_demand = this->m_theoretical_final_demand_sum;
       this->m_max_cost_boundary *= total_demand;
     }
 
@@ -871,8 +873,10 @@ namespace SBL
 	}//while m_demand_sum>0 and coutTotal<=coutMax
 
   
-      this->m_max_cost_to_percentage_map[coutMax] = (100.*flotTotal)/this->m_theoretical_final_demand_sum;
-      this->m_total_cost_to_percentage_map[coutTotal] = (100.*flotTotal)/this->m_theoretical_final_demand_sum;
+      // this->m_max_cost_to_percentage_map[coutMax] = (100.*flotTotal)/this->m_theoretical_final_demand_sum;
+      // this->m_total_cost_to_percentage_map[coutTotal] = (100.*flotTotal)/this->m_theoretical_final_demand_sum;
+      this->m_max_cost_to_percentage_map[coutMax] = flotTotal;
+      this->m_total_cost_to_percentage_map[coutTotal] = flotTotal;
       this->m_total_cost_to_num_of_edges_map[coutTotal] = this->m_number_active_edges;
     
       //if cout_sup is not larger than cout_inf, we stop the recursion

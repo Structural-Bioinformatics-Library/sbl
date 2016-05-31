@@ -35,6 +35,11 @@
 #include <boost/serialization/list.hpp>
 #endif
 
+#ifndef _BOOST_SERIALIZATION_MAP_HPP_
+#define _BOOST_SERIALIZATION_MAP_HPP_
+#include <boost/serialization/map.hpp>
+#endif
+
 /**
    \file Earth_mover_distance_transportation_plan.hpp
 
@@ -62,6 +67,7 @@ namespace SBL
     template<class FT>
     class T_EMD_CC_stat_triple
     {
+    public:
       FT total_cost;
       double percentage_flow;
       unsigned num_edges;
@@ -116,6 +122,11 @@ namespace SBL
     private:
       
       // The transportation plan
+
+      FT                            m_source_flow;
+
+      FT                            m_demand_flow;
+      
       std::list<EMD_CC_stat_triple> stat_triples;
       
       Edge_vv_to_flow               edge_to_flow;
@@ -125,13 +136,11 @@ namespace SBL
       Outgoing_edges_map            omap;
 
     public:
-      T_Earth_mover_distance_transportation_plan() {}
+      T_Earth_mover_distance_transportation_plan():m_source_flow(0),m_demand_flow(0){}
 
-      // xfc todo: destructor
-      ~T_Earth_mover_distance_transportation_plan() {
-	typename Outgoing_edges_map::iterator itb = omap.begin(), ite = omap.end();
-      }
-
+      void set_total_source_flow(const FT& source_flow){m_source_flow = source_flow;}
+      void set_total_demand_flow(const FT& demand_flow){m_demand_flow = demand_flow;}
+      
       Edge_vv_to_flow& get_edge_to_flow_map() {return edge_to_flow;}
       Edge_vv_to_cost& get_edge_to_cost_map() {return edge_to_cost;}
 
@@ -184,6 +193,54 @@ namespace SBL
 	return true;
       }
 
+      FT get_total_source(void)const
+      {
+	return this->m_source_flow;
+      }
+
+      FT get_total_demand(void)const
+      {
+	return this->m_demand_flow;
+      }
+
+      FT get_final_flow(void)const
+      {
+	return this->stat_triples.back().percentage_flow;
+      }
+
+      FT get_percentage_of_used_flow(void)const
+      {
+	return this->get_final_flow()/this->get_total_source();
+      }
+
+      FT get_demand_flow_ratio(void)const
+      {
+	return this->get_final_flow()/this->get_total_demand();
+      }
+
+      FT get_remaining_demand(void)const
+      {
+	if(this->get_total_demand() < this->get_final_flow())
+	  return 0;
+	else
+	  return this->get_total_demand() - this->get_final_flow();
+      }
+
+      FT get_percentage_of_remaining_demand(void)const
+      {
+	return this->get_remaining_demand()/this->get_total_demand();
+      }
+
+      FT get_transportation_cost(void)const
+      {
+	return this->stat_triples.back().total_cost;
+      }
+
+      FT get_normalized_transportation_cost(void)const
+      {
+	return this->get_transportation_cost()/this->get_final_flow();
+      }
+
       void record_triple(FT key, FT value_flow, int num_edges){
 	stat_triples.push_back(EMD_CC_stat_triple(key, value_flow, num_edges) );
       }
@@ -202,6 +259,8 @@ namespace SBL
       void serialize(Archive & ar, const unsigned int version)
       {
 	ar & boost::serialization::make_nvp("stat-triples", stat_triples);
+	ar & boost::serialization::make_nvp("edge-to-cost", edge_to_cost);
+	ar & boost::serialization::make_nvp("edge-to-flow", edge_to_flow);
       }
     };//end class T_Earth_mover_distance_transportation_plan
 

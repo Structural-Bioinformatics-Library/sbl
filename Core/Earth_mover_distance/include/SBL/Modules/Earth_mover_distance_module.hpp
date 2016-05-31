@@ -256,6 +256,9 @@ namespace SBL
     private:
 
       template <class TransportationPlan>
+      inline void dump_transportation_plan(TransportationPlan& tplan, std::ostream& out)const;
+	
+      template <class TransportationPlan>
       inline void print_transportation_plan_graph(const std::string& prefix, TransportationPlan& tplan, bool is_symmetric);
 
       //! @}
@@ -403,25 +406,26 @@ namespace SBL
       if(!Self::s_with_cc_constraints)
 	{
 	  out << "EMD without connectivity constraint..." << std::endl;
-	  this->m_tplans.wcc.dump(out);
+	  this->dump_transportation_plan(this->m_tplans.wcc, out);
 	  if(Self::s_symmetric_mode)
 	    {
 	      out << "EMD without connectivity constraint, symmetric..." << std::endl;
-	      this->m_tplans.wcc_sym.dump(out);
+	      this->dump_transportation_plan(this->m_tplans.wcc_sym, out);
 	    }
 	}
       else
 	{
 	  out << "EMD with connectivity constraints..." << std::endl;
-	  this->m_tplans.cc.dump(out);
+	  this->dump_transportation_plan(this->m_tplans.cc, out);
 	  if(Self::s_symmetric_mode)
 	    {
 	      out << "EMD with connectivity constraints, symmetric..." << std::endl;
-	      this->m_tplans.cc_sym.dump(out);
+	      this->dump_transportation_plan(this->m_tplans.cc_sym, out);
 	    }
 	}
-    }
 
+    }
+    
     template <class ModuleTraits>
     T_Earth_mover_distance_module<ModuleTraits>*
     T_Earth_mover_distance_module<ModuleTraits>::
@@ -503,6 +507,26 @@ namespace SBL
 	      this->print_transportation_plan_graph(prefix, this->m_tplans.cc_sym, true);
 	    }
 	}
+    }
+
+    template <class ModuleTraits>
+    template <class TransportationPlan>
+    void
+    T_Earth_mover_distance_module<ModuleTraits>::
+    dump_transportation_plan(TransportationPlan& tplan, std::ostream& out)const
+    {
+      tplan.dump(out);
+
+      unsigned prec = out.precision();
+      out << std::setprecision(5);
+      out << std::endl << "Source flow: " << tplan.get_final_flow() << " / " << tplan.get_total_source() << " = " << tplan.get_percentage_of_used_flow() << std::endl;
+      
+      out << "Remaining demand: " << tplan.get_remaining_demand() << " / " << tplan.get_total_demand() << " = " << tplan.get_percentage_of_remaining_demand() << std::endl;
+  
+      out << "Ratio flow/demand: " << tplan.get_demand_flow_ratio() << std::endl;
+      
+      out << "Transportation cost (normalized): " << tplan.get_transportation_cost() << " / " << tplan.get_final_flow() << " = " << tplan.get_normalized_transportation_cost() << std::endl;
+      out << std::setprecision(prec);
     }
 
     template <class ModuleTraits>
