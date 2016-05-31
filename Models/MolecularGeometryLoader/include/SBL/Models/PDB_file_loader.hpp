@@ -710,15 +710,15 @@ namespace SBL
 	 "File containing a list of PDB files.")
 
 	("no-water", 
-	 boost::program_options::value<bool>(&Self::s_no_load_water)->implicit_value(true)->default_value(false), 
+	 boost::program_options::bool_switch(&Self::s_no_load_water)->implicit_value(true)->default_value(false), 
 	 "Do not load water molecules (default is false).")
 
 	("hetatoms",
-	 boost::program_options::value<bool>(&Self::s_load_hetatms)->implicit_value(true)->default_value(false),
+	 boost::program_options::bool_switch(&Self::s_load_hetatms)->implicit_value(true)->default_value(false),
 	 "Load hetero-atoms (default is false).")
 
 	("hydrogens", 
-	 boost::program_options::value<bool>(&Self::s_load_hydrogens)->implicit_value(true)->default_value(false),
+	 boost::program_options::bool_switch(&Self::s_load_hydrogens)->implicit_value(true)->default_value(false),
 	 "Load hydrogens (default is false).")
 
 	("alternate,a",

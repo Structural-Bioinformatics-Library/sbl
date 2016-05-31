@@ -488,21 +488,21 @@ namespace SBL
       boost::program_options::options_description options("Boundary Patch Shelling");
       options.add_options()
 	("no-boundary-shell",
-	 boost::program_options::value<bool>(&Self::s_no_boundary_shell)->default_value(false)->implicit_value(true), 
+	 boost::program_options::bool_switch(&Self::s_no_boundary_shell)->default_value(false)->implicit_value(true), 
 	 "Includes patches with no boundary")
 	("is-tree",
-	 boost::program_options::value<bool>(&Self::s_is_tree)->default_value(false)->implicit_value(true), 
+	 boost::program_options::bool_switch(&Self::s_is_tree)->default_value(false)->implicit_value(true), 
 	 "Builds a tree rather than a forest for the ball shelling forest")
 	("minimal-shell-size",
 	 boost::program_options::value<unsigned>(&Self::s_treshold_remove_shells)->default_value(0), 
 	 "Treshold on the minimal size of a shell to be included in the ball shelling forest")
 	("report-face-shelling-forest",
-	 boost::program_options::value<bool>(&Self::s_report_faces)->default_value(false)->implicit_value(true), 
+	 boost::program_options::bool_switch(&Self::s_report_faces)->default_value(false)->implicit_value(true), 
 	 "Report the face shelling forest and do its statistics in addition")
 	("patch-viewer",
 	 boost::program_options::value<std::string>(&Self::s_molecular_viewer_name)->default_value("none"), "Viewer for the patches (none, vmd or pymol)")
 	("view-patch-boundaries",
-	 boost::program_options::value<bool>(&Self::s_view_boundaries)->default_value(false)->implicit_value(true),
+	 boost::program_options::bool_switch(&Self::s_view_boundaries)->default_value(false)->implicit_value(true),
 	 "If the patch is viewn, draw also the boundaries (could be heavy)");
 
       return options;

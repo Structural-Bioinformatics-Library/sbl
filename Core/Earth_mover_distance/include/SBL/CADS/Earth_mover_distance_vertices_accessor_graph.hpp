@@ -81,10 +81,12 @@ namespace SBL
   
       static inline Vertices_iterator vertices_end(const Vertices_container& C){return boost::vertices(C).second;}
   
-      static inline Adjacent_vertices_iterator vertices_begin(const Vertices_container& C, Vertex_rep v){return boost::adjacent_vertices(C, v).first;}
+      static inline Adjacent_vertices_iterator vertices_begin(const Vertices_container& C, Vertex_rep v){return boost::adjacent_vertices(v, C).first;}
   
-      static inline Adjacent_vertices_iterator vertices_end(const Vertices_container& C, Vertex_rep v){return boost::adjacent_vertices(C, v).second;}
+      static inline Adjacent_vertices_iterator vertices_end(const Vertices_container& C, Vertex_rep v){return boost::adjacent_vertices(v, C).second;}
   
+      static inline bool are_adjacent(const Vertices_container& C, Vertex_rep u, Vertex_rep v){return boost::edge(u, v, C).second;}
+      
       static inline Index_type get_index(const Vertices_container& C, Vertex_rep v){return v;}
   
       static inline Vertex_rep get_rep(const Vertices_container& C, Index_type i){return i;}

@@ -79,10 +79,10 @@ void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, 
       desc.add_options()
 	("help,h","Print this help message.")
 	("list,l", 
-	 boost::program_options::value<bool>(&list_values)->default_value(false)->implicit_value(true),
+	 boost::program_options::bool_switch(&list_values)->default_value(false)->implicit_value(true),
 	 "List individual lrmsd values")
 	("registered-conformations,r", 
-	 boost::program_options::value<bool>(&save_registered_conformations)->default_value(false)->implicit_value(true),
+	 boost::program_options::bool_switch(&save_registered_conformations)->default_value(false)->implicit_value(true),
 	 "Save in a file the registered conformations");
 
       desc.add(loader.add_options());
@@ -124,7 +124,7 @@ void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, 
       desc.add_options()
 	("help,h","Print this help message.")
 	("list,l", 
-	 boost::program_options::value<bool>(&list_values)->default_value(true),
+	 boost::program_options::bool_switch(&list_values)->default_value(true),
 	 "List individual lrmsd values");
 
       desc.add(loader.add_options());

@@ -735,7 +735,7 @@ add_options(void)const
   boost::program_options::options_description options("Binary Interfaces Finder");
   options.add_options()
     ("interchains-contacts-only",
-     boost::program_options::value<bool>(&Self::s_only_interchains_contacts)->default_value(false)->implicit_value(true), "Inspect only  interfaces involving different chains")
+     boost::program_options::bool_switch(&Self::s_only_interchains_contacts)->default_value(false)->implicit_value(true), "Inspect only  interfaces involving different chains")
     ("bif-threshold",boost::program_options::value<unsigned>(&Self::s_threshold)->default_value(0),"Threshold on the number of atoms at an interface")
     ("bif-viewer",
      boost::program_options::value<std::string>(&Self::s_bif_viewer_name)->default_value("none"), "Viewer for the binary interfaces graph (vmd or pymol or none)");

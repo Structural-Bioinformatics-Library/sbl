@@ -153,7 +153,7 @@ void parse_command_line(int argc, char *argv[], Options& options)
     ("delta-displace,d", boost::program_options::value<double>(&options.delta_displace)->default_value(-1), "Delta distance for generating energetic profile ")
     ("histograms-of-energies,h", boost::program_options::value<unsigned>(&options.nb_neighbours)->default_value(0), "Plots the histograms of energies around the samples; Precise the number of random points around a sample")
     ("extend-mode,m", boost::program_options::value<std::string>(&options.extend_mode)->default_value("a"), "Plots the histograms of energies around the samples; Precise the number of random points around a sample")
-    ("mirror-mode,M", boost::program_options::value<bool>(&options.mirror_test)->default_value(true), "Consider the mirror point also when comparing with wales minima, default true");
+    ("mirror-mode,M", boost::program_options::bool_switch(&options.mirror_test)->default_value(true), "Consider the mirror point also when comparing with wales minima, default true");
 
   boost::program_options::variables_map vm; 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
