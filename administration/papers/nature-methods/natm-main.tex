@@ -5,6 +5,8 @@
 \section{Software for computational structural biology}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\td{"{\bf and} the time-scale invoilved, {\bf and} the size"}
+
 Computational structural biology (CSB) is concerned with the investigation
 of the relationship between the structure and dynamics of biomolecules
 on the one hand, and their function on the other hand.
@@ -48,6 +50,9 @@ end-users and developers.
 \section{The \sbl for end-users}
 \label{sec:applis}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\td{Large assemblies : missing reference}
+\td{Integrated analysis : no figure ?}
 
 From the CSB standpoint, the \sbl aims to provide reference methods
 solving specific problems, ascribed to categories depending on the
@@ -153,9 +158,9 @@ the \sbl generate results in perennial data format, in particular
 XML. The hierarchical structure of XML, in conjunction with the XPath
 query language, allows automating data storage, parsing and retrieval,
 so that upon running calculations with applications, statistical
-analysis and plots are a handful of Python lines away. Allows easy
+analysis and plots are a handful of Python lines away. \tored Allows easy
 coupling with analysis modules such as bla bla
-\url{http://scikit-learn.org/stable/}.
+\url{http://scikit-learn.org/stable/}.\toblack
 \medskip
 
 \noindent$\triangleright${\bf Reproducibility.} A critical point in
@@ -175,6 +180,10 @@ for these two environments (\url{http://sbl.inria.fr/applications/}),
 so that all executables from the \sbl are two clicks away from the
 \vmd and \pymol menus.
 \medskip
+
+\td{"with easy conversion between them..." : true iff purely geometric
+  objects}
+
 
 \noindent$\triangleright${\bf Ability to handle complex multi-scale
   biophysical problems.}  Broadly speaking, the modeling problems
@@ -260,6 +269,8 @@ within external applications, upon compilation.
 % users and developers.
 % \medskip
 
+\td{Missing triangles at each paragraph name}
+
 \paragraph{Design principles.}
 In the perspective of software development, the design of the \sbl has
 been guided by two main principles, which are to
@@ -299,10 +310,18 @@ re-usability and the development of novel applications.
 
 \fc{fixed, I think}
 
+\td{missing reference: "in particular is essential [?]"}
+\td{"template class are provided by a traits class" : false}
+\td{"listing types and methods" : difference between traits and any class ?}
+\td{"selected classes are templated by traits class" : not the
+  philosophy in the Core, rather templated by types with default
+  instantiation or types that have models in Models, amap.}
+\td{"with specific biophysical models from..." : biophysical and geometric}
+
 \paragraph{Structure of the \sbl and development of novel applications.}
 To further describe the structure of the \sbl
 (Fig. \ref{fig:overall-architecture}), some familiarity with generic
-softare in general and C++ in particular is essential~\cite{alexandrescu2001modern}.
+software in general and C++ in particular is essential~\cite{alexandrescu2001modern}.
 %%
 In C++, a {\em template class} is a class working with different data
 types providing the same pre-requisites, upon so-called {\em
@@ -355,6 +374,11 @@ A more challenging route, for experienced C++ programmers, consists in
 instantiating (existing or novel) classes from \sblcore with models
 (of their own or from \sblmodels).
 
+\td{"which we illustrate with two examples" : there are three
+  examples}
+\td{tier world : "niveau" ? we never used this term before}
+\td{We placed Spatial\_search in CADS, not GT. Even using distances,
+  we considered that the data structure was combinatorial... And now ?}
 
 \paragraph{Low level developments.}
 Basic algorithms provided in \sblcore underlie essentially all complex
@@ -423,7 +447,7 @@ several students from the first author. Coming up with a design
 able to handle coherently the needs of end-users, application developers, and 
 algorithms developers has been a very  challenging endeavor.
 %%
-It has also bee a rewarding one, as recent experience has shown that
+It has also been a rewarding one, as recent experience has shown that
 the array of software components provided could reduce the development
 of complex applications to a few days, as opposed to months starting
 from scratch.
