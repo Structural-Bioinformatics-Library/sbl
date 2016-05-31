@@ -191,7 +191,7 @@ namespace SBL
       //void set_LP(std::list<Vertices_info>& source, std::list<Vertices_info>& demand);
       // void compute_flow_unit_costs();
       // void dump_LP_into_MPS_file(std::string ofname, FT_flow_cost reference_flow, std::ostream& out_stats, unsigned verbose);
-      inline void dump_LP_into_MPS_file(Vertices_container& source, Vertices_container& demand, const std::string& ofname, std::ostream& out_stats, unsigned verbose)const;
+      inline void dump_LP_into_MPS_file(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, const std::string& ofname, std::ostream& out_stats, unsigned verbose)const;
       
       inline void solve_LP(Vertices_container& source, Vertices_container& demand, const std::string& mps_fname, std::ostream& out_stats, unsigned verbose)const;
       
@@ -240,8 +240,8 @@ namespace SBL
     T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
     operator()(Vertices_container& source, Vertices_container& demand)const
     {
-      this->dump_LP_into_MPS_file(source, demand, "linear_program_solver_input.mps", *Self::s_log, Self::s_verbose);
       Transportation_plan tplan;
+      this->dump_LP_into_MPS_file(source, demand, tplan, "linear_program_solver_input.mps", *Self::s_log, Self::s_verbose);
       this->process_with_lp_solve(source, demand, tplan, "linear_program_solver_input.mps", *Self::s_log, Self::s_verbose);
       return tplan;
     }
@@ -251,7 +251,7 @@ namespace SBL
     template<class VerticesAccessor, class DistanceFunctor>
     void T_Earth_mover_distance<VerticesAccessor,DistanceFunctor>::
     // dump_LP_into_MPS_file(std::string ofname, FT_flow_cost reference_flow, std::ostream& out_stats = std::cout, unsigned verbose = 0)
-    dump_LP_into_MPS_file(Vertices_container& source, Vertices_container& demand,
+    dump_LP_into_MPS_file(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan,
 			  const std::string& ofname, std::ostream& out_stats, unsigned verbose)const
     {
       Vertex_to_corrected_mass_map v2mass;
@@ -271,6 +271,8 @@ namespace SBL
       for( ; dib != die; dib++)
 	cumulative_mass_demand+= Vertices_accessor::get_mass(demand, *dib);
 
+      tplan.set_total_source_flow(cumulative_mass_source);
+      tplan.set_total_demand_flow(cumulative_mass_demand);
       //TODO:
 
       //This epsilon correction is not anymore used since source can be
@@ -573,7 +575,7 @@ namespace SBL
 		    //std::cerr << distance << "\n";
 	  
 		    //record triples for serialization 
-		    cumulative_flow += 100*flow;
+		    cumulative_flow += flow;
 		    cumulative_cost += distance*flow;
 		    tplan.record_triple(cumulative_cost, cumulative_flow, nb_edges);
 		  }
