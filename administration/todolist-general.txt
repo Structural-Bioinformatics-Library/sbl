@@ -970,8 +970,16 @@ Total sur-estime : 5.5 jours
 
 
 
+Fait le 31 Mai 2016 :
+=======================
+
+jour-date 31.05.2016
+jour-tag M-f M-i
+jour-desc <emd> <natm/analytics>
+
+
 
 natm (Done in 1.5 h)/
-google analytics /
-password website /
-compilation static macos landexp
+google analytics (added JavaScript, need to check for clicks)
+password website (Abandonned because of analytics)
+compilation static macos landexp (not yet)
