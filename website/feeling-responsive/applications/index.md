@@ -4,6 +4,7 @@
 # inserted automagically in the webpage. To make
 # this work, you have to use › layout: frontpage
 #
+title: Compiled Applications
 layout: page
 plugins:
   - platform:
@@ -128,3 +129,77 @@ mosaic:
           caption: Density difference based clustering
           python: true
 ---
+
+<div class="row t60">
+{% if page.plugins%}
+<i><center><h1>Applications: VMD and PyMOL Plugins</h1></center></i>
+<i><center><h2>Platform specific auto-install scripts</h2></center></i>
+
+<center>
+<table>
+{% for platforms in page.plugins %}
+<tr>
+<td>
+<center><a href= "{{ platforms.source }}">
+{{platforms.title}}
+</a></center>
+</td>
+</tr>
+{% endfor %}
+</table>
+</center>
+
+{% endif %}
+
+
+{% if page.mosaic %}
+<i><center><h1>Applications: Direct Access</h1></center></i>
+{% for groups in page.mosaic %}
+
+{% for names in groups.group %}
+{% if names.name %}
+<br/><h2>{{names.name}}</h2>
+{% endif %}
+{% endfor %}
+
+<center>
+<table>
+{% for rows in groups.group %}
+<tr>
+{% for images in rows.row %}
+<td>
+<center><a href="{{ images.image.url }}">
+<img src="{{ images.image.source }}" width="200" height="200">
+</a></center>
+</td>
+{% endfor %}
+</tr>
+<tr>
+{% for images in rows.row %}
+<td class="caption">
+<center><a href="{{ images.image.url }}">
+<font size="4">{{ images.image.caption }}</font>
+</a></center>
+{% if images.image.binlinux %}
+</br>
+<center><a href="{{ images.image.binlinux }}">
+<img src="/images/Linux-logo.png" width="47" height="50"/>
+</a>
+<a href="{{ images.image.binmacos }}">
+<img src="/images/Apple-logo-rainbow.png" width="50" height="50"/>
+</a></center>
+{% endif %}
+{% if images.image.python %}
+</br>
+<center><img src="/images/Python-logo.png" width="50" height="50"/></center>
+{% endif %}
+</td>
+{% endfor %}
+</tr>  
+{% endfor %}
+</table>
+</center>
+
+{% endfor %}
+{% endif %}
+</div><!-- /.row -->

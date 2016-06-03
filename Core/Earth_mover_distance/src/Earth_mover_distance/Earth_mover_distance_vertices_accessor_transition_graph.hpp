@@ -27,7 +27,7 @@
 #define  _EARTH_MOVER_DISTANCE_VERTICES_ACCESSOR_TRANSITION_GRAPH_HPP_
 
 /**
-   \file Earth_mover_distance_vertices_accessor_transition_graph.hpp
+   \file Earth_mover_distance/Earth_mover_distance_vertices_accessor_transition_graph.hpp
 
    \brief EMD vertices accessor where the container is a transition graph (see package Transition_graphs)
 
