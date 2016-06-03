@@ -447,6 +447,7 @@ namespace SBL
     T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::set_substitution_score(char x, char y, const Score_type& score)
     {
       seqan::setScore(this->m_scoring_scheme, x, y, score);
+      std::cout<< "set score: " << x << " " << y << " " << seqan::score(this->m_scoring_scheme, x, y)<< std::endl;
     }
     
     template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanUnitType, class SeqanCustomMatrix>
@@ -462,18 +463,22 @@ namespace SBL
       SeqanSequenceConverter convert;
       for(std::size_t i = 0; i < seq_1.size(); i++)
 	sequences[0][i] = convert.to_seqan_sequence_unit(seq_1[i].get_name());
+	
       for(std::size_t i = 0; i < seq_2.size(); i++)
 	sequences[1][i] = convert.to_seqan_sequence_unit(seq_2[i].get_name());
+	
   
       TAlignGraph alignG(sequences);
       
+      std::cout << "before align: D J " << seqan::score(this->m_scoring_scheme, 'D', 'J')<< std::endl;
+      std::cout << sequences[0][0] << " " << sequences[1][0] << " " << seqan::score(this->m_scoring_scheme, sequences[0][0], sequences[1][0])<< std::endl;
       Score_type score = seqan::globalAlignment(alignG,
 						this->m_scoring_scheme,
-						seqan::AlignConfig
-						<FreeEndsAlignment,
-						FreeEndsAlignment,
-						FreeEndsAlignment,
-						FreeEndsAlignment>());
+						//seqan::AlignConfig<FreeEndsAlignment,FreeEndsAlignment,FreeEndsAlignment,FreeEndsAlignment>()
+						seqan::Gotoh()
+						//seqan::NeedlemanWunsch()
+						//seqan::Hirschberg()
+						);
       
       // concatenated aligned sequences from the alignment graph
       seqan::String<char> align;
@@ -534,16 +539,18 @@ namespace SBL
     {
       SeqanSequenceConverter convert;
       //The Seqan matrix has a default last row and column for gap
-      //penalties that we do not take into account.
+      //penalties that we do not take into account ???.
       for(unsigned i = 0; i < seqan::ValueSize<SeqanUnitType>::VALUE; i++)
        	for(unsigned j = 0; j < seqan::ValueSize<SeqanUnitType>::VALUE; j++)
 	  {
 	    char x = convert.to_seqan_sequence_unit(i);
 	    char y = convert.to_seqan_sequence_unit(j);
+	    
 	    Base::get_aligner().set_substitution_score
 	      (x, y, Base::get_substitution_score(convert.to_unit_name(x),
 						  convert.to_unit_name(y)));
 	  }
+
     }
     
     template <class SequenceType,
