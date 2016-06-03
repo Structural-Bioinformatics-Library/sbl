@@ -3,6 +3,7 @@ title: Getting the SBL
 author: tdreyfus
 layout: page
 ---
+
 Two options are offered to get the SBL: <a HREF="#git-rep">cloning the project (Git)</a> , or <a HREF="#download-tar"> downloading the archives of the releases</a>.
 
 ## Cloning the Git repository
@@ -18,22 +19,15 @@ Cloning the Git repository consists in creating on one&#8217;s machine a local r
 
 This method allows one to work with the SBL without any installation, and is especially simple since a unique command triggers an update.
 
-To clone the repository from this server, run the following command:
-
-**> git clone git://sbl.inria.fr/git/sbl.git**
-
-In order to compile the applications, one must set the environment variable SBL_DIR to the path  
-of the local repository hosting the library.
-
-To update  one&#8217;s version of the library, upon moving into the sbl repository, simply type the command:
-
-**> git pull**
+Please viste the page <a
+HREF="/git-instructions">Cloning the SBL</a> for
+instructions on how to clone the sbl git repository.
 
 ## Downloading tar archives
 
 <a id="download-tar"></a> 
 
-Ttarballs of stable versions are available from [ Downloads][1]. One archive is produced for each minor and major revision:
+Tarballs of stable versions are available from [ Downloads][1]. One archive is produced for each minor and major revision:
 
   * a minor revision includes new packages that complement those already existing, 
   * a major revision includes a new group of applications concerning a new biological context. 
@@ -48,3 +42,4 @@ The SBL is under an open-source like [license][2] for research and academics. Pl
 
  [1]: http://sbl.inria.fr/downloads
  [2]: http://sbl.inria.fr/license
+ 

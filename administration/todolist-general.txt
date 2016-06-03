@@ -970,5 +970,26 @@ Total sur-estime : 5.5 jours
 
 
 
+Fait le 31 Mai 2016 :
+=======================
 
-natm / google analytics / password website / compilation static macos landexp
+jour-date 31.05.2016
+jour-tag M-f M-i
+jour-desc <emd> <natm/analytics>
+
+EMD : I checked the validity of results of emd and emdcc after
+remastering. Everything looks fine. I also discussed with Simon that
+required the package and needed a number of statistics not directly
+available from the package. I added those statistics. Frederic and
+Dorian finally wrote the introduction and algorithmic part of EMD in
+the user manual, that I completed with the functionality and examples.
+
+NATM paper: I reviewed the paper to be submitted to NATM
+
+Google Analytics : We found out that Analytics provides a way to track
+events, as clicks or downloaded files. I integrated the code for
+tracking the clicks, and separated the git command in another page. In
+particular, it is possible now to track how users download the
+SBL. However, the system is not yet released and we need to push it on
+the sbl.inria.fr for testing it.
+
