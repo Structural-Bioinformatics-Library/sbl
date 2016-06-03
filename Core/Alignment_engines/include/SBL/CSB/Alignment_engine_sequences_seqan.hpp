@@ -447,7 +447,6 @@ namespace SBL
     T_Aligner_sequence_seqan_wrapper<SeqanSequenceConverter, FreeEndsAlignment, ScoreType, SeqanUnitType, SeqanCustomMatrix>::set_substitution_score(char x, char y, const Score_type& score)
     {
       seqan::setScore(this->m_scoring_scheme, x, y, score);
-      std::cout<< "set score: " << x << " " << y << " " << seqan::score(this->m_scoring_scheme, x, y)<< std::endl;
     }
     
     template <class SeqanSequenceConverter, bool FreeEndsAlignment, class ScoreType, class SeqanUnitType, class SeqanCustomMatrix>
@@ -470,8 +469,6 @@ namespace SBL
   
       TAlignGraph alignG(sequences);
       
-      std::cout << "before align: D J " << seqan::score(this->m_scoring_scheme, 'D', 'J')<< std::endl;
-      std::cout << sequences[0][0] << " " << sequences[1][0] << " " << seqan::score(this->m_scoring_scheme, sequences[0][0], sequences[1][0])<< std::endl;
       Score_type score = seqan::globalAlignment(alignG,
 						this->m_scoring_scheme,
 						//seqan::AlignConfig<FreeEndsAlignment,FreeEndsAlignment,FreeEndsAlignment,FreeEndsAlignment>()
