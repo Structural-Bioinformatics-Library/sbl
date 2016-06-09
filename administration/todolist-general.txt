@@ -993,3 +993,22 @@ particular, it is possible now to track how users download the
 SBL. However, the system is not yet released and we need to push it on
 the sbl.inria.fr for testing it.
 
+
+
+Fait le 9 Juin 2016 :
+=======================
+
+
+jour-date 9.06.2016
+jour-tag M-f 
+jour-desc <alignments> 
+
+Alignments : two tasks have been done. First, for seqan, the algorithm
+choice has been templated, so that anyone can instantiate the sqan
+engine with one of the available algorithm from seqan (Gotoh by
+default, Needleman, etc.) This was a bug since Simon was not able to
+produce required results. Second, the modules have been generalized so
+that : (i) the type of the alignment engine is not anymore forced
+(optional template parameter of the module) (ii) there is an option
+for selecting a standard substitution matrix for the calculations.
+

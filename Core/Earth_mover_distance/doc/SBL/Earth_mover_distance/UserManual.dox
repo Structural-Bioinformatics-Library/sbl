@@ -44,11 +44,9 @@ In this context, this package provides two algorithms:
 \subsection emd-intro-emd Earth Mover Distance
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{braces / accolades missing around the 2 sets of nodes}
-
 We consider two sets of nodes, namely the <em>source nodes</em> \eql{\nodesS
-= \{ \nodesource{i} \}_{i=1,\dots, n_s}}, and the <em>demand nodes</em>
-\eql{\nodesD = \{ \nodedemand{j} \}_{j=1,\dots, n_d}} respectively. We
+= \\{ \nodesource{i} \\}_{i=1,\dots, n_s}}, and the <em>demand nodes</em>
+\eql{\nodesD = \\{ \nodedemand{j} \\}_{j=1,\dots, n_d}} respectively. We
 assume that these nodes are embedded in some metric space \eql{\calC}, and
 denote \eql{\dCalC(\cdot, \cdot)} a metric in this space.
 We assume that each source node has a mass of supply (aka weights) denoted
