@@ -177,6 +177,8 @@ namespace SBL
       static bool                                  s_symmetric_mode;
       
       static typename EMD_distance::FT             s_flow_threshold_dot;
+      
+      static typename EMD_distance::FT             s_max_cost;
 
       //! @}
       //! \name Constructors
@@ -280,6 +282,10 @@ namespace SBL
     typename T_Earth_mover_distance_module<ModuleTraits>::EMD_distance::FT
     T_Earth_mover_distance_module<ModuleTraits>::s_flow_threshold_dot = 0;
 
+    template <class ModuleTraits>
+    typename T_Earth_mover_distance_module<ModuleTraits>::EMD_distance::FT
+    T_Earth_mover_distance_module<ModuleTraits>::s_max_cost = 0;
+
     //! \cond INTERNAL_PUBLIC_METHODS
     template <class ModuleTraits>
     T_Earth_mover_distance_module<ModuleTraits>::
@@ -318,6 +324,7 @@ namespace SBL
 	("algorithm", boost::program_options::value<SBL::CADS::EMD_algorithm_type>(&EMD_CC_engine::get_algorithm_type())->default_value(SBL::CADS::EMD_regular), "Algorithm when constrained:\n\t-- reg (default)\n\t-- star")
 	("edge-selection", boost::program_options::value<SBL::CADS::EMD_edge_selection_strategy>(&EMD_CC_engine::get_edge_selection_strategy())->default_value(SBL::CADS::EMD_min_cost), "With connectivity constraints, edge selection:\n\t-- min-cost (default)\n\t-- first-found")
 	("recursion-mode", boost::program_options::value<SBL::CADS::EMD_recursion_mode>(&EMD_CC_engine::get_recursion_mode())->default_value(SBL::CADS::EMD_refined), "With connectivity constraints, recursion mode:\n\t-- norec \n\t-- refined (default)\n\t-- coarse")
+	("max-cost", boost::program_options::value<typename EMD_distance::FT>(&Self::s_max_cost)->default_value(0), "With connectivity constraints, set a manual maximum cost (works with recursion mode norec)")
 	("symmetric-mode", boost::program_options::bool_switch(&Self::s_symmetric_mode)->default_value(false), "With connectivity constraints,  compute EMD-CC both ways (N.B: EMD is symmetric).")
 	("dot-flow-threshold", boost::program_options::value<typename EMD_distance::FT>(&Self::s_flow_threshold_dot)->default_value(0, "0"), "Removes edges with smaller flow than the threhold from the dot file.");
       return options;
@@ -366,6 +373,8 @@ namespace SBL
 	  EMD_CC_engine::set_verbose_mode(verbose);
 
 	  EMD_CC_engine emd;
+	  if(Self::s_max_cost > 0)
+	    emd.set_max_cost(Self::s_max_cost);
 	  this->m_tplans.cc = emd(*this->m_source, *this->m_demand);
 
 	  if(Self::s_symmetric_mode)

@@ -236,27 +236,25 @@ following results are proved in \cite cazals2015mass :
   transport plans involving a <em>large</em> number of edges are allowed.</li>
 </ul>
 
-\fc{replace algo by executable???}
-
 Practically, we solve \sbl_latex{\pbemdccc} with two algorithms
-denoted \sbl_latex{\algoEMDCCCG} and \sbl_latex{\algoEMDCCCI}. These
-algorithms are implemented within the class XXXX, and can be called by
+denoted \sbl_latex{\algoEMDCCCG} and \sbl_latex{\algoEMDCCCGI}. These
+algorithms are implemented within the class SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints , and can be called by
 specifying a recursion mode:
 
-<ul> <li> Recursion mode recursion-none: algorithm
+<ul> <li> Recursion mode norec: algorithm
 \sbl_latex{\algoEMDCCCG}. A greedy strategy returning an admissible
 solution, given a maximum cost \eql{C_{max}} provided by the
 user. </li>
 
 
-<li> Recursion mode recursion-fine: algorithm
-\sbl_latex{\algoEMDCCCI}.  Given a range \eql{[0, C_{max}]} of costs,
+<li> Recursion mode refined: algorithm
+\sbl_latex{\algoEMDCCCGI}.  Given a range \eql{[0, C_{max}]} of costs,
 this interval is iteratively halved, and the upper bound of each
 interval is used to compute a solution with this upper bound as
 constraint.</li>
 
-<li> Recursion mode recursion-coarse: algorithm
-\sbl_latex{\algoEMDCCCI}. As in the previous option, except that upon
+<li> Recursion mode coarse: algorithm
+\sbl_latex{\algoEMDCCCGI}. As in the previous option, except that upon
 splitting the interval into two, only the left interval (that
 associated with the smallest upper bound) is used to recurse.</li>
 </ul>
