@@ -53,6 +53,28 @@ namespace SBL
     template<class EarthMoverDistance>
     class T_Earth_mover_distance_connectivity_constraints_checker;
 
+    /**
+       \sbl_add_package_internal_class{Earth_mover_distance,
+
+       \class T_Earth_mover_distance_connectivity_constraints_checker
+
+       \brief Functor measuring the violation of the connectivity constraints of any Earth Mover Distance algorithm.
+
+       \details It retourns two statistics :
+
+       \li the number of paired vertices that have not the same
+       connectivity (same out going edges)\,
+
+       \li the number of edges of an input that have no counterpart in
+       the other input.
+
+       \tparam EarthMoverDistance Representation of one of the Earth
+       Mover Distance algorithm : SBL::CADS::T_Earth_mover_distance or
+       SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints
+       (in this latter case\, there should be no violation).
+
+       }
+    */
     template<class EarthMoverDistance>
     class T_Earth_mover_distance_connectivity_constraints_checker
     {

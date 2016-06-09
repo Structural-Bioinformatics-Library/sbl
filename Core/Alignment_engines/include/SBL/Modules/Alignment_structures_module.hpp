@@ -114,7 +114,7 @@ namespace SBL
       typedef AlignmentEngineStructures                                            Alignment_engine;
   
   
-      //! \copydoc SBL::CSB::T_Alignment_engine_structures_apurva::Aligner_algorithm   
+      //! \copydoc SBL::CSB::T_Alignment_engine::Aligner_algorithm   
       typedef typename  Alignment_engine::Aligner_algorithm                        Aligner_algorithm;
       
       //! \copydoc SBL::CSB::T_Alignment_engine::Alignment_unit

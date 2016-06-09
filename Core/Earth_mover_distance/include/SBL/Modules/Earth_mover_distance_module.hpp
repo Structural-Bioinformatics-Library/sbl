@@ -91,11 +91,13 @@ namespace SBL
 
     /**
        \sbl_add_package_main_class{Earth_mover_distance, T_Earth_mover_distance_module,
-       AApplication's module instantiating the eartyh mover distance algorithm.,
+       Application's module instantiating the eartyh mover distance algorithm.,
 
-       \tparam ModuleTraits Traits class for the module (see \sbl_ref_user_manual{Earth_mover_distance} user's manual).
+       \details
 
-       \tparam ModuleInput ...
+       Application's module instantiating the eartyh mover distance algorithm.
+
+       \tparam ModuleTraits Traits class defining the types required by this module : the EMD_distance parameter is a distance functor between two input points\, and the EMD_vertices_accessor is a class defining accessors for the vertices of the input data structures (see SBL::CADS::T_Earth_mover_distance_vertices_accessor_vector or SBL::CADS::T_Earth_mover_distance_vertices_accessor_graph).
        }
     */
     template <class ModuleTraits>

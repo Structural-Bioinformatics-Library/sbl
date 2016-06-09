@@ -83,6 +83,26 @@ namespace SBL
     template<class VerticesAccessor> class T_EMD_distance_default;
     template<class VerticesAccessor, class DistanceFunctor> class T_Earth_mover_distance;
     
+    /**
+       \sbl_add_package_internal_class{Earth_mover_distance,
+
+       \class T_EMD_distance_default
+
+       \brief Default distance used by the EMD algorithm returning always the null distance.
+
+       \details 
+
+       \tparam VerticesAccessor Base data structure defining the types
+       and accessors related to the input data structures that are
+       required by this algorithm. See classes
+       SBL::CADS::T_Earth_mover_distance_vertices_accessor_vector and
+       SBL::CADS::T_Earth_mover_distance_vertices_accessor_graph for
+       two examples of use\, one where the input data structures are
+       simple containers of weighted points\, and the other one where
+       the input data structures are graphs connecting those weighted
+       points.
+       }
+    */
     template<class VerticesAccessor>
     class T_EMD_distance_default
     {
@@ -92,10 +112,40 @@ namespace SBL
       inline FT operator()(const Point& p, const Point& q)const{return 0;}
     };//end class T_EMD_distance_default
     
-    // http://doc.cgal.org/latest/QP_solver/index.html
     
-    // The VerticesAccessor gives access to vertices
-    // The DistanceFunctor computes the distance for a pair of vertices
+    
+    /**
+       \sbl_add_package_main_class{Earth_mover_distance,T_Earth_mover_distance,
+       Earth mover distance algorithm using lp_solve software for solving linear program problems,
+
+       \details 
+       
+       It is designed as a generic functor implementing the earth
+       mover distance algorithm between two data structures. It is
+       able to handle any type of data structure through the parameter
+       VerticesAccessor that provides the base methods for traversing
+       the set of points of the source and the demand. The distance
+       between points of the source and the demand is also editable
+       and is provided as a template parameter.
+
+       \tparam VerticesAccessor Base data structure defining the types
+       and accessors related to the input data structures that are
+       required by this algorithm. See classes
+       SBL::CADS::T_Earth_mover_distance_vertices_accessor_vector and
+       SBL::CADS::T_Earth_mover_distance_vertices_accessor_graph for
+       two examples of use\, one where the input data structures are
+       simple containers of weighted points\, and the other one where
+       the input data structures are graphs connecting those weighted
+       points.
+
+       \tparam DistanceFunctor Functor defining the number type used
+       for representing the distance and returning a distance between
+       two input points. By default\, the algorithm is instantiated
+       with the class T_EMD_distance_default which returns a null
+       distance for any pair of points.
+
+       }
+    */
     template<class VerticesAccessor, class DistanceFunctor = T_EMD_distance_default<VerticesAccessor> >
     class T_Earth_mover_distance
     {
