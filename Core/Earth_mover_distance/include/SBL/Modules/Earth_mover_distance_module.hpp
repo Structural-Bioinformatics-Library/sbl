@@ -317,7 +317,7 @@ namespace SBL
 	("with-connectivity-constraints", boost::program_options::bool_switch(&Self::s_with_cc_constraints)->default_value(false),"Run EMD-CC instead of EMD.")
 	("algorithm", boost::program_options::value<SBL::CADS::EMD_algorithm_type>(&EMD_CC_engine::get_algorithm_type())->default_value(SBL::CADS::EMD_regular), "Algorithm when constrained:\n\t-- reg (default)\n\t-- star")
 	("edge-selection", boost::program_options::value<SBL::CADS::EMD_edge_selection_strategy>(&EMD_CC_engine::get_edge_selection_strategy())->default_value(SBL::CADS::EMD_min_cost), "With connectivity constraints, edge selection:\n\t-- min-cost (default)\n\t-- first-found")
-	("recursion-mode", boost::program_options::value<SBL::CADS::EMD_recursion_mode>(&EMD_CC_engine::get_recursion_mode())->default_value(SBL::CADS::EMD_refined), "With connectivity constraints, recursion mode:\n\t-- refined (default)\n\t-- coarse")
+	("recursion-mode", boost::program_options::value<SBL::CADS::EMD_recursion_mode>(&EMD_CC_engine::get_recursion_mode())->default_value(SBL::CADS::EMD_refined), "With connectivity constraints, recursion mode:\n\t-- norec \n\t-- refined (default)\n\t-- coarse")
 	("symmetric-mode", boost::program_options::bool_switch(&Self::s_symmetric_mode)->default_value(false), "With connectivity constraints,  compute EMD-CC both ways (N.B: EMD is symmetric).")
 	("dot-flow-threshold", boost::program_options::value<typename EMD_distance::FT>(&Self::s_flow_threshold_dot)->default_value(0, "0"), "Removes edges with smaller flow than the threhold from the dot file.");
       return options;
