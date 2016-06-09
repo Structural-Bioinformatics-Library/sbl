@@ -236,30 +236,32 @@ following results are proved in \cite cazals2015mass :
   transport plans involving a <em>large</em> number of edges are allowed.</li>
 </ul>
 
-Practically, we solve \sbl_latex{\pbemdccc} with two algorithms:
+Practically, we solve \sbl_latex{\pbemdccc} with two algorithms
+denoted \sbl_latex{\algoEMDCCCG} and \sbl_latex{\algoEMDCCCGI}. These
+algorithms are implemented within the class SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints , and can be called by
+specifying a recursion mode:
 
-<ul>
+<ul> <li> Recursion mode norec: algorithm
+\sbl_latex{\algoEMDCCCG}. A greedy strategy returning an admissible
+solution, given a maximum cost \eql{C_{max}} provided by the
+user. </li>
 
-<li> Algorithm \sbl_latex{\algoEMDCCCG}. A greedy strategy returning
-an admissible solution, given a maximum cost provided by the
-user. Practically, this algorithm is called via the (command-line)
-option recursion mode with the tag "coarse".</li>
 
-<li> Algorithm \sbl_latex{\algoEMDCCCGI}. An algorithm using
-  \sbl_latex{\algoEMDCCCG} in an iterative fashion to deal with
-  different cost upper bounds. That is, given a range \eql{[0,
-  C_{max}]} of costs, different flow solutions for different cost
-  upper bounds in that range can be computed by calling
-  \sbl_latex{\algoEMDCCCG} in a loop.Practically, this algorithm is
-  called via the (command-line) option recursion mode with the tag
-  "refined".</li>
+<li> Recursion mode refined: algorithm
+\sbl_latex{\algoEMDCCCGI}.  Given a range \eql{[0, C_{max}]} of costs,
+this interval is iteratively halved, and the upper bound of each
+interval is used to compute a solution with this upper bound as
+constraint.</li>
 
+<li> Recursion mode coarse: algorithm
+\sbl_latex{\algoEMDCCCGI}. As in the previous option, except that upon
+splitting the interval into two, only the left interval (that
+associated with the smallest upper bound) is used to recurse.</li>
 </ul>
 
-
-Using the former algorithm,  in a manner analogous to
-Eq. (\ref emd-eq-emd-lp-dist), we define the <em>total number of edges</em>,
-the <em>total flow</em>, the <em>total cost</em>, and their ratio:
+For a given solution, in a manner analogous to Eq. (\ref
+emd-eq-emd-lp-dist), we define the <em>total number of edges</em>, the
+<em>total flow</em>, the <em>total cost</em>, and their ratio:
 
 \anchor emd-eq-emd-ccc-dist
 
@@ -338,14 +340,15 @@ emd-algo-emd . The template parameter \sbl_tparam{VerticesAccessor} is
 described just above, and \sbl_tparam{Distance} is a distance functor
 between the objects represented by the vertices.
 
-\li
-SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints \<\sbl_tparam{VerticesAccessor},
-\sbl_tparam{Distance}\> is the EMD algorithm with connectivity
-constraints described in section \ref emd-algo-emdcc . A number of
-parameters for tuning the algorithm are available such as the type of
-algorithm (regular or star), the edge selection strategy (minimum cost
-or first edge found) and the recursion mode (refined or coarse). For
-more details on these parameters, see the reference manual of
+\li SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints
+\<\sbl_tparam{VerticesAccessor}, \sbl_tparam{Distance}\> is the EMD
+algorithm with connectivity constraints described in section \ref
+emd-algo-emdcc . A number of parameters for tuning the algorithm are
+available such as the type of algorithm (regular or star), the edge
+selection strategy (minimum cost or first edge found) and the
+recursion mode (norec, refined or coarse, see section \ref
+emd-algo-emdcc). For more details on these parameters, see the
+reference manual of
 SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints
 
 <p><b>Connectivity checker.</b></p>
