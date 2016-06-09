@@ -340,14 +340,15 @@ emd-algo-emd . The template parameter \sbl_tparam{VerticesAccessor} is
 described just above, and \sbl_tparam{Distance} is a distance functor
 between the objects represented by the vertices.
 
-\li
-SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints \<\sbl_tparam{VerticesAccessor},
-\sbl_tparam{Distance}\> is the EMD algorithm with connectivity
-constraints described in section \ref emd-algo-emdcc . A number of
-parameters for tuning the algorithm are available such as the type of
-algorithm (regular or star), the edge selection strategy (minimum cost
-or first edge found) and the recursion mode (refined or coarse). For
-more details on these parameters, see the reference manual of
+\li SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints
+\<\sbl_tparam{VerticesAccessor}, \sbl_tparam{Distance}\> is the EMD
+algorithm with connectivity constraints described in section \ref
+emd-algo-emdcc . A number of parameters for tuning the algorithm are
+available such as the type of algorithm (regular or star), the edge
+selection strategy (minimum cost or first edge found) and the
+recursion mode (norec, refined or coarse, see section \ref
+emd-algo-emdcc). For more details on these parameters, see the
+reference manual of
 SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints
 
 <p><b>Connectivity checker.</b></p>
