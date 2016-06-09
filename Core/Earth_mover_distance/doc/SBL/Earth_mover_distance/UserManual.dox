@@ -236,25 +236,28 @@ following results are proved in \cite cazals2015mass :
   transport plans involving a <em>large</em> number of edges are allowed.</li>
 </ul>
 
-Practically, we solve \sbl_latex{\pbemdccc} with two algorithms:
+\fc{replace algo by executable???}
+
+Practically, we solve \sbl_latex{\pbemdccc} with an algorithm coming
+with three possible recursion modes:
 
 <ul>
 
-<li> Algorithm \sbl_latex{\algoEMDCCCG}. A greedy strategy returning
-an admissible solution, given a maximum cost provided by the
+<li> Recursion mode recursion-none: \sbl_latex{\algoEMDCCCG}. A greedy strategy
+returning an admissible solution, given a maximum cost provided by the
 user. Practically, this algorithm is called via the (command-line)
 option recursion mode with the tag "coarse".</li>
 
-<li> Algorithm \sbl_latex{\algoEMDCCCGI}. An algorithm using
-  \sbl_latex{\algoEMDCCCG} in an iterative fashion to deal with
-  different cost upper bounds. That is, given a range \eql{[0,
-  C_{max}]} of costs, different flow solutions for different cost
-  upper bounds in that range can be computed by calling
-  \sbl_latex{\algoEMDCCCG} in a loop.Practically, this algorithm is
-  called via the (command-line) option recursion mode with the tag
-  "refined".</li>
 
-</ul>
+<li> Recursion mode recursion-fine.  Given a range \eql{[0, C_{max}]}
+of costs, this interval is iteratively halved, and the upper bound of
+each interval is used to compute a solution with this upper bound as
+constraint.</li>
+
+<li> Recursion mode recursion-coarse. As in the previous option,
+except that upon splitting the interval into two, only the left
+interval (that associated with the smallest upper bound) is used to
+recurse.</li> </ul>
 
 
 Using the former algorithm,  in a manner analogous to
