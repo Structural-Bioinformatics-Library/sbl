@@ -1001,7 +1001,7 @@ Fait le 9 Juin 2016 :
 
 jour-date 9.06.2016
 jour-tag M-f 
-jour-desc <alignments> 
+jour-desc <alignments/emd> 
 
 Alignments : two tasks have been done. First, for seqan, the algorithm
 choice has been templated, so that anyone can instantiate the sqan
@@ -1012,3 +1012,6 @@ that : (i) the type of the alignment engine is not anymore forced
 (optional template parameter of the module) (ii) there is an option
 for selecting a standard substitution matrix for the calculations.
 
+EMD : the doc has been updated (user manual, remarks of FC have been
+incorporated, ref manual, some details over the different data
+structures have been documented)
