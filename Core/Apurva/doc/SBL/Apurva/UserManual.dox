@@ -20,6 +20,8 @@
 Given a polypeptide chain, a protein contact map is a binary matrix
 such that the i-j-th element is one if the two corresponding \eql{\Calpha}
 are within a user-defined distance threshold, and zero otherwise.
+Alternatively, a contact map can be represented as a graph, with an edge between
+ two \eql{\Calpha} iff the corresponding entry of the matrix is one.
 
 In the CMO approach, the similarity between two proteins is determined
 by the extent of overlap of their contact maps.
@@ -49,9 +51,8 @@ are supposed linearly ordered, <em>crossings</em> are not allowed (see Fig. \ref
 \Apurva is a Contact Map Overlap maximization (CMO) solver. Given two
 protein structures represented by two contact maps, \Apurva computes
 the amino-acid alignment that maximizes the number of common contacts.
-More information about the solver can be found in the following
-articles:
-
+More information about the solver can be found in the
+articles \cite malod2008apurva and \cite cmo-revisited-11 .
 
 \subsection sec-Apurva-intro-format Format for contact maps
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -91,7 +92,8 @@ parameters:
 <ul>
 <li>Contact distance threshold between alpha carbons is 7.5A.</li>
 <li>Contacts between consecutive amino-acids (i and i+1) are not taken into account.</li>
-<li>Secondary structure assignments, computed e.g. sing <a href="http://migale.jouy.inra.fr/outils/mig/kaksi">\sbl_latex{\codecx{Kaksia}}</a></li>
+<li>Secondary structure assignments, computed e.g. using  KAKSI 
+\cite martin2005protein . </li>
 </ul>
 
 Here is the  <a href="../fig/1vfb_contact_map.txt">contact

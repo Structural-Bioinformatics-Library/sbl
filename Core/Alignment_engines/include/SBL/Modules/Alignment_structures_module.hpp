@@ -78,7 +78,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class ModuleTraits, class AlignerAlgorithm> class T_Alignment_structures_module;
+    template <class ModuleTraits, class AlignmentEngineStructures> class T_Alignment_structures_module;
 
     /**
        \sbl_add_module{Alignment_engines, T_Alignment_structures_module,
@@ -89,7 +89,10 @@ namespace SBL
 
 
     template <class ModuleTraits,
-	      class AlignerAlgorithm = SBL::CSB::T_Aligner_structure_apurva_wrapper<typename ModuleTraits::Structure> >
+	      class AlignmentEngineStructures = SBL::CSB::T_Alignment_engine_structures_apurva
+	      <typename ModuleTraits::Structure,
+	       typename ModuleTraits::FT,
+	       typename ModuleTraits::Molecular_distance> >
     class T_Alignment_structures_module : public SBL::Modules::Module_base
     {
   
@@ -97,11 +100,9 @@ namespace SBL
   
     public:
   
-      typedef T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>      Self;
+      typedef T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>      Self;
   
       typedef SBL::Modules::Module_base                                            Base;
-  
-      typedef AlignerAlgorithm                                                      Aligner_algorithm;
       
       typedef typename ModuleTraits::Structure                                     Structure;
 
@@ -109,12 +110,13 @@ namespace SBL
 
       typedef typename ModuleTraits::Molecular_distance                            Molecular_distance;
       
-      //! \copydoc SBL::CSB::T_Alignment_engine
-      typedef SBL::CSB::T_Alignment_engine_structures<Structure,
-						      Aligner_algorithm,
-						      FT,
-						      Molecular_distance>          Alignment_engine;
+      //! \copydoc SBL::CSB::T_Alignment_engine_structures
+      typedef AlignmentEngineStructures                                            Alignment_engine;
   
+  
+      //! \copydoc SBL::CSB::T_Alignment_engine::Aligner_algorithm   
+      typedef typename  Alignment_engine::Aligner_algorithm                        Aligner_algorithm;
+      
       //! \copydoc SBL::CSB::T_Alignment_engine::Alignment_unit
       typedef typename Alignment_engine::Alignment_unit                            Structure_unit;
 
@@ -154,6 +156,9 @@ namespace SBL
 
       //! Type of length to consider for percentage computations
       static Sequence_length_type s_length_type;
+
+      //! Standard substitution matrix
+      static SBL::CSB::Alignment_substitution_matrix_type s_matrix_type;
   
       //! \cond INTERNAL_PUBLIC_METHODS
   
@@ -247,17 +252,21 @@ namespace SBL
 
     //Implementation
 
-    template <class ModuleTraits, class AlignerAlgorithm>
-    std::string T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::s_molecular_viewer_name = "none";
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    std::string T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::s_molecular_viewer_name = "none";
 
-    template <class ModuleTraits, class AlignerAlgorithm>
-    typename T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::Sequence_length_type
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::s_length_type = T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::Alignment_engine::ALIGNMENT_SEQUENCE_LENGTH;
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    typename T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Sequence_length_type
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::s_length_type = T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Alignment_engine::ALIGNMENT_SEQUENCE_LENGTH;
+    
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    SBL::CSB::Alignment_substitution_matrix_type
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::s_matrix_type = SBL::CSB::BLOSUM_62;
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
-    template <class ModuleTraits, class AlignerAlgorithm>
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     T_Alignment_structures_module(void)
       : Base(),
 	m_struct_1(NULL),
@@ -267,8 +276,8 @@ namespace SBL
     {
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     T_Alignment_structures_module(const Self& other)
       : Base(),
 	m_struct_1(NULL),
@@ -280,112 +289,116 @@ namespace SBL
 
     //! \endcond
 
-    template <class ModuleTraits, class AlignerAlgorithm>
-    typename T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::Structure*&
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    typename T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Structure*&
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_first_structure(void)
     {
       return this->m_struct_1;
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
-    typename T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::Structure*&
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    typename T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Structure*&
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_second_structure(void)
     {
       return this->m_struct_2;
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
-    const typename T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::Alignment_type&
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    const typename T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Alignment_type&
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_alignment(void)const
     {
       return this->m_engine->get_alignment();
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
-    typename T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::Aligner_algorithm&
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    typename T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Aligner_algorithm&
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_aligner_algorithm(void)
     {
       return this->m_algorithm;
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
-    const typename T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::Aligner_algorithm&
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    const typename T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Aligner_algorithm&
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_aligner_algorithm(void)const
     {
       return this->m_algorithm;
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
-    typename T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::Alignment_engine&
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    typename T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Alignment_engine&
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_alignment_engine(void)
     {
       return *this->m_engine;
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
-    const typename T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::Alignment_engine&
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    const typename T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Alignment_engine&
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_alignment_engine(void)const
     {
       return *this->m_engine;
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
+    template <class ModuleTraits, class AlignmentEngineStructures>
     void
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     run(unsigned verbose, std::ostream& out)
     {
       if(this->m_engine != NULL)
 	delete this->m_engine;
       this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, this->m_algorithm);
+      this->m_engine->set_standard_substitution_matrix(Self::s_matrix_type);
       this->m_engine->align();
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
+    template <class ModuleTraits, class AlignmentEngineStructures>
     bool
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     is_runnable(void)const
     {
       return (this->m_struct_1 != NULL && this->m_struct_2 != NULL);
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
+    template <class ModuleTraits, class AlignmentEngineStructures>
     void
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     statistics(std::ostream& out)
     {
       this->m_engine->statistics(out, Self::s_length_type);
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>*
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>*
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     clone(void)const
     {
       return new Self(*this);
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
+    template <class ModuleTraits, class AlignmentEngineStructures>
     std::string
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_name(void)const
     {
       return "SBL::Modules::T_Alignment_structures_module";
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
+    template <class ModuleTraits, class AlignmentEngineStructures>
     boost::program_options::options_description
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     add_options(void)const
     {
       boost::program_options::options_description options("Alignment Engine");
       options.add_options()
+	("substitution-matrix", 
+	 boost::program_options::value<SBL::CSB::Alignment_substitution_matrix_type>(&Self::s_matrix_type), 
+	 "One of the standard substitution matrix:\n-- blosum30\n-- blosum45\n-- blosum62 (default)\n-- blosum80\n-- pam40\n-- pam120\n-- pam200\n-- pam250\n-- vtml200")
 	("alignment-viewer", 
 	 boost::program_options::value<string>(&Self::s_molecular_viewer_name), 
 	 "Which program should be used to show the results (vmd, pymol or none)")
@@ -396,17 +409,17 @@ namespace SBL
       return options;
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
+    template <class ModuleTraits, class AlignmentEngineStructures>
     bool
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     check_options(std::string& message)const
     {
       return Base::check_options(message);
     }
 
-    template <class ModuleTraits, class AlignerAlgorithm>
+    template <class ModuleTraits, class AlignmentEngineStructures>
     void
-    T_Alignment_structures_module<ModuleTraits, AlignerAlgorithm>::
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     report(const std::string& prefix)
     {
       //Dot graph

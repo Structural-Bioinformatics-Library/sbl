@@ -160,7 +160,7 @@ provided:
 SBL::CSB::T_Alignment_engine_sequences_seqan\<\sbl_tparam{SequenceType},
 \sbl_tparam{SeqanSequenceConverter}, \sbl_tparam{FreeEndsAlignment},
 \sbl_tparam{ScoreType}, \sbl_tparam{SeqanUnitType},
-\sbl_tparam{SeqanCustomMatrix}\> : specialization of the sequence
+\sbl_tparam{SeqanCustomMatrix}, \sbl_tparam{SeqanAlgorithm}\> : specialization of the sequence
 alignment engine with aligners from the \seqan library. The parameter
 \sbl_tparam{SequenceType} has the exact same requirements as the
 previous parameter \sbl_tparam{SequenceOrStructure}. The parameter

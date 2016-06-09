@@ -115,7 +115,9 @@ namespace SBL
     public:
 
       //! Default constructor
-      inline T_Transition_graph_loader(const std::string& tag, const std::string& helper = "Archive file name", const std::string& option_name = "filename,f");
+      inline T_Transition_graph_loader(const std::string& tag = "Transition Graph Loader",
+				       const std::string& helper = "Transition graph archive",
+				       const std::string& option_name = "transition-graph");
 
       //! @}
       //! \name Options Descriptions

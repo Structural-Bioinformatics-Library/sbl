@@ -72,6 +72,21 @@
 #include <stdlib.h> 
 #endif
 
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream> 
+#endif
+
+#ifndef _STL_SSTREAM_
+#define _STL_SSTREAM_
+#include <sstream> 
+#endif
+
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream> 
+#endif
+
 #ifndef _BOOST_FUNCTION_HPP_
 #define _BOOST_FUNCTION_HPP_
 #include<boost/function.hpp>
@@ -86,6 +101,72 @@ namespace SBL
     //List of classes
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     class T_Alignment_engine;
+
+    enum Alignment_substitution_matrix_type
+      {
+	BLOSUM_30,
+	BLOSUM_45,
+	BLOSUM_62,
+	BLOSUM_80,
+	PAM_40,
+	PAM_120,
+	PAM_200,
+	PAM_250,
+	VTML_200
+      };
+
+  }//end namespace CSB
+
+}//end namespace SBL
+
+namespace std
+{
+  inline std::istream& operator>>(std::istream& in, SBL::CSB::Alignment_substitution_matrix_type& matrix_type)
+  {
+    std::string s;
+    in >> s;
+    if(s.compare("blosum30") == 0)
+      matrix_type = SBL::CSB::BLOSUM_30;
+    else if(s.compare("blosum45") == 0)
+      matrix_type = SBL::CSB::BLOSUM_45;
+    else if(s.compare("blosum62") == 0)
+      matrix_type = SBL::CSB::BLOSUM_62;
+    else if(s.compare("blosum80") == 0)
+      matrix_type = SBL::CSB::BLOSUM_80;
+    else if(s.compare("pam40") == 0)
+      matrix_type = SBL::CSB::PAM_40;
+    else if(s.compare("pam120") == 0)
+      matrix_type = SBL::CSB::PAM_120;
+    else if(s.compare("pam200") == 0)
+      matrix_type = SBL::CSB::PAM_200;
+    else if(s.compare("pam250") == 0)
+      matrix_type = SBL::CSB::PAM_250;
+    else if(s.compare("vtml200") == 0)
+      matrix_type = SBL::CSB::VTML_200;
+    return in;
+  }
+  inline std::ostream& operator<<(std::ostream& out, const SBL::CSB::Alignment_substitution_matrix_type& matrix_type)
+  {
+    switch(matrix_type)
+      {
+      case SBL::CSB::BLOSUM_30 : out << "blosum30"; break;
+      case SBL::CSB::BLOSUM_45 : out << "blosum45"; break;
+      case SBL::CSB::BLOSUM_62 : out << "blosum62"; break;
+      case SBL::CSB::BLOSUM_80 : out << "blosum80"; break;
+      case SBL::CSB::PAM_40    : out << "pam40"; break;
+      case SBL::CSB::PAM_120   : out << "pam120"; break;
+      case SBL::CSB::PAM_200   : out << "pam200"; break;
+      case SBL::CSB::PAM_250   : out << "pam250"; break;
+      case SBL::CSB::VTML_200  : out << "vtml200"; break;
+      }
+    return out;
+  }
+}//end namespace std
+
+namespace SBL
+{
+  namespace CSB
+  {
     
     /**
        \sbl_add_package_main_class{Alignment_engines,T_Alignment_engine,
@@ -324,6 +405,9 @@ namespace SBL
       inline void set_pam_250(void);
       //! Set the current matrix as the VTML200 matrix as defined in Seqan 2.0
       inline void set_vtml_200(void);
+      
+      //! Set the current matrix as one of the standard substitution matrices.
+      inline void set_standard_substitution_matrix(SBL::CSB::Alignment_substitution_matrix_type matrix_type);
 
       inline Substitution_matrix& get_substitution_matrix(void);
 
@@ -449,55 +533,82 @@ namespace SBL
     void    
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_blosum_30(void)
     {
+      this->m_matrix.clear();
 #include "blosum_30.hpp"
     }
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_blosum_45(void)
     {
+      this->m_matrix.clear();
 #include "blosum_45.hpp"
     }
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_blosum_62(void)
     {
+      this->m_matrix.clear();
 #include "blosum_62.hpp"
     }
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_blosum_80(void)
     {
+      this->m_matrix.clear();
 #include "blosum_80.hpp"
     }
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_pam_40(void)
     {
+      this->m_matrix.clear();
 #include "pam_40.hpp"
     }
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_pam_120(void)
     {
+      this->m_matrix.clear();
 #include "pam_120.hpp"
     }
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_pam_200(void)
     {
+      this->m_matrix.clear();
 #include "pam_200.hpp"
     }
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_pam_250(void)
     {
+      this->m_matrix.clear();
 #include "pam_250.hpp"
     }
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void    
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_vtml_200(void)
     {
+      this->m_matrix.clear();
 #include "vtml_200.hpp"
+    }
+    
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    void    
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_standard_substitution_matrix(SBL::CSB::Alignment_substitution_matrix_type matrix_type)
+    {
+      switch(matrix_type)
+	{
+	case SBL::CSB::BLOSUM_30 : this->set_blosum_30(); break;
+	case SBL::CSB::BLOSUM_45 : this->set_blosum_45(); break;
+	case SBL::CSB::BLOSUM_62 : this->set_blosum_62(); break;
+	case SBL::CSB::BLOSUM_80 : this->set_blosum_80(); break;
+	case SBL::CSB::PAM_40    : this->set_pam_40(); break;
+	case SBL::CSB::PAM_120   : this->set_pam_120(); break;
+	case SBL::CSB::PAM_200   : this->set_pam_200(); break;
+	case SBL::CSB::PAM_250   : this->set_pam_250(); break;
+	case SBL::CSB::VTML_200  : this->set_vtml_200(); break;
+	}
     }
     
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
@@ -579,25 +690,34 @@ namespace SBL
       out << "graph Alignment{" << std::endl;
       out << "rankdir=LR;" << std::endl;
 
-      for(unsigned i = 0; i < this->m_sos_1.size(); i++)
+      unsigned nb_gaps_1 = 0;
+      unsigned nb_gaps_2 = 0;
+      for(unsigned i = 0; i < this->get_alignment().size(); i++)
 	{
-	  out << "V" << i << "[label=\"" << this->m_sos_1[i].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"green\"];" << std::endl;
+	  if(this->get_alignment()[i].first >= 0)
+	    out << "V" << i << "[label=\"" << this->m_sos_1[i-nb_gaps_1].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"green\"];" << std::endl;
+	  else
+	    {
+	      nb_gaps_1++;
+	      out << "V" << i << "[label=\"-\",shape=\"rectangle\"];" << std::endl;
+	    }
 	  if(i > 0)
 	    out << "V" << (i-1) << " -- V" << i << ";" << std::endl;
-	}
 
-      for(unsigned i = 0; i < this->m_sos_2.size(); i++)
-	{
-	  out << "U" << i << "[label=\"" << this->m_sos_2[i].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"red\"];" << std::endl;
+	  
+	  if(this->get_alignment()[i].second >= 0)
+	    out << "U" << i << "[label=\"" << this->m_sos_2[i-nb_gaps_2].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"red\"];" << std::endl;
+	  else
+	    {
+	      nb_gaps_2++;
+	      out << "U" << i << "[label=\"-\",shape=\"rectangle\"];" << std::endl;
+	    }
 	  if(i > 0)
 	    out << "U" << (i-1) << " -- U" << i << ";" << std::endl;
-	}
 
-      for(unsigned i = 0; i < this->get_alignment().size(); i++)
-	if(this->get_alignment()[i].first >= 0 && this->get_alignment()[i].second >= 0)
-	  {
-	    out << "{rank=same; V" << this->get_alignment()[i].first << "; U" << this->get_alignment()[i].second << "; V" << this->get_alignment()[i].first << " -- U" << this->get_alignment()[i].second << " [style=\"dotted\"];}" << std::endl;
-	}      
+	  
+	  out << "{rank=same; V" << i << "; U" << i << "; V" << i << " -- U" << i << " [style=\"dotted\"];}" << std::endl;
+	}
       
       out << "}" << std::endl;
 

@@ -52,8 +52,8 @@
 #endif
 
 //EMD
-#ifndef _EART_MOVER_DISTANCE_VERTEX_INFO_HPP_
-#include "Earth_mover_distance_vertex_info.hpp"
+#ifndef _EART_MOVER_DISTANCE_VERTICES_ACCESSOR_TRANSITION_GRAPH_HPP_
+#include "Earth_mover_distance_vertices_accessor_transition_graph.hpp"
 #endif
 
 
@@ -87,10 +87,9 @@ public:
 
   typedef ELSample                                                       EL_sample;
 
-  struct EMD_distance_base
+  struct EMD_distance
   {
     typedef EL_sample               Point; 
-    typedef typename Distance::FT   Distance_number_type;
     typedef typename Distance::FT   FT;
     inline FT operator()(const Point& p, const Point& q)const
     {
@@ -103,7 +102,8 @@ public:
 
   typedef typename Transition_graph_traits::Graph                       EMD_graph;
 
-  typedef T_EMD_vertex_info<Transition_graph_traits>                    EMD_vertex_info_accessor;
+  typedef T_Earth_mover_distance_vertices_accessor_transition_graph
+  <Transition_graph_traits>                                             EMD_vertices_accessor;
 
 };//end class T_Energy_landscape_comparison_traits
 
