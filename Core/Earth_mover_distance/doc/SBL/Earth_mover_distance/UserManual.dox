@@ -239,14 +239,21 @@ following results are proved in \cite cazals2015mass :
 Practically, we solve \sbl_latex{\pbemdccc} with two algorithms:
 
 <ul>
-<li> Algorithm  \sbl_latex{\algoEMDCCCG}. A greedy strategy returning an admissible solution, 
-given  a maximum cost provided by the user. \sbl_begin{blue}, this algorithm is called via the (command-line) option recursion mode with the tag "coarse".\sbl_end{blue}</li>
 
-<li> Algorithm \sbl_latex{\algoEMDCCCGI}. An algorithm using \sbl_latex{\algoEMDCCCG} in an
-  iterative fashion to deal with different cost upper bounds. That is,
-  given a range \eql{[0, C_{max}]} of costs, different flow solutions for
-  different cost upper bounds in that range can be computed by calling
-  \sbl_latex{\algoEMDCCCG} in a loop.\sbl_begin{blue}Practically, this algorithm is called via the (command-line) option recursion mode with the tag "refined".\sbl_end{blue}</li>
+<li> Algorithm \sbl_latex{\algoEMDCCCG}. A greedy strategy returning
+an admissible solution, given a maximum cost provided by the
+user. Practically, this algorithm is called via the (command-line)
+option recursion mode with the tag "coarse".</li>
+
+<li> Algorithm \sbl_latex{\algoEMDCCCGI}. An algorithm using
+  \sbl_latex{\algoEMDCCCG} in an iterative fashion to deal with
+  different cost upper bounds. That is, given a range \eql{[0,
+  C_{max}]} of costs, different flow solutions for different cost
+  upper bounds in that range can be computed by calling
+  \sbl_latex{\algoEMDCCCG} in a loop.Practically, this algorithm is
+  called via the (command-line) option recursion mode with the tag
+  "refined".</li>
+
 </ul>
 
 
