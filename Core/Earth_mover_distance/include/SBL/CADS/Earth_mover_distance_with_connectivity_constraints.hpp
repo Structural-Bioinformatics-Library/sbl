@@ -76,6 +76,7 @@ namespace SBL
       
     enum EMD_recursion_mode
       {
+	EMD_no_recursion,
 	EMD_coarse,
 	EMD_refined
       };
@@ -128,6 +129,8 @@ namespace std
   {
     std::string s;
     in >> s;
+    if(s.compare("norec") == 0)
+      rec_mode = SBL::CADS::EMD_no_recursion;
     if(s.compare("coarse") == 0)
       rec_mode = SBL::CADS::EMD_coarse;
     else if(s.compare("refined") == 0)
@@ -138,6 +141,7 @@ namespace std
   {
     switch(rec_mode)
       {
+      case SBL::CADS::EMD_no_recursion : out << "norec"; break;
       case SBL::CADS::EMD_coarse : out << "coarse"; break;
       case SBL::CADS::EMD_refined : out << "refined"; break;
       }
@@ -934,6 +938,9 @@ namespace SBL
       this->m_max_cost_to_percentage_map[coutMax] = flotTotal;
       this->m_total_cost_to_percentage_map[coutTotal] = flotTotal;
       this->m_total_cost_to_num_of_edges_map[coutTotal] = this->m_number_active_edges;
+      
+      if(Self::s_recursion_mode == EMD_no_recursion)
+	return;
     
       //if cout_sup is not larger than cout_inf, we stop the recursion
       if(cout_sup <= cout_inf)

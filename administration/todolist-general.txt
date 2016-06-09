@@ -1000,8 +1000,8 @@ Fait le 9 Juin 2016 :
 
 
 jour-date 9.06.2016
-jour-tag M-f 
-jour-desc <alignments/emd> 
+jour-tag M-f M-i
+jour-desc <alignments/emd>  <release>
 
 Alignments : two tasks have been done. First, for seqan, the algorithm
 choice has been templated, so that anyone can instantiate the sqan
@@ -1015,3 +1015,10 @@ for selecting a standard substitution matrix for the calculations.
 EMD : the doc has been updated (user manual, remarks of FC have been
 incorporated, ref manual, some details over the different data
 structures have been documented)
+
+Released : the SBL has been again released, meaning running the script
+sbl-release for updating the git repository and the documentation, and
+the script sbl-web-manager for updating the website (in particular
+updating the google track events). Note that renicing the search
+database of doxygen had been manually updated, and that restarting the
+website did not yet worked as expected, (manually reboot).
