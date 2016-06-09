@@ -108,7 +108,7 @@ namespace SBL
       //! \copydoc SBL::CSB::T_Alignment_engine
       typedef AlignmentEngineSequences                                             Alignment_engine;
   
-      //! \copydoc SBL::CSB::T_Alignment_engine_sequences_seqan::Aligner_algorithm   
+      //! \copydoc SBL::CSB::T_Alignment_engine::Aligner_algorithm   
       typedef typename  Alignment_engine::Aligner_algorithm                        Aligner_algorithm;
   
       //! \copydoc SBL::CSB::T_Alignment_engine::Alignment_unit
