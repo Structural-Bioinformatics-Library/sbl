@@ -1014,7 +1014,10 @@ for selecting a standard substitution matrix for the calculations.
 
 EMD : the doc has been updated (user manual, remarks of FC have been
 incorporated, ref manual, some details over the different data
-structures have been documented)
+structures have been documented) EMD it self has been updated in order
+to integrate a new recursion mode (none) allowing to run the basic
+greedy algorithm. In addition, the possibility to set its own maximal
+cost has been added. A last review on the documentation has been done.
 
 Released : the SBL has been again released, meaning running the script
 sbl-release for updating the git repository and the documentation, and

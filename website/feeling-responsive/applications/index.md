@@ -4,7 +4,7 @@
 # inserted automagically in the webpage. To make
 # this work, you have to use › layout: frontpage
 #
-title: Compiled Applications
+title: 
 layout: page
 plugins:
   - platform:
