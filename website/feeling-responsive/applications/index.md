@@ -182,10 +182,10 @@ mosaic:
 </a></center>
 {% if images.image.binlinux %}
 </br>
-<center><a href="{{ images.image.binlinux }}" onclick="var that=this;_gaq.push(['_trackEvent','{{ images.image.binlinux }}','TGZ',this.href]);setTimeout(function(){location.href=that.href;},200);return false;">
+<center><a href="{{ images.image.binlinux }}" onclick="var that=this;ga('send', 'event', 'application', 'download', '{{ images.image.binlinux }}');setTimeout(function(){location.href=that.href;},200);return false;">
 <img src="/images/Linux-logo.png" width="47" height="50"/>
 </a>
-<a href="{{ images.image.binmacos }}" onclick="var that=this;_gaq.push(['_trackEvent','{{ images.image.binmacos }}','TGZ',this.href]);setTimeout(function(){location.href=that.href;},200);return false;">
+<a href="{{ images.image.binmacos }}" onclick="var that=this;ga('send', 'event', 'application', 'download', '{{ images.image.binmacos }}');setTimeout(function(){location.href=that.href;},200);return false;">
 <img src="/images/Apple-logo-rainbow.png" width="50" height="50"/>
 </a></center>
 {% endif %}
