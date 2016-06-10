@@ -303,21 +303,6 @@ Through its modular design, the \sbl fosters the integration of
 software components in these two realms, which also warrants code
 re-usability and the development of novel applications.
 
-
-\td{Structure of the SBL, notion de concept et traits melanges. Les
-  classes du Core ne sont pas forcement templatées par des traits
-  (juste les modules).}
-
-\fc{fixed, I think}
-
-\td{missing reference: "in particular is essential [?]"}
-\td{"template class are provided by a traits class" : false}
-\td{"listing types and methods" : difference between traits and any class ?}
-\td{"selected classes are templated by traits class" : not the
-  philosophy in the Core, rather templated by types with default
-  instantiation or types that have models in Models, amap.}
-\td{"with specific biophysical models from..." : biophysical and geometric}
-
 \paragraph{Structure of the \sbl and development of novel applications.}
 To further describe the structure of the \sbl
 (Fig. \ref{fig:overall-architecture}), some familiarity with generic
@@ -329,10 +314,22 @@ types providing the same pre-requisites, upon so-called {\em
 integers, floats, proteins, complexes, etc. This mechanism avoids
 rewriting basic classes for specific types.
 %%
-The requirements of a template class are provided by a {\em traits
-  class}, i.e. a concept class listing types and methods.
+\toblue The requirements of a template class are {\em concepts}, i.e
+lists of types and methods matching predefined requirements. A {\em
+  model} for a concept is a class which implements these
+requirements. In the case of the \sbl, template parameters are split
+in two categories: (i) the internal types that are concepts having a
+default model, and (ii) the external types that require an explicit
+context (e.g pure geometric or biophysical context). In addition, the
+instantiation of template classes may be simplified by grouping the
+external types in {\em traits classes}, as it is always the
+case for the so-called modules.\toblack
+
+%%The requirements of a
+%%template class are provided by a {\em traits class}, i.e. a concept
+%%class listing types and methods.
 %%
-Finally,  a {\em model} for a concept is a class which implements these requirements.
+%%Finally,  a {\em model} for a concept is a class which implements these requirements.
 %%
 
 This said,the structure of the \sbl is as follows:
