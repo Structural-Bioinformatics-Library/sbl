@@ -1,5 +1,5 @@
 /**
-\sbl_new_Modules_package{Module_base, F. Cazals and T. Dreyfus, Framework for building generic blocks of algorithms and generic workflows for applications}
+\sbl_new_Modules_package{Module_base, F. Cazals and T. Dreyfus, Framework for building generic blocks of algorithms and generic workflows for applications.}
 */
 
 /**
@@ -10,7 +10,814 @@
 
 \tableofcontents
 
-Under Construction.
+TODO:
+
+The applications are defined by a traits class and a manager. While
+the traits class defines the types used in the application, the
+manager registers the loaders and modules that defines the
+application. The traits class has two kind of types: 
+
+\li Requirements: these are the types required by the modules for
+their instantiation.
+
+\li Derived from requirements: these are the types that could be used
+in the application but not necessary for the modules.
+
+
+
+
+
+
+
+
+
+\section sec-module-base-intro Introduction
+
+Numerous applications processing say a PDB file perform identical
+constructions such as building an alpha-complex for this model,
+computing the solvent accessible surface, etc. Modules are small
+pieces of C++ code making these routine operations available on the
+shelf. A module is characterized by three main features:
+
+\li A module is a class implementing a transformation between inputs
+and outputs.
+
+\li A module is a generic independent block of instructions, occurring
+  in an application represented by a directed graph called the
+  <em>workflow</em>. Within such an application, the modules are
+  recursively executed by visiting the graph using a depth-first
+  search algorithm, starting at a source vertex called the <em>Start
+  vertex</em>.
+
+\li The modules are connected in the workflow using directed edges,
+each edge representing a method passing the desired input data of the
+target module from the output data of the source module. These data
+will be attributes of the modules, and can be objects (i.e. instances)
+or pointers.
+
+In the following, we first give examples illustrating how to make a
+module and run it through a sequential application in section \ref
+sec-application-module-base-using. Then we describe more formally the
+modules framework by describing the different involved classes in section \ref 
+sec-application-module-base-impl
+
+
+\section sec-application-module-base-using Using Modules
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In this section, we provide five examples: the four first ones aims
+to compute the factorial of an input number, and the last one is a
+practical example computing the alpha-complex of a molecular model
+defined by a collection of balls. While the first example shows the
+simplest way to use the modules, the last example shows a more
+elaborated way to use them.
+
+\subsection sec-application-module-base-using-simple "The Hello World !" Example
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This first example shows how to make a simple "Hello World !" program
+using modules. Without module, a simple way to do that is done with
+the following code:
+
+\include example_hello_world.cpp
+
+While modules are an unnecessary complication for this example, we
+will see that adding features and making a more complete application,
+step by step, is done with few efforts. To use the module's framework,
+one needs to create a first simple module class called Hello_world_module
+that will output the providential sentence. To do so, this class has
+to specialize a base class SBL::Modules::Module_base that implements
+all the base functionality required by a module. The class
+SBL::Modules::Module_base is virtual, and has only one pure virtual
+method SBL::Modules::Module_base::run, the main method of the
+module. Running a module means calling the method run. Thus, for
+instantiating our Hello_world_module module, we just need to implements the
+run method.
+
+\include example_module_hello_world.cpp
+
+Note that the method SBL::Modules::Module_base::run takes as arguments
+a verbose mode and the output stream where is printed the output of
+the module, allowing a complete control on the printed output.
+
+The next step consists on embedding this module into a workflow, i.e a
+directed graph connecting the modules for executing them in a
+determined order. To do so, the class
+SBL::Modules::Module_based_workflow implements this graph while taking
+care of numerous features, such as command-line options common to all
+kind of applications (verbosity level, log file, etc.), visualization
+of the workflow using the \Graphviz software, etc. Implementing the
+workflow of an application requires two mandatory steps:
+
+\li registering the modules using the method
+SBL::Modules::Module_based_workflow::register_module,
+
+\li designing the modules that will be executed first using the method
+SBL::Modules::Module_based_workflow::set_start_module.
+
+The following example shows how to make a workflow based on the
+previously implemented module.
+
+\include example_workflow_hello_world.cpp
+
+<br/>
+
+\sbl_begin{remark}
+The constructor of the base workflow takes a string as argument :
+it is only used as a way to automate the prefixes for output files, if
+any.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+In the main method, the possible command-line options are parsed with the
+method SBL::Modules::Module_based_workflow::parse_command_line, then
+the method SBL::Modules::Module_based_workflow::start effectively
+starts the workflow execution with its first module.
+\sbl_end{remark}
+
+When executing this program, it will prints the help of the program
+with all the available options. For the program to be executed, it
+requires at least one option to be specified, e.g the
+<em>--verbose</em> option (by default, the verbose is off, meaning
+that our program will not print anything on the standard output). Of
+particular interest is the <em>--workflow</em> option that creates a
+\Graphviz file representing the workflow rather than executing the
+workflow : this file is the input of the \Graphviz software for
+generating an image file of the workflow.
+
+\subsection sec-application-module-base-using-connecting Connecting modules in a workflow
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Lets go for a slightly more complicated program that now performs two
+different tasks : first, it will print a string given as input, then
+it counts the occurrences of each character in that string. This can
+be done using the following piece of code:
+
+\include example_hello_world_occurrences.cpp
+
+Three comments are important related to this example :
+
+\li the option management is not very clear : there is no exception
+handling in case of erroneous input (e.g on the number of expected
+arguments, on the expected input format, on the arguments order, etc.)
+and there is no named option or help for giving hints on how to use
+the program;
+
+\li while the program remains simple, the organization on how the
+different tasks are handle is not pure crystal (there is no comment,
+tasks are not separated in different methods, etc.);
+
+\li finally, while the first task consists on printing the sentence,
+what is printed in the second task are just statistics about this
+task, not the task itself.
+
+In order to properly manage the input and to clearly separate the
+different components, we resort to the module's framework. For the
+first task, we modify the Hello_world_module module so that it
+specifies its own command-line options, in particular the sentence to
+print. Then, we define the second module class Occurrences_module that
+is able to compute the occurrences of each character of a given
+sentence, and to print these occurrences on the output. To do so, we
+need to :
+
+\li generalize the module Hello_world_module to any sentences,
+
+\li define how the information is passed from the module
+Hello_world_module to the module Occurrences_module using the method
+SBL::Modules::Module_based_workflow::make_module_flow ,
+
+\li separate the real calculations of the module Occurrences_module
+from the statistics it prints using the virtual method
+SBL::Modules::Module_base::statistics .
+
+\include example_workflow_hello_world_occurrences.cpp
+
+<p><b>Hello_world_module.</b></p> The first thing to notice is the
+implementation of the virtual method
+SBL::Modules::Module_base::add_options for registering command-line
+options using the \BOOST_program_options library. In particular, it
+allows to group all the options common to a module, and to internally
+add them to the options of the workflow. Note that the input sentence
+is a class attribute of the module : this is a restriction for all
+parameters of a module that should be set through the
+SBL::Modules::Module_base::add_options method. We will see in section
+\ref sec-application-module-base-using-loading a different way to load
+data that should not be class attributes of a module.
+
+<p><b>Occurences_module.</b></p> In addition of the method
+SBL::Modules::Module_base::run that executes the algorithm, the method
+SBL::Modules::Module_base::statistics prints after execution some
+interesting features on the output. Note that the method
+SBL::Modules::Module_base::statistics is called only if the verbose
+mode is set to 2 or 3 (see SBL::Modules::Module_based_workflow::verbose).
+
+<p><b>Workflow.</b></p> In order to connect the two modules, we need
+first to define a function connecting those two modules. Such a
+function may be either a functor (i.e a class defining the operator
+"()"), or a static method, and its arguments are always pointers to
+two modules : the output module (the one that already computed its
+output), then the input module (the one that needs to be feed with an
+input). In this example, it simply sets the sentence attribute of the
+input module from the sentence attribute of the output module. Then,
+in the constructor, the two modules are registered, and linked through
+the method SBL::Modules::Module_based_workflow::make_module_flow .
+
+
+
+\subsection sec-application-module-base-using-loading Loading data
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We have seen in the previous section that the sentence of the module
+Hello_world_module has to be stored as a class attribute, which is a
+severe limitation. More precisely, if several instances of the same
+module are used, they shared their common class attributes, which is
+an advantage when the same algorithm parameter as to be used over the
+different executions, but that is not the case for the variable input
+of an algorithm. To overcome this difficulty, the module's framework
+uses the base class SBL::IO::Loader_base that serves as a base
+for implementing classes that only load data based on command-line
+options. While loaders require also class attributes for registering
+the command-line options, it is not a limitation since they do not run
+any calculation, and can be used for loading any number of data, in
+the limit of the definition of the class attributes of the
+loader. Loaders are registered into the workflow through the method
+SBL::Modules::Module_based_workflow::register_loader . Then, data is
+loaded when the method SBL::Modules::Module_based_workflow::load is
+called. Since it is clearly separated from the run of the workflow,
+this allows to first load the data, then initialize the data
+structures of the modules, and finally start the workflow. The
+following example shows a loader example based on the previous
+example.
+
+The next example uses the loaders for running the module
+Occurrences_module over two different sentences :
+
+\include example_loader_hello_world_occurrences.cpp
+
+Note that two modules Hello_world_module are instantiated and set as
+start modules : they are executed independently in an arbitrary
+order. More precisely, the two modules are pushed in a stack of
+execution, so that the upper module is executed first. The lower
+module will be executed when no more module is over in the stack of
+execution.
+
+In addition, these two modules are connected to the same module
+Occurrences_module. In this case, the module Occurrences_module will
+be executed immediately after each in-going module terminates his own
+execution.
+
+<p><b>Sentences_loader.</b></p> This class aims to load exactly two
+sentences : this is achieved by passing a vector of strings to the
+command-line options. For this purpose, two methods are implemented.
+The first one, SBL::Modules::Module_base::add_options, is exactly the
+same as described in section \ref sec-application-module-base-using-connecting. Note that the vector of
+strings is directly passed to the options : the command-line option
+has to be invoked as many times as there are sentences. The second
+method SBL::Modules::Module_base::check_options is used for ensuring
+that the command-line option has been invoked exactly twice, otherwise
+the workflow prints an error message and stop the execution of the
+program.
+
+<p><b>Hello_world_module.</b></p> Note that this module has been
+simplified since it does not have anymore command-line options.
+
+<p><b>Occurrences_module.</b></p> Nothing changed for this module.
+
+<p><b>Workflow.</b></p> Three things should be noted :
+
+<ul>
+
+<li>the workflow has three new attributes, particularly because the
+loader and the two Hello_world_module objects have to be used for
+initialization;</li>
+
+<li>the construction of the workflow now register the loader, and sets
+the two Hello_world_module objects as start modules, meaning that the
+two modules will be independently executed in an arbitrary order.</li>
+
+<li>the new method initialize sets the sentences from the loader to
+the two start modules, and is called right after the call of the
+method SBL::Modules::Module_based_workflow::load </li>
+
+</ul>
+
+\subsection sec-application-module-base-using-enriching-workflow Enriching the workflow
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Four particular operations are available for enriching the workflow :
+
+<ul>
+
+<li>the optional module : the module will not be executed unless a
+tag is set through the command-line options;</li>
+
+<li>the conjunction module : the module has two in-going modules and
+one out-going module, has an empty execution, and waits that the two
+in-going modules have been executed before executing itself;</li>
+
+<li>the collection of modules : the module takes a list of input and
+creates and executes a given module for each input in the list;</li>
+
+<li>the conditional module : the module has one in-going module and
+two out-going modules, and executes a predicate determining which
+out-going module will be executed next;</li>
+
+</ul>
+
+<p><b>Optional module.</b></p> To make an optional module is done by
+registering the module, then desclaring it as optional through the
+method SBL::Modules::Module_based_workflow::make_optional_module . In
+particular, this method will add a command-line option with the given
+option name and the given option helper that will be turned off by
+default. For example, if one wants to make the module
+Occurrences_module optional, the following line could be added to the
+construction of the workflow in the previous example :
+
+\verbatim
+this->make_optional_module(w, "occurences", "Run the occurrences module.");
+\endverbatim
+
+<p><b>Conjunction of modules.</b></p> Remind that when a module have
+several in-going modules, it is executed immediately after any of the
+in-going module has been executed. However, to be properly executed,
+the input of a module might be set from multiple in-going modules, not
+only one of them. For this purpose, the method
+SBL::Modules::Module_based_workflow::make_conjunction generates a
+module that waits that its two in-going modules have been executed for
+being executed itself. Note in particular that nothing is executed in
+this new module, but the possible out-going modules will be ensured to
+have accesses to the output of both in-going modules. A conjunction
+module can be created by adding the following line:
+
+\verbatim
+SBL::Modules::Module_based_workflow::Vertex conj = this->make_conjunction(u, v);
+\endverbatim
+
+Accessing the in-going modules is done through the methods
+SBL::Modules::T_Module_conjunction::get_conjunction_1 and
+SBL::Modules::T_Module_conjunction::get_conjunction_2 .
+
+<p><b>Conditional modules.</b></p> When building the workflow, it is
+possible that one wants a module to be executed under some conditions
+: this can be achieve using the method
+SBL::Modules::Module_based_workflow::make_condition that creates a
+module running a predicate. The result of the predicate will then be
+used for determining if the next modules should be executed. Note that
+the method SBL::Modules::Module_based_workflow::make_condition creates
+an object of type
+SBL::Modules::Module_based_workflow::T_Module_condition . Such an
+object may have up to two out-going modules : if only one is
+specified, the module is executed iff the predicate is true; if two
+modules are specified, the first module is executed if the predicate
+is true, the second otherwise.
+
+The method SBL::Modules::Module_based_workflow::make_condition
+requires four arguments :
+
+\li the vertex u representing the in-going module in the workflow,
+
+\li the predicate P that is a functor returning a boolean value,
+
+\li the updater that is the functor for updating the input of the
+predicate from u (it is exactly the same functor used in the method
+SBL::Modules::Module_based_workflow::make_module_flow),
+
+\li a name for the predicate for displaying the condition module in
+the printed workflow, if any.
+
+\todo Add an example for condition modules, since it is not trivial at
+all.
+
+<p><b>Collection of modules.</b></p> To make a collection of modules,
+one has to use the class
+SBL::Modules::T_Module_collection\<\sbl_tparam{Module},
+\sbl_tparam{SetIndividualInput}\> . The template parameter
+\sbl_tparam{Module} is the base module to be repeated. The template
+parameter \sbl_tparam{SetIndividualInput} is a functor that takes as
+input a module of type \sbl_tparam{Module}, and an input data
+structure, and sets the input of the module with the given data
+structure. In order to use the collection of modules, one has to:
+
+\li create the functor \sbl_tparam{SetIndividualInput} for setting the
+input of any module of the collection,
+
+\li call the method
+SBL::Modules::T_Module_collection::set_individual_inputs when the
+collection of modules has to be initialized with their input.
+
+For example, the previous example can be modified so that it works for
+any number of input sentences :
+
+\include example_collection_hello_world_occurrences.cpp
+
+There are two important remarks in this example :
+
+\li first, the collection of modules is considered itself as a module
+: this means that is the collection that is executed, internally
+executing all the modules it has; in particular, it is only after all
+the modules of the collection have been executed that the next module
+in the workflow will be ran, and only once;
+
+\li second, while the Hello_world_module modules are initialized by
+the loader, the Occurrences_module modules are initialized with the
+output of the previous modules; in practice, this means that the
+method SBL::Modules::T_Module_collection::set_individual_inputs is
+called in the initialize method for the Hello_world_module instances,
+while it is called in the set_sentences method for the
+Occurrences_module instances;
+
+\subsection sec-application-module-base-using-enriching-module More implemented features of modules
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\li SBL::Modules::Module_base::statistics : it dumps on the standard
+output some statistics on the run of the module.
+
+\li SBL::Modules::Module_base::clone : it returns a copy of the
+current module with clear input and clear output; this is used when a
+module has to be duplicated.
+
+\li SBL::Modules::Module_base::get_name : it returns a name for the
+module; this name should match the class name of the module since it
+is used in the . used for display reasons; in combination with
+\Doxygen, it allows to make interactive workflow graphs that redirect
+to the related documentation when clicking on a vertex of a module.
+
+The class SBL::Modules::Module_base has also a number of virtual
+methods that are related to the  command-line options (by default, a
+module has no command-line option):
+
+\li SBL::Modules::Module_base::get_options : it returns a pointer on the command line options of the module (if no one, it is NULL).
+
+\li SBL::Modules::Module_base::check_options : it checks that the
+values of all the command line options are coherent, meaning that the
+input values will not make an error during the run of the module.
+
+\li SBL::Modules::Module_base::get_output_prefix : when command line
+options are specified, this method allows to add a special prefix to
+output file names. Note that this method is called at the run iff the
+command line option <b>-o</b> is specified without any argument.
+
+\li SBL::Modules::Module_base::report : after a run, if the output
+data requires to be stored, it is in this method that the
+implementation of the report should be done.
+
+
+Then, there are three steps:
+
+\li defining the input and output types,
+
+\li defining the parameters (command line options), if any,	
+
+\li re-implementing the virtual methods of SBL::Modules::Module_base.
+
+\include Factorial_module.hpp
+
+Then running the application consists on three steps in the main method:
+
+\li creating the workflow by instantiating an object of the class SBL::Modules::Module_based_workflow,
+
+\li reading the command line options with the method SBL::Modules::Module_based_workflow::parse_command_line,
+
+\li running the created workflow with the method SBL::Modules::Module_based_workflow::run_application .
+
+\include example_module_simple.cpp
+
+Once compiled, seven default options are available when running the program:
+
+\li <b>--help</b> : it prints on the standard output all the available commands of the application, with a brief description.
+
+\li <b>--workflow</b> : it prints into a .dot file the workflow as a
+directed graph. The command for converting the .dot file onto a .pdf
+file is printed on the standard output.
+
+\li <b>--log</b> : it redirects the standard output on a log file (except for the help and the workflow).
+
+\li <b>--verbose</b> : the evolution of the workflow and the statistics for each module are printed on the standard output.
+
+\li <b>--directory-output</b> : all the output files are created in the specified directory (the directory must exist).
+
+\li <b>--output-prefix</b> : if specified with an argument, it will put the specified prefix to all output files; if not specified, it will generate an output prefix based on the SBL::Modules::Module_base::get_output_prefix method of each registered module.
+
+\li \toblue{<b>--uid</b> : it adds to the end of the output prefix a unique identifier, corresponding to the local date and time, at micro-seconds scale.}
+
+The two latter options add a common prefix to all output files of a
+run of a program, identifying the output of a process. There are six
+possibilities for the value of the prefix:
+
+<center>
+<table  border="1" class="image">
+
+<tr> <td>                             </td> <td> Without uid                                   </td> <td> With uid                                               </td> </tr>
+<tr> <td> Without output prefix       </td> <td> \<application-name\>                          </td> <td> \<application-name\>__\<uid\>                          </td> </tr>
+<tr> <td> With implicit output prefix </td> <td> \<application-name\>__\<input-option-values\> </td> <td> \<application-name\>__\<input-option-values\>__\<uid\> </td> </tr>
+<tr> <td> With explicit output prefix </td> <td> \<explicit-prefix\>                           </td> <td>  \<explicit-prefix\>__\<uid\>                          </td> </tr>
+</table>
+</center>
+
+\subsection sec-application-module-base-using-loader Example with a File Loader
+
+Assume now that one wants to load the input of a module from a file, a
+commonly encountered situation (e.g, loading the atoms of a molecule
+from a file, and use them as input of a module computing the
+alpha-complex of molecular model). There are two important remarks:
+
+\li first, the fact that the input data is loaded from a file is not
+related to the fact that a module needs this data type for computing
+its output: the load of the input data should be separated from the
+module.
+
+\li second, in general, there is no way to anticipate all the ways
+somebody would like to set the input of a module (from a file, from a
+command line option, from another module, etc...).
+
+For these two reasons, the module's framework offers the possibility
+to define free methods (or functors) inferring the input of a module
+from another module or from a loader. Rewriting the last example with
+a loader is done on three steps:
+
+\li define the number loader: the module's framework provides a base
+class SBL::IO::Loader_base that implements base functionality for
+loader classes.
+
+\li define a free method joining the loader to the module; the
+signature of such a method should always be :
+
+\verbatim
+void join(SBL::IO::Loader_base& loader_in, SBL::Modules::Module_base& module_out)
+\endverbatim
+
+or (in the case of joining a module to another one) :
+
+\verbatim
+void join(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+\endverbatim
+
+\li joining the loader to the module in the workflow: this is done
+using the method
+SBL::Modules::Module_based_workflow::make_loader_flow , or in the
+case of joining a module to another one,
+SBL::Modules::Module_based_workflow::make_module_flow .
+
+\include example_module_with_file_loader.cpp
+
+\subsection sec-application-module-base-using-conditional Example with a condition on the flow
+
+We will see now how to put a condition on the flow, such that the
+executed modules depend on the command-line options.
+
+Creating a condition on an edge consists on setting a predicate that
+will allow or not to visit the next vertex. Two ingredients are
+required:
+
+\li (i) checking whether the condition is fulfill or not,
+
+\li (ii) if it is, updating the input of the module,
+
+The class SBL::Modules::Module_based_workflow defines the methods
+SBL::Modules::Module_based_workflow::make_loader_conditional_flow and
+SBL::Modules::Module_based_workflow::make_module_conditional_flow for
+creating such conditions. In particular, it takes as argument a functor
+that implements the two conditions mentioned just before.
+
+In this example, we added a second module computing the combinatorial
+of two positive integers: if only one number was loaded, we compute
+the factorial; if two numbers were loaded, we compute the
+combinatorial.
+
+\include example_module_optional.cpp
+
+\subsection sec-application-module-base-using-repeated Example with multiple instances of a module
+
+
+
+
+
+\sbl_begin{blue}
+
+TODO : shared input vs individual input
+
+
+We will see now how to repeat the calculations of one module with
+different input data. 
+
+This is done using the class
+SBL::Modules::T_Modules_collection\<\sbl_tparam{Module},
+\sbl_tparam{SetIndividualInput}\> : this class contains an array
+of\sbl_tparam{Module}, the type of the module to repeat.
+
+The initialization of the input data of a Module collection is done as
+for the \sbl_tparam{Module} type, except two things:
+
+\li first, the methods related to the input data are accessible
+through a template module :
+SBL::Modules::Modules_collection::get_template_module . This module
+will be used by the copy constructor creating the instances of the module of
+type \sbl_tparam{Module} that share the same input data. For example,
+if an input data of \sbl_tparam{Module} is accessible through the
+method get_input_data(), then ones will have to call the method
+SBL::Modules::Modules_collection::get_template_module().get_input_data()
+to access this input data.
+
+\li second, the input data that varies are set using the method
+SBL::Modules::Modules_collection::set_individual_inputs : this method
+takes a range of data (an iterator begin and an iterator end) and (i)
+creates one module \sbl_tparam{Module} per item in the range by
+copying the template module, (ii) call the functor
+\sbl_tparam{SetIndividualInput} over each created module to set the individual
+data. The functor \sbl_tparam{SetIndividualInput} just takes as arguments an
+item corresponding to the individual input data, and a module of type
+\sbl_tparam{Module}, and sets the input data of this module.
+
+
+When an object of the class SBL::Modules::Modules_collection will be
+run, it will iterate over all the modules it contains and run them in
+the order they were created. The same operations will be done for the
+statistics and report methods.
+\sbl_end{blue}
+
+
+
+
+
+\include example_module_with_collection.cpp
+
+\subsection sec-application-module-base-using-alpha-complex Example with the alpha-complex
+
+The following example is a more practical case where the alpha-complex
+of a molecular model is constructed. It first uses the
+SBL::Models::T_PDB_file_loader class for loading a PDB file, then
+build its alpha-complex. Finally, the volume of the input molecule is
+computed, and reported in a XML file.
+
+An important note in this example is the creation of two edges from
+the PDB file loader to the module computing the alpha-complex: one is
+updating the radius to add to all the particles that we insert in the
+alpha-complex, the other one updates the container of particles to
+insert in the alpha-complex. While the alpha-complex cannot be
+computed without particle, this is not the case for the radius:
+updating the radius is optional.
+
+However, if we first update the particles in the alpha-complex, the
+workflow will run the calculations of the alpha-complex without
+updating the radius. Then, after updating the radius, it will restart
+again the calculations on the alpha-complex. 
+
+This motivates the following remark: when several edges are incident
+to a module, first insert the ones corresponding to optional input,
+then insert the ones corresponding to mandatory input.
+
+\include example_alpha_complex_of_molecular_model_module.cpp
+
+\section sec-application-module-base-tricks Other tricks on the workflow
+
+\subsection sec-application-module-base-tricks-input More on the output
+
+Generally, the output of a module is cleared at the beginning of its
+run method: this allows to avoid issues when executing again a module.
+If one needs the output of a module, he could:
+
+\li link it to the End vertex, so as to report the output in a file,
+
+\li duplicate the modules using the method
+SBL::Modules::Module_based_workflow::copy_module, so as to be able to
+use in parallel the different outputs of the modules,
+
+\section sec-application-module-base-impl Implementation
+
+\subsection sec-application-module-base-impl-modules-base Module Base Class
+
+In order to provide all the mentioned functionality, all modules
+should inherits from the class SBL::Modules::Module_base
+. This class is virtual and defines the six following (not pure)
+virtual methods:
+
+\li Module_base::get_options : for managing the input
+options on the command line,
+
+\li Module_base::check_options : for checking the validity
+of the options after the user set them,
+
+\li Module_base::run : for running the calculations from a given input,
+
+\li Module_base::get_output_prefix : for creating the
+output prefix,
+
+\li Module_base::statistics : for computing the high level statistics,
+
+\li Module_base::report : for reporting the output on files.
+
+\subsection sec-application-module-base-impl-loader-base Loader Base Class
+
+\subsection sec-application-module-base-modules-traits Module Traits
+
+
+Specifying a moduel requires define two categories of types: 
+
+\li types for input data (Module_input)
+
+\li types required to isntantiate the algorithmic classes used by the module
+
+N.B: the output types can be inferred directly from the algorithmic classes and the module classes
+
+
+
+The template parameter \sbl_tparam{ModuleTraits} is a traits class defining the
+main types used in the module. In the documentation of a module, these
+types are generally grouped into a field named
+<b>Requirements</b>. For example, the module
+SBL::Modules::T_Alpha_complex_of_molecular_model_module requires only
+one type that is
+SBL::Modules::T_Alpha_complex_of_molecular_model_module::Alpha_complex.
+
+Note that usually, a module has one template parameter, that is
+\sbl_tparam{ModuleTraits}. However, when a required type is specific to
+the module, this type may be decoupled from the traits class and added
+as a new template parameter. Generally, these supplemental template
+parameters have a default type.
+
+\subsection sec-application-module-base-modules-options Module Options
+
+The module SBL::Modules::T_Alpha_complex_of_molecular_model_module has
+a unique option, namely the alpha value of the alpha-complex. This
+means that the module has an attribute storing the alpha value, and a
+system for allocating the value to the attribute from a
+command-line. As discussed in the section \ref
+sec-application-module-base-using-simple, the class
+boost::program_options::options_description is used in that purpose:
+an attribute boost::program_options::options_description of the module
+is constructed with the module by adding all the options. This is done
+using the functor
+boost::program_options::options_description::add_options(). This
+functor takes three arguments:
+
+\li a string corresponding to the command-line option to display: it
+is either a single word, or one letter and a word separated by a
+comma.
+
+\li the type <b> Type </b> of the value to be read from the
+command-line using the class boost::program_options::value<Type> :
+this class takes as argument a reference to the attribute that will
+store the input value. Note also that the class provides a
+default_value method, and an implicit_value method. 
+
+\li a string corresponding to a help message to display commenting the
+option.
+
+As mentioned in section \ref sec-application-module-base-using-simple,
+these options are accessible and modifiable through the method
+SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options. Note
+also that it is possible to re-implement the method SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options
+
+
+\subsection sec-application-module-base-impl-workflow Workflow Class
+
+\section sec-application-module-base-applications Writing an Application using Modules
+
+All applications should inherit from the class
+SBL::Modules::Module_manager_base : this class provides the base
+functionality that will be shared by every applications that are the
+manipulation of :
+
+\li log files
+
+\li verbose mode
+
+\li helper
+
+\li output directory
+
+\li output prefix
+
+\li timer
+
+\li statistics
+
+In addition, it offers a system for storing the modules and running
+the statistics that are specific to each module. This is done through
+the following methods:
+
+\li SBL::Modules::Module_manager_base::add_module : adds an
+existing module to the application (note that the order of insertion
+of modules is important),
+
+\li SBL::Modules::Module_manager_base::step_begin : initializes
+the run of a module by starting a timer,
+
+\li SBL::Modules::Module_manager_base::step_end : finalizes
+the run of a module by stoping a timer,
+
+\li SBL::Modules::Module_manager_base::statistics : print the
+statistics for each added module in the order they were inserted,
+
+\li SBL::Modules::Module_manager_base::print_time_summary : print
+the time took by each run in the order the modules were inserted.
+
+The following code shows how to write an application computing the
+alpha-complex of a given molecule using this framework:
+
+\include example_alpha_complex_of_molecular_model_module.cpp
+
 
 \sbl_end_package_user_manual{Module_base}
 */

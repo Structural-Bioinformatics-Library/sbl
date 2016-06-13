@@ -123,10 +123,7 @@ namespace SBL
 
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
-
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
+      
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -143,7 +140,9 @@ namespace SBL
       inline std::string get_output_prefix(void)const;
 
       //! \copydoc SBL::Modules::Module_base::report
-      inline void report(const std::string& prefix);      
+      inline void report(const std::string& prefix);
+
+    private:
 
       //! Returns the predicate value.
       inline bool operator()(void);   
@@ -248,14 +247,6 @@ namespace SBL
     T_Module_condition<Module, Predicate>::
     statistics(std::ostream& out)
     {
-    }
-
-    template <class Module, class Predicate>
-    T_Module_condition<Module, Predicate>*
-    T_Module_condition<Module, Predicate>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class Module, class Predicate>
