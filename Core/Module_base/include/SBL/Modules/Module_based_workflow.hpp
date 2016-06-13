@@ -129,7 +129,7 @@
 
 //TODO: every module should have its parameters accessible !
 
-//TODO: add the openmp parallel over the collections ! 
+
 
 namespace SBL
 {
@@ -162,16 +162,11 @@ namespace SBL
 
       //! Representation of the transformer from a module to another: it may be a function or a functor. 
       typedef boost::function2<void, Module_base&, Module_base&>                Module_transformer;
-
-      //! Predicate type checking from the module at the source of an edge that the target module will be inspected.
-      typedef boost::function1<bool, Module_base&>                              Is_next_from_module;
-
+      
     private:
 
       template <class Module1, class Module2, bool IsFirst>
       class T_Set_module;
-
-      class Is_next_from_module_default;
 
       //! Bundle property attached to a vertex principally containing a module, or nothing (as Start and End vertices).
       class Vertex_property
@@ -209,50 +204,89 @@ namespace SBL
       };//end class Vertex_property;
       
       //! Bundled property attached to an edge principally containing the transformers from a module to another module.
-      class Edge_property
+      class Edge_property_base
       {
       public:
-	//! Predicate checking that the incident module will be inspected.
-	Is_next_from_module  is_next_from_module;
-	
-	//! Transformer from the in module to the out module.
-	Module_transformer    join_modules;
-	
-	inline Edge_property(const Is_next_from_module& next, const Module_transformer& join)
-	  : is_next_from_module(next),
-	    join_modules(join)
+
+	inline Edge_property_base(void)
 	{
 	}
 
-	inline Edge_property(const Module_transformer& join)
-	: is_next_from_module(Is_next_from_module_default()),
+	virtual ~Edge_property_base(void)
+	{
+	}
+
+	virtual void run(Module_base& out, Module_base& in)const = 0;
+
+	inline void clear(void)
+	{
+	}
+		
+      };//end class Edge_property_base
+
+      template<typename T> 
+      struct T_Join_functor_traits;
+      
+      template<typename Module1, typename Module2> 
+      struct T_Join_functor_traits<void(Module1*, Module2*)>
+      {
+	typedef typename boost::function2<void, Module1*, Module2*>::first_argument_type  Module_1;
+	typedef typename boost::function2<void, Module1*, Module2*>::second_argument_type Module_2;
+      };
+      
+      //! Bundled property attached to an edge principally containing the transformers from a module to another module.
+      template <class Functor>
+      class T_Edge_property : public Edge_property_base
+      {
+      public:
+	
+	//! Transformer from the in module to the out module.
+	Functor* join_modules;
+
+	inline T_Edge_property(Functor* join)
+	: Edge_property_base(),
 	  join_modules(join)
 	{
 	}
 	
-	inline Edge_property(void)
-	: is_next_from_module(Is_next_from_module_default()),
-	  join_modules()
+	inline T_Edge_property(void)
+	: Edge_property_base(),
+	  join_modules(NULL)
+	{
+	}
+	
+	inline ~T_Edge_property(void)
 	{
 	}
 
-	inline bool is_next(Module_base& module)const
+	void run(Module_base& out, Module_base& in)const
 	{
-	  return this->is_next_from_module(module);
-	}
-
-	inline void clear(void)
-	{
-	  if(!is_next_from_module.empty())
-	    is_next_from_module.clear();
+	  typename T_Join_functor_traits<Functor>::Module_1 out_cast = static_cast<typename T_Join_functor_traits<Functor>::Module_1>(&out);
+	  typename T_Join_functor_traits<Functor>::Module_2 in_cast = static_cast<typename T_Join_functor_traits<Functor>::Module_2>(&in);
+	  (*this->join_modules)(out_cast, in_cast);
 	}
 		
-      };//end class Edge_property
+      };//end class T_Edge_property
+
+      class Edge_property_wrapper
+      {
+      public:
+	Edge_property_base* edge_property;
+	inline Edge_property_wrapper(void)
+	  : edge_property(NULL)
+	{
+	}
+	inline ~Edge_property_wrapper(void)
+	{
+	  if(this->edge_property != NULL)
+	    delete this->edge_property;
+	}
+      };//end class Edge_property_wrapper
       
       //! Representation of the workflow as a directed graph.
-      typedef boost::adjacency_list<boost::vecS, boost::vecS,
+      typedef boost::adjacency_list<boost::listS, boost::vecS,
 				    boost::bidirectionalS,
-				    Vertex_property, Edge_property>             Workflow_graph;
+				    Vertex_property, Edge_property_wrapper>     Workflow_graph;
 
       typedef boost::graph_traits<Workflow_graph>                               Workflow_graph_traits;
 
@@ -374,8 +408,6 @@ namespace SBL
 
       inline void statistics(std::ostream& out);
 
-      inline Self* clone(void)const;
-
       //! @}
       //! \name Optional Requirements
       //! @{
@@ -435,7 +467,7 @@ namespace SBL
       //! Stream for the standard output, that can be either the shell or a file.
       inline std::ostream& log(void);
 
-      //! Return the verbosity level.
+      //! Return the verbosity level for the workflow : 0 (no output), 1 (output during the run), 2 (output during the statistics) or 3 (all output).
       inline unsigned verbose(void)const;
 
       //! @}
@@ -563,13 +595,15 @@ namespace SBL
 
     public:
 
+      //! Modules connected to the start vertex will be first executed; in case of multiple vertices, the modules are executed in an arbitrary order.
       inline void set_start_module(Vertex u);
       
-      //The results of all modules connected to the end vertex are reported.
+      //! The results of all modules connected to the end vertex are reported.
       inline void set_end_module(Vertex u);
     
+      //! Connect the modules represented by the vertices u (source output) and v (target input); if any output data from u should be passed to the input data of v, it is done through the join functor; the optional name is displayed over the edge of the graph when printing the workflow.
       template <class Transformer>
-      inline void make_module_flow(Vertex u, Vertex v, const Transformer& join, const std::string& name = "");
+      inline void make_module_flow(Vertex u, Vertex v, Transformer* join, const std::string& name = "");
 
       //! @}
       //! \name Running the workflow
@@ -667,17 +701,6 @@ namespace SBL
 	  }
       }
     };//end class T_Set_module
-
-    //! Default predicate returning always true.
-    template <class Dummy>
-    class T_Module_based_workflow<Dummy>::Is_next_from_module_default
-    {
-    public:
-      inline bool operator()(Module_base&)const
-      {
-	return true;
-      }
-    };//end class Is_next_from_module_default
       
     //! Writer of properties of a vertex of the graph in .dot format
     template <class Dummy>
@@ -950,7 +973,7 @@ namespace SBL
 
       for(typename Workflow_graph_traits::edge_iterator 
 	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
-	this->m_graph[*it].clear();
+	this->m_graph[*it].edge_property->clear();
 
       Self::delete_options() ;
     }
@@ -1052,7 +1075,10 @@ namespace SBL
 
       //update the module of v.
       if(this->is_module_vertex(u))
-	this->m_graph[e].join_modules(this->get_module(u), this->get_module(v));
+	{
+	  //this->m_graph[e].join_modules(this->get_module(u), this->get_module(v));
+	  this->m_graph[e].edge_property->run(this->get_module(u), this->get_module(v));
+	}
 	
       //push v if it is runnable
       if(this->get_module(v).is_runnable())
@@ -1159,13 +1185,6 @@ namespace SBL
 	    out << "\x1b[0m";
 	  out << std::endl;
 	}
-    }
-
-    template <class Dummy>
-    T_Module_based_workflow<Dummy>*
-    T_Module_based_workflow<Dummy>::clone(void)const
-    {
-      return new Self(this->m_application_name);
     }
 
     template <class Dummy>
@@ -1768,7 +1787,7 @@ namespace SBL
 	this->make_module_flow(v, w, T_Set_module<Module1, Module2, false>());
       return w;
     }
-
+    
     template <class Dummy> 
       template <class Module, class UpdatePredicate, class Predicate>
     typename T_Module_based_workflow<Dummy>::Vertex 
@@ -1823,17 +1842,16 @@ namespace SBL
     template <class Dummy>  
     template <class Transformer>     
     void
-    T_Module_based_workflow<Dummy>::make_module_flow(Vertex u, Vertex v, const Transformer& join, const std::string& name)
+    T_Module_based_workflow<Dummy>::make_module_flow(Vertex u, Vertex v, Transformer* join, const std::string& name)
     {
       assert(this->is_module_vertex(u));
       assert(this->is_module_vertex(v));
       assert(!this->is_logical_module_vertex(v) || boost::in_degree(v, this->m_graph) < 2);
       assert(!this->is_condition_module_vertex(u) || boost::out_degree(u, this->m_graph) < 2);
 	
-      Transformer* new_join = new Transformer(join);
-
       Edge e = boost::add_edge(u, v, this->m_graph).first;
-      this->m_graph[e] = Edge_property(Module_transformer(boost::ref(*new_join)));
+      this->m_graph[e].edge_property = new T_Edge_property<Transformer>(join);
+      //this->m_graph[e] = Edge_property(Module_transformer(boost::ref(*new_join)));
 
       if(!name.empty())
 	this->set_edge_name(e, name);
@@ -1848,6 +1866,10 @@ namespace SBL
       std::set<Vertex>   visited;
       visited.insert(this->get_start_vertex());
       vertices.push_back(this->get_start_vertex());
+      bool is_end_vertex_visited = false;
+      if(boost::num_vertices(this->m_graph) == 1 && this->is_end_vertex(this->get_start_vertex()))
+	is_end_vertex_visited = true;
+      
       while(!vertices.empty())
 	{
 	  Vertex u = vertices.back();
@@ -1858,13 +1880,26 @@ namespace SBL
 	      {
 		visited.insert(boost::target(*it, this->m_graph));
 		vertices.push_back(boost::target(*it, this->m_graph));
+		if(this->is_end_vertex(boost::target(*it, this->m_graph)))
+		  is_end_vertex_visited = true;
 	      }
 	}
-
-      if(visited.size() != boost::num_vertices(this->m_graph))
+      
+      if(is_end_vertex_visited)
 	{
-	  n = boost::num_vertices(this->m_graph) - visited.size();
-	  return false;
+	  if(visited.size() != boost::num_vertices(this->m_graph))
+	    {
+	      n = boost::num_vertices(this->m_graph) - visited.size();
+	      return false;
+	    }
+	}
+      else
+	{
+	  if(visited.size()+1 != boost::num_vertices(this->m_graph))
+	    {
+	      n = boost::num_vertices(this->m_graph) - visited.size();
+	      return false;
+	    }
 	}
       return true;
     }

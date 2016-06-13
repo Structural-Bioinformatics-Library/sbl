@@ -1025,3 +1025,62 @@ the script sbl-web-manager for updating the website (in particular
 updating the google track events). Note that renicing the search
 database of doxygen had been manually updated, and that restarting the
 website did not yet worked as expected, (manually reboot).
+
+
+Fait le 10 Juin 2016 :
+=======================
+
+
+jour-date 10.06.2016
+jour-tag M-f M-i
+jour-desc <modules> <website/natm>
+
+Modules : the user manual is under going. In particular, I am making a
+tutorial for introducing all specificity around modules and
+workflows. Right now, I finished the first hello world example, and I
+am about to speak on connecting modules, then loading data, and
+finally nice implemented features on modules.
+
+Website : I added and checked the way downloads will be tracked using
+google analytics. In particular, it uses the following piece of
+javascript : ga('send', 'event', 'archive', 'download',
+'sbl-1.0.0.zip'). Associated to the onclick attribute of a href
+element, it will send a track event to analytics that is labeled
+'sbl-1.0.0.zip', categorized as an 'archive', with the action label
+'download'. All the names are user-defined and do not require to be
+pre-defined. The information is accessible in real time on google
+analytics (last 30 minutes), or one day after on the behaviour/event
+view.
+
+natm : I checked my modifications and replace a piece of text about
+generic C++, concepts and models. We discussed with Frederic on the
+images format and what could be nice images to show.
+
+
+
+Fait le 13 Juin 2016 :
+=======================
+
+
+jour-date 13.06.2016
+jour-tag M-f
+jour-desc <modules>
+
+Modules : I focused on the modules for writing the documentation (user
+manual). I almost finished the examples and the developer part of the
+user manual. I also simplified the used of the workflows, particularly
+for writing the functors passed to the make_module_flow method (it
+does not require anymore cast). Unfortunately, the signature had
+changed and I had to change in every applications the signature of all
+these functors. Note that the main problem was to guess the derived
+type of the two modules used as parameters of the functor. This is in
+a context where neither template, nor inheritence can be used. The
+solution was to create a function_traits class able to retrieve the
+type of the arguments of a function. For this function_traits class to
+be usable, I had to make an abstract Edge_property_base class, that is
+common to all T_Edge_property<Functor> that are created when an edge
+is created with a given functor. Then, it is T_Edge_property that
+contains the function_traits able to guess the argument types of
+Functor. Finally, Boost graphs do not handle abstract property types,
+so that the edge property was replaced by a Edge_property_wrapper
+containing a pointer over a Edge_property_base.

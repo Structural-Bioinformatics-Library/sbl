@@ -115,6 +115,19 @@ namespace SBL
       {
 	return boost::program_options::options_description();
       }
+
+      //! Checks that the input options' values are coherent.
+      virtual bool check_options(std::string& message)const
+      {
+	return true;
+      }
+
+      //! Returns a prefix that concatains the input line options used when running the module.
+      virtual std::string get_output_prefix(void)const
+      {
+	return "";
+      }
+      
     };
 
     template <class Dummy>
@@ -131,6 +144,9 @@ namespace SBL
     */
     class  Module_base : public T_Module_option_description<>
     {
+
+      template <class Dummy>
+      friend class T_Module_based_workflow;
 
       //Types
 
@@ -195,32 +211,35 @@ namespace SBL
       //! Runs the module following the input options.
       virtual void run(unsigned verbose = 0, std::ostream& out = std::cout) = 0;
 
-      //! Reports high-level statistics on the module.
-      virtual void statistics(std::ostream& out) = 0;
-
-      //! Clones the object using the copy constructor.
-      virtual Self* clone(void)const = 0;
-
-      //! Returns the name of the package.
-      virtual std::string get_name(void)const = 0;
-
       //! @}
       //! \name Optional Requirements
       //! @{
 
     public:
+      
+      //! Checks that all the input options were set
+      virtual bool is_runnable(void)const {return true;}
 
-      //! Checks that the input options' values are coherent.
-      virtual bool check_options(std::string& message)const {return true;}
+      //! Reports high-level statistics on the module.
+      virtual void statistics(std::ostream& out) {}
 
-      //! Returns a prefix that concatains the input line options used when running the module.
-      virtual std::string get_output_prefix(void)const {return "";}
+      //! Returns the name of the package.
+      virtual std::string get_name(void)const {return "SBL::Modules::Module_base";}
 
       //! Reports the output and statistics in output files.
       virtual void report(const std::string& prefix) {}
 
-      //! Checks that all the input options were set
-      virtual bool is_runnable(void)const {return true;}
+      //! @}
+      //! \name Others
+      //! @{
+
+    public:
+      
+      //! Clones the object using the copy constructor.
+      template <class Self_>
+      Self_* clone(const Self_* s)const{return new Self_();}
+
+    protected:
 
       //! Checks that this module defines a logical operator.
       virtual bool is_logical_module(void)const {return false;}

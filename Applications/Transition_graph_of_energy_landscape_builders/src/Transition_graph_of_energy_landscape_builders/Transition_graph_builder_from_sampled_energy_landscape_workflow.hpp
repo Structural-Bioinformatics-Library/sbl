@@ -165,7 +165,7 @@ public:
 private :
 
   //! set the nearest neighbor graph for the MTB analyzer module.
-  static inline void set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_nng_for_MTB_analyzer(NNG_module* nng_module, MTB_analyzer_module* mtb_module);
 
   //! Initializes the workflow by adding loaders, modules, and flows.
   inline void build(void);
@@ -207,14 +207,11 @@ T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
 template <class Traits>
 void
 T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
-set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_nng_for_MTB_analyzer(NNG_module* nng_module, MTB_analyzer_module* mtb_module)
 {
-  NNG_module& nng_module = (NNG_module&)module_in;
-  MTB_analyzer_module& mtb_module = (MTB_analyzer_module&)module_out;
-
-  mtb_module.get_nearest_neighbors_graph() = &nng_module.get_nearest_neighbors_graph();
-  mtb_module.get_Morse_function() = new typename Traits::Morse_function();
-  mtb_module.get_Morse_function()->graph = mtb_module.get_nearest_neighbors_graph();
+  mtb_module->get_nearest_neighbors_graph() = &nng_module->get_nearest_neighbors_graph();
+  mtb_module->get_Morse_function() = new typename Traits::Morse_function();
+  mtb_module->get_Morse_function()->graph = mtb_module->get_nearest_neighbors_graph();
 }
 
 template <class Traits>

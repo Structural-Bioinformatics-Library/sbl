@@ -72,14 +72,11 @@ public:
       m_nng_module->get_points()->push_back(std::make_pair(m_points_loader->get_geometric_model_ensemble(0)[i], m_weights_loader->get_data()[i]));
   }
 
-  static inline void set_NNG(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  static inline void set_NNG(NNG_module* nng_module, MTB_analyzer_module* MSW_module)
   {
-    NNG_module& nng_module = (NNG_module&)module_in;
-    MTB_analyzer_module& MSW_module = (MTB_analyzer_module&)module_out;
-
-    MSW_module.get_nearest_neighbors_graph() = &nng_module.get_nearest_neighbors_graph();
-    MSW_module.get_Morse_function() = new typename Traits::Morse_function();
-    MSW_module.get_Morse_function()->graph = MSW_module.get_nearest_neighbors_graph();
+    MSW_module->get_nearest_neighbors_graph() = &nng_module->get_nearest_neighbors_graph();
+    MSW_module->get_Morse_function() = new typename Traits::Morse_function();
+    MSW_module->get_Morse_function()->graph = MSW_module->get_nearest_neighbors_graph();
   }
 
   inline T_Morse_theory_based_analyzer_for_NNG_workflow(const std::string& application_name, const std::string& specific_help) 
