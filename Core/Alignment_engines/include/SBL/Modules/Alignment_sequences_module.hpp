@@ -216,9 +216,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::add_options
       inline boost::program_options::options_description add_options() const;
   
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-  
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
   
@@ -359,14 +356,6 @@ namespace SBL
     statistics(std::ostream& out)
     {
       this->m_engine->statistics(out, Self::s_length_type);
-    }
-
-    template <class ModuleTraits, class AlignmentEngineSequences>
-    T_Alignment_sequences_module<ModuleTraits, AlignmentEngineSequences>*
-    T_Alignment_sequences_module<ModuleTraits, AlignmentEngineSequences>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits, class AlignmentEngineSequences>

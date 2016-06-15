@@ -201,9 +201,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -326,14 +323,6 @@ namespace SBL
 	out << "Buried Surface Area in squared Angstrom: " << (*this->m_buried_surface_area)(this->m_is_in_partner) << std::endl;
       else
 	out << "Buried Surface Area in squared Angstrom: " << CGAL::to_double((*this->m_buried_surface_area)(this->m_is_in_partner)) << std::endl;
-    }
-
-    template <class ModuleTraits>
-    T_Buried_surface_area_without_label_module<ModuleTraits>*
-    T_Buried_surface_area_without_label_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits>

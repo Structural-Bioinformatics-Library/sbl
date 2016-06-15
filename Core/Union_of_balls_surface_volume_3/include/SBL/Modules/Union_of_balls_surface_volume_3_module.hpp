@@ -347,9 +347,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -614,14 +611,6 @@ namespace SBL
 	    }
 	}
       out << std::setprecision(i);
-    }
-
-    template <class ModuleTraits, class OutputArchive>
-    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>*
-    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits, class OutputArchive>

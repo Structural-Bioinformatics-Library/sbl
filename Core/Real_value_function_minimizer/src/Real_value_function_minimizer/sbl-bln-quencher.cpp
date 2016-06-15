@@ -1,7 +1,7 @@
 
 #include "BLN69_traits.hpp"
+#include "BLN69_potential_energy_gradient.hpp"
 #include <SBL/CSB/Molecular_potential_energy.hpp>
-#include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 #include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>

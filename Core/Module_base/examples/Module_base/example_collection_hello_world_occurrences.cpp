@@ -68,8 +68,8 @@ class Workflow : public SBL::Modules::Module_based_workflow
   
   //Method connecting the two modules : it sets the sentence from
   //Hello_world_module as the sentence of Occurences_module.
-  static void set_sentences(Hello_world_modules_collection* out, Occurrences_modules_collection* in)
-  {in->set_individual_inputs(out->modules_begin(), out->modules_end());}
+  static void set_sentences(Hello_world_modules_collection* in, Occurrences_modules_collection* out)
+  {out->set_individual_inputs(in->modules_begin(), in->modules_end());}
   
 public:
   

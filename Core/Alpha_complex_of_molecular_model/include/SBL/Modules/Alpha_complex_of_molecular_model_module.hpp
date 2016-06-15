@@ -236,9 +236,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -411,14 +408,6 @@ namespace SBL
 	  << Betti.get<2>() << std::endl;
       out << "-- Euler characteristic: " << ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>()) << std::endl;
 
-    }
-
-    template <class ModuleTraits>
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>*
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits>

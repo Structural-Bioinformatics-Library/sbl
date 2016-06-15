@@ -204,7 +204,7 @@ public:
 private :
 
   //! Does nothing, since selector module does not have any input.
-  static inline void set_selector_input(Continue_or_start_module* module_in, Sample_selector_module* module_out);
+  static inline void set_selector_input(Is_stoping_module* module_in, Sample_selector_module* module_out);
 
   //! Does nothing, since extender module knows what is the selection from the algorithm data structure.
   static inline void set_extender_input(Sample_selector_module* module_in, Sample_extender_module* module_out);
@@ -337,7 +337,7 @@ T_Landscape_explorer_workflow(const std::string& application_name, const std::st
 template <class Traits>
 void
 T_Landscape_explorer_workflow<Traits>::
-set_selector_input(Continue_or_start_module* module_in, Sample_selector_module* module_out)
+set_selector_input(Is_stoping_module* module_in, Sample_selector_module* module_out)
 {  
   //  if(((Continue_or_start_module&)module_in).get_disjunction_1() != NULL)
   //((Sample_selector_module&)module_out).update_bounding_box(((Continue_or_start_module&)module_in).get_disjunction_1()->get_module()->get_exploration_algorithm()->get_sample(((Continue_or_start_module&)module_in).get_disjunction_1()->get_module()->get_exploration_algorithm()->get_last_sample()));
