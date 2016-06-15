@@ -117,8 +117,6 @@ namespace SBL
 
       inline void statistics(std::ostream& out);
 
-      inline Self* clone(void)const;
-
       //! Report the alpha-complex in an output file.
       inline void report(const std::string& prefix);
 
@@ -240,14 +238,6 @@ namespace SBL
 	m_ball_shelling_forest(other.m_ball_shelling_forest),
 	m_volume(other.m_volume)
     {
-    }
-
-    template <class ModuleTraits, class BallShellingForest, class Volume>
-    T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>*
-    T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits, class BallShellingForest, class Volume>

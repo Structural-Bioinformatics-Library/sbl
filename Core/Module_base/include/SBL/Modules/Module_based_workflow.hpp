@@ -137,6 +137,8 @@ namespace SBL
   namespace Modules
   {
 
+    template <typename Module1, typename Module2>
+    class T_Join_functor;
     template <class Dummy> class T_Module_based_workflow;
     class Module_based_workflow;
 
@@ -159,14 +161,8 @@ namespace SBL
       typedef T_Module_based_workflow<Dummy>                                    Self;
 
       typedef Module_base                                                       Base;
-
-      //! Representation of the transformer from a module to another: it may be a function or a functor. 
-      typedef boost::function2<void, Module_base&, Module_base&>                Module_transformer;
       
     private:
-
-      template <class Module1, class Module2, bool IsFirst>
-      class T_Set_module;
 
       //! Bundle property attached to a vertex principally containing a module, or nothing (as Start and End vertices).
       class Vertex_property
@@ -226,12 +222,21 @@ namespace SBL
 
       template<typename T> 
       struct T_Join_functor_traits;
-      
+
+      //for function pointers
       template<typename Module1, typename Module2> 
-      struct T_Join_functor_traits<void(Module1*, Module2*)>
+      struct T_Join_functor_traits<void(*)(Module1*, Module2*)>
       {
 	typedef typename boost::function2<void, Module1*, Module2*>::first_argument_type  Module_1;
 	typedef typename boost::function2<void, Module1*, Module2*>::second_argument_type Module_2;
+      };
+      
+      //for functors
+      template<typename Module1, typename Module2> 
+      struct T_Join_functor_traits<T_Join_functor<Module1, Module2> >
+      {
+	typedef Module1*  Module_1;
+	typedef Module2*  Module_2;
       };
       
       //! Bundled property attached to an edge principally containing the transformers from a module to another module.
@@ -583,6 +588,12 @@ namespace SBL
       template <class Module, class UpdatePredicate, class Predicate>
       inline Vertex make_condition(Vertex u, Predicate& P, const UpdatePredicate& update, const std::string& predicate_name);
 
+    private:
+
+      template <class Module1, class Module2, bool IsFirst>
+      static inline void set_conjunction_module(SBL::Modules::Module_base* in, SBL::Modules::T_Module_conjunction<Module1, Module2>* out);
+      
+
       //! @}
       //! \name Flows
       //! @{
@@ -602,8 +613,10 @@ namespace SBL
       inline void set_end_module(Vertex u);
     
       //! Connect the modules represented by the vertices u (source output) and v (target input); if any output data from u should be passed to the input data of v, it is done through the join functor; the optional name is displayed over the edge of the graph when printing the workflow.
+      // template <class Transformer>
+      // inline void make_module_flow(Vertex u, Vertex v, Transformer* join, const std::string& name = "");
       template <class Transformer>
-      inline void make_module_flow(Vertex u, Vertex v, Transformer* join, const std::string& name = "");
+      inline void make_module_flow(Vertex u, Vertex v, const Transformer& join, const std::string& name = "");
 
       //! @}
       //! \name Running the workflow
@@ -678,29 +691,6 @@ namespace SBL
     };//end class Module_based_workflow;
 
     //Implementation
-
-    //! Set the input module of a conjunction module.
-    template <class Dummy>
-    template <class Module1, class Module2, bool IsFirst>
-    class T_Module_based_workflow<Dummy>::T_Set_module
-    {
-    public:
-      inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)const
-      {
-	if(IsFirst)
-	  {
-	    Module1* module_1 = dynamic_cast<Module1*>(&module_in);
-	    assert(module_1 != NULL);
-	    ((SBL::Modules::T_Module_conjunction<Module1, Module2>&)module_out).get_conjunction_1() = module_1;
-	  }
-	else
-	  {
-	    Module2* module_2 = dynamic_cast<Module2*>(&module_in);
-	    assert(module_2 != NULL);
-	    ((SBL::Modules::T_Module_conjunction<Module1, Module2>&)module_out).get_conjunction_2() = module_2;
-	  }
-      }
-    };//end class T_Set_module
       
     //! Writer of properties of a vertex of the graph in .dot format
     template <class Dummy>
@@ -1774,6 +1764,25 @@ namespace SBL
     }
 
     template <class Dummy> 
+    template <class Module1, class Module2, bool IsFirst>
+    void
+    T_Module_based_workflow<Dummy>::set_conjunction_module(SBL::Modules::Module_base* in, SBL::Modules::T_Module_conjunction<Module1, Module2>* out)
+    {
+	if(IsFirst)
+	  {
+	    Module1* module_1 = dynamic_cast<Module1*>(in);
+	    assert(module_1 != NULL);
+	    out->get_conjunction_1() = module_1;
+	  }
+	else
+	  {
+	    Module2* module_2 = dynamic_cast<Module2*>(in);
+	    assert(module_2 != NULL);
+	    out->get_conjunction_2() = module_2;
+	  }
+    }
+    
+    template <class Dummy> 
     template <class Module1, class Module2>
     typename T_Module_based_workflow<Dummy>::Vertex 
     T_Module_based_workflow<Dummy>::make_conjunction(Vertex u, Vertex v)
@@ -1782,9 +1791,9 @@ namespace SBL
       
       Vertex w = this->template register_module<SBL::Modules::T_Module_conjunction<Module1, Module2> >("AND");
       if(this->is_module_vertex(u))
-	this->make_module_flow(u, w, T_Set_module<Module1, Module2, true>());
+	this->make_module_flow(u, w, &set_conjunction_module<Module1, Module2, true>);
       if(this->is_module_vertex(v))
-	this->make_module_flow(v, w, T_Set_module<Module1, Module2, false>());
+	this->make_module_flow(v, w, &set_conjunction_module<Module1, Module2, false>);
       return w;
     }
     
@@ -1842,17 +1851,18 @@ namespace SBL
     template <class Dummy>  
     template <class Transformer>     
     void
-    T_Module_based_workflow<Dummy>::make_module_flow(Vertex u, Vertex v, Transformer* join, const std::string& name)
+    T_Module_based_workflow<Dummy>::make_module_flow(Vertex u, Vertex v, const Transformer& join, const std::string& name)
     {
       assert(this->is_module_vertex(u));
       assert(this->is_module_vertex(v));
       assert(!this->is_logical_module_vertex(v) || boost::in_degree(v, this->m_graph) < 2);
       assert(!this->is_condition_module_vertex(u) || boost::out_degree(u, this->m_graph) < 2);
-	
-      Edge e = boost::add_edge(u, v, this->m_graph).first;
-      this->m_graph[e].edge_property = new T_Edge_property<Transformer>(join);
-      //this->m_graph[e] = Edge_property(Module_transformer(boost::ref(*new_join)));
 
+      Transformer* new_join = new Transformer(join);
+      Edge e = boost::add_edge(u, v, this->m_graph).first;
+      //this->m_graph[e].edge_property = new T_Edge_property<Transformer>(join);
+      this->m_graph[e].edge_property = new T_Edge_property<Transformer>(boost::ref(new_join));
+      
       if(!name.empty())
 	this->set_edge_name(e, name);
     }

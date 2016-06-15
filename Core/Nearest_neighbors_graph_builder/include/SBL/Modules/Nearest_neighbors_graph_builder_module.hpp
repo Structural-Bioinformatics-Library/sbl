@@ -190,8 +190,6 @@ namespace SBL
     
     public:
 
-      inline Self* clone(void)const;
-
       inline std::string get_name(void)const;
 
       inline boost::program_options::options_description add_options(void)const;
@@ -381,14 +379,6 @@ namespace SBL
 	}
 
       return true;
-    }
-
-    template <class ModuleTraits>
-    T_Nearest_neighbors_graph_builder_module<ModuleTraits>*
-    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits>

@@ -274,9 +274,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -425,9 +422,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -547,9 +541,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -664,9 +655,6 @@ namespace SBL
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
 
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
@@ -919,14 +907,6 @@ namespace SBL
 	    this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), "tmp_", true);
 	}
 
-    }
-
-    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
-    T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>*
-    T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -1354,14 +1334,6 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>*
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
-    }
-
-    template <class ModuleTraits>
     std::string
     T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     get_name(void)const
@@ -1476,14 +1448,6 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>*
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
-    }
-
-    template <class ModuleTraits>
     std::string
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
     get_name(void)const
@@ -1583,14 +1547,6 @@ namespace SBL
     is_runnable(void)const
     {
       return true;
-    }
-
-    template <class ModuleTraits>
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>*
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits>

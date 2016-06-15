@@ -40,8 +40,8 @@ public:
 
 class Workflow : public SBL::Modules::Module_based_workflow
 {
-  static void set_sentence(Hello_world_module* out, Occurrences_module* in)
-  {in->m_sentence = out->m_sentence;}
+  static void set_sentence(Hello_world_module* in, Occurrences_module* out)
+  {out->m_sentence = in->m_sentence;}
 public:
   Workflow(): SBL::Modules::Module_based_workflow("example_workflow_hello_world_occurrences")
   {
