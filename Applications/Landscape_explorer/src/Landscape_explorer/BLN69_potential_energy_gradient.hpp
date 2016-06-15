@@ -28,7 +28,7 @@
 
 
 /**
-   \file BLN69_potential_energy_gradient.hpp
+   \file Landscape_explorer/BLN69_potential_energy_gradient.hpp
    \brief Potential energy gradient calculation of a molecular conformation from its covalent structure.
    \author Frederic Cazals and Tom Dreyfus
    \details

@@ -7,6 +7,8 @@ if ( SBL_FOUND )
 
   include(${SBL_USE_FILE}) 
 
+  create_sbl_program(example_workflow_spatial_search)
+  create_sbl_program(example_loader_spatial_search)
   create_sbl_program(example_hello_world)
   create_sbl_program(example_module_hello_world)
   create_sbl_program(example_workflow_hello_world)
