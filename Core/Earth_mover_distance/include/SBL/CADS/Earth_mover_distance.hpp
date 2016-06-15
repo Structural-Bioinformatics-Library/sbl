@@ -231,7 +231,7 @@ namespace SBL
       
     public:
 
-      inline Transportation_plan operator()(Vertices_container& source, Vertices_container& demand)const;
+      inline Transportation_plan operator()(Vertices_container& source, Vertices_container& demand, const std::string& filename_prefix = "linear_program_solver")const;
 
       //Internal
 
@@ -288,11 +288,11 @@ namespace SBL
     template<class VerticesAccessor, class DistanceFunctor>
     typename T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::Transportation_plan
     T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
-    operator()(Vertices_container& source, Vertices_container& demand)const
+    operator()(Vertices_container& source, Vertices_container& demand, const std::string& filename_prefix)const
     {
       Transportation_plan tplan;
-      this->dump_LP_into_MPS_file(source, demand, tplan, "linear_program_solver_input.mps", *Self::s_log, Self::s_verbose);
-      this->process_with_lp_solve(source, demand, tplan, "linear_program_solver_input.mps", *Self::s_log, Self::s_verbose);
+      this->dump_LP_into_MPS_file(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
+      this->process_with_lp_solve(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
       return tplan;
     }
     
