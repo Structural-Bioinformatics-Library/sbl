@@ -5,14 +5,12 @@
 \section{Software for computational structural biology}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\td{"{\bf and} the time-scale invoilved, {\bf and} the size"}
-
 Computational structural biology (CSB) is concerned with the investigation
 of the relationship between the structure and dynamics of biomolecules
 on the one hand, and their function on the other hand.
 %%
 The questions in this realm are especially challenging due to the
-dynamic nature of the phenomena studied and the time-scales involved,
+dynamic nature of the phenomena studied, the time-scales involved,
 and the size of systems, which vary from small molecules or peptides
 to large assemblies involving hundreds of macro-molecules. Another
 source of complication is the hybrid nature of the relevant data, as
@@ -158,9 +156,12 @@ the \sbl generate results in perennial data format, in particular
 XML. The hierarchical structure of XML, in conjunction with the XPath
 query language, allows automating data storage, parsing and retrieval,
 so that upon running calculations with applications, statistical
-analysis and plots are a handful of Python lines away. \tored Allows easy
-coupling with analysis modules such as bla bla
-\url{http://scikit-learn.org/stable/}.\toblack
+analysis and plots are a handful of Python lines away. \toblue
+This also
+allows a trivial coupling with data analysis modules provided in
+\codecx{Scikit-learn} (\url{http://scikit-learn.org/stable/}) or
+\codecx{R} (\url{https://www.r-project.org/}).
+\toblack
 \medskip
 
 \noindent$\triangleright${\bf Reproducibility.} A critical point in
@@ -180,10 +181,6 @@ for these two environments (\url{http://sbl.inria.fr/applications/}),
 so that all executables from the \sbl are two clicks away from the
 \vmd and \pymol menus.
 \medskip
-
-\td{"with easy conversion between them..." : true iff purely geometric
-  objects}
-
 
 \noindent$\triangleright${\bf Ability to handle complex multi-scale
   biophysical problems.}  Broadly speaking, the modeling problems
@@ -211,9 +208,9 @@ der Walls, solvent accessible models, coarse grain models), and
 coordinate based representations on the other hand (internal
 coordinates or Cartesian coordinates).
 %%
-The \sbl provides such formats, with easy conversion between them, so
-as to foster inter-connections between atomic resolution, low
-resolution, and hybrid models.
+The \sbl provides such formats, with easy conversion between
+them--from a geometric standpoint, so as to foster inter-connections
+between atomic resolution, low resolution, and hybrid models.
 \medskip
 \toblack
 
@@ -308,29 +305,26 @@ To further describe the structure of the \sbl
 (Fig. \ref{fig:overall-architecture}), some familiarity with generic
 software in general and C++ in particular is essential~\cite{alexandrescu2001modern}.
 %%
-In C++, a {\em template class} is a class working with different data
+In C++, a {\em template class} is a class accommodating different data
 types providing the same pre-requisites, upon so-called {\em
   instantiation}.  For example, a simple list may be a list of
 integers, floats, proteins, complexes, etc. This mechanism avoids
 rewriting basic classes for specific types.
 %%
-\toblue The requirements of a template class are {\em concepts}, i.e
-lists of types and methods matching predefined requirements. A {\em
-  model} for a concept is a class which implements these
-requirements. In the case of the \sbl, template parameters are split
-in two categories: (i) the internal types that are concepts having a
-default model, and (ii) the external types that require an explicit
-context (e.g pure geometric or biophysical context). In addition, the
-instantiation of template classes may be simplified by grouping the
-external types in {\em traits classes}, as it is always the
-case for the so-called modules.\toblack
-
-%%The requirements of a
-%%template class are provided by a {\em traits class}, i.e. a concept
-%%class listing types and methods.
+\toblue The requirements of a template class are {\em concepts}, 
+%i.e lists of types and methods matching predefined requirements. 
+a concept being a set of types and methods.
 %%
-%%Finally,  a {\em model} for a concept is a class which implements these requirements.
+A {\em model} for a concept is a class implementing these types and
+methods. Within the \sbl, we distinguish two categories of template
+parameters: (i) the internal types, namely concepts for which default
+models are provided, and (ii) the external types, namely concepts
+depending on the software component developed.
 %%
+This classification also simplifies the instantiation of template classes,
+since external types are grouped within {\em traits classes}. (In
+particular, this is always the case for the so-called
+modules.)\toblack
 
 This said,the structure of the \sbl is as follows:
 \begin{itemize}
@@ -371,15 +365,15 @@ A more challenging route, for experienced C++ programmers, consists in
 instantiating (existing or novel) classes from \sblcore with models
 (of their own or from \sblmodels).
 
-\td{"which we illustrate with two examples" : there are three
-  examples}
-\td{tier world : "niveau" ? we never used this term before}
+
 \td{We placed Spatial\_search in CADS, not GT. Even using distances,
   we considered that the data structure was combinatorial... And now ?}
+\fc{spatial search is about metric/euclid spaces: there is geometry .. even
+of there are DS. GT would probably be more appropriate.}
 
 \paragraph{Low level developments.}
 Basic algorithms provided in \sblcore underlie essentially all complex
-data processing tasks, which we illustrate with two examples.
+data processing tasks, which we illustrate with three examples.
 %%
 In the {\bf Space Filling Models} group of applications, most of the
 tools provided rely on Voronoi diagrams and so-called
@@ -387,7 +381,7 @@ $\alpha$-shapes~\cite{he-gtmg-01}, which provide parameter free models
 of macro-molecules structures and their complexes. Such calculations
 are notoriously difficult from the combinatorial and numerical
 standpoint, and our solution relies on a mix of packages from \cgal
-and developed in the \codecx{GT} tier of \sblcore.
+and developed in the \codecx{CADS} tier of \sblcore.
 %%
 For applications dealing with {\bf Conformational Analysis}, a
 critical operation to deal with large ensembles of conformations is to
@@ -460,6 +454,11 @@ community, provided that these comply with the development philosophy.
 
 \newpage
 \section{Artwork}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\includegraphics[height=3cm]{\wsbltex/Space_filling_model_interface_finder_logo}
+\includegraphics[height=3cm]{\wsbl/Applications/Landscape_explorer/doc/SBL/Landscape_explorer/fig/Landscape_explorer_logo}
 
 
 
