@@ -57,7 +57,7 @@ solving specific problems, ascribed to categories depending on the
 models manipulated:
 %%
 \begin{itemize}
-\item {\bf Space Filling Models:} applications dealing with molecular
+\item {\bf Space filling models:} applications dealing with molecular
   models defined by unions of balls, e.g. van der Waals or solvent
   accessible models~\cite{mg-fmr-pgvad-02} (Fig. \ref{fig:applis-SFM}).
 %%
@@ -65,7 +65,7 @@ Prototypical applications target molecular surfaces and volumes
 \cite{lclb-gkcsp-09,ckl-cvub-11} as well as interfaces
 \cite{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}.
 
-\item {\bf Conformational Analysis:} applications dealing with
+\item {\bf Conformational analysis:} applications dealing with
   molecular
   flexibility~\cite{wales2003energy,bowman2013introduction}. (Fig. \ref{fig:applis-CA}).
 %%
@@ -456,69 +456,47 @@ community, provided that these comply with the development philosophy.
 \section{Artwork}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-
-\includegraphics[height=3cm]{\wsbltex/Space_filling_model_interface_finder_logo}
-\includegraphics[height=3cm]{\wsbl/Applications/Landscape_explorer/doc/SBL/Landscape_explorer/fig/Landscape_explorer_logo}
-
-
-
 \begin{figure}[H] 
-%\centerline{\includegraphics[height=cm]{}}
-\caption{{\bf Example end-user applications from the Space Filling
-    Models group, see \url{http://sbl.inria.fr/} $>$ Applications.}
+\begin{tabular}{cc}
+\includegraphics[height=.4\linewidth]{\wsblapplis/Space_filling_model_interface_finder/doc/SBL/Space_filling_model_interface_finder/fig/Space_filling_model_interface_finder_logo}&
+\includegraphics[height=.4\linewidth]{\wsblapplis/Landscape_explorer/doc/SBL/Landscape_explorer/fig/Landscape_explorer_logo}\\
+(A) & (B)\\
+\includegraphics[height=.4\linewidth]{\wsblapplis/Connectivity_inference/doc/SBL/Connectivity_inference/fig/Connectivity_inference_logo}&
+\includegraphics[height=.4\linewidth]{\wsblapplis/Binding_affinity_prediction/doc/SBL/Binding_affinity_prediction/fig/Binding_affinity_prediction_logo}\\
+(C) & (D)\\
+\end{tabular}
+\caption{{\bf Example end-user applications, see
+ \url{http://sbl.inria.fr/} $>$ Applications.}
 %%
+{\bf Group Space filling models}:
+\codec{Space\_filling\_model\_interface}. A package to model
+interfaces of molecular complexes.
+%%
+Group {\bf Conformational analysis}: \codec{Landscape\_explorer}. A
+package providing Monte Carlo based algorithms (basin hopping, rapidly
+exploring random trees, hybrid algorithms) to explore potential energy
+landscapes of molecular systems.
+%%
+Group {\bf Large assemblies}: \codec{Connectivity\_inference}. A package to perform connectivity 
+inference between subunits of large assemblies, from native mass spectrometry data.
+%%
+Group {\bf Integrated analysis}:
+\codec{Binding\_affinity\_predictions}. A package to perform binding
+affinity predictions from high resolution structures.
+}
+\label{fig:applis} 
+\end{figure} 
+
+
+
+%Space_filling_model_interface/doc/SBL/Space_filling_model_interface/fig/Space_filling_model_interface_logo
+
 \codec{Space\_filling\_model\_interface}: a package to model interfaces of
   molecular complexes.
-%%
+
 \codec{Space\_filling\_model\_surface\_volume}: a package to compute molecular
 surfaces and volumes of models represented by unions of balls (van der
 Waals models, solvent accessible models, \dots).
-%%
-\codec{Space\_filling\_model\_shelling\_diagram\_surface\_encoding}: a package 
-modeling  binding patches  using so-called {\em shelling order}, which generalize
-core-rim models.
-%%
-\codec{Binding\_affinity\_predictions}: a package to perform binding affinity estimation
-from high resolution structures--reaching accuracies  of about  1kcal/mol on the 
-Structure Affinity Benchmark.}
-\label{fig:applis-SFM} 
-\end{figure} 
-
-\begin{figure}[H] 
-%\centerline{ \includegraphics[height=cm]{}}
-\caption{{\bf Example end-user applications from the Conformational
-    Analysis group, see see \url{http://sbl.inria.fr/} $>$
-    Applications.} 
-%%
-\codec{Conformational\_ensemble\_analysis} and
-\codec{Conformational\_ensemble\_comparison}: a package presenting analysis and
-comparison tools for ensembles of conformations.
-%%
-%%
-\codec{Energy\_landscape\_analysis} and \codec{Energy\_landscape\_comparison}: package
-presenting analysis and comparison tools for sampled energy
-landscapes.
-%%
-\codec{Landscape\_explorer}: a package providing sampling in the Monte Carlo
-realm, namely, basin hopping, rapidly expanding random trees, and
-hybrid algorithms.  
-}
-\label{fig:applis-CA} 
-\end{figure} 
-
-
-\begin{figure}[H] 
-%\centerline{ \includegraphics[height=cm]{}}
-\caption{{\bf Example end-user applications from the Large assemblies
-    group, see see \url{http://sbl.inria.fr/} $>$ Applications.}.
-%%
-\codec{Connectivity\_inference:} a package inferring pairwise contacts between subunits of a large
-assembly using native mass spectrometry data.
-%%
-\fc{add page for coming next applis: those from the thesis}}
-\label{fig:applis-LA}
-\end{figure} 
-
 
 
 \begin{figure}[H] 
@@ -536,8 +514,9 @@ between two molecules, one of which has a complex structure, for
 example the CDR and framework regions of an antibody. (III) The
 partners may be modeled at atomic or coarse grain resolution.
 %%
-In the \sbl, all such cases are handled coherently, namely be instantiating the same generic C++ code
-with different biophysical models.}
+In the \sbl, all such cases are handled coherently, namely be
+instantiating the same generic C++ code with different biophysical
+models.}
 \label{fig:versatility} 
 \end{figure} 
 
