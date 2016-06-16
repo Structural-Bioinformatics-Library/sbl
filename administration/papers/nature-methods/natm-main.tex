@@ -489,31 +489,50 @@ affinity predictions from high resolution structures.
 
 
 
-%Space_filling_model_interface/doc/SBL/Space_filling_model_interface/fig/Space_filling_model_interface_logo
-
+\begin{comment}
 \codec{Space\_filling\_model\_interface}: a package to model interfaces of
   molecular complexes.
 
 \codec{Space\_filling\_model\_surface\_volume}: a package to compute molecular
 surfaces and volumes of models represented by unions of balls (van der
 Waals models, solvent accessible models, \dots).
+\end{comment}
 
 
 \begin{figure}[H] 
-%%\centerline{\includegraphics[height=cm]{}}
-\caption{{\bf On the versatility of applications from the \sbl.}  An
-  application is a set of programs characterized by inputs and outputs
-  obeying the same semantics, illustrated with the problem of modeling
-  interfaces.
+\begin{center}
+\begin{tabular}{cc}
+\includegraphics[width=.33\linewidth]{\wsblapplis/Space_filling_model_interface/doc/SBL/Space_filling_model_interface/fig/Space_filling_model_interface_logo}&
+\includegraphics[width=.33\linewidth]{fig/1vfb-cdrs}\\
+(A) & (B)\\
 %%
-An interface is a concept used to model the contact between two
+\includegraphics[width=.33\linewidth]{fig/1vfb-cdrs}&
+\includegraphics[width=.33\linewidth]{fig/1vfb-cdrs}\\
+(C) & (D)
+\end{tabular}
+\end{center}
+%%
+\caption{{\bf On the versatility of applications from the \sbl:
+    illustration on the problem of modeling interfaces,
+    \url{http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}
+  } An application is a set of programs characterized by inputs and
+  outputs obeying the same semantics, here modeling the interface between subunits
+of a complex.
+%%
+An {\em interface} is a concept used to model the contact between two
 partners, and this concept may be instantiated in several settings.
-(I) the interface may plainly separate two proteins, or one protein
-and a ligand.  (II) the interface may be used to model the contacts
-between two molecules, one of which has a complex structure, for
-example the CDR and framework regions of an antibody. (III) The
-partners may be modeled at atomic or coarse grain resolution.
 %%
+{\bf (A)} Interface atoms for an antibody - antigen complex.
+%%
+{\bf (B)} The Voronoi interface from {\bf (A)}, with the crystallographic
+waters sandwiched between the partners.
+%%
+{\bf (C)} Dissecting the interface by ascribing the IG atoms to the
+six complementarity determining regions (CDR, van der Waals model) and
+the framework regions.
+%%
+{\bf (D)} 
+%
 In the \sbl, all such cases are handled coherently, namely be
 instantiating the same generic C++ code with different biophysical
 models.}
