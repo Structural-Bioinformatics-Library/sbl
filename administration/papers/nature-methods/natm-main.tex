@@ -23,13 +23,48 @@ and libraries have been developed in CSB, with more than 350
 classified at
 \url{http://www.ks.uiuc.edu/Development/biosoftdb/biosoft.cgi}.
 %%
-This variety is clearly detrimental to the development of integrated
-pipelines. It also prevents the design of complex software solutions
-combining complementary building blocks from various sources, as
-most libraries do not share any underlying design principle.
+In this larger offer, several large software tools stand out.
+%%
+Platforms such as \codecx{MODELLER} \url{http://salilab.org/modeller/} \cite{webb2014comparative},
+\codecx{Rosetta} (\url{https://www.rosettacommons.org/software}),
+or the Integrative Modeling Platform
+(\cite{https://integrativemodeling.org/} and \cite{webb2014modeling}),
+%%
+enabled notable scientific advances in biophysics and computational
+biology.
+%%
+Force fields and the associated simulation platforms, including
+%%
+\codecx{CHARMM} (\cite{BIBBBOSSK83} and   \url{https://www.charmm.org/charmm/?CFID=0eb1345b-584b-4306-ad75-13e294339ba2&CFTOKEN=0}),
+%%
+\codecx{AMBER} (\cite{salomon2013overview} and \url{http://ambermd.org/},
+\codecx{NAMD} (\cite{phillips2005scalable} and url{http://www.ks.uiuc.edu/Research/namd/}),
+\codecx{GROMACS} (\cite{van2005gromacs} and \url{www.gromacs.org/}),
+or the Cambridge suite  software suite for energy landscapes
+(\cite{wales2003energy} and \url{http://www-wales.ch.cam.ac.uk/software.html}), 
+proved invaluable to study the dynamics of (bio-)molecules.
+%%
+Likewise, molecular visualization programs such as \codecx{VMD}
+(\cite{humphrey1996vmd} and
+\url{http://www.ks.uiuc.edu/Research/vmd/}, \codecx{Pymol}
+(\cite{delano2002pymol} and \url{https://www.pymol.org/},
+\codecx{Chimera} (\cite{pettersen2004ucsf} and
+\url{https://www.cgl.ucsf.edu/chimera/}) leverage the analysis of
+simulation results.
 
-To radically change the state of affairs, we undertook the design and
-development of the \sbllong (\sblweb), a highly modular software library.
+It is therefore fair to state that these software environments are
+major scientific achievements. However, these environments usually do
+not clearly disentangle the end-user applications solving well specified
+biophysical problems, and the low level algorithmic classes
+contributing to this goal. This in turns hinders the design of complex
+software solutions combining complementary building blocks from
+various sources, as no unified design principle is common to most
+libraries.
+\medskip
+
+To change the state of affairs, we undertook the design and
+development of the \sbllong (\sblweb), a highly modular software
+library.
 %%
 In spirit, its design matches that of comprehensive C++ libraries such
 as \cgallong (CGAL, \url{http://www.cgal.org/}) or the boost C++
@@ -43,6 +78,7 @@ algorithms and software.
 In the sequel, we present the main software components geared towards
 end-users and developers.
 
+, or \codecx{SAMSON} (\url{http://www.samson-connect.net})
 
 
 \section{The \sbl for end-users}
@@ -59,19 +95,22 @@ models manipulated:
 \begin{itemize}
 \item {\bf Space filling models:} applications dealing with molecular
   models defined by unions of balls, e.g. van der Waals or solvent
-  accessible models~\cite{mg-fmr-pgvad-02} (Fig. \ref{fig:applis-SFM}).
+  accessible models~\cite{mg-fmr-pgvad-02}.
 %%
-Prototypical applications target molecular surfaces and volumes
-\cite{lclb-gkcsp-09,ckl-cvub-11} as well as interfaces
-\cite{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}.
+Prototypical applications provide interface modeling
+(Fig. \ref{fig:applis}(A), \ref{fig:intervor},
+\cite{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}), the calculation of
+molecular surfaces and volumes \cite{lclb-gkcsp-09,ckl-cvub-11}, or
+the design of coarse grain models \cite{greedy-collballs-14}.
+
 
 \item {\bf Conformational analysis:} applications dealing with
   molecular
-  flexibility~\cite{wales2003energy,bowman2013introduction}. (Fig. \ref{fig:applis-CA}).
+  flexibility~\cite{wales2003energy,bowman2013introduction}. 
 %%
 Reference methods are provided to sample potential energy landscapes
-\cite{roth2015hybridizing}, to analyze and compare ensembles of
-conformations and sampled energy
+\cite{roth2015hybridizing} (Fig. \ref{fig:applis}(B)), to analyze and
+compare ensembles of conformations and sampled energy
 landscapes~\cite{cazals2015conformational}.
 
 \item {\bf Large assemblies:} applications dealing with
@@ -81,17 +120,20 @@ landscapes~\cite{cazals2015conformational}.
 Particularly noticeable is the application inferring contacts between
 subunits of a large assembly from native mass spectrometry data
 \cite{benesch2007protein}, as it doubles performances of competing
-methods~\cite{agarwal2015unveiling}.  Future additions will focus on
-methods ~\cite{cazals-tom-12,cazals-tom-graphs-2013} to assess models
-stemming from reconstruction by data integration
-\cite{aal-iddsda-08,webb2014modeling}.  (Fig. \ref{fig:applis-LA}).
+methods~\cite{agarwal2015unveiling} (Fig. \ref{fig:applis}(C)).
+%%
+Future additions will focus on methods
+~\cite{cazals-tom-12,cazals-tom-graphs-2013} to assess models stemming
+from reconstruction by data integration
+\cite{aal-iddsda-08,webb2014modeling}.
 
 \item {\bf Integrated analysis:} Applications combining several
   ingredients from the previous groups.
 %%
 An application is provided to estimate binding affinities of protein
 complexes, with state-of-the-art results \cite{marillet2015affinity}
-on the reference structure-affinity benchmark~\cite{Kastritis2011}.
+on the reference structure-affinity benchmark~\cite{Kastritis2011}
+(Fig. \ref{fig:applis}(D)).
 \end{itemize}
 %%
 To ease the reproducibility of computer experiments and the analysis
@@ -120,7 +162,7 @@ prescribed semantics.
 
 
 We illustrate this possibility on the problem of modeling
-macro-molecular {\em interfaces} (Fig. \ref{fig:versatility}).
+macro-molecular {\em interfaces} (Fig. \ref{fig:intervor}).
 Intuitively, an interface between two partners separates these
 partners, and should therefore be oblivious to their nature (proteins,
 nucleic acids, metabolites, etc).  Similarly, one may define an
@@ -143,7 +185,7 @@ pre-requisites, inputs and outputs.
 %%
 Most importantly, each application comes with a {\em workflow}, namely
 a graph specifying the sequence of operations, each undertaken by a so-called
-module (Fig. \ref{fig:workflow-modules}).
+module (Fig. \ref{fig:workflow}).
 %%
 The workflow of an application is automatically generated by this
 applications, which guarantees coherence with the source code and the
@@ -468,24 +510,25 @@ community, provided that these comply with the development philosophy.
 \caption{{\bf Example end-user applications, see
  \url{http://sbl.inria.fr/} $>$ Applications.}
 %%
-{\bf Group Space filling models}:
+Group {\bf Space filling models}:
 \codec{Space\_filling\_model\_interface\_finder}. A package to model
 interfaces of molecular assemblies. A graph is reported, with one node
 per subunit (chain or domain in a chain), and one edge per interface
 between any two subunits in contact. Each interface can be studied in
-much mode detail (Fig. \ref {fig:interfaces}).
+much mode detail (Fig. \ref {fig:intervor}).
 %%
 Group {\bf Conformational analysis}: \codec{Landscape\_explorer}. A
 package providing Monte Carlo based algorithms (basin hopping, rapidly
 exploring random trees, hybrid algorithms) to explore potential energy
-landscapes of molecular systems. Shown here is an rapidly exploring
-random tree exploring a 2D mathematical landscape.
+landscapes of molecular systems. Shown here is a rapidly exploring
+random tree crawling along the valleys of a 2D mathematical landscape
 %%
 Group {\bf Large assemblies}: \codec{Connectivity\_inference}. A
 package to perform connectivity inference between subunits of large
 assemblies, from native mass spectrometry data. Given a set of
-oligomers (one oligomer = one list of subunits), all pairwise
-interfaces are inferred.
+oligomers (one oligomer is one list of subunits, three of them are
+shown in subpanels (A,B,C)), pairwise interfaces between these subunits
+are inferred (subpanel D).
 %%
 Group {\bf Integrated analysis}:
 \codec{Binding\_affinity\_predictions}. A package to perform binding
@@ -507,7 +550,7 @@ Waals models, solvent accessible models, \dots).
 \end{comment}
 
 \clearpage
-\fc{figs \ref{fig:interfaces}: B: add voronoi interf; C: show intef
+\fc{figs \ref{fig:intervor}: B: add voronoi interf; C: show intef
   atoms of cdr only; D: show vor inters of cdrs}
 
 \begin{figure}[H] 
@@ -557,7 +600,7 @@ CDRs to binding.
 %%
 {\bf (D)} The Voronoi interfaces of the CDRs.
 }
-\label{fig:interfaces}
+\label{fig:intervor}
 \end{figure} 
 
 \clearpage
@@ -570,30 +613,33 @@ CDRs to binding.
 see  \url{http://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html}.}
 %%
 In the \sbl, a module is a black box transforming an input into an
-output. With modules, an application workflow consists of
-interconnected modules.
+output. With modules, an application is a graph whose nodes are modules.
 %%
-The workflow is automatically generated by the application itself,
-alleviating maintenance costs, and nodes of the workflow are
+By introspecting \ie traversing this graph, the application generates
+its workflow. Moreover, nodes of the printed workflow are
 clickable--they point to the documentation of the software components.
 Practically, modules are C++ classes parameterized by classes from the
 Core and Models.  }
-\label{fig:workflow-modules} 
+\label{fig:workflow}
 \end{figure} 
 
 \fc{below: quality of fig is bad. we need the pdf!?}
 \begin{figure}[H] 
 \centerline{\includegraphics[height=5cm]{\wsbl/website/feeling-responsive/images/sbl-architecture}}
-\caption{{\bf Overall architecture.}
+\caption{{\bf Overall architecture of the \sbl.}
 The \sbl is organized in focus areas for end-users, developers, and contributors.
 %%
-For end-users, Applications provide programs with 
+For end-users, applications solve well specified biophysical problems
+(Fig. \ref{fig:applis}).
 %%
-For developers, the \sbl provides models and modules, reducing the development 
-of novel applications into the connection of modules into a workflow--see Fig. \ref{fig:workflow-modules}.
+For developers, the \sbl provides software components easing the
+development of novel applications (Fig. \ref{fig:workflow}).
 %%
 For low level developers and contributors, the \sbl proposes core
-algorithmic packages dedicated to specific processing (); the
+algorithmic packages dedicated to specific processing (\codecx{CADS}:
+Combinatorial Algorithms and Data Structures, \codecx{GT}:
+Computational geometry and computational topology, \codecx{CSB}:
+Computational Structural Biology, \codecx{IO}: Input / Output.). The
 corresponding packages are interchangeable with specific libraries,
 such as the BOOST C++ libraries or CGAL.}
 \label{fig:overall-architecture} 
