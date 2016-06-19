@@ -1094,4 +1094,55 @@ jour-date 14.06.2016
 jour-tag M-f
 jour-desc <modules>
 
-se rappeler a partir des logs
+Modules : documentation with examples have been done.
+
+
+============================
+Summary day 20 to 24 (5days)
+============================
+
+
+Modules : documentation complète et généralisation du framework : 2 jours
+
+EMD : simplification du package, intégration de la documentation : 1 jour
+
+NATM : review of the paper, corrections : 0.5 jour
+
+Debug alignments : 0.5 jours
+
+Website/Analytics : adding tracking systems with analytics, update ofthe website : 1 jour
+
+============================
+Done before not planned (3.5 days)
+============================
+
+Apurva, Conseil intégration, EMD
+
+============================
+Not done before but planned (4 days)
+============================
+
+7 user manuals remaining
+
+============================
+Devis :
+============================
+
+-- Simplification et Documentation du package Modules : 2 jours
+
+-- Simplification et Documentation du package Earth_mover_distance : 3 jours
+
+-- Création du package Apurva pour intégrer le logiciel dans la SBL : 1 jour
+
+-- Gestion de l'infrastructure (site web et analytics) : 1 jour
+
+-- Conseil à l'intégration et debug divers: 3 jours (1.5 jours de
+   passer + 1.5 jours de prévu)
+
+-- Finalisation de la documentation des manuels utilisateurs du
+   dernier devis : 3 jours.
+
+-- Création de démos pour présentation de la librairie : 1 jour
+
+Montant total de jours : 14 jours, encore 6 jours pour atteindre les
+20 jours.
