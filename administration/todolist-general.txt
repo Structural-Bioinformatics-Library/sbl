@@ -1084,3 +1084,14 @@ contains the function_traits able to guess the argument types of
 Functor. Finally, Boost graphs do not handle abstract property types,
 so that the edge property was replaced by a Edge_property_wrapper
 containing a pointer over a Edge_property_base.
+
+
+Fait le 14 Juin 2016 :
+=======================
+
+
+jour-date 14.06.2016
+jour-tag M-f
+jour-desc <modules>
+
+se rappeler a partir des logs
