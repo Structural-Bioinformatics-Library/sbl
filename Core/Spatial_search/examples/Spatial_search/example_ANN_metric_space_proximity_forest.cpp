@@ -1,7 +1,7 @@
 #include<iostream>
 #include<math.h>
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
-#include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/GT/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/GT/ANN_meta.hpp>
 
 class Point_type
 {
@@ -37,8 +37,8 @@ public:
 
 
 
-typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance> ANN_proximity_tree;
-typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>              ANN;
+typedef SBL::GT::T_ANN_metric_space_proximity_tree<Distance> ANN_proximity_tree;
+typedef SBL::GT::T_ANN_meta<ANN_proximity_tree>              ANN;
 
 int main( int argc, char **argv ){
 

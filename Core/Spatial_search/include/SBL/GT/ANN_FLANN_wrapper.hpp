@@ -23,15 +23,15 @@
 // Contact       : sbl-contact@inria.fr
 //                
 
-#ifndef _SBL_CADS_ANN_FLANN_WRAPPER_HPP_
-#define _SBL_CADS_ANN_FLANN_WRAPPER_HPP_
+#ifndef _SBL_GT_ANN_FLANN_WRAPPER_HPP_
+#define _SBL_GT_ANN_FLANN_WRAPPER_HPP_
 
 #include <flann/flann.hpp>
 
 namespace SBL
 {
 
-  namespace CADS
+  namespace GT
   {
 
     //List of classes
@@ -363,7 +363,7 @@ namespace SBL
       return out;
     }
 
-  }//end namespace CADS
+  }//end namespace GT
 
 }//end namespace SBL
 

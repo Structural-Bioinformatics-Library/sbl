@@ -44,17 +44,17 @@
 
  */
 
-#ifndef _SBL_CADS_NN_NAIVE_HPP_
-#include <SBL/CADS/NN_naive.hpp>
+#ifndef _SBL_GT_NN_NAIVE_HPP_
+#include <SBL/GT/NN_naive.hpp>
 #endif
 
-#ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
+#ifndef _SBL_GT_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
+#include <SBL/GT/ANN_metric_space_proximity_tree.hpp>
 #endif
 
 
-#ifndef _SBL_CADS_ANN_META_HPP_
-#include <SBL/CADS/ANN_meta.hpp>
+#ifndef _SBL_GT_ANN_META_HPP_
+#include <SBL/GT/ANN_meta.hpp>
 #endif
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
@@ -86,7 +86,7 @@ namespace SBL
        }
     */
     template <class ModuleTraits,
-	      class ApproximatedSpatialSearchEngine = SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<typename ModuleTraits::Distance> > >
+	      class ApproximatedSpatialSearchEngine = SBL::GT::T_ANN_meta<SBL::GT::T_ANN_metric_space_proximity_tree<typename ModuleTraits::Distance> > >
     class T_Spatial_search_module : public SBL::Modules::Module_base
     {
 
@@ -112,14 +112,14 @@ namespace SBL
       //! \brief Distance between two input points
       typedef typename ModuleTraits::Distance                            Distance;
 
-      //! \copydoc SBL::CADS::T_NN_naive
-      typedef SBL::CADS::T_NN_naive<Distance>                            Exact_spatial_search_engine;
+      //! \copydoc SBL::GT::T_NN_naive
+      typedef SBL::GT::T_NN_naive<Distance>                            Exact_spatial_search_engine;
 
       //! Distance number type that is returned.
       typedef typename Distance::FT                                      FT;
 
 
-      //! \brief Approximated spatial search engine (e.g SBL::CADS::T_ANN_meta)
+      //! \brief Approximated spatial search engine (e.g SBL::GT::T_ANN_meta)
       typedef ApproximatedSpatialSearchEngine                            Approximated_spatial_search_engine;
 
       class Spatial_search_engine;

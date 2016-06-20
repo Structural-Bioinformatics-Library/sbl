@@ -22,8 +22,8 @@
 //                 Tom Dreyfus
 // Contact       : sbl-contact@inria.fr
 //                
-#ifndef _SBL_CADS_ANN_COMPARE_ALGORITHMS_HPP_
-#define _SBL_CADS_ANN_COMPARE_ALGORITHMS_HPP_
+#ifndef _SBL_GT_ANN_COMPARE_ALGORITHMS_HPP_
+#define _SBL_GT_ANN_COMPARE_ALGORITHMS_HPP_
 
 #include<iostream>
 
@@ -34,7 +34,7 @@
 namespace SBL
 {
 
-  namespace CADS
+  namespace GT
   {
 
     //List of classes
@@ -271,7 +271,7 @@ namespace SBL
     
     }
 
-  }//end namespace CADS
+  }//end namespace GT
 
 }//end namespace SBL
 
