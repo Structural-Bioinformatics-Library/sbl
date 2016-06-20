@@ -44,12 +44,12 @@
 
 //Module Requirements
 
-#ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
+#ifndef _SBL_GT_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
+#include <SBL/GT/ANN_metric_space_proximity_tree.hpp>
 #endif
 
-#ifndef _SBL_CADS_ANN_META_HPP_
-#include <SBL/CADS/ANN_meta.hpp>
+#ifndef _SBL_GT_ANN_META_HPP_
+#include <SBL/GT/ANN_meta.hpp>
 #endif
 
 #ifndef _CGAL_CARTESIAN_H_
@@ -104,10 +104,10 @@ public:
 				EL_sample_rep, Edge_property>                 Nearest_neighbors_graph;
 
   template <class DistanceType>
-  class Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
+  class Nearest_neighbors_query : public SBL::GT::T_ANN_meta<SBL::GT::T_ANN_metric_space_proximity_tree<DistanceType> >
   {
   public:
-    inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
+    inline Nearest_neighbors_query(DistanceType& dist) : SBL::GT::T_ANN_meta<SBL::GT::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
   };//end class Nearest_neighbors_query 
 
   class Distance_graph_function

@@ -24,15 +24,15 @@
 // Contact       : sbl-contact@inria.fr
 //
 
-#ifndef _SBL_CADS_NN_NAIVE_HPP_
-#define _SBL_CADS_NN_NAIVE_HPP_
+#ifndef _SBL_GT_NN_NAIVE_HPP_
+#define _SBL_GT_NN_NAIVE_HPP_
 
 /**
    \file NN_naive.hpp
    \brief Nearest neighbor engine.
    \author Tom Dreyfus
    \details
-   <b>Namespace</b>: CADS\n
+   <b>Namespace</b>: GT\n
 
    <b>Dependency level</b>: 0\n
  
@@ -75,7 +75,7 @@
 namespace SBL
 {
 
-  namespace CADS
+  namespace GT
   {
 
     //List of classes
@@ -538,7 +538,7 @@ namespace SBL
       return out;
     }
 
-  }//end namespace CADS
+  }//end namespace GT
 
 }//end namespace SBL
 

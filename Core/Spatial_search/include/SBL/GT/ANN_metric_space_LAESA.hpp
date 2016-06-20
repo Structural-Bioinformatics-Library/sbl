@@ -22,15 +22,15 @@
 //                 Tom Dreyfus
 // Contact       : sbl-contact@inria.fr
 //                
-#ifndef _SBL_CADS_ANN_METRIC_SPACE_LAESA_HPP_
-#define _SBL_CADS_ANN_METRIC_SPACE_LAESA_HPP_
+#ifndef _SBL_GT_ANN_METRIC_SPACE_LAESA_HPP_
+#define _SBL_GT_ANN_METRIC_SPACE_LAESA_HPP_
 
 /**
    \file ANN_metric_space_LAESA.hpp
    \brief Nearest neighbor engine designed for metric spaces.
    \author Tom Dreyfus
    \details
-   <b>Namespace</b>: CADS\n
+   <b>Namespace</b>: GT\n
 
    <b>Dependency level</b>: 0\n
  
@@ -72,7 +72,7 @@
 namespace SBL
 {
   
-  namespace CADS
+  namespace GT
   {
 
     //List of classes
@@ -1137,7 +1137,7 @@ namespace SBL
       return out;
     }
 
-  }//end namespace CADS
+  }//end namespace GT
 
 }//end namespace SBL
 
