@@ -168,9 +168,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-     //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
     //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -296,14 +293,6 @@ namespace SBL
 	out << "Accepted sample at temperature " << this->m_parameters->get_temperature(this->m_explorer) << std::endl;
       else
 	out << "Rejected sample at temperature " << this->m_parameters->get_temperature(this->m_explorer) << std::endl;
-    }
-
-    template <class ModuleTraits>
-    T_Acceptance_test_module<ModuleTraits>*
-    T_Acceptance_test_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits>

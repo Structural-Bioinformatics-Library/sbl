@@ -252,9 +252,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-     //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
     //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -387,14 +384,6 @@ namespace SBL
     {
       out << "Height of extended sample: " << this->m_extended_sample->get_height() << std::endl;
       out << "Displace delta: " << this->m_parameters->get_displace_delta(*this->m_explorer) << std::endl;
-    }
-
-    template <class ModuleTraits>
-    T_Sample_extender_module<ModuleTraits>*
-    T_Sample_extender_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits>

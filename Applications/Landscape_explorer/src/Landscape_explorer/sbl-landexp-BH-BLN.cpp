@@ -1,6 +1,7 @@
 //! \sbl_add_program_to_Applications{sbl-landexp-BH-BLN.exe, Landscape exploration of BLN69 using basins hopping algorithm\, with the lRMSD, Landscape_explorer}
 
-//! Allows atomic moveset in the class T_Sample_extender_module
+//! Allows atomic moveset in the class T_Sample_extender_module and
+//! VMD output in the class T_Record_new_sample_module
 #define IS_SAMPLE_MOLECULE
 
 //BLN69 Model
@@ -13,7 +14,6 @@
 #include <CGAL/Cartesian.h>
 
 //Explorer
-#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
 #include <SBL/CSB/Real_value_function_minimizer.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_parameters.hpp"

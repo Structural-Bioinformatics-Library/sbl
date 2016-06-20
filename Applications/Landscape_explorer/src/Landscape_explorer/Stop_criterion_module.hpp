@@ -208,12 +208,12 @@ namespace SBL
       bool                        m_has_to_stop;
 
       //Internal
+
+      bool                        m_report_at_end;
       
       bool                        m_is_first_print;
 
       Quencher                    m_quencher;
-
-      bool                        m_report_at_end;
 
       unsigned                    m_last_nb_samples;
       
@@ -249,9 +249,6 @@ namespace SBL
 
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
-
-     //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
 
     //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
@@ -293,9 +290,6 @@ namespace SBL
 
       inline bool is_stoping_by_connected(void);
 
-      template <class InputIterator>
-      inline void report_samples(InputIterator begin, InputIterator end, std::ofstream& out)const;
-
       //! @}
 
     };//end class T_Stop_criterion_module
@@ -322,8 +316,8 @@ namespace SBL
 	  m_explorer(NULL),
 	  m_parameters(NULL),
 	  m_has_to_stop(false),
-	  m_is_first_print(true),
 	  m_report_at_end(false),
+	  m_is_first_print(true),
 	  m_last_nb_samples(0)
       {
       }
@@ -336,11 +330,11 @@ namespace SBL
 	m_explorer(other.m_explorer),
 	m_parameters(other.m_parameters),
 	m_has_to_stop(false),
-	m_is_first_print(true),
 	m_report_at_end(false),
+	m_is_first_print(true),
 	m_last_nb_samples(0)
     {
-    }
+    }      
 
     template <class ModuleTraits>
     void
@@ -348,7 +342,7 @@ namespace SBL
     set_report_at_end(bool b)
     {
       this->m_report_at_end = b;
-    }                           
+    }                     
 
     template <class ModuleTraits>
     typename T_Stop_criterion_module<ModuleTraits>::Exploration_algorithm*&
@@ -440,14 +434,6 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    T_Stop_criterion_module<ModuleTraits>*
-    T_Stop_criterion_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
-    }
-
-    template <class ModuleTraits>
     std::string
     T_Stop_criterion_module<ModuleTraits>::
     get_name(void)const
@@ -536,24 +522,6 @@ namespace SBL
     {
       if(this->m_report_at_end)
 	{
-	  std::list<EL_sample_type*> minima;
-	  this->m_explorer->get_minima(std::back_inserter(minima));
-	  if(!minima.empty())
-	    {                                        
-	      std::ofstream out_minima((prefix + "_minima.txt").c_str());
-	      this->report_samples(minima.begin(), minima.end(), out_minima);
-	      out_minima.close();
-	    }
-
-	  std::list<EL_sample_type*> samples;
-	  this->m_explorer->get_samples(std::back_inserter(samples));
-	  if(!samples.empty())                                  
-	    {
-	      std::ofstream out_samples((prefix + "_samples.txt").c_str());
-	      this->report_samples(samples.begin(), samples.end(), out_samples);
-	      out_samples.close();
-	    }
-
 	  std::ofstream out_parameters((prefix + "_parameters.xml").c_str());
 	  {
 	    boost::archive::xml_oarchive ar(out_parameters);
@@ -561,35 +529,9 @@ namespace SBL
 	  }
 	  out_parameters.close();
 	}
-      else
-	{
-	  if(this->m_last_nb_samples != this->m_explorer->get_number_of_samples())
-	    {
-	      this->m_last_nb_samples = this->m_explorer->get_number_of_samples();
-	      if(this->m_explorer->get_number_of_samples() == 1)
-		{
-		  std::ofstream out_minima((prefix + "_minima.txt").c_str());
-		  if(this->m_explorer->get_last_minimum() != NULL)
-		    out_minima << *this->m_explorer->get_last_minimum() << std::endl;
-		  out_minima.close();       
-		  std::ofstream out_samples((prefix + "_samples.txt").c_str());
-		  out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
-		  out_samples.close();              
-		}
-	      else if(this->m_explorer->get_number_of_samples() > 1)
-		{
-		  std::ofstream out_minima((prefix + "_minima.txt").c_str(), std::ios_base::app);
-		  if(this->m_explorer->get_last_minimum() != NULL)
-		    out_minima << *this->m_explorer->get_last_minimum() << std::endl;
-		  out_minima.close();       
-		  std::ofstream out_samples((prefix + "_samples.txt").c_str(), std::ios_base::app);
-		  out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
-		  out_samples.close();                                           
-		}
-	    }
-	}
     }
 
+    
     template <class ModuleTraits>
     bool
     T_Stop_criterion_module<ModuleTraits>::
@@ -655,16 +597,6 @@ namespace SBL
     {
       //only use when multi-init, otherwise it is always connected
       return this->m_explorer->get_number_of_connected_components() == 1;
-    }
-
-    template <class ModuleTraits>
-    template <class InputIterator>        
-    void
-    T_Stop_criterion_module<ModuleTraits>::        
-    report_samples(InputIterator begin, InputIterator end, std::ofstream& out)const
-    {
-      for(InputIterator it = begin; it != end; it++)
-	out << **it << std::endl;
     }
 
 
