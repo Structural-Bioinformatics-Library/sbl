@@ -37,6 +37,10 @@
 
 */
 
+#ifndef _SBL_CONFORMATION_TO_PDB_HPP_
+#include "Conformation_to_PDB.hpp"
+#endif
+
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif
@@ -56,16 +60,29 @@
 #include <limits>
 #endif
 
+#ifdef IS_SAMPLE_MOLECULE
+
+#ifndef _SBL_GT_POINT_CLOUD_RIGID_REGISTRATION_3_HPP_
+#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
+#endif
+
+#ifndef _SBL_IO_VMD_VIEWER_HPP_
+#include <SBL/IO/VMD_viewer.hpp>
+#endif
+
+#endif
+
 namespace SBL
 {
-
+  
   namespace Modules
   {
-    
+
+        
     //List of classes
     template <class ModuleTraits>
     class T_Record_new_sample_module;
-
+    
     /**
        \sbl_add_package_internal_class{Landscape_explorer,
 
@@ -100,11 +117,19 @@ namespace SBL
 
       typedef typename Exploration_algorithm::EL_sample_rep            EL_sample_rep;
 
+#ifdef IS_SAMPLE_MOLECULE
+      typedef typename SBL::GT::T_Point_cloud_rigid_registration_3<FT> Rigid_registration;
+#endif
+
       //Attributes
 
     private:
 
       //Parameters
+
+#ifdef IS_SAMPLE_MOLECULE
+      static std::string           s_molecular_viewer_name;
+#endif
       
       //Input
 
@@ -115,6 +140,14 @@ namespace SBL
       EL_sample_rep               m_selected_sample;
       
       EL_sample_type*             m_extended_sample;
+
+      //Internal
+
+      unsigned                    m_nb_reports;
+
+      bool                        m_report_at_end;
+
+      unsigned                    m_last_nb_samples;
 
     public:
 
@@ -128,6 +161,8 @@ namespace SBL
       //! @{
 
     public:
+
+      inline void set_report_at_end(bool b);
 
       inline Exploration_parameters*& get_exploration_parameters(void);
 
@@ -149,9 +184,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-     //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
     //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -160,26 +192,51 @@ namespace SBL
       //! @{
 
     public:
+
+#ifdef IS_SAMPLE_MOLECULE
+      //! \copydoc SBL::Modules::Module_base::add_options
+      inline boost::program_options::options_description add_options(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::check_options
+      inline bool check_options(std::string& message)const;
+#endif
       
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
       
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
+      
+      //! @}
+      //! \name Internal
+      //! @{                     
+
+    private:
+
+      template <class InputIterator>
+      inline void report_samples(InputIterator begin, InputIterator end, std::ofstream& out)const;
 
       //! @}
 
     };//end class T_Record_new_sample_module
 
     //Immplementation
-
+    
+#ifdef IS_SAMPLE_MOLECULE
+    template <class ModuleTraits>
+    std::string T_Record_new_sample_module<ModuleTraits>::s_molecular_viewer_name = "none";
+#endif
+    
     template <class ModuleTraits>
     T_Record_new_sample_module<ModuleTraits>::T_Record_new_sample_module(void)
 	: Base(),
 	  m_parameters(NULL),
 	  m_explorer(NULL),
 	  m_selected_sample(),
-	  m_extended_sample(NULL)
+	  m_extended_sample(NULL),
+	  m_nb_reports(0),
+	  m_report_at_end(false),
+	  m_last_nb_samples(0)
       {
       }
 
@@ -189,9 +246,19 @@ namespace SBL
 	m_parameters(other.m_parameters),
 	m_explorer(other.m_explorer),
 	m_selected_sample(other.m_selected_sample),
-	m_extended_sample(other.m_extended_sample)
+	m_extended_sample(other.m_extended_sample),
+	m_nb_reports(0),
+	m_last_nb_samples(0)
     {
     }
+
+    template <class ModuleTraits>
+    void
+    T_Record_new_sample_module<ModuleTraits>::
+    set_report_at_end(bool b)
+    {
+      this->m_report_at_end = b;
+    }      
 
     template <class ModuleTraits>
     typename T_Record_new_sample_module<ModuleTraits>::Exploration_parameters*&
@@ -243,14 +310,6 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    T_Record_new_sample_module<ModuleTraits>*
-    T_Record_new_sample_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
-    }
-
-    template <class ModuleTraits>
     std::string
     T_Record_new_sample_module<ModuleTraits>::
     get_name(void)const
@@ -258,12 +317,161 @@ namespace SBL
       return "Landscape_explorer";
     }
 
+#ifdef IS_SAMPLE_MOLECULE
+    template <class ModuleTraits>
+    boost::program_options::options_description
+    T_Record_new_sample_module<ModuleTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Record Sample");
+
+      options.add_options()
+	("sampling-viewer", 
+	 boost::program_options::value<std::string>(&Self::s_molecular_viewer_name)->default_value("none"), "Viewer for the boundary (vmd or none)");
+
+      return options;
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Record_new_sample_module<ModuleTraits>::
+    check_options(std::string& message)const
+    {
+      if(Self::s_molecular_viewer_name.compare("none") != 0 && Self::s_molecular_viewer_name.compare("vmd") != 0 && Self::s_molecular_viewer_name.compare("pymol") != 0)
+	{
+	  message = "Error: molecular viewer should be none, vmd or pymol !";
+	  return false;
+	}
+      return Base::check_options(message);
+    }
+#endif
+
     template <class ModuleTraits>
     void
     T_Record_new_sample_module<ModuleTraits>::
     report(const std::string& prefix)
     {
-    }
+      if(this->m_report_at_end)
+	{
+	  std::list<EL_sample_type*> minima;
+	  this->m_explorer->get_minima(std::back_inserter(minima));
+	  if(!minima.empty())
+	    {                                        
+	      std::ofstream out_minima((prefix + "_minima.txt").c_str());
+	      this->report_samples(minima.begin(), minima.end(), out_minima);
+	      out_minima.close();
+	    }
+
+	  std::list<EL_sample_type*> samples;
+	  this->m_explorer->get_samples(std::back_inserter(samples));
+	  if(!samples.empty())                                  
+	    {
+	      std::ofstream out_samples((prefix + "_samples.txt").c_str());
+	      this->report_samples(samples.begin(), samples.end(), out_samples);
+	      out_samples.close();
+  }
+#ifdef IS_SAMPLE_MOLECULE
+    if(Self::s_molecular_viewer_name.compare("vmd") == 0)
+      {
+    std::ofstream out_vmd((prefix + "_minima.vmd").c_str());
+    {
+    SBL::IO::VMD_viewer viewer(out_vmd);
+    viewer.make_add_molecule((prefix + "_minima.pdb").c_str());
+  }
+    out_vmd.close();
+    std::ofstream out_pdb((prefix + "_minima.pdb").c_str());
+    SBL::T_Conformation_to_PDB<EL_sample_type> to_pdb;
+    EL_sample_type* r = this->m_explorer->get_sample(0);
+    std::vector<typename CGAL::Cartesian<FT>::Point_3> C2;
+    for(unsigned i = 0; i < r->dimension()/3; i++)
+      C2.push_back(typename CGAL::Cartesian<FT>::Point_3((*r)[3*i+0], (*r)[3*i+1], (*r)[3*i+2]));
+    Rigid_registration rigid_registration;
+    for(typename std::list<EL_sample_type*>::const_iterator it = minima.begin(); it != minima.end(); it++)
+      {
+	EL_sample_type* s = *it;
+	std::vector<typename CGAL::Cartesian<FT>::Point_3> C1;
+	for(unsigned i = 0; i < s->dimension()/3; i++)
+	  C1.push_back(typename CGAL::Cartesian<FT>::Point_3((*s)[3*i+0], (*s)[3*i+1], (*s)[3*i+2]));
+	std::vector<FT> aligned;
+	rigid_registration(C2, C1, std::back_inserter(aligned));
+	EL_sample_type a(aligned.size(), aligned.begin(), aligned.end());
+	to_pdb(a, out_pdb);
+      }
+    out_pdb.close();
+  }
+#endif
+	}
+      else
+	{
+          if(this->m_explorer->get_number_of_samples() == 2)
+            {
+              std::ofstream out_minima((prefix + "_minima.txt").c_str());
+              if(this->m_explorer->get_last_minimum() != NULL)
+                out_minima << *this->m_explorer->get_last_minimum() << std::endl;
+              out_minima.close();       
+              std::ofstream out_samples((prefix + "_samples.txt").c_str());
+                out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
+              out_samples.close();              
+            }
+          else if(this->m_explorer->get_number_of_samples() > 2)
+            {
+              std::ofstream out_minima((prefix + "_minima.txt").c_str(), std::ios_base::app);
+              if(this->m_explorer->get_last_minimum() != NULL)
+                out_minima << *this->m_explorer->get_last_minimum() << std::endl;
+              out_minima.close();       
+              std::ofstream out_samples((prefix + "_samples.txt").c_str(), std::ios_base::app);
+              out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
+              out_samples.close();                                           
+            }
+
+#ifdef IS_SAMPLE_MOLECULE
+              if(Self::s_molecular_viewer_name.compare("vmd") == 0)
+                {
+    SBL::T_Conformation_to_PDB<EL_sample_type> to_pdb;
+    std::ofstream* out_pdb = NULL;
+                  if(this->m_nb_reports == 0)
+                    {
+    std::ofstream out_vmd((prefix + "_minima.vmd").c_str());
+    {
+    SBL::IO::VMD_viewer viewer(out_vmd);
+    viewer.make_add_molecule((prefix + "_minima.pdb").c_str());
+  }
+    out_vmd.close();
+    out_pdb = new std::ofstream((prefix + "_minima.pdb").c_str());
+    EL_sample_type* r = this->m_explorer->get_sample(0);
+    to_pdb(*r, *out_pdb);
+    
+                    }
+		  else
+		    {
+    out_pdb = new std::ofstream((prefix + "_minima.pdb").c_str(), std::ios_base::app);
+    
+                    }
+
+    EL_sample_type* s = this->m_explorer->get_sample(this->m_explorer->get_last_sample());
+    EL_sample_type* r = this->m_explorer->get_sample(0);
+    std::vector<typename CGAL::Cartesian<FT>::Point_3> C1;
+    for(unsigned i = 0; i < s->dimension()/3; i++)
+      C1.push_back(typename CGAL::Cartesian<FT>::Point_3((*s)[3*i+0], (*s)[3*i+1], (*s)[3*i+2]));
+    std::vector<typename CGAL::Cartesian<FT>::Point_3> C2;
+    for(unsigned i = 0; i < r->dimension()/3; i++)
+      C2.push_back(typename CGAL::Cartesian<FT>::Point_3((*r)[3*i+0], (*r)[3*i+1], (*r)[3*i+2]));
+    Rigid_registration rigid_registration;
+    std::vector<FT> aligned;
+    rigid_registration(C2, C1, std::back_inserter(aligned));
+    EL_sample_type a(aligned.size(), aligned.begin(), aligned.end());
+    to_pdb(a, *out_pdb);
+    out_pdb->close();
+    delete out_pdb;
+    
+                 }    
+    this->m_nb_reports++;          
+#endif
+  
+  }
+    
+  }
+	  
 
     template <class ModuleTraits>
     bool
@@ -271,6 +479,16 @@ namespace SBL
     is_runnable(void)const
     {
       return true;
+    }
+
+    template <class ModuleTraits>
+    template <class InputIterator>        
+    void
+    T_Record_new_sample_module<ModuleTraits>::    
+    report_samples(InputIterator begin, InputIterator end, std::ofstream& out)const
+    {
+      for(InputIterator it = begin; it != end; it++)
+	out << **it << std::endl;
     }
   
   }//end namespace Modules

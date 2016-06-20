@@ -405,12 +405,6 @@ A more challenging route, for experienced C++ programmers, consists in
 instantiating (existing or novel) classes from \sblcore with models
 (of their own or from \sblmodels).
 
-
-\td{We placed Spatial\_search in CADS, not GT. Even using distances,
-  we considered that the data structure was combinatorial... And now ?}
-\fc{spatial search is about metric/euclid spaces: there is geometry .. even
-of there are DS. GT would probably be more appropriate.}
-
 \paragraph{Low level developments.}
 Basic algorithms provided in \sblcore underlie essentially all complex
 data processing tasks, which we illustrate with three examples.
@@ -602,10 +596,9 @@ CDRs to binding.
 \end{figure} 
 
 \clearpage
-\fc{Tom: add pdf of the BIF workflow}
 
 \begin{figure}[H] 
-%\centerline{\includegraphics[height=cm]{}}
+\centerline{\includegraphics[height=18cm]{fig/bif-user-workflow}}
 \caption{{\bf The structure of applications as a workflow connecting
     modules: workflow of the interface finder of Fig. \ref{fig:applis}(A),
 see  \url{http://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html}.}
@@ -619,11 +612,10 @@ clickable--they point to the documentation of the software components.
 Practically, modules are C++ classes parameterized by classes from the
 Core and Models.  }
 \label{fig:workflow}
-\end{figure} 
+\end{figure}
 
-\fc{below: quality of fig is bad. we need the pdf!?}
 \begin{figure}[H] 
-\centerline{\includegraphics[height=5cm]{\wsbl/website/feeling-responsive/images/sbl-architecture}}
+\centerline{\includegraphics[height=8cm]{fig/sbl-documentation-architecture}}
 \caption{{\bf Overall architecture of the \sbl.}
 The \sbl is organized in focus areas for end-users, developers, and contributors.
 %%

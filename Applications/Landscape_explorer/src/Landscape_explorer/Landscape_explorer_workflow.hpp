@@ -246,6 +246,7 @@ private :
   
     ((Record_new_sample_module&)this->m_workflow.get_module(this->m_record_sample)).get_exploration_parameters() = this->m_parameters;
     ((Record_new_sample_module&)this->m_workflow.get_module(this->m_record_sample)).get_exploration_algorithm() = &this->m_explorer;
+    ((Record_new_sample_module&)this->m_workflow.get_module(this->m_record_sample)).set_report_at_end(this->m_workflow.get_report_at_end());
   
     ((Exploration_parameters_update_module&)this->m_workflow.get_module(this->m_update_parameters)).get_exploration_parameters() = this->m_parameters;
     ((Exploration_parameters_update_module&)this->m_workflow.get_module(this->m_update_parameters)).get_exploration_algorithm() = &this->m_explorer;
@@ -253,6 +254,7 @@ private :
     ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_exploration_parameters() = this->m_parameters;
     ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).get_exploration_algorithm() = &this->m_explorer;
     ((Stop_criterion_module&)this->m_workflow.get_module(this->m_stop_criterion)).set_report_at_end(this->m_workflow.get_report_at_end());
+  
 
   }
 
@@ -292,6 +294,7 @@ private :
     // workflow.set_end_module(this->m_selector);
     // workflow.set_end_module(this->m_extender); 
     // workflow.set_end_module(this->m_acceptance_test);
+    this->m_workflow.set_end_module(this->m_record_sample);
     this->m_workflow.set_end_module(this->m_stop_criterion);
 
   }

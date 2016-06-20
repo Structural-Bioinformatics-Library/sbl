@@ -223,6 +223,9 @@ namespace SBL
       //! Creates a new molecule in VMD.
       inline void make_new_molecule(const std::string& mol_name);
       
+      //! Loads a molecule to the top molecule in VMD.
+      inline void make_add_molecule(const std::string& filename);
+      
       //! Finalizes the molecule: here it does nothing.
       inline void finalize_molecule(void);
 
@@ -646,6 +649,13 @@ namespace SBL
       this->m_out << "mol modselect 0 top  none" << std::endl;
       this->m_out << "graphics top color " << this->m_color_id << std::endl;
 
+    }
+      
+    template <class Dummy> 
+    void T_VMD_viewer<Dummy>::
+    make_add_molecule(const std::string& filename)
+    {
+      this->m_out << "mol addfile " << filename << std::endl;
     }
       
     template <class Dummy> 
