@@ -354,18 +354,10 @@ namespace SBL
   template <class HeightFunctor>
   class T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<HeightFunctor, BLN69_traits::Conformation> >
   {
-    BLN69_traits::Internal_coordinates_to_cartesian ic2cart;
   public:
     std::ostream& operator()(const SBL::Models::T_Conformation_with_implicit_height<HeightFunctor, BLN69_traits::Conformation>& C, std::ostream& out)const
-    {
-      //coordinates of conformations are stored as internal
-      //coordinates. The name cartesian comes from the CGAL data
-      //structure, and has no semantic value in this context.
-      std::vector<typename BLN69_traits::K::FT> ic(C.cartesian_begin(), C.cartesian_end());
-      std::vector<typename BLN69_traits::K::FT> cc;
-      this->ic2cart(ic, cc);
-	
-      for(unsigned i = 0; i < cc.size()/3; i++)
+    {	
+      for(unsigned i = 0; i < C.dimension()/3; i++)
 	{
 	  std::string resname;
 	  switch(BLN69_traits::BLN69_particle::sequence[i])
@@ -389,62 +381,62 @@ namespace SBL
 	  oss_coords.precision(2);
 	  oss_coords << std::fixed;
 	  
-	  if(0 <= cc[(3*i+0)] && cc[(3*i+0)] < 10)
-	    oss_coords << "    " << cc[(3*i+0)];
-	  else if(10 <= cc[(3*i+0)] && cc[(3*i+0)] < 100)
-	    oss_coords << "   " << cc[(3*i+0)];
-	  else if(100 <= cc[(3*i+0)] && cc[(3*i+0)] < 1000)
-	    oss_coords << "  " << cc[(3*i+0)];
-	  else if(1000 <= cc[(3*i+0)] && cc[(3*i+0)] < 10000)
-	    oss_coords << " " << cc[(3*i+0)];
-	  else if(10000 <= cc[(3*i+0)] && cc[(3*i+0)] < 100000)
-	    oss_coords << cc[(3*i+0)];
-	  else if(-10 < cc[(3*i+0)] && cc[(3*i+0)] < 0)
-	    oss_coords << "   " << cc[(3*i+0)];
-	  else if(-100 < cc[(3*i+0)] && cc[(3*i+0)] <= -10)
-	    oss_coords << "  " << cc[(3*i+0)];
-	  else if(-1000 < cc[(3*i+0)] && cc[(3*i+0)] <= -100)
-	    oss_coords << " " << cc[(3*i+0)];
-	  else if(-10000 < cc[(3*i+0)] && cc[(3*i+0)] <= -1000)
-	    oss_coords << cc[(3*i+0)];
+	  if(0 <= C[(3*i+0)] && C[(3*i+0)] < 10)
+	    oss_coords << "    " << C[(3*i+0)];
+	  else if(10 <= C[(3*i+0)] && C[(3*i+0)] < 100)
+	    oss_coords << "   " << C[(3*i+0)];
+	  else if(100 <= C[(3*i+0)] && C[(3*i+0)] < 1000)
+	    oss_coords << "  " << C[(3*i+0)];
+	  else if(1000 <= C[(3*i+0)] && C[(3*i+0)] < 10000)
+	    oss_coords << " " << C[(3*i+0)];
+	  else if(10000 <= C[(3*i+0)] && C[(3*i+0)] < 100000)
+	    oss_coords << C[(3*i+0)];
+	  else if(-10 < C[(3*i+0)] && C[(3*i+0)] < 0)
+	    oss_coords << "   " << C[(3*i+0)];
+	  else if(-100 < C[(3*i+0)] && C[(3*i+0)] <= -10)
+	    oss_coords << "  " << C[(3*i+0)];
+	  else if(-1000 < C[(3*i+0)] && C[(3*i+0)] <= -100)
+	    oss_coords << " " << C[(3*i+0)];
+	  else if(-10000 < C[(3*i+0)] && C[(3*i+0)] <= -1000)
+	    oss_coords << C[(3*i+0)];
 	  
-	  if(0 <= cc[(3*i+1)] && cc[(3*i+1)] < 10)
-	    oss_coords << "    " << cc[(3*i+1)];
-	  else if(10 <= cc[(3*i+1)] && cc[(3*i+1)] < 100)
-	    oss_coords << "   " << cc[(3*i+1)];
-	  else if(100 <= cc[(3*i+1)] && cc[(3*i+1)] < 1000)
-	    oss_coords << "  " << cc[(3*i+1)];
-	  else if(1000 <= cc[(3*i+1)] && cc[(3*i+1)] < 10000)
-	    oss_coords << " " << cc[(3*i+1)];
-	  else if(10000 <= cc[(3*i+1)] && cc[(3*i+1)] < 100000)
-	    oss_coords << cc[(3*i+1)];
-	  else if(-10 < cc[(3*i+1)] && cc[(3*i+1)] < 0)
-	    oss_coords << "   " << cc[(3*i+1)];
-	  else if(-100 < cc[(3*i+1)] && cc[(3*i+1)] <= -10)
-	    oss_coords << "  " << cc[(3*i+1)];
-	  else if(-1000 < cc[(3*i+1)] && cc[(3*i+1)] <= -100)
-	    oss_coords << " " << cc[(3*i+1)];
-	  else if(-10000 < cc[(3*i+1)] && cc[(3*i+1)] <= -1000)
-	    oss_coords << cc[(3*i+1)];
+	  if(0 <= C[(3*i+1)] && C[(3*i+1)] < 10)
+	    oss_coords << "    " << C[(3*i+1)];
+	  else if(10 <= C[(3*i+1)] && C[(3*i+1)] < 100)
+	    oss_coords << "   " << C[(3*i+1)];
+	  else if(100 <= C[(3*i+1)] && C[(3*i+1)] < 1000)
+	    oss_coords << "  " << C[(3*i+1)];
+	  else if(1000 <= C[(3*i+1)] && C[(3*i+1)] < 10000)
+	    oss_coords << " " << C[(3*i+1)];
+	  else if(10000 <= C[(3*i+1)] && C[(3*i+1)] < 100000)
+	    oss_coords << C[(3*i+1)];
+	  else if(-10 < C[(3*i+1)] && C[(3*i+1)] < 0)
+	    oss_coords << "   " << C[(3*i+1)];
+	  else if(-100 < C[(3*i+1)] && C[(3*i+1)] <= -10)
+	    oss_coords << "  " << C[(3*i+1)];
+	  else if(-1000 < C[(3*i+1)] && C[(3*i+1)] <= -100)
+	    oss_coords << " " << C[(3*i+1)];
+	  else if(-10000 < C[(3*i+1)] && C[(3*i+1)] <= -1000)
+	    oss_coords << C[(3*i+1)];
 	  
-	  if(0 <= cc[(3*i+2)] && cc[(3*i+2)] < 10)
-	    oss_coords << "    " << cc[(3*i+2)];
-	  else if(10 <= cc[(3*i+2)] && cc[(3*i+2)] < 100)
-	    oss_coords << "   " << cc[(3*i+2)];
-	  else if(100 <= cc[(3*i+2)] && cc[(3*i+2)] < 1000)
-	    oss_coords << "  " << cc[(3*i+2)];
-	  else if(1000 <= cc[(3*i+2)] && cc[(3*i+2)] < 10000)
-	    oss_coords << " " << cc[(3*i+2)];
-	  else if(10000 <= cc[(3*i+2)] && cc[(3*i+2)] < 100000)
-	    oss_coords << cc[(3*i+2)];
-	  else if(-10 < cc[(3*i+2)] && cc[(3*i+2)] < 0)
-	    oss_coords << "   " << cc[(3*i+2)];
-	  else if(-100 < cc[(3*i+2)] && cc[(3*i+2)] <= -10)
-	    oss_coords << "  " << cc[(3*i+2)];
-	  else if(-1000 < cc[(3*i+2)] && cc[(3*i+2)] <= -100)
-	    oss_coords << " " << cc[(3*i+2)];
-	  else if(-10000 < cc[(3*i+2)] && cc[(3*i+2)] <= -1000)
-	    oss_coords << cc[(3*i+2)];
+	  if(0 <= C[(3*i+2)] && C[(3*i+2)] < 10)
+	    oss_coords << "    " << C[(3*i+2)];
+	  else if(10 <= C[(3*i+2)] && C[(3*i+2)] < 100)
+	    oss_coords << "   " << C[(3*i+2)];
+	  else if(100 <= C[(3*i+2)] && C[(3*i+2)] < 1000)
+	    oss_coords << "  " << C[(3*i+2)];
+	  else if(1000 <= C[(3*i+2)] && C[(3*i+2)] < 10000)
+	    oss_coords << " " << C[(3*i+2)];
+	  else if(10000 <= C[(3*i+2)] && C[(3*i+2)] < 100000)
+	    oss_coords << C[(3*i+2)];
+	  else if(-10 < C[(3*i+2)] && C[(3*i+2)] < 0)
+	    oss_coords << "   " << C[(3*i+2)];
+	  else if(-100 < C[(3*i+2)] && C[(3*i+2)] <= -10)
+	    oss_coords << "  " << C[(3*i+2)];
+	  else if(-1000 < C[(3*i+2)] && C[(3*i+2)] <= -100)
+	    oss_coords << " " << C[(3*i+2)];
+	  else if(-10000 < C[(3*i+2)] && C[(3*i+2)] <= -1000)
+	    oss_coords << C[(3*i+2)];
 
 	  out << "ATOM  " << oss_index.str() << "  C   " << resname << " " << oss_index.str() << "    " << oss_coords.str() << std::endl;
 	}
