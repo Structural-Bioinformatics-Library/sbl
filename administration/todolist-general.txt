@@ -1146,3 +1146,22 @@ Devis :
 
 Montant total de jours : 14 jours, encore 6 jours pour atteindre les
 20 jours.
+
+Fait le 20 Juin 2016 :
+=======================
+
+
+jour-date 20.06.2016
+jour-tag M-f
+jour-desc <landscape>
+
+Landscapes : module recorder have been updated so that it can print a
+pdb file and vmd file for visualizing the explorer in VMD. Particular
+issues : template specialization of PDB file writer for a full
+adaptability. Writing the VMD plugin for a full embedded run is
+remaining to do.
+
+natm : paper has been updated
+
+
+
