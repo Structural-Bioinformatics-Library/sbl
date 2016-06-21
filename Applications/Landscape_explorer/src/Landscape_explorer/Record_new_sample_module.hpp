@@ -376,11 +376,9 @@ namespace SBL
     std::ofstream out_vmd((prefix + "_minima.vmd").c_str());
     {
     SBL::IO::VMD_viewer viewer(out_vmd);
-    // viewer << "if {[llength [info procs sbl_landexp]] > 0} {} else {proc ::sbl_landexp {} {\n";
     viewer.make_add_molecule((prefix + "_minima.pdb").c_str());
     viewer.set_representation("vdw");
     viewer << "mol modcolor 0 top \"ResType\"\n";
-    // viewer << "}}\n";
   }
     out_vmd.close();
     std::ofstream out_pdb((prefix + "_minima.pdb").c_str());
@@ -432,33 +430,27 @@ namespace SBL
               if(Self::s_molecular_viewer_name.compare("vmd") == 0)
                 {
     SBL::T_Conformation_to_PDB<EL_sample_type> to_pdb;
-    std::ofstream* out_pdb = NULL;
-                  if(this->m_nb_reports == 0)
-                    {
+    std::ostringstream oss_pdb;
+    oss_pdb << prefix << "_minima" << (this->m_explorer->get_last_sample() + 1) << ".pdb";
     std::ofstream out_vmd((prefix + "_minima.vmd").c_str());
     {
-    SBL::IO::VMD_viewer viewer(out_vmd);
-    // viewer << "if {[llength [info procs sbl_landexp]] > 0} {} else {proc ::sbl_landexp {} {\n";
-    viewer.make_add_molecule((prefix + "_minima.pdb").c_str());
-    viewer.set_representation("vdw");
-    viewer << "mol modcolor 0 top \"ResType\"\n";
-    // viewer << "}}\n";
+      SBL::IO::VMD_viewer viewer(out_vmd);
+      viewer.make_add_molecules_with_index((prefix + "_minima").c_str(), ".pdb", this->m_explorer->get_last_sample() + 1);
+      viewer.set_representation("vdw");
+      viewer << "mol modcolor 0 top \"ResType\"\n";
 
-  }
+    }
     out_vmd.close();
-    out_pdb = new std::ofstream((prefix + "_minima.pdb").c_str());
     EL_sample_type* r = this->m_explorer->get_sample(0);
-    to_pdb(*r, *out_pdb);
-    
-                    }
-		  else
-		    {
-    out_pdb = new std::ofstream((prefix + "_minima.pdb").c_str(), std::ios_base::app);
-    
-                    }
+    if(this->m_nb_reports == 0)
+      {
+	std::ofstream out_pdb_1((prefix + "_minima1.pdb").c_str());  
+	to_pdb(*r, out_pdb_1);
+	out_pdb_1.close();
+      }
 
+    std::ofstream out_pdb(oss_pdb.str().c_str());  
     EL_sample_type* s = this->m_explorer->get_sample(this->m_explorer->get_last_sample());
-    EL_sample_type* r = this->m_explorer->get_sample(0);
     std::vector<typename CGAL::Cartesian<FT>::Point_3> C1;
     for(unsigned i = 0; i < s->dimension()/3; i++)
       C1.push_back(typename CGAL::Cartesian<FT>::Point_3((*s)[3*i+0], (*s)[3*i+1], (*s)[3*i+2]));
@@ -469,11 +461,9 @@ namespace SBL
     std::vector<FT> aligned;
     rigid_registration(C2, C1, std::back_inserter(aligned));
     EL_sample_type a(aligned.size(), aligned.begin(), aligned.end());
-    to_pdb(a, *out_pdb);
-    out_pdb->close();
-    delete out_pdb;
-    
-                 }    
+    to_pdb(a, out_pdb);
+    out_pdb.close();
+		}    
     this->m_nb_reports++;          
 #endif
   
