@@ -19,48 +19,56 @@ insights on complex systems typically mix experiments (X ray
 crystallography, NMR, electron microscopy, mass spectrometry) and
 modeling.
 %%
-This state of affairs is such that a very large number of application
+This state of affairs is such that a very large number of applications
 and libraries have been developed in CSB, with more than 350
 classified at
 \url{http://www.ks.uiuc.edu/Development/biosoftdb/biosoft.cgi}.
 %%
-In this larger offer, several large software tools stand out.
+In this offer, several large software tools stand out.
 %%
-Platforms such as \codecx{MODELLER} \url{http://salilab.org/modeller/} \cite{webb2014comparative},
-\codecx{Rosetta} (\url{https://www.rosettacommons.org/software}),
-or the Integrative Modeling Platform
-(\cite{webb2014modeling} and \url{https://integrativemodeling.org/})
+Platforms such as 
 %%
-enabled notable scientific advances in biophysics and computational
-biology.
+\codecx{MODELLER} (\cite{webb2014comparative} and \url{http://salilab.org/modeller}),
+%%
+\codecx{Rosetta} (\cite{leaver2011rosetta3} and \url{https://www.rosettacommons.org/software}),
+%% 
+or the Integrative Modeling Platform (\cite{webb2014modeling} and \url{https://integrativemodeling.org})
+%%
+enabled notable scientific advances in biophysics and computational biology.
 %%
 Force fields and the associated simulation platforms, including
 %%
 \codecx{CHARMM} (\cite{BIBBBOSSK83} and   \url{https://www.charmm.org/charmm/?CFID=0eb1345b-584b-4306-ad75-13e294339ba2&CFTOKEN=0}),
 %%
-\codecx{AMBER} (\cite{salomon2013overview} and \url{http://ambermd.org/},
-\codecx{NAMD} (\cite{phillips2005scalable} and url{http://www.ks.uiuc.edu/Research/namd/}),
-\codecx{GROMACS} (\cite{van2005gromacs} and \url{www.gromacs.org/}),
+\codecx{AMBER} (\cite{salomon2013overview} and \url{http://ambermd.org}),
+%%
+\codecx{NAMD} (\cite{phillips2005scalable} and url{http://www.ks.uiuc.edu/Research/namd}),
+%%
+\codecx{GROMACS} (\cite{van2005gromacs} and \url{www.gromacs.org}),
+%%
 or the Cambridge suite  software suite for energy landscapes
 (\cite{wales2003energy} and \url{http://www-wales.ch.cam.ac.uk/software.html}), 
 proved invaluable to study the dynamics of (bio-)molecules.
 %%
-Likewise, molecular visualization programs such as \codecx{VMD}
-(\cite{humphrey1996vmd} and
-\url{http://www.ks.uiuc.edu/Research/vmd/}, \codecx{Pymol}
-(\cite{delano2002pymol} and \url{https://www.pymol.org/},
-\codecx{Chimera} (\cite{pettersen2004ucsf} and
-\url{https://www.cgl.ucsf.edu/chimera/}),
-or \codecx{SAMSON} (\url{http://www.samson-connect.net})
-leverage the analysis of
-simulation results.
+Likewise, molecular visualization programs such as 
+%%
+\codecx{VMD} (\cite{humphrey1996vmd} and \url{http://www.ks.uiuc.edu/Research/vmd}), 
+%%
+\codecx{Pymol} (\cite{delano2002pymol} and \url{https://www.pymol.org/}),
+%%
+\codecx{Chimera} (\cite{pettersen2004ucsf} and \url{https://www.cgl.ucsf.edu/chimera/}),
+or 
+%%
+\codecx{SAMSON} (\url{http://www.samson-connect.net})
+%%
+leverage the analysis of simulation results.
 
-\paragraph{Applications and software design.}
-It is therefore fair to state that these software environments are
+\paragraph{Applications and their software design.}
+It is fair to state that the aforementioned software environments are
 major scientific achievements. However, they usually do not clearly
 disentangle the end-user applications solving well specified
 biophysical problems, and the low level algorithmic classes
-contributing to this goal. This in turns hinders the design of
+contributing to this goal. This in turn hinders the design of
 software solutions combining complementary building blocks from
 various sources, as no unified design principle is common to most
 libraries.
@@ -75,11 +83,11 @@ On the one hand, similarly to the previously cited environments, the
 %%
 On the other hand, these applications are based on low-level
 algorithmic classes whose design matches that of comprehensive C++
-libraries such as \cgallong (CGAL, \url{http://www.cgal.org/}) or the
+libraries such as the \cgallong (CGAL, \url{http://www.cgal.org/}) or the
 boost C++ libraries (\url{http://www.boost.org/}).
 %%
-This unique combination makes it possible to develop novel challenging applications,
-by reusing high parameterized software components.
+This unique combination makes it possible to develop novel challenging
+applications, by reusing highly parameterized software components.
 %%
 In the sequel, we present the main software components geared towards
 end-users and developers.
@@ -91,7 +99,9 @@ end-users and developers.
 \label{sec:applis}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\paragraph{Rationale.}
+\subsection{Rationale}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
 From the CSB standpoint, the \sbl aims to provide reference methods
 solving specific problems, ascribed to categories depending on the
 models manipulated:
@@ -102,7 +112,7 @@ models manipulated:
   accessible models~\cite{mg-fmr-pgvad-02}.
 %%
 Prototypical applications provide interface modeling
-(Fig. \ref{fig:applis}(A), \ref{fig:intervor},
+(Figs. \ref{fig:applis}(A) and  \ref{fig:intervor},
 \cite{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}), the calculation of
 molecular surfaces and volumes \cite{lclb-gkcsp-09,ckl-cvub-11}, or
 the design of coarse grain models \cite{greedy-collballs-14}.
@@ -116,6 +126,9 @@ Reference methods are provided to sample potential energy landscapes
 \cite{roth2015hybridizing} (Fig. \ref{fig:applis}(B)), to analyze and
 compare ensembles of conformations and sampled energy
 landscapes~\cite{cazals2015conformational}.
+%%
+Future addition will focus on novel methods to compute thermodynamic
+and kinetic properties.
 
 \item {\bf Large assemblies:} applications dealing with
   macro-molecular assemblies involving from tens to hundreds of
@@ -126,8 +139,8 @@ subunits of a large assembly from native mass spectrometry data
 \cite{benesch2007protein}, as it doubles performances of competing
 methods~\cite{agarwal2015unveiling} (Fig. \ref{fig:applis}(C)).
 %%
-Future additions will focus on methods
-~\cite{cazals-tom-12,cazals-tom-graphs-2013} to assess models stemming
+Future additions will focus on methods to
+assess~\cite{cazals-tom-12,cazals-tom-graphs-2013} models stemming
 from reconstruction by data integration
 \cite{aal-iddsda-08,webb2014modeling}.
 
@@ -145,13 +158,16 @@ of data, the \sbl also proposes novel data management and analysis
 methods:
 %%
 \begin{itemize}
-\item {\bf Data Management:} applications fostering data manipulation
-  and easing large scale computer experiments.
+\item {\bf Data Management:} applications easing data management in
+  large scale computer experiments.
 
 \item {\bf Data Analysis:} applications providing novel data analysis
   - statistical analysis tools.
 \end{itemize}
-\medskip
+
+
+\subsection{Key features}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 From the software design standpoint, all applications meet the best
 practices of modern large scale software libraries:
@@ -168,16 +184,18 @@ We illustrate this possibility on the problem of modeling
 macro-molecular {\em interfaces} (Fig. \ref{fig:intervor}).
 Intuitively, an interface between two partners separates these
 partners, and should therefore be oblivious to their nature (proteins,
-nucleic acids, metabolites, etc).  Similarly, one may define an
-interface for models at various resolution--atomic or coarse grain.
-However, the notion of interface should cover cases where the partners
+nucleic acids, metabolites, etc) or resolution (at interface may be defined
+at any resolution). 
+%%
+Also, the notion of interface should cover cases where the partners
 have a specific structure.  For example, in modeling an antibody -
-antigen complex, the antibody partner may be decomposed hierarchically
-into so-called complementarity determining regions and framework
-regions. The \sbl handles all such cases at once, resorting to a
-generic concept of interface, which is {\em instantiated} for specific
-{\em models}, each of them carrying a particular semantic -- details
-at
+antigen complex, the antibody fragment antigen binding may be
+decomposed hierarchically (into domains from the heavy and light
+chains, or into so-called complementarity determining regions and
+framework regions). The \sbl handles all such cases at once, resorting
+to a generic concept of interface, which is {\em instantiated} for
+specific {\em models}, each of them carrying a particular semantic --
+details at
 \url{http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}.
 
 
@@ -201,12 +219,12 @@ the \sbl generate results in perennial data format, in particular
 XML. The hierarchical structure of XML, in conjunction with the XPath
 query language, allows automating data storage, parsing and retrieval,
 so that upon running calculations with applications, statistical
-analysis and plots are a handful of Python lines away. \toblue
+analysis and plots are a handful of Python lines away.
 This also
 allows a trivial coupling with data analysis modules provided in
 \codecx{Scikit-learn} (\url{http://scikit-learn.org/stable/}) or
 \codecx{R} (\url{https://www.r-project.org/}).
-\toblack
+
 
 \paragraph{Reproducibility.} A critical point in
 bionformatics is the ability to reproduce results
@@ -269,9 +287,9 @@ point numbers, which typically yields errors of 5-10\%
 \cite{lclb-gkcsp-09,ckl-cvub-11}.
 %%
 The \sbl resorts to numerically certified operations instead, which
-warrants robust programs and accurate results, and the application
-provided is the only one, to the best of our knowledge, providing
-certified results---details at
+warrants robust programs and accurate results. For example, our volume
+calculation method is the only one, to the best of our knowledge,
+providing certified results---details at
 \url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}.
 %%
 Likewise, the algorithms have been optimized, so as to guarantee that
@@ -291,7 +309,10 @@ formats generated (XML).
 On the other hand, the source code can be used for direct embedding
 within external applications, upon compilation.
 
-
+\tored
+\codecx{GalaxY}
+\url{https://galaxyproject.org/}
+\toblack
 
 \section{The \sbl for developers}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
