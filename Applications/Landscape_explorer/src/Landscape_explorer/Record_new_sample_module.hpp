@@ -436,9 +436,6 @@ namespace SBL
     {
       SBL::IO::VMD_viewer viewer(out_vmd);
       viewer.make_add_molecules_with_index((prefix + "_minima").c_str(), ".pdb", this->m_explorer->get_last_sample() + 1);
-      viewer.set_representation("vdw");
-      viewer << "mol modcolor 0 top \"ResType\"\n";
-
     }
     out_vmd.close();
     EL_sample_type* r = this->m_explorer->get_sample(0);
