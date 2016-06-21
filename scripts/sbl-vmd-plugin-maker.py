@@ -18,7 +18,13 @@ class SBL_VMD_plugin_maker:
 #code for making the window in VMD for using the executable. Given an
 #application name, it automatically put the plugin under the name
 #SBL/Application in the VMD plugin menu
-    
+
+    """
+    Example command for generating an interactive plugin for Landscape explorer:
+
+    sbl-vmd-plugin-maker.py -A Landscape_explorer -a Landexp -p sbl-landexp-BH-BLN -o demos/sbl-landexp-BH-BLN_config_plugin_vmd.txt -H "Exploration of the energy landscape of BLN69 using Bassins Hoping" -i
+
+    """
 
     #i################################################################################
     def __init__(self, application_name, short_application_name, program_name, options_filename, helper, interactive):
@@ -232,11 +238,11 @@ class SBL_VMD_plugin_maker:
     def __make_interactive_option__(self, fp):
         
         fp.write("  frame $w.nbinteractivesteps\n")
-        fp.write("  label $w.nbinteractivesteps.label -text \"Number of refresh steps\"\n")
+        fp.write("  label $w.nbinteractivesteps.label -text \"Number of refreshing steps\"\n")
         fp.write("  entry $w.nbinteractivesteps.entry -width 10 -bg \"white\" -textvariable ::%s::nbinteractivesteps\n" % (self.short_application_name))
         fp.write("  pack $w.nbinteractivesteps.label $w.nbinteractivesteps.entry -side left -anchor w\n\n")
         fp.write("  frame $w.interactiverefresh\n")
-        fp.write("  label $w.interactiverefresh.label -text \"Number of refresh steps\"\n")
+        fp.write("  label $w.interactiverefresh.label -text \"Interval for refreshing (in ms)\"\n")
         fp.write("  entry $w.interactiverefresh.entry -width 10 -bg \"white\" -textvariable ::%s::interactiverefresh\n" % (self.short_application_name))
         fp.write("  pack $w.interactiverefresh.label $w.interactiverefresh.entry -side left -anchor w\n\n")
         
