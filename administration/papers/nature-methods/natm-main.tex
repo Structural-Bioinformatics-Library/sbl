@@ -125,7 +125,7 @@ the design of coarse grain models \cite{greedy-collballs-14}.
 Reference methods are provided to sample potential energy landscapes
 \cite{roth2015hybridizing} (Fig. \ref{fig:applis}(B)), to analyze and
 compare ensembles of conformations and sampled energy
-landscapes~\cite{cazals2015conformational}.
+landscapes~\cite{cazals2015conformational,energy2016carr}.
 %%
 Future addition will focus on novel methods to compute thermodynamic
 and kinetic properties.
@@ -182,7 +182,7 @@ obeying the same semantics.  An application is developed using generic
 yet versatile concepts, which makes it especially easy to derive new
 programs complementing those provided, operating on data sharing the
 prescribed semantics.
-
+%%
 We illustrate this possibility on the problem of modeling
 macro-molecular {\em interfaces} (Fig. \ref{fig:intervor}).
 Intuitively, an interface between two partners separates these
@@ -364,7 +364,7 @@ Through its modular design, the \sbl fosters the integration of
 software components in these two realms, which also warrants code
 re-usability and the development of novel applications.
 
-\paragraph{Structure of the \sbl and development of novel applications.}
+\paragraph{Structure of the \sbl and development of novel programs and applications.}
 To further describe the structure of the \sbl
 (Fig. \ref{fig:overall-architecture}), some familiarity with generic
 software in general and C++ in particular is essential~\cite{alexandrescu2001modern}.
@@ -421,13 +421,25 @@ whose automatic traversal generates the application workflow.
 \end{itemize}
 \medskip
 
-Using this structure, novel applications may be developed in two ways.
+\toblue
+Using this structure, several types of developments can be undertaken:
 %%
-The easiest route consists of combining (pooling) existing modules.
+
+\begin{itemize}
+\item For an existing application, a novel program may be obtained by
+  replacing a template parameter, e.g. the one accounting for the
+  labeling of atoms used to study interfaces at different levels of
+  detail (Fig. \ref{fig:intervor}).
+
+
+\item Novel applications may be developed in two ways.  The easiest
+  route consists of combining (pooling) existing modules.
 %%
 A more challenging route, for experienced C++ programmers, consists in
 instantiating (existing or novel) classes from \sblcore with models
 (of their own or from \sblmodels).
+\end{itemize}
+\toblack
 
 \paragraph{Low level developments.}
 Basic algorithms provided in \sblcore underlie essentially all complex
