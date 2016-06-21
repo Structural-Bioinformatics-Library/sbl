@@ -668,6 +668,8 @@ namespace SBL
       this->m_out << "if {[molinfo num] == 0} {";
       this->m_out << "set filepath \"\"; append filepath \"" << prefix << "\"; append filepath \"1\"; append filepath \"" << extension << "\";";
       this->m_out << "mol new $filepath;";
+      this->m_out << "mol modstyle 0 top cpk;";
+      this->m_out << "mol modcolor 0 top \"ResType\";";
       this->m_out << "} else {";
       this->m_out << "set nbframes [molinfo top get numframes];";
       this->m_out << "if {$nbframes < " << index << "} {";

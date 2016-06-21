@@ -21,7 +21,7 @@ class SBL_VMD_plugin_maker:
     
 
     #i################################################################################
-    def __init__(self, application_name, short_application_name, program_name, options_filename, helper, background):
+    def __init__(self, application_name, short_application_name, program_name, options_filename, helper, interactive):
 
         self.application_name          = application_name
         self.short_application_name    = short_application_name
@@ -35,7 +35,7 @@ class SBL_VMD_plugin_maker:
         self.parse_options(options_filename)
         self.helper           =  helper
 
-        self.background = background
+        self.interactive = interactive
 
 
     #i################################################################################
@@ -135,6 +135,10 @@ class SBL_VMD_plugin_maker:
             
         fp.write("  variable info      \"\";\n")
         fp.write("  variable helpmessage   \"%s\"\n\n" % self.helper)
+
+        if self.interactive:
+            fp.write("  variable nbinteractivesteps 100\n\n")
+            fp.write("  variable interactiverefresh 1000\n\n")
                     
     def declare_variables(self, fp):
 
@@ -207,7 +211,7 @@ class SBL_VMD_plugin_maker:
         fp.write("  label $w.%s.label -text \"%s\"\n" % (self.get_formated_option_name(option_name), option_help))
         fp.write("  entry $w.%s.entry -width 10 -bg \"white\" -textvariable ::%s::%s\n" % (self.get_formated_option_name(option_name), self.short_application_name, self.get_formated_option_name(option_name)))
         fp.write("  pack $w.%s.label $w.%s.entry -side left -anchor w\n\n" % (self.get_formated_option_name(option_name), self.get_formated_option_name(option_name)))
-        
+                
     def __make_option__(self, fp, option_name, option_help, option_type):
         
         if option_type in "file":
@@ -224,6 +228,18 @@ class SBL_VMD_plugin_maker:
         fp.write("  entry $w.otheroptions.entry -width 50 -bg \"white\" -textvariable ::%s::otheroptions\n" % self.short_application_name)
         fp.write("  pack $w.otheroptions.label $w.otheroptions.entry -side left -anchor w\n\n")
                 
+                
+    def __make_interactive_option__(self, fp):
+        
+        fp.write("  frame $w.nbinteractivesteps\n")
+        fp.write("  label $w.nbinteractivesteps.label -text \"Number of refresh steps\"\n")
+        fp.write("  entry $w.nbinteractivesteps.entry -width 10 -bg \"white\" -textvariable ::%s::nbinteractivesteps\n" % (self.short_application_name))
+        fp.write("  pack $w.nbinteractivesteps.label $w.nbinteractivesteps.entry -side left -anchor w\n\n")
+        fp.write("  frame $w.interactiverefresh\n")
+        fp.write("  label $w.interactiverefresh.label -text \"Number of refresh steps\"\n")
+        fp.write("  entry $w.interactiverefresh.entry -width 10 -bg \"white\" -textvariable ::%s::interactiverefresh\n" % (self.short_application_name))
+        fp.write("  pack $w.interactiverefresh.label $w.interactiverefresh.entry -side left -anchor w\n\n")
+        
     def __make_run_option__(self, fp):
         
         fp.write("   ##Run calculation\n")
@@ -250,7 +266,10 @@ class SBL_VMD_plugin_maker:
         for option_name in reversed(self.options.keys()):
             for i in range(len(self.options[option_name])):
                 fp.write(" $w.%s_%d" % (self.get_formated_option_name(option_name), i+1))
-        fp.write(" $w.otheroptions $w.run $w.info -side top -fill x -anchor w\n\n")
+        if self.interactive:
+            fp.write(" $w.otheroptions $w.nbinteractivesteps $w.interactiverefresh $w.run $w.info -side top -fill x -anchor w\n\n")
+        else :
+            fp.write(" $w.otheroptions $w.run $w.info -side top -fill x -anchor w\n\n")
                             
     #Main routine, create the window and initialize data structures
     def make_main_routine(self, fp):
@@ -263,6 +282,8 @@ class SBL_VMD_plugin_maker:
             for i in range(len(self.options[option_name])):
                 self.__make_option__(fp, "%s_%d" % (option_name, i+1), self.options[option_name][i][1], self.options[option_name][i][2])
         self.__make_other_options__(fp)
+        if self.interactive:
+            self.__make_interactive_option__(fp)
         self.__make_run_option__(fp)
         self.__make_helper_option__(fp)
 
@@ -303,14 +324,14 @@ class SBL_VMD_plugin_maker:
 
         fp.write("\n")   
 
-    def __make_background__(self, fp):
+    def __make_interactive__(self, fp):
         
         fp.write(" proc ::bgexec {callback args} {\n")
         fp.write("    set chan [open \"| $args\" r]\n")
         fp.write("    fconfigure $chan -blocking false\n")
         fp.write("    set i 2\n")
-        fp.write("    for {set i 0} {$i < 100} {incr i} {\n")
-        fp.write("    set ms [expr {$i*1000}]\n")
+        fp.write("    for {set i 0} {$i < $::%s::nbinteractivesteps} {incr i} {\n" % (self.short_application_name))
+        fp.write("    set ms [expr {$i*$::%s::interactiverefresh}]\n" % (self.short_application_name)) 
         fp.write("    after $ms $callback \n")
         fp.write("    }\n")
         fp.write("    return\n")
@@ -331,8 +352,8 @@ class SBL_VMD_plugin_maker:
 
         fp.write("  file delete {*}[glob -nocomplain -directory /tmp %s*]\n" % (self.program_name))
         fp.write("  puts \"Running $commandline\"\n")
-        #Add option background that checks for new VMD files and load them
-        if self.background:
+        #Add option interactive that checks for new VMD files and load them
+        if self.interactive:
             fp.write("  if {[string match \"windows\" $::tcl_platform(platform)]} {set error [catch { exec [eval $commandline] &}]} else {set error [catch { ::bgexec job_done  /bin/bash -c $commandline }]}\n")
         else:
             fp.write("  if {[string match \"windows\" $::tcl_platform(platform)]} {set error [catch { exec [eval $commandline]}]} else {set error [catch { exec /bin/bash -c $commandline}]}\n")
@@ -360,7 +381,7 @@ class SBL_VMD_plugin_maker:
         self.__open_run_function__(fp)
         self.__make_command_line__(fp)
         self.__run_command_line__(fp)
-        if not self.background:
+        if not self.interactive:
             self.__load_VMD_files__(fp)
         self.__close_run_function__(fp)
           
@@ -374,8 +395,8 @@ class SBL_VMD_plugin_maker:
         self.make_header(fp)
         self.declare_variables(fp)
         self.make_main_routine(fp)
-        if self.background:
-            self.__make_background__(fp)
+        if self.interactive:
+            self.__make_interactive__(fp)
         self.make_run_function(fp)
         
         fp.write("proc %s {} {\n" % self.program_name_formated)
@@ -420,13 +441,13 @@ parser.add_option("-p", dest="program_name", help="Name of the program")
 
 parser.add_option("-o", dest="options", default = "", help="Configuration file listing main options of the program")
 
-parser.add_option("-b", dest="background", action="store_true", help="Run the executable in background, allowing interactive settings")
+parser.add_option("-i", dest="interactive", action="store_true", help="Run the executable in an interactive way, meaning that VMD will check regularly output of the executable while running")
 
 parser.add_option("-H", dest="helper", default = "", help="Helper for the plugin")
 
 (options, args) = parser.parse_args()
 
-plugin_maker = SBL_VMD_plugin_maker(options.application_name, options.short_application_name, options.program_name, options.options, options.helper, options.background)
+plugin_maker = SBL_VMD_plugin_maker(options.application_name, options.short_application_name, options.program_name, options.options, options.helper, options.interactive)
 
 plugin_maker.make_plugin()
 
