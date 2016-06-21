@@ -286,7 +286,7 @@ class SBL_VMD_plugin_maker:
 
     def __make_command_line__(self, fp):
 
-        fp.write("  set commandline \"%s.exe -v 3 -l -d /tmp $::%s::otheroptions\"\n" % (self.program_name, self.short_application_name))
+        fp.write("  set commandline \"%s.exe -v3 -l -d /tmp $::%s::otheroptions\"\n" % (self.program_name, self.short_application_name))
         for option_name in self.options.keys():
             for i in range(len(self.options[option_name])):
                 if self.options[option_name][i][2] not in "bool":
@@ -305,22 +305,18 @@ class SBL_VMD_plugin_maker:
 
     def __make_background__(self, fp):
         
-        fp.write(" proc ::handle_bgexec {callback chan} {\n")
-        fp.write(" append ::bgexec_data($chan) [read $chan]\n")
-        fp.write(" if {[eof $chan]} {\n")
-        fp.write("     # end of file, call the callback\n")
-        fp.write("     {*}$callback $::bgexec_data($chan)\n")
-        fp.write("     unset ::bgexec_data($chan)\n")
-        fp.write("    }\n")
-        fp.write(" }\n")
         fp.write(" proc ::bgexec {callback args} {\n")
         fp.write("    set chan [open \"| $args\" r]\n")
         fp.write("    fconfigure $chan -blocking false\n")
-        fp.write("     fileevent $chan readable [list ::handle_bgexec $callback $chan]\n")
-        fp.write("     return\n")
+        fp.write("    set i 2\n")
+        fp.write("    for {set i 0} {$i < 100} {incr i} {\n")
+        fp.write("    set ms [expr {$i*1000}]\n")
+        fp.write("    after $ms $callback \n")
+        fp.write("    }\n")
+        fp.write("    return\n")
         fp.write(" }\n")
-        fp.write(" proc ::job_done {args} {\n")
-        fp.write("     set vmd_files [glob -directory /tmp sbl-landexp-BH-BLN*.vmd]\n")
+        fp.write(" proc ::job_done {} {\n")
+        fp.write("     set vmd_files [glob -nocomplain -directory /tmp sbl-landexp-BH-BLN*.vmd]\n")
         fp.write("     foreach vmd_file $vmd_files {\n")
         fp.write(" 	set dataFile [open $vmd_file r]\n")
         fp.write(" 	while {! [eof $dataFile] } {\n")
