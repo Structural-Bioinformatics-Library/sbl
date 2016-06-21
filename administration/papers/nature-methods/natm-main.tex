@@ -337,14 +337,13 @@ within external applications, upon compilation.
 In the perspective of software development, the design of the \sbl has
 been guided by two main principles, which are to
 %%
-\begin{itemize}
-\item Provide a broad C++/python toolbox, fostering code re-usability
-  and the development of complex applications with clear workflow.
-
-\item Offer a modular design fostering the integration and exchange of
-  core building blocks, be they from computer science or biophysics.
-\end{itemize}
+(i)
+provide a broad C++/python toolbox, fostering code re-usability
+  and the development of complex applications with clear workflow, and
 %%
+(ii) offer a modular design fostering the integration and exchange of
+  core building blocks, be they from computer science or biophysics.
+
 These principles aim at accommodating the complexity of software in
 CSB, which inherently mixes two difficulties.
 %%
@@ -639,7 +638,7 @@ of the IG.
 \clearpage
 
 \begin{figure}[H] 
-\centerline{\includegraphics[height=18cm]{fig/bif-user-workflow}}
+\centerline{\includegraphics[width=\textwidth]{fig/bif-user-workflow}}
 \caption{{\bf The structure of applications as a workflow connecting
     modules: workflow of the interface finder of Fig. \ref{fig:applis}(A),
 see  \url{http://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html}.}
@@ -651,7 +650,14 @@ By introspecting \ie traversing this graph, the application generates
 its workflow. Moreover, nodes of the printed workflow are
 clickable--they point to the documentation of the software components.
 Practically, modules are C++ classes parameterized by classes from the
-Core and Models.  }
+Core and Models.  
+%%
+This workflow indicates that there are two steps.  The first one
+(compulsory), reports all pairwise interfaces found in the structure.
+The second one (optional), may be called to computed surface areas
+buried on each subunit. Note that these pieces of information are summarized
+on the graph reported  (Fig. \ref{fig:applis}(A)).
+}
 \label{fig:workflow}
 \end{figure}
 
@@ -661,7 +667,7 @@ Core and Models.  }
 The \sbl is organized in focus areas for end-users, developers, and contributors.
 %%
 For end-users, applications solve well specified biophysical problems
-(Fig. \ref{fig:applis}).
+(Figs. \ref{fig:applis} and \ref{fig:intervor}).
 %%
 For developers, the \sbl provides software components easing the
 development of novel applications (Fig. \ref{fig:workflow}).
