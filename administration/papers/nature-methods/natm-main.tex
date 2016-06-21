@@ -19,48 +19,56 @@ insights on complex systems typically mix experiments (X ray
 crystallography, NMR, electron microscopy, mass spectrometry) and
 modeling.
 %%
-This state of affairs is such that a very large number of application
+This state of affairs is such that a very large number of applications
 and libraries have been developed in CSB, with more than 350
 classified at
 \url{http://www.ks.uiuc.edu/Development/biosoftdb/biosoft.cgi}.
 %%
-In this larger offer, several large software tools stand out.
+In this offer, several large software tools stand out.
 %%
-Platforms such as \codecx{MODELLER} \url{http://salilab.org/modeller/} \cite{webb2014comparative},
-\codecx{Rosetta} (\url{https://www.rosettacommons.org/software}),
-or the Integrative Modeling Platform
-(\cite{webb2014modeling} and \url{https://integrativemodeling.org/})
+Platforms such as 
 %%
-enabled notable scientific advances in biophysics and computational
-biology.
+\codecx{MODELLER} (\cite{webb2014comparative} and \url{http://salilab.org/modeller}),
+%%
+\codecx{Rosetta} (\cite{leaver2011rosetta3} and \url{https://www.rosettacommons.org/software}),
+%% 
+or the Integrative Modeling Platform (\cite{webb2014modeling} and \url{https://integrativemodeling.org})
+%%
+enabled notable scientific advances in biophysics and computational biology.
 %%
 Force fields and the associated simulation platforms, including
 %%
 \codecx{CHARMM} (\cite{BIBBBOSSK83} and   \url{https://www.charmm.org/charmm/?CFID=0eb1345b-584b-4306-ad75-13e294339ba2&CFTOKEN=0}),
 %%
-\codecx{AMBER} (\cite{salomon2013overview} and \url{http://ambermd.org/},
-\codecx{NAMD} (\cite{phillips2005scalable} and url{http://www.ks.uiuc.edu/Research/namd/}),
-\codecx{GROMACS} (\cite{van2005gromacs} and \url{www.gromacs.org/}),
+\codecx{AMBER} (\cite{salomon2013overview} and \url{http://ambermd.org}),
+%%
+\codecx{NAMD} (\cite{phillips2005scalable} and url{http://www.ks.uiuc.edu/Research/namd}),
+%%
+\codecx{GROMACS} (\cite{van2005gromacs} and \url{www.gromacs.org}),
+%%
 or the Cambridge suite  software suite for energy landscapes
 (\cite{wales2003energy} and \url{http://www-wales.ch.cam.ac.uk/software.html}), 
 proved invaluable to study the dynamics of (bio-)molecules.
 %%
-Likewise, molecular visualization programs such as \codecx{VMD}
-(\cite{humphrey1996vmd} and
-\url{http://www.ks.uiuc.edu/Research/vmd/}, \codecx{Pymol}
-(\cite{delano2002pymol} and \url{https://www.pymol.org/},
-\codecx{Chimera} (\cite{pettersen2004ucsf} and
-\url{https://www.cgl.ucsf.edu/chimera/}),
-or \codecx{SAMSON} (\url{http://www.samson-connect.net})
-leverage the analysis of
-simulation results.
+Likewise, molecular visualization programs such as 
+%%
+\codecx{VMD} (\cite{humphrey1996vmd} and \url{http://www.ks.uiuc.edu/Research/vmd}), 
+%%
+\codecx{Pymol} (\cite{delano2002pymol} and \url{https://www.pymol.org/}),
+%%
+\codecx{Chimera} (\cite{pettersen2004ucsf} and \url{https://www.cgl.ucsf.edu/chimera/}),
+or 
+%%
+\codecx{SAMSON} (\url{http://www.samson-connect.net})
+%%
+leverage the analysis of simulation results.
 
-\paragraph{Applications and software design.}
-It is therefore fair to state that these software environments are
+\paragraph{Applications and their software design.}
+It is fair to state that the aforementioned software environments are
 major scientific achievements. However, they usually do not clearly
 disentangle the end-user applications solving well specified
 biophysical problems, and the low level algorithmic classes
-contributing to this goal. This in turns hinders the design of
+contributing to this goal. This in turn hinders the design of
 software solutions combining complementary building blocks from
 various sources, as no unified design principle is common to most
 libraries.
@@ -75,11 +83,11 @@ On the one hand, similarly to the previously cited environments, the
 %%
 On the other hand, these applications are based on low-level
 algorithmic classes whose design matches that of comprehensive C++
-libraries such as \cgallong (CGAL, \url{http://www.cgal.org/}) or the
+libraries such as the \cgallong (CGAL, \url{http://www.cgal.org/}) or the
 boost C++ libraries (\url{http://www.boost.org/}).
 %%
-This unique combination makes it possible to develop novel challenging applications,
-by reusing high parameterized software components.
+This unique combination makes it possible to develop novel challenging
+applications, by reusing highly parameterized software components.
 %%
 In the sequel, we present the main software components geared towards
 end-users and developers.
@@ -92,23 +100,25 @@ end-users and developers.
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph{Rationale.}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
 From the CSB standpoint, the \sbl aims to provide reference methods
 solving specific problems, ascribed to categories depending on the
 models manipulated:
 %%
-\begin{itemize}
-\item {\bf Space filling models:} applications dealing with molecular
+
+\noindent$\bullet${\em Space filling models:} applications dealing with molecular
   models defined by unions of balls, e.g. van der Waals or solvent
   accessible models~\cite{mg-fmr-pgvad-02}.
 %%
 Prototypical applications provide interface modeling
-(Fig. \ref{fig:applis}(A), \ref{fig:intervor},
+(Figs. \ref{fig:applis}(A) and  \ref{fig:intervor},
 \cite{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}), the calculation of
 molecular surfaces and volumes \cite{lclb-gkcsp-09,ckl-cvub-11}, or
 the design of coarse grain models \cite{greedy-collballs-14}.
+\medskip
 
-
-\item {\bf Conformational analysis:} applications dealing with
+\noindent$\bullet$ {\em Conformational analysis:} applications dealing with
   molecular
   flexibility~\cite{wales2003energy,bowman2013introduction}. 
 %%
@@ -116,8 +126,12 @@ Reference methods are provided to sample potential energy landscapes
 \cite{roth2015hybridizing} (Fig. \ref{fig:applis}(B)), to analyze and
 compare ensembles of conformations and sampled energy
 landscapes~\cite{cazals2015conformational}.
+%%
+Future addition will focus on novel methods to compute thermodynamic
+and kinetic properties.
+\medskip
 
-\item {\bf Large assemblies:} applications dealing with
+\noindent$\bullet$ {\em Large assemblies:} applications dealing with
   macro-molecular assemblies involving from tens to hundreds of
   subunits~\cite{goodsell2009machinery}.
 %%
@@ -126,63 +140,70 @@ subunits of a large assembly from native mass spectrometry data
 \cite{benesch2007protein}, as it doubles performances of competing
 methods~\cite{agarwal2015unveiling} (Fig. \ref{fig:applis}(C)).
 %%
-Future additions will focus on methods
-~\cite{cazals-tom-12,cazals-tom-graphs-2013} to assess models stemming
+Future additions will focus on methods to
+assess~\cite{cazals-tom-12,cazals-tom-graphs-2013} models stemming
 from reconstruction by data integration
 \cite{aal-iddsda-08,webb2014modeling}.
+\medskip
 
-\item {\bf Integrated analysis:} Applications combining several
+\noindent$\bullet$ {\em Integrated analysis:} Applications combining several
   ingredients from the previous groups.
 %%
 An application is provided to estimate binding affinities of protein
 complexes, with state-of-the-art results \cite{marillet2015affinity}
 on the reference structure-affinity benchmark~\cite{Kastritis2011}
 (Fig. \ref{fig:applis}(D)).
-\end{itemize}
-%%
+\medskip
+
 To ease the reproducibility of computer experiments and the analysis
 of data, the \sbl also proposes novel data management and analysis
 methods:
 %%
-\begin{itemize}
-\item {\bf Data Management:} applications fostering data manipulation
-  and easing large scale computer experiments.
 
-\item {\bf Data Analysis:} applications providing novel data analysis
-  - statistical analysis tools.
-\end{itemize}
+\noindent$\bullet$ {\em Data Management:} applications easing data management in
+  large scale computer experiments.
 \medskip
+
+\noindent$\bullet$ {\em Data Analysis:} applications providing novel data analysis
+  - statistical analysis tools.
+
+
+
+\paragraph{Key features.}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 From the software design standpoint, all applications meet the best
 practices of modern large scale software libraries:
+\medskip
 
-\paragraph{Versatility.} In the \sbl, an
+\noindent$\bullet${\em Versatility.} In the \sbl, an
 application is a set of programs characterized by inputs and outputs
 obeying the same semantics.  An application is developed using generic
 yet versatile concepts, which makes it especially easy to derive new
 programs complementing those provided, operating on data sharing the
 prescribed semantics.
 
-
 We illustrate this possibility on the problem of modeling
 macro-molecular {\em interfaces} (Fig. \ref{fig:intervor}).
 Intuitively, an interface between two partners separates these
 partners, and should therefore be oblivious to their nature (proteins,
-nucleic acids, metabolites, etc).  Similarly, one may define an
-interface for models at various resolution--atomic or coarse grain.
-However, the notion of interface should cover cases where the partners
+nucleic acids, metabolites, etc) or resolution (at interface may be defined
+at any resolution). 
+%%
+Also, the notion of interface should cover cases where the partners
 have a specific structure.  For example, in modeling an antibody -
-antigen complex, the antibody partner may be decomposed hierarchically
-into so-called complementarity determining regions and framework
-regions. The \sbl handles all such cases at once, resorting to a
-generic concept of interface, which is {\em instantiated} for specific
-{\em models}, each of them carrying a particular semantic -- details
-at
+antigen complex, the antibody fragment antigen binding domain may be
+decomposed hierarchically (into domains from the heavy and light
+chains, or into so-called complementarity determining regions and
+framework regions). The \sbl handles all such cases at once, resorting
+to a generic concept of interface, which is {\em instantiated} for
+specific {\em models}, each of them carrying a particular semantic --
+details at
 \url{http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}.
+\medskip
 
 
-
-\paragraph{Specifications, workflows.}  All
+\noindent$\bullet${\em Specifications, workflows.}  All
  applications come with a sharp specification of
 pre-requisites, inputs and outputs.
 %%
@@ -194,21 +215,21 @@ The workflow of an application is automatically generated by this
 applications, which guarantees coherence with the source code and the
 claimed functionalities. It is instrumental to view the application at
 a glance, and to design data processing pipelines.
+\medskip
 
-
-\paragraph{Perennial data formats.} Programs from
+\noindent$\bullet${\em Perennial data formats.} Programs from
 the \sbl generate results in perennial data format, in particular
 XML. The hierarchical structure of XML, in conjunction with the XPath
 query language, allows automating data storage, parsing and retrieval,
 so that upon running calculations with applications, statistical
-analysis and plots are a handful of Python lines away. \toblue
+analysis and plots are a handful of Python lines away.
 This also
 allows a trivial coupling with data analysis modules provided in
 \codecx{Scikit-learn} (\url{http://scikit-learn.org/stable/}) or
 \codecx{R} (\url{https://www.r-project.org/}).
-\toblack
+\medskip
 
-\paragraph{Reproducibility.} A critical point in
+\noindent$\bullet${\em Reproducibility.} A critical point in
 bionformatics is the ability to reproduce results
 \cite{vihinen2015no}. To this end, the \sbl provides tools to
 configure, execute and repeat large scale computer experiments.
@@ -216,16 +237,17 @@ Automating computer experiments is of paramount importance in
 particular when randomness is at play, e.g. in cross validation
 experiments, Monte Carlo based exploration of conformational spaces,
 or non convex optimization.
+\medskip
 
-\paragraph{Visualization.} Whenever relevant,
+\noindent$\bullet${\em Visualization.} Whenever relevant,
 applications from the \sbl are coupled to visualization plugins for
 \vmd and \pymol. In fact, automatic installation scripts are provided
 for these two environments (\url{http://sbl.inria.fr/applications/}),
 so that all executables from the \sbl are two clicks away from the
 \vmd and \pymol menus.
+\medskip
 
-
-\paragraph{Ability to handle complex multi-scale
+\noindent$\bullet${\em Ability to handle complex multi-scale
   biophysical problems.}  Broadly speaking, the modeling problems
 faced in CSB may be ascribed to three categories.
 %%
@@ -255,9 +277,8 @@ The \sbl provides such formats, with easy conversion between
 them--from a geometric standpoint, so as to foster inter-connections
 between atomic resolution, low resolution, and hybrid models.
 \medskip
-\toblack
 
-\paragraph{Robustness and performances.}
+\noindent$\bullet${\em Robustness and performances.}
 Structural data are geometric in nature, which requires handling
 possibly degenerate situations so as to guarantee robustness and
 accuracy of results.
@@ -269,21 +290,22 @@ point numbers, which typically yields errors of 5-10\%
 \cite{lclb-gkcsp-09,ckl-cvub-11}.
 %%
 The \sbl resorts to numerically certified operations instead, which
-warrants robust programs and accurate results, and the application
-provided is the only one, to the best of our knowledge, providing
-certified results---details at
+warrants robust programs and accurate results. For example, our volume
+calculation method is the only one, to the best of our knowledge,
+providing certified results---details at
 \url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}.
 %%
 Likewise, the algorithms have been optimized, so as to guarantee that
 their complexity scales ideally as a function of the data size.
+\medskip
 
-\paragraph{Modularity and extensibility.}  Addition
+\noindent$\bullet${\em Modularity and extensibility.}  Addition
 of new applications is especially easy, due to the coherence
 between the representations just discussed, and the highly modular
 structure of the library as detailed below.
+\medskip
 
-
-\paragraph{Interoperability.} Applications are
+\noindent$\bullet${\em Interoperability.} Applications are
 inter-operable in two respects.  On the one hand, integration of
 applications within bioinformatics pipelines is made easy by the
 formats generated (XML).
@@ -291,7 +313,10 @@ formats generated (XML).
 On the other hand, the source code can be used for direct embedding
 within external applications, upon compilation.
 
-
+% \tored
+% \codecx{GalaxY}
+% \url{https://galaxyproject.org/}
+% \toblack
 
 \section{The \sbl for developers}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -351,7 +376,7 @@ types providing the same pre-requisites, upon so-called {\em
 integers, floats, proteins, complexes, etc. This mechanism avoids
 rewriting basic classes for specific types.
 %%
-\toblue The requirements of a template class are {\em concepts}, 
+The requirements of a template class are {\em concepts}, 
 %i.e lists of types and methods matching predefined requirements. 
 a concept being a set of types and methods.
 %%
@@ -364,9 +389,9 @@ depending on the software component developed.
 This classification also simplifies the instantiation of template classes,
 since external types are grouped within {\em traits classes}. (In
 particular, this is always the case for the so-called
-modules.)\toblack
+modules, see below.)
 
-This said,the structure of the \sbl is as follows:
+This said, the structure of the \sbl is as follows:
 \begin{itemize}
 \item 
 {\bf \sblapplis:} applications solving specific applied
@@ -423,7 +448,7 @@ perform so-called nearest neighbor queries~\cite{nearest2005indyk}, to
 report e.g. the conformation in a set most similar to a query
 conformation. Depending on the metric used, these operations require
 advanced algorithms in metric spaces, which are provided again within 
-\codecx{GT} tier of \sblcore.
+\codecx{CADS} tier of \sblcore.
 %%
 Finally, in the {\bf Large assemblies} group, a key problem is to
 accommodate uncertainties on models. A fundamental tool to assess
@@ -502,27 +527,28 @@ community, provided that these comply with the development philosophy.
 \caption{{\bf Example end-user applications, see
  \url{http://sbl.inria.fr/} $>$ Applications.}
 %%
-Group {\bf Space filling models}:
-\codec{Space\_filling\_model\_interface\_finder}. A package to model
+{\bf (A)} Group {\bf Space filling models}:
+\codec{Space\_filling\_model\_interface\_finder}. A package to seek
 interfaces of molecular assemblies. A graph is reported, with one node
 per subunit (chain or domain in a chain), and one edge per interface
 between any two subunits in contact. Each interface can be studied in
 much mode detail (Fig. \ref {fig:intervor}).
 %%
-Group {\bf Conformational analysis}: \codec{Landscape\_explorer}. A
+{\bf (B)} Group {\bf Conformational analysis}: \codec{Landscape\_explorer}. A
 package providing Monte Carlo based algorithms (basin hopping, rapidly
 exploring random trees, hybrid algorithms) to explore potential energy
 landscapes of molecular systems. Shown here is a rapidly exploring
-random tree crawling along the valleys of a 2D mathematical landscape
+random tree crawling along the valleys of a 2D mathematical landscape.
 %%
-Group {\bf Large assemblies}: \codec{Connectivity\_inference}. A
-package to perform connectivity inference between subunits of large
-assemblies, from native mass spectrometry data. Given a set of
-oligomers (one oligomer is one list of subunits, three of them are
-shown in subpanels (A,B,C)), pairwise interfaces between these subunits
-are inferred (subpanel D).
+{\bf (C)} Group {\bf Large assemblies}:
+\codec{Connectivity\_inference}. A package to perform connectivity
+inference between subunits of large assemblies, from native mass
+spectrometry data. Given a set of oligomers (one oligomer is one list
+of subunits, three of them are shown as colored polygons in subpanels
+(A,B,C)), pairwise interfaces between these subunits are inferred
+(subpanel D).
 %%
-Group {\bf Integrated analysis}:
+{\bf (D)} Group {\bf Integrated analysis}:
 \codec{Binding\_affinity\_predictions}. A package to perform binding
 affinity predictions from structures of partners and their
 complex. For high resolution structures, an accuracy on $\DeltaGd$
@@ -577,8 +603,9 @@ Waals models, solvent accessible models, \dots).
 of a complex in this example.
 %%
 From the applied standpoint, an interface is qualified by pairs of
-atom in contacts, interfacial solvent molecules, patches (\ie
-connected components), their surface area and curvature, etc.
+atom in contacts, interfacial solvent molecules, binding patches (\ie
+connected components) together with their surface area and curvature,
+etc.
 %%
 Formally, an interface is parameterized by properties of the partners
 (defined by atoms or pseudo-atoms), as well as specific properties of
@@ -587,21 +614,24 @@ atoms). This parameterization allows investigating a variety of
 systems in a coherent way, by instantiating the same generic C++ code
 with different biophysical models. In the sequel, we illustrate this
 possibility by studying an antibody (IG) - antigen complex at two
-levels of detail (PDB: 1vfb).
+levels of detail (PDB: 1vfb): by considering the IG as a whole, and by
+splitting its fragment antigen binding domain into contributions from
+its heavy and light chains.
 %%
-{\bf (A)} Interface atoms of the IG - Ag complex, with water molecules (gray balls)
-sandwiched between the partners.
+{\bf (A)} Interface atoms of the IG - Ag complex: blue (atoms of the IG), read (atoms of the 
+antigen), gray (crystal water molecules sandwiched between the partners).
 %%
-{\bf (B)} The Voronoi interface from {\bf (A)}, with the crystallographic
-waters sandwiched between the partners.
+{\bf (B)} The Voronoi interface from {\bf (A)}, which separates the partners.
 %%
-{\bf (C)} In {\bf (A)}, atoms from the IG were considered as a
-whole. They are now ascribed to the six complementarity determining
-regions (CDR, van der Waals model) and the framework regions
-of the IG. In doing so, one studies the respective contributions of
-CDRs to binding.
+{\bf (C)} Top view of the Voronoi interface from {\bf (B)}, with
+interfacial water molecules.
 %%
-{\bf (D)} The Voronoi interfaces of the CDRs.
+{\bf (D)} Interfacial atoms contributed by the heavy (blue) and light chain (cyan)
+of the IG.
+%%
+{\bf (E)} Voronoi interface of the heavy chain and interfacial atoms from the light chain.
+%%
+{\bf (F)} Voronoi interface of the light chain and interfacial atoms from the heavy chain.
 }
 \label{fig:intervor}
 \end{figure} 
