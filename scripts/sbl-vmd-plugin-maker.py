@@ -356,7 +356,7 @@ class SBL_VMD_plugin_maker:
 
     def __run_command_line__(self, fp):
 
-        fp.write("  file delete {*}[glob -nocomplain -directory /tmp %s*]\n" % (self.program_name))
+        fp.write("  file delete [glob -nocomplain -directory /tmp %s*]\n" % (self.program_name))
         fp.write("  puts \"Running $commandline\"\n")
         #Add option interactive that checks for new VMD files and load them
         if self.interactive:
