@@ -192,7 +192,7 @@ at any resolution).
 %%
 Also, the notion of interface should cover cases where the partners
 have a specific structure.  For example, in modeling an antibody -
-antigen complex, the antibody fragment antigen binding may be
+antigen complex, the antibody fragment antigen binding domain may be
 decomposed hierarchically (into domains from the heavy and light
 chains, or into so-called complementarity determining regions and
 framework regions). The \sbl handles all such cases at once, resorting
@@ -538,14 +538,15 @@ much mode detail (Fig. \ref {fig:intervor}).
 package providing Monte Carlo based algorithms (basin hopping, rapidly
 exploring random trees, hybrid algorithms) to explore potential energy
 landscapes of molecular systems. Shown here is a rapidly exploring
-random tree crawling along the valleys of a 2D mathematical landscape
+random tree crawling along the valleys of a 2D mathematical landscape.
 %%
-{\bf (C)} Group {\bf Large assemblies}: \codec{Connectivity\_inference}. A
-package to perform connectivity inference between subunits of large
-assemblies, from native mass spectrometry data. Given a set of
-oligomers (one oligomer is one list of subunits, three of them are
-shown in subpanels (A,B,C)), pairwise interfaces between these subunits
-are inferred (subpanel D).
+{\bf (C)} Group {\bf Large assemblies}:
+\codec{Connectivity\_inference}. A package to perform connectivity
+inference between subunits of large assemblies, from native mass
+spectrometry data. Given a set of oligomers (one oligomer is one list
+of subunits, three of them are shown as colored polygons in subpanels
+(A,B,C)), pairwise interfaces between these subunits are inferred
+(subpanel D).
 %%
 {\bf (D)} Group {\bf Integrated analysis}:
 \codec{Binding\_affinity\_predictions}. A package to perform binding
@@ -602,8 +603,9 @@ Waals models, solvent accessible models, \dots).
 of a complex in this example.
 %%
 From the applied standpoint, an interface is qualified by pairs of
-atom in contacts, interfacial solvent molecules, patches (\ie
-connected components), their surface area and curvature, etc.
+atom in contacts, interfacial solvent molecules, binding patches (\ie
+connected components) together with their surface area and curvature,
+etc.
 %%
 Formally, an interface is parameterized by properties of the partners
 (defined by atoms or pseudo-atoms), as well as specific properties of
@@ -612,21 +614,24 @@ atoms). This parameterization allows investigating a variety of
 systems in a coherent way, by instantiating the same generic C++ code
 with different biophysical models. In the sequel, we illustrate this
 possibility by studying an antibody (IG) - antigen complex at two
-levels of detail (PDB: 1vfb).
+levels of detail (PDB: 1vfb): by considering the IG as a whole, and by
+splitting its fragment antigen binding domain into contributions from
+its heavy and light chains.
 %%
-{\bf (A)} Interface atoms of the IG - Ag complex, with water molecules (gray balls)
-sandwiched between the partners.
+{\bf (A)} Interface atoms of the IG - Ag complex: blue (atoms of the IG), read (atoms of the 
+antigen), gray (crystal water molecules sandwiched between the partners).
 %%
-{\bf (B)} The Voronoi interface from {\bf (A)}, with the crystallographic
-waters sandwiched between the partners.
+{\bf (B)} The Voronoi interface from {\bf (A)}, which separates the partners.
 %%
-{\bf (C)} In {\bf (A)}, atoms from the IG were considered as a
-whole. They are now ascribed to the six complementarity determining
-regions (CDR, van der Waals model) and the framework regions
-of the IG. In doing so, one studies the respective contributions of
-CDRs to binding.
+{\bf (C)} Top view of the Voronoi interface from {\bf (B)}, with
+interfacial water molecules.
 %%
-{\bf (D)} The Voronoi interfaces of the CDRs.
+{\bf (D)} Interfacial atoms contributed by the heavy (blue) and light chain (cyan)
+of the IG.
+%%
+{\bf (E)} Voronoi interface of the heavy chain and interfacial atoms from the light chain.
+%%
+{\bf (F)} Voronoi interface of the light chain and interfacial atoms from the heavy chain.
 }
 \label{fig:intervor}
 \end{figure} 
