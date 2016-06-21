@@ -369,7 +369,8 @@ file(GLOB APPLICATIONS_CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
 #include CMakeLists.txt
 foreach(dir ${APPLICATIONS_DIR})
-    file(GLOB REL_DIR RELATIVE "${dir}/src" "${dir}/src/*")
+  file(GLOB REL_DIR RELATIVE "${dir}/src" "${dir}/src/*")
+  message(STATUS "POULPE ${dir} ${REL_DIR}")
     if(EXISTS ${dir}/src/${REL_DIR}/CMakeLists.txt) 
       add_subdirectory(${dir}/src/${REL_DIR})
     endif()
