@@ -554,7 +554,7 @@ instance name can be added to the prefix of the file.
 \fc{title is confusion: title mentions module, and first line 
 is about the workflow!}
 
-<p><b>Giving a name to a module.</b></p> reporting the workflow itself
+<p><b>Displaying the module's name within the workflow .</b></p> reporting the workflow itself
 rather than executing it, a graph is printed representing the
 workflow. This graph is in a \Graphviz format and can be directly
 included in a \Doxygen documentation. In this case, the vertices of
