@@ -1125,27 +1125,23 @@ Not done before but planned (4 days)
 7 user manuals remaining
 
 ============================
-Devis :
+Devis #2: juin-juillet 2016
 ============================
 
+-- Simplification et Documentation du package Earth_mover_distance : 3 jours
+-- Création du package Apurva pour intégrer le logiciel dans la SBL : 1 jour
+-- Gestion de l'infrastructure (site web et analytics) : 1 jour
 -- Simplification et Documentation du package Modules : 2 jours
 
--- Simplification et Documentation du package Earth_mover_distance : 3 jours
 
--- Création du package Apurva pour intégrer le logiciel dans la SBL : 1 jour
-
--- Gestion de l'infrastructure (site web et analytics) : 1 jour
-
--- Conseil à l'intégration et debug divers: 3 jours (1.5 jours de
-   passer + 1.5 jours de prévu)
-
--- Finalisation de la documentation des manuels utilisateurs du
-   dernier devis : 3 jours.
-
+-- Conseil à l'intégration et debug divers: 3 jours (1.5 jours de passer + 1.5 jours de prévu)
 -- Création de démos pour présentation de la librairie : 1 jour
+-- Finalisation de la documentation des manuels utilisateurs     dernier devis : 3 jours.
 
-Montant total de jours : 14 jours, encore 6 jours pour atteindre les
-20 jours.
+-- Conseils divers après le lancement (planétaire) de la librairie (2j)
+
+
+Montant total de jours : 14 jours + 2j 
 
 Fait le 20 Juin 2016 :
 =======================
