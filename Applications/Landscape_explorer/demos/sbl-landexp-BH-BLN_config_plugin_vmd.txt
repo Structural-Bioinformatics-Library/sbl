@@ -1,0 +1,12 @@
+init-sample = /path/ #File listing one initial sample
+temperature = other #Initial temperature
+lambda-T = other #Temperature multiplicative factor
+displace-delta = other #Initial exploration radius
+lambda-D = other #Exploration radius multiplicative factor
+height-epsilon = other #Epsilon value on energy
+distance-epsilon = other #Epsilon value on distances
+reinit-number = other #Reinitialize parameters all given steps
+moveset-mode = other #Mode for extension
+nb-samples = other #Number of minima to discover
+#hidden directory = /tmp #Temporary save
+#hidden sampling-viewer = vmd #Viewer for the sampling

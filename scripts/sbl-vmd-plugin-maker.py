@@ -304,7 +304,7 @@ class SBL_VMD_plugin_maker:
     def __run_command_line__(self, fp):
 
         fp.write("  puts \"Running $commandline\"\n")
-        fp.write("  if [string match \"windows\" $::tcl_platform(platform) {set error [catch { exec [eval $commandline] &}]} else {set error [catch { exec /bin/bash -c $commandline &}]}\n" % self.program_name)
+        fp.write("  if [string match \"windows\" $::tcl_platform(platform) {set error [catch { exec [eval $commandline] &}]} else {set error [catch { exec /bin/bash -c $commandline &}]}\n")
         fp.write("  if {$error != 0} {tk_messageBox -title \"%s - Error\" -message \"Error while running $commandline\" -type ok -icon error ; return}\n" % self.program_name_formated)
 
     def __load_VMD_files__(self, fp):
