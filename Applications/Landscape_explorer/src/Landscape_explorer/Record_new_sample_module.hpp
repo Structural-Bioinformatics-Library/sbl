@@ -376,9 +376,11 @@ namespace SBL
     std::ofstream out_vmd((prefix + "_minima.vmd").c_str());
     {
     SBL::IO::VMD_viewer viewer(out_vmd);
+    // viewer << "if {[llength [info procs sbl_landexp]] > 0} {} else {proc ::sbl_landexp {} {\n";
     viewer.make_add_molecule((prefix + "_minima.pdb").c_str());
     viewer.set_representation("vdw");
     viewer << "mol modcolor 0 top \"ResType\"\n";
+    // viewer << "}}\n";
   }
     out_vmd.close();
     std::ofstream out_pdb((prefix + "_minima.pdb").c_str());
@@ -436,9 +438,11 @@ namespace SBL
     std::ofstream out_vmd((prefix + "_minima.vmd").c_str());
     {
     SBL::IO::VMD_viewer viewer(out_vmd);
+    // viewer << "if {[llength [info procs sbl_landexp]] > 0} {} else {proc ::sbl_landexp {} {\n";
     viewer.make_add_molecule((prefix + "_minima.pdb").c_str());
     viewer.set_representation("vdw");
     viewer << "mol modcolor 0 top \"ResType\"\n";
+    // viewer << "}}\n";
 
   }
     out_vmd.close();

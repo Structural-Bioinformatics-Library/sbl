@@ -21,7 +21,7 @@ class SBL_VMD_plugin_maker:
     
 
     #i################################################################################
-    def __init__(self, application_name, short_application_name, program_name, options_filename, helper):
+    def __init__(self, application_name, short_application_name, program_name, options_filename, helper, background):
 
         self.application_name          = application_name
         self.short_application_name    = short_application_name
@@ -34,6 +34,8 @@ class SBL_VMD_plugin_maker:
         self.hidden_options   =  {}
         self.parse_options(options_filename)
         self.helper           =  helper
+
+        self.background = background
 
 
     #i################################################################################
@@ -284,7 +286,7 @@ class SBL_VMD_plugin_maker:
 
     def __make_command_line__(self, fp):
 
-        fp.write("  set commandline \"%s.exe -v 3 -l -d . $::%s::otheroptions\"\n" % (self.program_name, self.short_application_name))
+        fp.write("  set commandline \"%s.exe -v 3 -l -d /tmp $::%s::otheroptions\"\n" % (self.program_name, self.short_application_name))
         for option_name in self.options.keys():
             for i in range(len(self.options[option_name])):
                 if self.options[option_name][i][2] not in "bool":
@@ -299,12 +301,45 @@ class SBL_VMD_plugin_maker:
                 if self.options[option_name][i][2] in "bool":
                     fp.write("  if {$::%s::%s_%d == 1} {set commandline \"$commandline --%s\"}\n" % (self.short_application_name, self.get_formated_option_name(option_name), i+1, option_name))
 
-        fp.write("\n")       
+        fp.write("\n")   
+
+    def __make_background__(self, fp):
+        
+        fp.write(" proc ::handle_bgexec {callback chan} {\n")
+        fp.write(" append ::bgexec_data($chan) [read $chan]\n")
+        fp.write(" if {[eof $chan]} {\n")
+        fp.write("     # end of file, call the callback\n")
+        fp.write("     {*}$callback $::bgexec_data($chan)\n")
+        fp.write("     unset ::bgexec_data($chan)\n")
+        fp.write("    }\n")
+        fp.write(" }\n")
+        fp.write(" proc ::bgexec {callback args} {\n")
+        fp.write("    set chan [open \"| $args\" r]\n")
+        fp.write("    fconfigure $chan -blocking false\n")
+        fp.write("     fileevent $chan readable [list ::handle_bgexec $callback $chan]\n")
+        fp.write("     return\n")
+        fp.write(" }\n")
+        fp.write(" proc ::job_done {args} {\n")
+        fp.write("     set vmd_files [glob -directory /tmp sbl-landexp-BH-BLN*.vmd]\n")
+        fp.write("     foreach vmd_file $vmd_files {\n")
+        fp.write(" 	set dataFile [open $vmd_file r]\n")
+        fp.write(" 	while {! [eof $dataFile] } {\n")
+        fp.write(" 	        gets $dataFile curLine\n")
+        fp.write(" 	        eval $curLine\n")
+        fp.write(" 	}\n")
+        fp.write("     }\n")
+        fp.write("     return\n")
+        fp.write(" }\n")
 
     def __run_command_line__(self, fp):
 
+        fp.write("  file delete {*}[glob -nocomplain -directory /tmp %s*]\n" % (self.program_name))
         fp.write("  puts \"Running $commandline\"\n")
-        fp.write("  if [string match \"windows\" $::tcl_platform(platform) {set error [catch { exec [eval $commandline] &}]} else {set error [catch { exec /bin/bash -c $commandline &}]}\n")
+        #Add option background that checks for new VMD files and load them
+        if self.background:
+            fp.write("  if {[string match \"windows\" $::tcl_platform(platform)]} {set error [catch { exec [eval $commandline] &}]} else {set error [catch { ::bgexec job_done  /bin/bash -c $commandline }]}\n")
+        else:
+            fp.write("  if {[string match \"windows\" $::tcl_platform(platform)]} {set error [catch { exec [eval $commandline]}]} else {set error [catch { exec /bin/bash -c $commandline}]}\n")
         fp.write("  if {$error != 0} {tk_messageBox -title \"%s - Error\" -message \"Error while running $commandline\" -type ok -icon error ; return}\n" % self.program_name_formated)
 
     def __load_VMD_files__(self, fp):
@@ -315,7 +350,7 @@ class SBL_VMD_plugin_maker:
                 if self.options[option_name][i][1] in "PDB entry":
                     fp.write("  if {[molinfo top] < 0 || [string compare [molinfo top get filename] $::%s::%s_%d] != 0} {mol new $::%s::%s_%d};\n" % (self.short_application_name, self.get_formated_option_name(option_name), i+1, self.short_application_name, self.get_formated_option_name(option_name), i+1))
         
-        fp.write("  set vmd_files [glob -directory . %s*.vmd]\n" % (self.program_name))
+        fp.write("  set vmd_files [glob -directory /tmp %s*.vmd]\n" % (self.program_name))
         fp.write("  foreach vmd_file $vmd_files {\n")
         fp.write("    set dataFile [open $vmd_file r]\n")
         fp.write("    while {! [eof $dataFile] } {\n")
@@ -329,7 +364,8 @@ class SBL_VMD_plugin_maker:
         self.__open_run_function__(fp)
         self.__make_command_line__(fp)
         self.__run_command_line__(fp)
-        self.__load_VMD_files__(fp)
+        if not self.background:
+            self.__load_VMD_files__(fp)
         self.__close_run_function__(fp)
           
 #i################################################################################
@@ -342,11 +378,14 @@ class SBL_VMD_plugin_maker:
         self.make_header(fp)
         self.declare_variables(fp)
         self.make_main_routine(fp)
+        if self.background:
+            self.__make_background__(fp)
         self.make_run_function(fp)
         
         fp.write("proc %s {} {\n" % self.program_name_formated)
         fp.write("  namespace eval ::%s {\n" % self.short_application_name)
 	fp.write("    %s\n" % self.program_name_formated)
+        fp.write("    return $w\n")
         fp.write("  }\n")
         fp.write("}\n\n")
 
@@ -385,11 +424,13 @@ parser.add_option("-p", dest="program_name", help="Name of the program")
 
 parser.add_option("-o", dest="options", default = "", help="Configuration file listing main options of the program")
 
+parser.add_option("-b", dest="background", action="store_true", help="Run the executable in background, allowing interactive settings")
+
 parser.add_option("-H", dest="helper", default = "", help="Helper for the plugin")
 
 (options, args) = parser.parse_args()
 
-plugin_maker = SBL_VMD_plugin_maker(options.application_name, options.short_application_name, options.program_name, options.options, options.helper)
+plugin_maker = SBL_VMD_plugin_maker(options.application_name, options.short_application_name, options.program_name, options.options, options.helper, options.background)
 
 plugin_maker.make_plugin()
 
