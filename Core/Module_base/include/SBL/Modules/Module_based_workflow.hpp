@@ -810,12 +810,12 @@ namespace SBL
 
 	//legend for start vertex
 	out << "l0Out[style=invis];" << std::endl;
-	out << "l0[fontsize=10, label=< <font color=\"black\"><b>Workflow Start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];" << std::endl;
+	out << "l0[fontsize=10, label=< <font color=\"black\"><b>Workflow start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];" << std::endl;
 	out << "{rank=same l0 l0Out};" << std::endl;
 	out << "l0 -> l0Out[fontsize=10, label=< <font color=\"black\"><i>first module</i></font> >];" << std::endl;
 
 	//legend for end vertex
-	out <<  "l1[fontsize=10, label=< <font color=\"black\"><b>Workflow End</b></font> >, shape=diamond, style=filled];" << std::endl;
+	out <<  "l1[fontsize=10, label=< <font color=\"black\"><b>Workflow end</b></font> >, shape=diamond, style=filled];" << std::endl;
 	out << "l1In[style=invis];" << std::endl;
 	out <<  "{rank=same l1 l1In};" << std::endl;
 	out << "l1In -> l1 [fontsize=10, label=< <font color=\"black\"><i>report module</i></font> >];" << std::endl;
@@ -827,7 +827,7 @@ namespace SBL
 	if(this->m_self->m_optional_modules_tags.size() != this->m_self->m_step_names.size())
 	  {
 	    out <<  "l2Out[style=invis];" << std::endl;
-	    out <<  "l2[fontsize=10, label=< <font color=\"black\"><b>Compulsory Module</b><br/><i>options of the module</i></font> >, shape=ellipse];" << std::endl;
+	    out <<  "l2[fontsize=10, label=< <font color=\"black\"><b>Compulsory module</b><br/><i>options of the module</i></font> >, shape=ellipse];" << std::endl;
 	    out <<  "l2In[style=invis];" << std::endl;
 	    out <<  "{rank=same l2 l2In l2Out};" << std::endl;
 	    out <<  "l2In -> l2[fontsize=10, label=< <font color=\"black\"><i>Input</i></font> >];" << std::endl;
@@ -858,7 +858,7 @@ namespace SBL
 	if(has_collection)
 	  {
 	    out <<  "l4Out[style=invis];" << std::endl;
-	    out <<  "l4[fontsize=10, label=< <font color=\"black\"><b>Modules Collection</b><br/><i>options of the module</i></font> >, shape=tripleoctagon];" << std::endl;
+	    out <<  "l4[fontsize=10, label=< <font color=\"black\"><b>Modules collection</b><br/><i>options of the module</i></font> >, shape=tripleoctagon];" << std::endl;
 	    out <<  "l4In[style=invis];" << std::endl;
 	    out <<  "{rank=same l4 l4In l4Out};" << std::endl;
 	    out <<  "l4In -> l4[fontsize=10, label=< <font color=\"black\"><i>Input</i></font> >];" << std::endl;
