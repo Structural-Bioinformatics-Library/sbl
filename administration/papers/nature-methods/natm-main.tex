@@ -2,7 +2,7 @@
 %% http://www.nature.com/nmeth/authors/article_types/index.html
 
 
-\section{Software for computational structural biology}
+\section{Introduction: software for computational structural biology}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph{Application driven software.}
@@ -159,7 +159,7 @@ on the reference structure-affinity benchmark~\cite{Kastritis2011}
 \medskip
 
 To ease the reproducibility of computer experiments and the analysis
-of data, the \sbl also proposes novel data management and analysis
+of data, the \sbl also proposes specific data management and analysis
 methods:
 %%
 
@@ -503,23 +503,62 @@ Applications can be directly downloaded and installed from
 at 
 \url{http://sbl.inria.fr/documentation-and-tutorials/}.
 
-\section{Outlook}
+\newpage
+\section{Discussion}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-The \sbl has been designed by the authors, based upon the PhD thesis work of
-several students from the first author. Coming up with a design 
-able to handle coherently the needs of end-users, application developers, and 
-algorithms developers has been a very  challenging endeavor.
+Computer programming may be considered as an art, as a science, or
+both.  Following Donald Knuth in his Turing award lecture
+\cite{knuth2007computer}, {\em $\ll$ Science is knowledge that we
+  understand so well that we can teach it to a computer; and if we
+  don't fully understand something, it is an art to deal with
+  it. $\gg$}. Later in his lecture, Knuth also mentions that a {\em
+  good program} should
 %%
-It has also been a rewarding one, as recent experience has shown that
-the array of software components provided could reduce the development
-of complex applications to a few days, as opposed to months starting
-from scratch.
+(i) work  correctly,
+(ii) be easy to change,
+(iii) allow graceful interaction with its users, and
+(iv) be efficient given the computer resources at hand.
+
+The development of software tools for structural bioinformatics in
+general and within the \sbl in particular may be considered in light
+of these thoughts.
+%%
+The correctness is certainly critical, and calls for a careful
+specification of the inputs and outputs of a program, a tenet for
+every single application of the \sbl. Correctness issue were actually
+considered down to the most exquisite levels, as all algorithms are
+parameterized by number types which may be adapted to match specific
+requirements.
+%%
+The ability to easily change a program to accommodate a new setting
+clearly calls for a versatile design.  Advanced software design
+techniques relying on C++ templates offer such a flexibility, allowing
+a new program to be compiled by merely changing a type
+definition. Moreover, for end-users not versed into programming, a
+vast array of ready to use applications are offered.
+%%
+The graceful interaction with users stems from perennial data formats
+on the one hand, and the coupling with classical visualization systems
+on the other hand.
+%%
+Finally, the efficacy of applications is ensured by resorting to low
+level algorithms providing the best possible complexities, be they
+from the \sbl itself or from external specialized libraries.
+
+Summarizing, the \sbl matches the aforementioned requirements both for
+end-users and developers. In fact, it is to the best of our knowledge
+the first library doing so in structural bioinformatics.
+%%
+We anticipate that this unique design will prove invaluable, reducing
+the development of complex applications to a few days, as opposed to
+months starting from scratch.
+\medskip
 
 Our ambition for the near future is twofold.
 %%
-First, we shall expand the functionalities, by providing novel applications 
-and the aforementioned low level algorithmic classes.
+First, we shall expand the functionalities, both in terms of off-the
+shelf applications and low level algorithmic classes.
 %%
 Second, we shall welcome and integrate contributions from the
 community, provided that these comply with the development philosophy.
