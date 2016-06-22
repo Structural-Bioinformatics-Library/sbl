@@ -4,6 +4,14 @@ nat:
 nato:
 	pdflatex natm
 
+cov:
+	pdflatex cover
+
+nats:
+	cp natm.pdf ~/posting-papers/16-sbl
+
+
+
 txt:
 	pdftotext natm.pdf natm.txt; wc natm.txt
 
