@@ -1,9 +1,6 @@
 from SBL import Batch_manager
 from Batch_manager import *
-<<<<<<< HEAD
 
-=======
->>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
 #Compute the volume of molecular structures.
 batch = BM_Batch()
 #Load a dataset from a directory: take all the files, even in subdirectories.
