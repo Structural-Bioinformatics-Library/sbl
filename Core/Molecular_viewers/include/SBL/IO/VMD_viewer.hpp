@@ -226,7 +226,7 @@ namespace SBL
       //! Loads a molecule to the top molecule in VMD.
       inline void make_add_molecule(const std::string& filename);
       
-      //! Loads a list of molecules to the top molecule in VMD, from the index represented by the number of loaded frames to the input index. The filename of molecules is built as : <prefix><index><extension>
+      //! Loads a list of molecules to the top molecule in VMD, from the index represented by the number of loaded frames to the input index. The filename of molecules is built as : \<prefix\>\<index\>\<extension\>
       inline void make_add_molecules_with_index(const std::string& prefix, const std::string& extension, unsigned index);
       
       //! Finalizes the molecule: here it does nothing.
