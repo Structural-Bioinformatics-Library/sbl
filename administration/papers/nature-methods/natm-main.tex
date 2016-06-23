@@ -179,12 +179,11 @@ From the software design standpoint, all applications meet the best
 practices of modern large scale software libraries:
 \medskip
 
-\noindent$\bullet${\em Versatility.} In the \sbl, an
-application is a set of programs characterized by inputs and outputs
-obeying the same semantics.  An application is developed using generic
-yet versatile concepts, which makes it especially easy to derive new
-programs complementing those provided, operating on data sharing the
-prescribed semantics.
+
+
+\noindent$\bullet${\em Versatility.} In the \sbl, an application is a
+set of programs characterized by inputs and outputs obeying the same
+semantics.
 %%
 We illustrate this possibility on the problem of modeling
 macro-molecular {\em interfaces} (Fig. \ref{fig:intervor}).
@@ -198,13 +197,23 @@ have a specific structure.  For example, in modeling an antibody -
 antigen complex, the antibody fragment antigen binding domain (FAB)
 may be decomposed hierarchically into domains from the heavy and light
 chains, or into so-called complementarity determining regions and
-framework regions. The \sbl handles all such cases at once, resorting
-to a generic concept of interface, which is {\em instantiated} for
-specific {\em models}, each of them carrying a particular semantic --
-details at
+framework regions.  \tored The \sbl handles all such cases at once,
+making it possible to study a given object at different levels of
+details, or to study objects with the same semantic using the same
+concepts---details at
 \url{http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}.
+%%
+The derivation of such programs within a given application will be
+explained in section \ref{sec:dev}.
 \medskip
 
+\noindent$\bullet${\em Documentation.} Each application comes with a
+thorough user manual, stating the main goals, defining concisely the
+pre-requisites, and specifying the inputs and outputs.  Moreover,
+example runs of the programs are provided, together with the
+associated output files.
+\medskip
+\toblack
 
 \noindent$\bullet${\em Specifications and workflows.}  All
  applications come with a sharp specification of
@@ -338,7 +347,9 @@ within external applications, upon compilation.
 % users and developers.
 % \medskip
 
-\paragraph{Design principles.}
+
+
+\paragraph{Rationale.}
 In the perspective of software development, the design of the \sbl has
 been guided by two main principles, which are to
 %%
@@ -369,7 +380,7 @@ Through its modular design, the \sbl fosters the integration of
 software components in these two realms, which also warrants code
 re-usability and the development of novel applications.
 
-\paragraph{Structure of the \sbl and development of novel programs and applications.}
+\paragraph{Structure of the \sbl.}
 To further describe the structure of the \sbl
 (Fig. \ref{fig:overall-architecture}), some familiarity with generic
 software in general and C++ in particular is essential~\cite{alexandrescu2001modern}.
@@ -424,28 +435,38 @@ as a black box transforming an input into an output. With modules, an
 application workflow is merely a graph of interconnected modules,
 whose automatic traversal generates the application workflow.
 \end{itemize}
+
+\paragraph{Development of novel programs and applications.}
+Using the structure just discussed, several types of developments can be undertaken.
+
+% resorting to a generic concept of interface, which is {\em
+%   instantiated} for specific {\em models}, each of them carrying a
+% particular semantic -- 
+
+\tored
+Recall that an application is a set of programs characterized by
+inputs and outputs obeying the same semantics.  Each application is
+developed using generic concepts resorting to template parameters.
+For an existing application, a novel program may be obtained by
+replacing a template parameter by another one sharing the prescribed
+specifications.
+%%
+For example, given the C++ skeleton of our application dissecting
+macro-molecular interfaces (Fig. \ref{fig:intervor}), deriving a novel
+program taking into account specific features of antibodies merely
+requires replacing the class labeling the atoms of the two partners by
+a class which in addition ascribes the atoms of the IG to its heavy
+and light chains.  Phrased differently, deriving the new program
+requires changing one line, and recompiling.
 \medskip
 
-Using this structure, several types of developments can be undertaken:
-%%
-\begin{itemize}
-\item For an existing application, a novel program may be obtained by
-  replacing a template parameter.  For example, given the C++ skeleton
-  of our application dissecting macro-molecular interfaces
-  (Fig. \ref{fig:intervor}), deriving a novel program taking into
-  account specific features of antibodies merely requires replacing
-  the class labeling the atoms of the two partners by a class which in
-  addition ascribes the atoms of the IG to its heavy and light chains.
-  Phrased differently, deriving the new program requires changing one
-  line, and recompiling.
-
-\item Novel applications may be developed in two ways.  The easiest
+Novel applications may be developed in two ways.  The easiest
   route consists of combining (pooling) existing modules.
 %%
 A more challenging route, for experienced C++ programmers, consists in
 instantiating classes from \sblcore (existing ones or novel ones) with
 models from \sblmodels (existing ones or novel ones).
-\end{itemize}
+\toblack
 
 \paragraph{Low level developments.}
 Basic algorithms provided in \sblcore underlie essentially all complex
