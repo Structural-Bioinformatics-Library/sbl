@@ -185,7 +185,7 @@ practices of modern large scale software libraries:
 set of programs characterized by inputs and outputs obeying the same
 semantics.
 %%
-We illustrate this possibility on the problem of modeling
+We illustrate this  on the problem of modeling
 macro-molecular {\em interfaces} (Fig. \ref{fig:intervor}).
 Intuitively, an interface between two partners separates these
 partners, and should therefore be oblivious to their nature (proteins,
@@ -197,23 +197,25 @@ have a specific structure.  For example, in modeling an antibody -
 antigen complex, the antibody fragment antigen binding domain (FAB)
 may be decomposed hierarchically into domains from the heavy and light
 chains, or into so-called complementarity determining regions and
-framework regions.  \tored The \sbl handles all such cases at once,
+framework regions.  The \sbl handles all such cases at once,
 making it possible to study a given object at different levels of
 details, or to study objects with the same semantic using the same
-concepts---details at
-\url{http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}.
+concepts.
 %%
-The derivation of such programs within a given application will be
-explained in section \ref{sec:dev}.
+The case of interfaces is explained in the documentation at
+ \url{http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}.
+%%
+More generally, the derivation of programs within a given application
+is explained in section \ref{sec:dev}.
 \medskip
 
 \noindent$\bullet${\em Documentation.} Each application comes with a
-thorough user manual, stating the main goals, defining concisely the
+detailed user manual, stating the main goals, defining the
 pre-requisites, and specifying the inputs and outputs.  Moreover,
 example runs of the programs are provided, together with the
-associated output files.
+associated input and output files.
 \medskip
-\toblack
+
 
 \noindent$\bullet${\em Specifications and workflows.}  All
  applications come with a sharp specification of
@@ -443,9 +445,11 @@ Using the structure just discussed, several types of developments can be underta
 %   instantiated} for specific {\em models}, each of them carrying a
 % particular semantic -- 
 
-\tored
-Recall that an application is a set of programs characterized by
-inputs and outputs obeying the same semantics.  Each application is
+\tored Recall that an application is a set of programs characterized
+by inputs and outputs obeying the same semantics, which we handle
+using generic software design techniques in C++.
+%%
+More precisely, each  application is
 developed using generic concepts resorting to template parameters.
 For an existing application, a novel program may be obtained by
 replacing a template parameter by another one sharing the prescribed
@@ -457,7 +461,7 @@ program taking into account specific features of antibodies merely
 requires replacing the class labeling the atoms of the two partners by
 a class which in addition ascribes the atoms of the IG to its heavy
 and light chains.  Phrased differently, deriving the new program
-requires changing one line, and recompiling.
+requires changing one type specification and recompiling.
 \medskip
 
 Novel applications may be developed in two ways.  The easiest
