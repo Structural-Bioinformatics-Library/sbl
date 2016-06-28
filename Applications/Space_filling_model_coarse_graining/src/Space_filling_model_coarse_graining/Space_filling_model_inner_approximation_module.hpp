@@ -805,9 +805,9 @@ namespace SBL
       boost::program_options::options_description options("Inner Approximation");
       options.add_options()
 	("n-inner-balls",boost::program_options::value<int>(&Self::s_n_selection),"Select balls for inner selection until the input number of balls are selected")
-	("r-inner-balls",boost::program_options::value<double>(&Self::s_s_ratio, "-1"),"Select balls for inner selection until the input ratio of number of balls is reached")
-	("v-inner-balls",boost::program_options::value<double>(&Self::s_ratio, "-1"),"Select balls for inner selection until the input ratio of volumes is reached")
-	("cc-inner-balls",boost::program_options::value<bool>(&Self::s_cc_enforced)->default_value(false)->implicit_value(true),"Enforce the maximal number of connected components of the inner selection to be identical to the input domain")
+	("r-inner-balls",boost::program_options::value<double>(&Self::s_s_ratio)->default_value(-1, "-1"),"Select balls for inner selection until the input ratio of number of balls is reached")
+	("v-inner-balls",boost::program_options::value<double>(&Self::s_ratio)->default_value(-1, "-1"),"Select balls for inner selection until the input ratio of volumes is reached")
+	("cc-inner-balls",boost::program_options::bool_switch(&Self::s_cc_enforced)->default_value(false)->implicit_value(true),"Enforce the maximal number of connected components of the inner selection to be identical to the input domain")
 	("constraint-n-inner-balls",boost::program_options::value<int>(&Self::s_constrained_n_selection),"Select balls for inner selection until the input number of balls are selected for the constraints");
       return options;
     }

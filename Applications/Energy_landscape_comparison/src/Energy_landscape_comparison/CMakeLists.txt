@@ -6,7 +6,7 @@ else()
     message(FATAL_ERROR "LP_SOLVE does not exist, please define this environment variable to the path to the lp_solve executable.")
 endif()
 
-set(SBL_USE_LIBS CGAL Eigen Boost)
+set(SBL_USE_LIBS CGAL Eigen Boost MPFR GMP)
 find_package(SBL)
 
 if(SBL_FOUND)

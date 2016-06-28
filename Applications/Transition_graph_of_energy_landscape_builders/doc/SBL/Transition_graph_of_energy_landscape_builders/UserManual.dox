@@ -89,7 +89,7 @@ The input consists on five files:
 A calculation is launched as follows:
 
 \verbatim
-> sbl-tg-builder-lrmsd.exe --from-DB --discard-loops --samples-to-mins data/bln69_databasetransitions.txt --points-file data/bln69_database_minima_conformations.txt --energies data/bln69_database_minima_energies.txt --points-file data/bln69_database_transitions_conformations.txt --energies data/bln69_database_transitions_energies.txt -d results -v -o -l 
+> sbl-tg-builder-lrmsd.exe --from-DB --discard-loops --samples-to-mins data/bln69_databasetransitions.txt --points-file data/bln69_database_minima_conformations.txt --energies data/bln69_database_minima_energies.txt --points-file data/bln69_database_transitions_conformations.txt --energies data/bln69_database_transitions_energies.txt --directory results --verbose --output-prefix --log 
 \endverbatim
 
 \sbl_begin{options}
@@ -183,7 +183,7 @@ The input consists on five files:
 A calculation is launched as follows:
 
 \verbatim
-> sbl-tg-builder-lrmsd.exe --from-sampling --points-file data/bln69_sampling_samples_conformations.txt --energies data/bln69_sampling_samples_energies.txt --samples-to-mins data/bln69_sampling_samples_to_quench.txt --points-file data/bln69_sampling_quenched_conformations.txt --energies data/bln69_sampling_quenched_energies.txt-d results -v -o -l 
+> sbl-tg-builder-lrmsd.exe --from-sampling --points-file data/bln69_sampling_samples_conformations.txt --energies data/bln69_sampling_samples_energies.txt --samples-to-mins data/bln69_sampling_samples_to_quench.txt --points-file data/bln69_sampling_quenched_conformations.txt --energies data/bln69_sampling_quenched_energies.txt  --directory results --verbose --output-prefix --log 
 \endverbatim
 
 \sbl_begin{options}
@@ -279,7 +279,7 @@ The input consists on two files:
 A calculation is launched as follows:
 
 \verbatim
-> sbl-tg-builder-euclid.exe --from-sampling --points-file data/himmelbleau_sampling.txt --energies data/himmelbleau_heights.txt --persistence-threshold 10 -d results -v -o -l 
+> sbl-tg-builder-euclid.exe --from-sampling --points-file data/himmelbleau_sampling.txt --energies data/himmelbleau_heights.txt --persistence-threshold 10 --directory results --verbose --output-prefix --log 
 \endverbatim
 
 \sbl_begin{options}

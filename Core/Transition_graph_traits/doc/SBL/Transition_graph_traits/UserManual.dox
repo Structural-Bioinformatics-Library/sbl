@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Transition_graph_traits, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_CSB_package{Transition_graph_traits, F. Cazals and T. Dreyfus, Under Construction}
 */
 
 /**
@@ -10,7 +10,7 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+Under Construction
 
 \sbl_end_package_user_manual{Transition_graph_traits}
 */

@@ -305,7 +305,7 @@ tree-edit-script (the sequence of tree-edit operations). An example
 run of \latex{\compatchE} is given as follows:
 
 \verbatim
-> sbl-compatch.exe --shelling-forest data/1vfb_atom_shelling_tree_A.xml --shelling-forest data/1vfb_atom_shelling_tree_B.xml -d results --comparison-mode g -v -o -l
+> sbl-compatch.exe --shelling-forest data/1vfb_atom_shelling_tree_A.xml --shelling-forest data/1vfb_atom_shelling_tree_B.xml --comparison-mode g --directory results --verbose --output-prefix --log
 \endverbatim
 
 \sbl_begin{options}

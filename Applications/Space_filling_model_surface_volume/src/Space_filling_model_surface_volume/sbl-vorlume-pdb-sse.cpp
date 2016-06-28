@@ -28,7 +28,7 @@ struct Get_SSE_annotator_name
 {std::string operator()(void)const{return "SSE Annotator";}};
 
 struct Set_SSE_annotation{void operator()(Particle_type& p)const
-  {p.get_annotations().is_in_sse = (p.residue().chain().model().system().get_secondary_structure_element_of(p) != NULL);}};
+  {p.get_annotations().is_in_sse = (p.residue().chain().get_secondary_structure_element_of(p) != NULL);}};
 
 typedef SBL::Models::T_Generic_annotator_without_file<SSE_annotation, 
 						      Set_SSE_annotation,

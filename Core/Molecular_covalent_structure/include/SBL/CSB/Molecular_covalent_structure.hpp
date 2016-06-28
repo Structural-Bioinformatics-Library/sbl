@@ -529,7 +529,7 @@ namespace SBL
     OutputIterator T_Molecular_covalent_structure<ParticleType>::get_squared_bond_distances(OutputIterator out)const
     {
       *out = 0;
-      for(Bonds_iterator it = this->bonds_begin(); it = this->bonds_end(); it++)
+      for(Bonds_iterator it = this->bonds_begin(); it != this->bonds_end(); it++)
 	{
 	  std::pair<Particle_rep, Particle_rep> p = this->get_particles(*it);
 	  *out = this->get_squared_distance(p.first, p.second);
@@ -545,8 +545,8 @@ namespace SBL
     {
       *out = 0;
       *out = 0;
-      for(Particles_iterator it = this->particles_begin(); it = this->particles_end(); it++)
-	for(Incident_bonds_iterator jt = this->incident_bonds_begin(*it); jt = this->incident_bonds_end(*it); jt++)
+      for(Particles_iterator it = this->particles_begin(); it != this->particles_end(); it++)
+	for(Incident_bonds_iterator jt = this->incident_bonds_begin(*it); jt != this->incident_bonds_end(*it); jt++)
 	  for(Incident_bonds_iterator kt = jt; kt != this->incident_bonds_end(*it); kt++)
 	    {
 	      std::pair<bool, Bond_angle_rep> b = this->get_bond_angle_rep(*jt, *kt);
@@ -563,13 +563,13 @@ namespace SBL
       *out = 0;
       *out = 0;
       *out = 0;
-      for(Bonds_iterator it = this->particles_begin(); it = this->particles_end(); it++)
+      for(Bonds_iterator it = this->particles_begin(); it != this->particles_end(); it++)
 	{
 	  std::pair<Particle_rep, Particle_rep> p = this->get_particles(*it);
 	for(Incident_bonds_iterator jt = this->incident_bonds_begin(p.first);
-	    jt = this->incident_bonds_end(p.first); jt++)
+	    jt != this->incident_bonds_end(p.first); jt++)
 	  for(Incident_bonds_iterator kt = this->incident_bonds_begin(p.second);
-	      kt = this->incident_bonds_end(p.second); kt++)
+	      kt != this->incident_bonds_end(p.second); kt++)
 	    {
 	      std::pair<bool, Torsion_angle_rep> b = this->get_torsion_angle_rep(*jt, *it, *kt);
 	      if(b.first)

@@ -1018,9 +1018,9 @@ namespace SBL
       boost::program_options::options_description options("Molecular Interface Builder");
       options.add_options()
 	("extra-interfaces",
-	 boost::program_options::value<bool>(&Self::s_extra_interfaces)->default_value(false)->implicit_value(true), "Report only interfaces between labels having no common ancestors")
+	 boost::program_options::bool_switch(&Self::s_extra_interfaces)->default_value(false)->implicit_value(true), "Report only interfaces between labels having no common ancestors")
 	("interface-shelling",
-	 boost::program_options::value<bool>(&Self::s_interface_shelling)->default_value(false)->implicit_value(true), "Do the shelling of each non empty tricolor interface")
+	 boost::program_options::bool_switch(&Self::s_interface_shelling)->default_value(false)->implicit_value(true), "Do the shelling of each non empty tricolor interface")
 	("interface-viewer",
 	 boost::program_options::value<std::string>(&Self::s_molecular_viewer_name)->default_value("none"), "Viewer for the interfaces (vmd or pymol or none)");
       return options;

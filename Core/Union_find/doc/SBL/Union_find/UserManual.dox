@@ -60,10 +60,8 @@ possibly triggering a union_set operation.
 the two vertices of each edge.
 
   \li given a predicate, iterate over all edges, and call a union_set
-   \sbl_begin{blue}
-    on the two vertices of each edge evaluated to True by the
-    predicate.
-    \sbl_end{blue}
+    on the two vertices of each edge for which the predicate evaluates
+    to True.
 
 An example scenario using these functionalities is given in the \ref
   subsec-union-find-example-specializes section.
@@ -80,11 +78,9 @@ Storing the leaders allows :
 
 \li iterating over the leaders without considering the other vertices.
 
-\sbl_begin{blue}
-Scenarios using this functionality
-\sbl_end{blue}
-are given in section \ref subsec-union-find-example-contains section
-  and \ref subsec-union-find-example-default.
+Scenarios using this functionality are given in section \ref
+subsec-union-find-example-contains section and \ref
+subsec-union-find-example-default.
 
 \subsection subsec-union-find-intro-set-iterators Independent set iterators
 
@@ -100,10 +96,8 @@ allows visiting its independent set.
 Combining this functionality with the iteration on leaders allows
 visiting the whole Union-Find data structure.
 
-\sbl_begin{blue} A scenario using this \sbl_end{blue} functionality is
-given in the \ref subsec-union-find-example-contains section.
-
-
+A scenario using this functionality is given in the \ref
+subsec-union-find-example-contains section.
 
 \subsection subsec-union-find-intro-rewind Rewind
 

@@ -1,5 +1,5 @@
 /**
-\sbl_new_CADS_package{Earth_mover_distance, F. Cazals and T. Dreyfus and D. Mazauric, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Earth_mover_distance, F. Cazals and T. Dreyfus and D. Mazauric, Under Construction}
 */
 
 /**
@@ -11,7 +11,432 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+
+\section emd-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+Optimal transportation problems have a long standing history in
+mathematics and computer science, originating with the works of Monge
+on earth moving (<em> << la théorie des déblais et des remblais >> </em>) \cite monge .  Such problems were later rephrased in terms
+of Riemannian geometry and measure theory \cite cedric2003topics , one
+key concept being the distance between two distributions, namely the
+minimal amount of work that must be performed to transform one
+distribution into the other by moving distribution mass around.
+
+Optimal transportation based metrics are now widely used, with
+applications in image processing \cite rubner2000earth ,
+statistics \cite levina2001earth , geometry
+processing \cite solomon2015convolutional , biophysics
+\cite cazals2015conformational ...
+
+
+
+In this context, this package provides two algorithms:
+<ul>
+<li>The classical i.e. linear program based Earth Mover Distance
+  (EMD),</li>
+
+<li>A version of EMD working on graphs rather than isolated sites,
+  and accommodating connectivity constraints on these graphs.</li>
+</ul>
+
+\subsection emd-intro-emd Earth Mover Distance
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\fc{braces / accolades missing around the 2 sets of nodes}
+
+We consider two sets of nodes, namely the <em>source nodes</em> \eql{\nodesS
+= \{ \nodesource{i} \}_{i=1,\dots, n_s}}, and the <em>demand nodes</em>
+\eql{\nodesD = \{ \nodedemand{j} \}_{j=1,\dots, n_d}} respectively. We
+assume that these nodes are embedded in some metric space \eql{\calC}, and
+denote \eql{\dCalC(\cdot, \cdot)} a metric in this space.
+We assume that each source node has a mass of supply (aka weights) denoted
+\eql{\sbasinw>0}, and equivalently, that each demand node has a mass of
+demand \eql{\dbasinw}. The sums of masses for all source and demand nodes
+are denoted \eql{W_s} and \eql{W_d}, that is 
+\eql{\sum_{i =1,\dots,n_s} \sbasinw = W_s} and
+\eql{\sum_{j =1,\dots,n_d} \dbasinw = W_d}.
+We also assume that transporting a unit mass of supply from
+\eql{\nodesource{i}} to demand node \eql{\nodedemand{j}} has unit cost
+\eql{\cij = \dCalC(\nodesource{i}, \nodedemand{j})}.
+
+A <em>transport plan</em> is a mathematical program aiming at satisfying
+the demand of the demand nodes given the supply of the supply nodes,
+while minimizing the overall transportation cost.
+More formally, a transport plan from \eql{\nodesS} to \eql{\nodesD} is
+defined by triples \eql{(\nodesource{i}, \nodedemand{j}, \flowij)},
+with \eql{\flowij>0} the so-called <em>flow quantities</em>. Note that there
+are at most \eql{n_s\times n_d} such triples.
+
+Finding the optimal i.e. least cost transport plan amounts to solving the following
+linear program (LP):
+
+\anchor emd-eq-emd-lp
+
+\f{equation}{
+LP 
+\begin{cases}
+\mbox{Min} \sum_{i=1,\dots,n_s, j=1,\dots,n_d} \flowij \times \cij\\
+(1)\sum_{i =1,\dots,n_s} \flowij \leq \dbasinw      &    \forall j \in 1,\dots,n_d, \\
+(2)\sum_{j = 1,\dots,n_d} \flowij \leq \sbasinw & \forall i \in 1,\dots,n_s, \\
+(3)\flowij \geq 0 & \forall i \in 1,\dots,n_s, \forall j \in 1,\dots,n_d,\\
+(4)\sum_{i =1,\dots,n_s} \sum_{j = 1,\dots,n_d} \flowij = \min(W_s, W_d).
+\end{cases}
+\f}
+
+The first equation is the linear functional to be
+minimized. Constraints (1,2) respectively state that a demand node
+does not receive more than its demand , and that a source node does
+not export more than it supply. Constraint (4) states that the total
+flow circulating is the minimum mass of supply or demand.
+
+Based on this linear program, we introduce the <em>total number of
+  edges</em>, the <em>total flow</em>, the <em>total cost</em>, and their ratio,
+known as the <em>earth mover distance</em> \cite rubner2000earth :
+
+\anchor emd-eq-emd-lp-dist
+
+\f{equation}{
+\begin{cases}
+\numedgesPemd = \sum_{i,j \mid \flowij > 0} 1,\\
+\flowPemd = \sum_{i,j} \flowij,\\
+\costPemd =  \sum_{i,j} \flowij \cij,\\
+\distPemd = \costPemd / \flowPemd.
+\end{cases}
+\f}
+
+
+
+
+\subsection emd-intro-emdcc Earth Mover Distance with connectivity constraints
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p><b>The basic problem.</b></p>
+
+Consider now the case where the source and demand nodes are the vertices 
+of two graphs \eql{G_S} and \eql{G_D}.
+The solution provided by the EMD is oblivious to the connectivity of
+these two graphs. In selected applications, one may wish to preserve
+connectivity based properties. Typically, one would like a vertex or
+an edge of \eql{G_S} to export flow to a connected component of \eql{G_D}.
+In the sequel, we specify a new problem such that such constraints are
+respected--which requires using more stringent transport plans.
+
+More formally, to see whether a transport plan is valid, pick <em>
+  any</em> connected subgraph \eql{H} from \eql{\nodesS}. Let \eql{H'}
+  be the subgraph of \eql{G_D} induced by the vertices from
+  \eql{\nodesD} such that for each such vertex \eql{d_j}, there is at least one
+  edge emanating from a vertex \eql{s_i} of the subgraph \eql{H} with
+  \eql{\flowij>0}. The transport plan is called valid iff the subgraph
+  \eql{I_D} is also connected.
+
+We summarize this discussion with the following definition:
+
+\sbl_begin{definition}
+A transport plan is said to respect connectivity constraints iff any
+connected set of vertices from \eql{\nodesS} induces, through edges
+carrying strictly positive flow, a connected set of vertices from
+\eql{\nodesD}.
+\sbl_end{definition}
+
+The following remarks are in order:
+<ul>
+<li>A transport plan respecting connectivity constraints may not
+  fully satisfy the demand.</li>
+
+<li>It is actually easy to respect all connectivity constraints, by
+  using an arbitrary number of edges which may carry an arbitrarily
+  small amount of flow, and guarantee that connectivity constraints
+  are respected \cite cazals2015mass . This motivates
+the definition of a new problem denoted \sbl_latex{\pbemdccc}.</li>
+</ul>
+
+
+<p><b>The problem solved: \sbl_latex{\pbemdccc}.</b></p>
+
+An alternative to the ill-posed problem of minimizing the transport
+cost while conserving connectivity constraints is the so-called
+<em>maximum-flow under cost and connectivity constraints</em> problem
+(\sbl_latex{\pbemdccc}). In this problem one aims at computing the
+largest amount of flow that can be supported respecting the
+connectivity constraints and such that the total cost is less than a
+given bound \eql{C}.  We define the following upper bound for the
+maximum total cost of any admissible flow as
+
+\f{equation}{
+C_{max} = \sum_{j=1,\dots,n_d} \dbasinw \max_{i=1,\dots,n_s} \cij.
+\f}
+
+Consider an upper bound \eql{C \leq C_{max}}, and an upper bound \eql{0 \leq M
+\leq n_s\times n_d} on the number of edges which carry non null flow.
+Denote \eql{\mathcal{H}} and \eql{\mathcal{H'}} the set of all connected
+subgraphs of \eql{G_S} and \eql{G_D}, respectively.
+Problem \sbl_latex{\pbemdccc} is defined as follows:
+
+\anchor emd-eq-LP-ccc
+
+\f{equation}{
+\left\{
+\begin{array}{ll}
+\mbox{Maximize} \sum_{i=1,\dots,n_s} \sum_{j=1,\dots,n_d}
+\flowij \\
+\mbox{subject to} \\
+(1)\sum_{i=1,\dots,n_s} \flowij \leq \dbasinw ~~~ \forall j=1,\dots,n_d, \\
+(2)\sum_{j=1,\dots,n_d} \flowij \leq \sbasinw ~~~ \forall i=1,\dots,n_s, \\
+(3)\flowij \geq 0 ~~~ \forall i=1,\dots,n_s, \forall j=1,\dots,n_d, \\
+(4)\sum_{i=1,\dots,n_s} \sum_{j=1,\dots,n_d} \flowij ~ c_{i,j} \leq C, \\
+(5)\sum_{i=1,\dots,n_s} \sum_{j=1,\dots,n_d \mid \flowij > 0} 1 \leq M, \\
+(6)H' = \{v'_{j} \mid \flowij > 0, v_{i} \in H\} \in \mathcal{H'} ~~~ \forall H \in \mathcal{H}
+\end{array}
+\right.
+\f}
+
+Constraints (1,2,3) are the usual constraints found in EMD. Constraint
+(4) takes into account the upper bound on the transport cost, while
+constraint (5) bounds the number of edges used. Finally, constraint
+(6) encodes the connectivity constraints.
+
+\section emd-algo Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection emd-algo-emd Earth Mover Distance
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p><b>Algorithms.</b></p>
+
+\fc{when using lp-solve, we should say that we write the LP is the well known XXX format.
+are we using the MPS format https://en.wikipedia.org/wiki/MPS_%28format%29?}
+
+Once the weights of all vertices, solving the linear program of
+Eq. (\ref emd-eq-emd-lp) has polynomial complexity \cite
+karmarkar1984new . Practically, various solvers can be used, e.g. the
+one from the Computational Geometry Algorithms Library \cite cgal , <a
+href="http://sourceforge.net/projects/lpsolve/">lp_solve</a>, the <a
+href="http://www-304.ibm.com/ibm/university/academic/pub/page/ban_ilog_programming">CPLEX</a>
+solver from IBM, etc.  In the following, the algorithm solving the
+linear program of Eq. (\ref emd-eq-emd-lp) is called
+\sbl_latex{\algoEMDLP}.
+
+
+
+\subsection emd-algo-emdcc Earth Mover Distance with connectivity constraints
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p><b>Algorithms.</b></p>
+
+Finding transport plans respecting
+connectivity constraints are hard combinatorial problems.  The
+following results are proved in \cite cazals2015mass :
+
+<ul>
+<li> the decision version of \sbl_latex{\pbemdccc} is NP-complete,</li>
+
+<li> a Polynomial Time Approximation Scheme for \sbl_latex{\pbemdccc} exists when
+  transport plans involving a <em>large</em> number of edges are allowed.</li>
+</ul>
+
+\fc{below: introduce the recursion modes  REFINED COARSE, since these are
+used in section 3}
+
+Practically, we solve \sbl_latex{\pbemdccc} with two algorithms:
+
+<ul>
+<li> Algorithm  \sbl_latex{\algoEMDCCCG}. A greedy strategy returning an admissible solution, 
+given  a maximum cost provided by the user.</li>
+
+<li> Algorithm \sbl_latex{\algoEMDCCCGI}. An algorithm using \sbl_latex{\algoEMDCCCG} in an
+  iterative fashion to deal with different cost upper bounds. That is,
+  given a range \eql{[0, C_{max}]} of costs, different flow solutions for
+  different cost upper bounds in that range can be computed by calling
+  \sbl_latex{\algoEMDCCCG} in a loop.</li>
+</ul>
+
+
+Using the former algorithm,  in a manner analogous to
+Eq. (\ref emd-eq-emd-lp-dist), we define the <em>total number of edges</em>,
+the <em>total flow</em>, the <em>total cost</em>, and their ratio:
+
+\anchor emd-eq-emd-ccc-dist
+
+\f{equation}{
+\begin{cases}
+\numedgesAemdccc = \sum_{i,j \mid \flowij > 0} 1,\\
+\flowAemdccc =  \sum_{i,j} \flowij,\\
+\costAemdccc = \sum_{i,j} \flowij \cij,\\
+\distAemdccc = \costAemdccc / \flowAemdccc.
+\end{cases}
+\f}
+
+\sbl_begin{remark}
+It can be shown that the Earth Mover Distance 
+as defined by Eq. (\ref emd-eq-emd-lp) yields a  metric,
+provided that  \eql{\dCalC} is itself a metric, and that the sum of
+weights for the source and the demand graphs are equal
+\cite rubner2000earth .
+On the other hand, earth mover distances with connectivity constraints
+are not symmetric in general \cite cazals2015mass , but can easily be
+made so by taking a symmetric function of the one sided quantities.
+To assess this lack of symmetry, we introduce the following ratios,
+respectively geared towards the flow and the cost:
+
+\anchor emd-eq-emd-cc-sym-ratio
+\f{equation}{
+\begin{cases}
+\ratiosymFlow =
+\frac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }
+{
+\max(\flowAemdccc(A, B), \flowAemdccc(B, A))}
+,\\ \\
+\ratiosymCost =
+\frac{ \min(\costAemdccc(A, B), \costAemdccc(B, A)) }
+{\max(\costAemdccc(A, B), \costAemdccc(B, A))}.
+\end{cases}
+\f}
+\sbl_end{remark}
+
+\section emd-funct Implementation and functionality
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<p><b>Vertices information.</b></p>
+
+The generic paradigm followed in the \SBL implies that any kind of
+data structure could be used as input of the EMD algorithms. In
+particular, it could be two ensembles of geometric points, or two
+graphs where vertices are embedded in a metric space. For this reason,
+the algorithms are templated by a concept
+\sbl_tparam{VerticesAccessor} defining how to access the data used in
+the algorithms.  (NB: an accessor allows iterating over the vertices
+and their neighbors, if any, and also allows access to the mass of vertices.)
+Two models of \sbl_tparam{VerticesAccessor} are predefined:
+
+\li
+SBL::CADS::T_Earth_mover_distance_vertices_accessor_vector\<\sbl_tparam{VertexType},
+\sbl_tparam{MassType}\> for representing the source or the demand by a
+STL vector of objects. The object type is defined by the template
+argument \sbl_tparam{VertexType} while \sbl_tparam{MassType} defines
+the mass associated to each vertex.
+
+\li
+SBL::CADS::T_Earth_mover_distance_vertices_accessor_graph\<\sbl_tparam{VertexType},
+\sbl_tparam{MassType}\> for representing the source or the demand by
+an undirected Boost graph.
+
+<p><b>EMD algorithms.</b></p>
+
+Each algorithm is implemented in a separate class as a functor taking
+as argument the source and the demand, and returning the output
+transportation plan:
+
+\li SBL::CADS::T_Earth_mover_distance\<\sbl_tparam{VerticesAccessor},
+\sbl_tparam{Distance}\> is the EMD algorithm described in section \ref
+emd-algo-emd . The template parameter \sbl_tparam{VerticesAccessor} is
+described just above, and \sbl_tparam{Distance} is a distance functor
+between the objects represented by the vertices.
+
+\li
+SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints\<\sbl_tparam{VerticesAccessor},
+\sbl_tparam{Distance}\> is the EMD algorithm with connectivity
+constraints described in section \ref emd-algo-emdcc . A number of
+parameters for tuning the algorithm are available such as the type of
+algorithm (regular or star), the edge selection strategy (minimum cost
+or first edge found) and the recursion mode (refined or coarse). For
+more details on these parameters, see the reference manual of
+SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints
+
+<p><b>Connectivity checker.</b></p>
+
+In order to compare both algorithms described in sections \ref
+emd-algo-emd and \ref emd-algo-emdcc , the class
+SBL::CADS::T_Earth_mover_distance_connectivity_constraints_checker\<\sbl_tparam{EarthMoverDistance}\>
+computes the number of edges in a transportation plan that do not
+respect the connectivity of the demand. The template parameter
+\sbl_tparam{EarthMoverDistance} is one of the EMD algorithms
+class. Note that for a transportation plan computed from the class
+SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints, the
+connectivity must be respected.
+
+<p><b>Module.</b></p>
+
+This package provides a module, see \sbl_ref{sbl-core-modules}, to
+be integrated into a workflow :
+SBL::CADS::T_Earth_mover_distance_module\<\sbl_tparam{ModuleTraits}\>
+. The template parameter \sbl_tparam{ModuleTraits} should define two
+types:
+
+\li EMD_vertices_accessor that has to comply the concept \sbl_tparam{VerticesAccessor}
+
+\li EMD_distance that has to comply with the concept \sbl_tparam{Distance} .
+
+This module allows adding options to select the algorithm used, to run
+symmetric instances of the problems (source and demand are reversed),
+etc. In addition, statistics on the cost and the flow are dumped, in
+the log and in an XML archives.
+
+\section emd-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection emd-examples-emd Earth Mover Distance
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The following example computes the transportation plan of two
+sets of three weighted 2D points with no connectivity, using the
+algorithm described in section \ref emd-algo-emd , and then dumps
+statistics about the transportation plan.
+
+\include example_earth_mover_distance.cpp
+
+\subsection emd-examples-emdcc Earth Mover Distance with connectivity constraints
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The following example computes the transportation plan of two
+sets of three weighted 2D points with no connectivity, using the
+algorithm described in section \ref emd-algo-emdcc , and then dumps
+statistics about the transportation plan.
+
+\include example_earth_mover_distance_with_connectivity_constraints.cpp
+
+\subsection emd-examples-emd-checker Earth Mover Distance connectivity constraints checker
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The following example does the same calculations as in section \ref
+emd-examples-emd, but also checks that the connectivity constraints
+are respected. If not, the number of edges that violate the
+constraints is dumped.
+
+\include example_earth_mover_distance_connectivity_constraints_checker.cpp
+
+\subsection emd-examples-emd-module Earth Mover Distance module
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The following example shows a simple instantiation of the EMD module
+within  a workflow.
+
+\include example_earth_mover_distance_module.cpp
+
+\subsection emd-examples-emd-src Applications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\fc{minor problems here:
+(i) we define TG for energy landscapes: thus, it is a bit embarrassing to say
+that these data have no meaning. 
+(ii) a useful case would be that of plain point_D (no connectivity), with real masses.
+how do we handle such a simple case?
+}
+
+The package \sbl_ref_package{Earth_mover_distance} provides two
+applications to compute the EMD distance between two transition
+graphs (see \sbl_ref_package{Transition_graph_traits}), with an
+Euclidean metric (\sbl_latex{sbl-emd-euclid.exe}) and lRMSD metric
+(\sbl_latex{sbl-emd-lrmsd.exe}). Note that the vertices of the
+transition graphs represent points in a D-dimensional space with no
+particular biophysical meaning.
+
+In a more specific context, EMD distances are used to compare sampled
+energy landscapes of molecular systems, see the package
+\sbl_ref_package{Energy_landscape_comparison}.
+
 
 \sbl_end_package_user_manual{Earth_mover_distance}
 */

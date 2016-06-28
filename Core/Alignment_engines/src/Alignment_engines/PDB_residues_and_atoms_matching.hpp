@@ -203,7 +203,7 @@ public:
        "Model number to be used for the second file")
 
       ("verbose,v",
-       boost::program_options::value<bool>(&this->verbose)->default_value(false)->implicit_value(true),
+       boost::program_options::bool_switch(&this->verbose)->default_value(false)->implicit_value(true),
        "Verbose output");
   }
   
