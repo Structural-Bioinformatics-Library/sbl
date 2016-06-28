@@ -4,6 +4,7 @@
 # inserted automagically in the webpage. To make
 # this work, you have to use › layout: frontpage
 #
+title: Compiled Applications
 layout: page
 plugins:
   - platform:
@@ -54,6 +55,12 @@ mosaic:
     - name: "Conformational Analysis"
     - row:
       - image:
+          source: /images/conformational-analysis/Landscape_explorer_logo.png
+          url: "http://sbl.inria.fr/doc/Landscape_explorer-user-manual.html"
+          caption: Landscape explorer
+          binlinux: sbl-landexp-linux-64.tgz  
+          binmacos: sbl-landexp-macos.tgz
+      - image:
           source: /images/conformational-analysis/Conformational_ensemble_analysis_logo.png
           url: "http://sbl.inria.fr/doc/Conformational_ensemble_analysis-user-manual.html"
           caption: Conformational ensemble analysis
@@ -65,13 +72,13 @@ mosaic:
           caption: Conformational ensembles comparison
           binlinux: sbl-conf-ensemble-comparison-linux-64.tgz
           binmacos: sbl-conf-ensemble-comparison-macos.tgz
+    - row:
       - image:
           source: /images/conformational-analysis/Transition_graph_of_energy_landscape_builders_logo.png
           url: "http://sbl.inria.fr/doc/Transition_graph_of_energy_landscape_builders-user-manual.html"
           caption: Transition graphs
           binlinux: sbl-tg-builder-linux-64.tgz
           binmacos: sbl-tg-builder-macos.tgz
-    - row:
       - image:
           source: /images/conformational-analysis/Energy_landscape_analysis_logo.png
           url: "http://sbl.inria.fr/doc/Energy_landscape_analysis-user-manual.html"
@@ -91,6 +98,14 @@ mosaic:
           source: /images/large-assemblies/Connectivity_inference_logo.png
           url: "http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html"
           caption: Connectivity inference 
+          python: true 
+  - group:
+    - name: "Integrated Analysis"
+    - row:
+      - image:
+          source: /images/integrated-analysis/Binding_affinity_prediction_logo.png
+          url: "http://sbl.inria.fr/doc/Binding_affinity_prediction-user-manual.html"
+          caption: Binding affinity prediction 
           python: true 
   - group:
     - name: "Data Management"
@@ -114,3 +129,77 @@ mosaic:
           caption: Density difference based clustering
           python: true
 ---
+
+<div class="row t60">
+{% if page.plugins%}
+<i><center><h1>Applications: VMD and PyMOL Plugins</h1></center></i>
+<i><center><h2>Platform specific auto-install scripts</h2></center></i>
+
+<center>
+<table>
+{% for platforms in page.plugins %}
+<tr>
+<td>
+<center><a href= "{{ platforms.source }}">
+{{platforms.title}}
+</a></center>
+</td>
+</tr>
+{% endfor %}
+</table>
+</center>
+
+{% endif %}
+
+
+{% if page.mosaic %}
+<i><center><h1>Applications: Direct Access</h1></center></i>
+{% for groups in page.mosaic %}
+
+{% for names in groups.group %}
+{% if names.name %}
+<br/><h2>{{names.name}}</h2>
+{% endif %}
+{% endfor %}
+
+<center>
+<table>
+{% for rows in groups.group %}
+<tr>
+{% for images in rows.row %}
+<td>
+<center><a href="{{ images.image.url }}">
+<img src="{{ images.image.source }}" width="200" height="200">
+</a></center>
+</td>
+{% endfor %}
+</tr>
+<tr>
+{% for images in rows.row %}
+<td class="caption">
+<center><a href="{{ images.image.url }}">
+<font size="4">{{ images.image.caption }}</font>
+</a></center>
+{% if images.image.binlinux %}
+</br>
+<center><a href="{{ images.image.binlinux }}">
+<img src="/images/Linux-logo.png" width="47" height="50"/>
+</a>
+<a href="{{ images.image.binmacos }}">
+<img src="/images/Apple-logo-rainbow.png" width="50" height="50"/>
+</a></center>
+{% endif %}
+{% if images.image.python %}
+</br>
+<center><img src="/images/Python-logo.png" width="50" height="50"/></center>
+{% endif %}
+</td>
+{% endfor %}
+</tr>  
+{% endfor %}
+</table>
+</center>
+
+{% endfor %}
+{% endif %}
+</div><!-- /.row -->

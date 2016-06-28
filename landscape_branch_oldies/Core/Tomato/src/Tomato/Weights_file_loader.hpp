@@ -208,7 +208,7 @@ namespace SBL
 	 boost::program_options::value<std::vector<std::string> >(&Self::s_file_names), 
 	 "Input text file of heights ")
 	("perturb-heights",
-	 boost::program_options::value<bool>(&Self::s_perturb_weights)->default_value(false)->implicit_value(true), 
+	 boost::program_options::bool_switch(&Self::s_perturb_weights)->default_value(false)->implicit_value(true), 
 	 "Perturb the heights such that there is no identical heights, but the order remains the same for previously different heights (default is false) ");
       return options;
     }

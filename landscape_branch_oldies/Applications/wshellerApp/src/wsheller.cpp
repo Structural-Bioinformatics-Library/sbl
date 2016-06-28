@@ -80,7 +80,7 @@ int Application_manager_blind_sheller::parse_command_line(int argc, char *argv[]
       ("output_file,o", boost_po::value<std::string>(), "Name of the output pdb file")
       ("wradius,r",boost_po::value<double>(), "Water radius to define the Solvent Accessible Model. \
 Default is 1.4A")
-      ("SO_policy_AS,a",boost_po::value<bool>(), "Strategy to compute the shelling order: \n\
+      ("SO_policy_AS,a",boost_po::bool_switch(), "Strategy to compute the shelling order: \n\
 true: walk on edges of the 0-shape (default);\n\
 false: walk on edges of the regular triangulation")
 ("occupancy_policy,p", boost_po::value<std::string>(), "Selecting policy to select atoms with occupancy not equal to 1.\nAllowed values are:\n\

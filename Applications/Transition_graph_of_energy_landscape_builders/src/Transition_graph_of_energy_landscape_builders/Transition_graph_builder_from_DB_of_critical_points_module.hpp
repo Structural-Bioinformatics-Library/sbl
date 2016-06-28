@@ -219,7 +219,7 @@ namespace SBL
     {
       boost::program_options::options_description options("Transition Graph Builder from DB of Critical Points");
       options.add_options()
-	("discard-loops", boost::program_options::value<bool>(&Self::s_discard_loops)->default_value(false)->implicit_value(true), "Discard all the transition states incident to only one minimum.")
+	("discard-loops", boost::program_options::bool_switch(&Self::s_discard_loops)->default_value(false)->implicit_value(true), "Discard all the transition states incident to only one minimum.")
       	("split-graph", boost::program_options::value<int>(&Self::s_split_graphs)->default_value(-1)->implicit_value(0), "If non-negative, split the output graph per c.c. and remove c.c. with less than the input number of vertices.");
       return options;
     }

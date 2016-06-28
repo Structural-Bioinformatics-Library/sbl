@@ -189,7 +189,7 @@ format used is a text file listing the balls. A basic calculation is
 launched as follows:
 
 \verbatim
-> sbl-ballcovor-txt.exe -f data/spheres.txt --n-inner-balls 20 --outer --interpolated -d results -v -o -l
+> sbl-ballcovor-txt.exe -f data/spheres.txt --n-inner-balls 20 --outer --interpolated --directory results --verbose --output-prefix --log
 \endverbatim
 
 \sbl_begin{options}
@@ -260,7 +260,7 @@ The main input of \latex{\ballcovorEU} is a molecular model loaded from a PDB
 file. A basic calculation is launched as follows:
 
 \verbatim
-> sbl-ballcovor-pdb-U.exe -f data/1vfb.pdb --n-inner-balls 20 --outer --interpolated -d results -v -o -l
+> sbl-ballcovor-pdb-U.exe -f data/1vfb.pdb --n-inner-balls 20 --outer --interpolated --directory results --verbose --output-prefix --log
 \endverbatim
 
 \sbl_begin{options}

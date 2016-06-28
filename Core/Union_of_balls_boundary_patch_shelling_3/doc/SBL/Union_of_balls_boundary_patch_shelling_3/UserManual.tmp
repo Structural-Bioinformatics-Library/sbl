@@ -1,0 +1,459 @@
+/**
+\sbl_new_GT_package{Union_of_balls_boundary_patch_shelling_3, F. Cazals and T. Dreyfus, Data structure and algorithm to compute the depth of 3D balls in a patch at the surface of the union of 3D balls.}
+*/
+
+/**
+\sbl_start_package_user_manual{Union_of_balls_boundary_patch_shelling_3}
+
+\sbl_add_logo_legend{Union_of_balls_boundary_patch_shelling_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+
+\section sec-union-balls-patch-shelling-intro Introduction
+
+ <p> <b>Boundary patch.</b> As specified in the package
+ \sbl_ref_package{Union_of_balls_boundary_3}, the boundary of the
+ union of a family of 3D balls is a 2D cell complex made of faces (the
+ spherical caps bounding 3D balls), edges (the circular arcs
+ intersection of two spherical caps) and vertices (the intersections
+ of two circular arcs). A <em>boundary patch</em>, for short patch, is
+ a connected sub-complex of the boundary, i.e it is possible to reach
+ every faces of the patch from any face by walking through faces
+ sharing common edges. The edges adjacents to two faces, one in the
+ patch, one out of the patch are called the <em> frontiers </em> of
+ the patch.
+
+\sbl_begin{remark} Note that a patch may have no frontier. This
+happens when a patch covers an entire connected component of the
+boundary of the union of a family of 3D balls.
+\sbl_end{remark}
+
+ <p> <b>Face shelling order.</b> A classical dissection of a patch consists
+of partially ordering its faces related to their distance to the
+frontiers of the patch. Each face is attributed an integer called the
+<em>shelling order</em>, that is the smallest number of edges to cross
+by adjacency to reach a face not in the patch. Then, faces directly
+adjacent to a frontier have order 1, the faces sharing an edge with
+faces of order 1 have order 2, and so on. A connected component of
+faces with the same shelling order is called a <em> shell
+</em>. Shells are partially ordered by shelling orders: this partial
+order is represented by a directed tree called the <em> face shelling
+tree </em>. The root of the face shelling tree is the shell of order 1
+with all faces adjacent to the frontiers, while the leaves are the
+shells whose faces with the same order that are strongly connected in
+the patch.
+
+\sbl_begin{remark} If a patch has no frontier, it is not possible to
+define shelling orders of faces. However, by convention, it is
+possible to say that all the faces of the patch has the same order and
+that is 1.
+\sbl_end{remark}
+
+<p> <b>Ball shelling order.</b> Each face bounding a 3D ball, it is
+possible to deduce a <em> ball shelling order </em> from the face
+shelling order by replacing the faces by the 3D balls they are
+bounding. Since several faces may bound the same 3D ball, the
+counterpart of the face shelling tree may be a directed acyclic
+graph. However, it is possible to remove unambiguously all duplicated
+3D balls that are involved in different shells to build up a <em> ball
+shelling tree </em>. The encoding just defined can be used for a
+number of analysis:
+
+\li characterizing the morphology of a patch, e.g. by studying the
+variation of the number of balls as a function of their shelling order.
+
+\li comparing patches: patches can actually be compared from the
+geometric or topological standpoints, via their encoding into shelling
+trees using the package \sbl_ref_package{Ordered_forest_edit_distance} .
+
+This package provides data structures and algorithms for computing
+face shelling trees and ball shelling trees of patches at the boundary
+of the union of a family of 3D balls.
+
+\section sec-patch-shelling-algos Algorithms
+
+Remind that a patch is a connected sub-complex of the
+boundary. However, the following algorithm is adaptable to
+disconnected sub-complexes of the boundary. In such a case, each
+connected component of such sub-complexes make a patch, and the union
+of their ball shelling trees is the ball shelling forest. The
+following algorithm computes the ball shelling forest of the union of
+patches in five steps.
+
+\subsection sec-patch-shelling-algos-step-1 Step 1: Computes the connected components of the boundary (CCB)
+
+ The CCBs of patches are the connected components of frontiers of
+ those patches. They are computed using the package
+ \sbl_ref_package{Union_find} where each node of the Union-Find data
+ structure represents a frontier. The algorithm consists on linking
+ frontiers sharing a common vertex.
+
+\subsection sec-patch-shelling-algos-step-2 Step 2: Computes the connected components (CC)
+
+ The CCs of patches are the connected components of faces of those
+ patches. They are computed using the package
+ \sbl_ref_package{Union_find} where each node of the Union-Find data
+ structure represents a face in the patches. The algorithm consists on
+ linking the faces sharing a common edge. After this step, each patch
+ is totally defined by one CC and a set of CCBs bounding its CC.
+
+\subsection sec-patch-shelling-algos-step-3 Step 3: Marks the largest CCB
+
+ For each patch, its largest CCB is computed and and marked as the
+ exterior CCB. All other CCBs bounding a patch are considered bounding
+ holes. The faces bounding the exterior CCB are marked as at the
+ boundary of their CC. As mentionned in section \ref
+ sec-patches-properties, only marking the faces of the largest CCB is
+ not sufficient for computing the shelling forest. The algorithm
+ consists on:
+
+ \li for each CC, we find the largest CCB bounding the CC;
+
+ \li we glue together the CCBs having each one edge bounding the same
+ ball: in this way, we glue the holes to larger CCBs sharing a common
+ ball;
+
+ \li we mark the faces bounding an edge in the recorded largest CCBs
+  as at the boundary of its CC;
+
+\sbl_begin{remark} 
+If a patch has no frontier, it has no CCB. In such a case, there are two
+possibilities: (i) all the faces of the patch are marked at the
+boundary of their CC, or (ii) none of the faces of the patch are
+marked. This choice is user dependent and is a parameter of the algorithm.
+\sbl_end{remark}
+
+
+\subsection sec-patch-shelling-algos-step-4 Step 4: Builds the face shelling forest
+
+ The face shelling forest is computed using the package
+ \sbl_ref_package{Cell_complex_shelling_diagram}. This package
+ provides data structures and algorithms for computing the shelling
+ order diagram of the (d,d-1)-skeleton of a cell complex of dimension
+ d. In particular, the class
+ SBL::CADS::T_Cell_complex_shelling_diagram<\sbl_tparam{Cell},\sbl_tparam{IsLowerCell}>
+ allows to construct such a diagram from a given cell complex. The
+ parameter \sbl_tparam{Cell} is the representation of the cell in the
+ cell-complex, that is a face of the boundary in this case. The
+ parameter \sbl_tparam{IsLowerCell} is a less-operator for the cells
+ and is set by default to the default less operator, if any. (NB: this
+ operator is a <em>less</em> operator, not an operator checking that a
+ cell is a face of codimension one of another cell.)`
+
+ The construction of the shelling order diagram is done with the
+ method SBL::CADS::T_Cell_complex_shelling_diagram::build
+ <\sbl_tparam{CellComplexTraits}>(CellComplexTraits::Cell_complex)
+ that performs the following operations:
+
+ \li compute the dual graph of the (d,d-1)-skeleton of the input cell
+ complex, where all cells located on the boundary are glued into a
+ unique vertex called the boundary vertex.
+
+ \li compute the distance of all vertices of the dual graph from the
+ boundary vertex and set the shelling order of each cell following
+ this distance,
+
+ \li compute the connected components of cells having the same
+ shelling order using Union-Find operations, and create one shell per
+ connected component,
+
+ \li link the shells of consecutive orders that are incident, i.e
+ having at least two cells that are neighbors in the cell complex.
+
+ For the requirements of the template parameter
+ \sbl_tparam{CellComplexTraits}, see the package
+ \sbl_ref_package{Cell_complex_shelling_diagram}.
+
+\subsection sec-patch-shelling-algos-step-5 Step 5: Builds the ball shelling forest
+    
+  The ball shelling forest is build by copying and editing the face
+  shelling forest. It is also computed using the package
+  \sbl_ref_package{Cell_complex_shelling_diagram}. However, since the
+  topology of the ball shelling forest can be deduced from the
+  topology of the face shelling forest, we use the edit properties of
+  the class SBL::CADS::T_Cell_complex_shelling_diagram. In particular,
+  one can:
+
+  \li copy a tree rooted at a given shell into a new
+  SBL::CADS::T_Cell_complex_shelling_diagram (note that the shells in
+  the new diagram will be empty, only the topology is copied),
+
+  \li add any cell to a given shell,
+   
+  \li remove the empty shells that are not incident to any shell of
+  higher order,
+   
+  \li reorder all the shells incident to a given shell of lower order
+  by increasing size of cells,
+
+  These four operations yield the ball shelling forest.
+
+
+\subsection sec-patches-properties Advanced: Special Cases
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+Before presenting the details of the topological encoding, we discuss selected properties of
+patches.
+
+<b> Patches with multiple rims: problem statement.</b> In all
+generality, a connected component of the patch may not be simply connected
+i.e. it may contain holes.  To understand the implications of this
+fact on the shelling process, we examine two cases.
+
+
+<b>Case 1.</b> Consider a patch having two CCB, in such a way that
+these two CCB share at least one atom --- for example this atom
+contributes circle arcs on both CCB. Assume further that one CCB is
+significantly smaller than the second one --- call these two CCB the
+<em>boundary </em> and the <em>hole </em>.  The atoms contributing to
+the hole but not to the boundary are not in the shell of order one. We
+call such atoms pure hole-bounders. If a pure hole-bounder has as
+neighbor a boundary atom, it is in a shell of order two. If a pure
+hole-bounder \sbl_eql{A_1} of shelling order higher than two is sandwiched
+between two pure hole-bounders \sbl_eql{A_2} and \sbl_eql{A_3} of shelling
+order two, the shelling order of \sbl_eql{A_1} is three. Since \sbl_eql{A_2}
+and \sbl_eql{A_3} are not necessarily in the same shell, it follows that
+the atom shelling tree is not necessarily a tree (a shell of order
+three may have two parents of order two). This case is illustrated on
+Fig. \sbl_ref{fig-degenerated-dag-case-1, Special case}.
+
+
+
+
+\anchor fig-degenerated-dag-case-1
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/vorshell-degenerated-in-dag-case-1.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b>Special case: shelling yields a directed acyclic graph </b>.
+ The turquoise atom (\sbl_eql{A_1}) is in a shell of order
+three and is a pure hole-bounder of two holes. The two violet atoms
+(\sbl_eql{A_2} and \sbl_eql{A_3}) are in two different shells of order two and
+are pure hole-bounders of two holes. All the blue atoms are in a shell
+of order one, bounded by the boundary that is the largest CCB.
+</td></tr>
+</table>
+</center>
+
+<b>Case 2.</b> Consider a structure such that packing defects
+involving atoms in the middle of the interface are such that the patch
+is topologically equivalent to an annulus (a simply connected region
+with a hole in the middle). This is illustrated on
+Fig. \sbl_ref{fig-topological-complications-ipe7, Topological complications}(c d).
+
+Such a patch has a boundary consisting of two CCB.  Computing the
+shells would result in a directed acyclic graph (DAG) rather than a
+tree, with a number of roots equal to the number of CCB.
+
+<b> Patches with multiple rims: solution.</b>
+
+<b>Case 1.</b> We add to the patch boundary all the atoms bounding a
+hole that are not pure hole-bounders: in this way, all atoms around a
+CCB (boundary of a hole or of the patch) have the same status
+(boundary atom or pure hole-bounder), avoiding the problem. Note that
+this strategy is incremental, since adding atoms to the boundary of
+the patch may create holes bounded by pure hole-bounders and boundary
+atoms.
+
+<b>Case 2.</b> The largest CCB of each patch only is used to
+initialize the shelling process. In doing so, the shelling graph of
+each patch is a tree.
+
+<b>Patches with multiple connected components: problem statement.</b>
+Since a patch is defined as the SAS of the interface atoms of a
+sub-unit, it can be disconnected.  This happens if the contact between
+partners has two distinct regions, which typically occurs for large
+protein interfaces \cite rpb-pc-fr-jj-dsnsppi-04 .
+\sbl_comment{%%}
+But as illustrated on  Fig. \sbl_ref{fig-topological-complications-ipe7, Topological complications}(a,b),
+this also happens due to packing defects within one subunit. In this
+case, the shelling graph may contain several small connected
+components (cc). 
+
+However, one expects one component to contain significantly more atoms
+than the remaining ones. Processing all patches and plotting the
+histogram of the size of the atom shelling trees yields the
+Fig. \sbl_ref{fig-cc-size-frequency, CC size frequency} , which has an empty gap between
+the range [1,13] and [15,438].
+
+
+<b>Patches with multiple connected components: solution.</b>
+Three options are proposed:
+
+\li Default option. Having computed the connected components of the
+patch, we retain the component containing the largest number of
+faces. This fact accounts for the name <em>face shelling tree</em> as
+opposed to <em>face shelling forest</em>.
+
+\li Threshold option (<em> -T \<N=15\> </em> ). Having computed the
+connected components of the patch, we remove all components containing
+less than \sbl_eql{N} faces, which results in the removal of at most
+\sbl_eql{N} atoms. The threshold \sbl_eql{N=15} is also such that for
+classical protein - protein interfaces \cite cazals-bpatches-2012, one
+ends up with a single connected component.
+
+
+\li Forest option (<em> -F </em> ). This options allows keeping all
+connected components, yielding a forest instead of a tree.
+
+<b>Patches with no boundary: problem statement.</b> If the atoms of a
+patch form a topological ball (e.g. a small drug buried in a protein),
+then, the binding patch does not have any boundary, preventing the
+shelling process to start.
+
+<b>Patches with no boundary: solution.</b> By default, such patches
+are not included in the atom shelling forest. To include them into a
+tree reducing to its root (hosting all the atoms), use the option <em>
+--no-boundary-shell </em>.
+
+
+<b> Patches versus  atoms selected.</b> A final comment is in order 
+to qualify the atoms which are involved in our patch construction, in
+particular with respect to interface model based on the loss of
+solvent accessibility --- \sbl_eql{\Dasa>0}.
+
+As observed in \cite cpj-rdppi-06 and explained in \cite pp-interf-algos:10 ,
+some interface atoms selected by the Voronoi
+model may no lose solvent accessibility. This happens in particular
+for atoms which are buried in their sub-unit: such atoms are interface
+atoms in the Voronoi model, but are excluded from the patch model
+since they do not contribute to the SAS of the sub-unit.  Such
+cases represent less than 10% of all interface atoms
+\cite cpj-rdppi-06 .
+
+
+\anchor fig-topological-complications-ipe7
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/topological-complications-ipe7.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b>  Topological complications while defining and shelling a patch: 2D illustration.</b>
+<b> (a)</b> The endpoint of the dashed purple edges, which are dual of
+the solid purple edges of the Voronoi diagram, identify the interface
+atoms.
+<b> (b)</b> The patch of the blue subunit is the Solvent
+Accessible Surface of its interface atoms, represented as solid circle
+arcs. Note that the packing defect in-between the atoms centered at
+\sbl_eql{b_1,b_2,b_4,b_5} is such that the patch has two connected
+components \sbl_eql{cc_1} and \sbl_eql{cc_2}.
+<b> (c)</b> A packing defect in-between the partners dismisses atom
+\sbl_eql{a_3} as interface atom.
+<b> (d)</b> On this 2D example, the patch has two c.c.; when the same
+occurs in 3D, the patch is connected but is topologically equivalent
+to an annulus i.e. has two rims called {\em connected component of the
+boundary} or CCB. The largest one, namely the outer one, only is used
+to initiate the shelling order calculation.
+</td></tr>
+</table>
+</center>
+
+\anchor fig-cc-size-frequency
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/AI_CC_size_frequency.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b>Frequencies of connected component of given size for protein -
+protein complexes.</b> Computed over the 498 shelling graphs generated
+on the dataset from \cite cazals-bpatches-2012, the histogram presents
+an empty gap between the range [1,13] and [15,438].
+</td></tr>
+</table>
+</center>
+
+
+\subsection sec-vorshell-ten-steps Summary of Main Steps
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We recap by summarizing the main tasks accomplished by \latex{\vorshellE}:
+
+<b>Step 1: Identifying binding patches and their atoms.</b> Given a
+complex, the interface atoms are identified as explained in
+\sfmintervor. Moreover, the <em>exposed atoms</em> are marked: these
+constitute the atoms of the binding patch(es) of a given partner. (NB:
+in \sfmintervor, and as discussed in \cite cpj-rdppi-06 , selected
+atoms, in particular from the backbone, may be buried in their own
+sub-units, and yet, make privileged contacts with atoms of a partner.)
+
+<b>Step 2: Computing the HDS.</b>
+The half-edge data structure encodes the boundary of the union of
+balls, as computed in \cite akkiraju1996tsm . A certified embedding in
+3D is obtained thanks to the robust geometric operations described in
+\cite cclt-dcska-09 .
+
+<b>Step 3: Computing the Connected Component of the Boundary (CCB).</b>
+The CCB are the cycles bounding the patches.
+Given the HDS, finding all CCB of a patch requires running a Union-Find
+algorithm  \cite t-dsna-83 , which has (almost) linear complexity.
+
+<b>Step 4: Computing the Connected Component of Half-edges (CC).</b>
+To identify the connected components of a patch, 
+we run a Union-Find algorithm on all the half-edges of the patch.
+Note that each c.c. will yield a shelling graph/tree.
+
+<b>Step 5: Initializing the Shelling Order.</b>
+\sbl_comment{%%Only the H-edges of the largest CCB of each CC are set to borders.}
+From steps 2 and 3, the largest CCB of each connected component is
+selected, and the corresponding faces are assigned a SO of zero.  This
+step settles the case of connected component with several rims.
+
+\sbl_comment{%%%%%%%% <Shelling\_engine.h>}
+
+<b>Step 6: Computing the Shelling Order.</b>
+\sbl_comment{%%computation of the SO of the faces, SO = 1 for faces whose H-edges are borders.}
+\sbl_comment{Using the connectivity of faces encoded in the HDS, a priority queue
+is used to assign the SO to all the faces. The queue is initialized with
+the boundary faces identified at step 4.}
+
+Using the dual graph of the two dimensional faces of the binding patch,
+computing the Shelling Order reduces to performing a breadth first traversal
+of that graph.
+
+<b>Step 7: Computing the shells.</b>
+A shell being a connected component of faces having the same S0, a
+Union-Find algorithm is also called to create the shells.
+
+<b>Step 8: Computing the Face Shelling Graph.</b> 
+\sbl_comment{%%All such pairs correspond to the edges of the Face Shelling Tree.}  
+A parent-child relationship between two shells is witnessed by a
+half-edge incident on two faces having a SO which differs by one
+unit. Collecting all such pairs requires a linear pass over all
+half-edges. Constructing the Face Shelling Graph from the parent-child
+list is then straightforward.
+
+<b>Step 9: Selecting the  Face Shelling Tree.</b>
+So far, one tree has been computed for each connected component of the
+patch. We select the tree selected corresponds to the largest
+component in the Face Shelling Graph. As discussed above, this settles
+the case of patch with several connected components.
+
+
+\sbl_comment{%%%%%%%% <Application\_manager\_blind\_shelling.cpp>}
+
+<b>Step 10: Computing the Atom Shelling Tree from the Face Shelling Tree.</b>
+Editing the atom shelling tree from the face shelling tree just
+requires handling atoms contributing several faces to the patch
+
+\sbl_comment{\ref sec-face-shelling-tree }
+
+<b>Step 11: Ordering Atom Shelling Tree.</b>
+This step requires sorting the sons of a node by increasing size.
+
+\section sec-union-balls-patch-shelling-implementation Implementation
+
+\subsection sec-union-balls-patch-shelling-implementation-main Main Class
+
+\subsection sec-union-balls-patch-shelling-implementation-module Module
+
+\section sec-union-balls-patch-shelling-example-module Example : Using the Module
+
+\sbl_end_package_user_manual{Union_of_balls_boundary_patch_shelling_3}
+*/

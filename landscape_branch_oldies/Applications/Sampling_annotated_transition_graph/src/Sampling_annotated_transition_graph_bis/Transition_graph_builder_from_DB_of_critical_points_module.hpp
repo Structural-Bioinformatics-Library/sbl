@@ -131,7 +131,7 @@ namespace SBL
 	m_num_edges(0)
     {
       Base::get_options()->add_options()
-	("discard-loops", boost::program_options::value<bool>(&this->m_discard_loops)->default_value(false)->implicit_value(true), "Discard all the transition states incident to only one minimum.");
+	("discard-loops", boost::program_options::bool_switch(&this->m_discard_loops)->default_value(false)->implicit_value(true), "Discard all the transition states incident to only one minimum.");
     }
 
     template<class ModuleTraits>

@@ -83,6 +83,14 @@ geometric models defined by \ref sec-SFM "union of balls". </li>
 geometric models defined by \ref sec-CA "conformations", and dealing
 with molecular flexibility and energy landscapes.</li>
 
+<li> \ref sbl-applications-assemblies :  applications dealing with
+  macro-molecular assemblies involving from tens to hundreds of
+  macro-molecules.</li>
+
+
+<li> \ref sbl-applications-ia : applications solving problems requiring 
+various building blocks  / applications from the previous work packages.
+
 <li> \ref sbl-applications-data : applications to handle input data and
   results, using standard tools revolving around the XML file format
   (in particular the XPath query language). These tools allow
@@ -90,9 +98,7 @@ with molecular flexibility and energy landscapes.</li>
   calculations with applications, statistical analysis and plots are a
   handful of python lines away..</li>
 
-<li> \ref sbl-applications-assemblies :  applications dealing with
-  macro-molecular assemblies involving from tens to hundreds of
-  macro-molecules.</li>
+
 
 </ul>
 

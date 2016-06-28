@@ -142,7 +142,7 @@ text file listing the balls. A basic calculation is launched as
 follows:
 
 \verbatim
-> sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-viewer vmd
+> sbl-vorlume-txt.exe -f data/spheres.txt --directory results --verbose --output-prefix --log --boundary-viewer vmd
 \endverbatim
 
 \sbl_begin{options}
@@ -242,7 +242,7 @@ of \sbl_eql{1.4 \AA} is added to all atoms to define the
 launched as follows:
 
 \verbatim
-> sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l --boundary-viewer vmd
+> sbl-vorlume-pdb.exe -f data/1vfb.pdb --directory results --verbose --output-prefix --log --boundary-viewer vmd
 \endverbatim
 
 \sbl_begin{options}

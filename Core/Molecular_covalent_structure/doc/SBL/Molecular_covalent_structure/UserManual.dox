@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Molecular_covalent_structure, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_CSB_package{Molecular_covalent_structure, F. Cazals and T. Dreyfus, Under Construction}
 */
 
 /**
@@ -11,7 +11,7 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+Under Construction
 
 \sbl_end_package_user_manual{Molecular_covalent_structure}
 */

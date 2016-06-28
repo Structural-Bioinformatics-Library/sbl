@@ -6,7 +6,7 @@
 //BLN69 Model
 #include "BLN69_traits.hpp"
 #include <SBL/CSB/Molecular_potential_energy.hpp>
-#include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
+#include "BLN69_potential_energy_gradient.hpp"
 
 //Geometry
 #include <CGAL/Cartesian_d.h>
