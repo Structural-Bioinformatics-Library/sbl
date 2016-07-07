@@ -22,16 +22,21 @@ shelf. A module is characterized by three main features:
 \li A module is a class implementing a transformation between inputs
 and outputs.
 
+\fc{below: why depth first? it should be a topological sort, see https://en.wikipedia.org/wiki/Topological_sorting}
+
 \li A module is a generic independent block of instructions, occurring
   in an application represented by a directed graph called the
   <em>workflow</em>. Within such an application, the modules are
   recursively executed by visiting the graph using a depth-first
   search algorithm, starting at a source vertex called the <em>Start vertex</em>.
 
+\fc{below, should be: passing the data from the source module to the
+target module}
+
 \li The modules are connected in the workflow using directed edges,
 each edge representing a method passing the desired input data of the
 target module from the output data of the source module. These data
-will be attributes of the modules, and can be objects (i.e. instances)
+are  attributes of the modules, and can be objects (i.e. class instances)
 or pointers.
 
 In the following, we first explain how to customize existing
@@ -45,23 +50,22 @@ modules in section \ref sec-application-module-base-impl.
 \section sec-application-module-base-applications Customizing Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_begin{blue}
 
 All the applications available in the \SBL are developed following the
 same guidelines. They use the modules framework within a workflow
 registering modules and linking them into a directed graph. This
-framework allows two key features:
+framework provides in particular two key functionalities:
 
-\li a clear separated grouping of the available options, from the ones
-common to all applications (i.e available from the workflow itself),
-to the ones specific to each module -- see section \ref sec-application-module-base-applications-overview;
+\li Options management. Command-line option are grouped, with a
+distinction between those common to all applications (i.e available
+from the workflow itself), to those embedded in specific modules --
+see section \ref sec-application-module-base-applications-overview.
+In particular, the latter options can be grouped by key steps of the
+application.
 
-\li an easy way to customize an application just by modifying
-parameters of the traits class of the workflow, i.e a class defining
-all the types used within the workflow and the modules -- see section
-\ref sec-application-module-base-applications-custom
-
-\sbl_end{blue}
+\li Customization of applications. An application may be customized by
+merely modifying parameters of the traits class of the workflow -- see
+section \ref sec-application-module-base-applications-custom
 
 \subsection sec-application-module-base-applications-overview End-user overview: generic options for applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -81,7 +85,7 @@ the possibility to :
 <li> display the workflow of the application,  to see the main
 steps (i.e modules) of the algorithm used in the application,</li>
 
-<li> display the help that groups all the options by steps</li>
+<li> display the help which groups the options by steps of the application</li>
 
 </ul>
 
@@ -94,7 +98,7 @@ structure---are offered for all applications:
 <li> <em>--help</em> : prints on the standard output all the 
 command-line options of the application, with a brief description.</li>
 
-<li> <em>config-file</em> : reads the command-line options from a
+<li> <em>--config-file</em> : reads the command-line options from a
 configuration file.</li>
 
 <li> <em>--workflow</em> : prints the workflow as a directed graph,
@@ -112,22 +116,24 @@ output.</li>
 names, green for statistics, blue for report).</li>
 
 <li> <em>--directory-output</em> : enforces the creation of all output
-files into the specified directory (the directory must exist).</li>
+files into the specified directory. NB: the directory must exist.</li>
 
 <li> <em>--output-prefix</em> : if specified with an argument, uses the
 specified prefix for all output files; if no prefix is specified,
-generates an output prefix \toblue{concatening other specified option
-names and values that influences the computation.}</li>
+generates an output prefix by concatenating the specified option
+names and the associated values.</li>
 
 <li> <em>--uid</em> : adds to the end of the output prefix a unique
 identifier, corresponding to the local date and time, at the
 micro-second time scale.</li>
 
+\fc{below: indices of what??}
+
 <li> <em>--indices-from-1</em> \sbl_begin{blue} indices are printed
-from 1 instead of 0, a common case when dealing with biological data
-(this option relies on the use of an internal data structure
+from 1 instead of 0, a common case when dealing with biological data.
+(NB: this option relies on the use of an internal data structure
 SBL::IO::T_Index_wrapper, for supporting both index
-systems).\sbl_end{blue}</li>
+systems.)\sbl_end{blue}</li>
 	 
 <li> <em>--report-at-end</em> : reports all the output files after the
 execution of all modules in the workflow, rather than after each
@@ -150,53 +156,50 @@ the prefix:
 </table>
 </center>
 
-\subsection sec-application-module-base-applications-custom Workflow's traits class
+\subsection sec-application-module-base-applications-custom Customizing applications: workflow's traits class
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\sbl_begin{blue}
 A traits class is a data structure defining types. In generic
-programming paradigm, it is used for grouping all the definitions of
-types used in template classes : when modifying the definition of a
-type, it is modified within the traits class, so that it is modified
-for all template classes using this traits class. In our case,
-template classes are the modules of the \SBL, and types defined within
-the traits class are the types required by those modules. Thus,
-workflows in the \SBL are template classes parametrized by this traits
-class, and feeding all the modules it uses with this traits class.
+programming paradigm, traits are used to group the definitions of
+types used in template classes.
+
+In our case, template classes are the modules of the \SBL, and the
+traits classes used to instantiate them provide the required types.
 
 All applications in the \SBL were developed following the same
 guidelines :
 
 <ul>
 
-<li> there is a workflow template class inheriting from a base workflow
-class SBL::Modules::T_Module_based_workflow specifying all the common
-features to all workflows (building the workflow, executing the
-modules within the workflow, adding common command-line options to a
-program, etc.); this workflow template class is parametrized by a
-traits class;</li>
+<li> Workflow class. The base workflow class SBL::Modules::T_Module_based_workflow
+specifies the common features to all workflows (building the workflow,
+executing the modules within the workflow, adding common command-line
+options to a program, etc.). This workflow template class is
+parameterized by a traits class, and the workflow class of any
+application inherits from it.  </li>
 
-<li> there is a traits template class defining all the types used by
-the modules in the workflow; the type definitions fall onto two
-categories : the biophysical models and the other types; generally,
-all biophysical models are conceptualized, i.e they are the template
-parameters of the traits template class;</li>
+\fc{below: why traits template???}
 
-<li> there is one source file (.cpp) for each program of the
-application using different biophysical models; the source file
-instantiates the traits template class with particular models, and
-then instantiate the workflow template class with the defined traits
-class.</li>
+<li> Traits class. a Workflow class uses a single traits template
+class defining all the types used by the modules in the workflow. The
+type definitions are ascribed to two categories : the biophysical
+models and the other types; generally, all biophysical models are
+conceptualized, i.e they are the template parameters of the traits
+template class;</li>
 
+<li> Application source file. There is one source (.cpp) file for each
+program of the application using different biophysical models; the
+source file instantiates the traits template class with particular
+models, and then instantiate the workflow template class with the
+defined traits class.</li>
 </ul>
 
 Thus, adapting an existing application to a given biophysical model
-consists on modifying the biophysical model definition in a source
-file, and that's all. Even more, generally these biophysical models
-match biophysical concepts in \SBLM, meaning that the corresponding
-concept has a full documentation (user manual and reference manual),
-and a list of predefined models.
-\sbl_end{blue}
+merely requires modifying the biophysical model definition in the
+source.  To ease this process, these biophysical models generally
+match biophysical concepts in \SBLM, so that the corresponding concept
+has a full documentation (user manual and reference manual), and a
+list of predefined models. 
 
 As an example of workflow, consider the application
 \sbl_ref_package{Space_filling_model_interface_finder} that computes
@@ -474,7 +477,7 @@ SBL::Modules::Module_based_workflow::make_module_flow),</li>
 the printed workflow, if any.</li>
 
 </ul>
-\td{Add an example for condition modules, since it is not trivial.}
+\fc{TD: Add an example for condition modules, since it is not trivial.}
 
 <p><b>Collection of modules.</b></p> To make a collection of modules,
 one has to use the class
@@ -500,7 +503,7 @@ collection of modules has to be initialized with their input.</li>
 For example, the previous example can be modified so that it works for
 any number of input filenames :
 
-\td{Add an example . complete the next enum, see comments}
+\fc{TD: Add an example . complete the next enum, see comments}
 
 There are two important remarks in this example :
 <ul>
