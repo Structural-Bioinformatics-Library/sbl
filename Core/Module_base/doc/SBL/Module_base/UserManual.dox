@@ -34,10 +34,9 @@ and outputs.
 target module}
 
 \li The modules are connected in the workflow using directed edges,
-each edge representing a method passing the desired input data of the
-target module from the output data of the source module. These data
-are  attributes of the modules, and can be objects (i.e. class instances)
-or pointers.
+each edge representing a method passing the desired input data from
+the source module to the target module.  These data are attributes of
+the modules, and can be objects (i.e. class instances) or pointers.
 
 In the following, we first explain how to customize existing
 applications using modules and workflows in section \ref
@@ -127,13 +126,13 @@ names and the associated values.</li>
 identifier, corresponding to the local date and time, at the
 micro-second time scale.</li>
 
-\fc{below: indices of what??}
+\fc{below: indices of what?? move as advanced and mention the index-wrapper DS 
+and what it does}
 
-<li> <em>--indices-from-1</em> \sbl_begin{blue} indices are printed
-from 1 instead of 0, a common case when dealing with biological data.
-(NB: this option relies on the use of an internal data structure
-SBL::IO::T_Index_wrapper, for supporting both index
-systems.)\sbl_end{blue}</li>
+<li> <em>--indices-from-1</em> indices are printed from 1 instead of
+0, a common case when dealing with biological data.  (NB: this option
+relies on the use of an internal data structure
+SBL::IO::T_Index_wrapper, for supporting both index systems.)  </li>
 	 
 <li> <em>--report-at-end</em> : reports all the output files after the
 execution of all modules in the workflow, rather than after each
@@ -178,14 +177,12 @@ options to a program, etc.). This workflow template class is
 parameterized by a traits class, and the workflow class of any
 application inherits from it.  </li>
 
-\fc{below: why traits template???}
-
-<li> Traits class. a Workflow class uses a single traits template
-class defining all the types used by the modules in the workflow. The
-type definitions are ascribed to two categories : the biophysical
-models and the other types; generally, all biophysical models are
+<li> Traits class. A Workflow class uses a single traits class
+defining all the types used by the modules in the workflow. The type
+definitions are ascribed to two categories : the biophysical models
+and the other types; generally, all biophysical models are
 conceptualized, i.e they are the template parameters of the traits
-template class;</li>
+class--that is the traits class is itself a template class.  </li>
 
 <li> Application source file. There is one source (.cpp) file for each
 program of the application using different biophysical models; the
@@ -215,27 +212,26 @@ four concepts:
 representation of a particle (atom or pseudo-atom), see
 \sbl_ref_package{ParticleTraits} ;</li>
 
-\fc{check below}
 
-<li> \sbl_tparam{PartnerLabelTraits}: class  providing a hierarchy of
-labels for grouping the particles within partners--interfaces are indeed sought between
-partners identified by these labels. See details in
-\sbl_ref_package{MolecularSystemLabelsTraits} ;</li>
+<li> \sbl_tparam{PartnerLabelTraits}: class providing a hierarchy of
+labels to assign the  particles to partners. Interfaces
+are indeed sought between partners identified by these labels. See
+details in \sbl_ref_package{MolecularSystemLabelsTraits} ;</li>
 
 \fc{below: give an example of annotation}
 
 <li> \sbl_tparam{ParticleAnnotator}: class providing an annotation
 system attached to the particles, either for annotations directly used
-in the calculations (e.g the radii of particles), or for user-defined
-annotations to be delivered in the output files, see
-\sbl_ref_package{ParticleAnnotator} ;</li>
-
-\fc{below: unclear}
+in the calculations (e.g the radii of particles), or for user defined
+annotations not used for calculations but delivered in the output
+files, see \sbl_ref_package{ParticleAnnotator} ;</li>
 
 <li> \sbl_tparam{ParticlesBuilder}: a functor (i.e a class providing
 the operator "()") building the particles from an input data structure
-to the data structure provided \sbl_tparam{ParticleTraitsBase}, see
-\sbl_ref_package{ParticleTraits} .</li>
+to the data structure provided by \sbl_tparam{ParticleTraitsBase}, see
+\sbl_ref_package{ParticleTraits} . 
+
+</li>
 
 </ul>
 
@@ -249,18 +245,37 @@ file.
 \section sec-application-module-base-workflow Developing Workflows with Existing Modules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We now discuss how to create an application using modules.
+We now discuss how to create an application using modules, which encompasses
+3 main steps:
+
+\li registering modules: adding the module to a workflow (practically: a module object
+is created and the corresponding node is added to the workflow (a graph))
+
+\li  connecting modules: adding edges to the previous graph, and defining how
+the information circulates along these edges.
+
+\li initializing modules: setting the initial values of the attributes
+of each module, if necessary.
+
+In the sequel, we provide a simple program using modules, and further
+discuss the three steps just described. In addition, further
+operations to enrich a workflow are described.
+
+
 
 \subsection sec-application-module-base-workflow-simple A simple example
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This first example involves a toy program using a workflow with only
-one module. It will just creates a simple grid 100x100 of 2D points,
-and store the points in a spatial search engine--to be used for
-example to report the nearest neighbors of a given point. It uses in
-particular the module from the package
-\sbl_ref_package{Spatial_search}. This module is templated by a Traits
-class defining two types :
+one module. 
+
+
+
+It will just creates a simple grid 100x100 of 2D points, and store the
+points in a spatial search engine--to be used for example to report
+the nearest neighbors of a given point. It uses in particular the
+module from the package \sbl_ref_package{Spatial_search}. This module
+is templated by a Traits class defining two types :
 
 <ul>
 
@@ -290,14 +305,11 @@ Using this class to define a workflow requires three mandatory ingredients:
 <li> Step 2: registering  the modules using the method
 SBL::Modules::Module_based_workflow::register_module,</li>
 
-\fc{below: 1 or more start module?}
-
-<li> Step 3: selecting the modules to be executed first using the
-method
-SBL::Modules::Module_based_workflow::set_start_module. \toblue{In
+<li> Step 3: selecting the module(s) to be executed first using the
+method SBL::Modules::Module_based_workflow::set_start_module. In
 particular the workflow can starts with multiple modules rather than
-one : in such a case\, the order of execution of the first modules is
-arbitrary.} </li> </ul>
+one : in such a case\, the  execution of these  modules is
+arbitrary. </li> </ul>
 
 The following example shows how to make the workflow of this application :
 
@@ -305,14 +317,19 @@ The following example shows how to make the workflow of this application :
 
 <br/>
 
-\fc{below: string required to initialize: unclear}
+
 
 \sbl_begin{remark} The constructor of the base workflow takes a string
 as argument representing the application name. This name is used to
-prefix output files, if any. It is also used to  register the
-module, and to initialize it. Note that the initialization is made
-through a pointer, avoiding the duplication of potentially large data
-structures.  \sbl_end{remark}
+prefix output files, if any. 
+
+\fc{this is ref rather than user}
+
+It is also used to  register the module, and to initialize it. 
+Note that the initialization is made through a pointer, avoiding the
+duplication of potentially large data structures.  
+
+\sbl_end{remark}
 
 \sbl_begin{remark}
 In the main() method, the possible command-line options are parsed with the
@@ -379,7 +396,7 @@ options from the loader.
 \subsection sec-application-module-base-workflow-enriching-workflow Enriching the workflow
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{are this operations modules themselves?}
+\fc{are this operations modules themselves? below: specify what is a node and an edge}
 
 Five particular operations are available to enrich a workflow :
 
