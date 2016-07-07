@@ -8,23 +8,79 @@ from optparse import OptionParser
 import pdb
 
 
-class SBL_VMD_plugin_maker:
+    """SBL_VMD_plugin_maker Documentation.
+
+    This script aims to generate automatically VMD plugins from the
+    SBL applications. Given a SBL executable from Applications, and a
+    configuration file listing the options of this executable, this
+    script generates the Tcl directory to be added to VMD. More
+    precisely, two files are generated:
+
+    -- the pkgIndex.tcl file indicates how to setup the main procedure of the package.
+
+    -- the other file has a name specific to the executable it
+       represents and contains the VMD Gui and the call of the
+       executable. 
+
+    This second file is the main file of the plugin. To be generated,
+    it requires the following information:
+
+    -- option -A, name of the application : it allows the script to write the
+       plugin directly in a directory where it will be added to the
+       git repository of the SBL. Note that it requires the definition
+       of the environment variable SBL_DIR
+
+    -- option -a, short name of the application : it defines a Tcl
+       namespace that will be used for grouping all VMD plugins
+       corresponding to the same application (remind that one plugin
+       == one executable)
+
+    -- option -p, name of the executable without extension : it
+       identifies the plugin within VMD
+
+    -- option -o, path to the configuration file listing the options
+       to be added to the Gui of the plugin; it is the same format as
+       configuraiton files used for executables using the Boost
+       Program Options Library, and those configuration files can be
+       used as input of corresponding executable. However, there are
+       three differences :
+
+       * comment lines starting with the keyword "#hidden" correspond to
+         options that will not appear in the VMD Gui but that will be
+         used when running the executable.
+
+       * comments after an option definition are used as labels for
+         the corresponding option in the VMD Gui
+
+       * when the option refers to an undefined path (file or
+         directory), the option value is represented by the keyword
+         "/path/"
+
+    -- option -H, helper displayed on the VMD Gui when pressing the
+       help button. 
+
+    -- option -i, interactive mode activation : special mode allowing
+       to run the executable in background when runing the plugin. In
+       particular, it checks constantly updates of VMD files generated
+       by the executable, and read them each time it is updated. This
+       is useful when the execution of a program is not immediate but
+       output may be rendered during the execution (e.g, the landscape
+       explorers).
 
 
-#Input: an executable and an application name
-#Output: a VMD plugin automatically installable from the cmake of the SBL
+    Known bugs : in interactive mode, the tcl channel closes
+    unexpectidely, making zombie process or unreachable process. In
+    such a case, VMD plugin terminates unexpectidely.
 
-#Process: from the executable, it takes the helper, and generate the
-#code for making the window in VMD for using the executable. Given an
-#application name, it automatically put the plugin under the name
-#SBL/Application in the VMD plugin menu
+    Known bugs : the order of the options in the configuration file is
+    not same as the options in the VMD Gui.
 
-    """
-    Example command for generating an interactive plugin for Landscape explorer:
+    Example of run:
 
     sbl-vmd-plugin-maker.py -A Landscape_explorer -a Landexp -p sbl-landexp-BH-BLN -o demos/sbl-landexp-BH-BLN_config_plugin_vmd.txt -H "Exploration of the energy landscape of BLN69 using Bassins Hoping" -i
 
     """
+class SBL_VMD_plugin_maker:
 
     #i################################################################################
     def __init__(self, application_name, short_application_name, program_name, options_filename, helper, interactive):
@@ -142,10 +198,6 @@ class SBL_VMD_plugin_maker:
         fp.write("  variable info      \"\";\n")
         fp.write("  variable helpmessage   \"%s\"\n\n" % self.helper)
 
-        if self.interactive:
-            fp.write("  variable nbinteractivesteps 100\n\n")
-            fp.write("  variable interactiverefresh 1000\n\n")
-                    
     def declare_variables(self, fp):
 
         self.__open_namespace__(fp)
@@ -234,18 +286,7 @@ class SBL_VMD_plugin_maker:
         fp.write("  entry $w.otheroptions.entry -width 50 -bg \"white\" -textvariable ::%s::otheroptions\n" % self.short_application_name)
         fp.write("  pack $w.otheroptions.label $w.otheroptions.entry -side left -anchor w\n\n")
                 
-                
-    def __make_interactive_option__(self, fp):
-        
-        fp.write("  frame $w.nbinteractivesteps\n")
-        fp.write("  label $w.nbinteractivesteps.label -text \"Number of refreshing steps\"\n")
-        fp.write("  entry $w.nbinteractivesteps.entry -width 10 -bg \"white\" -textvariable ::%s::nbinteractivesteps\n" % (self.short_application_name))
-        fp.write("  pack $w.nbinteractivesteps.label $w.nbinteractivesteps.entry -side left -anchor w\n\n")
-        fp.write("  frame $w.interactiverefresh\n")
-        fp.write("  label $w.interactiverefresh.label -text \"Interval for refreshing (in ms)\"\n")
-        fp.write("  entry $w.interactiverefresh.entry -width 10 -bg \"white\" -textvariable ::%s::interactiverefresh\n" % (self.short_application_name))
-        fp.write("  pack $w.interactiverefresh.label $w.interactiverefresh.entry -side left -anchor w\n\n")
-        
+                        
     def __make_run_option__(self, fp):
         
         fp.write("   ##Run calculation\n")
@@ -272,10 +313,7 @@ class SBL_VMD_plugin_maker:
         for option_name in reversed(self.options.keys()):
             for i in range(len(self.options[option_name])):
                 fp.write(" $w.%s_%d" % (self.get_formated_option_name(option_name), i+1))
-        if self.interactive:
-            fp.write(" $w.otheroptions $w.nbinteractivesteps $w.interactiverefresh $w.run $w.info -side top -fill x -anchor w\n\n")
-        else :
-            fp.write(" $w.otheroptions $w.run $w.info -side top -fill x -anchor w\n\n")
+        fp.write(" $w.otheroptions $w.run $w.info -side top -fill x -anchor w\n\n")
                             
     #Main routine, create the window and initialize data structures
     def make_main_routine(self, fp):
@@ -288,8 +326,6 @@ class SBL_VMD_plugin_maker:
             for i in range(len(self.options[option_name])):
                 self.__make_option__(fp, "%s_%d" % (option_name, i+1), self.options[option_name][i][1], self.options[option_name][i][2])
         self.__make_other_options__(fp)
-        if self.interactive:
-            self.__make_interactive_option__(fp)
         self.__make_run_option__(fp)
         self.__make_helper_option__(fp)
 
@@ -335,28 +371,50 @@ class SBL_VMD_plugin_maker:
         fp.write(" proc ::bgexec {callback args} {\n")
         fp.write("    set chan [open \"| $args\" r]\n")
         fp.write("    fconfigure $chan -blocking false\n")
-        fp.write("    set i 2\n")
-        fp.write("    for {set i 0} {$i < $::%s::nbinteractivesteps} {incr i} {\n" % (self.short_application_name))
-        fp.write("    set ms [expr {$i*$::%s::interactiverefresh}]\n" % (self.short_application_name)) 
-        fp.write("    after $ms $callback \n")
-        fp.write("    }\n")
+        fp.write("    set pidc [pid $chan]\n")
+        fp.write("    set pspid [exec ps -fp $pidc]\n")
+        fp.write("    set terminated [string match *defunct* $pspid]\n\n")
+        
+        fp.write("    while {!$terminated} {\n")
+        fp.write("        if {[catch {set pspid [exec ps -fp $pidc]}] } {\n")
+        fp.write("            set terminated 1\n")
+        fp.write("            continue\n")
+        fp.write("        } else {\n")
+        fp.write("             set terminated [string match *defunct* $pspid]\n")
+        fp.write("        }\n")
+        fp.write("        $callback\n")
+        fp.write("        eval \"display update\"\n")
+        fp.write("        eval \"display update ui\"\n")
+        fp.write("    }\n\n")
+
+        fp.write("    puts \"Job terminated !\"\n")
+        fp.write("    chan close $chan\n")
         fp.write("    return\n")
-        fp.write(" }\n")
+        fp.write(" }\n\n")
+        
         fp.write(" proc ::job_done {} {\n")
-        fp.write("     set vmd_files [glob -nocomplain -directory /tmp sbl-landexp-BH-BLN*.vmd]\n")
-        fp.write("     foreach vmd_file $vmd_files {\n")
-        fp.write(" 	set dataFile [open $vmd_file r]\n")
-        fp.write(" 	while {! [eof $dataFile] } {\n")
-        fp.write(" 	        gets $dataFile curLine\n")
-        fp.write(" 	        eval $curLine\n")
-        fp.write(" 	}\n")
+        fp.write("     if {[catch {set vmd_files [glob -directory /tmp %s*.vmd]}]} {\n" % self.program_name)
+        fp.write("     } else {\n")
+        fp.write("         foreach vmd_file $vmd_files {\n")
+        fp.write("             catch {\n")
+        fp.write(" 	           set dataFile [open $vmd_file r]\n")
+        fp.write(" 	           while {! [eof $dataFile] } {\n")
+        fp.write(" 	               gets $dataFile curLine\n")
+        fp.write(" 	               eval $curLine\n")
+        fp.write(" 	           }\n")
+        fp.write(" 	       }\n")
+        fp.write(" 	   }\n")
         fp.write("     }\n")
         fp.write("     return\n")
         fp.write(" }\n")
 
     def __run_command_line__(self, fp):
 
-        fp.write("  file delete [glob -nocomplain -directory /tmp %s*]\n" % (self.program_name))
+        fp.write("    if {[catch {set files [glob -directory /tmp %s*]}]} {\n" % self.program_name)
+        fp.write("    } else {\n")
+        fp.write("        file delete {*}[glob -nocomplain -directory /tmp %s*]\n" % self.program_name)
+        fp.write("    }\n\n")
+        
         fp.write("  puts \"Running $commandline\"\n")
         #Add option interactive that checks for new VMD files and load them
         if self.interactive:
