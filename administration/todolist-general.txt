@@ -1159,5 +1159,27 @@ remaining to do.
 
 natm : paper has been updated
 
+Fait le 7 Juillet 2016 :
+=======================
+
+
+jour-date 07.07.2016
+jour-tag M-f M-i
+jour-desc <vmd-plugins> <module-doc>
+
+VMD plugins : the plugin maker for VMD has been updated for handling
+interactive cases where the process has to run while output is
+rendered on VMD. This has been done by testing several commands in
+Tcl, as a trial and error. In particular, it is now stable except a
+bug that kills the tcl channel during the process. Once the tcl
+channel is killed, the sbl executable continues to run but there is no
+more way to keep track of the file events for upgrading the VMD
+output. When the sbl executable terminates, it is zombified since he
+has no more parent. Documentation on how it works has been added to
+the script itself, waiting for a full contributor documentation.
+
+Module documentation : Module documentation has been reviewed and
+corrected. I am now waiting FC for a review of the first part, that we
+will discuss tomorow on the morning. 
 
 
