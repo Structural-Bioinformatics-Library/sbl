@@ -1,6 +1,40 @@
 
-\section{Overview}
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide  sbl-applications-SFM
+\begin{frame}
+\frametitle{SBL, Applications: Space Filling Models}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+\centerline{\includegraphics[height=6cm]{\wsbl/administration/adt-proposal/FIG/sbl-SFM--web-site-applications}}
+
+\begin{center}
+\tored
+\url{http://sbl.inria.fr}
+\end{center}
+\end{frame}
+%%endslide
+
+
+%%startslide sbl-applications-CA
+\begin{frame}
+\frametitle{SBL, Applications: Conformational Analysis}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\centerline{\includegraphics[height=6cm]{\wsbl/administration/adt-proposal/FIG/sbl-CA--web-site-applications}}
+
+\begin{center}
+\tored
+\url{http://sbl.inria.fr}
+\end{center}
+\end{frame}
+%%endslide
 
 
 
@@ -116,6 +150,75 @@ classes from the \sbl
 \end{frame}
 %%endslide
 
+
+
+%%startslide 
+\begin{frame}
+\frametitle{Browsing the documentation}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+\sred{Where:} 
+\begin{itemize}
+\item \url{http://sbl.inria.fr} $>$ Documentation
+\item One one's computer upon installation
+\end{itemize}
+\medskip
+
+
+\sred{Key features:}
+\begin{itemize}
+\item User manuals
+\item Examples with input and output
+\item Clickable workflows
+\end{itemize}
+
+
+\end{frame}
+%%endslide
+
+
+
+
+%%startslide 
+\begin{frame}[fragile]
+\frametitle{Advanced software design C++: templates}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Template:} parameter class used to instantiate a generic class/algorithm
+\medskip
+
+\sred{Traits class:} template parameter with specific requirements
+\medskip
+\begin{verbatim}
+template <class Traits> class Explorer{
+ public:
+
+  typedef typename Traits::Conformation         Conformation;
+  typedef typename Traits::Move_set_class       Extender;
+  typedef typename Traits::Metropolis_criterion Accept_criterion;
+};
+\end{verbatim}
+\medskip
+
+\sred{Template classes yields an un-challenged flexibility:}
+\begin{itemize}
+\item \sblcore: template classes coming with requirements
+\item \sblmodels: models (geometric, biophysical) used to assemble traits classes
+\item Anymore: plug your own bricks (numerics, algorithms, \dots)
+\end{itemize}
+\medskip
+
+\sred{One example:} interfaces of macro-molecular complexes
+
+\end{frame}
+%%endslide
 
 
 %%startslide sbl-end-users
@@ -258,43 +361,5 @@ specific problem,\\
 %%
 
 
-\end{frame}
-%%endslide
-
-
-
-%%startslide  sbl-applications-SFM
-\begin{frame}
-\frametitle{SBL, Applications: Space Filling Models}
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-
-
-\centerline{\includegraphics[height=6cm]{\wsbl/administration/adt-proposal/FIG/sbl-SFM--web-site-applications}}
-
-\begin{center}
-\tored
-\url{http://sbl.inria.fr}
-\end{center}
-\end{frame}
-%%endslide
-
-
-%%startslide sbl-applications-CA
-\begin{frame}
-\frametitle{SBL, Applications: Conformational Analysis}
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-
-\centerline{\includegraphics[height=6cm]{\wsbl/administration/adt-proposal/FIG/sbl-CA--web-site-applications}}
-
-\begin{center}
-\tored
-\url{http://sbl.inria.fr}
-\end{center}
 \end{frame}
 %%endslide
