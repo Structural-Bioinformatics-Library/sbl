@@ -2,11 +2,11 @@
 %% http://www.nature.com/nmeth/authors/article_types/index.html
 
 
-\section{Software for computational structural biology}
+\section{Introduction: software for computational structural biology}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph{Application driven software.}
-Computational structural biology (CSB) is concerned with the investigation
+Computational structural biology is concerned with the investigation
 of the relationship between the structure and dynamics of biomolecules
 on the one hand, and their function on the other hand.
 %%
@@ -20,8 +20,8 @@ crystallography, NMR, electron microscopy, mass spectrometry) and
 modeling.
 %%
 This state of affairs is such that a very large number of software
-applications and libraries have been developed in CSB, with more than
-350 classified at
+applications and libraries have been developed in structural
+bioinformatics, with more than 350 classified at
 \url{http://www.ks.uiuc.edu/Development/biosoftdb/biosoft.cgi}.
 %%
 In this offer, several large software tools stand out.
@@ -105,9 +105,9 @@ end-users and developers.
 \paragraph{Rationale.}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-From the CSB standpoint, the \sbl aims to provide reference methods
-solving specific problems, ascribed to categories depending on the
-models manipulated:
+From the structural bioinformatics standpoint, the \sbl aims to
+provide reference methods solving specific problems, ascribed to
+categories depending on the models manipulated:
 \medskip
 
 \noindent$\bullet${\em Space filling models:} applications dealing with molecular
@@ -159,7 +159,7 @@ on the reference structure-affinity benchmark~\cite{Kastritis2011}
 \medskip
 
 To ease the reproducibility of computer experiments and the analysis
-of data, the \sbl also proposes novel data management and analysis
+of data, the \sbl also proposes specific data management and analysis
 methods:
 %%
 
@@ -179,14 +179,13 @@ From the software design standpoint, all applications meet the best
 practices of modern large scale software libraries:
 \medskip
 
-\noindent$\bullet${\em Versatility.} In the \sbl, an
-application is a set of programs characterized by inputs and outputs
-obeying the same semantics.  An application is developed using generic
-yet versatile concepts, which makes it especially easy to derive new
-programs complementing those provided, operating on data sharing the
-prescribed semantics.
+
+
+\noindent$\bullet${\em Versatility.} In the \sbl, an application is a
+set of programs characterized by inputs and outputs obeying the same
+semantics.
 %%
-We illustrate this possibility on the problem of modeling
+We illustrate this  on the problem of modeling
 macro-molecular {\em interfaces} (Fig. \ref{fig:intervor}).
 Intuitively, an interface between two partners separates these
 partners, and should therefore be oblivious to their nature (proteins,
@@ -198,11 +197,23 @@ have a specific structure.  For example, in modeling an antibody -
 antigen complex, the antibody fragment antigen binding domain (FAB)
 may be decomposed hierarchically into domains from the heavy and light
 chains, or into so-called complementarity determining regions and
-framework regions. The \sbl handles all such cases at once, resorting
-to a generic concept of interface, which is {\em instantiated} for
-specific {\em models}, each of them carrying a particular semantic --
-details at
-\url{http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}.
+framework regions.  The \sbl handles all such cases at once,
+making it possible to study a given object at different levels of
+details, or to study objects with the same semantic using the same
+concepts.
+%%
+The case of interfaces is explained in the documentation at
+ \url{http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}.
+%%
+More generally, the derivation of programs within a given application
+is explained in section \ref{sec:dev}.
+\medskip
+
+\noindent$\bullet${\em Documentation.} Each application comes with a
+detailed user manual, stating the main goals, defining the
+pre-requisites, and specifying the inputs and outputs.  Moreover,
+example runs of the programs are provided, together with the
+associated input and output files.
 \medskip
 
 
@@ -252,7 +263,8 @@ so that all executables from the \sbl are two clicks away from the
 
 \noindent$\bullet${\em Ability to handle complex multi-scale
   biophysical problems.}  Broadly speaking, the modeling problems
-faced in CSB may be ascribed to three categories.
+faced in structural bioinformatics may be ascribed to three
+categories.
 %%
 Atomic resolution models aim at unveiling fine structural and
 dynamical properties of molecules or (small) complexes.  Such models
@@ -337,7 +349,9 @@ within external applications, upon compilation.
 % users and developers.
 % \medskip
 
-\paragraph{Design principles.}
+
+
+\paragraph{Rationale.}
 In the perspective of software development, the design of the \sbl has
 been guided by two main principles, which are to
 %%
@@ -349,7 +363,7 @@ provide a broad C++/python toolbox, fostering code re-usability
   core building blocks, be they from computer science or biophysics.
 
 These principles aim at accommodating the complexity of software in
-CSB, which inherently mixes two difficulties.
+structural bioinformatics, which inherently mixes two difficulties.
 %%
 The first one relates to the variety of models used in biophysics at
 large, namely models from physics (e.g., potential and free energy
@@ -368,7 +382,7 @@ Through its modular design, the \sbl fosters the integration of
 software components in these two realms, which also warrants code
 re-usability and the development of novel applications.
 
-\paragraph{Structure of the \sbl and development of novel programs and applications.}
+\paragraph{Structure of the \sbl.}
 To further describe the structure of the \sbl
 (Fig. \ref{fig:overall-architecture}), some familiarity with generic
 software in general and C++ in particular is essential~\cite{alexandrescu2001modern}.
@@ -423,33 +437,47 @@ as a black box transforming an input into an output. With modules, an
 application workflow is merely a graph of interconnected modules,
 whose automatic traversal generates the application workflow.
 \end{itemize}
+
+\paragraph{Development of novel programs and applications.}
+Using the structure just discussed, several types of developments can be undertaken.
+
+% resorting to a generic concept of interface, which is {\em
+%   instantiated} for specific {\em models}, each of them carrying a
+% particular semantic -- 
+
+Recall that an application is a set of programs characterized
+by inputs and outputs obeying the same semantics. We handle such
+invariants using generic software design techniques in C++.
+%%
+More precisely, each  application is
+developed using generic concepts resorting to template parameters.
+For an existing application, a novel program may be obtained by
+replacing a template parameter by another one sharing the prescribed
+specifications.
+%%
+For example, given the C++ skeleton of our application dissecting
+macro-molecular interfaces (Fig. \ref{fig:intervor}), deriving a novel
+program taking into account specific features of antibodies merely
+requires replacing the class labeling the atoms of the two partners by
+a class which in addition ascribes the atoms of the IG to its heavy
+and light chains.  Phrased differently, deriving the new program
+requires changing one type specification and recompiling.
 \medskip
 
-Using this structure, several types of developments can be undertaken:
-%%
-\begin{itemize}
-\item For an existing application, a novel program may be obtained by
-  replacing a template parameter.  For example, given the C++ skeleton
-  of our application dissecting macro-molecular interfaces
-  (Fig. \ref{fig:intervor}), deriving a novel program taking into
-  account specific features of antibodies merely requires replacing
-  the class labeling the atoms of the two partners by a class which in
-  addition ascribes the atoms of the IG to its heavy and light chains.
-
-\item Novel applications may be developed in two ways.  The easiest
+Novel applications may be developed in two ways.  The easiest
   route consists of combining (pooling) existing modules.
 %%
 A more challenging route, for experienced C++ programmers, consists in
 instantiating classes from \sblcore (existing ones or novel ones) with
 models from \sblmodels (existing ones or novel ones).
-\end{itemize}
+
 
 \paragraph{Low level developments.}
 Basic algorithms provided in \sblcore underlie essentially all complex
 data processing tasks, which we illustrate with three examples.
 %%
 In the {\bf Space Filling Models} group of applications, most of the
-tools provided rely on Voronoi diagrams and so-called
+software components rely on Voronoi diagrams and so-called
 $\alpha$-shapes~\cite{he-gtmg-01}, which provide parameter free models
 of macro-molecules structures and their complexes. Such calculations
 are notoriously difficult from the combinatorial and numerical
@@ -499,30 +527,74 @@ tarballs and a git repository. Bugzilla is used to handle user's
 feedback and bug tracking.
 
 Applications can be directly downloaded and installed from
-\url{http://sbl.inria.fr/applications/}, and the whole documentation is provided
-at 
+\url{http://sbl.inria.fr/applications/}, and the whole documentation
+is available at
 \url{http://sbl.inria.fr/documentation-and-tutorials/}.
 
-\section{Outlook}
+\section{Discussion}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-The \sbl has been designed by the authors, based upon the PhD thesis work of
-several students from the first author. Coming up with a design 
-able to handle coherently the needs of end-users, application developers, and 
-algorithms developers has been a very  challenging endeavor.
+Computer programming may be considered as an art, as a science, or
+both.  Following Donald Knuth in his Turing award lecture
+\cite{knuth2007computer}, {\em $\ll$ Science is knowledge that we
+  understand so well that we can teach it to a computer; and if we
+  don't fully understand something, it is an art to deal with
+  it. $\gg$}. Later in his lecture, Knuth also mentions that a {\em
+  good program} should
 %%
-It has also been a rewarding one, as recent experience has shown that
-the array of software components provided could reduce the development
-of complex applications to a few days, as opposed to months starting
-from scratch.
+(i) work  correctly,
+(ii) be easy to change,
+(iii) allow graceful interaction with its users, and
+(iv) be efficient given the computer resources at hand.
+
+The development of software tools for structural bioinformatics in
+general and within the \sbl in particular may be considered in light
+of these thoughts.
+%%
+The correctness is certainly critical, and calls for a careful
+specification of the inputs and outputs of a program, a tenet for
+every single application of the \sbl. Correctness issues were actually
+considered down to the most exquisite levels, as all algorithms are
+parameterized by number types which may be adapted to match specific
+requirements.
+%%
+The ability to easily change a program to accommodate a new setting
+clearly calls for a versatile design.  Advanced software design
+techniques relying on C++ templates offer such a flexibility, allowing
+a new program to be compiled by merely changing a type
+definition. Moreover, for end-users not versed into programming, a
+vast array of ready to use applications are provided.
+%%
+The graceful interaction with users stems from perennial data formats
+on the one hand, and the coupling with classical visualization systems
+on the other hand.
+%%
+Finally, the efficacy of applications is ensured by resorting to low
+level algorithms providing the best complexities, be they from the
+\sbl itself or from external specialized libraries.
+
+Summarizing, the \sbl matches the four aforementioned requirements
+both for end-users and developers. In fact, it is to the best of our
+knowledge the first library doing so in structural bioinformatics.
+%%
+We anticipate that this unique design will prove invaluable, reducing
+the development of complex applications to a few days, as opposed to
+months starting from scratch. 
+%%
+Naturally, we also anticipate that in combining insights obtained from
+complementary advanced modeling techniques such as the ones offered,
+stimulating views on complex bio-molecular systems will be obtained, and
+that these will in turn raise novel  questions and
+hypothesis.
+\medskip
 
 Our ambition for the near future is twofold.
 %%
-First, we shall expand the functionalities, by providing novel applications 
-and the aforementioned low level algorithmic classes.
+First, we shall expand the functionalities, both in terms of off-the
+shelf applications and low level algorithmic classes.
 %%
 Second, we shall welcome and integrate contributions from the
-community, provided that these comply with the development philosophy.
+community, provided that these comply with the development philosophy.  
 
 
 \newpage

@@ -22,17 +22,21 @@ shelf. A module is characterized by three main features:
 \li A module is a class implementing a transformation between inputs
 and outputs.
 
+\fc{below: why depth first? it should be a topological sort, see https://en.wikipedia.org/wiki/Topological_sorting}
+
 \li A module is a generic independent block of instructions, occurring
   in an application represented by a directed graph called the
   <em>workflow</em>. Within such an application, the modules are
   recursively executed by visiting the graph using a depth-first
   search algorithm, starting at a source vertex called the <em>Start vertex</em>.
 
+\fc{below, should be: passing the data from the source module to the
+target module}
+
 \li The modules are connected in the workflow using directed edges,
-each edge representing a method passing the desired input data of the
-target module from the output data of the source module. These data
-will be attributes of the modules, and can be objects (i.e. instances)
-or pointers.
+each edge representing a method passing the desired input data from
+the source module to the target module.  These data are attributes of
+the modules, and can be objects (i.e. class instances) or pointers.
 
 In the following, we first explain how to customize existing
 applications using modules and workflows in section \ref
@@ -45,6 +49,22 @@ modules in section \ref sec-application-module-base-impl.
 \section sec-application-module-base-applications Customizing Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+
+All the applications available in the \SBL are developed following the
+same guidelines. They use the modules framework within a workflow
+registering modules and linking them into a directed graph. This
+framework provides in particular two key functionalities:
+
+\li Options management. Command-line option are grouped, with a
+distinction between those common to all applications (i.e available
+from the workflow itself), to those embedded in specific modules --
+see section \ref sec-application-module-base-applications-overview.
+In particular, the latter options can be grouped by key steps of the
+application.
+
+\li Customization of applications. An application may be customized by
+merely modifying parameters of the traits class of the workflow -- see
+section \ref sec-application-module-base-applications-custom
 
 \subsection sec-application-module-base-applications-overview End-user overview: generic options for applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -59,58 +79,66 @@ Applications in the \SBL intensively use modules to re-use core
 From the end-user standpoint, modules offer handy features, namely
 the possibility to :
 
-\li display the workflow of the application,  to see the main
-steps (i.e modules) of the algorithm used in the application,
+<ul>
 
-\li display the help that groups all the options by steps
+<li> display the workflow of the application,  to see the main
+steps (i.e modules) of the algorithm used in the application,</li>
+
+<li> display the help which groups the options by steps of the application</li>
+
+</ul>
 
 In addition to specific options inherent to a given application, the
 following generic options---implemented in the workflow data
 structure---are offered for all applications:
 
-\li <em>--help</em> : prints on the standard output all the 
-command-line options of the application, with a brief description.
+<ul>
 
-\li <em>config-file</em> : reads the command-line options from a
-configuration file.
+<li> <em>--help</em> : prints on the standard output all the 
+command-line options of the application, with a brief description.</li>
 
-\li <em>--workflow</em> : prints the workflow as a directed graph,
+<li> <em>--config-file</em> : reads the command-line options from a
+configuration file.</li>
+
+<li> <em>--workflow</em> : prints the workflow as a directed graph,
 namely .dot file to be visualized with Graphviz.  The command for
 converting the .dot file onto a .pdf file is printed on the standard
-output.
+output.</li>
 
-\li <em>--log</em> : redirects the standard output into a log file
-(except for the help and the workflow).
+<li> <em>--log</em> : redirects the standard output into a log file
+(except for the help and the workflow).</li>
 
-\li <em>--verbose</em> : dumps high level statistics: 0 : nothing
-(default), 1 : run, 2 : statistics, 3 : all (implicit).
+<li> <em>--verbose</em> : dumps high level statistics: 0 : nothing
+(default), 1 : run, 2 : statistics, 3 : all (implicit).</li>
 
-\li<em>--colored-log</em> colors the log (red for module and loader
-names, green for statistics, blue for report).
+<li><em>--colored-log</em> colors the log (red for module and loader
+names, green for statistics, blue for report).</li>
 
-\li <em>--directory-output</em> : enforces the creation of all output
-files into the specified directory (the directory must exist).
+<li> <em>--directory-output</em> : enforces the creation of all output
+files into the specified directory. NB: the directory must exist.</li>
 
-\fc{below: none options???}
-
-\li <em>--output-prefix</em> : if specified with an argument, uses the
+<li> <em>--output-prefix</em> : if specified with an argument, uses the
 specified prefix for all output files; if no prefix is specified,
-generates an output prefix combining none default options from each
-registered module of the application.
+generates an output prefix by concatenating the specified option
+names and the associated values.</li>
 
-\li <em>--uid</em> : adds to the end of the output prefix a unique
+<li> <em>--uid</em> : adds to the end of the output prefix a unique
 identifier, corresponding to the local date and time, at the
-micro-second time scale.
+micro-second time scale.</li>
 
-\fc{below: cryptic: what is the DS in question?}
+\fc{below: indices of what?? move as advanced and mention the index-wrapper DS 
+and what it does}
 
-\li <em>--indices-from-1</em> When the data structure Index_wrapper is
-used, the printed indices start from 1 rather than 0, a common case
-when dealing with biological data
+<li> <em>--indices-from-1</em> indices are printed from 1 instead of
+0, a common case when dealing with biological data.  (NB: this option
+relies on the use of an internal data structure
+SBL::IO::T_Index_wrapper, for supporting both index systems.)  </li>
 	 
-\li <em>--report-at-end</em> : reports all the output files after the
+<li> <em>--report-at-end</em> : reports all the output files after the
 execution of all modules in the workflow, rather than after each
-module execution.
+module execution.</li>
+
+</ul>
 
 The two options <em>--output-prefix</em> and <em>--uid</em> add a
 common prefix to all output files of a given execution, identifying
@@ -127,72 +155,85 @@ the prefix:
 </table>
 </center>
 
-\subsection sec-application-module-base-applications-custom Workflow's traits class
+\subsection sec-application-module-base-applications-custom Customizing applications: workflow's traits class
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{3 problems below: (1) Traits not introduced; (2) you mention instantiations, but we do not see any
-(3) the first 2 bullets are actions and the remaining 3 are qualifiers}
+A traits class is a data structure defining types. In generic
+programming paradigm, traits are used to group the definitions of
+types used in template classes.
 
+In our case, template classes are the modules of the \SBL, and the
+traits classes used to instantiate them provide the required types.
 
-\fc{suggestion: first define a workflow and say what it is good for; in a second step, give details on the template
-params etc}
+All applications in the \SBL were developed following the same
+guidelines :
 
-From the developer standpoint, applications in the \SBL are developed
-following the same guidelines :
+<ul>
 
-\li a workflow class specializes the class
-SBL::Modules::Module_based_workflow for this specific application;
+<li> Workflow class. The workflow base class SBL::Modules::T_Module_based_workflow
+specifies the common features to all workflows (building the workflow,
+executing the modules within the workflow, adding common command-line
+options to a program, etc.). This workflow template class is
+parameterized by a traits class, and the workflow class of any
+application inherits from it.  </li>
 
-\li this workflow instantiates modules of the \SBL; more precisely,
-all modules of the \SBL are templated by a Traits class defining all
-the types that it requires : instantiating a module means providing
-a model of traits class;
+<li> Traits class. A Workflow class uses a single traits class
+defining all the types used by the modules in the workflow. The type
+definitions are ascribed to two categories : the biophysical models
+and the other types; generally, all biophysical models are
+conceptualized, i.e they are the template parameters of the traits
+class--that is the traits class is itself a template class.  </li>
 
-\li this workflow is templated by a common Traits class that defines
-all the types of all modules used within this workflow;
+<li> Application source file. There is one source (.cpp) file for each
+program of the application using different biophysical models; the
+source file instantiates the traits template class with particular
+models, and then instantiate the workflow template class with the
+defined traits class.</li>
+</ul>
 
-\li a generic model of such a Traits class is provided; generic means
-that it is templated by a minimal number of biophysical concepts
-allowing to customize easily the context of the application;
-
-\li for each context of the application, i.e each instantiation of the
-Traits class, there is a source file (.cpp) with a main method
-representing the executable of this application in this context.
-
-If a developer wants to re-use an existing application in a different
-context, it just has to provides a new source file instantiating the
-existing Traits class with its own data structures. The concept for
-these data structures is generally explained on the reference manual
-of the Traits class. Even more, generally these concepts match
-biophysical concepts in \SBLM, meaning that the corresponding concept
-has a full documentation (user manual and reference manual)
+Thus, adapting an existing application to a given biophysical model
+merely requires modifying the biophysical model definition in the
+source.  To ease this process, these biophysical models generally
+match biophysical concepts in \SBLM, so that the corresponding concept
+has a full documentation (user manual and reference manual), and a
+list of predefined models. 
 
 As an example of workflow, consider the application
-\sbl_ref_package{Space_filling_model_interface_finder} that computes
+\sbl_ref_package{Space_filling_model_interface_finder}, which computes
 the binary interfaces between the chains or domains of a molecule, and
-output a graph representing those interfaces. The workflow for this
+outputs a graph representing those interfaces. The workflow for this
 application is displayed just below. The traits class of the workflow
 is T_Space_filling_model_interface_finder_traits and is templated by
 four concepts:
 
-\li \sbl_tparam{ParticleTraitsBase} that provides a base
+<ul>
+
+<li> \sbl_tparam{ParticleTraitsBase}: class  providing a base
 representation of a particle (atom or pseudo-atom), see
-\sbl_ref_package{ParticleTraits} ;
+\sbl_ref_package{ParticleTraits} ;</li>
 
-\li \sbl_tparam{PartnerLabelTraits} that provides a hierarchy of
-labels for grouping the particles within partners of molecular
-complex, see \sbl_ref_package{MolecularSystemLabelsTraits} ;
 
-\li \sbl_tparam{ParticleAnnotator} that provides an annotation system
-attached to the particles, either for annotations directly used in the
-calculations (e.g the radius of a particle), either for user-defined
-annotations displayed in the output files, see
-\sbl_ref_package{ParticleAnnotator} ;
+<li> \sbl_tparam{PartnerLabelTraits}: class providing a hierarchy of
+labels to assign the  particles to partners. Interfaces
+are indeed sought between partners identified by these labels. See
+details in \sbl_ref_package{MolecularSystemLabelsTraits} ;</li>
 
-\li \sbl_tparam{ParticlesBuilder} that is a functor (i.e a class
-providing the operator "()") for building the particles from an input
-data structure to the data structure provided
-\sbl_tparam{ParticleTraitsBase}, see \sbl_ref_package{ParticleTraits} .
+\fc{below: give an example of annotation}
+
+<li> \sbl_tparam{ParticleAnnotator}: class providing an annotation
+system attached to the particles, either for annotations directly used
+in the calculations (e.g the radii of particles), or for user defined
+annotations not used for calculations but delivered in the output
+files, see \sbl_ref_package{ParticleAnnotator} ;</li>
+
+<li> \sbl_tparam{ParticlesBuilder}: a functor (i.e a class providing
+the operator "()") building the particles from an input data structure
+to the data structure provided by \sbl_tparam{ParticleTraitsBase}, see
+\sbl_ref_package{ParticleTraits} . 
+
+</li>
+
+</ul>
 
 Each of these concepts have models provided by packages in \SBLM, so
 that producing programs of the same application in a different context
@@ -204,55 +245,71 @@ file.
 \section sec-application-module-base-workflow Developing Workflows with Existing Modules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We now discuss how to create an application using modules.
+We now discuss how to create an application using modules, which encompasses
+3 main steps:
 
-\fc{the following does not bring anything}
+\li registering modules: adding the module to a workflow (practically: a module object
+is created and the corresponding node is added to the workflow (a graph))
 
-In this section, we will focus particularly on the workflow
-functionality, introducing as few as possible the functionality
-directly related to the modules. In this way, a user can implements
-its own application based on existing workflows from the \SBL .
+\li  connecting modules: adding edges to the previous graph, and defining how
+the information circulates along these edges.
+
+\li initializing modules: setting the initial values of the attributes
+of each module, if necessary.
+
+In the sequel, we provide a simple program using modules, and further
+discuss the three steps just described. In addition, further
+operations to enrich a workflow are described.
+
+
 
 \subsection sec-application-module-base-workflow-simple A simple example
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{99 or 100 points?}
-
-This first example shows how to make a program using a workflow with
-only one module. It will just creates a simple grid of 2D points from
-0 to 99, and store the points in a spatial search engine. It uses in
-particular the module from the package
-\sbl_ref_package{Spatial_search}. This module is templated by a Traits
-class defining two types :
-
-\li Points_container : the type representing the container of 2d points,
-
-\li Distance , a functor (i.e a class defining the operator "()")
-computing the distance between two 2d points,
+This first example involves a toy program using a workflow with only
+one module. 
 
 
 
-To embed a module into a workflow, we use the the class
+It will just creates a simple grid 100x100 of 2D points, and store the
+points in a spatial search engine--to be used for example to report
+the nearest neighbors of a given point. It uses in particular the
+module from the package \sbl_ref_package{Spatial_search}. This module
+is templated by a Traits class defining two types :
+
+<ul>
+
+<li> Points_container : the type
+representing the container of 2d points,</li>
+
+<li> Distance , a functor (i.e a class defining the operator "()")
+computing the distance between two 2d points,</li>
+</ul>
+
+
+To embed a module into a workflow, we define a class inheriting from 
 SBL::Modules::Module_based_workflow, which
 
-\li implements a directed graph connecting modules while taking care of numerous features, 
+<ul>
+<li> implements a directed graph connecting modules while taking care of numerous features, </li>
 
-\li handles command-line options common to all  applications (see section
-\ref sec-application-module-base-applications-overview). 
+<li> handles command-line options common to all  applications (see section
+\ref sec-application-module-base-applications-overview). </li>
+</ul>
 
-\li ???
+Using this class to define a workflow requires three mandatory ingredients:
+<ul>
 
-Using this class to define a workflow requires three mandatory steps:
+<li> Step 1: defining  the traits class used to instantiate modules.</li>
 
-\li Step 1: defining  the traits class used to instantiate modules.
+<li> Step 2: registering  the modules using the method
+SBL::Modules::Module_based_workflow::register_module,</li>
 
-\li Step 2: registering  the modules using the method
-SBL::Modules::Module_based_workflow::register_module,
-
-\fc{if we have an oriented graph: how come we need this?}
-
-\li Step 3: selecting the modules to be executed first using the
-method SBL::Modules::Module_based_workflow::set_start_module.
+<li> Step 3: selecting the module(s) to be executed first using the
+method SBL::Modules::Module_based_workflow::set_start_module. In
+particular the workflow can starts with multiple modules rather than
+one : in such a case\, the  execution of these  modules is
+arbitrary. </li> </ul>
 
 The following example shows how to make the workflow of this application :
 
@@ -260,47 +317,49 @@ The following example shows how to make the workflow of this application :
 
 <br/>
 
+
+
 \sbl_begin{remark} The constructor of the base workflow takes a string
-as argument representing the name of the application---used to prefix
-output files, if any. It is also used for registering the module,
-and to initialize it. Note that the initialization is made through a
-pointer, avoiding the duplication of potentially large data
-structures.  
+as argument representing the application name. This name is used to
+prefix output files, if any. 
+
+\fc{this is ref rather than user}
+
+It is also used to  register the module, and to initialize it. 
+Note that the initialization is made through a pointer, avoiding the
+duplication of potentially large data structures.  
+
 \sbl_end{remark}
 
-\fc{below: main method becomes main() function?}
-
 \sbl_begin{remark}
-In the main method, the possible command-line options are parsed with the
+In the main() method, the possible command-line options are parsed with the
 method SBL::Modules::Module_based_workflow::parse_command_line, then
 the method SBL::Modules::Module_based_workflow::start effectively
 starts the workflow execution with its first module.
 \sbl_end{remark}
 
-When executing this program, it will prints the help of the program
-with all the available options. For the program to be executed, it
-requires at least one option to be specified, e.g the
-<em>--verbose</em> option (by default, the verbose is off, meaning
-that our program will not print anything on the standard output). Of
-particular interest is the <em>--workflow</em> option that creates a
-\Graphviz file representing the workflow rather than executing the
-workflow : this file is the input of the \Graphviz software for
-generating an image file of the workflow, allowing to visually control
-the workflow of the application we are building.
+Executing this program without any option yields the help of the
+program.  An effective execution requires at least one option to be
+specified, e.g the <em>--verbose</em> option (which is off by default).
 
-\fc{loading data is a bad title: which specific feature of workflow do you want to pitch?. titles 3.1 
-and 3.3 are good on the other hand. do you want to say how to store data in a module, and pass
-these data along the workflow?}
+Of particular interest is the <em>--workflow</em> option, which does
+not execute the workflow but instead creates a \Graphviz file
+representing the workflow. Once processed by \Graphviz, in image file
+of the workflow is obtained, allowing to an overview of the
+application at a glance.
 
-\subsection sec-application-module-base-workflow-loading Loading data
+
+\subsection sec-application-module-base-workflow-loading Initializing modules with loaded data
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\fc{title of section: passing data between modules?}
 
 We have seen in the previous section that the grid of 2d points was
 built in the constructor of the workflow. A nice feature would be to
 load them from a file, so that we can use our spatial search engine
 for any set of 2d points. In order to do that, the module's framework
-provides a number of loader classes, that are special modules designed
-for loading data from a file. All loaders specialize the virtual class
+provides a number of loader classes, that are classes designed for
+loading data from a file. All loaders specialize the virtual class
 SBL::IO::Loader_base by possibly re-implementing the method
 SBL::IO::Loader_base::load . The following program loads the points
 from a file specified in the command-line options, and fills the
@@ -308,21 +367,15 @@ search engine :
 
 \include example_loader_spatial_search.cpp
 
-Three things should be noted :
+\fc{for each of them: refer to the main 3 steps / ingredients mentioned above}
+
+Two things should be noted :
 
 <ul>
 
-\fc{below: used for initialization: not a good reason!!!}
-
-<li>the workflow has two new attributes (i.e. data members),
-particularly because the loader and the spatial search engine have to
-be used for initialization;</li>
-
-\fc{Is this correct: Practically, the registration consists of
-creating a the node in the graph of workflows.}
-
-
-<li>the construction of the workflow now register the loader.</li>
+<li>the construction of the workflow now registers the loader,
+\toblue{meaning that the loader will be called when using the method
+SBL::Modules::Module_based_workflow::load}.</li>
 
 <li>the new method initialize sets the loaded points from the loader
 to the spatial search module right after the call of the method
@@ -330,37 +383,54 @@ SBL::Modules::Module_based_workflow::load </li>
 
 </ul>
 
+\sbl_begin{remark}
+There are two types of registration in a workflow : module
+registration consists on creating a node in the workflow, while loader
+registration simply means calling the loader when calling the method
+SBL::Modules::Module_based_workflow::load
+\sbl_end{remark}
+
 Note that the helper of the executable have been updated with the new
 options from the loader.
 
 \subsection sec-application-module-base-workflow-enriching-workflow Enriching the workflow
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Five particular operations are available for enriching the workflow :
+\fc{are this operations modules themselves? below: specify what is a node and an edge}
 
-\fc{operations or functionalities? if operations: use names -- suggestions in capital letters}
+Five particular operations are available to enrich a workflow :
 
 <ul>
 
-<li> CONNECT the flows between modules : this will make a flow from the source
-module to the target module, ordering their execution;</li>
+<li> CONNECT, \toblue{connecting the flows between modules} : connect
+two modules to have them executed sequentially;</li>
 
-<li> COND-EXEC the optional module : the module will not be executed unless a
-tag is set through the command-line options;</li>
+<li> COND-EXEC, \toblue{making a module optional} : the module will
+not be executed unless a tag is set through the command-line
+options;</li>
 
-<li> AND the conjunction module : the module has two in-going modules
-and one out-going module. Such a module does not execute any data
-processing per set, but merely waits for the completion of the
-execution of the two in-going modules;</li>
+\fc{4 modules mentioned???}
 
-<li> SEQUENCE/FOR the collection of modules : the module takes a list of input and
-creates and executes a given module for each input in the list;</li>
+<li> AND, \toblue{driving the flow from two input modules to one
+output module} : the module has two in-going modules and one out-going
+module. Such a module does not execute any data processing per set,
+but merely waits for the completion of the execution of the two
+in-going modules;</li>
 
-<li> IF the conditional module : the module has one in-going module and
-two out-going modules, and executes a predicate determining which
-out-going module will be executed next;</li>
+\fc{and creates???}
+
+<li> SEQUENCE/FOR, \toblue{repeating the same module with different
+inputs} : the module takes a list of input and creates and executes a
+given module for each input in the list;</li>
+
+<li> IF, \toblue{redirecting the flow conditionally} : the module has
+one in-going module and two out-going modules, and executes a
+predicate determining which out-going module will be executed
+next;</li>
 
 </ul>
+
+\fc{flows: undefined}
 
 <p><b>Flows.</b></p> Making a flow from a module to another one is
 done using the method
@@ -432,19 +502,20 @@ is true, the second otherwise.
 
 The method SBL::Modules::Module_based_workflow::make_condition
 requires four arguments :
+<ul>
+<li> the vertex u representing the in-going module in the workflow,</li>
 
-\li the vertex u representing the in-going module in the workflow,
+<li> the predicate P that is a functor returning a boolean value,</li>
 
-\li the predicate P that is a functor returning a boolean value,
-
-\li the updater that is the functor for updating the input of the
+<li> the updater that is the functor for updating the input of the
 predicate from u (it is exactly the same functor used in the method
-SBL::Modules::Module_based_workflow::make_module_flow),
+SBL::Modules::Module_based_workflow::make_module_flow),</li>
 
-\li a name for the predicate for displaying the condition module in
-the printed workflow, if any.
+<li> a name for the predicate for displaying the condition module in
+the printed workflow, if any.</li>
 
-\td{Add an example for condition modules, since it is not trivial.}
+</ul>
+\fc{TD: Add an example for condition modules, since it is not trivial.}
 
 <p><b>Collection of modules.</b></p> To make a collection of modules,
 one has to use the class
@@ -456,33 +527,37 @@ input a module of type \sbl_tparam{Module}, and an input data
 structure, and sets the input of the module with the given data
 structure. In order to use the collection of modules, one has to:
 
-\li create the functor \sbl_tparam{SetIndividualInput} for setting the
-input of any module of the collection,
+<ul>
+<li> create the functor \sbl_tparam{SetIndividualInput} for setting the
+input of any module of the collection,</li>
 
-\li call the method
+<li> call the method
 SBL::Modules::T_Module_collection::set_individual_inputs when the
-collection of modules has to be initialized with their input.
+collection of modules has to be initialized with their input.</li>
+
+</ul>
 
 \sbl_comment{
 For example, the previous example can be modified so that it works for
 any number of input filenames :
 
-\td{Add an example . complete the next enum, see comments}
+\fc{TD: Add an example . complete the next enum, see comments}
 
 There are two important remarks in this example :
-
-\li first, the collection of modules is considered itself as a module
+<ul>
+<li> first, the collection of modules is considered itself as a module
 : this means that is the collection that is executed, internally
 executing all the modules it has; in particular, it is only after all
 the modules of the collection have been executed that the next module
-in the workflow will be ran, and only once;
-\li second, while the Hello_world_module modules are initialized by
+in the workflow will be ran, and only once;</li>
+<li> second, while the Hello_world_module modules are initialized by
 the loader, the Occurrences_module modules are initialized with the
 output of the previous modules; in practice, this means that the
 method SBL::Modules::T_Module_collection::set_individual_inputs is
 called in the initialize method for the Hello_world_module instances,
 while it is called in the set_sentences method for the
-Occurrences_module instances;
+Occurrences_module instances;</li>
+</ul>
 }
 
 \section sec-application-module-base-impl Developing Modules
@@ -492,12 +567,20 @@ Occurrences_module instances;
 Implementing a module requires specializing the base class
 SBL::Modules::Module_base, which implements all basic functionalities.
 The class SBL::Modules::Module_base is a pure virtual containing the
-pure virtual method SBL::Modules::Module_base::run.  This method is
-the one called to execute the module, and thus needs to be
-implemented.
+pure virtual method SBL::Modules::Module_base::run. This method is
+the one called to execute the module within the workflow, and thus
+needs to be implemented.
 
-\fc{in a remark, you should tell use where run is called from, since
-we did not see any such call earlier}
+\sbl_begin{remark}
+When running a workflow using the method
+SBL::Modules::Module_based_workflow::start , the workflow will first
+visit the start nodes, i.e the nodes tagged using the method
+SBL::Modules::Module_based_workflow::set_start_module , and put them
+in a stack. Then, running the workflow consists on popping the top
+module on the stack, executing it using the re-implemented method
+SBL::Modules::Module_base::run, and adding to the top of the stack all
+out-going modules.
+\sbl_end{remark}
 
 In the sequel, we present the remaining functionalities of modules.
  
@@ -515,15 +598,9 @@ executed.  The virtual method SBL::Modules::Module_base::is_runnable
 provides a mechanism to check whether the input of a module is
 correctly set.
 
-\fc{does not provide all the tools: confusing. say precisely what it does,
-and what it does not do!}
-
-<p><b>Reporting module output into files.</b></p> When a module is
-executed, statistics on the execution may be displayed through the
-method SBL::Modules::Module_base::statistics, but this method does not
-provide all the tools for saving the output into files. To do so, the
-virtual method SBL::Modules::Module_base::report has to be
-re-implemented so that it records the output into files. The argument
+<p><b>Reporting module output into files.</b></p> \toblue{Recording
+output data of a module into files is done re-implementing} the
+virtual method SBL::Modules::Module_base::report. The argument
 of this method is the prefix generated by the workflow class (see
 section \ref sec-application-module-base-applications) . Note that the
 method SBL::Modules::Module_base::report is not called by default in
@@ -537,34 +614,38 @@ command-line option <em>--report-at-end</em>: either right after the
 execution of a module (default), either after all modules have been
 executed.
 
-\fc{below: clarify}
+<p><b>Naming duplicated modules.</b></p>
 
-<p><b>Giving names to instances of the same module.</b></p> 
-Duplicating a module within a workflow may occur. For example...
+\toblue{When duplicating a module in the workflow (e.g, within a
+collection of modules), the output prefix provided by the workflow for
+reporting the output of a module is the same for every modules of the
+collection : this means that the reported data will be overwritten
+while reporting the different instances of the same module.}
 
 In that case, a specific name can be given to each instance using the
 method SBL::Modules::Module_base::set_module_instance_name.  A given
 instance can then be retrieved using the method
-SBL::Modules::Module_base::get_module_instance_name . This is
-particularly useful for identifying the instances on the log during
-the execution of the workflow, or to report the output of these
-instances, avoiding collision between names of output files, since the
-instance name can be added to the prefix of the file.
+SBL::Modules::Module_base::get_module_instance_name . This is also
+useful for identifying the instances on the log during the execution
+of the workflow.
 
-\fc{title is confusion: title mentions module, and first line 
-is about the workflow!}
+<p><b>Interacting with modules documentation in the \SBLA user
+manuals.</b></p>
 
-<p><b>Displaying the module's name within the workflow .</b></p> reporting the workflow itself
-rather than executing it, a graph is printed representing the
-workflow. This graph is in a \Graphviz format and can be directly
-included in a \Doxygen documentation. In this case, the vertices of
-the graph are interactive and clicking on a vertex redirects to a
-hyper-reference. The virtual method
-SBL::Modules::Module_base::get_name allows to customize this
-redirection, for example by giving the name of the class itself or of
-the package containing the class, for redirecting the user to the most
-appropriate documentation when clicking on the vertex.
+\sbl_begin{blue}
 
+The user manuals of the \SBLA generally provides a workflow image of
+the concerned application. This image is based on \Graphviz and
+corresponds to a ".dot" file produced by the executables of the
+application itself (see command-line option <em>--workflow</em>). It
+is an interactive image of a graph that drives you to a specified
+hyper-reference when clicking on a node. By default, it references to
+this user manual. To specify a particular hyper-reference, e.g the
+reference manual of the module itself, one can redefine the virtual
+method SBL::Modules::Module_base::get_name to return the string
+corresponding to the class name.
+
+\sbl_end{blue}
 
 
 \sbl_end_package_user_manual{Module_base}
