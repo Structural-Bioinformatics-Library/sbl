@@ -335,6 +335,8 @@ application at a glance.
 \subsection sec-application-module-base-workflow-loading Initializing modules with loaded data
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\fc{title of section: passing data between modules?}
+
 We have seen in the previous section that the grid of 2d points was
 built in the constructor of the workflow. A nice feature would be to
 load them from a file, so that we can use our spatial search engine
@@ -348,11 +350,13 @@ search engine :
 
 \include example_loader_spatial_search.cpp
 
+\fc{for each of them: refer to the main 3 steps / ingredients mentioned above}
+
 Two things should be noted :
 
 <ul>
 
-<li>the construction of the workflow now register the loader,
+<li>the construction of the workflow now registers the loader,
 \toblue{meaning that the loader will be called when using the method
 SBL::Modules::Module_based_workflow::load}.</li>
 
@@ -375,23 +379,28 @@ options from the loader.
 \subsection sec-application-module-base-workflow-enriching-workflow Enriching the workflow
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Five particular operations are available for enriching the workflow :
+\fc{are this operations modules themselves?}
+
+Five particular operations are available to enrich a workflow :
 
 <ul>
 
-<li> CONNECT, \toblue{connecting the flows between modules} : this
-will make a flow from the source module to the target module, ordering
-their execution;</li>
+<li> CONNECT, \toblue{connecting the flows between modules} : connect
+two modules to have them executed sequentially;</li>
 
 <li> COND-EXEC, \toblue{making a module optional} : the module will
 not be executed unless a tag is set through the command-line
 options;</li>
+
+\fc{4 modules mentioned???}
 
 <li> AND, \toblue{driving the flow from two input modules to one
 output module} : the module has two in-going modules and one out-going
 module. Such a module does not execute any data processing per set,
 but merely waits for the completion of the execution of the two
 in-going modules;</li>
+
+\fc{and creates???}
 
 <li> SEQUENCE/FOR, \toblue{repeating the same module with different
 inputs} : the module takes a list of input and creates and executes a
@@ -403,6 +412,8 @@ predicate determining which out-going module will be executed
 next;</li>
 
 </ul>
+
+\fc{flows: undefined}
 
 <p><b>Flows.</b></p> Making a flow from a module to another one is
 done using the method
