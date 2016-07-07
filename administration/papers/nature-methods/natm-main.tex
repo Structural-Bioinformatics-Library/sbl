@@ -445,9 +445,9 @@ Using the structure just discussed, several types of developments can be underta
 %   instantiated} for specific {\em models}, each of them carrying a
 % particular semantic -- 
 
-\tored Recall that an application is a set of programs characterized
-by inputs and outputs obeying the same semantics, which we handle
-using generic software design techniques in C++.
+Recall that an application is a set of programs characterized
+by inputs and outputs obeying the same semantics. We handle such
+invariants using generic software design techniques in C++.
 %%
 More precisely, each  application is
 developed using generic concepts resorting to template parameters.
@@ -470,14 +470,14 @@ Novel applications may be developed in two ways.  The easiest
 A more challenging route, for experienced C++ programmers, consists in
 instantiating classes from \sblcore (existing ones or novel ones) with
 models from \sblmodels (existing ones or novel ones).
-\toblack
+
 
 \paragraph{Low level developments.}
 Basic algorithms provided in \sblcore underlie essentially all complex
 data processing tasks, which we illustrate with three examples.
 %%
 In the {\bf Space Filling Models} group of applications, most of the
-tools provided rely on Voronoi diagrams and so-called
+software components rely on Voronoi diagrams and so-called
 $\alpha$-shapes~\cite{he-gtmg-01}, which provide parameter free models
 of macro-molecules structures and their complexes. Such calculations
 are notoriously difficult from the combinatorial and numerical
@@ -527,8 +527,8 @@ tarballs and a git repository. Bugzilla is used to handle user's
 feedback and bug tracking.
 
 Applications can be directly downloaded and installed from
-\url{http://sbl.inria.fr/applications/}, and the whole documentation is provided
-at 
+\url{http://sbl.inria.fr/applications/}, and the whole documentation
+is available at
 \url{http://sbl.inria.fr/documentation-and-tutorials/}.
 
 \section{Discussion}
@@ -563,19 +563,19 @@ clearly calls for a versatile design.  Advanced software design
 techniques relying on C++ templates offer such a flexibility, allowing
 a new program to be compiled by merely changing a type
 definition. Moreover, for end-users not versed into programming, a
-vast array of ready to use applications are offered.
+vast array of ready to use applications are provided.
 %%
 The graceful interaction with users stems from perennial data formats
 on the one hand, and the coupling with classical visualization systems
 on the other hand.
 %%
 Finally, the efficacy of applications is ensured by resorting to low
-level algorithms providing the best possible complexities, be they
-from the \sbl itself or from external specialized libraries.
+level algorithms providing the best complexities, be they from the
+\sbl itself or from external specialized libraries.
 
-Summarizing, the \sbl matches the aforementioned requirements both for
-end-users and developers. In fact, it is to the best of our knowledge
-the first library doing so in structural bioinformatics.
+Summarizing, the \sbl matches the four aforementioned requirements
+both for end-users and developers. In fact, it is to the best of our
+knowledge the first library doing so in structural bioinformatics.
 %%
 We anticipate that this unique design will prove invaluable, reducing
 the development of complex applications to a few days, as opposed to
@@ -594,7 +594,7 @@ First, we shall expand the functionalities, both in terms of off-the
 shelf applications and low level algorithmic classes.
 %%
 Second, we shall welcome and integrate contributions from the
-community, provided that these comply with the development philosophy. 
+community, provided that these comply with the development philosophy.  
 
 
 \newpage
