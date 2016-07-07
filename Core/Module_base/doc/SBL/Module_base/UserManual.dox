@@ -171,7 +171,7 @@ guidelines :
 
 <ul>
 
-<li> Workflow class. The base workflow class SBL::Modules::T_Module_based_workflow
+<li> Workflow class. The workflow base class SBL::Modules::T_Module_based_workflow
 specifies the common features to all workflows (building the workflow,
 executing the modules within the workflow, adding common command-line
 options to a program, etc.). This workflow template class is
@@ -202,33 +202,40 @@ has a full documentation (user manual and reference manual), and a
 list of predefined models. 
 
 As an example of workflow, consider the application
-\sbl_ref_package{Space_filling_model_interface_finder} that computes
+\sbl_ref_package{Space_filling_model_interface_finder}, which computes
 the binary interfaces between the chains or domains of a molecule, and
-output a graph representing those interfaces. The workflow for this
+outputs a graph representing those interfaces. The workflow for this
 application is displayed just below. The traits class of the workflow
 is T_Space_filling_model_interface_finder_traits and is templated by
 four concepts:
 
 <ul>
 
-<li> \sbl_tparam{ParticleTraitsBase} that provides a base
+<li> \sbl_tparam{ParticleTraitsBase}: class  providing a base
 representation of a particle (atom or pseudo-atom), see
 \sbl_ref_package{ParticleTraits} ;</li>
 
-<li> \sbl_tparam{PartnerLabelTraits} that provides a hierarchy of
-labels for grouping the particles within partners of molecular
-complex, see \sbl_ref_package{MolecularSystemLabelsTraits} ;</li>
+\fc{check below}
 
-<li> \sbl_tparam{ParticleAnnotator} that provides an annotation system
-attached to the particles, either for annotations directly used in the
-calculations (e.g the radius of a particle), either for user-defined
-annotations displayed in the output files, see
+<li> \sbl_tparam{PartnerLabelTraits}: class  providing a hierarchy of
+labels for grouping the particles within partners--interfaces are indeed sought between
+partners identified by these labels. See details in
+\sbl_ref_package{MolecularSystemLabelsTraits} ;</li>
+
+\fc{below: give an example of annotation}
+
+<li> \sbl_tparam{ParticleAnnotator}: class providing an annotation
+system attached to the particles, either for annotations directly used
+in the calculations (e.g the radii of particles), or for user-defined
+annotations to be delivered in the output files, see
 \sbl_ref_package{ParticleAnnotator} ;</li>
 
-<li> \sbl_tparam{ParticlesBuilder} that is a functor (i.e a class
-providing the operator "()") for building the particles from an input
-data structure to the data structure provided
-\sbl_tparam{ParticleTraitsBase}, see \sbl_ref_package{ParticleTraits} .</li>
+\fc{below: unclear}
+
+<li> \sbl_tparam{ParticlesBuilder}: a functor (i.e a class providing
+the operator "()") building the particles from an input data structure
+to the data structure provided \sbl_tparam{ParticleTraitsBase}, see
+\sbl_ref_package{ParticleTraits} .</li>
 
 </ul>
 
@@ -247,9 +254,10 @@ We now discuss how to create an application using modules.
 \subsection sec-application-module-base-workflow-simple A simple example
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-This first example shows how to make a program using a workflow with
-only one module. It will just creates a simple grid 100x100 of 2D
-points, and store the points in a spatial search engine. It uses in
+This first example involves a toy program using a workflow with only
+one module. It will just creates a simple grid 100x100 of 2D points,
+and store the points in a spatial search engine--to be used for
+example to report the nearest neighbors of a given point. It uses in
 particular the module from the package
 \sbl_ref_package{Spatial_search}. This module is templated by a Traits
 class defining two types :
@@ -264,23 +272,25 @@ computing the distance between two 2d points,</li>
 </ul>
 
 
-To embed a module into a workflow, we use the the class
+To embed a module into a workflow, we define a class inheriting from 
 SBL::Modules::Module_based_workflow, which
+
 <ul>
 <li> implements a directed graph connecting modules while taking care of numerous features, </li>
 
 <li> handles command-line options common to all  applications (see section
 \ref sec-application-module-base-applications-overview). </li>
-
 </ul>
 
-Using this class to define a workflow requires three mandatory steps:
+Using this class to define a workflow requires three mandatory ingredients:
 <ul>
 
 <li> Step 1: defining  the traits class used to instantiate modules.</li>
 
 <li> Step 2: registering  the modules using the method
 SBL::Modules::Module_based_workflow::register_module,</li>
+
+\fc{below: 1 or more start module?}
 
 <li> Step 3: selecting the modules to be executed first using the
 method
@@ -295,13 +305,14 @@ The following example shows how to make the workflow of this application :
 
 <br/>
 
+\fc{below: string required to initialize: unclear}
+
 \sbl_begin{remark} The constructor of the base workflow takes a string
-as argument representing the name of the application---used to prefix
-output files, if any. It is also used for registering the module,
-and to initialize it. Note that the initialization is made through a
-pointer, avoiding the duplication of potentially large data
-structures.  
-\sbl_end{remark}
+as argument representing the application name. This name is used to
+prefix output files, if any. It is also used to  register the
+module, and to initialize it. Note that the initialization is made
+through a pointer, avoiding the duplication of potentially large data
+structures.  \sbl_end{remark}
 
 \sbl_begin{remark}
 In the main() method, the possible command-line options are parsed with the
@@ -310,16 +321,15 @@ the method SBL::Modules::Module_based_workflow::start effectively
 starts the workflow execution with its first module.
 \sbl_end{remark}
 
-When executing this program, it will prints the help of the program
-with all the available options. For the program to be executed, it
-requires at least one option to be specified, e.g the
-<em>--verbose</em> option (by default, the verbose is off, meaning
-that our program will not print anything on the standard output). Of
-particular interest is the <em>--workflow</em> option that creates a
-\Graphviz file representing the workflow rather than executing the
-workflow : this file is the input of the \Graphviz software for
-generating an image file of the workflow, allowing to visually control
-the workflow of the application we are building.
+Executing this program without any option yields the help of the
+program.  An effective execution requires at least one option to be
+specified, e.g the <em>--verbose</em> option (which is off by default).
+
+Of particular interest is the <em>--workflow</em> option, which does
+not execute the workflow but instead creates a \Graphviz file
+representing the workflow. Once processed by \Graphviz, in image file
+of the workflow is obtained, allowing to an overview of the
+application at a glance.
 
 
 \subsection sec-application-module-base-workflow-loading Initializing modules with loaded data
