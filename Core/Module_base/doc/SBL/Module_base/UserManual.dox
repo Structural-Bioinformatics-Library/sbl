@@ -481,10 +481,8 @@ module. Such a module does not execute any data processing per set,
 but merely waits for the completion of the execution of the two
 in-going modules;</li>
 
-\fc{and creates???}
-
 <li> SEQUENCE/FOR, \toblue{repeating the same module with different
-inputs} : the module takes a list of input and creates and executes a
+inputs} : the module takes a list of input and executes a
 given module for each input in the list;</li>
 
 <li> IF, \toblue{redirecting the flow conditionally} : the module has
@@ -564,6 +562,18 @@ SBL::Modules::T_Module_collection::set_individual_inputs when the
 collection of modules has to be initialized with their input.</li>
 
 </ul>
+
+\sbl_begin{blue}
+
+When the collection of modules is visited, a for loop visits each
+different input value : for each input, a new base module is created,
+initialized with this input and executed. Then, the created modules
+can be accessed through the methods
+SBL::Modules::T_Module_collection::modules_begin and
+SBL::Modules::T_Module_collection::modules_end, or directly through
+the method SBL::Modules::T_Module_collection::get_module
+
+\sbl_end{blue}
 
 \sbl_comment{
 For example, the previous example can be modified so that it works for
