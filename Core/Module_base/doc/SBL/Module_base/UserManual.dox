@@ -478,11 +478,11 @@ the options provided by the loader.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This section describes the algorithm processing the workflow, the
-semantic of the vertices and edges of the workflow, and how to alter
+semantics of the vertices and edges of the workflow, and how to alter
 the default behavior of the workflow processing.
 
 
-\subsection sec-application-module-base-advanced-algo Traversal algorithm
+\subsection sec-application-module-base-advanced-algo The basic traversal algorithm
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The workflow is represented by a directed graph where vertices are
@@ -490,10 +490,13 @@ modules and arcs are connections between modules. Note that the graph
 contains also the start vertex that is not associated to any module :
 it is used just as a start point for the workflow processing. As
 mentioned in section \ref sec-module-base-intro , the algorithm used
-for processing the workflow is a variant of a depth first
+for processing the workflow is a variant of a depth first traversal
 algorithm. The algorithm uses a recursion stack initialized with the
-start vertex, and execute the following steps while the stack is not
+start vertex, and executes the following steps while the stack is not
 empty :
+
+\fc{below: (1) what happens if the top is the start vertex? (2) you should
+say that this is the Basic algorithm, without modifiers}
 
 \li the top element of the stack is popped and inspected : if it is
 not the start vertex, the corresponding module is executed;
@@ -501,6 +504,12 @@ not the start vertex, the corresponding module is executed;
 \li for each out-going module, the target module is initialized with
 the data from the module of the current vertex, and pushed on the top
 of the stack.
+
+\sbl_begin{red} As we shall see below, this basic algorithm can be
+tuned using specific modules and the associated operations. To
+describe them, we first list the data structures used for vertices and
+edges of the workflow.
+\sbl_end{red}
 
 \subsection sec-application-module-base-advanced-ds Data structures
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
