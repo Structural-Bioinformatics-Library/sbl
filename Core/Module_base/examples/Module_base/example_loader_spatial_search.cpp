@@ -28,13 +28,14 @@ public:
   bool load(unsigned verbose, std::ostream& out)
   {
     std::ifstream in(filename.c_str());
-    while(in.eof())
+    while(!in.eof())
       {
 	double x, y;
 	in >> x >> y;
 	points.push_back(Traits::Point_2(x, y));
       }
     in.close();
+    return true;
   }
 };
 
