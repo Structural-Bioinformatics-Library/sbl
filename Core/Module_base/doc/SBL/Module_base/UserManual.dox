@@ -25,25 +25,27 @@ and outputs.
 \li A module is a generic independent block of instructions, occurring
   in an application represented by a directed graph called the
   <em>workflow</em>. This graph is anchored at a specific vertex
-  called the source vertex, and may contain cycles in case a sequence
-  of operations is repeated.  Within an application, the modules are
+  called the start vertex, and may contain cycles in case a sequence
+  of operations is repeated. Within an application, the modules are
   recursively executed by visiting the vertices of the graph following
-  a variant of a depth first algorithm started at the source vertex
-  (see advanced remark below).
+  a variant of a depth first algorithm started at the start vertex
+  (see remark below).
 
 \li The modules are connected in the workflow using directed edges,
 each edge representing a method passing the desired input data from
 the source module to the target module.  These data are attributes of
 the modules, and can be objects (i.e. class instances) or pointers.
 
-\fc{we shall revise} \sbl_begin{remark} Topological sorting is
-classically used to execute the tasks of a workflow represented by a
-directed acyclic graph. The workflows from the \SBL are slightly
-different as they may contain cycles.  To overcome this difficulty, we
-rather use a depth first algorithm initiated at the Start vertex and
-using properties of specific vertices of the workflow (conjunction and
-conditional vertices), see section \ref
-sec-application-module-base-workflow-enriching-workflow .
+\sbl_begin{remark}
+
+Topological sorting is classically used to execute the tasks of a
+workflow represented by a directed acyclic graph. The workflows from
+the \SBL are slightly different as they may contain cycles.  To
+overcome this difficulty, we rather use a depth first algorithm
+initiated at the start vertex and using properties of specific
+vertices of the workflow (conjunction and conditional vertices), see
+section \ref sec-application-module-base-workflow-enriching-workflow .
+
 \sbl_end{remark}
 
 
@@ -317,10 +319,7 @@ Using this class to define a workflow requires four mandatory ingredients:
 SBL::Modules::Module_based_workflow::register_module,</li>
 
 <li> Step 3: selecting the module(s) to be executed first using the
-method SBL::Modules::Module_based_workflow::set_start_module. In
-particular the workflow can starts with multiple modules rather than
-one : in such a case, the execution order of these modules is
-arbitrary. </li>
+method SBL::Modules::Module_based_workflow::set_start_module.</li>
 
 <li> Step 4: initializing the input of modules to be executed first by setting
 their attributes. </li> 
@@ -358,34 +357,36 @@ application at a glance.
 
 \fc{even if repeated: describe each step}
 
-\subsection sec-application-module-base-workflow-step-one Step 1: initializing the input of a module
+\subsection sec-application-module-base-workflow-step-one Step 1: defining the traits class
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-application-module-base-workflow-step-two Step 2: initializing the input of a module
+The workflow's traits class is described in section \ref
+sec-application-module-base-applications-custom .
+
+\subsection sec-application-module-base-workflow-step-two Step 2: registering the modules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Registering a module consists of creating the corresponding node in the workflow graph.
+Registering a module consists of creating the corresponding node in
+the workflow graph. This is done using the method
+SBL::Modules::Module_based_workflow::register_module .
 
-This is done  using the method SBL::Modules::Module_based_workflow::register_module .
-
-\subsection sec-application-module-base-workflow-step-three Step 3: initializing the input of a module
+\subsection sec-application-module-base-workflow-step-three Step 3: selecting starting modules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-selecting the module(s) to be executed first using the
-method SBL::Modules::Module_based_workflow::set_start_module. In
-particular the workflow can starts with multiple modules rather than
-one : in such a case, the execution order of these modules is
-arbitrary.
+This step consists on specifying which module(s) are executed
+first. This is done using the method
+SBL::Modules::Module_based_workflow::set_start_module. Note that the
+workflow can starts with multiple modules rather than one : in such a
+case, the execution order of these modules is arbitrary.
 
 \subsection sec-application-module-base-workflow-step-four Step 4: initializing the input of a module
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{previous: which kind of init is this?}
-
-
-We have seen in the previous section how to initialize the input data
-of a module by setting its attributes. It actually turns out that
-there are four ways to initialize the input of a module:
+\sbl_begin{blue}
+In this example, the attributes of the module have been initialized by
+directly setting them. It actually turns out that there are four ways
+to initialize the input of a module:
+\sbl_end{blue}
 
 <ul> 
 <li> <b>Initialization by setting attributes. </b> One just calls a function modifying
@@ -416,7 +417,7 @@ name to display over the arc representing the connection in the
 workflow's graph display.
 
 \sbl_begin{remark}
-Advanced. In order to be as generic as possible, the linker method to
+<b>(Advanced.)</b> In order to be as generic as possible, the linker method to
 be passed to SBL::Modules::Module_based_workflow::make_module_flow can
 be either a pointer over a static method, either a functor (i.e a
 class defining the operator "()"). In this latter case, the functor
@@ -427,24 +428,33 @@ modules.
 \sbl_end{remark}
 
 
-<p><b>Initialization from loaded data.</b></p> The module's framework
-provides a number of loader classes loading data from a file into main
-memory.  All loaders specialize the virtual class SBL::IO::Loader_base
-by possibly re-implementing the method SBL::IO::Loader_base::load
-. The following program loads the points from a file specified in the
+<p><b>Initialization from loaded data.</b></p>
+\sbl_begin{blue}
+Data can be loaded from files using special classes
+called <em>loaders</em>.
+\sbl_end{blue}
+The module's framework provides
+a number of loader classes loading data from a file into main memory.
+All loaders specialize the virtual class SBL::IO::Loader_base by
+possibly re-implementing the method SBL::IO::Loader_base::load .
+\sbl_begin{blue}
+A loader can be independently used, or can be stored
+in a collection of loaders within the workflow : if doing so,
+command-line options related to the data to load are added to all
+other command-line options of the workflow. The operation of storing a
+loader in the workflow is called registration and is done using the
+method SBL::Modules::Module_based_workflow::register_loader
+\sbl_end{blue}
+
+The following program loads the points from a file specified in the
 command-line options, and fills the search engine :
 
 \include example_loader_spatial_search.cpp
 
 Two things should be noticed :
 
-\fc{clarify: (i) what are loaders? (ii) what does the register do / or change the naming...}
-
 <ul>
-<li>the construction of the workflow now registers the loader. To be used, 
-bla bla 
-\toblue{meaning that the loader will be called when using the method
-SBL::Modules::Module_based_workflow::load}.</li>
+<li>\sbl_begin{blue}the call of the method SBL::Modules::Module_based_workflow::load executes each registered loader in the workflow by calling their own load method; note that the call order of the loaders is arbitrary.\sbl_end{blue}.</li>
 
 <li>the new method <em>initialize</em> sets the loaded points from the
 loader to the spatial search module right after the call of the method
@@ -482,8 +492,6 @@ this->make_optional_module(v, "search-engine", "Run the spatial search module.")
 \subsection sec-application-module-base-workflow-enriching-workflow Enriching the workflow
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{naming coherence}
-
 The workflow can be enriched by adding special modules which become
 nodes in the workflow graph. These nodes affect the way the graph is
 visited. There are three special modules :
@@ -494,31 +502,30 @@ modules and one out-going module. Such a module does not execute any
 data processing per set, but merely waits for the completion of the
 execution of the two in-going modules.</li>
 
-<li> Collection module: SEQUENCE/FOR. This module repeats the same
-module with different inputs : the module takes a list of input and
-executes a given module for each such input.</li>
-
 <li> Conditional module: IF. This module redirects the flow
 conditionally : the module has one in-going module and two out-going
 modules, and executes a predicate determining which out-going module
 will be executed next.</li>
+
+<li> Collection module: SEQUENCE/FOR. This module repeats the same
+module with different inputs : the module takes a list of input and
+executes a given module for each such input.</li>
+
 </ul>
-
-
-\fc{td: revise}
 
 \sbl_begin{remark} <b>(Advanced.)</b> With these new vertices, we are in position
 to describe the method used to traverse the workflow graph:
 <ul>
-<li>a vertex of type <em>conjunction</em> has two incoming edges and
+<li>a conjunction module has two incoming edges and
 stops the search while its two parents were not visited,</li>
-<li>a vertex of type <em>condition</em> has two outcome edges but
+<li>a conditional module has two outcome edges but
 allows the search in only one of its out-edges, depending on some
 predicate value computed from its incoming edges.</li>
+<li>a collection module has no particular behavior on its incoming and outcome edges.</li>
 </ul>
 This algorithm allows to visit all the vertices of the workflow in the
 expected order of execution, providing that any vertex having more
-than one incoming edge (except for the conjunction type of vertex)
+than one incoming edge (except for the conjunction module)
 should be visited if only one of its parents has been visited.
 \sbl_end{remark}
 
