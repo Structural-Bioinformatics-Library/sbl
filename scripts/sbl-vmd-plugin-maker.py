@@ -8,7 +8,7 @@ from optparse import OptionParser
 import pdb
 
 
-    """SBL_VMD_plugin_maker Documentation.
+"""SBL_VMD_plugin_maker Documentation.
 
     This script aims to generate automatically VMD plugins from the
     SBL applications. Given a SBL executable from Applications, and a
@@ -79,7 +79,8 @@ import pdb
 
     sbl-vmd-plugin-maker.py -A Landscape_explorer -a Landexp -p sbl-landexp-BH-BLN -o demos/sbl-landexp-BH-BLN_config_plugin_vmd.txt -H "Exploration of the energy landscape of BLN69 using Bassins Hoping" -i
 
-    """
+"""
+
 class SBL_VMD_plugin_maker:
 
     #i################################################################################
@@ -196,7 +197,11 @@ class SBL_VMD_plugin_maker:
                     fp.write("  variable %s_%d   %s;\n" % (self.get_formated_option_name(option_name), i+1, self.options[option_name][i][0]))
             
         fp.write("  variable info      \"\";\n")
-        fp.write("  variable helpmessage   \"%s\"\n\n" % self.helper)
+        fp.write("  variable helpmessage   \"%s\";\n\n" % self.helper)
+
+        if self.interactive:
+            fp.write("  variable pidc;\n")
+            fp.write("  variable chan;\n\n")
 
     def declare_variables(self, fp):
 
@@ -293,7 +298,12 @@ class SBL_VMD_plugin_maker:
         fp.write("   ##\n")
         fp.write("   frame $w.run\n")
         fp.write("   button $w.run.button -text \"Run calculation\" -command ::%s::run_%s\n" % (self.short_application_name, self.program_name_formated))
-        fp.write("   pack $w.run.button -anchor c\n\n")
+        if self.interactive:
+            fp.write("   frame $w.stop\n")
+            fp.write("   button $w.stop.button -text \"Stop\" -command ::%s::stop\n" % (self.short_application_name))
+            fp.write("   pack $w.run.button $w.stop.button -anchor c\n\n")
+        else:
+            fp.write("   pack $w.run.button -anchor c\n\n")
         
     def __make_helper_option__(self, fp):
         
@@ -313,7 +323,10 @@ class SBL_VMD_plugin_maker:
         for option_name in reversed(self.options.keys()):
             for i in range(len(self.options[option_name])):
                 fp.write(" $w.%s_%d" % (self.get_formated_option_name(option_name), i+1))
-        fp.write(" $w.otheroptions $w.run $w.info -side top -fill x -anchor w\n\n")
+        if self.interactive:
+            fp.write(" $w.otheroptions $w.run $w.stop $w.info -side top -fill x -anchor w\n\n")
+        else:
+            fp.write(" $w.otheroptions $w.run $w.info -side top -fill x -anchor w\n\n")
                             
     #Main routine, create the window and initialize data structures
     def make_main_routine(self, fp):
@@ -369,14 +382,14 @@ class SBL_VMD_plugin_maker:
     def __make_interactive__(self, fp):
         
         fp.write(" proc ::bgexec {callback args} {\n")
-        fp.write("    set chan [open \"| $args\" r]\n")
-        fp.write("    fconfigure $chan -blocking false\n")
-        fp.write("    set pidc [pid $chan]\n")
-        fp.write("    set pspid [exec ps -fp $pidc]\n")
+        fp.write("    set ::Landexp::chan [open \"| $args\" r]\n")
+        fp.write("    fconfigure $::Landexp::chan -blocking false\n")
+        fp.write("    set ::Landexp::pidc [pid $::Landexp::chan]\n")
+        fp.write("    set pspid [exec ps -fp $::Landexp::pidc]\n")
         fp.write("    set terminated [string match *defunct* $pspid]\n\n")
         
         fp.write("    while {!$terminated} {\n")
-        fp.write("        if {[catch {set pspid [exec ps -fp $pidc]}] } {\n")
+        fp.write("        if {[catch {set pspid [exec ps -fp $::Landexp::pidc]}] } {\n")
         fp.write("            set terminated 1\n")
         fp.write("            continue\n")
         fp.write("        } else {\n")
@@ -388,7 +401,7 @@ class SBL_VMD_plugin_maker:
         fp.write("    }\n\n")
 
         fp.write("    puts \"Job terminated !\"\n")
-        fp.write("    chan close $chan\n")
+        fp.write("    $::Landexp::stop\n")
         fp.write("    return\n")
         fp.write(" }\n\n")
         
@@ -408,6 +421,15 @@ class SBL_VMD_plugin_maker:
         fp.write("     return\n")
         fp.write(" }\n")
 
+        fp.write(" proc ::Landexp::stop {} {\n")
+        fp.write(" catch { [exec kill $::Landexp::pidc] }\n")
+        fp.write(" set end 0\n")
+        fp.write(" after 100 set end 1\n")
+        fp.write(" vwait end\n")
+        fp.write(" catch { [chan close $::Landexp::chan] }\n")
+        fp.write(" return\n")
+        fp.write(" }\n")
+
     def __run_command_line__(self, fp):
 
         fp.write("    if {[catch {set files [glob -directory /tmp %s*]}]} {\n" % self.program_name)
@@ -421,7 +443,7 @@ class SBL_VMD_plugin_maker:
             fp.write("  if {[string match \"windows\" $::tcl_platform(platform)]} {set error [catch { exec [eval $commandline] &}]} else {set error [catch { ::bgexec job_done  /bin/bash -c $commandline }]}\n")
         else:
             fp.write("  if {[string match \"windows\" $::tcl_platform(platform)]} {set error [catch { exec [eval $commandline]}]} else {set error [catch { exec /bin/bash -c $commandline}]}\n")
-        fp.write("  if {$error != 0} {tk_messageBox -title \"%s - Error\" -message \"Error while running $commandline\" -type ok -icon error ; return}\n" % self.program_name_formated)
+        #fp.write("  if {$error != 0} {tk_messageBox -title \"%s - Error\" -message \"Error while running $commandline\" -type ok -icon error ; return}\n" % self.program_name_formated)
 
     def __load_VMD_files__(self, fp):
         
