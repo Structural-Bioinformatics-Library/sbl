@@ -36,8 +36,9 @@ each edge representing a method passing the desired input data from
 the source module to the target module.  These data are attributes of
 the modules, and can be objects (i.e. class instances) or pointers.
 
-\sbl_begin{remark}
 
+
+\sbl_begin{remark}
 Topological sorting is classically used to execute the tasks of a
 workflow represented by a directed acyclic graph. The workflows from
 the \SBL are slightly different as they may contain cycles.  To
@@ -45,10 +46,7 @@ overcome this difficulty, we rather use a depth first algorithm
 initiated at the start vertex and using properties of specific
 vertices of the workflow (conjunction and conditional vertices), see
 section \ref sec-application-module-base-workflow-enriching-workflow .
-
 \sbl_end{remark}
-
-
 
 
 In the following, we first explain how to customize existing
@@ -325,7 +323,7 @@ method SBL::Modules::Module_based_workflow::set_start_module.</li>
 their attributes. </li> 
 </ul>
 
-The following example shows how to make the workflow of this application :
+The following example illustrates these steps on our simple application:
 
 \include example_workflow_spatial_search.cpp
 
@@ -355,6 +353,9 @@ representing the workflow. Once processed by \Graphviz, in image file
 of the workflow is obtained, allowing to an overview of the
 application at a glance.
 
+
+In the sequel, we detail the aforementioned four steps.
+
 \subsection sec-application-module-base-workflow-step-one Step 1: defining the traits class
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -371,20 +372,20 @@ SBL::Modules::Module_based_workflow::register_module .
 \subsection sec-application-module-base-workflow-step-three Step 3: selecting starting modules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-This step consists on specifying which module(s) are executed
+This step consists in specifying which module(s) are executed
 first. This is done using the method
 SBL::Modules::Module_based_workflow::set_start_module. Note that the
-workflow can starts with multiple modules rather than one : in such a
+workflow can start with multiple modules rather than one : in such a
 case, the execution order of these modules is arbitrary.
 
 \subsection sec-application-module-base-workflow-step-four Step 4: initializing the input of a module
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\sbl_begin{blue}
-In this example, the attributes of the module have been initialized by
+In the example of section \ref sec-application-module-base-workflow-simple ,
+the attributes of the module have been initialized by
 directly setting them. It actually turns out that there are four ways
 to initialize the input of a module:
-\sbl_end{blue}
+
 
 <ul> 
 <li> <b>Initialization by setting attributes. </b> One just calls a function modifying
@@ -404,6 +405,7 @@ command-line options. </li>
 optional.</li>
 </ul>
 
+We now detail the latter three options.
 
 <p><b>Initialization via the connection of two modules.</b></p> This
 is done using the method
@@ -417,7 +419,7 @@ workflow's graph display.
 \sbl_begin{remark}
 <b>(Advanced.)</b> In order to be as generic as possible, the linker method to
 be passed to SBL::Modules::Module_based_workflow::make_module_flow can
-be either a pointer over a static method, either a functor (i.e a
+be  a pointer over a static method, or a functor (i.e a
 class defining the operator "()"). In this latter case, the functor
 has to be a template specialization of the class
 SBL::Modules::T_Join_functor . The functors are particularly
@@ -427,22 +429,24 @@ modules.
 
 
 <p><b>Initialization from loaded data.</b></p>
-\sbl_begin{blue}
-Data can be loaded from files using special classes
-called <em>loaders</em>.
-\sbl_end{blue}
-The module's framework provides
-a number of loader classes loading data from a file into main memory.
-All loaders specialize the virtual class SBL::IO::Loader_base by
-possibly re-implementing the method SBL::IO::Loader_base::load .
-\sbl_begin{blue}
+
+Data can be loaded from files using special classes called
+<em>loaders</em>. The framework of modules provides a number of loader
+classes loading data from a file into main memory.  All loaders
+specialize the virtual class SBL::IO::Loader_base by possibly
+re-implementing the method SBL::IO::Loader_base::load .
 A loader can be independently used, or can be stored
-in a collection of loaders within the workflow : if doing so,
-command-line options related to the data to load are added to all
-other command-line options of the workflow. The operation of storing a
-loader in the workflow is called registration and is done using the
-method SBL::Modules::Module_based_workflow::register_loader
-\sbl_end{blue}
+as an external property of the workflow graph. In doing so,
+command-line options related to the data to be loaded are added to all
+other command-line options of the workflow. 
+
+\fc{change to: add_loader}
+
+Storing a loader as an external property is done using the method
+SBL::Modules::Module_based_workflow::register_loader
+
+
+
 
 The following program loads the points from a file specified in the
 command-line options, and fills the search engine :
@@ -451,8 +455,9 @@ command-line options, and fills the search engine :
 
 Two things should be noticed :
 
-<ul>
-<li>\sbl_begin{blue}the call of the method SBL::Modules::Module_based_workflow::load executes each registered loader in the workflow by calling their own load method; note that the call order of the loaders is arbitrary.\sbl_end{blue}.</li>
+<ul> <li> calling the method SBL::Modules::Module_based_workflow::load
+results in the execution of the load method of each loader. Note that
+the call order of the loaders is arbitrary.</li>
 
 <li>the new method <em>initialize</em> sets the loaded points from the
 loader to the spatial search module right after the call of the method
@@ -467,25 +472,16 @@ registration simply means calling the loader when calling the method
 SBL::Modules::Module_based_workflow::load
 \sbl_end{remark}
 
-Note that the helper of the executable have been updated with the new
-options from the loader.
+Note that the helper of the executable has been enriched with 
+the options provided by the loader.
 
 
-<p><b>Making optional module.</b></p> An optional module will be
-executed only if a user specifies a command line option for executing
-it. This is done by registering the module, then desclaring it as
-optional through the method
-SBL::Modules::Module_based_workflow::make_optional_module . In
-particular, this method will add a command-line option with the given
-option name and the given option helper that will be turned off by
-default. For example, if one wants to make the module
-Spatial_search_module optional, the following line could be added to
-the construction of the workflow in the previous example :
+\section sec-module-base-advanced Structure and modification of workflows
 
-\verbatim
-this->make_optional_module(v, "search-engine", "Run the spatial search module.");
-\endverbatim
-
+\li Traversal algorithm
+\li Nodes: types
+\li Edges: types
+\li Operations
 
 \subsection sec-application-module-base-workflow-enriching-workflow Enriching the workflow
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -494,7 +490,8 @@ The workflow can be enriched by adding special modules which become
 nodes in the workflow graph. These nodes affect the way the graph is
 visited. There are three special modules :
 
-<ul> <li> Conjunction module: AND. This module drives the flow from
+<ul> 
+<li> Conjunction module: AND. This module drives the flow from
 two input modules to one output module. The module has two in-going
 modules and one out-going module. Such a module does not execute any
 data processing per set, but merely waits for the completion of the
@@ -530,7 +527,7 @@ should be visited if only one of its parents has been visited.
 
 
 <p><b>Conjunction  module.</b></p> Remind that when a module have
-several in-going modules, it is executed immediately after any of the
+several in-going modules, it is executed immediately after completion
 in-going module has been executed. However, to be properly executed,
 the input of a module might be set from multiple in-going modules, not
 only one of them. For this purpose, the method
@@ -570,37 +567,53 @@ requires four arguments :
 
 <li> the predicate P that is a functor returning a boolean value,</li>
 
+\fc{what about the following}
+<li> the vertex v corresponding to the action to be executed
+if the predicate evaluates to True,</li>
+
+<li> the vertex w corresponding to the action to be executed
+if the predicate evaluates to False,</li>
+
 <li> the updater that is the functor for updating the input of the
 predicate from u (it is exactly the same functor used in the method
 SBL::Modules::Module_based_workflow::make_module_flow),</li>
 
 <li> a name for the predicate for displaying the condition module in
 the printed workflow, if any.</li>
-
 </ul>
 
-\sbl_begin{blue} The following example loads any number of 2D points
-collection and builds a spatial search engine iff a unique collection
-of 2d points has been given.
+The following example illustrates conditional modules. The application
+loads a user-defined number of 2D point collections, and builds a
+spatial search engine iff a unique collection of 2d points has been
+given. (NB: this example is only meant to illustrate how one uses
+a conditional module.)
 
 \include example_conditional_spatial_search.cpp
 
-Three used features should be commented :
-
+Three used features call for the following comments:
 <ul>
 
-<li> the loader now can loads any number of collections of points :
-this is done by specifying a vector of file names rather than a simple
-file name; on the command-line option, the option name has to be
-repeated for each input file name;
-</li>
+<li> The loader can can load any number of collections of points,
+which requires specifying a vector of file names. From the
+command-line, the option name has to be repeated for each input file
+name. </li>
 
-<li> the class Is_one_loaded_collection is the predicate of the
-conditional module Condition_module; in this case, the conditional
+<li> The class Is_one_loaded_collection is the predicate of the
+conditional module Condition_module. In general, a Condition_module
+needs to pass the relevant information to its child  to be executed (that
+corresponding to the <em>then</em> or <em> else</em>. The function to do so
+is update_predicate.
+
+In our example, though, 
+the conditional
 module is the first module to be executed, so that it is updated only
 once at its initialization, by directly setting its attributes (see
-the method initialize); it follows that the method update_predicate,
-required for registering the condition module, does nothing;</li>
+the method initialize). 
+
+It follows that the method update_predicate,
+required to register the condition module, does nothing.
+
+</li>
 
 <li> the method set_points is used for passing the data from
 the conditional module to the spatial search module;</li>
@@ -661,6 +674,27 @@ argument of the Set_points functor.</li>
 
 </ul>
 \sbl_end{blue}
+
+
+
+
+\subsection sec-application-module-base-workflow-opt-module Optional modules
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+An optional module will be executed only if a user specifies a command
+line option for executing it. This is done by registering the module,
+then desclaring it as optional through the method
+SBL::Modules::Module_based_workflow::make_optional_module . In
+particular, this method will add a command-line option with the given
+option name and the given option helper that will be turned off by
+default. For example, if one wants to make the module
+Spatial_search_module optional, the following line could be added to
+the construction of the workflow in the previous example :
+
+\verbatim
+this->make_optional_module(v, "search-engine", "Run the spatial search module.");
+\endverbatim
+
 
 \section sec-application-module-base-impl Developing Modules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
