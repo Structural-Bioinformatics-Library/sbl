@@ -24,37 +24,32 @@ and outputs.
 
 \li A module is a generic independent block of instructions, occurring
   in an application represented by a directed graph called the
-  <em>workflow</em>. Within such an application, the modules are
-  recursively executed by visiting the \sbl_begin{blue}vertices of the
-  graph following a variant of a depth first algorithm (see advanced
-  remark). Note that the graph is not necessarily may contain cycles :
-  \sbl_end{blue}, starting at a source vertex called the <em>Start
-  vertex</em>.
+  <em>workflow</em>. This graph is anchored at a specific vertex
+  called the source vertex, and may contain cycles in case a sequence
+  of operations is repeated.  Within an application, the modules are
+  recursively executed by visiting the vertices of the graph following
+  a variant of a depth first algorithm started at the source vertex
+  (see advanced remark below).
 
 \li The modules are connected in the workflow using directed edges,
 each edge representing a method passing the desired input data from
 the source module to the target module.  These data are attributes of
 the modules, and can be objects (i.e. class instances) or pointers.
 
-
-\sbl_begin{remark}
-<b>(Advanced.)</b> While topological sorts are commonly used for
-executing tasks in a workflow, they do not apply to directed acyclic
-graphs, that is not the case of the SBL workflow (they may contain
-cycles). To overcome this difficulty, we rather use a depth first
-algorithm initiated at the Start vertex, with two differences :
-
+\fc{we shall revise}
+\sbl_begin{remark} <b>(Advanced.)</b> Topological sorting is
+classically used to execute the tasks of a workflow represented by a
+directed acyclic graph. The workflows from the \SBL are slightly
+different as they may contain cycles.  To overcome this difficulty, we
+rather use a depth first algorithm initiated at the Start vertex, with
+two differences :
 <ul>
-
 <li>a vertex of type <em>conjunction</em> has two incoming edges and
 stops the search while its two parents were not visited,</li>
-
 <li>a vertex of type <em>condition</em> has two outcome edges but
 allows the search in only one of its out-edges, depending on some
 predicate value computed from its incoming edges.</li>
-
 </ul>
-
 This algorithm allows to visit all the vertices of the workflow in the
 expected order of execution, providing that any vertex having more
 than one incoming edge (except for the conjunction type of vertex)
@@ -153,19 +148,17 @@ micro-second time scale.</li>
 <li> <em>--report-at-end</em> : reports all the output files after the
 execution of all modules in the workflow, rather than after each
 module execution.</li>
-
 </ul>
 
 
-\sbl_begin{remark}
-<b>(Advanced.)</b> While in computer science it is
-usual to start array indices from 0, it is more common to start from 1
-in biology. To overcome this difference, some applications of the SBL
-use the internal data structure SBL::IO::T_Index_wrapper for replacing
-the array indices used during calculations. Internally, the indices
-start always at 0. If the option <em>--indices-from-1</em> is used,
-when indices are printed on any kind of output, they are printed as
-they were starting at 1.
+\sbl_begin{remark} <b>(Advanced.)</b> Consider the case where a
+collection of items stored in an array / a vector is processed. While
+in computer science indices usually start at 0, they commonly start at
+1 in biology.  To accommodate both variants, selected applications of
+the SBL use the internal data structure SBL::IO::T_Index_wrapper for
+replacing the array indices used during calculations. Internally,
+indices always start at 0. But if the option <em>--indices-from-1</em>
+is used, indices reported in output statistics and files start at 1.
 \sbl_end{remark}
 
 The two options <em>--output-prefix</em> and <em>--uid</em> add a
@@ -334,13 +327,13 @@ SBL::Modules::Module_based_workflow::register_module,</li>
 <li> Step 3: selecting the module(s) to be executed first using the
 method SBL::Modules::Module_based_workflow::set_start_module. In
 particular the workflow can starts with multiple modules rather than
-one : in such a case\, the  execution of these  modules is
+one : in such a case, the execution order of these modules is
 arbitrary. </li>
 
-\sbl_begin{blue}
-<li> Step 4: initializing the modules to be executed first by setting
+\sbl_begin{red}
+<li> Step 4: initializing the input of modules to be executed first by setting
 their attributes. </li> 
-\sbl_end{blue}
+\sbl_end{red}
 </ul>
 
 The following example shows how to make the workflow of this application :
@@ -373,30 +366,40 @@ representing the workflow. Once processed by \Graphviz, in image file
 of the workflow is obtained, allowing to an overview of the
 application at a glance.
 
-
-\subsection sec-application-module-base-workflow-loading Initializing the input of modules
+\subsection sec-application-module-base-workflow-step-one Step 1: initializing the input of a module
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\sbl_begin{blue}
+\subsection sec-application-module-base-workflow-step-two Step 2: initializing the input of a module
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-application-module-base-workflow-step-three Step 3: initializing the input of a module
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-application-module-base-workflow-step-four Step 4: initializing the input of a module
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\fc{previous: which kind of init is this?}
+
+
 We have seen in the previous section how to initialize the input data
 of a module, but three important cases were not covered:
 
-<ul>
+<ul> <li> <b>Initialization via the connection of two modules</b>. In
+this case, the output of a source module becomes the input of a target
+module.</li>
 
-<li> If there are several modules, how to initialize the input of a
-module from the output of another module, i.e how to connect
-modules.</li>
+<li> <b>Initialization from loaded data.</b> In this case, the
+initialization involves data loaded from a file into the module, the
+required information (filename, possible options) coming from the
+command-line options. </li>
 
-<li> How to initialize the input of a module parsed from the command
-line options, i.e how to load data into a module.</li>
-
-<li> How to make a module optional so that it is not mandatory to
-initialize it.</li>
-
+<li> <b>Optional initialization</b>. Making the initialization of a module
+optional.</li>
 </ul>
 
 
-<p><b>Connecting modules.</b></p> This is done using the method
+<p><b>Initialization via the connection of two modules.</b></p> This
+is done using the method
 SBL::Modules::Module_based_workflow::make_module_flow . This method
 takes four arguments : the vertex representing the source module, the
 vertex representing the target module, a linker function allowing to
@@ -416,19 +419,20 @@ modules.
 \sbl_end{remark}
 
 
-<p><b>Loading data.</b></p> The module's framework provides a number
-of loader classes, that are classes designed for loading data from a
-file. All loaders specialize the virtual class SBL::IO::Loader_base by
-possibly re-implementing the method SBL::IO::Loader_base::load . The
-following program loads the points from a file specified in the
+<p><b>Initialization from loaded data.</b></p> The module's framework
+provides a number of loader classes loading data from a file into main
+memory.  All loaders specialize the virtual class SBL::IO::Loader_base
+by possibly re-implementing the method SBL::IO::Loader_base::load
+. The following program loads the points from a file specified in the
 command-line options, and fills the search engine :
 
 \include example_loader_spatial_search.cpp
 
-Two things should be noted :
+Two things should be noticed :
+
+\fc{if register is important: stress before, possibly in the new subsections}
 
 <ul>
-
 <li>the construction of the workflow now registers the loader,
 \toblue{meaning that the loader will be called when using the method
 SBL::Modules::Module_based_workflow::load}.</li>
@@ -449,6 +453,7 @@ SBL::Modules::Module_based_workflow::load
 Note that the helper of the executable have been updated with the new
 options from the loader.
 
+\fc{is this equivalent to the lack of initialization?}
 
 <p><b>Making optional module.</b></p> An optional module will be
 executed only if a user specifies a command line option for executing
@@ -465,16 +470,16 @@ the construction of the workflow in the previous example :
 this->make_optional_module(v, "search-engine", "Run the spatial search module.");
 \endverbatim
 
-\sbl_end{blue}
 
 \subsection sec-application-module-base-workflow-enriching-workflow Enriching the workflow
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\fc{naming coherence}
 
 The workflow can be enriched by adding special modules affecting the
 way the graph is visited. There are three special modules :
 
 <ul>
-
 <li> AND, \toblue{driving the flow from two input modules to one
 output module} : the module has two in-going modules and one out-going
 module. Such a module does not execute any data processing per set,
@@ -490,6 +495,9 @@ one in-going module and two out-going modules, and executes a
 predicate determining which out-going module will be executed
 next;</li>
 
+<li> SEQUENCE/FOR, \toblue{repeating the same module with different
+inputs} : the module takes a list of input and creates and executes a
+given module for each input in the list;</li>
 </ul>
 
 <p><b>Conjunction of modules.</b></p> Remind that when a module have
