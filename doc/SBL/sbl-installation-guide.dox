@@ -338,13 +338,21 @@ such compilations should be done locally.
 The \SBL library provides \VMD plugins for visualizing the output of
 the programs (details in section \ref end-user-tuto-applis-post-VMD).
 It is possible to automatically install the \VMD plugins by using
-cmake variable SBL_VMD_PLUGINS as the path to the root directory of
-\VMD :
+cmake variable SBL_VMD_PLUGINS as the path to the directory containing
+your \VMD plugins :
 
 \verbatim
 > cmake \</path/to/sbl/directory\> -DSBL_VMD_PLUGINS=\</path/to/VMD/root/directory\>
 > make ; make install
 \endverbatim
+
+It is also possible to let the CMake script manage where to put the
+plugins just by giving the value "ON" to the option
+SBL_VMD_PLUGINS. In such a case, the script is looking for a folder
+sblvmdplugins in your home, create it if necessary, and install the
+plugins. In addition, it manages an initialization file for \VMD
+called "vmdrc" indicating where are installed the plugins. This vmdrc
+file is located in your home, and created if necessary.
 
 Note that the \VMD plugins do not require any compilation.
 
