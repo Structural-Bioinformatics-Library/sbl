@@ -355,8 +355,6 @@ representing the workflow. Once processed by \Graphviz, in image file
 of the workflow is obtained, allowing to an overview of the
 application at a glance.
 
-\fc{even if repeated: describe each step}
-
 \subsection sec-application-module-base-workflow-step-one Step 1: defining the traits class
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -580,7 +578,35 @@ SBL::Modules::Module_based_workflow::make_module_flow),</li>
 the printed workflow, if any.</li>
 
 </ul>
-\fc{TD: Add an example for condition modules, since it is not trivial.}
+
+\sbl_begin{blue} The following example loads any number of 2D points
+collection and builds a spatial search engine iff a unique collection
+of 2d points has been given.
+
+\include example_conditional_spatial_search.cpp
+
+Three used features should be commented :
+
+<ul>
+
+<li> the loader now can loads any number of collections of points :
+this is done by specifying a vector of file names rather than a simple
+file name; on the command-line option, the option name has to be
+repeated for each input file name;
+</li>
+
+<li> the class Is_one_loaded_collection is the predicate of the
+conditional module Condition_module; in this case, the conditional
+module is the first module to be executed, so that it is updated only
+once at its initialization, by directly setting its attributes (see
+the method initialize); it follows that the method update_predicate,
+required for registering the condition module, does nothing;</li>
+
+<li> the method set_points is used for passing the data from
+the conditional module to the spatial search module;</li>
+
+</ul>
+\sbl_end{blue}
 
 <p><b>Collection module.</b></p> To make a collection of modules,
 one has to use the class
@@ -610,30 +636,31 @@ SBL::Modules::T_Module_collection::modules_begin and
 SBL::Modules::T_Module_collection::modules_end, or access them
 directly with the method SBL::Modules::T_Module_collection::get_module .
 
+\sbl_begin{blue}
+The following example loads any number of 2D points
+collection and builds a spatial search engine for each input
+collection.
 
+\include example_collection_spatial_search.cpp
 
-\sbl_comment{
-For example, the previous example can be modified so that it works for
-any number of input filenames :
+Two used features should be commented :
 
-\fc{TD: Add an example . complete the next enum, see comments}
-
-There are two important remarks in this example :
 <ul>
-<li> first, the collection of modules is considered itself as a module
-: this means that is the collection that is executed, internally
-executing all the modules it has; in particular, it is only after all
-the modules of the collection have been executed that the next module
-in the workflow will be ran, and only once;</li>
-<li> second, while the Hello_world_module modules are initialized by
-the loader, the Occurrences_module modules are initialized with the
-output of the previous modules; in practice, this means that the
-method SBL::Modules::T_Module_collection::set_individual_inputs is
-called in the initialize method for the Hello_world_module instances,
-while it is called in the set_sentences method for the
-Occurrences_module instances;</li>
+
+<li> the class Set_points is a functor defining how to initialize the
+input of the module SBL::Modules::T_Spatial_search_module in the
+collection : it has always two arguments, the first one being the
+module, the second one being a (possibly) user-defined data structure
+containing the input;</li>
+
+<li> the method initialize uses the method
+SBL::Modules::T_Module_collection::set_individual_inputs for
+initializing the modules in the collection by iterating over the input
+data structure : this input type has to match the type of the second
+argument of the Set_points functor.</li>
+
 </ul>
-}
+\sbl_end{blue}
 
 \section sec-application-module-base-impl Developing Modules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
