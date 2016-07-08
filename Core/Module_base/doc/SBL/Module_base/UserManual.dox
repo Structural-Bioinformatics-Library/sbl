@@ -36,25 +36,17 @@ each edge representing a method passing the desired input data from
 the source module to the target module.  These data are attributes of
 the modules, and can be objects (i.e. class instances) or pointers.
 
-\fc{we shall revise}
-\sbl_begin{remark} <b>(Advanced.)</b> Topological sorting is
+\fc{we shall revise} \sbl_begin{remark} Topological sorting is
 classically used to execute the tasks of a workflow represented by a
 directed acyclic graph. The workflows from the \SBL are slightly
 different as they may contain cycles.  To overcome this difficulty, we
-rather use a depth first algorithm initiated at the Start vertex, with
-two differences :
-<ul>
-<li>a vertex of type <em>conjunction</em> has two incoming edges and
-stops the search while its two parents were not visited,</li>
-<li>a vertex of type <em>condition</em> has two outcome edges but
-allows the search in only one of its out-edges, depending on some
-predicate value computed from its incoming edges.</li>
-</ul>
-This algorithm allows to visit all the vertices of the workflow in the
-expected order of execution, providing that any vertex having more
-than one incoming edge (except for the conjunction type of vertex)
-should be visited if only one of its parents has been visited.
+rather use a depth first algorithm initiated at the Start vertex and
+using properties of specific vertices of the workflow (conjunction and
+conditional vertices), see section \ref
+sec-application-module-base-workflow-enriching-workflow .
 \sbl_end{remark}
+
+
 
 
 In the following, we first explain how to customize existing
@@ -330,10 +322,8 @@ particular the workflow can starts with multiple modules rather than
 one : in such a case, the execution order of these modules is
 arbitrary. </li>
 
-\sbl_begin{red}
 <li> Step 4: initializing the input of modules to be executed first by setting
 their attributes. </li> 
-\sbl_end{red}
 </ul>
 
 The following example shows how to make the workflow of this application :
@@ -366,14 +356,26 @@ representing the workflow. Once processed by \Graphviz, in image file
 of the workflow is obtained, allowing to an overview of the
 application at a glance.
 
+\fc{even if repeated: describe each step}
+
 \subsection sec-application-module-base-workflow-step-one Step 1: initializing the input of a module
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsection sec-application-module-base-workflow-step-two Step 2: initializing the input of a module
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+Registering a module consists of creating the corresponding node in the workflow graph.
+
+This is done  using the method SBL::Modules::Module_based_workflow::register_module .
+
 \subsection sec-application-module-base-workflow-step-three Step 3: initializing the input of a module
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+selecting the module(s) to be executed first using the
+method SBL::Modules::Module_based_workflow::set_start_module. In
+particular the workflow can starts with multiple modules rather than
+one : in such a case, the execution order of these modules is
+arbitrary.
 
 \subsection sec-application-module-base-workflow-step-four Step 4: initializing the input of a module
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -382,9 +384,15 @@ application at a glance.
 
 
 We have seen in the previous section how to initialize the input data
-of a module, but three important cases were not covered:
+of a module by setting its attributes. It actually turns out that
+there are four ways to initialize the input of a module:
 
-<ul> <li> <b>Initialization via the connection of two modules</b>. In
+<ul> 
+<li> <b>Initialization by setting attributes. </b> One just calls a function modifying
+attribute(s) of the module.
+</li>
+
+<li> <b>Initialization via the connection of two modules</b>. In
 this case, the output of a source module becomes the input of a target
 module.</li>
 
@@ -430,10 +438,11 @@ command-line options, and fills the search engine :
 
 Two things should be noticed :
 
-\fc{if register is important: stress before, possibly in the new subsections}
+\fc{clarify: (i) what are loaders? (ii) what does the register do / or change the naming...}
 
 <ul>
-<li>the construction of the workflow now registers the loader,
+<li>the construction of the workflow now registers the loader. To be used, 
+bla bla 
 \toblue{meaning that the loader will be called when using the method
 SBL::Modules::Module_based_workflow::load}.</li>
 
@@ -453,7 +462,6 @@ SBL::Modules::Module_based_workflow::load
 Note that the helper of the executable have been updated with the new
 options from the loader.
 
-\fc{is this equivalent to the lack of initialization?}
 
 <p><b>Making optional module.</b></p> An optional module will be
 executed only if a user specifies a command line option for executing
@@ -476,31 +484,47 @@ this->make_optional_module(v, "search-engine", "Run the spatial search module.")
 
 \fc{naming coherence}
 
-The workflow can be enriched by adding special modules affecting the
-way the graph is visited. There are three special modules :
+The workflow can be enriched by adding special modules which become
+nodes in the workflow graph. These nodes affect the way the graph is
+visited. There are three special modules :
 
-<ul>
-<li> AND, \toblue{driving the flow from two input modules to one
-output module} : the module has two in-going modules and one out-going
-module. Such a module does not execute any data processing per set,
-but merely waits for the completion of the execution of the two
-in-going modules;</li>
+<ul> <li> Conjunction module: AND. This module drives the flow from
+two input modules to one output module. The module has two in-going
+modules and one out-going module. Such a module does not execute any
+data processing per set, but merely waits for the completion of the
+execution of the two in-going modules.</li>
 
-<li> SEQUENCE/FOR, \toblue{repeating the same module with different
-inputs} : the module takes a list of input and executes a
-given module for each input in the list;</li>
+<li> Collection module: SEQUENCE/FOR. This module repeats the same
+module with different inputs : the module takes a list of input and
+executes a given module for each such input.</li>
 
-<li> IF, \toblue{redirecting the flow conditionally} : the module has
-one in-going module and two out-going modules, and executes a
-predicate determining which out-going module will be executed
-next;</li>
-
-<li> SEQUENCE/FOR, \toblue{repeating the same module with different
-inputs} : the module takes a list of input and creates and executes a
-given module for each input in the list;</li>
+<li> Conditional module: IF. This module redirects the flow
+conditionally : the module has one in-going module and two out-going
+modules, and executes a predicate determining which out-going module
+will be executed next.</li>
 </ul>
 
-<p><b>Conjunction of modules.</b></p> Remind that when a module have
+
+\fc{td: revise}
+
+\sbl_begin{remark} <b>(Advanced.)</b> With these new vertices, we are in position
+to describe the method used to traverse the workflow graph:
+<ul>
+<li>a vertex of type <em>conjunction</em> has two incoming edges and
+stops the search while its two parents were not visited,</li>
+<li>a vertex of type <em>condition</em> has two outcome edges but
+allows the search in only one of its out-edges, depending on some
+predicate value computed from its incoming edges.</li>
+</ul>
+This algorithm allows to visit all the vertices of the workflow in the
+expected order of execution, providing that any vertex having more
+than one incoming edge (except for the conjunction type of vertex)
+should be visited if only one of its parents has been visited.
+\sbl_end{remark}
+
+
+
+<p><b>Conjunction  module.</b></p> Remind that when a module have
 several in-going modules, it is executed immediately after any of the
 in-going module has been executed. However, to be properly executed,
 the input of a module might be set from multiple in-going modules, not
@@ -520,7 +544,7 @@ Accessing the in-going modules is done through the methods
 SBL::Modules::T_Module_conjunction::get_conjunction_1 and
 SBL::Modules::T_Module_conjunction::get_conjunction_2 .
 
-<p><b>Conditional modules.</b></p> When building the workflow, it is
+<p><b>Conditional module.</b></p> When building the workflow, it is
 possible that one wants a module to be executed under some conditions
 : this can be achieve using the method
 SBL::Modules::Module_based_workflow::make_condition that creates a
@@ -551,7 +575,7 @@ the printed workflow, if any.</li>
 </ul>
 \fc{TD: Add an example for condition modules, since it is not trivial.}
 
-<p><b>Collection of modules.</b></p> To make a collection of modules,
+<p><b>Collection module.</b></p> To make a collection of modules,
 one has to use the class
 SBL::Modules::T_Module_collection\<\sbl_tparam{Module},
 \sbl_tparam{SetIndividualInput}\> . The template parameter
@@ -568,20 +592,18 @@ input of any module of the collection,</li>
 <li> call the method
 SBL::Modules::T_Module_collection::set_individual_inputs when the
 collection of modules has to be initialized with their input.</li>
-
 </ul>
 
-\sbl_begin{blue}
-
-When the collection of modules is visited, a for loop visits each
-different input value : for each input, a new base module is created,
-initialized with this input and executed. Then, the created modules
-can be accessed through the methods
+When the collection of modules is visited, a for loop processes each
+different input value. For each such input, a new base module is
+created (dynamic instance created in C++ with <em>new</em>),
+initialized with this input and executed. One can iterate on the
+created modules with the methods
 SBL::Modules::T_Module_collection::modules_begin and
-SBL::Modules::T_Module_collection::modules_end, or directly through
-the method SBL::Modules::T_Module_collection::get_module
+SBL::Modules::T_Module_collection::modules_end, or access them
+directly with the method SBL::Modules::T_Module_collection::get_module .
 
-\sbl_end{blue}
+
 
 \sbl_comment{
 For example, the previous example can be modified so that it works for
