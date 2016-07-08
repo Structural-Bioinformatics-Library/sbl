@@ -69,7 +69,7 @@ namespace SBL
 
     //List of classes
     template <class IndexType, class PrintedIndexType> class T_Index_wrapper;
-  
+    
     /**
        \sbl_add_package_main_class{Module_base, T_Index_wrapper,
        Wrapper for indices where the IO dumping may be different from the index itself.,
