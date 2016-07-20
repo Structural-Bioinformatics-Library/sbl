@@ -1,0 +1,69 @@
+\documentclass[a4,center,fleqn]{NAR}
+
+% xfc: added packages
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage{xparse}   % \NewDocumentCommand
+
+\usepackage[draft]{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+\usepackage{xspace}
+
+% Enter dates of publication
+\copyrightyear{2008}
+\pubdate{31 July 2009}
+\pubyear{2009}
+\jvolume{37}
+\jissue{12}
+
+%\articlesubtype{This is the article type (optional)}
+
+
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{../.latex_location_macros.sty}
+
+%\input{\wmysty/macros-envs.sty}
+%\input{\wmysty/macros-comments.sty}
+\input{\wmysty/macros-code.sty}
+\input{\wmysty/macros-symbols.sty}
+
+\input{\wmysty/macros-algorithms.sty}
+\input{\wmysty/macros-probas-stats-information-theory.sty}
+%\input{\wmysty/macros-delaunay-voronoi.sty}
+
+\input{\wmysty/macros-SBL.sty}
+\input{\wmysty/macros-space-filling-models.sty}
+\input{\wmysty/macros-conformational-analysis.sty}
+
+
+
+\begin{document}
+
+\title{The \sbllong:\\ modeling in biomolecular science and beyond}
+
+\author{%
+Frederic Cazals\,$^{1,*}$,
+Tom Dreyfus\,$^{1}$
+\footnote{To whom correspondence should be addressed.
+Tel: Inria email: frederic.cazals@inria.fr}}
+
+\address{$^{1}$ \ucainriawa}
+
+% Affiliation must include:
+% Department name, institution name, full road and district address,
+% state, Zip or postal code, country
+
+\history{%
+TBA; %Received January 1, 2009;
+TBA; %Revised February 1, 2009;
+TBA} %Accepted March 1, 2009}
+
+\maketitle
+
+\input{../SBL-abstract}
+\input{../SBL-main}
+
+\bibliographystyle{unsrt}
+\bibliography{\wmybib/biogeom,\wmybib/mcs,\wmybib/abs,\wmybib/abs-sub}
+
+\end{document}
