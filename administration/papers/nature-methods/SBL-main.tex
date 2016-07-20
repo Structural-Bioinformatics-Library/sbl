@@ -41,7 +41,7 @@ Docking algorithms at large are invaluable to predict the structure of complexes
 %%
 Force fields and the associated simulation platforms, including
 %%
-\codecx{CHARMM} (\cite{BIBBBOSSK83} and   \url{https://www.charmm.org/charmm/?CFID=0eb1345b-584b-4306-ad75-13e294339ba2&CFTOKEN=0}),
+\codecx{CHARMM} (\cite{BIBBBOSSK83} and   \url{https://www.charmm.org}),
 %%
 \codecx{AMBER} (\cite{salomon2013overview} and \url{http://ambermd.org}),
 %%
@@ -76,7 +76,7 @@ software solutions combining complementary building blocks from
 various sources, as no unified design principle is common to most
 libraries.
 \medskip
-\clearpage
+
 To change the state of affairs, we undertook the design and
 development of the \sbllong (\sblweb), a highly modular software
 library matching the best standards in two directions.
@@ -86,7 +86,8 @@ On the one hand, similarly to the previously cited environments, the
 %%
 On the other hand, these applications are based on low-level
 algorithmic classes whose design matches that of comprehensive C++
-libraries such as the \cgallong (CGAL,
+libraries such as the
+\clearpage \noindent  \cgallong (CGAL,
 \url{http://www.cgal.org}) or the boost C++ libraries
 (\url{http://www.boost.org/}).
 %%
@@ -325,16 +326,15 @@ structure of the library as detailed below.
 inter-operable in three respects.  
 %%
 First, standard file formats are used as input. The PDB format is
-generally used for molecular conformations. But in fact, all
-algorithms are templated by so-called loaders, which makes it
-especially easy to import data from any (custom) format.
+generally used for molecular conformations. But all algorithms are
+templated by so-called loaders, which makes it especially easy to
+import data from any (custom) format.
 %%
-Second,  results are  stored in XML, to ease the integration 
+Second,  results are  stored in XML files, to ease the integration 
 of applications within bioinformatics pipelines.
 %%
-Third, on the programming side, the source code can be used for direct
-embedding within external applications, upon compilation, as detailed
-below. 
+Third, on the programming side, the source code can be directly
+embedded into external applications, as detailed below.
 
 % \tored
 % \codecx{GalaxY}
