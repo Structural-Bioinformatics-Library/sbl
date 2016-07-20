@@ -321,12 +321,19 @@ structure of the library as detailed below.
 \medskip
 
 \noindent$\bullet${\em Interoperability.} Applications are
-inter-operable in two respects.  On the one hand, integration of
-applications within bioinformatics pipelines is made easy by the
-formats generated (XML).
+inter-operable in three respects.  
 %%
-On the other hand, the source code can be used for direct embedding
-within external applications, upon compilation.
+First, standard file formats are used as input. The PDB format is
+generally used for molecular conformations. But in fact, all
+algorithms are templated by so-called loaders, which makes it
+especially easy to import data from any (custom) format.
+%%
+Second,  results are  stored in XML, to ease the integration 
+of applications within bioinformatics pipelines.
+%%
+Third, on the programming side, the source code can be used for direct
+embedding within external applications, upon compilation, as detailed
+below. 
 
 % \tored
 % \codecx{GalaxY}
