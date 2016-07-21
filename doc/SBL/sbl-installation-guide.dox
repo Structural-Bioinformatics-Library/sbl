@@ -271,21 +271,26 @@ When installing the \SBL library, one may not have the root
 > make install
 \endverbatim
 
-\sbl_begin{blue} Note that executables and Python modules installed in
-a non standard location will not be directly usable except if the
-corresponding environment variables have been set : PATH for
-executables and PYTHONPATH for Python modules. Executables are
+Given this target directory, executables are
 installed in the <em>bin</em> sub-folder of the target install
 directory while Python modules are installed in the <em>python</em>
-sub-folder. Setting the environment variables on Unix should be done
-like that :
+sub-folder.
 
+\sbl_begin{remark}
+Note that executables and Python modules installed in
+a non standard location will not be directly usable except if the
+corresponding environment variables have been set : 
+<ul>
+<li> PATH for executables,</li>
+<li> PYTHONPATH for Python modules.</li>
+</ul>
+For example, unix users equipped with a zsh shell should set the
+environment variables as follows:
 \verbatim
 > export PATH=$PATH:\</path/to/local/install/directory\>/bin
 > export PYTHONPATH=$PYTHONPATH:\</path/to/local/install/directory\>/python
 \endverbatim
-
-\sbl_end{blue}
+\sbl_end{remark}
 
 \subsection install-advanced-examples-tests Examples and Tests Compilation
 
