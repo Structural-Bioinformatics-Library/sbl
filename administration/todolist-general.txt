@@ -1183,3 +1183,26 @@ corrected. I am now waiting FC for a review of the first part, that we
 will discuss tomorow on the morning. 
 
 
+
+Fait le 21 Juillet 2016 :
+=======================
+
+Old option : before the option was --water, no it is --no-water . But
+some documentation has not been updated. The only doc found was in the
+Batch Manager (in a demo using the option water). It has been checked
+and removed
+
+
+Implicit output prefix : It failed when reporting the data. The issue
+is that building of some output prefixes in modules requires to find
+values in strings, using the method find_first_of. This method returns
+the position of the matched character, or the largest possible integer
+known as string::npos . The type of the returned value is size_t,
+while the type used for storing was unsigned. It seems that these
+types do not match anymore (size_t is long unsigned ?)
+
+Batch_manager : there was no check of the validity of specification,
+in particular concerning the IFO rules. Problem was : if not
+specified, there was no warning nor system for stopping the script. I
+added a check method for the load to return False if there is anything
+suspicious 
