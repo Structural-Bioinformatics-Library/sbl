@@ -8,6 +8,9 @@ batch.load_dataset("data", ".*", True)
 #Load the run specification from a file.
 if batch.load_run_specification("batch-vorlume-pdb.spec"):
 
+    #Print the lists of options for each run in the batch.
+    #print(batch.get_lists_of_run_options())
+    
     #Split the batch such that each batch is invariant with the NFO options.
     batches = batch.split_per_NFO()
     for b in batches:
