@@ -1190,7 +1190,7 @@ Fait le 21 Juillet 2016 :
 Old option : before the option was --water, no it is --no-water . But
 some documentation has not been updated. The only doc found was in the
 Batch Manager (in a demo using the option water). It has been checked
-and removed
+and removed DONE
 
 
 Implicit output prefix : It failed when reporting the data. The issue
@@ -1199,13 +1199,13 @@ values in strings, using the method find_first_of. This method returns
 the position of the matched character, or the largest possible integer
 known as string::npos . The type of the returned value is size_t,
 while the type used for storing was unsigned. It seems that these
-types do not match anymore (size_t is long unsigned ?)
+types do not match anymore (size_t is long unsigned ?) DONE
 
 Batch_manager : there was no check of the validity of specification,
 in particular concerning the IFO rules. Problem was : if not
 specified, there was no warning nor system for stopping the script. I
 added a check method for the load to return False if there is anything
-suspicious
+suspicious DONE
 
 Output Prefixes incomplete : In models, some the get_output_prefix
 were not well defined. I finish them. DONE
@@ -1218,3 +1218,31 @@ variable ${program_name} in the function create_sbl_application that
 was not set. It has been fixed, and now the installation works fine. DONE
 
 PYTHONPATH missing in the doc. DONE
+
+replace _dot_ by dot in output prefixes DONE
+
+Release script : the script has been reniced so that it is more
+complete and more clean for releasing the sbl. Now, the script handle
+the following cases:
+
+-- cloning a new repository so that it is clean
+-- copy from develop to master all existing packages, so that there is
+   no need of specification for patch, and each release will be up to
+   date w.r.t the develop branch
+-- possibility to not upgrade the version number
+-- while generating the documentation, keep track of all errors /
+   warnings / unfinished work, and stop the release if it find any.
+-- generate the executables, compile the library, and make archives. If any error is
+   found, stop the release
+-- possibility of lazy mode that does not generate the archives
+-- upload the repository, the documentation (update also the online
+   search engine), and the archives if any
+
+DONE
+
+
+PALSE integrate frederic example DONE
+
+Modules Doc : not yet finished, but all register_loader have been
+replaced by add_loader. There is the conditional module that should be
+modified soon

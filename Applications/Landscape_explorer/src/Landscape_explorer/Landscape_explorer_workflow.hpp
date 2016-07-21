@@ -261,7 +261,7 @@ private :
   //! Initializes the workflow by adding loaders, modules, and flows.
   inline void build(void)
   {
-    this->m_parameters = this->m_workflow.template register_loader<Exploration_parameters>("Parameters Loader");
+    this->m_parameters = this->m_workflow.template add_loader<Exploration_parameters>("Parameters Loader");
   
     this->m_selector = this->m_workflow.template register_module<Sample_selector_module>("Selector");
     ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).set_selector(this->m_explorer.get_selector());

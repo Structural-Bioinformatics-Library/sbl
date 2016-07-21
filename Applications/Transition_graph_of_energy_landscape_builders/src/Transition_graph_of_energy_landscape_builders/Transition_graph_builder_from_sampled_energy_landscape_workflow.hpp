@@ -272,9 +272,9 @@ void
 T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
 build(void)
 {
-  this->m_conf_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
-  this->m_workflow.register_loader(*this->m_energy_loader, "Energies Loader");
-  this->m_workflow.register_loader(*this->m_sample_to_quench_loader, "Sample to Quench Map Loader");
+  this->m_conf_loader = this->m_workflow.template add_loader<Conformations_loader>("Conformations Loader");
+  this->m_workflow.add_loader(*this->m_energy_loader, "Energies Loader");
+  this->m_workflow.add_loader(*this->m_sample_to_quench_loader, "Sample to Quench Map Loader");
 
   this->m_tgb = this->m_workflow.template register_module<TGB_module>("TG Builder from DB");
   this->m_nng = this->m_workflow.template register_module<NNG_module>("NNG Builder");

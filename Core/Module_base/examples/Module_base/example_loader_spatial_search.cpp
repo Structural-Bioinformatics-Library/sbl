@@ -52,7 +52,7 @@ public:
   {
     v = this->register_module<Spatial_search_module>("Spatial search");
     this->set_start_module(v);
-    loader = this->register_loader<Points_loader>("Points loader");
+    loader = this->add_loader<Points_loader>("Points loader");
   }
   void initialize()
   {

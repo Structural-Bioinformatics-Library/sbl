@@ -78,7 +78,7 @@ public:
     SBL::Modules::Module_based_workflow::Vertex v = this->register_module<Spatial_search_module>("Spatial search");
     this->make_module_flow(u, v, &set_points, "collection of points");
     
-    loader = this->register_loader<Points_loader>("Points loader");
+    loader = this->add_loader<Points_loader>("Points loader");
 
   }
   void initialize()

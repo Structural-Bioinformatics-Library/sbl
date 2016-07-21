@@ -315,7 +315,7 @@ namespace SBL
 	    std::string radius_water = oss.str();
 	    std::size_t i = radius_water.find_first_of('.');
 	    if(i != std::string::npos)
-	      radius_water = radius_water.replace(i, 1, "_dot_");
+	      radius_water = radius_water.replace(i, 1, "dot");
 	    prefix_oss << "_radius_water_" << radius_water << "_";	    
 	  }
 	

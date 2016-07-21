@@ -68,7 +68,7 @@ public:
   {
     v = this->register_module<Spatial_search_modules_collection>("Spatial searches");
     this->set_start_module(v);
-    loader = this->register_loader<Points_loader>("Points loader");
+    loader = this->add_loader<Points_loader>("Points loader");
   }
   void initialize()
   {

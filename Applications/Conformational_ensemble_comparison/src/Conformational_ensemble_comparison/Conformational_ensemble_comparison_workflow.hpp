@@ -254,7 +254,7 @@ void
 T_Conformational_ensemble_comparison_workflow<Traits>::
 build(void)
 {
-  this->m_conformations_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
+  this->m_conformations_loader = this->m_workflow.template add_loader<Conformations_loader>("Conformations Loader");
 
   this->m_nn_source = this->m_workflow.template register_module<Spatial_search_module>("Source Spatial Search");
   this->m_nn_target = this->m_workflow.template register_module<Spatial_search_module>("Target Spatial Search");

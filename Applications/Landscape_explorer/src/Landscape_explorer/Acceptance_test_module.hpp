@@ -341,7 +341,7 @@ namespace SBL
 	oss << "_BoltzK_" << Self::s_Boltz_K << "_";
       std::string prefix = oss.str();
       while(prefix.find_first_of('.') != std::string::npos)
-       	prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
+       	prefix.replace(prefix.find_first_of('.'), 1, "dot");
       return prefix;
     }
 
