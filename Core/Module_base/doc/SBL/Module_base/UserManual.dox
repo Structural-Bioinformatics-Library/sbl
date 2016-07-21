@@ -432,19 +432,12 @@ Data can be loaded from files using special classes called
 <em>loaders</em>. The framework of modules provides a number of loader
 classes loading data from a file into main memory.  All loaders
 specialize the virtual class SBL::IO::Loader_base by possibly
-re-implementing the method SBL::IO::Loader_base::load .
-A loader can be independently used, or can be stored
-as an external property of the workflow graph. In doing so,
-command-line options related to the data to be loaded are added to all
-other command-line options of the workflow. 
-
-\fc{change to: add_loader}
-
-Storing a loader as an external property is done using the method
-SBL::Modules::Module_based_workflow::register_loader
-
-
-
+re-implementing the method SBL::IO::Loader_base::load .  A loader can
+be independently used, or can be stored as an external property of the
+workflow graph. In doing so, command-line options related to the data
+to be loaded are added to all other command-line options of the
+workflow. Storing a loader as an external property is done using the
+method SBL::Modules::Module_based_workflow::add_loader
 
 The following program loads the points from a file specified in the
 command-line options, and fills the search engine :
@@ -488,28 +481,26 @@ the default behavior of the workflow processing.
 The workflow is represented by a directed graph where vertices are
 modules and arcs are connections between modules. Note that the graph
 contains also the start vertex that is not associated to any module :
-it is used just as a start point for the workflow processing. As
-mentioned in section \ref sec-module-base-intro , the algorithm used
-for processing the workflow is a variant of a depth first traversal
-algorithm. The algorithm uses a recursion stack initialized with the
-start vertex, and executes the following steps while the stack is not
-empty :
+it is used just as a start point for the workflow
+processing. As mentioned in section \ref
+sec-module-base-intro , the algorithm used for processing the workflow
+is a variant of a depth first traversal algorithm. The algorithm uses
+a recursion stack initialized with the start vertex, and executes the
+following steps while the stack is not empty :
 
-\fc{below: (1) what happens if the top is the start vertex? (2) you should
-say that this is the Basic algorithm, without modifiers}
-
-\li the top element of the stack is popped and inspected : if it is
-not the start vertex, the corresponding module is executed;
+\li the top element of the stack is popped and inspected :
+\sbl_begin{blue} for any vertex that is not the start vertex, its
+corresponding module is executed (the start vertex has no associated
+module).\sbl_end{blue};
 
 \li for each out-going module, the target module is initialized with
 the data from the module of the current vertex, and pushed on the top
 of the stack.
 
-\sbl_begin{red} As we shall see below, this basic algorithm can be
-tuned using specific modules and the associated operations. To
-describe them, we first list the data structures used for vertices and
-edges of the workflow.
-\sbl_end{red}
+As we shall see below, this basic algorithm can be tuned using
+specific modules and the associated operations. To describe them, we
+first list the data structures used for vertices and edges of the
+workflow.
 
 \subsection sec-application-module-base-advanced-ds Data structures
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

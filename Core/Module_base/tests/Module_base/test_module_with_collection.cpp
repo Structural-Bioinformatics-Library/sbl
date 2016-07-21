@@ -71,7 +71,7 @@ int main(int argc, char *argv[])
 
   Workflow workflow("factorial-with-collection");
 
-  Numbers_file_loader* loader = workflow.register_loader<Numbers_file_loader>("Numbers Loader");
+  Numbers_file_loader* loader = workflow.add_loader<Numbers_file_loader>("Numbers Loader");
   Workflow::Vertex v = workflow.register_module<Factorial_modules_collection>("Factorial");
   workflow.set_start_module(v);
   workflow.set_end_module(v);

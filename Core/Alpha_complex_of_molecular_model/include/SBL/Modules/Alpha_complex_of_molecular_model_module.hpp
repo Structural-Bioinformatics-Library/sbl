@@ -452,7 +452,7 @@ namespace SBL
 	  std::string alpha = oss.str();
 	  std::size_t i = alpha.find_first_of('.');
 	  if(i != std::string::npos)
-	    alpha = alpha.replace(i, 1, "_dot_");
+	    alpha = alpha.replace(i, 1, "dot");
 	  return "_alpha_"  + alpha + "_";
 	}
     }

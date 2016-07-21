@@ -208,7 +208,7 @@ public:
       oss << "_epsd_" << Self::s_distance_epsilon << "_";                
     std::string prefix = oss.str();
     while(prefix.find_first_of('.') != std::string::npos)
-      prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
+      prefix.replace(prefix.find_first_of('.'), 1, "dot");
     return prefix;
   }
 
@@ -496,7 +496,7 @@ public:
 	oss << "_epsd_" << Self::s_distance_epsilons[i] << "_";
     std::string prefix = oss.str();
     while(prefix.find_first_of('.') != std::string::npos)
-      prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
+      prefix.replace(prefix.find_first_of('.'), 1, "dot");
     return prefix;
   }
 
@@ -648,7 +648,7 @@ public:
       oss << "_reinit_number_" << Self::s_reinit_number << "_";
     prefix += oss.str();
     while(prefix.find_first_of('.') != std::string::npos)
-      prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
+      prefix.replace(prefix.find_first_of('.'), 1, "dot");
     return prefix;
   }
 

@@ -564,11 +564,11 @@ namespace SBL
 
       //! Registers a loader into the automaton: note that loaders are executed before the modules.
       template <class Loader>
-      inline Loader* register_loader(const std::string& name = "");
+      inline Loader* add_loader(const std::string& name = "");
 
       //! Registers a loader into the automaton: note that loaders are executed before the modules.
       template <class Loader>
-      inline Loader* register_loader(Loader& loader, const std::string& name = "");
+      inline Loader* add_loader(Loader& loader, const std::string& name = "");
 
       //! Registers a module with an input: note that modules are executed in a FIFO manner.
       template <class Module>
@@ -1317,7 +1317,7 @@ namespace SBL
       std::size_t i = p.find_first_of('.');
       while(i != std::string::npos)
 	{
-	  p.replace(i, 1, "_dot_");
+	  p.replace(i, 1, "dot");
 	  i = p.find_first_of('.');
 	}
       this->m_output_prefix = p;
@@ -1331,7 +1331,7 @@ namespace SBL
       std::size_t i = p.find_first_of('.');
       while(i != std::string::npos)
 	{
-	  p.replace(i, 1, "_dot_");
+	  p.replace(i, 1, "dot");
 	  i = p.find_first_of('.');
 	}
 
@@ -1698,7 +1698,7 @@ namespace SBL
     template <class Dummy> 
     template <class Loader>
     Loader*
-    T_Module_based_workflow<Dummy>::register_loader(Loader& loader, const std::string& name)
+    T_Module_based_workflow<Dummy>::add_loader(Loader& loader, const std::string& name)
     {
       this->m_loaders.push_back(boost::make_tuple(&loader, name, false));
 
@@ -1708,7 +1708,7 @@ namespace SBL
     template <class Dummy> 
     template <class Loader>
     Loader*
-    T_Module_based_workflow<Dummy>::register_loader(const std::string& name)
+    T_Module_based_workflow<Dummy>::add_loader(const std::string& name)
     {
       this->m_loaders.push_back(boost::make_tuple(new Loader(), name, true));
 

@@ -150,7 +150,7 @@ class SBL_package_doc_manager:
         doxyfile.close()
 
             
-        os.system("doxygen Doxyfile > doxy.log")
+        os.system("doxygen Doxyfile > doxy.log 2> doxy.err")
 
         self.add_packages_logo()
         
@@ -178,11 +178,17 @@ class SBL_package_doc_manager:
     def check_doc(self):
         
         self.__create_ackrc_sbl_file__()
-        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox todo %s/share/doc" % (self.output_directory,self.output_directory))
-        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\toblue' %s/share/doc" % (self.output_directory,self.output_directory))
-        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox 'sbl_begin.blue.' %s/share/doc" % (self.output_directory,self.output_directory))
-        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\tored' %s/share/doc" % (self.output_directory,self.output_directory))
-        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox 'sbl_begin.red.' %s/share/doc" % (self.output_directory,self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox todo %s/share/doc > %s/sbl_check_doc.txt" % (self.output_directory,self.output_directory, self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\toblue' %s/share/doc >> %s/sbl_check_doc.txt" % (self.output_directory,self.output_directory, self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox 'sbl_begin.blue.' %s/share/doc >> %s/sbl_check_doc.txt" % (self.output_directory,self.output_directory, self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\tored' %s/share/doc >> %s/sbl_check_doc.txt" % (self.output_directory,self.output_directory, self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox 'sbl_begin.red.' %s/share/doc >> %s/sbl_check_doc.txt" % (self.output_directory,self.output_directory, self.output_directory))
+
+
+        fp = open("%s/sbl_check_doc.txt" % self.output_directory, 'r')
+        for line in fp:
+            print(line)
+        fp.close()
                     
 #i################################################################################
                 

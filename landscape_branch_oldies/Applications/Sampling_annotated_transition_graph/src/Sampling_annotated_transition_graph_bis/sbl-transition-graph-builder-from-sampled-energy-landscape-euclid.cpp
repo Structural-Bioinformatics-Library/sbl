@@ -236,9 +236,9 @@ public:
     Base::add_helper("Compute the compressed transition graph associated to a sampled energy landscape based on nearest neighbors and watershed tranform analysis.\nThe input consists of D dimensional points in Point_d format.");
 
     //add the file loader to the manager
-    Base::register_loader(file_loader);
-    Base::register_loader(energy_loader);
-    Base::register_loader(sample_to_quench_loader);
+    Base::add_loader(file_loader);
+    Base::add_loader(energy_loader);
+    Base::add_loader(sample_to_quench_loader);
 
     Base::register_module(build_nng, NNG_builder_input(file_loader, energy_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
     Base::register_module(watershed, Watershed_input(build_nng, file_loader, energy_loader, sample_to_quench_loader), "Making the transition graph from watershed transform...", false);
