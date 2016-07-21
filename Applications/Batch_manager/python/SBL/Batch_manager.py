@@ -993,6 +993,35 @@ class BM_Batch:
 
                 self.dataset.load_from_directory(directory, file_name_re, recursive)
 
+	##\brief Check that the loaded specification is correct.
+        ##\details In particular, it checks that the IFO and the IFO assoc rule match. 
+        def check_specification(self):
+
+                nb_ifo = len(self.IFO.get_options_list())
+                nb_ass = len(self.association_rules.association_mode_list)
+
+                if nb_ass > 1:
+                        print("Warning at BM_Batch::check_specification : more than one IFO association rule !")
+                        return False
+
+                if nb_ass == 0:
+                        print("Warning at BM_Batch::check_specification : no IFO association rule found ! If no IFO, please provide the none rule as : IFO-ASSOC-RULE none")
+                        return False
+
+                rule = self.association_rules.association_mode_list[0]
+                
+                if rule == "none" and nb_ifo > 0:
+                        print("Warning at BM_Batch::check_specification : none IFO association rule specified but %d input IFO provided !" % nb_ifo)
+                        return False
+                
+                if rule == "unary" and nb_ifo != 1:
+                        print("Warning at BM_Batch::check_specification : unary IFO association rule specified but %d input IFO provided !" % nb_ifo)
+                        return False
+
+                        
+                return True
+                
+
 	##\brief Load the specification of the runs from a specification file.
         ##\details The specification file is parsed and four keywords
         ##are recognized:
@@ -1057,6 +1086,8 @@ class BM_Batch:
                                         self.NFO._add_option_from_string(NFO_rem.group(1))
 
                 f.close()
+
+                return self.check_specification()
 
 
         ## @}

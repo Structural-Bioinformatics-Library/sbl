@@ -239,7 +239,7 @@ namespace SBL
 		  return;
 		}
 
-	      int pos = range.find_first_of("-");
+	      std::size_t pos = range.find_first_of("-");
 
 	      //range is a unique residue
 	      if(pos == std::string::npos)

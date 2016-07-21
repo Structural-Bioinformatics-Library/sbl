@@ -1314,7 +1314,7 @@ namespace SBL
     T_Module_based_workflow<Dummy>::set_output_prefix(const std::string& prefix)
     {
       std::string p = prefix;
-      int i = p.find_first_of('.');
+      std::size_t i = p.find_first_of('.');
       while(i != std::string::npos)
 	{
 	  p.replace(i, 1, "_dot_");
@@ -1328,7 +1328,7 @@ namespace SBL
     T_Module_based_workflow<Dummy>::add_output_prefix(const std::string& prefix)
     {
       std::string p = prefix;
-      int i = p.find_first_of('.');
+      std::size_t i = p.find_first_of('.');
       while(i != std::string::npos)
 	{
 	  p.replace(i, 1, "_dot_");

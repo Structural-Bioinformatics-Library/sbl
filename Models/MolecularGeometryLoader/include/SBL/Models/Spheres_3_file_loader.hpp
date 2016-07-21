@@ -352,10 +352,10 @@ namespace SBL
       std::ostringstream prefix_oss;
       for(unsigned index = 0; index < Self::s_file_names.size(); index++)
 	{
-	  unsigned i = Self::s_file_names[index].find_last_of('/');
+	  std::size_t i = Self::s_file_names[index].find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  unsigned j = Self::s_file_names[index].find_last_of('.');
+	  std::size_t j = Self::s_file_names[index].find_last_of('.');
 	  if(j == std::string::npos)  j = Self::s_file_names[index].size();
 	  std::string sub_file_name = Self::s_file_names[index].substr(i, j - i);
 	  prefix_oss << "_f_" << sub_file_name << "_";
