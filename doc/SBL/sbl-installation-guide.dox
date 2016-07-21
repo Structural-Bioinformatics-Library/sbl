@@ -68,7 +68,7 @@ expressions.
 
 \li \BOOST_date_time : provides  tools to manage date and time formats.
 
-If \BOOST is installed in a non-standard location, the BOOST_ROOT
+If \BOOST is installed in a non standard location, the BOOST_ROOT
 environment variable needs to point to the root directory of \BOOST .
 
 \subsection install-dependencies-prerequisites-numerics GMP and MPFR
@@ -83,7 +83,7 @@ specific arithmetic requirements:
 multiple-precision floating-point computations with correct rounding,
 
 Note that \GMP and \MPFR are mandatory for using \CGAL . For each
-library, if one of them is installed in a non-standard location, the
+library, if one of them is installed in a non standard location, the
 \<LIBRARY_NAME\>_DIR environment variable needs to point to the root
 directory of the corresponding library.
 
@@ -120,7 +120,7 @@ In the \SBL, interval arithmetics is managed using the \BOOST
 library. However, in order to use multi-precision interval arithmetic,
 the library \MPFI has to be installed. It is used in particular to
 compute the volume of unions of balls in \SBL. If \MPFI is installed
-in a non-standard location, the \<LIBRARY_NAME\>_DIR environment
+in a non standard location, the \<LIBRARY_NAME\>_DIR environment
 variable needs to point to the root directory of the library.
 
 \subsection install-dependencies-prerequisites-EIGEN Eigen (optional)
@@ -128,7 +128,7 @@ variable needs to point to the root directory of the library.
 The \Eigen library is used for linear algebra, in particular to
     represent matrices and compute eigenvalues.
 
-If the \Eigen is installed in a non-standard location, the EIGEN_DIR
+If the \Eigen is installed in a non standard location, the EIGEN_DIR
 environment variable needs to point to the root directory of the
 \Eigen library.
 
@@ -270,6 +270,22 @@ When installing the \SBL library, one may not have the root
 > make
 > make install
 \endverbatim
+
+\sbl_begin{blue} Note that executables and Python modules installed in
+a non standard location will not be directly usable except if the
+corresponding environment variables have been set : PATH for
+executables and PYTHONPATH for Python modules. Executables are
+installed in the <em>bin</em> sub-folder of the target install
+directory while Python modules are installed in the <em>python</em>
+sub-folder. Setting the environment variables on Unix should be done
+like that :
+
+\verbatim
+> export PATH=$PATH:\</path/to/local/install/directory\>/bin
+> export PYTHONPATH=$PYTHONPATH:\</path/to/local/install/directory\>/python
+\endverbatim
+
+\sbl_end{blue}
 
 \subsection install-advanced-examples-tests Examples and Tests Compilation
 

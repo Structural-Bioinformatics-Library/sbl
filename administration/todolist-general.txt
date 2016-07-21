@@ -1210,10 +1210,11 @@ suspicious
 Output Prefixes incomplete : In models, some the get_output_prefix
 were not well defined. I finish them. DONE
 
-Batch manager : give access to list of options of all runs DONE
+Batch manager : give access to list of options of all runs. in
+addition, the documentation has been completed DONE
 
 Cmake : make install does not work for local compilation ? there was a
 variable ${program_name} in the function create_sbl_application that
 was not set. It has been fixed, and now the installation works fine. DONE
 
-PYTHONPATH missing in the doc.
+PYTHONPATH missing in the doc. DONE
