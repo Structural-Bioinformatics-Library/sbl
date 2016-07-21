@@ -27,12 +27,25 @@ existing data, or of generating data.
 \li Program execution. This step consists of running a computer
 program, in general using various parameter sets.
 
-\li Statistical analysis. This step consists of performing statistics.  
 
-The current package provides a solution to handle the first two steps
-using a file specifying how to run the computer experiment. For the
-third one, the user is referred to the \sbl_ref_package{PALSE} package.
 
+The current package provides a solution to handle these two steps,
+using the notion of batch:
+
+\sbl_begin{definition}
+A <em> batch </em>  specifies a coherent set of executions of a program,
+as specified in a so-called run specification file.
+These executions may or may not require input data files.
+In the former case, the batch stems from the association between 
+a dataset and the run specification file.
+\sbl_end{definition}
+
+These notions are defined below.
+
+\sbl_begin{remark} 
+Statistical analysis on data generated is covered
+in the \sbl_ref_package{PALSE} package.  
+\sbl_end{remark}
 
 \section sec-batch-manager-using Using the Batch Manager
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -230,12 +243,15 @@ sec-batch-manager-using-examples
 \subsubsection sec-batch-manager-using-prereqs-batches Batches
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-A <em> batch </em> is the association of a dataset and a run
-specification file: the files in the dataset are used for filling the
-input file options values using the association rules specified in the
-run specification file. More precisely, given a dataset and a run
-specification file, a run specification ensemble is constructed as
-follows:
+As defined in Introduction, a batch is a set of coherent executions, 
+as specified in the run specification file.
+
+If these executions involve a dataset, the files in the dataset are
+used to fill input file options values using the association rules
+specified in the run specification file.
+
+More precisely, given a dataset and a run specification file, a run
+specification ensemble is constructed as follows:
 
 \li First, the association rule is used on the dataset to create the
 IFO part of all run specifications.
@@ -336,16 +352,14 @@ of command line executions, without running them:
 batch.print_batch()
 \endverbatim
 
-\sbl_begin{blue} The method
-SBL::Batch_manager::BM_Batch::get_lists_of_run_options returns the
-lists of options for each run in the batch as name-value pairs when a
-value is specified, and as a simple name when there is no value
-associated to the option:
+The method SBL::Batch_manager::BM_Batch::get_lists_of_run_options
+returns the lists of options for each run in the batch as name-value
+pairs when a value is specified, and as a simple name when there is no
+value associated to the option:
 
 \verbatim
-nvps = batch.get_lists_of_run_option()
+nvps = batch.get_lists_of_run_options()
 \endverbatim
-\sbl_end{blue}
 
 It is also possible to run the batch such that each execution is
 repeated a number of time. This feature is of special interest to
