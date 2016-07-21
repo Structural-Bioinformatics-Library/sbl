@@ -11,6 +11,51 @@ py_compile.compile("%s/sbl-doc-manager.py" % os.path.dirname(os.path.abspath(__f
 import imp
 sbl_doc_manager = imp.load_compiled("sbl_doc_manager", "/tmp/sbl_doc_manager.pyc")
 
+"""This script updates the online library by performing a major release
+(adding a new group of applications), a minor release (adding new
+packages) or a patch (modifying the current version). The different updates are :
+
+-- the source code, i.e the online git repository,
+
+-- the static executables and library archives,
+
+-- the documentation.
+
+Note that the web-site it-self is not updated by this manipulation
+since it should be more static than the library it-self. Note also
+that the executables and archives being heavy, they are only updated
+for new releases with an even minor release number. For example
+version 1.2.0 will update executables and archives, while 2.3.0 (odd
+minor release) or 1.2.1 (patch update) will not.
+
+This script works as follows:
+
+-- 1) make a new local git repository to have a clean version. It will
+   have the master and develop branches.
+
+-- 2) if it is a patch, just update all existing files in the master
+   branch from the develop branch; if it is a release, an input file
+   has to list all new packages to add from the develop branch to the
+   master branch
+
+-- 3) check that the documentation has no unfinished work (check option of sbl_doc_manager)
+
+-- 4) check that the documentation is clean (no warning on documentation compilation)
+
+-- 5) if is a minor release with an even number, compile the whole
+   library in static mode. Check that there is no error.
+
+-- 6) If no error until now, push the master branch online, push the
+   documentation online and push (if any) the executables and archives
+   online.
+
+Note that the version number of the library is automatically
+incremented at each release or patch. The option -n specifies that
+this number should not be incremented and will act exactly as it was
+the current version number.
+
+"""
+
 #This script allows to make a major or minor release, or to patch the
 #current version. It works by defining a list of the packages to
 #update or to add, and selecting the mode (M for major, m for minor and p for patch).
@@ -30,7 +75,7 @@ sbl_doc_manager = imp.load_compiled("sbl_doc_manager", "/tmp/sbl_doc_manager.pyc
 
 #example of run: ./sbl-release.py -m <path/to/file> -v, will add the new packages listed in input file to the release
 
-#example of run: ./sbl-release.py -p base -v, will modify the base files not includedin the packages
+#example of run: ./sbl-release.py -p -v, will modify the base files not includedin the packages
 
 #./sbl-release.py -p ../administration/release-packages/patch-1-0-1 -d /user/tdreyfus/home/projects/sbl-production/sbl
 
@@ -53,6 +98,14 @@ class New_release_maker:
             sys.exit("Error: SBL repository is not clean !")
         if not self.check_remote_repositories():
             sys.exit("Error: define remote repositories sbl.inria.fr and gforge")
+    """
+    1) Create a new local git repository that is totally clean.
+    """
+    def __create_local_repository__(self):
+
+        
+
+        
 
     def execute(self, cmd):
         if not self.printing:
@@ -61,6 +114,10 @@ class New_release_maker:
             os.system(cmd)
         else:
             print cmd
+
+
+
+        
 
     def get_tmp_dir(self):
         return "/tmp/sbl_unreleased_packages"
@@ -299,7 +356,8 @@ parser.add_option("--print", dest="printing", action="store_true", help="Just pr
 parser.add_option("-d", dest="directory", type="string", default="SBL_DIR", help="Root directory for the sbl (default is SBL_DIR)")
 parser.add_option("-M", dest="Major", type="string", help="Run a major release (if a file is given, includes only the applications in the file)")
 parser.add_option("-m", dest="minor", type="string", help="Add new packages listed in the input file to the minor release")
-parser.add_option("-p", dest="patch", type="string", help="Modify the packages listed in the input file in the release (type base for only base modifs)")
+parser.add_option("-p", dest="patch", action="store_true", help="Update all files in the master branch with no new package")
+parser.add_option("-n", dest="no_increment", action="store_true", help="Do not increment the version number")
 parser.add_option("-v", dest="verbose", action="store_true", help="Each command is also printed")
 
 

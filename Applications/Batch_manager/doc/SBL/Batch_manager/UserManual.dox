@@ -262,7 +262,7 @@ the program is run from this output directory.
 \subsubsection sec-batch-manager-using-prereqs-batch-splitting Splitting Batches
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-A  batch can be split into smaller batches, in three ways:
+A  batch can be split into smaller batches, in four ways:
 
 \li split per NFO: each resulting is invariant w.r.t all the NFO
 values.
@@ -335,6 +335,17 @@ of command line executions, without running them:
 \verbatim
 batch.print_batch()
 \endverbatim
+
+\sbl_begin{blue} The method
+SBL::Batch_manager::BM_Batch::get_lists_of_run_options returns the
+lists of options for each run in the batch as name-value pairs when a
+value is specified, and as a simple name when there is no value
+associated to the option:
+
+\verbatim
+nvps = batch.get_lists_of_run_option()
+\endverbatim
+\sbl_end{blue}
 
 It is also possible to run the batch such that each execution is
 repeated a number of time. This feature is of special interest to
