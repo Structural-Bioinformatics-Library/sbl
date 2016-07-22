@@ -799,8 +799,6 @@ command-line option <em>--report-at-end</em>: either right after the
 execution of a module (default), either after all modules have been
 executed.
 
-\fc{no link appears for this function...}
-
 <p><b>SBL::Modules::Module_base::set_module_instance_name : naming
 duplicated modules.</b></p> When duplicating a module in the workflow
 (e.g, within a collection of modules), the output prefix provided by
