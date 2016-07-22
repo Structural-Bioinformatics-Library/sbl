@@ -127,7 +127,7 @@ class SBL_package_doc_manager:
             
         os.chdir("%s" % self.output_directory)
 
-        os.system("cmake %s -DCMAKE_INSTALL_PREFIX=%s; make install;" % (self.sbl, self.output_directory))
+        os.system("cmake %s -DCMAKE_INSTALL_PREFIX=%s > /dev/null; make install > /dev/null;" % (self.sbl, self.output_directory))
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
@@ -151,6 +151,10 @@ class SBL_package_doc_manager:
 
             
         os.system("doxygen Doxyfile > doxy.log 2> doxy.err")
+        fp = open("doxy.err", 'r')
+        for line in fp:
+            print(line)
+        fp.close()
 
         self.add_packages_logo()
         

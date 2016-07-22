@@ -1261,3 +1261,13 @@ condition modules require :
    arguments)
 
 And that's all. DONE
+
+Module_base documentation finished DONE
+
+script sbl-release updated (now, it handles also renice of workflows
+in the documentation, and has the possibility to run different steps
+separatly) DONE
+
+Documentation cleaned : all unfinished work / warnings in the
+documentation have been removed DONE
+
