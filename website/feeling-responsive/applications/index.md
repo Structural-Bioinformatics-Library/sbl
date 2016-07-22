@@ -132,7 +132,17 @@ mosaic:
 
 <div class="row t60">
 {% if page.plugins%}
-<i><center><h1>Applications: VMD and PyMOL Plugins</h1></center></i>
+
+<i><center><h1>Applications:</h1></center></i>
+
+At the end-user level, the <b>SBL</b> provides binary programs that
+can be run from the command-line. To ease the process of using them,
+the SBL also provides plugins for the most popular molecular
+visualization tools: <a
+href="http://www.ks.uiuc.edu/Research/vmd/">Visual Molecular Dynamics
+(VMD)</a> and <a href="http://www.pymol.org/">PyMOL</a>. See the <a
+href="http://sbl.inria.fr/doc/">documentation</a> for more details.
+
 <i><center><h2>Platform specific auto-install scripts</h2></center></i>
 
 <center>
@@ -153,7 +163,7 @@ mosaic:
 
 
 {% if page.mosaic %}
-<i><center><h1>Applications: Direct Access</h1></center></i>
+<i><center><h2>Direct Access</h2></center></i>
 {% for groups in page.mosaic %}
 
 {% for names in groups.group %}
