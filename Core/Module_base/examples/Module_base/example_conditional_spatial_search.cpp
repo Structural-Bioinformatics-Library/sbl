@@ -18,72 +18,85 @@ struct Traits
 class Points_loader : public SBL::IO::Loader_base
 {
 public:
-  std::vector<std::vector<Traits::Point_2> > points;
-  static std::vector<std::string> filenames;
+  std::vector<Traits::Point_2> points;
+  static std::string filename;
   boost::program_options::options_description add_options(void)const 
   {
     boost::program_options::options_description options("Points Loader");
-    options.add_options()("points", boost::program_options::value<std::vector<std::string> >(&filenames), "Input 2D points filename");
+    options.add_options()("points", boost::program_options::value<std::string>(&filename), "Input 2D points filename");
     return options;
   }
   bool load(unsigned verbose, std::ostream& out)
   {
-    for(unsigned i = 0; i != filenames.size(); i++)
+    std::ifstream in(filename.c_str());
+    while(!in.eof())
       {
-	std::string filename = filenames[i];
-	std::ifstream in(filename.c_str());
-	points.push_back(std::vector<Traits::Point_2>());
-	while(!in.eof())
-	  {
-	    double x, y;
-	    in >> x >> y;
-	    points.back().push_back(Traits::Point_2(x, y));
-	  }
-	in.close();
+	double x, y;
+	in >> x >> y;
+	points.push_back(Traits::Point_2(x, y));
       }
-
+    in.close();
     return true;
   }
 };
 
-std::vector<std::string> Points_loader::filenames;
+std::string Points_loader::filename = "";
 
 typedef SBL::Modules::T_Spatial_search_module<Traits> Spatial_search_module;
 
-class Is_one_loaded_collection
+class Nearest_neighbor_distances_module : public SBL::Modules::Module_base
 {
 public:
-  std::vector<std::vector<Traits::Point_2> >* points;
-  Is_one_loaded_collection(void):points(NULL){}
-  bool operator()(void){return points != NULL && points->size() == 1;}
+  Traits::Points_container*                     points;
+  Spatial_search_module::Spatial_search_engine* engine;
+  double                                        distance;
+  void run(unsigned verbose, std::ostream& out)
+  {
+    distance = 0;
+    for(unsigned i = 0; i < points->size(); i++)
+      {
+	if(engine->get_exact() != NULL)
+	  distance += engine->get_exact()->get_distance((*points)[i], (*engine->get_exact())((*points)[i], true));
+	else
+ 	  distance += engine->get_approximated()->get_distance((*points)[i], (*engine->get_approximated())((*points)[i], true));
+      }
+  }
+  void statistics(std::ostream& out) {out << "Sum of distances between points and their NN: " << distance << std::endl;}
 };
 
-typedef SBL::Modules::T_Module_condition<SBL::Modules::Module_base, Is_one_loaded_collection> Conditional_module;
+class Is_invalid_engine
+{
+public:
+  bool operator()(Nearest_neighbor_distances_module* check_module){return check_module->distance > 0.001;}
+};
 
-void update_predicate(SBL::Modules::Module_base* any_module, Conditional_module* is_module){}
-void set_points(Conditional_module* is_module, Spatial_search_module* ss_module)
-{ss_module->get_points() = &is_module->get_predicate()->points->front();}
+void set_engine(Spatial_search_module* ss_module, Nearest_neighbor_distances_module* check_module)
+{check_module->points = ss_module->get_points(); check_module->engine = &ss_module->get_spatial_search_engine();}
+void reset_engine(Nearest_neighbor_distances_module* check_module, Spatial_search_module* ss_module)
+{ss_module->get_spatial_search_engine().clear();}
 
 class Workflow : public SBL::Modules::Module_based_workflow
 {
 public:
-  SBL::Modules::Module_based_workflow::Vertex u;
+  SBL::Modules::Module_based_workflow::Vertex u, v;
   Points_loader* loader;
-  Is_one_loaded_collection pred;
-  Workflow(): SBL::Modules::Module_based_workflow("example_workflow_spatial_search")
-  {
-    u = this->make_condition<SBL::Modules::Module_base*>(this->get_start_vertex(), pred, &update_predicate, "Check Input");
-    this->set_start_module(u);
-    
-    SBL::Modules::Module_based_workflow::Vertex v = this->register_module<Spatial_search_module>("Spatial search");
-    this->make_module_flow(u, v, &set_points, "collection of points");
-    
+  Workflow(): SBL::Modules::Module_based_workflow("example_conditional_spatial_search")
+  {    
     loader = this->add_loader<Points_loader>("Points loader");
+    
+    u = this->register_module<Spatial_search_module>("Spatial search");
+    this->set_start_module(u);
+    v = this->register_module<Nearest_neighbor_distances_module>("NN distances");
+    this->make_module_flow(u, v, &set_engine, "search engine");
+    
+    this->make_condition<Nearest_neighbor_distances_module,
+			 Spatial_search_module>
+      (v, Is_invalid_engine(), u, &reset_engine, "Invalid engine", "NN distances");   
 
   }
   void initialize()
   {
-    ((Conditional_module&)this->get_module(u)).get_predicate()->points = &loader->points;
+    ((Spatial_search_module&)this->get_module(u)).get_points() = &loader->points;
   }
 };
 
