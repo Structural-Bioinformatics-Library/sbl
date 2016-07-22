@@ -247,10 +247,17 @@ namespace SBL
 
       inline ~Spatial_search_engine(void)
       {
+	this->clear();
+      }
+
+      inline void clear(void)
+      {
 	if(this->m_enn != NULL)
 	  delete this->m_enn;
+	this->m_enn = NULL;
 	if(this->m_ann != NULL)
 	  delete this->m_ann;
+	this->m_ann = NULL;
       }
 
       inline Exact_spatial_search_engine* get_exact(void)
