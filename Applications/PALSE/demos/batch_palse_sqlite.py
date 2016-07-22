@@ -44,17 +44,17 @@ def create_sqlite_DB():
 
 # Step 1. Running a batch of calculations with the batch manager
 #i################################################################################
-def run_batches(run):
+def run_batches():
     batch = BM_Batch()
-    batch.load_dataset("pdb", ".*", True)
-
-    batch.load_run_specification("spec.spec")
+    #batch.load_dataset("pdb", ".*.pdb", True)
+    batch.load_dataset("data", ".*.pdb", True)
+    
+    batch.load_run_specification("batch-palse-sqlite.spec")
     batches = batch.split_per_NFO()
 
     for b in batches:
         output_dirs.append(b.get_output_directory())
-        if run:
-            b.run()
+        b.run()
 
     print "\n--The following directories were created by the batch manger:",output_dirs
 
@@ -106,7 +106,7 @@ def process_output_directory(adir, conn):
 # Executions
 #i################################################################################
 
-run_batches(False)
+run_batches()
 
 # create the DB and return the connector to the DB
 conn = create_sqlite_DB()
