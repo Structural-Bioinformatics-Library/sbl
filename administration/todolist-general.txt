@@ -1246,3 +1246,18 @@ PALSE integrate frederic example DONE
 Modules Doc : not yet finished, but all register_loader have been
 replaced by add_loader. There is the conditional module that should be
 modified soon
+
+
+Fait le 22 Juillet 2016 :
+=======================
+
+Condition modules : their usage have been simplified. Right now, using
+condition modules require :
+
+-- creating a simple predicate (functor with parameter the input
+   module, and returning a bool value)
+
+-- calling the method make_condition (see documentation for its
+   arguments)
+
+And that's all. DONE

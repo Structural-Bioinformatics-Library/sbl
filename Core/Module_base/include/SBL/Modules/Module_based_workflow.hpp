@@ -125,7 +125,9 @@
 #include <sstream>
 #endif
 
-#include<boost/function.hpp>
+#ifndef _SBL_MODULES_JOIN_FUNCTOR_HPP_
+#include <SBL/Modules/Join_functor.hpp>
+#endif
 
 //TODO: every module should have its parameters accessible !
 
@@ -137,8 +139,6 @@ namespace SBL
   namespace Modules
   {
 
-    template <typename Module1, typename Module2>
-    class T_Join_functor;
     template <class Dummy> class T_Module_based_workflow;
     class Module_based_workflow;
 
@@ -219,25 +219,6 @@ namespace SBL
 	}
 		
       };//end class Edge_property_base
-
-      template<typename T> 
-      struct T_Join_functor_traits;
-
-      //for function pointers
-      template<typename Module1, typename Module2> 
-      struct T_Join_functor_traits<void(*)(Module1*, Module2*)>
-      {
-	typedef typename boost::function2<void, Module1*, Module2*>::first_argument_type  Module_1;
-	typedef typename boost::function2<void, Module1*, Module2*>::second_argument_type Module_2;
-      };
-      
-      //for functors
-      template<typename Module1, typename Module2> 
-      struct T_Join_functor_traits<T_Join_functor<Module1, Module2> >
-      {
-	typedef Module1*  Module_1;
-	typedef Module2*  Module_2;
-      };
       
       //! Bundled property attached to an edge principally containing the transformers from a module to another module.
       template <class Functor>
@@ -267,7 +248,7 @@ namespace SBL
 	void run(Module_base& out, Module_base& in)const
 	{
 	  typename T_Join_functor_traits<Functor>::Module_1 out_cast = static_cast<typename T_Join_functor_traits<Functor>::Module_1>(&out);
-	  typename T_Join_functor_traits<Functor>::Module_2 in_cast = static_cast<typename T_Join_functor_traits<Functor>::Module_2>(&in);
+	  typename T_Join_functor_traits<Functor>::Module_2 in_cast  = static_cast<typename T_Join_functor_traits<Functor>::Module_2>(&in);
 	  (*this->join_modules)(out_cast, in_cast);
 	}
 		
@@ -584,9 +565,13 @@ namespace SBL
       template <class Module1, class Module2>
       inline Vertex make_conjunction(Vertex u, Vertex v);
 
-      //! Make a condition module with exactly two possible outflows, and a predicate for checking which one to follow.
-      template <class Module, class UpdatePredicate, class Predicate>
-      inline Vertex make_condition(Vertex u, Predicate& P, const UpdatePredicate& update, const std::string& predicate_name);
+      //! Make a condition module with exactly one possible outflow, and a predicate for checking if it is followed.
+      template <class ModuleIn, class ModuleOut, class Predicate, class UpdateIfTrue>
+      inline void make_condition(Vertex u, const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name = "");
+
+      //! Make a condition module with exactly two possible outflows, and a predicate for checking which one to follow.      
+      template <class ModuleIn, class ModuleOutTrue, class ModuleOutFalse, class Predicate, class UpdateIfTrue, class UpdateIfFalse>
+      inline void make_condition(Vertex u, const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name = "");
 
     private:
 
@@ -1066,7 +1051,6 @@ namespace SBL
       //update the module of v.
       if(this->is_module_vertex(u))
 	{
-	  //this->m_graph[e].join_modules(this->get_module(u), this->get_module(v));
 	  this->m_graph[e].edge_property->run(this->get_module(u), this->get_module(v));
 	}
 	
@@ -1798,21 +1782,30 @@ namespace SBL
     }
     
     template <class Dummy> 
-      template <class Module, class UpdatePredicate, class Predicate>
-    typename T_Module_based_workflow<Dummy>::Vertex 
-    T_Module_based_workflow<Dummy>::make_condition(Vertex u, Predicate& P, const UpdatePredicate& update, const std::string& predicate_name)
+    template <class ModuleIn, class ModuleOut, class Predicate, class UpdateIfTrue>
+    void
+    T_Module_based_workflow<Dummy>::make_condition(Vertex u, const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name)
     {
-      Vertex v = this->template register_module<SBL::Modules::T_Module_condition<Module, Predicate> >("IF: "+ predicate_name);
-      ((SBL::Modules::T_Module_condition<Module, Predicate>&)this->get_module(v)).get_predicate() = &P;
-      ((SBL::Modules::T_Module_condition<Module, Predicate>&)this->get_module(v)).set_predicate_name(predicate_name);
-      if(this->is_module_vertex(u))
-	{
-	  ((SBL::Modules::T_Module_condition<Module, Predicate>&)this->get_module(v)).get_module() = (Module*)this->m_graph[u].module;
-	  this->make_module_flow(u, v, update);
-	}
-      else if(this->is_start_vertex(u))
-	this->set_start_module(v);
-      return v;
+      Vertex if_vertex = this->template register_module<SBL::Modules::T_Module_condition<ModuleIn, Predicate> >("IF : " + predicate_name);
+      ((SBL::Modules::T_Module_condition<ModuleIn, Predicate>&)this->get_module(if_vertex)).set_predicate(P);
+      this->make_module_flow(u, if_vertex, &SBL::Modules::T_Module_condition<ModuleIn, Predicate>::set_input_module, update_name);
+      this->make_module_flow(if_vertex, v,
+			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<ModuleIn, Predicate>, ModuleOut>(update_true), "true");
+    }
+    
+    template <class Dummy> 
+    template <class ModuleIn, class ModuleOutTrue, class ModuleOutFalse, class Predicate, class UpdateIfTrue, class UpdateIfFalse>
+    void
+    T_Module_based_workflow<Dummy>::make_condition(Vertex u, const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name)
+    {
+      Vertex if_vertex = this->template register_module<SBL::Modules::T_Module_condition<ModuleIn, Predicate> >("IF : " + predicate_name);
+      ((SBL::Modules::T_Module_condition<ModuleIn, Predicate>&)this->get_module(if_vertex)).set_predicate(P);
+
+      this->make_module_flow(u, if_vertex, &SBL::Modules::T_Module_condition<ModuleIn, Predicate>::set_input_module, update_name);
+      this->make_module_flow(if_vertex, v,
+			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<ModuleIn, Predicate>, ModuleOutTrue>(update_true), "true");
+      this->make_module_flow(if_vertex, w,
+			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<ModuleIn, Predicate>, ModuleOutFalse>(update_false), "false");
     }
 
     template <class Dummy> 
@@ -1918,7 +1911,7 @@ namespace SBL
     //! -- the workflow is connected
     //! -- each module that is not logical or condition has exactly one input
     //! -- each logical operator has exactly two input
-    //! -- each condition operator has exactly one input and two output
+    //! -- each condition operator has exactly one input and one to two output
     template <class Dummy>    
     bool
     T_Module_based_workflow<Dummy>::

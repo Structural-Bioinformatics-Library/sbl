@@ -645,62 +645,61 @@ modules are specified, the first module is executed if the predicate
 is true, the second otherwise.
 
 The method SBL::Modules::Module_based_workflow::make_condition
-requires four arguments :
+requires up to height arguments :
+\sbl_begin{blue}
 <ul>
 <li> the vertex u representing the in-going module in the workflow,</li>
 
-<li> the predicate P that is a functor returning a boolean value,</li>
+<li> the predicate P that is a functor taking as argument a pointer to
+to the in-going module, and returning a boolean value;</li>
 
-\fc{what about the following}
 <li> the vertex v corresponding to the action to be executed
 if the predicate evaluates to True,</li>
 
-<li> the vertex w corresponding to the action to be executed
+<li> the updater of the input from u to v (as the functor in the
+method SBL::Modules::Module_based_workflow::make_module_flow),</li>
+
+<li> (possibly) the vertex w corresponding to the action to be executed
 if the predicate evaluates to False,</li>
 
-<li> the updater that is the functor for updating the input of the
-predicate from u (it is exactly the same functor used in the method
+<li> (possibly) the updater of the input from u to w (as the functor
+in the method
 SBL::Modules::Module_based_workflow::make_module_flow),</li>
 
-<li> a name for the predicate for displaying the condition module in
-the printed workflow, if any.</li>
+<li> (possibly) a name for the predicate for displaying the condition module in
+the printed workflow, if any,</li>
+
+<li> (possibly) a name to display along the arc from u to the vertex of the condition module.</li>
+
 </ul>
 
-The following example illustrates conditional modules. The application
-loads a user-defined number of 2D point collections, and builds a
-spatial search engine iff a unique collection of 2d points has been
-given. (NB: this example is only meant to illustrate how one uses
-a conditional module.)
+The following example illustrates conditional modules by creating a
+conditional loop for building an approximate spatial search engine
+that is ensured to fit some criteria. The application loads a 2D point
+collections, and builds a spatial search engine. The next module
+computes the sum of the distances between the input points and their
+nearest neighbor in the search engine : if the distance is below a
+threshold, the algorithm stops; it rebuilds the search engine
+otherwise.
 
 \include example_conditional_spatial_search.cpp
 
-Three used features call for the following comments:
+Two used features call for the following comments:
 <ul>
 
-<li> The loader can can load any number of collections of points,
-which requires specifying a vector of file names. From the
-command-line, the option name has to be repeated for each input file
-name. </li>
+<li> The class Is_invalid_engine is the predicate used for checking if
+the sum of distances in below a given threshold (here, 0.001) : its
+input is the module before the condition, and it uses the output of
+this module for computing the predicate value.</li>
 
-<li> The class Is_one_loaded_collection is the predicate of the
-conditional module Condition_module. In general, a Condition_module
-needs to pass the relevant information to its child  to be executed (that
-corresponding to the <em>then</em> or <em> else</em>. The function to do so
-is update_predicate.
-
-In our example, though, 
-the conditional
-module is the first module to be executed, so that it is updated only
-once at its initialization, by directly setting its attributes (see
-the method initialize). 
-
-It follows that the method update_predicate,
-required to register the condition module, does nothing.
-
-</li>
-
-<li> the method set_points is used for passing the data from
-the conditional module to the spatial search module;</li>
+<li> The method SBL::Modules::Module_based_workflow::make_condition
+creates the conditional module and the arcs linking the different
+involved vertices. Note that there is no module associated to the
+False case, meaning that nothing will happen if the predicate
+evaluates to False. Note also that the method has explicit template
+parameters that are the input module type, and the output module
+type. In the case where a second output module exists, its type is
+added to the template parameters of the method.</li>
 
 </ul>
 \sbl_end{blue}

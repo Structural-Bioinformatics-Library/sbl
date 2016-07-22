@@ -91,6 +91,9 @@ class New_release_maker:
 
         self.lazy         = options.lazy 
         self.no_increment = options.no_increment
+        self.skip_clone   = options.skip_clone
+        self.skip_push    = options.skip_push
+        self.just_push    = options.just_push
         
         if options.login:
             self.login       = options.login
@@ -119,6 +122,19 @@ class New_release_maker:
         os.mkdir(self.sbl_dir_git)
         os.mkdir(self.sbl_dir_build)
         os.mkdir(self.sbl_dir_doc)
+        
+    def pull_local_repository(self):
+                
+        os.chdir(self.sbl_dir)
+        
+        cmd = "git checkout develop"
+        self.execute(cmd)
+        
+        cmd = "git pull"
+        self.execute(cmd)
+        
+        cmd = "git checkout master"
+        self.execute(cmd)
         
     def create_local_repository(self):
         
@@ -213,6 +229,23 @@ class New_release_maker:
                     dependencies.append(rem_models.group(1))
                     
         return sorted(set(dependencies))
+        
+    def get_version_number(self):
+
+        first  = 0
+        second = 0
+        third  = 0
+        if os.path.isfile("%s/VERSION" % self.sbl_dir):
+            fp = open("%s/VERSION" % self.sbl_dir, "r")
+            for line in fp:
+                rem_version = re.search(r'(\d+)\.(\d+)\.(\d+)', line)
+                if rem_version:
+                    first  = int(rem_version.group(1))
+                    second = int(rem_version.group(2))
+                    third  = int(rem_version.group(3))
+            fp.close()
+            
+        return "%d.%d.%d" % (first, second, third)
         
     def __make_new_version_number__(self, mode):
 
@@ -548,19 +581,29 @@ class New_release_maker:
 
     def run(self):
 
-        #self.create_local_repository()
-        #version = self.make_local_update()
-        #welldone = self.process_documentation()
-        #if not welldone:
-        #    self.__stop_release__("Documentation was not clean, stop the release.")
+        if not self.just_push:
+            if self.skip_clone:
+                self.pull_local_repository()
+            else:
+                self.create_local_repository()
+                
+            version = self.make_local_update()
+            
+            welldone = self.process_documentation()
+            
+            if not welldone:
+                self.__stop_release__("Documentation was not clean, stop the release.")
 
-        if not self.lazy:
-            welldone = self.compile_executables()
+            if not self.lazy:
+                welldone = self.compile_executables()
+                
             if not welldone:
                 self.__stop_release__("Error while compiling, stop the release.")
 
-
-        #self.push_release(version)       
+        if not self.skip_push:
+            if self.just_push:
+                version = self.get_version_number();
+            self.push_release(version)       
 
         
 # main
@@ -576,6 +619,9 @@ parser.add_option("-L", dest="lazy", action="store_true", help="Do not compile e
 parser.add_option("-l", dest="login", type="string", help="Specify the user login for the Inria GForge repository (if not, shell login will be used)")
 parser.add_option("-v", dest="verbose", action="store_true", help="Each command is also printed")
 parser.add_option("-d", dest="directory", type="string", default="/tmp", help="Temporary directory that will contain all the work.")
+parser.add_option("--skip-clone", dest="skip_clone", action="store_true", help="Skip cloning the repository, just pull.")
+parser.add_option("--skip-push", dest="skip_push", action="store_true", help="Skip pushing modifications online.")
+parser.add_option("--just-push", dest="just_push", action="store_true", help="Just push modifications online.")
 
 (options, args) = parser.parse_args()
 New_release_maker(options).run()
