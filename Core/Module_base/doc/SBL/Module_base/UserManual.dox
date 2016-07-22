@@ -831,13 +831,13 @@ executables of the application itself (see command-line option
 
 By interactive, we refer to the fact that the image contains
 hyper-references for each node (i.e. module) of the workflow.  By
-default, every hyper-link points to a user manual.  To specify a
-particular hyper-reference, e.g the reference manual of the module
-itself, one can redefine the virtual method
+default, every hyper-link points to the user manual of Module_base. To
+specify another hyper-reference, e.g the reference manual or the user
+manual of the module, one needs to redefine the virtual method
 SBL::Modules::Module_base::get_name, returning the string
-corresponding to the class name, or to the package name.
+corresponding to the class name or to the package name. The
+corresponding manual is inferred from this string.
 
-\fc{above: relation between string and hyper link unclear}
 
 \sbl_end_package_user_manual{Module_base}
 */
