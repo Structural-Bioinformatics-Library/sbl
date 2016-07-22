@@ -670,6 +670,7 @@ SBL::Modules::Module_based_workflow::make_module_flow),</li>
 the printed workflow, if any,</li>
 
 <li> (possibly) a name to display along the arc from u to the vertex of the condition module.</li>
+
 </ul>
 
 The following example illustrates conditional modules by creating a
@@ -699,7 +700,6 @@ evaluates to false. Note also that the method has explicit template
 parameters that are the input module type, and the output module
 type. In the case where a second output module exists, its type is
 added to the template parameters of the method.</li>
-
 
 </ul>
 \sbl_end{blue}
