@@ -38,10 +38,10 @@ This script works as follows:
    has to list all new packages to add from the develop branch to the
    master branch
 
--- 3) check that the documentation has no unfinished work and that is clean (check option of sbl_doc_manager and no warning on documentation compilation)
+-- 3) if not lazy mode, compile the whole
+   library in static mode. Check that there is no error, build the archives and renice the workflows.
 
--- 4) if not lazy mode, compile the whole
-   library in static mode. Check that there is no error.
+-- 4) check that the documentation has no unfinished work and that is clean (check option of sbl_doc_manager and no warning on documentation compilation)
 
 -- 5) If no error until now, push the master branch online, push the
    documentation online and push (if any) the executables and archives
@@ -342,83 +342,38 @@ class New_release_maker:
             self.execute("git add %s" % package)
 
         return data[0]
-
+        
     """
-    3) Check documentation
+    3) Build and check executables
     """
-
-    def __make_documentation__(self):
-
-        options.browser = "NULL"
-        options.package_doc = False
-        options.internal_docs = False
-        options.directory_output = self.sbl_dir_doc
-        options.sbl = self.sbl_dir
-        options.cleaning = True
-        options.Bibtex = False
-        options.Macros = False
-        options.Check = False
-        options.server_based_search = "http://sbl.inria.fr"
-        
-        manager = sbl_doc_manager.SBL_package_doc_manager(options)
-        manager.run()
-
-    def __check_documentation_warnings__(self):
-        
-        warnings = []
-
-        fp = open(self.sbl_dir_doc + "/share/doc/SBL/doxy.err", 'r')
-        for line in fp:
-            if "warning" in line or "Warning" in line:
-                warnings.append(line)
-        fp.close()
-
-        return warnings
-
-    def __check_unfinished_documentation__(self):
-
-        options.browser = "NULL"
-        options.package_doc = False
-        options.internal_docs = False
-        options.directory_output = self.sbl_dir_doc
-        options.sbl = self.sbl_dir
-        options.cleaning = True
-        options.Bibtex = False
-        options.Macros = False
-        options.Check = True
-        options.server_based_search = "http://sbl.inria.fr"
-        
-        manager = sbl_doc_manager.SBL_package_doc_manager(options)
-        manager.run()
-
-        warnings = []
-        
-        fp = open(self.sbl_dir_doc + "/sbl_check_doc.txt", 'r')
-        for line in fp:
-            warnings.append(line)
-        fp.close()
-
-        return warnings
-
-
-
-    def process_documentation(self):
-
-        self.__make_documentation__()
-        warnings = self.__check_documentation_warnings__()
-        warnings.extend(self.__check_unfinished_documentation__())
-
-        if len(warnings) > 0:
-            print("Warning : documentation is not cleaned. Found %d warnings and unfinished works" % len(warnings))
-        for warning in warnings:
-            print(warning)
-
-        return len(warnings) == 0
     
+    def __make_workflow__(self, application, executable):
+
+        #Find the corresponding dot file in the doc
+        dotfile = ""
+        re_dot = re.compile(r'.*\.dot')
+        figpath = self.sbl_dir + "/Applications/" + f + "/doc/SBL/" + f + "/fig"
+        for fig in os.listdir(figpath):
+            if os.path.isfile(figpath + "/" + fig):
+                if re_dot.match(fig):
+                    dotfile = figpath + "/" + fig
+                    break
+
+        #Find the input executable path.
+        exefile = self.sbl_dir_build + "/Applications/" + f + "/src/" + f + "/" + executable
+
+        #Build the dot file and find its name
+        self.execute(exefile + " --workflow")
+        newdotfile = ""
+        for fig in os.listdir(self.sbl_dir_build):
+            if os.path.isfile(self.sbl_dir_build + "/" + fig):
+                if re_dot.match(fig):
+                    newdotfile = fig
+                    break
         
-    """
-    4) Build and check executables
-    """
+        #Move it to the documentation
+        shutil.move(newdotfile, dotfile)    
+
     
     def __make_application_archives__(self):
 
@@ -436,6 +391,11 @@ class New_release_maker:
 
                 if len(executables) == 0:
                     continue
+
+
+                self.__make_workflow__(f, executables[0])
+                
+                
                 #find common prefix of executables
                 common_prefix = ""
                 for i in range(len(executables[0])):
@@ -519,6 +479,79 @@ class New_release_maker:
         #Build the archive
         self.execute("cpack CPackSourceConfig.cmake")
         
+
+    """
+    4) Check documentation
+    """
+
+    def __make_documentation__(self):
+
+        options.browser = "NULL"
+        options.package_doc = False
+        options.internal_docs = False
+        options.directory_output = self.sbl_dir_doc
+        options.sbl = self.sbl_dir
+        options.cleaning = True
+        options.Bibtex = False
+        options.Macros = False
+        options.Check = False
+        options.server_based_search = "http://sbl.inria.fr"
+        
+        manager = sbl_doc_manager.SBL_package_doc_manager(options)
+        manager.run()
+
+    def __check_documentation_warnings__(self):
+        
+        warnings = []
+
+        fp = open(self.sbl_dir_doc + "/share/doc/SBL/doxy.err", 'r')
+        for line in fp:
+            if "warning" in line or "Warning" in line:
+                warnings.append(line)
+        fp.close()
+
+        return warnings
+
+    def __check_unfinished_documentation__(self):
+
+        options.browser = "NULL"
+        options.package_doc = False
+        options.internal_docs = False
+        options.directory_output = self.sbl_dir_doc
+        options.sbl = self.sbl_dir
+        options.cleaning = True
+        options.Bibtex = False
+        options.Macros = False
+        options.Check = True
+        options.server_based_search = "http://sbl.inria.fr"
+        
+        manager = sbl_doc_manager.SBL_package_doc_manager(options)
+        manager.run()
+
+        warnings = []
+        
+        fp = open(self.sbl_dir_doc + "/sbl_check_doc.txt", 'r')
+        for line in fp:
+            warnings.append(line)
+        fp.close()
+
+        return warnings
+
+
+
+    def process_documentation(self):
+
+        self.__make_documentation__()
+        warnings = self.__check_documentation_warnings__()
+        warnings.extend(self.__check_unfinished_documentation__())
+
+        if len(warnings) > 0:
+            print("Warning : documentation is not cleaned. Found %d warnings and unfinished works" % len(warnings))
+        for warning in warnings:
+            print(warning)
+
+        return len(warnings) == 0
+    
         
     """
     5) If no error, push everything
@@ -540,7 +573,7 @@ class New_release_maker:
         #Update the private repository
         self.execute("git push origin master")
 
-        #Keep back changes from master (the version number)
+        #Keep back changes from master (the version number and the workflows on the documentation)
         self.execute("git checkout develop")
         self.execute("git merge master")
         self.execute("git push origin develop")
@@ -588,17 +621,18 @@ class New_release_maker:
                 self.create_local_repository()
                 
             version = self.make_local_update()
+                
+            if not self.lazy:
+                welldone = self.compile_executables()
+                
+                if not welldone:
+                    self.__stop_release__("Error while compiling, stop the release.")
             
             welldone = self.process_documentation()
             
             if not welldone:
                 self.__stop_release__("Documentation was not clean, stop the release.")
 
-            if not self.lazy:
-                welldone = self.compile_executables()
-                
-            if not welldone:
-                self.__stop_release__("Error while compiling, stop the release.")
 
         if not self.skip_push:
             if self.just_push:
