@@ -37,15 +37,15 @@ points.</li>
 <li> The persistence diagram of local minima when studying sub-level
 sets of the function.</li>
 
-<li> The sublevelsets assignment, that is the assignment of points
+<li> The sub-level sets assignment, that is the assignment of points
 whose heights is below a certain threshold to stable manifolds of
 minima whose critical value is below that threshold.</li>
 
 </ul>
 
-<p> While the previous pieces of information can easily compute using
-a Unon-find data structure \cite eh-comptop-2010, we take a different
-route in this package. We indeed work with the Morse Smale Witten
+<p> While the previous pieces of information can be easily computed
+using a Unon-find data structure \cite eh-comptop-2010, we take a
+different route in this package. We work with the Morse Smale Witten
 (MSW) chain complex, namely the bipartite graph connecting local
 minima and index one saddles \cite morse-homology-04.
 
@@ -54,18 +54,21 @@ yields several benefits:
 
 \li The MSW is an abstract structure whose complexity (size) depends
 on the number of critical points, instead of the number of
-samples. Thus, operations on sublevel sets are carried out more
-efficiently (e.g.  sublevelsets assignments for various thresholds).
+samples. Thus, operations on sub-level sets are carried out more
+efficiently (e.g. sub-level sets assignments for various thresholds).
 
 \li The MSW can easily be simplified to get rid of all local minima
 which are not persistent.
 
-<p> Practically, two types of inputs are supported:
+<p> Practically, three types of inputs are supported:
 
 \li Nearest Neighbors Graph (NNG): a graph connecting points, each
 with a function value.
 
 \li Weighted Graph (WG): an edge valued graph, the edge weight being
+the pseudo-gradient function value.
+
+\li Vertex Weighted Graph (VWG): a vertex valued graph, the vertex weight being
 the function value.
 
 Upon building a MSW from one of these inputs, the previous analyis can
@@ -107,7 +110,7 @@ points.</li>
 <li> The persistence diagram of local minima when studying sub-level
 sets of the function.</li>
 
-<li> The sublevelsets assignment, that is the assignment of points
+<li> The sub-level sets assignment, that is the assignment of points
 whose heights is below a certain threshold to stable manifolds of
 minima whose critical value is below that threshold.</li>
 
@@ -125,7 +128,7 @@ It offers the following functionality:
 
 \li accessing the stable manifold partition,
 
-\li constructing the sublevelsets assignment for a given threshold,
+\li constructing the sub-level sets assignment for a given threshold,
 
 \li simplifying the MSW chain complex w.r.t a given persistence
 threshold, and recomputing the persistence diagram and the disconnectivity
@@ -157,7 +160,7 @@ option).
 
 Then, high level statistics are printed on the different objects
 created by the analyzer (disconnectivity forest, persistence diagram,
-stable manifold partition, sublevelsets assignment...), and the MSW
+stable manifold partition, sub-level sets assignment...), and the MSW
 chain complex and the different outputs of the analyzer are reported
 on different files.
 
