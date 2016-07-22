@@ -13,11 +13,12 @@
 
 \section sec-module-base-intro Introduction
 
-Numerous applications processing say a PDB file perform identical
-constructions such as building an alpha-complex for this model,
-computing the solvent accessible surface, etc. Modules are small
-pieces of C++ code making these routine operations available on the
-shelf. A module is characterized by three main features:
+Numerous applications resort to the same data processing. For example,
+in processing a PDB file, various structural studies on surfaces and
+volumes build an alpha-complex for this model, a construction derived
+from the Delaunay triangulation. Modules are small pieces of C++ code
+making these routine operations available on the shelf. A module is
+characterized by three main features:
 
 \li A module is a class implementing a transformation between inputs
 and outputs.
@@ -45,7 +46,7 @@ the \SBL are slightly different as they may contain cycles.  To
 overcome this difficulty, we rather use a depth first algorithm
 initiated at the start vertex and using properties of specific
 vertices of the workflow (conjunction and conditional vertices), see
-section \ref sec-application-module-base-workflow-enriching-workflow .
+section \ref sec-module-base-advanced . 
 \sbl_end{remark}
 
 
@@ -66,7 +67,7 @@ same guidelines. They use the modules framework within a workflow
 registering modules and linking them into a directed graph. This
 framework provides in particular two key functionalities:
 
-\li Options management. Command-line option are grouped, with a
+\li Options management. Command-line options are grouped, with a
 distinction between those common to all applications (i.e available
 from the workflow itself), to those embedded in specific modules --
 see section \ref sec-application-module-base-applications-overview.
@@ -92,10 +93,10 @@ the possibility to :
 
 <ul>
 
-<li> display the workflow of the application,  to see the main
+<li> display the workflow of the application,  in order to see the main
 steps (i.e modules) of the algorithm used in the application,</li>
 
-<li> display the help which groups the options by steps of the application</li>
+<li> display the help which groups the options by steps of the application.</li>
 
 </ul>
 
@@ -110,6 +111,7 @@ command-line options of the application, with a brief description.</li>
 
 <li> <em>--config-file</em> : reads the command-line options from a
 configuration file.</li>
+\fc{above: format of the config file?}
 
 <li> <em>--workflow</em> : prints the workflow as a directed graph,
 namely .dot file to be visualized with Graphviz.  The command for
@@ -155,8 +157,7 @@ is used, indices reported in output statistics and files start at 1.
 
 The two options <em>--output-prefix</em> and <em>--uid</em> add a
 common prefix to all output files of a given execution, identifying
-the output of a process. There are six possibilities for the value of
-the prefix:
+the output of a process. The case study is as follows:
 
 <center>
 <table  border="1" class="image">
@@ -171,7 +172,7 @@ the prefix:
 \subsection sec-application-module-base-applications-custom Customizing applications: workflow's traits class
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-A traits class is a data structure defining types. In generic
+In C++, a traits class is a data structure defining types. In generic
 programming paradigm, traits are used to group the definitions of
 types used in template classes.
 
@@ -259,8 +260,8 @@ file.
 We now discuss how to create an application using modules, which encompasses
 3 main steps:
 
-\li registering modules: adding the module to a workflow (practically: a module object
-is created and the corresponding node is added to the workflow (a graph))
+\li registering modules: adding the module to a workflow. Ppractically, a module object
+is created and the corresponding node is added to the workflow (a graph).
 
 \li  connecting modules: adding edges to the previous graph, and defining how
 the information circulates along these edges.
@@ -269,9 +270,7 @@ the information circulates along these edges.
 of each module, if necessary.
 
 In the sequel, we provide a simple program using modules, and further
-discuss the three steps just described. In addition, further
-operations to enrich a workflow are described.
-
+discuss the three steps just described.
 
 
 \subsection sec-application-module-base-workflow-simple A simple example
@@ -281,8 +280,7 @@ This first example involves a toy program using a workflow with only
 one module. 
 
 
-
-It will just creates a simple grid 100x100 of 2D points, and store the
+The program just creates a  grid 100x100 of 2D points, and store the
 points in a spatial search engine--to be used for example to report
 the nearest neighbors of a given point. It uses in particular the
 module from the package \sbl_ref_package{Spatial_search}. This module
@@ -365,7 +363,7 @@ sec-application-module-base-applications-custom .
 \subsection sec-application-module-base-workflow-step-two Step 2: registering the modules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Registering a module consists of creating the corresponding node in
+Registering a module consists in creating the corresponding node in
 the workflow graph. This is done using the method
 SBL::Modules::Module_based_workflow::register_module .
 
@@ -403,7 +401,7 @@ command-line options. </li>
 
 </ul>
 
-We now detail the latter three options.
+We now detail the latter two options.
 
 <p><b>Initialization via the connection of two modules.</b></p> This
 is done using the method
@@ -417,7 +415,7 @@ workflow's graph display.
 \sbl_begin{remark}
 <b>(Advanced.)</b> In order to be as generic as possible, the linker method to
 be passed to SBL::Modules::Module_based_workflow::make_module_flow can
-be  a pointer over a static method, or a functor (i.e a
+be  a pointer to a static method, or a functor (i.e a
 class defining the operator "()"). In this latter case, the functor
 has to be a template specialization of the class
 SBL::Modules::T_Join_functor . The functors are particularly
@@ -488,10 +486,9 @@ is a variant of a depth first traversal algorithm. The algorithm uses
 a recursion stack initialized with the start vertex, and executes the
 following steps while the stack is not empty :
 
-\li the top element of the stack is popped and inspected :
-\sbl_begin{blue} for any vertex that is not the start vertex, its
-corresponding module is executed (the start vertex has no associated
-module).\sbl_end{blue};
+\li the top element of the stack is popped and inspected : for any
+vertex which is not the start vertex, its corresponding module is
+executed -- the start vertex has no associated module.
 
 \li for each out-going module, the target module is initialized with
 the data from the module of the current vertex, and pushed on the top
