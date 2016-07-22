@@ -695,8 +695,8 @@ this module for computing the predicate value.</li>
 <li> The method SBL::Modules::Module_based_workflow::make_condition
 creates the conditional module and the arcs linking the different
 involved vertices. Note that there is no module associated to the
-"false" case, meaning that nothing will happen if the predicate
-evaluates to false. Note also that the method has explicit template
+False case, meaning that nothing will happen if the predicate
+evaluates to False. Note also that the method has explicit template
 parameters that are the input module type, and the output module
 type. In the case where a second output module exists, its type is
 added to the template parameters of the method.</li>
