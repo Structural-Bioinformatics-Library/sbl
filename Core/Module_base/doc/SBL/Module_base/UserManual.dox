@@ -684,8 +684,6 @@ parameters of the method.</li>
 \subsection sec-application-module-base-advanced-FOR FOR : collection module
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{above: say that the methods called create instances of some classes}
-
 <p><b>Rationale.</b></p> We wish to repeat the execution of a given
 module on a collection of input data. This objective is achieved by
 creating a collection of instances of the module of interest.
@@ -703,8 +701,7 @@ The template parameters are as follows:
 module of type \sbl_tparam{Module}, and an input data structure.  This
 functor sets the input of the module with the given data structure.
 
-<p> \sbl_begin{blue}When the collection of modules has to be
-initialized, the method
+<p> When the collection of modules is initialized, the method
 SBL::Modules::T_Modules_collection::set_individual_inputs calls the
 previous functor for each of its input data (using an iterator).  For
 each such input, a new instance of the module of interest is created
@@ -714,7 +711,7 @@ Note that the type of the second parameter of the functor must match
 the value type of the iterator.
 
 When the collection of modules is executed in the workflow, each
-instance of the modules in the collection is executed.\sbl_end{blue}
+instance of the modules in the collection is executed.
 
 \sbl_begin{remark} (Advanced) If the C++ macro SBL_OPENMP is defined,
 the modules are executed in a parallel for loop using OpenMP. \CMake
@@ -748,6 +745,12 @@ SBL::Modules::T_Modules_collection::set_individual_inputs.
 
 \section sec-application-module-base-impl Developing Modules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In developing a module, several virtual functions can be customized by
+developers.
+
+\subsection sec-dvpt-virtual-functions Functions modifying the workflow behavior
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Implementing a module requires specializing the base class
 SBL::Modules::Module_base, which implements all basic functionalities.
@@ -796,12 +799,15 @@ command-line option <em>--report-at-end</em>: either right after the
 execution of a module (default), either after all modules have been
 executed.
 
-<p><b>SBL::Modules::Module_base::set_module_instance_name : naming duplicated modules.</b></p>
-When duplicating a module in the workflow (e.g, within a
-collection of modules), the output prefix provided by the workflow for
-reporting the output of a module is the same for every modules of the
-collection : this means that the reported data will be overwritten
-while reporting the different instances of the same module.
+\fc{no link appears for this function...}
+
+<p><b>SBL::Modules::Module_base::set_module_instance_name : naming
+duplicated modules.</b></p> When duplicating a module in the workflow
+(e.g, within a collection of modules), the output prefix provided by
+the workflow for reporting the output of a module is the same for
+every modules of the collection : this means that the reported data
+will be overwritten while reporting the different instances of the
+same module.
 
 In that case, a specific name can be given to each instance using the
 method SBL::Modules::Module_base::set_module_instance_name . A given
@@ -810,24 +816,28 @@ SBL::Modules::Module_base::get_module_instance_name . This is also
 useful for identifying the instances on the log during the execution
 of the workflow. By default, this method returns the empty string.
 
+
+\subsection sec-dvpt-workflow-graphviz Workflow visualization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 <p><b>SBL::Modules::Module_base::get_name : interacting with modules
 documentation in the \SBLA user manuals.</b></p>
 
-\sbl_begin{blue}
+Each user manual from \SBLA generally provides a workflow
+<em>interactive image</em> of the concerned application. This image is
+based on \Graphviz and corresponds to a ".dot" file produced by the
+executables of the application itself (see command-line option
+<em>--workflow</em>).
 
-The user manuals of the \SBLA generally provides a workflow image of
-the concerned application. This image is based on \Graphviz and
-corresponds to a ".dot" file produced by the executables of the
-application itself (see command-line option <em>--workflow</em>). It
-is an interactive image of a graph that drives you to a specified
-hyper-reference when clicking on a node. By default, it references to
-this user manual. To specify a particular hyper-reference, e.g the
-reference manual of the module itself, one can redefine the virtual
-method SBL::Modules::Module_base::get_name to return the string
-corresponding to the class name, or to the package name. 
+By interactive, we refer to the fact that the image contains
+hyper-references for each node (i.e. module) of the workflow.  By
+default, every hyper-link points to a user manual.  To specify a
+particular hyper-reference, e.g the reference manual of the module
+itself, one can redefine the virtual method
+SBL::Modules::Module_base::get_name, returning the string
+corresponding to the class name, or to the package name.
 
-\sbl_end{blue}
-
+\fc{above: relation between string and hyper link unclear}
 
 \sbl_end_package_user_manual{Module_base}
 */
