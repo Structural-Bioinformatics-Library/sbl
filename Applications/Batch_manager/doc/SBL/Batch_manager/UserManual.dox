@@ -130,13 +130,23 @@ specification file formally defined below, with the keyword IFO
 followed by the option name and possibly a regular expression
 characterizing the input file names for this option. In the following
 example, one declares two input files with the option names <b> file-1
-</b> and <b> file-2 </b>, the input files being any file of a given
-dataset:
+</b> and <b> file-2 </b>, the input files being any text file for the
+former and any PDB file for the latter:
 
 \verbatim 
-IFO file-1 ".*"
-IFO file-2 ".*"
+IFO file-1 ".*.txt"
+IFO file-2 ".*.pdb"
 \endverbatim
+
+
+\sbl_begin{remark} In the specification of files for IFO, as done above, and
+also while callling the method
+SBL::Batch_manager::BM_Batch::load_dataset (see below), one uses python regular
+expressions, not file specifications with wildcards as done in a shell.
+For example, for PDB files with extensions .pdb, one writes .*.pdb and
+not *.pdb.  
+\sbl_end{remark}
+
 
 <b> Specification: Dataset.</b> Specified by the name of the directory
 defining the dataset.
@@ -311,11 +321,11 @@ arguments: (i) the directory of the dataset,(ii) a regular expression
 matching all the files to be included in the dataset, and (iii) a tag
 checking whether sub-directories should also be included in the
 dataset to recursively collect the files. The following command loads
-a dataset from the directory <b> input-data </b> with all the files it
-contains, but without searching in the sub-directories.
+a dataset from the directory <b> input-data </b> with all the PDB files it
+contains (extension .pdb), but without searching in the sub-directories.
 
 \verbatim
-batch.load_dataset("input-data", ".*", False)
+batch.load_dataset("input-data", ".*.pdb", False)
 \endverbatim
 
 \li the run specification file: it specifies the path to the
