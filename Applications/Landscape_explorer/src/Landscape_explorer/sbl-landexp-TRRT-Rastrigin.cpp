@@ -4,9 +4,9 @@
 #include "Example_height_functions.hpp"
 
 //Geometry
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
-#include <SBL/CADS/ANN_meta.hpp>
-#include <SBL/CADS/NN_naive.hpp>
+#include <SBL/GT/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/GT/ANN_meta.hpp>
+#include <SBL/GT/NN_naive.hpp>
 
 //Explorer
 #include <SBL/Models/Geometric_conformation_traits.hpp>
@@ -66,10 +66,10 @@ public:
 typedef T_Exploration_parameters_default<FT, Distance>             Exploration_parameters_base;
 
 //Base selector for TRRT
-// typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>            ANN_proximity_tree;
-// typedef SBL::CADS::T_ANN_meta
+// typedef SBL::GT::T_ANN_metric_space_proximity_tree<Distance>            ANN_proximity_tree;
+// typedef SBL::GT::T_ANN_meta
 // <ANN_proximity_tree, Exploration_parameters_base::Is_lower_sample> Search_engine;
-typedef SBL::CADS::T_NN_naive<Distance> Search_engine;
+typedef SBL::GT::T_NN_naive<Distance> Search_engine;
 
 typedef T_Sample_selector_for_TRRT<EL_sample_type,
 				   Sample_random_generator,

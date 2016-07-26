@@ -1,10 +1,10 @@
 #include <CGAL/Cartesian_d.h>
 #include <iostream>
 #include <fstream>
-#include <SBL/CADS/ANN_compare_algorithms.hpp>
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
-#include <SBL/CADS/ANN_meta.hpp>
-#include <SBL/CADS/ANN_FLANN_wrapper.hpp>
+#include <SBL/GT/ANN_compare_algorithms.hpp>
+#include <SBL/GT/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/GT/ANN_meta.hpp>
+#include <SBL/GT/ANN_FLANN_wrapper.hpp>
 
 typedef CGAL::Cartesian_d<double> K;
 
@@ -23,7 +23,7 @@ public:
 };
 
 //Comparison
-typedef SBL::CADS::T_ANN_compare_algorithms<K> Compare;
+typedef SBL::GT::T_ANN_compare_algorithms<K> Compare;
 
 class Distance
 {
@@ -76,9 +76,9 @@ public:
   }
 };
 
-typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>    ANN_proximity_tree;
-typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point> ANN1;
-typedef SBL::CADS::T_ANN_FLANN_wrapper<Distance, Get_point>       ANN2;
+typedef SBL::GT::T_ANN_metric_space_proximity_tree<Distance>    ANN_proximity_tree;
+typedef SBL::GT::T_ANN_meta<ANN_proximity_tree, Is_lower_point> ANN1;
+typedef SBL::GT::T_ANN_FLANN_wrapper<Distance, Get_point>       ANN2;
 
 int main( int argc, char **argv )
 {

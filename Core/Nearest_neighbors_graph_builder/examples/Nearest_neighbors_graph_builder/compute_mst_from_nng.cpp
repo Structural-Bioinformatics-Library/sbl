@@ -1,7 +1,7 @@
-#include <SBL/CADS/Nearest_neighbors_graph_builder.hpp>
+#include <SBL/GT/Nearest_neighbors_graph_builder.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
-#include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/GT/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/GT/ANN_meta.hpp>
 #include <fstream>
 #include <iostream>
 #include <CGAL/Cartesian_d.h> 
@@ -51,9 +51,9 @@ public:
 
 };
 
-typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>      ANN_proximity_tree;
-typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                   ANN;
-typedef SBL::CADS::Nearest_neighbors_graph_builder_with_edge_weight NNG_builder;
+typedef SBL::GT::T_ANN_metric_space_proximity_tree<Distance>      ANN_proximity_tree;
+typedef SBL::GT::T_ANN_meta<ANN_proximity_tree>                   ANN;
+typedef SBL::GT::Nearest_neighbors_graph_builder_with_edge_weight NNG_builder;
 
 int main(int argv, char** argc)
 {

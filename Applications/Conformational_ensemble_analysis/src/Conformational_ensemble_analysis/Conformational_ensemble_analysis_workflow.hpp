@@ -168,10 +168,10 @@ public:
 private :
 
   //! Sets the NNG for the MST module.
-  static inline void set_nng_for_mst(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_nng_for_mst(NNG_module* nng_module, MST_module* mst_module);
 
   //! Sets the NNG for the MTB module.
-  static inline void set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_nng_for_MTB_analyzer(NNG_module* nng_module, MTB_analyzer_module* analyzer_module);
 
   //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
@@ -222,25 +222,19 @@ start(int argc, char *argv[])
 template <class Traits>
 void
 T_Conformational_ensemble_analysis_workflow<Traits>::
-set_nng_for_mst(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_nng_for_mst(NNG_module* nng_module, MST_module* mst_module)
 {
-  NNG_module& nng_module = (NNG_module&)module_in;
-  MST_module& mst_module = (MST_module&)module_out;
-
-  mst_module.get_nearest_neighbors_graph() = &nng_module.get_nearest_neighbors_graph();
+  mst_module->get_nearest_neighbors_graph() = &nng_module->get_nearest_neighbors_graph();
 }
 
 template <class Traits>
 void
 T_Conformational_ensemble_analysis_workflow<Traits>::
-set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  NNG_module& nng_module = (NNG_module&)module_in;
-  MTB_analyzer_module& analyzer_module = (MTB_analyzer_module&)module_out;
-  
-  analyzer_module.get_nearest_neighbors_graph() = &nng_module.get_nearest_neighbors_graph();
-  analyzer_module.get_Morse_function() = new typename MTB_analyzer_module::Morse_function();
-  analyzer_module.get_Morse_function()->graph = &nng_module.get_nearest_neighbors_graph();
+set_nng_for_MTB_analyzer(NNG_module* nng_module, MTB_analyzer_module* analyzer_module)
+{  
+  analyzer_module->get_nearest_neighbors_graph() = &nng_module->get_nearest_neighbors_graph();
+  analyzer_module->get_Morse_function() = new typename MTB_analyzer_module::Morse_function();
+  analyzer_module->get_Morse_function()->graph = &nng_module->get_nearest_neighbors_graph();
 }
 
 template <class Traits>
@@ -265,7 +259,7 @@ void
 T_Conformational_ensemble_analysis_workflow<Traits>::
 build(void)
 {
-  this->m_conformations_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
+  this->m_conformations_loader = this->m_workflow.template add_loader<Conformations_loader>("Conformations Loader");
 
   this->m_sampling_diversity = this->m_workflow.template register_module<Sampling_diversity_module>("Sampling Diversity");
   this->m_pairwise_distances = this->m_workflow.template register_module<Pairwise_distances_module>("Pairwise Distances");

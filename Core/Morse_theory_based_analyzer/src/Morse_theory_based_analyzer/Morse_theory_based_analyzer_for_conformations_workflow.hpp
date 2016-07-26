@@ -64,14 +64,11 @@ public:
       this->m_nng_module->get_points()->push_back(this->m_points_loader->get_geometric_model_ensemble(0)[i]);
   }
 
-  static inline void set_NNG(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  static inline void set_NNG(NNG_module* nng_module, MTB_analyzer_module* MSW_module)
   {
-    NNG_module& nng_module = (NNG_module&)module_in;
-    MTB_analyzer_module& MSW_module = (MTB_analyzer_module&)module_out;
-
-    MSW_module.get_nearest_neighbors_graph() = &nng_module.get_nearest_neighbors_graph();
-    MSW_module.get_Morse_function() = new typename Traits::Morse_function();
-    MSW_module.get_Morse_function()->graph = MSW_module.get_nearest_neighbors_graph();
+    MSW_module->get_nearest_neighbors_graph() = &nng_module->get_nearest_neighbors_graph();
+    MSW_module->get_Morse_function() = new typename Traits::Morse_function();
+    MSW_module->get_Morse_function()->graph = MSW_module->get_nearest_neighbors_graph();
   }
 
   inline T_Morse_theory_based_analyzer_for_conformations_workflow(const std::string& application_name, const std::string& specific_help) 
@@ -79,7 +76,7 @@ public:
   {
     this->m_workflow.add_helper(application_name + " is an application to make clusters of points from a computed NNG.\n" + specific_help);
 
-    m_points_loader = this->m_workflow.template register_loader<Points_d_loader>("D-points Loader");
+    m_points_loader = this->m_workflow.template add_loader<Points_d_loader>("D-points Loader");
     
     Workflow_vertex nng = this->m_workflow.template register_module<NNG_module>("Nearest Neighbors Graph");
     m_nng_module = (NNG_module*)&this->m_workflow.get_module(nng);

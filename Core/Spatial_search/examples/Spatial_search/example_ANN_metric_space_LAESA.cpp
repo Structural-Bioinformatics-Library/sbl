@@ -1,6 +1,6 @@
 #include<iostream>
 #include<math.h>
-#include <SBL/CADS/ANN_metric_space_LAESA.hpp>
+#include <SBL/GT/ANN_metric_space_LAESA.hpp>
 
 class Point_type
 {
@@ -30,7 +30,7 @@ public:
 
 
 
-typedef SBL::CADS::T_ANN_metric_space_LAESA<Distance> ANN;
+typedef SBL::GT::T_ANN_metric_space_LAESA<Distance> ANN;
 
 int main( int argc, char **argv ){
 

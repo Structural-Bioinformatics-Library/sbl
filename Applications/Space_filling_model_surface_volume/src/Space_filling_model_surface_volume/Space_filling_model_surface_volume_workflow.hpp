@@ -146,12 +146,12 @@ public:
 private :
 
   //! Sets the \sbl_eql{\alpha}-complex for the boundary module.
-  static inline void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, 
-					       SBL::Modules::Module_base& module_out);
+  static inline void set_acomplex_for_boundary(Alpha_complex_module* alpha_complex_module, 
+					       Boundary_module* boundary_module);
 
   //! Sets the boundary for the surface-volume module.
-  static inline void set_boundary_for_volume(SBL::Modules::Module_base& module_in, 
-					     SBL::Modules::Module_base& module_out);
+  static inline void set_boundary_for_volume(Boundary_module* boundary_module, 
+					     Surface_volume_module* surface_volume_module);
 
   //! During initialization, annotates all the particles
   template <class InputIterator>
@@ -196,24 +196,19 @@ start(int argc, char *argv[])
 template <class Traits, class OutputArchive>
 void
 T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
-set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, 
-			  SBL::Modules::Module_base& module_out)
+set_acomplex_for_boundary(Alpha_complex_module* alpha_complex_module, 
+			  Boundary_module* boundary_module)
 {
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_in;
-  Boundary_module& boundary_module = (Boundary_module&)module_out;
-
-  boundary_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
+  boundary_module->get_alpha_complex() = &alpha_complex_module->get_alpha_complex();
 }
 
 template <class Traits, class OutputArchive>
 void
 T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
-set_boundary_for_volume(SBL::Modules::Module_base& module_in, 
-			SBL::Modules::Module_base& module_out)
+set_boundary_for_volume(Boundary_module* boundary_module, 
+			Surface_volume_module* surface_volume_module)
 {
-  Boundary_module& boundary_module = (Boundary_module&)module_in;
-  Surface_volume_module& surface_volume_module = (Surface_volume_module&)module_out;
-  surface_volume_module.get_boundary() = &boundary_module.get_boundary();
+  surface_volume_module->get_boundary() = &boundary_module->get_boundary();
 }
 
 template <class Traits, class OutputArchive>
@@ -243,8 +238,8 @@ void
 T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
 build(void)
 {
-  this->m_annotator = this->m_workflow.template register_loader<Particle_annotator>("Particle Annotator");
-  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
+  this->m_annotator = this->m_workflow.template add_loader<Particle_annotator>("Particle Annotator");
+  this->m_molecule_loader = this->m_workflow.template add_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
   
   this->m_alpha_complex_vertex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
   this->m_workflow.set_start_module(this->m_alpha_complex_vertex);

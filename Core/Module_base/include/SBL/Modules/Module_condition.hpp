@@ -37,6 +37,10 @@
 #include <SBL/Modules/Modules_base.hpp>
 #endif
 
+#ifndef _SBL_MODULES_JOIN_FUNCTOR_HPP_
+#include <SBL/Modules/Join_functor.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -71,11 +75,9 @@ namespace SBL
 
     private:
 
-      Module*    m_module;
+      Module*    m_input_module;
 
       Predicate* m_predicate;
-
-      std::string m_predicate_name;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -94,20 +96,20 @@ namespace SBL
       //! \endcond
 
       //! @}
-      //! \name Accessors
+      //! \name Accessors / Modifiers
       //! @{
 
       //! Access to the input module.
-      inline Module*& get_module(void);
+      inline Module*& get_input_module(void);
 
       //! Access to the predicate.
       inline Predicate*& get_predicate(void);  
 
-      //! Access the predicate name.
-      inline const std::string& get_predicate_name(void)const;
-      
-      //! Set the predicate name.
-      inline void set_predicate_name(const std::string& predicate_name);   
+      //! Set the predicate.
+      inline void set_predicate(const Predicate& predicate);  
+
+      //! Method to make the flow between the input and this module
+      static inline void set_input_module(Module* module_in, Self* other);
 
       //! @}
       //! \name Mandatory Requirements
@@ -123,10 +125,7 @@ namespace SBL
 
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
-
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
+      
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -143,7 +142,9 @@ namespace SBL
       inline std::string get_output_prefix(void)const;
 
       //! \copydoc SBL::Modules::Module_base::report
-      inline void report(const std::string& prefix);      
+      inline void report(const std::string& prefix);
+
+    private:
 
       //! Returns the predicate value.
       inline bool operator()(void);   
@@ -154,6 +155,28 @@ namespace SBL
       //! @}
 
     };//end class Module_condition
+
+    template <class ModuleIn, class ModuleOut, class Predicate>
+    class T_Join_functor<T_Module_condition<ModuleIn, Predicate>, ModuleOut>
+      {
+      public:
+	typedef void   (*Updater)(ModuleIn*, ModuleOut*);
+	typedef T_Join_functor<T_Module_condition<ModuleIn, Predicate>, ModuleOut> Self;
+       	Updater m_updater;
+	T_Join_functor(const Updater& updater)
+	  : m_updater(updater)
+       	{
+       	}
+	T_Join_functor(const Self& other)
+	  : m_updater(other.m_updater)
+       	{
+       	}
+      public:
+	void operator()(T_Module_condition<ModuleIn, Predicate>* other, ModuleOut* out)
+	{
+	  this->m_updater(other->get_input_module(), out);
+	}
+      };
   
     //Implementation
 
@@ -163,9 +186,8 @@ namespace SBL
     T_Module_condition<Module, Predicate>::
     T_Module_condition(void)
       : Base(),
-	m_module(NULL),
-	m_predicate(NULL),
-	m_predicate_name("no name")
+	m_input_module(NULL),
+	m_predicate(new Predicate())
     {
     }
 
@@ -173,9 +195,8 @@ namespace SBL
     T_Module_condition<Module, Predicate>::
     T_Module_condition(const Self& other)
       : Base(),
-	m_module(NULL),
-	m_predicate(NULL),
-	m_predicate_name("no name")
+	m_input_module(NULL),
+	m_predicate(new Predicate(other.m_predicate))
     {
     }
 
@@ -183,6 +204,9 @@ namespace SBL
     T_Module_condition<Module, Predicate>::
     ~T_Module_condition(void)
     {
+      if(this->m_predicate != NULL)
+	delete this->m_predicate;
+      this->m_predicate = NULL;
     }
 
     //! \endcond
@@ -190,9 +214,9 @@ namespace SBL
     template <class Module, class Predicate>
     Module*&
     T_Module_condition<Module, Predicate>::
-    get_module(void)
+    get_input_module(void)
     {
-      return this->m_module;
+      return this->m_input_module;
     }
 
     template <class Module, class Predicate>
@@ -204,19 +228,21 @@ namespace SBL
     }
 
     template <class Module, class Predicate>
-    const std::string&
+    void
     T_Module_condition<Module, Predicate>::
-    get_predicate_name(void)const
+    set_predicate(const Predicate& predicate)
     {
-      return this->m_predicate_name;
+      if(this->m_predicate != NULL)
+	delete this->m_predicate;
+      this->m_predicate = new Predicate(predicate);
     }
 
     template <class Module, class Predicate>
     void
     T_Module_condition<Module, Predicate>::
-    set_predicate_name(const std::string& predicate_name)
+    set_input_module(Module* module_in, Self* other)
     {
-      this->m_predicate_name = predicate_name;
+      other->m_input_module = module_in;
     }
 
     template <class Module, class Predicate>
@@ -224,7 +250,7 @@ namespace SBL
     T_Module_condition<Module, Predicate>::
     operator()(void)
     {
-      return (*this->m_predicate)();
+      return (*this->m_predicate)(this->m_input_module);
     }
 
 
@@ -248,14 +274,6 @@ namespace SBL
     T_Module_condition<Module, Predicate>::
     statistics(std::ostream& out)
     {
-    }
-
-    template <class Module, class Predicate>
-    T_Module_condition<Module, Predicate>*
-    T_Module_condition<Module, Predicate>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class Module, class Predicate>

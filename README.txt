@@ -19,6 +19,7 @@ cmake .. -DSBL_DOWNLOAD_PROGRAMS_LINUX=</path/to/bin/dir>
 
 ####################################
 #Quick Install the SBL using CMake:#
+# NB: no compilation; mode: generic library
 ####################################
 
 #1) Creating a build directory and move on:
@@ -27,7 +28,7 @@ mkdir build; cd build
 #2) Preparing the Makefile using cmake:
 cmake ..
 
-#3) Compiling if necessary, and installing:
+#3) Compiling if necessary, and installing (moves the doc and the header files around):
 make; make install
 
 #########################

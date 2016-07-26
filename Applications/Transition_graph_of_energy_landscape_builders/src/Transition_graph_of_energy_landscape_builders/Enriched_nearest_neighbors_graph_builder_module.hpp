@@ -92,7 +92,7 @@ namespace SBL
 
     private:
 
-      typedef typename SBL::CADS::Nearest_neighbors_graph_builder_with_edge_weight NNG_builder;
+      typedef typename SBL::GT::Nearest_neighbors_graph_builder_with_edge_weight NNG_builder;
 
       //! \name Attributes
       //! @{

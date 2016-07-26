@@ -338,11 +338,9 @@ void run_first_against_others(const Conformation& ref, InputIterator begin, Inpu
   // first structure is the reference one
   InputIterator it = begin; it++;
 
-  std::ofstream* out = NULL;
-
   std::multiset<double> distances;
   double sum = 0.;
-  std::ofstream out("distances_firs_againts_all.txt");
+  std::ofstream* out = NULL;
 
   for(unsigned i = 1; it != end; i++, it++){
     double d = lrmsd(ref, *it); sum += d;

@@ -27,12 +27,25 @@ existing data, or of generating data.
 \li Program execution. This step consists of running a computer
 program, in general using various parameter sets.
 
-\li Statistical analysis. This step consists of performing statistics.  
 
-The current package provides a solution to handle the first two steps
-using a file specifying how to run the computer experiment. For the
-third one, the user is referred to the \sbl_ref_package{PALSE} package.
 
+The current package provides a solution to handle these two steps,
+using the notion of batch:
+
+\sbl_begin{definition}
+A <em> batch </em>  specifies a coherent set of executions of a program,
+as specified in a so-called run specification file.
+These executions may or may not require input data files.
+In the former case, the batch stems from the association between 
+a dataset and the run specification file.
+\sbl_end{definition}
+
+These notions are defined below.
+
+\sbl_begin{remark} 
+Statistical analysis on data generated is covered
+in the \sbl_ref_package{PALSE} package.  
+\sbl_end{remark}
 
 \section sec-batch-manager-using Using the Batch Manager
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -117,13 +130,23 @@ specification file formally defined below, with the keyword IFO
 followed by the option name and possibly a regular expression
 characterizing the input file names for this option. In the following
 example, one declares two input files with the option names <b> file-1
-</b> and <b> file-2 </b>, the input files being any file of a given
-dataset:
+</b> and <b> file-2 </b>, the input files being any text file for the
+former and any PDB file for the latter:
 
 \verbatim 
-IFO file-1 ".*"
-IFO file-2 ".*"
+IFO file-1 ".*.txt"
+IFO file-2 ".*.pdb"
 \endverbatim
+
+
+\sbl_begin{remark} In the specification of files for IFO, as done above, and
+also while callling the method
+SBL::Batch_manager::BM_Batch::load_dataset (see below), one uses python regular
+expressions, not file specifications with wildcards as done in a shell.
+For example, for PDB files with extensions .pdb, one writes .*.pdb and
+not *.pdb.  
+\sbl_end{remark}
+
 
 <b> Specification: Dataset.</b> Specified by the name of the directory
 defining the dataset.
@@ -230,12 +253,15 @@ sec-batch-manager-using-examples
 \subsubsection sec-batch-manager-using-prereqs-batches Batches
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-A <em> batch </em> is the association of a dataset and a run
-specification file: the files in the dataset are used for filling the
-input file options values using the association rules specified in the
-run specification file. More precisely, given a dataset and a run
-specification file, a run specification ensemble is constructed as
-follows:
+As defined in Introduction, a batch is a set of coherent executions, 
+as specified in the run specification file.
+
+If these executions involve a dataset, the files in the dataset are
+used to fill input file options values using the association rules
+specified in the run specification file.
+
+More precisely, given a dataset and a run specification file, a run
+specification ensemble is constructed as follows:
 
 \li First, the association rule is used on the dataset to create the
 IFO part of all run specifications.
@@ -262,7 +288,7 @@ the program is run from this output directory.
 \subsubsection sec-batch-manager-using-prereqs-batch-splitting Splitting Batches
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-A  batch can be split into smaller batches, in three ways:
+A  batch can be split into smaller batches, in four ways:
 
 \li split per NFO: each resulting is invariant w.r.t all the NFO
 values.
@@ -295,11 +321,11 @@ arguments: (i) the directory of the dataset,(ii) a regular expression
 matching all the files to be included in the dataset, and (iii) a tag
 checking whether sub-directories should also be included in the
 dataset to recursively collect the files. The following command loads
-a dataset from the directory <b> input-data </b> with all the files it
-contains, but without searching in the sub-directories.
+a dataset from the directory <b> input-data </b> with all the PDB files it
+contains (extension .pdb), but without searching in the sub-directories.
 
 \verbatim
-batch.load_dataset("input-data", ".*", False)
+batch.load_dataset("input-data", ".*.pdb", False)
 \endverbatim
 
 \li the run specification file: it specifies the path to the
@@ -334,6 +360,15 @@ of command line executions, without running them:
 
 \verbatim
 batch.print_batch()
+\endverbatim
+
+The method SBL::Batch_manager::BM_Batch::get_lists_of_run_options
+returns the lists of options for each run in the batch as name-value
+pairs when a value is specified, and as a simple name when there is no
+value associated to the option:
+
+\verbatim
+nvps = batch.get_lists_of_run_options()
 \endverbatim
 
 It is also possible to run the batch such that each execution is

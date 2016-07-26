@@ -70,7 +70,9 @@ namespace SBL
 
       typedef T_Modules_collection<Module, SetIndividualInput> Self;
 
-      typedef SBL::Modules::Module_base                      Base;
+      typedef SBL::Modules::Module_base                        Base;
+
+      typedef typename std::vector<Module*>::iterator          Modules_iterator;
 
       //Attributes
 
@@ -129,6 +131,16 @@ namespace SBL
 	return this->m_modules[i];
       }
 
+      Modules_iterator modules_begin(void)
+      {
+	return this->m_modules.begin();
+      }
+
+      Modules_iterator modules_end(void)
+      {
+	return this->m_modules.end();
+      }
+
       const Module* get_module(unsigned i)const
       {
 	assert(i < this->get_number_of_modules());
@@ -148,7 +160,7 @@ namespace SBL
 	it++;
 	for(; it != end; it++)
 	  {
-	    this->m_modules.push_back(this->get_template_module()->clone());
+	    this->m_modules.push_back(this->get_template_module()->clone(this->get_template_module()));
 	    set_individual_input(*this->m_modules.back(), *it);	    
 	  }
       }
@@ -197,13 +209,7 @@ namespace SBL
 	    this->get_module(i)->statistics(out);
 	  }
       }
-
-      //! Clones the object using the copy constructor.
-      Self* clone(void)const
-      {
-	return new Self(*this);
-      }
-
+      
       //! Returns the name of the package.
       std::string get_name(void)const
       {
@@ -253,6 +259,8 @@ namespace SBL
 	      this->get_module(i)->report(prefix + "_" + this->get_module(i)->get_module_instance_name());
 	  }
       }
+
+    private:
 
       bool is_modules_collection(void)const
       {

@@ -64,7 +64,7 @@ public:
   {
     this->m_workflow.add_helper(application_name + " is an application to make clusters of points from a computed weighted_graph.\n" + specific_help);
 
-    m_graph_loader = this->m_workflow.template register_loader<Graph_loader>("Graph Loader");
+    m_graph_loader = this->m_workflow.template add_loader<Graph_loader>("Graph Loader");
 
     Workflow_vertex MSW = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
     m_MSW_module = (MTB_analyzer_module*)&this->m_workflow.get_module(MSW);

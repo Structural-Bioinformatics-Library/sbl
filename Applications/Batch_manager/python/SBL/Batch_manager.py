@@ -547,6 +547,10 @@ class BM_Run_specification_tuple:
         ## \name Executable Path
         ## @{
 
+        ##Return the list of nvp options corresponding to this run
+        def get_run_options(self):
+                return self.nvp_list
+
         ##Get the executable path.
         def get_executable_path(self):
 
@@ -640,6 +644,23 @@ class BM_Run_specification_ensemble:
                         exit(1)
                 self.run_specification_tuples.append(run_specification)             
 
+
+        ##Return the lists of nvp options corresponding to all runs
+        def get_lists_of_run_options(self):
+                nvps = []
+                for run_specification in  self.run_specification_tuples:
+                        nvps.append(run_specification.get_run_options())
+                
+                return nvps
+
+        ##Get the executable path. If there is no run, returns an empty string.
+        def get_executable_path(self):
+
+                if len(self.run_specification_tuples) > 0:
+                        return self.run_specification_tuples[0].executable_path
+                else:
+                        return ""
+        
         ##Build all the run commands from the list of specifications, and return them as a list.
         def build_run_commands(self):
                 
@@ -993,6 +1014,34 @@ class BM_Batch:
 
                 self.dataset.load_from_directory(directory, file_name_re, recursive)
 
+	##\brief Check that the loaded specification is correct.
+        ##\details In particular, it checks that the IFO and the IFO assoc rule match. 
+        def check_specification(self):
+
+                nb_ifo = len(self.IFO.option_names)
+                nb_ass = len(self.association_rules.association_mode_list)
+
+                if nb_ass > 1:
+                        print("Warning at BM_Batch::check_specification : more than one IFO association rule !")
+                        return False
+
+                if nb_ass == 0:
+                        print("Warning at BM_Batch::check_specification : no IFO association rule found ! If no IFO, please provide the none rule as : IFO-ASSOC-RULE none")
+                        return False
+
+                rule = self.association_rules.association_mode_list[0]
+                
+                if rule == "none" and nb_ifo > 0:
+                        print("Warning at BM_Batch::check_specification : none IFO association rule specified but %d input IFO provided !" % nb_ifo)
+                        return False
+                
+                if rule == "unary" and nb_ifo != 1:
+                        print("Warning at BM_Batch::check_specification : unary IFO association rule specified but %d input IFO provided !" % nb_ifo)
+                        return False
+                        
+                return True
+                
+
 	##\brief Load the specification of the runs from a specification file.
         ##\details The specification file is parsed and four keywords
         ##are recognized:
@@ -1057,6 +1106,8 @@ class BM_Batch:
                                         self.NFO._add_option_from_string(NFO_rem.group(1))
 
                 f.close()
+
+                return self.check_specification()
 
 
         ## @}
@@ -1311,6 +1362,14 @@ class BM_Batch:
                 for cmd in self.run_specifications.build_run_commands():
                         print cmd
                 print ""
+
+        ##Return a list of run options for each run in the batch.
+        def get_lists_of_run_options(self):
+
+                if not self.is_built:
+                        self.build_run_commands()
+                        
+                return self.run_specifications.get_lists_of_run_options()
 
         ##\brief Does the runs nb_instances times
         def run(self, nb_instances = 1):

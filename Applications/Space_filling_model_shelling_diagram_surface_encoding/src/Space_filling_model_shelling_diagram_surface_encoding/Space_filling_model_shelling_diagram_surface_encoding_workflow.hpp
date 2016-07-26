@@ -249,20 +249,20 @@ public:
 private:
 
   //! Sets the labels classifier and the \sbl_eql{\alpha}-complex for the structure classifier.
-  static inline void set_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_geometric_model_for_structure_classifier(Alpha_complex_module* acomplex, Structure_classifier_module* classifier_module);
 
-  static inline void set_particles_for_acomplex_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_particles_for_acomplex_of_partner(Structure_classifier_module* classifier_module, Alpha_complex_modules_collection* alpha_complex_modules);
 
   //! Sets the \sbl_eql{\alpha}-complex of a partner for the boundary.
-  static inline void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_acomplex_for_boundary(Alpha_complex_modules_collection* alpha_complex_modules, Boundary_modules_collection* boundary_modules);
 
-  static inline void set_is_in_patch_for_shelling_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_is_in_patch_for_shelling_of_partner(Structure_classifier_and_boundary_module* and_module, Shelling_patch_modules_collection* shelling_module);
 
   //! Sets the \sbl_eql{\alpha}-complex of a partner for the volume.
-  static inline void set_alpha_complex_for_volume(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_alpha_complex_for_volume(Alpha_complex_module* alpha_complex_module, Surface_volume_module* volume_module);
 
   //! Sets the volume and the shelling forest of the packing module.
-  static inline void set_volume_and_shelling_forest_for_packing(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_volume_and_shelling_forest_for_packing(Volume_and_shelling_module* and_module, Packing_modules_collection* packing_modules);
 
   //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
@@ -376,23 +376,15 @@ start(int argc, char *argv[])
 template <class Traits>
 void
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-set_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_geometric_model_for_structure_classifier(Alpha_complex_module* acomplex, Structure_classifier_module* classifier_module)
 {
-  Alpha_complex_module& acomplex = (Alpha_complex_module&)module_in;
-  Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_out;
-
-
-  classifier_module.get_molecular_model() = &acomplex.get_alpha_complex();
+  classifier_module->get_molecular_model() = &acomplex->get_alpha_complex();
 }
 
 template <class Traits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-set_particles_for_acomplex_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_particles_for_acomplex_of_partner(Structure_classifier_module* classifier_module, Alpha_complex_modules_collection* alpha_complex_modules)
 {
-  Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
-  Alpha_complex_modules_collection& alpha_complex_modules = (Alpha_complex_modules_collection&)module_out;
-
-
   std::list<std::vector<typename Traits::Alpha_complex::Particle_vertex_handle> > all_particles;
 
   SBL::CSB::T_Hierarchical_labels_forest<typename Traits::Partner_labels_traits> forest;
@@ -400,83 +392,71 @@ set_particles_for_acomplex_of_partner(SBL::Modules::Module_base& module_in, SBL:
 	it = forest.root_labels_begin(); it!= forest.root_labels_end(); it++)
     {
       all_particles.push_back(std::vector<typename Traits::Alpha_complex::Particle_vertex_handle>());
-      classifier_module.get_classifier().get_particles(*it, std::back_inserter(all_particles.back()));
+      classifier_module->get_classifier().get_particles(*it, std::back_inserter(all_particles.back()));
     }
-  alpha_complex_modules.set_individual_inputs(all_particles.begin(), all_particles.end());
+  alpha_complex_modules->set_individual_inputs(all_particles.begin(), all_particles.end());
 }
 
 template <class Traits>
 void
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_acomplex_for_boundary(Alpha_complex_modules_collection* alpha_complex_modules, Boundary_modules_collection* boundary_modules)
 {
-  Alpha_complex_modules_collection& alpha_complex_modules = (Alpha_complex_modules_collection&)module_in;
-  Boundary_modules_collection& boundary_modules = (Boundary_modules_collection&)module_out;
-
   std::vector<typename Traits::Alpha_complex*> alpha_complexes;
-  for(unsigned i = 0; i < alpha_complex_modules.get_number_of_modules(); i++)
-    alpha_complexes.push_back(&alpha_complex_modules.get_module(i)->get_alpha_complex());
-  boundary_modules.set_individual_inputs(alpha_complexes.begin(), alpha_complexes.end());
+  for(unsigned i = 0; i < alpha_complex_modules->get_number_of_modules(); i++)
+    alpha_complexes.push_back(&alpha_complex_modules->get_module(i)->get_alpha_complex());
+  boundary_modules->set_individual_inputs(alpha_complexes.begin(), alpha_complexes.end());
 }
 
 template <class Traits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-set_is_in_patch_for_shelling_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_is_in_patch_for_shelling_of_partner(Structure_classifier_and_boundary_module* and_module, Shelling_patch_modules_collection* shelling_modules)
 {
-  Structure_classifier_and_boundary_module& and_module = (Structure_classifier_and_boundary_module&)module_in;
-  Shelling_patch_modules_collection& shelling_modules = (Shelling_patch_modules_collection&)module_out;
-
   std::list<Individual_shelling_patch_input> individual_inputs;
 
-  for(unsigned i = 0; i < and_module.get_conjunction_2()->get_number_of_modules(); i++)
-    for(unsigned j = 0; j < and_module.get_conjunction_2()->get_number_of_modules(); j++)
+  for(unsigned i = 0; i < and_module->get_conjunction_2()->get_number_of_modules(); i++)
+    for(unsigned j = 0; j < and_module->get_conjunction_2()->get_number_of_modules(); j++)
       if(i != j)
 	{
 	  individual_inputs.push_back(Individual_shelling_patch_input());
-	  individual_inputs.back().boundary = &and_module.get_conjunction_2()->get_module(i)->get_boundary();
-	  individual_inputs.back().classifier = &and_module.get_conjunction_1()->get_classifier();
+	  individual_inputs.back().boundary = &and_module->get_conjunction_2()->get_module(i)->get_boundary();
+	  individual_inputs.back().classifier = &and_module->get_conjunction_1()->get_classifier();
 
-	  typename Traits::Partner_labels_traits::Label root_i = and_module.get_conjunction_2()->get_module(i)->get_boundary().get_alpha_complex().finite_vertices_begin()->get_particle().get_partner_label();
+	  typename Traits::Partner_labels_traits::Label root_i = and_module->get_conjunction_2()->get_module(i)->get_boundary().get_alpha_complex().finite_vertices_begin()->get_particle().get_partner_label();
 	  while(Traits::Partner_labels_traits::get_parent_of(root_i) != root_i)
 	    root_i = Traits::Partner_labels_traits::get_parent_of(root_i);
 	  individual_inputs.back().first_partner_label = root_i;
 
-	  typename Traits::Partner_labels_traits::Label root_j = and_module.get_conjunction_2()->get_module(j)->get_boundary().get_alpha_complex().finite_vertices_begin()->get_particle().get_partner_label();
+	  typename Traits::Partner_labels_traits::Label root_j = and_module->get_conjunction_2()->get_module(j)->get_boundary().get_alpha_complex().finite_vertices_begin()->get_particle().get_partner_label();
 	  while(Traits::Partner_labels_traits::get_parent_of(root_j) != root_j)
 	    root_j = Traits::Partner_labels_traits::get_parent_of(root_j);
 	  individual_inputs.back().second_partner_label = root_j;	    
 	}
-  shelling_modules.set_individual_inputs(individual_inputs.begin(), individual_inputs.end()); 
+  shelling_modules->set_individual_inputs(individual_inputs.begin(), individual_inputs.end()); 
 }
 
 template <class Traits>
 void
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-set_alpha_complex_for_volume(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_alpha_complex_for_volume(Alpha_complex_module* alpha_complex_module, Surface_volume_module* volume_module)
 {
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_in;
-  Surface_volume_module& volume_module = (Surface_volume_module&)module_out;
-
-  volume_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
+  volume_module->get_alpha_complex() = &alpha_complex_module->get_alpha_complex();
 }
 
 template <class Traits>
 void
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-set_volume_and_shelling_forest_for_packing(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_volume_and_shelling_forest_for_packing(Volume_and_shelling_module* and_module, Packing_modules_collection* packing_modules)
 {
-  Volume_and_shelling_module& and_module = (Volume_and_shelling_module&)module_in;
-  Packing_modules_collection& packing_modules = (Packing_modules_collection&)module_out;
-
-  packing_modules.get_template_module()->get_volume() = &and_module.get_conjunction_1()->get_surface_volume();
+  packing_modules->get_template_module()->get_volume() = &and_module->get_conjunction_1()->get_surface_volume();
 
   std::list<Individual_packing_input> individual_inputs;
-  for(unsigned i = 0; i < and_module.get_conjunction_2()->get_number_of_modules(); i++)
+  for(unsigned i = 0; i < and_module->get_conjunction_2()->get_number_of_modules(); i++)
     {
       individual_inputs.push_back(Individual_packing_input());
-      individual_inputs.back().shelling_module = and_module.get_conjunction_2()->get_module(i);
+      individual_inputs.back().shelling_module = and_module->get_conjunction_2()->get_module(i);
     }
-  packing_modules.set_individual_inputs(individual_inputs.begin(), individual_inputs.end()); 
+  packing_modules->set_individual_inputs(individual_inputs.begin(), individual_inputs.end()); 
 }
 
 
@@ -531,9 +511,9 @@ void
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
 build(void)
 {
-  this->m_annotator = this->m_workflow.template register_loader<Particle_annotator>("Particle Annotator");
-  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
-  this->m_labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
+  this->m_annotator = this->m_workflow.template add_loader<Particle_annotator>("Particle Annotator");
+  this->m_molecule_loader = this->m_workflow.template add_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
+  this->m_labels_loader = this->m_workflow.template add_loader<Labels_loader>("Labels Loader");
 
   this->m_alpha_complex_vertex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
   this->m_workflow.set_start_module(this->m_alpha_complex_vertex);

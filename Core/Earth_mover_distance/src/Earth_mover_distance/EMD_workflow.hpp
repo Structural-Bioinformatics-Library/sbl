@@ -67,7 +67,7 @@ public:
   {
     this->m_workflow.add_helper(application_name + " is an application to compare transition graphs.\n" + specific_help);
 
-    this->m_loader = this->m_workflow.template register_loader<Transition_graph_loader>("Transition Graph Loader");
+    this->m_loader = this->m_workflow.template add_loader<Transition_graph_loader>("Transition Graph Loader");
 
     this->m_EMD = this->m_workflow.template register_module<EMD_module>("EMD");
     this->m_EMD_module = (EMD_module*)&this->m_workflow.get_module(this->m_EMD);

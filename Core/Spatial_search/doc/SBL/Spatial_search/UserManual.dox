@@ -1,5 +1,5 @@
 /**
-\sbl_new_CADS_package{Spatial_search, F. Cazals and T. Dreyfus, Data structures and algorithms to search the nearest neighbors of an input point in a data base of points.}
+\sbl_new_GT_package{Spatial_search, F. Cazals and T. Dreyfus, Data structures and algorithms to search the nearest neighbors of an input point in a data base of points.}
 */
 
 /**

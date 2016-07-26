@@ -8,20 +8,83 @@ from optparse import OptionParser
 import pdb
 
 
+"""SBL_VMD_plugin_maker Documentation.
+
+    This script aims to generate automatically VMD plugins from the
+    SBL applications. Given a SBL executable from Applications, and a
+    configuration file listing the options of this executable, this
+    script generates the Tcl directory to be added to VMD. More
+    precisely, two files are generated:
+
+    -- the pkgIndex.tcl file indicates how to setup the main procedure of the package.
+
+    -- the other file has a name specific to the executable it
+       represents and contains the VMD Gui and the call of the
+       executable. 
+
+    This second file is the main file of the plugin. To be generated,
+    it requires the following information:
+
+    -- option -A, name of the application : it allows the script to write the
+       plugin directly in a directory where it will be added to the
+       git repository of the SBL. Note that it requires the definition
+       of the environment variable SBL_DIR
+
+    -- option -a, short name of the application : it defines a Tcl
+       namespace that will be used for grouping all VMD plugins
+       corresponding to the same application (remind that one plugin
+       == one executable)
+
+    -- option -p, name of the executable without extension : it
+       identifies the plugin within VMD
+
+    -- option -o, path to the configuration file listing the options
+       to be added to the Gui of the plugin; it is the same format as
+       configuraiton files used for executables using the Boost
+       Program Options Library, and those configuration files can be
+       used as input of corresponding executable. However, there are
+       three differences :
+
+       * comment lines starting with the keyword "#hidden" correspond to
+         options that will not appear in the VMD Gui but that will be
+         used when running the executable.
+
+       * comments after an option definition are used as labels for
+         the corresponding option in the VMD Gui
+
+       * when the option refers to an undefined path (file or
+         directory), the option value is represented by the keyword
+         "/path/"
+
+    -- option -H, helper displayed on the VMD Gui when pressing the
+       help button. 
+
+    -- option -i, interactive mode activation : special mode allowing
+       to run the executable in background when runing the plugin. In
+       particular, it checks constantly updates of VMD files generated
+       by the executable, and read them each time it is updated. This
+       is useful when the execution of a program is not immediate but
+       output may be rendered during the execution (e.g, the landscape
+       explorers).
+
+
+    Known bugs : in interactive mode, the tcl channel closes
+    unexpectidely, making zombie process or unreachable process. In
+    such a case, VMD plugin terminates unexpectidely.
+
+    Known bugs : the order of the options in the configuration file is
+    not same as the options in the VMD Gui.
+
+    Example of run:
+
+    sbl-vmd-plugin-maker.py -A Landscape_explorer -a Landexp -p sbl-landexp-BH-BLN -o demos/sbl-landexp-BH-BLN_config_plugin_vmd.txt -H "Exploration of the energy landscape of BLN69 using Bassins Hoping" -i
+
+"""
+
 class SBL_VMD_plugin_maker:
 
-
-#Input: an executable and an application name
-#Output: a VMD plugin automatically installable from the cmake of the SBL
-
-#Process: from the executable, it takes the helper, and generate the
-#code for making the window in VMD for using the executable. Given an
-#application name, it automatically put the plugin under the name
-#SBL/Application in the VMD plugin menu
-    
-
     #i################################################################################
-    def __init__(self, application_name, short_application_name, program_name, options_filename, helper):
+    def __init__(self, application_name, short_application_name, program_name, options_filename, helper, interactive):
 
         self.application_name          = application_name
         self.short_application_name    = short_application_name
@@ -34,6 +97,8 @@ class SBL_VMD_plugin_maker:
         self.hidden_options   =  {}
         self.parse_options(options_filename)
         self.helper           =  helper
+
+        self.interactive = interactive
 
 
     #i################################################################################
@@ -132,8 +197,12 @@ class SBL_VMD_plugin_maker:
                     fp.write("  variable %s_%d   %s;\n" % (self.get_formated_option_name(option_name), i+1, self.options[option_name][i][0]))
             
         fp.write("  variable info      \"\";\n")
-        fp.write("  variable helpmessage   \"%s\"\n\n" % self.helper)
-                    
+        fp.write("  variable helpmessage   \"%s\";\n\n" % self.helper)
+
+        if self.interactive:
+            fp.write("  variable pidc;\n")
+            fp.write("  variable chan;\n\n")
+
     def declare_variables(self, fp):
 
         self.__open_namespace__(fp)
@@ -205,7 +274,7 @@ class SBL_VMD_plugin_maker:
         fp.write("  label $w.%s.label -text \"%s\"\n" % (self.get_formated_option_name(option_name), option_help))
         fp.write("  entry $w.%s.entry -width 10 -bg \"white\" -textvariable ::%s::%s\n" % (self.get_formated_option_name(option_name), self.short_application_name, self.get_formated_option_name(option_name)))
         fp.write("  pack $w.%s.label $w.%s.entry -side left -anchor w\n\n" % (self.get_formated_option_name(option_name), self.get_formated_option_name(option_name)))
-        
+                
     def __make_option__(self, fp, option_name, option_help, option_type):
         
         if option_type in "file":
@@ -222,13 +291,19 @@ class SBL_VMD_plugin_maker:
         fp.write("  entry $w.otheroptions.entry -width 50 -bg \"white\" -textvariable ::%s::otheroptions\n" % self.short_application_name)
         fp.write("  pack $w.otheroptions.label $w.otheroptions.entry -side left -anchor w\n\n")
                 
+                        
     def __make_run_option__(self, fp):
         
         fp.write("   ##Run calculation\n")
         fp.write("   ##\n")
         fp.write("   frame $w.run\n")
         fp.write("   button $w.run.button -text \"Run calculation\" -command ::%s::run_%s\n" % (self.short_application_name, self.program_name_formated))
-        fp.write("   pack $w.run.button -anchor c\n\n")
+        if self.interactive:
+            fp.write("   frame $w.stop\n")
+            fp.write("   button $w.stop.button -text \"Stop\" -command ::%s::stop\n" % (self.short_application_name))
+            fp.write("   pack $w.run.button $w.stop.button -anchor c\n\n")
+        else:
+            fp.write("   pack $w.run.button -anchor c\n\n")
         
     def __make_helper_option__(self, fp):
         
@@ -248,7 +323,10 @@ class SBL_VMD_plugin_maker:
         for option_name in reversed(self.options.keys()):
             for i in range(len(self.options[option_name])):
                 fp.write(" $w.%s_%d" % (self.get_formated_option_name(option_name), i+1))
-        fp.write(" $w.otheroptions $w.run $w.info -side top -fill x -anchor w\n\n")
+        if self.interactive:
+            fp.write(" $w.otheroptions $w.run $w.stop $w.info -side top -fill x -anchor w\n\n")
+        else:
+            fp.write(" $w.otheroptions $w.run $w.info -side top -fill x -anchor w\n\n")
                             
     #Main routine, create the window and initialize data structures
     def make_main_routine(self, fp):
@@ -284,7 +362,7 @@ class SBL_VMD_plugin_maker:
 
     def __make_command_line__(self, fp):
 
-        fp.write("  set commandline \"%s.exe -v 3 -l -d . $::%s::otheroptions\"\n" % (self.program_name, self.short_application_name))
+        fp.write("  set commandline \"%s.exe -v3 -l -d /tmp $::%s::otheroptions\"\n" % (self.program_name, self.short_application_name))
         for option_name in self.options.keys():
             for i in range(len(self.options[option_name])):
                 if self.options[option_name][i][2] not in "bool":
@@ -299,13 +377,73 @@ class SBL_VMD_plugin_maker:
                 if self.options[option_name][i][2] in "bool":
                     fp.write("  if {$::%s::%s_%d == 1} {set commandline \"$commandline --%s\"}\n" % (self.short_application_name, self.get_formated_option_name(option_name), i+1, option_name))
 
-        fp.write("\n")       
+        fp.write("\n")   
+
+    def __make_interactive__(self, fp):
+        
+        fp.write(" proc ::bgexec {callback args} {\n")
+        fp.write("    set ::Landexp::chan [open \"| $args\" r]\n")
+        fp.write("    fconfigure $::Landexp::chan -blocking false\n")
+        fp.write("    set ::Landexp::pidc [pid $::Landexp::chan]\n")
+        fp.write("    set pspid [exec ps -fp $::Landexp::pidc]\n")
+        fp.write("    set terminated [string match *defunct* $pspid]\n\n")
+        
+        fp.write("    while {!$terminated} {\n")
+        fp.write("        if {[catch {set pspid [exec ps -fp $::Landexp::pidc]}] } {\n")
+        fp.write("            set terminated 1\n")
+        fp.write("            continue\n")
+        fp.write("        } else {\n")
+        fp.write("             set terminated [string match *defunct* $pspid]\n")
+        fp.write("        }\n")
+        fp.write("        $callback\n")
+        fp.write("        eval \"display update\"\n")
+        fp.write("        eval \"display update ui\"\n")
+        fp.write("    }\n\n")
+
+        fp.write("    puts \"Job terminated !\"\n")
+        fp.write("    $::Landexp::stop\n")
+        fp.write("    return\n")
+        fp.write(" }\n\n")
+        
+        fp.write(" proc ::job_done {} {\n")
+        fp.write("     if {[catch {set vmd_files [glob -directory /tmp %s*.vmd]}]} {\n" % self.program_name)
+        fp.write("     } else {\n")
+        fp.write("         foreach vmd_file $vmd_files {\n")
+        fp.write("             catch {\n")
+        fp.write(" 	           set dataFile [open $vmd_file r]\n")
+        fp.write(" 	           while {! [eof $dataFile] } {\n")
+        fp.write(" 	               gets $dataFile curLine\n")
+        fp.write(" 	               eval $curLine\n")
+        fp.write(" 	           }\n")
+        fp.write(" 	       }\n")
+        fp.write(" 	   }\n")
+        fp.write("     }\n")
+        fp.write("     return\n")
+        fp.write(" }\n")
+
+        fp.write(" proc ::Landexp::stop {} {\n")
+        fp.write(" catch { [exec kill $::Landexp::pidc] }\n")
+        fp.write(" set end 0\n")
+        fp.write(" after 100 set end 1\n")
+        fp.write(" vwait end\n")
+        fp.write(" catch { [chan close $::Landexp::chan] }\n")
+        fp.write(" return\n")
+        fp.write(" }\n")
 
     def __run_command_line__(self, fp):
 
+        fp.write("    if {[catch {set files [glob -directory /tmp %s*]}]} {\n" % self.program_name)
+        fp.write("    } else {\n")
+        fp.write("        file delete {*}[glob -nocomplain -directory /tmp %s*]\n" % self.program_name)
+        fp.write("    }\n\n")
+        
         fp.write("  puts \"Running $commandline\"\n")
-        fp.write("  if [string match \"windows\" $::tcl_platform(platform) {set error [catch { exec [eval $commandline] &}]} else {set error [catch { exec /bin/bash -c $commandline &}]}\n" % self.program_name)
-        fp.write("  if {$error != 0} {tk_messageBox -title \"%s - Error\" -message \"Error while running $commandline\" -type ok -icon error ; return}\n" % self.program_name_formated)
+        #Add option interactive that checks for new VMD files and load them
+        if self.interactive:
+            fp.write("  if {[string match \"windows\" $::tcl_platform(platform)]} {set error [catch { exec [eval $commandline] &}]} else {set error [catch { ::bgexec job_done  /bin/bash -c $commandline }]}\n")
+        else:
+            fp.write("  if {[string match \"windows\" $::tcl_platform(platform)]} {set error [catch { exec [eval $commandline]}]} else {set error [catch { exec /bin/bash -c $commandline}]}\n")
+        #fp.write("  if {$error != 0} {tk_messageBox -title \"%s - Error\" -message \"Error while running $commandline\" -type ok -icon error ; return}\n" % self.program_name_formated)
 
     def __load_VMD_files__(self, fp):
         
@@ -315,7 +453,7 @@ class SBL_VMD_plugin_maker:
                 if self.options[option_name][i][1] in "PDB entry":
                     fp.write("  if {[molinfo top] < 0 || [string compare [molinfo top get filename] $::%s::%s_%d] != 0} {mol new $::%s::%s_%d};\n" % (self.short_application_name, self.get_formated_option_name(option_name), i+1, self.short_application_name, self.get_formated_option_name(option_name), i+1))
         
-        fp.write("  set vmd_files [glob -directory . %s*.vmd]\n" % (self.program_name))
+        fp.write("  set vmd_files [glob -directory /tmp %s*.vmd]\n" % (self.program_name))
         fp.write("  foreach vmd_file $vmd_files {\n")
         fp.write("    set dataFile [open $vmd_file r]\n")
         fp.write("    while {! [eof $dataFile] } {\n")
@@ -329,7 +467,8 @@ class SBL_VMD_plugin_maker:
         self.__open_run_function__(fp)
         self.__make_command_line__(fp)
         self.__run_command_line__(fp)
-        self.__load_VMD_files__(fp)
+        if not self.interactive:
+            self.__load_VMD_files__(fp)
         self.__close_run_function__(fp)
           
 #i################################################################################
@@ -342,11 +481,14 @@ class SBL_VMD_plugin_maker:
         self.make_header(fp)
         self.declare_variables(fp)
         self.make_main_routine(fp)
+        if self.interactive:
+            self.__make_interactive__(fp)
         self.make_run_function(fp)
         
         fp.write("proc %s {} {\n" % self.program_name_formated)
         fp.write("  namespace eval ::%s {\n" % self.short_application_name)
 	fp.write("    %s\n" % self.program_name_formated)
+        fp.write("    return $w\n")
         fp.write("  }\n")
         fp.write("}\n\n")
 
@@ -385,11 +527,13 @@ parser.add_option("-p", dest="program_name", help="Name of the program")
 
 parser.add_option("-o", dest="options", default = "", help="Configuration file listing main options of the program")
 
+parser.add_option("-i", dest="interactive", action="store_true", help="Run the executable in an interactive way, meaning that VMD will check regularly output of the executable while running")
+
 parser.add_option("-H", dest="helper", default = "", help="Helper for the plugin")
 
 (options, args) = parser.parse_args()
 
-plugin_maker = SBL_VMD_plugin_maker(options.application_name, options.short_application_name, options.program_name, options.options, options.helper)
+plugin_maker = SBL_VMD_plugin_maker(options.application_name, options.short_application_name, options.program_name, options.options, options.helper, options.interactive)
 
 plugin_maker.make_plugin()
 
