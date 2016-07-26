@@ -89,7 +89,8 @@ class New_release_maker:
         self.sbl_dir_doc          = self.sbl_release_dir_root + "/doc"  
         self.sbl_dir              = self.sbl_dir_git + "/sbl"       
 
-        self.lazy         = options.lazy 
+        self.lazy         = options.lazy
+        self.force        = options.force 
         self.no_increment = options.no_increment
         self.skip_clone   = options.skip_clone
         self.skip_push    = options.skip_push
@@ -572,13 +573,14 @@ class New_release_maker:
 
         os.chdir(self.sbl_dir)
         
+        """
         #Push the git repository
-        if mode is 'M':
-            self.execute("git commit -m \"major release %s\" -a" % version_number)
-        elif mode is 'm':
-            self.execute("git commit -m \"minor release %s\" -a" % version_number)
-        elif mode is 'p':
-            self.execute("git commit -m \"patch %s\" -a" % version_number)
+        if self.mode is 'M':
+            self.execute("git commit -m \"major release %s\" -a" % version)
+        elif self.mode is 'm':
+            self.execute("git commit -m \"minor release %s\" -a" % version)
+        elif self.mode is 'p':
+            self.execute("git commit -m \"patch %s\" -a" % version)
         #Update the online repository
         self.execute("git push sbl.inria.fr master")
         #Update the private repository
@@ -589,6 +591,7 @@ class New_release_maker:
         self.execute("git checkout master VERSION")
         self.execute("git checkout master Applications/*/doc/SBL/*/fig/*.dot")
         self.execute("git push origin develop")
+        """
 
         #Push the documentation
 
@@ -597,16 +600,20 @@ class New_release_maker:
         self.execute("scp -oStrictHostKeyChecking=no -r %s/lib sbl.inria.fr:\"~/html/lib\"" % self.sbl_dir_doc)
         self.execute("scp -oStrictHostKeyChecking=no -r %s/share sbl.inria.fr:\"~/html/share\"" % self.sbl_dir_doc)
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/html /srv/www/git/html'")
-        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo /root/doxygen/build/bin/doxyindexer /srv/www/git/html/share/doc/SBL/html/doxysearch.db'")
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf doxysearch.db; sudo /root/doxygen/build/bin/doxyindexer /srv/www/git/html/share/doc/SBL/searchdata.xml; sudo mv doxysearch.db /srv/www/git/html/share/doc/SBL/html'")
         
         #If not lazy, update the archives on the website
         if not self.lazy:
-            self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s-Linux.tar.gz sbl.inria.fr:\"/srv/www/archives/snapshots/sbl-%s.tar.gz\"" % (self.sbl_dir_build, version, version))
-            self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s-Linux.zip sbl.inria.fr:\"/srv/www/archives/snapshots/sbl-%s.zip\"" % (self.sbl_dir_build, version, version))
-
+            self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf ~/archives; mkdir -p ~/archives/snapshots; mkdir -p ~/archives/applications'")
+            self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s.tgz sbl.inria.fr:\"~/archives/snapshots/sbl-%s.tgz\"" % (self.sbl_dir_build, version, version))
+            self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s.zip sbl.inria.fr:\"~/archives/snapshots/sbl-%s.zip\"" % (self.sbl_dir_build, version, version))
+            self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/archives/snapshots/* /srv/www/archives/snapshots'")
+       
         for f in os.listdir(self.sbl_dir_build + "/built_applications"):
             if os.path.isfile(self.sbl_dir_build + "/built_applications/" + f):
-                self.execute("scp -oStrictHostKeyChecking=no -r %s/built_applications/%s sbl.inria.fr:\"/srv/www/archives/applications\"" % (self.sbl_dir_build, f))
+                self.execute("scp -oStrictHostKeyChecking=no -r %s/built_applications/%s sbl.inria.fr:\"~/archives/applications\"" % (self.sbl_dir_build, f))
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/archives/applications/* /srv/www/archives/applications'")
+        
             
         
     """
@@ -620,18 +627,19 @@ class New_release_maker:
     def run(self):
 
         if not self.just_push:
+
             if self.skip_clone:
                 self.pull_local_repository()
             else:
                 self.create_local_repository()
                 
             version = self.make_local_update()
-                
+
             if not self.lazy:
                 
                 welldone = self.compile_executables(version)
                                 
-                if not welldone:
+                if not self.force and not welldone:
                     self.__stop_release__("Error while compiling, stop the release.")
             
             welldone = self.process_documentation()
@@ -655,6 +663,7 @@ parser.add_option("-M", dest="Major", type="string", help="Run a major release (
 parser.add_option("-m", dest="minor", type="string", help="Add new packages listed in the input file to the minor release")
 parser.add_option("-p", dest="patch", action="store_true", help="Update all files in the master branch with no new package")
 parser.add_option("-n", dest="no_increment", action="store_true", help="Do not increment the version number")
+parser.add_option("-f", dest="force", action="store_true", help="Ignore errors and warnings during compilation")
 parser.add_option("-L", dest="lazy", action="store_true", help="Do not compile executables and do not update archives")
 parser.add_option("-l", dest="login", type="string", help="Specify the user login for the Inria GForge repository (if not, shell login will be used)")
 parser.add_option("-v", dest="verbose", action="store_true", help="Each command is also printed")
