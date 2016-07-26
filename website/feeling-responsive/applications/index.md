@@ -18,39 +18,39 @@ mosaic:
           source: /images/space-filling-models/Space_filling_model_interface_finder_logo.png
           url: "http://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html"
           caption: Finding interfaces
-          binlinux: sbl-bif-linux-64.tgz
-          binmacos: sbl-bif-macos.tgz
+          binlinux: /archives/applications/sbl-bif-linux-64.tgz
+          binmacos: /archives/applications/sbl-bif-macos.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_coarse_graining_logo.png
           url: "http://sbl.inria.fr/doc/Space_filling_model_coarse_graining-user-manual.html"
           caption: Designing coarse grain models
-          binlinux: sbl-ballcovor-linux-64.tgz
-          binmacos: sbl-ballcovor-macos.tgz
+          binlinux: /archives/applications/sbl-ballcovor-linux-64.tgz
+          binmacos: /archives/applications/sbl-ballcovor-macos.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_shelling_diagram_surface_encoding_logo.png
           url: "http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_surface_encoding-user-manual.html"
           caption: "Shelling diagrams: encoding"
-          binlinux: sbl-vorshell-linux-64.tgz
-          binmacos: sbl-vorshell-macos.tgz
+          binlinux: /archives/applications/sbl-vorshell-bp-linux-64.tgz
+          binmacos: /archives/applications/sbl-vorshell-bp-macos.tgz
     - row:
       - image:
           source: /images/space-filling-models/Space_filling_model_interface_logo.png
           url: "http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html"
           caption: Dissecting interfaces
-          binlinux: sbl-intervor-linux-64.tgz
-          binmacos: sbl-intervor-macos.tgz
+          binlinux: /archives/applications/sbl-intervor-linux-64.tgz
+          binmacos: /archives/applications/sbl-intervor-macos.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_surface_volume_logo.png
           url: "http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html"
           caption: Molecular surfaces, volumes and packing
-          binlinux: sbl-vorlume-linux-64.tgz
-          binmacos: sbl-vorlume-macos.tgz
+          binlinux: /archives/applications/sbl-vorlume-linux-64.tgz
+          binmacos: /archives/applications/sbl-vorlume-macos.tgz
       - image:
           source: /images/space-filling-models/Space_filling_model_shelling_diagram_comparison_logo.png
           url: "http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_comparison-user-manual.html"
           caption: "Shelling diagrams: comparison"
-          binlinux: sbl-compatch-linux-64.tgz
-          binmacos: sbl-compatch-macos.tgz
+          binlinux: /archives/applications/sbl-compatch-linux-64.tgz
+          binmacos: /archives/applications/sbl-compatch-macos.tgz
   - group:
     - name: "Conformational Analysis"
     - row:
@@ -58,39 +58,39 @@ mosaic:
           source: /images/conformational-analysis/Landscape_explorer_logo.png
           url: "http://sbl.inria.fr/doc/Landscape_explorer-user-manual.html"
           caption: Landscape explorer
-          binlinux: sbl-landexp-linux-64.tgz  
-          binmacos: sbl-landexp-macos.tgz
+          binlinux: /archives/applications/sbl-landexp-linux-64.tgz  
+          binmacos: /archives/applications/sbl-landexp-macos.tgz
       - image:
           source: /images/conformational-analysis/Conformational_ensemble_analysis_logo.png
           url: "http://sbl.inria.fr/doc/Conformational_ensemble_analysis-user-manual.html"
           caption: Conformational ensemble analysis
-          binlinux: sbl-conf-ensemble-analysis-linux-64.tgz  
-          binmacos: sbl-conf-ensemble-analysis-macos.tgz
+          binlinux: /archives/applications/sbl-conf-ensemble-analysis-linux-64.tgz  
+          binmacos: /archives/applications/sbl-conf-ensemble-analysis-macos.tgz
       - image:
           source: /images/conformational-analysis/Conformational_ensemble_comparison_logo.png
           url: "http://sbl.inria.fr/doc/Conformational_ensemble_comparison-user-manual.html"
           caption: Conformational ensembles comparison
-          binlinux: sbl-conf-ensemble-comparison-linux-64.tgz
-          binmacos: sbl-conf-ensemble-comparison-macos.tgz
+          binlinux: /archives/applications/sbl-conf-ensemble-comparison-linux-64.tgz
+          binmacos: /archives/applications/sbl-conf-ensemble-comparison-macos.tgz
     - row:
       - image:
           source: /images/conformational-analysis/Transition_graph_of_energy_landscape_builders_logo.png
           url: "http://sbl.inria.fr/doc/Transition_graph_of_energy_landscape_builders-user-manual.html"
           caption: Transition graphs
-          binlinux: sbl-tg-builder-linux-64.tgz
-          binmacos: sbl-tg-builder-macos.tgz
+          binlinux: /archives/applications/sbl-tg-builder-linux-64.tgz
+          binmacos: /archives/applications/sbl-tg-builder-macos.tgz
       - image:
           source: /images/conformational-analysis/Energy_landscape_analysis_logo.png
           url: "http://sbl.inria.fr/doc/Energy_landscape_analysis-user-manual.html"
           caption: Energy landscape analysis
-          binlinux: sbl-energy-landscape-analysis-linux-64.tgz
-          binmacos: sbl-energy-landscape-analysis-macos.tgz
+          binlinux: /archives/applications/sbl-energy-landscape-analysis-linux-64.tgz
+          binmacos: /archives/applications/sbl-energy-landscape-analysis-macos.tgz
       - image:
           source: /images/conformational-analysis/Energy_landscape_comparison_logo.png
           url: "http://sbl.inria.fr/doc/Energy_landscape_comparison-user-manual.html"
           caption: Energy landscapes comparison
-          binlinux: sbl-energy-landscape-comparison-linux-64.tgz
-          binmacos: sbl-energy-landscape-comparison-macos.tgz
+          binlinux: /archives/applications/sbl-energy-landscape-comparison-linux-64.tgz
+          binmacos: /archives/applications/sbl-energy-landscape-comparison-macos.tgz
   - group:
     - name: "Large Assemblies"
     - row:

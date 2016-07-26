@@ -338,6 +338,7 @@ class New_release_maker:
             data = self.__prepare_release__()
 
         for package in data[1]:
+            self.execute("rm -rf %s" % package)
             self.execute("git checkout develop %s" % package)
             self.execute("git add %s" % package)
 
@@ -352,7 +353,7 @@ class New_release_maker:
         #Find the corresponding dot file in the doc
         dotfile = ""
         re_dot = re.compile(r'.*\.dot')
-        figpath = self.sbl_dir + "/Applications/" + f + "/doc/SBL/" + f + "/fig"
+        figpath = self.sbl_dir + "/Applications/" + application + "/doc/SBL/" + application + "/fig"
         for fig in os.listdir(figpath):
             if os.path.isfile(figpath + "/" + fig):
                 if re_dot.match(fig):
@@ -360,7 +361,7 @@ class New_release_maker:
                     break
 
         #Find the input executable path.
-        exefile = self.sbl_dir_build + "/Applications/" + f + "/src/" + f + "/" + executable
+        exefile = self.sbl_dir_build + "/Applications/" + application + "/src/" + application + "/" + executable
 
         #Build the dot file and find its name
         self.execute(exefile + " --workflow")
@@ -410,17 +411,23 @@ class New_release_maker:
                     else:
                         break
 
-                index = common_prefix.rfind('-')
-                if index + 1 < len(common_prefix):
-                    common_prefix = common_prefix[:index + 1]
+                re_ext = re.compile(r'(.+)\.exe')
+                rem_ext = re_ext.match(common_prefix)
+                if rem_ext:
+                    common_prefix = rem_ext.group(1) + "-"
+                else:
+                    index = common_prefix.rfind('-')
+                    if index + 1 < len(common_prefix):
+                        common_prefix = common_prefix[:index + 1]
 
                 platform = ""
                 if "linux" in sys.platform:
                     platform = "linux-64"
                 elif "darwin" in sys.platform:
                     platform = "macos"
-                    
-                os.mkdir(self.sbl_dir_build + "/built_applications/" + common_prefix + platform)
+
+                if not os.path.isdir(self.sbl_dir_build + "/built_applications/" + common_prefix + platform):
+                    os.mkdir(self.sbl_dir_build + "/built_applications/" + common_prefix + platform)
                 for exe in executables:
                     shutil.move(path + "/" + exe, self.sbl_dir_build + "/built_applications/" + common_prefix + "linux-64")            
                 os.chdir(self.sbl_dir_build + "/built_applications/")
@@ -429,7 +436,7 @@ class New_release_maker:
                 
         
 
-    def compile_executables(self):
+    def compile_executables(self, version):
         
         os.chdir(self.sbl_dir_build)
         
@@ -473,11 +480,17 @@ class New_release_maker:
 
         if len(errors) > 0:
             return False
-        
-        self.__make_application_archives__()
+
+        print("Skiped")
+        #self.__make_application_archives__()
 
         #Build the archive
-        self.execute("cpack CPackSourceConfig.cmake")
+        os.chdir(self.sbl_dir_git)
+        self.execute("tar -czf sbl-%s.tgz sbl --exclude='sbl/.git'" % version)
+        self.execute("zip -r sbl-%s.zip sbl -x 'sbl/.git/*'" % version)
+        os.chdir(self.sbl_dir_build)
+        shutil.move(self.sbl_dir_git + "/sbl-%s.tgz" % version, self.sbl_dir_build)  
+        shutil.move(self.sbl_dir_git + "/sbl-%s.zip" % version, self.sbl_dir_build)    
         
 
     """
@@ -575,12 +588,10 @@ class New_release_maker:
 
         #Keep back changes from master (the version number and the workflows on the documentation)
         self.execute("git checkout develop")
-        self.execute("git merge master")
+        self.execute("git checkout master VERSION")
+        self.execute("git checkout master Applications/*/doc/SBL/*/fig/*.dot")
         self.execute("git push origin develop")
 
-
-        
-        
         #Push the documentation
 
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html; rm -rf ~/html; mkdir ~/html'")
@@ -590,18 +601,14 @@ class New_release_maker:
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/html /srv/www/git/html'")
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo /root/doxygen/build/bin/doxyindexer /srv/www/git/html/share/doc/SBL/html/doxysearch.db'")
         
-        #Push the executables and archives, if not lazy
+        #If not lazy, update the archives on the website
         if not self.lazy:
-            self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s-Linux.tar.gz sbl.inria.fr:\"/srv/www/_site/downloads/sbl-%s.tar.gz\"" % (self.sbl_dir_build, version, version))
-            self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s-Linux.zip sbl.inria.fr:\"/srv/www/_site/downloads/sbl-%s.zip\"" % (self.sbl_dir_build, version, version))
-            self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s-Linux.tar.gz sbl.inria.fr:\"/srv/www/feeling-responsive/downloads/sbl-%s.tar.gz\"" % (self.sbl_dir_build, version, version))
-            self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s-Linux.zip sbl.inria.fr:\"/srv/www/feeling-responsive/downloads/sbl-%s.zip\"" % (self.sbl_dir_build, version, version))
+            self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s-Linux.tar.gz sbl.inria.fr:\"/srv/www/archives/snapshots/sbl-%s.tar.gz\"" % (self.sbl_dir_build, version, version))
+            self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s-Linux.zip sbl.inria.fr:\"/srv/www/archives/snapshots/sbl-%s.zip\"" % (self.sbl_dir_build, version, version))
 
         for f in os.listdir(self.sbl_dir_build + "/built_applications"):
             if os.path.isfile(self.sbl_dir_build + "/built_applications/" + f):
-                self.execute("scp -oStrictHostKeyChecking=no -r %s/built_applications/%s sbl.inria.fr:\"/srv/www/_site/applications\"" % (self.sbl_dir_build, f))
-                self.execute("scp -oStrictHostKeyChecking=no -r %s/built_applications/%s sbl.inria.fr:\"/srv/www/feeling-responsive/applications\"" % (self.sbl_dir_build, f))
-
+                self.execute("scp -oStrictHostKeyChecking=no -r %s/built_applications/%s sbl.inria.fr:\"/srv/www/archives/applications\"" % (self.sbl_dir_build, f))
             
         
     """
@@ -616,17 +623,22 @@ class New_release_maker:
 
         if not self.just_push:
             if self.skip_clone:
-                self.pull_local_repository()
+                print("Skiped")
+                #self.pull_local_repository()
             else:
                 self.create_local_repository()
                 
+            #print("Skiped")
             version = self.make_local_update()
+            #version = self.get_version_number();
                 
             if not self.lazy:
-                welldone = self.compile_executables()
+                print("Skiped")
+                #welldone = self.compile_executables(version)
                 
-                if not welldone:
-                    self.__stop_release__("Error while compiling, stop the release.")
+                print("Skiped")
+                #if not welldone:
+                #    self.__stop_release__("Error while compiling, stop the release.")
             
             welldone = self.process_documentation()
             
