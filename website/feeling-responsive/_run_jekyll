@@ -1,1 +1,0 @@
-sudo jekyll serve --source /srv/www/feeling-responsive --destination /srv/www/_site --host sbl.inria.fr --port 80 --detach
