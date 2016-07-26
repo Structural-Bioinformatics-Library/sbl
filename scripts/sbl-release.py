@@ -162,7 +162,6 @@ class New_release_maker:
     def __get_base_update__(self):
         items = []
         items.append("python")
-        items.append("website")
         items.append("doc")
         items.append("scripts")
         items.append("cmake")
@@ -373,7 +372,7 @@ class New_release_maker:
                     break
         
         #Move it to the documentation
-        shutil.move(newdotfile, dotfile)    
+        shutil.copy(newdotfile, dotfile)    
 
     
     def __make_application_archives__(self):
@@ -481,8 +480,7 @@ class New_release_maker:
         if len(errors) > 0:
             return False
 
-        print("Skiped")
-        #self.__make_application_archives__()
+        self.__make_application_archives__()
 
         #Build the archive
         os.chdir(self.sbl_dir_git)
@@ -623,22 +621,18 @@ class New_release_maker:
 
         if not self.just_push:
             if self.skip_clone:
-                print("Skiped")
-                #self.pull_local_repository()
+                self.pull_local_repository()
             else:
                 self.create_local_repository()
                 
-            #print("Skiped")
             version = self.make_local_update()
-            #version = self.get_version_number();
                 
             if not self.lazy:
-                print("Skiped")
-                #welldone = self.compile_executables(version)
                 
-                print("Skiped")
-                #if not welldone:
-                #    self.__stop_release__("Error while compiling, stop the release.")
+                welldone = self.compile_executables(version)
+                                
+                if not welldone:
+                    self.__stop_release__("Error while compiling, stop the release.")
             
             welldone = self.process_documentation()
             
