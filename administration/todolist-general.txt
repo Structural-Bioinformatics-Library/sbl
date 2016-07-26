@@ -1271,3 +1271,8 @@ separatly) DONE
 Documentation cleaned : all unfinished work / warnings in the
 documentation have been removed DONE
 
+
+Fait le 26 Juillet 2016 :
+=======================
+
+Release DONE (updated scripts for website and release)

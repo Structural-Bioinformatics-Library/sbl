@@ -66,7 +66,8 @@ class Project:
         cmd += "sudo service httpd-sbl stop;"
         cmd += "sudo rm -rf /srv/www/feeling-responsive /srv/www/_site;"
         cmd += "sudo mv ~/feeling-responsive /srv/www/feeling-responsive;"
-        cmd += "sudo ln -s /srv/www/archives /srv/www/feeling-responsive/archives;"
+        cmd += "sudo cp -r /srv/www/archives/snapshots/* /srv/www/feeling-responsive/downloads;"
+        cmd += "sudo cp /srv/www/archives/applications/* /srv/www/feeling-responsive/applications;"
         cmd += "sudo service httpd-sbl start;"
 
         cmd += "'"
