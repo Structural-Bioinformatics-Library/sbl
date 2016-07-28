@@ -140,6 +140,9 @@ namespace SBL
     
     public:
 
+      //! Access to the input filenames.
+      static inline std::vector<std::string>& get_file_names(void);
+      
       //! Access to all the containers of spheres (const).
       inline const Data_vector& get_all_data(void)const;
 
@@ -200,7 +203,14 @@ namespace SBL
       return options;
     }
 
-
+    template <class FT>
+    std::vector<std::string>&
+    T_Numbers_file_loader<FT>::
+    get_file_names(void)
+    {
+      return Self::s_file_names;
+    }
+      
     template <class FT>
     const typename T_Numbers_file_loader<FT>::Data_vector&
     T_Numbers_file_loader<FT>::
