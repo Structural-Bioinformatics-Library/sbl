@@ -1278,3 +1278,10 @@ Fait le 26 Juillet 2016 :
 Release DONE (updated scripts for website and release)
 
 aide Romain + Simon + Augustin
+
+Fait le 28 Juillet 2016 :
+=======================
+
+MTB analyzer user manual done.
+
+Working on MSW chain complex.
