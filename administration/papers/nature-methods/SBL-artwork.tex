@@ -1,0 +1,161 @@
+
+\newpage
+\section{Artwork}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{figure}[H] 
+\begin{tabular}{cc}
+\includegraphics[height=.4\linewidth]{\wsblapplis/Space_filling_model_interface_finder/doc/SBL/Space_filling_model_interface_finder/fig/Space_filling_model_interface_finder_logo}&
+\includegraphics[height=.4\linewidth]{\wsblapplis/Landscape_explorer/doc/SBL/Landscape_explorer/fig/Landscape_explorer_logo}\\
+(A) & (B)\\
+\includegraphics[height=.4\linewidth]{\wsblapplis/Connectivity_inference/doc/SBL/Connectivity_inference/fig/Connectivity_inference_logo}&
+\includegraphics[height=.4\linewidth]{\wsblapplis/Binding_affinity_prediction/doc/SBL/Binding_affinity_prediction/fig/Binding_affinity_prediction_logo}\\
+(C) & (D)\\
+\end{tabular}
+\caption{{\bf Example end-user applications, see
+ \protect\url{http://sbl.inria.fr/} $>$ Applications.}
+%%
+{\bf (A)} Group {\bf Space filling models}:
+\codec{Space\_filling\_model\_interface\_finder}. A package to seek
+interfaces of molecular assemblies. A graph is reported, with one node
+per subunit (chain or domain in a chain), and one edge per interface
+between any two subunits in contact. Each edge is decorated by the
+number of interface atoms and the number of patches. Each such
+interface can be studied in much mode detail (Fig. \ref
+{fig:intervor}).
+%%
+{\bf (B)} Group {\bf Conformational analysis}: \codec{Landscape\_explorer}. A
+package providing Monte Carlo based algorithms (basin hopping, rapidly
+exploring random trees, hybrid algorithms) to explore potential energy
+landscapes of molecular systems. Shown here is a rapidly exploring
+random tree crawling along the valleys of a 2D mathematical landscape.
+%%
+{\bf (C)} Group {\bf Large assemblies}:
+\codec{Connectivity\_inference}. A package to perform connectivity
+inference between subunits of large assemblies, from native mass
+spectrometry data. Given a set of oligomers (one oligomer is one list
+of subunits, three of them are shown as colored polygons in subpanels
+(A,B,C)), pairwise interfaces between these subunits are inferred
+(subpanel D).
+%%
+{\bf (D)} Group {\bf Integrated analysis}:
+\codec{Binding\_affinity\_predictions}. A package to perform binding
+affinity predictions from structures of partners and their
+complex. For high resolution structures, an accuracy on $\DeltaGd$
+circa 1 kcal/mol is achieved.  }
+\label{fig:applis} 
+\end{figure} 
+
+
+
+\clearpage
+
+
+\begin{figure}[H] 
+\begin{center}
+\begin{tabular}{ccc}
+\includegraphics[width=4cm]{fig/natm-ABW-atoms} & 
+\includegraphics[width=4cm]{fig/natm-ABW-interface} &
+\includegraphics[width=4cm]{fig/ABW-interf-top-view}\\
+(A) & (B) & (C)\\
+%%
+\includegraphics[width=4cm]{fig/natm-HL-atoms} &
+\includegraphics[width=4cm]{fig/natm-HL-interfH-atomsL} &
+\includegraphics[width=4cm]{fig/natm-HL-atomsH-interfL} \\
+(D) & (E) & (F)\\
+\end{tabular}
+
+\end{center}
+%%
+\caption{{\bf On the versatility of applications from the \sbl:
+    illustration on the problem of modeling interfaces,
+    \protect\url{http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}.}
+  An application is a set of programs characterized by inputs and
+  outputs obeying the same semantics -- modeling the interface between
+  subunits of a complex in this example.
+%%
+From the applied standpoint, an interface is qualified by pairs of
+atom in contacts, interfacial solvent molecules, binding patches (\ie
+connected components) together with their surface area and curvature,
+etc.
+%%
+Formally, an interface is parameterized by properties of the partners
+(defined by atoms or pseudo-atoms), as well as specific properties of
+these partners (\eg the decomposition of a partner into groups of
+atoms). This parameterization allows investigating a variety of
+systems in a coherent way, by instantiating the same generic C++ code
+with different biophysical models. In the sequel, we illustrate this
+possibility by studying an antibody (IG) - antigen complex at two
+levels of detail (PDB: 1vfb): by considering the IG as a whole, and by
+splitting its fragment antigen binding domain (FAB) into contributions from
+its heavy and light chains.
+%%
+{\bf (A)} Interface atoms of the IG - Ag complex: blue (atoms of the
+IG), read (atoms of the antigen), gray (crystal water molecules
+sandwiched between the partners). NB: all atoms are displayed in their
+solvent accessible representation i.e. radii have been expanded by
+$1.4\AA$.
+%%
+{\bf (B)} In green, the Voronoi interface from {\bf (A)}, which
+separates the partners.
+%%
+{\bf (C)} Top view of the Voronoi interface from {\bf (B)}, with
+interfacial water molecules.
+%%
+{\bf (D)} Interfacial atoms contributed by the heavy (blue) and light chain (cyan)
+of the IG.
+%%
+{\bf (E)} Voronoi interface of the heavy chain and interfacial atoms from the light chain.
+%%
+{\bf (F)} Voronoi interface of the light chain and interfacial atoms from the heavy chain.
+}
+\label{fig:intervor}
+\end{figure} 
+
+\clearpage
+
+\begin{figure}[H] 
+\centerline{\includegraphics[width=\linewidth]{fig/bif-user-workflow.jpg}}
+\caption{{\bf The structure of applications as a workflow connecting
+    modules: workflow of the interface finder of Fig. \ref{fig:applis}(A),
+see  \protect\url{http://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html}.}
+%%
+In the \sbl, a module is a black box transforming an input into an
+output. With modules, an application is a graph whose nodes are modules.
+%%
+By introspecting \ie traversing this graph, the application generates
+its workflow. Moreover, nodes of the printed workflow are
+clickable--they point to the documentation of the software components.
+Practically, modules are C++ classes parameterized by classes from 
+\sblcore and \sblmodels.
+%%
+This workflow indicates that there are two steps in the application
+considered.  The first one (compulsory), reports all pairwise
+interfaces found in the structure.  The second one (optional), may be
+called to computed surface areas buried on each subunit. Note that
+these pieces of information are summarized on the graph reported
+(Fig. \ref{fig:applis}(A)).  }
+\label{fig:workflow}
+\end{figure}
+
+\begin{figure}[H] 
+\centerline{\includegraphics[height=8cm]{fig/sbl-documentation-architecture}}
+\caption{{\bf Overall architecture of the \sbl.}
+The \sbl is organized in focus areas for end-users, developers, and contributors.
+%%
+For end-users, applications solve well specified biophysical problems
+(Figs. \ref{fig:applis} and \ref{fig:intervor}).
+%%
+For developers, the \sbl provides software components easing the
+development of novel applications (Fig. \ref{fig:workflow}).
+%%
+For low level developers and contributors, the \sbl proposes core
+algorithmic packages dedicated to specific processing (\codecx{CADS}:
+Combinatorial Algorithms and Data Structures, \codecx{GT}:
+Computational geometry and computational topology, \codecx{CSB}:
+Computational Structural Biology, \codecx{IO}: Input / Output.). The
+corresponding packages are interchangeable those from specific
+libraries, such as the BOOST C++ libraries or CGAL.}
+\label{fig:overall-architecture} 
+\end{figure} 
+

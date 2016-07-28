@@ -84,8 +84,8 @@ public:
   {
     this->m_workflow.add_helper(application_name + " is an application to make clusters of points from a computed NNG.\n" + specific_help);
 
-    m_points_loader = this->m_workflow.template register_loader<Points_loader>("D-points Loader");
-    m_weights_loader = this->m_workflow.template register_loader<Weights_loader>("Heights Loader");
+    m_points_loader = this->m_workflow.template add_loader<Points_loader>("D-points Loader");
+    m_weights_loader = this->m_workflow.template add_loader<Weights_loader>("Heights Loader");
 
     Workflow_vertex nng = this->m_workflow.template register_module<NNG_module>("Nearest Neighbors Graph");
     m_nng_module = (NNG_module*)&this->m_workflow.get_module(nng);

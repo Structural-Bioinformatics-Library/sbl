@@ -450,9 +450,9 @@ namespace SBL
 	  std::ostringstream oss;
 	  oss << Self::s_alpha;
 	  std::string alpha = oss.str();
-	  unsigned i = alpha.find_first_of('.');
+	  std::size_t i = alpha.find_first_of('.');
 	  if(i != std::string::npos)
-	    alpha = alpha.replace(i, 1, "_dot_");
+	    alpha = alpha.replace(i, 1, "dot");
 	  return "_alpha_"  + alpha + "_";
 	}
     }

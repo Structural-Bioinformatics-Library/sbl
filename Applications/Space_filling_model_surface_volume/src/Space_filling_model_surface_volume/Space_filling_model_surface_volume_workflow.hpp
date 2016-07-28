@@ -238,8 +238,8 @@ void
 T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
 build(void)
 {
-  this->m_annotator = this->m_workflow.template register_loader<Particle_annotator>("Particle Annotator");
-  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
+  this->m_annotator = this->m_workflow.template add_loader<Particle_annotator>("Particle Annotator");
+  this->m_molecule_loader = this->m_workflow.template add_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
   
   this->m_alpha_complex_vertex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
   this->m_workflow.set_start_module(this->m_alpha_complex_vertex);

@@ -957,7 +957,7 @@ namespace SBL
 	  std::string threshold = threshold_oss.str();
 	  std::size_t i = threshold.find_first_of('.');
 	  if(i != std::string::npos)
-	    threshold = threshold.replace(i, 1, "_dot_");
+	    threshold = threshold.replace(i, 1, "dot");
 	  prefix += "_sublevelset_" + threshold + "_";
 	}
       
@@ -968,7 +968,7 @@ namespace SBL
 	  std::string threshold = threshold_oss.str();
 	  std::size_t i = threshold.find_first_of('.');
 	  if(i != std::string::npos)
-	    threshold = threshold.replace(i, 1, "_dot_");
+	    threshold = threshold.replace(i, 1, "dot");
 	  prefix += "_persistence_" + threshold + "_";
 	}
       return prefix;

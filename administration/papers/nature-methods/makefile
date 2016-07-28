@@ -1,14 +1,14 @@
-nat:
-	pdflatex natm.tex; bibtex natm; pdflatex natm
+sbl:
+	pdflatex SBL.tex; bibtex SBL; pdflatex SBL
 
-nato:
-	pdflatex natm
+sblo:
+	pdflatex SBL
 
 cov:
 	pdflatex cover
 
-nats:
-	cp natm.pdf ~/posting-papers/16-sbl; cp cover.pdf  ~/posting-papers/16-sbl
+sbls:
+	cp SBL.pdf ~/posting-papers/16-sbl; cp cover.pdf  ~/posting-papers/16-sbl
 
 all:
 	make nat; 
@@ -17,6 +17,6 @@ all:
 
 
 txt:
-	pdftotext natm.pdf natm.txt; wc natm.txt
+	pdftotext SBL.pdf SBL.txt; wc SBL.txt
 
 

@@ -28,13 +28,14 @@ public:
   bool load(unsigned verbose, std::ostream& out)
   {
     std::ifstream in(filename.c_str());
-    while(in.eof())
+    while(!in.eof())
       {
 	double x, y;
 	in >> x >> y;
 	points.push_back(Traits::Point_2(x, y));
       }
     in.close();
+    return true;
   }
 };
 
@@ -51,7 +52,7 @@ public:
   {
     v = this->register_module<Spatial_search_module>("Spatial search");
     this->set_start_module(v);
-    loader = this->register_loader<Points_loader>("Points loader");
+    loader = this->add_loader<Points_loader>("Points loader");
   }
   void initialize()
   {

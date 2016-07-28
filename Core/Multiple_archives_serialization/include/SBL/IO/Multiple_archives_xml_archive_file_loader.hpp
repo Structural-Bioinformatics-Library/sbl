@@ -309,20 +309,20 @@ namespace SBL
       std::ostringstream prefix_oss;
       for(unsigned index = 0; index < this->m_file_names.size(); index++)
 	{
-	  int i = this->m_file_names[index].find_last_of('/');
+	  std::size_t i = this->m_file_names[index].find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  int j = this->m_file_names[index].find_last_of('.');
+	  std::size_t j = this->m_file_names[index].find_last_of('.');
 	  if(j == std::string::npos)  j = this->m_file_names[index].size();
 	  std::string sub_file_name = this->m_file_names[index].substr(i, j - i);
 	  prefix_oss << "_" << this->m_option_name << "_" << sub_file_name << "_";
 	}
       if(this->m_secondary_file_name.size() > 0)
 	{
-	  int i = this->m_secondary_file_name.find_last_of('/');
+	  std::size_t i = this->m_secondary_file_name.find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  int j = this->m_secondary_file_name.find_last_of('.');
+	  std::size_t j = this->m_secondary_file_name.find_last_of('.');
 	  if(j == std::string::npos)  j = this->m_secondary_file_name.size();
 	  std::string sub_file_name = this->m_secondary_file_name.substr(i, j - i);
 	  prefix_oss << "_" << this->m_sec_option_name << "_" << sub_file_name << "_";

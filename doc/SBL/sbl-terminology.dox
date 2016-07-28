@@ -440,6 +440,19 @@ namely the square root of the average squared distance deviation in
 atom positions, minimized over rigid motions of the system. The
 \eql{\lRMSD} with chirality may also be used.
 
+\anchor def-rmsd
+\sbl_begin{definition}
+Let \eql{C_1} and \eql{C_2} be two conformations of a molecule of
+\eql{N} atoms. We note \eql{x_{1, 3*i}, x_{1, 3*i+1}, x_{1, 3*i+2}}
+the \eql{x, y, z} coordinates of the \eql{i}-th atom of the
+conformation \eql{C_1}. The regid registration of \eql{C_2} over
+\eql{C_1} is denoted \eql{\hat{C}_2}, and its coordinates
+\eql{\hat{x}_{2, i}}. The <em> least-RMSD </em> of \eql{C_1} and
+\eql{C_2} is the root mean square distance between coordinates
+of \eql{C_1} and \eql{\hat{C_2}}:
+\sbl_eqlc{\sqrt{\frac{\Sigma_{}^{}(\hat{x}_{2, i} - x_{1,i})^2}{3*N}}}
+\sbl_end{definition}
+
 \sbl_begin{remark} In investigating energy landscapes, a pitfall must
 be mentioned: two conformations may be separated by relatively small
 distances, yet separated by large or even insurmountable (enthalpic)
