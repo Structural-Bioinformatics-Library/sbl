@@ -286,6 +286,23 @@ This is done with the following python script:
 
 \include residue_volumes_histogram.py
 
+\subsection sec-palse-using-sqlite Advanced script : combining Batch_manager, PALSE, and SQLite
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Often, advanced analysis of results require selecting specific records
+from the results obtained.  Such an endeavor is best done using
+database queries and selection mechanisms, see e.g. <a href="https://en.wikipedia.org/wiki/SQLite"> SQLite </a>.
+
+In the context of python coding, <a href="https://docs.python.org/2/library/sqlite3.html">sqlite3</a>
+provides an interface for SQLite databases.
+
+The following example shows how to combine \sbl_ref_package{Batch_manager}, \sbl_ref_package{PALSE},
+and <a href="https://en.wikipedia.org/wiki/SQLite"> SQLite </a>. For the sake of conciseness, advanced selection mechanisms
+have been omitted, and the reader is referred to standard sources on
+<a href="https://en.wikipedia.org/wiki/SQLite"> SQLite </a> and <a href="https://docs.python.org/2/library/sqlite3.html">sqlite3</a> for the description of such mechanisms.
+
+\include batch_palse_sqlite.py
+
 \section sec-palse-methods Algorithms and Methods
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 

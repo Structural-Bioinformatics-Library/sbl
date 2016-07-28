@@ -420,7 +420,7 @@ namespace SBL
 	  std::string str = oss.str();
 	  std::size_t pos = str.find_first_of('.');
 	  if(pos != std::string::npos)
-	    str.replace(pos, 1, "_dot_");
+	    str.replace(pos, 1, "dot");
 	  prefix += str;
 	}
 

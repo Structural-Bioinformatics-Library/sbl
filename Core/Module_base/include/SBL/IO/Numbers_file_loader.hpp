@@ -140,6 +140,9 @@ namespace SBL
     
     public:
 
+      //! Access to the input filenames.
+      static inline std::vector<std::string>& get_file_names(void);
+      
       //! Access to all the containers of spheres (const).
       inline const Data_vector& get_all_data(void)const;
 
@@ -200,7 +203,14 @@ namespace SBL
       return options;
     }
 
-
+    template <class FT>
+    std::vector<std::string>&
+    T_Numbers_file_loader<FT>::
+    get_file_names(void)
+    {
+      return Self::s_file_names;
+    }
+      
     template <class FT>
     const typename T_Numbers_file_loader<FT>::Data_vector&
     T_Numbers_file_loader<FT>::
@@ -269,10 +279,10 @@ namespace SBL
       std::ostringstream prefix_oss;
       for(unsigned index = 0; index < Self::s_file_names.size(); index++)
 	{
-	  unsigned i = Self::s_file_names[index].find_last_of('/');
+	  std::size_t i = Self::s_file_names[index].find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  unsigned j = Self::s_file_names[index].find_last_of('.');
+	  std::size_t j = Self::s_file_names[index].find_last_of('.');
 	  if(j == std::string::npos)  j = Self::s_file_names[index].size();
 	  std::string sub_file_name = Self::s_file_names[index].substr(i, j - i);
 	  prefix_oss << "_" << this->m_option_name << "_" << sub_file_name << "_";

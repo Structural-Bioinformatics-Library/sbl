@@ -44,7 +44,7 @@ void set_alpha_complex(Alpha_complex_module* alpha_complex_module, Surface_volum
 int main(int argc, char *argv[]){
 
   SBL::Modules::Module_based_workflow workflow;
-  Traits::Molecular_geometry_loader* spheres_loader = workflow.register_loader<Traits::Molecular_geometry_loader>("File Loader");
+  Traits::Molecular_geometry_loader* spheres_loader = workflow.add_loader<Traits::Molecular_geometry_loader>("File Loader");
   SBL::Modules::Module_based_workflow::Vertex alpha_complex_vertex = workflow.register_module<Alpha_complex_module>("Alpha Complex");
   workflow.set_start_module(alpha_complex_vertex);
 

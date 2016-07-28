@@ -12,7 +12,7 @@
 \section sec-spherical-kernel-3-extension-intro Introduction
 
 This package provides constructions and predicates related to the CGAL
-Spherical_kernel_3. In particular, it allows to compute an orientation
+Spherical_kernel_3 \cite cclt-dcska-09 . In particular, it allows to compute an orientation
 for the circular arcs. Given two spheres \f$S_1(c_1, r_1)\f$,
 \f$S_2(c_2, r_2)\f$ that intersect on a circle \f$C(c, r)\f$, a point
 \f$p\f$ on this circle and a circular arc \f$C_p\f$ starting at
@@ -89,7 +89,6 @@ predicate, with exact or inexact computations.
 
 \include "Spherical_kernel_extension_3/example_spherical_kernel_extension_3.cpp"
 
-\todo Put a reference to the spherical predicate paper with Sebastien.
 
 \sbl_end_package_user_manual{Spherical_kernel_extension_3}
 */

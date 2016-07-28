@@ -25,7 +25,7 @@
 #ifndef _SBL_MODELS_GRAPH_LOADER_HPP_
 #define _SBL_MODELS_GRAPH_LOADER_HPP_
 
-/** \file Graph_loader.hpp
+/** \file src/Morse_theory_based_analyzer/Graph_loader.hpp
    \brief Loader for one or more txt files listing weights.
    \author Tom Dreyfus
    \details 
@@ -228,28 +228,28 @@ namespace SBL
       std::ostringstream prefix_oss;
       if(Self::s_vertex_weights_file_name.compare("") != 0)
 	{
-	  int i = Self::s_vertex_weights_file_name.find_last_of('/');
+	  std::size_t i = Self::s_vertex_weights_file_name.find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  int j = Self::s_vertex_weights_file_name.find_last_of('.');
+	  std::size_t j = Self::s_vertex_weights_file_name.find_last_of('.');
 	  if(j == std::string::npos)  j = Self::s_vertex_weights_file_name.size();
 	  std::string sub_file_name = Self::s_vertex_weights_file_name.substr(i, j - i);
 	  prefix_oss << "_vertex_weights_" << sub_file_name << "_";
 	}
       if(Self::s_edge_weights_file_name.compare("") != 0)
 	{
-	  int i = Self::s_edge_weights_file_name.find_last_of('/');
+	  std::size_t i = Self::s_edge_weights_file_name.find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  int j = Self::s_edge_weights_file_name.find_last_of('.');
+	  std::size_t j = Self::s_edge_weights_file_name.find_last_of('.');
 	  if(j == std::string::npos)  j = Self::s_edge_weights_file_name.size();
 	  std::string sub_file_name = Self::s_edge_weights_file_name.substr(i, j - i);
 	  prefix_oss << "_edge_weights_" << sub_file_name << "_";
 	}
-      int i = Self::s_edges_file_name.find_last_of('/');
+      std::size_t i = Self::s_edges_file_name.find_last_of('/');
       if(i == std::string::npos) i = 0;
       else i+=1;
-      int j = Self::s_edges_file_name.find_last_of('.');
+      std::size_t j = Self::s_edges_file_name.find_last_of('.');
       if(j == std::string::npos)  j = Self::s_edges_file_name.size();
       std::string sub_file_name = Self::s_edges_file_name.substr(i, j - i);
       prefix_oss << "_edges_" << sub_file_name << "_";

@@ -1,5 +1,5 @@
 /**
-\sbl_new_GT_package{Morse_theory_based_analyzer, F. Cazals and T. Dreyfus and C. Roth, Algorithms for analyzing an elevated graph using Morse theory tools.}
+\sbl_new_GT_package{Morse_theory_based_analyzer, F. Cazals and T. Dreyfus and C. Roth, Algorithms for analyzing an elevated graph using Morse theory tools}
 */
 
 /**
@@ -9,10 +9,6 @@
 \sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
-
-
-
-
 
 
 \section sec-mtba-intro Introduction
@@ -27,27 +23,29 @@ below).
 
 <p> The following <b>analysis</b> are provided:
 
-\li The critical points and their connexions.
+<ul>
 
-\li The Stable Manifolds Partition, that is a partition of the input
+<li> The critical points and their connections.</li>
+
+<li> The stable manifolds partition, that is a partition of the input
 points induced by the flow of non critical points toward critical
-points.
+points.</li>
 
+<li> The disconnectivity forest, namely the forest representing the
+ merge events observed when increasing the function value.</li>
 
-\li The Persistence diagram of local minima when studying sub-level
-sets of the function.
+<li> The persistence diagram of local minima when studying sub-level
+sets of the function.</li>
 
-\li The sublevelsets assignment, that is the assignment of points
-whole heights is below a certain threshold to stable manifolds of
-minima whose critical value is below that threshold.
+<li> The sub-level sets assignment, that is the assignment of points
+whose heights is below a certain threshold to stable manifolds of
+minima whose critical value is below that threshold.</li>
 
-\li The Disconnectivity Forest, namely the forest representing the
- merge events observed when increasing the function value.
+</ul>
 
-
-<p> While the previous pieces of information can easily compute using
-a Unon-find data structure \cite eh-comptop-2010, we take a different
-route in this package. We indeed work with the Morse Smale Witten
+<p> While the previous pieces of information can be easily computed
+using a Unon-find data structure \cite eh-comptop-2010, we take a
+different route in this package. We work with the Morse Smale Witten
 (MSW) chain complex, namely the bipartite graph connecting local
 minima and index one saddles \cite morse-homology-04.
 
@@ -56,19 +54,21 @@ yields several benefits:
 
 \li The MSW is an abstract structure whose complexity (size) depends
 on the number of critical points, instead of the number of
-samples. Thus, operations on sublevel sets are carried out more
-efficiently (e.g.  sublevelsets assignments for various thresholds).
+samples. Thus, operations on sub-level sets are carried out more
+efficiently (e.g. sub-level sets assignments for various thresholds).
 
 \li The MSW can easily be simplified to get rid of all local minima
 which are not persistent.
 
-
-<p> Practically, two types of inputs are supported:
+<p> Practically, three types of inputs are supported:
 
 \li Nearest Neighbors Graph (NNG): a graph connecting points, each
 with a function value.
 
 \li Weighted Graph (WG): an edge valued graph, the edge weight being
+the pseudo-gradient function value.
+
+\li Vertex Weighted Graph (VWG): a vertex valued graph, the vertex weight being
 the function value.
 
 Upon building a MSW from one of these inputs, the previous analyis can
@@ -80,98 +80,59 @@ be carried out.
 
 There are two main packages :
 
-\li Morse_Smale_Witten_chain_complex : provides the data structure
+\li \sbl_ref_package{Morse_Smale_Witten_chain_complex} : provides the data structure
 for representing the MSW chain complex, and algorithms to build it
 from a NNG or a WG.
 
-\li Morse_theory_based_analyzer : it is this package.
+\li \sbl_ref_package{Morse_theory_based_analyzer} : it is this package.
 
-\subsection morse-analyzer-architecture-MSW Morse Smale Witten Chain Complex
+This section describes the main class to be used in Core algorithms,
+and the modules to be used in applications.
 
-\todo to be moved in the corresponding documentation.
-
-The class SBL::GT::T_Morse_Smale_Witten_chain_complex has exactly two template parameters:
-
-\li the \sbl_tparam{MorseFunction} : it is a functor taking a point and returning a
-value. It defines two types : the point type (Point) and the value
-type (FT).
-
-\li the \sbl_tparam{StableManifoldTraits} : it is a traits class defining the
-Stable_manifold type and static methods for manipulating them. In
-particular, one needs to know how to add a point to a stable manifold
-(method add_point_to_stable_manifold(p, manifold)), and how to merge
-two stable manifolds (merge_in(manifold_1, manifold_2)).
-
-The class SBL::GT::T_Morse_Smale_Witten_chain_complex provides the
-following functionality:
-
-\li building the complex piece by piece, and checking that the complex
-is valid in terms of incidences and Morse function value of the
-critical vertices,
-
-\li iterating over the complex in many different ways (accessing all
-minima, all 1-saddles, all vertices, incident minima of a 1-saddle,
-etc...),
-
-\li accessing and manipulating the stable manifold of a critical vertex,
-
-\li canceling the less persistent pairs of the complex.
-
-
-In addition to this data structure, two classes implement algorithms 
-constructing the MSW chain complex:
-
-\li
-SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder\<\sbl_tparam{GraphType},
-\sbl_tparam{MorseFunction}, \sbl_tparam{DistanceFunction},
-\sbl_tparam{StableManifoldTraits}\> : it provides the algorithm for
-building the MSW chain complex from a NNG by constructing its pseudo
-gradient graph, finding the minima and 1-saddles, and constructing the
-stable manifolds. Note that the template parameter
-\sbl_tparam{DistanceFunction} as a default type corresponding to the Euler
-distance (1 if the vertices share an edge, 0 otherwise), and
-\sbl_tparam{StableManifoldTraits}\> as a default type where the stable
-manifolds are simple chained lists of vertices of the NNG.
-
-\li
-SBL::GT::T_Morse_Smale_Witten_chain_complex_from_WG_builder\<\sbl_tparam{GraphType},
-\sbl_tparam{MorseFunction}, \sbl_tparam{StableManifoldTraits}\> : it provides
-the algorithm for building the MSW chain complex from a WG by building
-one minimum per vertex and one 1-saddle per edge. The Morse function
-values are given by the weights on the vertices / edges. Note that the
-template parameter \sbl_tparam{StableManifoldTraits}\> as a default type
-where the stable manifolds are simple chained lists of vertices of the
-NNG.
-
-For this last one, there is the following ambiguity:
-
-edges represent possibly abstract saddles, in the sense that there is
-not necessarily associated critical point. We first need to
-disambiguate that.
-
-\subsection morse-analyzer-architecture-analyzer Morse_theory_based_analyzer
+\subsection morse-analyzer-architecture-gt Main class
 
 The class SBL::GT::T_Morse_theory_based_analyzer has only one template
 parameter, that is \sbl_tparam{MorseSmaleWittenChainComplex}, a
-representation of the MSW chain complex. Its constructor takes a MSW
-chain complex and constructs the following objects:
+representation of the MSW chain complex provided by the package
+\sbl_ref_package{Morse_theory_based_analyzer}. Its constructor takes a
+MSW chain complex and constructs the disconnectivity graph forest and
+the persistence diagram. It offers the following functionality.
+
+<p><b>The critical points and their connections.</b></p>
+
+<li> The stable manifolds partition, that is a partition of the input
+points induced by the flow of non critical points toward critical
+points.</li>
+
+<li> The disconnectivity forest, namely the forest representing the
+ merge events observed when increasing the function value.</li>
+
+<li> The persistence diagram of local minima when studying sub-level
+sets of the function.</li>
+
+<li> The sub-level sets assignment, that is the assignment of points
+whose heights is below a certain threshold to stable manifolds of
+minima whose critical value is below that threshold.</li>
 
 \li the persistence diagram,
 
-\li the Morse theory based coalescence forest.
+\li the disconnectivity forest.
 
 It offers the following functionality:
 
-\li accessing the persistence diagram and the coalescence forest,
+<p><b>Persistence diagram</b></p>
+
+<p><b>Disconnectivity forest</b></p>
+
+\li accessing the persistence diagram and the disconnectivity forest,
 
 \li accessing the stable manifold partition,
 
-\li constructing the sublevelsets assignment for a given threshold,
+\li constructing the sub-level sets assignment for a given threshold,
 
 \li simplifying the MSW chain complex w.r.t a given persistence
-threshold, and recomputing the persistence diagram and the coalescence
+threshold, and recomputing the persistence diagram and the disconnectivity
 forest.
-
 
 \subsection morse-analyzer-architecture-module Morse_theory_based_analyzer_module
 
@@ -198,8 +159,8 @@ In both cases, the run method of the module consists on:
 option).
 
 Then, high level statistics are printed on the different objects
-created by the analyzer (coalescence forest, persistence diagram,
-stable manifold partition, sublevelsets assignment...), and the MSW
+created by the analyzer (disconnectivity forest, persistence diagram,
+stable manifold partition, sub-level sets assignment...), and the MSW
 chain complex and the different outputs of the analyzer are reported
 on different files.
 
@@ -212,7 +173,6 @@ only difference between these two modules).
 
 \section sec-mtba-exples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
 
 
 

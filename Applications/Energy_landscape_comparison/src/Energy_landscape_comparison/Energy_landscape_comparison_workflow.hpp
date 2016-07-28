@@ -163,7 +163,7 @@ void
 T_Energy_landscape_comparison_workflow<Traits>::
 build(void)
 {
-  this->m_workflow.register_loader(this->m_graph_loader, "Transition Graph Loader");
+  this->m_workflow.add_loader(this->m_graph_loader, "Transition Graph Loader");
   this->m_comparator = this->m_workflow.template register_module<EMD_module>("EMD Comparison");
   this->m_workflow.set_start_module(this->m_comparator);
   this->m_workflow.set_end_module(this->m_comparator);
