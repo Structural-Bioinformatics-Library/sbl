@@ -135,13 +135,13 @@ mosaic:
 
 <i><center><h1>Applications:</h1></center></i>
 
-At the end-user level, the <b>SBL</b> provides binary programs that
-can be run from the command-line. To ease the process of using them,
-the SBL also provides plugins for the most popular molecular
-visualization tools: <a
-href="http://www.ks.uiuc.edu/Research/vmd/">Visual Molecular Dynamics
-(VMD)</a> and <a href="http://www.pymol.org/">PyMOL</a>. See the <a
-href="http://sbl.inria.fr/doc/">documentation</a> for more details.
+For end-users, the <b>SBL</b> provides binary programs that can be run
+from the command-line. To ease the process of using them, the SBL also
+provides plugins for the most popular molecular visualization tools:
+<a href="http://www.ks.uiuc.edu/Research/vmd/">Visual Molecular
+Dynamics (VMD)</a> and <a href="http://www.pymol.org/">PyMOL</a>. See
+<a HREF="http://sbl.inria.fr/doc/#home-introduction-end-user-wp-applications">
+Applications: Work Packages </a> for more details.
 
 <i><center><h2>Platform specific auto-install scripts</h2></center></i>
 
