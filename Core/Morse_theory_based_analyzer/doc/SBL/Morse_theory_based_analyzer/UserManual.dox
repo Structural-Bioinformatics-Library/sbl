@@ -381,5 +381,33 @@ vertices.
 
 \include example_Morse_theory_based_analyzer_VWG.cpp
 
+
+\section sec-mtba-applis Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package offers also a number of programs applying the analysis to
+the following cases :
+
+\li <b>sbl-Morse-theory-based-analyzer-nng-euclid.exe</b> : computes
+the NNG of a set of elevated points in the Euclidean space, builds
+the MSW chain complex with the elevation of the points as function,
+and run the analysis.
+
+\li
+<b>sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss.exe</b> :
+computes the NNG of a set of points in the Euclidean space, builds the
+MSW chain complex with a Gaussian based density of the points as
+function, and run the analysis.
+
+\li <b>sbl-Morse-theory-based-analyzer-wg.exe</b> : builds the MSW
+chain complex associated to the input weighted graph as discussed in
+the examples, and run the analyis.
+
+\li <b>sbl-Morse-theory-based-analyzer-vwg.exe</b> : builds the MSW
+chain complex associated to the input vertex weighted graph as
+discussed in the examples, and run the analyis.
+
+
+
 \sbl_end_package_user_manual{Morse_theory_based_analyzer}
 */
