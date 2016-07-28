@@ -195,11 +195,14 @@ namespace SBL
 
     public:
 
+      //! Returns the disconnectivity forest.
+      inline const Disconnectivity_forest& get_disconnectivity_forest(void)const;
+
+      //! Returns the value associated to a vertex in the disconnectivity forest.
       inline FT get_Morse_function_value(Disconnectivity_vertex u)const;
 
+      //! Returns the point associated to a vertex in the disconnectivity forest.
       inline const Point& get_point(Disconnectivity_vertex u)const;
-
-      inline const Disconnectivity_forest& get_disconnectivity_forest(void)const;
 
       //Fills the output iterator with the points making a connected
       //component in the subtree of the disconnectivity forest rooted
@@ -250,6 +253,7 @@ namespace SBL
 
     public:
 
+      //! Returns the all sub-level sets at a given threshold, that are the connected components of points having a value below the input threshold.
       template <class OutputIterator>
       inline OutputIterator get_sublevelsets_connected_components(const FT& threshold, OutputIterator out)const;
   
@@ -259,6 +263,7 @@ namespace SBL
 
     public:
 
+      //! Eliminates the saddles with a persistence below the input threshold by removing them from the MSW chain complex (this operation requires recomputing the disconnectivity forest and the persistence diagram)
       inline void simplify(const FT& persistence);
 
       //! @}

@@ -10,7 +10,376 @@
 
 \tableofcontents
 
-Under construction...
+
+\section sec-mtba-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package offers a set of topological analysis inspired by Morse
+theory, namely the study of real valued function defined on a
+topological space.  While Morse theory is classically defined in the
+differential setting (\cite m-mt-63 and \cite bott1988morse), we are
+instead concerned with discrete structures, coded as graphs (details
+below). 
+
+<p> The following <b>analysis</b> are provided:
+
+<ul>
+
+<li> The critical points and their connections.</li>
+
+<li> The stable manifolds partition, that is a partition of the input
+points induced by the flow of non critical points toward critical
+points.</li>
+
+<li> The disconnectivity forest, namely the forest representing the
+ merge events observed when increasing the function value.</li>
+
+<li> The persistence diagram of local minima when studying sub-level
+sets of the function.</li>
+
+<li> The sub-level sets assignment, that is the assignment of points
+whose heights is below a certain threshold to stable manifolds of
+minima whose critical value is below that threshold.</li>
+
+</ul>
+
+<p> While the previous pieces of information can be easily computed
+using a Union-find data structure \cite eh-comptop-2010, we take a
+different route in this package. We work with the Morse Smale Witten
+(MSW) chain complex, namely the bipartite graph connecting local
+minima and index one saddles \cite morse-homology-04.
+
+Working with the MSW complex instead of the initial graphs indeed
+yields several benefits:
+
+\li The MSW is an abstract structure whose complexity (size) depends
+on the number of critical points, instead of the number of
+samples. Thus, operations on sub-level sets are carried out more
+efficiently (e.g. sub-level sets assignments for various thresholds).
+
+\li The MSW can easily be simplified to get rid of all local minima
+which are not persistent.
+
+<p> Practically, three types of inputs are supported:
+
+\li Nearest Neighbors Graph (NNG): a graph connecting points, each
+with a function value.
+
+\li Weighted Graph (WG): an edge valued graph, the edge weight being
+the pseudo-gradient function value.
+
+\li Vertex Weighted Graph (VWG): a vertex valued graph, the vertex weight being
+the function value.
+
+Upon building a MSW from one of these inputs, the previous analyis can
+be carried out.
+
+
+\section sec-mtba-archi Architecture
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+There are two main packages :
+
+\li \sbl_ref_package{Morse_Smale_Witten_chain_complex} : provides the data structure
+for representing the MSW chain complex, and algorithms to build it
+from a NNG or a WG.
+
+\li \sbl_ref_package{Morse_theory_based_analyzer} : it is this package.
+
+This section describes the main class to be used in Core algorithms,
+and the modules to be used in applications.
+
+\subsection morse-analyzer-architecture-gt Main class
+
+The class SBL::GT::T_Morse_theory_based_analyzer has only one template
+parameter, that is \sbl_tparam{MorseSmaleWittenChainComplex}, a
+representation of the MSW chain complex provided by the package
+\sbl_ref_package{Morse_theory_based_analyzer}. Its constructor takes a
+MSW chain complex and constructs the corresponding disconnectivity
+forest. It offers the following functionality.
+
+<p><b>Critical points and their connections.</b></p>
+
+The method SBL::GT::T_Morse_theory_based_analyzer::get_paths returns
+the set of all triples (0-saddle, 1-saddle, 0-saddle) that exists in
+the underlying MSW chain complex : the saddle points are represented
+by their vertices in the input MSW chain complex.
+
+<p><b>Stable manifolds partition.</b></p>
+
+
+The method
+SBL::GT::T_Morse_theory_based_analyzer::get_stable_manifold_partition
+returns a partition of all the points associated to the different
+0-saddles. It proceeds as follows :
+
+\li for each 0-saddle in the MSW chain complex, it creates a stable
+manifold data structure, that is an empty container of points;
+
+\li this stable manifold is first filled with the points associated to
+the 0-saddle using the method
+T_Morse_Smale_Witten_chain_complex::Stable_manifold_traits::get_points
+;
+
+\li then, for each ancestor that has not yet been visited, their
+associated points are appended to this stable manifold using the
+method
+T_Morse_Smale_Witten_chain_complex::Stable_manifold_traits::get_points;
+
+This is done so that all points used for building the MSW chain
+complex are segregated into the stable manifolds. Note that points
+associated to saddles of strictly positive order may be arbitrarily
+assigned to different stable manifolds : in order to have a partition,
+we made the choice to arbitrarily select a stable manifold rather than
+duplicate those points.
+
+<p><b>Disconnectivity forest.</b></p>
+
+It is the main data structure for understanding how saddles are linked
+together. While parsing the saddles of the MSW chain complex by
+increasing value of the associated function, the components of points
+associated to the saddles merge : the internal vertices of the
+disconnectivity forest are exactly the saddles from which two
+different components merge.
+
+More precisely, consider the sub-level set of all points that are
+below a threshold: those points make different components associated
+to different saddles. . When the threshold is under the smallest value
+associated to any saddle, there is no such point. When rising the
+threshold value, two events may occur :
+
+\li there is a 0-saddle whose associated value passes under the
+threshold : a new component is created with the point represented by
+the 0-saddle, corresponding to a leaf in the disconnectivity forest;
+
+\li there is a saddle of higher order whose associated value passes
+under the threshold, such that the components of its descendants were
+not merged : the descendant components are merged into a new one,
+corresponding to an internal vertex in the disconnectivity forest,
+linked by edges to the corresponding descendants;
+
+When a point that is not a saddle has an associated value passing
+under the threshold, it is simply added to the component associated to
+the saddle of this point : there is no change in the disconnectivity
+forest.
+
+\sbl_begin{remark}
+
+<b>Advanced.</b> The algorithm used for computing the disconnectivity
+forest is the one described in \cite eh-comptop-2010, but applied to
+vertices of the MSW chain complex. This can be done since all events
+that occur are associated to the saddles, i.e the vertices of the MSW
+chain complex.
+
+\sbl_end{remark}
+
+The class SBL::GT::T_Morse_theory_based_analyzer provides the
+following operations on the disconnectivity forest :
+
+\li accessing the data structure :
+SBL::GT::T_Morse_theory_based_analyzer::get_disconnectivity_forest
+return the whole data structure, Morse_function_value
+SBL::GT::T_Morse_theory_based_analyzer::get_point returns the point
+associated to the input vertex, and
+SBL::GT::T_Morse_theory_based_analyzer::get_Morse_function_value
+returns the value associated to the input vertex .
+
+\li accessing the connected components :
+SBL::GT::T_Morse_theory_based_analyzer::get_connected_component
+returns the set of points making the component associated to the input
+vertex, with a value under the input threshold, while
+SBL::GT::T_Morse_theory_based_analyzer::get_connected_component_before_death
+returns the same set with the threshold set to the value of the input vertex.
+
+<p><b>Persistence diagram.</b></p>
+
+The persistence of a saddle is the measure of the lifetime of a
+component associated to a saddle. When components merge, the smallest
+component dies while the largest component grows. Hence, the
+persistence of a saddle s is the difference between the value
+associated to the saddle where the component of s dies, and the value
+of s itself. The persistence interval of a saddle is just defined by
+these two values. When a saddle cannot be merged anymore, it has an
+infinite persistence.
+
+The persistence diagram is defined as the list of pairs of vertices in
+the disconnectivity forest such that a component is created at the
+value of the first vertex, and dies at the value of the second
+vertex. The list is sorted by ascending values of persistences. Three
+operations are available on persistence diagrams:
+
+\li accessing the persistence diagram itself using the method
+SBL::GT::T_Morse_theory_based_analyzer::get_persistence_diagram ,
+
+\li accessing directly the persistence intervals using the method
+SBL::GT::T_Morse_theory_based_analyzer::get_persistence_intervals ,
+
+\li accessing the set of vertices having an infinite persistence using
+the method
+SBL::GT::T_Morse_theory_based_analyzer::get_infinite_persistent_critical_vertices .
+
+<p><b>Sub-level sets assignment.</b></p>
+
+A sub-level set is a component of points as defined previously where
+all the points are below a given threshold. Hence, all points whose
+values are below the threshold are assigned to a sub-level
+set. Assignment refers to the fact that points above the threshold are
+not included in the sub-level sets, so that sub-level sets are not a
+partition of all the input points of the MSW chain complex. Accessing
+the sub-level sets assignment for a given threshold value is done
+using the method
+SBL::GT::T_Morse_theory_based_analyzer::get_sublevelsets_connected_components
+
+<p><b>Simplification.</b></p>
+
+While all the previous operations aim to access specific analysis on
+the MSW chain complex, the simplification operation aims to remove the
+least persistent saddles from the analysis. In particular, it helps to
+eliminate noise and spurious saddles, so to have more smooth analysis
+of the MSW chain complex. See
+\sbl_ref_package{Morse_Smale_Witten_chain_complex} for a full
+description of the simplification algorithm. To simplify the MSW chain
+complex so as to eliminate all saddles having a persistence under a
+given threshold, one has to use the method
+SBL::GT::T_Morse_theory_based_analyzer::simplify .
+
+Note that this method simplifies the MSW chain complex and recompute
+the disconnectivity forest and the persistence diagram.
+
+\subsection morse-analyzer-architecture-module Morse_theory_based_analyzer_module
+
+<p><b>Base module.</b></p>
+The module
+SBL::Modules::T_Morse_theory_based_analyzer_module\<\sbl_tparam{ModuleTraits},
+\sbl_tparam{MorseSmaleWittenChainComplex}\> is a generic class
+computing the different described analysis over an input MSW
+chain. The template parameter
+\sbl_tparam{MorseSmaleWittenChainComplex} is the representation of the
+MSW chain complex and should be an instantiation of the class
+SBL::GT::T_Morse_Smale_Witten_chain_complex . When the template
+parameter \sbl_tparam{ModuleTraits} defines the type
+Morse_Smale_Witten_chain_complex, there is no need of specifying this
+second template parameter.
+
+In addition to the previously described analysis, the module provides
+command-line options for customizing the analysis :
+
+\li <em>--persistence-threshold</em> : removes from the analysis all
+the saddles with a persistence below the input threshold.
+
+\li <em>--sublevelset-threshold</em> : computes the sub-level sets by
+applying the input threshold.
+
+\li <em>--keep-largest-ccs</em> : keeps in the displayed disconnectivity
+forest only the k largest connected components.
+
+\li <em>--club-saddles</em> : creates into the displayed
+disconnectivity forest bins of saddles of a given size, representing
+them as a unique vertex of the forest.
+
+\li <em>--view-labels</em> : adds into the displayed disconnectivity
+forest labels for each vertex.
+
+\li <em>--split-basins</em> : reports each stable manifold of the
+partition in a separated plain text file, rather than all in the same
+XML archive file. This feature helps in particular when partitioned
+points are then used by other programs reading plain text files of
+points.
+
+When the MSW chain complex has already been computed, it is stored in
+a XML archive file. It is possible to directly load this XML archive
+using the option <em>--MSW-filename</em> : this is useful when
+previous steps for computing the MSW chain complex are time-consuming.
+
+<p><b>Specialized modules.</b></p>
+
+Remind that the MSW chain complex can be built from a Nearest
+Neighbors Graph (NNG), a Weighted Graph (WG), or a Vertex Weighted
+Graph (VWG). The previous module is specialized for each possible input graph :
+
+\li
+SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module\<\sbl_tparam{ModuleTraits}\>
+: computes the MSW chain complex from a NNG and performs the described
+analysis. The template parameter \sbl_tparam{ModuleTraits} has to
+define the types Graph representing the input NNG, Morse_function
+representing the real-value function over the vertices of the NNG, and
+Distance_graph_function computing the distance between two vertices of
+the NNG. An additional command-line option <em>--normalize-gradient</em>
+allows to normalize the gradient of the associated function by the
+distances associated to the edges. for analyzing a NNG:
+
+\li
+SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module\<\sbl_tparam{ModuleTraits}\>
+: computes the MSW chain complex from a WG, and performs the described
+analysis. When building the MSW chain complex, the edges of the WG are
+considered as 1-saddles in the MSW chain-complex. The template
+parameter \sbl_tparam{ModuleTraits} has to define the types Graph
+representing the input WG, and Get_weight computing the weight
+associated to an edge or a vertex. Note that a WG does not necessarily
+defines a weight over vertices, so that the class Get_weight has to
+define this weight. For example, the weight of a vertex can be the
+minimum weight over its incident edges.
+
+\li
+SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module\<\sbl_tparam{ModuleTraits}\>
+: computes the MSW chain complex from a VWG and performs the described
+analysis. When building the MSW chain complex, the edges of the VWG
+are considered as 1-saddles in the MSW chain-complex. The template
+parameter \sbl_tparam{ModuleTraits} has to define the types Graph
+representing the input VWG, and Get_weight computing the weight
+associated to a vertex of the input VWG. In this case, the gradient of
+the function along an edge is estimated from the maximal function
+value of its incident vertices.
+
+\section sec-mtba-exples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-mtba-exples-simple Using the analyzer
+
+The following example shows how to manually build a MSW chain complex
+and perform analysis over it. It creates an abstract landscape as a
+graph where vertices are the critical points of the landscape and
+edges link neighbors in the landscape. Critical points are actually
+abstract, meaning that they have no geometrical representation (i.e
+they are just vertices in a graph). Then, it builds the MSW chain
+complex by adding the saddles and linking them. Finally, it builds the
+analyzer engine and displays the different analysis.
+
+\include example_Morse_theory_based_analyzer.cpp
+
+
+\subsection sec-mtba-exples-nng Using the module over a NNG
+
+This example shows how to use the module
+SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module for
+analyzing an input set of 2D points elevated by input
+weights. It first computes a NNG of the input set of points, and then
+computes the MSW chain complex from which the analysis are made.
+
+\include example_Morse_theory_based_analyzer_NNG.cpp
+
+\subsection sec-mtba-exples-wg Using the module over a WG
+
+This example shows how to use the module
+SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module
+for analyzing an input WG. Note that the input WG does not define
+weights over the vertices, but the algorithm requires such
+weights. Hence, it is the functor Get_weight that defines the weight
+of a vertex as the minimal weight among its incident edges.
+
+\include example_Morse_theory_based_analyzer_WG.cpp
+
+\subsection sec-mtba-exples-vwg Using the module over a VWG
+
+This example shows how to use the module
+SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module
+for analyzing an input VWG. Note that the input VWG does not define
+weights over the edges, and the algorithm does not require such
+weights since they can be estimated from the weights over the
+vertices.
+
+\include example_Morse_theory_based_analyzer_VWG.cpp
 
 \sbl_end_package_user_manual{Morse_theory_based_analyzer}
 */
