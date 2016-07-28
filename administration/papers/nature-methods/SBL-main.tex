@@ -2,10 +2,10 @@
 %% http://www.nature.com/nmeth/authors/article_types/index.html
 
 
-\section{Introduction: software for computational structural biology}
+\section{Introduction}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\paragraph{Application driven software.}
+\paragraph{Software for computational structural biology.}
 Computational structural biology is concerned with the investigation
 of the relationship between the structure and dynamics of biomolecules
 on the one hand, and their function on the other hand.
@@ -66,7 +66,7 @@ or
 %%
 leverage the analysis of simulation results.
 
-\paragraph{Applications and their software design.}
+\paragraph{Software design.}
 It is fair to state that the aforementioned software environments are
 major scientific achievements. However, they usually do not clearly
 disentangle the end-user applications solving well specified
@@ -87,7 +87,7 @@ On the one hand, similarly to the previously cited environments, the
 On the other hand, these applications are based on low-level
 algorithmic classes whose design matches that of comprehensive C++
 libraries such as the
-\clearpage \noindent  \cgallong (CGAL,
+\noindent  \cgallong (CGAL,
 \url{http://www.cgal.org}) or the boost C++ libraries
 (\url{http://www.boost.org/}).
 %%
@@ -99,8 +99,10 @@ end-users and developers.
 
 
 
+\section{Material and methods}
 
-\section{The \sbl for end-users}
+%\section{The \sbl for end-users}
+\subsection{The \sbl for end-users}
 \label{sec:applis}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -307,10 +309,9 @@ point numbers, which typically yields errors of 5-10\%
 \cite{lclb-gkcsp-09,ckl-cvub-11}.
 %%
 The \sbl resorts to numerically certified operations instead, which
-warrants robust programs and accurate results. For example, our volume
-calculation method is the only one, to the best of our knowledge,
-providing certified results---details at
-\url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}.
+warrants robust programs and accurate results. This entails using
+appropriate number types (with arbitrary precision, interval number
+types) when appropriate.
 %%
 Likewise, the algorithms have been optimized, so as to guarantee that
 their complexity scales ideally as a function of the data size.
@@ -341,7 +342,8 @@ embedded into external applications, as detailed below.
 % \url{https://galaxyproject.org/}
 % \toblack
 
-\section{The \sbl for developers}
+%%\section{The \sbl for developers}
+\subsection{The \sbl for developers}
 \label{sec:dev}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -356,8 +358,6 @@ embedded into external applications, as detailed below.
 % philosophies, based on an advanced design suited for all classes of
 % users and developers.
 % \medskip
-
-
 
 \paragraph{Rationale.}
 In the perspective of software development, the design of the \sbl has
@@ -525,7 +525,7 @@ comply with the development philosophy. One such example is the
 \Apurva package
 (\url{http://sbl.inria.fr/doc/group__Apurva-package.html}), which
 provides reference methods to perform structural
-alignments~\cite{csa-alignment-2012}.
+alignments~\cite{wohlers2012csa}.
 
 % However, novel capabilities matching the design choices of the library
 % will be welcome, and may be integrated.
@@ -538,6 +538,74 @@ Applications can be directly downloaded and installed from
 \url{http://sbl.inria.fr/applications/}, and the whole documentation
 is available at
 \url{http://sbl.inria.fr/documentation-and-tutorials/}.
+
+\section{Results}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Applications integrated in the \sbl are meant to deliver
+state-of-the-art results, both in terms of quality, reliability, and
+running times. Having presented the structure of the library, we argue
+that such high quality results stem from the combination of two
+features, namely a careful specification of the mathematical
+properties of the algorithms used, and an advanced C++ design which
+makes it possible to couple elaborate building blocks. We provide one
+illustration for each group of applications.
+\medskip
+
+\noindent {\em Space filling models.}  Consider the application
+computing molecular surfaces and volumes, see
+\url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}.
+Classical contenders typically resort to \codecx{float} or
+\codecx{double} number types to do so, typically yielding errors
+measured in percents~\cite{ckl-cvub-11}, a fact inherent to the
+rounding of floating point numbers. Our application provides certified
+results, a property stemming from the instantiation of low-level
+algorithms from \sblcore with number types equipped with guarantees
+(types with arbitrary precision, interval number types).
+\medskip
+
+\noindent {\em Conformational analysis.} Consider the application
+exploring potential energy landscapes (PEL) of biomolecular systems,
+see \url{http://sbl.inria.fr/doc/Landscape_explorer-user-manual.html}.
+For (models of) biomolecules, PEL typically involve a very
+large number of local
+minima~\cite{roth2015hybridizing,energy2016carr}. The efficient
+exploration of such landscapes requires efficient algorithmic
+components (random sampling, exploration of high dimensional space,
+location of nearest neighbors in metric spaces), coupled with the
+biophysical models (potential energy) scrutinized. In the \sbl,
+deriving new exploration programs is especially easy, since one merely
+needs to instantiate the required low-level algorithms from \sblcore
+with biophysical models form \sblmodels.
+\medskip
+
+\noindent {\em Large assemblies.}  A key difficulty in modeling large
+assemblies is to harness the uncertainties inherent to coarse-grain
+models. In the \sbl, this is done by putting the emphasis on the
+quality of geometric approximations, and on the enumeration of
+solutions achieving optimal scores. For example, for coarse grain
+modeling, see
+\url{http://sbl.inria.fr/doc/Space_filling_model_coarse_graining-user-manual.html},
+the \sbl provides the only algorithms producing models with volumetric
+approximation guarantees, a fact stemming from insights on the
+NP-complete problems solved.
+%%
+In a different realm, in inferring pairwise contacts for native mass
+spectrometry data, see
+\url{http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html},
+our connectivity inference methods enumerate all optimal solutions,
+which avoids arbitrariness in the solutions exploited.
+\medskip
+
+\noindent {\em Integrated analysis.} Consider the problem of
+estimating binding affinities from structural data, see
+\url{http://sbl.inria.fr/doc/Binding_affinity_prediction-user-manual.html}.
+By combining several constructions provided by programs from the space
+filling model group, the application provided delivers
+state-of-the-art affinity predictions, with accuracy typically better
+than 1.4 kcal/mol~\cite{marillet2015affinity}.
+
+
 
 \section{Discussion}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
