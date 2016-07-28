@@ -6,10 +6,10 @@ if (SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
 
-  create_sbl_program(example_Morse_theory_based_analyzer_tetrahedron)
-  create_sbl_program(example_Morse_theory_based_analyzer_triangle)
   create_sbl_program(example_Morse_theory_based_analyzer)
-  create_sbl_program(example_Morse_theory_based_analyzer_with_all_persistences)
-
+  create_sbl_program(example_Morse_theory_based_analyzer_WG)
+  create_sbl_program(example_Morse_theory_based_analyzer_VWG)
+  create_sbl_program(example_Morse_theory_based_analyzer_NNG)
+  
 endif()
 

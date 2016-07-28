@@ -140,6 +140,7 @@ namespace SBL
 
       typedef typename MorseFunction::FT                                               FT;
 
+      //! \copydoc T_Stable_manifold_as_list_traits
       typedef StableManifoldTraits                                                     Stable_manifold_traits;
 
       typedef typename StableManifoldTraits::Stable_manifold                           Stable_manifold;
