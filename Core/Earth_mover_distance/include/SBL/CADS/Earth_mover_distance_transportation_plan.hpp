@@ -299,16 +299,6 @@ namespace SBL
     };//end class T_Earth_mover_distance_transportation_plan
 
 
-    // template<class VertexRep, class FT>
-    // void T_Earth_mover_distance_transportation_plan< VertexRep, FT>::dump(std::ostream& out) const{
-    //   typename Edge_vv_to_flow::const_iterator itb = edge_to_flow.begin(), ite = edge_to_flow.end();
-
-    //   for(; itb != ite; itb++){
-    // 	Edge_vv e = (*itb).first;
-    // 	out << boost::format("Cost of flow along edge: %d %d %f\n") % e.first % e.second % (*itb).second;
-    //   }
-    // }
-
    template<class VertexRep, class FT>
     void T_Earth_mover_distance_transportation_plan< VertexRep, FT>::dump(std::ostream& out) const{
       typename Edge_vv_to_flow::const_iterator itb = edge_to_flow.begin(), ite = edge_to_flow.end();
