@@ -482,14 +482,6 @@ class New_release_maker:
             return False
 
         self.__make_application_archives__()
-
-        #Build the archive
-        os.chdir(self.sbl_dir_git)
-        self.execute("tar -czf sbl-%s.tgz sbl --exclude='sbl/.git'" % version)
-        self.execute("zip -r sbl-%s.zip sbl -x 'sbl/.git/*'" % version)
-        os.chdir(self.sbl_dir_build)
-        shutil.move(self.sbl_dir_git + "/sbl-%s.tgz" % version, self.sbl_dir_build)  
-        shutil.move(self.sbl_dir_git + "/sbl-%s.zip" % version, self.sbl_dir_build)    
         
 
     """
@@ -573,7 +565,7 @@ class New_release_maker:
 
         os.chdir(self.sbl_dir)
         
-        """
+        
         #Push the git repository
         if self.mode is 'M':
             self.execute("git commit -m \"major release %s\" -a" % version)
@@ -591,7 +583,7 @@ class New_release_maker:
         self.execute("git checkout master VERSION")
         self.execute("git checkout master Applications/*/doc/SBL/*/fig/*.dot")
         self.execute("git push origin develop")
-        """
+        
 
         #Push the documentation
 
@@ -602,17 +594,25 @@ class New_release_maker:
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/html /srv/www/git/html'")
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf doxysearch.db; sudo /root/doxygen/build/bin/doxyindexer /srv/www/git/html/share/doc/SBL/searchdata.xml; sudo mv doxysearch.db /srv/www/git/html/share/doc/SBL/html'")
         
+        #Build the archives and push them
+        os.chdir(self.sbl_dir_git)
+        self.execute("tar -czf sbl-%s.tgz sbl --exclude='sbl/.git'" % version)
+        self.execute("zip -r sbl-%s.zip sbl -x 'sbl/.git/*'" % version)
+        os.chdir(self.sbl_dir_build)
+        shutil.move(self.sbl_dir_git + "/sbl-%s.tgz" % version, self.sbl_dir_build)  
+        shutil.move(self.sbl_dir_git + "/sbl-%s.zip" % version, self.sbl_dir_build)
+        
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf ~/archives; mkdir -p ~/archives/snapshots; mkdir -p ~/archives/applications'")
+        self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s.tgz sbl.inria.fr:\"~/archives/snapshots/sbl-%s.tgz\"" % (self.sbl_dir_build, version, version))
+        self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s.zip sbl.inria.fr:\"~/archives/snapshots/sbl-%s.zip\"" % (self.sbl_dir_build, version, version))
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/archives/snapshots/* /srv/www/archives/snapshots'")
+       
         #If not lazy, update the archives on the website
         if not self.lazy:
-            self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf ~/archives; mkdir -p ~/archives/snapshots; mkdir -p ~/archives/applications'")
-            self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s.tgz sbl.inria.fr:\"~/archives/snapshots/sbl-%s.tgz\"" % (self.sbl_dir_build, version, version))
-            self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s.zip sbl.inria.fr:\"~/archives/snapshots/sbl-%s.zip\"" % (self.sbl_dir_build, version, version))
-            self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/archives/snapshots/* /srv/www/archives/snapshots'")
-       
-        for f in os.listdir(self.sbl_dir_build + "/built_applications"):
-            if os.path.isfile(self.sbl_dir_build + "/built_applications/" + f):
-                self.execute("scp -oStrictHostKeyChecking=no -r %s/built_applications/%s sbl.inria.fr:\"~/archives/applications\"" % (self.sbl_dir_build, f))
-        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/archives/applications/* /srv/www/archives/applications'")
+            for f in os.listdir(self.sbl_dir_build + "/built_applications"):
+                if os.path.isfile(self.sbl_dir_build + "/built_applications/" + f):
+                    self.execute("scp -oStrictHostKeyChecking=no -r %s/built_applications/%s sbl.inria.fr:\"~/archives/applications\"" % (self.sbl_dir_build, f))
+            self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/archives/applications/* /srv/www/archives/applications'")
         
             
         
