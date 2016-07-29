@@ -17,15 +17,17 @@
 This package offers a set of topological analysis inspired by Morse
 theory, namely the study of real valued function defined on a
 topological space.  While Morse theory is classically defined in the
-differential setting (\cite m-mt-63 and \cite bott1988morse), we are
-instead concerned with discrete structures, coded as graphs (details
-below). 
+differential setting (\cite m-mt-63 , \cite bott1988morse or \cite
+morse-homology-04), we are instead concerned with discrete structures,
+coded as graphs (details below).
 
-<p> The following <b>analysis</b> are provided:
+<p> In a nutshell, the following <b>analysis</b> are provided:
 
 <ul>
 
-<li> The critical points and their connections.</li>
+<li> The critical points and their connections in co-dimension one
+(i.e., connexion from local minima to index one saddles, from index one
+saddles to index to saddles, etc).</li>
 
 <li> The stable manifolds partition, that is a partition of the input
 points induced by the flow of non critical points toward critical
@@ -40,14 +42,18 @@ sets of the function.</li>
 <li> The sub-level sets assignment, that is the assignment of points
 whose heights is below a certain threshold to stable manifolds of
 minima whose critical value is below that threshold.</li>
-
 </ul>
 
-<p> While the previous pieces of information can be easily computed
-using a Union-find data structure \cite eh-comptop-2010, we take a
-different route in this package. We work with the Morse Smale Witten
-(MSW) chain complex, namely the bipartite graph connecting local
-minima and index one saddles \cite morse-homology-04.
+<p> Again, these notions are classically defined in the differential
+setting, so that the discrete setting requires the appropriate
+generalizations, in particular that of a (pseudo-)gradient \cite For98.
+
+<p> In the discrete setting, the previous pieces of information can be
+easily computed using a Union-find data structure \cite
+eh-comptop-2010, we take a different route in this package. We work
+with the Morse Smale Witten (MSW) chain complex, namely the bipartite
+graph connecting local minima and index one saddles \cite
+morse-homology-04.
 
 Working with the MSW complex instead of the initial graphs indeed
 yields several benefits:
@@ -84,7 +90,7 @@ There are two main packages :
 for representing the MSW chain complex, and algorithms to build it
 from a NNG or a WG.
 
-\li \sbl_ref_package{Morse_theory_based_analyzer} : it is this package.
+\li \sbl_ref_package{Morse_theory_based_analyzer} : this package.
 
 This section describes the main class to be used in Core algorithms,
 and the modules to be used in applications.
@@ -96,7 +102,7 @@ parameter, that is \sbl_tparam{MorseSmaleWittenChainComplex}, a
 representation of the MSW chain complex provided by the package
 \sbl_ref_package{Morse_theory_based_analyzer}. Its constructor takes a
 MSW chain complex and constructs the corresponding disconnectivity
-forest. It offers the following functionality.
+forest. It offers the following functionalities.
 
 <p><b>Critical points and their connections.</b></p>
 
@@ -127,20 +133,21 @@ method
 T_Morse_Smale_Witten_chain_complex::Stable_manifold_traits::get_points;
 
 This is done so that all points used for building the MSW chain
-complex are segregated into the stable manifolds. Note that points
-associated to saddles of strictly positive order may be arbitrarily
-assigned to different stable manifolds : in order to have a partition,
-we made the choice to arbitrarily select a stable manifold rather than
-duplicate those points.
+complex are segregated into the stable manifolds of local minima. Note
+that points associated to saddles of strictly positive index may be
+arbitrarily assigned to different stable manifolds.  To avoid
+duplication of such points, an arbitrary choice is made, that is, each
+such point is ascribed to a chosen stable manifold.
 
 <p><b>Disconnectivity forest.</b></p>
 
-It is the main data structure for understanding how saddles are linked
-together. While parsing the saddles of the MSW chain complex by
-increasing value of the associated function, the components of points
-associated to the saddles merge : the internal vertices of the
-disconnectivity forest are exactly the saddles from which two
-different components merge.
+The disconnectivity forest is the main data structure for
+understanding how index one saddles are linked together. While
+processing the saddles of the MSW chain complex by increasing function
+value, the connected components of points associated to local minima
+merge. The internal vertices of the disconnectivity forest are exactly
+the index one saddles from which two different connected components
+merge.
 
 More precisely, consider the sub-level set of all points that are
 below a threshold: those points make different components associated
@@ -164,14 +171,22 @@ the saddle of this point : there is no change in the disconnectivity
 forest.
 
 \sbl_begin{remark}
-
 <b>Advanced.</b> The algorithm used for computing the disconnectivity
 forest is the one described in \cite eh-comptop-2010, but applied to
 vertices of the MSW chain complex. This can be done since all events
 that occur are associated to the saddles, i.e the vertices of the MSW
 chain complex.
-
 \sbl_end{remark}
+
+\sbl_begin{remark}
+Persistence diagrams are typically used to simplify topological space. In 
+particular, 0-order persistence can be used to simplify landscapes.
+Fig. \ref fig-MSW-vs-DF illustrates the subtle difference between simplification
+procedures relying upon Union-find a the MSW complex.
+\sbl_end{remark}
+
+
+
 
 The class SBL::GT::T_Morse_theory_based_analyzer provides the
 following operations on the disconnectivity forest :
@@ -217,6 +232,37 @@ SBL::GT::T_Morse_theory_based_analyzer::get_persistence_intervals ,
 \li accessing the set of vertices having an infinite persistence using
 the method
 SBL::GT::T_Morse_theory_based_analyzer::get_infinite_persistent_critical_vertices .
+
+
+
+\anchor fig-MSW-vs-DF
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/tree-id-not-enough--4sbl.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> 
+Landscape simplification using topological persistence: simple strategy using Union-Find,
+versus refined strategy using the Morse-Smale-Witten (MSW) complex.</b>
+(A,B) Two landscapes, with  critical points of
+indices 0 (disks) and 1 (squares).
+(C) The disconnectivity graph (DG) of both landscapes, namely
+the tree depicting the evolution of connected components of sublevel
+sets.  Despite the differences between their MSW complexes, both
+landscapes share the same DG: upon passing the critical point e, the
+stable manifold of c merges with that born at a.
+(D,E)} The MSW complexes of (A,B), respectively.
+In cancelling the pair of critical points (c, e), one does
+not know from the DG with which (a or b) the basin of c should
+be merged. But the required information is found in the MSW complex:
+on the landscape (A), c is merged with a;
+on the landscape (B), c is merged with b.
+</td></tr>
+</table>
+</center>
+
+
 
 <p><b>Sub-level sets assignment.</b></p>
 
