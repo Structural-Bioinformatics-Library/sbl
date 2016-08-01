@@ -60,7 +60,7 @@ the current version number.
 
 #example of run: ./sbl-release.py -m <path/to/file> -v, will add the new packages listed in input file to the release
 
-#example of run: ./sbl-release.py -p -v, will update all the base files andexisting packages
+#example of run: ./sbl-release.py -p -v, will update all the base files and existing packages
 
 
 class New_release_maker:
@@ -585,12 +585,27 @@ class New_release_maker:
         self.execute("git push origin develop")
         
 
-        #Push the documentation
+        #Before pushing the documentation, add a warning on the online
+        #documentation that it will change
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'rm -rf ~/html;mkdir ~/html'")
 
-        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html; rm -rf ~/html; mkdir ~/html'")
+        fp = open("sbl_warning_doc.css", "w")
+        fp.write("div#titlearea:before {\n")
+        fp.write("content: \"Ongoing update of the web site: visit back in 15'\";\n")
+        fp.write("font-size: 150%;\n")
+        fp.write("margin: 10px 10px;\n")
+        fp.write("color: #FF101B;\n")
+        fp.write("}\n")
+        fp.close()
+        
+        self.execute("scp -oStrictHostKeyChecking=no sbl_warning_doc.css sbl.inria.fr:\"~/html\"")
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo cat ~/html/sbl_warning_doc.css >> /srv/www/git/html/share/doc/SBL/html/doxygen.css'")
+        
+        #Push the documentation
         self.execute("scp -oStrictHostKeyChecking=no -r %s/include sbl.inria.fr:\"~/html/include\"" % self.sbl_dir_doc)
         self.execute("scp -oStrictHostKeyChecking=no -r %s/lib sbl.inria.fr:\"~/html/lib\"" % self.sbl_dir_doc)
         self.execute("scp -oStrictHostKeyChecking=no -r %s/share sbl.inria.fr:\"~/html/share\"" % self.sbl_dir_doc)
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html;'")
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/html /srv/www/git/html'")
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf doxysearch.db; sudo /root/doxygen/build/bin/doxyindexer /srv/www/git/html/share/doc/SBL/searchdata.xml; sudo mv doxysearch.db /srv/www/git/html/share/doc/SBL/html'")
         
