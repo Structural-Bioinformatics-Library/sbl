@@ -390,7 +390,7 @@ as follows:
 Note that some optional post-processing are done internally on the
 documentation, in particular for adding logos on the short description
 of the packages. This is done using an internal python script, see the
-\ref sbl-devel-for-sbl-tutorial .
+ref sbl-devel-for-sbl-tutorial .
 \sbl_end{comment}
 
 */

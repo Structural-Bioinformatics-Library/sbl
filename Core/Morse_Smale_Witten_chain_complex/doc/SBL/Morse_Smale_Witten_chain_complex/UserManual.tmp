@@ -9,106 +9,107 @@
 \sbl_add_logo_legend{Morse_Smale_Witten_chain_complex}
 \sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
 
-data structures and algorithms:
-
-T_Morse_theory_based_watershed_transform<...>
-
-At the construction, take exactly the vertices, the gradient and the
-adjacency relationship. 
-
-The methods are:
-
--- build(vertices_begin, vertices_end, adjacency, gradient)
-
--- set_persistence(), that sets the persistence threshold
-
--- set_infinite_persistence(), that merge everything (originally used
-   at the construction).
-
--- void get_persistence_diagram(OutputIterator out)
-
--- const Morse_coalescence_forest& get_Morse_coalescence_forest()
-
--- get_stable_manifold(Morse_coalescence_vertex, OutputIterator out):
-   return the stable manifold associated to the input minimum, or the
-   merge of the stable manifolds from the internal vertex)
-
--- get_sublevelsets(const FT& sublevelset, OutputIterator out) (i.e rerun the algorithm for the current persistence but stop at the given threshold)
-
-
-
-
-
-
-
-
-It computes the Persistence Diagram and the
-Morse Coalescence Forest
-
-
--> constructs the persistence diagram and the Morse_coalescence_forest
-   at the construction considering an infinite persistence threshold
-   (nothing is persistent). Then it sets the persistence to -1 ?
-
--> 
-
--> has the possibility to run Union Find until a threshold for returning the sublevelsets.
-
--> has the possibility to run Union Find with a persistence threshold for returning a stable manifold partition ???
 
 \tableofcontents
 
-\section msw-goal Goals
+\section msw-introduction Introduction
 
 Let \sbl_eql{G = (V, E)} be a graph, and let \sbl_eql{f(V) = \cal E} be a
 height function over the vertices of \sbl_eql{G}: the Morse Smale Witten
 chain complex is a topological complex representing the critical
 points of \sbl_eql{f}. This package provides a data structure representing
 such a complex, and algorithms for constructing it from different
-other data structures such as an elevated nearest neighbor graph, or a
-edge-weighted graph.
+other data structures such as an elevated nearest neighbor graph (NNG), a
+edge-weighted graph (WG) or a vertex-weighted graph (VWG).
 
-We first present the design of the class
-SBL::GT::T_Morse_Smale_Witten_chain_complex, then the functionality it
-provides. Finally, we show the different algorithms for constructing
-it.
+We first present background and algorithms on the Morse Smale Witten
+chain complex, then explain how this package is designed, and finally
+provide examples to use this package.
 
-\section msw-design Design
+\section msw-algorithms Algorithms
 
-The class SBL::GT::T_Morse_Smale_Witten_chain_complex has two template parameters:
+\sbl_begin_fig{landscape-3d-poly1-example.jpg, 3D landscape
+ whose height function is a trivariate polynomial P, fig-MTB-poly1}
 
-\li \sbl_tparam{HeightFunction} : it is a functor representing the height
+The polynomial P is defined as :
+
+\sbl_eqlc{
+P = \left( {x}^{2}+{y}^{2}+z-1 \right) ^{2}+ \left( {z}^{2}+{y}^{2}+x-3
+ \right) ^{2}+ \left( {x}^{2}+{z}^{2}+y-2 \right) ^{2}
+}
+
+P has four minima, five 1-saddle points, two 2-saddle points and no
+maximum. All the points such that P(x, y, z) < 6.77 are shown. 
+The saddle points that have a fonction value higher that 6.77
+are shown (\eql{\sigma_4^{(1)}}, \eql{\sigma_1^{(2)}}, \eql{\sigma_5^{(1)}}
+and \eql{\sigma_2^{(2)}}). The four stable manifolds
+(\eql{W^s(\sigma_1^{(0)})}, \eql{W^s(\sigma_2^{(0)})},
+\eql{W^s(\sigma_3^{(0)})} and \eql{W^s(\sigma_4^{(0)})}) associated to the
+different minima are represented by points under the given function
+value with different colors.
+
+\sbl_end_fig
+
+\sbl_begin_fig{landscape-3d-poly1-MSW-diagram.jpg, MSW chain
+complex of the polynomial P, fig-MSW-poly1-diagram}
+
+\sbl_end_fig
+
+\section msw-architecture Architecture
+
+\subsection msw-architecture-main Main class
+
+The class SBL::GT::T_Morse_Smale_Witten_chain_complex is the main data
+structure and has two template parameters:
+
+\li \sbl_tparam{MorseFunction} : it is a functor representing the
 function \sbl_eql{f}. In particular, it takes as input a point of type
 <em> Point </em>, and returns a value of type <em> FT </em>. These two
-types are required to be defined in the model of the
-\sbl_tparam{HeightFunction}
+types are required to be defined in the model of
+\sbl_tparam{MorseFunction}
 
-\li \sbl_tparam{StableManifoldTraits} : it is a class defining types and
-static methods related to the stable manifolds associated to the
-critical points of \sbl_eql{f}. It has to define the type <em>
-Stable_manifold</em>, that represents the stable manifold it self. In
-addition, three static methods are required for manipulating the
-stable manifold: <em> add_point(const Point& p, Stable_manifold&
-manifold) </em> that adds the point p to the input manifold, <em>
-get_points(Stable_manifold& manifold, OutputIterator out) </em> that
-fills the output iterator with the points of the input manifold, and
-<em> merge_in(Stable_manifold& man_1, Stable_manifold& man_2) </em>
-that moves all the points from man_1 to man_2. This is designed in
-this way since most of the applications will represent the stable
-manifolds discretely rather than analytically. However, this does not
-prevent from having an analytic data structure An example model of
-\sbl_tparam{StableManifoldTraits} is provided as
-SBL::GT::T_Stable_manifold_as_list_traits<\sbl_tparam{PointType}>, where a
-stable manifold is just a list of points, allowing to add a point or
-to merge stable manifolds in constant time.
+\li \sbl_tparam{StableManifoldTraits} : it is a concept defining types
+and static methods related to the stable manifolds associated to the
+critical points of \sbl_eql{f}.
 
-The class SBL::GT::T_Morse_Smale_Witten_chain_complex itself is
-represented as a directed acyclic graph where the vertices are the
-critical points of \sbl_eql{f}. Given an index \sbl_eql{k}, all critical
-points of this index are put together in a \sbl_eql{k}-layer. We use the
-class SBL::CADS::T_Directed_acyclic_graph_with_layers for representing
-this DAG. It follows that three information are stored for each vertex
-of the DAG:
+The chain complex itself is encoded as a directed acyclic graph (DAG)
+where the vertices are the critical points of \sbl_eql{f}. Given an
+index k, all critical points of this index are put together in a
+k-layer. We use the class
+SBL::CADS::T_Directed_acyclic_graph_with_layers for representing this
+DAG.
+
+<p><b>Build methods.</b></p>
+
+Four operations are available for building the MSW chain complex :
+
+\li adding a vertex : when the vertex is associated to a point, the
+method
+SBL::GT::T_Morse_Smale_Witten_chain_complex::add_critical_vertex adds
+a new vertex in the k-layer associated to the input point. When no
+point is associated, the vertex is said abstract : such a vertex can
+be built using the method
+SBL::GT::T_Morse_Smale_Witten_chain_complex::add_abstract_critical_vertex.
+
+\li connecting vertices : given two vertices u of index k and v of
+index k+1, connecting u and v means making v a face of u. This is done
+with the method
+SBL::GT::T_Morse_Smale_Witten_chain_complex::connect_critical_vertices
+
+\li removing a connected component : given two vertices u of index k
+and v of index k+1, connecting u and v means making v a face of
+u. This is done with the method
+SBL::GT::T_Morse_Smale_Witten_chain_complex::remove_connected_component
+
+
+
+
+
+
+
+
+It follows that three information are stored for each vertex of
+the DAG:
 
 \li the critical point associated to the vertex,
 
@@ -119,10 +120,39 @@ of the DAG:
 Note that the lower bound is directly given by the height of the
 critical point it self, so that it is useless to store it. Note also
 that the upper bound may be updated each time a new point is added to
-the corresponding stabler manifold, so that updating the upper bound
+the corresponding stable manifold, so that updating the upper bound
 is done in constant time: this allows to have very simple data
 structures for the stable manifolds that does not even know the height
 of their points.
+
+\subsection msw-architecture-manifold Stable manifold class
+
+As seen above, the class SBL::GT::T_Morse_Smale_Witten_chain_complex
+is templated by the concept \sbl_tparam{StableManifoldTraits}. A model
+of this concept is the class SBL::GT::T_Stable_manifold_as_list_traits
+. It has to define the type
+SBL::GT::T_Stable_manifold_as_list_traits::Stable_manifold, that
+represents the stable manifold it self. In addition, three static
+methods are required for manipulating the stable manifold:
+
+\li SBL::GT::T_Stable_manifold_as_list_traits::add_point : adds the
+input point to the input manifold,
+
+\li SBL::GT::T_Stable_manifold_as_list_traits::get_points : fills the
+output iterator with the points of the input manifold,
+
+\li SBL::GT::T_Stable_manifold_as_list_traits::merge_in : moves all
+the points from the first input stable manifold to the second
+one.
+
+This is designed in this way since most of the applications will
+represent the stable manifolds discretely rather than
+analytically. However, it is possible to use an analytic data
+structure.
+
+\subsection msw-architecture-builders Builder classes
+
+\section msw-design Design
 
 
 \section msw-functionality Functionality
@@ -217,7 +247,7 @@ In order to that, we use Morse theory. We decouple the different steps as follow
 
 In order to achieve this goal, we need the following data structures:
 
--- class T_Morse_Smale_Witten_chain_complex<PointType, HeightFunction>
+-- class T_Morse_Smale_Witten_chain_complex<PointType, MorseFunction>
 
 -- typedef std::vector<std::pair<Vertex, Vertex> > Persistence_diagram (defined where it is computed).
 
@@ -229,24 +259,24 @@ The different algorithms that are used are:
 
 -- class T_Morse_Smale_Witten_chain_complex_from_NNG_builder<FlowOperator>
 
--- class T_Morse_theory_based_watershed_transform<VertexType, HeightFunction, GetIncidentExtrema>
+-- class T_Morse_theory_based_watershed_transform<VertexType, MorseFunction, GetIncidentExtrema>
 
 -- class T_Morse_coalescence_forest_builder<MorseSmaleWittenChainComplex>
 
 The different data structures (not the typedefs) and algorithms are detailed now.
 ---------------------------------------------------------------------------------------------------------------
 
-T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits> .
+T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits> .
 
 Template Parameters:
 -------------------
 
 PointType: may be any type representing a point.
 
-HeightFunction: should be a functor returning the height of a
+MorseFunction: should be a functor returning the height of a
 PointType. This is done so since the height may be given by a weighted
-point (in this case, the HeightFunction just returns the weight of the
-point), or may be computed in the HeightFunction itself.
+point (in this case, the MorseFunction just returns the weight of the
+point), or may be computed in the MorseFunction itself.
 
 StableManifoldTraits: Traits class defining static methods and types
 related to a stable manifold.  The requirements should be described
@@ -403,7 +433,7 @@ template the class with these types. The algorithm consists on:
 
 ---------------------------------------------------------------------------------------------------------------
 
-T_Morse_theory_based_watershed_transform<VertexType, HeightFunction, GetIncidentExtrema>
+T_Morse_theory_based_watershed_transform<VertexType, MorseFunction, GetIncidentExtrema>
 
 
 It should work either on a NNG, a MSW complex or a simple weighted
@@ -429,19 +459,19 @@ persistences are stored in the persistence diagram that will be
 returned.
 
 This could be used directly on MSW complex: VertexType is the
-Critical_vertex type of the MSW complex, the HeightFunction is the
-HeightFunction of the MSW complex, GetIncidentExtrema is made from the
+Critical_vertex type of the MSW complex, the MorseFunction is the
+MorseFunction of the MSW complex, GetIncidentExtrema is made from the
 faces_begin / faces_end operator from the MSW complex.
 
 This could be used directly on a NNG: VertexType is the
-vertex_descriptor of the NNG, HeightFunction is the elevation function
+vertex_descriptor of the NNG, MorseFunction is the elevation function
 of the NNG, GetIncidentExtrema returns the minima associated to a
 vertex (no one if the vertex is an extremum, two possibly identical if
 it is a saddle, one if it is not an extremum nor a saddle)
 
 This could be used directly on a edge-weighted graph: VertexType is
 the vertex_descriptor / edge_descriptor of the graph, the
-HeightFunction returns the weight of an edge, or the min weight among
+MorseFunction returns the weight of an edge, or the min weight among
 all incident edges of a vertex, GetIncidentExtrema returns empty set
 for a vertex and the incident vertices for an edge.
 
@@ -654,5 +684,8 @@ For this last one, there is the following ambiguity:
 edges represent possibly abstract saddles, in the sense that there is
 not necessarily associated critical point. We first need to
 disambiguate that.
+
+
+
 \sbl_end_package_user_manual{Morse_Smale_Witten_chain_complex}
 */
