@@ -16,9 +16,32 @@
 
 This package offers a set of topological analysis inspired by Morse
 theory, namely the study of real valued function defined on a
-topological space.  While Morse theory is classically defined in the
-differential setting (\cite m-mt-63 , \cite bott1988morse or \cite morse-homology-04), we are instead concerned with discrete structures,
-coded as graphs (details below).
+topological space (see figure \ref fig-MSW-vs-DF).  While Morse theory
+is classically defined in the differential setting (\cite m-mt-63 ,
+\cite bott1988morse or \cite morse-homology-04), we are instead
+concerned with discrete structures, coded as graphs (details below).
+
+\sbl_begin_fig{landscape-3d-poly1-example.jpg, 3D landscape
+ whose height function is a trivariate polynomial P, fig-MTB-poly1}
+
+The polynomial P is defined as :
+
+\sbl_eqlc{
+P = \left( {x}^{2}+{y}^{2}+z-1 \right) ^{2}+ \left( {z}^{2}+{y}^{2}+x-3
+ \right) ^{2}+ \left( {x}^{2}+{z}^{2}+y-2 \right) ^{2}
+}
+
+P has four minima, five 1-saddle points, two 2-saddle points and no
+maximum. All the points such that P(x, y, z) < 6.77 are shown. 
+The saddle points that have a fonction value higher that 6.77
+are shown (\eql{\sigma_4^{(1)}}, \eql{\sigma_1^{(2)}}, \eql{\sigma_5^{(1)}}
+and \eql{\sigma_2^{(2)}}). The four stable manifolds
+(\eql{W^s(\sigma_1^{(0)})}, \eql{W^s(\sigma_2^{(0)})},
+\eql{W^s(\sigma_3^{(0)})} and \eql{W^s(\sigma_4^{(0)})}) associated to the
+different minima are represented by points under the given function
+value with different colors.
+
+\sbl_end_fig
 
 <p> In a nutshell, the following <b>analysis</b> are provided:
 
@@ -51,6 +74,13 @@ generalizations, in particular that of a (pseudo-)gradient \cite For98 .
 easily computed using a Union-find data structure \cite eh-comptop-2010, we take a different route in this package. We work
 with the Morse Smale Witten (MSW) chain complex, namely the bipartite
 graph connecting local minima and index one saddles \cite morse-homology-04.
+
+\sbl_begin{remark}
+Persistence diagrams are typically used to simplify topological space. In 
+particular, 0-order persistence can be used to simplify landscapes.
+Fig. \ref fig-MSW-vs-DF illustrates the subtle difference between simplification
+procedures relying upon Union-find and the MSW complex.
+\sbl_end{remark}
 
 Working with the MSW complex instead of the initial graphs indeed
 yields several benefits:
@@ -90,6 +120,24 @@ that the minima of the function are represented by vertices, and
 Upon building a MSW from one of these inputs, the previous analyis can
 be carried out.
 
+\sbl_begin_fig{tree-id-not-enough--4sbl.png,  Landscape simplification using topological persistence, fig-MSW-vs-DF}
+
+Simplification: strategy using Union-Find versus refined strategy
+using the Morse-Smale-Witten (MSW) complex.
+<b>(A,B)</b> Two landscapes, with  critical points of
+indices 0 (disks) and 1 (squares).
+(C) The disconnectivity graph (DG) of both landscapes, namely
+the tree depicting the evolution of connected components of sublevel
+sets.  Despite the differences between their MSW complexes, both
+landscapes share the same DG: upon passing the critical point e, the
+stable manifold of c merges with that born at a.
+<b>(D,E)</b> The MSW complexes of <b>(A,B)</b>, respectively.
+In cancelling the pair of critical points (c, e), one does
+not know from the DG with which (a or b) the basin of c should
+be merged. But the required information is found in the MSW complex:
+on the landscape (A), c is merged with a;
+on the landscape (B), c is merged with b.
+\sbl_end_fig
 
 \section sec-mtba-archi Architecture
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -236,35 +284,6 @@ SBL::GT::T_Morse_theory_based_analyzer::get_persistence_intervals ,
 the method
 SBL::GT::T_Morse_theory_based_analyzer::get_infinite_persistent_critical_vertices .
 
-\sbl_begin{red}This should be move at the beginning, while discussing about Union-Find vs MSW ?\sbl_end{red}
-
-\sbl_begin{remark}
-Persistence diagrams are typically used to simplify topological space. In 
-particular, 0-order persistence can be used to simplify landscapes.
-Fig. \ref fig-MSW-vs-DF illustrates the subtle difference between simplification
-procedures relying upon Union-find and the MSW complex.
-\sbl_end{remark}
-
-\sbl_begin_fig{tree-id-not-enough--4sbl.png,  Landscape simplification using topological persistence, fig-MSW-vs-DF}
-
-Simplification: strategy using Union-Find versus refined strategy
-using the Morse-Smale-Witten (MSW) complex.
-<b>(A,B)</b> Two landscapes, with  critical points of
-indices 0 (disks) and 1 (squares).
-(C) The disconnectivity graph (DG) of both landscapes, namely
-the tree depicting the evolution of connected components of sublevel
-sets.  Despite the differences between their MSW complexes, both
-landscapes share the same DG: upon passing the critical point e, the
-stable manifold of c merges with that born at a.
-<b>(D,E)</b> The MSW complexes of <b>(A,B)</b>, respectively.
-In cancelling the pair of critical points (c, e), one does
-not know from the DG with which (a or b) the basin of c should
-be merged. But the required information is found in the MSW complex:
-on the landscape (A), c is merged with a;
-on the landscape (B), c is merged with b.
-\sbl_end_fig
-
-
 
 <p><b>Sub-level sets assignment.</b></p>
 
@@ -374,7 +393,7 @@ are considered as 1-saddles in the MSW chain-complex. The template
 parameter \sbl_tparam{ModuleTraits} has to define the types Graph
 representing the input VWG, and Get_weight computing the weight
 associated to a vertex of the input VWG. \sbl_begin{blue} In this
-case, the function value of a 1-saddle is estimated from the maximal
+case, the function value of a 1-saddle is set as the maximal
 function value among the incident vertices of its edge\sbl_end{blue}
 
 \section sec-mtba-exples Examples
