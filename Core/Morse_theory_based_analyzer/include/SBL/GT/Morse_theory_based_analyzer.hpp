@@ -209,6 +209,7 @@ namespace SBL
       //at u. The threshold allows to includes in the connected
       //component all the points in the stable manifold of u that are
       //under or equal to the threshold.
+      //! Returns the set of points under the input threshold in the same component as the input vertex.
       template <class OutputIterator>
       inline OutputIterator get_connected_component(Disconnectivity_vertex u, const FT& threshold, OutputIterator out)const;
 
@@ -216,10 +217,11 @@ namespace SBL
       //born at u and dead at v. The threshold allows to includes in
       //the connected component all the points in the stable manifold
       //of u that are under or equal to the threshold.
+      //! Returns the set of points in the component born with u and dead with v.
       template <class OutputIterator>
       inline OutputIterator get_connected_component(Disconnectivity_vertex u, Disconnectivity_vertex v, const FT& threshold, OutputIterator out)const;
 
-      //Same as before but the threshold is set to the upper bound of the stable manifold of u.
+      //! Same as before but the threshold is set to the upper bound of the stable manifold of u.
       template <class OutputIterator>
       inline OutputIterator get_connected_component_before_death(Disconnectivity_vertex u, Disconnectivity_vertex v, OutputIterator out)const;
   
