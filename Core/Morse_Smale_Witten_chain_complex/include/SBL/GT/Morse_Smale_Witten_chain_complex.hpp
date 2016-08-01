@@ -202,11 +202,14 @@ namespace SBL
       //! Adds a critical vertex of index k that has no critical point, and no defined lower bound for its Morse function value.
       inline Critical_vertex add_abstract_critical_vertex(Morse_index_type k);
 
-      //! Connects u and v such that u is one index higher than v.
+      //! Connects u and v such that u is one index higher than v. If u is purely abstract, its lower bound is updated from the value of v.
       inline void connect_critical_vertices(Critical_vertex u, Critical_vertex v);
  
       //! Removes all critical vertices in the complex that are in the same connected component as u.
       inline void remove_connected_component(Critical_vertex u);
+
+      //! Simplifies the chain complex by cancelling the pair (u, v), where u is a face of v.
+      inline void cancel_pair(Critical_vertex u, Critical_vertex v);
     
       //! @}
       //! \name Traversal
@@ -243,7 +246,7 @@ namespace SBL
       inline OutputIterator get_common_cofaces(Critical_vertex u, Critical_vertex v, OutputIterator out)const;                               
  
       //! Returns the common cofaces of the input critical vertices, sharing the same index.
-      template <class InputIterator, class OutputIterator>                                                  
+      template <class InputIterator, class OutputIterator>                                         
       inline OutputIterator get_common_cofaces(InputIterator begin, InputIterator end, OutputIterator out)const;
 
     
@@ -289,13 +292,16 @@ namespace SBL
 
     public:
 
-      //! Adds p to the stable manifold 
+      //! Adds p to the stable manifold of u.
       inline void add_point_to_stable_manifold(const Point& p, Critical_vertex u);
 
+      //! Returns the stable manifold of u.
       inline Stable_manifold& get_stable_manifold(Critical_vertex u);
 
+      //! Returns the lower bound of the stable manifold of u. When u is purely abstract and has no point in its stable manifold, its lower bound is estimated from its faces.
       inline FT get_lower_bound_of_stable_manifold(Critical_vertex u);
 
+      //! Returns the upper bound of the stable manifold of u when u is not purely abstract or its stable manifold has at least one point; returns its lower bound otherwise.
       inline FT get_upper_bound_of_stable_manifold(Critical_vertex u);
 
       //! @}
@@ -304,19 +310,18 @@ namespace SBL
 
     public:
 
+      //! Returns the associated function as a functor.
       inline Morse_function& get_Morse_function(void);
 
       //! \brief Sets the Morse function of the complex.
       //! \pre Only callable if the underlying DAG is empty.
       inline void set_Morse_function(Morse_function& function);
 
+      //! Returns the value of a point.
       inline FT get_Morse_function_value(const Point& p);
 
-
-      //! todo: comment on pure abstract saddles (return lower bound)
+      //! Returns the value of a vertex.
       inline FT get_Morse_function_value(Critical_vertex u);
-
-      inline void cancel_pair(Critical_vertex u, Critical_vertex v);
 
       //! @}
       //! \name Serialization
@@ -530,7 +535,6 @@ namespace SBL
 	{
 	  for(Faces_iterator it = this->faces_begin(u); it != this->faces_end(u); it++)
 	    {
-	      //the following comparison does not compile on Romain's computer: to investigate why... 
 	      FT l = this->m_dag[u].lower_bound;
 	      FT r = this->get_lower_bound_of_stable_manifold(*it);
 	      if(it == this->faces_begin(u) || l < r)

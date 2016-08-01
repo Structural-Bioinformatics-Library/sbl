@@ -372,11 +372,13 @@ parameter \sbl_tparam{ModuleTraits} has to define the types Graph
 representing the input WG, and Get_weight computing the weight
 associated to an edge or a vertex. Note that a WG does not necessarily
 defines a weight over vertices, so that the class Get_weight has to
-define this weight. \sbl_begin{blue} For example, the weight of a
+define this weight. 
+
+<p> For example, the weight of a
 vertex can be the minimum weight over its incident edges, minus a
 user-defined epsilon value. In all cases, the the value of a vertex
 is required to be less than the values of its incident
-edges.\sbl_end{blue}
+edges.</p>
 
 \li
 SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module\<\sbl_tparam{ModuleTraits}\>
@@ -385,11 +387,10 @@ analysis. When building the MSW chain complex, the edges of the VWG
 are considered as 1-saddles in the MSW chain-complex. The template
 parameter \sbl_tparam{ModuleTraits} has to define the types Graph
 representing the input VWG, and Get_weight computing the weight
-associated to a vertex of the input VWG. \sbl_begin{blue} Note that a
-VWG does not necessarily defines a weight over edges, and it is not a
-requirement. If undefined, the lower bound of the possible values of
-an edge is used instead, that is the maximum weight over its incident
-vertices.\sbl_end{blue}
+associated to a vertex of the input VWG. 
+
+<p> Note that in using a VWG, weights on edges are not required.  If
+undefined, the maximum weight over the incident vertices is used.</p>
 
 \section sec-mtba-exples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
