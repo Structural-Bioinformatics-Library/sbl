@@ -19,12 +19,12 @@ theory, namely the study of real valued function defined on a
 topological space (see figure \ref fig-MSW-vs-DF).  While Morse theory
 is classically defined in the differential setting (\cite m-mt-63 ,
 \cite bott1988morse or \cite morse-homology-04), we are instead
-concerned with discrete structures, coded as graphs (details below).
+concerned with discrete structures (coded as graphs, see details
+below).
 
 
 
-<p> In a nutshell, the following <b>analysis</b> are provided -- see Fig.
-\ref fig-MTB-poly1 for an illustration:
+<p> In all generality, the following constructions are of interest :
 <ul>
 
 <li> The critical points and their connections in co-dimension one
@@ -70,24 +70,31 @@ value with different colors.
 \sbl_end_fig
 
 
-<p> Again, these notions are classically defined in the differential
-setting, so that the discrete setting requires the appropriate
-generalizations, in particular that of a (pseudo-)gradient \cite For98 .
 
 
 
+<p> Notice again that these notions are classically defined in the
+differential setting, so that the discrete setting requires the
+appropriate generalizations, in particular that of a (pseudo-)gradient
+\cite For98 .
 
-<p> In the discrete setting, the previous pieces of information can be
-easily computed using a Union-find data structure \cite eh-comptop-2010, we take a different route in this package. We work
-with the Morse Smale Witten (MSW) chain complex, namely the bipartite
-graph connecting local minima and index one saddles \cite morse-homology-04.
+<p> For applications, of particular interest is the case of index 0
+and index 1 critical points. When studying sub-level sets of smooth
+function, as done in Morse theory, connected components appear with
+local minima, and merge at selected index one saddles.  
 
-\sbl_begin{remark}
-Persistence diagrams are typically used to simplify topological space. In 
-particular, 0-order persistence can be used to simplify landscapes.
-Fig. \ref fig-MSW-vs-DF illustrates the subtle difference between simplification
-procedures relying upon Union-find and the MSW complex.
-\sbl_end{remark}
+
+<p> <b> In the sequel, we focus  on the aforementioned
+constructions which involve local minima and index one saddles only --
+more precisely substitutes defined in the discrete setting.</b> In
+focusing on index 0 and 1 local minima, it turns out that the
+aforementioned pieces of information can be easily computed using a
+Union-find data structure \cite eh-comptop-2010. In this package, we
+take a different route in this package, working with the Morse Smale
+Witten (MSW) chain complex, namely the bipartite graph connecting
+local minima and index one saddles \cite morse-homology-04.
+
+
 
 Working with the MSW complex instead of the initial graphs indeed
 yields several benefits:
@@ -104,28 +111,34 @@ which are not persistent.
 
 \li Nearest Neighbors Graph (NNG): a graph connecting points, each
 with a function value. Selected points shall play the role of critical
-points in the smooth setting.
+points (local minima and index one saddles) in the smooth setting.
 
-\li Weighted Graph (WG): an edge valued graph. In this case, the edges
-are seen as saddles connecting the vertices. The values on edges
-provide the ordering to process the edges and vertices by increasing
-function value.
+\li Weighted Graph (WG): an edge valued graph.  The values on edges
+ provide the ordering to process the edges and vertices by increasing
+ function value. By construction, every edge of the graph shall be an
+ index one saddle.  Likewise, each vertex is an index 0 saddle. The
+ value of a vertex is such that it is less than those of the incident
+ saddles.
+
+\fc{below: explain that this property is verified by your choice}
 
 \li Vertex Weighted Graph (VWG): a vertex valued graph, the vertex
-weight being the function value.
+weight being the function value.  Every vertex in an index 0 saddle,
+and every edge is an index one saddle. A weight is defined on each edge,
+in such a way that this value is larger than of the incident vertices.
 
-\sbl_begin{blue}
+
+
 \sbl_begin{remark}
-For NNG, the function is over the vertices of the
-graph, so that saddles are represented by vertices of the graph. For
-WG and VWG, the function is over vertices and edges of the graph, so
-that the minima of the function are represented by vertices, and
-1-saddles by edges.
+Persistence diagrams are typically used to simplify topological space. In 
+particular, 0-order persistence can be used to simplify landscapes.
+Fig. \ref fig-MSW-vs-DF illustrates the subtle difference between simplification
+procedures relying upon Union-find and the MSW complex.
 \sbl_end{remark}
-\sbl_end{blue}
 
-Upon building a MSW from one of these inputs, the previous analyis can
-be carried out.
+
+
+
 
 \sbl_begin_fig{tree-id-not-enough--4sbl.png,  Landscape simplification using topological persistence, fig-MSW-vs-DF}
 
