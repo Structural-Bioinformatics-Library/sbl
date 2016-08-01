@@ -15,19 +15,11 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This package offers a set of topological analysis inspired by Morse
-theory, namely the study of real valued function defined on a
-<<<<<<< HEAD
-topological space (see figure \ref fig-MSW-vs-DF).  While Morse theory
-is classically defined in the differential setting (\cite m-mt-63 ,
-\cite bott1988morse or \cite morse-homology-04), we are instead
-concerned with discrete structures (coded as graphs, see details
-below).
-=======
-topological space. While Morse theory is classically defined in the
-differential setting (\cite m-mt-63 , \cite bott1988morse or \cite morse-homology-04), we are instead concerned with discrete structures,
-coded as graphs (details below).
->>>>>>> a9369eb5b6a834a9cc8dbc787e410f9e9c68c823
-
+theory, namely the study of real valued function defined on a While
+Morse theory is classically defined in the differential setting (\cite
+m-mt-63 , \cite bott1988morse or \cite morse-homology-04), we are
+instead concerned with discrete structures (coded as graphs, see
+details below).
 
 
 <p> In all generality, the following constructions are of interest :
