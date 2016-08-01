@@ -21,6 +21,32 @@ is classically defined in the differential setting (\cite m-mt-63 ,
 \cite bott1988morse or \cite morse-homology-04), we are instead
 concerned with discrete structures, coded as graphs (details below).
 
+
+
+<p> In a nutshell, the following <b>analysis</b> are provided -- see Fig.
+\ref fig-MTB-poly1 for an illustration:
+<ul>
+
+<li> The critical points and their connections in co-dimension one
+(i.e., connexion from local minima to index one saddles, from index one
+saddles to index two saddles, etc).</li>
+
+<li> The stable manifolds partition, that is a partition of the input
+points induced by the flow of non critical points toward critical
+points.</li>
+
+<li> The disconnectivity forest, namely the forest representing the
+ merge events observed when increasing the function value.</li>
+
+<li> The persistence diagram of local minima when studying sub-level
+sets of the function.</li>
+
+<li> The sub-level sets assignment, that is the assignment of points
+whose heights is below a certain threshold to stable manifolds of
+minima whose critical value is below that threshold.</li>
+</ul>
+
+
 \sbl_begin_fig{landscape-3d-poly1-example.jpg, 3D landscape
  whose height function is a trivariate polynomial P, fig-MTB-poly1}
 
@@ -43,32 +69,13 @@ value with different colors.
 
 \sbl_end_fig
 
-<p> In a nutshell, the following <b>analysis</b> are provided:
-
-<ul>
-
-<li> The critical points and their connections in co-dimension one
-(i.e., connexion from local minima to index one saddles, from index one
-saddles to index two saddles, etc).</li>
-
-<li> The stable manifolds partition, that is a partition of the input
-points induced by the flow of non critical points toward critical
-points.</li>
-
-<li> The disconnectivity forest, namely the forest representing the
- merge events observed when increasing the function value.</li>
-
-<li> The persistence diagram of local minima when studying sub-level
-sets of the function.</li>
-
-<li> The sub-level sets assignment, that is the assignment of points
-whose heights is below a certain threshold to stable manifolds of
-minima whose critical value is below that threshold.</li>
-</ul>
 
 <p> Again, these notions are classically defined in the differential
 setting, so that the discrete setting requires the appropriate
 generalizations, in particular that of a (pseudo-)gradient \cite For98 .
+
+
+
 
 <p> In the discrete setting, the previous pieces of information can be
 easily computed using a Union-find data structure \cite eh-comptop-2010, we take a different route in this package. We work
