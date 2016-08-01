@@ -1296,7 +1296,7 @@ Working on MSW chain complex.
 
 
 ============================
-Summary (14 days done, 2 days are missing in the description)
+Summary
 ============================
 
 -- DONE Simplification et Documentation du package Earth_mover_distance : 3 jours
@@ -1309,6 +1309,34 @@ Summary (14 days done, 2 days are missing in the description)
 
 -- NONE Finalisation de la documentation des manuels utilisateurs     dernier devis : 3 jours.
 -- NONE Conseils divers après le lancement (planétaire) de la librairie (2j)
+
+
+Calcul des jours :
+
+13 jours Inria
+1 jour maison
+3.5 jours fait durant Mai-Avril
+5 jours de prevu non fait
+
+MTB user manual : 1 jour
+Module : 1 jour de plus
+
+2 jours non prevu
+
+Total fait :
+
+17 jours
+
+A reporter :
+
+-- NONE Finalisation de la documentation des manuels utilisateurs     dernier devis : 3 jours.
+-- NONE Conseils divers après le lancement (planétaire) de la librairie (2j)
+
+A rajouter :
+
+MTB user manual : 1 jour
+Module : 1 jour de plus
+ 
 
 
 Montant total de jours : 14 jours + 2j 
