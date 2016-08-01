@@ -1184,6 +1184,10 @@ will discuss tomorow on the morning.
 
 
 
+
+
+
+
 Fait le 21 Juillet 2016 :
 =======================
 
@@ -1272,6 +1276,10 @@ Documentation cleaned : all unfinished work / warnings in the
 documentation have been removed DONE
 
 
+
+
+
+
 Fait le 26 Juillet 2016 :
 =======================
 
@@ -1285,3 +1293,23 @@ Fait le 28 Juillet 2016 :
 MTB analyzer user manual done.
 
 Working on MSW chain complex.
+
+
+============================
+Summary (14 days done, 2 days are missing in the description)
+============================
+
+-- DONE Simplification et Documentation du package Earth_mover_distance : 3 jours
+-- DONE Création du package Apurva pour intégrer le logiciel dans la SBL : 1 jour
+-- DONE Gestion de l'infrastructure (site web et analytics) : 1 jour
+-- DONE Simplification et Documentation du package Modules : 2 jours
+-- DONE Conseil à l'intégration et debug divers: 3 jours (1.5 jours de passer + 1.5 jours de prévu)
+-- DONE Création de démos pour présentation de la librairie : 1 jour
+
+
+-- NONE Finalisation de la documentation des manuels utilisateurs     dernier devis : 3 jours.
+-- NONE Conseils divers après le lancement (planétaire) de la librairie (2j)
+
+
+Montant total de jours : 14 jours + 2j 
+
