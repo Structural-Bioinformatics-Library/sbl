@@ -16,10 +16,9 @@
 
 This package offers a set of topological analysis inspired by Morse
 theory, namely the study of real valued function defined on a
-topological space (see figure \ref fig-MSW-vs-DF).  While Morse theory
-is classically defined in the differential setting (\cite m-mt-63 ,
-\cite bott1988morse or \cite morse-homology-04), we are instead
-concerned with discrete structures, coded as graphs (details below).
+topological space. While Morse theory is classically defined in the
+differential setting (\cite m-mt-63 , \cite bott1988morse or \cite morse-homology-04), we are instead concerned with discrete structures,
+coded as graphs (details below).
 
 
 
@@ -45,29 +44,6 @@ sets of the function.</li>
 whose heights is below a certain threshold to stable manifolds of
 minima whose critical value is below that threshold.</li>
 </ul>
-
-
-\sbl_begin_fig{landscape-3d-poly1-example.jpg, 3D landscape
- whose height function is a trivariate polynomial P, fig-MTB-poly1}
-
-The polynomial P is defined as :
-
-\sbl_eqlc{
-P = \left( {x}^{2}+{y}^{2}+z-1 \right) ^{2}+ \left( {z}^{2}+{y}^{2}+x-3
- \right) ^{2}+ \left( {x}^{2}+{z}^{2}+y-2 \right) ^{2}
-}
-
-P has four minima, five 1-saddle points, two 2-saddle points and no
-maximum. All the points such that P(x, y, z) < 6.77 are shown. 
-The saddle points that have a fonction value higher that 6.77
-are shown (\eql{\sigma_4^{(1)}}, \eql{\sigma_1^{(2)}}, \eql{\sigma_5^{(1)}}
-and \eql{\sigma_2^{(2)}}). The four stable manifolds
-(\eql{W^s(\sigma_1^{(0)})}, \eql{W^s(\sigma_2^{(0)})},
-\eql{W^s(\sigma_3^{(0)})} and \eql{W^s(\sigma_4^{(0)})}) associated to the
-different minima are represented by points under the given function
-value with different colors.
-
-\sbl_end_fig
 
 
 <p> Again, these notions are classically defined in the differential
