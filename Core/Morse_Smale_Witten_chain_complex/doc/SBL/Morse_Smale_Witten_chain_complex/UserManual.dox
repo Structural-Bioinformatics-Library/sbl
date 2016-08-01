@@ -27,6 +27,33 @@ provide examples to use this package.
 
 \section msw-algorithms Algorithms
 
+\sbl_begin_fig{landscape-3d-poly1-example.jpg, 3D landscape
+ whose height function is a trivariate polynomial P, fig-MTB-poly1}
+
+The polynomial P is defined as :
+
+\sbl_eqlc{
+P = \left( {x}^{2}+{y}^{2}+z-1 \right) ^{2}+ \left( {z}^{2}+{y}^{2}+x-3
+ \right) ^{2}+ \left( {x}^{2}+{z}^{2}+y-2 \right) ^{2}
+}
+
+P has four minima, five 1-saddle points, two 2-saddle points and no
+maximum. All the points such that P(x, y, z) < 6.77 are shown. 
+The saddle points that have a fonction value higher that 6.77
+are shown (\eql{\sigma_4^{(1)}}, \eql{\sigma_1^{(2)}}, \eql{\sigma_5^{(1)}}
+and \eql{\sigma_2^{(2)}}). The four stable manifolds
+(\eql{W^s(\sigma_1^{(0)})}, \eql{W^s(\sigma_2^{(0)})},
+\eql{W^s(\sigma_3^{(0)})} and \eql{W^s(\sigma_4^{(0)})}) associated to the
+different minima are represented by points under the given function
+value with different colors.
+
+\sbl_end_fig
+
+\sbl_begin_fig{landscape-3d-poly1-example-MSW-diagram.jpg, MSW chain
+complex of the polynomial P, fig-MSW-poly1-diagram}
+
+\sbl_end_fig
+
 \section msw-design Design
 
 The class SBL::GT::T_Morse_Smale_Witten_chain_complex is the main data
