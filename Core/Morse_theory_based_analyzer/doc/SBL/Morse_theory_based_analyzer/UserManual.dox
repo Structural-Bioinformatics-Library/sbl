@@ -16,11 +16,17 @@
 
 This package offers a set of topological analysis inspired by Morse
 theory, namely the study of real valued function defined on a
+<<<<<<< HEAD
 topological space (see figure \ref fig-MSW-vs-DF).  While Morse theory
 is classically defined in the differential setting (\cite m-mt-63 ,
 \cite bott1988morse or \cite morse-homology-04), we are instead
 concerned with discrete structures (coded as graphs, see details
 below).
+=======
+topological space. While Morse theory is classically defined in the
+differential setting (\cite m-mt-63 , \cite bott1988morse or \cite morse-homology-04), we are instead concerned with discrete structures,
+coded as graphs (details below).
+>>>>>>> a9369eb5b6a834a9cc8dbc787e410f9e9c68c823
 
 
 
@@ -47,6 +53,7 @@ minima whose critical value is below that threshold.</li>
 </ul>
 
 
+<<<<<<< HEAD
 \sbl_begin_fig{landscape-3d-poly1-example.jpg, 3D landscape
  whose height function is a trivariate polynomial P, fig-MTB-poly1}
 
@@ -70,6 +77,11 @@ value with different colors.
 \sbl_end_fig
 
 
+=======
+<p> Again, these notions are classically defined in the differential
+setting, so that the discrete setting requires the appropriate
+generalizations, in particular that of a (pseudo-)gradient \cite For98 .
+>>>>>>> a9369eb5b6a834a9cc8dbc787e410f9e9c68c823
 
 
 
