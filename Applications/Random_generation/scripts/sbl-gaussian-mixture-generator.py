@@ -3,6 +3,9 @@
 # http://docs.scipy.org/doc/numpy/reference/generated/numpy.random.multivariate_normal.html
 # http://stackoverflow.com/questions/34932499/draw-multiple-samples-using-numpy-random-multivariate-normalmean-cov-size
 
+# Small script to generate random points in 2D, according to a Gaussian mixture
+# Example call: ./sbl-gaussian-mixture-generator.py -N 100 -d 5
+
 import os
 import sys
 from optparse import OptionParser
@@ -30,11 +33,15 @@ class Project:
     def __init__(self, options):
         self.options = options
 
-    def gauss_data(self, xx, yy, angle, N):
+
+    # Samples N points sampled according to a 2D anisotropic Gaussian distribution
+    # Returns a numpy array 
+    def gaussian_blob_2D(self, xx, yy, angle, N):
         ori = (0,0)
         
+        # parameterized 2D covariance matrix
         m = 4
-        cov =  [[m, 0], [0, 1]] # covariance matrix
+        cov =  [[m, 0], [0, 1]] 
 
         X = []; Y = []
 
@@ -45,14 +52,15 @@ class Project:
         Art = numpy.add(Ar, meanA)
         return Art
 
-    def one_distance(self, d):
+    # Calls the previous function 5 times
+    def five_gaussian_blobs(self, d):
         N = int(self.options.N)
                                      
-        Art = self.gauss_data(-d, d, 45, N)
-        Brt = self.gauss_data(-d, -d, -45, N)
-        Crt = self.gauss_data(0, d/2., 0, N)
-        Drt = self.gauss_data(2*d, 2*d, 135, N)
-        Ert = self.gauss_data(2*d, 2*d, 45, N)
+        Art = self.gaussian_blob_2D(-d, d, 45, N)
+        Brt = self.gaussian_blob_2D(-d, -d, -45, N)
+        Crt = self.gaussian_blob_2D(0, d/2., 0, N)
+        Drt = self.gaussian_blob_2D(2*d, 2*d, 135, N)
+        Ert = self.gaussian_blob_2D(2*d, 2*d, 45, N)
 
         str = "Distance %.2f" % d
         fig = plt.figure()
@@ -72,17 +80,19 @@ class Project:
         two = one + one
         points_d = numpy.vstack([two, XY])
         
+        # dump points into a text file, Point_d format
         ofname_txt = "points-N%d-d%d.txt" % (N,d)
         numpy.savetxt(ofname_txt, numpy.transpose(points_d), fmt = "%d %.5f %.5f")
         
+        # dump the png picture
         ofname_png = "points-N%d-d%d.png" % (N,d)
         plt.savefig(ofname_png)
 
-
+    # Calls the previous function for a series of distances
     def series_of_distances(self):
         L = [2,4,6,8,10]
         for l in L:
-            self.one_distance(l)
+            self.five_gaussian_blobs(l)
 
 
     def run(self):
@@ -97,13 +107,13 @@ class Project:
             sys.exit("Give a distance d")
         else:
                  d = float(self.options.d)
-                 self.one_distance(d)
+                 self.five_gaussian_blobs(d)
 
 
 
 ##================================================================================
 #options
-
+##================================================================================
 
 parser = OptionParser()
 
