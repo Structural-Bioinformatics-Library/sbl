@@ -4,7 +4,7 @@
 # http://stackoverflow.com/questions/34932499/draw-multiple-samples-using-numpy-random-multivariate-normalmean-cov-size
 
 # Small script to generate random points in 2D, according to a Gaussian mixture
-# Example call: ./sbl-gaussian-mixture-generator.py -N 100 -d 5
+# Example call: ./sbl-gaussian-mixture-2D-generator.py -N 100 -d 5
 
 import os
 import sys
