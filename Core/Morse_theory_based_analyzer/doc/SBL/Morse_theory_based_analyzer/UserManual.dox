@@ -529,7 +529,7 @@ command-line :
 for f in sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss__stable_manifold_cluster_*.txt; do
 x=$(echo $f | egrep -o '[0-9]+')
 rm -rf points_$x.txt
-while read i; do; perl -n -e 'print $_ if $.==(${i}+1)' points.txt >> points_$x.txt; done < $f;
+while read i; do; sed -n "$((${i}+1))p" points.txt >> points_$x.txt; done < $f;
 done;
 \endverbatim
 
