@@ -55,7 +55,11 @@ struct T_Morse_theory_based_analyzer_for_NNG_traits
   {
   public:
     typedef Elevated_point Point;
-    inline typename DistanceBase::FT operator()(const Point& p, const Point& q)const{return DistanceBase::operator()(p.first, q.first);}
+    inline typename DistanceBase::FT operator()(const Point& p, const Point& q)const
+    {
+      std::cout << p.first << " " << q.first << " " << DistanceBase::operator()(p.first, q.first) << std::endl;
+      return DistanceBase::operator()(p.first, q.first);
+    }
   };//end class Distance
 
   template <class DistanceType>
