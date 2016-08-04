@@ -1321,3 +1321,14 @@ Fait le 1er Aout 2016 :
 
 finalize MTB user manual (adding figures)
 work on MSW user manual.
+
+
+Fait le 4 Aout 2016 :
+=======================
+
+solve bug on MTB analyzer program (distance return bool instead of
+double)
+
+add use case in user manual
+
+work on MSW user manual
