@@ -2,9 +2,8 @@ Dear colleagues,
 
 we are pleased to announce the release of
                    
- Structural Bioinformatics Library 1.0.0
+ the Structural Bioinformatics Library (version 1.0.0)
  http://sbl.inria.fr
-
 
 The SBL is both a collection of end-user applications answering
 complex bio-physical problems, and a broad C++/python toolbox.
