@@ -32,3 +32,4 @@ and a bugzilla based bug reporter (http://sbl.inria.fr/sbl-community/)
 The SBL  release team:
   Frederic Cazals (Inria, Algorithms-biology-Structure project-team, France)
   Tom Dreyfus (Inria, Algorithms-biology-Structure project-team, France)
+  Contact: sbl-contact@inria.fr
