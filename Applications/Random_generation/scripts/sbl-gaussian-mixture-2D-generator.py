@@ -94,6 +94,16 @@ class Project:
         for l in L:
             self.five_gaussian_blobs(l)
 
+    # Plot points from an input list of files represented by a shell regular expression. Use shell gnuplot.
+    def plot_input_points(self, regex):
+
+        cmd = "printf 'plot ' > plot.gnuplot;\n"
+        cmd += "for f in %s; do\n" % regex
+        cmd += "printf \"'$f' using 2:3 notitle, \" >> plot.gnuplot;\n"
+        cmd += "done\n"
+        cmd += "gnuplot -persist plot.gnuplot"
+
+        os.system(cmd)
 
     def run(self):
 
@@ -121,9 +131,12 @@ parser.add_option("-N", dest="N", help="nb samples per gaussian")
 parser.add_option("-d", dest="d", help="distance d")
 
 parser.add_option("-s", action="store_true", dest="series", default=False, help="series of distances")
+parser.add_option("-p", dest="regex", help="Plot points in the input files represented by the given regular expression (shell regexp)")
 
 (options, args) = parser.parse_args()
 
 proj = Project(options)
-
-proj.run()
+if options.regex:
+    proj.plot_input_points(options.regex)
+else:
+    proj.run()
