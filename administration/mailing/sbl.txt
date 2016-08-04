@@ -2,7 +2,7 @@ Dear colleagues,
 
 we are pleased to announce the release of
                    
- Structural Bioinformatics Library 1.0
+ Structural Bioinformatics Library 1.0.0
  http://sbl.inria.fr
 
 

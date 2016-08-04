@@ -58,7 +58,7 @@ class Project:
                                      
         Art = self.gaussian_blob_2D(-d, d, 45, N)
         Brt = self.gaussian_blob_2D(-d, -d, -45, N)
-        Crt = self.gaussian_blob_2D(0, d/2., 0, N)
+        Crt = self.gaussian_blob_2D(0, 0, 0, N)
         Drt = self.gaussian_blob_2D(2*d, 2*d, 135, N)
         Ert = self.gaussian_blob_2D(2*d, 2*d, 45, N)
 
