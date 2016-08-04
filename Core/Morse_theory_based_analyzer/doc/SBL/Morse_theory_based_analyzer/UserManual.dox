@@ -522,13 +522,24 @@ Once the program terminated, the files prefixed by
 contains the list of indices of points for each cluster. The index of
 a points is the line of the original input file describing this
 point. Note that the indices start at 0, not 1. In order to convert
-indices to points, one can use the following bash script :
+indices to points, one can use the following bash script using sed
+command-line :
 
 \verbatim
 for f in sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss__stable_manifold_cluster_*.txt; do
 x=$(echo $f | egrep -o '[0-9]+')
 rm -rf points_$x.txt
-while read i; do; sed -n "$((${i}+1))p" points.txt >> points_$x.txt; done < $f;
+while read i; do; perl -n -e 'print $_ if $.==(${i}+1)' points.txt >> points_$x.txt; done < $f;
+done;
+\endverbatim
+
+or equivalently using perl command-line :
+
+\verbatim
+for f in sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss__stable_manifold_cluster_*.txt; do
+x=$(echo $f | egrep -o '[0-9]+')
+rm -rf points_$x.txt
+while read i; do; perl -n -e 'print $_ if $.==(${i}+1)' points.txt >> points_$x.txt; done < $f;
 done;
 \endverbatim
 
@@ -537,12 +548,25 @@ cluster with the index of the corresponding minimum. From those files,
 software like gnuplot can be easily used for displaying the points
 colored by cluster, as shown on figure \ref fig-points-mixture-cluster .
 
-
-\sbl_begin_fig{points-N100-d8-clusters.png, Randomly generated 2D points, fig-points-mixture-cluster}
-
-The 500 input points have been separated in four clusters.
-
-\sbl_end_fig
+\anchor fig-points-mixture-cluster
+<center>
+ <table  border="1" class="image">
+  <tr>
+    <td>
+      <IMG align="MIDDLE" src="../fig/points-N100-d8.png" height="500"/>
+    </td>
+    <td>
+      <IMG align="MIDDLE" src="../fig/points-N100-d8-clusters.png" height="430"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan=2 class="caption"><b>Clusters of input 2D  points</b>
+      <br/>
+      The 500 input points from the mixture of gaussians (left) have been separated in four clusters (right).
+    </td>
+  </tr>
+ </table>
+</center>	
 
 \sbl_end_package_user_manual{Morse_theory_based_analyzer}
 */
