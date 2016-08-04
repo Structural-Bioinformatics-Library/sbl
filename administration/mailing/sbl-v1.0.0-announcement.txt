@@ -2,15 +2,11 @@ Dear colleagues,
 
 we are pleased to announce the release of
                    
- the Structural Bioinformatics Library (version 1.0.0)
- http://sbl.inria.fr
+ the Structural Bioinformatics Library (version 1.0.0, see http://sbl.inria.fr)
 
-The SBL is both a collection of end-user applications answering
-complex bio-physical problems, and a broad C++/python toolbox.
+The SBL is both a collection of end-user applications answering complex bio-physical problems, and a broad C++/python toolbox.
 
-On the end-user side, applications, which foster the reproducibility
-of in silico experiments, are ascribed to the following tiers
-(http://sbl.inria.fr/applications):
+On the end-user side, applications, which foster the reproducibility of in silico experiments, are ascribed to the following tiers:
 
 * Space Filling Models
 * Conformational Analysis
@@ -19,15 +15,11 @@ of in silico experiments, are ascribed to the following tiers
 * Data Management
 * Data Analysis
 
-A number of these applications are 2 clicks away from your VMD and
-Pymol environments.
+A number of these applications are 2 clicks away from your VMD and Pymol environments (see http://sbl.inria.fr/applications).
 
-On the develop side, C++/python classes come with a modular design and
-careful specifications fostering the development of novel complex
-applications.
+On the development side, C++/python classes come with a modular design and careful specifications fostering the development of novel complex applications (see http://sbl.inria.fr/doc/index.html).
 
-Interaction with users and the community is handled via a mailing list
-and a bugzilla based bug reporter (http://sbl.inria.fr/sbl-community/)
+Interaction with users and the community is handled via a mailing list and a bugzilla based bug reporter (see http://sbl.inria.fr/sbl-community/)
 
 The SBL  release team:
   Frederic Cazals (Inria, Algorithms-biology-Structure project-team, France)
