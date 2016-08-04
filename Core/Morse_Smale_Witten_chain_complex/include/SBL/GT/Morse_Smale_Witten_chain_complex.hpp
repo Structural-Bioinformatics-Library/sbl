@@ -188,7 +188,7 @@ namespace SBL
       inline ~T_Morse_Smale_Witten_chain_complex(void);
     
       //! @}
-      //! \name Build
+      //! \name Manipulation
       //! @{  
 
     public:
@@ -259,6 +259,9 @@ namespace SBL
       //! Returns the data structure ofthe chain complex, that is a directed acyclic graph.
       inline const Directed_acyclic_graph& get_directed_acyclic_graph(void)const;
 
+      //! Returns the point associated to u, a non-abstract vertex.
+      inline const Point& get_critical_point(Critical_vertex u);
+
       //! Returns the index of a critical vertex.
       inline Morse_index_type get_Morse_index(Critical_vertex u)const;
 
@@ -267,9 +270,6 @@ namespace SBL
 
       //! Returns true iff there is no associated point to u and no lower bound.
       inline bool is_pure_abstract_critical_vertex(Critical_vertex u)const;
-
-      //! Returns the point associated to u, a non-abstract vertex.
-      inline const Point& get_critical_point(Critical_vertex u);
 
       //! Returns the number of vertices.
       inline unsigned get_number_of_critical_vertices(void)const;

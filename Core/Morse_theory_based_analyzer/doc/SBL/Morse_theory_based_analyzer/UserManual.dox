@@ -466,8 +466,12 @@ the examples, and run the analyis.
 
 \li <b>sbl-Morse-theory-based-analyzer-vwg.exe</b> : builds the MSW
 chain complex associated to the input vertex weighted graph as
-discussed in the examples, and run the analyis.
+discussed in the examples, and run the analysis.
 
+\verbatim
+echo 'plot "points-N100-d8.txt" using 2:3 rgb "blue" notitle' > plot.gnuplot;
+gnuplot -persist plot.gnuplot
+\endverbatim
 
 
 \sbl_end_package_user_manual{Morse_theory_based_analyzer}
