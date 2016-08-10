@@ -152,8 +152,10 @@ class New_release_maker:
         self.execute(cmd)   
         
         cmd = "git checkout master"
-        self.execute(cmd)     
+        self.execute(cmd)
 
+        cmd = "git remote add sbl.inria.fr ssh+git://%s@sbl.inria.fr/git/sbl.git" % self.login
+        self.execute(cmd)
             
     """
     2) Update Master branch.
@@ -562,7 +564,7 @@ class New_release_maker:
     """
 
     def push_release(self, version):
-
+        
         os.chdir(self.sbl_dir)
         
         
@@ -583,7 +585,7 @@ class New_release_maker:
         self.execute("git checkout master VERSION")
         self.execute("git checkout master Applications/*/doc/SBL/*/fig/*.dot")
         self.execute("git push origin develop")
-        
+        self.execute("git checkout master")
 
         #Before pushing the documentation, add a warning on the online
         #documentation that it will change
@@ -614,6 +616,11 @@ class New_release_maker:
         self.execute("tar -czf sbl-%s.tgz sbl --exclude='sbl/.git'" % version)
         self.execute("zip -r sbl-%s.zip sbl -x 'sbl/.git/*'" % version)
         os.chdir(self.sbl_dir_build)
+
+        if os.path.isfile(self.sbl_dir_build + "/sbl-%s.tgz" % version):
+            os.remove(self.sbl_dir_build + "/sbl-%s.tgz" % version)
+        if os.path.isfile(self.sbl_dir_build + "/sbl-%s.zip" % version):
+            os.remove(self.sbl_dir_build + "/sbl-%s.zip" % version) 
         shutil.move(self.sbl_dir_git + "/sbl-%s.tgz" % version, self.sbl_dir_build)  
         shutil.move(self.sbl_dir_git + "/sbl-%s.zip" % version, self.sbl_dir_build)
         
