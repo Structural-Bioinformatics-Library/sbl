@@ -167,6 +167,7 @@ public:
   struct Individual_packing_input
   {
     Shelling_patch_module* shelling_module;
+    Surface_volume_module* volume_module;
   };
 
   class Set_individual_shelling_for_packing;
@@ -344,6 +345,7 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
 public:
   void operator()(Packing_module& packing_module, Individual_packing_input& individual_input)const
   {
+    packing_module.get_volume() = &individual_input.volume_module->get_surface_volume();
     packing_module.get_ball_shelling_forest() = &individual_input.shelling_module->get_ball_shelling_forest();
     packing_module.set_module_instance_name(individual_input.shelling_module->get_module_instance_name());
   }
@@ -448,13 +450,12 @@ void
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
 set_volume_and_shelling_forest_for_packing(Volume_and_shelling_module* and_module, Packing_modules_collection* packing_modules)
 {
-  packing_modules->get_template_module()->get_volume() = &and_module->get_conjunction_1()->get_surface_volume();
-
   std::list<Individual_packing_input> individual_inputs;
   for(unsigned i = 0; i < and_module->get_conjunction_2()->get_number_of_modules(); i++)
     {
       individual_inputs.push_back(Individual_packing_input());
       individual_inputs.back().shelling_module = and_module->get_conjunction_2()->get_module(i);
+      individual_inputs.back().volume_module = and_module->get_conjunction_1();
     }
   packing_modules->set_individual_inputs(individual_inputs.begin(), individual_inputs.end()); 
 }
