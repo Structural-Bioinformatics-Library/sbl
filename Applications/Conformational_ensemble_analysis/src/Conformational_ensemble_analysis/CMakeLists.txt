@@ -9,8 +9,10 @@ find_package(SBL)
 if(SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
-  create_sbl_application(sbl-conf-ensemble-analysis-lrmsd)
-  create_sbl_application(sbl-conf-ensemble-analysis-euclid)
+  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
+    create_sbl_application(sbl-conf-ensemble-analysis-lrmsd)
+    create_sbl_application(sbl-conf-ensemble-analysis-euclid)
+  endif()
   
 endif()
 
