@@ -620,14 +620,14 @@ class New_release_maker:
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf ~/archives; mkdir -p ~/archives/snapshots; mkdir -p ~/archives/applications'")
         self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s.tgz sbl.inria.fr:\"~/archives/snapshots/sbl-%s.tgz\"" % (self.sbl_dir_build, version, version))
         self.execute("scp -oStrictHostKeyChecking=no -r %s/sbl-%s.zip sbl.inria.fr:\"~/archives/snapshots/sbl-%s.zip\"" % (self.sbl_dir_build, version, version))
-        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/archives/snapshots/* /srv/www/archives/snapshots'")
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo cp ~/archives/snapshots/* /srv/www/_site/downloads; sudo mv ~/archives/snapshots/* /srv/www/archives/snapshots'")
        
         #If not lazy, update the archives on the website
         if not self.lazy:
             for f in os.listdir(self.sbl_dir_build + "/built_applications"):
                 if os.path.isfile(self.sbl_dir_build + "/built_applications/" + f):
                     self.execute("scp -oStrictHostKeyChecking=no -r %s/built_applications/%s sbl.inria.fr:\"~/archives/applications\"" % (self.sbl_dir_build, f))
-            self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/archives/applications/* /srv/www/archives/applications'")
+            self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo cp ~/archives/applications/* /srv/www/_site/applications; sudo mv ~/archives/applications/* /srv/www/archives/applications'")
         
             
         
