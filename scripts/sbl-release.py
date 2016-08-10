@@ -602,6 +602,7 @@ class New_release_maker:
         
         self.execute("scp -oStrictHostKeyChecking=no sbl_warning_doc.css sbl.inria.fr:\"~/html\"")
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo cat ~/html/sbl_warning_doc.css >> /srv/www/git/html/share/doc/SBL/html/doxygen.css'")
+        os.remove("sbl_warning_doc.css")
         
         #Push the documentation
         self.execute("scp -oStrictHostKeyChecking=no -r %s/include sbl.inria.fr:\"~/html/include\"" % self.sbl_dir_doc)
