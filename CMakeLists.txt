@@ -2,6 +2,10 @@ project(sbl)
 
 cmake_minimum_required(VERSION 2.6)
 
+if(NOT SBL_DIR)
+  set(SBL_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+else()
+
 #--------------------------------------------------------------------#
 #                            Installing Documentation                #
 #--------------------------------------------------------------------#
