@@ -8,5 +8,6 @@ message(STATUS "Looking for ESBTL library...")
 
     message(STATUS "ESBTL library found:  ${SBL_DIR}/Third_party_libraries/ESBTL/${dir}")
     include_directories(${SBL_DIR}/Third_party_libraries/ESBTL/${dir}/include)
+    set(ESBTL_FOUND ON)
   endif()
   endforeach()
