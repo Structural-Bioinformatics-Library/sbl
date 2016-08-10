@@ -8,7 +8,9 @@ if (SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
   
-  create_sbl_application(sbl-bln-quencher)
+  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
+    create_sbl_application(sbl-bln-quencher)
+  endif()
  
 endif()
 
