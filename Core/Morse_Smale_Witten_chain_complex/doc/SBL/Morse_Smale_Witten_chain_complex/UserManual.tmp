@@ -64,9 +64,9 @@ structure and has two template parameters:
 
 \li \sbl_tparam{MorseFunction} : it is a functor representing the
 function \sbl_eql{f}. In particular, it takes as input a point of type
-<em> Point </em>, and returns a value of type <em> FT </em>. These two
-types are required to be defined in the model of
-\sbl_tparam{MorseFunction}
+<em> Point </em> representing the points in the stable manifolds, and
+returns a value of type <em> FT </em>. These two types are required to
+be defined in the model of \sbl_tparam{MorseFunction}
 
 \li \sbl_tparam{StableManifoldTraits} : it is a concept defining types
 and static methods related to the stable manifolds associated to the
@@ -79,9 +79,9 @@ k-layer. We use the class
 SBL::CADS::T_Directed_acyclic_graph_with_layers for representing this
 DAG.
 
-<p><b>Build methods.</b></p>
+<p><b>Manipulation.</b></p>
 
-Four operations are available for building the MSW chain complex :
+Four operations are available for manipulating the MSW chain complex :
 
 \li adding a vertex : when the vertex is associated to a point, the
 method
@@ -96,10 +96,59 @@ index k+1, connecting u and v means making v a face of u. This is done
 with the method
 SBL::GT::T_Morse_Smale_Witten_chain_complex::connect_critical_vertices
 
-\li removing a connected component : given two vertices u of index k
-and v of index k+1, connecting u and v means making v a face of
-u. This is done with the method
+\li removing a connected component : given a vertex u, the method
 SBL::GT::T_Morse_Smale_Witten_chain_complex::remove_connected_component
+removes all edges and vertices in the connected component of u in the
+chain complex. As we shall see, if the MSW chain complex is built from
+an disconnected graph, removing spurious connected components may be
+necessary for smoothing purposes.
+
+\li simplifying the MSW chain complex : given a pair of vertices u of
+index k and v of index k+1, simplifying means removing the pair (u, v)
+from the MSW chain complex. This operation consists essentially on
+reconnecting faces of v to cofaces of u while removing u and v from
+the chain complex. Note also that points in the stable manifolds of u
+and v have to be segregated to appropriate critical points. The method
+SBL::GT::T_Morse_Smale_Witten_chain_complex::cancel_pair manages the
+removal of the pair (u, v) while taking care of cases such as monkey
+saddles.
+
+\sbl_begin{remark}
+<b>Advanced.</b> Note that canceling a pair may also removes other
+critical vertices. Consider the case where two minima are connected
+through two 1-saddles : while canceling a minimum with a 1-saddle, the
+second 1-saddle should be also eliminated.
+\sbl_end{remark}
+
+
+<p><b>Traversal.</b></p>
+
+The MSW chain complex can be visited in a number of ways :SBL::GT::T_Morse_Smale_Witten_chain_complex::
+
+\li visiting the critical vertices with
+SBL::GT::T_Morse_Smale_Witten_chain_complex::critical_vertices_begin
+and SBL::GT::T_Morse_Smale_Witten_chain_complex::critical_vertices_end
+: this can be done for all critical vertices, or for critical vertices
+of a given index;
+
+\li visiting the faces of a given critical vertex with 
+SBL::GT::T_Morse_Smale_Witten_chain_complex::faces_begin
+and SBL::GT::T_Morse_Smale_Witten_chain_complex::faces_end ;
+
+\li visiting the cofaces of a given critical vertex with 
+SBL::GT::T_Morse_Smale_Witten_chain_complex::cofaces_begin
+and SBL::GT::T_Morse_Smale_Witten_chain_complex::cofaces_end ;
+
+\li visiting the common cofaces of a set of critical vertices with the same index with
+SBL::GT::T_Morse_Smale_Witten_chain_complex::get_common_cofaces ;
+
+<p><b>Queries and accessors.</b></p>
+
+A number of queries and accessors are available over the MSW chain complex
+
+<p><b>Stable manifolds.</b></p>
+
+<p><b>Morse function.</b></p>
 
 
 
@@ -684,7 +733,6 @@ For this last one, there is the following ambiguity:
 edges represent possibly abstract saddles, in the sense that there is
 not necessarily associated critical point. We first need to
 disambiguate that.
-
 
 
 \sbl_end_package_user_manual{Morse_Smale_Witten_chain_complex}

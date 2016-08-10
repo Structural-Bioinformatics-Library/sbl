@@ -9,8 +9,9 @@
 \sbl_add_logo_legend{Morse_Smale_Witten_chain_complex}
 \sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
 
-\section msw-introduction Introduction
+\tableofcontents
 
+<<<<<<< HEAD
 Let \sbl_eql{G = (V, E)} be a graph, and let \sbl_eql{f(V) = \cal E} be a
 height function over the vertices of \sbl_eql{G}: the Morse Smale Witten
 chain complex is a topological complex representing the critical
@@ -282,6 +283,9 @@ the class with these types. The algorithm consists on:
       this case and say that it is degenerated.
 
 ---------------------------------------------------------------------------------------------------------------
+=======
+Under construction...
+>>>>>>> c9f80b325243c626ef105beb88997f9b7671d1ed
 
 \sbl_end_package_user_manual{Morse_Smale_Witten_chain_complex}
 */
