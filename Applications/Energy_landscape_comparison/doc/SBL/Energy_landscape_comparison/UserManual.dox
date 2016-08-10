@@ -326,9 +326,9 @@ stored in XML archives. A calculation is launched as follows:
 
 <tr><td align="left" colspan="3"><b>Module EMD comparisons: Earth Mover distance with and without connectivity constraints</b></td></tr>
 
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-elc-euclid__himmelbleau_noisy__emd_engine.xml, 150}</td> <td> <a HREF="../demos/results/sbl-elc-euclid___himmelbleau_noisy__emd_engine.xml"> EMD XML archive </a></td> <td> Low level information on the run of EMD from source to target</td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-elc-euclid__himmelbleau_noisy__emd_engine.xml, 150}</td> <td> <a HREF="../demos/results/sbl-elc-euclid__himmelbleau_noisy__emd_engine.xml"> EMD XML archive </a></td> <td> Low level information on the run of EMD from source to target</td></tr>
 
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-elc-euclid___himmelbleau_noisy__emd_engine_symmetric.xml, 150}</td> <td> <a HREF="../demos/results/sbl-elc-euclid__himmelbleau_noisy__emd_engine_symmetric.xml"> EMD XML archive </a></td> <td> Low level information on the run of EMD from target to source</td></tr>
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-elc-euclid__himmelbleau_noisy__emd_engine_symmetric.xml, 150}</td> <td> <a HREF="../demos/results/sbl-elc-euclid__himmelbleau_noisy__emd_engine_symmetric.xml"> EMD XML archive </a></td> <td> Low level information on the run of EMD from target to source</td></tr>
 
 <tr><td>\sbl_embedded_dot{sbl-elc-euclid__himmelbleau_noisy__transportation_plan, 150}</td> <td> <a HREF="../demos/results/sbl-elc-euclid__himmelbleau_noisy__transportation_plan.dot"> EMD graph graphviz file </a></td> <td> Graph representation of EMD from source to target (see \Graphviz) </td></tr>
 
