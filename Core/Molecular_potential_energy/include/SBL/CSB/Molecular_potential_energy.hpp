@@ -74,6 +74,10 @@ namespace SBL
     template <class MolecularCovalentStructure,
 	      class MolecularForceFieldsParameters,
 	      class GetMolecularConformationParticleName,
+	      class GetMolecularConformationSecondaryStructure>               class T_Molecular_bonded_potential_energy_AMBER;
+    template <class MolecularCovalentStructure,
+	      class MolecularForceFieldsParameters,
+	      class GetMolecularConformationParticleName,
 	      class GetMolecularConformationSecondaryStructure>               class T_Molecular_bonded_potential_energy_default;
     template <class MolecularCovalentStructure,
 	      class MolecularForceFieldsParameters, 
@@ -180,6 +184,58 @@ namespace SBL
 
     };//end class T_Molecular_bonded_potential_energy_default
 
+
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_bonded_potential_energy_AMBER,
+       
+       Calculation of the bonded part of potential energy from AMBER Force Field family., 
+
+       \details It uses equilibrium bond lengths\, bond angles and torsion angles for calculating the potential energy.
+
+       \tparam MolecularCovalentStructure Representation of the covalent structure of a molecule.
+
+       \tparam MolecularForceFieldsParameters Model of parameters used for defining the equilibrium bond lengths\, bond angles and torsion angles.
+
+       \tparam GetMolecularConformationParticleName Accessor to the name of a particle (default is SBL::CSB::T_Get_molecular_conformation_particle_name_default)
+
+       \tparam GetMolecularConformationSecondaryStructure Accessor to the secondary structure element name associated to a particle (default is SBL::CSB::T_Get_molecular_conformation_secondary_structure_default)
+}
+    */    
+    template <class MolecularCovalentStructure,
+	      class MolecularForceFieldsParameters, 
+	      class GetMolecularConformationParticleName = T_Get_molecular_conformation_particle_name_default<MolecularCovalentStructure>,
+	      class GetMolecularConformationSecondaryStructure = T_Get_molecular_conformation_secondary_structure_default<MolecularCovalentStructure> >
+    class T_Molecular_bonded_potential_energy_AMBER
+    {
+
+      typedef T_Molecular_bonded_potential_energy_AMBER<MolecularCovalentStructure,
+							  MolecularForceFieldsParameters,
+							  GetMolecularConformationParticleName,
+							  GetMolecularConformationSecondaryStructure>           Self;
+  
+      typedef typename MolecularCovalentStructure::FT                                                                   FT;
+
+      typedef typename MolecularCovalentStructure::Particle_rep                                                         Particle_rep;
+
+      typedef typename MolecularCovalentStructure::Bond_rep                                                             Bond_rep;
+
+      typedef typename MolecularCovalentStructure::Bond_angle_rep                                                       Bond_angle_rep;
+
+      typedef typename MolecularCovalentStructure::Torsion_angle_rep                                                    Torsion_angle_rep;
+
+    public:
+
+      inline FT operator()(const MolecularCovalentStructure& C)const;
+
+      //Iterate over all pairs of atoms that are connected by chemical
+      //bond and add the corresponding energy contribution.
+      inline FT get_bond_length_potential_energy_contribution(const MolecularCovalentStructure& C)const;
+
+      inline FT get_bond_angle_potential_energy_contribution(const MolecularCovalentStructure& C)const;
+
+      inline FT get_torsion_angle_potential_energy_contribution(const MolecularCovalentStructure& C)const;
+
+    };//end class T_Molecular_bonded_potential_energy_AMBER
     
 
     /**
@@ -365,11 +421,6 @@ namespace SBL
     						GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::
     get_torsion_angle_potential_energy_contribution(const MolecularCovalentStructure& C)const
     {
-      //This calculation differs from the calculations from wikipedia
-      //on protein potential energy calculations.
-
-      //investigations....
-
       //I found at http://lammps.sandia.gov/doc/dihedral_helix.html a
       //similar formula but with only 3 terms instead of 4 (the first
       //term does not exist).
@@ -397,94 +448,141 @@ namespace SBL
       return energy;
     }
 
-    // template <class MolecularCovalentStructure, class MolecularForceFieldsParameters,
-    // 	      class GetMolecularConformationParticleName, class GetMolecularConformationSecondaryStructure> 
-    // typename T_Molecular_bonded_potential_energy_default<MolecularCovalentStructure, MolecularForceFieldsParameters,
-    // 							 GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::FT
-    // T_Molecular_bonded_potential_energy_default<MolecularCovalentStructure, MolecularForceFieldsParameters,
-    // 						GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::
-    // get_torsion_angle_potential_energy_contribution(const MolecularCovalentStructure& C)const
-    // {      
-    //   FT energy = 0;
-    //   SBL::GT::Trigonometric_interval_kernel::Get_cosinus get_cos;
-    //   SBL::GT::Trigonometric_interval_kernel::Get_sinus get_sin;
-    //   for(typename MolecularCovalentStructure::Bonds_iterator it = MolecularCovalentStructure::bonds_begin(C); it != MolecularCovalentStructure::bonds_end(C); it++)
-    // 	for(typename MolecularCovalentStructure::Incident_bonds_iterator jt = MolecularCovalentStructure::bonds_begin(C, MolecularCovalentStructure::get_particles(C, *it).second);
-    // 	    jt != MolecularCovalentStructure::bonds_end(C, MolecularCovalentStructure::get_particles(C, *it).second); jt++)
-    // 	  for(typename MolecularCovalentStructure::Incident_bonds_iterator kt = MolecularCovalentStructure::bonds_begin(C, MolecularCovalentStructure::get_particles(C, *jt).second);
-    // 	      kt != MolecularCovalentStructure::bonds_end(C, MolecularCovalentStructure::get_particles(C, *jt).second); kt++)
-    // 	    if(this->are_bonded(C, *it, *jt, *kt))
-    // 	      for(unsigned n = 1; n <= MolecularForceFieldsParameters::DIHEDRAL_DEGREE; n++)
-    // 	      {
-    // 		FT cosine2 = this->m_get_int_coords.get_signed_squared_cosine_of_torsion_angle(C, *it, *jt, *kt);
-    // 		FT cosine  = CGAL::sqrt(CGAL::abs(cosine2))*CGAL::sign(cosine2);
-    // 		FT sine    = CGAL::sqrt(CGAL::abs(1 - cosine2))*CGAL::sign(cosine2);
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters,
+	      class GetMolecularConformationParticleName, class GetMolecularConformationSecondaryStructure> 
+    typename T_Molecular_bonded_potential_energy_AMBER<MolecularCovalentStructure, MolecularForceFieldsParameters,
+							 GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::FT
+    T_Molecular_bonded_potential_energy_AMBER<MolecularCovalentStructure, MolecularForceFieldsParameters,
+						GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::
+    operator()(const MolecularCovalentStructure& C)const
+    {
+      return
+	this->get_bond_length_potential_energy_contribution(C)   +
+	this->get_bond_angle_potential_energy_contribution(C)    +
+	this->get_torsion_angle_potential_energy_contribution(C);
+    }
 
-    // 		FT cosn = 0;
-    // 		FT sinn = 0;
-    // 		for(unsigned k = 0; k <= n; k++)
-    // 		  {
-    // 		    FT cosk = 1;
-    // 		      for(unsigned j = 1; j <= k; j++)
-    // 			cosk *= cosine;
-    // 		      FT sink = 1;
-    // 		      for(unsigned j = 1; j <= n-k; j++)
-    // 			sink *= sine;
-    // 		      FT comb = 1;
-    // 		      for(unsigned j = 1; j <= n; j++)
-    // 			comb *= j;
-    // 		      for(unsigned j = 1; j <= k; j++)
-    // 			comb /= j;
-    // 		      for(unsigned j = 1; j <= n-k; j++)
-    // 			comb /= j;
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters,
+	      class GetMolecularConformationParticleName, class GetMolecularConformationSecondaryStructure> 
+    typename T_Molecular_bonded_potential_energy_AMBER<MolecularCovalentStructure, MolecularForceFieldsParameters,
+							 GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::FT
+    T_Molecular_bonded_potential_energy_AMBER<MolecularCovalentStructure, MolecularForceFieldsParameters,
+						GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::
+    get_bond_length_potential_energy_contribution(const MolecularCovalentStructure& C)const
+    {      
+      FT e = 0;
+      for(typename MolecularCovalentStructure::Bonds_iterator it = C.bonds_begin(); it != C.bonds_end(); it++)
+	{
+	  FT k = MolecularForceFieldsParameters::bond_length_force_constant
+	    [GetMolecularConformationParticleName()(C, C.get_particles(*it).first)]
+	    [GetMolecularConformationParticleName()(C, C.get_particles(*it).second)];
+	  FT d = C.get_distance(C.get_particles(*it).first,
+				C.get_particles(*it).second) -
+	    MolecularForceFieldsParameters::equilibrium_bond_length
+	    [GetMolecularConformationParticleName()(C, C.get_particles(*it).first)]
+	    [GetMolecularConformationParticleName()(C, C.get_particles(*it).second)];
+	  e += d*d*k;
+	}
+      return e;
+    }
+    
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters,
+	      class GetMolecularConformationParticleName, class GetMolecularConformationSecondaryStructure> 
+    typename T_Molecular_bonded_potential_energy_AMBER<MolecularCovalentStructure, MolecularForceFieldsParameters,
+							 GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::FT
+    T_Molecular_bonded_potential_energy_AMBER<MolecularCovalentStructure, MolecularForceFieldsParameters,
+						GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::
+    get_bond_angle_potential_energy_contribution(const MolecularCovalentStructure& C)const
+    {    
+      FT e = 0;
+      unsigned i = 0;
+      for(typename MolecularCovalentStructure::Bonds_iterator it = C.bonds_begin(); it != C.bonds_end(); it++)
+	for(typename MolecularCovalentStructure::Incident_bonds_iterator jt = C.incident_bonds_begin(C.get_particles(*it).second);
+	    jt != C.incident_bonds_end(C.get_particles(*it).second); jt++)
+	  {
+	    std::pair<bool, Bond_angle_rep> b = C.get_bond_angle_rep(*it, *jt);
+	    if(b.first)
+	      {
+		FT k = MolecularForceFieldsParameters::bond_angle_force_constant
+		  [GetMolecularConformationParticleName()(C, C.get_particles(*it).first)]
+		  [GetMolecularConformationParticleName()(C, C.get_particles(*it).second)]
+		  [GetMolecularConformationParticleName()(C, C.get_particles(*jt).second)];
+		i++;
+		FT d = C.get_bond_angle(b.second) -
+		  MolecularForceFieldsParameters::equilibrium_bond_angle
+		  [GetMolecularConformationParticleName()(C, C.get_particles(*it).first)]
+		  [GetMolecularConformationParticleName()(C, C.get_particles(*it).second)]
+		  [GetMolecularConformationParticleName()(C, C.get_particles(*jt).second)];
+		e += d*d*k;
+	      }
+	  }
+      return e;
+    }
 
-    // 		      if(k % 2 != n % 2)
-    // 			if(k % 2 == 0)
-    // 			  {
-    // 			    if(k/2 % 2 == (n-1)/2 % 2)
-    // 			      cosn += comb*cosk*sink;
-    // 			    else
-    // 			      cosn -= comb*cosk*sink;
-    // 			  }
-    // 			else
-    // 			  {
-    // 			    if((k-1)/2 % 2 == n/2 % 2)
-    // 			      cosn += comb*cosk*sink;
-    // 			    else
-    // 			      cosn -= comb*cosk*sink;
-    // 			  }
-    // 		      else
-    // 			{
-    // 			  if(k % 2 == 0)
-    // 			    {
-    // 			      if(k/2 % 2 == n/2 % 2)
-    // 				sinn += comb*cosk*sink;
-    // 			      else
-    // 				sinn -= comb*cosk*sink;
-    // 			    }
-    // 			  else
-    // 			    {
-    // 			      if((k-1)/2 % 2 == (n-1)/2 % 2)
-    // 				sinn += comb*cosk*sink;
-    // 			      else
-    // 				sinn -= comb*cosk*sink;
-    // 			    }
-    // 			}
-    // 		      energy +=
-    // 			cosn*get_cos(MolecularForceFieldsParameters::equilibrium_torsion_angle
-    // 				     [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).first)]
-    // 				     [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).second)]
-    // 				     [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *jt).second)]
-    // 				     [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *kt).second)]) +
-    // 			sinn*get_sin(MolecularForceFieldsParameters::equilibrium_torsion_angle
-    // 				     [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).first)]
-    // 				     [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).second)]
-    // 				     [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *jt).second)]
-    // 				     [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *kt).second)]);
-    // 		  }
-    // 	      }
-    //   return energy*MolecularForceFieldsParameters::torsion_angle_force_constant;
-    // }
+    template <class MolecularCovalentStructure, class MolecularForceFieldsParameters,
+    	      class GetMolecularConformationParticleName, class GetMolecularConformationSecondaryStructure> 
+    typename T_Molecular_bonded_potential_energy_AMBER<MolecularCovalentStructure, MolecularForceFieldsParameters,
+    							 GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::FT
+    T_Molecular_bonded_potential_energy_AMBER<MolecularCovalentStructure, MolecularForceFieldsParameters,
+    						GetMolecularConformationParticleName, GetMolecularConformationSecondaryStructure>::
+    get_torsion_angle_potential_energy_contribution(const MolecularCovalentStructure& C)const
+    {
+      //The formula can be found at : http://archive.ambermd.org/201010/0076.html
+      FT energy = 0;
+      SBL::GT::Trigonometric_interval_kernel::Get_cosinus get_cos;
+      
+      for(typename MolecularCovalentStructure::Bonds_iterator it = MolecularCovalentStructure::bonds_begin(C); it != MolecularCovalentStructure::bonds_end(C); it++)
+    	for(typename MolecularCovalentStructure::Incident_bonds_iterator jt = MolecularCovalentStructure::bonds_begin(C, MolecularCovalentStructure::get_particles(C, *it).second);
+    	    jt != MolecularCovalentStructure::bonds_end(C, MolecularCovalentStructure::get_particles(C, *it).second); jt++)
+    	  for(typename MolecularCovalentStructure::Incident_bonds_iterator kt = MolecularCovalentStructure::bonds_begin(C, MolecularCovalentStructure::get_particles(C, *jt).second);
+    	      kt != MolecularCovalentStructure::bonds_end(C, MolecularCovalentStructure::get_particles(C, *jt).second); kt++)
+	    {
+	      std::pair<bool, Torsion_angle_rep> b = C.get_bond_angle_rep(*it, *jt, *kt);
+	      if(b.first)
+		{
+		  FT phi = C.get_torsion_angle(b.second);
+		  
+		  unsigned N = MolecularForceFieldsParameters::TORSIONAL_NUMBER_OF_TERMS
+		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).first)]
+		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).second)]
+		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *jt).second)]
+		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *kt).second)];
+
+		  unsigned IDIVF = MolecularForceFieldsParameters::TORSIONAL_BARRIER_DIVIDER
+		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).first)]
+		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).second)]
+		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *jt).second)]
+		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *kt).second)];
+
+		
+		  for(unsigned n = 0; n < N; n++)
+		    {
+		      unsigned PN = MolecularForceFieldsParameters::TORSIONAL_BARRIER_PERIODICITY
+			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).first)]
+			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).second)]
+			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *jt).second)]
+			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *kt).second)]
+			[N];
+		      FT PK = MolecularForceFieldsParameters::TORSIONAL_HALF_BARRIER_HEIGHT
+			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).first)]
+			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).second)]
+			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *jt).second)]
+			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *kt).second)]
+			[N];
+		      FT PHASE = MolecularForceFieldsParameters::TORSIONAL_PHASE_SHIFT_ANGLE
+			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).first)]
+			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).second)]
+			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *jt).second)]
+			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *kt).second)]
+			[N];
+
+		      energy += PK/IDIVF*get_cos(PN*phi - PHASE);
+		    }
+		}
+	    }
+	    
+      return energy;
+    }
 
     template <class MolecularCovalentStructure, class MolecularForceFieldsParameters, class GetMolecularConformationParticleName> 
     typename T_Molecular_non_bonded_potential_energy_default<MolecularCovalentStructure, MolecularForceFieldsParameters, GetMolecularConformationParticleName>::FT
