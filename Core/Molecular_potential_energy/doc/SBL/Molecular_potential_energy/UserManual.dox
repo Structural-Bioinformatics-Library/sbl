@@ -92,5 +92,23 @@ are already set so that predefined potential energy functions exist
 for different systems (from OPEP force fields, AMBER force fields, BLN
 specialized force fields)
 
+<p><b>The potential energy parameters.</b> See package
+\sbl_ref_package{PotentialEnergyParameters}. They should be divided by
+terms, and associated to each corresponding term. In this way, the
+models of \sbl_ref_package{PotentialEnergyParameters} follow the
+different functors in this package. This could be done by enforcing
+the concept \sbl_ref_package{PotentialEnergyParameters} to be a
+parameter of the classes
+T_Molecular_potential_energy_non_bonded_contribution_2 and
+T_Molecular_potential_energy_bonded_contribution
+
+Notes :
+
+Amber force fields format can be obtained at the following url : http://ambermd.org/formats.html
+
+BLN69 force fields are already encoded.
+
+OPEP force fields are described in the documentation of Samuela, but I did not see the parameters.
+
 \sbl_end_package_user_manual{Molecular_potential_energy}
 */
