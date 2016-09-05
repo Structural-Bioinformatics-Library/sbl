@@ -1,6 +1,6 @@
-//! \sbl_add_program_to_Core{sbl-emd-euclid.exe, Earth Mover Distance solver for conformations using Euclidean metric, Earth_mover_distance}
+//! \sbl_add_program_to_Core{sbl-emd-graph-euclid.exe, Earth Mover Distance solver for weighted points in a graph using Euclidean metric, Earth_mover_distance}
 
-#include "EMD_traits.hpp"
+#include "EMD_traits_graph.hpp"
 #include "EMD_workflow.hpp"
 #include <CGAL/Cartesian_d.h>
 
@@ -33,12 +33,12 @@ public:
   }
 };
 
-typedef T_EMD_traits<Kernel_dD, EMD_distance> Traits;
-typedef T_EMD_workflow<Traits> Workflow;
+typedef T_EMD_traits_graph<EMD_distance>  Traits;
+typedef T_EMD_workflow<Traits>            Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-emd-euclid", "This application is designed for Euclidean space.");
+  Workflow workflow("sbl-graph-emd-euclid", "This application is designed for weighted points in a graph in Euclidean space.");
   workflow.start(argc, argv);
   return 0;
 }

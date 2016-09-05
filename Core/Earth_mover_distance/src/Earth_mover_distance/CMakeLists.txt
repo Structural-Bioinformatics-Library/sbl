@@ -17,8 +17,10 @@ if ( SBL_FOUND )
 
   if(NOT SBL_INCOMPLETE_DEPENDENCIES)
     create_sbl_application(sbl-transition-graph-from-voronoi-diagram)  
-    create_sbl_application(sbl-emd-euclid)
-    create_sbl_application(sbl-emd-lrmsd)
+    create_sbl_application(sbl-emd-wp-euclid)
+    create_sbl_application(sbl-emd-graph-euclid)
+    create_sbl_application(sbl-emd-tg-euclid)
+    create_sbl_application(sbl-emd-tg-lrmsd)
   endif()
   
 else()

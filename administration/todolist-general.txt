@@ -1338,14 +1338,19 @@ work on MSW user manual
 Fait le 30 Aout 2016 :
 =======================
 
+bibliography about AMBER / OPEP force fields. Changes in
+Molecular_potential_energy and PotentialEnergyParameters for
+generalizing for field uses.
+
 Fait le 5 Septembre 2016 :
 =======================
 
+-- help Dorian on EMD new algorithm
+
+-- look at force field martini, bibliography, and set architecture for
+   potential energy calculations.
+
+-- EMD do application to use with only vertices (EMD) and graphs
+(EMDCC). Make the application possibly chained with MTB analysis.
 
 
-
-TODO:
-regarder force field martini / opep.
-voir implementation potential energy coarse grain
-EMD faire des executables sans transition graph (2 versions : sommet +
-pods et graphe + poids)

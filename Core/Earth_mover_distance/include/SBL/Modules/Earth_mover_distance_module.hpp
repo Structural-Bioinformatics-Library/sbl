@@ -562,7 +562,7 @@ namespace SBL
       out << "}" << std::endl;
 
 
-      std::map<typename boost::graph_traits<Vertices_container>::vertex_descriptor, unsigned> to_indices_demand;
+      std::map<typename EMD_vertices_accessor::Vertex_rep, unsigned> to_indices_demand;
       i = 0;
       out << "subgraph cluster_demand {" << std::endl;
       out << "label=\"demand\"" << std::endl;
