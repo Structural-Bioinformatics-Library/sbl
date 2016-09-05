@@ -32,6 +32,16 @@
 #include <boost/serialization/utility.hpp>
 #include <boost/graph/adjacency_list.hpp>
 
+namespace std
+{
+  template <class U, class T>
+  inline ofstream& operator<<(ofstream& out, const pair<U, T>& p)
+  {
+    out << p.first << " " << p.second;
+    return out;
+  }
+}
+
 //List of classes
 template <class Kernel, class DistanceBase, template <class Graph> class TMorseFunction>
 struct T_Morse_theory_based_analyzer_for_NNG_traits;
