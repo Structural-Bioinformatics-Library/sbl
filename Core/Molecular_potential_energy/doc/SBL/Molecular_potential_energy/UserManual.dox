@@ -110,5 +110,109 @@ BLN69 force fields are already encoded.
 
 OPEP force fields are described in the documentation of Samuela, but I did not see the parameters.
 
+The force fields parameters should be read from an input file, so that
+they can be dynamically loaded. This means that we need to build a
+Loader for each type of input file. The loader will fill a data
+structure corresponding to the force fields parameters.
+
+Basically, the data structure requires :
+
+-- mappings from PDB atoms to force field notations. This is knowledge based and should be set in the
+
+
+\section sec-Molecular_potential_energy-martini  Using Martini
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+<p><b>Types of beads.</b>
+
+Each bead represents on average four heavy atoms, except for ring
+structures that requires a more refined structure (one bead for 2/3
+heavy atoms).
+
+There are mainly four groups of beads : polar (P), nonpolar (N),
+apolar (C) and charged (Q). For each group, a subdivision describes
+more precisely :
+
+\li the hydrogen-bonding capabilities (donor, acceptor,
+donor-acceptor, none) for Q and N,
+
+\li the degree of polarity (from 1 to 5) for P and C.
+
+For example, water molecules are in the group P4. Note that one bead
+P4 represents four water molecules (four heavy atoms). For beads in a
+ring structure, the name of the bead is prefixed by S (for example
+SC1).
+
+In order to avoid anti-freezing effects (when water beads remain fluid
+at low temperatures), a larger bead is introduced, namely BP4, that
+interacts in the same way with other beads, but has a stronger
+interaction with P4. TABLE 3 in Marrink2007JPC lists which structure
+of atoms is represented by the different beads. Note also that some
+types may have been added from 2007 (example type D).
+
+<p><b>Energy terms.</b>
+
+For bonded terms, bond lengths and bond angles exist, but dihedral
+angles are only used inside rings (for ensuring the geometry of beads
+of a ring). Constant values are defined in the paper and in the input
+files.
+
+For non-bonded terms, the main term is the LJ 6-12 term, that is
+applied to every non-bonded pairs that are not in a same ring. There
+is also a Coulombic energy used on beads of type Q (charged). Note
+that the set of parameters is not exhaustive in the paper but input
+files should complete it. 
+
+<p><b>Input files.</b>
+
+The input file is of type <em>.itp</em>, that is Gromacs file
+format. Thus, making a loader for this file format should be done for
+any itp file usable with Gromacs. One of the input file describes the
+bead types (polarity, charges, LJ terms between every pairs of
+beads). One of the other describes the topology of amino acids, their
+composition in beads, and constraints in those amino acids. Note that
+there is no value defined for inter amino acids constraints. Each
+amino acid is defined by five tags:
+
+\li   [ atoms ] for the beads of the AA (BB for backbone and SCN for the
+   nth bead of the side-chain, the type of the bead is the one
+   described in the paper, except for D ??)
+
+\li   [bonds] for bond lengths constants inside the AA (between BB and SC1 I think)
+
+\li   [constraints] for bond lengths constants inside the AA (between SCI
+   and SCJ I think, but there is no harmonic constant, just length
+   constraint)
+
+\li   [angles] for bond angles constants inside the AA
+
+\li   [dihedrals] for dihedral angles constants inside the AA
+
+ Each tag has also a column "funct", that I do not know what it refers to ???
+   
+\section sec-Molecular_potential_energy-martini-architecture  Architecture thinking from Martini
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The energy terms should be defined as follows :
+
+-- definition of a visitor over the structure
+
+-- definition of a function returning a value for each visited entity
+   (pair, triple, tuple) in the structure
+
+The potential energy function should be customizable by adding
+predefined terms arbitrarily, following the boost concept of
+properties in boost graphs. We can even predefined blocks of terms
+(e.g, bonded block), to make it easier to instantiate.
+
+We need also a loader of force fields, and a data structure to store
+the force fields parameters. This data structure should be
+conceptualized so that it can be used as a template parameter of the
+energy term functions. The force field parameters data structure
+should be enough dynamical for mapping atom types from the force field
+input to force field parameters, but also to internal data structure
+representation (e.g, geometric conformations, particle types, etc...)
+
 \sbl_end_package_user_manual{Molecular_potential_energy}
 */

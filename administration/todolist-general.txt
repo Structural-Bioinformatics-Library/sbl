@@ -1332,3 +1332,20 @@ double)
 add use case in user manual
 
 work on MSW user manual
+
+
+
+Fait le 30 Aout 2016 :
+=======================
+
+Fait le 5 Septembre 2016 :
+=======================
+
+
+
+
+TODO:
+regarder force field martini / opep.
+voir implementation potential energy coarse grain
+EMD faire des executables sans transition graph (2 versions : sommet +
+pods et graphe + poids)
