@@ -1345,12 +1345,13 @@ generalizing for field uses.
 Fait le 5 Septembre 2016 :
 =======================
 
--- help Dorian on EMD new algorithm
+-- help Dorian on EMD new algorithm DONE
 
 -- look at force field martini, bibliography, and set architecture for
-   potential energy calculations.
+   potential energy calculations. DONE
 
 -- EMD do application to use with only vertices (EMD) and graphs
-(EMDCC). Make the application possibly chained with MTB analysis.
-
+(EMDCC). Make the application possibly chained with MTB sources have
+been updated so that they can optionally produce the input for EMD
+(points, weights and edges as plain text format).
 
