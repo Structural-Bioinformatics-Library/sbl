@@ -16,9 +16,9 @@ if ( SBL_FOUND )
   include(${SBL_USE_FILE})
 
   if(NOT SBL_INCOMPLETE_DEPENDENCIES)
-    create_sbl_program(sbl-transition-graph-from-voronoi-diagram)  
-    create_sbl_program(sbl-emd-euclid)
-    create_sbl_program(sbl-emd-lrmsd)
+    create_sbl_application(sbl-transition-graph-from-voronoi-diagram)  
+    create_sbl_application(sbl-emd-euclid)
+    create_sbl_application(sbl-emd-lrmsd)
   endif()
   
 else()
