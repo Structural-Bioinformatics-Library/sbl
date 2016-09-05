@@ -434,5 +434,32 @@ In the context of biophysics the package
 transition graphs (see \sbl_ref_package{Transition_graph_traits})
 derived from sampled energy landscapes.
 
+\sbl_begin{blue}
+In addition, this package defines four programs for using EMD and EMD CC in different contexts:
+
+\li sbl-emd-wp-euclid.exe : for comparing two ensembles of weighted
+D-dimensional points using an Euclidean metric; the input consists on
+two text files listing the points (dimension followed by coordinates,
+one point per line), and two text files listing the weights of the
+points in the order they are listed.
+
+\li sbl-emd-wp-euclid.exe : for comparing two vertex-weighted graphs
+where vertices are D-dimensional points, using an Euclidean metric;
+the input consists on two text files listing the points (dimension
+followed by coordinates, one point per line), two text files listing
+the weights of the points in the order they are listed, and two text
+files listing the edges of the graph (positions of points in their
+file, starting at 0, one edge per line).
+
+\li sbl-emd-tg-euclid.exe : for comparing two transition graphs using
+an Euclidean metric, as defined in the package
+\sbl_ref_package{Energy_landscape_comparison}.
+
+\li sbl-emd-tg-lrmsd.exe : for comparing two transition graphs using
+the lRMSD metric, as defined in the package
+\sbl_ref_package{Energy_landscape_comparison}.
+
+\sbl_end{blue}
+
 \sbl_end_package_user_manual{Earth_mover_distance}
 */
