@@ -45,9 +45,9 @@ public:
   {
     assert(graph != NULL);
     if(IsReversedMorseFunction)
-      return -(*graph)[u.index()].second;
+      return -(*graph)[u.index()].height;
     else
-      return (*graph)[u.index()].second;
+      return (*graph)[u.index()].height;
   }
 };
 
