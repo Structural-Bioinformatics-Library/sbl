@@ -1373,3 +1373,12 @@ Nouvelles applications EMD : 0.5j
 4j : documentation
 
 
+Fait le 7 Septembre 2016 :
+=======================
+
+-- aide Dorian integration boost graph dans nouvel EMD
+
+-- aide Augustin serialization + number_type de boost dans WL
+
+-- developpement Molecular_potential_energy : revoir le design en
+   cours pour le simplifier (plus de lisibilite)
