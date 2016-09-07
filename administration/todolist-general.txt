@@ -1355,3 +1355,21 @@ Fait le 5 Septembre 2016 :
 been updated so that they can optionally produce the input for EMD
 (points, weights and edges as plain text format).
 
+
+============================================
+Expression des besoins Aout-Septembre :
+============================================
+
+Finalisation de la documentation des manuels utilisateurs : 4j
+Support de la librairie : 2j
+Debug et integration : 2j
+Generalisation du calcul de l'energie potentielle 3j
+Nouvelles applications EMD : 0.5j
+
+7j restants + 4j
+
+2j : energie
+
+4j : documentation
+
+
