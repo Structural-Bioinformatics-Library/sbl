@@ -69,7 +69,7 @@ public:
 
     m_nng_module->get_points() = new typename NNG_module::Points_vector();
     for(unsigned i = 0; i != m_points_loader->get_geometric_model_ensemble(0).size(); i++)
-      m_nng_module->get_points()->push_back(std::make_pair(m_points_loader->get_geometric_model_ensemble(0)[i], m_weights_loader->get_data()[i]));
+      m_nng_module->get_points()->push_back(typename Traits::Elevated_point(this->m_points_loader->get_geometric_model_ensemble(0)[i], this->m_weights_loader->get_data()[i]));
   }
 
   static inline void set_NNG(NNG_module* nng_module, MTB_analyzer_module* MSW_module)

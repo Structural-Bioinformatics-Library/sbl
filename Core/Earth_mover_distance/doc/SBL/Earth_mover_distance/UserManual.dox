@@ -453,7 +453,7 @@ of points in their file, starting at 0, one edge per line). For
 example, this program can be used for comparing the critical points of
 two elevated surfaces as defined in the package
 \sbl_ref_package{Morse_theory_based_analyzer} : the program
-<b>sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss.exe</b>
+<b>sbl-Morse-theory-based-analyzer-nng-euclid.exe</b>
 used with the option <em>--report-MSW-as-txt</em> reports exactly the
 input of <b>sbl-emd-graph-euclid.exe</b>.
 
