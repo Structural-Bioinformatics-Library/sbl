@@ -437,25 +437,35 @@ derived from sampled energy landscapes.
 \sbl_begin{blue}
 In addition, this package defines four programs for using EMD and EMD CC in different contexts:
 
-\li sbl-emd-wp-euclid.exe : for comparing two ensembles of weighted
+\li <b>sbl-emd-wp-euclid.exe</b> : for comparing two ensembles of weighted
 D-dimensional points using an Euclidean metric; the input consists on
 two text files listing the points (dimension followed by coordinates,
 one point per line), and two text files listing the weights of the
 points in the order they are listed.
 
-\li sbl-emd-wp-euclid.exe : for comparing two vertex-weighted graphs
-where vertices are D-dimensional points, using an Euclidean metric;
-the input consists on two text files listing the points (dimension
-followed by coordinates, one point per line), two text files listing
-the weights of the points in the order they are listed, and two text
-files listing the edges of the graph (positions of points in their
-file, starting at 0, one edge per line).
+\li <b>sbl-emd-graph-euclid.exe</b> : for comparing two
+vertex-weighted graphs where vertices are D-dimensional points, using
+an Euclidean metric; the input consists on two text files listing the
+points (dimension followed by coordinates, one point per line), two
+text files listing the weights of the points in the order they are
+listed, and two text files listing the edges of the graph (positions
+of points in their file, starting at 0, one edge per line). For
+example, this program can be used for comparing the critical points of
+two elevated surfaces as defined in the package
+\sbl_ref_package{Morse_theory_based_analyzer} : the program
+<b>sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss.exe</b>
+used with the option <em>--report-MSW-as-txt</em> reports exactly the
+input of <b>sbl-emd-graph-euclid.exe</b>.
 
-\li sbl-emd-tg-euclid.exe : for comparing two transition graphs using
-an Euclidean metric, as defined in the package
-\sbl_ref_package{Energy_landscape_comparison}.
+\li <b>sbl-emd-tg-euclid.exe</b> : for comparing two transition graphs
+using an Euclidean metric, as defined in the package
+\sbl_ref_package{Energy_landscape_comparison}. For example, the
+application
+\sbl_ref_package{Transition_graph_from_energy_landscape_builders}
+create such transition graphs from samples of the energy landscape of
+target molecule.
 
-\li sbl-emd-tg-lrmsd.exe : for comparing two transition graphs using
+\li <b>sbl-emd-tg-lrmsd.exe</b> : for comparing two transition graphs using
 the lRMSD metric, as defined in the package
 \sbl_ref_package{Energy_landscape_comparison}.
 
