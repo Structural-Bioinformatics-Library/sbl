@@ -59,8 +59,10 @@ class Project:
         Art = self.gaussian_blob_2D(-d, d, 45, N)
         Brt = self.gaussian_blob_2D(-d, -d, -45, N)
         Crt = self.gaussian_blob_2D(0, 0, 0, N)
-        Drt = self.gaussian_blob_2D(2*d, 2*d, 135, N)
-        Ert = self.gaussian_blob_2D(2*d, 2*d, 45, N)
+
+        DE = 10; # DE = 2*d
+        Drt = self.gaussian_blob_2D(DE, DE, 135, N)
+        Ert = self.gaussian_blob_2D(DE, DE, 45, N)
 
         str = "Distance %.2f" % d
         fig = plt.figure()
@@ -87,6 +89,9 @@ class Project:
         # dump the png picture
         ofname_png = "points-N%d-d%d.png" % (N,d)
         plt.savefig(ofname_png)
+        if self.options.view:
+            cmd = "display %s" % ofname_png
+            os.system(cmd)
 
     # Calls the previous function for a series of distances
     def series_of_distances(self):
@@ -131,6 +136,9 @@ parser.add_option("-N", dest="N", help="nb samples per gaussian")
 parser.add_option("-d", dest="d", help="distance d")
 
 parser.add_option("-s", action="store_true", dest="series", default=False, help="series of distances")
+
+parser.add_option("-v", action="store_true", dest="view", default=False, help="Display png file")
+
 parser.add_option("-p", dest="regex", help="Plot points in the input files represented by the given regular expression (shell regexp)")
 
 (options, args) = parser.parse_args()
