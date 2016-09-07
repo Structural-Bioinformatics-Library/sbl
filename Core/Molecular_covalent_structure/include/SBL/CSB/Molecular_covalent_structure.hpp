@@ -83,7 +83,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class ParticleType> class T_Molecular_covalent_structure;
+    template <class ParticleType, class NumberType> class T_Molecular_covalent_structure;
 
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure,
@@ -92,9 +92,11 @@ namespace SBL
        \details It uses a boost graph for encoding that covalent structure and offers the possibility to access internal and cartesian coordinates of the structure.
 
        \tparam ParticleType Type of a particle attached to a vertex of the covalent structure.
+
+       \tparam NumberType Number type used for representing coordinates of the particle.
        }
     */
-    template <class ParticleType>
+    template <class ParticleType, class NumberType = typename ParticleType::FT>
     class T_Molecular_covalent_structure
     {
 
@@ -102,11 +104,11 @@ namespace SBL
 
     public:
 
-      typedef T_Molecular_covalent_structure<ParticleType>                                                 Self;
+      typedef T_Molecular_covalent_structure<ParticleType, NumberType>                                                 Self;
 
       typedef ParticleType                                                                                 Particle_type;
   
-      typedef typename ParticleType::FT                                                                    FT; 
+      typedef NumberType                                                                                   FT; 
 
       typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, ParticleType, FT> Covalent_structure_graph;
       
@@ -155,6 +157,10 @@ namespace SBL
       //! @{
 
     public:
+
+      inline unsigned get_number_of_particles(void)const;
+
+      inline unsigned get_number_of_bonds(void)const;
 
       inline const Particle_type& get_particle(Particle_rep p)const;
       
@@ -305,15 +311,15 @@ namespace SBL
 
     //Implementation
 
-    template <class ParticleType>
-    T_Molecular_covalent_structure<ParticleType>::T_Molecular_covalent_structure(void)
+    template <class ParticleType, class NumberType>
+    T_Molecular_covalent_structure<ParticleType, NumberType>::T_Molecular_covalent_structure(void)
     {
 
     }
 
-    template <class ParticleType>
+    template <class ParticleType, class NumberType>
     template <class InputIterator>
-    T_Molecular_covalent_structure<ParticleType>::T_Molecular_covalent_structure(InputIterator begin, InputIterator end, bool is_path)
+    T_Molecular_covalent_structure<ParticleType, NumberType>::T_Molecular_covalent_structure(InputIterator begin, InputIterator end, bool is_path)
     {
       for(InputIterator it = begin; it != end; it++)
 	this->add_particle(*it);
@@ -327,9 +333,9 @@ namespace SBL
 	  }
     }
 
-    template<class ParticleType>
+    template<class ParticleType, class NumberType>
     template <class InputIterator>
-    T_Molecular_covalent_structure<ParticleType>::T_Molecular_covalent_structure(InputIterator begin, InputIterator end, unsigned dimension, bool is_path)
+    T_Molecular_covalent_structure<ParticleType, NumberType>::T_Molecular_covalent_structure(InputIterator begin, InputIterator end, unsigned dimension, bool is_path)
     {
       assert(dimension == 3);
       
@@ -352,41 +358,57 @@ namespace SBL
 	    this->add_bond(*it, *jt);
 	  }
     }
+
+    template <class ParticleType, class NumberType>
+    unsigned
+    T_Molecular_covalent_structure<ParticleType, NumberType>::
+    get_number_of_particles(void)const
+    {
+      return boost::num_vertices(this->m_graph);
+    }
+
+    template <class ParticleType, class NumberType>
+    unsigned
+    T_Molecular_covalent_structure<ParticleType, NumberType>::
+    get_number_of_bonds(void)const
+    {
+      return boost::num_edges(this->m_graph);
+    }
     
-    template <class ParticleType>
-    const typename T_Molecular_covalent_structure<ParticleType>::Particle_type&
-    T_Molecular_covalent_structure<ParticleType>::get_particle(Particle_rep p)const
+    template <class ParticleType, class NumberType>
+    const typename T_Molecular_covalent_structure<ParticleType, NumberType>::Particle_type&
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_particle(Particle_rep p)const
     {
       return this->m_graph[p];
     }
 
-    template <class ParticleType>
-    std::pair<typename T_Molecular_covalent_structure<ParticleType>::Particle_rep,
-	      typename T_Molecular_covalent_structure<ParticleType>::Particle_rep>
-    T_Molecular_covalent_structure<ParticleType>::get_particles(Bond_rep b)const
+    template <class ParticleType, class NumberType>
+    std::pair<typename T_Molecular_covalent_structure<ParticleType, NumberType>::Particle_rep,
+	      typename T_Molecular_covalent_structure<ParticleType, NumberType>::Particle_rep>
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_particles(Bond_rep b)const
     {
       return std::make_pair(boost::source(b, this->m_graph), boost::target(b, this->m_graph));
     }
       
-    template <class ParticleType>
-    std::pair<bool ,typename T_Molecular_covalent_structure<ParticleType>::Bond_rep>
-    T_Molecular_covalent_structure<ParticleType>::get_bond_rep(Particle_rep p, Particle_rep q)const
+    template <class ParticleType, class NumberType>
+    std::pair<bool ,typename T_Molecular_covalent_structure<ParticleType, NumberType>::Bond_rep>
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_bond_rep(Particle_rep p, Particle_rep q)const
     {
       std::pair<Bond_rep, bool> b = boost::edge(p, q, this->m_graph);
       return std::make_pair(b.second, b.first);
     }
       
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::Bond_rep
-    T_Molecular_covalent_structure<ParticleType>::get_mirror_bond_rep(Bond_rep u)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Bond_rep
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_mirror_bond_rep(Bond_rep u)const
     {
       std::pair<Particle_rep, Particle_rep> p = this->get_particles(u);
       return this->get_bond_rep(p.second, p.first).second; 
     }
       
-    template <class ParticleType>
-    std::pair<bool, typename T_Molecular_covalent_structure<ParticleType>::Bond_angle_rep>
-    T_Molecular_covalent_structure<ParticleType>::get_bond_angle_rep(Bond_rep b_1, Bond_rep b_2)const
+    template <class ParticleType, class NumberType>
+    std::pair<bool, typename T_Molecular_covalent_structure<ParticleType, NumberType>::Bond_angle_rep>
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_bond_angle_rep(Bond_rep b_1, Bond_rep b_2)const
     {
       std::pair<Particle_rep, Particle_rep> pb1 = this->get_particles(b_1);
       std::pair<Particle_rep, Particle_rep> pb2 = this->get_particles(b_2);
@@ -396,9 +418,9 @@ namespace SBL
 	return std::make_pair(false, Bond_angle_rep());
     }
           
-    template <class ParticleType>
-    std::pair<bool, typename T_Molecular_covalent_structure<ParticleType>::Torsion_angle_rep>
-    T_Molecular_covalent_structure<ParticleType>::get_torsion_angle_rep(Bond_rep b_1, Bond_rep b_2, Bond_rep b_3)const
+    template <class ParticleType, class NumberType>
+    std::pair<bool, typename T_Molecular_covalent_structure<ParticleType, NumberType>::Torsion_angle_rep>
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_torsion_angle_rep(Bond_rep b_1, Bond_rep b_2, Bond_rep b_3)const
     {
       std::pair<Particle_rep, Particle_rep> pb1 = this->get_particles(b_1);
       std::pair<Particle_rep, Particle_rep> pb2 = this->get_particles(b_2);
@@ -410,68 +432,68 @@ namespace SBL
     }
       
     
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::Particle_rep
-    T_Molecular_covalent_structure<ParticleType>::add_particle(const Particle_type& p)
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Particle_rep
+    T_Molecular_covalent_structure<ParticleType, NumberType>::add_particle(const Particle_type& p)
     {
       return boost::add_vertex(p, this->m_graph);
     }
 
-    template <class ParticleType>
-    std::pair<typename T_Molecular_covalent_structure<ParticleType>::Bond_rep, bool> 
-    T_Molecular_covalent_structure<ParticleType>::add_bond(Particle_rep p, Particle_rep q)
+    template <class ParticleType, class NumberType>
+    std::pair<typename T_Molecular_covalent_structure<ParticleType, NumberType>::Bond_rep, bool> 
+    T_Molecular_covalent_structure<ParticleType, NumberType>::add_bond(Particle_rep p, Particle_rep q)
     {
       return boost::add_edge(p, q, this->m_graph);
     }
     
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::Particles_iterator
-    T_Molecular_covalent_structure<ParticleType>::particles_begin(void)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Particles_iterator
+    T_Molecular_covalent_structure<ParticleType, NumberType>::particles_begin(void)const
     {
       return boost::vertices(this->m_graph).first;
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::Particles_iterator
-    T_Molecular_covalent_structure<ParticleType>::particles_end(void)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Particles_iterator
+    T_Molecular_covalent_structure<ParticleType, NumberType>::particles_end(void)const
     {
       return boost::vertices(this->m_graph).second;
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::Bonds_iterator
-    T_Molecular_covalent_structure<ParticleType>::bonds_begin(void)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Bonds_iterator
+    T_Molecular_covalent_structure<ParticleType, NumberType>::bonds_begin(void)const
     {
       return boost::edges(this->m_graph).first;
 
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::Bonds_iterator
-    T_Molecular_covalent_structure<ParticleType>::bonds_end(void)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Bonds_iterator
+    T_Molecular_covalent_structure<ParticleType, NumberType>::bonds_end(void)const
     {
       return boost::edges(this->m_graph).second;
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::Incident_bonds_iterator
-    T_Molecular_covalent_structure<ParticleType>::incident_bonds_begin(Particle_rep p)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Incident_bonds_iterator
+    T_Molecular_covalent_structure<ParticleType, NumberType>::incident_bonds_begin(Particle_rep p)const
     {
       return boost::out_edges(p, this->m_graph).first;
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::Incident_bonds_iterator
-    T_Molecular_covalent_structure<ParticleType>::incident_bonds_end(Particle_rep p)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Incident_bonds_iterator
+    T_Molecular_covalent_structure<ParticleType, NumberType>::incident_bonds_end(Particle_rep p)const
     {
       return boost::out_edges(p, this->m_graph).second;
     }
       
 
-    template <class ParticleType>
+    template <class ParticleType, class NumberType>
     template <class OutputIterator>
-    OutputIterator T_Molecular_covalent_structure<ParticleType>::get_bond_distances(OutputIterator out)const
+    OutputIterator T_Molecular_covalent_structure<ParticleType, NumberType>::get_bond_distances(OutputIterator out)const
     {
       *out = 0;
       for(Bonds_iterator it = this->bonds_begin(); it != this->bonds_end(); it++)
@@ -483,9 +505,9 @@ namespace SBL
       return out;
     }
 
-    template <class ParticleType>
+    template <class ParticleType, class NumberType>
     template <class OutputIterator>
-    OutputIterator T_Molecular_covalent_structure<ParticleType>::get_bond_angles(OutputIterator out)const
+    OutputIterator T_Molecular_covalent_structure<ParticleType, NumberType>::get_bond_angles(OutputIterator out)const
     {
       *out = 0;
       *out = 0;
@@ -501,9 +523,9 @@ namespace SBL
       return out;
     }
 
-    template <class ParticleType>
+    template <class ParticleType, class NumberType>
     template <class OutputIterator>
-    OutputIterator T_Molecular_covalent_structure<ParticleType>::get_torsion_angles(OutputIterator out)const
+    OutputIterator T_Molecular_covalent_structure<ParticleType, NumberType>::get_torsion_angles(OutputIterator out)const
     {
       *out = 0;
       *out = 0;
@@ -524,9 +546,9 @@ namespace SBL
       return out;
     }
 
-    template <class ParticleType>
+    template <class ParticleType, class NumberType>
     template <class OutputIterator>
-    OutputIterator T_Molecular_covalent_structure<ParticleType>::get_squared_bond_distances(OutputIterator out)const
+    OutputIterator T_Molecular_covalent_structure<ParticleType, NumberType>::get_squared_bond_distances(OutputIterator out)const
     {
       *out = 0;
       for(Bonds_iterator it = this->bonds_begin(); it != this->bonds_end(); it++)
@@ -539,9 +561,9 @@ namespace SBL
 
     }
 
-    template <class ParticleType>
+    template <class ParticleType, class NumberType>
     template <class OutputIterator>
-    OutputIterator T_Molecular_covalent_structure<ParticleType>::get_signed_squared_cosine_of_bond_angles(OutputIterator out)const
+    OutputIterator T_Molecular_covalent_structure<ParticleType, NumberType>::get_signed_squared_cosine_of_bond_angles(OutputIterator out)const
     {
       *out = 0;
       *out = 0;
@@ -556,9 +578,9 @@ namespace SBL
       return out;
     }
 
-    template <class ParticleType>
+    template <class ParticleType, class NumberType>
     template <class OutputIterator>
-    OutputIterator T_Molecular_covalent_structure<ParticleType>::get_signed_squared_cosine_of_torsion_angles(OutputIterator out)const
+    OutputIterator T_Molecular_covalent_structure<ParticleType, NumberType>::get_signed_squared_cosine_of_torsion_angles(OutputIterator out)const
     {
       *out = 0;
       *out = 0;
@@ -579,54 +601,54 @@ namespace SBL
 	return out;
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_dx(Particle_rep p, Particle_rep q)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_dx(Particle_rep p, Particle_rep q)const
     {
       return this->get_particle(q).x() - this->get_particle(p).x();
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_dx(Bond_rep u)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_dx(Bond_rep u)const
     {
       std::pair<Particle_rep, Particle_rep> p = this->get_particles(u);
       return this->get_dx(p.first, p.second);
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_dy(Particle_rep p, Particle_rep q)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_dy(Particle_rep p, Particle_rep q)const
     {
       return this->get_particle(q).y() - this->get_particle(p).y();
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_dy(Bond_rep u)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_dy(Bond_rep u)const
     {
       std::pair<Particle_rep, Particle_rep> p = this->get_particles(u);
       return this->get_dy(p.first, p.second);
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_dz(Particle_rep p, Particle_rep q)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_dz(Particle_rep p, Particle_rep q)const
     {
       return this->get_particle(q).z() - this->get_particle(p).z();
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_dz(Bond_rep u)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_dz(Bond_rep u)const
     {
       std::pair<Particle_rep, Particle_rep> p = this->get_particles(u);
       return this->get_dz(p.first, p.second);
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_squared_distance(Particle_rep p, Particle_rep q)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_squared_distance(Particle_rep p, Particle_rep q)const
     {
       FT dx = this->get_dx(p, q);
       FT dy = this->get_dy(p, q);
@@ -634,16 +656,16 @@ namespace SBL
       return dx*dx + dy*dy + dz*dz;
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_distance(Particle_rep p, Particle_rep q)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_distance(Particle_rep p, Particle_rep q)const
     {
       return CGAL::sqrt(this->get_squared_distance(p, q));
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_dot_product(Bond_rep u, Bond_rep v)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_dot_product(Bond_rep u, Bond_rep v)const
     {
       FT dxu = this->get_dx(u);
       FT dyu = this->get_dy(u);
@@ -654,9 +676,9 @@ namespace SBL
       return dxu*dxv + dyu*dyv + dzu*dzv;
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_x_cross_product(Bond_rep u, Bond_rep v)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_x_cross_product(Bond_rep u, Bond_rep v)const
     {
       FT dyu = this->get_dy(u);
       FT dzu = this->get_dz(u);
@@ -665,9 +687,9 @@ namespace SBL
       return dyu*dzv - dyv*dzu;  
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_y_cross_product(Bond_rep u, Bond_rep v)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_y_cross_product(Bond_rep u, Bond_rep v)const
     {
       FT dxu = this->get_dx(u);
       FT dzu = this->get_dz(u);
@@ -676,9 +698,9 @@ namespace SBL
       return dxv*dzu - dxu*dzv;  
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_z_cross_product(Bond_rep u, Bond_rep v)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_z_cross_product(Bond_rep u, Bond_rep v)const
     {
       FT dxu = this->get_dx(u);
       FT dyu = this->get_dy(u);
@@ -687,9 +709,9 @@ namespace SBL
       return dxu*dyv - dxv*dyu;  
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_squared_norm_of_cross_product(Bond_rep u, Bond_rep v)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_squared_norm_of_cross_product(Bond_rep u, Bond_rep v)const
     {
       FT dot_product_uu = this->get_dot_product(u, u);
       FT dot_product_vv = this->get_dot_product(v, v);
@@ -697,9 +719,9 @@ namespace SBL
       return dot_product_uu*dot_product_vv - dot_product_uv*dot_product_uv;
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_angle_from_signed_squared_cosine(const FT& squared_cosine)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_angle_from_signed_squared_cosine(const FT& squared_cosine)const
     {
       CGAL::Sign sign = CGAL::sign(squared_cosine);
       FT double_angle_cosine = 2*CGAL::abs(squared_cosine) - 1;
@@ -709,9 +731,9 @@ namespace SBL
       return angle;
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_signed_squared_cosine_of_bond_angle(const Bond_angle_rep& b)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_signed_squared_cosine_of_bond_angle(const Bond_angle_rep& b)const
     {
       Bond_rep u = boost::get<0>(b);
       Bond_rep v = boost::get<1>(b);
@@ -724,16 +746,16 @@ namespace SBL
       return -CGAL::sign(dot_product_uv)*dot_product_uv*dot_product_uv/(dot_product_uu*dot_product_vv);
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>:: get_bond_angle(const Bond_angle_rep& b)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>:: get_bond_angle(const Bond_angle_rep& b)const
     {
       return this->get_angle_from_signed_squared_cosine(this->get_signed_squared_cosine_of_bond_angle(b));
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>::get_signed_squared_cosine_of_torsion_angle(const Torsion_angle_rep& b)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_signed_squared_cosine_of_torsion_angle(const Torsion_angle_rep& b)const
     {  
       //I denote u(i, i+1), v(i+1, i+2) and w(i+2, i+3).
       Bond_rep u = boost::get<0>(b);
@@ -756,9 +778,9 @@ namespace SBL
       return CGAL::sign(dot_product_uv_vw)*dot_product_uv_vw*dot_product_uv_vw/(dot_product_uv_uv*dot_product_vw_vw);
     }
 
-    template <class ParticleType>
+    template <class ParticleType, class NumberType>
     CGAL::Sign
-    T_Molecular_covalent_structure<ParticleType>::get_sign_of_torsion_angle(const Torsion_angle_rep& b)const
+    T_Molecular_covalent_structure<ParticleType, NumberType>::get_sign_of_torsion_angle(const Torsion_angle_rep& b)const
     {
       //ADAPTED FROM Wales; original text is:
   
@@ -790,9 +812,9 @@ namespace SBL
       return -CGAL::sign(dummy);
     }
 
-    template <class ParticleType>
-    typename T_Molecular_covalent_structure<ParticleType>::FT
-    T_Molecular_covalent_structure<ParticleType>:: get_torsion_angle(const Torsion_angle_rep& b)const
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::FT
+    T_Molecular_covalent_structure<ParticleType, NumberType>:: get_torsion_angle(const Torsion_angle_rep& b)const
     {
       FT angle = this->get_angle_from_signed_squared_cosine(this->get_signed_squared_cosine_of_torsion_angle(b));
 
