@@ -1349,12 +1349,12 @@ namespace SBL
 	("workflow,w",
 	 boost::program_options::bool_switch(&this->m_print_workflow)->default_value(false), 
 	 "Print the workflow of the application without any run.")
-	("log,l",
-	 boost::program_options::bool_switch(&this->m_is_log)->default_value(false), 
-	 "Put the log in a file.")
 	("verbose,v", 
 	 boost::program_options::value<unsigned>(&this->m_verbose)->implicit_value(3)->default_value(0), 
-	 "Dumps high level statistics:\n-- 0 : nothing\n-- 1 : run\n-- 2 : statistics\n-- 3 : all (default)")
+	 "Dumps high level statistics:\n-- 0 (default) : no output gets printed on the console.\n-- 1 (run level): the program prints intermediate statistics on the tasks performed.\n-- 2 (final statistics): the program prints the final statistics.\n-- 3 (all, implicit behavior if -v is used): run level + final statistics.")
+	("log,l",
+	 boost::program_options::bool_switch(&this->m_is_log)->default_value(false), 
+	 "Redirects the standard output into a log file (except for the help and the workflow). It sets the verbose level to final statistics, unless the verbose level is specified separately.")
 	("colored-log,C", 
 	 boost::program_options::bool_switch(&this->m_is_colored_log)->default_value(false), 
 	 "Color the log (red for module and loader names, green for statistics, blue for report).")
@@ -2018,6 +2018,13 @@ namespace SBL
 	}
 
       this->open_log();  
+      
+      if(this->m_is_log && this->m_verbose == 0)
+	{
+	  this->log() << "Verbose mode automatically set to 2" << std::endl;
+	  this->m_verbose = 2;
+	}
+      
       if(this->verbose())
 	{
 	  this->log() << "Running: ";

@@ -138,11 +138,9 @@ tasks performed.
 
 </li>
 
-<li> <em>--log</em> : redirects the standard output into a log file
-(except for the help and the workflow).
-
-<p> NB: the option --log automatically sets the verbose level to final
-statistics, unless the verbose level is specified separately.
+<li> <em>--log</em> : Redirects the standard output into a log file
+(except for the help and the workflow). It sets the verbose level to final statistics, unless the verbose level
+is specified separately.
 </li>
 
 

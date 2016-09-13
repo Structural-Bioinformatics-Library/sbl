@@ -377,8 +377,31 @@ types:
 
 This module allows adding options to select the algorithm used, to run
 symmetric instances of the problems (source and demand are reversed),
-etc. In addition, statistics on the cost and the flow are dumped, in
-the log and in an XML archives.
+etc. 
+
+\sbl_begin{blue}
+
+In addition to the log containing statistics on the cost and the flow,
+two output files are reported :
+
+<ul>
+
+<li>The transportation plan, as a \Graphviz file, suffixed by
+<em>__transportation_plan.dot</em> : this file can be processed by
+\Graphviz to produce a visual representation of the transportation
+plan showing the source and the demand, and the flows from the source
+to the demand.</li>
+
+<li>The serialization of the EMD engine as an XML archive, suffixed by
+<em>__emd_engine.xml</em> : it contains in particular the
+serialization of the transportation plan, to be used with the package
+\sbl_ref_package{PALSE} for further analysis. In particular, it details each step of
+the transportation plan with the associated cost and flow for each
+edge between the source and the demand</li>
+
+</ul>
+
+\sbl_end{blue}
 
 \section emd-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -461,7 +484,7 @@ option <em>--report-MSW-as-txt</em> reports exactly the input of
 using the Euclidean metric, as defined in the package
 \sbl_ref_package{Energy_landscape_comparison}. For example, the
 application
-\sbl_ref_package{Transition_graph_from_energy_landscape_builders}
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders}
 creates such transition graphs from samples of the energy landscape of
 target molecule.
 
