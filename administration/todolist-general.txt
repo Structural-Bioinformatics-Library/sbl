@@ -1391,4 +1391,9 @@ Fait le 13 Septembre 2016 :
 -- doc, module and src of Earth mover distance upgraded
 
 -- Module_base : added feature, when log is selected, verbose mode is
-   automatically set to 2 (if not set manually). 
+   automatically set to 2 (if not set manually)
+
+-- potential energy : the architecture has been achieved for BLN69, so
+   that it can be generalized to other force fields.  The main tasks
+   now consist one developing the parameters data structure and
+   visitors for other force fields.
