@@ -1,0 +1,69 @@
+particle_names 3
+
+B L N
+
+sequence 69
+
+B B B B B B B B B N N N L B L B L B L B N N N B B B B B B B B B N N N L B L B L B L B N N N B B B B B B B B B N N N L B L B L B L B L B L
+
+secondary_structure_names 3
+
+H E T
+
+secondary_structure 69
+
+E E E E E E E T T T T E E E E E E E T T T T E E E E E E E E T T T T E E E E E E E T T T T E E E E E E E E T T T T E E E E E E E E E E E E
+
+equilibrium_bond_length
+
+B B 1
+B L 1
+B N 1
+L L 1
+L N 1
+N N 1
+
+bond_length_force_constant
+
+115.6
+
+equilibrium_bond_angle
+
+B B B 1.8326
+B B L 1.8326
+B B N 1.8326
+B L L 1.8326
+B L N 1.8326
+B N N 1.8326
+L L L 1.8326
+L L N 1.8326
+L N N 1.8326
+N N N 1.8326
+
+bond_angle_force_constant
+
+10
+
+dihedral_coefficients
+
+H 1.2 0 1.2 0
+E 1.2 0 1.2 0
+T   0 0 0.2 0
+
+Lennard_Jones_attractive_constants
+
+B B -1
+B L 0.6666666666
+B N 0
+L L 0.6666666666
+L N 0
+N N 0
+
+Lennard_Jones_repulsive_constants
+
+B B 1
+B L 0.6666666666
+B N 1
+L L 0.6666666666
+L N 1
+N N 1

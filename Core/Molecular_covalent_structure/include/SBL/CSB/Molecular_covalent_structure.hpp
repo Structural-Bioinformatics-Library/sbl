@@ -166,6 +166,12 @@ namespace SBL
       
       inline std::pair<Particle_rep, Particle_rep> get_particles(Bond_rep b)const;
       
+      inline Particle_rep get_particle_rep(Bond_rep b, unsigned i)const;
+      
+      inline Particle_rep get_particle_rep(Bond_angle_rep b, unsigned i)const;
+      
+      inline Particle_rep get_particle_rep(Torsion_angle_rep b, unsigned i)const;
+      
       inline std::pair<bool, Bond_rep> get_bond_rep(Particle_rep p, Particle_rep q)const;
       
       inline Bond_rep get_mirror_bond_rep(Bond_rep u)const;
@@ -390,6 +396,50 @@ namespace SBL
       return std::make_pair(boost::source(b, this->m_graph), boost::target(b, this->m_graph));
     }
       
+      
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Particle_rep
+    T_Molecular_covalent_structure<ParticleType, NumberType>::
+    get_particle_rep(Bond_rep b, unsigned i)const
+    {
+      assert(i < 2);
+      if(i == 0)
+	return boost::source(b, this->m_graph);
+      else
+	return boost::target(b, this->m_graph);
+    }
+      
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Particle_rep
+    T_Molecular_covalent_structure<ParticleType, NumberType>::
+    get_particle_rep(Bond_angle_rep b, unsigned i)const
+    {
+      assert(i < 3);
+      switch(i)
+	{
+	case 0 : return boost::source(b.get<0>(), this->m_graph); break;
+	case 1 : return boost::target(b.get<0>(), this->m_graph); break;
+	case 2 : return boost::target(b.get<1>(), this->m_graph); break;
+	default: assert(false);
+	}
+    }
+      
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Particle_rep
+    T_Molecular_covalent_structure<ParticleType, NumberType>::
+    get_particle_rep(Torsion_angle_rep b, unsigned i)const
+    {
+      assert(i < 4);
+      switch(i)
+	{
+	case 0 : return boost::source(b.get<0>(), this->m_graph); break;
+	case 1 : return boost::target(b.get<0>(), this->m_graph); break;
+	case 2 : return boost::target(b.get<1>(), this->m_graph); break;
+	case 3 : return boost::target(b.get<2>(), this->m_graph); break;
+	default: assert(false);
+	}
+    }
+    
     template <class ParticleType, class NumberType>
     std::pair<bool ,typename T_Molecular_covalent_structure<ParticleType, NumberType>::Bond_rep>
     T_Molecular_covalent_structure<ParticleType, NumberType>::get_bond_rep(Particle_rep p, Particle_rep q)const
