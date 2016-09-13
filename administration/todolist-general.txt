@@ -1382,3 +1382,13 @@ Fait le 7 Septembre 2016 :
 
 -- developpement Molecular_potential_energy : revoir le design en
    cours pour le simplifier (plus de lisibilite)
+
+
+
+Fait le 13 Septembre 2016 :
+=======================
+
+-- doc, module and src of Earth mover distance upgraded
+
+-- Module_base : added feature, when log is selected, verbose mode is
+   automatically set to 2 (if not set manually). 
