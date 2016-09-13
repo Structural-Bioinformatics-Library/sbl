@@ -72,7 +72,7 @@ namespace SBL
     template <class MolecularCovalentStructure>
     class T_Bonded_particles_visitor;
     template <class MolecularCovalentStructure>
-    class T_All_pairs_of_particles_visitor;
+    class T_Unbounded_particles_visitor;
 
     template <class MolecularCovalentStructure, class MolecularPotentialEnergyParameters>
     class T_Molecular_potential_energy_bond_length_term;
@@ -93,7 +93,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Molecular_potential_energy, T_All_pairs_of_particles_visitor,
+       \sbl_add_package_main_class{Molecular_potential_energy, T_Unbounded_particles_visitor,
        
        Defines iterator over all distinct pairs of particles.,
 
@@ -104,12 +104,12 @@ namespace SBL
   }
     */  
     template <class MolecularCovalentStructure>
-    class T_All_pairs_of_particles_visitor
+    class T_Unbounded_particles_visitor
     {
       
     public:
       
-      typedef T_All_pairs_of_particles_visitor<MolecularCovalentStructure> Self;
+      typedef T_Unbounded_particles_visitor<MolecularCovalentStructure> Self;
 
       class Iterator
       {
@@ -124,6 +124,8 @@ namespace SBL
 
       private:
 	
+	const MolecularCovalentStructure* m_C;
+	
 	Particles_iterator m_inner_it;
 	
 	Particles_iterator m_outer_it;
@@ -133,19 +135,22 @@ namespace SBL
       public:
 	
 	Iterator(const Iterator& it)
-	  : m_inner_it(it.m_inner_it),
+	  : m_C(it.m_C),
+	    m_inner_it(it.m_inner_it),
 	    m_outer_it(it.m_outer_it),
 	    m_end_it(it.m_end_it)
 	{}
 	
-	Iterator(const Particles_iterator& inner_it, const Particles_iterator& outer_it, const Particles_iterator& end_it)
-	  : m_inner_it(inner_it),
+	Iterator(const MolecularCovalentStructure* C, const Particles_iterator& inner_it, const Particles_iterator& outer_it, const Particles_iterator& end_it)
+	  : m_C(C),
+	    m_inner_it(inner_it),
 	    m_outer_it(outer_it),
 	    m_end_it(end_it)
 	{}
 	
 	Iterator& operator=(const Iterator& it)
 	{
+	  this->m_C = it.m_C;
 	  this->m_inner_it = it.m_inner_it;
 	  this->m_outer_it = it.m_outer_it;
 	  this->m_end_it = it.m_end_it;
@@ -154,14 +159,16 @@ namespace SBL
 
 	static Iterator make_begin(const MolecularCovalentStructure& C)
 	{
-	  Iterator it(C.particles_begin(), C.particles_begin(), C.particles_end());
+	  Iterator it(&C, C.particles_begin(), C.particles_begin(), C.particles_end());
 	  it.m_inner_it++;
+	  if(it.m_inner_it != C.particles_end())
+	    it.m_inner_it++;
 	  return it;
 	}
 
 	static Iterator make_end(const MolecularCovalentStructure& C)
 	{
-	  return Iterator(C.particles_end(), C.particles_end(), C.particles_end());
+	  return Iterator(&C, C.particles_end(), C.particles_end(), C.particles_end());
 	}
 	  
 	bool operator==(const Iterator& it)
@@ -176,21 +183,32 @@ namespace SBL
 	
 	Iterator& operator++()
 	{
+	  //If already at the end, do nothing
 	  if(this->m_inner_it == this->m_end_it || this->m_outer_it == this->m_end_it)
 	    return *this;
 	  
 	  this->m_inner_it++;
+	  //If not at the inner end, do nothing more
 	  if(this->m_inner_it != this->m_end_it)
 	    return *this;
 
+	  //Otherwise, increment the outer iterator
 	  this->m_outer_it++;
 	  this->m_inner_it = this->m_outer_it;
 	  
+	  //If at the end, do nothing more
 	  if(this->m_outer_it == this->m_end_it)
 	    return *this;
 
-	  this->m_inner_it++;
+	  //Iterate over inner iterator until unbounded particles are found
+	  do
+	    {
+	      this->m_inner_it++;
+	    }
+	  while(this->m_inner_it != this->m_end_it &&
+		this->m_C->get_bond_rep(*this->m_outer_it, *this->m_inner_it).first);
 
+	  //If at the end, set the outer iterator to the end.
 	  if(this->m_inner_it == this->m_end_it)
 	    this->m_outer_it = this->m_end_it;
 
@@ -213,7 +231,7 @@ namespace SBL
 
       static inline Iterator end(const MolecularCovalentStructure& C);
       
-    };//end class T_All_pairs_of_particles_visitor
+    };//end class T_Unbounded_particles_visitor
 
 
     /**
@@ -528,15 +546,15 @@ namespace SBL
     }
     
     template <class MolecularCovalentStructure>
-    typename T_All_pairs_of_particles_visitor<MolecularCovalentStructure>::Iterator
-    T_All_pairs_of_particles_visitor<MolecularCovalentStructure>::begin(const MolecularCovalentStructure& C)
+    typename T_Unbounded_particles_visitor<MolecularCovalentStructure>::Iterator
+    T_Unbounded_particles_visitor<MolecularCovalentStructure>::begin(const MolecularCovalentStructure& C)
     {
       return Iterator::make_begin(C);
     }
     
     template <class MolecularCovalentStructure>
-    typename T_All_pairs_of_particles_visitor<MolecularCovalentStructure>::Iterator
-    T_All_pairs_of_particles_visitor<MolecularCovalentStructure>::end(const MolecularCovalentStructure& C)
+    typename T_Unbounded_particles_visitor<MolecularCovalentStructure>::Iterator
+    T_Unbounded_particles_visitor<MolecularCovalentStructure>::end(const MolecularCovalentStructure& C)
     {
       return Iterator::make_end(C);
     }
