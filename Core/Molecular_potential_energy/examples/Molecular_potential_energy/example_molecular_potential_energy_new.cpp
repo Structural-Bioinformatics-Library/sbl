@@ -39,7 +39,7 @@ typedef SBL::Models::T_Potential_energy_parameters_BLN<Covalent_structure>  Pote
 typedef SBL::CSB::T_Molecular_potential_energy_linear_structure_bonded_contribution
 <Conformation::Covalent_structure, Potential_energy_parameters>                         Potential_energy_bonded;
 
-typedef SBL::CSB::T_All_pairs_of_particles_visitor<Conformation::Covalent_structure>    Non_bonded_visitor;
+typedef SBL::CSB::T_Unbounded_particles_visitor<Conformation::Covalent_structure>       Non_bonded_visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
 <Conformation::Covalent_structure, Potential_energy_parameters>                         Lennard_Jones_term;
 
@@ -64,10 +64,10 @@ int main(int argc, char *argv[])
   for(unsigned i = 0; i < loader.get_geometric_model_ensemble().size(); i++)
     {
       double b = calculator_bonded(loader.get_geometric_model_ensemble()[i].get_covalent_structure());
-      std::cout << b;
       double nb = calculator_non_bonded(loader.get_geometric_model_ensemble()[i].get_covalent_structure());
+      std::cout << b;
       std::cout << " " << nb << " ";
-      std::cout << (b - nb);
+      std::cout << (b + nb);
       std::cout << std::endl;
     }
 
