@@ -67,7 +67,7 @@ int main(int argc, char *argv[])
       std::cout << b;
       double nb = calculator_non_bonded(loader.get_geometric_model_ensemble()[i].get_covalent_structure());
       std::cout << " " << nb << " ";
-      std::cout << (b + nb);
+      std::cout << (b - nb);
       std::cout << std::endl;
     }
 
