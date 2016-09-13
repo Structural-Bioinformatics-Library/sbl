@@ -379,8 +379,8 @@ This module allows adding options to select the algorithm used, to run
 symmetric instances of the problems (source and demand are reversed),
 etc. 
 
-In addition to the log containing statistics on the cost and the flow,
-two output files are reported :
+In addition to the log file containing statistics on the cost and the
+flow, two output files are reported :
 
 <ul>
 
