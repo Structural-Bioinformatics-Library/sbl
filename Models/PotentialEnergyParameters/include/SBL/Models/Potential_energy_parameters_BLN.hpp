@@ -236,9 +236,7 @@ namespace SBL
 	  std::string parameter_type;
 	  if(is_parameter_type)
 	    parameter_type = std::string(res[1].first, res[1].second); 
-	    
-	  std::cout << parameter_type << std::endl;
-	  
+	    	  
 	  if(parameter_type.compare("particle_names") == 0)
 	    {
 	      unsigned nb;

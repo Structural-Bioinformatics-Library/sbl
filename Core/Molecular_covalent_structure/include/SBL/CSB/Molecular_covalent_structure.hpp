@@ -349,6 +349,12 @@ namespace SBL
 	
       Particles_iterator m_p_it;
 	
+      Incident_bonds_iterator m_lbond_it;
+	
+      Incident_bonds_iterator m_rbond_it;
+	
+      Incident_bonds_iterator m_ebond_it;
+	
       Particles_iterator m_end_it;
 	
     public:
@@ -356,6 +362,9 @@ namespace SBL
       Bond_angles_iterator(const Bond_angles_iterator& it)
 	: m_C(it.m_C),
 	  m_p_it(it.m_p_it),
+	  m_lbond_it(it.m_lbond_it),
+	  m_rbond_it(it.m_rbond_it),
+	  m_ebond_it(it.m_ebond_it),
 	  m_end_it(it.m_end_it)
       {}
 	
@@ -369,6 +378,9 @@ namespace SBL
       {
 	this->m_C = it.m_C;
 	this->m_p_it = it.m_p_it;
+	this->m_lbond_it = it.m_lbond_it;
+	this->m_rbond_it = it.m_rbond_it;
+	this->m_ebond_it = it.m_ebond_it;
 	this->m_end_it = it.m_end_it;
 	return *this;
       }
@@ -376,10 +388,20 @@ namespace SBL
       static Bond_angles_iterator make_begin(const Self& C)
       {
 	Bond_angles_iterator it(&C, C.particles_begin(), C.particles_end());
-	if(it.m_p_it != C.particles_end())
+
+	//Find the first particle with at least two neighbors.
+	while(it.m_p_it != it.m_end_it &&
+	      boost::degree(*it.m_p_it, C.m_graph) < 2)
 	  it.m_p_it++;
-	if(it.m_p_it != C.particles_end())
-	  it.m_p_it++;
+
+	if(it.m_p_it == it.m_end_it)
+	  return it;
+	
+	it.m_ebond_it = C.incident_bonds_end(*it.m_p_it);
+	it.m_lbond_it = C.incident_bonds_begin(*it.m_p_it);
+	it.m_rbond_it = it.m_lbond_it;
+	it.m_rbond_it++;
+
 	return it;
       }
 
@@ -390,12 +412,12 @@ namespace SBL
 	  
       bool operator==(const Bond_angles_iterator& it)
       {
-	return this->m_p_it == it.m_p_it;
+	return (this->m_p_it == this->m_end_it && it.m_p_it == it.m_end_it) || (this->m_p_it == it.m_p_it && this->m_lbond_it == it.m_lbond_it && this->m_rbond_it == it.m_rbond_it);
       }
 	
       bool operator!=(const Bond_angles_iterator& it)
       {
-	return this->m_p_it != it.m_p_it;
+	return (this->m_p_it != this->m_end_it || it.m_p_it != it.m_end_it) && (this->m_p_it != it.m_p_it || this->m_lbond_it != it.m_lbond_it || this->m_rbond_it != it.m_rbond_it);
       }
 	
       Bond_angles_iterator& operator++()
@@ -403,9 +425,47 @@ namespace SBL
 	//If already at the end, do nothing
 	if(this->m_p_it == this->m_end_it)
 	  return *this;
-	  
-	this->m_p_it++;
 
+	//Otherwise, increments the right bond :
+	this->m_rbond_it++;
+
+	//If not at the end, returns this;
+	if(this->m_rbond_it != this->m_ebond_it)
+	  return *this;
+
+	//Otherwise, increments the left bond
+	this->m_lbond_it++;
+
+	//If not at the end, set the right bond
+	if(this->m_lbond_it != this->m_ebond_it)
+	  {
+	    this->m_rbond_it = this->m_lbond_it;
+	    this->m_rbond_it++;
+	    
+	    //If not at the end, returns this;
+	    if(this->m_rbond_it != this->m_ebond_it)
+	      return *this;	    
+	  }
+
+	//In both cases, otherwise, increments the particle until a
+	//particle with two adjacent bonds is found:
+	do
+	  {
+	    this->m_p_it++;
+	  }
+	while(this->m_p_it != this->m_end_it &&
+	      boost::degree(*this->m_p_it, this->m_C->m_graph) < 2);
+
+	//If at the end, returns this :
+	if(this->m_p_it == this->m_end_it)
+	  return *this;
+	
+	//If not at the end, set the left and right bonds:
+	this->m_ebond_it = this->m_C->incident_bonds_end(*this->m_p_it);
+	this->m_lbond_it = this->m_C->incident_bonds_begin(*this->m_p_it);
+	this->m_rbond_it = this->m_lbond_it;
+	this->m_rbond_it++;  
+	
 	return *this;	   
       }
 	
@@ -415,34 +475,7 @@ namespace SBL
       }
       reference operator*() const
       {
-	Particle_rep u = *this->m_p_it;
-	
-	Particle_rep v = u;
-	Bond_rep b1;
-	for(Incident_bonds_iterator it = this->m_C->incident_bonds_begin(u); it != this->m_C->incident_bonds_end(u); it++)
-	  {
-	    Particle_rep min = boost::target(*it, this->m_C->m_graph);
-	    if(min < u && (v == u || v < min))
-	      {
-		v = min;
-		b1 = this->m_C->get_mirror_bond_rep(*it);
-	      }
-	  }
-
-	
-	Particle_rep w = v;
-	Bond_rep b2;
-	for(Incident_bonds_iterator it = this->m_C->incident_bonds_begin(v); it != this->m_C->incident_bonds_end(v); it++)
-	  {
-	    Particle_rep min = boost::target(*it, this->m_C->m_graph);
-	    if(min < u && (w == v || w < min))
-	      {
-		w = min;
-		b2 = this->m_C->get_mirror_bond_rep(*it);
-	      }
-	  }
-
-	return Bond_angle_rep(b2, b1);
+	return Bond_angle_rep(this->m_C->get_mirror_bond_rep(*this->m_lbond_it), *this->m_rbond_it);
       }
     };//end class Bond_angles_iterator
 
@@ -460,66 +493,211 @@ namespace SBL
 	
       const Self* m_C;
 	
-      Particles_iterator m_p_it;
+      Bonds_iterator m_bond_it;
 	
-      Particles_iterator m_end_it;
+      Incident_bonds_iterator m_lbond_it;
+	
+      Incident_bonds_iterator m_rbond_it;
+	
+      Incident_bonds_iterator m_elbond_it;
+	
+      Incident_bonds_iterator m_erbond_it;
+	
+      Bonds_iterator m_end_it;
 	
     public:
 	
       Torsion_angles_iterator(const Torsion_angles_iterator& it)
 	: m_C(it.m_C),
-	  m_p_it(it.m_p_it),
+	  m_bond_it(it.m_bond_it),
+	  m_lbond_it(it.m_lbond_it),
+	  m_rbond_it(it.m_rbond_it),
+	  m_elbond_it(it.m_elbond_it),
+	  m_erbond_it(it.m_erbond_it),
 	  m_end_it(it.m_end_it)
       {}
 	
-      Torsion_angles_iterator(const Self* C, const Particles_iterator& p_it, const Particles_iterator& end_it)
+      Torsion_angles_iterator(const Self* C, const Bonds_iterator& bond_it, const Bonds_iterator& end_it)
 	: m_C(C),
-	  m_p_it(p_it),
+	  m_bond_it(bond_it),
 	  m_end_it(end_it)
       {}
 	
       Torsion_angles_iterator& operator=(const Torsion_angles_iterator& it)
       {
 	this->m_C = it.m_C;
-	this->m_p_it = it.m_p_it;
+	this->m_bond_it = it.m_bond_it;
+	this->m_lbond_it = it.m_lbond_it;
+	this->m_rbond_it = it.m_rbond_it;
+	this->m_elbond_it = it.m_elbond_it;
+	this->m_erbond_it = it.m_erbond_it;
 	this->m_end_it = it.m_end_it;
 	return *this;
       }
 
+      //Internal
+    private:
+
+      bool is_valid_central_bond(void)const
+      {
+	return this->m_bond_it == this->m_end_it ||
+	  (boost::degree(boost::source(*this->m_bond_it, this->m_C->m_graph), this->m_C->m_graph) >= 2 &&
+	   boost::degree(boost::target(*this->m_bond_it, this->m_C->m_graph), this->m_C->m_graph) >= 2);
+      }
+
+      Torsion_angles_iterator& set_valid_central_bond(void)
+      {
+	while(!this->is_valid_central_bond())
+	  this->m_bond_it++;
+
+	return *this;
+      }
+
+      Torsion_angles_iterator& set_next_central_bond(void)
+      {
+	do
+	  {
+	    this->m_bond_it++;
+	  }
+	while(!this->is_valid_central_bond());
+
+	return *this;
+      }
+
+      bool is_valid_left_bond(void)const
+      {
+	return this->m_lbond_it == this->m_elbond_it ||
+	  boost::target(*this->m_lbond_it, this->m_C->m_graph) != boost::target(*this->m_bond_it, this->m_C->m_graph);
+      }
+
+      Torsion_angles_iterator& set_valid_left_bond(void)
+      {
+	while(!this->is_valid_left_bond())
+	  this->m_lbond_it++;
+
+	return *this;
+      }
+
+      Torsion_angles_iterator& set_next_left_bond(void)
+      {
+	do
+	  {
+	    this->m_lbond_it++;
+	  }
+	while(!this->is_valid_left_bond());
+
+	return *this;
+      }
+
+      bool is_valid_right_bond(void)const
+      {
+	return this->m_rbond_it == this->m_erbond_it ||
+	  (boost::target(*this->m_rbond_it, this->m_C->m_graph) != boost::source(*this->m_bond_it, this->m_C->m_graph) &&
+	   boost::target(*this->m_rbond_it, this->m_C->m_graph) != boost::target(*this->m_lbond_it, this->m_C->m_graph));
+      }
+
+      Torsion_angles_iterator& set_valid_right_bond(void)
+      {
+	while(!this->is_valid_right_bond())
+	  this->m_rbond_it++;
+
+	return *this;
+      }
+
+      Torsion_angles_iterator& set_next_right_bond(void)
+      {
+	do
+	  {
+	    this->m_rbond_it++;
+	  }
+	while(!this->is_valid_right_bond());
+
+	return *this;
+      }
+
+      Torsion_angles_iterator& init_r_bond(void)
+      {
+	if(this->m_lbond_it == this->m_elbond_it)
+	  return *this;
+	
+	this->m_erbond_it = this->m_C->incident_bonds_end(boost::target(*this->m_bond_it, this->m_C->m_graph));
+	this->m_rbond_it = this->m_C->incident_bonds_begin(boost::target(*this->m_bond_it, this->m_C->m_graph));
+	this->set_valid_right_bond();
+
+	return *this;
+      }
+
+      Torsion_angles_iterator& init_lr_bonds(void)
+      {
+	this->m_elbond_it = this->m_C->incident_bonds_end(boost::source(*this->m_bond_it, this->m_C->m_graph));
+	this->m_lbond_it = this->m_C->incident_bonds_begin(boost::source(*this->m_bond_it, this->m_C->m_graph));
+	this->set_valid_left_bond();
+
+	return this->init_r_bond();
+      }
+      
+    public:
+
       static Torsion_angles_iterator make_begin(const Self& C)
       {
-	Torsion_angles_iterator it(&C, C.particles_begin(), C.particles_end());
-	if(it.m_p_it != C.particles_end())
-	  it.m_p_it++;
-	if(it.m_p_it != C.particles_end())
-	  it.m_p_it++;
-	if(it.m_p_it != C.particles_end())
-	  it.m_p_it++;
+	Torsion_angles_iterator it(&C, C.bonds_begin(), C.bonds_end());
+
+	//Find the first bond for which each particle has at least two neighbors.
+	it.set_valid_central_bond();
+
+	if(it.m_bond_it == it.m_end_it)
+	  return it;
+
+	it.init_lr_bonds();
+			
 	return it;
       }
 
       static Torsion_angles_iterator make_end(const Self& C)
       {
-	return Torsion_angles_iterator(&C, C.particles_end(), C.particles_end());
+	return Torsion_angles_iterator(&C, C.bonds_end(), C.bonds_end());
       }
 	  
       bool operator==(const Torsion_angles_iterator& it)
       {
-	return this->m_p_it == it.m_p_it;
+	return (this->m_bond_it == this->m_end_it && it.m_bond_it == it.m_end_it) || (this->m_bond_it == it.m_bond_it && this->m_lbond_it == it.m_lbond_it && this->m_rbond_it == it.m_rbond_it);
       }
 	
       bool operator!=(const Torsion_angles_iterator& it)
       {
-	return this->m_p_it != it.m_p_it;
+	return (this->m_bond_it != this->m_end_it || it.m_bond_it != it.m_end_it) && (this->m_bond_it != it.m_bond_it || this->m_lbond_it != it.m_lbond_it || this->m_rbond_it != it.m_rbond_it);
       }
 	
       Torsion_angles_iterator& operator++()
       {
 	//If already at the end, do nothing
-	if(this->m_p_it == this->m_end_it)
+	if(this->m_bond_it == this->m_end_it)
 	  return *this;
 	  
-	this->m_p_it++;
+	//Otherwise, increments the right bond :
+	this->set_next_right_bond();
+
+	//If not at the end, returns this;
+	if(this->m_rbond_it != this->m_erbond_it)
+	  return *this;
+	
+	//Otherwise, increments the left bond and restarts the right bond :
+	this->set_next_left_bond();
+	this->init_r_bond();
+	
+	//If not at the end, returns this;
+	if(this->m_lbond_it != this->m_elbond_it)
+	  return *this;
+
+	//Otherwise increments the central bond :
+	this->set_next_central_bond();
+
+	//If no more central bond, returns this, otherwise sets the
+	//incident bonds.
+	if(this->m_bond_it == this->m_end_it)
+	  return *this;
+
+	this->init_lr_bonds();
 
 	return *this;	   
       }
@@ -530,46 +708,7 @@ namespace SBL
       }
       reference operator*() const
       {
-	Particle_rep u = *this->m_p_it;
-	
-	Particle_rep v = u;
-	Bond_rep b1;
-	for(Incident_bonds_iterator it = this->m_C->incident_bonds_begin(u); it != this->m_C->incident_bonds_end(u); it++)
-	  {
-	    Particle_rep min = boost::target(*it, this->m_C->m_graph);
-	    if(min < u && (v == u || v < min))
-	      {
-		v = min;
-		b1 = this->m_C->get_mirror_bond_rep(*it);
-	      }
-	  }
-
-	
-	Particle_rep w = v;
-	Bond_rep b2;
-	for(Incident_bonds_iterator it = this->m_C->incident_bonds_begin(v); it != this->m_C->incident_bonds_end(v); it++)
-	  {
-	    Particle_rep min = boost::target(*it, this->m_C->m_graph);
-	    if(min < u && (w == v || w < min))
-	      {
-		w = min;
-		b2 = this->m_C->get_mirror_bond_rep(*it);
-	      }
-	  }
-	
-	Particle_rep t = w;
-	Bond_rep b3;
-	for(Incident_bonds_iterator it = this->m_C->incident_bonds_begin(w); it != this->m_C->incident_bonds_end(w); it++)
-	  {
-	    Particle_rep min = boost::target(*it, this->m_C->m_graph);
-	    if(min < u && min != v && (t == w || t < min))
-	      {
-		t = min;
-		b3 = this->m_C->get_mirror_bond_rep(*it);
-	      }
-	  }
-
-	return Torsion_angle_rep(b3, b2, b1);
+	return Torsion_angle_rep(this->m_C->get_mirror_bond_rep(*this->m_lbond_it), *this->m_bond_it, *this->m_rbond_it);
       }
     };//end class Torsion_angles_iterator
 
