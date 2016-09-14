@@ -128,6 +128,10 @@ namespace SBL
 
       typedef typename Covalent_structure_graph_traits::out_edge_iterator                                  Incident_bonds_iterator;
 
+      class Bond_angles_iterator;
+
+      class Torsion_angles_iterator;
+
       //! \name Attributes
       //! @{
 
@@ -207,6 +211,18 @@ namespace SBL
       inline Incident_bonds_iterator incident_bonds_begin(Particle_rep p)const;
 
       inline Incident_bonds_iterator incident_bonds_end(Particle_rep p)const;
+
+      //! Iterate over the bond angles (u, v, w) so that so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
+      inline Bond_angles_iterator bond_angles_begin(void)const;
+
+      //! Iterate over the bond angles (u, v, w) so that so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
+      inline Bond_angles_iterator bond_angles_end(void)const;
+
+      //! Iterate over the torsion angles (u, v, w, t) so that so that u, v and w are the largest indices lower than t such that (u, v), (v, w) and (w, t) are bonds.
+      inline Torsion_angles_iterator torsion_angles_begin(void)const;
+
+      //! Iterate over the torsion angles (u, v, w, t) so that so that u, v and w are the largest indices lower than t such that (u, v), (v, w) and (w, t) are bonds.
+      inline Torsion_angles_iterator torsion_angles_end(void)const;
 	
       //! @}
       //! \name Internal calculations
@@ -316,6 +332,246 @@ namespace SBL
     };//end class T_Molecular_covalent_structure
 
     //Implementation
+
+    template <class ParticleType, class NumberType>
+    class T_Molecular_covalent_structure<ParticleType, NumberType>::Bond_angles_iterator
+    {
+    public:
+      typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
+      typedef Bond_angle_rep            value_type; //almost always T
+      typedef Bond_angle_rep            reference; //almost always T& or const T&
+      typedef Bond_angle_rep*           pointer; //almost always T* or const T*
+      typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
+
+    private:
+	
+      const Self* m_C;
+	
+      Particles_iterator m_p_it;
+	
+      Particles_iterator m_end_it;
+	
+    public:
+	
+      Bond_angles_iterator(const Bond_angles_iterator& it)
+	: m_C(it.m_C),
+	  m_p_it(it.m_p_it),
+	  m_end_it(it.m_end_it)
+      {}
+	
+      Bond_angles_iterator(const Self* C, const Particles_iterator& p_it, const Particles_iterator& end_it)
+	: m_C(C),
+	  m_p_it(p_it),
+	  m_end_it(end_it)
+      {}
+	
+      Bond_angles_iterator& operator=(const Bond_angles_iterator& it)
+      {
+	this->m_C = it.m_C;
+	this->m_p_it = it.m_p_it;
+	this->m_end_it = it.m_end_it;
+	return *this;
+      }
+
+      static Bond_angles_iterator make_begin(const Self& C)
+      {
+	Bond_angles_iterator it(&C, C.particles_begin(), C.particles_end());
+	if(it.m_p_it != C.particles_end())
+	  it.m_p_it++;
+	if(it.m_p_it != C.particles_end())
+	  it.m_p_it++;
+	return it;
+      }
+
+      static Bond_angles_iterator make_end(const Self& C)
+      {
+	return Bond_angles_iterator(&C, C.particles_end(), C.particles_end());
+      }
+	  
+      bool operator==(const Bond_angles_iterator& it)
+      {
+	return this->m_p_it == it.m_p_it;
+      }
+	
+      bool operator!=(const Bond_angles_iterator& it)
+      {
+	return this->m_p_it != it.m_p_it;
+      }
+	
+      Bond_angles_iterator& operator++()
+      {
+	//If already at the end, do nothing
+	if(this->m_p_it == this->m_end_it)
+	  return *this;
+	  
+	this->m_p_it++;
+
+	return *this;	   
+      }
+	
+      friend Bond_angles_iterator& operator++(Bond_angles_iterator& it, int)
+      {
+	return ++it;
+      }
+      reference operator*() const
+      {
+	Particle_rep u = *this->m_p_it;
+	
+	Particle_rep v = u;
+	Bond_rep b1;
+	for(Incident_bonds_iterator it = this->m_C->incident_bonds_begin(u); it != this->m_C->incident_bonds_end(u); it++)
+	  {
+	    Particle_rep min = boost::target(*it, this->m_C->m_graph);
+	    if(min < u && (v == u || v < min))
+	      {
+		v = min;
+		b1 = this->m_C->get_mirror_bond_rep(*it);
+	      }
+	  }
+
+	
+	Particle_rep w = v;
+	Bond_rep b2;
+	for(Incident_bonds_iterator it = this->m_C->incident_bonds_begin(v); it != this->m_C->incident_bonds_end(v); it++)
+	  {
+	    Particle_rep min = boost::target(*it, this->m_C->m_graph);
+	    if(min < u && (w == v || w < min))
+	      {
+		w = min;
+		b2 = this->m_C->get_mirror_bond_rep(*it);
+	      }
+	  }
+
+	return Bond_angle_rep(b2, b1);
+      }
+    };//end class Bond_angles_iterator
+
+    template <class ParticleType, class NumberType>
+    class T_Molecular_covalent_structure<ParticleType, NumberType>::Torsion_angles_iterator
+    {
+    public:
+      typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
+      typedef Torsion_angle_rep         value_type; //almost always T
+      typedef Torsion_angle_rep         reference; //almost always T& or const T&
+      typedef Torsion_angle_rep*        pointer; //almost always T* or const T*
+      typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
+
+    private:
+	
+      const Self* m_C;
+	
+      Particles_iterator m_p_it;
+	
+      Particles_iterator m_end_it;
+	
+    public:
+	
+      Torsion_angles_iterator(const Torsion_angles_iterator& it)
+	: m_C(it.m_C),
+	  m_p_it(it.m_p_it),
+	  m_end_it(it.m_end_it)
+      {}
+	
+      Torsion_angles_iterator(const Self* C, const Particles_iterator& p_it, const Particles_iterator& end_it)
+	: m_C(C),
+	  m_p_it(p_it),
+	  m_end_it(end_it)
+      {}
+	
+      Torsion_angles_iterator& operator=(const Torsion_angles_iterator& it)
+      {
+	this->m_C = it.m_C;
+	this->m_p_it = it.m_p_it;
+	this->m_end_it = it.m_end_it;
+	return *this;
+      }
+
+      static Torsion_angles_iterator make_begin(const Self& C)
+      {
+	Torsion_angles_iterator it(&C, C.particles_begin(), C.particles_end());
+	if(it.m_p_it != C.particles_end())
+	  it.m_p_it++;
+	if(it.m_p_it != C.particles_end())
+	  it.m_p_it++;
+	if(it.m_p_it != C.particles_end())
+	  it.m_p_it++;
+	return it;
+      }
+
+      static Torsion_angles_iterator make_end(const Self& C)
+      {
+	return Torsion_angles_iterator(&C, C.particles_end(), C.particles_end());
+      }
+	  
+      bool operator==(const Torsion_angles_iterator& it)
+      {
+	return this->m_p_it == it.m_p_it;
+      }
+	
+      bool operator!=(const Torsion_angles_iterator& it)
+      {
+	return this->m_p_it != it.m_p_it;
+      }
+	
+      Torsion_angles_iterator& operator++()
+      {
+	//If already at the end, do nothing
+	if(this->m_p_it == this->m_end_it)
+	  return *this;
+	  
+	this->m_p_it++;
+
+	return *this;	   
+      }
+	
+      friend Torsion_angles_iterator& operator++(Torsion_angles_iterator& it, int)
+      {
+	return ++it;
+      }
+      reference operator*() const
+      {
+	Particle_rep u = *this->m_p_it;
+	
+	Particle_rep v = u;
+	Bond_rep b1;
+	for(Incident_bonds_iterator it = this->m_C->incident_bonds_begin(u); it != this->m_C->incident_bonds_end(u); it++)
+	  {
+	    Particle_rep min = boost::target(*it, this->m_C->m_graph);
+	    if(min < u && (v == u || v < min))
+	      {
+		v = min;
+		b1 = this->m_C->get_mirror_bond_rep(*it);
+	      }
+	  }
+
+	
+	Particle_rep w = v;
+	Bond_rep b2;
+	for(Incident_bonds_iterator it = this->m_C->incident_bonds_begin(v); it != this->m_C->incident_bonds_end(v); it++)
+	  {
+	    Particle_rep min = boost::target(*it, this->m_C->m_graph);
+	    if(min < u && (w == v || w < min))
+	      {
+		w = min;
+		b2 = this->m_C->get_mirror_bond_rep(*it);
+	      }
+	  }
+	
+	Particle_rep t = w;
+	Bond_rep b3;
+	for(Incident_bonds_iterator it = this->m_C->incident_bonds_begin(w); it != this->m_C->incident_bonds_end(w); it++)
+	  {
+	    Particle_rep min = boost::target(*it, this->m_C->m_graph);
+	    if(min < u && min != v && (t == w || t < min))
+	      {
+		t = min;
+		b3 = this->m_C->get_mirror_bond_rep(*it);
+	      }
+	  }
+
+	return Torsion_angle_rep(b3, b2, b1);
+      }
+    };//end class Torsion_angles_iterator
 
     template <class ParticleType, class NumberType>
     T_Molecular_covalent_structure<ParticleType, NumberType>::T_Molecular_covalent_structure(void)
@@ -539,8 +795,35 @@ namespace SBL
     {
       return boost::out_edges(p, this->m_graph).second;
     }
-      
 
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Bond_angles_iterator
+    T_Molecular_covalent_structure<ParticleType, NumberType>::bond_angles_begin(void)const
+    {
+      return Bond_angles_iterator::make_begin(*this);
+    }
+
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Bond_angles_iterator
+    T_Molecular_covalent_structure<ParticleType, NumberType>::bond_angles_end(void)const
+    {
+      return Bond_angles_iterator::make_end(*this);
+    }
+
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Torsion_angles_iterator
+    T_Molecular_covalent_structure<ParticleType, NumberType>::torsion_angles_begin(void)const
+    {
+      return Torsion_angles_iterator::make_begin(*this);
+    }
+
+    template <class ParticleType, class NumberType>
+    typename T_Molecular_covalent_structure<ParticleType, NumberType>::Torsion_angles_iterator
+    T_Molecular_covalent_structure<ParticleType, NumberType>::torsion_angles_end(void)const
+    {
+      return Torsion_angles_iterator::make_end(*this);
+    }
+      
     template <class ParticleType, class NumberType>
     template <class OutputIterator>
     OutputIterator T_Molecular_covalent_structure<ParticleType, NumberType>::get_bond_distances(OutputIterator out)const
@@ -561,15 +844,9 @@ namespace SBL
     {
       *out = 0;
       *out = 0;
-      for(Particles_iterator it = this->particles_begin(); it != this->particles_end(); it++)
-	for(Incident_bonds_iterator jt = this->incident_bonds_begin(*it); jt != this->incident_bonds_end(*it); jt++)
-	  for(Incident_bonds_iterator kt = jt; kt != this->incident_bonds_end(*it); kt++)
-	    {
-	      std::pair<bool, Bond_angle_rep> b = this->get_bond_angle_rep(this->get_mirror_bond_rep(*jt), *kt);
-	    if(b.first)
-	      *out = this->get_bond_angle(b.second);
-	    }
-	
+      for(Bond_angles_iterator it = this->bond_angles_begin(); it != this->bond_angles_end(); it++)
+	*out = this->get_bond_angle(*it);
+	    	
       return out;
     }
 
@@ -580,19 +857,8 @@ namespace SBL
       *out = 0;
       *out = 0;
       *out = 0;
-      for(Bonds_iterator it = this->bonds_begin(); it != this->bonds_end(); it++)
-	{
-	  std::pair<Particle_rep, Particle_rep> p = this->get_particles(*it);
-	  for(Incident_bonds_iterator jt = this->bonds_begin(p.first);
-	      jt != this->bonds_end(p.second); jt++)
-	    for(Incident_bonds_iterator kt = this->bonds_begin(p.second);
-		kt != this->bonds_end(p.second); kt++)
-	      {
-		std::pair<bool, Torsion_angle_rep> b = this->get_torsion_angle_rep(this->get_mirror_bond_rep(*jt), *it, *kt);
-		if(b.first)
-		  *out = this->get_torsion_angle(b.second);
-	      }
-	}
+      for(Torsion_angles_iterator it = this->torsion_angles_begin(); it != this->torsion_angles_end(); it++)
+	*out = this->get_torsion_angle(*it);
       return out;
     }
 
@@ -617,14 +883,8 @@ namespace SBL
     {
       *out = 0;
       *out = 0;
-      for(Particles_iterator it = this->particles_begin(); it != this->particles_end(); it++)
-	for(Incident_bonds_iterator jt = this->incident_bonds_begin(*it); jt != this->incident_bonds_end(*it); jt++)
-	  for(Incident_bonds_iterator kt = jt; kt != this->incident_bonds_end(*it); kt++)
-	    {
-	      std::pair<bool, Bond_angle_rep> b = this->get_bond_angle_rep(*jt, *kt);
-	      if(b.first)
-		*out = this->get_signed_squared_cosine_of_bond_angle(b.second);
-	    }
+      for(Bond_angles_iterator it = this->bond_angles_begin(); it != this->bond_angles_end(); it++)
+	*out = this->get_signed_squared_cosine_of_bond_angle(*it);
       return out;
     }
 
@@ -635,20 +895,9 @@ namespace SBL
       *out = 0;
       *out = 0;
       *out = 0;
-      for(Bonds_iterator it = this->particles_begin(); it != this->particles_end(); it++)
-	{
-	  std::pair<Particle_rep, Particle_rep> p = this->get_particles(*it);
-	for(Incident_bonds_iterator jt = this->incident_bonds_begin(p.first);
-	    jt != this->incident_bonds_end(p.first); jt++)
-	  for(Incident_bonds_iterator kt = this->incident_bonds_begin(p.second);
-	      kt != this->incident_bonds_end(p.second); kt++)
-	    {
-	      std::pair<bool, Torsion_angle_rep> b = this->get_torsion_angle_rep(*jt, *it, *kt);
-	      if(b.first)
-		*out = this->get_signed_squared_cosine_of_torsion_angle(b.second);
-	    }
-	}
-	return out;
+      for(Torsion_angles_iterator it = this->torsion_angles_begin(); it != this->torsion_angles_end(); it++)
+	*out = this->get_signed_squared_cosine_of_torsion_angle(*it);
+      return out;
     }
 
     template <class ParticleType, class NumberType>

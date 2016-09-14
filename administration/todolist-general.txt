@@ -1397,3 +1397,25 @@ Fait le 13 Septembre 2016 :
    that it can be generalized to other force fields.  The main tasks
    now consist one developing the parameters data structure and
    visitors for other force fields.
+
+
+
+Fait le 14 Septembre 2016 :
+=======================
+
+-- potential energy : iterators over bond and torsion angles have been
+   generalized. Idea : there is no unique way to make internal
+   coordinates of a molecule, but we can build a canonical way so that
+   it is easy to back track from internal to cartesian. There are two
+   rules : For N atoms, there are N-2 bond angles and N-3 torsion
+   angles. When considering an atom having a bond angle or a torsion
+   angle, we can only use atoms previously defined. We add a third
+   rule : From an atom u, we look for the bonded atom v with the
+   highest index lower than u. Then, we look for the bonded atom w to
+   v with the highest index lower than u. In the case of torsion
+   angles, we then look for the bonded atom t to w, different from v,
+   with the highest index lower than u.
+
+-- potential energy : generalized torsion angle contribution and
+   simple electrostatic contribution have been added to prepare
+   Martini integration

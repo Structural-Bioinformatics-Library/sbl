@@ -6,6 +6,11 @@
 #include <SBL/IO/Loader_base.hpp>
 #endif
 
+#ifndef _BOOST_REGEX_HPP_
+#define _BOOST_REGEX_HPP_
+#include <boost/regex.hpp>
+#endif
+
 namespace SBL
 {
   namespace Models
@@ -215,8 +220,25 @@ namespace SBL
       std::map<char, unsigned> secondary_structure_names;
       while(!in.eof())
 	{
+	  std::string line;;
+	  std::getline(in, line);
+	  
+	  std::size_t comment = line.find_first_of(';');
+	  if(comment != std::string::npos)
+	    line = line.substr(0, comment);
+	  if(line.find_first_not_of(' ') == std::string::npos)
+	    continue;
+	  
+
+	  boost::regex pattern("\\[\\s*([^\\s]+)\\s*\\]");
+	  boost::smatch res;
+	  bool is_parameter_type = boost::regex_search(line, res, pattern);
 	  std::string parameter_type;
-	  in >> parameter_type;
+	  if(is_parameter_type)
+	    parameter_type = std::string(res[1].first, res[1].second); 
+	    
+	  std::cout << parameter_type << std::endl;
+	  
 	  if(parameter_type.compare("particle_names") == 0)
 	    {
 	      unsigned nb;
@@ -230,9 +252,9 @@ namespace SBL
 	    }
 	  else if(parameter_type.compare("sequence") == 0)
 	    {
-	      unsigned nb_sequence;
-	      in >> nb_sequence;
-	      for(unsigned i = 0; i < nb_sequence; i++)
+	      unsigned nb;
+	      in >> nb;
+	      for(unsigned i = 0; i < nb; i++)
 		{
 		  std::string name;
 		  in >> name;
@@ -320,23 +342,10 @@ namespace SBL
 		}
 
 	    }
-	  else if(parameter_type.compare("Lennard_Jones_attractive_constants") == 0)
+	  else if(parameter_type.compare("nonbond_params") == 0)
 	    {
 	      Self::s_Lennard_Jones_attractive_constants.resize(particle_names.size(),
 								std::vector<FT>(particle_names.size(), 0));
-	      for(unsigned i = 0; i < particle_names.size()*(particle_names.size() + 1)/2; i++)
-		{
-		  std::string p1, p2;
-		  in >> p1 >> p2;
-		  unsigned i1 = particle_names[p1[0] ];
-		  unsigned i2 = particle_names[p2[0] ];
-		  in >> Self::s_Lennard_Jones_attractive_constants[i1][i2];
-		  Self::s_Lennard_Jones_attractive_constants[i2][i1] = Self::s_Lennard_Jones_attractive_constants[i1][i2];
-		}
-
-	    }
-	  else if(parameter_type.compare("Lennard_Jones_repulsive_constants") == 0)
-	    {
 	      Self::s_Lennard_Jones_repulsive_constants.resize(particle_names.size(),
 							       std::vector<FT>(particle_names.size(), 0));
 	      for(unsigned i = 0; i < particle_names.size()*(particle_names.size() + 1)/2; i++)
@@ -345,11 +354,12 @@ namespace SBL
 		  in >> p1 >> p2;
 		  unsigned i1 = particle_names[p1[0] ];
 		  unsigned i2 = particle_names[p2[0] ];
-		  in >> Self::s_Lennard_Jones_repulsive_constants[i1][i2];
+		  in >> Self::s_Lennard_Jones_attractive_constants[i1][i2] >> Self::s_Lennard_Jones_repulsive_constants[i1][i2];
+		  Self::s_Lennard_Jones_attractive_constants[i2][i1] = Self::s_Lennard_Jones_attractive_constants[i1][i2];
 		  Self::s_Lennard_Jones_repulsive_constants[i2][i1] = Self::s_Lennard_Jones_repulsive_constants[i1][i2];
 		}
-	    }
 
+	    }
 	}
 
       in.close();
