@@ -72,6 +72,10 @@ namespace SBL
     template <class MolecularCovalentStructure>
     class T_Bonded_particles_visitor;
     template <class MolecularCovalentStructure>
+    class T_Bond_angles_visitor;
+    template <class MolecularCovalentStructure>
+    class T_Torsion_angles_visitor;
+    template <class MolecularCovalentStructure>
     class T_Unbounded_particles_visitor;
 
     template <class MolecularCovalentStructure, class MolecularPotentialEnergyParameters>
@@ -82,6 +86,8 @@ namespace SBL
     class T_Molecular_potential_energy_torsion_angle_term;
     template <class MolecularCovalentStructure, class MolecularPotentialEnergyParameters>
     class T_Molecular_potential_energy_Lennard_Jones_term;
+    template <class MolecularCovalentStructure, class MolecularPotentialEnergyParameters>
+    class T_Molecular_potential_energy_electrostatic_term;
     
     template <class Visitor, class Term>
     class T_Molecular_potential_energy_contribution;
@@ -265,6 +271,67 @@ namespace SBL
 
 
     /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Bond_angles_visitor,
+       
+       Defines iterator over the bond angles of a covalent structure.,
+
+       \details Defines iterator over the bond angles of a covalent structure.
+
+       \tparam MolecularCovalentStructure : The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+
+  }
+    */  
+    template <class MolecularCovalentStructure>
+    class T_Bond_angles_visitor
+    {
+      
+    public:
+      
+      typedef T_Bond_angles_visitor<MolecularCovalentStructure> Self;
+
+      typedef typename MolecularCovalentStructure::Bond_angles_iterator Iterator;
+
+    public:
+
+      static inline Iterator begin(const MolecularCovalentStructure& C);
+
+      static inline Iterator end(const MolecularCovalentStructure& C);
+      
+    };//end class T_Bond_angles_visitor
+
+
+
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Torsion_angles_visitor,
+       
+       Defines iterator over the bond angles of a covalent structure.,
+
+       \details Defines iterator over the bond angles of a covalent structure.
+
+       \tparam MolecularCovalentStructure : The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+
+  }
+    */  
+    template <class MolecularCovalentStructure>
+    class T_Torsion_angles_visitor
+    {
+      
+    public:
+      
+      typedef T_Torsion_angles_visitor<MolecularCovalentStructure> Self;
+
+      typedef typename MolecularCovalentStructure::Torsion_angles_iterator Iterator;
+
+    public:
+
+      static inline Iterator begin(const MolecularCovalentStructure& C);
+
+      static inline Iterator end(const MolecularCovalentStructure& C);
+      
+    };//end class T_Torsion_angles_visitor
+
+
+    /**
        \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_bond_length_term,
        
        Defines the standard term associated to the bond length contribution.,
@@ -392,6 +459,38 @@ namespace SBL
       inline FT operator()(const MolecularCovalentStructure& C, const std::pair<Particle_rep, Particle_rep>& p)const;
       
     };//end class T_Molecular_potential_energy_Lennard_Jones_term
+
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_electrostatic_term,
+       
+       Defines a standard term associated to the electrostatic contribution.,
+
+       \details Defines a standard term associated to the electrostatic contribution.
+
+       \tparam MolecularCovalentStructure : The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure
+
+       \tparam MolecularPotentialEnergyParameters : Class defining the parameters of the associated force field as defined in the package sbl-ref_package{MolecularPotentialEnergyParameters}
+
+  }
+    */  
+    template <class MolecularCovalentStructure, class MolecularPotentialEnergyParameters>
+    class T_Molecular_potential_energy_electrostatic_term
+    {
+      
+    public:
+      
+      typedef T_Molecular_potential_energy_electrostatic_term<MolecularCovalentStructure,
+							      MolecularPotentialEnergyParameters> Self;
+
+      typedef typename MolecularCovalentStructure::FT FT;
+      
+      typedef typename MolecularCovalentStructure::Particle_rep Particle_rep;
+
+    public:
+
+      inline FT operator()(const MolecularCovalentStructure& C, const std::pair<Particle_rep, Particle_rep>& p)const;
+      
+    };//end class T_Molecular_potential_energy_electrostatic_term
 
     /**
        \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_contribution,
@@ -546,6 +645,34 @@ namespace SBL
     }
     
     template <class MolecularCovalentStructure>
+    typename T_Bond_angles_visitor<MolecularCovalentStructure>::Iterator
+    T_Bond_angles_visitor<MolecularCovalentStructure>::begin(const MolecularCovalentStructure& C)
+    {
+      return C.bond_angles_begin();
+    }
+    
+    template <class MolecularCovalentStructure>
+    typename T_Bond_angles_visitor<MolecularCovalentStructure>::Iterator
+    T_Bond_angles_visitor<MolecularCovalentStructure>::end(const MolecularCovalentStructure& C)
+    {
+      return C.bond_angles_end();
+    }
+    
+    template <class MolecularCovalentStructure>
+    typename T_Torsion_angles_visitor<MolecularCovalentStructure>::Iterator
+    T_Torsion_angles_visitor<MolecularCovalentStructure>::begin(const MolecularCovalentStructure& C)
+    {
+      return C.torsion_angles_begin();
+    }
+    
+    template <class MolecularCovalentStructure>
+    typename T_Torsion_angles_visitor<MolecularCovalentStructure>::Iterator
+    T_Torsion_angles_visitor<MolecularCovalentStructure>::end(const MolecularCovalentStructure& C)
+    {
+      return C.torsion_angles_end();
+    }
+    
+    template <class MolecularCovalentStructure>
     typename T_Unbounded_particles_visitor<MolecularCovalentStructure>::Iterator
     T_Unbounded_particles_visitor<MolecularCovalentStructure>::begin(const MolecularCovalentStructure& C)
     {
@@ -597,62 +724,53 @@ namespace SBL
     typename T_Molecular_potential_energy_torsion_angle_term<MolecularCovalentStructure, MolecularPotentialEnergyParameters>::FT
     T_Molecular_potential_energy_torsion_angle_term<MolecularCovalentStructure, MolecularPotentialEnergyParameters>::operator()(const MolecularCovalentStructure& C, const Torsion_angle_rep& angle)const
     {
-//       //The formula can be found at : http://archive.ambermd.org/201010/0076.html
-//       FT energy = 0;
-//       SBL::GT::Trigonometric_interval_kernel::Get_cosinus get_cos;
+      //The formula can be found at : http://archive.ambermd.org/201010/0076.html
+      FT energy = 0;
       
-//       for(typename MolecularCovalentStructure::Bonds_iterator it = MolecularCovalentStructure::bonds_begin(C); it != MolecularCovalentStructure::bonds_end(C); it++)
-//     	for(typename MolecularCovalentStructure::Incident_bonds_iterator jt = MolecularCovalentStructure::bonds_begin(C, MolecularCovalentStructure::get_particles(C, *it).second);
-//     	    jt != MolecularCovalentStructure::bonds_end(C, MolecularCovalentStructure::get_particles(C, *it).second); jt++)
-//     	  for(typename MolecularCovalentStructure::Incident_bonds_iterator kt = MolecularCovalentStructure::bonds_begin(C, MolecularCovalentStructure::get_particles(C, *jt).second);
-//     	      kt != MolecularCovalentStructure::bonds_end(C, MolecularCovalentStructure::get_particles(C, *jt).second); kt++)
-// 	    {
-// 	      std::pair<bool, Torsion_angle_rep> b = C.get_bond_angle_rep(*it, *jt, *kt);
-// 	      if(b.first)
-// 		{
-// 		  FT phi = C.get_torsion_angle(b.second);
+      FT phi = C.get_torsion_angle(angle);
 		  
-// 		  unsigned N = MolecularPotentialEnergyParameters::TORSIONAL_NUMBER_OF_TERMS
-// 		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).first)]
-// 		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).second)]
-// 		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *jt).second)]
-// 		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *kt).second)];
+      unsigned N = MolecularPotentialEnergyParameters::get_torsional_number_of_terms
+	(C,
+	 C.get_particle_rep(angle, 0),
+	 C.get_particle_rep(angle, 1),
+	 C.get_particle_rep(angle, 2),
+	 C.get_particle_rep(angle, 3));
 
-// 		  unsigned IDIVF = MolecularPotentialEnergyParameters::TORSIONAL_BARRIER_DIVIDER
-// 		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).first)]
-// 		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).second)]
-// 		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *jt).second)]
-// 		    [GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *kt).second)];
-
+      unsigned IDIVF = MolecularPotentialEnergyParameters::get_torsional_barrier_divider
+	(C,
+	 C.get_particle_rep(angle, 0),
+	 C.get_particle_rep(angle, 1),
+	 C.get_particle_rep(angle, 2),
+	 C.get_particle_rep(angle, 3));
 		
-// 		  for(unsigned n = 0; n < N; n++)
-// 		    {
-// 		      unsigned PN = MolecularPotentialEnergyParameters::TORSIONAL_BARRIER_PERIODICITY
-// 			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).first)]
-// 			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).second)]
-// 			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *jt).second)]
-// 			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *kt).second)]
-// 			[N];
-// 		      FT PK = MolecularPotentialEnergyParameters::TORSIONAL_HALF_BARRIER_HEIGHT
-// 			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).first)]
-// 			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).second)]
-// 			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *jt).second)]
-// 			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *kt).second)]
-// 			[N];
-// 		      FT PHASE = MolecularPotentialEnergyParameters::TORSIONAL_PHASE_SHIFT_ANGLE
-// 			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).first)]
-// 			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *it).second)]
-// 			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *jt).second)]
-// 			[GetMolecularConformationParticleName()(C, MolecularCovalentStructure::get_particles(C, *kt).second)]
-// 			[N];
+      for(unsigned n = 0; n < N; n++)
+	{
+	  unsigned PN = MolecularPotentialEnergyParameters::get_torsional_barrier_periodicity
+	(C,
+	 C.get_particle_rep(angle, 0),
+	 C.get_particle_rep(angle, 1),
+	 C.get_particle_rep(angle, 2),
+	 C.get_particle_rep(angle, 3),
+	 n);
+	  FT PK = MolecularPotentialEnergyParameters::get_torsional_half_barrier_height
+	(C,
+	 C.get_particle_rep(angle, 0),
+	 C.get_particle_rep(angle, 1),
+	 C.get_particle_rep(angle, 2),
+	 C.get_particle_rep(angle, 3),
+	 n);
+	  FT PHASE = MolecularPotentialEnergyParameters::get_torsional_phase_shift_angle
+	(C,
+	 C.get_particle_rep(angle, 0),
+	 C.get_particle_rep(angle, 1),
+	 C.get_particle_rep(angle, 2),
+	 C.get_particle_rep(angle, 3),
+	 n);
 
-// 		      energy += PK/IDIVF*get_cos(PN*phi - PHASE);
-// 		    }
-// 		}
-// 	    }
+	  energy += PK/IDIVF*std::cos(PN*phi - PHASE);
+	}
 	    
-//       return energy;
-      return 0;
+      return energy;
     }
     
     template <class MolecularCovalentStructure, class MolecularPotentialEnergyParameters>
@@ -666,6 +784,18 @@ namespace SBL
 	4*
 	(MolecularPotentialEnergyParameters::get_Lennard_Jones_repulsive_constant(C, p.first, p.second)/distance6 +
 	 MolecularPotentialEnergyParameters::get_Lennard_Jones_attractive_constant(C, p.first, p.second))/distance6;
+    }
+    
+    template <class MolecularCovalentStructure, class MolecularPotentialEnergyParameters>
+    typename T_Molecular_potential_energy_electrostatic_term<MolecularCovalentStructure, MolecularPotentialEnergyParameters>::FT
+    T_Molecular_potential_energy_electrostatic_term<MolecularCovalentStructure, MolecularPotentialEnergyParameters>::operator()(const MolecularCovalentStructure& C, const std::pair<Particle_rep, Particle_rep>& p)const
+    {
+      FT rij = C.get_distance(p.first, p.second);
+      FT qi  = MolecularPotentialEnergyParameters::get_electrostatic_charge(C, p.first);
+      FT qj  = MolecularPotentialEnergyParameters::get_electrostatic_charge(C, p.second);
+      FT eps0  = MolecularPotentialEnergyParameters::get_electrostatic_screening(C, p.first, p.second);
+
+      return qi*qj/(4*CGAL_PI*eps0*rij);
     }
 
   }//end namespace CSB

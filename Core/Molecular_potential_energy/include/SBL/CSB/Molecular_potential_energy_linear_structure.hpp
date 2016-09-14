@@ -77,7 +77,7 @@ namespace SBL
     class T_Molecular_potential_energy_linear_structure_bonded_contribution;
 
     /**
-       \sbl_add_package_main_class{Molecular_potential_energy,T_Bond_particles_in_linear_structure_visitor,
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Bonded_particles_in_linear_structure_visitor,
        
        Defines iterator over the bonded particles in a linear covalent structure.,
 
@@ -88,12 +88,12 @@ namespace SBL
   }
     */  
     template <class MolecularCovalentStructure>
-    class T_Bond_particles_in_linear_structure_visitor
+    class T_Bonded_particles_in_linear_structure_visitor
     {
       
     public:
       
-      typedef T_Bond_particles_in_linear_structure_visitor<MolecularCovalentStructure> Self;
+      typedef T_Bonded_particles_in_linear_structure_visitor<MolecularCovalentStructure> Self;
 
       typedef typename MolecularCovalentStructure::Bond_rep         Bond_rep;
 
@@ -309,12 +309,18 @@ namespace SBL
     class T_Molecular_potential_energy_linear_structure_bonded_contribution :
       public T_Molecular_potential_energy_bonded_contribution
     <
-      T_Molecular_potential_energy_contribution<T_Bond_particles_in_linear_structure_visitor<MolecularCovalentStructure>,
+      T_Molecular_potential_energy_contribution<T_Bonded_particles_visitor<MolecularCovalentStructure>,
 						T_Molecular_potential_energy_bond_length_term<MolecularCovalentStructure, MolecularPotentialEnergyParameters> >,
-      T_Molecular_potential_energy_contribution<T_Bond_angles_in_linear_structure_visitor<MolecularCovalentStructure>,
+      T_Molecular_potential_energy_contribution<T_Bond_angles_visitor<MolecularCovalentStructure>,
 						T_Molecular_potential_energy_bond_angle_term<MolecularCovalentStructure, MolecularPotentialEnergyParameters> >,
-      T_Molecular_potential_energy_contribution<T_Torsion_angles_in_linear_structure_visitor<MolecularCovalentStructure>,
+      T_Molecular_potential_energy_contribution<T_Torsion_angles_visitor<MolecularCovalentStructure>,
 						T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<MolecularCovalentStructure, MolecularPotentialEnergyParameters> >
+      // T_Molecular_potential_energy_contribution<T_Bonded_particles_in_linear_structure_visitor<MolecularCovalentStructure>,
+      // 						T_Molecular_potential_energy_bond_length_term<MolecularCovalentStructure, MolecularPotentialEnergyParameters> >,
+      // T_Molecular_potential_energy_contribution<T_Bond_angles_in_linear_structure_visitor<MolecularCovalentStructure>,
+      // 						T_Molecular_potential_energy_bond_angle_term<MolecularCovalentStructure, MolecularPotentialEnergyParameters> >,
+      // T_Molecular_potential_energy_contribution<T_Torsion_angles_in_linear_structure_visitor<MolecularCovalentStructure>,
+      // 						T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<MolecularCovalentStructure, MolecularPotentialEnergyParameters> >
       >
     {
       
@@ -323,15 +329,15 @@ namespace SBL
     //Implementation    
     
     template <class MolecularCovalentStructure>
-    typename T_Bond_particles_in_linear_structure_visitor<MolecularCovalentStructure>::Iterator
-    T_Bond_particles_in_linear_structure_visitor<MolecularCovalentStructure>::begin(const MolecularCovalentStructure& C)
+    typename T_Bonded_particles_in_linear_structure_visitor<MolecularCovalentStructure>::Iterator
+    T_Bonded_particles_in_linear_structure_visitor<MolecularCovalentStructure>::begin(const MolecularCovalentStructure& C)
     {
       return C.bonds_begin();
     };
     
     template <class MolecularCovalentStructure>
-    typename T_Bond_particles_in_linear_structure_visitor<MolecularCovalentStructure>::Iterator
-    T_Bond_particles_in_linear_structure_visitor<MolecularCovalentStructure>::end(const MolecularCovalentStructure& C)
+    typename T_Bonded_particles_in_linear_structure_visitor<MolecularCovalentStructure>::Iterator
+    T_Bonded_particles_in_linear_structure_visitor<MolecularCovalentStructure>::end(const MolecularCovalentStructure& C)
     {
       return C.bonds_end();
     };
