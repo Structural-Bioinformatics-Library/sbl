@@ -541,9 +541,7 @@ semantics. This has been clarified in section 3.1
 \answer
 Thank you for pointing them out: we fixed them.
 
-\begin{verbatim}
-  
-
+\begin{comment}
 - Page 1, affiliation.
 
 - In many places, the bullet-lists are not in the same format (with or
@@ -564,7 +562,7 @@ command makes the text hard to read (e.g., page 1, right column).
 
 There are typos here and there, e.g., in the first line of the
 abstract: “manly” -> mainly.
-\end{verbatim}
+\end{comment}
 
 
 \questiong{
@@ -573,12 +571,16 @@ previously published by the authors. This results in the authors
 self-citing themselves frequently (14 self-references of about 40 in
 total).}
 
-\answer We agree that 14 citations is a bit self-serving. On the other hand,
-these are mostly  publications presenting the individual methodologies
-and their validations, and not the corresponding software --  with
-one exception namely \cite{mmmii-10}.
-%%
-Thus, we propose to leave these citations as is.
+\answer The vast majority of the \sbl actually provides software that
+was never released before. For example, out of the 16 applications
+available from \url{http://sbl.inria.fr/applications/}, only two were
+previously published (Intervor and Vorlume). And the C++ code
+underlying these applications had never been published.
+
+Otherwise, we agree that 14 citations is a bit self-serving. On the
+other hand, omitting the reference \cite{mmmii-10}, these are
+publications presenting the individual methodologies and their
+validations.  Thus, we propose to leave these citations as is.
 
 \questiong{
 The authors present their library in contrast to research software
@@ -586,11 +588,8 @@ that cannot be easily decomposed and integrated into novel software
 (e.g., Roseta), but do not mention the existing bioinformatics
 libraries (e.g., BioPython).}
 
-\answer Sorry for this omission: we now
-cite BioPhyton, even if macromolecular structure is not its focus.
-
-\fc{todo: cite biophython}
-
+\answer Thanks for mentioning BioPhyton, and sorry for this omission,
+which we fixed.
 
 \questiong{
 Finally, the library opens the way to novel applications combining
@@ -603,13 +602,8 @@ but nothing is said about what could be the possible usage beyond
 structural biology.}
 
 \answer We fully agree with this point, which actually underlies the
-development of our generic components. The simplest example is
-probably that of union of balls: computing the volume and surface area
-of a union of balls, is a central problem arising in molecular
-modeling, material sciences, biomedicine, computer graphics and
-computational geometry, astrophysics, etc.
-%%
-We added one paragraph along these lines at the end of section 4.
+development of our generic components.  We now discuss in section 4
+two examples calling for the integration mentioned by the reviewer.
 
 
 
