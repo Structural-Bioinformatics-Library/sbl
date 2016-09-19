@@ -207,12 +207,12 @@ and command lines with full lists of options.  \toblack
 
 
 \subsection{Key features}
+\label{sec:key-features}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 From the software design standpoint, all applications meet the best
 practices of modern large scale software libraries:
 \medskip
-
 
 
 \noindent$\bullet$\ {\em Versatility.} In the \sbl, an application is a
@@ -591,16 +591,17 @@ is available at\\
 \section{Discussion}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\subsection{Applications in biomolecular science\dots}
+\toblue
+\subsection{High quality applications}
+%% in biomolecular science rely on complementary building blocks}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-Applications integrated in the \sbl are meant to deliver
-state-of-the-art results, both in terms of quality, reliability, and
-running times. Having presented the structure of the library, we argue
-that such high quality results stem from the combination of two
-features, namely a careful specification of the mathematical
-properties of the algorithms used, and an advanced C++ design which
-makes it possible to couple elaborate building blocks. We provide one
-illustration for each group of applications.
+Having presented the structure of the \sbl, we argue that the high
+quality applications provided rely on the combination of two features,
+namely a careful specification of the mathematical properties of the
+algorithms used, and an advanced C++ design which makes it possible to
+couple elaborate building blocks. We provide one illustration for each
+group of applications.  \toblack
 \medskip
 
 \noindent {\em Space filling models.}  Consider the application
@@ -656,10 +657,42 @@ filling model group, the application provided delivers
 state-of-the-art affinity predictions, with accuracy typically better
 than 1.4 kcal/mol~\citep{marillet2015affinity}.
 
-\subsection{\dots and beyond}
 
 \toblue
-expand
+\subsection{Towards more integration and further applications}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+The design just discussed can be beneficial not only to design more
+involved applications in molecular science, but also in other fields,
+as we illustrate now.
+
+In molecular science, several of our building blocks may be used
+coherently to develop models borrowing from tools usually kept
+aprt. For example, the computation of binding
+affinities~\citep{gilson2007calculation} via accurate thermodynamic
+models may benefit from the combination of
+regression based methods 
+\cite{vangone2015contactsaffinity,marillet2015affinity}
+together with energy landscape based methods 
+\cite{woo2005calculation,roth2015hybridizing}.
+
+
+Beyond molecular science, our low-level algorithms can naturally be
+used in a variety of contexts.  A striking illustration is provided by
+geometric models based on union of balls, as such models are also
+encountered in material sciences (e.g. to represent materials such as
+concrete), in geometric modeling (e.g. to represent shapes via the
+medial axis transform), in biomedicine (to represent approximations of
+discretized organs), in computer graphics (e.g. to define hierarchies
+of bounding volumes for collision checking), or even in astrophysics
+(to represent galaxies). We are aware of all these applications,
+having been in touch with users of our software 
+\vorlume \citep{ckl-cvub-11}, now repackaged in the application
+\codecx{Space\_filling\_model\_surface\_volume}.
+%%
+The need to accommodate such models (balls whose semantics is not that
+of atoms) precisely motivated our generic C++ design, and the notion
+of application, as defined in section \ref{sec:key-features}.
 \toblack
 
 
