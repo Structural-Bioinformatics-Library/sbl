@@ -42,6 +42,7 @@
 \usepackage{pifont}
 \usepackage{marvosym}
 
+\usepackage[most]{tcolorbox}
 
 %% submission
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -116,11 +117,11 @@ Answers to review}
 \subsection{Major comments}
 
 
-\question{
+\questiong{
 1) Does this submission provide any new algorithm or research
 methodology? If so, authors should clearly state that in the
-manuscript.}
-
+manuscript.
+}
 
 \answer
 This calls for two comments:
@@ -146,44 +147,56 @@ software design and development.
 \end{itemize}
 
 
-\question{
+\questiong{
 2) SBL functionalities and modules provided by authors are actually
 difficult to grasp as they are scattered over the manuscript. I would
 suggest authors provide the list in a condensed table.}
 
-\answer
+\answer The beginning of Section 2 already listed the main
+applications currently available, ascribed to four groups, together
+with the references to our papers presenting the individual
+methodologies.
+%%
+This part has been rewritten, and the link to the Applications page of
+the web site is provided at the onset. We did not include a table,
+though, since the format of a table does not allow easily writing free
+text describing the applications.
 
-2 comments:
 
-* page Applications of the web site
+As for  modules, we now explain which modules are available, and provide a link
+to the online documentation listing them.
 
-* the SBL is an evolving project:  providing a table that will be outdated by the time
-of the next major release is not optimal.
-
-todo: better explanation of the individual groups of applications.
-
-
-\question{(1) The package must provide "uninstall" option either as a cmake
+\questiong{(1) The package must provide "uninstall" option either as a cmake
 target or as a script. Currently the installation process puts lots of
 files in my systems' directories and removing this might be tedious.}
 
 \answer
-cmake does offer an uninstall.
+\fc{Tom: please answer; cmake does offer an uninstall }
 
-todo: add to documentation
+Also, note that querying {\em uninstall} from the 
+search engine of the documentation (\url{http://sbl.inria.fr/doc/}) provides a direct 
+link to the relevant page.
 
 
-\question{2) website should be standard HTML. Now it requires Jekyll (which I
+\questiong{2) website should be standard HTML. Now it requires Jekyll (which I
 don't have installed), moreover tries to run in under 'sudo' which is
 not acceptable. E.g. most postdocs and PhD students (professors or
 sysadmins themselves probably won't be running the software) don't
 have root access to their machines}
 
-
 \answer
+We have to admit that we do not fully understand this point. Our web site
+is indeed managed with Jekyll. But  this is a private housekeeping matter since
+a user is not supposed to duplicate the web site from the tarball!
+The documentation is indeed available in two ways:
+\begin{itemize}
+\item From the online web site at \url{http://sbl.inria.fr/doc/}
+\item By recompiling the documentation locally with the command {todo},
+as indicated on the installation web page \fc{Tom: please complete the answer}
+\end{itemize}
 
 
-\question{
+\questiong{
 3) The code does not compile (cmake error encountered both on MacOS
 and Linux platforms) - see error log at the end of the review
 }
@@ -212,27 +225,41 @@ Unfortunately I don't know how to fix this problem
 }
 
 \answer
-* fixed
-* mention bugzilla
+\fc{Tom: please answer.}
+
+Note also that for such problems, we provide a bugzilla interface
+at \url{http://sbl.inria.fr/sbl-community/#bug-reporter}, in order to
+track  bugs and  eradicate them.
+
 
 \subsection{Minor comments}
 
-\begin{verbatim}
+\questiong{
 1) The manuscript should say what are the limitations for the
-software, most importantly whether it can be compiled on Windows
+software, most importantly whether it can be compiled on Windows.}
 
+\answer
+\fc{Tom: for you}
+
+\questiong{
 2) The manuscript should provide at least one concrete example on how
 the software may be used and what kind of results prospective user
-should expect
+should expect}
 
+\answer
+
+\questiong{
 3) Documentation should provide very basic examples targeted for
 inexperienced users. At least one demo should run without any problems
-or users' input, e.g. started with a runme.sh executable script
-\end{verbatim}
+or users' input, e.g. started with a runme.sh executable script}
 
-
-\question{}
 \answer
+Every single application provides input files, output files, and command lines
+to run our applications. Here is one example  to compute molecular surfaces and volumes
+\url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}
+
+This has been stressed at the beginning of section 2, where we also mention 
+the direct import of our applications within VMD and Pymol.
 
 
 \section{Review \#2}
@@ -240,14 +267,26 @@ or users' input, e.g. started with a runme.sh executable script
 
 \subsection{Major comments}
 
-\begin{verbatim}
+\questiong{
 The paper describes a C++ library, SBL, for structural biology. I am
-pleased to see a library emerging in this area. The paper itself feels
+pleased to see a library emerging in this area. 
+}
+
+\answer
+
+\questiong{The paper itself feels
 a bit long and repetitive in content. It also requires a quick
 scan-through for French vs English styles of quotation (using " rather
 than << and >>, for example). It would have benefited from a short but
-illustrative code example.
+illustrative code example.}
 
+\answer
+The style has been fixed. 
+%%
+As for code snipplets \fc{tom: mention where we find these in the online doc}
+
+
+\questiong{
 My biggest issue with the paper as it stands is the licensing
 terms. Firstly, it is a non-standard license, which immediately causes
 problems for many organisations and their legal departments. Secondly,
@@ -258,33 +297,53 @@ encouraged to commercially exploit even our blue-skys research
 outcomes, it becomes more and more difficult to be purely
 non-commercial, particularly in a way that makes all the involved
 legal departments happy.
-
+%%
 In the light of the licensing restrictions, I don't feel that this
 library has wide-enough utility within the community to warrant
 publication. This can be addressed by re-licensing under a standard,
 permissive open-source license.
-\end{verbatim}
+}
 
-\question{}
 \answer
+The licensing issue is a critical one, and calls for a careful analysis of
+the situation:
 
-Two comments:
 \begin{itemize}
-\item License is identical to that of Rosetta.
-
-\item Moving to an open source project is an option we consider, 
-in a time line of one year or two. Because the SBL is still evolving significantly,
-we wish to fully stabilize the design. For example, our effort currently focused
-on designing a coherent and unique model for (atomic, coarse-grain) force fields, 
-that will allow the coupling of all bla bla.
+\item In spirit, our license matches that of the  Rosetta software
+by David Baker,  see \url{https://els.comotion.uw.edu/licenses/86}.
 %%
-The design of such a format, in conjuction with automatic differential tools used
-to compute forces (via partial derivatives) is non trivial. Fully openning the library
- and possibly facing a fork would be sub-optimal, clearly.
+Such a license did not prevent Rosetta from being highly successful!
+%%
+Most notably, users cannot redistribute changes of the software, and cannot
+use it for commercial purposes. 
+%%
+However, users can change the code and suggest changes. More importantly,
+they can also suggest whole packages, which may be integrated to the \sbl -- these
+authors naturally keeping the ownership of the code. One such package, not
+developed by the main authors of the \sbl, is the following one
+\fc{how come the search engine does not provide anything with A purva  or purva?}
+
+\item Moving to an open source project is an option we consider, in a
+  time line of one year or two.  We did not pick an open source
+  license in the first place for two reasons:
+
+  \begin{itemize}
+  \item The \sbl is still evolving significantly, we wish to fully
+    stabilize the design. For example, our effort currently focused on
+    designing a coherent and unique model for (atomic, coarse-grain)
+    force fields.  The design of such a format, in conjunction with
+    automatic differential tools used to compute forces (via partial
+    derivatives) is non trivial. Fully opening the library and
+    possibly facing a fork would be sub-optimal, clearly.
+%%
+Thus, we believe that moving towards an open source model will
+possibly make sense in one year or two, once (i) the design will have
+been fully stabilized, and (ii) we shall know whether the \sbl has
+been broadly adopted by the community.
+
+\item Moving from our license to an open source one is possible, but the converse is false.
 \end{itemize}
-
-
-
+\end{itemize}
 
 
 \section{Review \#3}
@@ -294,7 +353,7 @@ to compute forces (via partial derivatives) is non trivial. Fully openning the l
 \subsection{Major comments}
 
 
-\question{
+\questiong{
 The manuscript describes a library of computational geometry tools for
 structural bioinformatics applications.  It includes several
 algorithms for the direct use of biologists.  More importantly, it
@@ -432,7 +491,7 @@ structural biology.
 \end{verbatim}
 
 
-\question{}
+\questiong{}
 \answer
 
 
