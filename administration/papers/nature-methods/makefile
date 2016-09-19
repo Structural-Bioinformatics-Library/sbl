@@ -20,3 +20,5 @@ txt:
 	pdftotext SBL.pdf SBL.txt; wc SBL.txt
 
 
+ans:
+	pdflatex answers; bibtex answers; pdflatex answers
