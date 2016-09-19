@@ -112,6 +112,7 @@ highlighted in blue.
 \end{abstract}
 
 
+\fc{shall we advertise videos?}
 
 \section{Review \#1}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -169,7 +170,7 @@ for {\em space filling models:}
   accessible models~\cite{mg-fmr-pgvad-02}.
 %%
 Prototypical applications provide interface modeling
-(Figs. 1)(A) and  \ref{fig:intervor},
+(Figs. 1)(A) and  2),
 \cite{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}), the calculation of
 molecular surfaces and volumes \cite{lclb-gkcsp-09,ckl-cvub-11}, or
 the design of coarse grain models \cite{greedy-collballs-14}.
@@ -283,14 +284,14 @@ applications.  For example, to compute molecular surfaces and volume, the
 following are command lines available in the documentation
 \url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}.
 %%
+{\scriptsize
 \begin{verbatim}
 > sbl-vorlume-txt.exe -f data/spheres.txt --directory results --verbose --output-prefix --log --boundary-viewer vmd
 
 > sbl-vorlume-pdb.exe -f data/1vfb.pdb --directory results --verbose --output-prefix --log --boundary-viewer vmd
 \end{verbatim}
-
-In any case, this is now stressed at the end of section 2.1.
-
+}
+We stressed this point at the end of section 2.1.
 
 \item Possibly more importantly, we now also mention the direct import
   of our applications within VMD and Pymol, also in section 2.1.
@@ -312,13 +313,17 @@ pleased to see a library emerging in this area.
 \questiong{The paper itself feels
 a bit long and repetitive in content. It also requires a quick
 scan-through for French vs English styles of quotation (using " rather
-than << and >>, for example). It would have benefited from a short but
+than $\ll$ and $\gg$, for example). It would have benefited from a short but
 illustrative code example.}
 
 \answer
 The style has been fixed. 
 %%
-As for code snipplets \fc{tom: mention where we find these in the online doc}
+Providing code is indeed interesting. To show the power of modules, we give
+as supplementary information a piece of code corresponding to a simplified
+version of the executables computing surfaces and volumes.
+
+\fc{tom: in appendix: simple version of Vorlume}
 
 
 \questiong{
@@ -340,8 +345,8 @@ permissive open-source license.
 }
 
 \answer
-The licensing issue is a critical one, and calls for a careful analysis of
-the situation:
+The licensing issue is a critical one, and calls for a careful 
+analysis of the situation:
 
 \begin{itemize}
 \item 
@@ -352,9 +357,11 @@ In both cases, users cannot redistribute changes of the software, and
 cannot use it for commercial purposes.
 %% 
 We note in passing that such a license did not prevent Rosetta from
-being highly successful.
+being highly successful, the reason being, we believe, that users do
+see the source code and change it--so as to assess the impact of their
+modifications.
 
-Most importantly, users can suggest changes, and get credits for it.
+In the \sbl, users can also suggest changes and get credits for it.
 Even more, users can also suggest whole packages, which may be
 integrated to the \sbl, and retain ownership of the code. One such
 package, not developed by the main authors of the \sbl, is the
@@ -367,19 +374,19 @@ following one \fc{how come the search engine does not provide anything
 
   \begin{itemize}
   \item The \sbl is still evolving, and we wish to fully stabilize the
-    design of the main departments. For example, our effort currently
-    focused on designing a coherent and unique model for (atomic,
-    coarse-grain) force fields.  The design of such a template, in
-    conjunction with automatic differential tools used to compute
-    forces (via partial derivatives) is non trivial. Fully opening the
-    library and possibly facing a fork would be sub-optimal, clearly.
+    design of the main departments. For example, we are currently
+    designing a coherent and unique model for (atomic, coarse-grain)
+    force fields.  The design of such a template, in conjunction with
+    automatic differential tools used to compute forces (via partial
+    derivatives) is non trivial. Fully opening the library and
+    possibly facing a fork at this stage would be sub-optimal for all
+    parties (ourselves, the community).
 %%
 Thus, we believe that moving towards an open source model will
-possibly make sense in one year or two, once (i) the design will have
-been fully stabilized, and (ii) we shall know whether the \sbl has
-been broadly adopted by the community.
+possibly make sense in a near future.
 
-\item Moving from our license to an open source one is possible, but the converse is false.
+\item Moving from our license to an open source one is possible, but
+  the converse is false.
 \end{itemize}
 \end{itemize}
 
@@ -452,7 +459,8 @@ have minor comments, which are listed bellow.}
 
 \answer As argued while responding to the first review, we do not see
 how we could fit within a single paper both a novel specific
-methodological contribution, and a presentation of the library.
+methodological contribution, and a presentation of the library itself, 
+which is the {\em raison d'etre} of this paper.
 
 
 \subsection{Minor comments}
@@ -462,47 +470,51 @@ methodological contribution, and a presentation of the library.
 Structural bioinformatics covers many fields of research, and the
 presented library covers only a fraction of it (which is not a bad
 thing). However, what the library precisely covers should be presented
-either in the abstract, or in the introduction. In the current
+either in the abstract, or in the introduction. 
+}
+
+\answer
+We agree, and now mention the groups of applications in the
+Results part of the abstract.
+
+\questiong{In the current
 manuscript, we only learn about the possible applications in section
 2. This is confusing since the introduction presents some applications
 (e.g. molecular dynamic simulation - Roseta) that are not covered by
 the library.
 }
 
-\answer
-We with to raise one comment at this stage of the development of the \sbl. 
-In a nutshell, there are three classes of methods to obtain
-thermodynamic (and kinetic) properties of biomolecules: (i) molecular
-dynamics, (ii) Monte Carlo based methods, and (iii) potential energy
-landscapes (PEL) methods where the properties are derived from a
-description of critical points of the PEL together with models of
-basins and transition states (e.g. harmonic approximations and the
-superimposition principle).
+\answer We wish to raise one comment at this stage of the development
+of the \sbl.  In a nutshell, there are three classes of methods to
+obtain thermodynamic (and kinetic) properties of biomolecules: (i)
+molecular dynamics, (ii) Monte Carlo based methods, and (iii)
+potential energy landscapes (PEL) based methods where the properties
+are derived from a description of critical points of the PEL together
+with models of basins and transition states (e.g. harmonic
+approximations via the superimposition principle).
 %%
-The \sbl does not contain any component geared towards molecular dynamics per se.
+On the one hand, the \sbl does not contain any component geared
+towards molecular dynamics per se.
 %%
 On the other hand:
 \begin{itemize}
-\item the \sbl currently contains six \sota packages revolving around
+\item The \sbl currently contains six \sota packages revolving around
   PEL, see \url{http://sbl.inria.fr/applications/}, with for example
-  novel algorithm to explore and locate local minima of PEL
+  novel algorithms to explore and locate local minima of PEL
   (\url{http://sbl.inria.fr/doc/Landscape_explorer-user-manual.html}).
 
-\item in the very near future, the \sbl will also contain a coherent
+\item In the very near future, the \sbl will also contain a coherent
   format to import various atomic and coarse grain force fields. It
   will also contain algorithms improving the calculation of
-  thermodynamic properties, in particular densities of states. The
-  development of these algorithms is advanced--we already have drafts
-  for the corresponding papers.
+  thermodynamic properties, in particular densities of states, with
+  novel Wang-Landau type algorithms. The development of these
+  algorithms is advanced--we already have drafts for the corresponding
+  papers.
 \end{itemize}
 %%
 Thus, the  group of applications on conformational analysis will 
-consistently be enriched in the near future.
-
-Yet, we we agree with the reviewer, and now provide more information in the
-abstract on the functionalities provided.
-
-\fc{todo: describe more precisely the functionalities}
+consistently be enriched in the near future. This has been clarified
+in section 2.1.
 
 \questiong{
 In the abstract, the library is presented as a C++ / Python library,
@@ -513,19 +525,15 @@ visualization and computing statistics).}
 
 
 \answer This statement is correct as a general one, but erroneous if
-one to be strict: for example, our package to perform connectivity
-inference from mass spec data is written in Python
+one wishes to be strict: for example, our package to perform
+connectivity inference from mass spec data is written in Python
 (\url{http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html}),
 and so is the one to estimate binding affinities
 (\url{http://sbl.inria.fr/doc/Binding_affinity_prediction-user-manual.html}).
 %%
 In fact, the components written in C++ are those which are generic,
 that is are meant to process diverse data obeying common
-semantics. This has been clarified in the text.
-
-\fc{todo: clarify this}
-
-
+semantics. This has been clarified in section 3.1
 
 
 \questiong{There are many formatting issues\dots...}
