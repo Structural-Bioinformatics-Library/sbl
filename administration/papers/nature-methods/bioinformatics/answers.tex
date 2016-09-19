@@ -126,7 +126,7 @@ manuscript.
 }
 
 \answer
-This calls for two comments:
+This calls for  three comments:
 \begin{itemize}
 \item For individual methods targeting specific problems in
   computational structural biology (CSB): no. We actually believe that
@@ -139,14 +139,17 @@ This calls for two comments:
   connectivity in native mass spectrometry
   \cite{agarwal2015unveiling}.
 
-\item On the other hand, we believe that the \sbl will contribute to
-  the research methodology in CSB by providing a {\em library}, as
-  opposed to isolated programs or gems.  In this respect, we certainly
-  appreciate the comment of the second reviewer, who observes that
-  \quoteen{ I am pleased to see a library emerging in this area.}
+\item We believe that the \sbl will contribute to the research
+  methodology in CSB by providing a {\em library}, as opposed to
+  isolated programs or gems.  In this respect, we certainly appreciate
+  the comment of the second reviewer, who observes that \quoteen{ I am
+    pleased to see a library emerging in this area.}
+
+\item Finally, most of the papers we cite in Introduction present
+  software libraries without presenting specific novel analysis. 
 %%
-In other words, the main contribution of our paper pertains to
-software design and development.
+Phrased slightly differently, the main contribution of our paper
+pertains to software design and development.
 \end{itemize}
 
 
@@ -155,17 +158,35 @@ software design and development.
 difficult to grasp as they are scattered over the manuscript. I would
 suggest authors provide the list in a condensed table.}
 
-\answer The beginning of Section 2 already listed the main
-applications currently available, ascribed to four groups, together
-with the references to our papers presenting the individual
-methodologies.
+\answer The beginning of Section 2 lists the 
+applications currently available, ascribed to four groups, 
+and briefly states what the individual applications are about. For example, one reads
+for {\em space filling models:}
+
+{\em 
+\noindent$\bullet${\em Space filling models:} applications dealing with molecular
+  models defined by unions of balls, e.g. van der Waals or solvent
+  accessible models~\cite{mg-fmr-pgvad-02}.
 %%
-This part has been rewritten, and the link to the Applications page of
-the web site is provided at the onset. We did not include a table,
-though, since the format of a table does not allow easily to write
-free text describing the applications.
+Prototypical applications provide interface modeling
+(Figs. 1)(A) and  \ref{fig:intervor},
+\cite{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}), the calculation of
+molecular surfaces and volumes \cite{lclb-gkcsp-09,ckl-cvub-11}, or
+the design of coarse grain models \cite{greedy-collballs-14}.
+}
+
+We have the feeling that this is quite informative. To give a direct
+access to more information, we added the link of the web page hosting
+all these applications, at the beginning of this paragraph.
+
+\fc{count num exes}
+
+We did not include a table, though, as merely providing alist of executables is impossible:
+the current realease involves XXX sbl-*.exe executables.
 
 
+
+\fc{Tom:todo}
 As for  modules, we now explain which modules are available, and provide a link
 to the online documentation listing them.
 
@@ -258,13 +279,21 @@ These points call for two answers:
 \item 
 Every single application provides input files, output files, and
 command lines, with full list of options when required, to run our
-applications. Here is one example to compute molecular surfaces and
-volumes
+applications.  For example, to compute molecular surfaces and volume, the
+following are command lines available in the documentation
 \url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}.
-This has been stressed at the beginning of section 2.
+%%
+\begin{verbatim}
+> sbl-vorlume-txt.exe -f data/spheres.txt --directory results --verbose --output-prefix --log --boundary-viewer vmd
+
+> sbl-vorlume-pdb.exe -f data/1vfb.pdb --directory results --verbose --output-prefix --log --boundary-viewer vmd
+\end{verbatim}
+
+In any case, this is now stressed at the end of section 2.1.
+
 
 \item Possibly more importantly, we now also mention the direct import
-  of our applications within VMD and Pymol.
+  of our applications within VMD and Pymol, also in section 2.1.
 \end{itemize}
 
 
@@ -278,7 +307,7 @@ The paper describes a C++ library, SBL, for structural biology. I am
 pleased to see a library emerging in this area. 
 }
 
-\answer
+\answer Thank you very much.
 
 \questiong{The paper itself feels
 a bit long and repetitive in content. It also requires a quick
@@ -315,32 +344,35 @@ The licensing issue is a critical one, and calls for a careful analysis of
 the situation:
 
 \begin{itemize}
-\item In spirit, our license matches that of the  Rosetta software
+\item 
+In spirit, our license matches that of the  Rosetta software
 by David Baker,  see \url{https://els.comotion.uw.edu/licenses/86}.
 %%
-Such a license did not prevent Rosetta from being highly successful!
-%%
-Most notably, users cannot redistribute changes of the software, and cannot
-use it for commercial purposes. 
-%%
-However, users can change the code and suggest changes. More importantly,
-they can also suggest whole packages, which may be integrated to the \sbl -- these
-authors naturally keeping the ownership of the code. One such package, not
-developed by the main authors of the \sbl, is the following one
-\fc{how come the search engine does not provide anything with A purva  or purva?}
+In both cases, users cannot redistribute changes of the software, and
+cannot use it for commercial purposes.
+%% 
+We note in passing that such a license did not prevent Rosetta from
+being highly successful.
+
+Most importantly, users can suggest changes, and get credits for it.
+Even more, users can also suggest whole packages, which may be
+integrated to the \sbl, and retain ownership of the code. One such
+package, not developed by the main authors of the \sbl, is the
+following one \fc{how come the search engine does not provide anything
+  with A purva or purva?}
 
 \item Moving to an open source project is an option we consider, in a
-  time line of one year or two.  We did not pick an open source
-  license in the first place for two reasons:
+  time line of one year or two from now.  We did not pick an open
+  source license in the first place for two reasons:
 
   \begin{itemize}
-  \item The \sbl is still evolving significantly, we wish to fully
-    stabilize the design. For example, our effort currently focused on
-    designing a coherent and unique model for (atomic, coarse-grain)
-    force fields.  The design of such a format, in conjunction with
-    automatic differential tools used to compute forces (via partial
-    derivatives) is non trivial. Fully opening the library and
-    possibly facing a fork would be sub-optimal, clearly.
+  \item The \sbl is still evolving, and we wish to fully stabilize the
+    design of the main departments. For example, our effort currently
+    focused on designing a coherent and unique model for (atomic,
+    coarse-grain) force fields.  The design of such a template, in
+    conjunction with automatic differential tools used to compute
+    forces (via partial derivatives) is non trivial. Fully opening the
+    library and possibly facing a fork would be sub-optimal, clearly.
 %%
 Thus, we believe that moving towards an open source model will
 possibly make sense in one year or two, once (i) the design will have
@@ -379,8 +411,8 @@ components targeting both biologists, and generic ones targeting
 developers has been a main goal of ours.
 
 In passing, we note that not all components borrow upon computational
-geometry concepts.  For example, the inference of connectivity for
-native mass spec data is a combinatorial problem.  Also, the
+geometry (CG) concepts.  For example, the inference of connectivity for
+native mass spec data is a purely combinatorial problem.  Also, the
 exploration of (potential) energy landscapes is a non-convex geometry
 optimization problem.  While we started the development of the \sbl
 with applications dealing with CG concepts, we are currently expanding
