@@ -67,24 +67,24 @@ or
 \codecx{SAMSON} (\url{http://www.samson-connect.net})
 %%
 leverage the analysis of simulation results.
+%%
+\toblue It is also worth mentioning packages such as BioPython
+(\cite{hamelryck2003pdb} \url{http://biopython.org/}) whose focus is
+not on structural structural biology, but which provide convenient
+parsing tools.\toblack
+
+
 
 \subsection{Software design}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-It is fair to state that the aforementioned software environments are
-major scientific achievements. However, they usually do not clearly
-disentangle the end-user applications solving well specified
-biophysical problems, and the low level algorithmic classes
-contributing to this goal. This in turn hinders the design of
-software solutions combining complementary building blocks from
-various sources, as no unified design principle is common to most
+The aforementioned software environments are major scientific
+achievements. However, they usually do not clearly disentangle the
+end-user applications solving well specified biophysical problems, and
+the underlying low level algorithmic classes. This in turn hinders the
+design of software solutions combining complementary building blocks
+from various sources, as no unified design principle is common to most
 libraries.
-\medskip
-
-\fc{
-BioPython (\url{http://biopython.org/})
-\cite{hamelryck2003pdb}
-Bio.PDB - structural bioinformatics}
 
 To change the state of affairs, we undertook the design and
 development of the \sbllong (\sblweb), a highly modular software
@@ -116,16 +116,12 @@ end-users and developers.
 \subsection{Rationale}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-\fc{todo: one sentence for each appli?
-\url{http://sbl.inria.fr/applications/}}
-
-\fc{mention how to use / test the applis using vmd and pymol;
-Every single application provides input files, output files, and command lines
-to run our applications. Here is one example ...}
-
 From the structural bioinformatics standpoint, the \sbl aims to
 provide reference methods solving specific problems, ascribed to
-categories depending on the models manipulated:
+categories depending on the models manipulated\toblue -- see also
+\url{http://sbl.inria.fr/applications/}
+and Fig. \ref{fig:applis}:
+\toblack
 \medskip
 
 \noindent$\bullet${\em Space filling models:} applications dealing with molecular
@@ -176,9 +172,8 @@ on the reference structure-affinity benchmark~\cite{Kastritis2011}
 (Fig. \ref{fig:applis}(D)).
 \medskip
 
-To ease the reproducibility of computer experiments and the analysis
-of data, the \sbl also proposes specific data management and analysis
-methods:
+To ease the reproducibility of computer experiments, the \sbl also
+proposes specific data management and analysis methods:
 %%
 
 \noindent$\bullet$ {\em Data Management:} applications easing data management in
@@ -187,7 +182,22 @@ methods:
 
 \noindent$\bullet$ {\em Data Analysis:} applications providing novel data analysis
   - statistical analysis tools.
+\medskip
 
+
+\toblue Using selected of these applications is especially easy, since
+an auto-installation script (available at
+\url{http://sbl.inria.fr/applications/}) makes them directly available
+under VMD and Pymol.
+%%
+For example, under VMD, the interface analysis of Fig.  \ref{fig:intervor} are
+readily reproduced using the applications available from the menu
+Extensions $>$ SBL $>$ Intervor > \{ sbl\_intervor\_ABW\_atomic,
+sbl\_intervor\_IGAgW\_atomic \}.
+%%
+More generally, the user manual of each application provides a
+detailed documentation, with in particular input files, output files,
+and command lines with full lists of options.  \toblack
 
 
 \subsection{Key features}
@@ -224,7 +234,7 @@ The case of interfaces is explained in the documentation at
  \url{http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}.
 %%
 More generally, the derivation of programs within a given application
-is explained in section \ref{sec:dev}.
+is explained in section~\ref{sec:dev}.
 \medskip
 
 \noindent$\bullet${\em Documentation.} Each application comes with a
@@ -639,7 +649,7 @@ than 1.4 kcal/mol~\cite{marillet2015affinity}.
 
 \toblue
 expand
-\tored
+\toblack
 
 
 \section{Outlook}
