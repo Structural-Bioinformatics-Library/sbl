@@ -1,0 +1,428 @@
+\documentclass{article}
+
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{lineno}
+%\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+%% writing in French!
+%\usepackage[latin1]{inputenc}
+%warning:  Missing \endcsname inserted + \unhbox
+\usepackage[utf8]{inputenc}
+%\usepackage[french]{babel}
+\usepackage{csquotes} % 	extquote{}
+
+%% Misc 
+\usepackage{xcolor}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+\usepackage{xparse}   % \NewDocumentCommand
+%\usepackage{eurosym}  % \euro symbol
+%\usepackage{xparse}   % NewDocumentCommand
+
+
+\usepackage{pifont}
+\usepackage{marvosym}
+
+
+%% submission
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{lineno}
+% \linenumbers
+% \usepackage{setspace}
+% \doublespacing
+
+%\renewcommand{\figurename}{Figure S\hspace{-.05cm}~}
+%\renewcommand{\tablename}{Table S~}
+%\setcounter{figure}{0}
+%\setcounter{table}{0}
+
+
+% for char function set (bold 1)
+%\usepackage{bbm}
+%\usepackage{bbold}
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+\input{\wmysty/macros-envs.sty}
+\input{\wmysty/macros-comments.sty}
+\input{\wmysty/macros-code.sty}
+\input{\wmysty/macros-symbols.sty}
+\input{\wmysty/macros-SBL.sty}
+
+
+\input{\wmysty/macros-conformational-analysis.sty}
+
+%\input{../macros-local.sty}
+
+%\renewcommand{\tored}{color{black}}
+%\renewcommand{\tored}{color{black}}
+
+%% page layout
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\setlength{\voffset}{-1.5cm}
+\textheight 23cm
+\topmargin 0.5cm
+\textwidth 16cm
+\oddsidemargin 0.5cm
+\evensidemargin 0cm
+
+\restylefloat{figure}
+\restylefloat{table}
+
+
+
+%% Main
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\title{The \sbllong:\\ modeling in biomolecular science and beyond\\
+Answers to review}
+
+
+\author{F. Cazals and T. Dreyfus}
+
+\begin{document}
+\maketitle
+
+
+
+
+\begin{abstract}
+
+\end{abstract}
+
+
+\section{Review \#1}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Major comments}
+
+
+\question{
+1) Does this submission provide any new algorithm or research
+methodology? If so, authors should clearly state that in the
+manuscript.}
+
+
+\answer
+research methodology:  software design.
+
+
+and not new method: we implement s.o.t.a methods: results on every
+ single method in corresponding paper.
+
+\question{
+2) SBL functionalities and modules provided by authors are actually
+difficult to grasp as they are scattered over the manuscript. I would
+suggest authors provide the list in a condensed table.}
+
+\answer
+
+2 comments:
+
+* page Applications of the web site
+
+* the SBL is an evolving project:  providing a table that will be outdated by the time
+of the next major release is not optimal.
+
+todo: better explanation of the individual groups of applications.
+
+
+\question{(1) The package must provide "uninstall" option either as a cmake
+target or as a script. Currently the installation process puts lots of
+files in my systems' directories and removing this might be tedious.}
+
+\answer
+cmake does offer an uninstall.
+
+todo: add to documentation
+
+
+\question{2) website should be standard HTML. Now it requires Jekyll (which I
+don't have installed), moreover tries to run in under 'sudo' which is
+not acceptable. E.g. most postdocs and PhD students (professors or
+sysadmins themselves probably won't be running the software) don't
+have root access to their machines}
+
+
+\answer
+
+
+\question{
+3) The code does not compile (cmake error encountered both on MacOS
+and Linux platforms) - see error log at the end of the review
+}
+
+{\scriptsize
+\begin{verbatim}
+--- Compilation error message ---
+$ mkdir build && cd build
+$ cmake  -DSBL_APPLICATIONS=ON ..
+CMake Warning at Applications/Conformational_ensemble_analysis/src/Conformational_ensemble_analysis/CMakeLists.txt:7 (find_package):
+  By not providing "FindSBL.cmake" in CMAKE_MODULE_PATH this project has
+  asked CMake to find a package configuration file provided by "SBL", but
+  CMake did not find one.
+
+  Could not find a package configuration file provided by "SBL" with any of
+  the following names:
+
+    SBLConfig.cmake
+    sbl-config.cmake
+
+  Add the installation prefix of "SBL" to CMAKE_PREFIX_PATH or set "SBL_DIR"
+  to a directory containing one of the above files.  If "SBL" provides a
+  separate development package or SDK, be sure it has been installed.
+Unfortunately I don't know how to fix this problem 
+\end{verbatim}
+}
+
+\answer
+* fixed
+* mention bugzilla
+
+\subsection{Minor comments}
+
+\begin{verbatim}
+1) The manuscript should say what are the limitations for the
+software, most importantly whether it can be compiled on Windows
+
+2) The manuscript should provide at least one concrete example on how
+the software may be used and what kind of results prospective user
+should expect
+
+3) Documentation should provide very basic examples targeted for
+inexperienced users. At least one demo should run without any problems
+or users' input, e.g. started with a runme.sh executable script
+\end{verbatim}
+
+
+\question{}
+\answer
+
+
+\section{Review \#2}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Major comments}
+
+\begin{verbatim}
+The paper describes a C++ library, SBL, for structural biology. I am
+pleased to see a library emerging in this area. The paper itself feels
+a bit long and repetitive in content. It also requires a quick
+scan-through for French vs English styles of quotation (using " rather
+than << and >>, for example). It would have benefited from a short but
+illustrative code example.
+
+My biggest issue with the paper as it stands is the licensing
+terms. Firstly, it is a non-standard license, which immediately causes
+problems for many organisations and their legal departments. Secondly,
+it has commercial use restrictions. This, in practice, is really
+unhelpful. As more and more research and teaching within universities
+is done in partnership with commercial entities, and as we are all
+encouraged to commercially exploit even our blue-skys research
+outcomes, it becomes more and more difficult to be purely
+non-commercial, particularly in a way that makes all the involved
+legal departments happy.
+
+In the light of the licensing restrictions, I don't feel that this
+library has wide-enough utility within the community to warrant
+publication. This can be addressed by re-licensing under a standard,
+permissive open-source license.
+\end{verbatim}
+
+\question{}
+\answer
+
+Two comments:
+\begin{itemize}
+\item License is identical to that of Rosetta.
+
+\item Moving to an open source project is an option we consider, 
+in a time line of one year or two. Because the SBL is still evolving significantly,
+we wish to fully stabilize the design. For example, our effort currently focused
+on designing a coherent and unique model for (atomic, coarse-grain) force fields, 
+that will allow the coupling of all bla bla.
+%%
+The design of such a format, in conjuction with automatic differential tools used
+to compute forces (via partial derivatives) is non trivial. Fully openning the library
+ and possibly facing a fork would be sub-optimal, clearly.
+\end{itemize}
+
+
+
+
+
+\section{Review \#3}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\subsection{Major comments}
+
+
+\question{
+The manuscript describes a library of computational geometry tools for
+structural bioinformatics applications.  It includes several
+algorithms for the direct use of biologists.  More importantly, it
+includes software modules both in C++ and Python to be used by
+developers.  The various modules are well documented on the web site
+of the library, which also includes tutorials.  The project is
+developed in the spirit of CGAL, the computational geometry algorithms
+library, and is probably, most useful for developers, who have a good
+computational geometry background.  The SBL for developers is in my
+view the main contribution described in this manuscript.  Since the
+project is under development, the material on the SBL website is more
+informative than the submitted paper, but this is the way it should
+be.}
+
+
+
+
+\answer We certainly appreciate: The SBL for developers is in my view
+the main contribution described in this manuscript
+
+
+Geometry background: the \sbl is much broader. bla bla 
+
+
+\section{Review \#4}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Major comments}
+
+In their paper, Cazals and Dreyfus present a novel C++ library for
+structural bioinformatics called the Structural Bioinformatics Library
+(SBL). The SBL makes available the various models and algorithms
+developed by their team, which includes: (1) models and applications
+for macro-molecules defined as unions of balls (e.g., computing
+surfaces, volumes and interfaces of atomic models); (2) flexibility /
+conformational analysis, (3) large macro-molecular assembly analyses
+(e.g., inferring contact between sub-units) and (4) combining the
+previous components to predict the binding affinities of protein
+complexes. SBL is highly generic, so it allows for easily developing
+new complex structural bioinformatics applications.
+
+SBL re-implements s.o.t.a. software so it's generic and easy to
+combine components that were previously disparate, which is it's
+contribution.  The paper does not provide a new application or a new
+biological result (although it could be used to do so), so the authors
+may consider doing so as most Bioinformatics papers provide new
+biological analysis or insight. Other than this major point, I only
+have minor comments, which are listed bellow.
+
+
+\answer
+we implement sota methods. the validation of each method is a full paper on its own:
+examples: cite pb - appli - ref 
+
+to repeat the comment bla bla first review:paper on soft. rather than focused method
+
+
+\subsection{Minor comments}
+
+\begin{verbatim}
+  
+
+Structural bioinformatics covers many fields of research, and the
+presented library covers only a fraction of it (which is not a bad
+thing). However, what the library precisely covers should be presented
+either in the abstract, or in the introduction. In the current
+manuscript, we only learn about the possible applications in section
+
+2. This is confusing since the introduction presents some applications
+(e.g. molecular dynamic simulation - Roseta) that are not covered by
+the library.
+
+
+\answer
+not strictly correct:
+
+the  group of applications on conformational analysis contains methods
+to explore potential energy landscapes. bla bla
+
+
+
+
+In the abstract, the library is presented as a C++ / Python library,
+which suggest a cross language library with links between C++ and
+Python codes, but in practice the main part of the library is in C++
+and only the analysis of the output XML files is in python (for
+visualization and computing statistics).
+
+
+\answer
+this is correct. wording changed.
+
+
+
+
+There are many formatting issues:
+
+- Page 1, affiliation.
+
+- In many places, the bullet-lists are not in the same format (with or
+without indentation before the bullet, with or without space after the
+bullet).
+
+- Page 2 and 4, right columns, text goes outside the right margin.
+
+- Page 5, right column, Figure 1 goes outside the bottom margin
+
+- All over the manuscript, the authors use wrong latex commands for
+the citations. They should use \citet{} to include the citation in the
+text, e.g., “Web and Sali (2014)” or \citep{} to have the citation in
+between brackets, e.g., “ [Web and Sali, 2014]”. The wrong latex
+command makes the text hard to read (e.g., page 1, right column).
+
+There are typos here and there, e.g., in the first line of the
+abstract: “manly” -> mainly.
+
+The proposed library is used to provide new versions of the software
+previously published by the authors. This results in the authors
+self-citing themselves frequently (14 self-references of about 40 in
+total).
+
+The authors present their library in contrast to research software
+that cannot be easily decomposed and integrated into novel software
+(e.g., Roseta), but do not mention the existing bioinformatics
+libraries (e.g., BioPython).
+
+Finally, the library opens the way to novel applications combining
+models and methods from different applications, and this is somehow
+missing from the paper. Giving examples of those possibilities would
+give some flavor to the paper (throughout the paper, or in the
+conclusion). In the same vein, the paper is titled {\em The Structural
+Bioinformatics Library: modeling in biomolecular science and beyond},
+but nothing is said about what could be the possible usage beyond
+structural biology.
+\end{verbatim}
+
+
+\question{}
+\answer
+
+
+
+
+\bibliographystyle{alpha}
+\bibliography{\wmybib/mcs,\wmybib/biogeom,\wmybib/abs,\wmybib/abs-sub}
+\end{document}
+
+
