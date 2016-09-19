@@ -370,20 +370,17 @@ project is under development, the material on the SBL website is more
 informative than the submitted paper, but this is the way it should
 be.}
 
-\answer We are very pleased by these comments. Providing components which 
-are \quoteen{for the direct use of biologists}
+\answer We are very pleased by these comments. Providing specific
+components targeting both biologists, and generic ones targeting
+developers has been a main goal of ours.
 
-but also  \quoteen{most useful for developers} dual goal
-
-
-
-certainly appreciate these comments
-
-: The SBL for developers is in my view
-the main contribution described in this manuscript
-
-
-Geometry background: the \sbl is much broader. bla bla 
+In passing, we note that not all components borrow upon computational
+geometry concepts.  For example, the inference of connectivity for
+native mass spec data is a combinatorial problem.  Also, the
+exploration of (potential) energy landscapes is a non-convex geometry
+optimization problem.  While we started the development of the \sbl
+with applications dealing with CG concepts, we are currently expanding
+it in complementary directions.
 
 
 \section{Review \#4}
@@ -391,6 +388,7 @@ Geometry background: the \sbl is much broader. bla bla
 
 \subsection{Major comments}
 
+\questiong{
 In their paper, Cazals and Dreyfus present a novel C++ library for
 structural bioinformatics called the Structural Bioinformatics Library
 (SBL). The SBL makes available the various models and algorithms
@@ -401,63 +399,106 @@ conformational analysis, (3) large macro-molecular assembly analyses
 (e.g., inferring contact between sub-units) and (4) combining the
 previous components to predict the binding affinities of protein
 complexes. SBL is highly generic, so it allows for easily developing
-new complex structural bioinformatics applications.
+new complex structural bioinformatics applications.}
 
+\answer
+Thank you for this comment, which is in line with the first one raised by reviewer \#3.
+
+\questiong{
 SBL re-implements s.o.t.a. software so it's generic and easy to
 combine components that were previously disparate, which is it's
 contribution.  The paper does not provide a new application or a new
 biological result (although it could be used to do so), so the authors
 may consider doing so as most Bioinformatics papers provide new
 biological analysis or insight. Other than this major point, I only
-have minor comments, which are listed bellow.
+have minor comments, which are listed bellow.}
 
 
-\answer
-we implement sota methods. the validation of each method is a full paper on its own:
-examples: cite pb - appli - ref 
-
-to repeat the comment bla bla first review:paper on soft. rather than focused method
+\answer As argued while responding to the first review, we do not see
+how we could fit within a single paper both a novel specific
+methodological contribution, and a presentation of the library.
 
 
 \subsection{Minor comments}
 
-\begin{verbatim}
   
-
+\questiong{
 Structural bioinformatics covers many fields of research, and the
 presented library covers only a fraction of it (which is not a bad
 thing). However, what the library precisely covers should be presented
 either in the abstract, or in the introduction. In the current
 manuscript, we only learn about the possible applications in section
-
 2. This is confusing since the introduction presents some applications
 (e.g. molecular dynamic simulation - Roseta) that are not covered by
 the library.
-
+}
 
 \answer
-not strictly correct:
+We with to raise one comment at this stage of the development of the \sbl. 
+In a nutshell, there are three classes of methods to obtain
+thermodynamic (and kinetic) properties of biomolecules: (i) molecular
+dynamics, (ii) Monte Carlo based methods, and (iii) potential energy
+landscapes (PEL) methods where the properties are derived from a
+description of critical points of the PEL together with models of
+basins and transition states (e.g. harmonic approximations and the
+superimposition principle).
+%%
+The \sbl does not contain any component geared towards molecular dynamics per se.
+%%
+On the other hand:
+\begin{itemize}
+\item the \sbl currently contains six \sota packages revolving around
+  PEL, see \url{http://sbl.inria.fr/applications/}, with for example
+  novel algorithm to explore and locate local minima of PEL
+  (\url{http://sbl.inria.fr/doc/Landscape_explorer-user-manual.html}).
 
-the  group of applications on conformational analysis contains methods
-to explore potential energy landscapes. bla bla
+\item in the very near future, the \sbl will also contain a coherent
+  format to import various atomic and coarse grain force fields. It
+  will also contain algorithms improving the calculation of
+  thermodynamic properties, in particular densities of states. The
+  development of these algorithms is advanced--we already have drafts
+  for the corresponding papers.
+\end{itemize}
+%%
+Thus, the  group of applications on conformational analysis will 
+consistently be enriched in the near future.
 
+Yet, we we agree with the reviewer, and now provide more information in the
+abstract on the functionalities provided.
 
+\fc{todo: describe more precisely the functionalities}
 
-
+\questiong{
 In the abstract, the library is presented as a C++ / Python library,
 which suggest a cross language library with links between C++ and
 Python codes, but in practice the main part of the library is in C++
 and only the analysis of the output XML files is in python (for
-visualization and computing statistics).
+visualization and computing statistics).}
 
+
+\answer This statement is correct as a general one, but erroneous if
+one to be strict: for example, our package to perform connectivity
+inference from mass spec data is written in Python
+(\url{http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html}),
+and so is the one to estimate binding affinities
+(\url{http://sbl.inria.fr/doc/Binding_affinity_prediction-user-manual.html}).
+%%
+In fact, the components written in C++ are those which are generic,
+that is are meant to process diverse data obeying common
+semantics. This has been clarified in the text.
+
+\fc{todo: clarify this}
+
+
+
+
+\questiong{There are many formatting issues\dots...}
 
 \answer
-this is correct. wording changed.
+Thank you for pointing them out: we fixed them.
 
-
-
-
-There are many formatting issues:
+\begin{verbatim}
+  
 
 - Page 1, affiliation.
 
@@ -469,9 +510,11 @@ bullet).
 
 - Page 5, right column, Figure 1 goes outside the bottom margin
 
+% \citet{} or \citep{}
+
 - All over the manuscript, the authors use wrong latex commands for
-the citations. They should use \citet{} to include the citation in the
-text, e.g., “Web and Sali (2014)” or \citep{} to have the citation in
+the citations. They should use \textbackslash\ citet\{\} to include the citation in the
+text, e.g., {\em Web and Sali (2014)} or \textbackslash citep\{\} to have the citation in
 between brackets, e.g., “ [Web and Sali, 2014]”. The wrong latex
 command makes the text hard to read (e.g., page 1, right column).
 
@@ -497,6 +540,7 @@ Bioinformatics Library: modeling in biomolecular science and beyond},
 but nothing is said about what could be the possible usage beyond
 structural biology.
 \end{verbatim}
+
 
 
 \questiong{}
