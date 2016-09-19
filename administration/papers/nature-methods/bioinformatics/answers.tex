@@ -127,17 +127,18 @@ manuscript.
 }
 
 \answer
-This calls for  three comments:
+New algorithm: No. new research methodology: Yes. More precisely, we wish to make
+the following comments:
 \begin{itemize}
-\item For individual methods targeting specific problems in
-  computational structural biology (CSB): no. We actually believe that
+\item We do not present any novel method targeting a specific problem
+  in computational structural biology (CSB). We actually believe that
   presenting the \sbl and a novel method is impossible within the
   imparted page limit. As stressed by the 4th reviewer, we implement
   \sota methods, and fully validating a new method requires a full
   paper on its own.  See our recent publications on the exploration of
-  energy landscapes \cite{roth2015hybridizing}, the estimation of
-  binding affinities\cite{marillet2015affinity}, and the inference of
-  connectivity in native mass spectrometry
+  energy landscapes \cite{roth2015hybridizing}, on the estimation of
+  binding affinities\cite{marillet2015affinity}, or on the inference
+  of connectivity in native mass spectrometry
   \cite{agarwal2015unveiling}.
 
 \item We believe that the \sbl will contribute to the research
@@ -147,7 +148,7 @@ This calls for  three comments:
     pleased to see a library emerging in this area.}
 
 \item Finally, most of the papers we cite in Introduction present
-  software libraries without presenting specific novel analysis. 
+  software libraries without presenting novel specific  analysis. 
 %%
 Phrased slightly differently, the main contribution of our paper
 pertains to software design and development.
@@ -178,7 +179,7 @@ the design of coarse grain models \cite{greedy-collballs-14}.
 
 We have the feeling that this is quite informative. To give a direct
 access to more information, we added the link of the web page hosting
-all these applications, at the beginning of this paragraph.
+all these applications at the beginning of this paragraph.
 
 \fc{count num exes}
 
@@ -278,9 +279,13 @@ or users' input, e.g. started with a runme.sh executable script}
 These points call for two answers:
 \begin{itemize}
 \item 
-Every single application provides input files, output files, and
-command lines, with full list of options when required, to run our
-applications.  For example, to compute molecular surfaces and volume, the
+Every single application provides input files, command lines (with
+representative command-line options), and the corresponding output
+files.  Thus, we believe that the documentation does provide
+\quoteen{one concrete example on how the software may be used and what
+  kind of results prospective user should expect.}
+%%
+For example, to compute molecular surfaces and volume, the
 following are command lines available in the documentation
 \url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}.
 %%
@@ -319,9 +324,10 @@ illustrative code example.}
 \answer
 The style has been fixed. 
 %%
-Providing code is indeed interesting. To show the power of modules, we give
-as supplementary information a piece of code corresponding to a simplified
-version of the executables computing surfaces and volumes.
+Providing code is indeed interesting suggestion. To show the power of
+modules, we give in the Supplemental a piece of code corresponding to
+a simplified version of the executables computing surfaces and
+volumes.
 
 \fc{tom: in appendix: simple version of Vorlume}
 
@@ -346,27 +352,27 @@ permissive open-source license.
 
 \answer
 The licensing issue is a critical one, and calls for a careful 
-analysis of the situation:
+discussion:
 
 \begin{itemize}
 \item 
-In spirit, our license matches that of the  Rosetta software
-by David Baker,  see \url{https://els.comotion.uw.edu/licenses/86}.
+In spirit, our license matches that of the Rosetta software developed
+by David Baker and co-workers, see
+\url{https://els.comotion.uw.edu/licenses/86}.
 %%
-In both cases, users cannot redistribute changes of the software, and
-cannot use it for commercial purposes.
+In both cases, users get the source code, but cannot redistribute
+changes, and cannot use it for commercial purposes either.
 %% 
 We note in passing that such a license did not prevent Rosetta from
-being highly successful, the reason being, we believe, that users do
-see the source code and change it--so as to assess the impact of their
-modifications.
+being highly successful, the reason being, we believe, that 
+accessing the source code is the key points.
 
 In the \sbl, users can also suggest changes and get credits for it.
 Even more, users can also suggest whole packages, which may be
-integrated to the \sbl, and retain ownership of the code. One such
-package, not developed by the main authors of the \sbl, is the
-following one \fc{how come the search engine does not provide anything
-  with A purva or purva?}
+integrated to the \sbl provided that they match the design rules, and
+retain ownership of the code. One such package, not developed by the
+main authors of the \sbl, is the following one \fc{how come the search
+  engine does not provide anything with A purva or purva?}
 
 \item Moving to an open source project is an option we consider, in a
   time line of one year or two from now.  We did not pick an open
@@ -486,12 +492,12 @@ the library.
 
 \answer We wish to raise one comment at this stage of the development
 of the \sbl.  In a nutshell, there are three classes of methods to
-obtain thermodynamic (and kinetic) properties of biomolecules: (i)
+obtain thermodynamic and kinetic properties of biomolecules: (i)
 molecular dynamics, (ii) Monte Carlo based methods, and (iii)
 potential energy landscapes (PEL) based methods where the properties
 are derived from a description of critical points of the PEL together
 with models of basins and transition states (e.g. harmonic
-approximations via the superimposition principle).
+approximations).
 %%
 On the one hand, the \sbl does not contain any component geared
 towards molecular dynamics per se.
@@ -499,8 +505,9 @@ towards molecular dynamics per se.
 On the other hand:
 \begin{itemize}
 \item The \sbl currently contains six \sota packages revolving around
-  PEL, see \url{http://sbl.inria.fr/applications/}, with for example
-  novel algorithms to explore and locate local minima of PEL
+  PEL, see \url{http://sbl.inria.fr/applications/} $>$ Conformational
+  Analysis, with for example novel algorithms to explore and locate
+  local minima of PEL
   (\url{http://sbl.inria.fr/doc/Landscape_explorer-user-manual.html}).
 
 \item In the very near future, the \sbl will also contain a coherent
@@ -525,15 +532,16 @@ visualization and computing statistics).}
 
 
 \answer This statement is correct as a general one, but erroneous if
-one wishes to be strict: for example, our package to perform
+one wishes to be precise: our package to perform
 connectivity inference from mass spec data is written in Python
 (\url{http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html}),
 and so is the one to estimate binding affinities
 (\url{http://sbl.inria.fr/doc/Binding_affinity_prediction-user-manual.html}).
 %%
-In fact, the components written in C++ are those which are generic,
-that is are meant to process diverse data obeying common
-semantics. This has been clarified in section 3.1
+In fact, the components written in C++ are those which are generic
+(which is dealt with using C++ templates), that is are meant to
+process diverse data obeying common semantics. This has been clarified
+in section 3.1
 
 
 \questiong{There are many formatting issues\dots...}
@@ -571,11 +579,13 @@ previously published by the authors. This results in the authors
 self-citing themselves frequently (14 self-references of about 40 in
 total).}
 
-\answer The vast majority of the \sbl actually provides software that
-was never released before. For example, out of the 16 applications
-available from \url{http://sbl.inria.fr/applications/}, only two were
-previously published (Intervor and Vorlume). And the C++ code
-underlying these applications had never been published.
+\answer
+
+Out of the 16 applications available from
+\url{http://sbl.inria.fr/applications/}, only two were previously
+published (Intervor and Vorlume). And the C++ code underlying these
+applications had never been published.  Thus, the vast majority of the
+\sbl provides software that was never released before.
 
 Otherwise, we agree that 14 citations is a bit self-serving. On the
 other hand, omitting the reference \cite{mmmii-10}, these are
