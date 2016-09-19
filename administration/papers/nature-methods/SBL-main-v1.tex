@@ -5,7 +5,9 @@
 \section{Introduction}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\paragraph{Software for computational structural biology.}
+\subsection{Software for computational structural biology}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
 Computational structural biology is concerned with the investigation
 of the relationship between the structure and dynamics of biomolecules
 on the one hand, and their function on the other hand.
@@ -66,7 +68,9 @@ or
 %%
 leverage the analysis of simulation results.
 
-\paragraph{Software design.}
+\subsection{Software design}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
 It is fair to state that the aforementioned software environments are
 major scientific achievements. However, they usually do not clearly
 disentangle the end-user applications solving well specified
@@ -76,6 +80,11 @@ software solutions combining complementary building blocks from
 various sources, as no unified design principle is common to most
 libraries.
 \medskip
+
+\fc{
+BioPython (\url{http://biopython.org/})
+\cite{hamelryck2003pdb}
+Bio.PDB - structural bioinformatics}
 
 To change the state of affairs, we undertook the design and
 development of the \sbllong (\sblweb), a highly modular software
@@ -104,7 +113,7 @@ end-users and developers.
 \label{sec:applis}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\paragraph{Rationale.}
+\subsection{Rationale}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \fc{todo: one sentence for each appli?
@@ -181,7 +190,7 @@ methods:
 
 
 
-\paragraph{Key features.}
+\subsection{Key features}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 From the software design standpoint, all applications meet the best
@@ -364,7 +373,9 @@ embedded into external applications, as detailed below.
 % users and developers.
 % \medskip
 
-\paragraph{Rationale.}
+\subsection{Rationale}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
 In the perspective of software development, the design of the \sbl has
 been guided by two main principles, which are to
 %%
@@ -395,7 +406,9 @@ Through its modular design, the \sbl fosters the integration of
 software components in these two realms, which also warrants code
 re-usability and the development of novel applications.
 
-\paragraph{Structure of the \sbl.}
+\subsection{Structure of the \sbl}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
 To further describe the structure of the \sbl
 (Fig. \ref{fig:overall-architecture}), some familiarity with generic
 software in general and C++ in particular is essential~\cite{alexandrescu2001modern}.
@@ -455,7 +468,9 @@ whose automatic traversal generates the application workflow.
 \url{http://sbl.inria.fr/doc/group__sbl-core-modules.html}}
 
 
-\paragraph{Development of novel programs and applications.}
+\subsection{Development of novel programs and applications}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
 Using the structure just discussed, several types of developments can be undertaken.
 
 % resorting to a generic concept of interface, which is {\em
@@ -489,7 +504,9 @@ instantiating classes from \sblcore (existing ones or novel ones) with
 models from \sblmodels (existing ones or novel ones).
 
 
-\paragraph{Low level developments.}
+\subsection{Low level developments}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
 Basic algorithms provided in \sblcore underlie essentially all complex
 data processing tasks, which we illustrate with three examples.
 %%
@@ -519,9 +536,10 @@ seeking based clustering algorithm~\cite{chazal2011persistence}.
 It should also be stressed that the modular structure of the \sbl
 makes it simple to replace one building block by another one, provided
 coherent specifications.
-\medskip
 
-\paragraph{License, releases, distribution.}
+\subsection{License, releases, distribution}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
 The \sbl is released  under a proprietary open source license, see
 \url{http://sbl.inria.fr/license/}.
 %%
@@ -551,6 +569,8 @@ is available at\\
 
 \section{Discussion}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Applications in biomolecular science\dots}
 
 Applications integrated in the \sbl are meant to deliver
 state-of-the-art results, both in terms of quality, reliability, and
@@ -615,6 +635,11 @@ filling model group, the application provided delivers
 state-of-the-art affinity predictions, with accuracy typically better
 than 1.4 kcal/mol~\cite{marillet2015affinity}.
 
+\subsection{\dots and beyond}
+
+\toblue
+expand
+\tored
 
 
 \section{Outlook}

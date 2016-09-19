@@ -104,11 +104,13 @@ Answers to review}
 \maketitle
 
 
-
-
 \begin{abstract}
-
+We wish to thank the reviewers for the detailed and constructive
+evaluation of our manuscript.  All remarks were addressed, as
+explained in detail below. The text which has been reworded is
+highlighted in blue.
 \end{abstract}
+
 
 
 \section{Review \#1}
@@ -128,13 +130,14 @@ This calls for two comments:
 \begin{itemize}
 \item For individual methods targeting specific problems in
   computational structural biology (CSB): no. We actually believe that
-  presenting the \sbl {\bf and} a novel method is impossible within
-  the imparted page limit. As stressed by the 4th reviewer, we
-  implement \sota methods, and fully validating a new method requires
-  a full paper on its own.  See our recent papers on the exploration
-  of energy landscapes \cite{}, the estimation of binding
-  affinities\cite{}, and the inference of connectivity in native mass
-  spectrometry \cite{}.
+  presenting the \sbl and a novel method is impossible within the
+  imparted page limit. As stressed by the 4th reviewer, we implement
+  \sota methods, and fully validating a new method requires a full
+  paper on its own.  See our recent publications on the exploration of
+  energy landscapes \cite{roth2015hybridizing}, the estimation of
+  binding affinities\cite{marillet2015affinity}, and the inference of
+  connectivity in native mass spectrometry
+  \cite{agarwal2015unveiling}.
 
 \item On the other hand, we believe that the \sbl will contribute to
   the research methodology in CSB by providing a {\em library}, as
@@ -159,8 +162,8 @@ methodologies.
 %%
 This part has been rewritten, and the link to the Applications page of
 the web site is provided at the onset. We did not include a table,
-though, since the format of a table does not allow easily writing free
-text describing the applications.
+though, since the format of a table does not allow easily to write
+free text describing the applications.
 
 
 As for  modules, we now explain which modules are available, and provide a link
@@ -184,17 +187,16 @@ not acceptable. E.g. most postdocs and PhD students (professors or
 sysadmins themselves probably won't be running the software) don't
 have root access to their machines}
 
-\answer
-We have to admit that we do not fully understand this point. Our web site
-is indeed managed with Jekyll. But  this is a private housekeeping matter since
-a user is not supposed to duplicate the web site from the tarball!
-The documentation is indeed available in two ways:
-\begin{itemize}
-\item From the online web site at \url{http://sbl.inria.fr/doc/}
-\item By recompiling the documentation locally with the command {todo},
+\answer We have to admit that we are puzzled by this point. Our web
+site is indeed managed with Jekyll, which does generate standard
+HTML. But this is a private housekeeping matter since a user is not
+supposed to duplicate the web site from the tarball!  The
+documentation is indeed available in two ways namely
+(i) From the online web site at \url{http://sbl.inria.fr/doc/},
+and (ii) by  recompiling the documentation locally with the command {todo},
 as indicated on the installation web page \fc{Tom: please complete the answer}
-\end{itemize}
-
+%%
+\fc{todo: explain that the script has been removed?}
 
 \questiong{
 3) The code does not compile (cmake error encountered both on MacOS
@@ -254,13 +256,15 @@ or users' input, e.g. started with a runme.sh executable script}
 These points call for two answers:
 \begin{itemize}
 \item 
-Every single application provides input files, output files, and command lines
-to run our applications. Here is one example  to compute molecular surfaces and volumes
-\url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}
+Every single application provides input files, output files, and
+command lines, with full list of options when required, to run our
+applications. Here is one example to compute molecular surfaces and
+volumes
+\url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}.
+This has been stressed at the beginning of section 2.
 
-\item
-This has been stressed at the beginning of section 2, where we also mention 
-the direct import of our applications within VMD and Pymol.
+\item Possibly more importantly, we now also mention the direct import
+  of our applications within VMD and Pymol.
 \end{itemize}
 
 
@@ -520,17 +524,35 @@ command makes the text hard to read (e.g., page 1, right column).
 
 There are typos here and there, e.g., in the first line of the
 abstract: “manly” -> mainly.
+\end{verbatim}
 
+
+\questiong{
 The proposed library is used to provide new versions of the software
 previously published by the authors. This results in the authors
 self-citing themselves frequently (14 self-references of about 40 in
-total).
+total).}
 
+\answer We agree that 14 citations is a bit self-serving. On the other hand,
+these are mostly  publications presenting the individual methodologies
+and their validations, and not the corresponding software --  with
+one exception namely \cite{mmmii-10}.
+%%
+Thus, we propose to leave these citations as is.
+
+\questiong{
 The authors present their library in contrast to research software
 that cannot be easily decomposed and integrated into novel software
 (e.g., Roseta), but do not mention the existing bioinformatics
-libraries (e.g., BioPython).
+libraries (e.g., BioPython).}
 
+\answer Sorry for this omission: we now
+cite BioPhyton, even if macromolecular structure is not its focus.
+
+\fc{todo: cite biophython}
+
+
+\questiong{
 Finally, the library opens the way to novel applications combining
 models and methods from different applications, and this is somehow
 missing from the paper. Giving examples of those possibilities would
@@ -538,13 +560,17 @@ give some flavor to the paper (throughout the paper, or in the
 conclusion). In the same vein, the paper is titled {\em The Structural
 Bioinformatics Library: modeling in biomolecular science and beyond},
 but nothing is said about what could be the possible usage beyond
-structural biology.
-\end{verbatim}
+structural biology.}
 
+\answer We fully agree with this point, which actually underlies the
+development of our generic components. The simplest example is
+probably that of union of balls: computing the volume and surface area
+of a union of balls, is a central problem arising in molecular
+modeling, material sciences, biomedicine, computer graphics and
+computational geometry, astrophysics, etc.
+%%
+We added one paragraph along these lines at the end of section 4.
 
-
-\questiong{}
-\answer
 
 
 
