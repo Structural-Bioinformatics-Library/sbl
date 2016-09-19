@@ -30,38 +30,38 @@ In this offer, several large software tools stand out.
 %%
 Platforms such as 
 %%
-\codecx{MODELLER} (\citet{webb2014comparative} and \url{http://salilab.org/modeller}),
+\codecx{MODELLER} (\citep{webb2014comparative} and \url{http://salilab.org/modeller}),
 %%
-\codecx{Rosetta} (\cite{leaver2011rosetta3} and \url{https://www.rosettacommons.org/software}),
+\codecx{Rosetta} (\citep{leaver2011rosetta3} and \url{https://www.rosettacommons.org/software}),
 %% 
-or the Integrative Modeling Platform (\cite{webb2014modeling} and \url{https://integrativemodeling.org})
+or the Integrative Modeling Platform (\citep{webb2014modeling} and \url{https://integrativemodeling.org})
 %%
 enabled notable scientific advances in biophysics and computational biology.
 %%
 Docking algorithms at large are invaluable to predict the structure of complexes
-(\cite{hmws-pd-02} and \url{https://en.wikipedia.org/wiki/Docking_(molecular)}).
+(\citep{hmws-pd-02} and \url{https://en.wikipedia.org/wiki/Docking_(molecular)}).
 %%
 Force fields and the associated simulation platforms, including
 %%
-\codecx{CHARMM} (\cite{BIBBBOSSK83} and   \url{https://www.charmm.org}),
+\codecx{CHARMM} (\citep{BIBBBOSSK83} and   \url{https://www.charmm.org}),
 %%
-\codecx{AMBER} (\cite{salomon2013overview} and \url{http://ambermd.org}),
+\codecx{AMBER} (\citep{salomon2013overview} and \url{http://ambermd.org}),
 %%
-\codecx{NAMD} (\cite{phillips2005scalable} and url{http://www.ks.uiuc.edu/Research/namd}),
+\codecx{NAMD} (\citep{phillips2005scalable} and \url{http://www.ks.uiuc.edu/Research/namd}),
 %%
-\codecx{GROMACS} (\cite{van2005gromacs} and \url{http://www.gromacs.org}),
+\codecx{GROMACS} (\citep{van2005gromacs} and \url{http://www.gromacs.org}),
 %%
 or the Cambridge suite  software suite for energy landscapes
-(\cite{wales2003energy} and \url{http://www-wales.ch.cam.ac.uk/software.html}), 
+(\citep{wales2003energy} and \url{http://www-wales.ch.cam.ac.uk/software.html}), 
 proved invaluable to study the dynamics of (bio-)molecules.
 %%
 Likewise, molecular visualization programs such as 
 %%
-\codecx{VMD} (\cite{humphrey1996vmd} and \url{http://www.ks.uiuc.edu/Research/vmd}), 
+\codecx{VMD} (\citep{humphrey1996vmd} and \url{http://www.ks.uiuc.edu/Research/vmd}), 
 %%
-\codecx{Pymol} (\cite{delano2002pymol} and \url{https://www.pymol.org/}),
+\codecx{Pymol} (\citep{delano2002pymol} and \url{https://www.pymol.org/}),
 %%
-\codecx{Chimera} (\cite{pettersen2004ucsf} and \url{https://www.cgl.ucsf.edu/chimera/}),
+\codecx{Chimera} (\citep{pettersen2004ucsf} and \url{https://www.cgl.ucsf.edu/chimera/}),
 or 
 %%
 \codecx{SAMSON} (\url{http://www.samson-connect.net})
@@ -69,7 +69,7 @@ or
 leverage the analysis of simulation results.
 %%
 \toblue It is also worth mentioning packages such as BioPython
-(\cite{hamelryck2003pdb} \url{http://biopython.org/}) whose focus is
+(\citep{hamelryck2003pdb} \url{http://biopython.org/}) whose focus is
 not on structural structural biology, but which provide convenient
 parsing tools.\toblack
 
@@ -124,51 +124,57 @@ and Fig. \ref{fig:applis}:
 \toblack
 \medskip
 
-\noindent$\bullet${\em Space filling models:} applications dealing with molecular
+\noindent$\bullet$\ {\em Space filling models:} applications dealing with molecular
   models defined by unions of balls, e.g. van der Waals or solvent
-  accessible models~\cite{mg-fmr-pgvad-02}.
+  accessible models~\citep{mg-fmr-pgvad-02}.
 %%
 Prototypical applications provide interface modeling
 (Figs. \ref{fig:applis}(A) and  \ref{fig:intervor},
-\cite{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}), the calculation of
-molecular surfaces and volumes \cite{lclb-gkcsp-09,ckl-cvub-11}, or
-the design of coarse grain models \cite{greedy-collballs-14}.
+\citep{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}), the calculation of
+molecular surfaces and volumes \citep{lclb-gkcsp-09,ckl-cvub-11}, or
+the design of coarse grain models \citep{greedy-collballs-14}.
 \medskip
 
 \noindent$\bullet$ {\em Conformational analysis:} applications dealing with
   molecular
-  flexibility~\cite{wales2003energy,bowman2013introduction}. 
+  flexibility~\citep{wales2003energy,bowman2013introduction}. 
 %%
 Reference methods are provided to sample potential energy landscapes
-\cite{roth2015hybridizing} (Fig. \ref{fig:applis}(B)), to analyze and
+\citep{roth2015hybridizing} (Fig. \ref{fig:applis}(B)), to analyze and
 compare ensembles of conformations and sampled energy
-landscapes~\cite{cazals2015conformational,energy2016carr}.
+landscapes~\citep{cazals2015conformational,energy2016carr}.
 %%
-Future addition will focus on novel methods to compute thermodynamic
-and kinetic properties of bio-molecular systems.
+\toblue Future additions will focus on novel methods to compute
+thermodynamic and kinetic properties of bio-molecular systems, with a
+focus on Monte Carlo based methods (in particular Wang-Landau type
+algorithms to compute densities of states\citep{landau2014guide}), as
+well as methods exploiting the formalism of energy
+landscapes\citep{wales2003energy}.
+%%
+\toblack
 \medskip
 
 \noindent$\bullet$ {\em Large assemblies:} applications dealing with
   macro-molecular assemblies involving from tens to hundreds of
-  subunits~\cite{goodsell2009machinery}.
+  subunits~\citep{goodsell2009machinery}.
 %%
 Particularly noticeable is the application inferring contacts between
 subunits of a large assembly from native mass spectrometry data
-\cite{benesch2007protein}, as it doubles performances of competing
-methods~\cite{agarwal2015unveiling} (Fig. \ref{fig:applis}(C)).
+\citep{benesch2007protein}, as it doubles performances of competing
+methods~\citep{agarwal2015unveiling} (Fig. \ref{fig:applis}(C)).
 %%
 Future additions will focus on methods to
-assess~\cite{cazals-tom-12,cazals-tom-graphs-2013} models stemming
+assess~\citep{cazals-tom-12,cazals-tom-graphs-2013} models stemming
 from reconstruction by data integration
-\cite{aal-iddsda-08,webb2014modeling}.
+\citep{aal-iddsda-08,webb2014modeling}.
 \medskip
 
 \noindent$\bullet$ {\em Integrated analysis:} Applications combining several
   ingredients from the previous groups.
 %%
 An application is provided to estimate binding affinities of protein
-complexes, with state-of-the-art results \cite{marillet2015affinity}
-on the reference structure-affinity benchmark~\cite{Kastritis2011}
+complexes, with state-of-the-art results \citep{marillet2015affinity}
+on the reference structure-affinity benchmark~\citep{Kastritis2011}
 (Fig. \ref{fig:applis}(D)).
 \medskip
 
@@ -209,7 +215,7 @@ practices of modern large scale software libraries:
 
 
 
-\noindent$\bullet${\em Versatility.} In the \sbl, an application is a
+\noindent$\bullet$\ {\em Versatility.} In the \sbl, an application is a
 set of programs characterized by inputs and outputs obeying the same
 semantics.
 %%
@@ -237,7 +243,7 @@ More generally, the derivation of programs within a given application
 is explained in section~\ref{sec:dev}.
 \medskip
 
-\noindent$\bullet${\em Documentation.} Each application comes with a
+\noindent$\bullet$\ {\em Documentation.} Each application comes with a
 detailed user manual, stating the main goals, defining the
 pre-requisites, and specifying the inputs and outputs.  Moreover,
 example runs of the programs are provided, together with the
@@ -245,7 +251,7 @@ associated input and output files.
 \medskip
 
 
-\noindent$\bullet${\em Specifications and workflows.}  All
+\noindent$\bullet$\ {\em Specifications and workflows.}  All
  applications come with a sharp specification of
 pre-requisites, inputs and outputs.
 %%
@@ -259,7 +265,7 @@ claimed functionalities. It is instrumental to view the application at
 a glance, and to design data processing pipelines.
 \medskip
 
-\noindent$\bullet${\em Perennial data formats.} Programs from
+\noindent$\bullet$\ {\em Perennial data formats.} Programs from
 the \sbl generate results in perennial data format, in particular
 XML. The hierarchical structure of XML, in conjunction with the XPath
 query language, allows automating data storage, parsing and retrieval,
@@ -271,9 +277,9 @@ allows a trivial coupling with data analysis modules provided in
 \codecx{R} (\url{https://www.r-project.org/}).
 \medskip
 
-\noindent$\bullet${\em Reproducibility.} A critical point in
+\noindent$\bullet$\ {\em Reproducibility.} A critical point in
 bioinformatics is the ability to reproduce results
-\cite{vihinen2015no}. To this end, the \sbl provides tools to
+\citep{vihinen2015no}. To this end, the \sbl provides tools to
 configure, execute and repeat large scale computer experiments.
 Automating computer experiments is of paramount importance in
 particular when randomness is at play, e.g. in cross validation
@@ -281,7 +287,7 @@ experiments, Monte Carlo based exploration of conformational spaces,
 or non convex optimization.
 \medskip
 
-\noindent$\bullet${\em Visualization.} Whenever relevant,
+\noindent$\bullet$\ {\em Visualization.} Whenever relevant,
 applications from the \sbl are coupled to visualization plugins for
 \vmd and \pymol. In fact, automatic installation scripts are provided
 for these two environments (\url{http://sbl.inria.fr/applications/}),
@@ -289,7 +295,7 @@ so that all executables from the \sbl are two clicks away from the
 \vmd and \pymol menus.
 \medskip
 
-\noindent$\bullet${\em Ability to handle complex multi-scale
+\noindent$\bullet$\ {\em Ability to handle complex multi-scale
   biophysical problems.}  Broadly speaking, the modeling problems
 faced in structural bioinformatics may be ascribed to three
 categories.
@@ -298,17 +304,17 @@ Atomic resolution models aim at unveiling fine structural and
 dynamical properties of molecules or (small) complexes.  Such models
 typically require modeling the flexibility of molecules, to obtains
 thermodynamic and/or kinetic
-descriptors~\cite{wales2003energy,bowman2013introduction}.
+descriptors~\citep{wales2003energy,bowman2013introduction}.
 %%
 Coarse-grain models aim at unveiling the structure of larger systems,
 by giving access to the overall shape, and possibly to pairwise
 contacts within an assembly.  Such models typically rely on various
 experimental data such as mass spectrometry, cryo electron microscopy
-or SAXS data~\cite{aal-iddsda-08,webb2014modeling}.
+or SAXS data~\citep{aal-iddsda-08,webb2014modeling}.
 %%
 Finally, hybrid models aim at approaching atomic resolution models, by
 combining low resolution models of an assembly with high resolution
-structures of subunits~\cite{amir2015dockstar}.
+structures of subunits~\citep{amir2015dockstar}.
 
 Most of the problems in these three realms can be tackled using two
 types of representations, based on union of balls on the one hand (van
@@ -321,7 +327,7 @@ them--from a geometric standpoint, so as to foster inter-connections
 between atomic resolution, low resolution, and hybrid models.
 \medskip
 
-\noindent$\bullet${\em Robustness and performances.}
+\noindent$\bullet$\ {\em Robustness and performances.}
 Structural data are geometric in nature, which requires handling
 possibly degenerate situations so as to guarantee robustness and
 accuracy of results.
@@ -330,7 +336,7 @@ To see why, consider the seemingly simple problem of computing the
 volume of a molecule, so as e.g. to assess the atomic packing
 properties.  This calculation is generally undertaken using floating
 point numbers, which typically yields errors of 5-10\%
-\cite{lclb-gkcsp-09,ckl-cvub-11}.
+\citep{lclb-gkcsp-09,ckl-cvub-11}.
 %%
 The \sbl resorts to numerically certified operations instead, which
 warrants robust programs and accurate results. This entails using
@@ -341,13 +347,13 @@ Likewise, the algorithms have been optimized, so as to guarantee that
 their complexity scales ideally as a function of the data size.
 \medskip
 
-\noindent$\bullet${\em Modularity and extensibility.}  Addition
+\noindent$\bullet$\ {\em Modularity and extensibility.}  Addition
 of new applications is especially easy, due to the coherence
 between the representations just discussed, and the highly modular
 structure of the library as detailed below.
 \medskip
 
-\noindent$\bullet${\em Interoperability.} Applications are
+\noindent$\bullet$\ {\em Interoperability.} Applications are
 inter-operable in three respects.  
 %%
 First, standard file formats are used as input. The PDB format is
@@ -387,15 +393,19 @@ embedded into external applications, as detailed below.
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 In the perspective of software development, the design of the \sbl has
-been guided by two main principles, which are to
+been guided by two main principles.
 %%
-(i)
-provide a broad C++/python toolbox, fostering code re-usability
-  and the development of complex applications with clear workflow, and
+\toblue The first one is to provide a broad C++/python toolbox,
+fostering code re-usability and the development of complex
+applications with clear workflows.  In a nutshell, C++ is used whenever
+generic classes are in order--see our description of template based
+design in section \ref{sec:structure-cpp}.
+\toblack
 %%
-(ii) offer a modular design fostering the integration and exchange of
-  core building blocks, be they from computer science or biophysics.
-
+The second is to offer a modular design fostering the integration and
+exchange of core building blocks, be they from computer science or
+biophysics.
+%%
 These principles aim at accommodating the complexity of software in
 structural bioinformatics, which inherently mixes two difficulties.
 %%
@@ -417,11 +427,12 @@ software components in these two realms, which also warrants code
 re-usability and the development of novel applications.
 
 \subsection{Structure of the \sbl}
+\label{sec:structure-cpp}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 To further describe the structure of the \sbl
 (Fig. \ref{fig:overall-architecture}), some familiarity with generic
-software in general and C++ in particular is essential~\cite{alexandrescu2001modern}.
+software in general and C++ in particular is essential~\citep{alexandrescu2001modern}.
 %%
 In C++, a {\em template class} is a class accommodating different data
 types providing the same pre-requisites, upon so-called {\em
@@ -522,7 +533,7 @@ data processing tasks, which we illustrate with three examples.
 %%
 In the {\bf Space Filling Models} group of applications, most of the
 software components rely on Voronoi diagrams and so-called
-$\alpha$-shapes~\cite{he-gtmg-01}, which provide parameter free models
+$\alpha$-shapes~\citep{he-gtmg-01}, which provide parameter free models
 of macro-molecules structures and their complexes. Such calculations
 are notoriously difficult from the combinatorial and numerical
 standpoint, and our solution relies on a mix of packages from \cgal
@@ -530,7 +541,7 @@ and developed in the \codecx{CADS} tier of \sblcore.
 %%
 For applications dealing with {\bf Conformational Analysis}, a
 critical operation to deal with large ensembles of conformations is to
-perform so-called nearest neighbor queries~\cite{nearest2005indyk}, to
+perform so-called nearest neighbor queries~\citep{nearest2005indyk}, to
 report e.g. the conformation in a set most similar to a query
 conformation. Depending on the metric used, these operations require
 advanced algorithms in metric spaces, which are provided again within 
@@ -539,9 +550,9 @@ advanced algorithms in metric spaces, which are provided again within
 Finally, in the {\bf Large assemblies} group, a key problem is to
 accommodate uncertainties on models. A fundamental tool to assess
 stable geometric and topological features of such models is
-topological persistence~\cite{eh-comptop-2010}, and again, the \sbl
+topological persistence~\citep{eh-comptop-2010}, and again, the \sbl
 provides several key algorithms in this realm, e.g. used in the mode
-seeking based clustering algorithm~\cite{chazal2011persistence}.
+seeking based clustering algorithm~\citep{chazal2011persistence}.
 
 It should also be stressed that the modular structure of the \sbl
 makes it simple to replace one building block by another one, provided
@@ -562,7 +573,7 @@ comply with the development philosophy. One such example is the
 \Apurva package
 (\url{http://sbl.inria.fr/doc/group__Apurva-package.html}), which
 provides reference methods to perform structural
-alignments~\cite{wohlers2012csa}.
+alignments~\citep{wohlers2012csa}.
 
 % However, novel capabilities matching the design choices of the library
 % will be welcome, and may be integrated.
@@ -597,7 +608,7 @@ computing molecular surfaces and volumes, see
 \url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}.
 Classical contenders typically resort to \codecx{float} or
 \codecx{double} number types to do so, typically yielding errors
-measured in percents~\cite{ckl-cvub-11}, a fact inherent to the
+measured in percents~\citep{ckl-cvub-11}, a fact inherent to the
 rounding of floating point numbers. Our application provides certified
 results, a property stemming from the instantiation of low-level
 algorithms from \sblcore with number types equipped with guarantees
@@ -609,7 +620,7 @@ exploring potential energy landscapes (PEL) of biomolecular systems,
 see \url{http://sbl.inria.fr/doc/Landscape_explorer-user-manual.html}.
 For (models of) biomolecules, PEL typically involve a very
 large number of local
-minima~\cite{roth2015hybridizing,energy2016carr}. The efficient
+minima~\citep{roth2015hybridizing,energy2016carr}. The efficient
 exploration of such landscapes requires efficient algorithmic
 components (random sampling, exploration of high dimensional space,
 location of nearest neighbors in metric spaces), coupled with the
@@ -643,7 +654,7 @@ estimating binding affinities from structural data, see
 By combining several constructions provided by programs from the space
 filling model group, the application provided delivers
 state-of-the-art affinity predictions, with accuracy typically better
-than 1.4 kcal/mol~\cite{marillet2015affinity}.
+than 1.4 kcal/mol~\citep{marillet2015affinity}.
 
 \subsection{\dots and beyond}
 
@@ -657,7 +668,7 @@ expand
 
 Computer programming may be considered as an art, as a science, or
 both.  Following Donald Knuth in his Turing award lecture
-\cite{knuth2007computer}, {\em $\ll$ Science is knowledge that we
+\citep{knuth2007computer}, {\em $\ll$ Science is knowledge that we
   understand so well that we can teach it to a computer; and if we
   don't fully understand something, it is an art to deal with
   it. $\gg$}. Later in his lecture, Knuth also mentions that a {\em
