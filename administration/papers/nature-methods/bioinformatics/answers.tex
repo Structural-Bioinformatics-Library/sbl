@@ -184,13 +184,15 @@ the design of coarse grain models \cite{greedy-collballs-14}.
 
 We have the feeling that this is quite informative. To give a direct
 access to more information, we added the link of the web page hosting
-all these applications at the beginning of this paragraph.
+all these applications at the beginning of this paragraph
+(\url{http://sbl.inria.fr/applications/}).
 
 We did not include a table, though, as merely providing a list of
-executables is impossible: the current realease involves \toblue 59
-sbl-*.exe executables. \toblack
+executables is impossible: omitting scripts, the current release
+involves 59 sbl-*.exe executables, listed on the following page
+of the documentation \url{http://sbl.inria.fr/doc/group__sbl-applications.html}.
 
-
+Both links to links were added at the beginning of section 2.1.
 
 \fc{Tom:todo}
 As for  modules, we now explain which modules are available, and provide a link
@@ -285,9 +287,9 @@ Unfortunately I don't know how to fix this problem
 }
 
 \answer
-
-\toblue The error complains about the absence of indication on where is
-located the SBL library. This should not happen since the CMake
+\fc{below: should not happen unclear since it happened!}
+\tored The error complains about the absence of indication on where
+the SBL library is located. This should not happen since the CMake
 command has been run on the downloaded SBL project. It has been fixed
 by adding automatically a definition for the SBL\_DIR CMake
 variable.\toblack
@@ -304,15 +306,12 @@ track  bugs and  eradicate them.
 software, most importantly whether it can be compiled on Windows.}
 
 \answer
-
-\toblue
-Each C++ application has been initially tested on a Windows
+\tored Every single C++ application has been tested on a Windows
 environment, and is ensured to work independently. However, we do not
-yet offer support for Windows, meaning that scripts, plugins and
-updates of the C++ applications are not ensured to work on Windows
-environment. However, for Unix environment, it should be fully
-supported and any comment and trouble is welcome on the bugzilla
-interface at \url{http://sbl.inria.fr/sbl-community/#bug-reporter}
+currently offer support for Windows via the bugzilla interface at
+\url{http://sbl.inria.fr/sbl-community/#bug-reporter} since the
+scripts, plugins and updates of the C++ applications have not been
+fully tested. This has been clarified in section 3.5.
 \toblack
 
 \questiong{
