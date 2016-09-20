@@ -1,56 +1,204 @@
-[particle_names]
-3
-B L N
+;molname
+[moleculetype]
+B
+
+;molname
+[moleculetype]
+L 
+
+;molname
+[moleculetype]
+N
+
+;ssname
+[sstype]
+H
+
+;ssname
+[sstype]
+E
+
+;ssname
+[sstype]
+T
 
 [sequence]
-69
-B B B B B B B B B N N N L B L B L B L B N N N B B B B B B B B B N N N L B L B L B L B N N N B B B B B B B B B N N N L B L B L B L B L B L
 
-[secondary_structure_names]
-3
-H E T
+B
+B
+B
+B
+B
+B
+B
+B
+B
+N
+N
+N
+L
+B
+L
+B
+L
+B
+L
+B
+N
+N
+N
+B
+B
+B
+B
+B
+B
+B
+B
+B
+N
+N
+N
+L
+B
+L
+B
+L
+B
+L
+B
+N
+N
+N
+B
+B
+B
+B
+B
+B
+B
+B
+B
+N
+N
+N
+L
+B
+L
+B
+L
+B
+L
+B
+L
+B
+L
 
 [secondary_structure]
-69
-E E E E E E E T T T T E E E E E E E T T T T E E E E E E E E T T T T E E E E E E E T T T T E E E E E E E E T T T T E E E E E E E E E E E E
 
-[equilibrium_bond_length]
+E
+E
+E
+E
+E
+E
+E
+T
+T
+T
+T
+E
+E
+E
+E
+E
+E
+E
+T
+T
+T
+T
+E
+E
+E
+E
+E
+E
+E
+E
+T
+T
+T
+T
+E
+E
+E
+E
+E
+E
+E
+T
+T
+T
+T
+E
+E
+E
+E
+E
+E
+E
+E
+T
+T
+T
+T
+E
+E
+E
+E
+E
+E
+E
+E
+E
+E
+E
+E
 
-B B 1
-B L 1
-B N 1
-L L 1
-L N 1
-N N 1
 
-[bond_length_force_constant]
+;i j funct length force.c.
+[bonds]
 
-115.6
+B B 1 1 115.6
+B L 1 1 115.6
+B N 1 1 115.6
+L L 1 1 115.6
+L N 1 1 115.6
+N N 1 1 115.6
 
-[equilibrium_bond_angle]
+;i j k funct angle force.c.
+[angles]
 
-B B B 1.8326
-B B L 1.8326
-B B N 1.8326
-B L L 1.8326
-B L N 1.8326
-B N N 1.8326
-L L L 1.8326
-L L N 1.8326
-L N N 1.8326
-N N N 1.8326
+B B B 1 1.8326 10
+B B L 1 1.8326 10
+B B N 1 1.8326 10
+B L L 1 1.8326 10
+B L N 1 1.8326 10
+B N N 1 1.8326 10
+L L L 1 1.8326 10
+L L N 1 1.8326 10
+L N N 1 1.8326 10
+N N N 1 1.8326 10
 
-[bond_angle_force_constant]
-
-10
-
-[dihedral_coefficients]
+;SS A B C D
+[dihedrals_ss]
 
 H 1.2 0 1.2 0
 E 1.2 0 1.2 0
 T   0 0 0.2 0
 
-;Lennard Jones parameters (attractive, repulsive)
+;i j LJ_attractive LJ_repulsive
 [nonbond_params]
 
 B B -1            1
