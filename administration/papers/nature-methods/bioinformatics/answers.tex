@@ -64,6 +64,7 @@
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \input{.latex_location_macros.sty}
 
+\input{local.sty}
 \input{\wmysty/macros-envs.sty}
 \input{\wmysty/macros-comments.sty}
 \input{\wmysty/macros-code.sty}
@@ -181,10 +182,9 @@ We have the feeling that this is quite informative. To give a direct
 access to more information, we added the link of the web page hosting
 all these applications at the beginning of this paragraph.
 
-\fc{count num exes}
-
-We did not include a table, though, as merely providing alist of executables is impossible:
-the current realease involves XXX sbl-*.exe executables.
+We did not include a table, though, as merely providing a list of
+executables is impossible: the current realease involves \toblue 59
+sbl-*.exe executables. \toblack
 
 
 
@@ -197,7 +197,13 @@ target or as a script. Currently the installation process puts lots of
 files in my systems' directories and removing this might be tedious.}
 
 \answer
-\fc{Tom: please answer; cmake does offer an uninstall }
+\toblue The {\em uninstall} keyword has been added to the makefile
+through CMakeLists.txt : its effect is to remove all the installed
+files from the system's directories (however, it does not remove the
+directories). Please also note that the library can be installed
+locally using the command line option -DCMAKE\_INSTALL\_PREFIX while
+running cmake, as explained in the online installation guide and in
+the README file at the root of the project.\toblack
 
 Also, note that querying {\em uninstall} from the 
 search engine of the documentation (\url{http://sbl.inria.fr/doc/}) provides a direct 
@@ -216,15 +222,40 @@ HTML. But this is a private housekeeping matter since a user is not
 supposed to duplicate the web site from the tarball!  The
 documentation is indeed available in two ways namely
 (i) From the online web site at \url{http://sbl.inria.fr/doc/},
-and (ii) by  recompiling the documentation locally with the command {todo},
-as indicated on the installation web page \fc{Tom: please complete the answer}
-%%
-\fc{todo: explain that the script has been removed?}
+and (ii) by  recompiling the documentation locally with the command \toblue
 
-\questiong{
-3) The code does not compile (cmake error encountered both on MacOS
-and Linux platforms) - see error log at the end of the review
-}
+\begin{verbatim}
+> ./scripts/sbl-doc-manager -w <path/to/sbl/directory> -d <path/to/output/directory>
+\end{verbatim}
+
+as indicated on the installation web page
+\url{http://sbl.inria.fr/doc/installation-guide}. Please note that the
+documentation is written using Doxygen, so that Doxygen needs to be
+installed. Please note also that post-treatments are required for
+having a fully working documentation : the Python script
+sbl-doc-manager.py provided by the SBL library handles all the
+requirements for generating the documentation.
+%%
+
+The Python script sbl-web-manager.py has been removed to avoid any
+confusion, and the Python script sbl-doc-manager.py has been updated
+to avoid misleading internal options
+
+\td{now there are two versions of sbl-doc-manager : the old one has
+  been renamed sbl-doc-manager-dev and will disappear from the master
+  branch, the new one contains only the options that can be used by
+  anyone.} \toblack
+
+\td{I have to update the release script so that it removes the
+  following scripts : sbl-doc-manager-dev.py , sbl-web-manager.py,
+  sbl-license.py, sbl-prepare-cloud-of-words.sh,
+  sbl-labels-manager.py, sbl-samples-generator.py, sbl-release.py,
+  sbl-install-programs, banner.isy, landscape.isy}
+
+
+\questiong{ 3) The code does not compile (cmake
+  error encountered both on MacOS and Linux platforms) - see error log
+  at the end of the review }
 
 {\scriptsize
 \begin{verbatim}
@@ -250,7 +281,12 @@ Unfortunately I don't know how to fix this problem
 }
 
 \answer
-\fc{Tom: please answer.}
+
+\toblue The error complains about the absence of indication on where is
+located the SBL library. This should not happen since the CMake
+command has been run on the downloaded SBL project. It has been fixed
+by adding automatically a definition for the SBL\_DIR CMake
+variable.\toblack
 
 Note also that for such problems, we provide a bugzilla interface
 at \url{http://sbl.inria.fr/sbl-community/#bug-reporter}, in order to
@@ -264,7 +300,16 @@ track  bugs and  eradicate them.
 software, most importantly whether it can be compiled on Windows.}
 
 \answer
-\fc{Tom: for you}
+
+\toblue
+Each C++ application has been initially tested on a Windows
+environment, and is ensured to work independently. However, we do not
+yet offer support for Windows, meaning that scripts, plugins and
+updates of the C++ applications are not ensured to work on Windows
+environment. However, for Unix environment, it should be fully
+supported and any comment and trouble is welcome on the bugzilla
+interface at \url{http://sbl.inria.fr/sbl-community/#bug-reporter}
+\toblack
 
 \questiong{
 2) The manuscript should provide at least one concrete example on how
@@ -330,6 +375,7 @@ a simplified version of the executables computing surfaces and
 volumes.
 
 \fc{tom: in appendix: simple version of Vorlume}
+\td{done, in bioinformatics/example : cpp + CMakeLists.txt + python for batch-palse + data. Note that the whole contains 123 lines with 77 lines for the cpp (including comments)}
 
 
 \questiong{
@@ -371,8 +417,8 @@ In the \sbl, users can also suggest changes and get credits for it.
 Even more, users can also suggest whole packages, which may be
 integrated to the \sbl provided that they match the design rules, and
 retain ownership of the code. One such package, not developed by the
-main authors of the \sbl, is the following one \fc{how come the search
-  engine does not provide anything with A purva or purva?}
+main authors of the \sbl, is the following one
+\url{http://sbl.inria.fr/doc/Apurva-user-manual.html}
 
 \item Moving to an open source project is an option we consider, in a
   time line of one year or two from now.  We did not pick an open

@@ -72,14 +72,19 @@ namespace SBL
       //For bond length potential energy calculations
       static std::vector<std::vector<FT> > s_equilibrium_bond_length;
       //name rk_r/2 in Wales code
-      static FT s_bond_length_force_constant;
+      static std::vector<std::vector<FT> > s_bond_length_force_constant;
+      static std::vector<std::vector<FT> > s_bond_length_funct;
       
       //For bond angle potential energy calculations
       static std::vector< std::vector<std::vector<FT> > > s_equilibrium_bond_angle;
       //name rk_theta/2 in Wales code
-      static FT s_bond_angle_force_constant;
+      static std::vector< std::vector<std::vector<FT> > > s_bond_angle_force_constant;
+      static std::vector< std::vector<std::vector<FT> > > s_bond_angle_funct;
 
       //For torsion angle potential energy calculations
+      static std::vector< std::vector<std::vector<std::vector<FT> > > > s_equilibrium_torsion_angle;
+      static std::vector< std::vector<std::vector<std::vector<FT> > > > s_torsion_angle_force_constant;
+      static std::vector< std::vector<std::vector<std::vector<FT> > > > s_torsion_angle_funct;
 
       //Defines the four coefficients for each secondary structure
       //element.
@@ -125,11 +130,23 @@ namespace SBL
       //name rk_r/2 in Wales code
       static inline const FT&  get_bond_length_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
       
+      static inline const FT&  get_bond_length_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
+      
       //For bond angle potential energy calculations
       static inline const FT&  get_equilibrium_bond_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
       
       //name rk_theta/2 in Wales code
       static inline const FT&  get_bond_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
+      
+      static inline const FT&  get_bond_angle_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
+      
+      //For torsion angle potential energy calculations
+      static inline const FT&  get_equilibrium_torsion_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
+      
+      //name rk_theta/2 in Wales code
+      static inline const FT&  get_torsion_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
+      
+      static inline const FT&  get_torsion_angle_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
 
       //Defines the four coefficients for each secondary structure
       //element.
@@ -167,9 +184,14 @@ namespace SBL
     s_equilibrium_bond_length;
     
     template <class CovalentStructure>
-    typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT
+    std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> >
     T_Potential_energy_parameters_BLN<CovalentStructure>::
-    s_bond_length_force_constant = 0;
+    s_bond_length_force_constant;
+    
+    template <class CovalentStructure>
+    std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> >
+    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    s_bond_length_funct;
       
     template <class CovalentStructure>
     std::vector< std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> > >
@@ -177,9 +199,29 @@ namespace SBL
     s_equilibrium_bond_angle;
 
     template <class CovalentStructure>
-    typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT
+    std::vector< std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> > >
     T_Potential_energy_parameters_BLN<CovalentStructure>::
-    s_bond_angle_force_constant = 0;
+    s_bond_angle_force_constant;
+
+    template <class CovalentStructure>
+    std::vector< std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> > >
+    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    s_bond_angle_funct;
+      
+    template <class CovalentStructure>
+    std::vector< std::vector< std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> > > >
+    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    s_equilibrium_torsion_angle;
+
+    template <class CovalentStructure>
+    std::vector< std::vector< std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> > > >
+    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    s_torsion_angle_force_constant;
+
+    template <class CovalentStructure>
+    std::vector< std::vector< std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> > > >
+    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    s_torsion_angle_funct;
     
     template <class CovalentStructure>
     std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> >
@@ -216,11 +258,12 @@ namespace SBL
     {
       std::ifstream in(Self::s_file_name.c_str());
 
-      std::map<char, unsigned> particle_names;
-      std::map<char, unsigned> secondary_structure_names;
+      std::map<std::string, unsigned> molecule_types;
+      std::map<std::string, unsigned> secondary_structure_types;
+      std::string parameter_type;
       while(!in.eof())
 	{
-	  std::string line;;
+	  std::string line;
 	  std::getline(in, line);
 	  
 	  std::size_t comment = line.find_first_of(';');
@@ -233,132 +276,221 @@ namespace SBL
 	  boost::regex pattern("\\[\\s*([^\\s]+)\\s*\\]");
 	  boost::smatch res;
 	  bool is_parameter_type = boost::regex_search(line, res, pattern);
-	  std::string parameter_type;
 	  if(is_parameter_type)
-	    parameter_type = std::string(res[1].first, res[1].second); 
-	    	  
-	  if(parameter_type.compare("particle_names") == 0)
 	    {
-	      unsigned nb;
-	      in >> nb;
-	      for(unsigned i = 0; i < nb; i++)
+	      parameter_type = std::string(res[1].first, res[1].second);
+	    }
+	  else
+	    {
+	      std::istringstream iss(line);
+	      if(parameter_type.compare("moleculetype") == 0)
 		{
 		  std::string name;
-		  in >> name;
-		  particle_names.insert(std::make_pair(name[0], i));
+		  iss >> name;
+		  molecule_types.insert(std::make_pair(name, molecule_types.size()));
 		}
-	    }
-	  else if(parameter_type.compare("sequence") == 0)
-	    {
-	      unsigned nb;
-	      in >> nb;
-	      for(unsigned i = 0; i < nb; i++)
+	      else if(parameter_type.compare("sstype") == 0)
 		{
 		  std::string name;
-		  in >> name;
-		  Self::s_sequence.push_back(particle_names[name[0]]);
+		  iss >> name;
+		  secondary_structure_types.insert(std::make_pair(name, secondary_structure_types.size()));
 		}
-	    }
-	  else if(parameter_type.compare("secondary_structure_names") == 0)
-	    {
-	      unsigned nb;
-	      in >> nb;
-	      for(unsigned i = 0; i < nb; i++)
+	      else if(parameter_type.compare("sequence") == 0)
 		{
 		  std::string name;
-		  in >> name;
-		  secondary_structure_names.insert(std::make_pair(name[0], i));
+		  iss >> name;
+		  Self::s_sequence.push_back(molecule_types[name]);
 		}
-	    }
-	  else if(parameter_type.compare("secondary_structure") == 0)
-	    {
-	      unsigned nb;
-	      in >> nb;
-	      for(unsigned i = 0; i < nb; i++)
+	      else if(parameter_type.compare("secondary_structure") == 0)
 		{
 		  std::string name;
-		  in >> name;
-		  Self::s_secondary_structure.push_back(secondary_structure_names[name[0]]);
+		  iss >> name;
+		  Self::s_secondary_structure.push_back(secondary_structure_types[name]);
 		}
-	    }
-	  else if(parameter_type.compare("equilibrium_bond_length") == 0)
-	    {
-	      Self::s_equilibrium_bond_length.resize(particle_names.size(),
-						     std::vector<FT>(particle_names.size(), 0));
-	      for(unsigned i = 0; i < particle_names.size()*(particle_names.size() + 1)/2; i++)
+	      else if(parameter_type.compare("bonds") == 0)
 		{
+		  if(Self::s_equilibrium_bond_length.empty())
+		    {
+		      Self::s_equilibrium_bond_length.resize(molecule_types.size(),
+							     std::vector<FT>(molecule_types.size(), 0));
+		      Self::s_bond_length_force_constant.resize(molecule_types.size(),
+								std::vector<FT>(molecule_types.size(), 0));
+		      Self::s_bond_length_funct.resize(molecule_types.size(),
+						       std::vector<FT>(molecule_types.size(), 0));
+		    }
+		  
 		  std::string p1, p2;
-		  in >> p1 >> p2;
-		  unsigned i1 = particle_names[p1[0] ];
-		  unsigned i2 = particle_names[p2[0] ];
-		  in >> Self::s_equilibrium_bond_length[i1][i2];
+		  iss >> p1 >> p2;
+		  unsigned i1 = molecule_types[p1];
+		  unsigned i2 = molecule_types[p2];
+		  iss >> Self::s_bond_length_funct[i1][i2] >> Self::s_equilibrium_bond_length[i1][i2] >> Self::s_bond_length_force_constant[i1][i2];
 		  Self::s_equilibrium_bond_length[i2][i1] = Self::s_equilibrium_bond_length[i1][i2];
+		  Self::s_bond_length_force_constant[i2][i1] = Self::s_bond_length_force_constant[i1][i2];
+		  Self::s_bond_length_funct[i2][i1] = Self::s_bond_length_funct[i1][i2];
 		}
-	    }
-	  else if(parameter_type.compare("bond_length_force_constant") == 0)
-	    {
-	      in >> Self::s_bond_length_force_constant;
-	    }
-	  else if(parameter_type.compare("equilibrium_bond_angle") == 0)
-	    {
-	      Self::s_equilibrium_bond_angle.resize(particle_names.size(),
-						    std::vector< std::vector<FT> >(particle_names.size(),
-										   std::vector<FT>(particle_names.size(), 0)));
-	      
-	      for(unsigned i = 0; i < particle_names.size()*(particle_names.size() + 1)*(particle_names.size() + 2)/6; i++)
+	      else if(parameter_type.compare("angles") == 0)
 		{
+		  if(Self::s_equilibrium_bond_angle.empty())
+		    {
+		      Self::s_equilibrium_bond_angle.resize(molecule_types.size(), std::vector< std::vector<FT> >(molecule_types.size(), std::vector<FT>(molecule_types.size(), 0)));
+	      
+		      Self::s_bond_angle_force_constant.resize(molecule_types.size(), std::vector< std::vector<FT> >(molecule_types.size(), std::vector<FT>(molecule_types.size(), 0)));
+	      
+		      Self::s_bond_angle_funct.resize(molecule_types.size(), std::vector< std::vector<FT> >(molecule_types.size(), std::vector<FT>(molecule_types.size(), 0)));
+		    }
+		  
 		  std::string p1, p2, p3;
-		  in >> p1 >> p2 >> p3;
-		  unsigned i1 = particle_names[p1[0]];
-		  unsigned i2 = particle_names[p2[0]];
-		  unsigned i3 = particle_names[p3[0]];
-		  in >> Self::s_equilibrium_bond_angle[i1][i2][i3];
+		  iss >> p1 >> p2 >> p3;
+		  unsigned i1 = molecule_types[p1];
+		  unsigned i2 = molecule_types[p2];
+		  unsigned i3 = molecule_types[p3];
+		  iss >> Self::s_bond_angle_funct[i1][i2][i3] >> Self::s_equilibrium_bond_angle[i1][i2][i3] >> Self::s_bond_angle_force_constant[i1][i2][i3];
 		  Self::s_equilibrium_bond_angle[i1][i3][i2] = Self::s_equilibrium_bond_angle[i1][i2][i3];
 		  Self::s_equilibrium_bond_angle[i2][i1][i3] = Self::s_equilibrium_bond_angle[i1][i2][i3];
 		  Self::s_equilibrium_bond_angle[i2][i3][i1] = Self::s_equilibrium_bond_angle[i1][i2][i3];
 		  Self::s_equilibrium_bond_angle[i3][i1][i2] = Self::s_equilibrium_bond_angle[i1][i2][i3];
 		  Self::s_equilibrium_bond_angle[i3][i2][i1] = Self::s_equilibrium_bond_angle[i1][i2][i3];
+		  
+		  Self::s_bond_angle_force_constant[i1][i3][i2] = Self::s_bond_angle_force_constant[i1][i2][i3];
+		  Self::s_bond_angle_force_constant[i2][i1][i3] = Self::s_bond_angle_force_constant[i1][i2][i3];
+		  Self::s_bond_angle_force_constant[i2][i3][i1] = Self::s_bond_angle_force_constant[i1][i2][i3];
+		  Self::s_bond_angle_force_constant[i3][i1][i2] = Self::s_bond_angle_force_constant[i1][i2][i3];
+		  Self::s_bond_angle_force_constant[i3][i2][i1] = Self::s_bond_angle_force_constant[i1][i2][i3];
+		  
+		  Self::s_bond_angle_funct[i1][i3][i2] = Self::s_bond_angle_funct[i1][i2][i3];
+		  Self::s_bond_angle_funct[i2][i1][i3] = Self::s_bond_angle_funct[i1][i2][i3];
+		  Self::s_bond_angle_funct[i2][i3][i1] = Self::s_bond_angle_funct[i1][i2][i3];
+		  Self::s_bond_angle_funct[i3][i1][i2] = Self::s_bond_angle_funct[i1][i2][i3];
+		  Self::s_bond_angle_funct[i3][i2][i1] = Self::s_bond_angle_funct[i1][i2][i3];
 		}
-	    }
-	  else if(parameter_type.compare("bond_angle_force_constant") == 0)
-	    {
-	      in >> Self::s_bond_angle_force_constant;
-	    }
-	  else if(parameter_type.compare("dihedral_coefficients") == 0)
-	    {
-	      Self::s_dihedral_coefficients.resize(secondary_structure_names.size(),
-						   std::vector<FT>(4, 0));
-	      for(unsigned i = 0; i < secondary_structure_names.size(); i++)
+	      else if(parameter_type.compare("dihedrals") == 0)
 		{
-		  std::string p1;
-		  in >> p1;
-		  unsigned i1 = secondary_structure_names[p1[0] ];
-		  in >> Self::s_dihedral_coefficients[i1][0];
-		  in >> Self::s_dihedral_coefficients[i1][1];
-		  in >> Self::s_dihedral_coefficients[i1][2];
-		  in >> Self::s_dihedral_coefficients[i1][3];
+		  if(Self::s_equilibrium_torsion_angle.empty())
+		    {
+		      Self::s_equilibrium_torsion_angle.resize(molecule_types.size(), std::vector< std::vector<std::vector<FT> > >(molecule_types.size(), std::vector<std::vector<FT> >(molecule_types.size(), std::vector<FT>(molecule_types.size(), 0))));
+	      
+		      Self::s_torsion_angle_force_constant.resize(molecule_types.size(), std::vector< std::vector<std::vector<FT> > >(molecule_types.size(), std::vector<std::vector<FT> >(molecule_types.size(), std::vector<FT>(molecule_types.size(), 0))));
+	      
+		      Self::s_torsion_angle_funct.resize(molecule_types.size(), std::vector< std::vector<std::vector<FT> > >(molecule_types.size(), std::vector<std::vector<FT> >(molecule_types.size(), std::vector<FT>(molecule_types.size(), 0))));
+		    }
+		  
+		  std::string p1, p2, p3, p4;
+		  iss >> p1 >> p2 >> p3 >> p4;
+		  unsigned i1 = molecule_types[p1];
+		  unsigned i2 = molecule_types[p2];
+		  unsigned i3 = molecule_types[p3];
+		  unsigned i4 = molecule_types[p4];
+		  iss >> Self::s_torsion_angle_funct[i1][i2][i3][i4] >> Self::s_equilibrium_torsion_angle[i1][i2][i3][i4] >> Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i1][i2][i4][i3] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i1][i3][i2][i4] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i1][i3][i4][i2] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i1][i4][i2][i3] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i1][i4][i3][i2] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i2][i1][i3][i4] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i2][i1][i4][i3] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i2][i3][i1][i4] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i2][i3][i4][i1] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i2][i4][i1][i3] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i2][i4][i3][i1] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i3][i1][i2][i4] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i3][i1][i4][i2] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i3][i2][i1][i4] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i3][i2][i4][i1] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i3][i4][i1][i2] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i3][i4][i2][i1] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i4][i1][i2][i3] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i4][i1][i3][i2] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i4][i2][i1][i3] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i4][i2][i3][i1] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i4][i3][i1][i2] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  Self::s_equilibrium_torsion_angle[i4][i3][i2][i1] = Self::s_equilibrium_torsion_angle[i1][i2][i3][i4];
+		  
+		  Self::s_torsion_angle_force_constant[i1][i2][i4][i3] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i1][i3][i2][i4] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i1][i3][i4][i2] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i1][i4][i2][i3] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i1][i4][i3][i2] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i2][i1][i3][i4] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i2][i1][i4][i3] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i2][i3][i1][i4] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i2][i3][i4][i1] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i2][i4][i1][i3] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i2][i4][i3][i1] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i3][i1][i2][i4] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i3][i1][i4][i2] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i3][i2][i1][i4] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i3][i2][i4][i1] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i3][i4][i1][i2] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i3][i4][i2][i1] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i4][i1][i2][i3] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i4][i1][i3][i2] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i4][i2][i1][i3] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i4][i2][i3][i1] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i4][i3][i1][i2] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  Self::s_torsion_angle_force_constant[i4][i3][i2][i1] = Self::s_torsion_angle_force_constant[i1][i2][i3][i4];
+		  
+		  Self::s_torsion_angle_funct[i1][i2][i4][i3] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i1][i3][i2][i4] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i1][i3][i4][i2] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i1][i4][i2][i3] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i1][i4][i3][i2] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i2][i1][i3][i4] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i2][i1][i4][i3] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i2][i3][i1][i4] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i2][i3][i4][i1] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i2][i4][i1][i3] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i2][i4][i3][i1] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i3][i1][i2][i4] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i3][i1][i4][i2] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i3][i2][i1][i4] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i3][i2][i4][i1] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i3][i4][i1][i2] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i3][i4][i2][i1] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i4][i1][i2][i3] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i4][i1][i3][i2] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i4][i2][i1][i3] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i4][i2][i3][i1] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i4][i3][i1][i2] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
+		  Self::s_torsion_angle_funct[i4][i3][i2][i1] = Self::s_torsion_angle_funct[i1][i2][i3][i4];
 		}
+	      else if(parameter_type.compare("dihedrals_ss") == 0)
+		{
+		  if(Self::s_dihedral_coefficients.empty())
+		    {
+		      Self::s_dihedral_coefficients.resize(secondary_structure_types.size(),
+							   std::vector<FT>(4, 0));
+		    }
+		  
 
-	    }
-	  else if(parameter_type.compare("nonbond_params") == 0)
-	    {
-	      Self::s_Lennard_Jones_attractive_constants.resize(particle_names.size(),
-								std::vector<FT>(particle_names.size(), 0));
-	      Self::s_Lennard_Jones_repulsive_constants.resize(particle_names.size(),
-							       std::vector<FT>(particle_names.size(), 0));
-	      for(unsigned i = 0; i < particle_names.size()*(particle_names.size() + 1)/2; i++)
+		  std::string p1;
+		  iss >> p1;
+		  unsigned i1 = secondary_structure_types[p1];
+		  iss >> Self::s_dihedral_coefficients[i1][0];
+		  iss >> Self::s_dihedral_coefficients[i1][1];
+		  iss >> Self::s_dihedral_coefficients[i1][2];
+		  iss >> Self::s_dihedral_coefficients[i1][3];
+		}
+	      else if(parameter_type.compare("nonbond_params") == 0)
 		{
+		  if(Self::s_Lennard_Jones_attractive_constants.empty())
+		    {
+		      Self::s_Lennard_Jones_attractive_constants.resize(molecule_types.size(),
+									std::vector<FT>(molecule_types.size(), 0));
+		      Self::s_Lennard_Jones_repulsive_constants.resize(molecule_types.size(),
+								       std::vector<FT>(molecule_types.size(), 0));
+		    }
+		  
 		  std::string p1, p2;
-		  in >> p1 >> p2;
-		  unsigned i1 = particle_names[p1[0] ];
-		  unsigned i2 = particle_names[p2[0] ];
-		  in >> Self::s_Lennard_Jones_attractive_constants[i1][i2] >> Self::s_Lennard_Jones_repulsive_constants[i1][i2];
+		  iss >> p1 >> p2;
+		  unsigned i1 = molecule_types[p1];
+		  unsigned i2 = molecule_types[p2];
+		  iss >> Self::s_Lennard_Jones_attractive_constants[i1][i2] >> Self::s_Lennard_Jones_repulsive_constants[i1][i2];
 		  Self::s_Lennard_Jones_attractive_constants[i2][i1] = Self::s_Lennard_Jones_attractive_constants[i1][i2];
 		  Self::s_Lennard_Jones_repulsive_constants[i2][i1] = Self::s_Lennard_Jones_repulsive_constants[i1][i2];
 		}
 
-	    }
-	}
+	    }//end else
+	}//end while
 
       in.close();
     }
@@ -430,7 +562,15 @@ namespace SBL
     T_Potential_energy_parameters_BLN<CovalentStructure>::
     get_bond_length_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
-      return Self::s_bond_length_force_constant;
+      return Self::s_bond_length_force_constant[Self::s_sequence[p] ][Self::s_sequence[q] ];
+    }
+      
+    template <class CovalentStructure>
+    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    get_bond_length_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
+    {
+      return Self::s_bond_length_funct[Self::s_sequence[p] ][Self::s_sequence[q] ];
     }
       
     template <class CovalentStructure>
@@ -446,7 +586,39 @@ namespace SBL
     T_Potential_energy_parameters_BLN<CovalentStructure>::
     get_bond_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)
     {
-      return Self::s_bond_angle_force_constant;
+      return Self::s_bond_angle_force_constant[Self::s_sequence[p] ][Self::s_sequence[q] ][Self::s_sequence[r] ];
+    }
+      
+    template <class CovalentStructure>
+    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    get_bond_angle_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)
+    {
+      return Self::s_bond_angle_funct[Self::s_sequence[p] ][Self::s_sequence[q] ][Self::s_sequence[r] ];
+    }
+      
+    template <class CovalentStructure>
+    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    get_equilibrium_torsion_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
+    {
+      return Self::s_equilibrium_torsion_angle[Self::s_sequence[p] ][Self::s_sequence[q] ][Self::s_sequence[r] ][Self::s_sequence[t] ];
+    }
+      
+    template <class CovalentStructure>
+    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    get_torsion_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
+    {
+      return Self::s_torsion_angle_force_constant[Self::s_sequence[p] ][Self::s_sequence[q] ][Self::s_sequence[r] ][Self::s_sequence[t] ];
+    }
+      
+    template <class CovalentStructure>
+    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    get_torsion_angle_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
+    {
+      return Self::s_torsion_angle_funct[Self::s_sequence[p] ][Self::s_sequence[q] ][Self::s_sequence[r] ][Self::s_sequence[t] ];
     }
       
     template <class CovalentStructure>
