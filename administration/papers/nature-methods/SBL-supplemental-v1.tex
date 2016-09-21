@@ -7,10 +7,13 @@ a complex applications stems directly from the connexion of
 modules. As an example, we provide the code for a simplified version
 of our application computing surfaces and volumes (details at
 \url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}). \toblue
-While this simplified version is designed for computing the volume of
-an union of balls with no biophysical meaning, the full version is
-designed for easily switching the models to use (e.g computing the
-volume of a molecule defined in a PDB file). \toblack
+While this simplified version computes the volume of a union of
+geometric balls without any specific meaning, the complete version
+provides switches to handle this case and also that of atomic models,
+with complete control of the PDB format and its features (filtering
+hydrogen atoms, handling duplicates, filtering on occupancy factors,
+etc).  \toblack
+
 
 In section \ref{sec:using-palse}, we show (i) how to use the batch
 manager to run multiple calculations (details at
@@ -26,10 +29,10 @@ manager to run multiple calculations (details at
 
 \paragraph{sbl-vorlume-example.cpp}
 
-\toblue The following piece of code defines a program that takes as
-input a file listing 3D spheres, one line per sphere described with
-its coordinates and its radius, and computes the volume and the
-surface of their union.\toblack
+\toblue The following piece of code defines a program taking as input
+a file listing 3D balls---each line describes one ball by its center
+and radius, and computes the volume and the surface of their
+union.\toblack
 
 \begin{lstlisting}
 //Loading the input file listing the 3D spheres.
@@ -107,10 +110,12 @@ int main(int argc, char *argv[]){
 
 \paragraph{CMakeLists.txt}
 
+\fc{question: should be defined or must be defined?}
+
 \toblue The program sbl-vorlume-example.cpp is compiled using
-CMake. The following code defines the CMakeLists.txt file to use for
-compiling the program. Note that the environment variable SBL\_DIR
-should be defined as the root directory of the SBL library.\toblack
+CMake. The following code defines the corresponding CMakeLists.txt
+file. Note that the environment variable SBL\_DIR should be defined as
+the root directory of the SBL library.\toblack
 
 \begin{lstlisting}
 cmake_minimum_required(VERSION 2.6)
@@ -124,7 +129,8 @@ create_sbl_program(sbl-vorlume-example)
 
 \paragraph{Running the executable.}
 
-\toblue The following command line compiles and executes the program :\toblack
+\toblue The following command lines
+respectively compile and execute the program :\toblack
 
 \begin{lstlisting}
   > mkdir build; cd build;
@@ -132,7 +138,7 @@ create_sbl_program(sbl-vorlume-example)
   > ./sbl-vorlume-example.exe
 \end{lstlisting}
 
-\subsection{Managing batches and using PALSE}
+\subsection{Managing batches of executions, and using PALSE to extract statistics}
 \label{sec:using-palse}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
@@ -177,9 +183,9 @@ for i in range(1, len(sys.argv)):
 \toblue The following is the specification file used by the
 Batch\_manager package from the Python script
 example-batch-palse-vorlume.py . Please note that the second line of
-the specification file corresponds to the path to the program to
-execute : the program should be in your path, or modify this line to
-set the path to the compiled executable.\toblack
+the specification file corresponds to the path to the program to be
+executed : the program should be in one's \$PATH -- or the line
+modified to set the path to the executable.  \toblack
 
 \begin{lstlisting}
 #The executable.
