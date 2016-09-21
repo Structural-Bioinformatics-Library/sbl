@@ -59,8 +59,7 @@ typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module
 typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module
 <Traits>                                                        Surface_volume_module;
 
-//Updating the alpha complex of the volume module from the previous
-//module.
+//Updating the alpha complex of the volume module from the previous module
 void set_alpha_complex(Alpha_complex_module* alpha_complex_module, 
 		       Surface_volume_module* surface_volume_module)
 {surface_volume_module->get_alpha_complex() = &alpha_complex_module->get_alpha_complex();}
@@ -70,34 +69,32 @@ int main(int argc, char *argv[]){
       return -1;
 
 
-  //Build the workflow :
+  //Building the workflow
   SBL::Modules::Module_based_workflow workflow("sbl-vorlume-example");
 
-  //-- add the loader.
+  //-- adding the loader
   Loader* loader = workflow.add_loader<Loader>("Spheres Loader");
 
-  //-- add the first module (alpha-complex)
+  //-- adding the first module (alpha-complex)
   SBL::Modules::Module_based_workflow::Vertex u = workflow.register_module<Alpha_complex_module>("Alpha Complex");
   workflow.set_start_module(u);
 
-  //-- add the second and last module (surface / volume)
+  //-- adding the second and last module (surface / volume)
   SBL::Modules::Module_based_workflow::Vertex v = workflow.register_module<Surface_volume_module>("Surface / Volume");
   workflow.set_end_module(v);
 
-  //-- make a flow from the first to the second module, specifying how
-  //to update the input of the second module from the output of the
-  //first modue.
+  //-- connecting the latter two modules, specifying how to update
+  //the input of the second module from the output of the first module.
   workflow.make_module_flow(u, v, &set_alpha_complex, "alpha-complex");
 
-  //Read command lines and initializee module's parameters.
+  //Read the command line and initialize the module's parameters.
   workflow.parse_command_line(argc, argv);
 
-  //Load the data and initializes the alpha complex with the input 3D
-  //spheres.
+  //Load the data and initialize the alpha complex with the input 3D spheres
   workflow.load();
   ((Alpha_complex_module&)workflow.get_module(u)).get_particles() = &loader->get_geometric_model();
 
-  //Starts the workflow
+  //Start the workflow
   workflow.start(); 
 
   return 0;
