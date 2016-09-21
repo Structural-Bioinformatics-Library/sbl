@@ -113,8 +113,6 @@ highlighted in blue.
 \end{abstract}
 
 
-\fc{shall we advertise videos?}
-
 \section{Review \#1}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -183,16 +181,21 @@ the design of coarse grain models \cite{greedy-collballs-14}.
 }
 
 We have the feeling that this is quite informative. To give a direct
-access to more information, we added the link of the web page hosting
-all these applications at the beginning of this paragraph
-(\url{http://sbl.inria.fr/applications/}).
+access to more information, we added 
+two links at the beginning of section 2.1:
+\begin{itemize}
+\item 
+the link to the page of the web site  hosting
+all applications, namely \url{http://sbl.inria.fr/applications/}.
 
-We did not include a table, though, as merely providing a list of
-executables is impossible: omitting scripts, the current release
-involves 59 sbl-*.exe executables, listed on the following page
-of the documentation \url{http://sbl.inria.fr/doc/group__sbl-applications.html}.
+\item the link to the page of the documentation
+ie \url{http://sbl.inria.fr/doc/group__sbl-applications.html},
+which in addition to all applications, contains the list of 
+the  59 sbl-*.exe executables currently available.
+%%
+We feel that this  large number precludes inserting a Table in the paper.
+\end{itemize}
 
-Both links to links were added at the beginning of section 2.1.
 
 \fc{Tom:todo}
 As for  modules, we now explain which modules are available, and provide a link
@@ -202,18 +205,19 @@ to the online documentation listing them.
 target or as a script. Currently the installation process puts lots of
 files in my systems' directories and removing this might be tedious.}
 
-\answer
-\toblue The {\em uninstall} keyword has been added to the makefile
-through CMakeLists.txt : its effect is to remove all the installed
-files from the system's directories (however, it does not remove the
-directories). Please also note that the library can be installed
-locally using the command line option -DCMAKE\_INSTALL\_PREFIX while
-running cmake, as explained in the online installation guide and in
-the README file at the root of the project.\toblack
+\answer The {\em uninstall} keyword has been added to the makefile via
+CMakeLists.txt : its effect is to remove all the installed files from
+the system's directories. However, it does not remove the directories
+which may be standard ones e.g. \tored/usr/bin and /usr/include\toblack). 
 
-Also, note that querying {\em uninstall} from the 
-search engine of the documentation (\url{http://sbl.inria.fr/doc/}) provides a direct 
-link to the relevant page.
+Importantly, if one wishes to make a local install, one can install
+the \sbl using the command line option -DCMAKE\_INSTALL\_PREFIX while
+running cmake, as explained in the online installation guide and in
+the README file at the root of the project.
+
+Also, note that querying {\em uninstall} from the search engine of the
+documentation (\url{http://sbl.inria.fr/doc/}) provides a direct link
+to the relevant page.
 
 
 \questiong{2) website should be standard HTML. Now it requires Jekyll (which I
@@ -237,15 +241,18 @@ and (ii) by  recompiling the documentation locally with the command \toblue
 as indicated on the installation web page
 \url{http://sbl.inria.fr/doc/installation-guide}. Please note that the
 documentation is written using Doxygen, so that Doxygen needs to be
-installed. Please note also that post-treatments are required for
+installed. Also  note also that post-treatments are required for
 having a fully working documentation : the Python script
-sbl-doc-manager.py provided by the SBL library handles all the
+sbl-doc-manager.py provided by the \sbl library handles all the
 requirements for generating the documentation.
-%%
+
+\fc{in any case: rename sbl-web-manager.py as sbl-web-site-manager.py}
 
 The Python script sbl-web-manager.py has been removed to avoid any
 confusion, and the Python script sbl-doc-manager.py has been updated
-to avoid misleading internal options
+to avoid misleading internal options.
+
+\fc{I am not sure I fully understand: to be discussed}
 
 \td{now there are two versions of sbl-doc-manager : the old one has
   been renamed sbl-doc-manager-dev and will disappear from the master
@@ -286,10 +293,11 @@ Unfortunately I don't know how to fix this problem
 \end{verbatim}
 }
 
-\answer
 \fc{below: should not happen unclear since it happened!}
-\tored The error complains about the absence of indication on where
-the SBL library is located. This should not happen since the CMake
+
+\answer
+\tored The error indicates that the location 
+of the \sbl is unknown. This should not happen since the CMake
 command has been run on the downloaded SBL project. It has been fixed
 by adding automatically a definition for the SBL\_DIR CMake
 variable.\toblack
@@ -305,14 +313,12 @@ track  bugs and  eradicate them.
 1) The manuscript should say what are the limitations for the
 software, most importantly whether it can be compiled on Windows.}
 
-\answer
-\tored Every single C++ application has been tested on a Windows
-environment, and is ensured to work independently. However, we do not
-currently offer support for Windows via the bugzilla interface at
+\answer \tored Every single C++ application has been successfully
+tested on Windows. However, we do not currently offer support for
+Windows via the bugzilla interface at
 \url{http://sbl.inria.fr/sbl-community/#bug-reporter} since the
 scripts, plugins and updates of the C++ applications have not been
-fully tested. This has been clarified in section 3.5.
-\toblack
+fully tested. This has been clarified in section 3.5.  \toblack
 
 \questiong{
 2) The manuscript should provide at least one concrete example on how
@@ -329,9 +335,10 @@ These points call for two answers:
 \item 
 Every single application provides input files, command lines (with
 representative command-line options), and the corresponding output
-files.  Thus, we believe that the documentation does provide
-\quoteen{one concrete example on how the software may be used and what
-  kind of results prospective user should expect.}
+files.  Thus, we believe that the documentation of every single
+application does provide \quoteen{one concrete example on how the
+  software may be used and what kind of results prospective user
+  should expect.}
 %%
 For example, to compute molecular surfaces and volume, the
 following are command lines available in the documentation

@@ -1,10 +1,30 @@
 \section{Supplemental}
+\label{sec:supp}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\fc{which options are we missing wrt the real vorlume?}
+
+In section \ref{sec:building-an-appi}, we show how the development of
+a complex applications stems directly from the connexion of
+modules. As an example, we provide the code for a simplified version
+of our application computing surfaces and volumes (details at
+\url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}).
+
+In section \ref{sec:using-palse}, we show (i) how to use the batch
+manager to run multiple calculations (details at
+\url{http://sbl.inria.fr/doc/Batch_manager-user-manual.html}), and
+(ii) how to easily extract statistics using the application {\em
+  Python Analysis L Scale Experiments} (PALSE, details at
+\url{http://sbl.inria.fr/doc/PALSE-user-manual.html}).
+
 
 \subsection{Simplified Vorlume}
+\label{sec:building-an-appi}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \paragraph{sbl-vorlume-example.cpp}
 
-\begin{verbatim}
+\begin{lstlisting}
 //Loading the input file listing the 3D spheres.
 #include <SBL/Models/Spheres_3_file_loader.hpp>
 
@@ -82,24 +102,27 @@ int main(int argc, char *argv[]){
 
   return 0;
 }
-\end{verbatim}
+\end{lstlisting}
 
 \paragraph{CMakeLists.txt}
 
-\begin{verbatim}
+\begin{lstlisting}
 cmake_minimum_required(VERSION 2.6)
 
 set(SBL_USE_LIBS CGAL MPFR GMP Boost)
 find_package(SBL)
 include(${SBL_USE_FILE}) 
 create_sbl_program(sbl-vorlume-example)
-\end{verbatim}
+\end{lstlisting}
+
 
 \subsection{Managing batches and using PALSE}
+\label{sec:using-palse}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \paragraph{batch-vorlume-txt.spec}
 
-\begin{verbatim}
+\begin{lstlisting}
 #The executable.
 EXECUTABLE sbl-vorlume-example.exe
 
@@ -114,11 +137,13 @@ IFO-ASSOC-RULE unary
 NFO log
 NFO output-prefix
 NFO verbose
-\end{verbatim}
+\end{lstlisting}
+  
+
 
 \paragraph{batch-vorlume-txt.spec}
 
-\begin{verbatim}
+\begin{lstlisting}
 #The executable.
 EXECUTABLE sbl-vorlume-example.exe
 
@@ -133,12 +158,12 @@ IFO-ASSOC-RULE unary
 NFO log
 NFO output-prefix
 NFO verbose
-\end{verbatim}
+\end{lstlisting}
 
 
 \paragraph{example-batch-palse-vorlume.py}
 
-\begin{verbatim}
+\begin{lstlisting}
 #! /usr/bin/python
 
 from SBL import Batch_manager
@@ -162,4 +187,4 @@ for i in range(1, len(sys.argv)):
     volumes = database.get_all_data_values_from_database("restrictions/item/total_volume", float)
     volumes = PALSE_DS_manipulator.convert_listoflists_to_list(volumes)
     print(sum(volumes)/float(len(volumes)))
-\end{verbatim}
+\end{lstlisting}
