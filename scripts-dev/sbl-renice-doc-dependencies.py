@@ -16,7 +16,7 @@ if __name__ == '__main__':
     (options, args) = parser.parse_args()
 
     if options.Bibtex:
-        os.system("cp %s/tex/bib/*bib %s/doc/SBL" % (SBL.getenv("ABS_SOFT_COMMON"), SBL.getenv("SBL_DIR")))
+        os.system("cp %s/tex/bib/*bib %s/doc/SBL" % (SBL.get_env("ABS_SOFT_COMMON"), SBL.get_env("SBL_DIR")))
     elif options.Macros:
-        os.system("cp %s/scripts_dev/latex/sty/macros-*.sty %s/doc/SBL" % (SBL.getenv("ABS_SOFT_COMMON"), SBL.getenv("SBL_DIR")))
+        os.system("cp %s/scripts_dev/latex/sty/macros-*.sty %s/doc/SBL" % (SBL.get_env("ABS_SOFT_COMMON"), SBL.get_env("SBL_DIR")))
         
