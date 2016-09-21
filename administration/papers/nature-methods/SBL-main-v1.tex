@@ -669,38 +669,38 @@ than 1.4 kcal/mol~\citep{marillet2015affinity}.
 \subsection{Towards more integration and further applications}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-The design just discussed can be beneficial not only to design more
-involved applications in molecular science, but also in other fields,
-as we illustrate now.
+The architecture just discussed can be beneficial to design
+ involved applications in molecular science and beyond.
 
 In molecular science, several of our building blocks may be used
 coherently to develop models borrowing from tools usually kept
-aprt. For example, the computation of binding
-affinities~\citep{gilson2007calculation} via accurate thermodynamic
-models may benefit from the combination of
-regression based methods 
-\cite{vangone2015contactsaffinity,marillet2015affinity}
-together with energy landscape based methods 
-\cite{woo2005calculation,roth2015hybridizing}.
-
+apart. As an illustrative example, one may consider the computation of
+absolute binding free energies via accurate thermodynamic
+models~\citep{woo2005calculation,gilson2007calculation}.  While such
+calculations are usually based on ab initio calculations using force
+fields, they could embark recently designed knowledge based parameters
+which were instrumental to obtain estimates of unprecedented accuracy
+\citep{vangone2015contactsaffinity,marillet2015affinity}. The fact
+that the \sbl provides both classes of methods is a significant asset
+to develop such models.
 
 Beyond molecular science, our low-level algorithms can naturally be
 used in a variety of contexts.  A striking illustration is provided by
 geometric models based on union of balls, as such models are also
-encountered in material sciences (e.g. to represent materials such as
-concrete), in geometric modeling (e.g. to represent shapes via the
-medial axis transform), in biomedicine (to represent approximations of
-discretized organs), in computer graphics (e.g. to define hierarchies
-of bounding volumes for collision checking), or even in astrophysics
-(to represent galaxies). We are aware of all these applications,
-having been in touch with users of our software 
-\vorlume \citep{ckl-cvub-11}, now repackaged in the application
-\codecx{Space\_filling\_model\_surface\_volume}.
+encountered in material sciences (e.g. to represent materials and
+study selected properties), in geometric modeling (e.g. to represent
+shapes via the medial axis transform), in biomedicine (to represent
+approximations of discretized organs), in computer graphics (e.g. to
+define hierarchies of bounding volumes used in collision checking), or
+even in astrophysics (to represent galaxies). In fact, our previous
+software \vorlume, computing surfaces and volumes of unions of balls
+\vorlume \citep{ckl-cvub-11}, was used in all these contexts.
 %%
-The need to accommodate such models (balls whose semantics is not that
-of atoms) precisely motivated our generic C++ design, and the notion
-of application, as defined in section \ref{sec:key-features}.
-\toblack
+The repackaged application
+\codecx{Space\_filling\_model\_surface\_volume} with its generic
+(section~\ref{sec:key-features}) goes even further, making it
+especially simple to accommodate models based on union of balls whose
+semantics is not that of atoms.  \toblack
 
 
 \section{Outlook}
