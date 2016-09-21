@@ -22,11 +22,10 @@ class SBL_package_doc_manager:
         self.internal_docs = options.internal_docs
 
         self.package_doc = options.package_doc
-
         self.output_directory = options.directory_output
         if self.output_directory in "NULL":
             self.output_directory = SBL.get_env("SBL_DIR_DOC")
-        if self.output_directory in "NULL":
+        if self.output_directory == None:
             self.output_directory = "/tmp/sbl_doc"
 
         self.sbl = options.sbl
@@ -189,7 +188,7 @@ class SBL_package_doc_manager:
                 
     def run(self):
         
-        elif self.options.Check:
+        if self.options.Check:
             self.check_doc()
         else:
             if self.cleaning:
