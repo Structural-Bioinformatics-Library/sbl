@@ -70,7 +70,7 @@ leverage the analysis of simulation results.
 %%
 \toblue It is also worth mentioning packages such as BioPython
 (\citep{hamelryck2003pdb} \url{http://biopython.org/}) whose focus is
-not on structural structural biology, but which provide convenient
+not on structural biology, but which provide convenient
 parsing tools.\toblack
 
 
@@ -485,11 +485,12 @@ templated.
 with specific biophysical models from \sblmodels. A module may be seen
 as a black box transforming an input into an output. With modules, an
 application workflow is merely a graph of interconnected modules,
-whose automatic traversal generates the application workflow.
+whose automatic traversal generates the application workflow.\toblue A
+module is provided for a package in \sblcore when the corresponding
+algorithms are key steps of an application from \sblapplis . There are
+15 modules over 13 \sblcore packages, as listed at
+\url{http://sbl.inria.fr/doc/group__sbl-core-modules.html} \toblack
 \end{itemize}
-
-\rred{todo: which modules do we provide? what is the rule? do we have a page listing all modules?
-\url{http://sbl.inria.fr/doc/group__sbl-core-modules.html}}
 
 
 \subsection{Development of novel programs and applications}
