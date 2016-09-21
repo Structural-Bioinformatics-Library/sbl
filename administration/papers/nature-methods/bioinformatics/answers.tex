@@ -197,16 +197,14 @@ the  59 sbl-*.exe executables currently available.
 We feel that this  large number precludes inserting a Table in the paper.
 \end{itemize}
 
-
-\fc{Tom:todo:when do we have module???}
-As for  modules, we now explain which modules are available, and provide a link
-to the online documentation listing them.
+We now explain which modules are available, and provide a link
+to the online documentation listing them. \toblue A
+module is provided for a package in \sblcore when the corresponding
+algorithms are key steps of an application from \sblapplis . \toblack
 
 \questiong{(1) The package must provide "uninstall" option either as a cmake
 target or as a script. Currently the installation process puts lots of
 files in my systems' directories and removing this might be tedious.}
-
-\fc{todo Tom: remove our directories}
 
 \answer The {\em uninstall} keyword has been added to the makefile via
 CMakeLists.txt : its effect is to remove all the installed files from
@@ -237,7 +235,7 @@ HTML. But this is a private housekeeping matter since a user is not
 supposed to duplicate the web site from the tarball!  The
 documentation is indeed available in two ways namely
 (i) From the online web site at \url{http://sbl.inria.fr/doc/},
-and (ii) by  recompiling the documentation locally with the command \toblue
+and (ii) by  recompiling the documentation locally with the command
 
 \begin{verbatim}
 > ./scripts/sbl-doc-manager -w <path/to/sbl/directory> -d <path/to/output/directory>
@@ -254,20 +252,6 @@ requirements for generating the documentation.
 The Python script sbl-web-manager.py has been removed to avoid any
 confusion, and the Python script sbl-doc-manager.py has been updated
 to avoid misleading internal options.
-
-\fc{revert back: 1 script only}
-
-\td{now there are two versions of sbl-doc-manager : the old one has
-  been renamed sbl-doc-manager-dev and will disappear from the master
-  branch, the new one contains only the options that can be used by
-  anyone.} \toblack
-
-\td{I have to update the release script so that it removes the
-  following scripts : sbl-doc-manager-dev.py , sbl-web-manager.py,
-  sbl-license.py, sbl-prepare-cloud-of-words.sh,
-  sbl-labels-manager.py, sbl-samples-generator.py, sbl-release.py,
-  sbl-install-programs, banner.isy, landscape.isy}
-
 
 \questiong{ 3) The code does not compile (cmake
   error encountered both on MacOS and Linux platforms) - see error log
@@ -296,10 +280,9 @@ Unfortunately I don't know how to fix this problem
 \end{verbatim}
 }
 
-\answer \tored The error indicates that the location of the \sbl is
+\answer The error indicates that the location of the \sbl is
 unknown, which happened since the CMake variable SBL\_DIR was not
 set. Bug fixed.
-\toblack
 
 Note also that for such problems, we provide a bugzilla interface
 at \url{http://sbl.inria.fr/sbl-community/#bug-reporter}, in order to
@@ -312,12 +295,12 @@ track  bugs and  eradicate them.
 1) The manuscript should say what are the limitations for the
 software, most importantly whether it can be compiled on Windows.}
 
-\answer \tored Every single C++ application has been successfully
+\answer Every single C++ application has been successfully
 tested on Windows. However, we do not currently offer support for
 Windows via the bugzilla interface at
 \url{http://sbl.inria.fr/sbl-community/#bug-reporter} since the
 scripts and  plugins of the C++ applications have not been
-fully tested. This has been clarified in section 3.5.  \toblack
+fully tested. This has been clarified in section 3.5.
 
 \questiong{
 2) The manuscript should provide at least one concrete example on how

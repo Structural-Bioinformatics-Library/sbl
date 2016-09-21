@@ -19,3 +19,8 @@ foreach(file ${files})
     message(STATUS "File $ENV{DESTDIR}${file} does not exist.")
   endif(IS_SYMLINK "$ENV{DESTDIR}${file}" OR EXISTS "$ENV{DESTDIR}${file}")
 endforeach(file)
+message(STATUS "Removing directories include/SBL lib/python/SBL share/doc/SBL.")
+file(REMOVE_RECURSE
+  "@CMAKE_INSTALL_PREFIX@/include/SBL"
+  "@CMAKE_INSTALL_PREFIX@/lib/python/SBL"
+  "@CMAKE_INSTALL_PREFIX@/share/doc/SBL")
