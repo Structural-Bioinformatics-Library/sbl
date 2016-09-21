@@ -146,6 +146,7 @@ the following comments:
   the comment of the second reviewer, who observes that \quoteen{ I am
     pleased to see a library emerging in this area.}
 %%
+todo batch mana
 Also, our python code (the package \codecx{PALSE}) to ease the
 analysis of outputs aims at leveraging the reproducibility of computer
 experiments.
@@ -197,7 +198,7 @@ We feel that this  large number precludes inserting a Table in the paper.
 \end{itemize}
 
 
-\fc{Tom:todo}
+\fc{Tom:todo:when do we have module???}
 As for  modules, we now explain which modules are available, and provide a link
 to the online documentation listing them.
 
@@ -205,10 +206,14 @@ to the online documentation listing them.
 target or as a script. Currently the installation process puts lots of
 files in my systems' directories and removing this might be tedious.}
 
+\fc{todo Tom: remove our directories}
+
 \answer The {\em uninstall} keyword has been added to the makefile via
 CMakeLists.txt : its effect is to remove all the installed files from
-the system's directories. However, it does not remove the directories
-which may be standard ones e.g. \tored/usr/bin and /usr/include\toblack). 
+the system's directories. 
+
+%However, it does not remove the directories
+%which may be standard ones e.g. \tored/usr/bin and /usr/include\toblack). 
 
 Importantly, if one wishes to make a local install, one can install
 the \sbl using the command line option -DCMAKE\_INSTALL\_PREFIX while
@@ -246,13 +251,11 @@ having a fully working documentation : the Python script
 sbl-doc-manager.py provided by the \sbl library handles all the
 requirements for generating the documentation.
 
-\fc{in any case: rename sbl-web-manager.py as sbl-web-site-manager.py}
-
 The Python script sbl-web-manager.py has been removed to avoid any
 confusion, and the Python script sbl-doc-manager.py has been updated
 to avoid misleading internal options.
 
-\fc{I am not sure I fully understand: to be discussed}
+\fc{revert back: 1 script only}
 
 \td{now there are two versions of sbl-doc-manager : the old one has
   been renamed sbl-doc-manager-dev and will disappear from the master
@@ -295,12 +298,10 @@ Unfortunately I don't know how to fix this problem
 
 \fc{below: should not happen unclear since it happened!}
 
-\answer
-\tored The error indicates that the location 
-of the \sbl is unknown. This should not happen since the CMake
-command has been run on the downloaded SBL project. It has been fixed
-by adding automatically a definition for the SBL\_DIR CMake
-variable.\toblack
+\answer \tored The error indicates that the location of the \sbl is
+unknown, which happened since the CMake variable SBL\_DIR was not
+set. We fixed this bug by adding the definition for the SBL\_DIR.
+\toblack
 
 Note also that for such problems, we provide a bugzilla interface
 at \url{http://sbl.inria.fr/sbl-community/#bug-reporter}, in order to
@@ -357,9 +358,9 @@ We stressed this point at the end of section 2.1.
   of our applications within VMD and Pymol, also in section 2.1.
 
 
-\item Finally, the supplemental section \ref{sec:supp} now
-shows how to build a complex application,  how to launch a batch
-of calculation, and how to extract statistics.
+\item Finally, the supplemental section now shows how to build a
+  complex application, how to launch a batch of calculation, and how
+  to extract statistics.
 
 \end{itemize}
 
