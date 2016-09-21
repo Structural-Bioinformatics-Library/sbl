@@ -317,7 +317,7 @@ software, most importantly whether it can be compiled on Windows.}
 tested on Windows. However, we do not currently offer support for
 Windows via the bugzilla interface at
 \url{http://sbl.inria.fr/sbl-community/#bug-reporter} since the
-scripts, plugins and updates of the C++ applications have not been
+scripts and  plugins of the C++ applications have not been
 fully tested. This has been clarified in section 3.5.  \toblack
 
 \questiong{
@@ -353,8 +353,14 @@ following are command lines available in the documentation
 }
 We stressed this point at the end of section 2.1.
 
-\item Possibly more importantly, we now also mention the direct import
+\item We now also mention the direct import
   of our applications within VMD and Pymol, also in section 2.1.
+
+
+\item Finally, the supplemental section \ref{sec:supp} now
+shows how to build a complex application,  how to launch a batch
+of calculation, and how to extract statistics.
+
 \end{itemize}
 
 
@@ -383,9 +389,6 @@ Providing code is indeed interesting suggestion. To show the power of
 modules, we give in the Supplemental a piece of code corresponding to
 a simplified version of the executables computing surfaces and
 volumes.
-
-\fc{tom: in appendix: simple version of Vorlume}
-\td{done, in bioinformatics/example : cpp + CMakeLists.txt + python for batch-palse + data. Note that the whole contains 123 lines with 77 lines for the cpp (including comments)}
 
 
 \questiong{
@@ -588,11 +591,19 @@ visualization and computing statistics).}
 
 
 \answer This statement is correct as a general one, but erroneous if
-one wishes to be precise: our package to perform
-connectivity inference from mass spec data is written in Python
+one wishes to be precise: three large packages are written in python,
+namely 
+%%
+the one on connectivity inference from mass spec data is written in
+Python
 (\url{http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html}),
-and so is the one to estimate binding affinities
-(\url{http://sbl.inria.fr/doc/Binding_affinity_prediction-user-manual.html}).
+%%
+the one providing methods to estimate binding affinities
+(\url{http://sbl.inria.fr/doc/Binding_affinity_prediction-user-manual.html}),
+%%
+and 
+the one providing novel statistical analysis tools beyond two-sample tests
+(\url{http://sbl.inria.fr/doc/Density_difference_based_clustering-user-manual.html}).
 %%
 In fact, the components written in C++ are those which are generic
 (which is dealt with using C++ templates), that is are meant to
