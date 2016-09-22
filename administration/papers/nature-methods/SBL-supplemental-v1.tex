@@ -110,12 +110,10 @@ int main(int argc, char *argv[]){
 
 \paragraph{CMakeLists.txt}
 
-\fc{question: should be defined or must be defined?}
-
 \toblue The program sbl-vorlume-example.cpp is compiled using
 CMake. The following code defines the corresponding CMakeLists.txt
-file. Note that the environment variable SBL\_DIR should be defined as
-the root directory of the SBL library.\toblack
+file.
+\toblack
 
 \begin{lstlisting}
 cmake_minimum_required(VERSION 2.6)
@@ -126,17 +124,36 @@ include(${SBL_USE_FILE})
 create_sbl_program(sbl-vorlume-example)
 \end{lstlisting}
 
-
 \paragraph{Running the executable.}
 
-\toblue The following command lines
-respectively compile and execute the program :\toblack
+\toblue Assuming that the SBL library has been installed in a standard
+location, the following command lines respectively compile and execute
+the program :
 
 \begin{lstlisting}
   > mkdir build; cd build;
   > cmake .. ; make;
   > ./sbl-vorlume-example.exe
 \end{lstlisting}
+
+Note that if the library is not installed in a standard
+location, CMake has to know where is located the library, as specified
+in the documentation
+\url{http://sbl.inria.fr/doc/sbl-devel-with-sbl-tutorial.html}. This
+can be achieved in several ways, depending on your configuration :
+\begin{itemize}
+\item if the library is not installed at all :
+\begin{lstlisting}
+> cmake .. -DSBL\_DIR=</path/to/sbl/dir>
+\end{lstlisting}
+  
+\item if the library is installed in a non-standard location :
+\begin{lstlisting}
+> cmake .. -DCMAKE\_MODULE\_PATH=</path/to/sbl/dir>/share/cmake/Modules
+\end{lstlisting}
+\end{itemize}
+
+\toblack
 
 \subsection{Managing batches of executions, and using PALSE to extract statistics}
 \label{sec:using-palse}
