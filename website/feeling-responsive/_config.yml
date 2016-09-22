@@ -39,7 +39,6 @@ improve_content:
 #
 urlimg: '/images/'
 
-
 # Logo size is 600x80 pixels
 # Background for the logo set on _sass/01_settings_colors.scss : $primary-color (dark-orange)
 logo: 

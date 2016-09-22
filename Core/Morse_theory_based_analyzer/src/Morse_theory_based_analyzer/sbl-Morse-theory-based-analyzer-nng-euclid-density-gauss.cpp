@@ -30,7 +30,7 @@ struct Distance
 public:
   typedef  K::Point_d Point;
   typedef  K::FT      FT;
-  inline bool operator()(const Point& p, const Point& q)const
+  inline FT operator()(const Point& p, const Point& q)const
   {
     return CGAL::sqrt(K::Squared_distance_d()(p, q));
   }

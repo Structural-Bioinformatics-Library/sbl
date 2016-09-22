@@ -260,9 +260,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -384,14 +381,6 @@ namespace SBL
     }
 
     template<class ModuleTraits>
-    T_Space_filling_model_outer_approximation_module<ModuleTraits>*
-    T_Space_filling_model_outer_approximation_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
-    }
-
-    template<class ModuleTraits>
     std::string
     T_Space_filling_model_outer_approximation_module<ModuleTraits>::
     get_name(void)const
@@ -431,7 +420,7 @@ namespace SBL
 	  std::string str = oss.str();
 	  std::size_t pos = str.find_first_of('.');
 	  if(pos != std::string::npos)
-	    str.replace(pos, 1, "_dot_");
+	    str.replace(pos, 1, "dot");
 	  prefix += str;
 	}
 

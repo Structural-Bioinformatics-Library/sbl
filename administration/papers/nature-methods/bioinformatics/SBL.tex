@@ -1,0 +1,145 @@
+\documentclass{bioinfo}
+\copyrightyear{2015} \pubyear{2015}
+
+\access{Advance Access Publication Date: Day Month Year}
+\appnotes{Manuscript Category}
+
+
+% xfc: added packages
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage{xparse}   % \NewDocumentCommand
+
+%%\usepackage[draft]{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+\usepackage{xspace}
+\usepackage[most]{tcolorbox}
+\usepackage{float}
+\usepackage{listings}
+\lstset { %
+    language=C++,
+    backgroundcolor=\color{black!5}, % set backgroundcolor
+    basicstyle=\footnotesize,% basic font setting
+}
+
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{../.latex_location_macros.sty}
+
+%\input{\wmysty/macros-envs.sty}
+\input{\wmysty/macros-comments.sty}
+\input{\wmysty/macros-code.sty}
+
+
+\input{\wmysty/macros-symbols.sty}
+
+% \input{\wmysty/macros-algorithms.sty}
+% \input{\wmysty/macros-probas-stats-information-theory.sty}
+% %\input{\wmysty/macros-delaunay-voronoi.sty}
+
+\input{\wmysty/macros-SBL.sty}
+\input{\wmysty/macros-space-filling-models.sty}
+% \input{\wmysty/macros-conformational-analysis.sty}
+
+
+
+
+
+\begin{document}
+\firstpage{1}
+
+\subtitle{The SBL}
+
+
+
+
+\title[The \sbl]{The \sbllong:\\ modeling in biomolecular science and beyond}
+
+\author[Cazals \textit{et~al}.]{Fr\'ed\'eric Cazals\,$^{1,*}$, Tom Dreyfus\,$^{1}$}
+
+%\author[Sample \textit{et~al}.]{Corresponding Author\,$^{\text{\sfb 1,}*}$, Co-Author\,$^{\text{\sfb 2}}$ and Co-Author\,$^{\text{\sfb 2,}*}$}
+\address{$^{\text{\sf 1}}$ \ucainriawa}
+
+
+
+\corresp{$^\ast$To whom correspondence should be addressed.}
+
+\history{Received on XXXXX; revised on XXXXX; accepted on XXXXX}
+
+\editor{Associate Editor: XXXXXXX}
+
+
+\abstract{\textbf{Motivation:} Software in structural bioinformatics
+  has mainly been application driven.  To favor practitioners seeking
+  off-the-shelf applications, but also developers seeking advanced
+  building blocks to develop novel applications, we undertook the
+  design of the \sbllong (\sbl, \url{http://sbl.inria.fr}), a generic
+  C++/python cross-platform software library targeting complex
+  problems in structural bioinformatics. Its tenet is based on a
+  modular design offering a rich and versatile framework allowing the
+  development of novel applications requiring well specified complex
+  operations, without compromising robustness and performances.\\
+%%
+\textbf{Results:} The \sbl involves four software components.
+%%
+% macro-molecules and their complexes at various resolutions, and store
+% results in perennial and easy to use data formats.
+\toblue For end-users, the \sbl provides ready to use,
+state-of-the-art {\em applications} to handle molecular models defined by
+unions of balls, to deal with molecular flexibility, to model
+macro-molecular assemblies. The design of the library also makes it
+easy to combine such applications, yielding more integrated analysis.
+%%
+For developers, the \sbl provides a broad C++ toolbox with modular
+design, involving core {\em algorithms}, {\em biophysical models}, and
+{\em modules}, the latter being especially suited to develop novel
+applications.  \toblack The \sbl comes with a thorough documentation
+consisting of user and reference manuals, and a bugzilla platform to
+handle community feedback.  \\
+%%
+\textbf{Availability:} The \sbl is available from \url{http://sbl.inria.fr}\\
+%%
+\textbf{Contact:} \href{Frederic.Cazals@inria.fr}{Frederic.Cazals@inria.fr}
+}
+%%\textbf{Supplementary information:} Supplementary data are available at \textit{Bioinformatics}
+%%online.}
+
+\maketitle
+
+\input{../SBL-main-v1}
+\input{../SBL-artwork-v1}
+
+%\bibliographystyle{unsrt}
+\bibliographystyle{natbib}
+
+\bibliography{\wmybib/biogeom,\wmybib/mcs,\wmybib/abs,\wmybib/abs-sub}
+
+\newpage
+\onecolumn
+\input{../SBL-supplemental-v1}
+
+
+% \section{Introduction}
+% \section{Approach}
+% \begin{methods}
+% \section{Methods}
+% \end{methods}
+
+
+
+% \section*{Acknowledgements}
+% \section*{Funding}
+
+
+
+%\bibliographystyle{natbib}
+%\bibliographystyle{achemnat}
+%\bibliographystyle{plainnat}
+%\bibliographystyle{abbrv}
+%\bibliographystyle{bioinformatics}
+%
+%\bibliographystyle{plain}
+%
+%\bibliography{Document}
+
+
+\end{document}

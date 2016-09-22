@@ -76,6 +76,7 @@ namespace SBL
       
     enum EMD_recursion_mode
       {
+	EMD_no_recursion,
 	EMD_coarse,
 	EMD_refined
       };
@@ -128,6 +129,8 @@ namespace std
   {
     std::string s;
     in >> s;
+    if(s.compare("norec") == 0)
+      rec_mode = SBL::CADS::EMD_no_recursion;
     if(s.compare("coarse") == 0)
       rec_mode = SBL::CADS::EMD_coarse;
     else if(s.compare("refined") == 0)
@@ -138,6 +141,7 @@ namespace std
   {
     switch(rec_mode)
       {
+      case SBL::CADS::EMD_no_recursion : out << "norec"; break;
       case SBL::CADS::EMD_coarse : out << "coarse"; break;
       case SBL::CADS::EMD_refined : out << "refined"; break;
       }
@@ -150,6 +154,62 @@ namespace SBL
   namespace CADS
   {
 
+    
+    
+    /**
+       \sbl_add_package_main_class{Earth_mover_distance,T_Earth_mover_distance_with_connectivity_constraints,
+       Earth mover distance algorithm with connectivity constraints on the input data,
+
+       \details 
+       
+       This algorithm uses a recursive strategy for solving the EMD
+       problem while the input is defined with connectivity
+       constraints. In particular\, the algorithm is parametrized by
+       three parameters:
+
+       \li algorithm type : regular (when updating the candidate edges
+       during the algorithm\, all possible candidates are updated) or
+       star (only candidates in the star of the selected source vertex
+       are updated).
+
+       \li edge selection strategy : minimal cost (when a candidate
+       edge is selected for driving the flow\, the one with the
+       smallest cost is selected) or first found (the first edge that
+       satisfies the constraints for driving the flow is selected)
+
+       \li recursion mode : coarse (the algorithm looks straight for
+       the solution with the lowest cost\, with possibly an
+       approximated answer) or refined (the algorithm finds the best
+       solution out of all possible solutions\, with a much more
+       expansive computation time).
+
+       It is designed as a generic functor implementing
+       the earth mover distance algorithm between two data
+       structures. It is able to handle any type of data structure
+       through the parameter VerticesAccessor that provides the base
+       methods for traversing the set of points of the source and the
+       demand. The distance between points of the source and the
+       demand is also editable and is provided as a template
+       parameter.
+
+       \tparam VerticesAccessor Base data structure defining the types
+       and accessors related to the input data structures that are
+       required by this algorithm. See classes
+       SBL::CADS::T_Earth_mover_distance_vertices_accessor_vector and
+       SBL::CADS::T_Earth_mover_distance_vertices_accessor_graph for
+       two examples of use\, one where the input data structures are
+       simple containers of weighted points\, and the other one where
+       the input data structures are graphs connecting those weighted
+       points.
+
+       \tparam DistanceFunctor Functor defining the number type used
+       for representing the distance and returning a distance between
+       two input points. By default\, the algorithm is instantiated
+       with the class T_EMD_distance_default which returns a null
+       distance for any pair of points.
+
+       }
+    */
     template<class VerticesAccessor, class DistanceFunctor = T_EMD_distance_default<VerticesAccessor> >
     class T_Earth_mover_distance_with_connectivity_constraints
     {
@@ -220,6 +280,8 @@ namespace SBL
       Distance                           m_dist;
             
       FT_flow_cost                       m_max_cost_boundary;//borneCoutMax;
+            
+      bool                               m_is_manual_max_cost;
       
       unsigned                           m_number_active_edges;
 
@@ -281,12 +343,14 @@ namespace SBL
 
       static inline void set_log(std::ostream& out);
 
+      inline void set_max_cost(const FT_flow_cost& max_cost);
+
       //Functor
       
     public:
 
       inline Transportation_plan operator()(Vertices_container& source, Vertices_container& demand);
-
+      
       //Internals
       
     private:
@@ -341,6 +405,7 @@ namespace SBL
     T_Earth_mover_distance_with_connectivity_constraints(const Distance& dist)
       : m_dist(dist),
 	m_max_cost_boundary(0),
+	m_is_manual_max_cost(false),
 	m_number_active_edges(0),
 	m_source_vertex(),
 	m_source_masses(),
@@ -418,7 +483,16 @@ namespace SBL
     {
       Self::s_log = &out;
     }
-        
+    
+    template<class VerticesAccessor, class DistanceFunctor>
+    void
+    T_Earth_mover_distance_with_connectivity_constraints<VerticesAccessor, DistanceFunctor>::        
+    set_max_cost(const FT_flow_cost& max_cost)
+    {
+      this->m_is_manual_max_cost = true;
+      this->m_max_cost_boundary = max_cost;
+    }
+    
     // next edge which will receive flow
     template<class VerticesAccessor, class DistanceFunctor>
     void
@@ -602,7 +676,9 @@ namespace SBL
 	}
 
       // Initialization of (unitary) costs and m_max_cost_boundary
-      this->m_max_cost_boundary = 1;
+      if(!this->m_is_manual_max_cost)
+	this->m_max_cost_boundary = 1;
+
       unsigned int size_s = VerticesAccessor::get_number_of_vertices(source);
       unsigned int size_d = VerticesAccessor::get_number_of_vertices(demand);  
   
@@ -644,13 +720,15 @@ namespace SBL
 
 	      this->m_costs[VerticesAccessor::get_index(source, v_s)][VerticesAccessor::get_index(demand, v_d)] = d;
       
-	      if(d > this->m_max_cost_boundary)
-		this->m_max_cost_boundary = d;
+	      if(!this->m_is_manual_max_cost)
+		if(d > this->m_max_cost_boundary)
+		  this->m_max_cost_boundary = d;
 	    }
 	}
       
       FT_mass total_demand = this->m_theoretical_final_demand_sum;
-      this->m_max_cost_boundary *= total_demand;
+      if(!this->m_is_manual_max_cost)
+	this->m_max_cost_boundary *= total_demand;
     }
 
     template<class VerticesAccessor, class DistanceFunctor>
@@ -878,6 +956,9 @@ namespace SBL
       this->m_max_cost_to_percentage_map[coutMax] = flotTotal;
       this->m_total_cost_to_percentage_map[coutTotal] = flotTotal;
       this->m_total_cost_to_num_of_edges_map[coutTotal] = this->m_number_active_edges;
+      
+      if(Self::s_recursion_mode == EMD_no_recursion)
+	return;
     
       //if cout_sup is not larger than cout_inf, we stop the recursion
       if(cout_sup <= cout_inf)

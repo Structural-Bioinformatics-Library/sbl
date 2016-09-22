@@ -236,9 +236,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -414,14 +411,6 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>*
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
-    }
-
-    template <class ModuleTraits>
     std::string
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     get_name(void)const
@@ -461,9 +450,9 @@ namespace SBL
 	  std::ostringstream oss;
 	  oss << Self::s_alpha;
 	  std::string alpha = oss.str();
-	  unsigned i = alpha.find_first_of('.');
+	  std::size_t i = alpha.find_first_of('.');
 	  if(i != std::string::npos)
-	    alpha = alpha.replace(i, 1, "_dot_");
+	    alpha = alpha.replace(i, 1, "dot");
 	  return "_alpha_"  + alpha + "_";
 	}
     }

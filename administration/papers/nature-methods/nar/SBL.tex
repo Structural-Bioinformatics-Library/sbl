@@ -1,0 +1,55 @@
+\documentclass[a4,center,fleqn]{NAR}
+
+% xfc: added packages
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage{xparse}   % \NewDocumentCommand
+
+\usepackage[draft]{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+\usepackage{xspace}
+
+% Enter dates of publication
+\copyrightyear{2016}
+\pubdate{Day Month Year}
+\pubyear{2016}
+\jvolume{NA}
+\jissue{NA}
+
+%\articlesubtype{This is the article type (optional)}
+
+
+
+\begin{document}
+
+\title{The \sbllong:\\ modeling in biomolecular science and beyond}
+
+\author{%
+Fr\'ed\'eric Cazals\,$^{1,*}$,
+Tom Dreyfus\,$^{1}$
+\footnote{To whom correspondence should be addressed.
+Email: frederic.cazals@inria.fr}}
+
+\address{$^{1}$ \ucainriawa}
+
+% Affiliation must include:
+% Department name, institution name, full road and district address,
+% state, Zip or postal code, country
+
+\history{%
+TBA; %Received January 1, 2009;
+TBA; %Revised February 1, 2009;
+TBA} %Accepted March 1, 2009}
+
+\maketitle
+
+\input{../SBL-abstract}
+\input{../SBL-main}
+
+%\bibliographystyle{alpha}
+\bibliographystyle{unsrt}
+\bibliography{\wmybib/biogeom,\wmybib/mcs,\wmybib/abs,\wmybib/abs-sub}
+
+\onecolumn
+\input{../SBL-artwork}
+
+\end{document}

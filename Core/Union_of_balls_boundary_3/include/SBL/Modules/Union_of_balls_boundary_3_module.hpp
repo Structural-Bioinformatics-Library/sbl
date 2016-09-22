@@ -223,9 +223,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -352,14 +349,6 @@ namespace SBL
       out << this->get_boundary().size_of_faces() << std::endl; 
       out << "Number of cavities: " << this->get_boundary().get_number_of_cavities() << std::endl;
 
-    }
-
-    template <class ModuleTraits, class ExactNT>
-    T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>*
-    T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits, class ExactNT>

@@ -125,11 +125,13 @@
 #include <sstream>
 #endif
 
-#include<boost/function.hpp>
+#ifndef _SBL_MODULES_JOIN_FUNCTOR_HPP_
+#include <SBL/Modules/Join_functor.hpp>
+#endif
 
 //TODO: every module should have its parameters accessible !
 
-//TODO: add the openmp parallel over the collections ! 
+
 
 namespace SBL
 {
@@ -159,19 +161,8 @@ namespace SBL
       typedef T_Module_based_workflow<Dummy>                                    Self;
 
       typedef Module_base                                                       Base;
-
-      //! Representation of the transformer from a module to another: it may be a function or a functor. 
-      typedef boost::function2<void, Module_base&, Module_base&>                Module_transformer;
-
-      //! Predicate type checking from the module at the source of an edge that the target module will be inspected.
-      typedef boost::function1<bool, Module_base&>                              Is_next_from_module;
-
+      
     private:
-
-      template <class Module1, class Module2, bool IsFirst>
-      class T_Set_module;
-
-      class Is_next_from_module_default;
 
       //! Bundle property attached to a vertex principally containing a module, or nothing (as Start and End vertices).
       class Vertex_property
@@ -209,50 +200,79 @@ namespace SBL
       };//end class Vertex_property;
       
       //! Bundled property attached to an edge principally containing the transformers from a module to another module.
-      class Edge_property
+      class Edge_property_base
       {
       public:
-	//! Predicate checking that the incident module will be inspected.
-	Is_next_from_module  is_next_from_module;
-	
-	//! Transformer from the in module to the out module.
-	Module_transformer    join_modules;
-	
-	inline Edge_property(const Is_next_from_module& next, const Module_transformer& join)
-	  : is_next_from_module(next),
-	    join_modules(join)
+
+	inline Edge_property_base(void)
 	{
 	}
 
-	inline Edge_property(const Module_transformer& join)
-	: is_next_from_module(Is_next_from_module_default()),
+	virtual ~Edge_property_base(void)
+	{
+	}
+
+	virtual void run(Module_base& out, Module_base& in)const = 0;
+
+	inline void clear(void)
+	{
+	}
+		
+      };//end class Edge_property_base
+      
+      //! Bundled property attached to an edge principally containing the transformers from a module to another module.
+      template <class Functor>
+      class T_Edge_property : public Edge_property_base
+      {
+      public:
+	
+	//! Transformer from the in module to the out module.
+	Functor* join_modules;
+
+	inline T_Edge_property(Functor* join)
+	: Edge_property_base(),
 	  join_modules(join)
 	{
 	}
 	
-	inline Edge_property(void)
-	: is_next_from_module(Is_next_from_module_default()),
-	  join_modules()
+	inline T_Edge_property(void)
+	: Edge_property_base(),
+	  join_modules(NULL)
+	{
+	}
+	
+	inline ~T_Edge_property(void)
 	{
 	}
 
-	inline bool is_next(Module_base& module)const
+	void run(Module_base& out, Module_base& in)const
 	{
-	  return this->is_next_from_module(module);
-	}
-
-	inline void clear(void)
-	{
-	  if(!is_next_from_module.empty())
-	    is_next_from_module.clear();
+	  typename T_Join_functor_traits<Functor>::Module_1 out_cast = static_cast<typename T_Join_functor_traits<Functor>::Module_1>(&out);
+	  typename T_Join_functor_traits<Functor>::Module_2 in_cast  = static_cast<typename T_Join_functor_traits<Functor>::Module_2>(&in);
+	  (*this->join_modules)(out_cast, in_cast);
 	}
 		
-      };//end class Edge_property
+      };//end class T_Edge_property
+
+      class Edge_property_wrapper
+      {
+      public:
+	Edge_property_base* edge_property;
+	inline Edge_property_wrapper(void)
+	  : edge_property(NULL)
+	{
+	}
+	inline ~Edge_property_wrapper(void)
+	{
+	  if(this->edge_property != NULL)
+	    delete this->edge_property;
+	}
+      };//end class Edge_property_wrapper
       
       //! Representation of the workflow as a directed graph.
-      typedef boost::adjacency_list<boost::vecS, boost::vecS,
+      typedef boost::adjacency_list<boost::listS, boost::vecS,
 				    boost::bidirectionalS,
-				    Vertex_property, Edge_property>             Workflow_graph;
+				    Vertex_property, Edge_property_wrapper>     Workflow_graph;
 
       typedef boost::graph_traits<Workflow_graph>                               Workflow_graph_traits;
 
@@ -374,8 +394,6 @@ namespace SBL
 
       inline void statistics(std::ostream& out);
 
-      inline Self* clone(void)const;
-
       //! @}
       //! \name Optional Requirements
       //! @{
@@ -435,7 +453,7 @@ namespace SBL
       //! Stream for the standard output, that can be either the shell or a file.
       inline std::ostream& log(void);
 
-      //! Return the verbosity level.
+      //! Return the verbosity level for the workflow : 0 (no output), 1 (output during the run), 2 (output during the statistics) or 3 (all output).
       inline unsigned verbose(void)const;
 
       //! @}
@@ -527,11 +545,11 @@ namespace SBL
 
       //! Registers a loader into the automaton: note that loaders are executed before the modules.
       template <class Loader>
-      inline Loader* register_loader(const std::string& name = "");
+      inline Loader* add_loader(const std::string& name = "");
 
       //! Registers a loader into the automaton: note that loaders are executed before the modules.
       template <class Loader>
-      inline Loader* register_loader(Loader& loader, const std::string& name = "");
+      inline Loader* add_loader(Loader& loader, const std::string& name = "");
 
       //! Registers a module with an input: note that modules are executed in a FIFO manner.
       template <class Module>
@@ -547,9 +565,19 @@ namespace SBL
       template <class Module1, class Module2>
       inline Vertex make_conjunction(Vertex u, Vertex v);
 
-      //! Make a condition module with exactly two possible outflows, and a predicate for checking which one to follow.
-      template <class Module, class UpdatePredicate, class Predicate>
-      inline Vertex make_condition(Vertex u, Predicate& P, const UpdatePredicate& update, const std::string& predicate_name);
+      //! Make a condition module with exactly one possible outflow, and a predicate for checking if it is followed.
+      template <class ModuleIn, class ModuleOut, class Predicate, class UpdateIfTrue>
+      inline void make_condition(Vertex u, const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name = "");
+
+      //! Make a condition module with exactly two possible outflows, and a predicate for checking which one to follow.      
+      template <class ModuleIn, class ModuleOutTrue, class ModuleOutFalse, class Predicate, class UpdateIfTrue, class UpdateIfFalse>
+      inline void make_condition(Vertex u, const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name = "");
+
+    private:
+
+      template <class Module1, class Module2, bool IsFirst>
+      static inline void set_conjunction_module(SBL::Modules::Module_base* in, SBL::Modules::T_Module_conjunction<Module1, Module2>* out);
+      
 
       //! @}
       //! \name Flows
@@ -563,11 +591,15 @@ namespace SBL
 
     public:
 
+      //! Modules connected to the start vertex will be first executed; in case of multiple vertices, the modules are executed in an arbitrary order.
       inline void set_start_module(Vertex u);
       
-      //The results of all modules connected to the end vertex are reported.
+      //! The results of all modules connected to the end vertex are reported.
       inline void set_end_module(Vertex u);
     
+      //! Connect the modules represented by the vertices u (source output) and v (target input); if any output data from u should be passed to the input data of v, it is done through the join functor; the optional name is displayed over the edge of the graph when printing the workflow.
+      // template <class Transformer>
+      // inline void make_module_flow(Vertex u, Vertex v, Transformer* join, const std::string& name = "");
       template <class Transformer>
       inline void make_module_flow(Vertex u, Vertex v, const Transformer& join, const std::string& name = "");
 
@@ -644,40 +676,6 @@ namespace SBL
     };//end class Module_based_workflow;
 
     //Implementation
-
-    //! Set the input module of a conjunction module.
-    template <class Dummy>
-    template <class Module1, class Module2, bool IsFirst>
-    class T_Module_based_workflow<Dummy>::T_Set_module
-    {
-    public:
-      inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)const
-      {
-	if(IsFirst)
-	  {
-	    Module1* module_1 = dynamic_cast<Module1*>(&module_in);
-	    assert(module_1 != NULL);
-	    ((SBL::Modules::T_Module_conjunction<Module1, Module2>&)module_out).get_conjunction_1() = module_1;
-	  }
-	else
-	  {
-	    Module2* module_2 = dynamic_cast<Module2*>(&module_in);
-	    assert(module_2 != NULL);
-	    ((SBL::Modules::T_Module_conjunction<Module1, Module2>&)module_out).get_conjunction_2() = module_2;
-	  }
-      }
-    };//end class T_Set_module
-
-    //! Default predicate returning always true.
-    template <class Dummy>
-    class T_Module_based_workflow<Dummy>::Is_next_from_module_default
-    {
-    public:
-      inline bool operator()(Module_base&)const
-      {
-	return true;
-      }
-    };//end class Is_next_from_module_default
       
     //! Writer of properties of a vertex of the graph in .dot format
     template <class Dummy>
@@ -797,12 +795,12 @@ namespace SBL
 
 	//legend for start vertex
 	out << "l0Out[style=invis];" << std::endl;
-	out << "l0[fontsize=10, label=< <font color=\"black\"><b>Workflow Start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];" << std::endl;
+	out << "l0[fontsize=10, label=< <font color=\"black\"><b>Workflow start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];" << std::endl;
 	out << "{rank=same l0 l0Out};" << std::endl;
 	out << "l0 -> l0Out[fontsize=10, label=< <font color=\"black\"><i>first module</i></font> >];" << std::endl;
 
 	//legend for end vertex
-	out <<  "l1[fontsize=10, label=< <font color=\"black\"><b>Workflow End</b></font> >, shape=diamond, style=filled];" << std::endl;
+	out <<  "l1[fontsize=10, label=< <font color=\"black\"><b>Workflow end</b></font> >, shape=diamond, style=filled];" << std::endl;
 	out << "l1In[style=invis];" << std::endl;
 	out <<  "{rank=same l1 l1In};" << std::endl;
 	out << "l1In -> l1 [fontsize=10, label=< <font color=\"black\"><i>report module</i></font> >];" << std::endl;
@@ -814,7 +812,7 @@ namespace SBL
 	if(this->m_self->m_optional_modules_tags.size() != this->m_self->m_step_names.size())
 	  {
 	    out <<  "l2Out[style=invis];" << std::endl;
-	    out <<  "l2[fontsize=10, label=< <font color=\"black\"><b>Compulsory Module</b><br/><i>options of the module</i></font> >, shape=ellipse];" << std::endl;
+	    out <<  "l2[fontsize=10, label=< <font color=\"black\"><b>Compulsory module</b><br/><i>options of the module</i></font> >, shape=ellipse];" << std::endl;
 	    out <<  "l2In[style=invis];" << std::endl;
 	    out <<  "{rank=same l2 l2In l2Out};" << std::endl;
 	    out <<  "l2In -> l2[fontsize=10, label=< <font color=\"black\"><i>Input</i></font> >];" << std::endl;
@@ -845,7 +843,7 @@ namespace SBL
 	if(has_collection)
 	  {
 	    out <<  "l4Out[style=invis];" << std::endl;
-	    out <<  "l4[fontsize=10, label=< <font color=\"black\"><b>Modules Collection</b><br/><i>options of the module</i></font> >, shape=tripleoctagon];" << std::endl;
+	    out <<  "l4[fontsize=10, label=< <font color=\"black\"><b>Modules collection</b><br/><i>options of the module</i></font> >, shape=tripleoctagon];" << std::endl;
 	    out <<  "l4In[style=invis];" << std::endl;
 	    out <<  "{rank=same l4 l4In l4Out};" << std::endl;
 	    out <<  "l4In -> l4[fontsize=10, label=< <font color=\"black\"><i>Input</i></font> >];" << std::endl;
@@ -950,7 +948,7 @@ namespace SBL
 
       for(typename Workflow_graph_traits::edge_iterator 
 	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
-	this->m_graph[*it].clear();
+	this->m_graph[*it].edge_property->clear();
 
       Self::delete_options() ;
     }
@@ -1052,7 +1050,9 @@ namespace SBL
 
       //update the module of v.
       if(this->is_module_vertex(u))
-	this->m_graph[e].join_modules(this->get_module(u), this->get_module(v));
+	{
+	  this->m_graph[e].edge_property->run(this->get_module(u), this->get_module(v));
+	}
 	
       //push v if it is runnable
       if(this->get_module(v).is_runnable())
@@ -1159,13 +1159,6 @@ namespace SBL
 	    out << "\x1b[0m";
 	  out << std::endl;
 	}
-    }
-
-    template <class Dummy>
-    T_Module_based_workflow<Dummy>*
-    T_Module_based_workflow<Dummy>::clone(void)const
-    {
-      return new Self(this->m_application_name);
     }
 
     template <class Dummy>
@@ -1305,10 +1298,10 @@ namespace SBL
     T_Module_based_workflow<Dummy>::set_output_prefix(const std::string& prefix)
     {
       std::string p = prefix;
-      int i = p.find_first_of('.');
+      std::size_t i = p.find_first_of('.');
       while(i != std::string::npos)
 	{
-	  p.replace(i, 1, "_dot_");
+	  p.replace(i, 1, "dot");
 	  i = p.find_first_of('.');
 	}
       this->m_output_prefix = p;
@@ -1319,10 +1312,10 @@ namespace SBL
     T_Module_based_workflow<Dummy>::add_output_prefix(const std::string& prefix)
     {
       std::string p = prefix;
-      int i = p.find_first_of('.');
+      std::size_t i = p.find_first_of('.');
       while(i != std::string::npos)
 	{
-	  p.replace(i, 1, "_dot_");
+	  p.replace(i, 1, "dot");
 	  i = p.find_first_of('.');
 	}
 
@@ -1356,12 +1349,12 @@ namespace SBL
 	("workflow,w",
 	 boost::program_options::bool_switch(&this->m_print_workflow)->default_value(false), 
 	 "Print the workflow of the application without any run.")
-	("log,l",
-	 boost::program_options::bool_switch(&this->m_is_log)->default_value(false), 
-	 "Put the log in a file.")
 	("verbose,v", 
 	 boost::program_options::value<unsigned>(&this->m_verbose)->implicit_value(3)->default_value(0), 
-	 "Dumps high level statistics:\n-- 0 : nothing\n-- 1 : run\n-- 2 : statistics\n-- 3 : all (default)")
+	 "Dumps high level statistics:\n-- 0 (default) : no output gets printed on the console.\n-- 1 (run level): the program prints intermediate statistics on the tasks performed.\n-- 2 (final statistics): the program prints the final statistics.\n-- 3 (all, implicit behavior if -v is used): run level + final statistics.")
+	("log,l",
+	 boost::program_options::bool_switch(&this->m_is_log)->default_value(false), 
+	 "Redirects the standard output into a log file (except for the help and the workflow). It sets the verbose level to final statistics, unless the verbose level is specified separately.")
 	("colored-log,C", 
 	 boost::program_options::bool_switch(&this->m_is_colored_log)->default_value(false), 
 	 "Color the log (red for module and loader names, green for statistics, blue for report).")
@@ -1689,7 +1682,7 @@ namespace SBL
     template <class Dummy> 
     template <class Loader>
     Loader*
-    T_Module_based_workflow<Dummy>::register_loader(Loader& loader, const std::string& name)
+    T_Module_based_workflow<Dummy>::add_loader(Loader& loader, const std::string& name)
     {
       this->m_loaders.push_back(boost::make_tuple(&loader, name, false));
 
@@ -1699,7 +1692,7 @@ namespace SBL
     template <class Dummy> 
     template <class Loader>
     Loader*
-    T_Module_based_workflow<Dummy>::register_loader(const std::string& name)
+    T_Module_based_workflow<Dummy>::add_loader(const std::string& name)
     {
       this->m_loaders.push_back(boost::make_tuple(new Loader(), name, true));
 
@@ -1755,6 +1748,25 @@ namespace SBL
     }
 
     template <class Dummy> 
+    template <class Module1, class Module2, bool IsFirst>
+    void
+    T_Module_based_workflow<Dummy>::set_conjunction_module(SBL::Modules::Module_base* in, SBL::Modules::T_Module_conjunction<Module1, Module2>* out)
+    {
+	if(IsFirst)
+	  {
+	    Module1* module_1 = dynamic_cast<Module1*>(in);
+	    assert(module_1 != NULL);
+	    out->get_conjunction_1() = module_1;
+	  }
+	else
+	  {
+	    Module2* module_2 = dynamic_cast<Module2*>(in);
+	    assert(module_2 != NULL);
+	    out->get_conjunction_2() = module_2;
+	  }
+    }
+    
+    template <class Dummy> 
     template <class Module1, class Module2>
     typename T_Module_based_workflow<Dummy>::Vertex 
     T_Module_based_workflow<Dummy>::make_conjunction(Vertex u, Vertex v)
@@ -1763,28 +1775,37 @@ namespace SBL
       
       Vertex w = this->template register_module<SBL::Modules::T_Module_conjunction<Module1, Module2> >("AND");
       if(this->is_module_vertex(u))
-	this->make_module_flow(u, w, T_Set_module<Module1, Module2, true>());
+	this->make_module_flow(u, w, &set_conjunction_module<Module1, Module2, true>);
       if(this->is_module_vertex(v))
-	this->make_module_flow(v, w, T_Set_module<Module1, Module2, false>());
+	this->make_module_flow(v, w, &set_conjunction_module<Module1, Module2, false>);
       return w;
     }
-
+    
     template <class Dummy> 
-      template <class Module, class UpdatePredicate, class Predicate>
-    typename T_Module_based_workflow<Dummy>::Vertex 
-    T_Module_based_workflow<Dummy>::make_condition(Vertex u, Predicate& P, const UpdatePredicate& update, const std::string& predicate_name)
+    template <class ModuleIn, class ModuleOut, class Predicate, class UpdateIfTrue>
+    void
+    T_Module_based_workflow<Dummy>::make_condition(Vertex u, const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name)
     {
-      Vertex v = this->template register_module<SBL::Modules::T_Module_condition<Module, Predicate> >("IF: "+ predicate_name);
-      ((SBL::Modules::T_Module_condition<Module, Predicate>&)this->get_module(v)).get_predicate() = &P;
-      ((SBL::Modules::T_Module_condition<Module, Predicate>&)this->get_module(v)).set_predicate_name(predicate_name);
-      if(this->is_module_vertex(u))
-	{
-	  ((SBL::Modules::T_Module_condition<Module, Predicate>&)this->get_module(v)).get_module() = (Module*)this->m_graph[u].module;
-	  this->make_module_flow(u, v, update);
-	}
-      else if(this->is_start_vertex(u))
-	this->set_start_module(v);
-      return v;
+      Vertex if_vertex = this->template register_module<SBL::Modules::T_Module_condition<ModuleIn, Predicate> >("IF : " + predicate_name);
+      ((SBL::Modules::T_Module_condition<ModuleIn, Predicate>&)this->get_module(if_vertex)).set_predicate(P);
+      this->make_module_flow(u, if_vertex, &SBL::Modules::T_Module_condition<ModuleIn, Predicate>::set_input_module, update_name);
+      this->make_module_flow(if_vertex, v,
+			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<ModuleIn, Predicate>, ModuleOut>(update_true), "true");
+    }
+    
+    template <class Dummy> 
+    template <class ModuleIn, class ModuleOutTrue, class ModuleOutFalse, class Predicate, class UpdateIfTrue, class UpdateIfFalse>
+    void
+    T_Module_based_workflow<Dummy>::make_condition(Vertex u, const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name)
+    {
+      Vertex if_vertex = this->template register_module<SBL::Modules::T_Module_condition<ModuleIn, Predicate> >("IF : " + predicate_name);
+      ((SBL::Modules::T_Module_condition<ModuleIn, Predicate>&)this->get_module(if_vertex)).set_predicate(P);
+
+      this->make_module_flow(u, if_vertex, &SBL::Modules::T_Module_condition<ModuleIn, Predicate>::set_input_module, update_name);
+      this->make_module_flow(if_vertex, v,
+			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<ModuleIn, Predicate>, ModuleOutTrue>(update_true), "true");
+      this->make_module_flow(if_vertex, w,
+			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<ModuleIn, Predicate>, ModuleOutFalse>(update_false), "false");
     }
 
     template <class Dummy> 
@@ -1829,12 +1850,12 @@ namespace SBL
       assert(this->is_module_vertex(v));
       assert(!this->is_logical_module_vertex(v) || boost::in_degree(v, this->m_graph) < 2);
       assert(!this->is_condition_module_vertex(u) || boost::out_degree(u, this->m_graph) < 2);
-	
+
       Transformer* new_join = new Transformer(join);
-
       Edge e = boost::add_edge(u, v, this->m_graph).first;
-      this->m_graph[e] = Edge_property(Module_transformer(boost::ref(*new_join)));
-
+      //this->m_graph[e].edge_property = new T_Edge_property<Transformer>(join);
+      this->m_graph[e].edge_property = new T_Edge_property<Transformer>(boost::ref(new_join));
+      
       if(!name.empty())
 	this->set_edge_name(e, name);
     }
@@ -1848,6 +1869,10 @@ namespace SBL
       std::set<Vertex>   visited;
       visited.insert(this->get_start_vertex());
       vertices.push_back(this->get_start_vertex());
+      bool is_end_vertex_visited = false;
+      if(boost::num_vertices(this->m_graph) == 1 && this->is_end_vertex(this->get_start_vertex()))
+	is_end_vertex_visited = true;
+      
       while(!vertices.empty())
 	{
 	  Vertex u = vertices.back();
@@ -1858,13 +1883,26 @@ namespace SBL
 	      {
 		visited.insert(boost::target(*it, this->m_graph));
 		vertices.push_back(boost::target(*it, this->m_graph));
+		if(this->is_end_vertex(boost::target(*it, this->m_graph)))
+		  is_end_vertex_visited = true;
 	      }
 	}
-
-      if(visited.size() != boost::num_vertices(this->m_graph))
+      
+      if(is_end_vertex_visited)
 	{
-	  n = boost::num_vertices(this->m_graph) - visited.size();
-	  return false;
+	  if(visited.size() != boost::num_vertices(this->m_graph))
+	    {
+	      n = boost::num_vertices(this->m_graph) - visited.size();
+	      return false;
+	    }
+	}
+      else
+	{
+	  if(visited.size()+1 != boost::num_vertices(this->m_graph))
+	    {
+	      n = boost::num_vertices(this->m_graph) - visited.size();
+	      return false;
+	    }
 	}
       return true;
     }
@@ -1873,7 +1911,7 @@ namespace SBL
     //! -- the workflow is connected
     //! -- each module that is not logical or condition has exactly one input
     //! -- each logical operator has exactly two input
-    //! -- each condition operator has exactly one input and two output
+    //! -- each condition operator has exactly one input and one to two output
     template <class Dummy>    
     bool
     T_Module_based_workflow<Dummy>::
@@ -1980,6 +2018,13 @@ namespace SBL
 	}
 
       this->open_log();  
+      
+      if(this->m_is_log && this->m_verbose == 0)
+	{
+	  this->log() << "Verbose mode automatically set to 2" << std::endl;
+	  this->m_verbose = 2;
+	}
+      
       if(this->verbose())
 	{
 	  this->log() << "Running: ";

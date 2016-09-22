@@ -166,11 +166,11 @@ public:
 
 private :
 
-  static inline void set_nearest_neighbors_for_msf(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_nearest_neighbors_for_msf(Spatial_searches_module* ss_module, MSF_module* msf_module);
 
-  static inline void set_msf_for_Hausdorff(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_msf_for_Hausdorff(MSF_module* msf_module, Hausdorff_distance_module* H_module);
 
-  static inline void set_msf_for_symmetric_difference(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_msf_for_symmetric_difference(MSF_module* msf_module, Symmetric_difference_module* sd_module);
     
   //! Initializes the modules of the workflow with the loaded data
   inline void build(void);
@@ -210,36 +210,27 @@ start(int argc, char *argv[])
 template <class Traits>
 void
 T_Conformational_ensemble_comparison_workflow<Traits>::
-set_nearest_neighbors_for_msf(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_nearest_neighbors_for_msf(Spatial_searches_module* ss_module, MSF_module* msf_module)
 {
-  Spatial_searches_module& ss_module  = (Spatial_searches_module&)module_in;
-  MSF_module& msf_module  = (MSF_module&)module_out;
-
-  msf_module.get_source() = &ss_module.get_conjunction_1()->get_spatial_search_engine();
-  msf_module.get_target() = &ss_module.get_conjunction_2()->get_spatial_search_engine();
+  msf_module->get_source() = &ss_module->get_conjunction_1()->get_spatial_search_engine();
+  msf_module->get_target() = &ss_module->get_conjunction_2()->get_spatial_search_engine();
 
 }
 
 template <class Traits>
 void
 T_Conformational_ensemble_comparison_workflow<Traits>::
-set_msf_for_Hausdorff(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_msf_for_Hausdorff(MSF_module* msf_module, Hausdorff_distance_module* H_module)
 {
-  MSF_module& msf_module  = (MSF_module&)module_in;
-  Hausdorff_distance_module& H_module  = (Hausdorff_distance_module&)module_out;
-
-  H_module.get_bipartite_graph() = &msf_module.get_bipartite_graph();
+  H_module->get_bipartite_graph() = &msf_module->get_bipartite_graph();
 }
 
 template <class Traits>
 void
 T_Conformational_ensemble_comparison_workflow<Traits>::
-set_msf_for_symmetric_difference(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_msf_for_symmetric_difference(MSF_module* msf_module, Symmetric_difference_module* sd_module)
 {
-  MSF_module& msf_module  = (MSF_module&)module_in;
-  Symmetric_difference_module& sd_module  = (Symmetric_difference_module&)module_out;
-
-  sd_module.get_bipartite_graph() = &msf_module.get_bipartite_graph();
+  sd_module->get_bipartite_graph() = &msf_module->get_bipartite_graph();
 }
 
 
@@ -263,7 +254,7 @@ void
 T_Conformational_ensemble_comparison_workflow<Traits>::
 build(void)
 {
-  this->m_conformations_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
+  this->m_conformations_loader = this->m_workflow.template add_loader<Conformations_loader>("Conformations Loader");
 
   this->m_nn_source = this->m_workflow.template register_module<Spatial_search_module>("Source Spatial Search");
   this->m_nn_target = this->m_workflow.template register_module<Spatial_search_module>("Target Spatial Search");

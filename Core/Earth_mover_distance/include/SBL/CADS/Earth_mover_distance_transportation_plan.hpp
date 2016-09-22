@@ -64,6 +64,18 @@ namespace SBL
     template<class FT>                 class T_EMD_CC_stat_triple;
     template<class VertexRep, class FT>class T_Earth_mover_distance_transportation_plan;
 
+    /**
+       \sbl_add_package_internal_class{Earth_mover_distance,
+
+       \class T_EMD_CC_stat_triple
+
+       \brief Internal data structure used to store information for the transportation plan.
+
+       \details 
+
+       \tparam FT Number type used to represent the cost of the transportation plan.
+       }
+    */
     template<class FT>
     class T_EMD_CC_stat_triple
     {
@@ -85,6 +97,28 @@ namespace SBL
       }
     };//end class T_EMD_CC_stat_triple
 
+    /**
+       \sbl_add_package_main_class{Earth_mover_distance,T_Earth_mover_distance_transportation_plan,
+       Transportation plan for the Earth Mover Distance algorithms,
+
+       \details 
+       
+       It is the main output of the Earth Mover Distance algorithms
+       and provides the main statistics for analyzing such
+       output :
+
+       \li source and demand statistics\,
+
+       \li costs and flows in the transportation plan\,
+
+       \li percentage of flows w.r.t source and demand.
+
+       \tparam VertexRep Representation of a vertex in the input data structures of the Earth Mover Distance algorithms.
+
+       \tparam FT Representation of the number type used for the cost of the transportation plan.
+
+       }
+    */
     //i===============================================================================
     // To record a transporation plan: we record for edges along which flow circulates 
     // two pieces of information: the flow, and the unit cost
@@ -265,11 +299,11 @@ namespace SBL
     };//end class T_Earth_mover_distance_transportation_plan
 
 
-    template<class VertexRep, class FT>
+   template<class VertexRep, class FT>
     void T_Earth_mover_distance_transportation_plan< VertexRep, FT>::dump(std::ostream& out) const{
       typename Edge_vv_to_flow::const_iterator itb = edge_to_flow.begin(), ite = edge_to_flow.end();
 
-      out << "Cost of, and flow along, edge (u, v):" <<std::endl;
+      out << "For each edge (u, v), flow and cost:" <<std::endl;
       out << "u v flow cost" <<std::endl;
 
       for(; itb != ite; itb++){
@@ -277,8 +311,8 @@ namespace SBL
 	FT cost = edge_to_cost.find(e)->second;
 	out << boost::format("%d %d %f %f") % e.first % e.second % (*itb).second % cost << std::endl;
       }
-  
     }
+
   
   }//end namespace CADS
 

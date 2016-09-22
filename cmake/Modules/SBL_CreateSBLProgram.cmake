@@ -34,8 +34,36 @@ endfunction()
 #Does the same as previously but allows in addition to install the
 #resulting program in a bin directory at installation time.
 function(create_sbl_application arg)
-  create_sbl_program(${arg} ${ARGN})
-  install(TARGETS ${program_name} DESTINATION "${CMAKE_INSTALL_PREFIX}/bin") 
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${arg}.cpp")
+      set(SBL_LOCAL_CPPS ${arg}.cpp)
+    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${arg}.c")
+      set(SBL_LOCAL_CPPS ${arg}.c)
+    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${arg}.C")
+      set(SBL_LOCAL_CPPS ${arg}.C)
+    endif()
+      foreach(f ${ARGN})
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${f}.cpp")
+          set(SBL_LOCAL_CPPS ${SBL_LOCAL_CPPS} ${f}.cpp)
+        elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${f}.c")
+          set(SBL_LOCAL_CPPS ${SBL_LOCAL_CPPS} ${f}.c)
+        elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${f}.C")
+          set(SBL_LOCAL_CPPS ${SBL_LOCAL_CPPS} ${f}.C)
+        endif()
+      endforeach()
+    if(WIN32 OR WIN64)
+      set(program_name ${arg})
+    else()
+      set(program_name ${arg}.exe)
+    endif()
+
+    add_executable(${program_name} ${SBL_LOCAL_CPPS})
+
+    if(BUILD_STATIC_SBL)
+      set_target_properties(${program_name} PROPERTIES LINK_SEARCH_END_STATIC 1)
+    endif()
+    target_link_libraries(${program_name} ${SBL_COMMON_LIBS})
+    
+    install(TARGETS ${program_name} DESTINATION "${CMAKE_INSTALL_PREFIX}/bin") 
 endfunction()
 
 #Creates a target <arg_1>.exe using visual components such as Qt,

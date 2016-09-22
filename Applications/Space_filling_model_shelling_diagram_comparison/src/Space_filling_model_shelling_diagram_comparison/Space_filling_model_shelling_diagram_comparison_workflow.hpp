@@ -174,7 +174,7 @@ void
 T_Space_filling_model_shelling_diagram_comparison_workflow<Traits>::
 build(void)
 {
-  this->m_workflow.register_loader(this->m_loader, "Atom Shelling Forests Loader");
+  this->m_workflow.add_loader(this->m_loader, "Atom Shelling Forests Loader");
 
   this->m_comparator_vertex = this->m_workflow.template register_module<Comparison_module>("Shelling Forests Comparison");
   this->m_workflow.set_start_module(this->m_comparator_vertex);

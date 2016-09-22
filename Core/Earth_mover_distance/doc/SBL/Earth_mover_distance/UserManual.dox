@@ -44,11 +44,9 @@ In this context, this package provides two algorithms:
 \subsection emd-intro-emd Earth Mover Distance
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{braces / accolades missing around the 2 sets of nodes}
-
 We consider two sets of nodes, namely the <em>source nodes</em> \eql{\nodesS
-= \{ \nodesource{i} \}_{i=1,\dots, n_s}}, and the <em>demand nodes</em>
-\eql{\nodesD = \{ \nodedemand{j} \}_{j=1,\dots, n_d}} respectively. We
+= \\{ \nodesource{i} \\}_{i=1,\dots, n_s}}, and the <em>demand nodes</em>
+\eql{\nodesD = \\{ \nodedemand{j} \\}_{j=1,\dots, n_d}} respectively. We
 assume that these nodes are embedded in some metric space \eql{\calC}, and
 denote \eql{\dCalC(\cdot, \cdot)} a metric in this space.
 We assume that each source node has a mass of supply (aka weights) denoted
@@ -205,18 +203,20 @@ constraint (5) bounds the number of edges used. Finally, constraint
 
 <p><b>Algorithms.</b></p>
 
-\fc{when using lp-solve, we should say that we write the LP is the well known XXX format.
-are we using the MPS format https://en.wikipedia.org/wiki/MPS_%28format%29?}
-
 Once the weights of all vertices, solving the linear program of
-Eq. (\ref emd-eq-emd-lp) has polynomial complexity \cite
-karmarkar1984new . Practically, various solvers can be used, e.g. the
+Eq. (\ref emd-eq-emd-lp) has polynomial complexity \cite karmarkar1984new . Practically, various solvers can be used, e.g. the
 one from the Computational Geometry Algorithms Library \cite cgal , <a
 href="http://sourceforge.net/projects/lpsolve/">lp_solve</a>, the <a
 href="http://www-304.ibm.com/ibm/university/academic/pub/page/ban_ilog_programming">CPLEX</a>
-solver from IBM, etc.  In the following, the algorithm solving the
-linear program of Eq. (\ref emd-eq-emd-lp) is called
-\sbl_latex{\algoEMDLP}.
+solver from IBM, etc. The algorithm used in this package is <a
+href="http://sourceforge.net/projects/lpsolve/">lp_solve</a>, which
+take as input the <a
+href="https://en.wikipedia.org/wiki/MPS_%28format%29">MPS file
+format</a>.
+
+
+In the following, the algorithm solving the linear program of
+Eq. (\ref emd-eq-emd-lp) is called \sbl_latex{\algoEMDLP}.
 
 
 
@@ -236,26 +236,32 @@ following results are proved in \cite cazals2015mass :
   transport plans involving a <em>large</em> number of edges are allowed.</li>
 </ul>
 
-\fc{below: introduce the recursion modes  REFINED COARSE, since these are
-used in section 3}
+Practically, we solve \sbl_latex{\pbemdccc} with two algorithms
+denoted \sbl_latex{\algoEMDCCCG} and \sbl_latex{\algoEMDCCCGI}. These
+algorithms are implemented within the class SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints , and can be called by
+specifying a recursion mode:
 
-Practically, we solve \sbl_latex{\pbemdccc} with two algorithms:
+<ul> <li> Recursion mode norec: algorithm
+\sbl_latex{\algoEMDCCCG}. A greedy strategy returning an admissible
+solution, given a maximum cost \eql{C_{max}} provided by the
+user. </li>
 
-<ul>
-<li> Algorithm  \sbl_latex{\algoEMDCCCG}. A greedy strategy returning an admissible solution, 
-given  a maximum cost provided by the user.</li>
 
-<li> Algorithm \sbl_latex{\algoEMDCCCGI}. An algorithm using \sbl_latex{\algoEMDCCCG} in an
-  iterative fashion to deal with different cost upper bounds. That is,
-  given a range \eql{[0, C_{max}]} of costs, different flow solutions for
-  different cost upper bounds in that range can be computed by calling
-  \sbl_latex{\algoEMDCCCG} in a loop.</li>
+<li> Recursion mode refined: algorithm
+\sbl_latex{\algoEMDCCCGI}.  Given a range \eql{[0, C_{max}]} of costs,
+this interval is iteratively halved, and the upper bound of each
+interval is used to compute a solution with this upper bound as
+constraint.</li>
+
+<li> Recursion mode coarse: algorithm
+\sbl_latex{\algoEMDCCCGI}. As in the previous option, except that upon
+splitting the interval into two, only the left interval (that
+associated with the smallest upper bound) is used to recurse.</li>
 </ul>
 
-
-Using the former algorithm,  in a manner analogous to
-Eq. (\ref emd-eq-emd-lp-dist), we define the <em>total number of edges</em>,
-the <em>total flow</em>, the <em>total cost</em>, and their ratio:
+For a given solution, in a manner analogous to Eq. (\ref
+emd-eq-emd-lp-dist), we define the <em>total number of edges</em>, the
+<em>total flow</em>, the <em>total cost</em>, and their ratio:
 
 \anchor emd-eq-emd-ccc-dist
 
@@ -311,14 +317,14 @@ and their neighbors, if any, and also allows access to the mass of vertices.)
 Two models of \sbl_tparam{VerticesAccessor} are predefined:
 
 \li
-SBL::CADS::T_Earth_mover_distance_vertices_accessor_vector\<\sbl_tparam{VertexType},
+SBL::CADS::T_Earth_mover_distance_vertices_accessor_vector \<\sbl_tparam{VertexType},
 \sbl_tparam{MassType}\> for representing the source or the demand by a
 STL vector of objects. The object type is defined by the template
 argument \sbl_tparam{VertexType} while \sbl_tparam{MassType} defines
 the mass associated to each vertex.
 
 \li
-SBL::CADS::T_Earth_mover_distance_vertices_accessor_graph\<\sbl_tparam{VertexType},
+SBL::CADS::T_Earth_mover_distance_vertices_accessor_graph \<\sbl_tparam{VertexType},
 \sbl_tparam{MassType}\> for representing the source or the demand by
 an undirected Boost graph.
 
@@ -328,20 +334,21 @@ Each algorithm is implemented in a separate class as a functor taking
 as argument the source and the demand, and returning the output
 transportation plan:
 
-\li SBL::CADS::T_Earth_mover_distance\<\sbl_tparam{VerticesAccessor},
+\li SBL::CADS::T_Earth_mover_distance \<\sbl_tparam{VerticesAccessor},
 \sbl_tparam{Distance}\> is the EMD algorithm described in section \ref
 emd-algo-emd . The template parameter \sbl_tparam{VerticesAccessor} is
 described just above, and \sbl_tparam{Distance} is a distance functor
 between the objects represented by the vertices.
 
-\li
-SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints\<\sbl_tparam{VerticesAccessor},
-\sbl_tparam{Distance}\> is the EMD algorithm with connectivity
-constraints described in section \ref emd-algo-emdcc . A number of
-parameters for tuning the algorithm are available such as the type of
-algorithm (regular or star), the edge selection strategy (minimum cost
-or first edge found) and the recursion mode (refined or coarse). For
-more details on these parameters, see the reference manual of
+\li SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints
+\<\sbl_tparam{VerticesAccessor}, \sbl_tparam{Distance}\> is the EMD
+algorithm with connectivity constraints described in section \ref
+emd-algo-emdcc . A number of parameters for tuning the algorithm are
+available such as the type of algorithm (regular or star), the edge
+selection strategy (minimum cost or first edge found) and the
+recursion mode (norec, refined or coarse, see section \ref
+emd-algo-emdcc). For more details on these parameters, see the
+reference manual of
 SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints
 
 <p><b>Connectivity checker.</b></p>
@@ -370,8 +377,27 @@ types:
 
 This module allows adding options to select the algorithm used, to run
 symmetric instances of the problems (source and demand are reversed),
-etc. In addition, statistics on the cost and the flow are dumped, in
-the log and in an XML archives.
+etc. 
+
+In addition to the log file containing statistics on the cost and the
+flow, two output files are reported :
+
+<ul>
+
+<li>The transportation plan, as a \Graphviz file, suffixed by
+<em>__transportation_plan.dot</em> : this file can be processed by
+\Graphviz to produce a visual representation of the transportation
+plan as a bipartite graph: the vertices shown are the source and
+demand nodes; for each edge, the flow and cost are represented.</li>
+
+<li> A serialized XML archive suffixed by <em>__emd_engine.xml</em> :
+the archive  contains in particular the serialization of the transportation
+plan, to be used with the package \sbl_ref_package{PALSE} for further
+analysis. In particular, for each edge of the  transportation
+plan,  the flow and associated cost are provided. </li>
+
+</ul>
+
 
 \section emd-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -418,24 +444,50 @@ within  a workflow.
 \subsection emd-examples-emd-src Applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{minor problems here:
-(i) we define TG for energy landscapes: thus, it is a bit embarrassing to say
-that these data have no meaning. 
-(ii) a useful case would be that of plain point_D (no connectivity), with real masses.
-how do we handle such a simple case?
-}
+Practically, the sources of the examples above are provided in the
+examples section.
 
-The package \sbl_ref_package{Earth_mover_distance} provides two
-applications to compute the EMD distance between two transition
-graphs (see \sbl_ref_package{Transition_graph_traits}), with an
-Euclidean metric (\sbl_latex{sbl-emd-euclid.exe}) and lRMSD metric
-(\sbl_latex{sbl-emd-lrmsd.exe}). Note that the vertices of the
-transition graphs represent points in a D-dimensional space with no
-particular biophysical meaning.
+In the context of biophysics the package
+\sbl_ref_package{Energy_landscape_comparison} uses the
+\sbl_ref_package{Earth_mover_distance} algorithms to compare
+transition graphs (see \sbl_ref_package{Transition_graph_traits})
+derived from sampled energy landscapes.
 
-In a more specific context, EMD distances are used to compare sampled
-energy landscapes of molecular systems, see the package
+In addition, this package defines four programs for using EMD and EMD
+CC in different contexts:
+
+\li <b>sbl-emd-wp-euclid.exe</b> : a program  comparing two ensembles of weighted
+D-dimensional points, using the Euclidean metric; the input consists of
+two text files listing the points (dimension followed by coordinates,
+one point per line), and two text files listing the weights of the
+points. (NB: the ordering of points and weight must be the same.)
+
+\li <b>sbl-emd-graph-euclid.exe</b> : a program comparing
+vertex-weighted graphs where vertices are D-dimensional points, using
+the Euclidean metric; the input consists on two text files listing the
+points (dimension followed by coordinates, one point per line), two
+text files listing the weights of the points in the order they are
+listed, and two text files listing the edges of the graph (positions
+of points in their file, starting at 0, one edge per line). For
+example, this program can be used to compare the critical points of
+two elevated surfaces as defined in the package
+\sbl_ref_package{Morse_theory_based_analyzer} : the program
+<b>sbl-Morse-theory-based-analyzer-nng-euclid.exe</b> used with the
+option <em>--report-MSW-as-txt</em> reports exactly the input of
+<b>sbl-emd-graph-euclid.exe</b>.
+
+\li <b>sbl-emd-tg-euclid.exe</b> : a program comparing two transition graphs,
+using the Euclidean metric, as defined in the package
+\sbl_ref_package{Energy_landscape_comparison}. For example, the
+application
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders}
+creates such transition graphs from samples of the energy landscape of
+target molecule.
+
+\li <b>sbl-emd-tg-lrmsd.exe</b> : a program  comparing two transition graphs using
+the lRMSD metric, as defined in the package
 \sbl_ref_package{Energy_landscape_comparison}.
+
 
 
 \sbl_end_package_user_manual{Earth_mover_distance}

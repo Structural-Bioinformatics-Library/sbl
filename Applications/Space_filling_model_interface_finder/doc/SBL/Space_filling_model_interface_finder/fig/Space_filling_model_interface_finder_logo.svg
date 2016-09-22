@@ -28,7 +28,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title />
+        <dc:title></dc:title>
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -62,15 +62,15 @@
      objecttolerance="10"
      gridtolerance="10"
      guidetolerance="10"
-     inkscape:pageopacity="0"
+     inkscape:pageopacity="1"
      inkscape:pageshadow="2"
-     inkscape:window-width="1694"
-     inkscape:window-height="872"
+     inkscape:window-width="1832"
+     inkscape:window-height="1053"
      id="namedview415"
      showgrid="false"
-     inkscape:zoom="0.38921796"
-     inkscape:cx="-250.91002"
-     inkscape:cy="741.43981"
+     inkscape:zoom="1.1008746"
+     inkscape:cx="635.11256"
+     inkscape:cy="454.52879"
      inkscape:window-x="0"
      inkscape:window-y="0"
      inkscape:window-maximized="0"
@@ -84,13 +84,13 @@
      height="425.75723"
      width="398.41284"
      clip-path="url(#clipPath18008)"
-     transform="matrix(0.57629277,0,0,0.75425055,-86.702964,218.74599)"
+     transform="matrix(0.66279796,0,0,0.90700573,-1.0555539,201.40232)"
      inkscape:export-xdpi="90"
      inkscape:export-ydpi="90" />
   <g
      id="graph0"
      class="graph"
-     transform="matrix(0.44891813,0,0,0.5588172,33.756731,476.78762)"
+     transform="matrix(0.44710574,0,0,0.57275654,184.83209,473.75029)"
      inkscape:export-xdpi="90"
      inkscape:export-ydpi="90">
     <title
@@ -1185,7 +1185,7 @@
      height="414.13504"
      width="346.11295"
      clip-path="url(#clipPath18002)"
-     transform="matrix(0.64266168,0,0,0.7983103,-193.42581,-3.3591907)"
+     transform="matrix(0.86634588,0,0,0.91458842,-215.41589,-92.642197)"
      inkscape:export-xdpi="90"
      inkscape:export-ydpi="90" />
 </svg>

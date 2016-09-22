@@ -163,8 +163,6 @@ are prefixed by sbl, and typically return numerical values (e.g., the volume of 
 These functionalities are described in the User Manual of the \SBL
 applications concerned.
 
-\todo{ajouter sur la page Applications de sbl.inria.fr 3 lignes reprenant cette section (possiblement avec un lien)}
-
 \section  home-introduction-developers The SBL for developers
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 

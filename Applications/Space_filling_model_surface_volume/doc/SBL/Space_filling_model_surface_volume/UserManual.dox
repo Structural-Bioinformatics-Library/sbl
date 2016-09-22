@@ -26,8 +26,7 @@ cells \cite ckl-cvub-11 , exploiting properties of the
 \sbl_eql{\alpha}-complex of the balls. Two points need to be stressed.
 
 Surface area and volume computations are numerically challenging,
-due to the geometric constructions involved (see
-\sbl_ref{def-robust-geometric-software}).  Unlike all previous
+due to the geometric constructions involved \sbl_comment{(see \sbl_ref{def-robust-geometric-software})}.  Unlike all previous
 approaches which have systematically used fixed precision floating
 point (FP) calculations, programs of \vorlumepack use advanced numerics (interval
 arithmetic and calculations on degree two algebraic numbers) to \em

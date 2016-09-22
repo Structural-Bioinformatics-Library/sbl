@@ -117,9 +117,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -137,6 +134,8 @@ namespace SBL
 
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
+
+    private:
 
       //! \copydoc SBL::Modules::Module_base::is_logical_module
       inline bool is_logical_module(void)const;
@@ -211,14 +210,6 @@ namespace SBL
     T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>::
     statistics(std::ostream& out)
     {
-    }
-
-    template <class ModuleOrLoader1, class ModuleOrLoader2>
-    T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>*
-    T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleOrLoader1, class ModuleOrLoader2>

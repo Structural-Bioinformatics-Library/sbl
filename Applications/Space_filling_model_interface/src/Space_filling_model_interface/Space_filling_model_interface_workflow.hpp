@@ -166,13 +166,13 @@ private :
   // 							 SBL::Modules::Module_base& module_out);
 
   //! Sets the labels classifier and the \sbl_eql{\alpha}-complex for the structure classifier.
-  static inline void set_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_geometric_model_for_structure_classifier(Alpha_complex_module* acomplex, Structure_classifier_module* classifier_module);
 
   //! Sets the alpha-complex with labels over the particles for BSA calculations.
-  static inline void set_molecular_structure_for_bsa(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_molecular_structure_for_bsa(Structure_classifier_module* classifier_module, BSA_module* bsa_module);
 
   //! Sets the structure classifier for the interfaces builder.
-  static inline void set_classifier_for_interfaces(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_classifier_for_interfaces(Structure_classifier_module* classifier_module, Interfaces_module* interfaces_module);
 
   //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
@@ -214,34 +214,25 @@ start(int argc, char *argv[])
 template <class Traits>
 void
 T_Space_filling_model_interface_workflow<Traits>::
-set_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_geometric_model_for_structure_classifier(Alpha_complex_module* acomplex, Structure_classifier_module* classifier_module)
 {
-  Alpha_complex_module& acomplex = (Alpha_complex_module&)module_in;
-  Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_out;
-
-  classifier_module.get_molecular_model() = &acomplex.get_alpha_complex();
+  classifier_module->get_molecular_model() = &acomplex->get_alpha_complex();
 }
 
 template <class Traits>
 void
 T_Space_filling_model_interface_workflow<Traits>::
-set_molecular_structure_for_bsa(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_molecular_structure_for_bsa(Structure_classifier_module* classifier_module, BSA_module* bsa_module)
 {
-  Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
-  BSA_module& bsa_module = (BSA_module&)module_out;
-
-  bsa_module.get_alpha_complex() = &classifier_module.get_classifier().get_model_classifier().get_geometric_model();
+  bsa_module->get_alpha_complex() = &classifier_module->get_classifier().get_model_classifier().get_geometric_model();
 }
 
 template <class Traits>
 void
 T_Space_filling_model_interface_workflow<Traits>::
-set_classifier_for_interfaces(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_classifier_for_interfaces(Structure_classifier_module* classifier_module, Interfaces_module* interfaces_module)
 {
-  Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
-  Interfaces_module& interfaces_module = (Interfaces_module&)module_out;
-
-  interfaces_module.get_structure_classifier() = &classifier_module.get_classifier();
+  interfaces_module->get_structure_classifier() = &classifier_module->get_classifier();
 }
 
 
@@ -270,9 +261,9 @@ void
 T_Space_filling_model_interface_workflow<Traits>::
 build(void)
 {
-  this->m_annotator = this->m_workflow.template register_loader<Particle_annotator>("Particle Annotator");
-  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
-  this->m_labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
+  this->m_annotator = this->m_workflow.template add_loader<Particle_annotator>("Particle Annotator");
+  this->m_molecule_loader = this->m_workflow.template add_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
+  this->m_labels_loader = this->m_workflow.template add_loader<Labels_loader>("Labels Loader");
 
   this->m_alpha_complex_vertex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
   this->m_workflow.set_start_module(this->m_alpha_complex_vertex);

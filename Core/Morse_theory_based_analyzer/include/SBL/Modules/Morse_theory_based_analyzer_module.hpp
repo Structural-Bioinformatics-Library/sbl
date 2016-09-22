@@ -274,9 +274,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -383,6 +380,8 @@ namespace SBL
       Morse_function*          m_Morse_function;
       
       static bool              s_normalize_gradient;
+      
+      static bool              s_report_MSW_as_txt;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -424,9 +423,6 @@ namespace SBL
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
 
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
@@ -547,9 +543,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -664,9 +657,6 @@ namespace SBL
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
 
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
@@ -922,14 +912,6 @@ namespace SBL
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
-    T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>*
-    T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
-    clone(void)const
-    {
-      return new Self(*this);
-    }
-
-    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     std::string
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
     get_name(void)const
@@ -977,7 +959,7 @@ namespace SBL
 	  std::string threshold = threshold_oss.str();
 	  std::size_t i = threshold.find_first_of('.');
 	  if(i != std::string::npos)
-	    threshold = threshold.replace(i, 1, "_dot_");
+	    threshold = threshold.replace(i, 1, "dot");
 	  prefix += "_sublevelset_" + threshold + "_";
 	}
       
@@ -988,7 +970,7 @@ namespace SBL
 	  std::string threshold = threshold_oss.str();
 	  std::size_t i = threshold.find_first_of('.');
 	  if(i != std::string::npos)
-	    threshold = threshold.replace(i, 1, "_dot_");
+	    threshold = threshold.replace(i, 1, "dot");
 	  prefix += "_persistence_" + threshold + "_";
 	}
       return prefix;
@@ -1268,6 +1250,8 @@ namespace SBL
 
     template <class ModuleTraits>
     bool T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::s_normalize_gradient = false;
+    template <class ModuleTraits>
+    bool T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::s_report_MSW_as_txt = false;
 
     template <class ModuleTraits>
     T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
@@ -1354,14 +1338,6 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>*
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
-    }
-
-    template <class ModuleTraits>
     std::string
     T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     get_name(void)const
@@ -1377,7 +1353,8 @@ namespace SBL
     {
       boost::program_options::options_description options = Base::add_options();
       options.add_options()
-	("normalize-gradient", boost::program_options::bool_switch(&Self::s_normalize_gradient)->default_value(false)->implicit_value(true),"Normalize the gradient on the NNG by the distance between the vertices.");
+	("normalize-gradient", boost::program_options::bool_switch(&Self::s_normalize_gradient)->default_value(false)->implicit_value(true),"Normalize the gradient on the NNG by the distance between the vertices.")
+	("report-MSW-as-txt", boost::program_options::bool_switch(&Self::s_report_MSW_as_txt)->default_value(false)->implicit_value(true),"Report the MSWCC in three text files (points, weights and edges).");
       return options;
     }
 
@@ -1397,6 +1374,37 @@ namespace SBL
 	  *xml << boost::serialization::make_nvp("MSW_chain_complex", *this->get_Morse_Smale_Witten_chain_complex());
 	  delete xml;
 	  out.close();
+
+	  if(Self::s_report_MSW_as_txt)
+	    {
+	      std::string points_filename = prefix + "_MSW_chain_complex_points.txt";
+	      std::ofstream pout(points_filename.c_str());
+	      std::string weights_filename = prefix + "_MSW_chain_complex_weights.txt";
+	      std::ofstream wout(weights_filename.c_str());
+	      for(typename Morse_Smale_Witten_chain_complex::Critical_vertices_iterator
+		    it = this->get_Morse_Smale_Witten_chain_complex()->critical_vertices_begin();
+		  it != this->get_Morse_Smale_Witten_chain_complex()->critical_vertices_end();
+		  it++)
+		{
+		  pout << (*this->m_nng)[this->get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it).index()] << std::endl;
+		  wout << (this->get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).size() + 1) << std::endl;
+		}
+	      pout.close();
+	      wout.close();
+	      
+	      std::string edges_filename = prefix + "_MSW_chain_complex_edges.txt";
+	      std::ofstream eout(edges_filename.c_str());
+	      for(typename Morse_Smale_Witten_chain_complex::Directed_acyclic_graph::Edges_iterator
+		    it = this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().edges_begin();
+		  it != this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().edges_end();
+		  it++)
+		{
+		  eout << this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().get_parent(*it) << " " << this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().get_child(*it) << std::endl;
+		}
+	      
+	      eout.close();
+	      
+	    }
 	}
     }
 
@@ -1473,14 +1481,6 @@ namespace SBL
     is_runnable(void)const
     {
       return true;
-    }
-
-    template <class ModuleTraits>
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>*
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits>
@@ -1583,14 +1583,6 @@ namespace SBL
     is_runnable(void)const
     {
       return true;
-    }
-
-    template <class ModuleTraits>
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>*
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits>

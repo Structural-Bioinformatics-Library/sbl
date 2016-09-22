@@ -1,5 +1,0 @@
-filename = /path/ #PDB entry
-no-water = false #Do not load water molecules
-hetatoms = false #Load hetero-atoms
-hydrogens = false #Load hydrogens
-#hidden volume-viewer = pymol #Viewer for the volume

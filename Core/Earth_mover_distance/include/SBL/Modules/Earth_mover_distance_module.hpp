@@ -91,11 +91,13 @@ namespace SBL
 
     /**
        \sbl_add_package_main_class{Earth_mover_distance, T_Earth_mover_distance_module,
-       AApplication's module instantiating the eartyh mover distance algorithm.,
+       Application's module instantiating the eartyh mover distance algorithm.,
 
-       \tparam ModuleTraits Traits class for the module (see \sbl_ref_user_manual{Earth_mover_distance} user's manual).
+       \details
 
-       \tparam ModuleInput ...
+       Application's module instantiating the eartyh mover distance algorithm.
+
+       \tparam ModuleTraits Traits class defining the types required by this module : the EMD_distance parameter is a distance functor between two input points\, and the EMD_vertices_accessor is a class defining accessors for the vertices of the input data structures (see SBL::CADS::T_Earth_mover_distance_vertices_accessor_vector or SBL::CADS::T_Earth_mover_distance_vertices_accessor_graph).
        }
     */
     template <class ModuleTraits>
@@ -171,10 +173,14 @@ namespace SBL
       //Parameters
 
       static bool                                  s_with_cc_constraints;
+
+      static bool                                  s_with_cc_checker;
       
       static bool                                  s_symmetric_mode;
       
       static typename EMD_distance::FT             s_flow_threshold_dot;
+      
+      static typename EMD_distance::FT             s_max_cost;
 
       //! @}
       //! \name Constructors
@@ -232,9 +238,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -271,12 +274,19 @@ namespace SBL
     bool T_Earth_mover_distance_module<ModuleTraits>::s_with_cc_constraints = false;
 
     template <class ModuleTraits>
+    bool T_Earth_mover_distance_module<ModuleTraits>::s_with_cc_checker = false;
+
+    template <class ModuleTraits>
     bool
     T_Earth_mover_distance_module<ModuleTraits>::s_symmetric_mode = false;
 
     template <class ModuleTraits>
     typename T_Earth_mover_distance_module<ModuleTraits>::EMD_distance::FT
     T_Earth_mover_distance_module<ModuleTraits>::s_flow_threshold_dot = 0;
+
+    template <class ModuleTraits>
+    typename T_Earth_mover_distance_module<ModuleTraits>::EMD_distance::FT
+    T_Earth_mover_distance_module<ModuleTraits>::s_max_cost = 0;
 
     //! \cond INTERNAL_PUBLIC_METHODS
     template <class ModuleTraits>
@@ -313,9 +323,11 @@ namespace SBL
       boost::program_options::options_description options("Earth Mover Distance (EMD)");
       options.add_options()
 	("with-connectivity-constraints", boost::program_options::bool_switch(&Self::s_with_cc_constraints)->default_value(false),"Run EMD-CC instead of EMD.")
+	("with-cc-checker", boost::program_options::bool_switch(&Self::s_with_cc_checker)->default_value(false),"Run the connectivity constraints checker in addition.")
 	("algorithm", boost::program_options::value<SBL::CADS::EMD_algorithm_type>(&EMD_CC_engine::get_algorithm_type())->default_value(SBL::CADS::EMD_regular), "Algorithm when constrained:\n\t-- reg (default)\n\t-- star")
 	("edge-selection", boost::program_options::value<SBL::CADS::EMD_edge_selection_strategy>(&EMD_CC_engine::get_edge_selection_strategy())->default_value(SBL::CADS::EMD_min_cost), "With connectivity constraints, edge selection:\n\t-- min-cost (default)\n\t-- first-found")
-	("recursion-mode", boost::program_options::value<SBL::CADS::EMD_recursion_mode>(&EMD_CC_engine::get_recursion_mode())->default_value(SBL::CADS::EMD_refined), "With connectivity constraints, recursion mode:\n\t-- refined (default)\n\t-- coarse")
+	("recursion-mode", boost::program_options::value<SBL::CADS::EMD_recursion_mode>(&EMD_CC_engine::get_recursion_mode())->default_value(SBL::CADS::EMD_refined), "With connectivity constraints, recursion mode:\n\t-- norec \n\t-- refined (default)\n\t-- coarse")
+	("max-cost", boost::program_options::value<typename EMD_distance::FT>(&Self::s_max_cost)->default_value(0), "With connectivity constraints, set a manual maximum cost (works with recursion mode norec)")
 	("symmetric-mode", boost::program_options::bool_switch(&Self::s_symmetric_mode)->default_value(false), "With connectivity constraints,  compute EMD-CC both ways (N.B: EMD is symmetric).")
 	("dot-flow-threshold", boost::program_options::value<typename EMD_distance::FT>(&Self::s_flow_threshold_dot)->default_value(0, "0"), "Removes edges with smaller flow than the threhold from the dot file.");
       return options;
@@ -364,6 +376,8 @@ namespace SBL
 	  EMD_CC_engine::set_verbose_mode(verbose);
 
 	  EMD_CC_engine emd;
+	  if(Self::s_max_cost > 0)
+	    emd.set_max_cost(Self::s_max_cost);
 	  this->m_tplans.cc = emd(*this->m_source, *this->m_demand);
 
 	  if(Self::s_symmetric_mode)
@@ -373,19 +387,23 @@ namespace SBL
 	{
 	  EMD_WCC_engine::set_log(out);
 	  EMD_WCC_engine::set_verbose_mode(verbose);
-	  Earth_mover_distance_checker::set_log(out);
-	  Earth_mover_distance_checker::set_verbose_mode(verbose);
 	  
 	  EMD_WCC_engine emd;
+
+	  this->m_tplans.wcc = emd(*this->m_source, *this->m_demand);
+	  
+	  Earth_mover_distance_checker::set_log(out);
+	  Earth_mover_distance_checker::set_verbose_mode(verbose);
 	  Earth_mover_distance_checker checker;
 	  
-	  this->m_tplans.wcc = emd(*this->m_source, *this->m_demand);
-	  checker(*this->m_source, *this->m_demand, this->m_tplans.wcc);
-
+	  if(Self::s_with_cc_checker)
+	    checker(*this->m_source, *this->m_demand, this->m_tplans.wcc);
+	    
 	  if(Self::s_symmetric_mode)
 	    {
 	      this->m_tplans.wcc_sym = emd(*this->m_demand, *this->m_source);
-	      checker(*this->m_demand, *this->m_source, this->m_tplans.wcc_sym);
+	      if(Self::s_with_cc_checker)
+		checker(*this->m_demand, *this->m_source, this->m_tplans.wcc_sym);
 	    }
 	}
     }
@@ -424,14 +442,6 @@ namespace SBL
 	    }
 	}
 
-    }
-    
-    template <class ModuleTraits>
-    T_Earth_mover_distance_module<ModuleTraits>*
-    T_Earth_mover_distance_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits>
@@ -562,7 +572,7 @@ namespace SBL
       out << "}" << std::endl;
 
 
-      std::map<typename boost::graph_traits<Vertices_container>::vertex_descriptor, unsigned> to_indices_demand;
+      std::map<typename EMD_vertices_accessor::Vertex_rep, unsigned> to_indices_demand;
       i = 0;
       out << "subgraph cluster_demand {" << std::endl;
       out << "label=\"demand\"" << std::endl;

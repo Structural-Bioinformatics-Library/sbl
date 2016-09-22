@@ -36,18 +36,15 @@ typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>      Alp
 typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>       Surface_volume_module;
 
 //Joints
-void set_alpha_complex(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+void set_alpha_complex(Alpha_complex_module* alpha_complex_module, Surface_volume_module* surface_volume_module)
 {
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_in;
-  Surface_volume_module& surface_volume_module = (Surface_volume_module&)module_out;
-  
-  surface_volume_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
+  surface_volume_module->get_alpha_complex() = &alpha_complex_module->get_alpha_complex();
 }
 
 int main(int argc, char *argv[]){
 
   SBL::Modules::Module_based_workflow workflow;
-  Traits::Molecular_geometry_loader* spheres_loader = workflow.register_loader<Traits::Molecular_geometry_loader>("File Loader");
+  Traits::Molecular_geometry_loader* spheres_loader = workflow.add_loader<Traits::Molecular_geometry_loader>("File Loader");
   SBL::Modules::Module_based_workflow::Vertex alpha_complex_vertex = workflow.register_module<Alpha_complex_module>("Alpha Complex");
   workflow.set_start_module(alpha_complex_vertex);
 

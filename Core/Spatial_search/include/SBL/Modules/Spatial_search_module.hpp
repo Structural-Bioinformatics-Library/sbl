@@ -44,8 +44,17 @@
 
  */
 
-#ifndef _SBL_CADS_NN_NAIVE_HPP_
-#include <SBL/CADS/NN_naive.hpp>
+#ifndef _SBL_GT_NN_NAIVE_HPP_
+#include <SBL/GT/NN_naive.hpp>
+#endif
+
+#ifndef _SBL_GT_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
+#include <SBL/GT/ANN_metric_space_proximity_tree.hpp>
+#endif
+
+
+#ifndef _SBL_GT_ANN_META_HPP_
+#include <SBL/GT/ANN_meta.hpp>
 #endif
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
@@ -64,7 +73,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class ModuleTraits> class T_Spatial_search_module;
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine> class T_Spatial_search_module;
 
     /**
        \sbl_add_module{Spatial_search, T_Spatial_search_module,
@@ -76,7 +85,8 @@ namespace SBL
        \tparam ModuleTraits Traits class defining the types T_Spatial_search_module::Points_Container\, T_Spatial_search_module::Distance\, T_Spatial_search_module::Approximated_spatial_search_engine.
        }
     */
-    template <class ModuleTraits>
+    template <class ModuleTraits,
+	      class ApproximatedSpatialSearchEngine = SBL::GT::T_ANN_meta<SBL::GT::T_ANN_metric_space_proximity_tree<typename ModuleTraits::Distance> > >
     class T_Spatial_search_module : public SBL::Modules::Module_base
     {
 
@@ -84,7 +94,7 @@ namespace SBL
 
     public:
 
-      typedef T_Spatial_search_module<ModuleTraits> Self;
+      typedef T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine> Self;
 
       typedef SBL::Modules::Module_base             Base;
 
@@ -102,15 +112,15 @@ namespace SBL
       //! \brief Distance between two input points
       typedef typename ModuleTraits::Distance                            Distance;
 
-      //! \copydoc SBL::CADS::T_NN_naive
-      typedef SBL::CADS::T_NN_naive<Distance>                            Exact_spatial_search_engine;
+      //! \copydoc SBL::GT::T_NN_naive
+      typedef SBL::GT::T_NN_naive<Distance>                            Exact_spatial_search_engine;
 
       //! Distance number type that is returned.
       typedef typename Distance::FT                                      FT;
 
 
-      //! \brief Approximated spatial search engine (e.g SBL::CADS::T_ANN_meta)
-      typedef typename ModuleTraits::Approximated_spatial_search_engine  Approximated_spatial_search_engine;
+      //! \brief Approximated spatial search engine (e.g SBL::GT::T_ANN_meta)
+      typedef ApproximatedSpatialSearchEngine                            Approximated_spatial_search_engine;
 
       class Spatial_search_engine;
 
@@ -180,9 +190,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -210,8 +217,8 @@ namespace SBL
     //Implementation
 
 
-    template <class ModuleTraits>
-    class T_Spatial_search_module<ModuleTraits>::Spatial_search_engine
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
+    class T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::Spatial_search_engine
     {
 
     private:
@@ -240,10 +247,17 @@ namespace SBL
 
       inline ~Spatial_search_engine(void)
       {
+	this->clear();
+      }
+
+      inline void clear(void)
+      {
 	if(this->m_enn != NULL)
 	  delete this->m_enn;
+	this->m_enn = NULL;
 	if(this->m_ann != NULL)
 	  delete this->m_ann;
+	this->m_ann = NULL;
       }
 
       inline Exact_spatial_search_engine* get_exact(void)
@@ -329,23 +343,23 @@ namespace SBL
     };
     
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     bool
-    T_Spatial_search_module<ModuleTraits>::s_use_exact = false;
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::s_use_exact = false;
 
 
     //! \cond INTERNAL_PUBLIC_METHODS
     
-    template <class ModuleTraits>
-    T_Spatial_search_module<ModuleTraits>::
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     T_Spatial_search_module(void)
       : Base(),
 	m_points(NULL)
     {
     }
 
-    template <class ModuleTraits>
-    T_Spatial_search_module<ModuleTraits>::
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     T_Spatial_search_module(const Self& other)
       : Base(),
 	m_points(other.m_points),
@@ -353,33 +367,33 @@ namespace SBL
     {
     }
   
-    template <class ModuleTraits>
-    T_Spatial_search_module<ModuleTraits>::
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     ~T_Spatial_search_module(void)
     {
     }
 
     //! \endcond
 
-    template <class ModuleTraits>
-    typename T_Spatial_search_module<ModuleTraits>::Points_container*&
-    T_Spatial_search_module<ModuleTraits>::
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
+    typename T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::Points_container*&
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     get_points(void)
     {
       return this->m_points;
     }
 
-    template <class ModuleTraits>
-    typename T_Spatial_search_module<ModuleTraits>::Spatial_search_engine&
-    T_Spatial_search_module<ModuleTraits>::
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
+    typename T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::Spatial_search_engine&
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     get_spatial_search_engine(void)
     {
       return this->m_nn;
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     void
-    T_Spatial_search_module<ModuleTraits>::
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     run(unsigned verbose, std::ostream& out)
     {
       this->m_nn.set_exact_mode(Self::s_use_exact);
@@ -401,40 +415,32 @@ namespace SBL
 	}
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     bool
-    T_Spatial_search_module<ModuleTraits>::
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     is_runnable(void)const
     {
       return true;
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     void
-    T_Spatial_search_module<ModuleTraits>::
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     statistics(std::ostream& out)
     {
     }
 
-    template <class ModuleTraits>
-    T_Spatial_search_module<ModuleTraits>*
-    T_Spatial_search_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
-    }
-
-    template <class ModuleTraits>
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     std::string
-    T_Spatial_search_module<ModuleTraits>::
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     get_name(void)const
     {
       return "Spatial_search";
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     boost::program_options::options_description
-    T_Spatial_search_module<ModuleTraits>::
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     add_options(void)const
     {
       boost::program_options::options_description options("Spatial Search");
@@ -444,17 +450,17 @@ namespace SBL
       return options;
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     bool
-    T_Spatial_search_module<ModuleTraits>::
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     check_options(std::string& message)const
     {
       return Base::check_options(message);
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     std::string
-    T_Spatial_search_module<ModuleTraits>::
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     get_output_prefix(void)const
     {
       if(Self::s_use_exact)
@@ -463,9 +469,9 @@ namespace SBL
 	return "";
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     void
-    T_Spatial_search_module<ModuleTraits>::
+    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     report(const std::string& prefix)
     {
     }

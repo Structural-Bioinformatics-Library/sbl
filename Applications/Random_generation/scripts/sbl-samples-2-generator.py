@@ -1,6 +1,6 @@
 #!/usr/bin/python
 
-from Samples_2_generator import *
+from SBL.Samples_2_generator import *
 from optparse import OptionParser
 
 

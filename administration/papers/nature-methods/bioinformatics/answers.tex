@@ -1,0 +1,672 @@
+\documentclass{article}
+
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{lineno}
+%\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+%% writing in French!
+%\usepackage[latin1]{inputenc}
+%warning:  Missing \endcsname inserted + \unhbox
+\usepackage[utf8]{inputenc}
+%\usepackage[french]{babel}
+\usepackage{csquotes} % 	extquote{}
+
+%% Misc 
+\usepackage{xcolor}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+\usepackage{xparse}   % \NewDocumentCommand
+%\usepackage{eurosym}  % \euro symbol
+%\usepackage{xparse}   % NewDocumentCommand
+
+
+\usepackage{pifont}
+\usepackage{marvosym}
+
+\usepackage[most]{tcolorbox}
+
+%% submission
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{lineno}
+% \linenumbers
+% \usepackage{setspace}
+% \doublespacing
+
+%\renewcommand{\figurename}{Figure S\hspace{-.05cm}~}
+%\renewcommand{\tablename}{Table S~}
+%\setcounter{figure}{0}
+%\setcounter{table}{0}
+
+
+% for char function set (bold 1)
+%\usepackage{bbm}
+%\usepackage{bbold}
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+%\input{local.sty}
+\input{\wmysty/macros-envs.sty}
+\input{\wmysty/macros-comments.sty}
+\input{\wmysty/macros-code.sty}
+\input{\wmysty/macros-symbols.sty}
+\input{\wmysty/macros-SBL.sty}
+
+
+\input{\wmysty/macros-conformational-analysis.sty}
+
+%\input{../macros-local.sty}
+
+%\renewcommand{\tored}{color{black}}
+%\renewcommand{\tored}{color{black}}
+
+%% page layout
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\setlength{\voffset}{-1.5cm}
+\textheight 23cm
+\topmargin 0.5cm
+\textwidth 16cm
+\oddsidemargin 0.5cm
+\evensidemargin 0cm
+
+\restylefloat{figure}
+\restylefloat{table}
+
+
+
+%% Main
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\title{The \sbllong:\\ modeling in biomolecular science and beyond\\
+Answers to review}
+
+
+\author{F. Cazals and T. Dreyfus}
+
+\begin{document}
+\maketitle
+
+
+\begin{abstract}
+We wish to thank the reviewers for the detailed and constructive
+evaluation of our manuscript.  All remarks were addressed, as
+explained in detail below. The text which has been reworded is
+highlighted in blue.
+\end{abstract}
+
+
+\section{Review \#1}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Major comments}
+
+
+\questiong{
+1) Does this submission provide any new algorithm or research
+methodology? If so, authors should clearly state that in the
+manuscript.
+}
+
+\answer
+New algorithm: No. new research methodology: Yes. More precisely, we wish to make
+the following comments:
+\begin{itemize}
+\item We do not present any novel method targeting a specific problem
+  in computational structural biology (CSB). We actually believe that
+  presenting the \sbl and a novel method is impossible within the
+  imparted page limit. As stressed by the 4th reviewer, we implement
+  \sota methods, and fully validating a new method requires a full
+  paper on its own.  See our recent publications on the exploration of
+  energy landscapes \cite{roth2015hybridizing}, on the estimation of
+  binding affinities\cite{marillet2015affinity}, or on the inference
+  of connectivity in native mass spectrometry
+  \cite{agarwal2015unveiling}.
+
+\item We believe that the \sbl will contribute to the research
+  methodology in CSB by providing a {\em library}, as opposed to
+  isolated programs or gems.  In this respect, we certainly appreciate
+  the comment of the second reviewer, who observes that \quoteen{ I am
+    pleased to see a library emerging in this area.}
+%%
+todo batch mana
+Also, our python code (the package \codecx{PALSE}) to ease the
+analysis of outputs aims at leveraging the reproducibility of computer
+experiments.
+
+\item Finally, most of the papers we cite in Introduction present
+  software libraries without presenting novel specific  analysis. 
+%%
+Phrased slightly differently, the main contribution of our paper
+pertains to software design and development.
+\end{itemize}
+
+
+\questiong{
+2) SBL functionalities and modules provided by authors are actually
+difficult to grasp as they are scattered over the manuscript. I would
+suggest authors provide the list in a condensed table.}
+
+\answer The beginning of Section 2 lists the 
+applications currently available, ascribed to four groups, 
+and briefly states what the individual applications are about. For example, one reads
+for {\em space filling models:}
+
+{\em 
+\noindent$\bullet${\em Space filling models:} applications dealing with molecular
+  models defined by unions of balls, e.g. van der Waals or solvent
+  accessible models~\cite{mg-fmr-pgvad-02}.
+%%
+Prototypical applications provide interface modeling
+(Figs. 1)(A) and  2),
+\cite{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}), the calculation of
+molecular surfaces and volumes \cite{lclb-gkcsp-09,ckl-cvub-11}, or
+the design of coarse grain models \cite{greedy-collballs-14}.
+}
+
+We have the feeling that this is quite informative. To give a direct
+access to more information, we added 
+two links at the beginning of section 2.1:
+\begin{itemize}
+\item 
+the link to the page of the web site  hosting
+all applications, namely \url{http://sbl.inria.fr/applications/}.
+
+\item the link to the page of the documentation
+ie \url{http://sbl.inria.fr/doc/group__sbl-applications.html},
+which in addition to all applications, contains the list of 
+the  59 sbl-*.exe executables currently available.
+%%
+We feel that this  large number precludes inserting a Table in the paper.
+\end{itemize}
+
+In section 3.2, we now also explain when modules are provided and
+provide a link to the page listing modules. (NB: module is provided
+for a package in \sblcore when the corresponding algorithms are key
+steps of an application from \sblapplis.
+
+\questiong{(1) The package must provide "uninstall" option either as a cmake
+target or as a script. Currently the installation process puts lots of
+files in my systems' directories and removing this might be tedious.}
+
+\answer The {\em uninstall} keyword has been added to the makefile via
+CMakeLists.txt : its effect is to remove all the installed files from
+the system's directories. 
+
+%However, it does not remove the directories
+%which may be standard ones e.g. \tored/usr/bin and /usr/include\toblack). 
+
+Importantly, if one wishes to make a local install, one can install
+the \sbl using the command line option -DCMAKE\_INSTALL\_PREFIX while
+running cmake, as explained in the online installation guide and in
+the README file at the root of the project.
+
+Also, note that querying {\em uninstall} from the search engine of the
+documentation (\url{http://sbl.inria.fr/doc/}) provides a direct link
+to the relevant page.
+
+
+\questiong{2) website should be standard HTML. Now it requires Jekyll (which I
+don't have installed), moreover tries to run in under 'sudo' which is
+not acceptable. E.g. most postdocs and PhD students (professors or
+sysadmins themselves probably won't be running the software) don't
+have root access to their machines}
+
+\answer We have to admit that we are puzzled by this point. Our web
+site is indeed managed with Jekyll, which does generate standard
+HTML. But this is a private housekeeping matter since a user is not
+supposed to duplicate the web site from the tarball!  The
+documentation is indeed available in two ways namely
+(i) From the online web site at \url{http://sbl.inria.fr/doc/},
+and (ii) by  recompiling the documentation locally with the command
+
+\begin{verbatim}
+> ./scripts/sbl-doc-manager -w <path/to/sbl/directory> -d <path/to/output/directory>
+\end{verbatim}
+
+as indicated on the installation web page
+\url{http://sbl.inria.fr/doc/installation-guide}. Please note that the
+documentation is written using Doxygen, so that Doxygen needs to be
+installed. Also  note also that post-treatments are required for
+having a fully working documentation : the Python script
+sbl-doc-manager.py provided by the \sbl library handles all the
+requirements for generating the documentation.
+
+The Python script sbl-web-manager.py has been removed to avoid any
+confusion, and the Python script sbl-doc-manager.py has been updated
+to avoid misleading internal options.
+
+\questiong{ 3) The code does not compile (cmake
+  error encountered both on MacOS and Linux platforms) - see error log
+  at the end of the review }
+
+{\scriptsize
+\begin{verbatim}
+--- Compilation error message ---
+$ mkdir build && cd build
+$ cmake  -DSBL_APPLICATIONS=ON ..
+CMake Warning at Applications/Conformational_ensemble_analysis/src/Conformational_ensemble_analysis/CMakeLists.txt:7 (find_package):
+  By not providing "FindSBL.cmake" in CMAKE_MODULE_PATH this project has
+  asked CMake to find a package configuration file provided by "SBL", but
+  CMake did not find one.
+
+  Could not find a package configuration file provided by "SBL" with any of
+  the following names:
+
+    SBLConfig.cmake
+    sbl-config.cmake
+
+  Add the installation prefix of "SBL" to CMAKE_PREFIX_PATH or set "SBL_DIR"
+  to a directory containing one of the above files.  If "SBL" provides a
+  separate development package or SDK, be sure it has been installed.
+Unfortunately I don't know how to fix this problem 
+\end{verbatim}
+}
+
+\answer The error indicates that the location of the \sbl is
+unknown, which happened since the CMake variable SBL\_DIR was not
+set. Bug fixed.
+
+Note also that for such problems, we provide a bugzilla interface
+at \url{http://sbl.inria.fr/sbl-community/#bug-reporter}, in order to
+track  bugs and  eradicate them.
+
+
+\subsection{Minor comments}
+
+\questiong{
+1) The manuscript should say what are the limitations for the
+software, most importantly whether it can be compiled on Windows.}
+
+\answer Every single C++ application has been successfully
+tested on Windows. However, we do not currently offer support for
+Windows via the bugzilla interface at
+\url{http://sbl.inria.fr/sbl-community/#bug-reporter} since the
+scripts and  plugins of the C++ applications have not been
+fully tested. This has been clarified in section 3.5.
+
+\questiong{
+2) The manuscript should provide at least one concrete example on how
+the software may be used and what kind of results prospective user
+should expect.
+
+3) Documentation should provide very basic examples targeted for
+inexperienced users. At least one demo should run without any problems
+or users' input, e.g. started with a runme.sh executable script}
+
+\answer
+These points call for two answers:
+\begin{itemize}
+\item 
+Every single application provides input files, command lines (with
+representative command-line options), and the corresponding output
+files.  Thus, we believe that the documentation of every single
+application does provide \quoteen{one concrete example on how the
+  software may be used and what kind of results prospective user
+  should expect.}
+%%
+For example, to compute molecular surfaces and volume, the
+following are command lines available in the documentation
+\url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}.
+%%
+{\scriptsize
+\begin{verbatim}
+> sbl-vorlume-txt.exe -f data/spheres.txt --directory results --verbose --output-prefix --log --boundary-viewer vmd
+
+> sbl-vorlume-pdb.exe -f data/1vfb.pdb --directory results --verbose --output-prefix --log --boundary-viewer vmd
+\end{verbatim}
+}
+We stressed this point at the end of section 2.1.
+
+\item We now also mention the direct import
+  of our applications within VMD and Pymol, also in section 2.1.
+
+
+\item Finally, the supplemental section now shows how to build a
+  complex application, how to launch a batch of calculation, and how
+  to extract statistics.
+
+\end{itemize}
+
+
+\section{Review \#2}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Major comments}
+
+\questiong{
+The paper describes a C++ library, SBL, for structural biology. I am
+pleased to see a library emerging in this area. 
+}
+
+\answer Thank you very much.
+
+\questiong{The paper itself feels
+a bit long and repetitive in content. It also requires a quick
+scan-through for French vs English styles of quotation (using " rather
+than $\ll$ and $\gg$, for example). It would have benefited from a short but
+illustrative code example.}
+
+\answer
+The style has been fixed. 
+%%
+Providing code is indeed interesting suggestion. To show the power of
+modules, we give in the Supplemental a piece of code corresponding to
+a simplified version of the executables computing surfaces and
+volumes.
+
+
+\questiong{
+My biggest issue with the paper as it stands is the licensing
+terms. Firstly, it is a non-standard license, which immediately causes
+problems for many organisations and their legal departments. Secondly,
+it has commercial use restrictions. This, in practice, is really
+unhelpful. As more and more research and teaching within universities
+is done in partnership with commercial entities, and as we are all
+encouraged to commercially exploit even our blue-skys research
+outcomes, it becomes more and more difficult to be purely
+non-commercial, particularly in a way that makes all the involved
+legal departments happy.
+%%
+In the light of the licensing restrictions, I don't feel that this
+library has wide-enough utility within the community to warrant
+publication. This can be addressed by re-licensing under a standard,
+permissive open-source license.
+}
+
+\answer
+The licensing issue is a critical one, and calls for a careful 
+discussion:
+
+\begin{itemize}
+\item 
+In spirit, our license matches that of the Rosetta software developed
+by David Baker and co-workers, see
+\url{https://els.comotion.uw.edu/licenses/86}.
+%%
+In both cases, users get the source code, but cannot redistribute
+changes, and cannot use it for commercial purposes either.
+%% 
+We note in passing that such a license did not prevent Rosetta from
+being highly successful, the reason being, we believe, that 
+accessing the source code is the key points.
+
+In the \sbl, users can also suggest changes and get credits for it.
+Even more, users can also suggest whole packages, which may be
+integrated to the \sbl provided that they match the design rules, and
+retain ownership of the code. One such package, not developed by the
+main authors of the \sbl, is the following one
+\url{http://sbl.inria.fr/doc/Apurva-user-manual.html}
+
+\item Moving to an open source project is an option we consider, in a
+  time line of one year or two from now.  We did not pick an open
+  source license in the first place for two reasons:
+
+  \begin{itemize}
+  \item The \sbl is still evolving, and we wish to fully stabilize the
+    design of the main departments. For example, we are currently
+    designing a coherent and unique model for (atomic, coarse-grain)
+    force fields.  The design of such a template, in conjunction with
+    automatic differential tools used to compute forces (via partial
+    derivatives) is non trivial. Fully opening the library and
+    possibly facing a fork at this stage would be sub-optimal for all
+    parties (ourselves, the community).
+%%
+Thus, we believe that moving towards an open source model will
+possibly make sense in a near future.
+
+\item Moving from our license to an open source one is possible, but
+  the converse is false.
+\end{itemize}
+\end{itemize}
+
+
+\section{Review \#3}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\subsection{Major comments}
+
+
+\questiong{
+The manuscript describes a library of computational geometry tools for
+structural bioinformatics applications.  It includes several
+algorithms for the direct use of biologists.  More importantly, it
+includes software modules both in C++ and Python to be used by
+developers.  The various modules are well documented on the web site
+of the library, which also includes tutorials.  The project is
+developed in the spirit of CGAL, the computational geometry algorithms
+library, and is probably, most useful for developers, who have a good
+computational geometry background.  The SBL for developers is in my
+view the main contribution described in this manuscript.  Since the
+project is under development, the material on the SBL website is more
+informative than the submitted paper, but this is the way it should
+be.}
+
+\answer We are very pleased by these comments. Providing specific
+components targeting both biologists, and generic ones targeting
+developers has been a main goal of ours.
+
+In passing, we note that not all components borrow upon computational
+geometry (CG) concepts.  For example, the inference of connectivity for
+native mass spec data is a purely combinatorial problem.  Also, the
+exploration of (potential) energy landscapes is a non-convex geometry
+optimization problem.  While we started the development of the \sbl
+with applications dealing with CG concepts, we are currently expanding
+it in complementary directions.
+
+
+\section{Review \#4}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Major comments}
+
+\questiong{
+In their paper, Cazals and Dreyfus present a novel C++ library for
+structural bioinformatics called the Structural Bioinformatics Library
+(SBL). The SBL makes available the various models and algorithms
+developed by their team, which includes: (1) models and applications
+for macro-molecules defined as unions of balls (e.g., computing
+surfaces, volumes and interfaces of atomic models); (2) flexibility /
+conformational analysis, (3) large macro-molecular assembly analyses
+(e.g., inferring contact between sub-units) and (4) combining the
+previous components to predict the binding affinities of protein
+complexes. SBL is highly generic, so it allows for easily developing
+new complex structural bioinformatics applications.}
+
+\answer
+Thank you for this comment, which is in line with the first one raised by reviewer \#3.
+
+\questiong{
+SBL re-implements s.o.t.a. software so it's generic and easy to
+combine components that were previously disparate, which is it's
+contribution.  The paper does not provide a new application or a new
+biological result (although it could be used to do so), so the authors
+may consider doing so as most Bioinformatics papers provide new
+biological analysis or insight. Other than this major point, I only
+have minor comments, which are listed bellow.}
+
+
+\answer As argued while responding to the first review, we do not see
+how we could fit within a single paper both a novel specific
+methodological contribution, and a presentation of the library itself, 
+which is the {\em raison d'etre} of this paper.
+
+
+\subsection{Minor comments}
+
+  
+\questiong{
+Structural bioinformatics covers many fields of research, and the
+presented library covers only a fraction of it (which is not a bad
+thing). However, what the library precisely covers should be presented
+either in the abstract, or in the introduction. 
+}
+
+\answer
+We agree, and now mention the groups of applications in the
+Results part of the abstract.
+
+\questiong{In the current
+manuscript, we only learn about the possible applications in section
+2. This is confusing since the introduction presents some applications
+(e.g. molecular dynamic simulation - Roseta) that are not covered by
+the library.
+}
+
+\answer We wish to raise one comment at this stage of the development
+of the \sbl.  In a nutshell, there are three classes of methods to
+obtain thermodynamic and kinetic properties of biomolecules: (i)
+molecular dynamics, (ii) Monte Carlo based methods, and (iii)
+potential energy landscapes (PEL) based methods where the properties
+are derived from a description of critical points of the PEL together
+with models of basins and transition states (e.g. harmonic
+approximations).
+%%
+On the one hand, the \sbl does not contain any component geared
+towards molecular dynamics per se.
+%%
+On the other hand:
+\begin{itemize}
+\item The \sbl currently contains six \sota packages revolving around
+  PEL, see \url{http://sbl.inria.fr/applications/} $>$ Conformational
+  Analysis, with for example novel algorithms to explore and locate
+  local minima of PEL
+  (\url{http://sbl.inria.fr/doc/Landscape_explorer-user-manual.html}).
+
+\item In the very near future, the \sbl will also contain a coherent
+  format to import various atomic and coarse grain force fields. It
+  will also contain algorithms improving the calculation of
+  thermodynamic properties, in particular densities of states, with
+  novel Wang-Landau type algorithms. The development of these
+  algorithms is advanced--we already have drafts for the corresponding
+  papers.
+\end{itemize}
+%%
+Thus, the  group of applications on conformational analysis will 
+consistently be enriched in the near future. This has been clarified
+in section 2.1.
+
+\questiong{
+In the abstract, the library is presented as a C++ / Python library,
+which suggest a cross language library with links between C++ and
+Python codes, but in practice the main part of the library is in C++
+and only the analysis of the output XML files is in python (for
+visualization and computing statistics).}
+
+
+\answer This statement is correct as a general one, but erroneous if
+one wishes to be precise: three large packages are written in python,
+namely 
+%%
+the one on connectivity inference from mass spec data is written in
+Python
+(\url{http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html}),
+%%
+the one providing methods to estimate binding affinities
+(\url{http://sbl.inria.fr/doc/Binding_affinity_prediction-user-manual.html}),
+%%
+and 
+the one providing novel statistical analysis tools beyond two-sample tests
+(\url{http://sbl.inria.fr/doc/Density_difference_based_clustering-user-manual.html}).
+%%
+In fact, the components written in C++ are those which are generic
+(which is dealt with using C++ templates), that is are meant to
+process diverse data obeying common semantics. This has been clarified
+in section 3.1
+
+
+\questiong{There are many formatting issues\dots...}
+
+\answer
+Thank you for pointing them out: we fixed them.
+
+\begin{comment}
+- Page 1, affiliation.
+
+- In many places, the bullet-lists are not in the same format (with or
+without indentation before the bullet, with or without space after the
+bullet).
+
+- Page 2 and 4, right columns, text goes outside the right margin.
+
+- Page 5, right column, Figure 1 goes outside the bottom margin
+
+% \citet{} or \citep{}
+
+- All over the manuscript, the authors use wrong latex commands for
+the citations. They should use \textbackslash\ citet\{\} to include the citation in the
+text, e.g., {\em Web and Sali (2014)} or \textbackslash citep\{\} to have the citation in
+between brackets, e.g., “ [Web and Sali, 2014]”. The wrong latex
+command makes the text hard to read (e.g., page 1, right column).
+
+There are typos here and there, e.g., in the first line of the
+abstract: “manly” -> mainly.
+\end{comment}
+
+
+\questiong{
+The proposed library is used to provide new versions of the software
+previously published by the authors. This results in the authors
+self-citing themselves frequently (14 self-references of about 40 in
+total).}
+
+\answer
+Out of the 16 applications available from
+\url{http://sbl.inria.fr/applications/}, only two were previously
+published (Intervor and Vorlume). And the C++ code underlying these
+applications had never been published.  Thus, the vast majority of the
+\sbl provides software that was never released before.
+
+Otherwise, we agree that 14 citations is a bit self-serving. On the
+other hand, omitting the reference \cite{mmmii-10}, these are
+publications presenting the individual methodologies and their
+validations.  Thus, we propose to leave these citations as is.
+
+\questiong{
+The authors present their library in contrast to research software
+that cannot be easily decomposed and integrated into novel software
+(e.g., Roseta), but do not mention the existing bioinformatics
+libraries (e.g., BioPython).}
+
+\answer Thanks for mentioning BioPhyton, and sorry for this omission,
+which we fixed.
+
+\questiong{
+Finally, the library opens the way to novel applications combining
+models and methods from different applications, and this is somehow
+missing from the paper. Giving examples of those possibilities would
+give some flavor to the paper (throughout the paper, or in the
+conclusion). In the same vein, the paper is titled {\em The Structural
+Bioinformatics Library: modeling in biomolecular science and beyond},
+but nothing is said about what could be the possible usage beyond
+structural biology.}
+
+\answer We fully agree with this point, which actually underlies the
+architecture of the \sbl. A new section (4.2) has been added to elaborate
+on this point.
+
+
+
+\bibliographystyle{alpha}
+\bibliography{\wmybib/mcs,\wmybib/biogeom,\wmybib/abs,\wmybib/abs-sub}
+\end{document}
+
+

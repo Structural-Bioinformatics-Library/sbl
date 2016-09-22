@@ -170,7 +170,7 @@ public:
   My_manager() : Base("experimental-tg-builder")
   {
     //add the file loader to the manager
-    Base::register_loader(file_loader);
+    Base::add_loader(file_loader);
 
     Base::register_module(build_nng, NNG_builder_input(file_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
     Base::register_module(quencher, NNG_quencher_input(build_nng, file_loader), "Quenching vertices of NNG and inserting them...", true);
