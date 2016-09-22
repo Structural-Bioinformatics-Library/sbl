@@ -993,3 +993,429 @@ particular, it is possible now to track how users download the
 SBL. However, the system is not yet released and we need to push it on
 the sbl.inria.fr for testing it.
 
+
+
+Fait le 9 Juin 2016 :
+=======================
+
+
+jour-date 9.06.2016
+jour-tag M-f M-i
+jour-desc <alignments/emd>  <release>
+
+Alignments : two tasks have been done. First, for seqan, the algorithm
+choice has been templated, so that anyone can instantiate the sqan
+engine with one of the available algorithm from seqan (Gotoh by
+default, Needleman, etc.) This was a bug since Simon was not able to
+produce required results. Second, the modules have been generalized so
+that : (i) the type of the alignment engine is not anymore forced
+(optional template parameter of the module) (ii) there is an option
+for selecting a standard substitution matrix for the calculations.
+
+EMD : the doc has been updated (user manual, remarks of FC have been
+incorporated, ref manual, some details over the different data
+structures have been documented) EMD it self has been updated in order
+to integrate a new recursion mode (none) allowing to run the basic
+greedy algorithm. In addition, the possibility to set its own maximal
+cost has been added. A last review on the documentation has been done.
+
+Released : the SBL has been again released, meaning running the script
+sbl-release for updating the git repository and the documentation, and
+the script sbl-web-manager for updating the website (in particular
+updating the google track events). Note that renicing the search
+database of doxygen had been manually updated, and that restarting the
+website did not yet worked as expected, (manually reboot).
+
+
+Fait le 10 Juin 2016 :
+=======================
+
+
+jour-date 10.06.2016
+jour-tag M-f M-i
+jour-desc <modules> <website/natm>
+
+Modules : the user manual is under going. In particular, I am making a
+tutorial for introducing all specificity around modules and
+workflows. Right now, I finished the first hello world example, and I
+am about to speak on connecting modules, then loading data, and
+finally nice implemented features on modules.
+
+Website : I added and checked the way downloads will be tracked using
+google analytics. In particular, it uses the following piece of
+javascript : ga('send', 'event', 'archive', 'download',
+'sbl-1.0.0.zip'). Associated to the onclick attribute of a href
+element, it will send a track event to analytics that is labeled
+'sbl-1.0.0.zip', categorized as an 'archive', with the action label
+'download'. All the names are user-defined and do not require to be
+pre-defined. The information is accessible in real time on google
+analytics (last 30 minutes), or one day after on the behaviour/event
+view.
+
+natm : I checked my modifications and replace a piece of text about
+generic C++, concepts and models. We discussed with Frederic on the
+images format and what could be nice images to show.
+
+
+
+Fait le 13 Juin 2016 :
+=======================
+
+
+jour-date 13.06.2016
+jour-tag M-f
+jour-desc <modules>
+
+Modules : I focused on the modules for writing the documentation (user
+manual). I almost finished the examples and the developer part of the
+user manual. I also simplified the used of the workflows, particularly
+for writing the functors passed to the make_module_flow method (it
+does not require anymore cast). Unfortunately, the signature had
+changed and I had to change in every applications the signature of all
+these functors. Note that the main problem was to guess the derived
+type of the two modules used as parameters of the functor. This is in
+a context where neither template, nor inheritence can be used. The
+solution was to create a function_traits class able to retrieve the
+type of the arguments of a function. For this function_traits class to
+be usable, I had to make an abstract Edge_property_base class, that is
+common to all T_Edge_property<Functor> that are created when an edge
+is created with a given functor. Then, it is T_Edge_property that
+contains the function_traits able to guess the argument types of
+Functor. Finally, Boost graphs do not handle abstract property types,
+so that the edge property was replaced by a Edge_property_wrapper
+containing a pointer over a Edge_property_base.
+
+
+Fait le 14 Juin 2016 :
+=======================
+
+
+jour-date 14.06.2016
+jour-tag M-f
+jour-desc <modules>
+
+Modules : documentation with examples have been done.
+
+
+============================
+Summary day 20 to 24 (5days)
+============================
+
+
+Modules : documentation complète et généralisation du framework : 2 jours
+
+EMD : simplification du package, intégration de la documentation : 1 jour
+
+NATM : review of the paper, corrections : 0.5 jour
+
+Debug alignments : 0.5 jours
+
+Website/Analytics : adding tracking systems with analytics, update ofthe website : 1 jour
+
+============================
+Done before not planned (3.5 days)
+============================
+
+Apurva, Conseil intégration, EMD
+
+============================
+Not done before but planned (4 days)
+============================
+
+7 user manuals remaining
+
+============================
+Devis #2: juin-juillet 2016
+============================
+
+-- Simplification et Documentation du package Earth_mover_distance : 3 jours
+-- Création du package Apurva pour intégrer le logiciel dans la SBL : 1 jour
+-- Gestion de l'infrastructure (site web et analytics) : 1 jour
+-- Simplification et Documentation du package Modules : 2 jours
+
+
+-- Conseil à l'intégration et debug divers: 3 jours (1.5 jours de passer + 1.5 jours de prévu)
+-- Création de démos pour présentation de la librairie : 1 jour
+-- Finalisation de la documentation des manuels utilisateurs     dernier devis : 3 jours.
+
+-- Conseils divers après le lancement (planétaire) de la librairie (2j)
+
+
+Montant total de jours : 14 jours + 2j 
+
+Fait le 20 Juin 2016 :
+=======================
+
+
+jour-date 20.06.2016
+jour-tag M-f
+jour-desc <landscape>
+
+Landscapes : module recorder have been updated so that it can print a
+pdb file and vmd file for visualizing the explorer in VMD. Particular
+issues : template specialization of PDB file writer for a full
+adaptability. Writing the VMD plugin for a full embedded run is
+remaining to do.
+
+natm : paper has been updated
+
+Fait le 7 Juillet 2016 :
+=======================
+
+
+jour-date 07.07.2016
+jour-tag M-f M-i
+jour-desc <vmd-plugins> <module-doc>
+
+VMD plugins : the plugin maker for VMD has been updated for handling
+interactive cases where the process has to run while output is
+rendered on VMD. This has been done by testing several commands in
+Tcl, as a trial and error. In particular, it is now stable except a
+bug that kills the tcl channel during the process. Once the tcl
+channel is killed, the sbl executable continues to run but there is no
+more way to keep track of the file events for upgrading the VMD
+output. When the sbl executable terminates, it is zombified since he
+has no more parent. Documentation on how it works has been added to
+the script itself, waiting for a full contributor documentation.
+
+Module documentation : Module documentation has been reviewed and
+corrected. I am now waiting FC for a review of the first part, that we
+will discuss tomorow on the morning. 
+
+
+
+
+
+
+
+Fait le 21 Juillet 2016 :
+=======================
+
+Old option : before the option was --water, no it is --no-water . But
+some documentation has not been updated. The only doc found was in the
+Batch Manager (in a demo using the option water). It has been checked
+and removed DONE
+
+
+Implicit output prefix : It failed when reporting the data. The issue
+is that building of some output prefixes in modules requires to find
+values in strings, using the method find_first_of. This method returns
+the position of the matched character, or the largest possible integer
+known as string::npos . The type of the returned value is size_t,
+while the type used for storing was unsigned. It seems that these
+types do not match anymore (size_t is long unsigned ?) DONE
+
+Batch_manager : there was no check of the validity of specification,
+in particular concerning the IFO rules. Problem was : if not
+specified, there was no warning nor system for stopping the script. I
+added a check method for the load to return False if there is anything
+suspicious DONE
+
+Output Prefixes incomplete : In models, some the get_output_prefix
+were not well defined. I finish them. DONE
+
+Batch manager : give access to list of options of all runs. in
+addition, the documentation has been completed DONE
+
+Cmake : make install does not work for local compilation ? there was a
+variable ${program_name} in the function create_sbl_application that
+was not set. It has been fixed, and now the installation works fine. DONE
+
+PYTHONPATH missing in the doc. DONE
+
+replace _dot_ by dot in output prefixes DONE
+
+Release script : the script has been reniced so that it is more
+complete and more clean for releasing the sbl. Now, the script handle
+the following cases:
+
+-- cloning a new repository so that it is clean
+-- copy from develop to master all existing packages, so that there is
+   no need of specification for patch, and each release will be up to
+   date w.r.t the develop branch
+-- possibility to not upgrade the version number
+-- while generating the documentation, keep track of all errors /
+   warnings / unfinished work, and stop the release if it find any.
+-- generate the executables, compile the library, and make archives. If any error is
+   found, stop the release
+-- possibility of lazy mode that does not generate the archives
+-- upload the repository, the documentation (update also the online
+   search engine), and the archives if any
+
+DONE
+
+
+PALSE integrate frederic example DONE
+
+Modules Doc : not yet finished, but all register_loader have been
+replaced by add_loader. There is the conditional module that should be
+modified soon
+
+
+Fait le 22 Juillet 2016 :
+=======================
+
+Condition modules : their usage have been simplified. Right now, using
+condition modules require :
+
+-- creating a simple predicate (functor with parameter the input
+   module, and returning a bool value)
+
+-- calling the method make_condition (see documentation for its
+   arguments)
+
+And that's all. DONE
+
+Module_base documentation finished DONE
+
+script sbl-release updated (now, it handles also renice of workflows
+in the documentation, and has the possibility to run different steps
+separatly) DONE
+
+Documentation cleaned : all unfinished work / warnings in the
+documentation have been removed DONE
+
+
+
+
+
+
+Fait le 26 Juillet 2016 :
+=======================
+
+Release DONE (updated scripts for website and release)
+
+aide Romain + Simon + Augustin
+
+Fait le 28 Juillet 2016 :
+=======================
+
+MTB analyzer user manual done.
+
+Working on MSW chain complex.
+
+
+============================
+Summary
+============================
+
+-- DONE Simplification et Documentation du package Earth_mover_distance : 3 jours
+-- DONE Création du package Apurva pour intégrer le logiciel dans la SBL : 1 jour
+-- DONE Gestion de l'infrastructure (site web et analytics) : 1 jour
+-- DONE Simplification et Documentation du package Modules : 2 jours
+-- DONE Conseil à l'intégration et debug divers: 3 jours (1.5 jours de passer + 1.5 jours de prévu)
+-- DONE Création de démos pour présentation de la librairie : 1 jour
+
+
+-- NONE Finalisation de la documentation des manuels utilisateurs     dernier devis : 3 jours.
+-- NONE Conseils divers après le lancement (planétaire) de la librairie (2j)
+
+A rajouter :
+
+MTB user manual : 1 jour
+Module : 1 jour de plus
+ 
+
+Fait le 1er Aout 2016 :
+=======================
+
+finalize MTB user manual (adding figures)
+work on MSW user manual.
+
+
+Fait le 4 Aout 2016 :
+=======================
+
+solve bug on MTB analyzer program (distance return bool instead of
+double)
+
+add use case in user manual
+
+work on MSW user manual
+
+
+
+Fait le 30 Aout 2016 :
+=======================
+
+bibliography about AMBER / OPEP force fields. Changes in
+Molecular_potential_energy and PotentialEnergyParameters for
+generalizing for field uses.
+
+Fait le 5 Septembre 2016 :
+=======================
+
+-- help Dorian on EMD new algorithm DONE
+
+-- look at force field martini, bibliography, and set architecture for
+   potential energy calculations. DONE
+
+-- EMD do application to use with only vertices (EMD) and graphs
+(EMDCC). Make the application possibly chained with MTB sources have
+been updated so that they can optionally produce the input for EMD
+(points, weights and edges as plain text format).
+
+
+============================================
+Expression des besoins Aout-Septembre :
+============================================
+
+Finalisation de la documentation des manuels utilisateurs : 4j
+Support de la librairie : 2j
+Debug et integration : 2j
+Generalisation du calcul de l'energie potentielle 3j
+Nouvelles applications EMD : 0.5j
+
+7j restants + 4j
+
+2j : energie
+
+4j : documentation
+
+
+Fait le 7 Septembre 2016 :
+=======================
+
+-- aide Dorian integration boost graph dans nouvel EMD
+
+-- aide Augustin serialization + number_type de boost dans WL
+
+-- developpement Molecular_potential_energy : revoir le design en
+   cours pour le simplifier (plus de lisibilite)
+
+
+
+Fait le 13 Septembre 2016 :
+=======================
+
+-- doc, module and src of Earth mover distance upgraded
+
+-- Module_base : added feature, when log is selected, verbose mode is
+   automatically set to 2 (if not set manually)
+
+-- potential energy : the architecture has been achieved for BLN69, so
+   that it can be generalized to other force fields.  The main tasks
+   now consist one developing the parameters data structure and
+   visitors for other force fields.
+
+
+
+Fait le 14 Septembre 2016 :
+=======================
+
+-- potential energy : iterators over bond and torsion angles have been
+   generalized. Idea : there is no unique way to make internal
+   coordinates of a molecule, but we can build a canonical way so that
+   it is easy to back track from internal to cartesian. There are two
+   rules : For N atoms, there are N-2 bond angles and N-3 torsion
+   angles. When considering an atom having a bond angle or a torsion
+   angle, we can only use atoms previously defined. We add a third
+   rule : From an atom u, we look for the bonded atom v with the
+   highest index lower than u. Then, we look for the bonded atom w to
+   v with the highest index lower than u. In the case of torsion
+   angles, we then look for the bonded atom t to w, different from v,
+   with the highest index lower than u.
+
+-- potential energy : generalized torsion angle contribution and
+   simple electrostatic contribution have been added to prepare
+   Martini integration

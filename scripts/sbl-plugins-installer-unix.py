@@ -1,1 +1,0 @@
-../website/feeling-responsive/applications/sbl-plugins-installer-unix.py

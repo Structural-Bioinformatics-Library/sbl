@@ -1,12 +1,14 @@
 #ifndef _BLN69_TRAITS_HPP_
 #define _BLN69_TRAITS_HPP_
 
+#include "Conformation_to_PDB.hpp"
 #include <SBL/Models/Conformation_with_covalent_structure_traits.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
 #include <SBL/Models/Potential_energy_parameters_BLN.hpp>
 #include <boost/random.hpp>
 #include <boost/generator_iterator.hpp>
 
+#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 
 class BLN69_traits
@@ -50,50 +52,20 @@ public:
 	}
     }
   };//end class Covalent_structure_builder
-  
+
   typedef SBL::Models::T_Conformation_with_covalent_structure_traits<Covalent_structure, Covalent_structure_builder> Conformation_traits;
-  typedef Conformation_traits::Conformation                                          Conformation;
-  
-  //Generation of a random conformation of BLN69
-  template <class ELSampleType>
-  class T_BLN69_random_generator
+  typedef Conformation_traits::Conformation Conformation;
+
+  class Internal_coordinates_to_cartesian
   {
   public:
-    boost::mt19937             rng;
-    boost::uniform_real<>      distribution;
-    boost::variate_generator
-      <boost::mt19937,
-       boost::uniform_real<> > dice;
-    inline T_BLN69_random_generator(void)
-      : rng(std::time(NULL)),
-	distribution(boost::uniform_real<>(-CGAL_PI, CGAL_PI)),
-	dice(boost::variate_generator<boost::mt19937, boost::uniform_real<> >(this->rng, this->distribution))
-    {}
-  public:
-    inline ELSampleType operator()(void)
+
+    inline void operator()(const std::vector<K::FT>& ic, std::vector<K::FT>& cc)const
     {
-      std::vector<K::FT> ic(207, 0);
-
-      //bond lengths
-      for(unsigned i = 1; i < ic.size()/3; i++)
-	ic[3*i] = 1.;
-      
-      //bond angles
-      for(unsigned i = 2; i < ic.size()/3; i++)
-	ic[3*i+1] = 1.8326;
-      
-      //torsion angles
-      for(unsigned i = 3; i < ic.size()/3; i++)
-	ic[3*i+2] = this->dice();
-
-      std::vector<K::FT> coords;
-      this->ic2cart(ic, coords);
-
-      return ELSampleType(coords.size(), coords.begin(), coords.end());
+      this->ic2cart(ic, cc);
     }
     
   private:
-
     inline K::FT& get_x(std::vector<K::FT>& cc, unsigned i)const
     {
       return cc[3*(i-1)];
@@ -180,6 +152,49 @@ public:
 	  this->get_z(cc, i) = this->get_z(cc, i-1) + D3;
 	}
     }
+    
+  };//end class Internal_coordinates_to_cartesian
+  
+  //Generation of a random conformation of BLN69
+  template <class ELSampleType>
+  class T_BLN69_random_generator
+  {
+  public:
+    Internal_coordinates_to_cartesian ic2cart;
+    boost::mt19937             rng;
+    boost::uniform_real<>      distribution;
+    boost::variate_generator
+      <boost::mt19937,
+       boost::uniform_real<> > dice;
+    inline T_BLN69_random_generator(void)
+      : rng(std::time(NULL)),
+	distribution(boost::uniform_real<>(-CGAL_PI, CGAL_PI)),
+	dice(boost::variate_generator<boost::mt19937, boost::uniform_real<> >(this->rng, this->distribution))
+    {}
+  public:
+    inline ELSampleType operator()(void)
+    {
+      std::vector<K::FT> ic(207, 0);
+
+      //bond lengths
+      for(unsigned i = 1; i < ic.size()/3; i++)
+	ic[3*i] = 1.;
+      
+      //bond angles
+      for(unsigned i = 2; i < ic.size()/3; i++)
+	ic[3*i+1] = 1.8326;
+      
+      //torsion angles
+      for(unsigned i = 3; i < ic.size()/3; i++)
+	ic[3*i+2] = this->dice();
+
+      std::vector<K::FT> coords;
+      this->ic2cart(ic, coords);
+
+      return ELSampleType(coords.size(), coords.begin(), coords.end());
+    }
+    
+  private:
     
   };//end class T_BLN69_random_generator
 
@@ -333,4 +348,101 @@ BLN69_traits::BLN69_particle::secondary_structure[69] =
     BLN69_traits::Potential_energy_parameters::E
   };
 
+//Specialization of PDB writer for BLN69 Conformation (for Record_new_sample_module)
+namespace SBL
+{
+  template <class HeightFunctor>
+  class T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<HeightFunctor, BLN69_traits::Conformation> >
+  {
+  public:
+    std::ostream& operator()(const SBL::Models::T_Conformation_with_implicit_height<HeightFunctor, BLN69_traits::Conformation>& C, std::ostream& out)const
+    {	
+      for(unsigned i = 0; i < C.dimension()/3; i++)
+	{
+	  std::string resname;
+	  switch(BLN69_traits::BLN69_particle::sequence[i])
+	    {
+	    case BLN69_traits::Potential_energy_parameters::B : resname = "ASX"; break;
+	    case BLN69_traits::Potential_energy_parameters::L : resname = "LEU"; break;
+	    case BLN69_traits::Potential_energy_parameters::N : resname = "ASN"; break;
+	    }
+	  std::ostringstream oss_index;
+	  if(i < 9)
+	    oss_index << "    " << (i+1);
+	  else if(i < 99)
+	    oss_index << "   " << (i+1);
+	  else if(i < 999)
+	    oss_index << "  " << (i+1);
+	  else if(i < 9999)
+	    oss_index << " " << (i+1);
+	  else
+	    oss_index << (i+1);
+	  std::ostringstream oss_coords;
+	  oss_coords.precision(2);
+	  oss_coords << std::fixed;
+	  
+	  if(0 <= C[(3*i+0)] && C[(3*i+0)] < 10)
+	    oss_coords << "    " << C[(3*i+0)];
+	  else if(10 <= C[(3*i+0)] && C[(3*i+0)] < 100)
+	    oss_coords << "   " << C[(3*i+0)];
+	  else if(100 <= C[(3*i+0)] && C[(3*i+0)] < 1000)
+	    oss_coords << "  " << C[(3*i+0)];
+	  else if(1000 <= C[(3*i+0)] && C[(3*i+0)] < 10000)
+	    oss_coords << " " << C[(3*i+0)];
+	  else if(10000 <= C[(3*i+0)] && C[(3*i+0)] < 100000)
+	    oss_coords << C[(3*i+0)];
+	  else if(-10 < C[(3*i+0)] && C[(3*i+0)] < 0)
+	    oss_coords << "   " << C[(3*i+0)];
+	  else if(-100 < C[(3*i+0)] && C[(3*i+0)] <= -10)
+	    oss_coords << "  " << C[(3*i+0)];
+	  else if(-1000 < C[(3*i+0)] && C[(3*i+0)] <= -100)
+	    oss_coords << " " << C[(3*i+0)];
+	  else if(-10000 < C[(3*i+0)] && C[(3*i+0)] <= -1000)
+	    oss_coords << C[(3*i+0)];
+	  
+	  if(0 <= C[(3*i+1)] && C[(3*i+1)] < 10)
+	    oss_coords << "    " << C[(3*i+1)];
+	  else if(10 <= C[(3*i+1)] && C[(3*i+1)] < 100)
+	    oss_coords << "   " << C[(3*i+1)];
+	  else if(100 <= C[(3*i+1)] && C[(3*i+1)] < 1000)
+	    oss_coords << "  " << C[(3*i+1)];
+	  else if(1000 <= C[(3*i+1)] && C[(3*i+1)] < 10000)
+	    oss_coords << " " << C[(3*i+1)];
+	  else if(10000 <= C[(3*i+1)] && C[(3*i+1)] < 100000)
+	    oss_coords << C[(3*i+1)];
+	  else if(-10 < C[(3*i+1)] && C[(3*i+1)] < 0)
+	    oss_coords << "   " << C[(3*i+1)];
+	  else if(-100 < C[(3*i+1)] && C[(3*i+1)] <= -10)
+	    oss_coords << "  " << C[(3*i+1)];
+	  else if(-1000 < C[(3*i+1)] && C[(3*i+1)] <= -100)
+	    oss_coords << " " << C[(3*i+1)];
+	  else if(-10000 < C[(3*i+1)] && C[(3*i+1)] <= -1000)
+	    oss_coords << C[(3*i+1)];
+	  
+	  if(0 <= C[(3*i+2)] && C[(3*i+2)] < 10)
+	    oss_coords << "    " << C[(3*i+2)];
+	  else if(10 <= C[(3*i+2)] && C[(3*i+2)] < 100)
+	    oss_coords << "   " << C[(3*i+2)];
+	  else if(100 <= C[(3*i+2)] && C[(3*i+2)] < 1000)
+	    oss_coords << "  " << C[(3*i+2)];
+	  else if(1000 <= C[(3*i+2)] && C[(3*i+2)] < 10000)
+	    oss_coords << " " << C[(3*i+2)];
+	  else if(10000 <= C[(3*i+2)] && C[(3*i+2)] < 100000)
+	    oss_coords << C[(3*i+2)];
+	  else if(-10 < C[(3*i+2)] && C[(3*i+2)] < 0)
+	    oss_coords << "   " << C[(3*i+2)];
+	  else if(-100 < C[(3*i+2)] && C[(3*i+2)] <= -10)
+	    oss_coords << "  " << C[(3*i+2)];
+	  else if(-1000 < C[(3*i+2)] && C[(3*i+2)] <= -100)
+	    oss_coords << " " << C[(3*i+2)];
+	  else if(-10000 < C[(3*i+2)] && C[(3*i+2)] <= -1000)
+	    oss_coords << C[(3*i+2)];
+
+	  out << "ATOM  " << oss_index.str() << "  C   " << resname << " " << oss_index.str() << "    " << oss_coords.str() << std::endl;
+	}
+      out << "END" << std::endl;
+      return out;
+    }      
+  };
+}
 #endif

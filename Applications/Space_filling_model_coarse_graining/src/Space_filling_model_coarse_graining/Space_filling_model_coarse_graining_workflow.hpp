@@ -245,24 +245,22 @@ public:
 private :
 
   //! Sets the \sbl_eql{\alpha}-complex for the boundary module.
-  static inline void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, 
-					       SBL::Modules::Module_base& module_out);
+  static inline void set_acomplex_for_boundary(Alpha_complex_modules_collection* alpha_complex_modules, 
+					       Boundary_modules_collection* boundary_modules);
 
   //! Sets the boundary for the surface-volume module.
-  static inline void set_boundary_for_volume(SBL::Modules::Module_base& module_in, 
-					     SBL::Modules::Module_base& module_out);
+  static inline void set_boundary_for_volume(Boundary_modules_collection* boundary_modules, Surface_volume_modules_collection* volume_modules);
 
   //! Sets the boundary for the inner approximation module.
-  static inline void set_boundary_and_volume_for_inner_approximation(SBL::Modules::Module_base& module_in, 
-								     SBL::Modules::Module_base& module_out);
+  static inline void set_boundary_and_volume_for_inner_approximation(Surface_volume_modules_collection* volume_modules,
+								     Inner_approximation_modules_collection* inner_modules);
 
   //! Sets the boundary and the inner approximation for the outer approximation module.
-  static inline void set_boundary_and_inner_approximation_for_outer_approximation(SBL::Modules::Module_base& module_in, 
-										  SBL::Modules::Module_base& module_out);
+  static inline void set_boundary_and_inner_approximation_for_outer_approximation(Inner_approximation_modules_collection* inner_modules, 
+										  Outer_approximation_modules_collection* outer_modules);
   
   //! Sets the inner and outer approximations for the interpolated approximation module.
-  static inline void set_volume_inner_and_outer_approximation_for_interpolated_approximation(SBL::Modules::Module_base& module_in, 
-											     SBL::Modules::Module_base& module_out);
+  static inline void set_volume_inner_and_outer_approximation_for_interpolated_approximation(Volume_and_outer_module* and_module, Interpolated_approximation_modules_collection* interpolated_modules);
   
 
   //! Initializes the modules of the workflow with the loaded data
@@ -386,113 +384,96 @@ start(int argc, char *argv[])
 template <class Traits, class OutputArchive>
 void
 T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
-set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, 
-			  SBL::Modules::Module_base& module_out)
+set_acomplex_for_boundary(Alpha_complex_modules_collection* alpha_complex_modules, 
+			  Boundary_modules_collection* boundary_modules)
 {
-  Alpha_complex_modules_collection& alpha_complex_modules = (Alpha_complex_modules_collection&)module_in;
-  Boundary_modules_collection& boundary_modules = (Boundary_modules_collection&)module_out;
-
   std::vector<Alpha_complex_module*> inputs;
-  for(unsigned i = 0; i < alpha_complex_modules.get_number_of_modules(); i++)
-    inputs.push_back(alpha_complex_modules.get_module(i));
-  boundary_modules.set_individual_inputs(inputs.begin(), inputs.end());
+  for(unsigned i = 0; i < alpha_complex_modules->get_number_of_modules(); i++)
+    inputs.push_back(alpha_complex_modules->get_module(i));
+  boundary_modules->set_individual_inputs(inputs.begin(), inputs.end());
 }
 
 template <class Traits, class OutputArchive>
 void
 T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
-set_boundary_for_volume(SBL::Modules::Module_base& module_in, 
-			SBL::Modules::Module_base& module_out)
+set_boundary_for_volume(Boundary_modules_collection* boundary_modules, Surface_volume_modules_collection* volume_modules)
 {
-  Boundary_modules_collection& boundary_modules = (Boundary_modules_collection&)module_in;
-  Surface_volume_modules_collection& volume_modules = (Surface_volume_modules_collection&)module_out;
-
   std::vector<Boundary_module*> inputs;
-  for(unsigned i = 0; i < boundary_modules.get_number_of_modules(); i++)
-    inputs.push_back(boundary_modules.get_module(i));
-  volume_modules.set_individual_inputs(inputs.begin(), inputs.end());
+  for(unsigned i = 0; i < boundary_modules->get_number_of_modules(); i++)
+    inputs.push_back(boundary_modules->get_module(i));
+  volume_modules->set_individual_inputs(inputs.begin(), inputs.end());
 }
 
 template <class Traits, class OutputArchive>
 void
 T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
-set_boundary_and_volume_for_inner_approximation(SBL::Modules::Module_base& module_in, 
-						SBL::Modules::Module_base& module_out)
-{
-  Surface_volume_modules_collection& volume_modules = (Surface_volume_modules_collection&)module_in;
-  Inner_approximation_modules_collection& inner_modules = (Inner_approximation_modules_collection&)module_out;
-  
+set_boundary_and_volume_for_inner_approximation(Surface_volume_modules_collection* volume_modules,
+						Inner_approximation_modules_collection* inner_modules)
+{  
   std::vector<Individual_inner_approximation_input> inputs;
-  for(unsigned i = 0; i < volume_modules.get_number_of_modules(); i++)
+  for(unsigned i = 0; i < volume_modules->get_number_of_modules(); i++)
     {
       inputs.push_back(Individual_inner_approximation_input());
-      inputs.back().instance_name = volume_modules.get_module(i)->get_module_instance_name();
-      inputs.back().boundary = volume_modules.get_module(i)->get_boundary();
-      if(volume_modules.get_module(i)->get_surface_volume().exact != NULL)
-	inputs.back().volume = CGAL::to_double(volume_modules.get_module(i)->get_surface_volume().exact->volume());
+      inputs.back().instance_name = volume_modules->get_module(i)->get_module_instance_name();
+      inputs.back().boundary = volume_modules->get_module(i)->get_boundary();
+      if(volume_modules->get_module(i)->get_surface_volume().exact != NULL)
+	inputs.back().volume = CGAL::to_double(volume_modules->get_module(i)->get_surface_volume().exact->volume());
       else
-	inputs.back().volume = CGAL::to_double(volume_modules.get_module(i)->get_surface_volume().inexact->volume());
+	inputs.back().volume = CGAL::to_double(volume_modules->get_module(i)->get_surface_volume().inexact->volume());
     }
   
-  inner_modules.set_individual_inputs(inputs.begin(), inputs.end());
+  inner_modules->set_individual_inputs(inputs.begin(), inputs.end());
 }
 
 template <class Traits, class OutputArchive>
 void
 T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
-set_boundary_and_inner_approximation_for_outer_approximation(SBL::Modules::Module_base& module_in, 
-							     SBL::Modules::Module_base& module_out)
+set_boundary_and_inner_approximation_for_outer_approximation(Inner_approximation_modules_collection* inner_modules, 
+							     Outer_approximation_modules_collection* outer_modules)
 {
-  Inner_approximation_modules_collection& inner_modules = (Inner_approximation_modules_collection&)module_in;
-  Outer_approximation_modules_collection& outer_modules = (Outer_approximation_modules_collection&)module_out;
-
   std::vector<Individual_outer_approximation_input> inputs;
-  for(unsigned i = 0; i < inner_modules.get_number_of_modules(); i++)
+  for(unsigned i = 0; i < inner_modules->get_number_of_modules(); i++)
     {
       inputs.push_back(Individual_outer_approximation_input());
-      inputs.back().instance_name = inner_modules.get_module(i)->get_module_instance_name();
-      inputs.back().boundary = inner_modules.get_module(i)->get_boundary();
-      for(unsigned j = 0; j < inner_modules.get_module(i)->get_selection().size(); j++)
+      inputs.back().instance_name = inner_modules->get_module(i)->get_module_instance_name();
+      inputs.back().boundary = inner_modules->get_module(i)->get_boundary();
+      for(unsigned j = 0; j < inner_modules->get_module(i)->get_selection().size(); j++)
 	{
 	  inputs.back().inner_approximation.push_back(typename Traits::Alpha_complex::Geom_traits::Sphere_3
 						      (typename Traits::Alpha_complex::Geom_traits::Point_3
-						       (inner_modules.get_module(i)->get_selection()[j]->get_maximal_sphere().center().x(),
-							inner_modules.get_module(i)->get_selection()[j]->get_maximal_sphere().center().y(),
-							inner_modules.get_module(i)->get_selection()[j]->get_maximal_sphere().center().z()),
-						       inner_modules.get_module(i)->get_selection()[j]->get_maximal_sphere().squared_radius()));
+						       (inner_modules->get_module(i)->get_selection()[j]->get_maximal_sphere().center().x(),
+							inner_modules->get_module(i)->get_selection()[j]->get_maximal_sphere().center().y(),
+							inner_modules->get_module(i)->get_selection()[j]->get_maximal_sphere().center().z()),
+						       inner_modules->get_module(i)->get_selection()[j]->get_maximal_sphere().squared_radius()));
 	}
     }
-  outer_modules.set_individual_inputs(inputs.begin(), inputs.end());
+  outer_modules->set_individual_inputs(inputs.begin(), inputs.end());
 }
 
 template <class Traits, class OutputArchive>
 void
 T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
-set_volume_inner_and_outer_approximation_for_interpolated_approximation(SBL::Modules::Module_base& module_in, 
-									SBL::Modules::Module_base& module_out)
+set_volume_inner_and_outer_approximation_for_interpolated_approximation(Volume_and_outer_module* and_module, Interpolated_approximation_modules_collection* interpolated_modules)
 {
-  Volume_and_outer_module& and_module = (Volume_and_outer_module&)module_in;
-  Interpolated_approximation_modules_collection& interpolated_modules = (Interpolated_approximation_modules_collection&)module_out;
-
   std::vector<Individual_interpolated_approximation_input> inputs;
-  for(unsigned i = 0; i < and_module.get_conjunction_1()->get_number_of_modules(); i++)
+  for(unsigned i = 0; i < and_module->get_conjunction_1()->get_number_of_modules(); i++)
     {
       inputs.push_back(Individual_interpolated_approximation_input());
-      inputs.back().instance_name = and_module.get_conjunction_1()->get_module(i)->get_module_instance_name();
-      if(and_module.get_conjunction_1()->get_module(i)->get_surface_volume().exact != NULL)
-	inputs.back().volume = CGAL::to_double(and_module.get_conjunction_1()->get_module(i)->get_surface_volume().exact->volume());
+      inputs.back().instance_name = and_module->get_conjunction_1()->get_module(i)->get_module_instance_name();
+      if(and_module->get_conjunction_1()->get_module(i)->get_surface_volume().exact != NULL)
+	inputs.back().volume = CGAL::to_double(and_module->get_conjunction_1()->get_module(i)->get_surface_volume().exact->volume());
       else
-	inputs.back().volume = CGAL::to_double(and_module.get_conjunction_1()->get_module(i)->get_surface_volume().inexact->volume());
+	inputs.back().volume = CGAL::to_double(and_module->get_conjunction_1()->get_module(i)->get_surface_volume().inexact->volume());
 
-      std::copy(and_module.get_conjunction_2()->get_module(i)->get_inner_approximation().begin(),
-		and_module.get_conjunction_2()->get_module(i)->get_inner_approximation().end(),
+      std::copy(and_module->get_conjunction_2()->get_module(i)->get_inner_approximation().begin(),
+		and_module->get_conjunction_2()->get_module(i)->get_inner_approximation().end(),
 		std::back_inserter(inputs.back().inner_approximation));
 
-      std::copy(and_module.get_conjunction_2()->get_module(i)->get_outer_approximation().begin(),
-		and_module.get_conjunction_2()->get_module(i)->get_outer_approximation().end(),
+      std::copy(and_module->get_conjunction_2()->get_module(i)->get_outer_approximation().begin(),
+		and_module->get_conjunction_2()->get_module(i)->get_outer_approximation().end(),
 		std::back_inserter(inputs.back().outer_approximation));
     }
-  interpolated_modules.set_individual_inputs(inputs.begin(), inputs.end());
+  interpolated_modules->set_individual_inputs(inputs.begin(), inputs.end());
 }
 
 template <class Traits, class OutputArchive>
@@ -517,8 +498,8 @@ void
 T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
 build(void)
 {
-  this->m_annotator = this->m_workflow.template register_loader<Particle_annotator>("Particle Annotator");
-  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
+  this->m_annotator = this->m_workflow.template add_loader<Particle_annotator>("Particle Annotator");
+  this->m_molecule_loader = this->m_workflow.template add_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
 
   this->m_acomplexes_vertex = this->m_workflow.template register_module<Alpha_complex_modules_collection>("Alpha Complex (" + this->m_loop_name + ")");
   this->m_workflow.set_start_module(this->m_acomplexes_vertex);

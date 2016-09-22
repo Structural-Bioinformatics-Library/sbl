@@ -168,46 +168,48 @@ namespace SBL
       template <class InputIterator>
       inline void process_lower_star(typename Union_find::Vertex* u, InputIterator begin, InputIterator end, std::vector<Critical_vertex>& uf_minima, Union_find& uf);
   
+      
+      //! @}
+      //! \name Critical points and connexions
+      //! @{  
+
+    public:
+
+      //! Returns the set of paths between pairs of 0-saddle points through a 1-saddle point
+      template <class OutputIterator>
+      inline OutputIterator get_paths(OutputIterator out)const;
+  
+      //! @}
+      //! \name Stable manifolds
+      //! @{  
+
+    public:
+
+      //! Returns the partition of stable manifolds for each critical vertex. The data type for stable manifolds is determined by the MorseSmaleWittenChainComplex data structure and is by default a list of points.
+      template <class OutputIterator>
+      inline OutputIterator get_stable_manifold_partition(OutputIterator out)const;
+      
       //! @}
       //! \name Disconnectivity Forest Methods
       //! @{  
 
     public:
 
-      inline FT get_Morse_function_value(Disconnectivity_vertex u)const;
-
-      inline const Point& get_point(Disconnectivity_vertex u)const;
-  
-      //! @}
-      //! \name Analysis
-      //! @{  
-
-    public:
-
-      template <class OutputIterator>
-      inline OutputIterator get_infinite_persistent_critical_vertices(OutputIterator out)const;
-
-      inline const Persistence_diagram& get_persistence_diagram(void)const;
-
-      template <class OutputIterator>
-      inline OutputIterator get_persistence_diagram(OutputIterator out)const;
-
-      template <class OutputIterator>
-      inline OutputIterator get_persistence_intervals(OutputIterator out);
-
+      //! Returns the disconnectivity forest.
       inline const Disconnectivity_forest& get_disconnectivity_forest(void)const;
 
-      template <class OutputIterator>
-      inline OutputIterator get_stable_manifold_partition(OutputIterator out)const;
+      //! Returns the value associated to a vertex in the disconnectivity forest.
+      inline FT get_Morse_function_value(Disconnectivity_vertex u)const;
 
-      template <class OutputIterator>
-      inline OutputIterator get_sublevelsets_connected_components(const FT& threshold, OutputIterator out)const;
+      //! Returns the point associated to a vertex in the disconnectivity forest.
+      inline const Point& get_point(Disconnectivity_vertex u)const;
 
       //Fills the output iterator with the points making a connected
       //component in the subtree of the disconnectivity forest rooted
       //at u. The threshold allows to includes in the connected
       //component all the points in the stable manifold of u that are
       //under or equal to the threshold.
+      //! Returns the set of points under the input threshold in the same component as the input vertex.
       template <class OutputIterator>
       inline OutputIterator get_connected_component(Disconnectivity_vertex u, const FT& threshold, OutputIterator out)const;
 
@@ -215,15 +217,47 @@ namespace SBL
       //born at u and dead at v. The threshold allows to includes in
       //the connected component all the points in the stable manifold
       //of u that are under or equal to the threshold.
+      //! Returns the set of points in the component born with u and dead with v.
       template <class OutputIterator>
       inline OutputIterator get_connected_component(Disconnectivity_vertex u, Disconnectivity_vertex v, const FT& threshold, OutputIterator out)const;
 
-      //Same as before but the threshold is set to the upper bound of the stable manifold of u.
+      //! Same as before but the threshold is set to the upper bound of the stable manifold of u.
       template <class OutputIterator>
       inline OutputIterator get_connected_component_before_death(Disconnectivity_vertex u, Disconnectivity_vertex v, OutputIterator out)const;
+  
+      
+      //! @}
+      //! \name Persistence
+      //! @{  
 
+    public:
+
+      //! Returns the set of 0-saddle vertices with an infinite persistence
       template <class OutputIterator>
-      inline OutputIterator get_paths(OutputIterator out)const;
+      inline OutputIterator get_infinite_persistent_critical_vertices(OutputIterator out)const;
+
+
+      //! Returns the persistence diagram as a sorted set of pairs of
+      //! vertices (0-saddle, 1-saddle) in the disconnectivity forest
+      inline const Persistence_diagram& get_persistence_diagram(void)const;
+
+      //! Same as before but copy it in an output container
+      template <class OutputIterator>
+      inline OutputIterator get_persistence_diagram(OutputIterator out)const;
+
+      //! Returns the persistence intervals associated to the pairs of vertices in the persistence diagram
+      template <class OutputIterator>
+      inline OutputIterator get_persistence_intervals(OutputIterator out);
+  
+      //! @}
+      //! \name Sublevelsets assignment
+      //! @{  
+
+    public:
+
+      //! Returns the all sub-level sets at a given threshold, that are the connected components of points having a value below the input threshold.
+      template <class OutputIterator>
+      inline OutputIterator get_sublevelsets_connected_components(const FT& threshold, OutputIterator out)const;
   
       //! @}
       //! \name Simplifications
@@ -231,6 +265,7 @@ namespace SBL
 
     public:
 
+      //! Eliminates the saddles with a persistence below the input threshold by removing them from the MSW chain complex (this operation requires recomputing the disconnectivity forest and the persistence diagram)
       inline void simplify(const FT& persistence);
 
       //! @}

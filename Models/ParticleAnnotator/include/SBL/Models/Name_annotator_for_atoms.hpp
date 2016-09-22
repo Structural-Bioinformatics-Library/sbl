@@ -214,6 +214,8 @@ namespace SBL
 
       inline std::string get_output_prefix(void)const
       {
+	if(Self::s_annotated_names_file_name.compare("") == 0)
+	  return "";
 	boost::filesystem::path path(Self::s_annotated_names_file_name);
 	std::ostringstream prefix_oss;
 	prefix_oss << "_annotated_names_"  << path.stem().string() << "_";

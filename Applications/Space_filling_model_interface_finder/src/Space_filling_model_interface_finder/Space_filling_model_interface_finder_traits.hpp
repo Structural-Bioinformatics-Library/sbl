@@ -100,7 +100,7 @@
 
 
 //List of classes
-template <class ParticleTraitsBase, class PartnerLabelTraits, class ParticleAnnotator, class ParticlesBuilder>    
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class ParticleAnnotator, class ParticlesBuilder>    
 struct T_Space_filling_model_interface_finder_traits;
 
 
@@ -127,7 +127,7 @@ struct T_Space_filling_model_interface_finder_traits;
    \tparam ParticlesBuilder Functor building the input particles\, as defined in the concept \sbl_ref_package{ParticleTraits}.
  }
 */
-template <class ParticleTraitsBase, class PartnerLabelTraits, class ParticleAnnotator, class ParticlesBuilder>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class ParticleAnnotator, class ParticlesBuilder>
 struct T_Space_filling_model_interface_finder_traits
 {
 
@@ -146,7 +146,7 @@ public:
 
   //! \copydoc SBL::IO::T_Primitive_labels_loader
   typedef SBL::IO::T_Primitive_labels_loader
-  <PartnerLabelTraits, SBL::Models::Water_label_traits, 
+  <PartnerLabelsTraits, SBL::Models::Water_label_traits, 
    SBL::Models::No_label_traits>                                                  Labels_loader;
 
   //! \copydoc SBL::Models::T_Particle_with_system_label_traits
@@ -167,7 +167,7 @@ public:
 
   //! \brief Traits class defining the type of system's labels for the partners.
   //! \details See \sbl_ref_package{MolecularSystemLabelsTraits} for more details.
-  typedef PartnerLabelTraits                                                      Partner_label_traits;
+  typedef PartnerLabelsTraits                                                      Partner_label_traits;
 
   //! \copydoc SBL::Models::Water_label_traits 
   typedef SBL::Models::Water_label_traits                                         Mediator_label_traits;
@@ -186,8 +186,8 @@ public:
 //! identifier of its primitive label. The type of the identifier is
 //! named result_type and has to be a concatenable type (e.g a
 //! string).
-template <class ParticleTraitsBase, class PartnerLabelTraits, class ParticleAnnotator, class ParticlesBuilder>
-struct T_Space_filling_model_interface_finder_traits<ParticleTraitsBase, PartnerLabelTraits, ParticleAnnotator, ParticlesBuilder>::
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class ParticleAnnotator, class ParticlesBuilder>
+struct T_Space_filling_model_interface_finder_traits<ParticleTraitsBase, PartnerLabelsTraits, ParticleAnnotator, ParticlesBuilder>::
   Get_label_identifier
 {
 
@@ -242,8 +242,8 @@ public:
 };//end struct Get_label_identifier
 
 //! \brief Predicate checking that a particle is in a given partner.
-template <class ParticleTraitsBase, class PartnerLabelTraits, class ParticleAnnotator, class ParticlesBuilder>
-struct T_Space_filling_model_interface_finder_traits<ParticleTraitsBase, PartnerLabelTraits, ParticleAnnotator, ParticlesBuilder>::
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class ParticleAnnotator, class ParticlesBuilder>
+struct T_Space_filling_model_interface_finder_traits<ParticleTraitsBase, PartnerLabelsTraits, ParticleAnnotator, ParticlesBuilder>::
   Is_in_partner
 {
 

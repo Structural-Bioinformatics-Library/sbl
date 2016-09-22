@@ -38,8 +38,8 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _SBL_CADS_NEAREST_NEIGHBORS_GRAPH_BUILDER_HPP_
-#include <SBL/CADS/Nearest_neighbors_graph_builder.hpp>
+#ifndef _SBL_GT_NEAREST_NEIGHBORS_GRAPH_BUILDER_HPP_
+#include <SBL/GT/Nearest_neighbors_graph_builder.hpp>
 #endif
 
 #ifndef _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
@@ -140,7 +140,7 @@ namespace SBL
 
     private:
 
-      typedef typename SBL::CADS::Nearest_neighbors_graph_builder_with_edge_weight NNG_builder;
+      typedef typename SBL::GT::Nearest_neighbors_graph_builder_with_edge_weight NNG_builder;
 
       //! \name Attributes
       //! @{
@@ -189,8 +189,6 @@ namespace SBL
       //! @{
     
     public:
-
-      inline Self* clone(void)const;
 
       inline std::string get_name(void)const;
 
@@ -381,14 +379,6 @@ namespace SBL
 	}
 
       return true;
-    }
-
-    template <class ModuleTraits>
-    T_Nearest_neighbors_graph_builder_module<ModuleTraits>*
-    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template <class ModuleTraits>

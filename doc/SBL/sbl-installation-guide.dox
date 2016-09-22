@@ -68,7 +68,7 @@ expressions.
 
 \li \BOOST_date_time : provides  tools to manage date and time formats.
 
-If \BOOST is installed in a non-standard location, the BOOST_ROOT
+If \BOOST is installed in a non standard location, the BOOST_ROOT
 environment variable needs to point to the root directory of \BOOST .
 
 \subsection install-dependencies-prerequisites-numerics GMP and MPFR
@@ -83,7 +83,7 @@ specific arithmetic requirements:
 multiple-precision floating-point computations with correct rounding,
 
 Note that \GMP and \MPFR are mandatory for using \CGAL . For each
-library, if one of them is installed in a non-standard location, the
+library, if one of them is installed in a non standard location, the
 \<LIBRARY_NAME\>_DIR environment variable needs to point to the root
 directory of the corresponding library.
 
@@ -120,7 +120,7 @@ In the \SBL, interval arithmetics is managed using the \BOOST
 library. However, in order to use multi-precision interval arithmetic,
 the library \MPFI has to be installed. It is used in particular to
 compute the volume of unions of balls in \SBL. If \MPFI is installed
-in a non-standard location, the \<LIBRARY_NAME\>_DIR environment
+in a non standard location, the \<LIBRARY_NAME\>_DIR environment
 variable needs to point to the root directory of the library.
 
 \subsection install-dependencies-prerequisites-EIGEN Eigen (optional)
@@ -128,7 +128,7 @@ variable needs to point to the root directory of the library.
 The \Eigen library is used for linear algebra, in particular to
     represent matrices and compute eigenvalues.
 
-If the \Eigen is installed in a non-standard location, the EIGEN_DIR
+If the \Eigen is installed in a non standard location, the EIGEN_DIR
 environment variable needs to point to the root directory of the
 \Eigen library.
 
@@ -143,7 +143,7 @@ Since the \SBL library is generic, it is possible to use it without
 any installation by cloning the read-only git repository:
 
 \verbatim
-> git clone git://sbl.inria.fr:/git/sbl.git
+> git clone git://sbl.inria.fr/git/sbl.git
 \endverbatim
 
 Then add the environment variable SBL_DIR pointing to your cloned sbl
@@ -206,7 +206,7 @@ the following installation requires root privileges: if you do not have
 available, and can be cloned as follows :
 
 \verbatim
-> git clone git://sbl.inria.fr:/git/sbl.git
+> git clone git://sbl.inria.fr/git/sbl.git
 \endverbatim
 
 \li 2) creating the build directory. Once the clone has been created,
@@ -251,6 +251,14 @@ Note that if a new version of the library is available, the
     installation must be carried out again upon updating the git
     repository.
 
+\sbl_begin{blue}
+Note also that the library can be uninstall, i.e all the installed files can be removed, using the following command :
+
+\verbatim
+> make; make uninstall
+\endverbatim
+\sbl_end{blue}
+
 \section install-advanced Advanced Installation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -270,6 +278,27 @@ When installing the \SBL library, one may not have the root
 > make
 > make install
 \endverbatim
+
+Given this target directory, executables are
+installed in the <em>bin</em> sub-folder of the target install
+directory while Python modules are installed in the <em>python</em>
+sub-folder.
+
+\sbl_begin{remark}
+Note that executables and Python modules installed in
+a non standard location will not be directly usable except if the
+corresponding environment variables have been set : 
+<ul>
+<li> PATH for executables,</li>
+<li> PYTHONPATH for Python modules.</li>
+</ul>
+For example, unix users equipped with a zsh shell should set the
+environment variables as follows:
+\verbatim
+> export PATH=$PATH:\</path/to/local/install/directory\>/bin
+> export PYTHONPATH=$PYTHONPATH:\</path/to/local/install/directory\>/python
+\endverbatim
+\sbl_end{remark}
 
 \subsection install-advanced-examples-tests Examples and Tests Compilation
 
@@ -338,28 +367,55 @@ such compilations should be done locally.
 The \SBL library provides \VMD plugins for visualizing the output of
 the programs (details in section \ref end-user-tuto-applis-post-VMD).
 It is possible to automatically install the \VMD plugins by using
-cmake variable SBL_VMD_PLUGINS as the path to the root directory of
-\VMD :
+cmake variable SBL_VMD_PLUGINS as the path to the directory containing
+your \VMD plugins :
 
 \verbatim
 > cmake \</path/to/sbl/directory\> -DSBL_VMD_PLUGINS=\</path/to/VMD/root/directory\>
 > make ; make install
 \endverbatim
 
+It is also possible to let the CMake script manage where to put the
+plugins just by giving the value "ON" to the option
+SBL_VMD_PLUGINS. In such a case, the script is looking for a folder
+sblvmdplugins in your home, create it if necessary, and install the
+plugins. In addition, it manages an initialization file for \VMD
+called "vmdrc" indicating where are installed the plugins. This vmdrc
+file is located in your home, and created if necessary.
+
 Note that the \VMD plugins do not require any compilation.
 
 \subsection install-advanced-compile-doc Documentation Compilation
 
 The documentation is written in \Doxygen format, and can be compiled
-as follows:
+as follows \sbl_begin{blue} from the directory containing the Doxyfile
+file :
 
 \verbatim
-> doxygen \</path/to/installed/sbl/directory\>/share/doc/SBL/Doxyfile
+> cd \</path/to/installed/sbl/directory\>/share/doc/SBL; doxygen;
 \endverbatim
 
+Note that this will generate a lot of documentation files in the
+current directory. In addition, a number of post-processing are done
+for having a fully working documentation. All these aspects are
+handled by the script sbl-doc-manager.py that can be found in the
+scripts directory at the root of the project :
+
+\verbatim
+> sbl-doc-manager -w <path/to/sbl/directory> -d <path/to/output/directory>
+\endverbatim
+
+This command will produce all the documentation, and print out the
+path to the index.html file to open for accessing the documentation
+through a web browser.
+
+\sbl_end{blue}
+
+\sbl_begin{comment}
 Note that some optional post-processing are done internally on the
 documentation, in particular for adding logos on the short description
 of the packages. This is done using an internal python script, see the
-\ref sbl-devel-for-sbl-tutorial .
+ref sbl-devel-for-sbl-tutorial .
+\sbl_end{comment}
 
 */

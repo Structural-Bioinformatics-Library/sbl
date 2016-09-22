@@ -358,9 +358,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -779,14 +776,6 @@ namespace SBL
     {
       this->print_statistics_during_run(out);
       out << std::endl;
-    }
-
-    template<class ModuleTraits>
-    T_Space_filling_model_inner_approximation_module<ModuleTraits>*
-    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
     }
 
     template<class ModuleTraits>

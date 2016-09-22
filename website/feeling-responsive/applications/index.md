@@ -4,7 +4,7 @@
 # inserted automagically in the webpage. To make
 # this work, you have to use › layout: frontpage
 #
-title: Compiled Applications
+title: 
 layout: page
 plugins:
   - platform:
@@ -30,8 +30,8 @@ mosaic:
           source: /images/space-filling-models/Space_filling_model_shelling_diagram_surface_encoding_logo.png
           url: "http://sbl.inria.fr/doc/Space_filling_model_shelling_diagram_surface_encoding-user-manual.html"
           caption: "Shelling diagrams: encoding"
-          binlinux: sbl-vorshell-linux-64.tgz
-          binmacos: sbl-vorshell-macos.tgz
+          binlinux: sbl-vorshell-bp-linux-64.tgz
+          binmacos: sbl-vorshell-bp-macos.tgz
     - row:
       - image:
           source: /images/space-filling-models/Space_filling_model_interface_logo.png
@@ -132,7 +132,17 @@ mosaic:
 
 <div class="row t60">
 {% if page.plugins%}
-<i><center><h1>Applications: VMD and PyMOL Plugins</h1></center></i>
+
+<i><center><h1>Applications:</h1></center></i>
+
+For end-users, the <b>SBL</b> provides binary programs that can be run
+from the command-line. To ease the process of using them, the SBL also
+provides plugins for the most popular molecular visualization tools:
+<a href="http://www.ks.uiuc.edu/Research/vmd/">Visual Molecular
+Dynamics (VMD)</a> and <a href="http://www.pymol.org/">PyMOL</a>. See
+<a HREF="http://sbl.inria.fr/doc/#home-introduction-end-user-wp-applications">
+Applications: Work Packages </a> for more details.
+
 <i><center><h2>Platform specific auto-install scripts</h2></center></i>
 
 <center>
@@ -153,7 +163,7 @@ mosaic:
 
 
 {% if page.mosaic %}
-<i><center><h1>Applications: Direct Access</h1></center></i>
+<i><center><h2>Direct Access</h2></center></i>
 {% for groups in page.mosaic %}
 
 {% for names in groups.group %}
@@ -182,10 +192,10 @@ mosaic:
 </a></center>
 {% if images.image.binlinux %}
 </br>
-<center><a href="{{ images.image.binlinux }}">
+<center><a href="{{ images.image.binlinux }}" onclick="var that=this;ga('send', 'event', 'application', 'download', '{{ images.image.binlinux }}');setTimeout(function(){location.href=that.href;},200);return false;">
 <img src="/images/Linux-logo.png" width="47" height="50"/>
 </a>
-<a href="{{ images.image.binmacos }}">
+<a href="{{ images.image.binmacos }}" onclick="var that=this;ga('send', 'event', 'application', 'download', '{{ images.image.binmacos }}');setTimeout(function(){location.href=that.href;},200);return false;">
 <img src="/images/Apple-logo-rainbow.png" width="50" height="50"/>
 </a></center>
 {% endif %}

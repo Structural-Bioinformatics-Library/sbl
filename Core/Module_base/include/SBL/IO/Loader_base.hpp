@@ -93,22 +93,16 @@ namespace SBL
       {
       }
 
-      //! \name Mandatory Requirements
+      //! \name Requirements
       //! @{
 
     public:
 
       //! Loads the data.
-      virtual bool load(unsigned verbose, std::ostream& out) = 0;
-
-      //! Checks that the input options' values are coherent.
-      virtual bool check_options(std::string& message)const = 0;
-
-      //! Returns a prefix that concatains the input line options used when running the module.
-      virtual std::string get_output_prefix(void)const = 0;
+      virtual bool load(unsigned verbose, std::ostream& out) {return true;};
 
       //! Return the name of the class itself.
-      virtual std::string get_name(void)const = 0;
+      virtual std::string get_name(void)const {return "SBL::Modules::Loader_base";}
 
       //! \name Management
       //! @{

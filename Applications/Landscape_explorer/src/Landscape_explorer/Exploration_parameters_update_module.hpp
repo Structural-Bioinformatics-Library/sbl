@@ -232,9 +232,6 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-     //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
-
     //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -413,14 +410,6 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    T_Exploration_parameters_update_module<ModuleTraits>*
-    T_Exploration_parameters_update_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
-    }
-
-    template <class ModuleTraits>
     std::string
     T_Exploration_parameters_update_module<ModuleTraits>::
     get_name(void)const
@@ -462,7 +451,7 @@ namespace SBL
 	oss << "_temperature_tuning_mode_" << Self::s_temperature_tuning_mode << "_";
       std::string prefix = oss.str();
       while(prefix.find_first_of('.') != std::string::npos)
-       	prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
+       	prefix.replace(prefix.find_first_of('.'), 1, "dot");
       return prefix;
     }
 

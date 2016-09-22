@@ -39,14 +39,6 @@
 
 //Requirements for modules
 
-#ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
-#endif
-
-#ifndef _SBL_CADS_ANN_META_HPP_
-#include <SBL/CADS/ANN_meta.hpp>
-#endif
-
 #ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #include <boost/graph/adjacency_list.hpp>
@@ -83,8 +75,6 @@ public:
   typedef typename Distance::Point                                                       Conformation;
   
   typedef std::vector<Conformation>                                                      Points_container;
-
-  typedef SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<Distance> > Approximated_spatial_search_engine;
       
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, 
 				unsigned,        

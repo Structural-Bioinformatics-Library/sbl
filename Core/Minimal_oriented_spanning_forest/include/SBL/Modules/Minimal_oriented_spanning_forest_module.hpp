@@ -44,8 +44,8 @@
 
  */
 
-#ifndef _SBL_CADS_NN_NAIVE_HPP_
-#include <SBL/CADS/NN_naive.hpp>
+#ifndef _SBL_GT_NN_NAIVE_HPP_
+#include <SBL/GT/NN_naive.hpp>
 #endif
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
@@ -78,7 +78,7 @@ namespace SBL
        T_Minimal_oriented_spanning_forest_module::Bipartite_graph.
        }
     */
-    template <class ModuleTraits, class SpatialSearchEngine = SBL::CADS::T_NN_naive<typename ModuleTraits::Distance> >
+    template <class ModuleTraits, class SpatialSearchEngine = SBL::GT::T_NN_naive<typename ModuleTraits::Distance> >
     class T_Minimal_oriented_spanning_forest_module : public SBL::Modules::Module_base
     {
 

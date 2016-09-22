@@ -12,8 +12,8 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
-#include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/GT/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/GT/ANN_meta.hpp>
 
 //Explorer
 #include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
@@ -78,8 +78,8 @@ typedef BLN69_traits::T_BLN69_random_generator<EL_sample_type> Sample_random_gen
 typedef T_Exploration_parameters_default<FT, Distance>             Exploration_parameters_base;
 
 //Selector hybridizing basins hopping selections with TRRT selections
-typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>            ANN_proximity_tree;
-typedef SBL::CADS::T_ANN_meta
+typedef SBL::GT::T_ANN_metric_space_proximity_tree<Distance>            ANN_proximity_tree;
+typedef SBL::GT::T_ANN_meta
 <ANN_proximity_tree, Exploration_parameters_base::Is_lower_sample> Search_engine;
 
 typedef T_Sample_selector_for_BH

@@ -140,6 +140,7 @@ namespace SBL
 
       typedef typename MorseFunction::FT                                               FT;
 
+      //! \copydoc T_Stable_manifold_as_list_traits
       typedef StableManifoldTraits                                                     Stable_manifold_traits;
 
       typedef typename StableManifoldTraits::Stable_manifold                           Stable_manifold;
@@ -187,69 +188,103 @@ namespace SBL
       inline ~T_Morse_Smale_Witten_chain_complex(void);
     
       //! @}
+      //! \name Manipulation
+      //! @{  
+
+    public:
+
+      //! Adds a critical vertex of index k associated to the input point p.
+      inline Critical_vertex add_critical_vertex(const Point& p, Morse_index_type k);
+
+      //! Adds a critical vertex of index k that has no critical point, and a lower bound for its Morse function value.
+      inline Critical_vertex add_abstract_critical_vertex(const FT& lower_bound, Morse_index_type k);
+
+      //! Adds a critical vertex of index k that has no critical point, and no defined lower bound for its Morse function value.
+      inline Critical_vertex add_abstract_critical_vertex(Morse_index_type k);
+
+      //! Connects u and v such that u is one index higher than v. If u is purely abstract, its lower bound is updated from the value of v.
+      inline void connect_critical_vertices(Critical_vertex u, Critical_vertex v);
+ 
+      //! Removes all critical vertices in the complex that are in the same connected component as u.
+      inline void remove_connected_component(Critical_vertex u);
+
+      //! Simplifies the chain complex by cancelling the pair (u, v), where u is a face of v.
+      inline void cancel_pair(Critical_vertex u, Critical_vertex v);
+    
+      //! @}
+      //! \name Traversal
+      //! @{  
+
+    public:
+
+      //! Starts the set of all critical vertices.
+      inline Critical_vertices_iterator critical_vertices_begin(void)const;
+
+      //! Ends the set of all critical vertices.
+      inline Critical_vertices_iterator critical_vertices_end(void)const;
+
+      //! Starts the set of critical vertices of index k.
+      inline Critical_vertices_of_same_index_iterator critical_vertices_begin(Morse_index_type k)const;
+
+      //! Ends the set of critical vertices of index k.
+      inline Critical_vertices_of_same_index_iterator critical_vertices_end(Morse_index_type k)const;
+
+      //! Starts the set of faces of u, that are incident critical vertices of higher index.
+      inline Faces_iterator faces_begin(Critical_vertex u)const;
+
+      //! Ends the set of faces of u, that are incident critical vertices of higher index.
+      inline Faces_iterator faces_end(Critical_vertex u)const;
+      
+      //! Starts the set of cofaces of u, that are incident critical vertices of lower index.
+      inline Cofaces_iterator cofaces_begin(Critical_vertex u)const;
+
+      //! Ends the set of cofaces of u, that are incident critical vertices of lower index.
+      inline Cofaces_iterator cofaces_end(Critical_vertex u)const;
+
+      //! Returns the common cofaces of u and v, sharing the same index.
+      template <class OutputIterator>
+      inline OutputIterator get_common_cofaces(Critical_vertex u, Critical_vertex v, OutputIterator out)const;                               
+ 
+      //! Returns the common cofaces of the input critical vertices, sharing the same index.
+      template <class InputIterator, class OutputIterator>                                         
+      inline OutputIterator get_common_cofaces(InputIterator begin, InputIterator end, OutputIterator out)const;
+
+    
+      //! @}
       //! \name Combinatorial
       //! @{  
 
     public:
 
+      //! Returns the data structure ofthe chain complex, that is a directed acyclic graph.
       inline const Directed_acyclic_graph& get_directed_acyclic_graph(void)const;
- 
-      inline void remove_connected_component(Critical_vertex u);
 
-      inline Morse_index_type get_Morse_index(Critical_vertex u)const;
-
-      //! add a critical vertex that has no critical point.
-      inline Critical_vertex add_abstract_critical_vertex(const FT& lower_bound, Morse_index_type k);
-
-      //! add a critical vertex that has no critical point and no estimation of its lower bound.
-      inline Critical_vertex add_abstract_critical_vertex(Morse_index_type k);
-
-      inline Critical_vertex add_critical_vertex(const Point& p, Morse_index_type k);
-
-      //! abstract means no point associated to the vertex.
-      inline bool is_abstract_critical_vertex(Critical_vertex u)const;
-
-      //! pure abstract means abstract with no estimated lower bound.
-      inline bool is_pure_abstract_critical_vertex(Critical_vertex u)const;
-
+      //! Returns the point associated to u, a non-abstract vertex.
       inline const Point& get_critical_point(Critical_vertex u);
 
-      inline void connect_critical_vertices(Critical_vertex u, Critical_vertex v);
+      //! Returns the index of a critical vertex.
+      inline Morse_index_type get_Morse_index(Critical_vertex u)const;
 
+      //! Returns true iff there is no associated point to u.
+      inline bool is_abstract_critical_vertex(Critical_vertex u)const;
+
+      //! Returns true iff there is no associated point to u and no lower bound.
+      inline bool is_pure_abstract_critical_vertex(Critical_vertex u)const;
+
+      //! Returns the number of vertices.
       inline unsigned get_number_of_critical_vertices(void)const;
 
+      //! Returns the number of vertices wof index k.
       inline unsigned get_number_of_critical_vertices(Morse_index_type k)const;
 
-      inline Critical_vertices_iterator critical_vertices_begin(void)const;
-
-      inline Critical_vertices_iterator critical_vertices_end(void)const;
-
-      inline Critical_vertices_of_same_index_iterator critical_vertices_begin(Morse_index_type k)const;
-
-      inline Critical_vertices_of_same_index_iterator critical_vertices_end(Morse_index_type k)const;
-
+      //! Checks that u and v are incident, and that the index of v is higher than the index u.
+      inline bool is_face_of(Critical_vertex u, Critical_vertex v)const;
+      
+      //! Returns the number of incident vertices of u with a higher index.
       inline unsigned get_number_of_faces(Critical_vertex u)const;
 
-      //! Checks that u is a face of v.
-      inline bool is_face_of(Critical_vertex u, Critical_vertex v)const;
-
-      inline Faces_iterator faces_begin(Critical_vertex u)const;
-
-      inline Faces_iterator faces_end(Critical_vertex u)const;
-
+      //! Returns the number of incident vertices of u with a lower index.
       inline unsigned get_number_of_cofaces(Critical_vertex u)const;
-
-      inline Cofaces_iterator cofaces_begin(Critical_vertex u)const;
-
-      inline Cofaces_iterator cofaces_end(Critical_vertex u)const;
-
-      //! If any, returns the common cofaces of two critical vertices of same index
-      template <class OutputIterator>
-      inline OutputIterator get_common_cofaces(Critical_vertex u, Critical_vertex v, OutputIterator out)const;                               
- 
-      //! If any, returns the common cofaces of the critical vertices of same index in the input range                                                          
-      template <class InputIterator, class OutputIterator>                                                  
-      inline OutputIterator get_common_cofaces(InputIterator begin, InputIterator end, OutputIterator out)const;
 
       //! @}
       //! \name Stable Manifolds
@@ -257,12 +292,16 @@ namespace SBL
 
     public:
 
+      //! Adds p to the stable manifold of u.
       inline void add_point_to_stable_manifold(const Point& p, Critical_vertex u);
 
+      //! Returns the stable manifold of u.
       inline Stable_manifold& get_stable_manifold(Critical_vertex u);
 
+      //! Returns the lower bound of the stable manifold of u. When u is purely abstract and has no point in its stable manifold, its lower bound is estimated from its faces.
       inline FT get_lower_bound_of_stable_manifold(Critical_vertex u);
 
+      //! Returns the upper bound of the stable manifold of u when u is not purely abstract or its stable manifold has at least one point; returns its lower bound otherwise.
       inline FT get_upper_bound_of_stable_manifold(Critical_vertex u);
 
       //! @}
@@ -271,19 +310,18 @@ namespace SBL
 
     public:
 
+      //! Returns the associated function as a functor.
       inline Morse_function& get_Morse_function(void);
 
       //! \brief Sets the Morse function of the complex.
       //! \pre Only callable if the underlying DAG is empty.
       inline void set_Morse_function(Morse_function& function);
 
+      //! Returns the value of a point.
       inline FT get_Morse_function_value(const Point& p);
 
-
-      //! todo: comment on pure abstract saddles (return lower bound)
+      //! Returns the value of a vertex.
       inline FT get_Morse_function_value(Critical_vertex u);
-
-      inline void cancel_pair(Critical_vertex u, Critical_vertex v);
 
       //! @}
       //! \name Serialization
@@ -497,7 +535,6 @@ namespace SBL
 	{
 	  for(Faces_iterator it = this->faces_begin(u); it != this->faces_end(u); it++)
 	    {
-	      //the following comparison does not compile on Romain's computer: to investigate why... 
 	      FT l = this->m_dag[u].lower_bound;
 	      FT r = this->get_lower_bound_of_stable_manifold(*it);
 	      if(it == this->faces_begin(u) || l < r)
@@ -535,9 +572,9 @@ namespace SBL
 	      }                                                                
           for(Cofaces_iterator it = this->cofaces_begin(v); it != this->cofaces_end(v); it++)
             if(vertices_set.find(*it) == vertices_set.end())
-              {                                                                                                  
-                vertices_set.insert(*it);                                                                         
-                vertices_stack.push(*it);  
+              {
+		vertices_set.insert(*it);
+		vertices_stack.push(*it);  
               }                                                          
 	}
 

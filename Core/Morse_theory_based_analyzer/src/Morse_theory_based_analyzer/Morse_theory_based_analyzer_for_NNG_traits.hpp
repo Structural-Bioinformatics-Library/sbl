@@ -26,8 +26,8 @@
 #define _MORSE_THEORY_BASED_ANALYZER_FOR_NNG_TRAITS_HPP_
 
 
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
-#include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/GT/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/GT/ANN_meta.hpp>
 
 #include <boost/serialization/utility.hpp>
 #include <boost/graph/adjacency_list.hpp>
@@ -44,7 +44,28 @@ struct T_Morse_theory_based_analyzer_for_NNG_traits
 
   typedef typename Kernel::FT                                                 FT;
 
-  typedef std::pair<Point_d,  typename Kernel::FT>                            Elevated_point;
+  class Elevated_point
+  {
+  public:
+    Point_d point;
+    typename Kernel::FT height;
+    inline Elevated_point(void) {}
+    inline Elevated_point(const Point_d& p, const typename Kernel::FT& h) : point(p), height(h) {}
+    friend inline std::ofstream& operator<<(std::ofstream& out, const Elevated_point& ep)
+    {
+      out << ep.point;
+      return out;
+    }
+    friend class boost::serialization::access;
+    template <class Archive>
+    inline void serialize(Archive& ar, const unsigned int version)
+    {
+      ar & boost::serialization::make_nvp("point", this->point);
+      ar & boost::serialization::make_nvp("height", this->height);
+    }    
+  };
+  
+  // typedef std::pair<Point_d,  typename Kernel::FT>                            Elevated_point;
 
   typedef boost::property<boost::edge_weight_t, typename DistanceBase::FT>    Edge_property;
 
@@ -55,14 +76,18 @@ struct T_Morse_theory_based_analyzer_for_NNG_traits
   {
   public:
     typedef Elevated_point Point;
-    inline typename DistanceBase::FT operator()(const Point& p, const Point& q)const{return DistanceBase::operator()(p.first, q.first);}
+    inline typename DistanceBase::FT operator()(const Point& p, const Point& q)const
+    {
+      return DistanceBase::operator()(p.point, q.point);
+      // return DistanceBase::operator()(p.first, q.first);
+    }
   };//end class Distance
 
   template <class DistanceType>
-  class Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
+  class Nearest_neighbors_query : public SBL::GT::T_ANN_meta<SBL::GT::T_ANN_metric_space_proximity_tree<DistanceType> >
   {
   public:
-    inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
+    inline Nearest_neighbors_query(DistanceType& dist) : SBL::GT::T_ANN_meta<SBL::GT::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
   };//end class Nearest_neighbors_query 
 
   class Distance_graph_function

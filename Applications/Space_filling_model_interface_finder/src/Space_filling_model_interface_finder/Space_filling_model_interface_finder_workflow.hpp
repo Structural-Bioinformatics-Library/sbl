@@ -155,7 +155,7 @@ public:
 private :
 
   //! Sets the label identifier from BIF to BSA module.
-  static inline void set_label_identifier_for_BSA(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+  static inline void set_label_identifier_for_BSA(BIF_module* bif_module, BSA_modules_collection* bsa_modules);
 
   //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
@@ -207,16 +207,13 @@ start(int argc, char *argv[])
 template <class Traits>
 void
 T_Space_filling_model_interface_finder_workflow<Traits>::
-set_label_identifier_for_BSA(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+set_label_identifier_for_BSA(BIF_module* bif_module, BSA_modules_collection* bsa_modules)
 {
-  BIF_module&  bif_module  = (BIF_module&)module_in;
-  BSA_modules_collection&  bsa_modules  = (BSA_modules_collection&)module_out;
-
-  bsa_modules.get_template_module()->get_alpha_complex() = bif_module.get_alpha_complex();
-  bsa_modules.get_template_module()->get_is_in_partner().set_label_identifier(bif_module.get_label_identifier());
+  bsa_modules->get_template_module()->get_alpha_complex() = bif_module->get_alpha_complex();
+  bsa_modules->get_template_module()->get_is_in_partner().set_label_identifier(bif_module->get_label_identifier());
 
   SBL::CSB::T_Hierarchical_labels_forest<typename Traits::Partner_label_traits> forest;
-  bsa_modules.set_individual_inputs(forest.primitive_labels_begin(), forest.primitive_labels_end());
+  bsa_modules->set_individual_inputs(forest.primitive_labels_begin(), forest.primitive_labels_end());
 }
 
 template <class Traits>
@@ -241,9 +238,9 @@ void
 T_Space_filling_model_interface_finder_workflow<Traits>::
 build(void)
 {
-  this->m_annotator = this->m_workflow.template register_loader<Particle_annotator>("Particle Annotator");
-  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
-  this->m_labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
+  this->m_annotator = this->m_workflow.template add_loader<Particle_annotator>("Particle Annotator");
+  this->m_molecule_loader = this->m_workflow.template add_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
+  this->m_labels_loader = this->m_workflow.template add_loader<Labels_loader>("Labels Loader");
 
   this->m_bif_vertex = this->m_workflow.template register_module<BIF_module>("BIF");
   this->m_workflow.set_start_module(this->m_bif_vertex);

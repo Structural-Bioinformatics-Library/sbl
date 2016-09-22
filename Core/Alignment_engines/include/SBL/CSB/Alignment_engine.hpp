@@ -101,6 +101,72 @@ namespace SBL
     //List of classes
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     class T_Alignment_engine;
+
+    enum Alignment_substitution_matrix_type
+      {
+	BLOSUM_30,
+	BLOSUM_45,
+	BLOSUM_62,
+	BLOSUM_80,
+	PAM_40,
+	PAM_120,
+	PAM_200,
+	PAM_250,
+	VTML_200
+      };
+
+  }//end namespace CSB
+
+}//end namespace SBL
+
+namespace std
+{
+  inline std::istream& operator>>(std::istream& in, SBL::CSB::Alignment_substitution_matrix_type& matrix_type)
+  {
+    std::string s;
+    in >> s;
+    if(s.compare("blosum30") == 0)
+      matrix_type = SBL::CSB::BLOSUM_30;
+    else if(s.compare("blosum45") == 0)
+      matrix_type = SBL::CSB::BLOSUM_45;
+    else if(s.compare("blosum62") == 0)
+      matrix_type = SBL::CSB::BLOSUM_62;
+    else if(s.compare("blosum80") == 0)
+      matrix_type = SBL::CSB::BLOSUM_80;
+    else if(s.compare("pam40") == 0)
+      matrix_type = SBL::CSB::PAM_40;
+    else if(s.compare("pam120") == 0)
+      matrix_type = SBL::CSB::PAM_120;
+    else if(s.compare("pam200") == 0)
+      matrix_type = SBL::CSB::PAM_200;
+    else if(s.compare("pam250") == 0)
+      matrix_type = SBL::CSB::PAM_250;
+    else if(s.compare("vtml200") == 0)
+      matrix_type = SBL::CSB::VTML_200;
+    return in;
+  }
+  inline std::ostream& operator<<(std::ostream& out, const SBL::CSB::Alignment_substitution_matrix_type& matrix_type)
+  {
+    switch(matrix_type)
+      {
+      case SBL::CSB::BLOSUM_30 : out << "blosum30"; break;
+      case SBL::CSB::BLOSUM_45 : out << "blosum45"; break;
+      case SBL::CSB::BLOSUM_62 : out << "blosum62"; break;
+      case SBL::CSB::BLOSUM_80 : out << "blosum80"; break;
+      case SBL::CSB::PAM_40    : out << "pam40"; break;
+      case SBL::CSB::PAM_120   : out << "pam120"; break;
+      case SBL::CSB::PAM_200   : out << "pam200"; break;
+      case SBL::CSB::PAM_250   : out << "pam250"; break;
+      case SBL::CSB::VTML_200  : out << "vtml200"; break;
+      }
+    return out;
+  }
+}//end namespace std
+
+namespace SBL
+{
+  namespace CSB
+  {
     
     /**
        \sbl_add_package_main_class{Alignment_engines,T_Alignment_engine,
@@ -339,6 +405,9 @@ namespace SBL
       inline void set_pam_250(void);
       //! Set the current matrix as the VTML200 matrix as defined in Seqan 2.0
       inline void set_vtml_200(void);
+      
+      //! Set the current matrix as one of the standard substitution matrices.
+      inline void set_standard_substitution_matrix(SBL::CSB::Alignment_substitution_matrix_type matrix_type);
 
       inline Substitution_matrix& get_substitution_matrix(void);
 
@@ -522,6 +591,24 @@ namespace SBL
     {
       this->m_matrix.clear();
 #include "vtml_200.hpp"
+    }
+    
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    void    
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::set_standard_substitution_matrix(SBL::CSB::Alignment_substitution_matrix_type matrix_type)
+    {
+      switch(matrix_type)
+	{
+	case SBL::CSB::BLOSUM_30 : this->set_blosum_30(); break;
+	case SBL::CSB::BLOSUM_45 : this->set_blosum_45(); break;
+	case SBL::CSB::BLOSUM_62 : this->set_blosum_62(); break;
+	case SBL::CSB::BLOSUM_80 : this->set_blosum_80(); break;
+	case SBL::CSB::PAM_40    : this->set_pam_40(); break;
+	case SBL::CSB::PAM_120   : this->set_pam_120(); break;
+	case SBL::CSB::PAM_200   : this->set_pam_200(); break;
+	case SBL::CSB::PAM_250   : this->set_pam_250(); break;
+	case SBL::CSB::VTML_200  : this->set_vtml_200(); break;
+	}
     }
     
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>

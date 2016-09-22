@@ -45,6 +45,20 @@ namespace SBL
     //List of classes
     template <class VertexType, class MassType> class T_Earth_mover_distance_vertices_accessor_vector;
 
+    /**
+       \sbl_add_package_main_class{Earth_mover_distance,T_Earth_mover_distance_vertices_accessor_vector,
+       Accessors for weighted vertices stored in a simple vector with no connectivity,
+
+       \details 
+
+       Accessors for weighted vertices stored in a simple vector with no connectivity.
+       
+       \tparam VertexType Representation of a vertex in the algorithm (e.g a 2D point in a geometrical case)
+
+       \tparam MassType Representation of the number type used for the weight of the vertex.
+
+       }
+    */
     template <class VertexType, class MassType>
     class T_Earth_mover_distance_vertices_accessor_vector
     {
