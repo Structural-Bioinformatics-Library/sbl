@@ -269,9 +269,13 @@ namespace SBL
     void T_Earth_mover_distance_transportation_plan< VertexRep, FT>::dump(std::ostream& out) const{
       typename Edge_vv_to_flow::const_iterator itb = edge_to_flow.begin(), ite = edge_to_flow.end();
 
+      out << "Cost of, and flow along, edge (u, v):" <<std::endl;
+      out << "u v flow cost" <<std::endl;
+
       for(; itb != ite; itb++){
 	Edge_vv e = (*itb).first;
-	out << boost::format("Cost of flow along edge: %d %d %f\n") % e.first % e.second % (*itb).second;
+	FT cost = edge_to_cost.find(e)->second;
+	out << boost::format("%d %d %f %f") % e.first % e.second % (*itb).second % cost << std::endl;
       }
   
     }
