@@ -385,7 +385,7 @@ class PALSE_xml_DB:
                         if object_id not in id_dict.keys():
                                 id_dict[object_id] = tree
 
-                for element in tree.iterchildren():
+                for element in tree:
                         self.__collect_boost_ids_recursive__(element, id_dict)
 		
         ##In a tree, replace the boost id references for which the id exists in the dictionary
