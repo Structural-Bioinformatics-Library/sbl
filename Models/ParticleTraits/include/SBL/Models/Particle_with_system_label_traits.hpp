@@ -103,7 +103,7 @@ namespace SBL
 
        \tparam ExtraLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for extra labels.
 
-       \tparam IsSerializedLabel Boolean that checks that the labels are serialized in the output (default is false).
+       \tparam IsSerializedLabel Boolean that checks that the labels are serialized in the output (default is true).
        }
     */
     template <class ParticleBase,
@@ -366,14 +366,14 @@ namespace SBL
 
        \tparam ExtraLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for extra labels.
 
-       \tparam IsSerializedLabel Boolean that checks that the labels are serialized in the output (default is false).
+       \tparam IsSerializedLabel Boolean that checks that the labels are serialized in the output (default is true).
        }
     */
     template <class ParticleTraitsBase,
 	      class PartnerLabelsTraits,
 	      class MediatorLabelsTraits = SBL::Models::No_label_traits, 
 	      class ExtraLabelsTraits = SBL::Models::Extra_label_traits,
-	      bool IsSerializedLabel = false>
+	      bool IsSerializedLabel = true>
     class T_Particle_with_system_label_traits : public ParticleTraitsBase
     {
 
