@@ -133,11 +133,11 @@ the following comments:
   in computational structural biology (CSB). We actually believe that
   presenting the \sbl and a novel method is impossible within the
   imparted page limit. As stressed by the 4th reviewer, we implement
-  \sota methods, and fully validating a new method requires a full
-  paper on its own.  See our recent publications on the exploration of
-  energy landscapes \cite{roth2015hybridizing}, on the estimation of
-  binding affinities\cite{marillet2015affinity}, or on the inference
-  of connectivity in native mass spectrometry
+  state-of-the-art (\sota) methods, and fully validating a new method
+  requires a full paper on its own.  See our recent publications on
+  the exploration of energy landscapes \cite{roth2015hybridizing}, on
+  the estimation of binding affinities\cite{marillet2015affinity}, or
+  on the inference of connectivity in native mass spectrometry
   \cite{agarwal2015unveiling}.
 
 \item We believe that the \sbl will contribute to the research
@@ -146,10 +146,10 @@ the following comments:
   the comment of the second reviewer, who observes that \quoteen{ I am
     pleased to see a library emerging in this area.}
 %%
-We wish to stress that we tried to encompass all aspect 
-contributing to the reproducibility of results: basic applications of course,
-but also code to handle large scale experiments (our batch manager)
-and to exploit the results (the package \codecx{PALSE}).
+We wish to stress that we tried to encompass all aspects contributing
+to the reproducibility of results: basic applications of course, but
+also code to handle large scale experiments (the batch manager
+package) and to exploit the results (the package \codecx{PALSE}).
 
 \item Finally, most of the papers we cite in Introduction present
   software libraries without presenting novel specific  analysis. 
@@ -198,9 +198,9 @@ We feel that this  large number precludes inserting a Table in the paper.
 \end{itemize}
 
 In section 3.2, we now also explain when modules are provided and
-provide a link to the page listing modules. (NB: module is provided
+provide a link to the page listing modules. (NB:  a module is provided
 for a package in \sblcore when the corresponding algorithms are key
-steps of an application from \sblapplis.
+steps of an application from \sblapplis.)
 
 \questiong{(1) The package must provide "uninstall" option either as a cmake
 target or as a script. Currently the installation process puts lots of
@@ -213,10 +213,10 @@ the system's directories.
 %However, it does not remove the directories
 %which may be standard ones e.g. \tored/usr/bin and /usr/include\toblack). 
 
-Importantly, if one wishes to make a local install, one can install
-the \sbl using the command line option -DCMAKE\_INSTALL\_PREFIX while
-running cmake, as explained in the online installation guide and in
-the README file at the root of the project.
+Importantly, one can install the \sbl locally using the command line
+option -DCMAKE\_INSTALL\_PREFIX while running cmake, as explained in
+the online installation guide and in the README file at the root of
+the project.
 
 Also, note that querying {\em uninstall} from the search engine of the
 documentation (\url{http://sbl.inria.fr/doc/}) provides a direct link
@@ -282,7 +282,7 @@ Unfortunately I don't know how to fix this problem
 
 \answer The error indicates that the location of the \sbl is
 unknown, which happened since the CMake variable SBL\_DIR was not
-set. Bug fixed.
+set. We fixed this bug.
 
 Note also that for such problems, we provide a bugzilla interface
 at \url{http://sbl.inria.fr/sbl-community/#bug-reporter}, in order to
@@ -312,7 +312,7 @@ inexperienced users. At least one demo should run without any problems
 or users' input, e.g. started with a runme.sh executable script}
 
 \answer
-These points call for two answers:
+These points call for three answers:
 \begin{itemize}
 \item 
 Every single application provides input files, command lines (with
@@ -339,9 +339,9 @@ We stressed this point at the end of section 2.1.
   of our applications within VMD and Pymol, also in section 2.1.
 
 
-\item Finally, the supplemental section now shows how to build a
-  complex application, how to launch a batch of calculation, and how
-  to extract statistics.
+\item Finally, we added a supplemental section to show how to (i)
+  build a complex application, (ii) launch a batch of calculation, and
+  (iii) extract statistics.
 
 \end{itemize}
 
@@ -369,7 +369,7 @@ The style has been fixed.
 %%
 Providing code is indeed interesting suggestion. To show the power of
 modules, we give in the Supplemental a piece of code corresponding to
-a simplified version of the executables computing surfaces and
+a simplified version of the executable computing surfaces and
 volumes.
 
 
@@ -406,7 +406,7 @@ changes, and cannot use it for commercial purposes either.
 %% 
 We note in passing that such a license did not prevent Rosetta from
 being highly successful, the reason being, we believe, that 
-accessing the source code is the key points.
+accessing the source code is the key point.
 
 In the \sbl, users can also suggest changes and get credits for it.
 Even more, users can also suggest whole packages, which may be
@@ -494,14 +494,14 @@ new complex structural bioinformatics applications.}
 \answer
 Thank you for this comment, which is in line with the first one raised by reviewer \#3.
 
-\questiong{
-SBL re-implements s.o.t.a. software so it's generic and easy to
-combine components that were previously disparate, which is it's
-contribution.  The paper does not provide a new application or a new
-biological result (although it could be used to do so), so the authors
-may consider doing so as most Bioinformatics papers provide new
-biological analysis or insight. Other than this major point, I only
-have minor comments, which are listed bellow.}
+\questiong{ SBL re-implements state-of-the-art (s.o.t.a.) software so
+  it's generic and easy to combine components that were previously
+  disparate, which is it's contribution.  The paper does not provide a
+  new application or a new biological result (although it could be
+  used to do so), so the authors may consider doing so as most
+  Bioinformatics papers provide new biological analysis or
+  insight. Other than this major point, I only have minor comments,
+  which are listed bellow.}
 
 
 \answer As argued while responding to the first review, we do not see
@@ -576,8 +576,7 @@ visualization and computing statistics).}
 one wishes to be precise: three large packages are written in python,
 namely 
 %%
-the one on connectivity inference from mass spec data is written in
-Python
+the one on connectivity inference from native mass spectrometry data
 (\url{http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html}),
 %%
 the one providing methods to estimate binding affinities
@@ -588,7 +587,7 @@ the one providing novel statistical analysis tools beyond two-sample tests
 (\url{http://sbl.inria.fr/doc/Density_difference_based_clustering-user-manual.html}).
 %%
 In fact, the components written in C++ are those which are generic
-(which is dealt with using C++ templates), that is are meant to
+(which is dealt with using C++ templates); these packages are meant to
 process diverse data obeying common semantics. This has been clarified
 in section 3.1
 
@@ -628,12 +627,11 @@ previously published by the authors. This results in the authors
 self-citing themselves frequently (14 self-references of about 40 in
 total).}
 
-\answer
-Out of the 16 applications available from
-\url{http://sbl.inria.fr/applications/}, only two were previously
-published (Intervor and Vorlume). And the C++ code underlying these
-applications had never been published.  Thus, the vast majority of the
-\sbl provides software that was never released before.
+\answer Out of the 16 applications available from
+\url{http://sbl.inria.fr/applications/}, only three were previously
+published (Intervor, Vorlume, Vorshell). And the C++ code underlying
+these applications had never been published.  Thus, the vast majority
+of the \sbl provides software that was never released before.
 
 Otherwise, we agree that 14 citations is a bit self-serving. On the
 other hand, omitting the reference \cite{mmmii-10}, these are
