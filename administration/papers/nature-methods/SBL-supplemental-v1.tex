@@ -2,17 +2,19 @@
 \label{sec:supp}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\toblue
+
 In section \ref{sec:building-an-appi}, we show how the development of
 a complex applications stems directly from the connexion of
 modules. As an example, we provide the code for a simplified version
 of our application computing surfaces and volumes (details at
 \url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}). \toblue
 While this simplified version computes the volume of a union of
-geometric balls without any specific meaning, the complete version
-provides switches to handle this case and also that of atomic models,
-with complete control of the PDB format and its features (filtering
-hydrogen atoms, handling duplicates, filtering on occupancy factors,
-etc).  \toblack
+geometric balls without any specific meaning, the version from the
+\sbl provides switches to handle this case and also that of atomic
+models, with complete control of the PDB format and its features
+(filtering hydrogen atoms, handling duplicates, filtering on occupancy
+factors, etc). 
 
 
 In section \ref{sec:using-palse}, we show (i) how to use the batch
@@ -32,7 +34,7 @@ manager to run multiple calculations (details at
 \toblue The following piece of code defines a program taking as input
 a file listing 3D balls---each line describes one ball by its center
 and radius, and computes the volume and the surface of their
-union.\toblack
+union.
 
 \begin{lstlisting}
 //Loading the input file listing the 3D spheres.
@@ -113,7 +115,7 @@ int main(int argc, char *argv[]){
 \toblue The program sbl-vorlume-example.cpp is compiled using
 CMake. The following code defines the corresponding CMakeLists.txt
 file.
-\toblack
+
 
 \begin{lstlisting}
 cmake_minimum_required(VERSION 2.6)
@@ -153,7 +155,6 @@ can be achieved in several ways, depending on your configuration :
 \end{lstlisting}
 \end{itemize}
 
-\toblack
 
 \subsection{Managing batches of executions, and using PALSE to extract statistics}
 \label{sec:using-palse}
@@ -166,7 +167,7 @@ containing text files of 3D spheres, run the vorlume example over all
 the files in each directory, and compute the mean volume for each
 directory. It uses the package Batch\_manager for making and runing
 batches of calculations, and the package PALSE for running analysis
-over the batches. \toblack
+over the batches. 
 
 \begin{lstlisting}
 #! /usr/bin/python
@@ -202,7 +203,7 @@ Batch\_manager package from the Python script
 example-batch-palse-vorlume.py . Please note that the second line of
 the specification file corresponds to the path to the program to be
 executed : the program should be in one's \$PATH -- or the line
-modified to set the path to the executable.  \toblack
+modified to set the path to the executable. 
 
 \begin{lstlisting}
 #The executable.
@@ -223,7 +224,7 @@ NFO verbose
 
 \paragraph{Running the executable.}
 
-\toblue The following command line executes the Python script :\toblack
+\toblue The following command line executes the Python script :
 
 \begin{lstlisting}
   > chmod u+x example-batch-palse-vorlume.py

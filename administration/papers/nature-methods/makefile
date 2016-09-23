@@ -1,5 +1,8 @@
 sbl:
 	pdflatex SBL.tex; bibtex SBL; pdflatex SBL
+	pdfjam --outfile SBLb.pdf --paper a4paper SBL.pdf
+
+
 
 sblo:
 	pdflatex SBL

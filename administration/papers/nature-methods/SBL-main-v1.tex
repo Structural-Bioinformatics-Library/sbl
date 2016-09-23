@@ -68,10 +68,10 @@ or
 %%
 leverage the analysis of simulation results.
 %%
-\toblue It is also worth mentioning packages such as BioPython
-(\citep{hamelryck2003pdb} \url{http://biopython.org/}) whose focus is
-not on structural biology, but which provide convenient
-parsing tools.\toblack
+\toblue Finally, BioPython (\citep{hamelryck2003pdb}
+\url{http://biopython.org/}) provides several tools in the realm of
+computational biology--even if its focus is not on structure.
+\toblack
 
 
 
@@ -119,9 +119,10 @@ end-users and developers.
 \toblue From the structural bioinformatics standpoint, the \sbl aims
 to provide reference methods solving specific problems. The methods
 are grouped by-so called applications, themselves ascribed to
-categories depending on the models manipulated (Applications page of
-the web site: \url{http://sbl.inria.fr/applications/}, Applications
-pages from the on-line documentation:
+categories depending on the models manipulated (for the {\em
+  Applications page} of the web site, see
+\url{http://sbl.inria.fr/applications/}; for the {\em Applications
+  page} from the on-line documentation, see
 \url{http://sbl.inria.fr/doc/group__sbl-applications.html}; see also
 Fig. \ref{fig:applis}). The four groups of applications are: \toblack
 \medskip
@@ -672,35 +673,52 @@ than 1.4 kcal/mol~\citep{marillet2015affinity}.
 The architecture just discussed can be beneficial to design
  involved applications in molecular science and beyond.
 
-In molecular science, several of our building blocks may be used
-coherently to develop models borrowing from tools usually kept
-apart. As an illustrative example, one may consider the computation of
-absolute binding free energies via accurate thermodynamic
-models~\citep{woo2005calculation,gilson2007calculation}.  While such
-calculations are usually based on ab initio calculations using force
-fields, they could embark recently designed knowledge based parameters
-which were instrumental to obtain estimates of unprecedented accuracy
+In molecular science, several of our building blocks may be combined
+to develop novel hybrid and/or integrated models.  As an illustrative
+example, one may consider the computation of absolute binding free
+energies via accurate thermodynamic
+calculations~\citep{woo2005calculation,gilson2007calculation}.  While
+such calculations are usually based on ab initio calculations using
+force fields, they could be hybridized with recently designed
+knowledge based parameters which were instrumental to obtain estimates
+of unprecedented accuracy
 \citep{vangone2015contactsaffinity,marillet2015affinity}. The fact
 that the \sbl provides both classes of methods is a significant asset
 to develop such models.
+%%
+Another example is the design and the assessment of models in the
+context of reconstruction by data integration \citep{aal-iddsda-08},
+where the coupling of delicate geometric and graph theoretical methods
+\citep{cazals-tom-12,cazals-tom-graphs-2013} and scoring functions
+\citep{roth2015hybridizing} may yield improved models.
+
+% As a second example, one may consider the design and assessment of models
+% stemming from reconstruction from data integration
+%  for which delicate methods method on curved
+% Voronoi diagrams and graph matching
+% algorithms~\citep{cazals-tom-12,cazals-tom-graphs-2013}, proved
+% instrumental to rationalize qualitative observations\citep{}.
+
+
 
 Beyond molecular science, our low-level algorithms can naturally be
 used in a variety of contexts.  A striking illustration is provided by
 geometric models based on union of balls, as such models are also
 encountered in material sciences (e.g. to represent materials and
-study selected properties), in geometric modeling (e.g. to represent
-shapes via the medial axis transform), in biomedicine (to represent
+study their properties), in geometric modeling (e.g. to represent
+shapes via the medial axis transform), in biomedicine (e.g. to represent
 approximations of discretized organs), in computer graphics (e.g. to
 define hierarchies of bounding volumes used in collision checking), or
-even in astrophysics (to represent galaxies). In fact, our previous
-software \vorlume, computing surfaces and volumes of unions of balls
-\vorlume \citep{ckl-cvub-11}, was used in all these contexts.
+even in astrophysics (e.g. to study the topology of galaxies using
+$\alpha$-shapes). In fact, our previous software
+\vorlume, computing surfaces and volumes of unions of balls \vorlume
+\citep{ckl-cvub-11} was used in all these contexts.
 %%
-The repackaged application
-\codecx{Space\_filling\_model\_surface\_volume} with its generic
-(section~\ref{sec:key-features}) goes even further, making it
-especially simple to accommodate models based on union of balls whose
-semantics is not that of atoms.  \toblack
+With its generic design (section~\ref{sec:key-features}), the
+repackaged application \codecx{Space\_filling\_model\_surface\_volume}
+goes even further and makes it trivial to accommodate models based on
+union of balls whose semantics is arbitrary. 
+\toblack
 
 
 \section{Outlook}
