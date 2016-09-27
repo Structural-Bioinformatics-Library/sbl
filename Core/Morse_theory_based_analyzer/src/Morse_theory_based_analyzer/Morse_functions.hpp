@@ -26,7 +26,7 @@
 #ifndef _MORSE_FUNCTIONS_HPP_
 #define _MORSE_FUNCTIONS_HPP_
 
-#include <SBL/IO/Index_wrapper.hpp>
+// #include <SBL/IO/Index_wrapper.hpp>
 
 template <class Graph, class NT, bool IsReversedMorseFunction = false>
 class T_Morse_function_for_elevated_NNG
@@ -34,7 +34,8 @@ class T_Morse_function_for_elevated_NNG
 public:
   typedef NT                                                      FT;
   typedef typename boost::graph_traits<Graph>::vertex_descriptor  Vertex;
-  typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
+  // typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
+  typedef Vertex                                                  Point;
   
   const Graph* graph;
   inline T_Morse_function_for_elevated_NNG(void)
@@ -44,10 +45,14 @@ public:
   inline FT operator()(const Point& u)const
   {
     assert(graph != NULL);
+    // if(IsReversedMorseFunction)
+    //   return -(*graph)[u.index()].height;
+    // else
+    //   return (*graph)[u.index()].height;
     if(IsReversedMorseFunction)
-      return -(*graph)[u.index()].second;
+      return -(*graph)[u].height;
     else
-      return (*graph)[u.index()].second;
+      return (*graph)[u].height;
   }
 };
 
@@ -57,7 +62,8 @@ class T_Morse_function_for_NNG_density_from_neighbors
 public:
   typedef NT                                                      FT;
   typedef typename boost::graph_traits<Graph>::vertex_descriptor  Vertex;
-  typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
+  //typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
+  typedef Vertex                                                  Point;
   
   const Graph* graph;
   inline T_Morse_function_for_NNG_density_from_neighbors(void)
@@ -81,7 +87,8 @@ class T_Morse_function_for_NNG_density_from_distance_to_neighbors
 public:
   typedef NT                                                      FT;
   typedef typename boost::graph_traits<Graph>::vertex_descriptor  Vertex;
-  typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
+  //typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
+  typedef Vertex                                                  Point;
   
   const Graph* graph;
   inline T_Morse_function_for_NNG_density_from_distance_to_neighbors(void)
@@ -109,7 +116,8 @@ class T_Morse_function_for_NNG_density_from_inverse_distance_to_neighbors
 public:
   typedef NT                                                      FT;
   typedef typename boost::graph_traits<Graph>::vertex_descriptor  Vertex;
-  typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
+  //typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
+  typedef Vertex                                                  Point;
   
   const Graph* graph;
   inline T_Morse_function_for_NNG_density_from_inverse_distance_to_neighbors(void)
@@ -120,7 +128,8 @@ public:
   {
     assert(graph != NULL);
 
-    FT dimension = (*graph)[u.index()].dimension();
+    // FT dimension = (*graph)[u.index()].dimension();
+    FT dimension = (*graph)[u].dimension();
     FT dimension_sum = 0;
     for(FT i = 1; i <= boost::out_degree(u, *graph); i++)
       dimension_sum += std::pow(i, ((FT)2)/dimension);
@@ -143,7 +152,8 @@ class T_Morse_function_for_NNG_density_from_gaussian
 public:
   typedef NT                                                      FT;
   typedef typename boost::graph_traits<Graph>::vertex_descriptor  Vertex;
-  typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
+  //typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
+  typedef Vertex                                                  Point;
   
   const Graph* graph;
   FT           variance;

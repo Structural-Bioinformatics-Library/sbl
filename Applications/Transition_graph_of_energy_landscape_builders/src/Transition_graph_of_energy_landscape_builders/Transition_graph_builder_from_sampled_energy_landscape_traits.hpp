@@ -59,9 +59,9 @@
 
 //IO
 
-#ifndef _SBL_IO_INDEX_WRAPPER_HPP_
-#include <SBL/IO/Index_wrapper.hpp>
-#endif
+// #ifndef _SBL_IO_INDEX_WRAPPER_HPP_
+// #include <SBL/IO/Index_wrapper.hpp>
+// #endif
 
 //List of classes
 template <class GeometricKernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
@@ -115,7 +115,8 @@ public:
   public:
     typedef typename GeometricKernel::FT FT;
     typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Vertex;
-    typedef SBL::IO::T_Index_wrapper<Vertex>                                         Point;
+    // typedef SBL::IO::T_Index_wrapper<Vertex>                                         Point;
+    typedef Vertex                                         Point;
   private:
     const Nearest_neighbors_graph* m_graph;
   public:
@@ -126,7 +127,8 @@ public:
     }
     inline FT operator()(const Point& u, const Point& v)const
     {
-      return Nearest_neighbors_distance()((*this->m_graph)[u.index()], (*this->m_graph)[v.index()]);
+      // return Nearest_neighbors_distance()((*this->m_graph)[u.index()], (*this->m_graph)[v.index()]);
+      return Nearest_neighbors_distance()((*this->m_graph)[u], (*this->m_graph)[v]);
     } 
   };
 

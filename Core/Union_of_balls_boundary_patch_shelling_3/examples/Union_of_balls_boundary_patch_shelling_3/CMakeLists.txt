@@ -7,6 +7,8 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
 
-  create_sbl_program(example_union_of_balls_boundary_patch_shelling_3_module)
+  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
+    create_sbl_program(example_union_of_balls_boundary_patch_shelling_3_module)
+  endif()
 
 endif()

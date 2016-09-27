@@ -119,11 +119,30 @@ namely .dot file to be visualized with Graphviz.  The command for
 converting the .dot file onto a .pdf file is printed on the standard
 output.</li>
 
-<li> <em>--log</em> : redirects the standard output into a log file
-(except for the help and the workflow).</li>
 
-<li> <em>--verbose</em> : dumps high level statistics: 0 : nothing
-(default), 1 : run, 2 : statistics, 3 : all (implicit).</li>
+<li> <em>--verbose</em> : dumps high level statistics: 
+<ul>
+<li></li>
+
+0 : default option: no output gets printed on the console.
+
+<li> 1 (run level): the program prints intermediate statistics on the
+tasks performed.
+</li>
+
+<li> 2 (final statistics): the program prints the final statistics. </li>
+
+<li> 3 (all, implicit behavior if -v is used): run level + final statistics.
+ </li>
+</ul>
+
+</li>
+
+<li> <em>--log</em> : Redirects the standard output into a log file
+(except for the help and the workflow). It sets the verbose level to final statistics, unless the verbose level
+is specified separately.
+</li>
+
 
 <li><em>--colored-log</em> colors the log (red for module and loader
 names, green for statistics, blue for report).</li>
@@ -146,7 +165,7 @@ module execution.</li>
 </ul>
 
 
-\sbl_begin{remark} <b>(Advanced.)</b> Consider the case where a
+\sbl_begin{comment} <b>(Advanced.)</b> Consider the case where a
 collection of items stored in an array / a vector is processed. While
 in computer science indices usually start at 0, they commonly start at
 1 in biology.  To accommodate both variants, selected applications of
@@ -154,7 +173,7 @@ the SBL use the internal data structure SBL::IO::T_Index_wrapper for
 replacing the array indices used during calculations. Internally,
 indices always start at 0. But if the option <em>--indices-from-1</em>
 is used, indices reported in output statistics and files start at 1.
-\sbl_end{remark}
+\sbl_end{comment}
 
 The two options <em>--output-prefix</em> and <em>--uid</em> add a
 common prefix to all output files of a given execution, identifying

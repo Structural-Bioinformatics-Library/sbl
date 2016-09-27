@@ -251,6 +251,13 @@ Note that if a new version of the library is available, the
     installation must be carried out again upon updating the git
     repository.
 
+\sbl_begin{remark} To uninstall the library i.e. remove all the
+installed files, proceed as follows:
+\verbatim
+> make; make uninstall
+\endverbatim
+\sbl_end{remark}
+
 \section install-advanced Advanced Installation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -380,11 +387,29 @@ Note that the \VMD plugins do not require any compilation.
 \subsection install-advanced-compile-doc Documentation Compilation
 
 The documentation is written in \Doxygen format, and can be compiled
-as follows:
+as follows using the script sbl-doc-manager.py from the
+<em>scripts</em> directory at the root of the project. This script
+produces the documentation and prints out the path to the index.html
+file to be opened with a web browser:
 
 \verbatim
-> doxygen \</path/to/installed/sbl/directory\>/share/doc/SBL/Doxyfile
+> sbl-doc-manager.py -w <path/to/sbl/directory> -d <path/to/output/directory>
 \endverbatim
+Note that the option -w can be omitted if the environment variable
+$SBL_DIR is set.
+
+\sbl_begin{remark} The documentation being written in Doxygen, it can
+be directly compiled as follows: 
+\verbatim > cd
+\</path/to/installed/sbl/directory\>/share/doc/SBL; doxygen;
+\endverbatim 
+In doing so, the files are generated in the current
+directory. The benefits of using the aforementioned script is that it
+also performs a number of house-keeping tasks (moving pictures,
+creating symbolic links, etc).
+\sbl_end{remark}
+
+
 
 \sbl_begin{comment}
 Note that some optional post-processing are done internally on the

@@ -5,6 +5,7 @@ import sys #misc system
 import os
 from optparse import OptionParser
 import pdb
+import SBL
 
 class SBL_package_doc_manager:
 
@@ -21,11 +22,10 @@ class SBL_package_doc_manager:
         self.internal_docs = options.internal_docs
 
         self.package_doc = options.package_doc
-
         self.output_directory = options.directory_output
         if self.output_directory in "NULL":
-            self.output_directory = self.getenv("SBL_DIR_DOC")
-        if self.output_directory in "NULL":
+            self.output_directory = SBL.get_env("SBL_DIR_DOC")
+        if self.output_directory == None:
             self.output_directory = "/tmp/sbl_doc"
 
         self.sbl = options.sbl
@@ -35,20 +35,10 @@ class SBL_package_doc_manager:
         self.server_based_search = options.server_based_search
 
         if self.sbl in "NULL":
-            self.sbl = self.getenv("SBL_DIR")
+            self.sbl = SBL.get_env("SBL_DIR")
 
         if self.sbl in "NULL":
             sys.exit("environment variable SBL_DIR is not defined !")
-
-        #self.Bibtex = options.Bibtex
-        #self.Check = options.Check
-
-#i################################################################################
-    def getenv(self, name):
-        if not(name in os.environ.keys()):
-            return "NULL"
-        else:
-            return os.environ.get(name)
 
 #i################################################################################
 
@@ -197,14 +187,8 @@ class SBL_package_doc_manager:
 #i################################################################################
                 
     def run(self):
-
-        if self.options.Bibtex:
-            #pdb.set_trace()
-            os.system("cp %s/tex/bib/*bib %s/doc/SBL" % (self.getenv("ABS_SOFT_COMMON"), self.getenv("SBL_DIR")))
-        elif self.options.Macros:
-            os.system("cp %s/scripts_dev/latex/sty/macros-*.sty %s/doc/SBL" % (self.getenv("ABS_SOFT_COMMON"), self.getenv("SBL_DIR")))
         
-        elif self.options.Check:
+        if self.options.Check:
             self.check_doc()
         else:
             if self.cleaning:
@@ -227,8 +211,6 @@ if __name__ == '__main__':
     parser.add_option("-i", dest="internal_docs", action="store_true", help="Build the internal version of the doc.")
     parser.add_option("-p", dest="package_doc", help="Make the documentation of one package.")
     parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
-    parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
-    parser.add_option("-M", dest="Macros", action="store_true", default=False, help="Renice the macros-*.sty  files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
     parser.add_option("-s", dest="server_based_search", default=None, help="Use a server based approach for search engine in the documentation at the specified url (used when the documentation is set on a server).")
 
     parser.add_option("-C", dest="Check", action="store_true", help="Check unfinished works in the documentation.")

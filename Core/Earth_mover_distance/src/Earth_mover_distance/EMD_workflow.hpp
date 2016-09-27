@@ -28,8 +28,6 @@
 
 #include <SBL/Modules/Module_based_workflow.hpp>
 
-#include <SBL/IO/Transition_graph_loader.hpp>
-
 #include <SBL/Modules/Earth_mover_distance_module.hpp>
 
 template <class Traits>
@@ -38,12 +36,11 @@ class T_EMD_workflow
 
 public:
 
-  typedef SBL::IO::T_Transition_graph_loader
-  <boost::archive::xml_iarchive, typename Traits::Transition_graph_traits>  Transition_graph_loader;
-  
   typedef SBL::Modules::T_Earth_mover_distance_module<Traits>      EMD_module;
 
 private:
+
+  typedef typename Traits::Vertices_loader                         Vertices_loader;
 
   typedef typename SBL::Modules::Module_based_workflow::Vertex     Workflow_vertex;
 
@@ -51,12 +48,12 @@ private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
   Workflow_vertex                             m_EMD;
-  Transition_graph_loader*                    m_loader;
+  Vertices_loader*                            m_loader;
   EMD_module*                                 m_EMD_module;
 
 public:
 
-  inline void set_transition_graphs(void)
+  inline void set_vertices_containers(void)
   {
     this->m_EMD_module->get_source() = &m_loader->get_data(0);
     this->m_EMD_module->get_demand() = &m_loader->get_data(1);
@@ -65,9 +62,9 @@ public:
   inline T_EMD_workflow(const std::string& application_name, const std::string& specific_help) 
     : m_workflow(application_name)
   {
-    this->m_workflow.add_helper(application_name + " is an application to compare transition graphs.\n" + specific_help);
+    this->m_workflow.add_helper(application_name + " is an application to compare set of vertices.\n" + specific_help);
 
-    this->m_loader = this->m_workflow.template add_loader<Transition_graph_loader>("Transition Graph Loader");
+    this->m_loader = this->m_workflow.template add_loader<Vertices_loader>("Vertices Loader");
 
     this->m_EMD = this->m_workflow.template register_module<EMD_module>("EMD");
     this->m_EMD_module = (EMD_module*)&this->m_workflow.get_module(this->m_EMD);
@@ -79,7 +76,7 @@ public:
   {
     this->m_workflow.parse_command_line(argc, argv); 
     this->m_workflow.load();  
-    this->set_transition_graphs(); 
+    this->set_vertices_containers(); 
     this->m_workflow.start();  
     
   }

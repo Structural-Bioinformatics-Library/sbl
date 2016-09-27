@@ -23,31 +23,25 @@
 //                 Dorian Mazauric <dorian.mazauric@inria.fr>
 //                
 //
-#ifndef _EMD_TRAITS_HPP_
-#define _EMD_TRAITS_HPP_
+#ifndef _EMD_TRAITS_GRAPH_HPP_
+#define _EMD_TRAITS_GRAPH_HPP_
 
-#include <SBL/CSB/Transition_graph_traits_standard.hpp>
+#include <SBL/CADS/Earth_mover_distance_vertices_accessor_graph.hpp>
+#include "Weighted_vertex_graph_loader.hpp"
 
-#include <SBL/CSB/Transition_graph_traits_compressed.hpp>
-
-#include <SBL/IO/Transition_graph_serialize.hpp>
-
-#include <boost/archive/xml_iarchive.hpp>
-
-#include "Earth_mover_distance_vertices_accessor_transition_graph.hpp"
-
-template <class Kernel, class Distance>
-class T_EMD_traits
+template <class Distance>
+class T_EMD_traits_graph
 {
 public:
-  typedef typename Kernel::Point_d                                         Point_dD;
-  typedef SBL::CSB::T_Transition_graph_traits_compressed
-  <Point_dD, typename Kernel::FT>                                          Transition_graph_traits;
 
   typedef Distance                                                         EMD_distance;
 
-  typedef T_Earth_mover_distance_vertices_accessor_transition_graph
-  <Transition_graph_traits>                                                EMD_vertices_accessor;
+  typedef SBL::CADS::T_Earth_mover_distance_vertices_accessor_graph
+  <typename Distance::Point, typename Distance::FT>                        EMD_vertices_accessor;
+
+  typedef SBL::IO::T_Weighted_vertex_graph_loader
+  <typename Distance::Point, typename Distance::FT,
+   typename EMD_vertices_accessor::Vertices_container>                     Vertices_loader;
 
 };//end class EMD_traits
 

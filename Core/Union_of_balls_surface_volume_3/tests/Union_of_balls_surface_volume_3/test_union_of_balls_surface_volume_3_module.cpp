@@ -11,6 +11,7 @@
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 //Modules
 #include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
+#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_view.hpp>
 #include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
 #include <SBL/Modules/Module_based_workflow.hpp>
 //serialize the vertices of the alpha-complex, for the surface volume module

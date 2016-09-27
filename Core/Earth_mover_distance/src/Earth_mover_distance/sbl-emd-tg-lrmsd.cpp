@@ -1,6 +1,6 @@
-//! \sbl_add_program_to_Core{sbl-emd-lrmsd.exe, Earth Mover Distance solver for conformations using lRMSD metric, Earth_mover_distance}
+//! \sbl_add_program_to_Core{sbl-emd-lrmsd.exe, Earth Mover Distance solver for transition graphs using lRMSD metric, Earth_mover_distance}
 
-#include "EMD_traits.hpp"
+#include "EMD_traits_transition_graph.hpp"
 #include "EMD_workflow.hpp"
 #include <CGAL/Cartesian_d.h>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
@@ -32,12 +32,12 @@ public:
   }
 };
 
-typedef T_EMD_traits<Kernel_dD, EMD_distance> Traits;
-typedef T_EMD_workflow<Traits> Workflow;
+typedef T_EMD_traits_transition_graph<Kernel_dD, EMD_distance> Traits;
+typedef T_EMD_workflow<Traits>                                 Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-emd-lrmsd", "This application is designed for lRMSD metric.");
+  Workflow workflow("sbl-emd-lrmsd", "This application is designed for transition graphs in lRMSD metric.");
   workflow.start(argc, argv);
   return 0;
 }

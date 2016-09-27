@@ -27,9 +27,37 @@ As mentioned in the \ref sbl-installation-guide , <a
 href="http://www.cmake.org/">CMake</a> is used to compile programs based on
 the \SBL library. CMake uses a configuration file called
 <em>CMakeLists.txt</em>, from which the makefile monitoring the
-compilation of individual targets is created.  Here is an example
-configuration file used to compile files found in the standard
-distribution:
+compilation of individual targets is created.
+
+Given a CMakeLists.txt file, compiling a program that
+uses the SBL is only few commands. Assuming that your working
+directory contains the CMakeLists.txt file, and that the \SBL library
+is installed in a standard location :
+
+\verbatim
+> mkdir build; cd build;
+> cmake ..
+> make
+\endverbatim
+
+If you are working directly with an uninstalled version of the \SBL (a
+cloned repository, or a downloaded tarball), you have to define the
+path to the root directory of the \SBL library when running the cmake
+command :
+
+\verbatim
+> cmake .. -DSBL_DIR=</path/to/sbl/dir>
+\endverbatim
+
+If you installed the \SBL library in a non-standard location, you have
+to tell CMake where to find the configuration files for the \SBL :
+
+\verbatim
+> cmake .. -DCMAKE_MODULE_PATH=</path/to/install/sbl/dir>/share/cmake/Modules
+\endverbatim
+
+Here is an example configuration file used to compile files found in
+the standard distribution:
 
 \include "Alpha_complex_of_molecular_model/CMakeLists.txt"
 
