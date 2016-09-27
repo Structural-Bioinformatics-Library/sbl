@@ -1037,7 +1037,7 @@ namespace SBL
       Sorted_neighbors_container sorted_knn;
 
       if(this->m_pivots.empty())
-	this->nearest_neighbors_naive(query_index, sorted_knn);
+	this->nearest_neighbors_naive(query_index, sorted_knn, self_allowed);
       else
 	{
 	  //Step 1
@@ -1094,7 +1094,7 @@ namespace SBL
       Sorted_neighbors_container sorted_knn;
 
       if(this->m_pivots.empty())
-	this->nearest_neighbors_naive(query_index, sorted_knn);
+	this->nearest_neighbors_naive(query_index, sorted_knn, self_allowed);
       else
 	{
 	  //Step 1

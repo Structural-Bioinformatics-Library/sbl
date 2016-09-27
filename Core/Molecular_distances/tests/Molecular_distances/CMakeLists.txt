@@ -7,11 +7,13 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
 
-  create_sbl_program(test_least_RMSD_cartesian)
-  create_sbl_program(test_squared_RMSD_internal_distance)
-   
-  add_test(test_least_RMSD_cartesian test_least_RMSD_cartesian.exe)
-  add_test(test_squared_RMSD_internal_distance test_squared_RMSD_internal_distance.exe)
-  include(CTest)
+  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
+    create_sbl_program(test_least_RMSD_cartesian)
+    create_sbl_program(test_squared_RMSD_internal_distance)
+    
+    add_test(test_least_RMSD_cartesian test_least_RMSD_cartesian.exe)
+    add_test(test_squared_RMSD_internal_distance test_squared_RMSD_internal_distance.exe)
+    include(CTest)
+  endif()
 
 endif()

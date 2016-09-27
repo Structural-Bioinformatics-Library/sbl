@@ -165,7 +165,7 @@ module execution.</li>
 </ul>
 
 
-\sbl_begin{remark} <b>(Advanced.)</b> Consider the case where a
+\sbl_begin{comment} <b>(Advanced.)</b> Consider the case where a
 collection of items stored in an array / a vector is processed. While
 in computer science indices usually start at 0, they commonly start at
 1 in biology.  To accommodate both variants, selected applications of
@@ -173,7 +173,7 @@ the SBL use the internal data structure SBL::IO::T_Index_wrapper for
 replacing the array indices used during calculations. Internally,
 indices always start at 0. But if the option <em>--indices-from-1</em>
 is used, indices reported in output statistics and files start at 1.
-\sbl_end{remark}
+\sbl_end{comment}
 
 The two options <em>--output-prefix</em> and <em>--uid</em> add a
 common prefix to all output files of a given execution, identifying
