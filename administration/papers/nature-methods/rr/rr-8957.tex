@@ -1,0 +1,177 @@
+%%
+%% This is file `squelette-rr.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% RR.dtx  (with options: `sample')
+%% ********************************************************************
+%% Copyright (C) 1997-1999 2004 2006-2011 INRIA/APICS/MARELLE by Jose' Grimm
+%% This file may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%    http://www.latex-project.org/lppl.txt
+%% and version 1.3 or later is part of all distributions of LaTeX
+%% version 2003/12/01 or later.
+%% An archive of the software can be found at
+%%    ftp://ftp-sop.inria.fr/marelle/RR-INRIA
+
+\documentclass[twoside]{article}
+\usepackage[a4paper]{geometry}
+\usepackage[latin1]{inputenc} % ou \usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc} % ou \usepackage[OT1]{fontenc}
+\usepackage{RR}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{xspace}
+
+
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+
+\usepackage{array}
+\usepackage{float}
+\usepackage{graphicx}
+%\usepackage[usenames,dvipsnames]{color}
+%\usepackage{boxedminipage}
+\usepackage{verbatim}%%block comment
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+\usepackage{comment}
+\usepackage{soul}
+
+%\usepackage{underscore}
+\usepackage{authblk}
+\usepackage{longtable}
+\usepackage{multicol}
+
+\restylefloat{figure}
+\restylefloat{table}
+
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+\input{\wmysty/macros-envs.sty}
+\input{\wmysty/macros-comments.sty}
+\input{\wmysty/macros-code.sty}
+\input{\wmysty/macros-symbols.sty}
+
+\input{\wmysty/macros-algorithms.sty}
+\input{\wmysty/macros-probas-stats-information-theory.sty}
+\input{\wmysty/macros-delaunay-voronoi.sty}
+
+\input{\wmysty/macros-SBL.sty}
+\input{\wmysty/macros-space-filling-models.sty}
+\input{\wmysty/macros-conformational-analysis.sty}
+
+\input{macros-local.sty}
+%\renewcommand{\tored}{\color{black}}
+%\renewcommand{\toblue}{\color{black}}
+
+
+
+
+
+
+%%\usepackage[frenchb]{babel} % optionnel
+\RRNo{007}
+%%
+%% date de publication du rapport
+\RRdate{January 2013}
+%%
+%% Cas d'une version deux
+%\RRversion{2}
+%% date de publication de la version 2
+%\RRdater{June 2012}
+%%
+
+\RRauthor{F. Cazals and \dots}
+
+%%
+%% Ceci apparait sur chaque page paire.
+\authorhead{Cazals et al / ABS}
+%%
+\RRtitle{French title}
+%% English title
+\RRetitle{English title}
+%%
+\titlehead{Running title}
+%%
+%%
+\RRresume{resume
+}
+
+\RRabstract{abstract
+}
+%%
+\RRmotcle{mots clefs}
+\RRkeyword{keywords}
+%%
+\RRprojet{ABS}  % cas d'un seul projet
+
+%%
+%% \URLorraine % pour ceux qui sont \`a l'est
+%% \URRennes  % pour ceux qui sont \`a l'ouest
+%% \URRhoneAlpes % pour ceux qui sont dans les montagnes
+%% \URRocq % pour ceux qui sont au centre de la France
+%% \URFuturs % pour ceux qui sont dans le virtuel
+%% \URSophia % pour ceux qui sont au Sud.
+%%
+%% \RCBordeaux % centre de recherche Bordeaux - Sud Ouest
+%% \RCLille % centre de recherche Lille Nord Europe
+%% \RCParis % Paris Rocquencourt
+%% \RCSaclay % Saclay \^Ile de France
+%% \RCGrenoble % Grenoble - Rh\^one-Alpes
+%% \RCNancy % Nancy - Grand Est
+%% \RCRennes % Rennes - Bretagne Atlantique
+\RCSophia % Sophia Antipolis M\'editerran\'ee
+
+%%
+
+
+
+
+
+
+\begin{document}
+%%
+\makeRR
+% cas d'un rapport de recherche
+%% \makeRT % cas d'un rapport technique.
+%% a partir d'ici, chacun fait comme il le souhaite
+
+
+\tableofcontents
+\newpage
+
+%%\input{../collballs-main}
+\medskip
+
+\noindent{\bf Acknowledgments.}
+
+
+\newpage
+\bibliographystyle{alpha}
+\bibliography{}
+
+\newpage
+%%\input{../collballs-artwork.tex}
+
+
+%% restart numbering of figs and tables in appendix
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\begin{comment}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+
+\renewcommand{\figurename}{Supplemental Figure}
+\renewcommand{\tablename}{Supplemental Table}
+
+\end{comment}
+\end{document}
+\endinput
+%%
+%% End of file `squelette-rr.tex'.
