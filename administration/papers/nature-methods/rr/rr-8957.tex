@@ -47,12 +47,15 @@
 \usepackage{longtable}
 \usepackage{multicol}
 
+\usepackage{xparse}   % \NewDocumentCommand
+\usepackage[most]{tcolorbox}
+
 \restylefloat{figure}
 \restylefloat{table}
 
 %% macros
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\input{.latex_location_macros.sty}
+\input{../.latex_location_macros.sty}
 
 \input{\wmysty/macros-envs.sty}
 \input{\wmysty/macros-comments.sty}
@@ -67,20 +70,20 @@
 \input{\wmysty/macros-space-filling-models.sty}
 \input{\wmysty/macros-conformational-analysis.sty}
 
-\input{macros-local.sty}
+%\input{macros-local.sty}
 %\renewcommand{\tored}{\color{black}}
-%\renewcommand{\toblue}{\color{black}}
+\renewcommand{\toblue}{\color{black}}
 
-
-
+% citep: used by Bioinformatics
+\newcommand{\citep}[1]{\cite{#1}}
 
 
 
 %%\usepackage[frenchb]{babel} % optionnel
-\RRNo{007}
+\RRNo{8957}
 %%
 %% date de publication du rapport
-\RRdate{January 2013}
+\RRdate{September 2016}
 %%
 %% Cas d'une version deux
 %\RRversion{2}
@@ -88,27 +91,54 @@
 %\RRdater{June 2012}
 %%
 
-\RRauthor{F. Cazals and \dots}
+\RRauthor{F. Cazals and T. Dreyfus}
 
 %%
 %% Ceci apparait sur chaque page paire.
-\authorhead{Cazals et al / ABS}
+\authorhead{Cazals and Dreyfus/ ABS}
 %%
-\RRtitle{French title}
+\RRtitle{La {\em  Structural Bioinformatics Library}: mod\'elisation des biomol\'ecules et au-del\`a}
 %% English title
-\RRetitle{English title}
+\RRetitle{The Structural Bioinformatics Library: modeling in biomolecular science and beyond}
 %%
-\titlehead{Running title}
+\titlehead{The Structural Bioinformatics Library}
 %%
 %%
 \RRresume{resume
 }
 
-\RRabstract{abstract
+\RRabstract{
+{\bf Motivation:} Software in structural bioinformatics
+  has mainly been application driven.  To favor practitioners seeking
+  off-the-shelf applications, but also developers seeking advanced
+  building blocks to develop novel applications, we undertook the
+  design of the \sbllong (\sbl, \url{http://sbl.inria.fr}), a generic
+  C++/python cross-platform software library targeting complex
+  problems in structural bioinformatics. Its tenet is based on a
+  modular design offering a rich and versatile framework allowing the
+  development of novel applications requiring well specified complex
+  operations, without compromising robustness and performances.\\
+%%
+{\bf Results:} The \sbl involves four software components.
+%%
+\toblue For end-users, the \sbl provides ready to use,
+state-of-the-art {\em (1) applications} to handle molecular models defined by
+unions of balls, to deal with molecular flexibility, to model
+macro-molecular assemblies. The design of the library also makes it
+easy to combine such applications, yielding more integrated analysis.
+%%
+For developers, the \sbl provides a broad C++ toolbox with modular
+design, involving core {\em (2) algorithms}, {\em (3) biophysical models}, and
+{\em (4) modules}, the latter being especially suited to develop novel
+applications.  \toblack The \sbl comes with a thorough documentation
+consisting of user and reference manuals, and a bugzilla platform to
+handle community feedback.  \\
+%%
+{\bf Availability:} The \sbl is available from \url{http://sbl.inria.fr}
 }
 %%
-\RRmotcle{mots clefs}
-\RRkeyword{keywords}
+\RRmotcle{Bioinformatique structurale, logiciel scientifique, librairie scientifique}
+\RRkeyword{Structural bioinformatics, Scientific software, Software libraries}
 %%
 \RRprojet{ABS}  % cas d'un seul projet
 
@@ -147,18 +177,18 @@
 \tableofcontents
 \newpage
 
-%%\input{../collballs-main}
-\medskip
 
-\noindent{\bf Acknowledgments.}
+\input{../SBL-main-v1}
+\input{../SBL-artwork-v1}
 
+\bibliographystyle{unsrt}
+%\bibliographystyle{natbib}
+
+\bibliography{\wmybib/biogeom,\wmybib/mcs,\wmybib/abs,\wmybib/abs-sub}
 
 \newpage
-\bibliographystyle{alpha}
-\bibliography{}
 
-\newpage
-%%\input{../collballs-artwork.tex}
+\input{../SBL-supplemental-v1}
 
 
 %% restart numbering of figs and tables in appendix
