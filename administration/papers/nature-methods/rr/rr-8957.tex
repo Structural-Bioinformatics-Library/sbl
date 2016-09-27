@@ -97,15 +97,43 @@
 %% Ceci apparait sur chaque page paire.
 \authorhead{Cazals and Dreyfus/ ABS}
 %%
-\RRtitle{La {\em  Structural Bioinformatics Library}: mod\'elisation des biomol\'ecules et au-del\`a}
+\RRtitle{La {\em  Structural Bioinformatics Library}: \\
+mod\'elisation des systèmes biomol\'ecules et au-del\`a}
 %% English title
-\RRetitle{The Structural Bioinformatics Library: modeling in biomolecular science and beyond}
+\RRetitle{The Structural Bioinformatics Library:\\ modeling in biomolecular science and beyond}
 %%
 \titlehead{The Structural Bioinformatics Library}
 %%
 %%
-\RRresume{resume
+\RRresume{ {\bf Motivation:} Le logiciel pour la bioinformatique a
+  essentiellement été motivé par les applications.  De façon
+à  satisfaire les utilisateurs cherchant des applications clef en main,
+  mais aussi les developpeurs ayant besoin de briques logicielles afin
+  de créer  de nouvelles applications, nous avons développé la
+  \sbllong (\sbl, \url{http://sbl.inria.fr}), une librairie générique
+  C++/python {\em cross-platform}. Elle offre un design modulaire
+et  un environnement riche en briques algorithmiques complexes,
+  sans compromis sur la robustesse et les performances.
+
+\textbf{Resultats:} La  \sbl offre quatre compartiments logiciels.
+%%
+Pour les utilisateurs en fin de chaîne, elle propose
+des  {\em (1) applications} permettant de manipuler des modèles moléculaires
+définis par des unions de boules, d'explorer la flexibilité des molécules,
+et de modéliser de gros assemblages. De plus, son design rend aisé
+la combinaison de ces applications, permettant de mener à bien des analyses
+intégrées.
+%%
+Pour les développeurs, la \sbl propose une boite à outil C++ à large
+spectre, au design modulaire, avec {\em (2) algorithmes}, {\em (3)
+  modèles biophysiques}, et {\em (4) modules}, ces derniers rendant
+trivial  le développement de nouvelles applications. Par ailleurs, une
+documentation exhaustive est proposée (user et référence manuels),
+ainsi qu'une plate-forme bugzilla pour la gestion des bogues.
+
+\textbf{Accès::} rendez-vous sur \url{http://sbl.inria.fr}
 }
+
 
 \RRabstract{
 {\bf Motivation:} Software in structural bioinformatics
@@ -188,8 +216,9 @@ handle community feedback.  \\
 
 \newpage
 
+{\small
 \input{../SBL-supplemental-v1}
-
+}
 
 %% restart numbering of figs and tables in appendix
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
