@@ -10,10 +10,12 @@ find_package(SBL)
 if ( SBL_FOUND )
   include(${SBL_USE_FILE})
   
-  create_sbl_program(example-apurva)
+  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
+    create_sbl_program(example-apurva)
+  endif()
   
 else()
 
-  message(STATUS "This program requires the CGAL and Boost libraries and will not be compiled.")
+  message(STATUS "This program requires the SBL library and will not be compiled.")
 
 endif()

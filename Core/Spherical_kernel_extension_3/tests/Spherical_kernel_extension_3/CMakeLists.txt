@@ -8,9 +8,11 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
 
-  create_sbl_program(test_spherical_kernel_extension_3)
-  add_test(test_spherical_kernel_extension_3 test_spherical_kernel_extension_3.exe)
+  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
+    create_sbl_program(test_spherical_kernel_extension_3)
+    add_test(test_spherical_kernel_extension_3 test_spherical_kernel_extension_3.exe)
 
-  include(CTest)
+    include(CTest)
+  endif()
 
 endif()

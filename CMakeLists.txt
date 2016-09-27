@@ -341,26 +341,6 @@ else()
 endif()
 include(CPack) 
 
-#-------------------------------------------------#
-#                            Generation of tests  #
-#-------------------------------------------------#
-
-if ( SBL_TESTS ) 
-
-# list tests in Core
-file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
-#include CMakeLists.txt
-foreach(dir ${TESTS_DIR})
-    file(GLOB REL_DIR RELATIVE "${dir}/tests" "${dir}/tests/*")
-    if (EXISTS ${dir}/tests/${REL_DIR}/CMakeLists.txt) 
-      add_subdirectory(${dir}/tests/${dir}/${REL_DIR}) 
-    endif()
-endforeach()
-
-include(CTest) 
-
-endif()
-
 #-------------------------------------------------------#
 #                            Generation of applications #
 #-------------------------------------------------------#
@@ -388,6 +368,26 @@ endforeach()
 
 endif()
 
+#-------------------------------------------------#
+#                            Generation of tests  #
+#-------------------------------------------------#
+
+if ( SBL_TESTS ) 
+
+# list tests in Core
+file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
+#include CMakeLists.txt
+foreach(dir ${TESTS_DIR})
+    file(GLOB REL_DIR RELATIVE "${dir}/tests" "${dir}/tests/*")
+    if (EXISTS ${dir}/tests/${REL_DIR}/CMakeLists.txt) 
+      add_subdirectory(${dir}/tests/${REL_DIR}) 
+    endif()
+endforeach()
+
+include(CTest) 
+
+endif()
+
 #-------------------------------------------------------#
 #                            Generation of examples     #
 #-------------------------------------------------------#
@@ -399,9 +399,9 @@ file(GLOB EXAMPLES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
 #include CMakeLists.txt
 foreach(dir ${EXAMPLES_DIR})
-    file(GLOB REL_DIR RELATIVE "${dir}/examples" "${dir}/examples/*")
-    if(EXISTS ${dir}/examples/${dir}/CMakeLists.txt) 
-      add_subdirectory(${dir}/examples/${dir})
+  file(GLOB REL_DIR RELATIVE "${dir}/examples" "${dir}/examples/*")
+  if(EXISTS ${dir}/examples/${REL_DIR}/CMakeLists.txt)
+      add_subdirectory(${dir}/examples/${REL_DIR})
     endif()
 endforeach()
 
