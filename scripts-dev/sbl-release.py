@@ -189,6 +189,9 @@ class New_release_maker:
         for d in os.listdir(self.sbl_dir + "/Models"):
             if os.path.isdir(self.sbl_dir + "/Models/" + d):
                 packages.append("Models/%s" % d)
+        for d in os.listdir(self.sbl_dir + "/Third_party_libraries"):
+            if os.path.isdir(self.sbl_dir + "/Third_party_libraries/" + d):
+                packages.append("Third_party_libraries/%s" % d)
         
         return packages
 
