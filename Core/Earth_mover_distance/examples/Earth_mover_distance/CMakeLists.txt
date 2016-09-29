@@ -1,14 +1,8 @@
 cmake_minimum_required(VERSION 2.6)
 
-set(LP_SOLVE $ENV{LP_SOLVE})
-if(LP_SOLVE)
-else()
-    message(FATAL_ERROR "LP_SOLVE does not exist, please define this environment variable to the path to the lp_solve executable.")
-endif()
-
 find_package(SBL)
 
-set(SBL_USE_LIBS CGAL MPFR GMP Boost)
+set(SBL_USE_LIBS LP_SOLVE CGAL MPFR GMP Boost)
 if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
