@@ -2,7 +2,7 @@ project(Earth_mover_distance)
 
 CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
 
-set(LP_SOLVE SBL_USE_LIBS CGAL MPFR GMP Boost)
+set(SBL_USE_LIBS LP_SOLVE CGAL MPFR GMP Boost)
 find_package(SBL)
 
 if ( SBL_FOUND )
