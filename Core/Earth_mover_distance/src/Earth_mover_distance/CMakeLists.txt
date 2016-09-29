@@ -2,14 +2,7 @@ project(Earth_mover_distance)
 
 CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
 
-set(LP_SOLVE $ENV{LP_SOLVE})
-if(LP_SOLVE)
-else()
-    message(FATAL_ERROR "LP_SOLVE does not exist, please define this environment variable to the path to the lp_solve executable.")
-endif()
-
-
-set(SBL_USE_LIBS CGAL MPFR GMP Boost)
+set(LP_SOLVE SBL_USE_LIBS CGAL MPFR GMP Boost)
 find_package(SBL)
 
 if ( SBL_FOUND )
