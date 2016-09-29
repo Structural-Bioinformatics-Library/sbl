@@ -21,16 +21,17 @@ else()
                   ENV IPOPT_DIR
 		  ENV IPOPT_ROOT
             PATH_SUFFIXES include
-  	        DOC "The directory containing the Ipopt header files"
+  	    DOC "The directory containing the Ipopt header files"
            )
 
-  find_library(Ipopt_LIBRARIES NAMES ipopt
-    HINTS ENV IPOPT_LIB_DIR
-          ENV IPOPT_DIR
-          ENV IPOPT_ROOT
-    PATH_SUFFIXES lib
-    DOC "Path to the Ipopt library"
-    )
+  find_library(Ipopt_LIBRARIES
+               NAMES ipopt
+               HINTS ENV IPOPT_LIB_DIR
+                     ENV IPOPT_DIR
+                     ENV IPOPT_ROOT
+	       PATH_SUFFIXES lib
+	       DOC "Path to the Ipopt library"
+	      )
 
   if ( Ipopt_LIBRARIES )
     set(Ipopt_FOUND TRUE)
