@@ -1,20 +1,25 @@
 #If no path provided, create a directory where to install the plugins in the home 
+file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${SBL_DIR}/Applications" "${SBL_DIR}/Applications/*")
+
 set(SBL_VMD_PLUGINS "$ENV{HOME}/sblvmdplugins")
 if(IS_DIRECTORY ${SBL_VMD_PLUGINS})
   set(SBL_VMD_PLUGINS_NEW_DIR OFF)
 else()
   set(SBL_VMD_PLUGINS_NEW_DIR ON)
 endif()
+message(STATUS "Installing VMD plugins at ${SBL_VMD_PLUGINS}...")
 
 if(SBL_VMD_PLUGINS_NEW_DIR)
   message(STATUS "Creating VMD plugins directory at ${SBL_VMD_PLUGINS}...")
   execute_process(COMMAND ${CMAKE_COMMAND} -E make_directory "${SBL_VMD_PLUGINS}")
 endif()
+
 if(WIN32 OR WIN64)
   set(VMD_INIT_FILE "$ENV{HOME}/vmd.rc")
 else()
   set(VMD_INIT_FILE "$ENV{HOME}/.vmdrc")
 endif()
+
 if(EXISTS ${VMD_INIT_FILE})
   file(APPEND "${VMD_INIT_FILE}" "##automatically appended by the cmake script of the SBL")
 else()
@@ -32,6 +37,7 @@ else()
   file(APPEND "${VMD_INIT_FILE}" "menu render   move 125 525\n\n")
   file(APPEND "${VMD_INIT_FILE}" "menu main      on\n\n")
 endif()
+
 if(SBL_VMD_PLUGINS_NEW_DIR)
   if(WIN32 OR WIN64)
     file(APPEND "${VMD_INIT_FILE}" "set auto_path [linsert $auto_path 0 {C:\sblvmdplugins}]\n")
@@ -41,10 +47,10 @@ if(SBL_VMD_PLUGINS_NEW_DIR)
 endif()
 
 # list VMD plugins
-file(GLOB VMD_PLUGINS_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/scripts/vmd/*tgz")
+file(GLOB VMD_PLUGINS_ARCHIVE "${SBL_DIR}/scripts/vmd/*tgz")
 foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd) 
-    file(GLOB vmd_application_plugins "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd/*tgz")
+  if (EXISTS ${SBL_DIR}/Applications/${dir}/plugins/vmd) 
+    file(GLOB vmd_application_plugins "${SBL_DIR}/Applications/${dir}/plugins/vmd/*tgz")
     foreach(plugin "${vmd_application_plugins}")
       list(APPEND VMD_PLUGINS_ARCHIVE ${plugin})
     endforeach()
