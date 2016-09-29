@@ -5,21 +5,21 @@
 #1) Creating a build directory and move on:
 mkdir build; cd build
 
-#2) Installing VMD plugins
-cmake .. -DSBL_VMD_PLUGINS=ON
+#2) Configuring for downloading static Linux 64 bits programs from sbl.inria.fr (root permissions required) and installing VMD plugins
+cmake .. -DSBL_DOWNLOAD_PROGRAMS_LINUX=ON; -DSBL_VMD_PLUGINS=ON
 
-#or Installing PyMOL plugins
-cmake .. -DSBL_PYMOL_PLUGINS=ON
+#or installing PyMOL plugins
+cmake .. -DSBL_DOWNLOAD_PROGRAMS_LINUX=ON; -DSBL_PYMOL_PLUGINS=ON
 
-#3) Downloading static Linux 64 bits programs from sbl.inria.fr (root permissions required)
-cmake .. -DSBL_DOWNLOAD_PROGRAMS_LINUX=ON
+#or downloading and installing into non-standard location
+cmake .. -DSBL_DOWNLOAD_PROGRAMS_LINUX=ON -DSBL_VMD_PLUGINS=ON -DCMAKE_INSTALL_PREFIX=</path/to/root/directory> 
 
-#or Downloading into non-standard location
-cmake .. -DSBL_DOWNLOAD_PROGRAMS_LINUX=</path/to/bin/dir>
+#3) Executing the tasks:
+make; make install
 
 ####################################
 #Quick Install the SBL using CMake:#
-# NB: no compilation; mode: generic library
+#NB: no compilation; mode: generic library
 ####################################
 
 #1) Creating a build directory and move on:
@@ -40,6 +40,12 @@ cmake .. -DCMAKE_INSTALL_PREFIX=</path/to/root/directory>
 
 #Compiling and installing all the applications:
 cmake .. -DSBL_APPLICATIONS=ON
+
+#Compiling the tests:
+cmake .. -DSBL_TESTS=ON
+
+#Compiling the examples:
+cmake .. -DSBL_EXAMPLES=ON
 
 #Compiling in Debug mode:
 cmake .. -DCMAKE_BUILD_TYPE=Debug
