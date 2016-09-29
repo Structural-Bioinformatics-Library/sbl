@@ -500,7 +500,7 @@ class New_release_maker:
         options.internal_docs = False
         options.directory_output = self.sbl_dir_doc
         options.sbl = self.sbl_dir
-        options.cleaning = True
+        options.cleaning = False
         options.Bibtex = False
         options.Macros = False
         options.Check = False
