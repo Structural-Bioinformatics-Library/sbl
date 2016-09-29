@@ -434,8 +434,10 @@ class New_release_maker:
 
                 if not os.path.isdir(self.sbl_dir_build + "/built_applications/" + common_prefix + platform):
                     os.mkdir(self.sbl_dir_build + "/built_applications/" + common_prefix + platform)
+                    os.mkdir(self.sbl_dir_build + "/built_applications/" + common_prefix + platform + "/bin")
+                    
                 for exe in executables:
-                    shutil.move(path + "/" + exe, self.sbl_dir_build + "/built_applications/" + common_prefix + "linux-64")            
+                    shutil.move(path + "/" + exe, self.sbl_dir_build + "/built_applications/" + common_prefix + platform + "/bin")
                 os.chdir(self.sbl_dir_build + "/built_applications/")
                 self.execute("tar -czf " + common_prefix + platform + ".tgz " + common_prefix + platform)            
                 os.chdir(self.sbl_dir_build)
