@@ -251,13 +251,12 @@ Note that if a new version of the library is available, the
     installation must be carried out again upon updating the git
     repository.
 
-\sbl_begin{blue}
-Note also that the library can be uninstall, i.e all the installed files can be removed, using the following command :
-
+\sbl_begin{remark} To uninstall the library i.e. remove all the
+installed files, proceed as follows:
 \verbatim
 > make; make uninstall
 \endverbatim
-\sbl_end{blue}
+\sbl_end{remark}
 
 \section install-advanced Advanced Installation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -388,28 +387,29 @@ Note that the \VMD plugins do not require any compilation.
 \subsection install-advanced-compile-doc Documentation Compilation
 
 The documentation is written in \Doxygen format, and can be compiled
-as follows \sbl_begin{blue} from the directory containing the Doxyfile
-file :
+as follows using the script sbl-doc-manager.py from the
+<em>scripts</em> directory at the root of the project. This script
+produces the documentation and prints out the path to the index.html
+file to be opened with a web browser:
 
 \verbatim
-> cd \</path/to/installed/sbl/directory\>/share/doc/SBL; doxygen;
+> sbl-doc-manager.py -w <path/to/sbl/directory> -d <path/to/output/directory>
 \endverbatim
+Note that the option -w can be omitted if the environment variable
+$SBL_DIR is set.
 
-Note that this will generate a lot of documentation files in the
-current directory. In addition, a number of post-processing are done
-for having a fully working documentation. All these aspects are
-handled by the script sbl-doc-manager.py that can be found in the
-scripts directory at the root of the project :
+\sbl_begin{remark} The documentation being written in Doxygen, it can
+be directly compiled as follows: 
+\verbatim > cd
+\</path/to/installed/sbl/directory\>/share/doc/SBL; doxygen;
+\endverbatim 
+In doing so, the files are generated in the current
+directory. The benefits of using the aforementioned script is that it
+also performs a number of house-keeping tasks (moving pictures,
+creating symbolic links, etc).
+\sbl_end{remark}
 
-\verbatim
-> sbl-doc-manager -w <path/to/sbl/directory> -d <path/to/output/directory>
-\endverbatim
 
-This command will produce all the documentation, and print out the
-path to the index.html file to open for accessing the documentation
-through a web browser.
-
-\sbl_end{blue}
 
 \sbl_begin{comment}
 Note that some optional post-processing are done internally on the

@@ -58,13 +58,12 @@ int main( int argc, char **argv ){
   for(ANN::Pivots_iterator it = query.pivots_begin(); it != query.pivots_end(); it++)
     std::cout << *it << std::endl;
 
-
-  std::cout << "Nearest Neighbor of [50, 50]: " <<  query(Point_type(50, 50)) << std::endl;
+  std::cout << "Nearest Neighbor of [50, 50]: " <<  query(Point_type(50, 50), true) << std::endl;
 
   std::vector<Point_type> results;
   query.set_query_type(ANN::ANN_BY_K);
   query.set_number_of_neighbors(10);
-  query(Point_type(50, 50), std::back_inserter(results)); 
+  query(Point_type(50, 50), true, std::back_inserter(results)); 
   std::cout << "10 Nearest Neighbors of [50, 50]: " << std::endl;
   for(unsigned i = 0; i < results.size(); i++)
     std::cout <<  results[i] << std::endl;
@@ -72,7 +71,7 @@ int main( int argc, char **argv ){
   results.clear();
   query.set_query_type(ANN::ANN_BY_RANGE);
   query.set_range(3);
-  query(Point_type(50, 50), std::back_inserter(results)); 
+  query(Point_type(50, 50), true, std::back_inserter(results)); 
   std::cout << "Nearest Neighbors of [50, 50] at range 3: " << std::endl;
   for(unsigned i = 0; i < results.size(); i++)
     std::cout <<  results[i] << std::endl;

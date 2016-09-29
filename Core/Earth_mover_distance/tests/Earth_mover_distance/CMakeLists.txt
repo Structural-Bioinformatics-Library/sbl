@@ -13,10 +13,13 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
 
-  create_sbl_program(test_earth_mover_distance) 
-  create_sbl_program(test_earth_mover_distance_with_connectivity_constraints)
-  create_sbl_program(test_earth_mover_distance_connectivity_constraints_checker) 
-  create_sbl_program(test_earth_mover_distance_module) 
+  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
+    create_sbl_program(test_earth_mover_distance) 
+    create_sbl_program(test_earth_mover_distance_with_connectivity_constraints)
+    create_sbl_program(test_earth_mover_distance_connectivity_constraints_checker) 
+    create_sbl_program(test_earth_mover_distance_module) 
 
-  include(CTest)
+    include(CTest)
+  endif()
+  
 endif()

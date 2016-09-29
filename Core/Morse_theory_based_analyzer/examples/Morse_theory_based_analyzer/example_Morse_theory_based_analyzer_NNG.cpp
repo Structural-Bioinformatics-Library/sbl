@@ -13,6 +13,8 @@ public:
   {
     friend std::istream& operator>>(std::istream& in, Point& p)
     {in >> p.first >> p.second; return in;}
+    friend std::ostream& operator<<(std::ostream& out, const Point& p)
+    {out << p.first << p.second; return out;}
     template <class Archive>
     void serialize(Archive& ar, unsigned version)
     {
@@ -73,6 +75,26 @@ public:
   };
 };
 
+namespace std {
+  
+  std::ostream& operator<<(std::ostream& out, const Traits::Elevated_point& p)
+  {out << p.first << p.second; return out;}
+  
+  
+}
+
+namespace boost {
+  namespace serialization
+  {
+    template <class Archive>
+    void serialize(Archive& ar, Traits::Elevated_point& p, unsigned version)
+    {
+      ar & boost::serialization::make_nvp("height", p.first);
+      ar & boost::serialization::make_nvp("point", p.second);
+    }
+    
+  }
+}
 typedef SBL::IO::T_Numbers_file_loader<Traits::Point>                      Points_loader;
 typedef SBL::IO::T_Numbers_file_loader<Traits::FT>                         Weights_loader;
 typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>     NNG_module;

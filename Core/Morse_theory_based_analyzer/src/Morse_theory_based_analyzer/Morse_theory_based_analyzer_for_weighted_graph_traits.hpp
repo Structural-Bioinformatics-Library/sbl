@@ -27,7 +27,7 @@
 
 #include <boost/serialization/utility.hpp>
 #include <boost/graph/adjacency_list.hpp>
-#include <SBL/IO/Index_wrapper.hpp>
+//#include <SBL/IO/Index_wrapper.hpp>
 
 //List of classes
 template <class NT, bool IsReversedMorseFunction>
@@ -58,8 +58,8 @@ struct T_Morse_theory_based_analyzer_for_weighted_graph_traits
     
     typedef NT                                                       FT;
 
-    //typedef Vertex                                                   value_type;
-    typedef typename SBL::IO::T_Index_wrapper<Vertex> value_type;
+    typedef Vertex                                                   value_type;
+    //typedef typename SBL::IO::T_Index_wrapper<Vertex> value_type;
     
     inline const FT& operator()(Edge e, const Graph& G)const
     {
@@ -68,7 +68,8 @@ struct T_Morse_theory_based_analyzer_for_weighted_graph_traits
     
     inline const FT& operator()(const value_type& v, const Graph& G)const
     {
-      return G[v.index()];
+      // return G[v.index()];
+      return G[v];
     }
     
   };
