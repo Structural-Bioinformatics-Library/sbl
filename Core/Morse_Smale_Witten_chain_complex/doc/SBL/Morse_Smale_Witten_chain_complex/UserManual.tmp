@@ -55,6 +55,46 @@ complex of the polynomial P, fig-MSW-poly1-diagram}
 
 \sbl_end_fig
 
+\subsection msw-algorithms-terminology Terminology
+
+In the following we define the terms used for describing this package.
+
+\sbl_begin{definition}
+
+We define a <em>point</em> as an element of the
+domain definition of the input Morse function \sbl_eql{f}. Note that a
+point may be geometrical (e.g, the domain definition of \sbl_eql{f} is
+\sbl_eql{\mathbb{R}^n}) or combinatorial (e.g the domain definition of
+\sbl_eql{f} is the set of vertices a graph).
+
+\sbl_end{definiton}
+
+\sbl_begin{definition}
+We define a <em>critical vertex</em> as a vertex of the MSW chain
+complex. Critical vertices are associated to an index called the
+<em>Morse index</em> k that is the order of the associated saddle
+point.
+\sbl_end{definiton}
+
+\sbl_begin{remark}
+Because of the combinatorial nature of the MSW chain complex, critical
+vertices are not necessarily associated to a given point. For example,
+while a minimum of the Morse function \sbl_eql{f} can be computed, it
+is enough to know that there is a minimum without any calculation, and
+there is no requirement for associating directly this minimum to the
+corresponding critical vertex.
+\sbl_end{remark}
+
+\sbl_begin{definition}
+A critical vertex that is not associated to any point is said to be
+<em>abstract</em>. Its Morse function value can be known, or
+approximated from the known boundaries of its associated stable
+manifold. When its Morse function value is unknown, the critical
+vertex is said to be <em>purely abstract</em>, and only combinatorial
+information may allow to approximate its Morse function value.
+\sbl_end{definiton}
+
+
 \section msw-architecture Architecture
 
 \subsection msw-architecture-main Main class
@@ -733,6 +773,7 @@ For this last one, there is the following ambiguity:
 edges represent possibly abstract saddles, in the sense that there is
 not necessarily associated critical point. We first need to
 disambiguate that.
+
 
 
 \sbl_end_package_user_manual{Morse_Smale_Witten_chain_complex}

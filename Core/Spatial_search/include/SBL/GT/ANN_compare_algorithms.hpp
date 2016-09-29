@@ -195,11 +195,11 @@ namespace SBL
 	{
 	  std::vector<Point> res1;
 	  timer_1.start();
-	  algo_1(this->m_queries[i], std::back_inserter(res1));
+	  algo_1(this->m_queries[i], true, std::back_inserter(res1));
 	  timer_1.stop();
 	  std::vector<Point> res2;
 	  timer_2.start();
-	  algo_2(this->m_queries[i], std::back_inserter(res2));
+	  algo_2(this->m_queries[i], true, std::back_inserter(res2));
 	  timer_2.stop();
 	  for(unsigned j = 0; j < res1.size(); j++)
 	    {
@@ -243,12 +243,12 @@ namespace SBL
 	  std::vector<Point> res1;
 	  timer_1.start();
 	  algo_1.insert(this->m_points[i]);
-	  algo_1(this->m_queries[i], std::back_inserter(res1));
+	  algo_1(this->m_queries[i], true, std::back_inserter(res1));
 	  timer_1.stop();
 	  std::vector<Point> res2;
 	  timer_2.start();
 	  algo_2.insert(this->m_points[i]);
-	  algo_2(this->m_queries[i], std::back_inserter(res2));
+	  algo_2(this->m_queries[i], true, std::back_inserter(res2));
 	  timer_2.stop();
 
 	  for(unsigned j = 0; j < res1.size(); j++)

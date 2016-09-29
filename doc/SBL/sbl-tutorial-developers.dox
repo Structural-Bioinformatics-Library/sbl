@@ -29,8 +29,6 @@ the \SBL library. CMake uses a configuration file called
 <em>CMakeLists.txt</em>, from which the makefile monitoring the
 compilation of individual targets is created.
 
-\sbl_begin{blue}
-
 Given a CMakeLists.txt file, compiling a program that
 uses the SBL is only few commands. Assuming that your working
 directory contains the CMakeLists.txt file, and that the \SBL library
@@ -57,8 +55,6 @@ to tell CMake where to find the configuration files for the \SBL :
 \verbatim
 > cmake .. -DCMAKE_MODULE_PATH=</path/to/install/sbl/dir>/share/cmake/Modules
 \endverbatim
-
-\sbl_end{blue}
 
 Here is an example configuration file used to compile files found in
 the standard distribution:

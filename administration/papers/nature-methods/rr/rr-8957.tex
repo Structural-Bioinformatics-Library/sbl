@@ -1,0 +1,236 @@
+%%
+%% This is file `squelette-rr.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% RR.dtx  (with options: `sample')
+%% ********************************************************************
+%% Copyright (C) 1997-1999 2004 2006-2011 INRIA/APICS/MARELLE by Jose' Grimm
+%% This file may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%    http://www.latex-project.org/lppl.txt
+%% and version 1.3 or later is part of all distributions of LaTeX
+%% version 2003/12/01 or later.
+%% An archive of the software can be found at
+%%    ftp://ftp-sop.inria.fr/marelle/RR-INRIA
+
+\documentclass[twoside]{article}
+\usepackage[a4paper]{geometry}
+\usepackage[latin1]{inputenc} % ou \usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc} % ou \usepackage[OT1]{fontenc}
+\usepackage{RR}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{xspace}
+
+
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+
+\usepackage{array}
+\usepackage{float}
+\usepackage{graphicx}
+%\usepackage[usenames,dvipsnames]{color}
+%\usepackage{boxedminipage}
+\usepackage{verbatim}%%block comment
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+\usepackage{comment}
+\usepackage{soul}
+
+%\usepackage{underscore}
+\usepackage{authblk}
+\usepackage{longtable}
+\usepackage{multicol}
+
+\usepackage{xparse}   % \NewDocumentCommand
+\usepackage[most]{tcolorbox}
+
+\restylefloat{figure}
+\restylefloat{table}
+
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{../.latex_location_macros.sty}
+
+\input{\wmysty/macros-envs.sty}
+\input{\wmysty/macros-comments.sty}
+\input{\wmysty/macros-code.sty}
+\input{\wmysty/macros-symbols.sty}
+
+\input{\wmysty/macros-algorithms.sty}
+\input{\wmysty/macros-probas-stats-information-theory.sty}
+\input{\wmysty/macros-delaunay-voronoi.sty}
+
+\input{\wmysty/macros-SBL.sty}
+\input{\wmysty/macros-space-filling-models.sty}
+\input{\wmysty/macros-conformational-analysis.sty}
+
+%\input{macros-local.sty}
+%\renewcommand{\tored}{\color{black}}
+\renewcommand{\toblue}{\color{black}}
+
+% citep: used by Bioinformatics
+\newcommand{\citep}[1]{\cite{#1}}
+
+
+
+%%\usepackage[frenchb]{babel} % optionnel
+\RRNo{8957}
+%%
+%% date de publication du rapport
+\RRdate{September 2016}
+%%
+%% Cas d'une version deux
+%\RRversion{2}
+%% date de publication de la version 2
+%\RRdater{June 2012}
+%%
+
+\RRauthor{F. Cazals and T. Dreyfus}
+
+%%
+%% Ceci apparait sur chaque page paire.
+\authorhead{Cazals and Dreyfus/ ABS}
+%%
+\RRtitle{La {\em  Structural Bioinformatics Library}: \\
+mod\'elisation des systèmes biomol\'ecules et au-del\`a}
+%% English title
+\RRetitle{The Structural Bioinformatics Library:\\ modeling in biomolecular science and beyond}
+%%
+\titlehead{The Structural Bioinformatics Library}
+%%
+%%
+\RRresume{ {\bf Motivation:} Le logiciel pour la bioinformatique a
+  essentiellement été motivé par les applications.  De façon
+à  satisfaire les utilisateurs cherchant des applications clef en main,
+  mais aussi les developpeurs ayant besoin de briques logicielles afin
+  de créer  de nouvelles applications, nous avons développé la
+  \sbllong (\sbl, \url{http://sbl.inria.fr}), une librairie générique
+  C++/python {\em cross-platform}. Elle offre un design modulaire
+et  un environnement riche en briques algorithmiques complexes,
+  sans compromis sur la robustesse et les performances.
+
+\textbf{Resultats:} La  \sbl offre quatre compartiments logiciels.
+%%
+Pour les utilisateurs en fin de chaîne, elle propose
+des  {\em (1) applications} permettant de manipuler des modèles moléculaires
+définis par des unions de boules, d'explorer la flexibilité des molécules,
+et de modéliser de gros assemblages. De plus, son design rend aisé
+la combinaison de ces applications, permettant de mener à bien des analyses
+intégrées.
+%%
+Pour les développeurs, la \sbl propose une boite à outil C++ à large
+spectre, au design modulaire, avec {\em (2) algorithmes}, {\em (3)
+  modèles biophysiques}, et {\em (4) modules}, ces derniers rendant
+trivial  le développement de nouvelles applications. Par ailleurs, une
+documentation exhaustive est proposée (user et référence manuels),
+ainsi qu'une plate-forme bugzilla pour la gestion des bogues.
+
+\textbf{Accès::} rendez-vous sur \url{http://sbl.inria.fr}
+}
+
+
+\RRabstract{
+{\bf Motivation:} Software in structural bioinformatics
+  has mainly been application driven.  To favor practitioners seeking
+  off-the-shelf applications, but also developers seeking advanced
+  building blocks to develop novel applications, we undertook the
+  design of the \sbllong (\sbl, \url{http://sbl.inria.fr}), a generic
+  C++/python cross-platform software library targeting complex
+  problems in structural bioinformatics. Its tenet is based on a
+  modular design offering a rich and versatile framework allowing the
+  development of novel applications requiring well specified complex
+  operations, without compromising robustness and performances.\\
+%%
+{\bf Results:} The \sbl involves four software components.
+%%
+\toblue For end-users, the \sbl provides ready to use,
+state-of-the-art {\em (1) applications} to handle molecular models defined by
+unions of balls, to deal with molecular flexibility, to model
+macro-molecular assemblies. The design of the library also makes it
+easy to combine such applications, yielding more integrated analysis.
+%%
+For developers, the \sbl provides a broad C++ toolbox with modular
+design, involving core {\em (2) algorithms}, {\em (3) biophysical models}, and
+{\em (4) modules}, the latter being especially suited to develop novel
+applications.  \toblack The \sbl comes with a thorough documentation
+consisting of user and reference manuals, and a bugzilla platform to
+handle community feedback.  \\
+%%
+{\bf Availability:} The \sbl is available from \url{http://sbl.inria.fr}
+}
+%%
+\RRmotcle{Bioinformatique structurale, logiciel scientifique, librairie scientifique}
+\RRkeyword{Structural bioinformatics, Scientific software, Software libraries}
+%%
+\RRprojet{ABS}  % cas d'un seul projet
+
+%%
+%% \URLorraine % pour ceux qui sont \`a l'est
+%% \URRennes  % pour ceux qui sont \`a l'ouest
+%% \URRhoneAlpes % pour ceux qui sont dans les montagnes
+%% \URRocq % pour ceux qui sont au centre de la France
+%% \URFuturs % pour ceux qui sont dans le virtuel
+%% \URSophia % pour ceux qui sont au Sud.
+%%
+%% \RCBordeaux % centre de recherche Bordeaux - Sud Ouest
+%% \RCLille % centre de recherche Lille Nord Europe
+%% \RCParis % Paris Rocquencourt
+%% \RCSaclay % Saclay \^Ile de France
+%% \RCGrenoble % Grenoble - Rh\^one-Alpes
+%% \RCNancy % Nancy - Grand Est
+%% \RCRennes % Rennes - Bretagne Atlantique
+\RCSophia % Sophia Antipolis M\'editerran\'ee
+
+%%
+
+
+
+
+
+
+\begin{document}
+%%
+\makeRR
+% cas d'un rapport de recherche
+%% \makeRT % cas d'un rapport technique.
+%% a partir d'ici, chacun fait comme il le souhaite
+
+
+\tableofcontents
+\newpage
+
+
+\input{../SBL-main-v1}
+\input{../SBL-artwork-v1}
+
+\bibliographystyle{unsrt}
+%\bibliographystyle{natbib}
+
+\bibliography{\wmybib/biogeom,\wmybib/mcs,\wmybib/abs,\wmybib/abs-sub}
+
+\newpage
+
+{\small
+\input{../SBL-supplemental-v1}
+}
+
+%% restart numbering of figs and tables in appendix
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\begin{comment}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+
+\renewcommand{\figurename}{Supplemental Figure}
+\renewcommand{\tablename}{Supplemental Table}
+
+\end{comment}
+\end{document}
+\endinput
+%%
+%% End of file `squelette-rr.tex'.

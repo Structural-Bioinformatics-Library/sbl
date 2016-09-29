@@ -7,6 +7,8 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
 
-  create_sbl_program(example_spherical_kernel_extension_3)
+  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
+    create_sbl_program(example_spherical_kernel_extension_3)
+  endif()
 
 endif()

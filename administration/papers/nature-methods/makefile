@@ -25,3 +25,6 @@ txt:
 
 ans:
 	pdflatex answers; bibtex answers; pdflatex answers
+
+rr:
+	pdflatex rr-8957; bibtex rr-8957; pdflatex rr-8957

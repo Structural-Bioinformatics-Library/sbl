@@ -5,8 +5,9 @@ find_package(SBL)
 
 if (SBL_FOUND)
 
-  include(${SBL_USE_FILE})  
-  create_sbl_program(example_alpha_complex_3_VMD_view)
-  create_sbl_program(example_alpha_complex_3_serialize)
-
+    include(${SBL_USE_FILE})  
+  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
+    create_sbl_program(example_alpha_complex_3_VMD_view)
+    create_sbl_program(example_alpha_complex_3_serialize)
+  endif()
 endif()
