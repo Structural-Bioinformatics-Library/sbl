@@ -14,6 +14,35 @@
 \section def-loading-conformations Loading Conformations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+In the \SBL, a molecule of N atoms may be considered following two
+aspects :
+
+<ul>
+
+<li>combinatorialy, atoms of a molecule are linked together forming a
+graph where atoms are vertices and bonds between atoms are edges of
+this graph;</li>
+
+<li>geometrically, atoms of a molecule may be considered as 3D points
+so that the molecule itself may be considered as a D-dimensional point
+in a space of dimension 3N.
+graph;</li>
+
+</ul>
+
+Such a D-dimensional point is called a <em>conformation</em>, and this
+package provides data structures for representing conformations. More
+precisely, it provides <em> Traits </em> classes defining static
+methods to be used over a specific data structure representing the
+conformation. In this way, any data structure that could fit the
+concept of a conformation can be used by simply implementing the
+static methods of the concept Traits class, dedicated to the target
+data structure.
+
+
+\section def-loading-conformations Loading Conformations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 In dealing with flexible molecules, one faces the problem of loading
 multiples conformations. The conformation of a molecule involving
 \sbl_eql{n} atoms can be described by \sbl_eql{d=3N} Cartesian coordinates.
@@ -61,8 +90,7 @@ conformations. For this reason, the loader
 SBL::Models::T_Conformations_file_loader allows to load several
 ensembles of PDB files listed in different text files.}
 
-
-
+Under Construction
 
 \sbl_end_package_user_manual{ConformationTraits}
 */
