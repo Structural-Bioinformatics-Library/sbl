@@ -33,6 +33,9 @@ if(NOT SBL_SPECIFIC_INSTALL)
   set(SBL_INSTALL ON)
 endif()
 
+# list packages in Applications
+file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/*")
+
 if(SBL_INSTALL)
   #--------------------------------------------------------------------#
   #                            Installing Documentation                #
@@ -98,9 +101,6 @@ if(SBL_INSTALL)
   #                            Installing Applications             #
   #--------------------------------------------------------------------#
 
-  # list packages in Applications
-  file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/*")
-
   # install Applications
   foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src) 
@@ -153,14 +153,24 @@ endif()
 #--------------------------------------------------------------------#
 
 if ( SBL_VMD_PLUGINS )
-     
-  install(SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallVMDPlugins.cmake CODE "message(STATUS \"Installing VMD plugins in $ENV{HOME}/sblvmdplugins...\")")
-
+  
+  install(CODE "execute_process(COMMAND ${CMAKE_COMMAND}
+        -DWIN32=${WIN32}
+        -DWIN64=${WIN64}
+        -DSBL_DIR=${CMAKE_CURRENT_SOURCE_DIR}
+        -DSBL_VMD_PLUGINS=${SBL_VMD_PLUGINS}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallVMDPlugins.cmake)")
+  
 endif()
 
 if ( SBL_PYMOL_PLUGINS )
-
-  install(SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallPymolPlugins.cmake CODE "message(STATUS \"Installing PyMOL plugins in $ENV{HOME}/.pymol/startup/SBL...\")")
+  
+  install(CODE "execute_process(COMMAND ${CMAKE_COMMAND}
+        -DWIN32=${WIN32}
+        -DWIN64=${WIN64}
+        -DSBL_DIR=${CMAKE_CURRENT_SOURCE_DIR}
+        -DSBL_PYMOL_PLUGINS=${SBL_PYMOL_PLUGINS}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallPymolPlugins.cmake)")
 
 endif()
   
