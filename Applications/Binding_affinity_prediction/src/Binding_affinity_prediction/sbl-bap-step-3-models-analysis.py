@@ -138,7 +138,7 @@ feature_names = []
 
 first_entry = True
 for entry in entries:
-    pdb_id = entry.find("pdb_id").text
+    #pdb_id = entry.find("pdb_id").text
 
     # Only output for bound + unbound results
     prop_atoms_matched_elt = entry.find("prop_atoms_matched")
