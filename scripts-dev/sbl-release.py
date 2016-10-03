@@ -92,6 +92,7 @@ class New_release_maker:
         self.lazy         = options.lazy
         self.force        = options.force 
         self.no_increment = options.no_increment
+        self.skip_doc    = options.skip_doc
         self.skip_clone   = options.skip_clone
         self.skip_push    = options.skip_push
         self.just_push    = options.just_push
@@ -433,8 +434,10 @@ class New_release_maker:
 
                 if not os.path.isdir(self.sbl_dir_build + "/built_applications/" + common_prefix + platform):
                     os.mkdir(self.sbl_dir_build + "/built_applications/" + common_prefix + platform)
+                    os.mkdir(self.sbl_dir_build + "/built_applications/" + common_prefix + platform + "/bin")
+                    
                 for exe in executables:
-                    shutil.move(path + "/" + exe, self.sbl_dir_build + "/built_applications/" + common_prefix + "linux-64")            
+                    shutil.move(path + "/" + exe, self.sbl_dir_build + "/built_applications/" + common_prefix + platform + "/bin")
                 os.chdir(self.sbl_dir_build + "/built_applications/")
                 self.execute("tar -czf " + common_prefix + platform + ".tgz " + common_prefix + platform)            
                 os.chdir(self.sbl_dir_build)
@@ -590,30 +593,31 @@ class New_release_maker:
         self.execute("git push origin develop")
         self.execute("git checkout master")
 
-        #Before pushing the documentation, add a warning on the online
-        #documentation that it will change
-        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'rm -rf ~/html;mkdir ~/html'")
+        if not self.skip_doc:
+            #Before pushing the documentation, add a warning on the online
+            #documentation that it will change
+            self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'rm -rf ~/html;mkdir ~/html'")
 
-        fp = open("sbl_warning_doc.css", "w")
-        fp.write("div#titlearea:before {\n")
-        fp.write("content: \"Ongoing update of the web site: visit back in 15'\";\n")
-        fp.write("font-size: 150%;\n")
-        fp.write("margin: 10px 10px;\n")
-        fp.write("color: #FF101B;\n")
-        fp.write("}\n")
-        fp.close()
+            fp = open("sbl_warning_doc.css", "w")
+            fp.write("div#titlearea:before {\n")
+            fp.write("content: \"Ongoing update of the web site: visit back in 15'\";\n")
+            fp.write("font-size: 150%;\n")
+            fp.write("margin: 10px 10px;\n")
+            fp.write("color: #FF101B;\n")
+            fp.write("}\n")
+            fp.close()
         
-        self.execute("scp -oStrictHostKeyChecking=no sbl_warning_doc.css sbl.inria.fr:\"~/html\"")
-        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo cat ~/html/sbl_warning_doc.css >> /srv/www/git/html/share/doc/SBL/html/doxygen.css'")
-        os.remove("sbl_warning_doc.css")
+            self.execute("scp -oStrictHostKeyChecking=no sbl_warning_doc.css sbl.inria.fr:\"~/html\"")
+            self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo cat ~/html/sbl_warning_doc.css >> /srv/www/git/html/share/doc/SBL/html/doxygen.css'")
+            os.remove("sbl_warning_doc.css")
         
-        #Push the documentation
-        self.execute("scp -oStrictHostKeyChecking=no -r %s/include sbl.inria.fr:\"~/html/include\"" % self.sbl_dir_doc)
-        self.execute("scp -oStrictHostKeyChecking=no -r %s/lib sbl.inria.fr:\"~/html/lib\"" % self.sbl_dir_doc)
-        self.execute("scp -oStrictHostKeyChecking=no -r %s/share sbl.inria.fr:\"~/html/share\"" % self.sbl_dir_doc)
-        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html;'")
-        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/html /srv/www/git/html'")
-        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf doxysearch.db; sudo /root/doxygen/build/bin/doxyindexer /srv/www/git/html/share/doc/SBL/searchdata.xml; sudo mv doxysearch.db /srv/www/git/html/share/doc/SBL/html'")
+            #Push the documentation
+            self.execute("scp -oStrictHostKeyChecking=no -r %s/include sbl.inria.fr:\"~/html/include\"" % self.sbl_dir_doc)
+            self.execute("scp -oStrictHostKeyChecking=no -r %s/lib sbl.inria.fr:\"~/html/lib\"" % self.sbl_dir_doc)
+            self.execute("scp -oStrictHostKeyChecking=no -r %s/share sbl.inria.fr:\"~/html/share\"" % self.sbl_dir_doc)
+            self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html;'")
+            self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/html /srv/www/git/html'")
+            self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf doxysearch.db; sudo /root/doxygen/build/bin/doxyindexer /srv/www/git/html/share/doc/SBL/searchdata.xml; sudo mv doxysearch.db /srv/www/git/html/share/doc/SBL/html'")
         
         #Build the archives and push them
         os.chdir(self.sbl_dir_git)
@@ -661,17 +665,20 @@ class New_release_maker:
                 
             version = self.make_local_update()
 
+            welldone = True
+            
             if not self.lazy:
                 
                 welldone = self.compile_executables(version)
                                 
                 if not self.force and not welldone:
                     self.__stop_release__("Error while compiling, stop the release.")
+
+            if not self.skip_doc:
+                welldone = self.process_documentation()
             
-            welldone = self.process_documentation()
-            
-            if not welldone:
-                self.__stop_release__("Documentation was not clean, stop the release.")
+                if not welldone:
+                    self.__stop_release__("Documentation was not clean, stop the release.")
 
 
         if not self.skip_push:
@@ -694,6 +701,7 @@ parser.add_option("-L", dest="lazy", action="store_true", help="Do not compile e
 parser.add_option("-l", dest="login", type="string", help="Specify the user login for the Inria GForge repository (if not, shell login will be used)")
 parser.add_option("-v", dest="verbose", action="store_true", help="Each command is also printed")
 parser.add_option("-d", dest="directory", type="string", default="/tmp", help="Temporary directory that will contain all the work.")
+parser.add_option("--skip-doc", dest="skip_doc", action="store_true", help="Skip the documentation update.")
 parser.add_option("--skip-clone", dest="skip_clone", action="store_true", help="Skip cloning the repository, just pull.")
 parser.add_option("--skip-push", dest="skip_push", action="store_true", help="Skip pushing modifications online.")
 parser.add_option("--just-push", dest="just_push", action="store_true", help="Just push modifications online.")
