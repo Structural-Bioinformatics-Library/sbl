@@ -140,8 +140,11 @@ from the command-line. To ease the process of using them, the SBL also
 provides plugins for the most popular molecular visualization tools:
 <a href="http://www.ks.uiuc.edu/Research/vmd/">Visual Molecular
 Dynamics (VMD)</a> and <a href="http://www.pymol.org/">PyMOL</a>. See
-<a HREF="http://sbl.inria.fr/doc/#home-introduction-end-user-wp-applications">
-Applications: Work Packages </a> for more details.
+<a
+HREF="http://sbl.inria.fr/doc/#home-introduction-end-user-wp-applications">
+Applications: Work Packages </a> and <a
+HREF="http://sbl.inria.fr/doc/sbl-installation-guide.html#install-quick-precompiled">
+Installation from Pre-compiled Static Programs </a> for more details.
 
 <i><center><h2>Platform specific auto-install scripts</h2></center></i>
 
