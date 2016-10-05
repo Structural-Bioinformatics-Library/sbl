@@ -1419,3 +1419,13 @@ Fait le 14 Septembre 2016 :
 -- potential energy : generalized torsion angle contribution and
    simple electrostatic contribution have been added to prepare
    Martini integration
+
+
+A compter : 2 jours de travail maison sur Potential energy et Intégration / debug librairie
+=======================
+
+Support de la librairie : 2j
+Debug et integration : 2j
+Nouvelles applications EMD : 1j
+Finalisation de la documentation des manuels utilisateurs : 1j
+Generalisation du calcul de l'energie potentielle 2j (reste 1j)

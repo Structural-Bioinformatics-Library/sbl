@@ -12,8 +12,12 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This installation guide provides the information for compiling and
-installing the \SBL library and its documentation. It is organized as
-follows:
+installing the \SBL library and its documentation. \sbl_begin{blue}
+For downloading the \SBL, please visit the <a
+href="http://sbl.inria.fr/downloads">Download page</a> or clone the
+Git repository following <a
+href="http://sbl.inria.fr/git-instructions">these
+instructions</a>. \sbl_end{blue} It is organized as follows:
 
 \li The section \ref install-dependencies shows all the common
 dependencies of the \SBL library, with references to the main pages of
@@ -162,6 +166,7 @@ It is also possible to install the library using the script
 sbl-plugins-installer-unix.py (works for linux and macos), available from
 <a href="http://sbl.inria.fr/applications"> the website Applications page</a>.
 
+\sbl_begin{blue}
 This script:
 <ul>
 
@@ -169,10 +174,9 @@ This script:
 
 <li> (ii) downloads the pre-compiled static programs</li>,
 
-<li> (iii) installs the VMD and PyMOL plugins, allowing one to use
-the SBL programs through a GUI.</li>
-
-
+<li> (iii) installs in local directories the VMD (in ~/sblvmdplugins)
+and PyMOL (in ~/.pymol/startup/SBL) plugins, allowing one to use the
+SBL programs through a GUI.</li>
 
  The option <em>--help</em> prints all available options for this
 script. If the \SBL is not already installed, the following command
@@ -182,15 +186,18 @@ performs the tasks (i), (ii) and (iii) for a Linux platform :
 > python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=clone --platform=linux
 \endverbatim
 
-If the \SBL is already installed, and the environment variable SBL_DIR
-is already defined, then the following command will perform the tasks
-(ii) and (iii) for a Linux platform :
+If the \SBL is already installed, then the following command will
+perform the tasks (ii) and (iii) for a Linux platform :
 
 \verbatim
-> python sbl-plugins-installer-unix.py --platform=linux
+> python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=pull --platform=linux
 \endverbatim
 
-On MacOS, just replace linux by macos.
+On MacOS, just replace linux by macos. For PyMOL, if the local plugins
+directory has never been used, it should be parametrized within the
+GUI : Plugin > Settings > Add new directory, then select the directory
+~/.pymol/startup, and then restarts PyMOL.  \sbl_end{blue}
+
 
 \subsection install-quick-compile-source Compilation from Source Code
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
