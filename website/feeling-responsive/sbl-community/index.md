@@ -23,7 +23,9 @@ The developers can be reached using the mailing list **sbl-contact@inria.fr** to
 
 The **SBL** uses [Bugzilla][1] to handle bugs, using the following [ interface][2]. 
 
-To use this system, one first needs to create an account&#8211;just press the button &#8220;Create a new account&#8221; and follow the steps described in the page.
+To use this system, one first needs to send a request to
+sbl-support@inria.fr for creating a new account, and then follow the
+steps described in the confirmation mail.
 
 Once connected to your account, two main actions are possible:
 
