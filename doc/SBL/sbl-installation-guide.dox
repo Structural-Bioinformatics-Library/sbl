@@ -12,12 +12,13 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This installation guide provides the information for compiling and
-installing the \SBL library and its documentation. \sbl_begin{blue}
-For downloading the \SBL, please visit the <a
-href="http://sbl.inria.fr/downloads">Download page</a> or clone the
-Git repository following <a
-href="http://sbl.inria.fr/git-instructions">these
-instructions</a>. \sbl_end{blue} It is organized as follows:
+installing the \SBL library and its documentation. 
+To download the  \SBL, you may get the tarball from  <a
+href="http://sbl.inria.fr/downloads">Download page</a> or 
+<a href="http://sbl.inria.fr/git-instructions">clone the Git repository</a>. 
+
+
+In the following:
 
 \li The section \ref install-dependencies shows all the common
 dependencies of the \SBL library, with references to the main pages of
@@ -140,33 +141,27 @@ environment variable needs to point to the root directory of the
 \section install-quick Quick Start
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection install-quick-git-no-install Using SBL without Compilation
+
+
+\subsection install-quick-git-no-install Using the SBL without compilation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Since the \SBL library is generic, it is possible to use it without
-any installation by cloning the read-only git repository:
+The \SBL provides generic C++ code. This code may be referenced
+directly, and used to develop applications. The location of the .hpp
+files is specified below--see \ref install-quick-compile-source .
 
-\verbatim
-> git clone git://sbl.inria.fr/git/sbl.git
-\endverbatim
 
-Then add the environment variable SBL_DIR pointing to your cloned sbl
-directory. 
 
-To update one's version of the library, it is sufficient to update
-one's local git repository.  However, note that the examples, tests
-and programs have to be compiled one by one. Therefore, using the
-library without installing it is only recommended for those willing to
-use the \SBL library as a header-only library.
 
-\subsection install-quick-precompiled Installation from Pre-compiled Static Programs
+
+\subsection install-quick-precompiled Installation from pre-compiled static programs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 It is also possible to install the library using the script
 sbl-plugins-installer-unix.py (works for linux and macos), available from
 <a href="http://sbl.inria.fr/applications"> the website Applications page</a>.
 
-\sbl_begin{blue}
+
 This script:
 <ul>
 
@@ -174,13 +169,16 @@ This script:
 
 <li> (ii) downloads the pre-compiled static programs</li>,
 
-<li> (iii) installs in local directories the VMD (in ~/sblvmdplugins)
-and PyMOL (in ~/.pymol/startup/SBL) plugins, allowing one to use the
-SBL programs through a GUI.</li>
+<li> (iii) performs installations in local directories the VMD (in
+~/sblvmdplugins) and PyMOL (in ~/.pymol/startup/SBL) plugins, allowing
+one to use the SBL programs through a GUI.</li>
 
  The option <em>--help</em> prints all available options for this
 script. If the \SBL is not already installed, the following command
 performs the tasks (i), (ii) and (iii) for a Linux platform :
+
+
+\fc{the next 2 commands are identical!!!}
 
 \verbatim
 > python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=clone --platform=linux
@@ -196,41 +194,52 @@ perform the tasks (ii) and (iii) for a Linux platform :
 On MacOS, just replace linux by macos. For PyMOL, if the local plugins
 directory has never been used, it should be parametrized within the
 GUI : Plugin > Settings > Add new directory, then select the directory
-~/.pymol/startup, and then restarts PyMOL.  \sbl_end{blue}
+~/.pymol/startup, and then restarts PyMOL. 
 
 
-\subsection install-quick-compile-source Compilation from Source Code
+\subsection install-get-source-code Getting the source code
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-To compile and installing the library from sources, \CMake is
-used. The version 2.6 or latter of \CMake is recommended.  Note that
-the following installation requires root privileges: if you do not have
-    them, refer to section  \ref install-advanced-directory.
+<p> The source code is available from the following <a
+href="http://sbl.inria.fr/downloads"> tarball</a>.
 
-<p>   The installation runs through four steps:
-
-\li 1) cloning the library using git; a read-only git repository is
-available, and can be cloned as follows :
+<p> It may also be obtained by cloning the read-only git repository as
+follows:
 
 \verbatim
 > git clone git://sbl.inria.fr/git/sbl.git
 \endverbatim
 
-\li 2) creating the build directory. Once the clone has been created,
-create a temporary directory from which the library will be built:
+
+In the sequel, we assume that the environment variable SBL_DIR points
+to the directory containing the source code.
+
+
+\subsection install-quick-compile-source Compiling the library from the source code
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p> To compile and install the library from this source code, \CMake
+is used. The version 2.6 or latter of \CMake is recommended.  Note
+that the following installation requires root privileges: if you do
+not have them, refer to section \ref install-advanced-directory.
+
+<p>   The installation runs through four steps:
+
+\li 1) Creating the build directory. From the directory containing
+the source code:
 
 \verbatim
 > mkdir build_sbl; cd build_sbl
 \endverbatim
 
-\li 3) running cmake. To compile the programs during
+\li 2) Running cmake. To compile the programs during
 the installation, you can set the SBL_APPLICATIONS tag to ON. 
 
 \verbatim
 > cmake \<path/to/your/sbl/git/directory\> -DSBL_APPLICATIONS=ON
 \endverbatim
 
-\li 4) running the compilation and the installation (note that the
+\li 3) Running the compilation and the installation (note that the
 compilation of the programs may take up to about twenty minutes) :
 
 \verbatim
@@ -238,7 +247,9 @@ compilation of the programs may take up to about twenty minutes) :
 \endverbatim
 
 This last step will compile the programs (if SBL_APPLICATIONS is
-set to ON) and copy the following targets:
+set to ON). It will also copy files around, into the standard  locations
+indicated below (or into the directory pointed at by 
+the  CMAKE_INSTALL_PREFIX, see below):
 
 \li the include directory of each package is copied in the
     /usr/include directory,
@@ -258,6 +269,15 @@ Note that if a new version of the library is available, the
     installation must be carried out again upon updating the git
     repository.
 
+\sbl_begin{remark}
+To update one's version of the library, it is sufficient to update
+one's local git repository.  However, note that the examples, tests
+and programs have to be compiled one by one. Therefore, using the
+library without installing it is only recommended for those willing to
+use the \SBL library as a header-only library.
+\sbl_end{remark}
+
+
 \sbl_begin{remark} To uninstall the library i.e. remove all the
 installed files, proceed as follows:
 \verbatim
@@ -265,13 +285,14 @@ installed files, proceed as follows:
 \endverbatim
 \sbl_end{remark}
 
+
 \section install-advanced Advanced Installation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, we show the various options for compiling the
 different parts of the library, and installing it.
 
-\subsection install-advanced-directory Non Standard Installation Directory
+\subsection install-advanced-directory Non standard installation directory
 
 When installing the \SBL library, one may not have the root
     privileges, may want to install the \SBL into a local
@@ -306,7 +327,7 @@ environment variables as follows:
 \endverbatim
 \sbl_end{remark}
 
-\subsection install-advanced-examples-tests Examples and Tests Compilation
+\subsection install-advanced-examples-tests Examples and tests compilation
 
 Within a package from \SBLC, examples are short programs  showing the basic functionality
 provided in that package.
@@ -333,7 +354,7 @@ Note that the previous does not require any installation step since
 the examples and tests are only compiled locally and only the sources
 of the examples are installed for documentation (in /usr/share/doc).
 
-\subsection install-advanced-compile-mode Debug vs Release
+\subsection install-advanced-compile-mode Debug vs release
 
 It is possible to compile the programs in Debug or in Release mode
 using the cmake variable CMAKE_BUILD_TYPE. However, since the \SBL
@@ -350,7 +371,7 @@ Note that by default, the Release mode is used. Note also that to
 debug symbols from other libraries, if these are not header-only,
 compiling them in Debug mode is mandatory.
 
-\subsection install-advanced-static Static Programs
+\subsection install-advanced-static Static programs
 
 It is possible to create static versions of the programs by
 setting to ON the cmake variable BUILD_STATIC_SBL:
@@ -363,12 +384,12 @@ setting to ON the cmake variable BUILD_STATIC_SBL:
 
 
 Note that in order to have purely static programs, all the libraries
-used must be compiled in static mode. Note also that only the programs
-are compiled in static mode since the examples and tests are not
-installed. If one wants to compile static examples or static tests,
-such compilations should be done locally.
+must also be available in static mode. Note also that only the
+programs are compiled in static mode since the examples and tests are
+not installed. If one wants to compile static examples or static
+tests, such compilations should be done locally.
 
-\subsection install-advanced-vmd Installing VMD Plugins
+\subsection install-advanced-vmd Installing VMD plugins
 
 The \SBL library provides \VMD plugins for visualizing the output of
 the programs (details in section \ref end-user-tuto-applis-post-VMD).
@@ -380,21 +401,23 @@ cmake variable SBL_VMD_PLUGINS :
 > make ; make install
 \endverbatim
 
+\fc{below: "The script": which script???}
+
 The script is looking for a folder sblvmdplugins in your home, create
 it if necessary, and install the plugins. In addition, it manages an
-initialization file for \VMD called "vmdrc" indicating where are
-installed the plugins. This vmdrc file is located in your home, and
-created if necessary.
+initialization file for \VMD called "vmdrc" indicating where the
+plugins are installed. This vmdrc file is located in one's home
+directory, and created if necessary.
 
 Note that the \VMD plugins do not require any compilation.
 
-\subsection install-advanced-compile-doc Documentation Compilation
+\subsection install-advanced-compile-doc Documentation compilation
 
 The documentation is written in \Doxygen format, and can be compiled
 as follows using the script sbl-doc-manager.py from the
 <em>scripts</em> directory at the root of the project. This script
 produces the documentation and prints out the path to the index.html
-file to be opened with a web browser:
+file, to be opened with a web browser:
 
 \verbatim
 > sbl-doc-manager.py -w <path/to/sbl/directory> -d <path/to/output/directory>
