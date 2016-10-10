@@ -179,6 +179,7 @@ performs the tasks (i), (ii) and (iii) for a Linux platform :
 
 
 \fc{the next 2 commands are identical!!!}
+\td{one is pull and one is clone}
 
 \verbatim
 > python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=clone --platform=linux
@@ -401,10 +402,10 @@ cmake variable SBL_VMD_PLUGINS :
 > make ; make install
 \endverbatim
 
-\fc{below: "The script": which script???}
+\td{Mistake : not a script, but the latter commands}
 
-The script is looking for a folder sblvmdplugins in your home, create
-it if necessary, and install the plugins. In addition, it manages an
+It looks for a folder sblvmdplugins in your home, create it if
+necessary, and install the plugins. In addition, it manages an
 initialization file for \VMD called "vmdrc" indicating where the
 plugins are installed. This vmdrc file is located in one's home
 directory, and created if necessary.
