@@ -243,14 +243,15 @@ and (ii) by  recompiling the documentation locally with the command
 as indicated on the installation web page
 \url{http://sbl.inria.fr/doc/installation-guide}. Please note that the
 documentation is written using Doxygen, so that Doxygen needs to be
-installed. Note also that post-treatments are required for
-having a fully working documentation : the Python script
+installed. Note also that post-treatments are required to
+have  a fully working documentation : the Python script
 sbl-doc-manager.py provided by the \sbl library handles all the
-requirements for generating the documentation.
+requirements to  generate the documentation.
 
-The Python script sbl-web-manager.py has been removed to avoid any
-confusion, and the Python script sbl-doc-manager.py has been updated
-to avoid misleading internal options.
+The Python script sbl-web-manager.py, which handles the Jekyll
+matters, has been removed to avoid any confusion, and the Python
+script sbl-doc-manager.py has been updated to avoid misleading
+internal options.
 
 \questiong{ 3) The code does not compile (cmake
   error encountered both on MacOS and Linux platforms) - see error log
@@ -368,7 +369,7 @@ The style has been fixed.
 %%
 Providing code is indeed interesting suggestion. To show the power of
 modules, we give in the Supplemental a piece of code corresponding to
-a simplified version of the executable computing surfaces and
+a simplified version of the executable computing molecular surfaces and
 volumes.
 
 
@@ -465,7 +466,7 @@ developers has been a main goal of ours.
 
 In passing, we note that not all components borrow upon computational
 geometry (CG) concepts.  For example, the inference of connectivity for
-native mass spec data is a purely combinatorial problem.  Also, the
+native mass spectrometry data is a purely combinatorial problem.  Also, the
 exploration of (potential) energy landscapes is a non-convex geometry
 optimization problem.  While we started the development of the \sbl
 with applications dealing with CG concepts, we are currently expanding
@@ -536,8 +537,9 @@ obtain thermodynamic and kinetic properties of biomolecules: (i)
 molecular dynamics, (ii) Monte Carlo based methods, and (iii)
 potential energy landscapes (PEL) based methods where the properties
 are derived from a description of critical points of the PEL together
-with models of basins and transition states (e.g. harmonic
-approximations).
+with models of basins (e.g. with harmonic approximations) and transition
+states.
+
 %%
 On the one hand, the \sbl does not contain any component geared
 towards molecular dynamics per se.
@@ -651,7 +653,8 @@ vast majority of the \sbl provides new software.
 Otherwise, we agree that 14 citations is a bit self-serving. On the
 other hand, omitting the reference \cite{mmmii-10}, these are
 publications presenting the individual methodologies and their
-validations.  Thus, we propose to leave these citations as is.
+validations rather than the software.  Thus, we propose to leave these
+citations as is.
 
 \questiong{
 The authors present their library in contrast to research software
