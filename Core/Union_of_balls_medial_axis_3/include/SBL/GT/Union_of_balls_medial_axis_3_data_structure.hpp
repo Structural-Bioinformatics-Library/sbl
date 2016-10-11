@@ -437,7 +437,7 @@ namespace SBL
 	     class NTBoundary = CGAL::Interval_nt<false>,
 #endif
 	     class HalfedgeDSBase = 
-	     CGAL::HalfedgeDS_vector<T_Delaunay_triangulation_spherical_traits_3
+	     CGAL::HalfedgeDS_default<T_Delaunay_triangulation_spherical_traits_3
 				      <NTBoundary, typename WeightedAlphaComplex3::Vertex_handle>,
 				      T_Union_of_balls_medial_axis_3_items
 				      <WeightedAlphaComplex3,
@@ -851,8 +851,8 @@ namespace SBL
     T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::
     vertices_push_back(typename WeightedAlphaComplex3::Vertex_handle v, bool is_singular)
     {
-      return Base::vertices_push_back(typename Base::Vertex(v, is_singular, 
-							    this->get_alpha_complex()));
+      return Base::vertices_push_back(typename Base::Vertex_base(v, is_singular, 
+								 this->get_alpha_complex()));
     }
   
     template<class WeightedAlphaComplex3, class NTBoundary, class HalfedgeDSBase>
@@ -862,7 +862,7 @@ namespace SBL
     T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::
     vertices_push_back(typename Delaunay_triangulation_3::Cell_handle c)
     {
-      return Base::vertices_push_back(typename Base::Vertex(c, this->m_Delaunay));
+      return Base::vertices_push_back(typename Base::Vertex_base(c, this->m_Delaunay));
     }
 
     template<class WeightedAlphaComplex3, class NTBoundary, class HalfedgeDSBase>
@@ -872,8 +872,8 @@ namespace SBL
     T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::
     edges_push_back(bool is_singular)
     {
-      return Base::edges_push_back(typename Base::Halfedge(is_singular),
-				   typename Base::Halfedge(is_singular));
+      return Base::edges_push_back(typename Base::Halfedge_base(is_singular),
+				   typename Base::Halfedge_base(is_singular));
     }
 
     template<class WeightedAlphaComplex3, class NTBoundary, class HalfedgeDSBase>
@@ -883,7 +883,7 @@ namespace SBL
     T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::
     faces_push_back(const typename WeightedAlphaComplex3::Facet& face)
     {
-      return Base::faces_push_back(typename Base::Face(face));
+      return Base::faces_push_back(typename Base::Face_base(face));
     }
 
     template<class WeightedAlphaComplex3, class NTBoundary, 
@@ -894,7 +894,7 @@ namespace SBL
     T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::
     faces_push_back(const typename Delaunay_triangulation_3::Edge& edge)
     {
-      return Base::faces_push_back(typename Base::Face(edge));
+      return Base::faces_push_back(typename Base::Face_base(edge));
     }
 
   }//end namespace GT
