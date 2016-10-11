@@ -6,13 +6,11 @@ if (SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
 
-  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
-    create_sbl_program(test_Morse_Smale_Witten_chain_complex)
+  create_sbl_program(test_Morse_Smale_Witten_chain_complex)
 
-    add_test(test_Morse_Smale_Witten_chain_complex test_Morse_Smale_Witten_chain_complex.exe)
-    
-    include(CTest)
-  endif()
+  add_test(test_Morse_Smale_Witten_chain_complex test_Morse_Smale_Witten_chain_complex.exe)
+  
+  include(CTest)
 
 endif()
 

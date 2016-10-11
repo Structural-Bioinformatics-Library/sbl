@@ -10,12 +10,6 @@ find_package(SBL)
 if ( SBL_FOUND )
   include(${SBL_USE_FILE})
   
-  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
-    create_sbl_program(example-apurva)
-  endif()
-  
-else()
-
-  message(STATUS "This program requires the SBL library and will not be compiled.")
+  create_sbl_program(example-apurva)
 
 endif()
