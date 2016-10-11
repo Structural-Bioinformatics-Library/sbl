@@ -4,7 +4,7 @@ sbl:
 
 sbl:
 	pdflatex SBL.tex; bibtex SBL; pdflatex SBL
-	pdfjam --outfile SBLb.pdf --paper a4paper SBLb.pdf
+	pdfjam --outfile SBLb.pdf --paper a4paper SBL.pdf
 
 sblao:
 	pdflatex SBLall
@@ -15,10 +15,10 @@ sbla:
 
 
 sbls:
-	cp SBLall.tex figlocal
-	perl -pi.bak -e 's/\{\\figlocal\}\{figlocal\}/\{\\figlocal\}\{.\}/' figlocal/SBLall.tex
-	zip SBL.zip -j figlocal/*
-	cp SBL.zip SBLall.pdf answers.pdf cover.pdf ~/posting-papers/16-sbl
+	cp SBLall.tex send
+	perl -pi -e 's/figlocal\//.\//' send/SBLall.tex
+	zip SBL.zip -j send/*
+	cp SBL.zip SBLall.pdf answers.pdf  ~/posting-papers/16-sbl
 
 all:
 	make nat; 
