@@ -178,9 +178,6 @@ script. If the \SBL is not already installed, the following command
 performs the tasks (i), (ii) and (iii) for a Linux platform :
 
 
-\fc{the next 2 commands are identical!!!}
-\td{one is pull and one is clone}
-
 \verbatim
 > python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=clone --platform=linux
 \endverbatim
@@ -402,13 +399,12 @@ cmake variable SBL_VMD_PLUGINS :
 > make ; make install
 \endverbatim
 
-\td{Mistake : not a script, but the latter commands}
 
-It looks for a folder sblvmdplugins in your home, create it if
-necessary, and install the plugins. In addition, it manages an
-initialization file for \VMD called "vmdrc" indicating where the
-plugins are installed. This vmdrc file is located in one's home
-directory, and created if necessary.
+The previous command looks for a folder sblvmdplugins one's home
+directory, creates it if necessary, and installs the plugins. In
+addition, it manages an initialization file for \VMD called ".vmdrc"
+indicating where the plugins are installed. This .vmdrc file is located
+in one's home directory, and created if necessary.
 
 Note that the \VMD plugins do not require any compilation.
 
