@@ -118,7 +118,7 @@
 \newcommand{\ballcovorA}{\codec{Ballcovor-A}}
 \newcommand{\ballcovorC}{\codec{Ballcovor-C}}
 
-
+\newcommand{\figlocal}{figlocal}
 
 
 
@@ -982,20 +982,12 @@ community, provided that these comply with the development philosophy.
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{figure}[H]
-% \begin{tabular}{cc}
-% \includegraphics[height=.4\linewidth]{\wsblapplis/Space_filling_model_interface_finder/doc/SBL/Space_filling_model_interface_finder/fig/Space_filling_model_interface_finder_logo}&
-% \includegraphics[height=.4\linewidth]{\wsblapplis/Landscape_explorer/doc/SBL/Landscape_explorer/fig/Landscape_explorer_logo}\\
-% (A) & (B)\\
-% \includegraphics[height=.4\linewidth]{\wsblapplis/Connectivity_inference/doc/SBL/Connectivity_inference/fig/Connectivity_inference_logo}&
-% \includegraphics[height=.4\linewidth]{\wsblapplis/Binding_affinity_prediction/doc/SBL/Binding_affinity_prediction/fig/Binding_affinity_prediction_logo}\\
-% (C) & (D)\\
-% \end{tabular}
 \begin{center}
 \begin{tabular}{c}
-(A) \includegraphics[height=.2\textheight]{\wsblapplis/Space_filling_model_interface_finder/doc/SBL/Space_filling_model_interface_finder/fig/Space_filling_model_interface_finder_logo}\\
-(B) \includegraphics[height=.2\textheight]{\wsblapplis/Landscape_explorer/doc/SBL/Landscape_explorer/fig/Landscape_explorer_logo}\\
-(C) \includegraphics[height=.2\textheight]{\wsblapplis/Connectivity_inference/doc/SBL/Connectivity_inference/fig/Connectivity_inference_logo}\\
-(D) \includegraphics[height=.2\textheight]{\wsblapplis/Binding_affinity_prediction/doc/SBL/Binding_affinity_prediction/fig/Binding_affinity_prediction_logo}\\
+(A) \includegraphics[height=.2\textheight]{figlocal/Space_filling_model_interface_finder_logo}\\
+(B) \includegraphics[height=.2\textheight]{figlocal/Landscape_explorer_logo}\\
+(C) \includegraphics[height=.2\textheight]{figlocal/Connectivity_inference_logo}\\
+(D) \includegraphics[height=.2\textheight]{figlocal/Binding_affinity_prediction_logo}\\
 \end{tabular}
 \end{center}
 %%
@@ -1037,31 +1029,17 @@ circa 1 kcal/mol is achieved.  }
 
 
 \begin{figure}[H]
-% \begin{center}
-% \begin{tabular}{ccc}
-% \includegraphics[width=4cm]{fig/natm-ABW-atoms} & 
-% \includegraphics[width=4cm]{fig/natm-ABW-interface} &
-% \includegraphics[width=4cm]{fig/ABW-interf-top-view}\\
-% (A) & (B) & (C)\\
-% %%
-% \includegraphics[width=4cm]{fig/natm-HL-atoms} &
-% \includegraphics[width=4cm]{fig/natm-HL-interfH-atomsL} &
-% \includegraphics[width=4cm]{fig/natm-HL-atomsH-interfL} \\
-% (D) & (E) & (F)\\
-% \end{tabular}
-% \end{center}
-% toto
 \begin{center}
 \begin{tabular}{cc}
-\includegraphics[width=3cm]{fig/natm-ABW-atoms} & 
-\includegraphics[width=3cm]{fig/natm-ABW-interface}\\
+\includegraphics[width=3cm]{figlocal/natm-ABW-atoms} & 
+\includegraphics[width=3cm]{figlocal/natm-ABW-interface}\\
 (A) & (B)\\
-\includegraphics[width=3cm]{fig/ABW-interf-top-view}&
-\includegraphics[width=3cm]{fig/natm-HL-atoms}\\
+\includegraphics[width=3cm]{figlocal/ABW-interf-top-view}&
+\includegraphics[width=3cm]{figlocal/natm-HL-atoms}\\
 (C) & (D)\\
 %%
-\includegraphics[width=3cm]{fig/natm-HL-interfH-atomsL} &
-\includegraphics[width=3cm]{fig/natm-HL-atomsH-interfL} \\
+\includegraphics[width=3cm]{figlocal/natm-HL-interfH-atomsL} &
+\includegraphics[width=3cm]{figlocal/natm-HL-atomsH-interfL} \\
 (E) & (F)
 \end{tabular}
 \end{center}
@@ -1114,7 +1092,7 @@ of the IG.
 
 
 \begin{figure}[H]
-\centerline{\includegraphics[height=.9\textheight]{fig/bif-user-workflow-vertical}}
+\centerline{\includegraphics[height=.9\textheight]{figlocal/bif-user-workflow-vertical}}
 \caption{{\bf The structure of applications as a workflow connecting
     modules: workflow of the interface finder of Fig. \ref{fig:applis}(A),
 see  \protect\url{http://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html}.}
@@ -1138,7 +1116,7 @@ these pieces of information are summarized on the graph reported
 \end{figure}
 
 \begin{figure}[H]
-\centerline{\includegraphics[width=\linewidth]{fig/sbl-documentation-architecture}}
+\centerline{\includegraphics[width=\linewidth]{figlocal/sbl-documentation-architecture}}
 \caption{{\bf Overall architecture of the \sbl.}
 The \sbl is organized in focus areas for end-users, developers, and contributors.
 %%
