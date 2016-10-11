@@ -1,6 +1,6 @@
 #include <iostream>
 #include <fstream>
-
+#include <boost/tuple/tuple_comparison.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
 
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
