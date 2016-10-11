@@ -25,6 +25,5 @@ if(Boost_FOUND)
   endif()
 
 else()
-  message(STATUS "This program requires the Boost library, and will not be compiled.")
   set(SBL_WITH_Boost OFF)
 endif()

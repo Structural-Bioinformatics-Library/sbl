@@ -9,7 +9,6 @@ if(GROMACS_FOUND)
   set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} gmx)
   add_definitions("-DSBL_WITH_GROMACS")
 else()
-  message(STATUS "This program requires the Gromacs library, and will not be compiled.")
   set(SBL_WITH_Gromacs OFF)
 endif()
 
