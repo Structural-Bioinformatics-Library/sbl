@@ -2,16 +2,20 @@ sbl:
 	pdflatex SBL.tex; bibtex SBL; pdflatex SBL
 	pdfjam --outfile SBLb.pdf --paper a4paper SBL.pdf
 
+sbl:
+	pdflatex SBL.tex; bibtex SBL; pdflatex SBL
+	pdfjam --outfile SBLb.pdf --paper a4paper SBLb.pdf
 
+sblao:
+	pdflatex SBLall
 
-sblo:
-	pdflatex SBL
+sbla:
+	pdflatex SBLall.tex; bibtex SBLall; pdflatex SBLall
+	pdfjam --outfile SBLb.pdf --paper a4paper SBLb.pdf
 
-cov:
-	pdflatex cover
 
 sbls:
-	cp SBL.pdf ~/posting-papers/16-sbl; cp cover.pdf  ~/posting-papers/16-sbl
+	cp SBLall.pdf answers.pdf cover.pdf ~/posting-papers/16-sbl
 
 all:
 	make nat; 
