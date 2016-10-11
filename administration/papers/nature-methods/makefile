@@ -15,6 +15,9 @@ sbla:
 
 
 sbls:
+	pdf-split-merge.py -c split -a 9 -f SBL.pdf
+	cp SBL_1-8.pdf   ~/posting-papers/16-sbl/SBL-main.pdf
+	cp SBL_9-11.pdf  ~/posting-papers/16-sbl/SBL-supp.pdf
 	cp SBLall.tex send
 	perl -pi -e 's/figlocal\//.\//' send/SBLall.tex
 	zip SBL.zip -j send/*
