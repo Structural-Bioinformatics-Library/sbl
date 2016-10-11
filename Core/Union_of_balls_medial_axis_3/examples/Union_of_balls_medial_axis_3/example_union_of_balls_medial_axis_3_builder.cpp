@@ -23,8 +23,8 @@ typedef SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<Alpha_complex> Me
 int main(int argc, char *argv[]){
 
   if(argc < 2) return -1;
-  Medial_axis::Vertex_handle v1;
-  Medial_axis::Vertex_handle v2;
+  boost::tuple<Medial_axis::Vertex_handle, Medial_axis::Vertex_handle> v1;
+  boost::tuple<Medial_axis::Vertex_handle, Medial_axis::Vertex_handle> v2;
   if(v1 < v2)
     return 0;
   // std::ifstream in(argv[1]);
