@@ -43,6 +43,16 @@
    \li boost/iterator
 */
 
+#ifndef _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
+#define _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
+#include <boost/tuple/tuple_comparison.hpp>
+#endif
+
+#ifndef _BOOST_TUPLE_TUPLE_HPP_
+#define _BOOST_TUPLE_TUPLE_HPP_
+#include <boost/tuple/tuple.hpp>
+#endif
+
 namespace SBL
 {
 
