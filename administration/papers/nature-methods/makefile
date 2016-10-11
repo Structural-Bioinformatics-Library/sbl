@@ -15,7 +15,10 @@ sbla:
 
 
 sbls:
-	cp SBLall.pdf answers.pdf cover.pdf ~/posting-papers/16-sbl
+	cp SBLall.tex figlocal
+	perl -pi.bak -e 's/\{\\figlocal\}\{figlocal\}/\{\\figlocal\}\{.\}/' figlocal/SBLall.tex
+	zip SBL.zip -j figlocal/*
+	cp SBL.zip SBLall.pdf answers.pdf cover.pdf ~/posting-papers/16-sbl
 
 all:
 	make nat; 
