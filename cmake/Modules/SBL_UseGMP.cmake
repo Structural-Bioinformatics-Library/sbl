@@ -28,6 +28,5 @@ if(GMP_FOUND)
 
   set(SBL_WITH_GMP ON)
 else()
-  message(STATUS "This program requires the GMP library, and will not be compiled.")
   set(SBL_WITH_GMP OFF)
 endif()

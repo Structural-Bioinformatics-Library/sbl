@@ -1,6 +1,5 @@
 #include <iostream>
 #include <fstream>
-
 #include <SBL/Models/Geometric_particle_traits.hpp>
 
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
@@ -23,7 +22,6 @@ typedef SBL::GT::T_Union_of_balls_medial_axis_3_builder<Medial_axis>          Me
 int main(int argc, char *argv[]){
 
   if(argc < 2) return -1;
-
   std::ifstream in(argv[1]);
   std::vector<K::Sphere_3> spheres;
   while(!in.eof())
@@ -32,7 +30,7 @@ int main(int argc, char *argv[]){
       K::FT r;
       in >> p >> r;
       if(!in.eof())
-	spheres.push_back(K::Sphere_3(p, r*r));
+  	spheres.push_back(K::Sphere_3(p, r*r));
     }
   in.close();
 

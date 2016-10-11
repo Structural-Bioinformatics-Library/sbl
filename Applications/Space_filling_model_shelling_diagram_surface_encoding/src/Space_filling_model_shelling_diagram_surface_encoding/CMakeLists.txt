@@ -9,9 +9,7 @@ if (SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
 
-  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
-    create_sbl_application(sbl-vorshell-bp-ABW-atomic)
-    create_sbl_application(sbl-vorshell-bp-IGAgW-atomic)
-  endif()
+  create_sbl_application(sbl-vorshell-bp-ABW-atomic)
+  create_sbl_application(sbl-vorshell-bp-IGAgW-atomic)
 
 endif()
