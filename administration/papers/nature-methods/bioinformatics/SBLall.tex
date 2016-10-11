@@ -1,0 +1,1746 @@
+\documentclass{bioinfo}
+\copyrightyear{2015} \pubyear{2015}
+
+\access{Advance Access Publication Date: Day Month Year}
+\appnotes{Manuscript Category}
+
+
+% xfc: added packages
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage{xparse}   % \NewDocumentCommand
+
+%%\usepackage[draft]{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+\usepackage{xspace}
+\usepackage[most]{tcolorbox}
+\usepackage{float}
+\usepackage{listings}
+\lstset { %
+    language=C++,
+    backgroundcolor=\color{black!5}, % set backgroundcolor
+    basicstyle=\footnotesize,% basic font setting
+}
+
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{../.latex_location_macros.sty}
+
+%\input{\wmysty/macros-comments.sty}
+\newcommand{\toblue}{\color{blue}\xspace}
+\newcommand{\toblack}{\color{black}\xspace}
+
+%\input{\wmysty/macros-code.sty}
+\newcommand{\codec}[1]{{\tt \text{#1}}} %code convent
+\newcommand{\codecx}[1]{{\tt \text{#1}}\xspace} %code
+\newcommand{\ucainria}{Universit\'e C\^ote d'Azur, Inria, France}
+\newcommand{\ucainriawa}{Universit\'e C\^ote d'Azur, Inria.
+2004 route des Lucioles, F-06902 Sophia Antipolis.}
+\newcommand{\cgallong}{\codecx{Computational Geometry Algorithms Library}}
+\newcommand{\pymol}{\codecx{PyMol}}
+\newcommand{\vmd}{\codecx{VMD}}
+\newcommand{\cgal}{\codecx{CGAL}}
+
+
+%\input{\wmysty/macros-symbols.sty}
+\newcommand{\DeltaGd}{\ensuremath{\Delta G_d}\xspace}
+\newcommand{\ie}{{\em i.e.}\xspace}
+\newcommand{\eg}{{\em i.e.}\xspace}
+
+
+%\input{\wmysty/macros-SBL.sty}
+\newcommand{\sbl}{\codecx{SBL}}
+\newcommand{\sblshort}{\codecx{SBL}}
+\newcommand{\sblLong}{Structural Bioinformatics Library\xspace}
+\newcommand{\sbllong}{\sblLong}
+\newcommand{\sblweb}{\url{http://sbl.inria.fr}}
+
+\newcommand{\sblapplis}{\codecx{SBL-APPLICATIONS}}
+\newcommand{\sblcore}{\codecx{SBL-CORE}}
+\newcommand{\sblmodels}{\codecx{SBL-MODELS}}
+\newcommand{\sblmodules}{\codecx{SBL-MODULES}}
+
+\newcommand{\sblslib}{\codecx{SBL-LIB}}
+
+\newcommand{\sblutils}{\codecx{SBL-LIB-UTILS}}
+
+\newcommand{\sblcads}{\codecx{SBL-CADS}}
+\newcommand{\sblgt}{\codecx{SBL-GT}}
+\newcommand{\sblcsb}{\codecx{SBL-CSB}}
+
+
+%% SBL Applications 
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Space Filling Models
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%% Space Filling Models: Programs
+%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--
+
+\newcommand{\intervorEABW}{\codecx{sbl-intervor-ABW-atomic.exe}}
+\newcommand{\intervorEIGAGW}{\codecx{sbl-intervor-IGAgW-atomic.exe}}
+\newcommand{\bifEC}{\codecx{sbl-bif-chainsW-atomic.exe}}
+\newcommand{\bifED}{\codecx{sbl-bif-domainsW-atomic.exe}}
+\newcommand{\vorlumeEP}{\codecx{sbl-vorlume-pdb.exe}}
+\newcommand{\vorlumeET}{\codecx{sbl-vorlume-txt.exe}}
+\newcommand{\vorshellE}{\codecx{sbl-vorshell-bp-ABW-atomic.exe}}
+\newcommand{\compatchE}{\codecx{sbl-compatch.exe}}
+\newcommand{\ballcovorET}{\codecx{sbl-ballcovor-txt.exe}}
+\newcommand{\ballcovorEU}{\codecx{sbl-ballcovor-pdb-U.exe}}
+\newcommand{\ballcovorEA}{\codecx{sbl-ballcovor-pdb-A.exe}}
+\newcommand{\ballcovorEC}{\codecx{sbl-ballcovor-pdb-C.exe}}
+\newcommand{\Apurva}{\codecx{Apurva}}
+\newcommand{\sblApurva}{\codecx{sbl-apurva.exe}}
+
+
+
+%\input{\wmysty/macros-space-filling-models.sty}
+
+% computing volumes
+\newcommand{\Volmcc}{\codec{McC-et-al}}
+\newcommand{\Volvoidoo}{\codec{Voidoo}}
+\newcommand{\Volnaccess}{\codec{Naccess}}
+
+
+%% macros for Space Filling Model
+\newcommand{\intervor}{\codec{Intervor}}
+\newcommand{\intervorig}{\codec{Intervor-IG}}
+\newcommand{\intervorIG}{\codec{Intervor-IG}}
+\newcommand{\bif}{\codec{Bif}}
+\newcommand{\vorlume}{\codec{Vorlume}}
+\newcommand{\vorpatch}{\codec{Vorpatch}}
+\newcommand{\vorshell}{\codec{Vorshell}}
+\newcommand{\compatch}{\codec{Compatch}}
+
+\newcommand{\ballcovor}{\codec{Ballcovor}}
+\newcommand{\ballcovorM}{\codec{Ballcovor-M}}
+\newcommand{\ballcovorU}{\codec{Ballcovor-U}}
+\newcommand{\ballcovorA}{\codec{Ballcovor-A}}
+\newcommand{\ballcovorC}{\codec{Ballcovor-C}}
+
+
+
+
+
+\begin{document}
+\firstpage{1}
+
+\subtitle{The SBL}
+
+
+
+
+\title[The \sbl]{The \sbllong:\\ modeling in biomolecular science and beyond}
+
+\author[Cazals \textit{et~al}.]{Fr\'ed\'eric Cazals\,$^{1,*}$, Tom Dreyfus\,$^{1}$}
+
+%\author[Sample \textit{et~al}.]{Corresponding Author\,$^{\text{\sfb 1,}*}$, Co-Author\,$^{\text{\sfb 2}}$ and Co-Author\,$^{\text{\sfb 2,}*}$}
+\address{$^{\text{\sf 1}}$ \ucainriawa}
+
+
+
+\corresp{$^\ast$To whom correspondence should be addressed.}
+
+\history{Received on XXXXX; revised on XXXXX; accepted on XXXXX}
+
+\editor{Associate Editor: XXXXXXX}
+
+
+\abstract{\textbf{Motivation:} Software in structural bioinformatics
+  has mainly been application driven.  To favor practitioners seeking
+  off-the-shelf applications, but also developers seeking advanced
+  building blocks to develop novel applications, we undertook the
+  design of the \sbllong (\sbl, \url{http://sbl.inria.fr}), a generic
+  C++/python cross-platform software library targeting complex
+  problems in structural bioinformatics. Its tenet is based on a
+  modular design offering a rich and versatile framework allowing the
+  development of novel applications requiring well specified complex
+  operations, without compromising robustness and performances.\\
+%%
+\textbf{Results:} The \sbl involves four software components (1-4
+thereafter).
+%%
+\toblue For end-users, the \sbl provides ready to use,
+state-of-the-art {\em (1) applications} to handle molecular models
+defined by unions of balls, to deal with molecular flexibility, to
+model macro-molecular assemblies. These tools can also be combined to
+tackle more integrated analysis.
+%%
+For developers, the \sbl provides a broad C++ toolbox with modular
+design, involving core {\em (2) algorithms}, {\em (3) biophysical models}, and
+{\em (4) modules}, the latter being especially suited to develop novel
+applications.  \toblack The \sbl comes with a thorough documentation
+consisting of user and reference manuals, and a bugzilla platform to
+handle community feedback.  \\
+%%
+\textbf{Availability:} The \sbl is available from \url{http://sbl.inria.fr}\\
+%%
+\textbf{Contact:} \href{Frederic.Cazals@inria.fr}{Frederic.Cazals@inria.fr}
+}
+%%\textbf{Supplementary information:} Supplementary data are available at \textit{Bioinformatics}
+%%online.}
+
+\maketitle
+
+%%\input{../SBL-main-v1}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% http://www.nature.com/nmeth/authors/article_types/index.html
+
+
+\section{Introduction}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Software for computational structural biology}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Computational structural biology is concerned with the investigation
+of the relationship between the structure and dynamics of biomolecules
+on the one hand, and their function on the other hand.
+%%
+The questions in this realm are especially challenging due to the
+dynamic nature of the phenomena studied, the time-scales involved,
+and the size of systems, which vary from small molecules or peptides
+to large assemblies involving hundreds of macro-molecules. Another
+source of complication is the hybrid nature of the relevant data, as
+insights on complex systems typically mix experiments (X ray
+crystallography, NMR, electron microscopy, mass spectrometry) and
+modeling.
+%%
+This state of affairs is such that a very large number of software
+applications and libraries have been developed in structural
+bioinformatics, with more than 350 classified at
+\url{http://www.ks.uiuc.edu/Development/biosoftdb/biosoft.cgi}.
+%%
+In this offer, several large software tools stand out.
+%%
+Platforms such as 
+%%
+\codecx{MODELLER} (\citep{webb2014comparative} and \url{http://salilab.org/modeller}),
+%%
+\codecx{Rosetta} (\citep{leaver2011rosetta3} and \url{https://www.rosettacommons.org/software}),
+%% 
+or the Integrative Modeling Platform (\citep{webb2014modeling} and \url{https://integrativemodeling.org})
+%%
+enabled notable scientific advances in biophysics and computational biology.
+%%
+Docking algorithms at large are invaluable to predict the structure of complexes
+(\citep{hmws-pd-02} and \url{https://en.wikipedia.org/wiki/Docking_(molecular)}).
+%%
+Force fields and the associated simulation platforms, including
+%%
+\codecx{CHARMM} (\citep{BIBBBOSSK83} and   \url{https://www.charmm.org}),
+%%
+\codecx{AMBER} (\citep{salomon2013overview} and \url{http://ambermd.org}),
+%%
+\codecx{NAMD} (\citep{phillips2005scalable} and \url{http://www.ks.uiuc.edu/Research/namd}),
+%%
+\codecx{GROMACS} (\citep{van2005gromacs} and \url{http://www.gromacs.org}),
+%%
+or the Cambridge suite  software suite for energy landscapes
+(\citep{wales2003energy} and \url{http://www-wales.ch.cam.ac.uk/software.html}), 
+proved invaluable to study the dynamics of (bio-)molecules.
+%%
+Likewise, molecular visualization programs such as 
+%%
+\codecx{VMD} (\citep{humphrey1996vmd} and \url{http://www.ks.uiuc.edu/Research/vmd}), 
+%%
+\codecx{Pymol} (\citep{delano2002pymol} and \url{https://www.pymol.org/}),
+%%
+\codecx{Chimera} (\citep{pettersen2004ucsf} and \url{https://www.cgl.ucsf.edu/chimera/}),
+or 
+%%
+\codecx{SAMSON} (\url{http://www.samson-connect.net})
+%%
+leverage the analysis of simulation results.
+%%
+\toblue Finally, BioPython (\citep{hamelryck2003pdb}
+\url{http://biopython.org/}) provides several tools in the realm of
+computational biology--even if its focus is not on structure.
+\toblack
+
+
+
+\subsection{Software design}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+The aforementioned software environments are major scientific
+achievements. However, they usually do not clearly disentangle the
+end-user applications solving well specified biophysical problems, and
+the underlying low level algorithmic classes. This in turn hinders the
+design of software solutions combining complementary building blocks
+from various sources, as no unified design principle is common to most
+libraries.
+
+To change the state of affairs, we undertook the design and
+development of the \sbllong (\sblweb), a highly modular software
+library matching the best standards in two directions.
+%%
+On the one hand, similarly to the previously cited environments, the
+\sbl offers end-user applications with state-of-the-art performances.
+%%
+On the other hand, these applications are based on low-level
+algorithmic classes whose design matches that of comprehensive C++
+libraries such as the
+\noindent  \cgallong (CGAL,
+\url{http://www.cgal.org}) or the boost C++ libraries
+(\url{http://www.boost.org/}).
+%%
+This unique combination makes it possible to develop novel challenging
+applications, by reusing highly parameterized software components.
+%%
+In the sequel, we present the main software components geared towards
+end-users and developers.
+
+
+
+\section{The \sbl for end-users}
+%%\subsection{The \sbl for end-users}
+\label{sec:applis}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Rationale}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\toblue From the structural bioinformatics standpoint, the \sbl aims
+to provide reference methods solving specific problems. The methods
+are grouped by-so called applications, themselves ascribed to
+categories depending on the models manipulated (for the {\em
+  Applications page} of the web site, see
+\url{http://sbl.inria.fr/applications/}; for the {\em Applications
+  page} from the on-line documentation, see
+\url{http://sbl.inria.fr/doc/group__sbl-applications.html}; see also
+Fig. \ref{fig:applis}). The four groups of applications are: \toblack
+\medskip
+
+
+\noindent$\bullet$\ {\em Space filling models:} applications dealing with molecular
+  models defined by unions of balls, e.g. van der Waals or solvent
+  accessible models~\citep{mg-fmr-pgvad-02}.
+%%
+Prototypical applications provide interface modeling
+(Figs. \ref{fig:applis}(A) and  \ref{fig:intervor},
+\citep{cpj-rdppi-06,pp-interf-algos:10,mmmii-10}), the calculation of
+molecular surfaces and volumes \citep{lclb-gkcsp-09,ckl-cvub-11}, or
+the design of coarse grain models \citep{greedy-collballs-14}.
+\medskip
+
+\noindent$\bullet$ {\em Conformational analysis:} applications dealing with
+  molecular
+  flexibility~\citep{wales2003energy,bowman2013introduction}. 
+%%
+Reference methods are provided to sample potential energy landscapes
+\citep{roth2015hybridizing} (Fig. \ref{fig:applis}(B)), to analyze and
+compare ensembles of conformations and sampled energy
+landscapes~\citep{cazals2015conformational,energy2016carr}.
+%%
+\toblue Future additions will focus on novel methods to compute
+thermodynamic and kinetic properties of bio-molecular systems, with a
+focus on Monte Carlo based methods (in particular Wang-Landau type
+algorithms to compute densities of states\citep{landau2014guide}), as
+well as methods exploiting the formalism of energy
+landscapes\citep{wales2003energy}.
+%%
+\toblack
+\medskip
+
+\noindent$\bullet$ {\em Large assemblies:} applications dealing with
+  macro-molecular assemblies involving from tens to hundreds of
+  subunits~\citep{goodsell2009machinery}.
+%%
+Particularly noticeable is the application inferring contacts between
+subunits of a large assembly from native mass spectrometry data
+\citep{benesch2007protein}, as it doubles performances of competing
+methods~\citep{agarwal2015unveiling} (Fig. \ref{fig:applis}(C)).
+%%
+Future additions will focus on methods to
+assess~\citep{cazals-tom-12,cazals-tom-graphs-2013} models stemming
+from reconstruction by data integration
+\citep{aal-iddsda-08,webb2014modeling}.
+\medskip
+
+\noindent$\bullet$ {\em Integrated analysis:} Applications combining several
+  ingredients from the previous groups.
+%%
+An application is provided to estimate binding affinities of protein
+complexes, with state-of-the-art results \citep{marillet2015affinity}
+on the reference structure-affinity benchmark~\citep{Kastritis2011}
+(Fig. \ref{fig:applis}(D)).
+\medskip
+
+To ease the reproducibility of computer experiments, the \sbl also
+proposes specific data management and analysis methods:
+%%
+
+\noindent$\bullet$ {\em Data Management:} applications easing data management in
+  large scale computer experiments.
+\medskip
+
+\noindent$\bullet$ {\em Data Analysis:} applications providing novel data analysis
+  - statistical analysis tools.
+\medskip
+
+
+\toblue Using selected of these applications is especially easy, since
+an auto-installation script (available at
+\url{http://sbl.inria.fr/applications/}) makes them directly available
+under VMD and Pymol.
+%%
+For example, under VMD, the interface analysis of Fig.  \ref{fig:intervor} are
+readily reproduced using the applications available from the menu
+Extensions $>$ SBL $>$ Intervor > \{ sbl\_intervor\_ABW\_atomic,
+sbl\_intervor\_IGAgW\_atomic \}.
+%%
+More generally, the user manual of each application provides a
+detailed documentation, with in particular input files, output files,
+and command lines with full lists of options.  \toblack
+
+
+\subsection{Key features}
+\label{sec:key-features}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+From the software design standpoint, all applications meet the best
+practices of modern large scale software libraries:
+\medskip
+
+
+\noindent$\bullet$\ {\em Versatility.} In the \sbl, an application is a
+set of programs characterized by inputs and outputs obeying the same
+semantics.
+%%
+We illustrate this  on the problem of modeling
+macro-molecular {\em interfaces} (Fig. \ref{fig:intervor}).
+Intuitively, an interface between two partners separates these
+partners, and should therefore be oblivious to their nature (proteins,
+nucleic acids, metabolites, etc) or resolution (at interface may be defined
+at any resolution). 
+%%
+Also, the notion of interface should cover cases where the partners
+have a specific structure.  For example, in modeling an antibody -
+antigen complex, the antibody fragment antigen binding domain (FAB)
+may be decomposed hierarchically into domains from the heavy and light
+chains, or into so-called complementarity determining regions and
+framework regions.  The \sbl handles all such cases at once,
+making it possible to study a given object at different levels of
+details, or to study objects with the same semantic using the same
+concepts.
+%%
+The case of interfaces is explained in the documentation at
+ \url{http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}.
+%%
+More generally, the derivation of programs within a given application
+is explained in section~\ref{sec:dev}.
+\medskip
+
+\noindent$\bullet$\ {\em Documentation.} Each application comes with a
+detailed user manual, stating the main goals, defining the
+pre-requisites, and specifying the inputs and outputs.  Moreover,
+example runs of the programs are provided, together with the
+associated input and output files.
+\medskip
+
+
+\noindent$\bullet$\ {\em Specifications and workflows.}  All
+ applications come with a sharp specification of
+pre-requisites, inputs and outputs.
+%%
+Most importantly, each application comes with a {\em workflow}, namely
+a graph specifying the sequence of operations, each undertaken by a so-called
+module (Fig. \ref{fig:workflow} and section \ref{sec:dev}).
+%%
+The workflow of an application is automatically generated by this
+application, which guarantees coherence with the source code and the
+claimed functionalities. It is instrumental to view the application at
+a glance, and to design data processing pipelines.
+\medskip
+
+\noindent$\bullet$\ {\em Perennial data formats.} Programs from
+the \sbl generate results in perennial data format, in particular
+XML. The hierarchical structure of XML, in conjunction with the XPath
+query language, allows automating data storage, parsing and retrieval,
+so that upon running calculations with applications, statistical
+analysis and plots are a handful of Python lines away.
+This also
+allows a trivial coupling with data analysis modules provided in
+\codecx{Scikit-learn} (\url{http://scikit-learn.org/stable/}) or
+\codecx{R} (\url{https://www.r-project.org/}).
+\medskip
+
+\noindent$\bullet$\ {\em Reproducibility.} A critical point in
+bioinformatics is the ability to reproduce results
+\citep{vihinen2015no}. To this end, the \sbl provides tools to
+configure, execute and repeat large scale computer experiments.
+Automating computer experiments is of paramount importance in
+particular when randomness is at play, e.g. in cross validation
+experiments, Monte Carlo based exploration of conformational spaces,
+or non convex optimization.
+\medskip
+
+\noindent$\bullet$\ {\em Visualization.} Whenever relevant,
+applications from the \sbl are coupled to visualization plugins for
+\vmd and \pymol. In fact, automatic installation scripts are provided
+for these two environments (\url{http://sbl.inria.fr/applications/}),
+so that all executables from the \sbl are two clicks away from the
+\vmd and \pymol menus.
+\medskip
+
+\noindent$\bullet$\ {\em Ability to handle complex multi-scale
+  biophysical problems.}  Broadly speaking, the modeling problems
+faced in structural bioinformatics may be ascribed to three
+categories.
+%%
+Atomic resolution models aim at unveiling fine structural and
+dynamical properties of molecules or (small) complexes.  Such models
+typically require modeling the flexibility of molecules, to obtains
+thermodynamic and/or kinetic
+descriptors~\citep{wales2003energy,bowman2013introduction}.
+%%
+Coarse-grain models aim at unveiling the structure of larger systems,
+by giving access to the overall shape, and possibly to pairwise
+contacts within an assembly.  Such models typically rely on various
+experimental data such as mass spectrometry, cryo electron microscopy
+or SAXS data~\citep{aal-iddsda-08,webb2014modeling}.
+%%
+Finally, hybrid models aim at approaching atomic resolution models, by
+combining low resolution models of an assembly with high resolution
+structures of subunits~\citep{amir2015dockstar}.
+
+Most of the problems in these three realms can be tackled using two
+types of representations, based on union of balls on the one hand (van
+der Walls, solvent accessible models, coarse grain models), and
+coordinate based representations on the other hand (internal
+coordinates or Cartesian coordinates).
+%%
+The \sbl provides such formats, with easy conversion between
+them--from a geometric standpoint, so as to foster inter-connections
+between atomic resolution, low resolution, and hybrid models.
+\medskip
+
+\noindent$\bullet$\ {\em Robustness and performances.}
+Structural data are geometric in nature, which requires handling
+possibly degenerate situations so as to guarantee robustness and
+accuracy of results.
+%%
+To see why, consider the seemingly simple problem of computing the
+volume of a molecule, so as e.g. to assess the atomic packing
+properties.  This calculation is generally undertaken using floating
+point numbers, which typically yields errors of 5-10\%
+\citep{lclb-gkcsp-09,ckl-cvub-11}.
+%%
+The \sbl resorts to numerically certified operations instead, which
+warrants robust programs and accurate results. This entails using
+appropriate number types (with arbitrary precision, interval number
+types) when appropriate.
+%%
+Likewise, the algorithms have been optimized, so as to guarantee that
+their complexity scales ideally as a function of the data size.
+\medskip
+
+\noindent$\bullet$\ {\em Modularity and extensibility.}  Addition
+of new applications is especially easy, due to the coherence
+between the representations just discussed, and the highly modular
+structure of the library as detailed below.
+\medskip
+
+\noindent$\bullet$\ {\em Interoperability.} Applications are
+inter-operable in three respects.  
+%%
+First, standard file formats are used as input. The PDB format is
+generally used for molecular conformations. But all algorithms are
+templated by so-called loaders, which makes it especially easy to
+import data from any (custom) format.
+%%
+Second,  results are  stored in XML files, to ease the integration 
+of applications within bioinformatics pipelines.
+%%
+Third, on the programming side, the source code can be directly
+embedded into external applications, as detailed below.
+
+% \tored
+% \codecx{GalaxY}
+% \url{https://galaxyproject.org/}
+% \toblack
+
+\section{The \sbl for developers}
+%%\subsection{The \sbl for developers}
+\label{sec:dev}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Software development generally faces a dichotomy, with on the one hand generic
+% libraries providing methods of ubiquitous interest, and on the other
+% hand application driven libraries targeting specific application
+% areas.
+% %%
+
+% %%
+% The \sbl ambitions to reconcile both software development
+% philosophies, based on an advanced design suited for all classes of
+% users and developers.
+% \medskip
+
+\subsection{Rationale}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+In the perspective of software development, the design of the \sbl has
+been guided by two main principles.
+%%
+\toblue The first one is to provide a broad C++/python toolbox,
+fostering code re-usability and the development of complex
+applications with clear workflows.  In a nutshell, C++ is used whenever
+generic classes are in order--see our description of template based
+design in section \ref{sec:structure-cpp}.
+\toblack
+%%
+The second is to offer a modular design fostering the integration and
+exchange of core building blocks, be they from computer science or
+biophysics.
+%%
+These principles aim at accommodating the complexity of software in
+structural bioinformatics, which inherently mixes two difficulties.
+%%
+The first one relates to the variety of models used in biophysics at
+large, namely models from physics (e.g., potential and free energy
+models), chemistry (e.g., force fields), and biology (e.g., sequence -
+structure information, functional annotations, etc).
+%%
+The second one pertains to the variety of concepts and algorithms
+essentially covering the whole spectrum of computer science and
+applied mathematics, including combinatorial algorithms and data
+structures (e.g., sorting and searching methods, graph algorithms),
+numerics (e.g, number types, optimization methods), geometric and
+topological methods (e.g., Delaunay and Voronoi representations,
+spatial search data structures), data analysis.
+
+Through its modular design, the \sbl fosters the integration of
+software components in these two realms, which also warrants code
+re-usability and the development of novel applications.
+
+\subsection{Structure of the \sbl}
+\label{sec:structure-cpp}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+To further describe the structure of the \sbl
+(Fig. \ref{fig:overall-architecture}), some familiarity with generic
+software in general and C++ in particular is essential~\citep{alexandrescu2001modern}.
+%%
+In C++, a {\em template class} is a class accommodating different data
+types providing the same pre-requisites, upon so-called {\em
+  instantiation}.  For example, a simple list may be a list of
+integers, floats, proteins, complexes, etc. This mechanism avoids
+rewriting basic classes for specific types.
+%%
+The requirements of a template class are {\em concepts}, 
+%i.e lists of types and methods matching predefined requirements. 
+a concept being a set of types and methods.
+%%
+A {\em model} for a concept is a class implementing these types and
+methods. Within the \sbl, we distinguish two categories of template
+parameters: (i) the internal types, namely concepts for which default
+models are provided, and (ii) the external types, namely concepts
+depending on the software component developed.
+%%
+This classification also simplifies the instantiation of template classes,
+since external types are grouped within {\em traits classes}. (In
+particular, this is always the case for the so-called
+modules, see below.)
+
+This said, the structure of the \sbl is as follows:
+\begin{itemize}
+\item 
+{\bf \sblapplis:} applications solving specific applied
+problems, as described in section \ref{sec:applis}.
+
+\item
+{\bf \sblcore:} C++ classes providing (advanced) algorithms, ascribed
+to four tiers: \codecx{CADS}: Combinatorial Algorithms and Data
+Structures, \codecx{GT}: Computational geometry and computational
+topology, \codecx{CSB}: Computational Structural Biology, \codecx{IO}:
+Input / Output.
+%%
+Selected classes are templated by traits classes specifying C++
+concepts, namely requirements in terms of functionalities.
+
+\item
+{\bf \sblmodels:} C++ {\em models} coding physical and/or chemical
+and/or biological knowledge. These classes typically match the C++
+concepts required to instantiate those classes from \sblcore which are
+templated.
+
+\item
+{\bf \sblmodules:} C++ classes instantiating classes from \sblcore
+with specific biophysical models from \sblmodels. A module may be seen
+as a black box transforming an input into an output. With modules, an
+application workflow is merely a graph of interconnected modules,
+whose automatic traversal generates the application workflow.\toblue A
+module is provided for a package in \sblcore when the corresponding
+algorithms are key steps of an application from \sblapplis . There are
+currently 15 modules scattered over 13 \sblcore packages, as listed at
+\url{http://sbl.inria.fr/doc/group__sbl-core-modules.html}. \toblack
+\end{itemize}
+
+
+\subsection{Development of novel programs and applications}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Using the structure just discussed, several types of developments can be undertaken.
+
+% resorting to a generic concept of interface, which is {\em
+%   instantiated} for specific {\em models}, each of them carrying a
+% particular semantic -- 
+
+Recall that an application is a set of programs characterized
+by inputs and outputs obeying the same semantics. We handle such
+invariants using generic software design techniques in C++.
+%%
+More precisely, each  application is
+developed using generic concepts resorting to template parameters.
+For an existing application, a novel program may be obtained by
+replacing a template parameter by another one sharing the prescribed
+specifications.
+%%
+For example, given the C++ skeleton of our application dissecting
+macro-molecular interfaces (Fig. \ref{fig:intervor}), deriving a novel
+program taking into account specific features of antibodies merely
+requires replacing the class labeling the atoms of the two partners by
+a class which in addition ascribes the atoms of the IG to its heavy
+and light chains.  Phrased differently, deriving the new program
+requires changing one type specification and recompiling.
+
+Novel applications may be developed in two ways.  The easiest route
+consists of combining (pooling) existing modules, \toblue as
+exemplified in the supplementary section \ref{sec:supp}.\toblack.
+%%
+A more challenging route, for experienced C++ programmers, consists in
+instantiating classes from \sblcore (existing ones or novel ones) with
+models from \sblmodels (existing ones or novel ones).
+
+
+\subsection{Low level developments}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Basic algorithms provided in \sblcore underlie essentially all complex
+data processing tasks, which we illustrate with three examples.
+%%
+In the {\bf Space Filling Models} group of applications, most of the
+software components rely on Voronoi diagrams and so-called
+$\alpha$-shapes~\citep{he-gtmg-01}, which provide parameter free models
+of macro-molecules structures and their complexes. Such calculations
+are notoriously difficult from the combinatorial and numerical
+standpoint, and our solution relies on a mix of packages from \cgal
+and developed in the \codecx{CADS} tier of \sblcore.
+%%
+For applications dealing with {\bf Conformational Analysis}, a
+critical operation to deal with large ensembles of conformations is to
+perform so-called nearest neighbor queries~\citep{nearest2005indyk}, to
+report e.g. the conformation in a set most similar to a query
+conformation. Depending on the metric used, these operations require
+advanced algorithms in metric spaces, which are provided again within 
+\codecx{CADS} tier of \sblcore.
+%%
+Finally, in the {\bf Large assemblies} group, a key problem is to
+accommodate uncertainties on models. A fundamental tool to assess
+stable geometric and topological features of such models is
+topological persistence~\citep{eh-comptop-2010}, and again, the \sbl
+provides several key algorithms in this realm, e.g. used in the mode
+seeking based clustering algorithm~\citep{chazal2011persistence}.
+
+It should also be stressed that the modular structure of the \sbl
+makes it simple to replace one building block by another one, provided
+coherent specifications.
+
+\subsection{License, releases, distribution}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+The \sbl is released  under a proprietary open source license, see
+\url{http://sbl.inria.fr/license/}.
+%%
+In a nutshell, academic users can use and modify the code at their
+discretion, for research purposes -- commercial exploitation of the \sbl requires
+a specific license.
+%%
+Contributions from the outside are also welcome, provided that they
+comply with the development philosophy. One such example is the
+\Apurva package
+(\url{http://sbl.inria.fr/doc/group__Apurva-package.html}), which
+provides reference methods to perform structural
+alignments~\citep{wohlers2012csa}.
+
+% However, novel capabilities matching the design choices of the library
+% will be welcome, and may be integrated.
+
+The source code is distributed from \url{http://sbl.inria.fr}, using
+tarballs and a git repository.  \toblue Full support via a Bugzilla
+interface is provided for linux and MacOS.  For windows, individual
+executables were compiled and tested, but full support is not provided
+since scripts and plugins were not thoroughly tested.
+\toblack
+
+Applications can be directly downloaded and installed from
+\url{http://sbl.inria.fr/applications/}, and the whole documentation
+is available at\\
+\url{http://sbl.inria.fr/documentation-and-tutorials/}.
+
+
+\section{Discussion}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\toblue
+\subsection{High quality applications}
+%% in biomolecular science rely on complementary building blocks}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Having presented the structure of the \sbl, we argue that the high
+quality applications provided rely on the combination of two features,
+namely a careful specification of the mathematical properties of the
+algorithms used, and an advanced C++ design which makes it possible to
+couple elaborate building blocks. We provide one illustration for each
+group of applications.  \toblack
+\medskip
+
+\noindent {\em Space filling models.}  Consider the application
+computing molecular surfaces and volumes, see
+\url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}.
+Classical contenders typically resort to \codecx{float} or
+\codecx{double} number types to do so, typically yielding errors
+measured in percents~\citep{ckl-cvub-11}, a fact inherent to the
+rounding of floating point numbers. Our application provides certified
+results, a property stemming from the instantiation of low-level
+algorithms from \sblcore with number types equipped with guarantees
+(types with arbitrary precision, interval number types).
+\medskip
+
+\noindent {\em Conformational analysis.} Consider the application
+exploring potential energy landscapes (PEL) of biomolecular systems,
+see \url{http://sbl.inria.fr/doc/Landscape_explorer-user-manual.html}.
+For (models of) biomolecules, PEL typically involve a very
+large number of local
+minima~\citep{roth2015hybridizing,energy2016carr}. The efficient
+exploration of such landscapes requires efficient algorithmic
+components (random sampling, exploration of high dimensional space,
+location of nearest neighbors in metric spaces), coupled with the
+biophysical models (potential energy) scrutinized. In the \sbl,
+deriving new exploration programs is especially easy, since one merely
+needs to instantiate the required low-level algorithms from \sblcore
+with biophysical models form \sblmodels.
+\medskip
+
+\noindent {\em Large assemblies.}  A key difficulty in modeling large
+assemblies is to harness the uncertainties inherent to coarse-grain
+models. In the \sbl, this is done by putting the emphasis on the
+quality of geometric approximations, and on the enumeration of
+solutions achieving optimal scores. For example, for coarse grain
+modeling, see
+\url{http://sbl.inria.fr/doc/Space_filling_model_coarse_graining-user-manual.html},
+the \sbl provides the only algorithms producing models with volumetric
+approximation guarantees, a fact stemming from insights on the
+NP-complete problems solved.
+%%
+In a different realm, in inferring pairwise contacts for native mass
+spectrometry data, see
+\url{http://sbl.inria.fr/doc/Connectivity_inference-user-manual.html},
+our connectivity inference methods enumerate all optimal solutions,
+which avoids arbitrariness in the solutions exploited.
+\medskip
+
+\noindent {\em Integrated analysis.} Consider the problem of
+estimating binding affinities from structural data, see
+\url{http://sbl.inria.fr/doc/Binding_affinity_prediction-user-manual.html}.
+By combining several constructions provided by programs from the space
+filling model group, the application provided delivers
+state-of-the-art affinity predictions, with accuracy typically better
+than 1.4 kcal/mol~\citep{marillet2015affinity}.
+
+
+\toblue
+\subsection{Towards more integration and further applications}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+The architecture just discussed can be beneficial to design
+ involved applications in molecular science and beyond.
+
+In molecular science, several of our building blocks may be combined
+to develop novel hybrid and/or integrated models.  As an illustrative
+example, one may consider the computation of absolute binding free
+energies via accurate thermodynamic
+calculations~\citep{woo2005calculation,gilson2007calculation}.  While
+such calculations are usually based on ab initio calculations using
+force fields, they could be hybridized with recently designed
+knowledge based parameters which were instrumental to obtain estimates
+of unprecedented accuracy
+\citep{vangone2015contactsaffinity,marillet2015affinity}. The fact
+that the \sbl provides both classes of methods is a significant asset
+to develop such models.
+%%
+Another example is the design and the assessment of models in the
+context of reconstruction by data integration \citep{aal-iddsda-08},
+where the coupling of delicate geometric and graph theoretical methods
+\citep{cazals-tom-12,cazals-tom-graphs-2013} and scoring functions
+\citep{roth2015hybridizing} may yield improved models.
+
+% As a second example, one may consider the design and assessment of models
+% stemming from reconstruction from data integration
+%  for which delicate methods method on curved
+% Voronoi diagrams and graph matching
+% algorithms~\citep{cazals-tom-12,cazals-tom-graphs-2013}, proved
+% instrumental to rationalize qualitative observations\citep{}.
+
+
+
+Beyond molecular science, our low-level algorithms can naturally be
+used in a variety of contexts.  A striking illustration is provided by
+geometric models based on union of balls, as such models are also
+encountered in material sciences (e.g. to represent materials and
+study their properties), in geometric modeling (e.g. to represent
+shapes via the medial axis transform), in biomedicine (e.g. to represent
+approximations of discretized organs), in computer graphics (e.g. to
+define hierarchies of bounding volumes used in collision checking), or
+even in astrophysics (e.g. to study the topology of galaxies using
+$\alpha$-shapes). In fact, our previous software
+\vorlume, computing surfaces and volumes of unions of balls \vorlume
+\citep{ckl-cvub-11} was used in all these contexts.
+%%
+With its generic design (section~\ref{sec:key-features}), the
+repackaged application \codecx{Space\_filling\_model\_surface\_volume}
+goes even further and makes it trivial to accommodate models based on
+union of balls whose semantics is arbitrary. 
+\toblack
+
+
+\section{Outlook}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Computer programming may be considered as an art, as a science, or
+both.  Following Donald Knuth in his Turing award lecture
+\citep{knuth2007computer}, {\em $\ll$ Science is knowledge that we
+  understand so well that we can teach it to a computer; and if we
+  don't fully understand something, it is an art to deal with
+  it. $\gg$}. Later in his lecture, Knuth also mentions that a {\em
+  good program} should
+%%
+(i) work  correctly,
+(ii) be easy to change,
+(iii) allow graceful interaction with its users, and
+(iv) be efficient given the computer resources at hand.
+
+The development of software tools for structural bioinformatics in
+general and within the \sbl in particular may be considered in light
+of these thoughts.
+%%
+The correctness is certainly critical, and calls for a careful
+specification of the inputs and outputs of a program, a tenet for
+every single application of the \sbl. Correctness issues were actually
+considered down to the most exquisite levels, as all algorithms are
+parameterized by number types which may be adapted to match specific
+requirements.
+%%
+The ability to easily change a program to accommodate a new setting
+clearly calls for a versatile design.  Advanced software design
+techniques relying on C++ templates offer such a flexibility, allowing
+a new program to be compiled by merely changing a type
+definition. Moreover, for end-users not versed into programming, a
+vast array of ready to use applications are provided.
+%%
+The graceful interaction with users stems from perennial data formats
+on the one hand, and the coupling with classical visualization systems
+on the other hand.
+%%
+Finally, the efficacy of applications is ensured by resorting to low
+level algorithms providing the best complexities, be they from the
+\sbl itself or from external specialized libraries.
+
+Summarizing, the \sbl matches the four aforementioned requirements
+both for end-users and developers. In fact, it is to the best of our
+knowledge the first library doing so in structural bioinformatics.
+%%
+We anticipate that this unique design will prove invaluable, reducing
+the development of complex applications to a few days, as opposed to
+months starting from scratch. 
+%%
+Naturally, we also anticipate that in combining insights obtained from
+complementary advanced modeling techniques such as the ones offered,
+stimulating views on complex bio-molecular systems will be obtained, and
+that these will in turn raise novel  questions and
+hypothesis.
+\medskip
+
+Our ambition for the near future is twofold.
+%%
+First, we shall expand the functionalities, both in terms of off-the
+shelf applications and low level algorithmic classes.
+%%
+Second, we shall welcome and integrate contributions from the
+community, provided that these comply with the development philosophy.  
+
+
+
+%%\input{../SBL-artwork-v1}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%\section{Artwork}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{figure}[H]
+% \begin{tabular}{cc}
+% \includegraphics[height=.4\linewidth]{\wsblapplis/Space_filling_model_interface_finder/doc/SBL/Space_filling_model_interface_finder/fig/Space_filling_model_interface_finder_logo}&
+% \includegraphics[height=.4\linewidth]{\wsblapplis/Landscape_explorer/doc/SBL/Landscape_explorer/fig/Landscape_explorer_logo}\\
+% (A) & (B)\\
+% \includegraphics[height=.4\linewidth]{\wsblapplis/Connectivity_inference/doc/SBL/Connectivity_inference/fig/Connectivity_inference_logo}&
+% \includegraphics[height=.4\linewidth]{\wsblapplis/Binding_affinity_prediction/doc/SBL/Binding_affinity_prediction/fig/Binding_affinity_prediction_logo}\\
+% (C) & (D)\\
+% \end{tabular}
+\begin{center}
+\begin{tabular}{c}
+(A) \includegraphics[height=.2\textheight]{\wsblapplis/Space_filling_model_interface_finder/doc/SBL/Space_filling_model_interface_finder/fig/Space_filling_model_interface_finder_logo}\\
+(B) \includegraphics[height=.2\textheight]{\wsblapplis/Landscape_explorer/doc/SBL/Landscape_explorer/fig/Landscape_explorer_logo}\\
+(C) \includegraphics[height=.2\textheight]{\wsblapplis/Connectivity_inference/doc/SBL/Connectivity_inference/fig/Connectivity_inference_logo}\\
+(D) \includegraphics[height=.2\textheight]{\wsblapplis/Binding_affinity_prediction/doc/SBL/Binding_affinity_prediction/fig/Binding_affinity_prediction_logo}\\
+\end{tabular}
+\end{center}
+%%
+\caption{{\bf Example end-user applications, see
+ \protect\url{http://sbl.inria.fr/} $>$ Applications.}
+%%
+{\bf (A)} Group {\bf Space filling models}:
+\codec{Space\_filling\_model\_interface\_finder}. A package to seek
+interfaces of molecular assemblies. A graph is reported, with one node
+per subunit (chain or domain in a chain), and one edge per interface
+between any two subunits in contact. Each edge is decorated by the
+number of interface atoms and the number of patches. Each such
+interface can be studied in much mode detail (Fig. \ref
+{fig:intervor}).
+%%
+{\bf (B)} Group {\bf Conformational analysis}: \codec{Landscape\_explorer}. A
+package providing Monte Carlo based algorithms (basin hopping, rapidly
+exploring random trees, hybrid algorithms) to explore potential energy
+landscapes of molecular systems. Shown here is a rapidly exploring
+random tree crawling along the valleys of a 2D mathematical landscape.
+%%
+{\bf (C)} Group {\bf Large assemblies}:
+\codec{Connectivity\_inference}. A package to perform connectivity
+inference between subunits of large assemblies, from native mass
+spectrometry data. Given a set of oligomers (one oligomer is one list
+of subunits, three of them are shown as colored polygons in subpanels
+(A,B,C)), pairwise interfaces between these subunits are inferred
+(subpanel D).
+%%
+{\bf (D)} Group {\bf Integrated analysis}:
+\codec{Binding\_affinity\_predictions}. A package to perform binding
+affinity predictions from structures of partners and their
+complex. For high resolution structures, an accuracy on $\DeltaGd$
+circa 1 kcal/mol is achieved.  }
+\label{fig:applis} 
+\end{figure} 
+
+
+
+
+\begin{figure}[H]
+% \begin{center}
+% \begin{tabular}{ccc}
+% \includegraphics[width=4cm]{fig/natm-ABW-atoms} & 
+% \includegraphics[width=4cm]{fig/natm-ABW-interface} &
+% \includegraphics[width=4cm]{fig/ABW-interf-top-view}\\
+% (A) & (B) & (C)\\
+% %%
+% \includegraphics[width=4cm]{fig/natm-HL-atoms} &
+% \includegraphics[width=4cm]{fig/natm-HL-interfH-atomsL} &
+% \includegraphics[width=4cm]{fig/natm-HL-atomsH-interfL} \\
+% (D) & (E) & (F)\\
+% \end{tabular}
+% \end{center}
+% toto
+\begin{center}
+\begin{tabular}{cc}
+\includegraphics[width=3cm]{fig/natm-ABW-atoms} & 
+\includegraphics[width=3cm]{fig/natm-ABW-interface}\\
+(A) & (B)\\
+\includegraphics[width=3cm]{fig/ABW-interf-top-view}&
+\includegraphics[width=3cm]{fig/natm-HL-atoms}\\
+(C) & (D)\\
+%%
+\includegraphics[width=3cm]{fig/natm-HL-interfH-atomsL} &
+\includegraphics[width=3cm]{fig/natm-HL-atomsH-interfL} \\
+(E) & (F)
+\end{tabular}
+\end{center}
+%%
+\caption{{\bf On the versatility of applications from the \sbl:
+    illustration on the problem of modeling interfaces,
+    \protect\url{http://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}.}
+  An application is a set of programs characterized by inputs and
+  outputs obeying the same semantics -- modeling the interface between
+  subunits of a complex in this example.
+%%
+From the applied standpoint, an interface is qualified by pairs of
+atom in contacts, interfacial solvent molecules, binding patches (\ie
+connected components) together with their surface area and curvature,
+etc.
+%%
+Formally, an interface is parameterized by properties of the partners
+(defined by atoms or pseudo-atoms), as well as specific properties of
+these partners (\eg the decomposition of a partner into groups of
+atoms). This parameterization allows investigating a variety of
+systems in a coherent way, by instantiating the same generic C++ code
+with different biophysical models. In the sequel, we illustrate this
+possibility by studying an antibody (IG) - antigen complex at two
+levels of detail (PDB: 1vfb): by considering the IG as a whole, and by
+splitting its fragment antigen binding domain (FAB) into contributions from
+its heavy and light chains.
+%%
+{\bf (A)} Interface atoms of the IG - Ag complex: blue (atoms of the
+IG), read (atoms of the antigen), gray (crystal water molecules
+sandwiched between the partners). NB: all atoms are displayed in their
+solvent accessible representation i.e. radii have been expanded by
+$1.4\AA$.
+%%
+{\bf (B)} In green, the Voronoi interface from {\bf (A)}, which
+separates the partners.
+%%
+{\bf (C)} Top view of the Voronoi interface from {\bf (B)}, with
+interfacial water molecules.
+%%
+{\bf (D)} Interfacial atoms contributed by the heavy (blue) and light chain (cyan)
+of the IG.
+%%
+{\bf (E)} Voronoi interface of the heavy chain and interfacial atoms from the light chain.
+%%
+{\bf (F)} Voronoi interface of the light chain and interfacial atoms from the heavy chain.
+}
+\label{fig:intervor}
+\end{figure} 
+
+
+
+\begin{figure}[H]
+\centerline{\includegraphics[height=.9\textheight]{fig/bif-user-workflow-vertical}}
+\caption{{\bf The structure of applications as a workflow connecting
+    modules: workflow of the interface finder of Fig. \ref{fig:applis}(A),
+see  \protect\url{http://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html}.}
+%%
+In the \sbl, a module is a black box transforming an input into an
+output. With modules, an application is a graph whose nodes are modules.
+%%
+By introspecting \ie traversing this graph, the application generates
+its workflow. Moreover, nodes of the printed workflow are
+clickable--they point to the documentation of the software components.
+Practically, modules are C++ classes parameterized by classes from 
+\sblcore and \sblmodels.
+%%
+This workflow indicates that there are two steps in the application
+considered.  The first one (compulsory), reports all pairwise
+interfaces found in the structure.  The second one (optional), may be
+called to computed surface areas buried on each subunit. Note that
+these pieces of information are summarized on the graph reported
+(Fig. \ref{fig:applis}(A)).  }
+\label{fig:workflow}
+\end{figure}
+
+\begin{figure}[H]
+\centerline{\includegraphics[width=\linewidth]{fig/sbl-documentation-architecture}}
+\caption{{\bf Overall architecture of the \sbl.}
+The \sbl is organized in focus areas for end-users, developers, and contributors.
+%%
+For end-users, applications solve well specified biophysical problems
+(Figs. \ref{fig:applis} and \ref{fig:intervor}).
+%%
+For developers, the \sbl provides software components easing the
+development of novel applications (Fig. \ref{fig:workflow}).
+%%
+For low level developers and contributors, the \sbl proposes core
+algorithmic packages dedicated to specific processing (\codecx{CADS}:
+Combinatorial Algorithms and Data Structures, \codecx{GT}:
+Computational geometry and computational topology, \codecx{CSB}:
+Computational Structural Biology, \codecx{IO}: Input / Output.). The
+corresponding packages are interchangeable those from specific
+libraries, such as the BOOST C++ libraries or CGAL.}
+\label{fig:overall-architecture} 
+\end{figure} 
+
+
+
+
+%\bibliographystyle{unsrt}
+%%\bibliographystyle{natbib}
+
+%%\bibliography{\wmybib/biogeom,\wmybib/mcs,\wmybib/abs,\wmybib/abs-sub}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{thebibliography}{}
+
+\bibitem[Agarwal {\em et~al.}(2015)Agarwal, Caillouet, Coudert, and
+  Cazals]{agarwal2015unveiling}
+Agarwal, D., Caillouet, C., Coudert, D., and Cazals, F. (2015).
+\newblock Unveiling contacts within macro-molecular assemblies by solving
+  minimum weight connectivity inference problems.
+\newblock {\em Molecular and Cellular Proteomics\/}, {\bf 14}, 2274--2282.
+
+\bibitem[Alber {\em et~al.}(2008)Alber, F\"orster, Korkin, Topf, and
+  Sali]{aal-iddsda-08}
+Alber, F., F\"orster, F., Korkin, D., Topf, M., and Sali, A. (2008).
+\newblock Integrating diverse data for structure determination of
+  macromolecular assemblies.
+\newblock {\em Ann. Rev. Biochem.}, {\bf 77}, 11.1--11.35.
+
+\bibitem[Alexandrescu(2001)Alexandrescu]{alexandrescu2001modern}
+Alexandrescu, A. (2001).
+\newblock {\em Modern C++ design: generic programming and design patterns
+  applied\/}.
+\newblock Addison-Wesley.
+
+\bibitem[Amir {\em et~al.}(2015)Amir, Cohen, and Wolfson]{amir2015dockstar}
+Amir, N., Cohen, D., and Wolfson, H. (2015).
+\newblock Dockstar: a novel ilp-based integrative method for structural
+  modeling of multimolecular protein complexes.
+\newblock {\em Bioinformatics\/}, {\bf 31}(17), 2801--2807.
+
+\bibitem[Benesch {\em et~al.}(2007)Benesch, Ruotolo, Simmons, Robinson, {\em
+  et~al.}]{benesch2007protein}
+Benesch, J., Ruotolo, B., Simmons, D., Robinson, C., {\em et~al.} (2007).
+\newblock Protein complexes in the gas phase: technology for structural
+  genomics and proteomics.
+\newblock {\em Chemical Reviews-Columbus\/}, {\bf 107}(8), 3544--3567.
+
+\bibitem[Bowman {\em et~al.}(2013)Bowman, Pande, and
+  No{\'e}]{bowman2013introduction}
+Bowman, G., Pande, V., and No{\'e}, F. (2013).
+\newblock {\em An introduction to markov state models and their application to
+  long timescale molecular simulation\/}, volume 797.
+\newblock Springer Science \& Business Media.
+
+\bibitem[Brooks {\em et~al.}(1983)Brooks, Bruccoleri, Olafson, States,
+  Swaminathan, and Karplus]{BIBBBOSSK83}
+Brooks, B., Bruccoleri, R., Olafson, B., States, D., Swaminathan, S., and
+  Karplus, M. (1983).
+\newblock {CHARMM}: A program for macromolecular energy, minimization, and
+  dynamics calculations.
+\newblock {\em Journal of Computational Chemistry\/}, {\bf 4}, 187--217.
+
+\bibitem[Carr {\em et~al.}(2016)Carr, Mazauric, Cazals, and
+  Wales]{energy2016carr}
+Carr, J., Mazauric, D., Cazals, F., and Wales, D. (2016).
+\newblock Energy landscapes and persistent minima.
+\newblock {\em The Journal of Chemical Physics\/}, {\bf 144}(5).
+
+\bibitem[Cazals(2010)Cazals]{pp-interf-algos:10}
+Cazals, F. (2010).
+\newblock Revisiting the {V}oronoi description of protein-protein interfaces:
+  Algorithms.
+\newblock In T.~Dijkstra, E.~Tsivtsivadze, E.~Marchiori, and T.~Heskes,
+  editors, {\em International Conference on Pattern Recognition in
+  Bioinformatics\/}, pages 419--430, Nijmegen, the Netherlands. Lecture Notes
+  in Bioinformatics 6282.
+
+\bibitem[Cazals {\em et~al.}(2006)Cazals, Proust, Bahadur, and
+  Janin]{cpj-rdppi-06}
+Cazals, F., Proust, F., Bahadur, R., and Janin, J. (2006).
+\newblock Revisiting the {V}oronoi description of protein-protein interfaces.
+\newblock {\em Protein Science\/}, {\bf 15}(9), 2082--2092.
+
+\bibitem[Cazals {\em et~al.}(2011)Cazals, Kanhere, and Loriot]{ckl-cvub-11}
+Cazals, F., Kanhere, H., and Loriot, S. (2011).
+\newblock Computing the volume of union of balls: a certified algorithm.
+\newblock {\em ACM Transactions on Mathematical Software\/}, {\bf 38}(1),
+  1--20.
+
+\bibitem[Cazals {\em et~al.}(2014)Cazals, Dreyfus, Sachdeva, and
+  Shah]{greedy-collballs-14}
+Cazals, F., Dreyfus, T., Sachdeva, S., and Shah, N. (2014).
+\newblock Greedy geometric algorithms for collections of balls, with
+  applications to geometric approximation and molecular coarse-graining.
+\newblock {\em Computer Graphics Forum\/}, {\bf 33}(6), 1--17.
+
+\bibitem[Cazals {\em et~al.}(2015)Cazals, Dreyfus, Mazauric, Roth, and
+  Robert]{cazals2015conformational}
+Cazals, F., Dreyfus, T., Mazauric, D., Roth, A., and Robert, C. (2015).
+\newblock Conformational ensembles and sampled energy landscapes: Analysis and
+  comparison.
+\newblock {\em Journal of Computational Chemistry\/}, {\bf 36}(16), 1213--1231.
+
+\bibitem[Chazal {\em et~al.}(2011)Chazal, an~dS.Y. Oudot, and
+  Skraba]{chazal2011persistence}
+Chazal, F., an~dS.Y. Oudot, L.~G., and Skraba, P. (2011).
+\newblock Persistence-based clustering in {R}iemannian manifolds.
+\newblock In {\em ACM SoCG\/}, pages 97--106.
+
+\bibitem[DeLano(2002)DeLano]{delano2002pymol}
+DeLano, W.~L. (2002).
+\newblock The pymol molecular graphics system.
+
+\bibitem[Dreyfus {\em et~al.}(2012)Dreyfus, Doye, and Cazals]{cazals-tom-12}
+Dreyfus, T., Doye, V., and Cazals, F. (2012).
+\newblock Assessing the reconstruction of macro-molecular assemblies with
+  toleranced models.
+\newblock {\em Proteins: structure, function, and bioinformatics\/}, {\bf
+  80}(9), 2125--2136.
+
+\bibitem[Dreyfus {\em et~al.}(2013)Dreyfus, Doye, and
+  Cazals]{cazals-tom-graphs-2013}
+Dreyfus, T., Doye, V., and Cazals, F. (2013).
+\newblock Probing a continuum of macro-molecular assembly models with graph
+  templates of sub-complexes.
+\newblock {\em Proteins: structure, function, and bioinformatics\/}, {\bf
+  81}(11), 2034--2044.
+
+\bibitem[Edelsbrunner(2001)Edelsbrunner]{he-gtmg-01}
+Edelsbrunner, H. (2001).
+\newblock {\em Geometry and topology for mesh generation\/}.
+\newblock Cambridge.
+
+\bibitem[Edelsbrunner and Harer(2010)Edelsbrunner and Harer]{eh-comptop-2010}
+Edelsbrunner, H. and Harer, J. (2010).
+\newblock {\em Computational topology: an introduction\/}.
+\newblock AMS.
+
+\bibitem[Gerstein and Richards(2001)Gerstein and Richards]{mg-fmr-pgvad-02}
+Gerstein, M. and Richards, F. (2001).
+\newblock Protein geometry: volumes, areas, and distances.
+\newblock In M.~G. Rossmann and E.~Arnold, editors, {\em The international
+  tables for crystallography (Vol F, Chap. 22)\/}, pages 531--539. Springer.
+
+\bibitem[Gilson and Zhou(2007)Gilson and Zhou]{gilson2007calculation}
+Gilson, M. and Zhou, H.-X. (2007).
+\newblock Calculation of protein-ligand binding affinities.
+\newblock {\em Annual review of biophysics and biomolecular structure\/}, {\bf
+  36}(1), 21.
+
+\bibitem[Goodsell(2009)Goodsell]{goodsell2009machinery}
+Goodsell, D.~S. (2009).
+\newblock {\em The machinery of life\/}.
+\newblock Springer Science \& Business Media.
+
+\bibitem[Halperin {\em et~al.}(2002)Halperin, Ma, Wolfson, and
+  Nussinov]{hmws-pd-02}
+Halperin, I., Ma, B., Wolfson, H., and Nussinov, R. (2002).
+\newblock Principles of docking: An overview of search algorithms and a guide
+  to scoring functions.
+\newblock {\em Proteins\/}, {\bf 47}(4), 409--443.
+
+\bibitem[Hamelryck and Manderick(2003)Hamelryck and
+  Manderick]{hamelryck2003pdb}
+Hamelryck, T. and Manderick, B. (2003).
+\newblock Pdb file parser and structure class implemented in python.
+\newblock {\em Bioinformatics\/}, {\bf 19}(17), 2308--2310.
+
+\bibitem[Humphrey {\em et~al.}(1996)Humphrey, Dalke, and
+  Schulten]{humphrey1996vmd}
+Humphrey, W., Dalke, A., and Schulten, K. (1996).
+\newblock {VMD}: visual molecular dynamics.
+\newblock {\em Journal of molecular graphics\/}, {\bf 14}(1), 33--38.
+
+\bibitem[Kastritis {\em et~al.}(2011)Kastritis, Moal, Hwang, Weng, Bates,
+  Bonvin, and Janin]{Kastritis2011}
+Kastritis, P., Moal, I., Hwang, H., Weng, Z., Bates, P., Bonvin, A., and Janin,
+  J. (2011).
+\newblock A structure-based benchmark for protein-protein binding affinity.
+\newblock {\em Protein Science\/}, {\bf 20}, 482--491.
+
+\bibitem[Knuth(2007)Knuth]{knuth2007computer}
+Knuth, D.~E. (2007).
+\newblock Computer programming as an art.
+\newblock In {\em ACM Turing award lectures\/}, page 1974. ACM.
+
+\bibitem[Landau and Binder(2014)Landau and Binder]{landau2014guide}
+Landau, D. and Binder, K. (2014).
+\newblock {\em A guide to Monte Carlo simulations in statistical physics\/}.
+\newblock Cambridge university press.
+
+\bibitem[Leaver-Fay {\em et~al.}(2011)Leaver-Fay, Tyka, Lewis, Lange, Thompson,
+  Jacak, Kaufman, Renfrew, Smith, Sheffler, Davis, Cooper, Treuille, Mandell,
+  Richter, Ban, Fleishman, Corn, Kim, Lyskov, Berrondo, Mentzer, Havranek,
+  Karanicolas, Das, Meiler, Kortemme, Gray, Kuhlman, Baker, and
+  Bradley]{leaver2011rosetta3}
+Leaver-Fay, A., Tyka, M., Lewis, S., Lange, O., Thompson, J., Jacak, R.,
+  Kaufman, K., Renfrew, P., Smith, C., Sheffler, W., Davis, I., Cooper, S.,
+  Treuille, A., Mandell, D., Richter, F., Ban, Y., Fleishman, S., Corn, J.,
+  Kim, D., Lyskov, S., Berrondo, M., Mentzer, S., Havranek, Z. P.~J.,
+  Karanicolas, J., Das, R., Meiler, J., Kortemme, T., Gray, J., Kuhlman, B.,
+  Baker, D., and Bradley, P. (2011).
+\newblock {ROSETTA3}: an object-oriented software suite for the simulation and
+  design of macromolecules.
+\newblock {\em Methods Enzymol\/}, {\bf 487}, 545--574.
+
+\bibitem[Loriot and Cazals(2010)Loriot and Cazals]{mmmii-10}
+Loriot, S. and Cazals, F. (2010).
+\newblock Modeling macro-molecular interfaces with {I}ntervor.
+\newblock {\em Bioinformatics\/}, {\bf 26}(7), 964--965.
+
+\bibitem[Loriot {\em et~al.}(2009)Loriot, Cazals, Levitt, and
+  Bernauer]{lclb-gkcsp-09}
+Loriot, S., Cazals, F., Levitt, M., and Bernauer, J. (2009).
+\newblock A geometric knowledge-based biogeom-grained scoring potential for
+  structure prediction evaluation.
+\newblock In {\em JOBIM\/}.
+
+\bibitem[Marillet {\em et~al.}(2015)Marillet, Boudinot, and
+  Cazals]{marillet2015affinity}
+Marillet, S., Boudinot, P., and Cazals, F. (2015).
+\newblock High resolution crystal structures leverage protein binding affinity
+  predictions.
+\newblock {\em Proteins: structure, function, and bioinformatics\/}, {\bf
+  1}(84), 9--20.
+
+\bibitem[Pettersen {\em et~al.}(2004)Pettersen, Goddard, Huang, Couch,
+  Greenblatt, Meng, and Ferrin]{pettersen2004ucsf}
+Pettersen, E.~F., Goddard, T.~D., Huang, C.~C., Couch, G.~S., Greenblatt,
+  D.~M., Meng, E.~C., and Ferrin, T.~E. (2004).
+\newblock {UCSF} chimera--a visualization system for exploratory research and
+  analysis.
+\newblock {\em Journal of computational chemistry\/}, {\bf 25}(13), 1605--1612.
+
+\bibitem[Phillips {\em et~al.}(2005)Phillips, Braun, Wang, Gumbart,
+  Tajkhorshid, Villa, Chipot, Skeel, Kale, and Schulten]{phillips2005scalable}
+Phillips, J.~C., Braun, R., Wang, W., Gumbart, J., Tajkhorshid, E., Villa, E.,
+  Chipot, C., Skeel, R.~D., Kale, L., and Schulten, K. (2005).
+\newblock Scalable molecular dynamics with namd.
+\newblock {\em Journal of computational chemistry\/}, {\bf 26}(16), 1781--1802.
+
+\bibitem[Roth {\em et~al.}(2016)Roth, Dreyfus, Robert, and
+  Cazals]{roth2015hybridizing}
+Roth, A., Dreyfus, T., Robert, C., and Cazals, F. (2016).
+\newblock Hybridizing rapidly growing random trees and basin hopping yields an
+  improved exploration of energy landscapes.
+\newblock {\em Journal of Computational Chemistry\/}, {\bf 37}(8), 739--752.
+
+\bibitem[Salomon-Ferrer {\em et~al.}(2013)Salomon-Ferrer, Case, and
+  Walker]{salomon2013overview}
+Salomon-Ferrer, R., Case, D.~A., and Walker, R.~C. (2013).
+\newblock An overview of the {Amber} biomolecular simulation package.
+\newblock {\em Wiley Interdisciplinary Reviews: Computational Molecular
+  Science\/}, {\bf 3}(2), 198--210.
+
+\bibitem[Shakhnarovich {\em et~al.}(2005)Shakhnarovich, Darrell, and
+  (Eds)]{nearest2005indyk}
+Shakhnarovich, G., Darrell, T., and (Eds), P.~I. (2005).
+\newblock {\em Nearest-Neighbors Methods in Learning and Vision. Theory and
+  Practice\/}.
+\newblock MIT press.
+
+\bibitem[Spoel {\em et~al.}(2005)Spoel, Lindahl, Hess, Groenhof, Mark, and
+  Berendsen]{van2005gromacs}
+Spoel, D. V.~D., Lindahl, E., Hess, B., Groenhof, G., Mark, A., and Berendsen,
+  H. (2005).
+\newblock {GROMACS}: fast, flexible, and free.
+\newblock {\em Journal of computational chemistry\/}, {\bf 26}(16), 1701--1718.
+
+\bibitem[Vangone and Bonvin(2015)Vangone and
+  Bonvin]{vangone2015contactsaffinity}
+Vangone, A. and Bonvin, A. (2015).
+\newblock Contacts-based prediction of binding affinity in protein--protein
+  complexes.
+\newblock {\em eLife\/}, {\bf 4}, e07454.
+
+\bibitem[Vihinen(2015)Vihinen]{vihinen2015no}
+Vihinen, M. (2015).
+\newblock No more hidden solutions in bioinformatics.
+\newblock {\em Nature\/}, {\bf 521}(7552), 261.
+
+\bibitem[Wales(2003)Wales]{wales2003energy}
+Wales, D. (2003).
+\newblock {\em Energy Landscapes\/}.
+\newblock Cambridge University Press.
+
+\bibitem[Webb and Sali(2014)Webb and Sali]{webb2014comparative}
+Webb, B. and Sali, A. (2014).
+\newblock Comparative protein structure modeling using modeller.
+\newblock {\em Current protocols in bioinformatics\/}, pages 5--6.
+
+\bibitem[Webb {\em et~al.}(2014)Webb, Lasker, Vel{\'a}zquez-Muriel,
+  Schneidman-Duhovny, Pellarin, Bonomi, Greenberg, Raveh, Tjioe, Russel, and
+  Sali]{webb2014modeling}
+Webb, B., Lasker, K., Vel{\'a}zquez-Muriel, J., Schneidman-Duhovny, D.,
+  Pellarin, R., Bonomi, M., Greenberg, C., Raveh, B., Tjioe, E., Russel, D.,
+  and Sali, A. (2014).
+\newblock Structural genomics: General applications.
+\newblock chapter Modeling of Proteins and Their Assemblies with the
+  Integrative Modeling Platform, pages 277--295. Humana Press, Totowa, NJ.
+
+\bibitem[Wohlers {\em et~al.}(2012)Wohlers, Malod-Dognin, Andonov, and
+  Klau]{wohlers2012csa}
+Wohlers, I., Malod-Dognin, N., Andonov, R., and Klau, G. (2012).
+\newblock {CSA}: Comprehensive comparison of pairwise protein structure
+  alignments.
+\newblock {\em Nucleic Acids Research\/}, {\bf 40}(W1), W303--W309.
+
+\bibitem[Woo and Roux(2005)Woo and Roux]{woo2005calculation}
+Woo, H.-J. and Roux, B. (2005).
+\newblock Calculation of absolute protein--ligand binding free energy from
+  computer simulations.
+\newblock {\em PNAS\/}, {\bf 102}(19), 6825--6830.
+
+\end{thebibliography}
+
+
+
+\newpage
+\onecolumn
+%\input{../SBL-supplemental-v1}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Supplemental}
+\label{sec:supp}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\toblue
+
+In section \ref{sec:building-an-appi}, we show how the development of
+a complex applications stems directly from the connexion of
+modules. As an example, we provide the code for a simplified version
+of our application computing surfaces and volumes (details at
+\url{http://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html}). \toblue
+While this simplified version computes the volume of a union of
+geometric balls without any specific meaning, the version from the
+\sbl provides switches to handle this case and also that of atomic
+models, with complete control of the PDB format and its features
+(filtering hydrogen atoms, handling duplicates, filtering on occupancy
+factors, etc). 
+
+
+In section \ref{sec:using-palse}, we show (i) how to use the batch
+manager to run multiple calculations (details at
+\url{http://sbl.inria.fr/doc/Batch_manager-user-manual.html}), and
+(ii) how to easily extract statistics using the application {\em
+  Python Analysis L Scale Experiments} (PALSE, details at
+\url{http://sbl.inria.fr/doc/PALSE-user-manual.html}).
+
+
+\subsection{Simplified version of \vorlumeET}
+\label{sec:building-an-appi}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{sbl-vorlume-example.cpp}
+
+\toblue The following piece of code defines a program taking as input
+a file listing 3D balls---each line describes one ball by its center
+and radius, and computes the volume and the surface of their
+union.
+
+\begin{lstlisting}
+//Loading the input file listing the 3D spheres.
+#include <SBL/Models/Spheres_3_file_loader.hpp>
+
+//Modules required for computing the volume of the union of balls.
+#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
+#include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
+
+//Workflow
+#include <SBL/Modules/Module_based_workflow.hpp>
+
+//Models to be used for defining the context of the application.
+#include <SBL/Models/Geometric_particle_traits.hpp>
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+//Alpha-complex module requirements for dumping VMD and PyMOL
+//visualization files.
+#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_view.hpp>
+
+//Traits class defining the types used by the modules
+struct Traits
+{   
+  typedef SBL::Models::T_Geometric_particle_traits<>   Particle_traits;
+  typedef std::vector<Particle_traits::Particle_type>  Particles_container;
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model
+  <Particle_traits>                                    Alpha_complex;
+};
+
+//Definition of the loaders and modules to be used.
+typedef SBL::Models::T_Spheres_3_file_loader
+<Traits::Particle_traits::Particle_type>                        Loader;
+typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module
+<Traits>                                                        Alpha_complex_module;
+typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module
+<Traits>                                                        Surface_volume_module;
+
+//Updating the alpha complex of the volume module from the previous module
+void set_alpha_complex(Alpha_complex_module* alpha_complex_module, 
+		       Surface_volume_module* surface_volume_module)
+{surface_volume_module->get_alpha_complex() = 
+  &alpha_complex_module->get_alpha_complex();}
+
+int main(int argc, char *argv[]){
+
+  //Building the workflow
+  SBL::Modules::Module_based_workflow workflow("sbl-vorlume-example");
+
+  //-- adding the loader
+  Loader* loader = workflow.add_loader<Loader>("Spheres Loader");
+
+  //-- adding the first module (alpha-complex)
+  SBL::Modules::Module_based_workflow::Vertex 
+  u = workflow.register_module<Alpha_complex_module>("Alpha Complex");
+  workflow.set_start_module(u);
+
+  //-- adding the second and last module (surface / volume)
+  SBL::Modules::Module_based_workflow::Vertex 
+  v = workflow.register_module<Surface_volume_module>("Surface / Volume");
+  workflow.set_end_module(v);
+
+  //-- connecting the latter two modules, specifying how to update
+  //the input of the second module from the output of the first module.
+  workflow.make_module_flow(u, v, &set_alpha_complex, "alpha-complex");
+
+  //Read the command line and initialize the module's parameters.
+  workflow.parse_command_line(argc, argv);
+
+  //Load the data and initialize the alpha complex with the input 3D spheres
+  workflow.load();
+  ((Alpha_complex_module&)workflow.get_module(u)).get_particles() = 
+  &loader->get_geometric_model();
+
+  //Start the workflow
+  workflow.start(); 
+
+  return 0;
+}
+\end{lstlisting}
+
+\paragraph{CMakeLists.txt}
+
+\toblue The program sbl-vorlume-example.cpp is compiled using
+CMake. The following code defines the corresponding CMakeLists.txt
+file.
+
+
+\begin{lstlisting}
+cmake_minimum_required(VERSION 2.6)
+
+set(SBL_USE_LIBS CGAL MPFR GMP Boost)
+find_package(SBL)
+include(${SBL_USE_FILE}) 
+create_sbl_program(sbl-vorlume-example)
+\end{lstlisting}
+
+\paragraph{Running the executable.}
+
+\toblue Assuming that the SBL library has been installed in a standard
+location, the following command lines respectively compile and execute
+the program :
+
+\begin{lstlisting}
+  > mkdir build; cd build;
+  > cmake .. ; make;
+  > ./sbl-vorlume-example.exe
+\end{lstlisting}
+
+Note that if the library is not installed in a standard
+location, CMake has to know where is located the library, as specified
+in the documentation
+\url{http://sbl.inria.fr/doc/sbl-devel-with-sbl-tutorial.html}. This
+can be achieved in several ways, depending on your configuration :
+\begin{itemize}
+\item if the library is not installed at all :
+\begin{lstlisting}
+> cmake .. -DSBL\_DIR=</path/to/sbl/dir>
+\end{lstlisting}
+  
+\item if the library is installed in a non-standard location :
+\begin{lstlisting}
+> cmake .. -DCMAKE\_MODULE\_PATH=</path/to/sbl/dir>/share/cmake/Modules
+\end{lstlisting}
+\end{itemize}
+
+
+\subsection{Managing batches of executions, and using PALSE to extract statistics}
+\label{sec:using-palse}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{example-batch-palse-vorlume.py}
+
+\toblue The following Python script reads an input list of directories
+containing text files of 3D spheres, run the vorlume example over all
+the files in each directory, and compute the mean volume for each
+directory. It uses the package Batch\_manager for making and runing
+batches of calculations, and the package PALSE for running analysis
+over the batches. 
+
+\begin{lstlisting}
+#! /usr/bin/python
+
+from SBL import Batch_manager
+from Batch_manager import *
+from SBL import PALSE
+from PALSE import *
+
+for i in range(1, len(sys.argv)):
+    
+    batch = BM_Batch()
+    #Load files of the dataset.
+    batch.load_dataset(sys.argv[i])
+    #Load the  batch-vorlume-txt.spec specification to compute the volume 
+    # of the balls in the file.
+    batch.load_run_specification("batch-vorlume-txt.spec")
+    #Run.
+    batch.run()
+
+    database = PALSE_xml_DB()   
+    database.load_from_directory(
+    "sbl-vorlume-example-"+os.path.basename(sys.argv[i]),".*volumes.xml")
+
+    volumes = database.get_all_data_values_from_database(
+    "restrictions/item/total_volume", float)
+    volumes = PALSE_DS_manipulator.convert_listoflists_to_list(volumes)
+    print(sum(volumes)/float(len(volumes)))
+\end{lstlisting}
+
+
+\paragraph{batch-vorlume-txt.spec}
+
+\toblue The following is the specification file used by the
+Batch\_manager package from the Python script
+example-batch-palse-vorlume.py . Please note that the second line of
+the specification file corresponds to the path to the program to be
+executed : the program should be in one's \$PATH -- or the line
+modified to set the path to the executable. 
+
+\begin{lstlisting}
+#The executable.
+EXECUTABLE sbl-vorlume-example.exe
+
+#Any .txt file from the dataset is elibigle for the option -f, 
+# as specified by the python regex.
+#NB: the dataset name is specified when constructing the batch in the python script.
+IFO f "\.txt$"
+
+#There is a unique IFO, with one execution per value i.e. file.
+IFO-ASSOC-RULE unary
+
+#These are the Non File Options for the executable.
+NFO log
+NFO output-prefix
+NFO verbose
+\end{lstlisting}
+
+\paragraph{Running the executable.}
+
+\toblue The following command line executes the Python script :
+
+\begin{lstlisting}
+  > chmod u+x example-batch-palse-vorlume.py
+  > ./example-batch-palse-vorlume.py <path/to/input/directory>
+\end{lstlisting}
+
+
+
+% \section{Introduction}
+% \section{Approach}
+% \begin{methods}
+% \section{Methods}
+% \end{methods}
+
+
+
+% \section*{Acknowledgements}
+% \section*{Funding}
+
+
+
+%\bibliographystyle{natbib}
+%\bibliographystyle{achemnat}
+%\bibliographystyle{plainnat}
+%\bibliographystyle{abbrv}
+%\bibliographystyle{bioinformatics}
+%
+%\bibliographystyle{plain}
+%
+%\bibliography{Document}
+
+
+\end{document}
