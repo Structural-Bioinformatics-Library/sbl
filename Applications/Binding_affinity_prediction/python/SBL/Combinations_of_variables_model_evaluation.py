@@ -11,6 +11,67 @@ from sklearn import cross_validation
 import multiprocessing as mp
 import Binding_affinity_utils
 
+class Repeated_cross_validation(object):
+    def __init__(self, estimator, X, y,
+                 nb_folds=10,
+                 nb_repeats=100,
+                 var_names=[],
+                 fname_prefix="",
+                 write_predictions=False,
+                 performance_criterion=stats.pearsonr):
+        self._estimator = estimator
+        self._X = X
+        self._y = y
+        self._nb_samples = self._X.shape[0]
+        self._nb_variables =  self._X.shape[1]
+        self._nb_folds = nb_folds
+        self._nb_repeats = nb_repeats
+        self._var_names = var_names
+        self._fname_prefix = fname_prefix
+        self._write_predictions = write_predictions
+        self._performance_criterion = performance_criterion
+        
+    # Returns the predictions of repeated cross-validation in a 2D
+    # array with samples as rows and repeats as columns.
+    def run(self):
+        loo_cv = self._nb_folds == self._nb_samples
+        # no randomness is involved in leave-one-out
+        if loo_cv:
+            repeats = 1
+        # samples in row, repetitions in columns
+        predictions = ndarray(shape=(self._nb_samples, self._nb_repeats))         
+        for i in xrange(self._nb_repeats):
+            if loo_cv:
+                cv_generator = cross_validation.LeaveOneOut(self._nb_samples)
+            else:
+                cv_generator = cross_validation.KFold(self._nb_samples, self._nb_folds, shuffle=True)
+            tmp = cross_validation.cross_val_predict(self._estimator, self._X,
+                                                     self._y, cv=cv_generator)
+            predictions[:, i] = tmp
+        if self._write_predictions:
+            self._write_predictions_to_file(predictions)
+        return predictions
+
+    def _write_predictions_to_file(self, predictions):
+        fname = "%srepeated_xval__var_%s__predictions.txt" % (self._fname_prefix + "_",
+                                                              "-".join(self._var_names))
+        with open(fname, "w") as fh:
+            fh.write("# ")
+            if self._var_names == []:
+                fh.write(" ".join(map(str, range(self._nb_variables))))
+            else:
+                fh.write(" ".join(self._var_names))
+            fh.write("\n")
+            fh.write("\n# Prediction per sample (row) and repeats (columns)):\n")
+            for sample in predictions:
+                for rep in sample:
+                    fh.write(str(rep) + " ")
+                fh.write("\n")
+            fh.write("\n# Median prediction per sample:\n")
+            median_predictions = median(predictions, axis=1)
+            fh.write("\n".join(map(str, median_predictions)) + "\n")
+            fh.write("\n# Performance of median predictions: %s" % str(self._performance_criterion(median_predictions, self._y)))
+
 ## \sbl_add_package_main_class{Binding_affinity_prediction, Combinations_of_variables_model_evaluation,
 ## Builds\, evaluates and ranks statistical models from a set of variables. ,
 ##
@@ -61,7 +122,7 @@ class Combinations_of_variables_model_evaluation(object):
                  per_model_analysis,
                  nb_folds=10,
                  nb_repeats=100,
-                 nb_pval_permutations=1000,
+                 nb_pval_permutations=0,
                  nb_process=1):
         self._estimator = estimator
         self._X = X
@@ -78,26 +139,35 @@ class Combinations_of_variables_model_evaluation(object):
         # Sum_{k=1}^{max_order} (nb_variable choose k)
         self._nb_models = int(sum([misc.comb(self._nb_variables, i) for i in xrange(1, self._max_order + 1)]))
 
-    # Returns the predictions of repeated cross-validation in a 2D
-    # array with samples as rows and repeats as columns.
-    def _repeated_cross_val_predict(self, variable_indices):
-        # no randomness is involved in leave-one-out
-        if self._nb_folds == self._nb_samples:
-            repeats = 1
-        # samples in row, repetitions in columns
-        predictions = ndarray(shape=(self._nb_samples, self._nb_repeats))         
-        for i in xrange(self._nb_repeats):
-            cv_generator = cross_validation.KFold(self._nb_samples, self._nb_folds, shuffle=True)
-            tmp = cross_validation.cross_val_predict(self._estimator, self._X[:, variable_indices],
-                                                     self._y, cv=cv_generator)
-            predictions[:, i] = tmp
-        return predictions
+    # # Returns the predictions of repeated cross-validation in a 2D
+    # # array with samples as rows and repeats as columns.
+    # def _repeated_cross_val_predict(self, variable_indices):
+    #     loo_cv = self._nb_folds == self._nb_samples
+    #     # no randomness is involved in leave-one-out
+    #     if loo_cv:
+    #         repeats = 1
+    #     # samples in row, repetitions in columns
+    #     predictions = ndarray(shape=(self._nb_samples, self._nb_repeats))         
+    #     for i in xrange(self._nb_repeats):
+    #         if loo_cv:
+    #             cv_generator = cross_validation.LeaveOneOut(self._nb_samples)
+    #         else:
+    #             cv_generator = cross_validation.KFold(self._nb_samples, self._nb_folds, shuffle=True)
+    #         tmp = cross_validation.cross_val_predict(self._estimator, self._X[:, variable_indices],
+    #                                                  self._y, cv=cv_generator)
+    #         predictions[:, i] = tmp
+    #     return predictions
 
     # Runs the cross-validation and the analysis of the
     # cross-validated predictions on a single model
     def _evaluate_one_model(self, var_indices):
-        predictions = self._repeated_cross_val_predict(var_indices)
-        # DEBUG
+        X_var = self._X[:, var_indices]
+        rcv = Repeated_cross_validation(self._estimator,
+                                        X_var, self._y,
+                                        self._nb_folds,
+                                        self._nb_repeats,
+                                        var_indices)
+        predictions = rcv.run()
         return self._per_model_analysis.run(var_indices, predictions)
 
     # Generates the combinations of variables and runs the analysis
@@ -237,7 +307,7 @@ class Overall_default_anaysis(object):
                     return (last_rank - 1)
         # must never happen
         assert(False)
-
+        
     @property
     def sorted_model_performances(self):
         return self._sorted_model_performances
@@ -245,6 +315,7 @@ class Overall_default_anaysis(object):
     @property
     def last_best_model_rank(self):
         return self._last_best_model_rank
+        
         
 ## \sbl_add_package_internal_class{Binding_affinity_prediction, 
 ##
@@ -260,14 +331,162 @@ class Overall_default_anaysis(object):
 ##       -- error per sample
 ##                                
 ##       -- p-values for both error and correlation
+## }
+
+class Per_model_default_analysis(object):
+    
+    # estimator: an object with fit() and predict() methods.
+    #
+    # X: 2D array representing the data with smaple as rows and
+    #    features or independent variables.
+    # 
+    # y: 1D array representing the response or dependent variable.
+    #
+    # nb_folds: the number of folds to be used during cross-validation
+    #
+    # nb_pval_permutations: how many permutation of the dependent
+    #                      variable should be performed when
+    #                      computing the permutaiton p-value.
+    #
+    def __init__(self, estimator,
+                 X, y, 
+                 nb_folds=5,
+                 nb_pval_permutations=1000):
+        self._estimator = estimator
+        self._X = X
+        self._nb_samples = self._X.shape[0]
+        self._y = y
+        self._nb_folds = nb_folds
+        self._nb_pval_permutations = nb_pval_permutations
+        #
+        self._variable_indices = None
+        self._predictions = None
+        self._nb_repeats = None
+        #
+        # DEBUG
+        # print(self._y)
+        # print(self._predictions)
+
+    # variable_indices: list of indices of variables that shall be
+    # used by the model for the p-calue computation
+    #
+    # predictions: results from the repeated cross-validation
+    # procedure. 2D matrix with samples as rows and repeats as
+    # columns.
+    #
+    def run(self, variable_indices, predictions):
+        self._variable_indices = variable_indices
+        self._predictions = predictions
+        nb_samples_pred = predictions.shape[0]
+        assert(self._nb_samples == nb_samples_pred)
+        assert(nb_samples_pred == len(self._y))
+        self._nb_repeats = predictions.shape[1]
+
+        model_abs_error_per_sample = \
+                self._performance_per_dimension(0, self._median_abs_difference)
+        model_error_per_sample = \
+                self._performance_per_dimension(0, lambda pred,truth: median(pred - truth))
+        model_abs_error_per_repeat = \
+                self._performance_per_dimension(1, self._median_abs_difference)
+        overall_abs_error = median(model_abs_error_per_sample)
+        #
+        pearson_correlation_per_repeat = self._performance_per_dimension(1, self._pearson_correlation)
+        median_pearson_correlation = median(pearson_correlation_per_repeat)
+        #
+        abs_error_p_value = self._compute_pvalue(overall_abs_error, self._median_abs_difference, ge)
+        correlation_p_value = self._compute_pvalue(median_pearson_correlation, self._pearson_correlation, le)
+        #
+        return {"variable_indices"                          : self._variable_indices,
+                "complexity"                                : len(self._variable_indices),
+                "model_abs_error_per_sample"                : model_abs_error_per_sample,
+                "model_error_per_sample"                    : model_error_per_sample,
+                "model_abs_error_per_repeat"                : model_abs_error_per_repeat,
+                "overall_abs_error"                         : overall_abs_error,
+                "pearson_correlation_per_repeat"            : pearson_correlation_per_repeat,
+                "median_pearson_correlation"                : median_pearson_correlation,
+                "abs_error_p_value"                         : abs_error_p_value,
+                "correlation_p_value"                       : correlation_p_value}
+
+    # prediction: float
+    # truth: float
+    def _abs_difference(self, prediction, truth):
+        return abs(prediction - truth)
+                 
+    # predictions: 1D vector.
+    # truth: can be a number or another 1D array
+    def _median_abs_difference(self, predictions, truth):
+        return median(self._abs_difference(predictions, truth))
+
+    # Wrapper to get only the correlation coefficient without
+    # p-value.
+    def _pearson_correlation(self, prediction, ground_truth):
+        return stats.pearsonr(prediction, ground_truth)[0]
+    
+    # dimension: if 0, the measure will be computed on the rows of
+    #            the prediction matrix, i.e it will yield one value
+    #            per sample. If 1, it will be computed on the
+    #            columns, yielding one value per repeat. NB: it does
+    #            not make any sense to compute a correlation
+    #            coefficient by rows because their is only one true
+    #            value for all repeats. It should be computd by
+    #            repeat.
+    #
+    # measure: the measure of performance to be used. For isntance
+    #          median absolute diffence, root mean squared error,
+    #          correlation coefficient, ...
+    #
+    def _performance_per_dimension(self, dimension, measure):
+        assert(dimension == 0 or dimension == 1)
+        perfs = empty(self._nb_samples if dimension == 0 else self._nb_repeats)
+        if dimension == 0:
+            for i in xrange(self._nb_samples):
+                perfs[i] = measure(self._predictions[i, :], self._y[i])
+        else:
+            for i in xrange(self._nb_repeats):
+                perfs[i] = measure(self._predictions[:, i], self._y)
+        return perfs
+    
+    # Returns the permutation p-value of a model.
+    # If perf value is an error (lower means better),
+    # comparison_operator must be >= aka ge. If it represent a
+    # score (higher means better, e.g. correlation)
+    # comparison_operator must be <= aka le.
+    def _compute_pvalue(self, overall_perf, measure, comparison_operator = ge):
+        if self._nb_pval_permutations == 0:
+            return None
+        null_distrib = empty(self._nb_pval_permutations)
+        perm_y = copy(self._y[:])
+        for i in xrange(self._nb_pval_permutations):
+            random.shuffle(perm_y)
+            predictions = cross_validation.cross_val_predict(self._estimator, self._X,
+                                                             perm_y, cv=self._nb_folds)
+            null_distrib[i] = measure(predictions, self._y)
+        return (sum(comparison_operator(overall_perf, null_distrib)) + 1) / (self._nb_pval_permutations + 1)
+   
+ 
+## \sbl_add_package_internal_class{Binding_affinity_prediction, 
+##
+## \class Per_model_binding_affinity_analysis
+##
+## \brief Analysis for each model provided in our paper.
+##
+## \details The following things are computed:
+##       -- overall absolute error and correlation
+##                               
+##       -- absolute error per repeat and per sample
+##                                
+##       -- error per sample
+##                                
+##       -- p-values for both error and correlation
 ##                                
 ##       -- proportion of samples predicted with errors below 1\, 2 and 3
 ##          orders of magnitude respectively.
 ## }
-class Per_model_default_analysis(object):
-    
-    dg_to_kd_orders_of_magnitude = (1.4, 2.8, 4.2)
 
+class Per_model_binding_affinity_analysis(object):
+
+    dg_to_kd_orders_of_magnitude = [1.4, 2.8, 4.2]
+    
     # estimator: an object with fit() and predict() methods.
     #
     # X: 2D array representing the data with smaple as rows and
@@ -357,9 +576,9 @@ class Per_model_default_analysis(object):
                 all_errors[j, i] = self._abs_difference(predictions[i, j], self._y[i])
         # over repetitions
         for i in range(self._nb_repeats):
-            predictions_proportions_1om[i] = sum(all_errors[i] < Per_model_default_analysis.dg_to_kd_orders_of_magnitude[0]) / self._nb_samples
-            predictions_proportions_2om[i] = sum(all_errors[i] < Per_model_default_analysis.dg_to_kd_orders_of_magnitude[1]) / self._nb_samples
-            predictions_proportions_3om[i] = sum(all_errors[i] < Per_model_default_analysis.dg_to_kd_orders_of_magnitude[2]) / self._nb_samples
+            predictions_proportions_1om[i] = sum(all_errors[i] < Per_model_binding_affinity_analysis.dg_to_kd_orders_of_magnitude[0]) / self._nb_samples
+            predictions_proportions_2om[i] = sum(all_errors[i] < Per_model_binding_affinity_analysis.dg_to_kd_orders_of_magnitude[1]) / self._nb_samples
+            predictions_proportions_3om[i] = sum(all_errors[i] < Per_model_binding_affinity_analysis.dg_to_kd_orders_of_magnitude[2]) / self._nb_samples
         #
         median_predictions_proportions_by_order_of_magnitude = (median(predictions_proportions_1om),
                                                                 median(predictions_proportions_2om),

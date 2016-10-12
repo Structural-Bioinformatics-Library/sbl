@@ -68,6 +68,10 @@
 #include <SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp>
 #endif
 
+#ifndef BOOST_TUPLE_TUPLE_COMPARISON
+#include "boost/tuple/tuple_comparison.hpp"
+#endif
+
 #ifndef BOOST_NO_HASH
 #define BOOST_NO_HASH
 #endif

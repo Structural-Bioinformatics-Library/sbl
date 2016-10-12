@@ -138,8 +138,6 @@ feature_names = []
 
 first_entry = True
 for entry in entries:
-    pdb_id = entry.find("pdb_id").text
-
     # Only output for bound + unbound results
     prop_atoms_matched_elt = entry.find("prop_atoms_matched")
     if prop_atoms_matched_elt is not None:
@@ -187,7 +185,7 @@ else:
     print("Regressor: linear least-squares")
     regressor = linear_model.LinearRegression()
     
-per_model_analysis = covme.Per_model_default_analysis(
+per_model_analysis = covme.Per_model_binding_affinity_analysis(
     estimator=regressor,
     X=features_array,
     y=affinity_array,
@@ -210,6 +208,31 @@ correlation_based_overall_analysis = covme.Overall_default_anaysis(results, 0.01
 write_results(correlation_based_overall_analysis, options.output_file_prefix, "correlation_based", feature_names)
 
 
+for rank in range(error_based_overall_analysis.last_best_model_rank + 1):
+    best_model_var_indices = error_based_overall_analysis.sorted_model_performances[rank]["variable_indices"]
+    rcv = covme.Repeated_cross_validation(regressor,
+                                          features_array[:, best_model_var_indices],
+                                          affinity_array,
+                                          options.nb_folds,
+                                          options.nb_repeats,
+                                          [feature_names[i] for i in best_model_var_indices],
+                                          "error_based_model_rank_%s" % rank,
+                                          write_predictions=True)
+    rcv.run()
+
+
+
+for rank in range(correlation_based_overall_analysis.last_best_model_rank + 1):
+    best_model_var_indices = correlation_based_overall_analysis.sorted_model_performances[rank]["variable_indices"]
+    rcv = covme.Repeated_cross_validation(regressor,
+                                          features_array[:, best_model_var_indices],
+                                          affinity_array,
+                                          options.nb_folds,
+                                          options.nb_repeats,
+                                          [feature_names[i] for i in best_model_var_indices],
+                                          "correlation_based_model_rank_%s" % rank,
+                                          write_predictions=True)
+    rcv.run()
 
 ## sm: not sure wether to keep this
 
