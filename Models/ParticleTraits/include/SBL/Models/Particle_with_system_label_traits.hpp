@@ -373,7 +373,7 @@ namespace SBL
 	      class PartnerLabelsTraits,
 	      class MediatorLabelsTraits = SBL::Models::No_label_traits, 
 	      class ExtraLabelsTraits = SBL::Models::Extra_label_traits,
-	      bool IsSerializedLabel = false>
+	      bool IsSerializedLabel = true>
     class T_Particle_with_system_label_traits : public ParticleTraitsBase
     {
 
