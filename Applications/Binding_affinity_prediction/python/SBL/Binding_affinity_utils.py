@@ -96,6 +96,56 @@ class Exec_runner(object):
         #
         os.chdir(self._base_dir)
 
+## \sbl_add_package_main_class{Binding_affinity_prediction, Bounds_data_filter,
+## Records min and max value for variables in a parameter file and uses it to filter data.
+##
+class Bounds_data_filter(object):
+    def __init__(self, fpath, strict_ineqality=True):
+        self._fpath = fpath
+        self._bounds = {}
+        self._strict_ineqality = strict_ineqality
+        self._read_bounds_file()
+        
+    # File format:
+    # var_name minimum_value maximum_value
+    # Example:
+    # irmsd 1.5 3
+    # gene1 4.3 8.4
+    # ...
+    # "*" means any value is allowed
+    def _read_bounds_file(self):
+        with open(self._fpath) as fh:
+            for line in fh:
+                elts = line.strip().split(" ")
+
+                if elts[1] == "*":
+                    min_val = None
+                else:
+                    min_val = float(elts[1])
+
+                if elts[2] == "*":
+                    max_val = None
+                else:
+                    max_val = float(elts[2])
+
+                self._bounds[elts[0]] = (min_val, max_val)
+
+    def is_filtered_out_var(self, name, value):
+        if not name in self._bounds:
+            return False
+        
+        if self._strict_ineqality:
+            if self._bounds[name][0] is None or value > self._bounds[name][0]:
+                if self._bounds[name][1] is None or value < self._bounds[name][1]:
+                    return False
+        else:
+            if self._bounds[name][0] is None or value >= self._bounds[name][0]:
+                if self._bounds[name][1] is None or value <= self._bounds[name][1]:
+                    return False
+
+        return True
+
+        
 ## Returns 0 instead of failing. Must be used with caution and only
 ## when it makes sense to do so!
 def safediv(x, y):
