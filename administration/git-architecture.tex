@@ -139,4 +139,15 @@ branch A to the not yet existing branch B indicates creating B from A.
 \center{\includegraphics{git-schema.pdf}}
 \end{figure}
 
+\paragraph{Admin.}
+
+A possible / discutable upgrade to improve the architecture is to
+create an {\bf admin} branch : this branch should contains all admin
+works that should not be released, as for example the folders website
+and administration, or the scripts for updating the release or the
+website. This will make the maintenance and the release a lot easier
+since the develop branch will exactly contains what should be pushed
+into the master branch : a simple merge will be enough for releasing a
+new git version of the sbl.
+
 \end{document}
