@@ -53,73 +53,86 @@
 \begin{document}
 \maketitle
 
+\paragraph{Terminology.}
+
+A {\em repository} is a folder on a machine containing the project. A
+{\em bare repository} (or global repository) is a repository with no
+working file. Bare repositories are used only for sharing the project
+hosted by the repository. For example, the repositories on GForge and
+sbl.inria.fr are bare repositories. Repositories with working files
+are called {\em local repositories}. They are used by a particular
+contributor for accessing and contributing to the project.
+
+While working on a local repository, it is possible to work on
+different versions of the project. A version is called a {\em
+  branch}. A branch on a local repository is a {\em local
+  branch}. Such a branch may track (i.e be synchronized with) a branch
+on a bare repository. Branches on bare repositories are called {\em
+  remote branches}. Remote branches can be divided on two sets : {\em
+  permanent} when the branch exists permanently on the repository, and
+{\em transient} when the branch exists temporarily on the repository.
+
 \paragraph{Problem.} We need an architecture able to handle several
 people working on different features of the library with possible
-interactions while developing the features.
-
-
-\paragraph{Use cases.} X develops on its branch and needs to share
-some of its work, but not all with Y. This work can be stable or
-unstable. The two requirements from that are :
+interactions while developing the features. In particular, the
+following cases may happen :
 
 \begin{itemize}
-\item
-  the work needs to be done in a particular branch, meaning 1 feature
-  = 1 branch : this is the only way to keep track of different
-  features with git, and is what git is made for.
-\item
-  the unstable work has to be reachable from the global repository for
-  other people to have access, but should not be used as a base for
-  other branches.
+\item I need to access some experimental features developed by other
+  contributors that are not yet integrated in the library;
+  
+\item I need to share only a part of my work with other people;
+  
+\item I need to make some of my work available, even to release it,
+  while all my other work remains unreleased;
+
+\item I need to test easily if a bug is comming from a particular feature;
+
+\item I need to create a new feature from possibly different
+  experimental features that are not yet released;
 \end{itemize}
 
+\paragraph{Architecture.}
 
-From that we deduce a typology of names from branches : branches that
-are persistent, with a simple name, and branches that are not
-persistent, with a name like tdreyfus/debug
+The idea is to maximize the possibility to share works, while
+protecting stable works as most as possible. The following branches
+are proposed :
 
+\begin{itemize}
+\item {\bf master} branch : it represents the public release of the
+  project, accessible by the public, from the sbl.inria.fr
+  repository. There is no possible work on this branch, it can be only
+  updated with stable work.
+\item {\bf develop} branch : it represents the private release of the
+  project, accessible by the developpers, from the gforge
+  repository. It is used for updating the master branch and as a base
+  for developpers. Usually, it is updated my merging stable works from
+  other branches. However, hot fixes may happen on this branch when
+  the development time is under the hour of work. 
+\item {\bf username} branch : it represents the project customized for
+  a particular developer. Note that while this branch should be up to
+  date with the develop branch, it should never be merged into the
+  develop branch : it is a version of the project dedicated to a
+  particular developer.
+\item {\bf experimental/feature} branch : it represents a particular
+  feature developped by a user. It has to be created from the develop
+  branch, and can merge features from other branches of the same
+  type. Users that needs this feature can merge this branch into their
+  own branch. When a feature is considered enough stable and should be
+  released, it is merged into the develop branch. 
+\end{itemize}
 
-The only persistent branches are master, develop and either 1 branch
-per people, either 1 branch per world package.
+The branches {\bf master}, {\bf develop} and {\bf username} are
+permanent. When a developer does not work anymore on the project, its
+branch is renamed {\bf alumni/username}. The branches {\bf
+  experimental/feature} are transient, and should be always merged in
+fine into the {\bf develop} branch. The following diagram shows the
+possible operations on this git architecture. An arrow from existing
+branches A to B indicates merging A into B. An arrow from the existing
+branch A to the not yet existing branch B indicates creating B from A.
 
-If one persistent branch per people, it is more clear the contribution
-of each people. However, sharing stable works is done only through
-develop, that is a problem if it should not yet be integrated.
-
-If one persistent branch per world package, it is easier to share
-experimental work from different parts of the library, making a
-pyramidal merge. However, it makes it more complicated to maintain
-since develop should merge each work package each time it has to be
-released.
-
-
-We have the  following tentative :
-
-each people has its own branch with its own name. This branch is up to
-date with develop and has to be stable.
-
-When developing a particular feature, one creates its own local
-(possibly global) branch as username/feature, indicating that this
-branch is not persistent. This branch is synchronized with the
-username branch.
-
-This gives the following possibilities :
-
--- working on a separate branch for a particular feature
--- people know that the branch is not stable
--- the name of the branch indicates in which branch it should be merged in fine
-
-A usual case is the following. I start a new feature on a new branch
-from my name. But after a while, I want to push my modifications on
-the develop rather than on the branch of my name. What should I do ?
-
-We can make an experimental branch. Idea
-
-
-
-
-
-
-
+\begin{figure}
+\center{\includegraphics{git-schema.pdf}}
+\end{figure}
 
 \end{document}
