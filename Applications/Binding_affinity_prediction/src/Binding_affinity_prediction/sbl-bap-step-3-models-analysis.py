@@ -65,7 +65,7 @@ def write_and_plot_best_models_predictions(overall_analysis,
 
     nb_subplots = overall_analysis.last_best_model_rank + 1
     subfig_dims = (math.ceil(math.sqrt(nb_subplots)), round(math.sqrt(nb_subplots)))
-    fig = plt.figure(figsize=(9 * subfig_dims[1], 7 * subfig_dims[0]))
+    fig = plt.figure(figsize=(7 * subfig_dims[1], 5 * subfig_dims[0]))
 
     for rank in range(overall_analysis.last_best_model_rank + 1):
         fname_rep_prefix = "%s_rank_%s" % (fname_prefix, rank)
@@ -87,7 +87,7 @@ def write_and_plot_best_models_predictions(overall_analysis,
         ax.set_title("Rank: %s" % rank)
 
     fig.tight_layout()
-    fig.savefig(fname_prefix + "prediction_scatterplot.pdf", type="pdf")
+    fig.savefig(fname_prefix + "_prediction_scatterplot.pdf", type="pdf")
     plt.close(fig)
 
     
@@ -293,13 +293,13 @@ write_and_plot_best_models_predictions(error_based_overall_analysis,
                                        regressor, features_array,
                                        affinity_array, options.nb_folds,
                                        options.nb_repeats,
-                                       options.output_file_prefix + "error_based_model",
+                                       options.output_file_prefix + "_error_based_model",
                                        feature_names)
 write_and_plot_best_models_predictions(correlation_based_overall_analysis,
                                        regressor, features_array,
                                        affinity_array, options.nb_folds,
                                        options.nb_repeats,
-                                       options.output_file_prefix + "correlation_based_model",
+                                       options.output_file_prefix + "_correlation_based_model",
                                        feature_names)
 
     
