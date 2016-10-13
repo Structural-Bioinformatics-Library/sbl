@@ -84,23 +84,9 @@ namespace SBL
     class T_Conformation_builder_cartesian_default
     {
     public:
-      template<class PointD>
-      inline ConformationType operator()(const PointD& p)
+      inline ConformationType operator()(const ConformationType& p)
       {
-	return ConformationType(p.dimension(), p.cartesian_begin(), p.cartesian_end());
-      }
-      template <class ESBTLMolecularSystem>
-      inline ConformationType operator()(const ESBTLMolecularSystem& system, unsigned model)
-      {
-	std::vector<typename ESBTLMolecularSystem::Atom::FT> coordinates;
-	for(typename ESBTLMolecularSystem::Model::Atoms_iterator it = system.get_model(model).atoms_begin();
-	    it != system.get_model(model).atoms_end(); it++)
-	  {
-	    coordinates.push_back((*it).x());
-	    coordinates.push_back((*it).y());
-	    coordinates.push_back((*it).z());
-	  }
-	return ConformationType(coordinates.dimension(), coordinates.begin(), coordinates.end());
+	return p;
       }
       
     };//end class T_Conformation_builder_cartesian_default
@@ -744,7 +730,7 @@ namespace SBL
 	      coordinates.push_back((*it).y());
 	      coordinates.push_back((*it).z());
 	    }
-	  return std::make_pair(ConformationType(coordinates.size(), coordinates.begin(), coordinates.end()), true);
+	  return std::make_pair(Molecular_geometric_model(coordinates.size(), coordinates.begin(), coordinates.end()), true);
 	}
       else
 	return std::make_pair(Molecular_geometric_model(), false);
@@ -759,10 +745,10 @@ namespace SBL
       this->m_ensembles.push_back(Molecular_geometric_model_ensemble());
       for(InputIterator it = begin; it != end; it++)
 	{
-	  std::pair<ConformationType, bool> pair = this->load_conformation_from_pdb(*it);
+	  std::pair<Molecular_geometric_model, bool> pair = this->load_conformation_from_pdb(*it);
 	  if(!pair.second)
 	    return false;
-	  this->m_ensembles.back().push_back(pair.first);
+	  this->m_ensembles.back().push_back(ConformationBuilder()(pair.first));
 	}
       return true;
     }

@@ -1,0 +1,125 @@
+\documentclass{article}
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}%% proof etc
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}%%[draft] : do not embed figs/picts
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+
+%% writing in French!
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes} % \textquote{}
+
+%% Misc 
+\usepackage{xparse}   % \NewDocumentCommand
+\usepackage{pifont}
+\usepackage{marvosym}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+%\usepackage{eurosym}  % \euro symbol
+%\usepackage{bibtopic}
+
+\usepackage[usenames,dvipsnames]{xcolor}
+
+\usepackage{fullpage}
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%\input{macros-local.sty}
+%\renewcommand{\tored}{\color{black}}
+%\renewcommand{\toblue}{\color{black}}
+
+\title{Git architecture}
+\date{}
+
+%% Main
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\maketitle
+
+\paragraph{Problem.} We need an architecture able to handle several
+people working on different features of the library with possible
+interactions while developing the features.
+
+
+\paragraph{Use cases.} X develops on its branch and needs to share
+some of its work, but not all with Y. This work can be stable or
+unstable. The two requirements from that are :
+
+\begin{itemize}
+\item
+  the work needs to be done in a particular branch, meaning 1 feature
+  = 1 branch : this is the only way to keep track of different
+  features with git, and is what git is made for.
+\item
+  the unstable work has to be reachable from the global repository for
+  other people to have access, but should not be used as a base for
+  other branches.
+\end{itemize}
+
+
+From that we deduce a typology of names from branches : branches that
+are persistent, with a simple name, and branches that are not
+persistent, with a name like tdreyfus/debug
+
+
+The only persistent branches are master, develop and either 1 branch
+per people, either 1 branch per world package.
+
+If one persistent branch per people, it is more clear the contribution
+of each people. However, sharing stable works is done only through
+develop, that is a problem if it should not yet be integrated.
+
+If one persistent branch per world package, it is easier to share
+experimental work from different parts of the library, making a
+pyramidal merge. However, it makes it more complicated to maintain
+since develop should merge each work package each time it has to be
+released.
+
+
+We have the  following tentative :
+
+each people has its own branch with its own name. This branch is up to
+date with develop and has to be stable.
+
+When developing a particular feature, one creates its own local
+(possibly global) branch as username/feature, indicating that this
+branch is not persistent. This branch is synchronized with the
+username branch.
+
+This gives the following possibilities :
+
+-- working on a separate branch for a particular feature
+-- people know that the branch is not stable
+-- the name of the branch indicates in which branch it should be merged in fine
+
+A usual case is the following. I start a new feature on a new branch
+from my name. But after a while, I want to push my modifications on
+the develop rather than on the branch of my name. What should I do ?
+
+We can make an experimental branch. Idea
+
+
+
+
+
+
+
+
+\end{document}

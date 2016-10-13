@@ -1429,3 +1429,22 @@ Debug et integration : 2j
 Nouvelles applications EMD : 1j
 Finalisation de la documentation des manuels utilisateurs : 1j
 Generalisation du calcul de l'energie potentielle 2j (reste 1j)
+
+
+A compter : 1 jour de debug et integration de la maison semaine du 13 Octobre
+=======================
+
+Fait le 13 Octobre 2016
+=======================
+
+-- idee pour la Structure Covalente : Bien separer topologie et
+   geometrie. Entre autre, conformation de base n'a que la
+   geometrie. Avec la structure covalente, la conformation obtient un
+   smart pointeur vers une topologie. Quand on creer une seconde
+   conformation avec la meme topologie, on la creer en copiant la
+   topologie existante. Les operations a faire sont alors de : (i) ne
+   plus avoir de geometrie dans le graphe de covalence, et (ii) de
+   creer un mecanisme generale dans les loaders permettant de creer
+   une nouvelle conformation a partir de la derniere (qui ne fait rien
+   de particulier si pas de topologie, ou qui copie la topologie
+   sinon).
