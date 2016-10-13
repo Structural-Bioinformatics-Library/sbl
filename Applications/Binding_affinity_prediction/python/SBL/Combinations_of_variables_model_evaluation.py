@@ -479,7 +479,6 @@ class Per_model_binding_affinity_analysis(Per_model_default_analysis):
                                                                   X, y, 
                                                                   nb_folds=nb_folds,
                                                                   nb_pval_permutations=nb_pval_permutations)
-
     # variable_indices: list of indices of variables that shall be
     # used by the model for the p-calue computation
     #
