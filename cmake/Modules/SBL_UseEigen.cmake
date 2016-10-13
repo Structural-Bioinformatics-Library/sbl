@@ -8,11 +8,11 @@ endif()
 
 if(NOT Eigen_FOUND)
 
-  if(DEFINED $ENV{EIGEN_DIR})
+  if(EXISTS $ENV{EIGEN_DIR})
      set(EIGEN_INCLUDE_DIRS $ENV{EIGEN_DIR})
      set(Eigen_FOUND ON)
   else()
-    if(DEFINED $ENV{EIGEN_INC_DIR})
+    if(EXISTS $ENV{EIGEN_INC_DIR})
        set(EIGEN_INCLUDE_DIRS $ENV{EIGEN_DIR})
        set(Eigen_FOUND ON)
     endif()
