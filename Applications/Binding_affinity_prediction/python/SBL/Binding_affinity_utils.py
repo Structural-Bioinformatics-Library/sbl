@@ -114,6 +114,9 @@ class Bounds_data_filter(object):
     # ...
     # "*" means any value is allowed
     def _read_bounds_file(self):
+        if self._fpath is None:
+            return
+        
         with open(self._fpath) as fh:
             for line in fh:
                 elts = line.strip().split(" ")
@@ -159,8 +162,12 @@ def prepare_PALSE_database(m_dir, fname):
     # temporary disabling of PALSE output on stdout
     tmp = sys.stdout
     sys.stdout = open("/dev/null", "w")
+
+    if not os.path.isfile(fname):
+        sys.exit("File not found: %s" % fname)
+        
     # PALSE actually takes a regex as its second parameter.
-    # Here we make sure the file is uniquely identified
+    # Here we make sure the file is uniquely identified    
     fname_exact = "".join(["^", fname.replace(".", r"\."), "$"])
     if not m_dir.strip():
         m_dir = "."

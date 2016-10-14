@@ -142,7 +142,8 @@ class PDB_complex_to_unbound_partners_matcher(object):
             for unbound_chain in self._unbound_chains:
                 tmp_prefix = "%s_%s_%s" % (self._get_unbound_pdb_id(), bound_chain, unbound_chain)
                 tmp_fprefix = os.path.join(self._tmp_out_dir, tmp_prefix)
-                tmp_fpath = tmp_fprefix + self._atom_matchings_file_suffix
+                tmp_fpath = tmp_fprefix + "_chains_%s-%s" % (bound_chain, unbound_chain) + \
+                            self._atom_matchings_file_suffix
 
                 self._write_one_to_one_matchings(bound_chain, unbound_chain, self._tmp_out_dir, tmp_prefix, False)
 
