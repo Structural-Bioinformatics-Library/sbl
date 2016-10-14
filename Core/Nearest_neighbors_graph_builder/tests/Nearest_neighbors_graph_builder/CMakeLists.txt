@@ -14,6 +14,5 @@ if(SBL_FOUND)
   add_test(test_nearest_neighbors_graph_builder_with_edge_weight test_nearest_neighbors_graph_builder_with_edge_weight.exe)
   
   include(CTest)
-endif()
 
 endif()

@@ -1,12 +1,13 @@
 cmake_minimum_required(VERSION 2.6)
 
-set(SBL_USE_LIBS CGAL Eigen Boost)
+set(SBL_USE_LIBS ESBTL CGAL Eigen Boost)
 set(SBL_USE_OPT_LIBS Gromacs)
 find_package(SBL)
 
 if(SBL_FOUND)
   
   include(${SBL_USE_FILE})
+  create_sbl_application(sbl-lrmsd-pdb)
   create_sbl_application(sbl-lrmsd-all-against-one)
   create_sbl_application(sbl-lrmsd-all-pairs)
   create_sbl_application(sbl-lrmsd-conformational-ensembles-intersection)
