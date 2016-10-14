@@ -392,6 +392,7 @@ class PALSE_xml_DB:
 		
         ##In a tree, replace the boost id references for which the id exists in the dictionary
 	def __duplicate_boost_id_reference_recursive__(self, tree, id_dict):
+                
                 object_id = tree.get("object_id_reference")
                 if object_id != None:
                         if object_id in id_dict.keys():
