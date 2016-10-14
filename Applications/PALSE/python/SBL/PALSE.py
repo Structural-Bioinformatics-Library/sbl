@@ -379,6 +379,7 @@ class PALSE_xml_DB:
 		
         ##Collect the ids recursively in a tree, exploring all the subtrees
 	def __collect_boost_ids_recursive__(self, tree, id_dict):
+                
                 if type(tree) == etree._ElementTree:
                         tree = tree.getroot()
                 object_id = tree.get("object_id")
@@ -393,6 +394,7 @@ class PALSE_xml_DB:
 	def __duplicate_boost_id_reference_recursive__(self, tree, id_dict):
                 if type(tree) == etree._ElementTree:
                         tree = tree.getroot()
+                        
                 object_id = tree.get("object_id_reference")
                 if object_id != None:
                         if object_id in id_dict.keys():
