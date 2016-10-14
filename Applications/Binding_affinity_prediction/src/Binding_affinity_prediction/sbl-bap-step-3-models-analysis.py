@@ -197,8 +197,7 @@ data_dir, fname = os.path.split(os.path.abspath(options.data_fpath))
 db = ba_utils.prepare_PALSE_database(data_dir, fname)
 entries = db.get_all_elements_from_database("entry")[0]
 
-if options.filter_file_path is not None:
-    data_filter = ba_utils.Bounds_data_filter(options.filter_file_path, options.inclusive_bounds)
+data_filter = ba_utils.Bounds_data_filter(options.filter_file_path, options.inclusive_bounds)
 
 feature_names = []
 
@@ -210,10 +209,10 @@ for entry in entries:
         prop_atoms_matched = float(prop_atoms_matched_elt.text)
         # if prop_atoms_matched < options.matching_atoms_filter:
         # DEBUG
-        print("PAM: %s" % prop_atoms_matched)
+        # print("PAM: %s" % prop_atoms_matched)
         if data_filter.is_filtered_out_var("prop_atoms_matched", prop_atoms_matched):
             # DEBUG
-            print("Filtered out")
+            # print("Filtered out")
             continue
 
     # irmsd may not be found in every dataset
@@ -223,10 +222,10 @@ for entry in entries:
         # if lesser_than(irmsd, options.irmsd_lower_bound) or \
         #    greater_than(irmsd, options.irmsd_upper_bound):
         # DEBUG
-        print("IRMSD: %s" % irmsd)        
+        # print("IRMSD: %s" % irmsd)        
         if data_filter.is_filtered_out_var("irmsd", irmsd):
             # DEBUG
-            print("Filtered out")
+            # print("Filtered out")
             continue
         irmsd_list.append(irmsd)
     

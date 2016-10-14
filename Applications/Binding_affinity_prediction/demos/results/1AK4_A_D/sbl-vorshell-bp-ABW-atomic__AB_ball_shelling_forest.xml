@@ -62,6 +62,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>1</shelling_order_of_shell>
@@ -94,6 +98,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Cpep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -121,6 +129,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>4</shelling_order_of_shell>
@@ -153,6 +165,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -180,6 +196,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -207,6 +227,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>3</shelling_order_of_shell>
@@ -239,6 +263,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -266,6 +294,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -293,6 +325,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -320,6 +356,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -347,6 +387,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -374,6 +418,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -401,6 +449,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -428,6 +480,10 @@
 				<radius>3.25000000000000000e+00</radius>
 				<name>Sh</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -455,6 +511,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -482,6 +542,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>2</shelling_order_of_shell>
@@ -514,6 +578,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -541,6 +609,10 @@
 				<radius>3.04999999999999982e+00</radius>
 				<name>Naro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -568,6 +640,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -595,6 +671,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -622,6 +702,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -649,6 +733,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -676,6 +764,10 @@
 				<radius>3.04999999999999982e+00</radius>
 				<name>Naro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -703,6 +795,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -730,6 +826,10 @@
 				<radius>2.79999999999999982e+00</radius>
 				<name>Opep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -757,6 +857,10 @@
 				<radius>3.04999999999999982e+00</radius>
 				<name>Nhbd</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -784,6 +888,10 @@
 				<radius>2.79999999999999982e+00</radius>
 				<name>Opep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -811,6 +919,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Cpep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -838,6 +950,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -865,6 +981,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -892,6 +1012,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Cpep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -919,6 +1043,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -946,6 +1074,10 @@
 				<radius>3.04999999999999982e+00</radius>
 				<name>Nhbd</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -973,6 +1105,10 @@
 				<radius>2.79999999999999982e+00</radius>
 				<name>Ohbd</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1000,6 +1136,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1027,6 +1167,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1054,6 +1198,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1081,6 +1229,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1108,6 +1260,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1135,6 +1291,10 @@
 				<radius>2.89999999999999991e+00</radius>
 				<name>NchP</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1162,6 +1322,10 @@
 				<radius>2.89999999999999991e+00</radius>
 				<name>NchP</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1189,6 +1353,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1216,6 +1384,10 @@
 				<radius>3.04999999999999982e+00</radius>
 				<name>Naro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1243,6 +1415,10 @@
 				<radius>2.89999999999999991e+00</radius>
 				<name>NchP</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>1</shelling_order_of_shell>
@@ -1275,6 +1451,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1302,6 +1482,10 @@
 				<radius>2.79999999999999982e+00</radius>
 				<name>Opep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1329,6 +1513,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Cpep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1356,6 +1544,10 @@
 				<radius>2.89999999999999991e+00</radius>
 				<name>NchP</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1383,6 +1575,10 @@
 				<radius>2.79999999999999982e+00</radius>
 				<name>Opep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1410,6 +1606,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Cpep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1437,6 +1637,10 @@
 				<radius>2.89999999999999991e+00</radius>
 				<name>NchP</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1464,6 +1668,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1491,6 +1699,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1518,6 +1730,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1545,6 +1761,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1572,6 +1792,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1599,6 +1823,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1626,6 +1854,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1653,6 +1885,10 @@
 				<radius>3.04999999999999982e+00</radius>
 				<name>Nhbd</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1680,6 +1916,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1707,6 +1947,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1734,6 +1978,10 @@
 				<radius>3.04999999999999982e+00</radius>
 				<name>Nhbd</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1761,6 +2009,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1788,6 +2040,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1815,6 +2071,10 @@
 				<radius>2.79999999999999982e+00</radius>
 				<name>Opep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1842,6 +2102,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1869,6 +2133,10 @@
 				<radius>2.79999999999999982e+00</radius>
 				<name>Ohbd</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1896,6 +2164,10 @@
 				<radius>2.79999999999999982e+00</radius>
 				<name>Opep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1923,6 +2195,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1950,6 +2226,10 @@
 				<radius>2.79999999999999982e+00</radius>
 				<name>Opep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1977,6 +2257,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2004,6 +2288,10 @@
 				<radius>2.79999999999999982e+00</radius>
 				<name>Ohbd</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2031,6 +2319,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2058,6 +2350,10 @@
 				<radius>2.79999999999999982e+00</radius>
 				<name>Opep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2085,6 +2381,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2112,6 +2412,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2139,6 +2443,10 @@
 				<radius>2.79999999999999982e+00</radius>
 				<name>Opep</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2166,6 +2474,10 @@
 				<radius>2.89999999999999991e+00</radius>
 				<name>NchP</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2193,6 +2505,10 @@
 				<radius>2.89999999999999991e+00</radius>
 				<name>NchP</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2220,6 +2536,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2247,6 +2567,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2274,6 +2598,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2301,6 +2629,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2328,6 +2660,10 @@
 				<radius>3.16000000000000014e+00</radius>
 				<name>Caro</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2355,6 +2691,10 @@
 				<radius>3.27000000000000002e+00</radius>
 				<name>Cali</name>
 			</annotations>
+			<is_partner>1</is_partner>
+			<is_mediator>0</is_mediator>
+			<label_str>A</label_str>
+			<label_num>1</label_num>
 		</item>
 	</cells_of_shell>
 </ball_shelling_forest>
