@@ -104,7 +104,7 @@ namespace SBL
 	double z = CGAL::to_double(p.z());
 	viewer << "if cgolist == None:\n";
 	viewer << "   cgolist = [BEGIN, POINTS, COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << ", VERTEX, " << x << ", " << y << ", " << z << ", END]\n";
-	viewer << "else";
+	viewer << "else:\n";
 	viewer << "   cgolist.extend([BEGIN, POINTS, COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << ", VERTEX, " << x << ", " << y << ", " << z << ", END])\n";
       }
     };
