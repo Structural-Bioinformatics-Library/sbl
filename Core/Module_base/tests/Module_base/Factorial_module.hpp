@@ -78,11 +78,6 @@ public:
     out << "Factorial of " << m_number << " is: " << this->m_factorial << std::endl;
   }
 
-  T_Factorial_module<Dummy>* clone(void)const
-  {
-    return new T_Factorial_module<Dummy>(*this);
-  }
-
   std::string get_name(void)const
   {
     return "T_Factorial_module";

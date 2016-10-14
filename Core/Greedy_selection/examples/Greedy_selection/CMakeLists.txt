@@ -8,5 +8,4 @@ if(SBL_FOUND)
 
   create_sbl_program(example_greedy_selection)
   create_sbl_program(example_greedy_selection_incremental)
-
 endif()

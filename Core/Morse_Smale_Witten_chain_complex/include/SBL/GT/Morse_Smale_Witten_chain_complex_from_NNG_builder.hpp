@@ -46,7 +46,7 @@
 
 #include <SBL/CADS/Union_find.hpp>
 
-#include <SBL/IO/Index_wrapper.hpp>
+// #include <SBL/IO/Index_wrapper.hpp>
 
 namespace SBL
 { 
@@ -86,7 +86,8 @@ namespace SBL
       //wrapper allowing to change the index system
       
       typedef typename boost::graph_traits<GraphType>::vertex_descriptor Vertex;
-      typedef typename SBL::IO::T_Index_wrapper<Vertex> Point;
+      //typedef typename SBL::IO::T_Index_wrapper<Vertex> Point;
+      typedef Vertex                                                     Point;
 
       typedef NT                                                         FT;
  

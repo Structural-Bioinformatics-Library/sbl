@@ -1,7 +1,6 @@
 
 #include "BLN69_traits.hpp"
 #include "BLN69_potential_energy_gradient.hpp"
-#include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
@@ -15,29 +14,6 @@
 
 typedef BLN69_traits::K                                           K;
 typedef BLN69_traits::Conformation                                Sample_type;
-
-class Energy_evaluator : public SBL::CSB::T_Molecular_potential_energy<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> 
-{
-public:
-  typedef SBL::CSB::T_Molecular_potential_energy<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Base;
-  
-  //For the minimizer, the input is a const array of double. We make a
-  //sample and compute the energy from the sample.
-  inline K::FT operator()(double* const C)const
-  {
-    std::vector<K::FT> coords;
-    for(unsigned i = 0; i < 207; i++)
-      coords.push_back(C[i]);
-    Sample_type s(coords.size(), coords.begin(), coords.end());
-    return Base::operator()(s.get_covalent_structure());
-  }
-  
-  template <class ConformationWithCovalentStructure>
-  inline K::FT operator()(const ConformationWithCovalentStructure& C)const
-  {
-    return Base::operator()(C.get_covalent_structure());
-  }
-};
 
 class Distance
 {
@@ -60,7 +36,7 @@ typedef SBL::CSB::T_Molecular_potential_energy_gradient<BLN69_traits::Covalent_s
 //Quench a conformation of BLN69
 typedef SBL::CSB::T_Real_value_function_minimizer
 <Sample_type,
- Energy_evaluator,
+ BLN69_traits::Energy_evaluator,
  Gradient_evaluator>                                   Quencher;
 
 
@@ -146,6 +122,8 @@ OutputIterator load_conformations(const std::string& file_name, OutputIterator o
 
 int main(int argv, char** argc){
 
+  BLN69_traits::Potential_energy_parameters::make_default();
+  
   Options options;
   parse_command_line(argv, argc, options);
 
@@ -166,7 +144,7 @@ int main(int argv, char** argc){
   
   Quencher quench;
   quench.set_tolerance(options.tolerance);
-  Energy_evaluator energy_comp;
+  BLN69_traits::Energy_evaluator energy_comp;
   
   std::vector<std::pair<bool, Sample_type*> > quenched(conformations.size());
   std::vector<double> energies(conformations.size());

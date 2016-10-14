@@ -355,7 +355,7 @@ namespace SBL
 
       for(unsigned i = 0; i < n; i++)
 	{
-	  if(!self_allowed && distances[p][results[0][i]] == 0)
+	  if(!self_allowed && distances[i][results[0][i]] == 0)
 	    continue;
 	  *out = this->m_database[results[0][i]];
 	  out++;

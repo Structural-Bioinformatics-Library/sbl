@@ -312,7 +312,7 @@ save_transition_graph(void)
       it++)
     {
       typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
-	v = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it).index();
+	v = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it);
 
       typename Traits::Transition_graph_traits::Minimum m = Traits::Transition_graph_traits::add_minimum(nng[v], G);
       minima_map.insert(std::make_pair(v, m));
@@ -329,8 +329,8 @@ save_transition_graph(void)
       // 		get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).end(),
       // 		std::back_inserter(basin));
       // for(unsigned i = 0; i < basin.size(); i++)
-      // 	if(Traits::Transition_graph_traits::is_minimum(basin[i].index(), G))
-      // 	  weight += Traits::Transition_graph_traits::get_weight(G, basin[i].index());
+      // 	if(Traits::Transition_graph_traits::is_minimum(basin[i], G))
+      // 	  weight += Traits::Transition_graph_traits::get_weight(G, basin[i]);
       // Traits::Transition_graph_traits::set_weight(G, m, weight);
     }
 
@@ -342,7 +342,7 @@ save_transition_graph(void)
       it++)
     {
      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
-	ts_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it).index();
+	ts_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it);
 
       //If there are monkey saddles, duplicate the points in the transition graph:
       for(typename MTB_analyzer_module::Morse_Smale_Witten_chain_complex::Faces_iterator 
@@ -357,10 +357,10 @@ save_transition_graph(void)
 	    {
 	      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
 		m1_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->
-		get_critical_point(*jt).index();
+		get_critical_point(*jt);
 	      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
 		m2_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->
-		get_critical_point(*kt).index();
+		get_critical_point(*kt);
 
 	      //check that the transition state does not exist
 	      bool is_existing = false;

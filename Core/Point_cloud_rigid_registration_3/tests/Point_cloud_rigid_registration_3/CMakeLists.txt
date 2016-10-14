@@ -15,8 +15,4 @@ if(SBL_FOUND)
 
   include(CTest)
 
-else()
-
-  message(STATUS "This program requires the SBL, and will not be compiled.")
-
 endif()

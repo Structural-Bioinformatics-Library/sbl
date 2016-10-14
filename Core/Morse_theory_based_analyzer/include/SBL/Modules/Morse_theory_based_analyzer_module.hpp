@@ -1386,7 +1386,7 @@ namespace SBL
 		  it != this->get_Morse_Smale_Witten_chain_complex()->critical_vertices_end();
 		  it++)
 		{
-		  pout << (*this->m_nng)[this->get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it).index()] << std::endl;
+		  pout << (*this->m_nng)[this->get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it)] << std::endl;
 		  wout << (this->get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).size() + 1) << std::endl;
 		}
 	      pout.close();

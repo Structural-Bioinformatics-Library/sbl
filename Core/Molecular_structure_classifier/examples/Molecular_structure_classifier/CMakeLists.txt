@@ -12,3 +12,4 @@ if(SBL_FOUND)
   create_sbl_program(example_molecular_structure_classifier_module)
 
 endif()
+

@@ -6,7 +6,6 @@
 
 //BLN69 Model
 #include "BLN69_traits.hpp"
-#include <SBL/CSB/Molecular_potential_energy.hpp>
 #include "BLN69_potential_energy_gradient.hpp"
 
 //Geometry
@@ -28,33 +27,11 @@ typedef BLN69_traits::K                                           K;
 typedef K::FT                                                     FT;
 typedef BLN69_traits::Conformation                                Sample_type;
 
-class Energy_evaluator : public SBL::CSB::T_Molecular_potential_energy<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> 
-{
-public:
-  typedef SBL::CSB::T_Molecular_potential_energy<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Base;
-  
-  //For the minimizer, the input is a const array of double. We make a
-  //sample and compute the energy from the sample.
-  inline FT operator()(double* const C)const
-  {
-    std::vector<FT> coords;
-    for(unsigned i = 0; i < 207; i++)
-      coords.push_back(C[i]);
-    Sample_type s(coords.size(), coords.begin(), coords.end());
-    return Base::operator()(s.get_covalent_structure());
-  }
-  
-  template <class ConformationWithCovalentStructure>
-  inline FT operator()(const ConformationWithCovalentStructure& C)const
-  {
-    return Base::operator()(C.get_covalent_structure());
-  }
-};
 
 typedef SBL::CSB::T_Molecular_potential_energy_gradient<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Gradient_evaluator;
 
 typedef SBL::Models::T_Conformation_with_implicit_height_traits
-<Energy_evaluator, BLN69_traits::Conformation_traits>             EL_sample_traits;
+<BLN69_traits::Energy_evaluator, BLN69_traits::Conformation_traits>             EL_sample_traits;
 typedef EL_sample_traits::Conformation                            EL_sample_type;
 
 //typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;
@@ -63,7 +40,7 @@ typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 //Quench a conformation of BLN69
 typedef SBL::CSB::T_Real_value_function_minimizer
 <EL_sample_type,
- Energy_evaluator,
+ BLN69_traits::Energy_evaluator,
  Gradient_evaluator>                                   Quencher;
 
 //Generation of a random conformation of BLN69
@@ -112,6 +89,7 @@ typedef T_Landscape_explorer_workflow<Traits>                             Workfl
 
 int main(int argc, char *argv[])
 {
+  BLN69_traits::Potential_energy_parameters::make_default();
   Workflow workflow("sbl-landexp-BH-BLN", "This explorer is designed for BLN69 using basins hopping algorithm, with the lRMSD.");
   workflow.start(argc, argv);
   return 0;

@@ -1,5 +1,6 @@
 #include <SBL/IO/Weighted_point_serialize.hpp>
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_view.hpp>
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
 #include <SBL/Models/Spheres_3_file_loader.hpp>

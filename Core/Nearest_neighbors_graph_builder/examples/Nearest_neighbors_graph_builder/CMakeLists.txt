@@ -10,8 +10,4 @@ if(SBL_FOUND)
   create_sbl_program(example_nearest_neighbors_graph_builder_with_edge_weight)
   create_sbl_program(compute_mst_from_nng)
 
-else()
-
-  message(STATUS "This program requires the SBL library, and will not be compiled.")
-
 endif()

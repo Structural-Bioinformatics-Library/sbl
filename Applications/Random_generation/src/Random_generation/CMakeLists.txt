@@ -8,7 +8,5 @@ if ( SBL_FOUND )
 
   include(${SBL_USE_FILE})
   
-  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
-    create_sbl_program(sbl-transition-graph-from-voronoi-diagram-2)  
-  endif()
+  create_sbl_program(sbl-transition-graph-from-voronoi-diagram-2) 
 endif()
