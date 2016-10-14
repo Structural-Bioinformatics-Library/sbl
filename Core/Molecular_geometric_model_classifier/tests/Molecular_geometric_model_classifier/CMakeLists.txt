@@ -7,7 +7,7 @@ if(SBL_FOUND)
   include(${SBL_USE_FILE}) 
 
   create_sbl_program(test_molecular_model_classifier_for_alpha_complex)
- 
+  
   file(GLOB TEST_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data" "${CMAKE_CURRENT_SOURCE_DIR}/data/*pdb")
   foreach(f ${TEST_DATA_SET})
     string(REGEX REPLACE ".pdb" "_partners.txt" PARTNERS_FILE ${f})
@@ -17,6 +17,6 @@ if(SBL_FOUND)
     add_test(test_molecular_model_classifier_for_alpha_complex_${f} test_molecular_model_classifier_for_alpha_complex.exe ${CMAKE_CURRENT_SOURCE_DIR}/data/${f} "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
   endforeach()
 
-include(CTest)
+  include(CTest)
 
 endif()

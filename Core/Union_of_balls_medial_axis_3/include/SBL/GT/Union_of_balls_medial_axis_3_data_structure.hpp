@@ -77,6 +77,11 @@
 #include <CGAL/HalfedgeDS_default.h>
 #endif
 
+#ifndef _CGAL_HALFEDGEDS_VECTOR_H_
+#define _CGAL_HALFEDGEDS_VECTOR_H_
+#include <CGAL/HalfedgeDS_vector.h>
+#endif
+
 
 #ifndef _SBL_GT_DELAUNAY_TRIANGULATION_SPHERICAL_TRAITS_3_HPP_
 #include <SBL/GT/Delaunay_triangulation_spherical_traits_3.hpp>

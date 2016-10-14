@@ -1,14 +1,9 @@
 cmake_minimum_required(VERSION 2.6)
 
-set(LP_SOLVE $ENV{LP_SOLVE})
-if(LP_SOLVE)
-else()
-    message(FATAL_ERROR "LP_SOLVE does not exist, please define this environment variable to the path to the lp_solve executable.")
-endif()
-
 find_package(SBL)
 
 set(SBL_USE_LIBS CGAL MPFR GMP Boost)
+set(SBL_USE_OPT_LIBS LP_SOLVE)
 if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
@@ -17,5 +12,5 @@ if(SBL_FOUND)
   create_sbl_program(example_earth_mover_distance_with_connectivity_constraints)
   create_sbl_program(example_earth_mover_distance_connectivity_constraints_checker) 
   create_sbl_program(example_earth_mover_distance_module) 
-
+  
 endif()

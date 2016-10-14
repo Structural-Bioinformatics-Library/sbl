@@ -9,7 +9,7 @@ if(SBL_FOUND)
 
   create_sbl_program(test_least_RMSD_cartesian)
   create_sbl_program(test_squared_RMSD_internal_distance)
-   
+  
   add_test(test_least_RMSD_cartesian test_least_RMSD_cartesian.exe)
   add_test(test_squared_RMSD_internal_distance test_squared_RMSD_internal_distance.exe)
   include(CTest)

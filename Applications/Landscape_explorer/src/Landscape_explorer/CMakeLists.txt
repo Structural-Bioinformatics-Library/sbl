@@ -1,26 +1,24 @@
 cmake_minimum_required(VERSION 2.6)
 
-enable_language(Fortran)
 find_package(SBL)
 set(SBL_USE_LIBS Ipopt CGAL Boost Eigen MPFR GMP)
+set(SBL_USE_OPT_LIBS Gromacs OpenMP)
 
 if (SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
 
-  if(NOT SBL_INCOMPLETE_DEPENDENCIES)
-    create_sbl_application(sbl-landexp-BH-BLN)
-    create_sbl_application(sbl-landexp-TRRT-BLN)
-    create_sbl_application(sbl-landexp-hybrid-BH-TRRT-BLN)
-    create_sbl_application(sbl-landexp-hybrid-BH-energy-filter-TRRT-BLN)
-    #create_sbl_application(sbl-landexp-stratified-TRRT-BLN)
-    create_sbl_application(sbl-landexp-BH-Rastrigin)
-    create_sbl_application(sbl-landexp-BH-trigo-terrain)
-    create_sbl_application(sbl-landexp-TRRT-Rastrigin)
-    create_sbl_application(sbl-landexp-TRRT-trigo-terrain)
-    create_sbl_application(sbl-landexp-hybrid-BH-TRRT-Rastrigin)
-    create_sbl_application(sbl-landexp-hybrid-BH-TRRT-trigo-terrain)
-  endif()
+  create_sbl_application(sbl-landexp-BH-BLN)
+  create_sbl_application(sbl-landexp-TRRT-BLN)
+  create_sbl_application(sbl-landexp-hybrid-BH-TRRT-BLN)
+  create_sbl_application(sbl-landexp-hybrid-BH-energy-filter-TRRT-BLN)
+  #create_sbl_application(sbl-landexp-stratified-TRRT-BLN)
+  create_sbl_application(sbl-landexp-BH-Rastrigin)
+  create_sbl_application(sbl-landexp-BH-trigo-terrain)
+  create_sbl_application(sbl-landexp-TRRT-Rastrigin)
+  create_sbl_application(sbl-landexp-TRRT-trigo-terrain)
+  create_sbl_application(sbl-landexp-hybrid-BH-TRRT-Rastrigin)
+  create_sbl_application(sbl-landexp-hybrid-BH-TRRT-trigo-terrain)
 
 endif()
 

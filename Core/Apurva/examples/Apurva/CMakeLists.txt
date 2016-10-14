@@ -11,9 +11,5 @@ if ( SBL_FOUND )
   include(${SBL_USE_FILE})
   
   create_sbl_program(example-apurva)
-  
-else()
-
-  message(STATUS "This program requires the CGAL and Boost libraries and will not be compiled.")
 
 endif()

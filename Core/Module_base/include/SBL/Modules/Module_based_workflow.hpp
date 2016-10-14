@@ -63,9 +63,9 @@
 #include <SBL/IO/Loader_base.hpp>
 #endif
 
-#ifndef _SBL_IO_INDEX_WRAPPER_HPP_
-#include <SBL/IO/Index_wrapper.hpp>
-#endif
+// #ifndef _SBL_IO_INDEX_WRAPPER_HPP_
+// #include <SBL/IO/Index_wrapper.hpp>
+// #endif
 
 #ifndef _SBL_MODULES_MODULE_CONJUNCTION_HPP_
 #include <SBL/Modules/Module_conjunction.hpp>
@@ -1367,9 +1367,9 @@ namespace SBL
 	("uid,u",
 	 boost::program_options::bool_switch(&this->m_is_uid_prefix)->default_value(false), 
 	 "Add a unique identifier to file prefixes based on local time.")
-	("indices-from-1,i",
-	 boost::program_options::bool_switch(&SBL::IO::T_Index_wrapper<>::is_starting_at_1())->default_value(false), 
-	 "Printed indices start from 1 rather than 0.")
+	// ("indices-from-1,i",
+	//  boost::program_options::bool_switch(&SBL::IO::T_Index_wrapper<>::is_starting_at_1())->default_value(false), 
+	//  "Printed indices start from 1 rather than 0.")
 	("report-at-end,r",
 	 boost::program_options::bool_switch(&this->m_report_at_end)->default_value(false), 
 	 "Make all reports at the end rather than at each step.");

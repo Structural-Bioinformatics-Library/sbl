@@ -10,12 +10,12 @@ if(SBL_FOUND)
   create_sbl_program(test_cell_complex_shelling_diagram_for_triangulation_2_build)
   create_sbl_program(test_cell_complex_shelling_diagram_for_triangulation_2_copy)
   create_sbl_program(test_cell_complex_shelling_diagram_for_triangulation_2_serialize)
-   
+  
   file(GLOB TEST_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data" "${CMAKE_CURRENT_SOURCE_DIR}/data/*")
   foreach(f ${TEST_DATA_SET})
-      add_test(test_cell_complex_shelling_diagram_for_triangulation_2_build_${f} test_cell_complex_shelling_diagram_for_triangulation_2_build.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
-      add_test(test_cell_complex_shelling_diagram_for_triangulation_2_copy_${f} test_cell_complex_shelling_diagram_for_triangulation_2_copy.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
-      add_test(test_cell_complex_shelling_diagram_for_triangulation_2_serialize_${f} test_cell_complex_shelling_diagram_for_triangulation_2_serialize.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
+    add_test(test_cell_complex_shelling_diagram_for_triangulation_2_build_${f} test_cell_complex_shelling_diagram_for_triangulation_2_build.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
+    add_test(test_cell_complex_shelling_diagram_for_triangulation_2_copy_${f} test_cell_complex_shelling_diagram_for_triangulation_2_copy.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
+    add_test(test_cell_complex_shelling_diagram_for_triangulation_2_serialize_${f} test_cell_complex_shelling_diagram_for_triangulation_2_serialize.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
   endforeach()
 
   include(CTest)

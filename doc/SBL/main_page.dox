@@ -126,23 +126,18 @@ Dynamics (VMD) </a> </li>
 <li> \PyMOL </li>
 </ul>
 
-The  installation of these plugins is automated, 
-as explained on the 
-<a href="http://sbl.inria.fr/applications">SBL applications
-page</a>. In a nutshell, the install scripts performs the following
-tasks:
+The installation of these plugins is automated, as explained on the <a
+href="http://sbl.inria.fr/doc/sbl-installation-guide.html#install-quick-precompiled">Installation
+guide</a>. The installation script is available on the <a
+href="http://sbl.inria.fr/applications">SBL applications page</a>. In
+a nutshell, the install scripts performs the following tasks:
 
 
 <ul>
-<li> Linux: downloads the library and the pre-compiled programs, and
-then installs the plugins for \VMD and \PyMOL. NB: no root permission
-is required.</li>
+<li>downloads the library and the pre-compiled programs,</li>
 
-<li> MacOS: downloads the library and compiles the programs from the
-source files, and then installs the plugins for \VMD and \PyMOL. NB:
-root permissions are required to possibly install dependencies of the
-\SBL .</li>
-</ul>
+<li> then installs the plugins for \VMD and \PyMOL. NB: no root
+permission is required.</li> </ul>
 
 Updating the plugins is done in the exact same way---the scripts
 detect whether the library and the plugins are already installed.

@@ -1,14 +1,27 @@
 sbl:
 	pdflatex SBL.tex; bibtex SBL; pdflatex SBL
+	pdfjam --outfile SBLb.pdf --paper a4paper SBL.pdf
 
-sblo:
-	pdflatex SBL
+sbl:
+	pdflatex SBL.tex; bibtex SBL; pdflatex SBL
+	pdfjam --outfile SBLb.pdf --paper a4paper SBL.pdf
 
-cov:
-	pdflatex cover
+sblao:
+	pdflatex SBLall
+
+sbla:
+	pdflatex SBLall.tex; bibtex SBLall; pdflatex SBLall
+	pdfjam --outfile SBLb.pdf --paper a4paper SBLb.pdf
+
 
 sbls:
-	cp SBL.pdf ~/posting-papers/16-sbl; cp cover.pdf  ~/posting-papers/16-sbl
+	pdf-split-merge.py -c split -a 9 -f SBL.pdf
+	cp SBL_1-8.pdf   ~/posting-papers/16-sbl/SBL-main.pdf
+	cp SBL_9-11.pdf  ~/posting-papers/16-sbl/SBL-supp.pdf
+	cp SBLall.tex send
+	perl -pi -e 's/figlocal\//.\//' send/SBLall.tex
+	zip SBL.zip -j send/*
+	cp SBL.zip SBLall.pdf answers.pdf  ~/posting-papers/16-sbl
 
 all:
 	make nat; 
@@ -22,3 +35,6 @@ txt:
 
 ans:
 	pdflatex answers; bibtex answers; pdflatex answers
+
+rr:
+	pdflatex rr-8957; bibtex rr-8957; pdflatex rr-8957

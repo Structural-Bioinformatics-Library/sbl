@@ -53,9 +53,9 @@
 
 //IO
 
-#ifndef _SBL_IO_INDEX_WRAPPER_HPP_
-#include <SBL/IO/Index_wrapper.hpp>
-#endif
+// #ifndef _SBL_IO_INDEX_WRAPPER_HPP_
+// #include <SBL/IO/Index_wrapper.hpp>
+// #endif
 
 
 //List of classes
@@ -103,7 +103,8 @@ public:
   public:
     typedef typename GeometricKernel::FT FT;
     typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Vertex;
-    typedef SBL::IO::T_Index_wrapper<Vertex>                                         Point;
+    // typedef SBL::IO::T_Index_wrapper<Vertex>                                         Point;
+    typedef Vertex                                         Point;
   private:
     const Nearest_neighbors_graph* m_graph;
   public:
@@ -114,7 +115,8 @@ public:
     }
     inline FT operator()(const Point& u, const Point& v)const
     {
-      return Distance()((*this->m_graph)[u.index()], (*this->m_graph)[v.index()]);
+      // return Distance()((*this->m_graph)[u.index()], (*this->m_graph)[v.index()]);
+      return Distance()((*this->m_graph)[u], (*this->m_graph)[v]);
     } 
   };
 
@@ -123,14 +125,16 @@ public:
   public:
     typedef typename GeometricKernel::FT FT;
     typedef typename Transition_graph_traits_standard::Vertex Vertex;
-    typedef SBL::IO::T_Index_wrapper<Vertex>                  Point;
+    // typedef SBL::IO::T_Index_wrapper<Vertex>                  Point;
+    typedef Vertex                  Point;
   private:
     Nearest_neighbors_graph* m_G;
   public:
     inline Morse_function(Nearest_neighbors_graph* G = NULL) : m_G(G){}
     inline const FT& operator()(const Point& u)const
     {
-      return (*this->m_G)[u.index()].get_height();
+      // return (*this->m_G)[u.index()].get_height();
+      return (*this->m_G)[u].get_height();
     }
   };//end class Morse_function
 

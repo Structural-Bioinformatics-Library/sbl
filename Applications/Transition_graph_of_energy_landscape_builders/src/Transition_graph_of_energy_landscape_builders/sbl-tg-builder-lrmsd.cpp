@@ -17,12 +17,14 @@ class T_Get_height
 public:
   typedef typename K::FT                                          FT;
   typedef typename boost::graph_traits<Graph>::vertex_descriptor  Vertex;
-  typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
+  // typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
+  typedef Vertex                        Point;
   Graph* graph;
 
   inline FT operator()(Point p)const
   {
-    return (*this->graph)[p.index()].get_height();
+    // return (*this->graph)[p.index()].get_height();
+    return (*this->graph)[p].get_height();
   }
 };
 

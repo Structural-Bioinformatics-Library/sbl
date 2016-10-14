@@ -29,6 +29,5 @@ if(MPFR_FOUND)
   set(SBL_WITH_MPFR ON)
 
 else()
-  message(STATUS "This program requires the MPFR library, and will not be compiled.")
   set(SBL_WITH_MPFR OFF)
 endif()

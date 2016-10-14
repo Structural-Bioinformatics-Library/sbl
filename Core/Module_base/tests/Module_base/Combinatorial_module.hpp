@@ -85,11 +85,6 @@ public:
     out << "Combinatorial of " << T_Combinatorial_module<Dummy>::s_number_1 << " over " << T_Combinatorial_module<Dummy>::s_number_2 << " is: " << this->m_combinatorial << std::endl;
   }
 
-  T_Combinatorial_module<Dummy>* clone(void)const
-  {
-    return new T_Combinatorial_module<Dummy>(*this);
-  }
-
   std::string get_name(void)const
   {
     return "T_Combinatorial_module";
