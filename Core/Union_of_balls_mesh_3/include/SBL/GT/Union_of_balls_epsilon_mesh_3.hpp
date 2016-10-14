@@ -63,6 +63,16 @@
 #include <SBL/GT/Union_of_balls_boundary_3_side.hpp>
 #endif
 
+#ifndef _CGAL_ALGEBRAIC_KERNEL_FOR_SPHERES_2_3_H_
+#define _CGAL_ALGEBRAIC_KERNEL_FOR_SPHERES_2_3_H_
+#include <CGAL/Algebraic_kernel_for_spheres_2_3.h>
+#endif
+
+#ifndef _CGAL_SPHERICAL_KERNEL_3_H_
+#define _CGAL_SPHERICAL_KERNEL_3_H_
+#include <CGAL/Spherical_kernel_3.h>
+#endif
+
 #ifndef _CGAL_MESH_TRIANGULATION_3_H_
 #define _CGAL_MESH_TRIANGULATION_3_H_
 #include <CGAL/Mesh_triangulation_3.h>
