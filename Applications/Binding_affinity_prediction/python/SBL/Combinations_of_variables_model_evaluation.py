@@ -10,45 +10,69 @@ from scipy import stats, misc
 from sklearn import model_selection
 
 import multiprocessing as mp
-import Binding_affinity_utils
+import Binding_affinity_utils as bau
 
 class Repeated_cross_validation(object):
-    def __init__(self, estimator, X, y,
+    def __init__(self, estimator,
                  nb_folds=10,
                  nb_repeats=100):
         self._estimator = estimator
-        self._X = X
-        self._y = y
-        self._nb_samples = self._X.shape[0]
-        self._nb_variables =  self._X.shape[1]
         self._nb_folds = nb_folds
         self._nb_repeats = nb_repeats
         
     # Returns the predictions of repeated cross-validation in a 2D
     # array with samples as rows and repeats as columns.
-    def run(self):
-        loo_cv = self._nb_folds >= self._nb_samples
+    def run(self, X, y):
+        nb_samples = X.shape[0]
+        loo_cv = self._nb_folds >= nb_samples
         # no randomness is involved in leave-one-out
         if loo_cv:
-            repeats = 1
+            self._nb_repeats = 1
         # samples in row, repetitions in columns
-        predictions = ndarray(shape=(self._nb_samples, self._nb_repeats))         
+        predictions = ndarray(shape=(nb_samples, self._nb_repeats))         
         for i in xrange(self._nb_repeats):
-            # if loo_cv:
-            #     cv_generator = cross_validation.LeaveOneOut(self._nb_samples)
-            # else:
-            #     cv_generator = cross_validation.KFold(self._nb_samples, self._nb_folds, shuffle=True)
-            # tmp = cross_validation.cross_val_predict(self._estimator, self._X,
-            #                                          self._y, cv=cv_generator, n_jobs=1)
             if loo_cv:
                 cv_generator = model_selection.LeaveOneOut()
             else:
                 cv_generator = model_selection.KFold(self._nb_folds, shuffle=True)
-            tmp = model_selection.cross_val_predict(self._estimator, self._X,
-                                                    self._y, cv=cv_generator, n_jobs=1)
+            tmp = model_selection.cross_val_predict(self._estimator, X,
+                                                    y, cv=cv_generator, n_jobs=1)
 
             predictions[:, i] = tmp
+            
         return predictions
+
+
+class Permutation_pvalue(object):
+    def __init__(self, prediction_function,
+                 performance_measure,
+                 comparison_operator,
+                 nb_pval_permutations = 100):
+        self._prediction_function = prediction_function
+        self._performance_measure = performance_measure
+        self._comparison_operator = comparison_operator
+        self._nb_pval_permutations = nb_pval_permutations
+        
+    # Returns the permutation p-value of a model.
+    # If perf value is an error (lower means better),
+    # comparison_operator must be >= aka ge. If it represent a
+    # score (higher means better, e.g. correlation)
+    # comparison_operator must be <= aka le.    
+    def run(self, X, y, performance=None):
+        if performance is None:
+            original_predictions = self._prediction_function(X, y)
+            original_performance = self._performance_measure(original_predictions, y)
+        else:
+            original_performance = performance
+        if self._nb_pval_permutations == 0:
+            return None
+        null_distrib = empty(self._nb_pval_permutations)
+        perm_y = copy(y[:])
+        for i in xrange(self._nb_pval_permutations):
+            random.shuffle(perm_y)
+            perm_predictions = self._prediction_function(X, perm_y)
+            null_distrib[i] = self._performance_measure(perm_predictions[:, 0], y)
+        return (sum(self._comparison_operator(original_performance, null_distrib)) + 1) / (self._nb_pval_permutations + 1)
 
 
 ## \sbl_add_package_main_class{Binding_affinity_prediction, Combinations_of_variables_model_evaluation,
@@ -117,6 +141,10 @@ class Combinations_of_variables_model_evaluation(object):
         self._nb_process = nb_process
         # Sum_{k=1}^{max_order} (nb_variable choose k)
         self._nb_models = int(sum([misc.comb(self._nb_variables, i) for i in xrange(1, self._max_order + 1)]))
+        self._rcv = Repeated_cross_validation(self._estimator,
+                                              self._nb_folds,
+                                              self._nb_repeats)
+
 
     # # Returns the predictions of repeated cross-validation in a 2D
     # # array with samples as rows and repeats as columns.
@@ -141,11 +169,7 @@ class Combinations_of_variables_model_evaluation(object):
     # cross-validated predictions on a single model
     def _evaluate_one_model(self, var_indices):
         X_var = self._X[:, var_indices]
-        rcv = Repeated_cross_validation(self._estimator,
-                                        X_var, self._y,
-                                        self._nb_folds,
-                                        self._nb_repeats)
-        predictions = rcv.run()
+        predictions = self._rcv.run(X_var, self._y)
         return self._per_model_analysis.run(var_indices, predictions)
 
     # Generates the combinations of variables and runs the analysis
@@ -341,6 +365,11 @@ class Per_model_default_analysis(object):
         self._predictions = None
         self._nb_repeats = None
         #
+        self._rcv = Repeated_cross_validation(self._estimator,
+                                              self._nb_folds,
+                                              nb_repeats = 1)
+
+        #
         # DEBUG
         # print(self._y)
         # print(self._predictions)
@@ -361,18 +390,30 @@ class Per_model_default_analysis(object):
         self._nb_repeats = predictions.shape[1]
 
         model_abs_error_per_sample = \
-                self._performance_per_dimension(0, self._median_abs_difference)
+                self._performance_per_dimension(0, bau.median_abs_difference)
         model_error_per_sample = \
                 self._performance_per_dimension(0, lambda pred,truth: median(pred - truth))
         model_abs_error_per_repeat = \
-                self._performance_per_dimension(1, self._median_abs_difference)
+                self._performance_per_dimension(1, bau.median_abs_difference)
         overall_abs_error = median(model_abs_error_per_sample)
         #
-        pearson_correlation_per_repeat = self._performance_per_dimension(1, self._pearson_correlation)
+        pearson_correlation_per_repeat = self._performance_per_dimension(1, bau.pearson_correlation)
         median_pearson_correlation = median(pearson_correlation_per_repeat)
         #
-        abs_error_p_value = self._compute_pvalue(overall_abs_error, self._median_abs_difference, ge)
-        correlation_p_value = self._compute_pvalue(median_pearson_correlation, self._pearson_correlation, le)
+        correlation_pval_computation = Permutation_pvalue(self._rcv.run,
+                                                    bau.pearson_correlation,
+                                                    le,
+                                                    self._nb_pval_permutations)
+        correlation_p_value = correlation_pval_computation.run(self._X, self._y, median_pearson_correlation)
+        #
+        abs_error_pval_computation = Permutation_pvalue(self._rcv.run,
+                                                    bau.median_abs_difference,
+                                                    ge,
+                                                    self._nb_pval_permutations)
+        abs_error_p_value = abs_error_pval_computation.run(self._X, self._y, overall_abs_error)
+        #
+        # abs_error_p_value = self._compute_pvalue(overall_abs_error, bau.median_abs_difference, ge)
+        # correlation_p_value = self._compute_pvalue(median_pearson_correlation, bau.pearson_correlation, le)
         #
         return {"variable_indices"                          : self._variable_indices,
                 "complexity"                                : len(self._variable_indices),
@@ -384,21 +425,6 @@ class Per_model_default_analysis(object):
                 "median_pearson_correlation"                : median_pearson_correlation,
                 "abs_error_p_value"                         : abs_error_p_value,
                 "correlation_p_value"                       : correlation_p_value}
-
-    # prediction: float
-    # truth: float
-    def _abs_difference(self, prediction, truth):
-        return abs(prediction - truth)
-                 
-    # predictions: 1D vector.
-    # truth: can be a number or another 1D array
-    def _median_abs_difference(self, predictions, truth):
-        return median(self._abs_difference(predictions, truth))
-
-    # Wrapper to get only the correlation coefficient without
-    # p-value.
-    def _pearson_correlation(self, prediction, ground_truth):
-        return stats.pearsonr(prediction, ground_truth)[0]
     
     # dimension: if 0, the measure will be computed on the rows of
     #            the prediction matrix, i.e it will yield one value
@@ -437,12 +463,12 @@ class Per_model_default_analysis(object):
                     perfs[i] = measure(self._predictions[:, i], self._y)
                 elif len(pred_shape) == 2 and pred_shape[1] == 1:
                     assert(len(perfs == 1))
-                    perfs[i] = measure(self._predictions, self._y)
+                    perfs[i] = measure(self._predictions[:, 0], self._y)
                 else:
                     # see explanation above
                     assert(False)
         return perfs
-    
+
     # Returns the permutation p-value of a model.
     # If perf value is an error (lower means better),
     # comparison_operator must be >= aka ge. If it represent a
@@ -468,7 +494,6 @@ class Per_model_default_analysis(object):
             #                                                 perm_y, cv=self._nb_folds)
             null_distrib[i] = measure(predictions, self._y)
         return (sum(comparison_operator(overall_perf, null_distrib)) + 1) / (self._nb_pval_permutations + 1)
-   
  
 ## \sbl_add_package_internal_class{Binding_affinity_prediction, 
 ##
@@ -531,19 +556,32 @@ class Per_model_binding_affinity_analysis(Per_model_default_analysis):
         self._nb_repeats = predictions.shape[1]
 
         model_abs_error_per_sample = \
-                self._performance_per_dimension(0, self._median_abs_difference)
+                self._performance_per_dimension(0, bau.median_abs_difference)
         model_error_per_sample = \
                 self._performance_per_dimension(0, lambda pred,truth: median(pred - truth))
         model_abs_error_per_repeat = \
-                self._performance_per_dimension(1, self._median_abs_difference)
+                self._performance_per_dimension(1, bau.median_abs_difference)
         overall_abs_error = median(model_abs_error_per_sample)
         #
-        pearson_correlation_per_repeat = self._performance_per_dimension(1, self._pearson_correlation)
+        pearson_correlation_per_repeat = self._performance_per_dimension(1, bau.pearson_correlation)
         median_pearson_correlation = median(pearson_correlation_per_repeat)
         #
-        abs_error_p_value = self._compute_pvalue(overall_abs_error, self._median_abs_difference, ge)
-        correlation_p_value = self._compute_pvalue(median_pearson_correlation, self._pearson_correlation, le)
-        median_predictions_proportions_by_order_of_magnitude, std_dev_predictions_proportions_by_order_of_magnitude = self._predictions_oder_of_magnitude(predictions)
+        correlation_pval_computation = Permutation_pvalue(self._rcv.run,
+                                                    bau.pearson_correlation,
+                                                    le,
+                                                    self._nb_pval_permutations)
+        correlation_p_value = correlation_pval_computation.run(self._X, self._y, median_pearson_correlation)
+        #
+        abs_error_pval_computation = Permutation_pvalue(self._rcv.run,
+                                                    bau.median_abs_difference,
+                                                    ge,
+                                                    self._nb_pval_permutations)
+        abs_error_p_value = abs_error_pval_computation.run(self._X, self._y, overall_abs_error)
+        #
+        # abs_error_p_value = self._compute_pvalue(overall_abs_error, bau.median_abs_difference, ge)
+        # correlation_p_value = self._compute_pvalue(median_pearson_correlation, bau.pearson_correlation, le)
+        #
+        median_predictions_proportions_by_order_of_magnitude, std_dev_predictions_proportions_by_order_of_magnitude = self._predictions_order_of_magnitude(predictions)
         #
         return {"variable_indices"                          : self._variable_indices,
                 "complexity"                                : len(self._variable_indices),
@@ -560,7 +598,7 @@ class Per_model_binding_affinity_analysis(Per_model_default_analysis):
 
     # Compute the proportion of predictions with errors below 1, 2,
     # and 3 orders of magnitude (Kd-wise).
-    def _predictions_oder_of_magnitude(self, predictions):
+    def _predictions_order_of_magnitude(self, predictions):
         all_errors = empty(shape=(self._nb_repeats, self._nb_samples))
         predictions_proportions_1om = empty(self._nb_repeats)
         predictions_proportions_2om = empty(self._nb_repeats)
@@ -569,7 +607,7 @@ class Per_model_binding_affinity_analysis(Per_model_default_analysis):
         for i in range(self._nb_samples):
             # over repeats
             for j in range(self._nb_repeats):
-                all_errors[j, i] = self._abs_difference(predictions[i, j], self._y[i])
+                all_errors[j, i] = bau.abs_difference(predictions[i, j], self._y[i])
         # over repetitions
         for i in range(self._nb_repeats):
             predictions_proportions_1om[i] = sum(all_errors[i] < Per_model_binding_affinity_analysis.dg_to_kd_orders_of_magnitude[0]) / self._nb_samples
@@ -579,8 +617,12 @@ class Per_model_binding_affinity_analysis(Per_model_default_analysis):
         median_predictions_proportions_by_order_of_magnitude = (median(predictions_proportions_1om),
                                                                 median(predictions_proportions_2om),
                                                                 median(predictions_proportions_3om))
-        std_dev_predictions_proportions_by_order_of_magnitude = (std(predictions_proportions_1om, ddof=1),
-                                                                 std(predictions_proportions_2om, ddof=1),
-                                                                 std(predictions_proportions_3om, ddof=1))
+        if predictions.shape[1] > 1:
+            std_dev_predictions_proportions_by_order_of_magnitude = (std(predictions_proportions_1om, ddof=1),
+                                                                     std(predictions_proportions_2om, ddof=1),
+                                                                     std(predictions_proportions_3om, ddof=1))
+        else:
+            std_dev_predictions_proportions_by_order_of_magnitude = (float("NaN"), float("NaN"), float("NaN"))
+            
 
         return (median_predictions_proportions_by_order_of_magnitude, std_dev_predictions_proportions_by_order_of_magnitude)
