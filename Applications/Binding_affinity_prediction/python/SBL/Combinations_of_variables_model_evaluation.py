@@ -41,7 +41,7 @@ class Repeated_cross_validation(object):
             # tmp = cross_validation.cross_val_predict(self._estimator, self._X,
             #                                          self._y, cv=cv_generator, n_jobs=1)
             if loo_cv:
-                cv_generator = model_selection.LeaveOneOut(self._nb_samples)
+                cv_generator = model_selection.LeaveOneOut()
             else:
                 cv_generator = model_selection.KFold(self._nb_folds, shuffle=True)
             tmp = model_selection.cross_val_predict(self._estimator, self._X,
@@ -457,7 +457,7 @@ class Per_model_default_analysis(object):
         for i in xrange(self._nb_pval_permutations):
             random.shuffle(perm_y)
             if loo_cv:
-                cv_generator = model_selection.LeaveOneOut(self._nb_samples)
+                cv_generator = model_selection.LeaveOneOut()
             else:
                 cv_generator = model_selection.KFold(self._nb_folds, shuffle=True)
             predictions = model_selection.cross_val_predict(self._estimator, self._X,
