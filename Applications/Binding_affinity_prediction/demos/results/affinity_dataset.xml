@@ -5,7 +5,6 @@
 <chain_ids type="info">AB_C</chain_ids>
 <delta_g type="dep_var">9.31</delta_g>
 <ivwipl type="feature">23.4955940456</ivwipl>
-<ivs type="feature">11.4326804696</ivs>
 <nis_polar type="feature">0.339031339031</nis_polar>
 <nis_charged type="feature">0.216524216524</nis_charged>
 <solvation_eisen type="feature">68322.1356306</solvation_eisen>
@@ -24,26 +23,24 @@
 <chain_ids type="info">E_I</chain_ids>
 <delta_g type="dep_var">13.05</delta_g>
 <ivwipl type="feature">33.6020106211</ivwipl>
-<ivs type="feature">14.6934337406</ivs>
 <nis_polar type="feature">0.372807017544</nis_polar>
 <nis_charged type="feature">0.15350877193</nis_charged>
 <solvation_eisen type="feature">27481.4640916</solvation_eisen>
 <polar_surf_area type="feature">6042.83760468</polar_surf_area>
-<prop_atoms_matched type="info">0.956312800349</prop_atoms_matched>
+<prop_atoms_matched type="info">0.988641328091</prop_atoms_matched>
 <irmsd type="info">1.08</irmsd>
 <s_diff_vol_so1 type="feature">-10.6466</s_diff_vol_so1>
 <s_diff_vol_sogt1 type="feature">-1054.3523</s_diff_vol_sogt1>
-<s_diff_vol_not_int_bur type="feature">-697.8774</s_diff_vol_not_int_bur>
-<s_diff_vol_not_int_surf type="feature">-195.6434</s_diff_vol_not_int_surf>
-<nis_polar_diff type="feature">-0.0142881044002</nis_polar_diff>
-<nis_charged_diff type="feature">0.00811443868161</nis_charged_diff>
+<s_diff_vol_not_int_bur type="feature">-762.1652</s_diff_vol_not_int_bur>
+<s_diff_vol_not_int_surf type="feature">-196.0398</s_diff_vol_not_int_surf>
+<nis_polar_diff type="feature">-0.0148972655173</nis_polar_diff>
+<nis_charged_diff type="feature">0.00607832930153</nis_charged_diff>
 </entry>
 <entry>
 <pdb_id type="info">1AHW</pdb_id>
 <chain_ids type="info">AB_C</chain_ids>
 <delta_g type="dep_var">11.55</delta_g>
 <ivwipl type="feature">24.6572392936</ivwipl>
-<ivs type="feature">12.4811653253</ivs>
 <nis_polar type="feature">0.427787934186</nis_polar>
 <nis_charged type="feature">0.19012797075</nis_charged>
 <solvation_eisen type="feature">51267.5621566</solvation_eisen>
@@ -62,7 +59,6 @@
 <chain_ids type="info">A_D</chain_ids>
 <delta_g type="dep_var">6.43</delta_g>
 <ivwipl type="feature">17.8312282045</ivwipl>
-<ivs type="feature">7.49412260283</ivs>
 <nis_polar type="feature">0.271653543307</nis_polar>
 <nis_charged type="feature">0.232283464567</nis_charged>
 <solvation_eisen type="feature">42857.107709</solvation_eisen>
@@ -75,119 +71,5 @@
 <s_diff_vol_not_int_surf type="feature">-395.4735</s_diff_vol_not_int_surf>
 <nis_polar_diff type="feature">-0.011632816481</nis_polar_diff>
 <nis_charged_diff type="feature">0.0202518744995</nis_charged_diff>
-</entry>
-<entry>
-<pdb_id type="info">1AKJ</pdb_id>
-<chain_ids type="info">AB_DE</chain_ids>
-<delta_g type="dep_var">5.32</delta_g>
-<ivwipl type="feature">25.028788625</ivwipl>
-<ivs type="feature">14.4914986879</ivs>
-<nis_polar type="feature">0.334020618557</nis_polar>
-<nis_charged type="feature">0.245360824742</nis_charged>
-<solvation_eisen type="feature">8428.68624553</solvation_eisen>
-<polar_surf_area type="feature">13103.938824</polar_surf_area>
-<prop_atoms_matched type="info">0.996521383262</prop_atoms_matched>
-<irmsd type="info">1.14</irmsd>
-<s_diff_vol_so1 type="feature">-290.3682</s_diff_vol_so1>
-<s_diff_vol_sogt1 type="feature">-823.8664</s_diff_vol_sogt1>
-<s_diff_vol_not_int_bur type="feature">-826.1407</s_diff_vol_not_int_bur>
-<s_diff_vol_not_int_surf type="feature">948.831</s_diff_vol_not_int_surf>
-<nis_polar_diff type="feature">-0.0213101986067</nis_polar_diff>
-<nis_charged_diff type="feature">-0.000205529834278</nis_charged_diff>
-</entry>
-<entry>
-<pdb_id type="info">1ATN</pdb_id>
-<chain_ids type="info">A_D</chain_ids>
-<delta_g type="dep_var">12.07</delta_g>
-<ivwipl type="feature">24.8854636225</ivwipl>
-<ivs type="feature">12.8929415216</ivs>
-<nis_polar type="feature">0.331395348837</nis_polar>
-<nis_charged type="feature">0.242248062016</nis_charged>
-<solvation_eisen type="feature">52130.0290627</solvation_eisen>
-<polar_surf_area type="feature">10512.4557859</polar_surf_area>
-<prop_atoms_matched type="info">0.940174406814</prop_atoms_matched>
-<irmsd type="info">3.28</irmsd>
-<s_diff_vol_so1 type="feature">-416.8383</s_diff_vol_so1>
-<s_diff_vol_sogt1 type="feature">-881.7164</s_diff_vol_sogt1>
-<s_diff_vol_not_int_bur type="feature">-851.6839</s_diff_vol_not_int_bur>
-<s_diff_vol_not_int_surf type="feature">227.7285</s_diff_vol_not_int_surf>
-<nis_polar_diff type="feature">0.000577700751011</nis_polar_diff>
-<nis_charged_diff type="feature">0.00731416447917</nis_charged_diff>
-</entry>
-<entry>
-<pdb_id type="info">1AVX</pdb_id>
-<chain_ids type="info">A_B</chain_ids>
-<delta_g type="dep_var">12.5</delta_g>
-<ivwipl type="feature">41.8907959269</ivwipl>
-<ivs type="feature">16.397424585</ivs>
-<nis_polar type="feature">0.327702702703</nis_polar>
-<nis_charged type="feature">0.185810810811</nis_charged>
-<solvation_eisen type="feature">39701.753929</solvation_eisen>
-<polar_surf_area type="feature">7424.76067937</polar_surf_area>
-<prop_atoms_matched type="info">0.913923182442</prop_atoms_matched>
-<irmsd type="info">0.47</irmsd>
-<s_diff_vol_so1 type="feature">-55.2669</s_diff_vol_so1>
-<s_diff_vol_sogt1 type="feature">-725.9342</s_diff_vol_sogt1>
-<s_diff_vol_not_int_bur type="feature">-696.30232</s_diff_vol_not_int_bur>
-<s_diff_vol_not_int_surf type="feature">100.0015</s_diff_vol_not_int_surf>
-<nis_polar_diff type="feature">-0.02595478968</nis_polar_diff>
-<nis_charged_diff type="feature">-0.000251706278135</nis_charged_diff>
-</entry>
-<entry>
-<pdb_id type="info">1AVZ</pdb_id>
-<chain_ids type="info">B_C</chain_ids>
-<delta_g type="dep_var">6.55</delta_g>
-<ivwipl type="feature">15.2922500044</ivwipl>
-<ivs type="feature">9.02936235217</ivs>
-<nis_polar type="feature">0.3</nis_polar>
-<nis_charged type="feature">0.216666666667</nis_charged>
-<solvation_eisen type="feature">24562.2303924</solvation_eisen>
-<polar_surf_area type="feature">3478.23969499</polar_surf_area>
-<prop_atoms_matched type="info">0.956586826347</prop_atoms_matched>
-<irmsd type="info">0.73</irmsd>
-<s_diff_vol_so1 type="feature">-271.6399</s_diff_vol_so1>
-<s_diff_vol_sogt1 type="feature">-382.3254</s_diff_vol_sogt1>
-<s_diff_vol_not_int_bur type="feature">-331.4642</s_diff_vol_not_int_bur>
-<s_diff_vol_not_int_surf type="feature">4.5458</s_diff_vol_not_int_surf>
-<nis_polar_diff type="feature">-0.0198474126493</nis_polar_diff>
-<nis_charged_diff type="feature">-0.0183547103052</nis_charged_diff>
-</entry>
-<entry>
-<pdb_id type="info">1AY7</pdb_id>
-<chain_ids type="info">A_B</chain_ids>
-<delta_g type="dep_var">13.23</delta_g>
-<ivwipl type="feature">24.4392799425</ivwipl>
-<ivs type="feature">10.3651975093</ivs>
-<nis_polar type="feature">0.348837209302</nis_polar>
-<nis_charged type="feature">0.232558139535</nis_charged>
-<solvation_eisen type="feature">16120.6838941</solvation_eisen>
-<polar_surf_area type="feature">4091.76313867</polar_surf_area>
-<prop_atoms_matched type="info">0.994542974079</prop_atoms_matched>
-<irmsd type="info">0.54</irmsd>
-<s_diff_vol_so1 type="feature">-128.7218</s_diff_vol_so1>
-<s_diff_vol_sogt1 type="feature">-752.0429</s_diff_vol_sogt1>
-<s_diff_vol_not_int_bur type="feature">-272.5439</s_diff_vol_not_int_bur>
-<s_diff_vol_not_int_surf type="feature">5.2787</s_diff_vol_not_int_surf>
-<nis_polar_diff type="feature">-0.0158005617978</nis_polar_diff>
-<nis_charged_diff type="feature">0.00403792134831</nis_charged_diff>
-</entry>
-<entry>
-<pdb_id type="info">1B6C</pdb_id>
-<chain_ids type="info">A_B</chain_ids>
-<delta_g type="dep_var">8.94</delta_g>
-<ivwipl type="feature">20.0846012578</ivwipl>
-<ivs type="feature">10.8583840306</ivs>
-<nis_polar type="feature">0.303724928367</nis_polar>
-<nis_charged type="feature">0.269340974212</nis_charged>
-<solvation_eisen type="feature">9860.41926603</solvation_eisen>
-<polar_surf_area type="feature">8857.47265669</polar_surf_area>
-<prop_atoms_matched type="info">0.997378386251</prop_atoms_matched>
-<irmsd type="info">1.96</irmsd>
-<s_diff_vol_so1 type="feature">-270.0695</s_diff_vol_so1>
-<s_diff_vol_sogt1 type="feature">-886.4281</s_diff_vol_sogt1>
-<s_diff_vol_not_int_bur type="feature">-791.4187</s_diff_vol_not_int_bur>
-<s_diff_vol_not_int_surf type="feature">960.2406</s_diff_vol_not_int_surf>
-<nis_polar_diff type="feature">0.0110420015375</nis_polar_diff>
-<nis_charged_diff type="feature">0.00348731567545</nis_charged_diff>
 </entry>
 </affinity_data>
