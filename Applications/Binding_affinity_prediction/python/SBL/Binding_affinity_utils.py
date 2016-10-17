@@ -4,6 +4,9 @@ import subprocess
 import re
 import multiprocessing as mp
 
+import numpy as np
+from scipy import stats
+
 from copy_reg import pickle
 from types import MethodType
 
@@ -179,3 +182,18 @@ def prepare_PALSE_database(m_dir, fname):
         return None
     return palse_db
 
+
+# prediction: float
+# truth: float
+def abs_difference(prediction, truth):
+    return abs(prediction - truth)
+
+# predictions: 1D vector.
+# truth: can be a number or another 1D array
+def median_abs_difference(predictions, truth):
+    return np.median(abs_difference(predictions, truth))
+
+# Wrapper to get only the correlation coefficient without
+# p-value.
+def pearson_correlation(predictions, ground_truth):
+    return stats.pearsonr(predictions, ground_truth)[0]
