@@ -1,4 +1,4 @@
-Running:  /user/smarille/home/projects/proj-soft/sbl/sbl_bin/sbl-vorlume-pdb-whole-output.exe -f ../data/structures/1AK4.pdb --load-chains AD --hetatoms -v -l --no-water --annotations-file ../data/eisenberg_solvation_parameters.txt -o sbl-vorlume_eisenberg_solvation_parameters -p 4 -d /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-research/simon-papers/trunk/affinity/sbl_example/results/1AK4_A_D --restrictions-area
+Running:  /user/smarille/home/projects/proj-soft/sbl/sbl_bin/sbl-vorlume-pdb-whole-output.exe -f data/structures/1AK4.pdb --load-chains AD --hetatoms -v -l --no-water --annotations-file data/eisenberg_solvation_parameters.txt -o sbl-vorlume_eisenberg_solvation_parameters -p 4 -d /home/smarille/projects/proj-soft/sbl/Applications/Binding_affinity_prediction/demos/results/1AK4_A_D
 
 Particle Annotator
 Statistics:
@@ -388,8 +388,8 @@ End Run
 General Statistics:
 
 Times elapsed for computations (in seconds):
--- Alpha Complex: 0.112441
--- Boundary: 0.097890
--- Surface / Volume: 2.142520
-Total: 2.352851
+-- Alpha Complex: 0.107295
+-- Boundary: 0.091926
+-- Surface / Volume: 0.999705
+Total: 1.198926
 
