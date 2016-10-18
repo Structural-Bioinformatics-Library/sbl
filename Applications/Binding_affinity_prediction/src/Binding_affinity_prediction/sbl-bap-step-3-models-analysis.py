@@ -10,8 +10,8 @@ import optparse
 import math
 
 # DEBUG
-import warnings
-warnings.simplefilter("error")
+# import warnings
+# warnings.simplefilter("error")
 
 from operator import gt, ge, lt, le
 
