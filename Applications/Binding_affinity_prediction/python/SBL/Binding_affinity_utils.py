@@ -103,10 +103,10 @@ class Exec_runner(object):
 ## Records min and max value for variables in a parameter file and uses it to filter data.
 ##
 class Bounds_data_filter(object):
-    def __init__(self, fpath, strict_ineqality=True):
+    def __init__(self, fpath, inclusive_bounds=False):
         self._fpath = fpath
         self._bounds = {}
-        self._strict_ineqality = strict_ineqality
+        self._inclusive_bounds = inclusive_bounds
         self._read_bounds_file()
         
     # File format:
@@ -136,20 +136,20 @@ class Bounds_data_filter(object):
 
                 self._bounds[elts[0]] = (min_val, max_val)
 
-    def is_filtered_out_var(self, name, value):
+    def is_kept(self, name, value):
         if not name in self._bounds:
-            return False
+            return True
         
-        if self._strict_ineqality:
-            if self._bounds[name][0] is None or value > self._bounds[name][0]:
-                if self._bounds[name][1] is None or value < self._bounds[name][1]:
-                    return False
-        else:
+        if self._inclusive_bounds:
             if self._bounds[name][0] is None or value >= self._bounds[name][0]:
                 if self._bounds[name][1] is None or value <= self._bounds[name][1]:
-                    return False
+                    return True
+        else:
+            if self._bounds[name][0] is None or value > self._bounds[name][0]:
+                if self._bounds[name][1] is None or value < self._bounds[name][1]:
+                    return True
 
-        return True
+        return False
 
         
 ## Returns 0 instead of failing. Must be used with caution and only
