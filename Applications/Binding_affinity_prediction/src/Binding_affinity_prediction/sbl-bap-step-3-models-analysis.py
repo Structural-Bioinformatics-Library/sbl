@@ -230,7 +230,7 @@ for entry in entries:
         # if prop_atoms_matched < options.matching_atoms_filter:
         # DEBUG
         # print("PAM: %s" % prop_atoms_matched)
-        if data_filter.is_filtered_out_var("prop_atoms_matched", prop_atoms_matched):
+        if not data_filter.is_kept("prop_atoms_matched", prop_atoms_matched):
             # DEBUG
             # print("Filtered out")
             continue
@@ -243,7 +243,7 @@ for entry in entries:
         #    greater_than(irmsd, options.irmsd_upper_bound):
         # DEBUG
         # print("IRMSD: %s" % irmsd)        
-        if data_filter.is_filtered_out_var("irmsd", irmsd):
+        if not data_filter.is_kept("irmsd", irmsd):
             # DEBUG
             # print("Filtered out")
             continue

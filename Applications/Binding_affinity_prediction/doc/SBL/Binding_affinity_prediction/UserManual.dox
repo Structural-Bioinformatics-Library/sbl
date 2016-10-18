@@ -669,9 +669,13 @@ sbl-bap-step-3-models-analysis.py -f results/affinity_dataset.xml -m 4 -n 3 -r 1
 \sbl_program_option_int{(-r\, --nb-repeats), 1000, number of repetitions of the cross-validation procedure}
 \sbl_program_option_int{(-p\, --nb-pval-permutations), 1000, number of permutations used to
   compute the p-value of a model}
+\sbl_comment{
 \sbl_program_option_float{(-u\, --irmsd-upper-bound), maximum \eql{\irmsd} allowed for an entry to be included}
 \sbl_program_option_float{(-l\, --irmsd-lower-bound), minimum \eql{\irmsd} allowed for an entry to be included}
 \sbl_program_option_bool{(-i\, --inclusive-bounds), False, set if the previous bounds specified by the -i and -l flags should be inclusive instead of strict}
+}
+\sbl_program_option_string{(-s, --filter-file-path), path to the file giving upper and lower bounds on specific variables from the dataset.}
+\sbl_program_option_bool{(-i\, --inclusive-bounds), False, set if the previous bounds should be inclusive instead of strict}
 \sbl_program_option_string{(-o\, --output-file-prefix), prefix for the output file}
 \sbl_program_option_bool{(-k\, --knn), False, toggle knn regression instead of linear regression with the given number of neighbors}
 \sbl_end{options}
@@ -690,6 +694,16 @@ The XML file specified by option <em>-f</em> should comply with the following fo
       regression</li>
 </ul></li>
 </ul>
+
+The txt file specified by option <em>-s<\em> should comply with the following format:
+<ul>
+<li> Each line contains three non space-containing three elements separated by spaces <\li>
+<li> The first element is the variable name as specified on the XML data file described above<\li>
+<li> The second element is the lower bound on the values of the corresponding variable (inclusive if option <em>-i</em> is used) <\li>
+<li> The third element is the upper bound on the values of the corresponding variable (inclusive if option <em>-i</em> is used) <\li>
+<li> The character "*" indicates that any value is allowed (e.g. the line "V1 * 1", means an upper bound of value 1 for variable V1)<\li>
+<li> If a variable name is not in this file, no lower/upper bounds are set<\li>
+<\ul>
 
 
 \anchor table-bapESelect-input-files
