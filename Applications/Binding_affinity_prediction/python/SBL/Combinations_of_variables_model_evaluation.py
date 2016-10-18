@@ -265,7 +265,8 @@ class Overall_default_anaysis(object):
     # stats.mstats.kruskalwallis() is therefore O(n) for n models.
     def _best_models_selection(self, models_per_repeat_perfs):
         if len(models_per_repeat_perfs[0]) <= 1:
-            return None
+            sys.stderr.write("Overall_default_anaysis._best_models_selection() Warning: only one repetition, returning the single best model.\n")
+            return 0
         # keeps track of the last index of last_rank before the interval must be
         # expanded
         previous_last_rank = 0
