@@ -669,11 +669,7 @@ sbl-bap-step-3-models-analysis.py -f results/affinity_dataset.xml -m 4 -n 3 -r 1
 \sbl_program_option_int{(-r\, --nb-repeats), 1000, number of repetitions of the cross-validation procedure}
 \sbl_program_option_int{(-p\, --nb-pval-permutations), 1000, number of permutations used to
   compute the p-value of a model}
-\sbl_comment{
-\sbl_program_option_float{(-u\, --irmsd-upper-bound), maximum \eql{\irmsd} allowed for an entry to be included}
 \sbl_program_option_float{(-l\, --irmsd-lower-bound), minimum \eql{\irmsd} allowed for an entry to be included}
-\sbl_program_option_bool{(-i\, --inclusive-bounds), False, set if the previous bounds specified by the -i and -l flags should be inclusive instead of strict}
-}
 \sbl_program_option_string{(-s, --filter-file-path), path to the file giving upper and lower bounds on specific variables from the dataset.}
 \sbl_program_option_bool{(-i\, --inclusive-bounds), False, set if the previous bounds should be inclusive instead of strict}
 \sbl_program_option_string{(-o\, --output-file-prefix), prefix for the output file}
@@ -695,15 +691,15 @@ The XML file specified by option <em>-f</em> should comply with the following fo
 </ul></li>
 </ul>
 
-The txt file specified by option <em>-s<\em> should comply with the following format:
+The txt file specified by option <em>-s</em> should comply with the following format:
 <ul>
-<li> Each line contains three non space-containing three elements separated by spaces <\li>
-<li> The first element is the variable name as specified on the XML data file described above<\li>
-<li> The second element is the lower bound on the values of the corresponding variable (inclusive if option <em>-i</em> is used) <\li>
-<li> The third element is the upper bound on the values of the corresponding variable (inclusive if option <em>-i</em> is used) <\li>
-<li> The character "*" indicates that any value is allowed (e.g. the line "V1 * 1", means an upper bound of value 1 for variable V1)<\li>
-<li> If a variable name is not in this file, no lower/upper bounds are set<\li>
-<\ul>
+<li> Each line contains three non space-containing three elements separated by spaces </li>
+<li> The first element is the variable name as specified on the XML data file described above</li>
+<li> The second element is the lower bound on the values of the corresponding variable (inclusive if option <em>-i</em> is used) </li>
+<li> The third element is the upper bound on the values of the corresponding variable (inclusive if option <em>-i</em> is used) </li>
+<li> The character "*" indicates that any value is allowed (e.g. the line "V1 * 1", means an upper bound of value 1 for variable V1)</li>
+<li> If a variable name is not in this file, no lower/upper bounds are set</li>
+</ul>
 
 
 \anchor table-bapESelect-input-files
@@ -722,7 +718,7 @@ The txt file specified by option <em>-s<\em> should comply with the following fo
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-This step outputs three files:
+This step outputs a minimum of seven files:
 <ul>
 <li> Files 1 and 2 are text files with the following structure:
 <ul>
@@ -734,8 +730,27 @@ This step outputs three files:
 </ul>
 In the first one, the index and the ranks are computed on the
 cross-validated median absolute error of the model. In the second they
-are computed on the median cross-validation correlation coefficient.</li> 
-<li> File 3: an optional PDF file output only when the
+are computed on the median cross-validation correlation coefficient.
+</li> 
+
+<li>
+Files 3 and 4 below contain a matrix of prediction per cross-validation repetition for the best model.
+Here "best" refers to the model selected by the model selection procedure described above.
+If multiple models are selected, each one has an associated file.
+These files are structured as follows:
+<ul>
+<li> Each line i corresponds to a sample/entry<\li>
+<li> Each column j corresponds to a cross-validation repetition<\li>
+<li> A cell i,j contains the value predicted for sample/entry i at repetition j<\li>
+<\ul>
+<\li>
+
+<li> File 5 and 6: PDF files containing scatter plots of the
+prediction made by the best predictive models (from files 1 and 2
+respectively) for each complex against the experimental affinity
+value.  </li>
+
+<li> File 7: an optional PDF file output only when the
   \sbl_latex{\irmsd} is provided. The file contains a scatter plot of
   the prediction error (Eq. \ref eq-median_error_cplx) made by the
   best predictive model (correlation-wise) for each complex against
@@ -748,12 +763,20 @@ are computed on the median cross-validation correlation coefficient.</li>
 
 <tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/example_correlation_based_results.txt, 150}</td> <td> <a HREF="../demos/results/example_correlation_based_results.txt"> Plain text file </a></td> <td> File 1</td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/flex_quick_correlation_based_results.txt, 150}</td> <td> <a HREF="../demos/results/flex_quick_correlation_based_results.txt"> Plain text file </a></td> <td> File 1</td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/example_error_based_results.txt, 150}</td> <td> <a HREF="../demos/results/example_error_based_results.txt"> Plain text file </a></td> <td> File 2</td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/flex_quick_error_based_results.txt, 150}</td> <td> <a HREF="../demos/results/flex_quick_error_based_results.txt"> Plain text file </a></td> <td> File 2</td></tr>
 
-<tr><td>\sbl_embedded_pdf{../demos/results/example_irmsd_vs_error.pdf, 150}</td> <td> <a HREF="../demos/results/example_irmsd_vs_error.pdf"> PDF file </a></td> <td> Scatter plot of the prediction
-  error</td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/flex_quick_correlation_based_model_rank_0_repeated_xval__var_s_diff_vol_sogt1-s_diff_vol_not_int_bur__predictions.txt, 150}</td> <td> <a HREF="../demos/results/flex_quick_correlation_based_model_rank_0_repeated_xval__var_s_diff_vol_sogt1-s_diff_vol_not_int_bur__predictions.txt"> Plain text file </a></td> <td> File 3 </td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/results/flex_quick_error_based_model_rank_0_repeated_xval__var_s_diff_vol_sogt1-s_diff_vol_not_int_bur__predictions.txt, 150}</td> <td> <a HREF="../demos/results/flex_quick_error_based_model_rank_0_repeated_xval__var_s_diff_vol_sogt1-s_diff_vol_not_int_bur__predictions.txt"> Plain text file </a></td> <td> File 4 </td></tr>
+
+<tr><td>\sbl_embedded_pdf{../demos/results/flex_quick_correlation_based_model_prediction_scatterplot.pdf, 150}</td> <td> <a HREF="../demos/results/flex_quick_correlation_based_model_prediction_scatterplot.pdf"> PDF file </a></td> <td> Scatter plot of the prediction versus experimental affinity for the best model(s)</td></tr>
+
+<tr><td>\sbl_embedded_pdf{../demos/results/flex_quick_error_based_model_prediction_scatterplot.pdf, 150}</td> <td> <a HREF="../demos/results/flex_quick_error_based_model_prediction_scatterplot.pdf"> PDF file </a></td> <td> Scatter plot of the prediction versus experimental affinity for the best model(s)</td></tr>
+
+<tr><td>\sbl_embedded_pdf{../demos/results/flex_quick_irmsd_vs_error.pdf, 150}</td> <td> <a HREF="../demos/results/flex_quick_irmsd_vs_error.pdf"> PDF file </a></td> <td> Scatter plot of the prediction error versus interface RMSD</td></tr>
+
 
 </table>
 <b> Output files for the step 3 described in section \ref sec-Binding_affinity_prediction-using-selection-input </b>
