@@ -93,25 +93,17 @@
 #include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif
 
+
 #ifndef _BOOST_SERIALIZATION_UTILITY_HPP_
 #define _BOOST_SERIALIZATION_UTILITY_HPP_
 #include <boost/serialization/utility.hpp>
 #endif
 
-#ifndef _BOOST_ARCHIVE_IMPL_BASIC_XML_GRAMMAR_HPP_
-#define _BOOST_ARCHIVE_IMPL_BASIC_XML_GRAMMAR_HPP_
-#include <boost/archive/impl/basic_xml_grammar.hpp>
-#endif
+#include <SBL/IO/xml_grammar.ipp>
 
-#ifndef _BOOST_ARCHIVE_BASIC_XML_IARCHIVE_HPP_
-#define _BOOST_ARCHIVE_BASIC_XML_IARCHIVE_HPP_
 #include <boost/archive/basic_xml_iarchive.hpp>
-#endif
 
-#ifndef _BOOST_ARCHIVE_IMPL_BASIC_XML_IARCHIVE_IPP_
-#define _BOOST_ARCHIVE_IMPL_BASIC_XML_IARCHIVE_IPP_
 #include <boost/archive/impl/basic_xml_iarchive.ipp>
-#endif
 
 #ifndef _BOOST_ARCHIVE_DETAIL_ARCHIVE_SERIALIZER_MAP_HPP_
 #define _BOOST_ARCHIVE_DETAIL_ARCHIVE_SERIALIZER_MAP_HPP_

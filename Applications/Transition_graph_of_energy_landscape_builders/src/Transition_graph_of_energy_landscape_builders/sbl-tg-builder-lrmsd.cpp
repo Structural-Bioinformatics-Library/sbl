@@ -1,5 +1,7 @@
 //! \sbl_add_program_to_Applications{sbl-tg-builder-lrmsd.exe, Build a transition graph from conformational ensembles or from database of conformations, Transition_graph_of_energy_landscape_builders}
 
+#include <boost/serialization/utility.hpp>
+
 #include "Transition_graph_builder_from_sampled_energy_landscape_traits.hpp"
 #include "Transition_graph_builder_from_sampled_energy_landscape_workflow.hpp"
 

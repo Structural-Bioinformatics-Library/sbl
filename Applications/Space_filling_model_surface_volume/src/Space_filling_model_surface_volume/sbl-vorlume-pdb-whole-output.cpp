@@ -5,6 +5,8 @@
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_workflow.hpp"
 
+#include <boost/archive/xml_oarchive.hpp>
+
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>           Particle_traits;
 typedef Particle_traits::Annotator_default                                    Particle_annotator;
 

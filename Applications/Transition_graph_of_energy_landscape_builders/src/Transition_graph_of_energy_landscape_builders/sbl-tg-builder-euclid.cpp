@@ -1,5 +1,7 @@
 //! \sbl_add_program_to_Applications{sbl-tg-builder-euclid.exe, Build a transition graph from conformational ensembles or from database of conformations, Transition_graph_of_energy_landscape_builders}
 
+#include <boost/serialization/utility.hpp>
+
 #include <SBL/Models/Conformation_with_height_traits.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 

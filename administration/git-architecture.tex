@@ -150,4 +150,169 @@ since the develop branch will exactly contains what should be pushed
 into the master branch : a simple merge will be enough for releasing a
 new git version of the sbl.
 
+\section{Architecture}
+
+The following section details the architecture of the git of the SBL.
+
+
+\subsection{Production}
+
+The production of the library is represented by the {\bf master}
+branch. The master branch is only used for public purposes and is
+never directly edited. In particular, it is only updated by merging
+from the pre-production branch, as specified in the next section. Note
+that the master branch exists on two repositories : the GForge
+repository, only accessible from contributors, and the sbl.inria.fr
+repository, accessible from every body. All other remote branches are only
+available from the GForge repository.
+
+\subsection{Pre-production}
+
+The pre-production of the library is represented by the {\bf develop}
+branch. The develop branch is used for three purposes :
+
+\begin{item}
+  
+\item to share between all contributors all the work that is in
+  production, and that will be integrated soon into the production;
+  
+\item to receive new experimental features that have been enough
+  tested and that should be integrated soon into the production;
+  
+\item to update the production.
+
+\end{item}
+
+Basically, updating the production consists on a simple merge :
+
+\begin{verbatim}
+> git checkout master
+> git merge origin/develop
+\end{verbatim}
+
+Similarly, updating a particular branch so that it is up to date with
+the develop branch is a simple merge. When new features are
+integrated into the develop branch, the opposite merge is realized :
+
+\begin{verbatim}
+> git checkout develop
+> git merge origin/feature
+\end{verbatim}
+
+Note that only specific features should be merged into the develop
+branch, since this operation will determine the code to be included in
+the production.
+
+\subsection{Experimental features}
+
+In order to ease the development and the sharing of experimental
+features, each such feature should be developed in separate
+branches. For example, developing a new algorithm for computing the
+potential energy of a molecule will be done in a new branch. The name
+of those branches are determined by the prefix "exp/", followed by a
+short name for the feature (e.g {\bf exp/energy}). First, one should
+create this branch locally from the develop branch:
+
+\begin{verbatim}
+> git checkout develop
+> git branch exp/energy
+> git checkout exp/energy
+\end{verbatim}
+
+Once the work is ready to be shared, the branch has to be pushed on
+the GForge repository, commonly called origin :
+
+\begin{verbatim}
+> git push -u origin exp/energy
+\end{verbatim}
+
+If a collaborator want to access this particular feature, he has to
+track the corresponding branch :
+
+\begin{verbatim}
+> git checkout --track origin/exp/energy
+\end{verbatim}
+
+Once the feature is enough stable and should be included in the
+production, it is merged into the develop branch :
+
+\begin{verbatim}
+> git checkout develop
+> git merge origin/exp/energy
+\end{verbatim}
+
+Note that once a feature is integrated into the develop branch, the
+branch of the feature is no more living and has to be deleted :
+
+\begin{verbatim}
+> git push origin :exp/energy
+\end{verbatim}
+
+It is also possible to use a feature {\bf exp/energy} not yet in develop
+into another feature {\bf exp/more-energy} :
+
+\begin{verbatim}
+> git checkout exp/more-energy
+> git merge origin/exp/energy
+\end{verbatim}
+
+\subsection{Personal laboratories}
+
+Personal laboratories are branches specific to a collaborator of the
+SBL. There name are prefixed by "user/" followed by the login of the
+corresponding collaborator. A personal laboratory is created from the
+develop branch and {\em should never be merged into any other branch}
+: it is a personal version of the library containing the work of a
+collaborator. Creating a personal laboratory is done as :
+
+\begin{verbatim}
+> git branch user/tdreyfus origin/develop
+> git checkout user/tdreyfus
+> git push -u origin user/tdreyfus
+\end{verbatim}
+
+In order to be up-to-date with all the recent works that is integrated
+into the production, one has to merge the develop branch regularly
+into its own branch :
+
+\begin{verbatim}
+> git checkout user/tdreyfus
+> git merge origin/develop
+\end{verbatim}
+
+It is also possible to use experimental features not yet integrated
+into the develop branch :
+
+\begin{verbatim}
+> git checkout user/tdreyfus
+> git merge origin/exp/energy
+\end{verbatim}
+
+A common case is that a feature is developed on a personal laboratory,
+until the point this feature is enough mature to be shared with other
+collaborators, or even in the production. It is a better practice to
+develop a feature as soon as possible on a separate branch, but if it
+is not the case, the contributor has to create a new feature branch
+from develop, and to manually copy the modified / new files from its
+feature into this new branch :
+
+\begin{verbatim}
+> git branch exp/energy origin/develop
+> git checkout exp/energy
+> git diff user/tdreyfus > diff.txt
+\end{verbatim}
+
+When a collaborator is no longer working on the SBL, its branch is
+renamed "alumni/login" :
+
+
+\begin{verbatim}
+> git branch alumni/tdreyfus origin/user/tdreyfus
+> git push -u origin alumni/tdreyfus
+> git push origin :user/tdreyfus
+\end{verbatim}
+
+
+\subsection{Administration}
+
 \end{document}
