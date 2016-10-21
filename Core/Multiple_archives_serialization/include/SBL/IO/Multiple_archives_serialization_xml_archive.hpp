@@ -124,9 +124,39 @@ namespace SBL
 #include <boost/serialization/utility.hpp>
 #endif
 
+#ifndef _BOOST_ARCHIVE_IMPL_BASIC_XML_GRAMMAR_HPP_
+#define _BOOST_ARCHIVE_IMPL_BASIC_XML_GRAMMAR_HPP_
+#include <boost/archive/impl/basic_xml_grammar.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_BASIC_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_BASIC_XML_OARCHIVE_HPP_
+#include <boost/archive/basic_xml_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_IMPL_BASIC_XML_OARCHIVE_IPP_
+#define _BOOST_ARCHIVE_IMPL_BASIC_XML_OARCHIVE_IPP_
+#include <boost/archive/impl/basic_xml_oarchive.ipp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_DETAIL_ARCHIVE_SERIALIZER_MAP_HPP_
+#define _BOOST_ARCHIVE_DETAIL_ARCHIVE_SERIALIZER_MAP_HPP_
+#include <boost/archive/detail/archive_serializer_map.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_IMPL_ARCHIVE_SERIALIZER_MAP_IPP_
+#define _BOOST_ARCHIVE_IMPL_ARCHIVE_SERIALIZER_MAP_IPP_
+#include <boost/archive/impl/archive_serializer_map.ipp>
+#endif
+
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #include <boost/archive/xml_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_IMPL_XML_OARCHIVE_IMPL_IPP_
+#define _BOOST_ARCHIVE_IMPL_XML_OARCHIVE_IMPL_IPP_
+#include <boost/archive/impl/xml_oarchive_impl.ipp>
 #endif
 
 #ifndef _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
@@ -154,31 +184,6 @@ namespace SBL
 #include <boost/archive/binary_iarchive.hpp>
 #endif
 
-#ifndef _BOOST_ARCHIVE_IMPL_BASIC_XML_GRAMMAR_HPP_
-#define _BOOST_ARCHIVE_IMPL_BASIC_XML_GRAMMAR_HPP_
-#include <boost/archive/impl/basic_xml_grammar.hpp>
-#endif
-
-#ifndef _BOOST_ARCHIVE_IMPL_BASIC_XML_OARCHIVE_IPP_
-#include <boost/archive/impl/basic_xml_oarchive.ipp>
-#endif
-
-#ifndef _BOOST_ARCHIVE_IMPL_BASIC_XML_IARCHIVE_IPP_
-#include <boost/archive/impl/basic_xml_iarchive.ipp>
-#endif
-
-#ifndef _BOOST_ARCHIVE_IMPL_XML_IARCHIVE_IPP_
-#include <boost/archive/impl/xml_oarchive_impl.ipp>
-#endif
-
-#ifndef _BOOST_ARCHIVE_IMPL_XML_IARCHIVE_IPP_
-#include <boost/archive/impl/xml_iarchive_impl.ipp>
-#endif
-
-#ifndef _BOOST_ARCHIVE_IMPL_ARCHIVE_SERIALIZER_MAP_IPP_
-#include <boost/archive/impl/archive_serializer_map.ipp>
-#endif
-
 namespace SBL
 {
   namespace IO
@@ -203,7 +208,8 @@ namespace SBL
 
     //! \brief Check that T_Multiple_archives_serialization_xml_iarchive is a main archive.
     template <class T, class InputArchive>
-    inline static bool is_main_archive(T_Multiple_archives_serialization_xml_iarchive<T, InputArchive>& ar);
+    inline static bool is_main_archive(T_Multiple_archives_serialization_xml_iarchive<T, InputArchive>& ar);    
+
 
     /**
        \sbl_add_package_main_class{Multiple_archives_serialization,T_Multiple_archives_serialization_xml_oarchive
@@ -238,11 +244,9 @@ namespace SBL
       typedef boost::archive::xml_oarchive_impl<Self>                            Base;
 
       friend class boost::archive::detail::common_oarchive<Self>;
-
-      friend class boost::archive::basic_xml_oarchive<Self>;
-
+      friend class boost::archive::basic_xml_oarchive<Self>;     
       friend class boost::archive::save_access;
-
+            
     private:
 
       class Is_less_data;
@@ -397,11 +401,13 @@ namespace SBL
       typedef T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive> Self;
 
       typedef boost::archive::xml_iarchive_impl<Self>                           Base;
-
+      
       friend class boost::archive::detail::common_iarchive<Self>;
 
       friend class boost::archive::basic_xml_iarchive<Self>;
-
+      
+      friend class boost::archive::basic_binary_iprimitive<Self,  std::istream::char_type, std::istream::traits_type>;
+      
       friend class boost::archive::load_access;
 
       //! \name Attributes
