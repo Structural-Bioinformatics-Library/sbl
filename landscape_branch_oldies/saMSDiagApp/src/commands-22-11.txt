@@ -1,4 +1,0 @@
-./tomato-BLN-k.exe -s landscapes/bln/version2/data/bln_10_1000_s1.dat -m landscapes/bln/version2/data/bln_10_1000_m2.dat -t landscapes/bln/version2/data/bln_10_1000_t.dat -k 10 -o -d landscapes/bln/version2/results
-./tomato-BLN-k.exe -s landscapes/bln/version2/data/bln_10_1000_s1.dat -m landscapes/bln/version2/data/bln_10_1000_m2.dat -t landscapes/bln/version2/data/bln_10_1000_t.dat -k 15 -o -d landscapes/bln/version2/results
-./tomato-BLN-k.exe -s landscapes/bln/version2/data/bln_10_1000_s1.dat -m landscapes/bln/version2/data/bln_10_1000_m2.dat -t landscapes/bln/version2/data/bln_10_1000_t.dat -k 20 -o -d landscapes/bln/version2/results
-./tomato-BLN-k.exe -s landscapes/bln/version2/data/bln_10_1000_s1.dat -m landscapes/bln/version2/data/bln_10_1000_m2.dat -t landscapes/bln/version2/data/bln_10_1000_t.dat -k 25 -o -d landscapes/bln/version2/results

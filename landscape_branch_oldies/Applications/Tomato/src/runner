@@ -1,5 +1,0 @@
-./do-run-batch.py -f tomato-spec-bln.txt -m run
-./do-run-batch.py -f tomato-spec-bln.txt -m plot
-./do-run-batch.py -f tomato-spec-bln.txt -m pdf
-
-
