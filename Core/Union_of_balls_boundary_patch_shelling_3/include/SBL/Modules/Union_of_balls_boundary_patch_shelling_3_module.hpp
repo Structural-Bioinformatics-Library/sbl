@@ -47,10 +47,6 @@
 #include <SBL/IO/Cell_complex_shelling_diagram_serialize.hpp>
 #endif
 
-#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
-#endif
-
 #ifndef  _SBL_GT_UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_HPP_
 #include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 #endif
