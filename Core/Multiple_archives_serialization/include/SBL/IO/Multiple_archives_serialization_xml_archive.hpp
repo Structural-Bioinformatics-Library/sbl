@@ -139,6 +139,16 @@ namespace SBL
 #include <boost/archive/impl/basic_xml_oarchive.ipp>
 #endif
 
+#ifndef _BOOST_ARCHIVE_BASIC_XML_IARCHIVE_HPP_
+#define _BOOST_ARCHIVE_BASIC_XML_IARCHIVE_HPP_
+#include <boost/archive/basic_xml_iarchive.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_IMPL_BASIC_XML_IARCHIVE_IPP_
+#define _BOOST_ARCHIVE_IMPL_BASIC_XML_IARCHIVE_IPP_
+#include <boost/archive/impl/basic_xml_iarchive.ipp>
+#endif
+
 #ifndef _BOOST_ARCHIVE_DETAIL_ARCHIVE_SERIALIZER_MAP_HPP_
 #define _BOOST_ARCHIVE_DETAIL_ARCHIVE_SERIALIZER_MAP_HPP_
 #include <boost/archive/detail/archive_serializer_map.hpp>
@@ -162,6 +172,11 @@ namespace SBL
 #ifndef _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
 #define _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
 #include <boost/archive/xml_iarchive.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_IMPL_XML_IARCHIVE_IMPL_IPP_
+#define _BOOST_ARCHIVE_IMPL_XML_IARCHIVE_IMPL_IPP_
+#include <boost/archive/impl/xml_iarchive_impl.ipp>
 #endif
 
 #ifndef _BOOST_ARCHIVE_TEXT_OARCHIVE_HPP_
@@ -403,11 +418,7 @@ namespace SBL
       typedef boost::archive::xml_iarchive_impl<Self>                           Base;
       
       friend class boost::archive::detail::common_iarchive<Self>;
-
-      friend class boost::archive::basic_xml_iarchive<Self>;
-      
-      friend class boost::archive::basic_binary_iprimitive<Self,  std::istream::char_type, std::istream::traits_type>;
-      
+      friend class boost::archive::basic_xml_iarchive<Self>;      
       friend class boost::archive::load_access;
 
       //! \name Attributes
