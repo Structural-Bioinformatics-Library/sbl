@@ -53,106 +53,14 @@
 \begin{document}
 \maketitle
 
-\paragraph{Terminology.}
-
-A {\em repository} is a folder on a machine containing the project. A
-{\em bare repository} (or global repository) is a repository with no
-working file. Bare repositories are used only for sharing the project
-hosted by the repository. For example, the repositories on GForge and
-sbl.inria.fr are bare repositories. Repositories with working files
-are called {\em local repositories}. They are used by a particular
-contributor for accessing and contributing to the project.
-
-While working on a local repository, it is possible to work on
-different versions of the project. A version is called a {\em
-  branch}. A branch on a local repository is a {\em local
-  branch}. Such a branch may track (i.e be synchronized with) a branch
-on a bare repository. Branches on bare repositories are called {\em
-  remote branches}. Remote branches can be divided on two sets : {\em
-  permanent} when the branch exists permanently on the repository, and
-{\em transient} when the branch exists temporarily on the repository.
-
-\paragraph{Problem.} We need an architecture able to handle several
-people working on different features of the library with possible
-interactions while developing the features. In particular, the
-following cases may happen :
-
-\begin{itemize}
-\item I need to access some experimental features developed by other
-  contributors that are not yet integrated in the library;
-  
-\item I need to share only a part of my work with other people;
-  
-\item I need to make some of my work available, even to release it,
-  while all my other work remains unreleased;
-
-\item I need to test easily if a bug is comming from a particular feature;
-
-\item I need to create a new feature from possibly different
-  experimental features that are not yet released;
-\end{itemize}
-
-\paragraph{Architecture.}
-
-The idea is to maximize the possibility to share works, while
-protecting stable works as most as possible. The following branches
-are proposed :
-
-\begin{itemize}
-\item {\bf master} branch : it represents the public release of the
-  project, accessible by the public, from the sbl.inria.fr
-  repository. There is no possible work on this branch, it can be only
-  updated with stable work.
-\item {\bf develop} branch : it represents the private release of the
-  project, accessible by the developpers, from the gforge
-  repository. It is used for updating the master branch and as a base
-  for developpers. Usually, it is updated my merging stable works from
-  other branches. However, hot fixes may happen on this branch when
-  the development time is under the hour of work. 
-\item {\bf username} branch : it represents the project customized for
-  a particular developer. Note that while this branch should be up to
-  date with the develop branch, it should never be merged into the
-  develop branch : it is a version of the project dedicated to a
-  particular developer.
-\item {\bf experimental/feature} branch : it represents a particular
-  feature developped by a user. It has to be created from the develop
-  branch, and can merge features from other branches of the same
-  type. Users that needs this feature can merge this branch into their
-  own branch. When a feature is considered enough stable and should be
-  released, it is merged into the develop branch. 
-\item pure local branch : when a bug is fixed, or some minor work has
-  to be done, a transient local branch may be created. Local branches
-  with no remote branch are totally under the control of the user
-  owning the branch, and so that there is no convention about them.
-\end{itemize}
-
-The branches {\bf master}, {\bf develop} and {\bf username} are
-permanent. When a developer does not work anymore on the project, its
-branch is renamed {\bf alumni/username}. The branches {\bf
-  experimental/feature} are transient, and should be always merged in
-fine into the {\bf develop} branch. The following diagram shows the
-possible operations on this git architecture. An arrow from existing
-branches A to B indicates merging A into B. An arrow from the existing
-branch A to the not yet existing branch B indicates creating B from A.
-
-\begin{figure}
-\center{\includegraphics{git-schema.pdf}}
-\end{figure}
-
-\paragraph{Admin.}
-
-A possible / discutable upgrade to improve the architecture is to
-create an {\bf admin} branch : this branch should contains all admin
-works that should not be released, as for example the folders website
-and administration, or the scripts for updating the release or the
-website. This will make the maintenance and the release a lot easier
-since the develop branch will exactly contains what should be pushed
-into the master branch : a simple merge will be enough for releasing a
-new git version of the sbl.
-
 \section{Architecture}
 
 The following section details the architecture of the git of the SBL.
+
+
+\begin{figure}
+\center{\includegraphics{git-schema}}
+\end{figure}
 
 
 \subsection{Production}
@@ -171,7 +79,7 @@ available from the GForge repository.
 The pre-production of the library is represented by the {\bf develop}
 branch. The develop branch is used for three purposes :
 
-\begin{item}
+\begin{itemize}
   
 \item to share between all contributors all the work that is in
   production, and that will be integrated soon into the production;
@@ -181,7 +89,7 @@ branch. The develop branch is used for three purposes :
   
 \item to update the production.
 
-\end{item}
+\end{itemize}
 
 Basically, updating the production consists on a simple merge :
 
@@ -191,17 +99,7 @@ Basically, updating the production consists on a simple merge :
 \end{verbatim}
 
 Similarly, updating a particular branch so that it is up to date with
-the develop branch is a simple merge. When new features are
-integrated into the develop branch, the opposite merge is realized :
-
-\begin{verbatim}
-> git checkout develop
-> git merge origin/feature
-\end{verbatim}
-
-Note that only specific features should be merged into the develop
-branch, since this operation will determine the code to be included in
-the production.
+the develop branch is a simple merge.
 
 \subsection{Experimental features}
 
@@ -214,8 +112,7 @@ short name for the feature (e.g {\bf exp/energy}). First, one should
 create this branch locally from the develop branch:
 
 \begin{verbatim}
-> git checkout develop
-> git branch exp/energy
+> git branch exp/energy origin/develop
 > git checkout exp/energy
 \end{verbatim}
 
@@ -300,11 +197,18 @@ feature into this new branch :
 > git branch exp/energy origin/develop
 > git checkout exp/energy
 > git diff user/tdreyfus > diff.txt
+> git checkout user/tdreyfus -- /path/to/my/file
 \end{verbatim}
 
-When a collaborator is no longer working on the SBL, its branch is
-renamed "alumni/login" :
+Note that the diff command is used for targeting which files differ
+from the develop branch, so that it is easier to group files to
+include in the new branch. The last command allows to copy one by one
+those files / directories into the new branch. Note that if there is
+an existing file / directory in the same path, it will be replaced
+with no warning.
 
+When a collaborator is no longer working on the SBL,
+its branch is renamed "alumni/login" :
 
 \begin{verbatim}
 > git branch alumni/tdreyfus origin/user/tdreyfus
@@ -314,5 +218,13 @@ renamed "alumni/login" :
 
 
 \subsection{Administration}
+
+The administration part of the SBL is represented in the {\bf admin}
+branch and is never used for updating any other branch. In particular,
+it contains the folders administration, website and
+sbl-scripts-devel. It is also the branch that contains the script that
+automates the update of the website and of the production branch. In
+order to work properly, the admin branch should be regularly
+up-to-date with the develop branch.
 
 \end{document}
