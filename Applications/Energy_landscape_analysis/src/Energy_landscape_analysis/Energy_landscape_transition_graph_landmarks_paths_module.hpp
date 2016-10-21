@@ -56,6 +56,8 @@
 #include <iterator>
 #endif
 
+#include <boost/archive/xml_oarchive.hpp>
+
 namespace SBL
 {
   namespace Modules
