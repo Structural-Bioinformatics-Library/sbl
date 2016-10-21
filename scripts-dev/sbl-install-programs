@@ -1,5 +1,0 @@
-#create symbolic links in /usr/local/bin to be able to use all the
-#programs from the path
-
-find $SBL_DIR/Applications/*/src -name '*.exe' -exec ln -s {} $1 \;
-find $SBL_DIR/Core/*/src -name '*.exe' -exec ln -s {} $1 \;

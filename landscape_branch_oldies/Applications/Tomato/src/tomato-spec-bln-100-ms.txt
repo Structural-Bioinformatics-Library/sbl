@@ -1,5 +1,0 @@
-tomato-BLN-k.exe
--d landscapes/bln/version2/results
--s "landscapes/bln/version2/data" "bln_10_100_s1.dat" 
--m "landscapes/bln/version2/data" "bln_10_100_m1.dat" 
--k {8, 9, 10}

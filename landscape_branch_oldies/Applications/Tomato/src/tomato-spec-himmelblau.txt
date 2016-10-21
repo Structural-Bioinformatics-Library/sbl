@@ -1,5 +1,0 @@
-BATCHBEGIN himmelblau
-tomato-grid-dD.exe
--d landscapes/synthetic/himmelblau/grid/results
--f "landscapes/synthetic/himmelblau/grid/data" "himmelblau_a.*10000samples.enl"
-BATCHEND
