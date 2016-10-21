@@ -192,9 +192,9 @@ namespace SBL
 
       inline const Aligner_algorithm& get_aligner_algorithm(void)const; 
 
-      inline Alignment_engine& get_alignment_engine(void);
+      inline Alignment_engine*& get_alignment_engine(void);
 
-      inline const Alignment_engine& get_alignment_engine(void)const; 
+      inline const Alignment_engine* get_alignment_engine(void)const; 
 
       //! @}
       //! \name Printers
@@ -327,19 +327,19 @@ namespace SBL
     }
 
     template <class ModuleTraits, class AlignmentEngineStructures>
-    typename T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Alignment_engine&
+    typename T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Alignment_engine*&
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_alignment_engine(void)
     {
-      return *this->m_engine;
+      return this->m_engine;
     }
 
     template <class ModuleTraits, class AlignmentEngineStructures>
-    const typename T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Alignment_engine&
+    const typename T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::Alignment_engine*
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_alignment_engine(void)const
     {
-      return *this->m_engine;
+      return this->m_engine;
     }
 
     template <class ModuleTraits, class AlignmentEngineStructures>

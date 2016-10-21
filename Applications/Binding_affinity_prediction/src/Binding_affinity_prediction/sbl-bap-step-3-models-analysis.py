@@ -9,6 +9,10 @@ import os.path
 import optparse
 import math
 
+# DEBUG
+# import warnings
+# warnings.simplefilter("error")
+
 from operator import gt, ge, lt, le
 
 import numpy as np
@@ -67,15 +71,15 @@ def write_and_plot_best_models_predictions(overall_analysis,
     subfig_dims = (math.ceil(math.sqrt(nb_subplots)), round(math.sqrt(nb_subplots)))
     fig = plt.figure(figsize=(7 * subfig_dims[1], 5 * subfig_dims[0]))
 
+    rcv = covme.Repeated_cross_validation(regressor,
+                                          nb_folds,
+                                          nb_repeats)
+
     for rank in range(overall_analysis.last_best_model_rank + 1):
         fname_rep_prefix = "%s_rank_%s" % (fname_prefix, rank)
         best_model_var_indices = overall_analysis.sorted_model_performances[rank]["variable_indices"]
-        rcv = covme.Repeated_cross_validation(regressor,
-                                              features_array[:, best_model_var_indices],
-                                              affinity_array,
-                                              nb_folds,
-                                              nb_repeats)
-        predictions = rcv.run()
+        predictions = rcv.run( features_array[:, best_model_var_indices],
+                               affinity_array)
         write_all_predictions(predictions, fname_rep_prefix,
                               [var_names[i] for i in best_model_var_indices])
 
@@ -91,7 +95,23 @@ def write_and_plot_best_models_predictions(overall_analysis,
     plt.close(fig)
 
     
-            
+def print_best_models_pvalues(overall_analysis, regressor, perf_measure,
+                              comparison_operator, features_array,
+                              affinity_array, perf_name, nb_folds,
+                              nb_pval_permutations, var_names):
+    rcv = covme.Repeated_cross_validation(regressor, nb_folds, 1)
+    pval_computation = covme.Permutation_pvalue(rcv.run,
+                                                perf_measure,
+                                                comparison_operator,
+                                                nb_pval_permutations)
+    print("Best models_p-values:")
+    for rank in range(overall_analysis.last_best_model_rank + 1):
+        best_model_var_indices = overall_analysis.sorted_model_performances[rank]["variable_indices"]
+        pval = pval_computation.run(features_array[:, best_model_var_indices], affinity_array,
+                                    overall_analysis.sorted_model_performances[rank][perf_name])
+        print("%s: %s" % (" + ".join([var_names[i] for i in best_model_var_indices]), pval))
+
+
 #i################################################################################
 ## Command-line
 
@@ -210,7 +230,7 @@ for entry in entries:
         # if prop_atoms_matched < options.matching_atoms_filter:
         # DEBUG
         # print("PAM: %s" % prop_atoms_matched)
-        if data_filter.is_filtered_out_var("prop_atoms_matched", prop_atoms_matched):
+        if not data_filter.is_kept("prop_atoms_matched", prop_atoms_matched):
             # DEBUG
             # print("Filtered out")
             continue
@@ -223,7 +243,7 @@ for entry in entries:
         #    greater_than(irmsd, options.irmsd_upper_bound):
         # DEBUG
         # print("IRMSD: %s" % irmsd)        
-        if data_filter.is_filtered_out_var("irmsd", irmsd):
+        if not data_filter.is_kept("irmsd", irmsd):
             # DEBUG
             # print("Filtered out")
             continue
@@ -287,19 +307,38 @@ write_results(correlation_based_overall_analysis, options.output_file_prefix, "c
 ## some stats over the best model(s)
 
 
-
 write_and_plot_best_models_predictions(error_based_overall_analysis,
                                        regressor, features_array,
                                        affinity_array, options.nb_folds,
                                        options.nb_repeats,
                                        options.output_file_prefix + "_error_based_model",
                                        feature_names)
+print_best_models_pvalues(error_based_overall_analysis,
+                          regressor,
+                          ba_utils.median_abs_difference, ge,
+                          features_array,
+                          affinity_array,
+                          "overall_abs_error",
+                          options.nb_folds,
+                          options.nb_pval_perms,
+                          feature_names)
+
 write_and_plot_best_models_predictions(correlation_based_overall_analysis,
                                        regressor, features_array,
                                        affinity_array, options.nb_folds,
                                        options.nb_repeats,
                                        options.output_file_prefix + "_correlation_based_model",
                                        feature_names)
+print_best_models_pvalues(correlation_based_overall_analysis,
+                          regressor,
+                          ba_utils.pearson_correlation, le,
+                          features_array,
+                          affinity_array,
+                          "median_pearson_correlation",
+                          options.nb_folds,
+                          options.nb_pval_perms,
+                          feature_names)
+
 
     
 #i################################################################################

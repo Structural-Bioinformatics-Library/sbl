@@ -64,8 +64,8 @@
 #include <CGAL/Cartesian.h>
 #endif
 
-#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
+#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_OARCHIVE_HPP_
+#include <SBL/IO/Multiple_archives_serialization_xml_oarchive.hpp>
 #endif
 
 #ifndef _SBL_IO_MOLECULAR_VIEW_HPP_
