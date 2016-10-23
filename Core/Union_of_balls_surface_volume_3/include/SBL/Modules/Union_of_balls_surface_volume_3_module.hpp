@@ -79,6 +79,8 @@
 #include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
+#include <boost/archive/xml_oarchive.hpp>
+
 namespace SBL
 {
 

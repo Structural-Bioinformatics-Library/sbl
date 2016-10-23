@@ -55,6 +55,8 @@
 #include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
 #endif
 
+#include <boost/archive/xml_oarchive.hpp>
+
 //List of classes
 template <class Traits, class OutputArchive> 
 class T_Space_filling_model_surface_volume_workflow;
