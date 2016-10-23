@@ -43,6 +43,8 @@
 #include <SBL/CADS/Union_find.hpp>
 #endif
 
+#include <boost/archive/xml_oarchive.hpp>
+
 namespace SBL
 {
   namespace Modules

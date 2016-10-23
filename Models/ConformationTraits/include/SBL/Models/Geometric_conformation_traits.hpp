@@ -11,6 +11,11 @@
 #include <iostream>
 #endif
 
+#ifndef _STL_LIST_H_
+#define _STL_LIST_H_
+#include <list>
+#endif
+
 #ifndef _STL_FSTREAM_H_
 #define _STL_FSTREAM_H_
 #include <fstream>
