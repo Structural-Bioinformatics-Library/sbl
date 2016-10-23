@@ -46,6 +46,8 @@
 %\renewcommand{\toblue}{\color{black}}
 
 \title{Git architecture}
+\author{frederic.cazals@inria.fr and tom.dreyfus@inria.fr}
+
 \date{}
 
 %% Main
@@ -56,39 +58,38 @@
 \section{Architecture}
 
 The following section details the architecture of the git of the SBL.
-
+The architecture is of prime importance for all collaborators
+contributing to the SBL.
 
 \begin{figure}
 \center{\includegraphics{git-schema}}
 \end{figure}
 
 
-\subsection{Production}
+\subsection{Release / production: the {\bf master} branch}
 
-The production of the library is represented by the {\bf master}
-branch. The master branch is only used for public purposes and is
-never directly edited. In particular, it is only updated by merging
-from the pre-production branch, as specified in the next section. Note
-that the master branch exists on two repositories : the GForge
-repository, only accessible from contributors, and the sbl.inria.fr
-repository, accessible from every body. All other remote branches are only
-available from the GForge repository.
+The code released is stored in the {\bf master} branch. The master
+branch is only used for public purposes and is never directly
+edited. In particular, it is only updated by merging from the develop
+branch, as specified in the next section. Note that the master branch
+exists on two repositories : the GForge repository, only accessible
+from contributors, and the sbl.inria.fr repository, accessible from
+every body. All other remote branches are only available from the
+GForge repository.
 
-\subsection{Pre-production}
+\subsection{Development / pre-production: the {\bf develop} branch}
 
 The pre-production of the library is represented by the {\bf develop}
 branch. The develop branch is used for three purposes :
 
 \begin{itemize}
-  
-\item to share between all contributors all the work that is in
-  production, and that will be integrated soon into the production;
-  
-\item to receive new experimental features that have been enough
-  tested and that should be integrated soon into the production;
-  
 \item to update the production.
-
+  
+\item to share between all contributors all the code which is in
+  production, and is about to migrate to the master branch.
+  
+\item to receive new experimental features which have been thoroughly
+  tested,  and which are schedule to move into production.
 \end{itemize}
 
 Basically, updating the production consists on a simple merge :
@@ -101,7 +102,7 @@ Basically, updating the production consists on a simple merge :
 Similarly, updating a particular branch so that it is up to date with
 the develop branch is a simple merge.
 
-\subsection{Experimental features}
+\subsection{Experimental features: the {\bf exp/XXX} branches}
 
 In order to ease the development and the sharing of experimental
 features, each such feature should be developed in separate
@@ -153,19 +154,20 @@ into another feature {\bf exp/more-energy} :
 > git merge origin/exp/energy
 \end{verbatim}
 
-\subsection{Personal laboratories}
+\subsection{Personal laboratories: the {\bf user/login} branches}
 
-Personal laboratories are branches specific to a collaborator of the
-SBL. There name are prefixed by "user/" followed by the login of the
-corresponding collaborator. A personal laboratory is created from the
-develop branch and {\em should never be merged into any other branch}
-: it is a personal version of the library containing the work of a
-collaborator. Creating a personal laboratory is done as :
+Personal laboratories are branches specific to a collaborator -
+contributor to the SBL. There name are prefixed by "user/" followed by
+the login of the corresponding collaborator. A personal laboratory is
+created from the develop branch and {\em should never be merged into
+  any other branch} : it is a personal version of the library
+containing the work of a collaborator. Creating a personal laboratory
+is done as :
 
 \begin{verbatim}
-> git branch user/tdreyfus origin/develop
-> git checkout user/tdreyfus
-> git push -u origin user/tdreyfus
+> git branch user/tdreyfus origin/develop // create from origin/develop
+> git checkout user/tdreyfus              // move into the new brahcn
+> git push -u origin user/tdreyfus        // -u ?????
 \end{verbatim}
 
 In order to be up-to-date with all the recent works that is integrated
@@ -185,19 +187,19 @@ into the develop branch :
 > git merge origin/exp/energy
 \end{verbatim}
 
-A common case is that a feature is developed on a personal laboratory,
-until the point this feature is enough mature to be shared with other
-collaborators, or even in the production. It is a better practice to
+A common case is that of  a feature is developed on a personal laboratory,
+until the point where this feature is mature enough  to be shared with other
+collaborators, or even in production. It is a better practice to
 develop a feature as soon as possible on a separate branch, but if it
 is not the case, the contributor has to create a new feature branch
 from develop, and to manually copy the modified / new files from its
 feature into this new branch :
 
 \begin{verbatim}
-> git branch exp/energy origin/develop
-> git checkout exp/energy
-> git diff user/tdreyfus > diff.txt
-> git checkout user/tdreyfus -- /path/to/my/file
+> git branch exp/energy origin/develop           // new branch for the specific feature
+> git checkout exp/energy                        // move into it
+> git diff user/tdreyfus > diff.txt              // files which differ in user/tdreyfus
+> git checkout user/tdreyfus -- /path/to/my/file // pull version from user/tdreyfus
 \end{verbatim}
 
 Note that the diff command is used for targeting which files differ
@@ -211,13 +213,13 @@ When a collaborator is no longer working on the SBL,
 its branch is renamed "alumni/login" :
 
 \begin{verbatim}
-> git branch alumni/tdreyfus origin/user/tdreyfus
-> git push -u origin alumni/tdreyfus
-> git push origin :user/tdreyfus
+> git branch alumni/tdreyfus origin/user/tdreyfus // create new branch
+> git push -u origin alumni/tdreyfus              // -u ???
+> git push origin :user/tdreyfus                  // : ????
 \end{verbatim}
 
 
-\subsection{Administration}
+\subsection{Administration: the {\bf admin} branch}
 
 The administration part of the SBL is represented in the {\bf admin}
 branch and is never used for updating any other branch. In particular,
