@@ -143,12 +143,14 @@ namespace SBL
             
       typedef typename UnionOfBallsBoundary3::Weighted_alpha_complex_3 Alpha_complex;
 
+      //! Number type used for representing coordinates of 3D balls and points.
       typedef typename GeometricKernel::FT                            FT;
 
       typedef typename GeometricKernel::Vector_3                      Vector_3;
 
       typedef typename GeometricKernel::Sphere_3                      Sphere_3;
 
+      //! Representation of a 3D point.
       typedef typename GeometricKernel::Point_3                       Point_3;
 
       typedef typename std::vector<FT>                                FT_vector;
