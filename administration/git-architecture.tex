@@ -166,8 +166,8 @@ is done as :
 
 \begin{verbatim}
 > git branch user/tdreyfus origin/develop // create from origin/develop
-> git checkout user/tdreyfus              // move into the new brahcn
-> git push -u origin user/tdreyfus        // -u ?????
+> git checkout user/tdreyfus              // move into the new branch
+> git push -u origin user/tdreyfus        // push the branch and track it
 \end{verbatim}
 
 In order to be up-to-date with all the recent works that is integrated
@@ -214,8 +214,8 @@ its branch is renamed "alumni/login" :
 
 \begin{verbatim}
 > git branch alumni/tdreyfus origin/user/tdreyfus // create new branch
-> git push -u origin alumni/tdreyfus              // -u ???
-> git push origin :user/tdreyfus                  // : ????
+> git push -u origin alumni/tdreyfus              // push the branch and track it//
+> git push origin :user/tdreyfus                  // delete the old remote branch
 \end{verbatim}
 
 
