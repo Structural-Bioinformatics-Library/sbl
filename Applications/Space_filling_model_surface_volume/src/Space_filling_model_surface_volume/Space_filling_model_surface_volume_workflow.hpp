@@ -47,9 +47,15 @@
 #include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
 #endif
 
+#ifndef _SBL_MODULES_UNION_OF_BALLS_MESH_3_MODULE_HPP_
+#include <SBL/Modules/Union_of_balls_mesh_3_module.hpp>
+#endif
+
 #ifndef _SBL_MODULES_UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
 #include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
 #endif
+
+#include <boost/archive/xml_oarchive.hpp>
 
 //List of classes
 template <class Traits, class OutputArchive> 
@@ -60,13 +66,15 @@ class T_Space_filling_model_surface_volume_workflow;
    Generic workflow of \sbl_ref_package{Space_filling_model_surface_volume} for reading the command line options of the applications and running the calculations.,
 
   
-   \details This workflow instantiates one loader and three modules:
+   \details This workflow instantiates one loader and four modules:
   
    \li T_Space_filling_model_surface_volume_workflow::Molecular_geometry_loader : loads the input particles from a given file.
    
    \li T_Space_filling_model_surface_volume_workflow::Alpha_complex_module: computes the \sbl_eql{\alpha}-complex of an input set of particles.
 
     \li T_Space_filling_model_surface_volume_workflow::Boundary_module: computes the boundary of the union of the balls in the input \sbl_eql{\alpha}-complex.
+
+    \li T_Space_filling_model_surface_volume_workflow::Sampler_module (optional): computes a sampling of the boundary of the union of the balls.
 
     \li T_Space_filling_model_surface_volume_workflow::Surface_volume_module: computes the surface area and the volume defined by the input boundary.
 
@@ -95,6 +103,9 @@ public:
 
   //! \copydoc SBL::Modules::T_Union_of_balls_boundary_3_module
   typedef SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>                        Boundary_module;
+
+  //! \copydoc SBL::Modules::T_Union_of_balls_boundary_3_module
+  typedef SBL::Modules::T_Union_of_balls_mesh_3_module<Traits>                            Sampler_module;
 
   //! \copydoc SBL::Modules::T_Union_of_balls_surface_volume_3_module
   typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits, OutputArchive>   Surface_volume_module;
@@ -152,6 +163,10 @@ private :
   //! Sets the boundary for the surface-volume module.
   static inline void set_boundary_for_volume(Boundary_module* boundary_module, 
 					     Surface_volume_module* surface_volume_module);
+
+  //! Sets the boundary for the sampler module.
+  static inline void set_boundary_for_sampler(Boundary_module* boundary_module, 
+					      Sampler_module* sampler_module);
 
   //! During initialization, annotates all the particles
   template <class InputIterator>
@@ -212,6 +227,15 @@ set_boundary_for_volume(Boundary_module* boundary_module,
 }
 
 template <class Traits, class OutputArchive>
+void
+T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
+set_boundary_for_sampler(Boundary_module* boundary_module, 
+			Sampler_module* sampler_module)
+{
+  sampler_module->get_boundary() = &boundary_module->get_boundary();
+}
+
+template <class Traits, class OutputArchive>
 template <class InputIterator>
 void
 T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
@@ -247,10 +271,15 @@ build(void)
   Workflow_vertex boundary = this->m_workflow.template register_module<Boundary_module>("Boundary");
   this->m_workflow.make_module_flow(this->m_alpha_complex_vertex, boundary, &set_acomplex_for_boundary, "alpha-complex");
   
+  Workflow_vertex sampler = this->m_workflow.template register_module<Sampler_module>("Boundary Sampler");
+  this->m_workflow.make_optional_module(sampler, "sampler", "Run the boundary sampler");
+  this->m_workflow.make_module_flow(boundary, sampler, &set_boundary_for_sampler, "boundary");
+  
   Workflow_vertex volume = this->m_workflow.template register_module<Surface_volume_module>("Surface / Volume");
   this->m_workflow.make_module_flow(boundary, volume, &set_boundary_for_volume, "boundary");
   
   this->m_workflow.set_end_module(boundary);
+  this->m_workflow.set_end_module(sampler);
   this->m_workflow.set_end_module(volume);
 }
 

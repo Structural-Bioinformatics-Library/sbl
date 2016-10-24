@@ -69,6 +69,8 @@
 #include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
 #endif
 
+#include <boost/archive/xml_oarchive.hpp>
+
 //List of classes
 template <class Traits> 
 class T_Conformational_ensemble_analysis_workflow;

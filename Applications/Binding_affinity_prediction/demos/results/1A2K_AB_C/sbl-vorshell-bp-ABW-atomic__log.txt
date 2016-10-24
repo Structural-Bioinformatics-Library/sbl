@@ -1,4 +1,4 @@
-Running:  /user/smarille/home/projects/proj-soft/sbl/sbl_bin/sbl-vorshell-bp-ABW-atomic.exe -f ../data/structures/1A2K.pdb --load-chains ABC -P AB -P C --no-boundary-shell -v -l --hetatoms -p 4 --volume --packing -d /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-research/simon-papers/trunk/affinity/sbl_example/results/1A2K_AB_C
+Running:  /user/smarille/home/projects/proj-soft/sbl/sbl_bin/sbl-vorshell-bp-ABW-atomic.exe -f data/structures/1A2K.pdb --load-chains ABC -P AB -P C --no-boundary-shell -v -l --hetatoms -p 4 --volume --packing -d /home/smarille/projects/proj-soft/sbl/Applications/Binding_affinity_prediction/demos/results/1A2K_AB_C
 
 Particle Annotator
 Statistics:
@@ -126,12 +126,12 @@ End Run
 General Statistics:
 
 Times elapsed for computations (in seconds):
--- Alpha Complex: 0.184019
--- Structure Classifier: 0.108215
--- Alpha Complex (loop over root partner labels): 0.131925
--- Boundary of Partner (loop over alpha-complexes): 0.150176
--- Shelling of Patch at Interface (loop over pairs of boundaries): 0.024665
--- Surface / Volume: 1.563359
--- Packing of Patch at Interface: 0.006676
-Total: 2.169037
+-- Alpha Complex: 0.182786
+-- Structure Classifier: 0.065338
+-- Alpha Complex (loop over root partner labels): 0.128988
+-- Boundary of Partner (loop over alpha-complexes): 0.160240
+-- Shelling of Patch at Interface (loop over pairs of boundaries): 0.024208
+-- Surface / Volume: 1.439164
+-- Packing of Patch at Interface: 0.006427
+Total: 2.007152
 

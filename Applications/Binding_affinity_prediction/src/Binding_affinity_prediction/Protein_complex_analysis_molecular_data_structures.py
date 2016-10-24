@@ -172,7 +172,7 @@ class Residue_contact_data(object):
             self._crosses_interface = self._crosses_interface or ci
         
         # DEBUG
-        if ci:
+        # if ci:
             # if not (self._residue1.is_at_interface or self._residue2.is_at_interface):
             #     print(self._residue1)
             #     print(self._residue2)

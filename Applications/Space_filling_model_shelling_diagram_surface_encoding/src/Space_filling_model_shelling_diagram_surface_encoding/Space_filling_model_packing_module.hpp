@@ -36,8 +36,8 @@
 
 //Biological models
 
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
+#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_OARCHIVE_HPP_
+#include <SBL/IO/Multiple_archives_serialization_xml_oarchive.hpp>
 #endif
 
 #ifndef _STL_IOSTREAM_

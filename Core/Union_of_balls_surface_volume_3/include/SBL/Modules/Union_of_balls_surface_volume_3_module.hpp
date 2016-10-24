@@ -67,10 +67,6 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
-#endif
-
 #ifndef _SBL_IO_UNION_OF_BALLS_SURFACE_VOLUME_3_OSERIALIZATION_HPP_
 #include <SBL/IO/Union_of_balls_surface_volume_3_oserialization.hpp>
 #endif
@@ -82,6 +78,8 @@
 #ifndef _SBL_IO_PYMOL_VIEWER_HPP_
 #include <SBL/IO/PyMOL_viewer.hpp>
 #endif
+
+#include <boost/archive/xml_oarchive.hpp>
 
 namespace SBL
 {
