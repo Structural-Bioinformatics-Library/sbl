@@ -347,6 +347,7 @@ In section \ref sec-Binding_affinity_prediction-using-pre-proc-input, we explain
 The input of the pre-processing step consists in:
 <ul>
 <li>An XML file complying with the following format:
+
   <ul>
   <li>each entry should be contained in an <em>\<entry\></em> element</li>
   <li>the PDB ID of the complex (tag <em>\<complex_pdb\></em>)</li>
@@ -357,7 +358,9 @@ The input of the pre-processing step consists in:
     partners (tags <em>\<chainsUA\></em> and <em>\<chainsUB\></em>)</li>
   <li>the experimental \eql{\Delta G} (tag <em>\<dG\></em>)</li>
   <li>optionally the \eql{\irmsd} (tag <em>\<I-RMSD\></em>)</li>
-  </ul></li>
+  </ul>
+
+</li>
 <li>A path to the directory containing the corresponding PDB files.</li>
 <li>A file containing atomic solvation parameters (see \sbl_ref_package{ParticleAnnotator} for details on annotations}).</li>
 </ul>
@@ -739,11 +742,11 @@ Here "best" refers to the model selected by the model selection procedure descri
 If multiple models are selected, each one has an associated file.
 These files are structured as follows:
 <ul>
-<li> Each line i corresponds to a sample/entry<\li>
-<li> Each column j corresponds to a cross-validation repetition<\li>
-<li> A cell i,j contains the value predicted for sample/entry i at repetition j<\li>
-<\ul>
-<\li>
+<li> Each line i corresponds to a sample/entry</li>
+<li> Each column j corresponds to a cross-validation repetition</li>
+<li> A cell i,j contains the value predicted for sample/entry i at repetition j</li>
+</ul>
+</li>
 
 <li> File 5 and 6: PDF files containing scatter plots of the
 prediction made by the best predictive models (from files 1 and 2
