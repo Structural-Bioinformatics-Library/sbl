@@ -1,7 +1,0 @@
-BATCHBEGIN samsdiag-bln-nng-loaded
-saMSDiag-BLN-k.exe
--d results
--L "../../Tomato/src/results" ".*\.nng"
--g n
--i 1
-BATCHEND

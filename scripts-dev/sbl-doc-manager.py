@@ -1,1 +1,0 @@
-../scripts/sbl-doc-manager.py
