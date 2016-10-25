@@ -739,11 +739,11 @@ Here "best" refers to the model selected by the model selection procedure descri
 If multiple models are selected, each one has an associated file.
 These files are structured as follows:
 <ul>
-<li> Each line i corresponds to a sample/entry<\li>
-<li> Each column j corresponds to a cross-validation repetition<\li>
-<li> A cell i,j contains the value predicted for sample/entry i at repetition j<\li>
-<\ul>
-<\li>
+<li> Each line i corresponds to a sample/entry</li>
+<li> Each column j corresponds to a cross-validation repetition</li>
+<li> A cell i,j contains the value predicted for sample/entry i at repetition j</li>
+</ul>
+</li>
 
 <li> File 5 and 6: PDF files containing scatter plots of the
 prediction made by the best predictive models (from files 1 and 2

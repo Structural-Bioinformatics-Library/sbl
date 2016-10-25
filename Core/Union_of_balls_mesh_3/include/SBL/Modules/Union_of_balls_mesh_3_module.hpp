@@ -119,13 +119,13 @@ namespace SBL
       typedef typename ModuleTraits::
       Union_of_balls_boundary_3                                                               Union_of_balls_boundary_3;
 
-      //! \copydoc SBL::GT::T_Union_of_balls_epsilon_mesh_3 . 
+      //! \copydoc SBL::GT::T_Union_of_balls_epsilon_mesh_3 
       typedef SBL::GT::T_Union_of_balls_epsilon_mesh_3<Union_of_balls_boundary_3>             Sampler;
 
-      //! \copydoc SBL::GT::T_Union_of_balls_epsilon_mesh_3::FT . 
+      //! \copydoc SBL::GT::T_Union_of_balls_epsilon_mesh_3::FT 
       typedef typename Sampler::FT                                                            FT;
 
-      //! \copydoc SBL::GT::T_Union_of_balls_epsilon_mesh_3::Point_3 . 
+      //! \copydoc SBL::GT::T_Union_of_balls_epsilon_mesh_3::Point_3  
       typedef typename Sampler::Point_3                                                       Point_3;
 
       //! @}
