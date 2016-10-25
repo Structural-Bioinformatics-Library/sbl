@@ -42,6 +42,12 @@
 
 */
 
+
+#ifndef _BOOST_SERIALIZATION_SERIALIZATION_HPP_
+#define _BOOST_SERIALIZATION_SERIALIZATION_HPP_
+#include <boost/serialization/serialization.hpp>
+#endif
+
 namespace SBL
 {
   namespace IO

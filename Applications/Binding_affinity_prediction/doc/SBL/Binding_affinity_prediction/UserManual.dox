@@ -347,7 +347,6 @@ In section \ref sec-Binding_affinity_prediction-using-pre-proc-input, we explain
 The input of the pre-processing step consists in:
 <ul>
 <li>An XML file complying with the following format:
-
   <ul>
   <li>each entry should be contained in an <em>\<entry\></em> element</li>
   <li>the PDB ID of the complex (tag <em>\<complex_pdb\></em>)</li>
@@ -359,8 +358,8 @@ The input of the pre-processing step consists in:
   <li>the experimental \eql{\Delta G} (tag <em>\<dG\></em>)</li>
   <li>optionally the \eql{\irmsd} (tag <em>\<I-RMSD\></em>)</li>
   </ul>
-
 </li>
+
 <li>A path to the directory containing the corresponding PDB files.</li>
 <li>A file containing atomic solvation parameters (see \sbl_ref_package{ParticleAnnotator} for details on annotations}).</li>
 </ul>
