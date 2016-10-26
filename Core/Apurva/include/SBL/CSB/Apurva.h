@@ -139,15 +139,15 @@ private:
 
 public:
 
-  T_Apurva(void) : dthr(7.5), 
-		   disp_level(1), 
-		   sse_only(0), 
-		   h_filter_param(0), 
-		   sse_filter_param(0),
-		   n_limit_param(10000000), 
-		   iter_limit_param(4000),
-		   t_limit(1.), //3600.) //XRT: Change the time limit for trial purposes
-		   vmd(0) 
+ T_Apurva(void) : dthr(7.5), 
+	  disp_level(1), 
+	  sse_only(0), 
+	  h_filter_param(0), 
+	  sse_filter_param(0),
+	  n_limit_param(10000000), 
+	  iter_limit_param(4000),
+	  t_limit(3600.),
+	  vmd(0) 
   { };
 
 public:
