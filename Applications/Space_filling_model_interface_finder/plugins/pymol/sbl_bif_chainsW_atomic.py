@@ -21,7 +21,7 @@ def run(app):
    no_water_1 = tkSimpleDialog.askstring('no-water_1', 'Do not load water molecules:', parent=app.root)
    filename_1 = tkFileDialog.askopenfilename()
    otheroptions = tkSimpleDialog.askstring('Other Options', 'Other command-line options:', parent=app.root)
-   cmd = "sbl-bif-chainsW-atomic.exe -v 3 -l -d . %s" % otheroptions
+   cmd = "sbl-bif-chainsW-atomic.exe -v3 -l -d . %s" % otheroptions
    if bif_threshold_1 not in "":
       cmd += " --bif-threshold %s" % bif_threshold_1
    if hetatoms_1 not in "":

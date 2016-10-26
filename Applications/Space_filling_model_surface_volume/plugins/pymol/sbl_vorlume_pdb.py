@@ -27,7 +27,7 @@ def run(app):
    sampling_epsilon_1 = tkSimpleDialog.askstring('sampling-epsilon_1', 'Epsilon value of the sampling:', parent=app.root)
    filename_1 = tkFileDialog.askopenfilename()
    otheroptions = tkSimpleDialog.askstring('Other Options', 'Other command-line options:', parent=app.root)
-   cmd = "sbl-vorlume-pdb.exe -v 3 -d . %s" % otheroptions
+   cmd = "sbl-vorlume-pdb.exe -v3 -d . %s" % otheroptions
    if hetatoms_1 not in "":
       cmd += " --hetatoms %s" % hetatoms_1
    if no_water_1 not in "":
