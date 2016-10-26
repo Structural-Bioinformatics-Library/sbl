@@ -67,42 +67,42 @@ public:
 };
 
 
-//Specialization of the structure to access in Apurva:
-//-- the residue sequence number
-//-- the sse starts and ends residue sequence numbers
-template <class ResidueBase>
-class T_Specialized_structure_accessor<T_Structure<ResidueBase> >
-{
-public:
-  typedef T_Structure<ResidueBase>                   Structure;
-  typedef typename Structure::Alignment_unit_rep     Residue_rep;
-  typedef typename Structure::Alignment_unit_rep     Residue_index;
-  typedef typename ResidueBase::Chain::Model::System System;;
-private:
-  const Structure* m_structure;
-public:
-  inline T_Specialized_structure_accessor(const Structure& structure): m_structure(&structure) {}
-  template <class OutputIterator>
-  inline OutputIterator sse_resid_starts(OutputIterator out)const
-  {
-    const System& s = this->m_structure->front().residue().chain().model().system();
-    for(typename System::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
-      *out = (*it).initial_residue_sequence_number();
-    for(typename System::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
-      for(typename System::Sheet_const_iterator jt = s.sheet_begin(*it); jt != s.sheet_end(*it); jt++)
-	*out = (*jt).initial_residue_sequence_number();
-    return out;
-  }
-  template <class OutputIterator>
-  inline OutputIterator sse_resid_ends(OutputIterator out)const
-  {
-    const System& s = this->m_structure->front().residue().chain().model().system();
-    for(typename System::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
-      *out = (*it).terminal_residue_sequence_number();
-    for(typename System::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
-      for(typename System::Sheet_const_iterator jt = s.sheet_begin(*it); jt != s.sheet_end(*it); jt++)
-	*out = (*jt).terminal_residue_sequence_number();
-    return out;
-  }
-  inline Residue_index index(Residue_rep rep)const{return (*this->m_structure)[rep].residue().residue_sequence_number();}
-};
+// //Specialization of the structure to access in Apurva:
+// //-- the residue sequence number
+// //-- the sse starts and ends residue sequence numbers
+// template <class ResidueBase>
+// class T_Specialized_structure_accessor<T_Structure<ResidueBase> >
+// {
+// public:
+//   typedef T_Structure<ResidueBase>                   Structure;
+//   typedef typename Structure::Alignment_unit_rep     Residue_rep;
+//   typedef typename Structure::Alignment_unit_rep     Residue_index;
+//   typedef typename ResidueBase::Chain::Model::System System;;
+// private:
+//   const Structure* m_structure;
+// public:
+//   inline T_Specialized_structure_accessor(const Structure& structure): m_structure(&structure) {}
+//   template <class OutputIterator>
+//   inline OutputIterator sse_resid_starts(OutputIterator out)const
+//   {
+//     const System& s = this->m_structure->front().residue().chain().model().system();
+//     for(typename System::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
+//       *out = (*it).initial_residue_sequence_number();
+//     for(typename System::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
+//       for(typename System::Sheet_const_iterator jt = s.sheet_begin(*it); jt != s.sheet_end(*it); jt++)
+// 	*out = (*jt).initial_residue_sequence_number();
+//     return out;
+//   }
+//   template <class OutputIterator>
+//   inline OutputIterator sse_resid_ends(OutputIterator out)const
+//   {
+//     const System& s = this->m_structure->front().residue().chain().model().system();
+//     for(typename System::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
+//       *out = (*it).terminal_residue_sequence_number();
+//     for(typename System::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
+//       for(typename System::Sheet_const_iterator jt = s.sheet_begin(*it); jt != s.sheet_end(*it); jt++)
+// 	*out = (*jt).terminal_residue_sequence_number();
+//     return out;
+//   }
+//   inline Residue_index index(Residue_rep rep)const{return (*this->m_structure)[rep].residue().residue_sequence_number();}
+// };

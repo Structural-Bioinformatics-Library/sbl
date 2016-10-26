@@ -308,7 +308,7 @@ private:
 
 	int solve_prb(int nb_row, vector<vector<int> > & row_map, int nb_col, vector<vector<int> > & col_map, vector<vector<int> > & forbidden,
 			vector<int> & sol, double & alloc_time, double & solve_time, float & ub, float & lb)
-	{
+	{	    
 		int status(0);
 
 		//start time
@@ -666,6 +666,7 @@ public:
 		float UB(1000000.), LB(0.);
 		double res_alloc_time(0.), res_solve_time(0.);
 
+		
 		solve_prb(nb_node1, CM1.get_aa_contact_map(), nb_node2, CM2.get_aa_contact_map(), forbidden_res, res_alignment, res_alloc_time, res_solve_time, UB, LB);
 
 		//ending time counter
@@ -673,7 +674,7 @@ public:
 		double total_time = ((double)tic2 - (double)tic1) / (double)tic_per_sec;
 
 		score = -2* UB/(nb_edge1 + nb_edge2);
-		if(verbose)
+		/* if(verbose) */
 		  {
 		    cout << "RES : score = " << score << "\n";
 		    if(disp_level >= 1){
@@ -772,7 +773,7 @@ public:
 		nb_node2 = CM2.get_nb_aa();
 		nb_edge1 = CM1.get_nb_aa_contact();
 		nb_edge2 = CM2.get_nb_aa_contact();
-
+		
 		//allocate node-mapping filter matrix
 		forbidden_res.resize(nb_node2);
 		for(size_t i(0); i< nb_node2; ++i){
@@ -791,7 +792,7 @@ public:
 		//Align residues
 		float UB(1000000.), LB(0.);
 		double res_alloc_time(0.), res_solve_time(0.);
-
+		
 		solve_prb(nb_node1, CM1.get_aa_contact_map(), nb_node2, CM2.get_aa_contact_map(), forbidden_res, res_alignment, res_alloc_time, res_solve_time, UB, LB);
 
 		//ending time counter

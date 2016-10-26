@@ -205,137 +205,137 @@ public:
   /*     helices_begin++; */
   /*   } */
   /* }; */
-	inline int load_rcsb_pdb_file(string & filename, char chain, double d_threshold)
-	{
-		ifstream pdb_file;
-		pdb_file.open(filename.c_str());
+  inline int load_rcsb_pdb_file(string & filename, char chain, double d_threshold)
+  {
+    ifstream pdb_file;
+    pdb_file.open(filename.c_str());
 
-		char at_name[16], at_number[16], at_x[16], at_y[16], at_z[16], s_type[16], s_start[16], s_end[16];
-		int ca_number;
-		double cx,cy,cz, dij;
+    char at_name[16], at_number[16], at_x[16], at_y[16], at_z[16], s_type[16], s_start[16], s_end[16];
+    int ca_number;
+    double cx,cy,cz, dij;
 
-		vector<int> helix_start;
-		vector<int> helix_end;
-		vector<int> sheet_start;
-		vector<int> sheet_end;
+    vector<int> helix_start;
+    vector<int> helix_end;
+    vector<int> sheet_start;
+    vector<int> sheet_end;
 
-		if(!pdb_file.is_open()){
-			cout << "Unable to open PDB file\n";
-			return(1);
-		}
+    if(!pdb_file.is_open()){
+      cout << "Unable to open PDB file\n";
+      return(1);
+    }
 
-		char buffer[1024];
-		while(pdb_file.getline(buffer,1024)){
-			//3 cases interest us: Alpha-Helix
-			if(strncmp(buffer, "HELIX", 5) == 0){
-				if(buffer[19] == chain){
-					strncpy(s_type, buffer+38,2); s_type[2] = '\0';
-					if(atoi(s_type) == 1){
-						strncpy(s_start, buffer+21,4); s_start[4] = '\0';
-						strncpy(s_end, buffer+33,4); s_end[4] = '\0';
-						helix_start.push_back( atoi(s_start) );
-						helix_end.push_back( atoi(s_end) );
-			}}}
-			//Beta-Strand
-			else if(strncmp(buffer, "SHEET", 5) == 0){
-				if(buffer[21] == chain){
-					strncpy(s_start, buffer+22,4); s_start[4] = '\0';
-					strncpy(s_end, buffer+33,4); s_end[4] = '\0';
-					sheet_start.push_back( atoi(s_start) );
-					sheet_end.push_back( atoi(s_end) );
-			}}
-			//Atoms that are alpha carbons comming from the considered chain
-			else if(strncmp(buffer, "ATOM", 4) == 0){
-				strncpy(at_name,buffer+12,4); at_name[4]='\0';
-				if(strncmp(at_name, " CA ", 4)== 0 && buffer[21]==chain ){
-					strncpy(at_number, buffer+22 ,4); at_number[4]='\0';
-					ca_number = atoi(at_number);
-					strncpy(at_number,buffer+22 ,4); at_number[4]='\0';
-					strncpy(at_x, buffer+30 ,8); at_x[8]='\0';
-					strncpy(at_y, buffer+38 ,8); at_y[8]='\0';
-					strncpy(at_z, buffer+46 ,8); at_z[8]='\0';
+    char buffer[1024];
+    while(pdb_file.getline(buffer,1024)){
+      //3 cases interest us: Alpha-Helix
+      if(strncmp(buffer, "HELIX", 5) == 0){
+	if(buffer[19] == chain){
+	  strncpy(s_type, buffer+38,2); s_type[2] = '\0';
+	  if(atoi(s_type) == 1){
+	    strncpy(s_start, buffer+21,4); s_start[4] = '\0';
+	    strncpy(s_end, buffer+33,4); s_end[4] = '\0';
+	    helix_start.push_back( atoi(s_start) );
+	    helix_end.push_back( atoi(s_end) );
+	  }}}
+      //Beta-Strand
+      else if(strncmp(buffer, "SHEET", 5) == 0){
+	if(buffer[21] == chain){
+	  strncpy(s_start, buffer+22,4); s_start[4] = '\0';
+	  strncpy(s_end, buffer+33,4); s_end[4] = '\0';
+	  sheet_start.push_back( atoi(s_start) );
+	  sheet_end.push_back( atoi(s_end) );
+	}}
+      //Atoms that are alpha carbons comming from the considered chain
+      else if(strncmp(buffer, "ATOM", 4) == 0){
+	strncpy(at_name,buffer+12,4); at_name[4]='\0';
+	if(strncmp(at_name, " CA ", 4)== 0 && buffer[21]==chain ){
+	  strncpy(at_number, buffer+22 ,4); at_number[4]='\0';
+	  ca_number = atoi(at_number);
+	  strncpy(at_number,buffer+22 ,4); at_number[4]='\0';
+	  strncpy(at_x, buffer+30 ,8); at_x[8]='\0';
+	  strncpy(at_y, buffer+38 ,8); at_y[8]='\0';
+	  strncpy(at_z, buffer+46 ,8); at_z[8]='\0';
 					
-					cx = atof(at_x);
-					cy = atof(at_y);
-					cz = atof(at_z);
-					if(buffer[16] != ' '){
-						//alternative positions
-					        //xfc: commented out for the moment (to generate standard output). todo: write std output
-						//cout << "alpha_carbon " << ca_number << " is discarded, alternative position\n";
-					}
-					else{
-						pdb_aa_number.push_back( ca_number );
-						coord_x.push_back( cx );
-						coord_y.push_back( cy );
-						coord_z.push_back( cz );
-		}}}}
-		nb_aa = pdb_aa_number.size();
+	  cx = atof(at_x);
+	  cy = atof(at_y);
+	  cz = atof(at_z);
+	  if(buffer[16] != ' '){
+	    //alternative positions
+	    //xfc: commented out for the moment (to generate standard output). todo: write std output
+	    //cout << "alpha_carbon " << ca_number << " is discarded, alternative position\n";
+	  }
+	  else{
+	    pdb_aa_number.push_back( ca_number );
+	    coord_x.push_back( cx );
+	    coord_y.push_back( cy );
+	    coord_z.push_back( cz );
+	  }}}}
+    nb_aa = pdb_aa_number.size();
+    
+    //sorting sse in the sequence
+    for(int i(0); i<nb_aa; ++i){
+      for(size_t j(0); j<helix_start.size(); ++j){
+	if( pdb_aa_number[i] == helix_start[j]){
+	  sse_start.push_back( i );
+	  sse_end.push_back( pdb_aa_number[ i+ helix_end[j] - helix_start[j] -1] );
+	  sse_type.push_back('H');
+	}}
+      for(size_t j(0); j<sheet_start.size(); ++j){
+	if( pdb_aa_number[i] == sheet_start[j]){
+	  sse_start.push_back( i );
+	  sse_end.push_back( pdb_aa_number[ i+ sheet_end[j] - sheet_start[j] -1] );
+	  sse_type.push_back('b');
+	}}}
+    nb_sse = sse_start.size();
+    
+    nb_aa_contact = 0;
+    //generating inter-amino-acid contact map
+    degree.resize(nb_aa);
+    fill(degree.begin(), degree.end(), 0);
+    aa_contact_map.resize(nb_aa);
+    for (int i(0); i<nb_aa ; ++i){
+      aa_contact_map[i].resize(nb_aa);
+      fill(aa_contact_map[i].begin(), aa_contact_map[i].end(), 0);
+    }
 
-		//sorting sse in the sequence
-		for(int i(0); i<nb_aa; ++i){
-			for(size_t j(0); j<helix_start.size(); ++j){
-				if( pdb_aa_number[i] == helix_start[j]){
-					sse_start.push_back( i );
-					sse_end.push_back( pdb_aa_number[ i+ helix_end[j] - helix_start[j] -1] );
-					sse_type.push_back('H');
-			}}
-			for(size_t j(0); j<sheet_start.size(); ++j){
-				if( pdb_aa_number[i] == sheet_start[j]){
-					sse_start.push_back( i );
-					sse_end.push_back( pdb_aa_number[ i+ sheet_end[j] - sheet_start[j] -1] );
-					sse_type.push_back('b');
-		}}}
-		nb_sse = sse_start.size();
+    for (int i(0); i<nb_aa-2 ; ++i){
+      for(int j(i+2); j<nb_aa; ++j){
+	dij = sqrt(   (coord_x[i]-coord_x[j])*(coord_x[i]-coord_x[j])
+		      + (coord_y[i]-coord_y[j])*(coord_y[i]-coord_y[j])
+		      + (coord_z[i]-coord_z[j])*(coord_z[i]-coord_z[j]) );
+	if(dij < d_threshold){
+	  aa_contact_map[i][j] = 1;
+	  aa_contact_map[j][i] = 1;
+	  degree[i]+=1;
+	  degree[j]+=1;
+	  nb_aa_contact++;
+	}}}
 
-		nb_aa_contact = 0;
-		//generating inter-amino-acid contact map
-		degree.resize(nb_aa);
-		fill(degree.begin(), degree.end(), 0);
-		aa_contact_map.resize(nb_aa);
-		for (int i(0); i<nb_aa ; ++i){
-			aa_contact_map[i].resize(nb_aa);
-			fill(aa_contact_map[i].begin(), aa_contact_map[i].end(), 0);
-		}
+    //generating SSE contact map
+    sse_map.resize(nb_sse);
+    for(int i(0); i<nb_sse; ++i){
+      sse_map[i].resize(nb_sse);
+      fill(sse_map[i].begin(), sse_map[i].end(), 0);
+    }
 
-		for (int i(0); i<nb_aa-2 ; ++i){
-			for(int j(i+2); j<nb_aa; ++j){
-				dij = sqrt(   (coord_x[i]-coord_x[j])*(coord_x[i]-coord_x[j])
-						    + (coord_y[i]-coord_y[j])*(coord_y[i]-coord_y[j])
-						    + (coord_z[i]-coord_z[j])*(coord_z[i]-coord_z[j]) );
-				if(dij < d_threshold){
-					aa_contact_map[i][j] = 1;
-					aa_contact_map[j][i] = 1;
-					degree[i]+=1;
-					degree[j]+=1;
-					nb_aa_contact++;
-		}}}
+    sum_sse_edges = 0;
+    for(int i(0); i<nb_sse; ++i){
+      for (int j(i+1); j<nb_sse; ++j){
+	for(int k( sse_start[i] ); k<= sse_end[i]; ++k){
+	  for(int l( sse_start[j] ); l<= sse_end[j]; ++l){
+	    if( aa_contact_map[k][l] == 1 ){
+	      sse_map[i][j] += 1;
+	      sse_map[j][i] += 1;
+	      sum_sse_edges++;
+	    }}}}}
+    nb_edge_sse = 0;
+    for(int i(0); i<nb_sse; ++i){
+      for (int j(i+1); j<nb_sse; ++j){
+	if(sse_map[i][j] > 0){
+	  nb_edge_sse++;
+	}}}
 
-		//generating SSE contact map
-		sse_map.resize(nb_sse);
-		for(int i(0); i<nb_sse; ++i){
-			sse_map[i].resize(nb_sse);
-			fill(sse_map[i].begin(), sse_map[i].end(), 0);
-		}
-
-		sum_sse_edges = 0;
-		for(int i(0); i<nb_sse; ++i){
-			for (int j(i+1); j<nb_sse; ++j){
-				for(int k( sse_start[i] ); k<= sse_end[i]; ++k){
-					for(int l( sse_start[j] ); l<= sse_end[j]; ++l){
-						if( aa_contact_map[k][l] == 1 ){
-							sse_map[i][j] += 1;
-							sse_map[j][i] += 1;
-							sum_sse_edges++;
-		}}}}}
-		nb_edge_sse = 0;
-		for(int i(0); i<nb_sse; ++i){
-			for (int j(i+1); j<nb_sse; ++j){
-				if(sse_map[i][j] > 0){
-					nb_edge_sse++;
-		}}}
-
-		return(0);
-	};
+    return(0);
+  };
 
   
 
