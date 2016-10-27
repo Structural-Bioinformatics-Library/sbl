@@ -812,9 +812,9 @@ namespace SBL
       assert(i < 3);
       switch(i)
 	{
-	case 0 : return boost::source(b.get<0>(), this->m_graph); break;
-	case 1 : return boost::target(b.get<0>(), this->m_graph); break;
-	case 2 : return boost::target(b.get<1>(), this->m_graph); break;
+	case 0 : return boost::source(boost::get<0>(b), this->m_graph); break;
+	case 1 : return boost::target(boost::get<0>(b), this->m_graph); break;
+	case 2 : return boost::target(boost::get<1>(b), this->m_graph); break;
 	default: assert(false);
 	}
     }
@@ -827,10 +827,10 @@ namespace SBL
       assert(i < 4);
       switch(i)
 	{
-	case 0 : return boost::source(b.get<0>(), this->m_graph); break;
-	case 1 : return boost::target(b.get<0>(), this->m_graph); break;
-	case 2 : return boost::target(b.get<1>(), this->m_graph); break;
-	case 3 : return boost::target(b.get<2>(), this->m_graph); break;
+	case 0 : return boost::source(boost::get<0>(b), this->m_graph); break;
+	case 1 : return boost::target(boost::get<0>(b), this->m_graph); break;
+	case 2 : return boost::target(boost::get<1>(b), this->m_graph); break;
+	case 3 : return boost::target(boost::get<2>(b), this->m_graph); break;
 	default: assert(false);
 	}
     }
