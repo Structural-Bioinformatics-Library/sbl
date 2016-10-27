@@ -391,7 +391,7 @@ namespace SBL
 	    case STOP_CRITERION_CONNECTED : oss << (this->m_explorer->get_number_of_connected_components()) << " connected components"; break;
 	    default: assert(false);
 	    }
-	  if(out == std::cout)
+	  if(&out == &std::cout)
 	    {
 	      if(this->m_is_first_print)
 		{
