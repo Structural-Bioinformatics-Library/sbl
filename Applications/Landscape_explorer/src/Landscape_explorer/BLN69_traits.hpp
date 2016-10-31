@@ -1,7 +1,6 @@
 #ifndef _BLN69_TRAITS_HPP_
 #define _BLN69_TRAITS_HPP_
 
-#include "Conformation_to_PDB.hpp"
 #include <SBL/Models/Conformation_with_covalent_structure_traits.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
 #include <SBL/Models/Potential_energy_parameters_BLN.hpp>
@@ -20,35 +19,25 @@ public:
   typedef SBL::Models::T_Geometric_particle_traits<>            Particle_traits_base;
   typedef Particle_traits_base::Geometric_kernel                K;
   
-  class BLN69_particle : public Particle_traits_base::Particle_type
-  {
-  public:
-    typedef double FT;
-    inline BLN69_particle() : Particle_traits_base::Particle_type(){}
-    inline BLN69_particle(K::FT x, K::FT y, K::FT z) : Particle_traits_base::Particle_type(x, y, z){}
-  };//end class BLN69_particle
-  
-  typedef SBL::CSB::T_Molecular_covalent_structure<BLN69_particle>                   Covalent_structure;
+  typedef SBL::CSB::T_Molecular_covalent_structure<>                                 Covalent_structure;
 
   typedef SBL::Models::T_Potential_energy_parameters_BLN<Covalent_structure>         Potential_energy_parameters;
 
   class Covalent_structure_builder
   {
   public:
-    template <class ConformationType>
-    inline void operator()(ConformationType& C)
+    inline void operator()(Covalent_structure& S)
     {
-      for(int i = 0; i < C.dimension()/3; i++)
+      for(int i = 0; i < 69; i++)
 	{
-	  BLN69_particle p(C[i*3], C[i*3+1], C[i*3+2]);
-	  C.get_covalent_structure().add_particle(p);
+	  S.add_particle();
 	  if(i > 0)
-	    C.get_covalent_structure().add_bond(i-1, i);
+	    S.add_bond(i-1, i);
 	}
     }
   };//end class Covalent_structure_builder
   
-  typedef SBL::Models::T_Conformation_with_covalent_structure_traits<Covalent_structure, Covalent_structure_builder> Conformation_traits;
+  typedef SBL::Models::T_Conformation_with_covalent_structure_traits<Covalent_structure> Conformation_traits;
 
   
   typedef Conformation_traits::Conformation Conformation;
@@ -161,8 +150,8 @@ public:
     boost::mt19937             rng;
     boost::uniform_real<>      distribution;
     boost::variate_generator
-      <boost::mt19937,
-       boost::uniform_real<> > dice;
+    <boost::mt19937,
+     boost::uniform_real<> > dice;
     inline T_BLN69_random_generator(void)
       : rng(std::time(NULL)),
 	distribution(boost::uniform_real<>(-CGAL_PI, CGAL_PI)),
@@ -197,12 +186,12 @@ public:
 
 
   typedef SBL::CSB::T_Molecular_potential_energy_linear_structure_bonded_contribution
-  <Covalent_structure, Potential_energy_parameters>                          Bonded_contribution;
+  <Conformation, Covalent_structure, Potential_energy_parameters>                          Bonded_contribution;
   
   typedef SBL::CSB::T_Unbounded_particles_visitor<Covalent_structure>        Non_bonded_visitor;
   
   typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-  <Covalent_structure, Potential_energy_parameters>                          Lennard_Jones_term;
+  <Conformation, Covalent_structure, Potential_energy_parameters>                          Lennard_Jones_term;
 
   typedef SBL::CSB::T_Molecular_potential_energy_contribution
   <Non_bonded_visitor, Lennard_Jones_term>                                   Non_bonded_contribution;
@@ -217,13 +206,14 @@ public:
     typedef K::FT            FT;
     
     
-    Bonded_contribution bonded;
+    Bonded_contribution     bonded;
     Non_bonded_contribution non_bonded;
-  
+    static Covalent_structure*     s_S;
+
     template <class ConformationWithCovalentStructure>
     inline FT operator()(const ConformationWithCovalentStructure& C)const
     {
-      return bonded(C.get_covalent_structure()) + non_bonded(C.get_covalent_structure());
+      return bonded(C, C.get_covalent_structure()) + non_bonded(C, C.get_covalent_structure());
     }
       
     //For the minimizer, the input is a const array of double. We make a
@@ -234,6 +224,7 @@ public:
       for(unsigned i = 0; i < 207; i++)
 	coords.push_back(C[i]);
       Conformation s(coords.size(), coords.begin(), coords.end());
+      s.set_covalent_structure(*s_S);
       return Energy_evaluator::operator()(s);
     }
     
@@ -241,95 +232,4 @@ public:
 
 };//end class BLN69_traits
 
-//Specialization of PDB writer for BLN69 Conformation (for Record_new_sample_module)
-namespace SBL
-{
-  template <class HeightFunctor>
-  class T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<HeightFunctor, BLN69_traits::Conformation> >
-  {
-  public:
-    std::ostream& operator()(const SBL::Models::T_Conformation_with_implicit_height<HeightFunctor, BLN69_traits::Conformation>& C, std::ostream& out)const
-    {	
-      for(unsigned i = 0; i < C.dimension()/3; i++)
-	{
-	  std::string resname = BLN69_traits::Potential_energy_parameters::get_residue_name(C.get_covalent_structure(), i);
-	  std::ostringstream oss_index;
-	  if(i < 9)
-	    oss_index << "    " << (i+1);
-	  else if(i < 99)
-	    oss_index << "   " << (i+1);
-	  else if(i < 999)
-	    oss_index << "  " << (i+1);
-	  else if(i < 9999)
-	    oss_index << " " << (i+1);
-	  else
-	    oss_index << (i+1);
-	  std::ostringstream oss_coords;
-	  oss_coords.precision(2);
-	  oss_coords << std::fixed;
-	  
-	  if(0 <= C[(3*i+0)] && C[(3*i+0)] < 10)
-	    oss_coords << "    " << C[(3*i+0)];
-	  else if(10 <= C[(3*i+0)] && C[(3*i+0)] < 100)
-	    oss_coords << "   " << C[(3*i+0)];
-	  else if(100 <= C[(3*i+0)] && C[(3*i+0)] < 1000)
-	    oss_coords << "  " << C[(3*i+0)];
-	  else if(1000 <= C[(3*i+0)] && C[(3*i+0)] < 10000)
-	    oss_coords << " " << C[(3*i+0)];
-	  else if(10000 <= C[(3*i+0)] && C[(3*i+0)] < 100000)
-	    oss_coords << C[(3*i+0)];
-	  else if(-10 < C[(3*i+0)] && C[(3*i+0)] < 0)
-	    oss_coords << "   " << C[(3*i+0)];
-	  else if(-100 < C[(3*i+0)] && C[(3*i+0)] <= -10)
-	    oss_coords << "  " << C[(3*i+0)];
-	  else if(-1000 < C[(3*i+0)] && C[(3*i+0)] <= -100)
-	    oss_coords << " " << C[(3*i+0)];
-	  else if(-10000 < C[(3*i+0)] && C[(3*i+0)] <= -1000)
-	    oss_coords << C[(3*i+0)];
-	  
-	  if(0 <= C[(3*i+1)] && C[(3*i+1)] < 10)
-	    oss_coords << "    " << C[(3*i+1)];
-	  else if(10 <= C[(3*i+1)] && C[(3*i+1)] < 100)
-	    oss_coords << "   " << C[(3*i+1)];
-	  else if(100 <= C[(3*i+1)] && C[(3*i+1)] < 1000)
-	    oss_coords << "  " << C[(3*i+1)];
-	  else if(1000 <= C[(3*i+1)] && C[(3*i+1)] < 10000)
-	    oss_coords << " " << C[(3*i+1)];
-	  else if(10000 <= C[(3*i+1)] && C[(3*i+1)] < 100000)
-	    oss_coords << C[(3*i+1)];
-	  else if(-10 < C[(3*i+1)] && C[(3*i+1)] < 0)
-	    oss_coords << "   " << C[(3*i+1)];
-	  else if(-100 < C[(3*i+1)] && C[(3*i+1)] <= -10)
-	    oss_coords << "  " << C[(3*i+1)];
-	  else if(-1000 < C[(3*i+1)] && C[(3*i+1)] <= -100)
-	    oss_coords << " " << C[(3*i+1)];
-	  else if(-10000 < C[(3*i+1)] && C[(3*i+1)] <= -1000)
-	    oss_coords << C[(3*i+1)];
-	  
-	  if(0 <= C[(3*i+2)] && C[(3*i+2)] < 10)
-	    oss_coords << "    " << C[(3*i+2)];
-	  else if(10 <= C[(3*i+2)] && C[(3*i+2)] < 100)
-	    oss_coords << "   " << C[(3*i+2)];
-	  else if(100 <= C[(3*i+2)] && C[(3*i+2)] < 1000)
-	    oss_coords << "  " << C[(3*i+2)];
-	  else if(1000 <= C[(3*i+2)] && C[(3*i+2)] < 10000)
-	    oss_coords << " " << C[(3*i+2)];
-	  else if(10000 <= C[(3*i+2)] && C[(3*i+2)] < 100000)
-	    oss_coords << C[(3*i+2)];
-	  else if(-10 < C[(3*i+2)] && C[(3*i+2)] < 0)
-	    oss_coords << "   " << C[(3*i+2)];
-	  else if(-100 < C[(3*i+2)] && C[(3*i+2)] <= -10)
-	    oss_coords << "  " << C[(3*i+2)];
-	  else if(-1000 < C[(3*i+2)] && C[(3*i+2)] <= -100)
-	    oss_coords << " " << C[(3*i+2)];
-	  else if(-10000 < C[(3*i+2)] && C[(3*i+2)] <= -1000)
-	    oss_coords << C[(3*i+2)];
-
-	  out << "ATOM  " << oss_index.str() << "  C   " << resname << " " << oss_index.str() << "    " << oss_coords.str() << std::endl;
-	}
-      out << "END" << std::endl;
-      return out;
-    }      
-  };
-}
 #endif

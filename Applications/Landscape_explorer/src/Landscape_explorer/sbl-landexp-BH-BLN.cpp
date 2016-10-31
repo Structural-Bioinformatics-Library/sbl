@@ -23,6 +23,7 @@
 #include "Landscape_explorer_traits.hpp"
 
 
+BLN69_traits::Covalent_structure* BLN69_traits::Energy_evaluator::s_S = NULL;
 typedef BLN69_traits::K                                           K;
 typedef K::FT                                                     FT;
 typedef BLN69_traits::Conformation                                Sample_type;
