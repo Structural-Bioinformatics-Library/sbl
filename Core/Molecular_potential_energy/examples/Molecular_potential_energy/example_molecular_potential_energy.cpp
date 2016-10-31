@@ -1,57 +1,67 @@
 #include <iostream>
 
-#include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_linear.hpp>
-#include <SBL/Models/Conformation_with_covalent_structure_traits.hpp>
-#include <SBL/Models/Geometric_particle_traits.hpp>
-#include <SBL/Models/Potential_energy_parameters_BLN.hpp>
+#include <SBL/CSB/Molecular_internal_coordinates.hpp>
 
-//Load a PDB file
+#include <SBL/Models/Geometric_conformation_traits.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 
-typedef SBL::Models::T_Geometric_particle_traits<> Particle_traits;
-typedef Particle_traits::Geometric_kernel          K;
+#include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
+#include <SBL/Models/Potential_energy_parameters_BLN.hpp>
 
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_traits::Particle_type, K::FT> Covalent_structure;
+//Conformation definition
+typedef SBL::Models::T_Geometric_conformation_traits<>         Conformation_traits;
+typedef Conformation_traits::Conformation                      Conformation;
+typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_linear<Covalent_structure> Covalent_structure_builder;
+//Covalent Structure definition
+typedef SBL::CSB::T_Molecular_covalent_structure<>             Covalent_structure;
 
-typedef SBL::Models::T_Conformation_with_covalent_structure_traits<Covalent_structure, Covalent_structure_builder> Conformation_traits;
-typedef Conformation_traits::Conformation                                          Conformation;
-
-typedef SBL::Models::T_Conformations_file_loader<Conformation>      Molecular_geometry_loader;
+//Internal Coordinates
+typedef SBL::CSB::T_Molecular_internal_coordinates
+<Conformation, Covalent_structure>                             Internal_coordinates;
 
 typedef SBL::Models::T_Potential_energy_parameters_BLN<Covalent_structure>  Potential_energy_parameters;
 typedef SBL::CSB::T_Molecular_potential_energy_linear_structure_bonded_contribution
-<Conformation::Covalent_structure, Potential_energy_parameters>                         Potential_energy_bonded;
+<Conformation, Covalent_structure, Potential_energy_parameters>                           Potential_energy_bonded;
 
-typedef SBL::CSB::T_Unbounded_particles_visitor<Conformation::Covalent_structure>       Non_bonded_visitor;
+typedef SBL::CSB::T_Unbounded_particles_visitor<Covalent_structure>         Non_bonded_visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-<Conformation::Covalent_structure, Potential_energy_parameters>                         Lennard_Jones_term;
+<Conformation, Covalent_structure, Potential_energy_parameters>                           Lennard_Jones_term;
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term>                                                Potential_energy_non_bonded;
+<Non_bonded_visitor, Lennard_Jones_term>                                    Potential_energy_non_bonded;
 
 int main(int argc, char *argv[])
 {
   if(argc < 3)
     return -1;
   
-  //Loads a Conformation ensemble file.
-  Molecular_geometry_loader loader;
-  loader.add_input_points_file_name(argv[1]);
-  loader.load(true, std::cout);
+  //Loads a a conformation file.
+  Conformations_loader conformation_loader;
+  conformation_loader.add_input_points_file_name(argv[1]);
+  conformation_loader.load(true, std::cout);
+    
+  //Creates the linear covalent structure from the loaded conformations.
+  Covalent_structure S;
+  for(int i = 0; i < conformation_loader.get_geometric_model_ensemble()[0].dimension()/3; i++)
+    {
+      S.add_particle("residue");
+      if(i > 0)
+	S.add_bond(i-1, i);
+    }
+  
+  //Loads BLN parameters.
   Potential_energy_parameters parameters;
   parameters.set_file_name(argv[2]);
   parameters.load();
   
   Potential_energy_bonded calculator_bonded;
   Potential_energy_non_bonded calculator_non_bonded;
-  for(unsigned i = 0; i < loader.get_geometric_model_ensemble().size(); i++)
+  for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
-      double b = calculator_bonded(loader.get_geometric_model_ensemble()[i].get_covalent_structure());
-      double nb = calculator_non_bonded(loader.get_geometric_model_ensemble()[i].get_covalent_structure());
+      double b = calculator_bonded( conformation_loader.get_geometric_model_ensemble()[i], S);
+      double nb = calculator_non_bonded( conformation_loader.get_geometric_model_ensemble()[i], S);
       std::cout << b;
       std::cout << " " << nb << " ";
       std::cout << (b + nb);

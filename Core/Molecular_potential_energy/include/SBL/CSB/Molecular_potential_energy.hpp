@@ -119,6 +119,7 @@ namespace SBL
     public:
       
       typedef T_Unbounded_particles_visitor<MolecularCovalentStructure> Self;
+      typedef MolecularCovalentStructure                                Covalent_structure;
 
       class Iterator
       {
@@ -261,6 +262,7 @@ namespace SBL
     public:
       
       typedef T_Bonded_particles_visitor<MolecularCovalentStructure> Self;
+      typedef MolecularCovalentStructure                             Covalent_structure;
 
       typedef typename MolecularCovalentStructure::Bonds_iterator Iterator;
 
@@ -291,6 +293,8 @@ namespace SBL
     public:
       
       typedef T_Bond_angles_visitor<MolecularCovalentStructure> Self;
+      
+      typedef MolecularCovalentStructure                        Covalent_structure;
 
       typedef typename MolecularCovalentStructure::Bond_angles_iterator Iterator;
 
@@ -323,6 +327,7 @@ namespace SBL
       
       typedef T_Torsion_angles_visitor<MolecularCovalentStructure> Self;
 
+      typedef MolecularCovalentStructure                           Covalent_structure;
       typedef typename MolecularCovalentStructure::Torsion_angles_iterator Iterator;
 
     public:
@@ -539,11 +544,13 @@ namespace SBL
 
       typedef typename Term::Conformation                              Conformation;
 
+      typedef typename Visitor::Covalent_structure                     Covalent_structure;
+
       typedef typename Term::FT                                        FT;
            
     public:
 
-      inline FT operator()(const Conformation& C)const;
+      inline FT operator()(const Conformation& C, const Covalent_structure& S)const;
 	
     };//end class T_Molecular_potential_energy_contribution
     
@@ -577,6 +584,8 @@ namespace SBL
 
       typedef typename EnergyBondedLengthsContribution::Conformation                            Conformation;
 
+      typedef typename EnergyBondedLengthsContribution::Covalent_structure                      Covalent_structure;
+
     private:
 
       EnergyBondedLengthsContribution m_bond_lengths_contribution;
@@ -587,13 +596,13 @@ namespace SBL
            
     public:
 
-      inline FT operator()(const Conformation& C)const;
+      inline FT operator()(const Conformation& C, const Covalent_structure& S)const;
 
-      inline FT get_bond_lengths_contribution(const Conformation& C)const;
+      inline FT get_bond_lengths_contribution(const Conformation& C, const Covalent_structure& S)const;
 
-      inline FT get_bond_angles_contribution(const Conformation& C)const;
+      inline FT get_bond_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
 
-      inline FT get_torsion_angles_contribution(const Conformation& C)const;
+      inline FT get_torsion_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
 	
     };//end class T_Molecular_potential_energy_bonded_contribution
     
@@ -601,45 +610,45 @@ namespace SBL
 
     template <class Visitor, class Term>
     typename T_Molecular_potential_energy_contribution<Visitor, Term>::FT
-    T_Molecular_potential_energy_contribution<Visitor, Term>::operator()(const Conformation& C)const
+    T_Molecular_potential_energy_contribution<Visitor, Term>::operator()(const Conformation& C, const Covalent_structure& S)const
     {
       FT energy = 0;
       Term term;
-      for(typename Visitor::Iterator it = Visitor::begin(C.get_covalent_structure()); it != Visitor::end(C.get_covalent_structure()); it++)
-	energy += term(C, C.get_covalent_structure(), *it);
+      for(typename Visitor::Iterator it = Visitor::begin(S); it != Visitor::end(S); it++)
+	energy += term(C, S, *it);
 
       return energy;
     }
 
     template <class EnergyBondedLengthsContribution, class EnergyBondedAnglesContribution, class EnergyTorsionAnglesContribution>
     typename T_Molecular_potential_energy_bonded_contribution<EnergyBondedLengthsContribution, EnergyBondedAnglesContribution, EnergyTorsionAnglesContribution>::FT
-    T_Molecular_potential_energy_bonded_contribution<EnergyBondedLengthsContribution, EnergyBondedAnglesContribution, EnergyTorsionAnglesContribution>::operator()(const Conformation& C)const
+    T_Molecular_potential_energy_bonded_contribution<EnergyBondedLengthsContribution, EnergyBondedAnglesContribution, EnergyTorsionAnglesContribution>::operator()(const Conformation& C, const Covalent_structure& S)const
     {
       return
-	this->get_bond_lengths_contribution(C) +
-	this->get_bond_angles_contribution(C) +
-	this->get_torsion_angles_contribution(C);
+	this->get_bond_lengths_contribution(C, S) +
+	this->get_bond_angles_contribution(C, S) +
+	this->get_torsion_angles_contribution(C, S);
     }
 
     template <class EnergyBondedLengthsContribution, class EnergyBondedAnglesContribution, class EnergyTorsionAnglesContribution>
     typename T_Molecular_potential_energy_bonded_contribution<EnergyBondedLengthsContribution, EnergyBondedAnglesContribution, EnergyTorsionAnglesContribution>::FT
-    T_Molecular_potential_energy_bonded_contribution<EnergyBondedLengthsContribution, EnergyBondedAnglesContribution, EnergyTorsionAnglesContribution>::get_bond_lengths_contribution(const Conformation& C)const
+    T_Molecular_potential_energy_bonded_contribution<EnergyBondedLengthsContribution, EnergyBondedAnglesContribution, EnergyTorsionAnglesContribution>::get_bond_lengths_contribution(const Conformation& C, const Covalent_structure& S)const
     {
-      return this->m_bond_lengths_contribution(C);
+      return this->m_bond_lengths_contribution(C, S);
     }
 
     template <class EnergyBondedLengthsContribution, class EnergyBondedAnglesContribution, class EnergyTorsionAnglesContribution>
     typename T_Molecular_potential_energy_bonded_contribution<EnergyBondedLengthsContribution, EnergyBondedAnglesContribution, EnergyTorsionAnglesContribution>::FT
-    T_Molecular_potential_energy_bonded_contribution<EnergyBondedLengthsContribution, EnergyBondedAnglesContribution, EnergyTorsionAnglesContribution>::get_bond_angles_contribution(const Conformation& C)const
+    T_Molecular_potential_energy_bonded_contribution<EnergyBondedLengthsContribution, EnergyBondedAnglesContribution, EnergyTorsionAnglesContribution>::get_bond_angles_contribution(const Conformation& C, const Covalent_structure& S)const
     {
-      return this->m_bond_angles_contribution(C);
+      return this->m_bond_angles_contribution(C, S);
     }
 
     template <class EnergyBondedLengthsContribution, class EnergyBondedAnglesContribution, class EnergyTorsionAnglesContribution>
     typename T_Molecular_potential_energy_bonded_contribution<EnergyBondedLengthsContribution, EnergyBondedAnglesContribution, EnergyTorsionAnglesContribution>::FT
-    T_Molecular_potential_energy_bonded_contribution<EnergyBondedLengthsContribution, EnergyBondedAnglesContribution, EnergyTorsionAnglesContribution>::get_torsion_angles_contribution(const Conformation& C)const
+    T_Molecular_potential_energy_bonded_contribution<EnergyBondedLengthsContribution, EnergyBondedAnglesContribution, EnergyTorsionAnglesContribution>::get_torsion_angles_contribution(const Conformation& C, const Covalent_structure& S)const
     {
-      return this->m_torsion_angles_contribution(C);
+      return this->m_torsion_angles_contribution(C, S);
     }
     
     template <class MolecularCovalentStructure>
