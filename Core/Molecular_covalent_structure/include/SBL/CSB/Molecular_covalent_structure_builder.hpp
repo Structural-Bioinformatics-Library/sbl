@@ -1,0 +1,1136 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
+//
+
+#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_HPP_
+#define _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_HPP_
+
+/**
+   \file Molecular_covalent_structure_builder.hpp
+   \brief Builds a covalent structure from a given molecular structure.
+   \author Frederic Cazals and Tom Dreyfus
+   \details
+   <b>Namespace</b>: CSB\n
+
+   <b>Dependency level</b>: 1\n
+ 
+   <b>Dependency list</b> : 
+
+   <b>External Dependency list</b> : 
+
+*/
+
+#include <list>
+#include <map>
+
+namespace SBL
+{
+
+  namespace CSB
+  {
+
+    //List of classes
+    template <class CovalentStructure> class T_Molecular_covalent_structure_builder;
+
+
+    /**
+       \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_builder,
+       Builds a covalent structure from a given structure.,
+
+       \details Builds a covalent structure from a given structure. It
+       can handle different level of coarse graining, where vertices
+       may represent any atom, heavy atom or residues. The input is a
+       map from chain identifiers to list of pairs (res_id, res_name)
+       representing the residues.
+
+       \tparam CovalentStructure Representation of a covalent structure of a conformation.
+
+       }
+    */
+    template <class CovalentStructure>
+    class T_Molecular_covalent_structure_builder
+    {
+
+    public:
+
+      typedef T_Molecular_covalent_structure_builder<CovalentStructure> Self;
+
+      typedef typename CovalentStructure::Particle_rep Particle_rep;
+
+      typedef std::pair<unsigned, std::string>         Residue;
+
+      typedef std::list<Residue>                       Chain;
+      
+      typedef std::map<char, Chain>                    Structure;
+      
+    private:
+
+      //Level of coarse graining the structure : 0 for none, 1 for
+      //only heavy atoms, 2 for one vertex per residue.
+      unsigned m_coarse_level;
+
+    public:
+      
+      inline T_Molecular_covalent_structure_builder(unsigned coarse_level = 0);
+
+    private:
+      
+      inline void make_glycine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_alanine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_serine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_threonine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_cysteine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_valine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_leucine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_isoleucine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_methionine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_proline(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_phenylalanine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_tyrosine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_tryptophan(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_aspartic_acid(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_glutamic_acid(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_asparagine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_glutamine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_histidine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_lysine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_arginine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_asx(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_glx(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline void make_sidechain(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
+      
+      
+      inline std::pair<Particle_rep, Particle_rep> make_backbone(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep& c_alpha)const;
+
+      
+      inline Particle_rep make_first_residue(char chain_id, const Residue& residue, CovalentStructure& S)const;
+      
+      
+      inline std::pair<Particle_rep, Particle_rep> make_residue(char chain_id, const Residue& residue, CovalentStructure& S)const;
+
+      
+      inline Particle_rep make_last_residue(char chain_id, const Residue& residue, CovalentStructure& S)const;
+
+      template <class InputIterator>
+      inline void make_residues(char chain_id, InputIterator begin, InputIterator end, CovalentStructure& S)const;
+      
+    public:
+
+      //! Builds the covalent structure from a structure, that is a
+      //! map from chain ids to a collection of residues, them selves
+      //! represented by pairs of id / name.
+      inline void operator()(const Structure& structure, CovalentStructure& S)const;
+
+    };//end class T_Molecular_covalent_structure_builder
+          
+    template <class CovalentStructure>
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder(unsigned coarse_level)
+      : m_coarse_level(coarse_level)
+    {
+    }
+    
+    template <class CovalentStructure>
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_glycine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      if(this->m_coarse_level > 0)
+	return;
+      
+      Particle_rep ha1 = S.add_particle(oss.str() + "-HA1");
+      Particle_rep ha2 = S.add_particle(oss.str() + "-HA2");
+      S.add_bond(c_alpha, ha1);
+      S.add_bond(c_alpha, ha2);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_alanine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      S.add_bond(c_alpha, c_beta);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hb3 = S.add_particle(oss.str() + "-HB3");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(c_beta, hb3);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_serine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep o_gamma = S.add_particle(oss.str() + "-OG");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, o_gamma);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hg = S.add_particle(oss.str() + "-HG");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(o_gamma, hg);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_threonine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma_2 = S.add_particle(oss.str() + "-CG2");
+      Particle_rep o_gamma_1 = S.add_particle(oss.str() + "-OG1");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma_2);
+      S.add_bond(c_beta, o_gamma_1);
+      if(this->m_coarse_level > 0)
+	return;
+      
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb = S.add_particle(oss.str() + "-HB");
+      Particle_rep hg21 = S.add_particle(oss.str() + "-HG21");
+      Particle_rep hg22 = S.add_particle(oss.str() + "-HG22");
+      Particle_rep hg23 = S.add_particle(oss.str() + "-HG23");
+      Particle_rep hg1 = S.add_particle(oss.str() + "-HG1");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb);
+      S.add_bond(c_gamma_2, hg21);
+      S.add_bond(c_gamma_2, hg22);
+      S.add_bond(c_gamma_2, hg23);
+      S.add_bond(o_gamma_1, hg1);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_cysteine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep s_gamma = S.add_particle(oss.str() + "-SG");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, s_gamma);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hg = S.add_particle(oss.str() + "-HG");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(s_gamma, hg);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_valine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma_1 = S.add_particle(oss.str() + "-CG1");
+      Particle_rep c_gamma_2 = S.add_particle(oss.str() + "-CG2");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma_1);
+      S.add_bond(c_beta, c_gamma_2);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb = S.add_particle(oss.str() + "-HB");
+      Particle_rep hg11 = S.add_particle(oss.str() + "-HG11");
+      Particle_rep hg12 = S.add_particle(oss.str() + "-HG12");
+      Particle_rep hg13 = S.add_particle(oss.str() + "-HG13");
+      Particle_rep hg21 = S.add_particle(oss.str() + "-HG21");
+      Particle_rep hg22 = S.add_particle(oss.str() + "-HG22");
+      Particle_rep hg23 = S.add_particle(oss.str() + "-HG23");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb);
+      S.add_bond(c_gamma_1, hg11);
+      S.add_bond(c_gamma_1, hg12);
+      S.add_bond(c_gamma_1, hg13);
+      S.add_bond(c_gamma_2, hg21);
+      S.add_bond(c_gamma_2, hg22);
+      S.add_bond(c_gamma_2, hg23);
+    }
+      
+    template <class CovalentStructure>
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_leucine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep c_delta_1 = S.add_particle(oss.str() + "-CD1");
+      Particle_rep c_delta_2 = S.add_particle(oss.str() + "-CD2");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, c_delta_1);
+      S.add_bond(c_gamma, c_delta_2);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hg = S.add_particle(oss.str() + "-HG");
+      Particle_rep hd11 = S.add_particle(oss.str() + "-HD11");
+      Particle_rep hd12 = S.add_particle(oss.str() + "-HD12");
+      Particle_rep hd13 = S.add_particle(oss.str() + "-HD13");
+      Particle_rep hd21 = S.add_particle(oss.str() + "-HD21");
+      Particle_rep hd22 = S.add_particle(oss.str() + "-HD22");
+      Particle_rep hd23 = S.add_particle(oss.str() + "-HD23");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(c_gamma, hg);
+      S.add_bond(c_delta_1, hd11);
+      S.add_bond(c_delta_1, hd12);
+      S.add_bond(c_delta_1, hd13);
+      S.add_bond(c_delta_2, hd21);
+      S.add_bond(c_delta_2, hd22);
+      S.add_bond(c_delta_2, hd23);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_isoleucine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma_2 = S.add_particle(oss.str() + "-CG2");
+      Particle_rep c_gamma_1 = S.add_particle(oss.str() + "-CG1");
+      Particle_rep c_delta = S.add_particle(oss.str() + "-CD1");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma_1);
+      S.add_bond(c_gamma_1, c_delta);
+      S.add_bond(c_beta, c_gamma_2);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb = S.add_particle(oss.str() + "-HB");
+      Particle_rep hg21 = S.add_particle(oss.str() + "-HG21");
+      Particle_rep hg22 = S.add_particle(oss.str() + "-HG22");
+      Particle_rep hg23 = S.add_particle(oss.str() + "-HG23");
+      Particle_rep hg11 = S.add_particle(oss.str() + "-HG11");
+      Particle_rep hg12 = S.add_particle(oss.str() + "-HG12");
+      Particle_rep hd1 = S.add_particle(oss.str() + "-HD1");
+      Particle_rep hd2 = S.add_particle(oss.str() + "-HD2");
+      Particle_rep hd3 = S.add_particle(oss.str() + "-HD3");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb);
+      S.add_bond(c_gamma_1, hg11);
+      S.add_bond(c_gamma_1, hg12);
+      S.add_bond(c_delta, hd1);
+      S.add_bond(c_delta, hd2);
+      S.add_bond(c_delta, hd3);
+      S.add_bond(c_gamma_2, hg21);
+      S.add_bond(c_gamma_2, hg22);
+      S.add_bond(c_gamma_2, hg23);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_methionine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep s_delta = S.add_particle(oss.str() + "-SD");
+      Particle_rep c_epsilon = S.add_particle(oss.str() + "-CE");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, s_delta);
+      S.add_bond(s_delta, c_epsilon);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hg1 = S.add_particle(oss.str() + "-HG1");
+      Particle_rep hg2 = S.add_particle(oss.str() + "-HG2");
+      Particle_rep he1 = S.add_particle(oss.str() + "-HE1");
+      Particle_rep he2 = S.add_particle(oss.str() + "-HE2");
+      Particle_rep he3 = S.add_particle(oss.str() + "-HE3");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(c_gamma, hg1);
+      S.add_bond(c_gamma, hg2);
+      S.add_bond(c_epsilon, he1);
+      S.add_bond(c_epsilon, he2);
+      S.add_bond(c_epsilon, he3);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_proline(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep c_delta = S.add_particle(oss.str() + "-CD");
+      Particle_rep c_epsilon = S.add_particle(oss.str() + "-CE");
+      Particle_rep n_zeta = S.add_particle(oss.str() + "-NZ");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, c_delta);
+      S.add_bond(c_delta, c_epsilon);
+      S.add_bond(c_epsilon, n_zeta);
+      S.add_bond(n_zeta, c_beta);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb = S.add_particle(oss.str() + "-HB");
+      Particle_rep hg1 = S.add_particle(oss.str() + "-HG1");
+      Particle_rep hg2 = S.add_particle(oss.str() + "-HG2");
+      Particle_rep hd1 = S.add_particle(oss.str() + "-HD1");
+      Particle_rep hd2 = S.add_particle(oss.str() + "-HD2");
+      Particle_rep he1 = S.add_particle(oss.str() + "-HE1");
+      Particle_rep he2 = S.add_particle(oss.str() + "-HE2");
+      Particle_rep hz = S.add_particle(oss.str() + "-HZ");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb);
+      S.add_bond(c_gamma, hg1);
+      S.add_bond(c_gamma, hg2);
+      S.add_bond(c_delta, hd1);
+      S.add_bond(c_delta, hd2);
+      S.add_bond(c_epsilon, he1);
+      S.add_bond(c_epsilon, he2);
+      S.add_bond(n_zeta, hz);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_phenylalanine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep c_delta_1 = S.add_particle(oss.str() + "-CD1");
+      Particle_rep c_delta_2 = S.add_particle(oss.str() + "-CD2");
+      Particle_rep c_epsilon_1 = S.add_particle(oss.str() + "-CE1");
+      Particle_rep c_epsilon_2 = S.add_particle(oss.str() + "-CE2");
+      Particle_rep c_zeta = S.add_particle(oss.str() + "-CZ");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, c_delta_1);
+      S.add_bond(c_gamma, c_delta_2);
+      S.add_bond(c_delta_1, c_epsilon_1);
+      S.add_bond(c_delta_2, c_epsilon_2);
+      S.add_bond(c_epsilon_1, c_zeta);
+      S.add_bond(c_epsilon_2, c_zeta);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hd1 = S.add_particle(oss.str() + "-HD1");
+      Particle_rep hd2 = S.add_particle(oss.str() + "-HD2");
+      Particle_rep he1 = S.add_particle(oss.str() + "-HE1");
+      Particle_rep he2 = S.add_particle(oss.str() + "-HE2");
+      Particle_rep hz = S.add_particle(oss.str() + "-HZ");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(c_delta_1, hd1);
+      S.add_bond(c_delta_2, hd2);
+      S.add_bond(c_epsilon_1, he1);
+      S.add_bond(c_epsilon_2, he2);
+      S.add_bond(c_zeta, hz);
+    }
+      
+    template <class CovalentStructure>    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_tyrosine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep c_delta_1 = S.add_particle(oss.str() + "-CD1");
+      Particle_rep c_delta_2 = S.add_particle(oss.str() + "-CD2");
+      Particle_rep c_epsilon_1 = S.add_particle(oss.str() + "-CE1");
+      Particle_rep c_epsilon_2 = S.add_particle(oss.str() + "-CE2");
+      Particle_rep o_heta = S.add_particle(oss.str() + "-OH");
+      Particle_rep c_zeta = S.add_particle(oss.str() + "-CZ");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, c_delta_1);
+      S.add_bond(c_gamma, c_delta_2);
+      S.add_bond(c_delta_1, c_epsilon_1);
+      S.add_bond(c_delta_2, c_epsilon_2);
+      S.add_bond(c_epsilon_1, c_zeta);
+      S.add_bond(c_epsilon_2, c_zeta);
+      S.add_bond(c_zeta, o_heta);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hd1 = S.add_particle(oss.str() + "-HD1");
+      Particle_rep hd2 = S.add_particle(oss.str() + "-HD2");
+      Particle_rep hh = S.add_particle(oss.str() + "-HH");
+      Particle_rep he1 = S.add_particle(oss.str() + "-HE1");
+      Particle_rep he2 = S.add_particle(oss.str() + "-HE2");
+      Particle_rep hz = S.add_particle(oss.str() + "-HZ");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(c_delta_1, hd1);
+      S.add_bond(c_delta_2, hd2);
+      S.add_bond(c_epsilon_1, he1);
+      S.add_bond(c_epsilon_2, he2);
+      S.add_bond(o_heta, hh);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_tryptophan(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep c_delta_1 = S.add_particle(oss.str() + "-CD1");
+      Particle_rep n_epsilon_1 = S.add_particle(oss.str() + "-NE1");
+      Particle_rep c_delta_2 = S.add_particle(oss.str() + "-CD2");
+      Particle_rep c_epsilon_2 = S.add_particle(oss.str() + "-CE2");
+      Particle_rep c_epsilon_3 = S.add_particle(oss.str() + "-CE3");
+      Particle_rep c_zeta_2 = S.add_particle(oss.str() + "-CZ2");
+      Particle_rep c_zeta_3 = S.add_particle(oss.str() + "-CZ3");
+      Particle_rep c_heta_2 = S.add_particle(oss.str() + "-CH2");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, c_delta_1);
+      S.add_bond(c_gamma, c_delta_2);
+      S.add_bond(c_delta_1, n_epsilon_1);
+      S.add_bond(c_delta_2, c_epsilon_2);
+      S.add_bond(c_delta_2, c_epsilon_3);
+      S.add_bond(c_epsilon_2, c_zeta_2);
+      S.add_bond(c_epsilon_3, c_zeta_3);
+      S.add_bond(c_zeta_2, c_heta_2);
+      S.add_bond(c_zeta_3, c_heta_2);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep he1 = S.add_particle(oss.str() + "-HE1"); 
+      Particle_rep hd2 = S.add_particle(oss.str() + "-HD2");
+      Particle_rep he2 = S.add_particle(oss.str() + "-HE2");
+      Particle_rep he3 = S.add_particle(oss.str() + "-HE3");    
+      Particle_rep hz2 = S.add_particle(oss.str() + "-HZ2");  
+      Particle_rep hh2 = S.add_particle(oss.str() + "-HH2");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(c_delta_2, hd2);
+      S.add_bond(n_epsilon_1, he1);
+      S.add_bond(c_epsilon_2, he2);
+      S.add_bond(c_epsilon_3, he3);
+      S.add_bond(c_zeta_2, hz2);
+      S.add_bond(c_heta_2, hh2);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_aspartic_acid(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep o_delta_1 = S.add_particle(oss.str() + "-OD1");
+      Particle_rep o_delta_2 = S.add_particle(oss.str() + "-OD2");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, o_delta_1);
+      S.add_bond(c_gamma, o_delta_2);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hd2 = S.add_particle(oss.str() + "-HD2");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(o_delta_2, hd2);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_glutamic_acid(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep c_delta = S.add_particle(oss.str() + "-CD");
+      Particle_rep o_epsilon_1 = S.add_particle(oss.str() + "-OE1");
+      Particle_rep o_epsilon_2 = S.add_particle(oss.str() + "-OE2");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, c_delta);
+      S.add_bond(c_delta, o_epsilon_1);
+      S.add_bond(c_delta, o_epsilon_2);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hg1 = S.add_particle(oss.str() + "-HG1");
+      Particle_rep hg2 = S.add_particle(oss.str() + "-HG2");
+      Particle_rep he2 = S.add_particle(oss.str() + "-HE2");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(c_gamma, hg1);
+      S.add_bond(c_gamma, hg2);
+      S.add_bond(o_epsilon_2, he2);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_asparagine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep o_delta_1 = S.add_particle(oss.str() + "-OD1");
+      Particle_rep n_delta_2 = S.add_particle(oss.str() + "-ND2");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, o_delta_1);
+      S.add_bond(c_gamma, n_delta_2);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hd21 = S.add_particle(oss.str() + "-HD21");
+      Particle_rep hd22 = S.add_particle(oss.str() + "-HD22");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(n_delta_2, hd21);
+      S.add_bond(n_delta_2, hd22);
+    }
+      
+    template <class CovalentStructure>    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_glutamine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep c_delta = S.add_particle(oss.str() + "-CD");
+      Particle_rep o_epsilon_1 = S.add_particle(oss.str() + "-OE1");
+      Particle_rep n_epsilon_2 = S.add_particle(oss.str() + "-NE2");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, c_delta);
+      S.add_bond(c_delta, o_epsilon_1);
+      S.add_bond(c_delta, n_epsilon_2);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hg1 = S.add_particle(oss.str() + "-HG1");
+      Particle_rep hg2 = S.add_particle(oss.str() + "-HG2");
+      Particle_rep he21 = S.add_particle(oss.str() + "-HE21");
+      Particle_rep he22 = S.add_particle(oss.str() + "-HE22");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(c_gamma, hg1);
+      S.add_bond(c_gamma, hg2);
+      S.add_bond(n_epsilon_2, he21);
+      S.add_bond(n_epsilon_2, he22);
+    }
+      
+    template <class CovalentStructure>    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_histidine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep n_delta_1 = S.add_particle(oss.str() + "-ND1");
+      Particle_rep c_delta_2 = S.add_particle(oss.str() + "-CD2");
+      Particle_rep c_epsilon_1 = S.add_particle(oss.str() + "-CE1");
+      Particle_rep n_epsilon_2 = S.add_particle(oss.str() + "-NE2");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, n_delta_1);
+      S.add_bond(c_gamma, c_delta_2);
+      S.add_bond(n_delta_1, c_epsilon_1);
+      S.add_bond(c_delta_2, n_epsilon_2);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hd1 = S.add_particle(oss.str() + "-HD1");
+      Particle_rep hd2 = S.add_particle(oss.str() + "-HD2");
+      Particle_rep he1 = S.add_particle(oss.str() + "-HE1");
+      Particle_rep he2 = S.add_particle(oss.str() + "-HE2");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(n_delta_1, hd1);
+      S.add_bond(c_delta_2, hd2);
+      S.add_bond(c_epsilon_1, he1);
+      S.add_bond(n_epsilon_2, he2);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_lysine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep c_delta = S.add_particle(oss.str() + "-CD");
+      Particle_rep c_epsilon = S.add_particle(oss.str() + "-CE");
+      Particle_rep n_zeta = S.add_particle(oss.str() + "-NZ");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, c_delta);
+      S.add_bond(c_delta, c_epsilon);
+      S.add_bond(c_epsilon, n_zeta);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hg1 = S.add_particle(oss.str() + "-HG1");
+      Particle_rep hg2 = S.add_particle(oss.str() + "-HG2");
+      Particle_rep hd1 = S.add_particle(oss.str() + "-HD1");
+      Particle_rep hd2 = S.add_particle(oss.str() + "-HD2");
+      Particle_rep he1 = S.add_particle(oss.str() + "-HE1");
+      Particle_rep he2 = S.add_particle(oss.str() + "-HE2");
+      Particle_rep hz1 = S.add_particle(oss.str() + "-HZ1");
+      Particle_rep hz2 = S.add_particle(oss.str() + "-HZ2");
+      Particle_rep hz3 = S.add_particle(oss.str() + "-HZ3");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(c_gamma, hg1);
+      S.add_bond(c_gamma, hg2);
+      S.add_bond(c_delta, hd1);
+      S.add_bond(c_delta, hd2);
+      S.add_bond(c_epsilon, he1);
+      S.add_bond(c_epsilon, he2);
+      S.add_bond(n_zeta, hz1);
+      S.add_bond(n_zeta, hz2);
+      S.add_bond(n_zeta, hz3);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_arginine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      Particle_rep c_beta = S.add_particle(oss.str() + "-CB");
+      Particle_rep c_gamma = S.add_particle(oss.str() + "-CG");
+      Particle_rep c_delta = S.add_particle(oss.str() + "-CD");
+      Particle_rep n_epsilon = S.add_particle(oss.str() + "-NE");
+      Particle_rep c_zeta = S.add_particle(oss.str() + "-CZ");
+      Particle_rep n_heta_1 = S.add_particle(oss.str() + "-NH1");
+      Particle_rep n_heta_2 = S.add_particle(oss.str() + "-NH2");
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, c_delta);
+      S.add_bond(c_delta, n_epsilon);
+      S.add_bond(n_epsilon, c_zeta);
+      S.add_bond(c_zeta, n_heta_1);
+      S.add_bond(c_zeta, n_heta_2);
+      
+      if(this->m_coarse_level > 0)
+	return;
+      Particle_rep ha = S.add_particle(oss.str() + "-HA");
+      Particle_rep hb1 = S.add_particle(oss.str() + "-HB1");
+      Particle_rep hb2 = S.add_particle(oss.str() + "-HB2");
+      Particle_rep hg1 = S.add_particle(oss.str() + "-HG1");
+      Particle_rep hg2 = S.add_particle(oss.str() + "-HG2");
+      Particle_rep hd1 = S.add_particle(oss.str() + "-HD1");
+      Particle_rep hd2 = S.add_particle(oss.str() + "-HD2");
+      Particle_rep he = S.add_particle(oss.str() + "-HE");
+      Particle_rep hh11 = S.add_particle(oss.str() + "-HH11");
+      Particle_rep hh12 = S.add_particle(oss.str() + "-HH12");
+      Particle_rep hh21 = S.add_particle(oss.str() + "-HH21");
+      Particle_rep hh22 = S.add_particle(oss.str() + "-HH22");
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(c_gamma, hg1);
+      S.add_bond(c_gamma, hg2);
+      S.add_bond(c_delta, hd1);
+      S.add_bond(c_delta, hd2);
+      S.add_bond(n_epsilon, he);
+      S.add_bond(n_heta_1, hh11);
+      S.add_bond(n_heta_1, hh12);
+      S.add_bond(n_heta_2, hh21);
+      S.add_bond(n_heta_2, hh22);
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_asx(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+    }
+      
+    template <class CovalentStructure>
+    
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_glx(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+    }
+    
+    template <class CovalentStructure>
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_sidechain(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
+    {
+      if(residue.second.compare("GLY") == 0 || residue.second.compare("G") == 0)
+	this->make_glycine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("ALA") == 0 || residue.second.compare("A") == 0)      
+	this->make_alanine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("SER") == 0 || residue.second.compare("S") == 0)        
+	this->make_serine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("THR") == 0 || residue.second.compare("T") == 0)        
+	this->make_threonine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("CYS") == 0 || residue.second.compare("C") == 0)        
+	this->make_cysteine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("VAL") == 0 || residue.second.compare("V") == 0)        
+	this->make_valine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("LEU") == 0 || residue.second.compare("L") == 0)        
+	this->make_leucine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("ILE") == 0 || residue.second.compare("I") == 0)        
+	this->make_isoleucine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("MET") == 0 || residue.second.compare("M") == 0)        
+	this->make_methionine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("PRO") == 0 || residue.second.compare("P") == 0)        
+	this->make_proline(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("PHE") == 0 || residue.second.compare("F") == 0)        
+	this->make_phenylalanine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("TYR") == 0 || residue.second.compare("Y") == 0)        
+	this->make_tyrosine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("TRP") == 0 || residue.second.compare("W") == 0)        
+	this->make_tryptophan(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("ASP") == 0 || residue.second.compare("D") == 0)        
+	this->make_aspartic_acid(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("GLU") == 0 || residue.second.compare("E") == 0)        
+	this->make_glutamic_acid(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("ASN") == 0 || residue.second.compare("N") == 0)        
+	this->make_asparagine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("GLN") == 0 || residue.second.compare("Q") == 0)        
+	this->make_glutamine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("HIS") == 0 || residue.second.compare("H") == 0)        
+	this->make_histidine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("LYS") == 0 || residue.second.compare("K") == 0)        
+	this->make_lysine(chain_id, residue, S, c_alpha);
+      else if(residue.second.compare("ARG") == 0 || residue.second.compare("R") == 0)
+	this->make_arginine(chain_id, residue, S, c_alpha);
+      // //Case of coarse graining level 2 only
+      // else if(residue.second.compare("ASX") == 0 || residue.second.compare("B") == 0)
+      // 	this->make_asx(chain_id, residue, S, c_alpha);
+      // else if(residue.second.compare("GLX") == 0 || residue.second.compare("Z") == 0)
+      // 	this->make_glx(chain_id, residue, S, c_alpha);	
+    }
+    
+    template <class CovalentStructure>
+    std::pair<typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep,
+	      typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep>
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_backbone(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep& c_alpha)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      
+      c_alpha = S.add_particle(oss.str() + "-CA");
+      if(this->m_coarse_level > 1)
+	return std::make_pair(c_alpha, c_alpha);
+
+      Particle_rep nitrogen = S.add_particle(oss.str() + "-N");
+      Particle_rep carbon = S.add_particle(oss.str() + "-C");
+      Particle_rep oxygen = S.add_particle(oss.str() + "-O");
+      
+      S.add_bond(nitrogen, c_alpha);
+      S.add_bond(c_alpha, carbon);
+      S.add_bond(carbon, oxygen);
+
+      return std::make_pair(nitrogen, carbon);
+    }
+    
+    template <class CovalentStructure>
+    typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_first_residue(char chain_id, const Residue& residue, CovalentStructure& S)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      
+      Particle_rep c_alpha;
+      std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha);
+      if(this->m_coarse_level < 1)
+	{
+	  Particle_rep h1 = S.add_particle(oss.str() + "-H1");
+	  Particle_rep h2 = S.add_particle(oss.str() + "-H2");
+	  Particle_rep h3 = S.add_particle(oss.str() + "-H3");
+	  S.add_bond(p.first, h1);
+	  S.add_bond(p.first, h2);
+	  S.add_bond(p.first, h3);
+	}
+      
+      if(this->m_coarse_level < 2)
+	this->make_sidechain(chain_id, residue, S, c_alpha);       
+      return p.second;
+    }
+    
+    template <class CovalentStructure>
+    std::pair<typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep,
+	      typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep>
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_residue(char chain_id, const Residue& residue, CovalentStructure& S)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+
+      Particle_rep c_alpha;
+      std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha);
+      if(this->m_coarse_level < 1)
+	{
+	  Particle_rep h = S.add_particle(oss.str() + "-H");
+	  S.add_bond(p.first, h);
+	}
+      if(this->m_coarse_level < 2)
+	this->make_sidechain(chain_id, residue, S, c_alpha);
+      return p;
+    }
+    
+    template <class CovalentStructure>
+    typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_last_residue(char chain_id, const Residue& residue, CovalentStructure& S)const
+    {
+      std::ostringstream oss;
+      oss << chain_id << "-" << residue.first;
+      
+      Particle_rep c_alpha;
+      std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha);
+      if(this->m_coarse_level < 2)
+	{
+	  Particle_rep oxygen = S.add_particle(oss.str() + "-OXT");
+	  S.add_bond(p.second, oxygen);
+	  if(this->m_coarse_level < 1)
+	    {
+	      Particle_rep h = S.add_particle(oss.str() + "-H");
+	      Particle_rep hydrogen = S.add_particle(oss.str() + "-HXT");
+	      S.add_bond(p.first, h);
+	      S.add_bond(oxygen, hydrogen);
+	    }
+	  this->make_sidechain(chain_id, residue, S, c_alpha);   
+	}    
+      return p.first;
+    }
+    
+    template <class CovalentStructure>
+    template <class InputIterator>
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_residues(char chain_id, InputIterator begin, InputIterator end, CovalentStructure& S)const
+    {
+
+      InputIterator it = begin;
+      InputIterator jt = end; jt--;
+      Particle_rep c = this->make_first_residue(chain_id, *it, S);
+      Particle_rep n;
+      it++;
+      while(it != jt)
+	{
+	  std::pair<Particle_rep, Particle_rep> p = this->make_residue(chain_id, *it, S);
+	  n = p.first;
+	  S.add_bond(c, n);
+	  c = p.second;
+	  it++;
+	}
+      n = this->make_last_residue(chain_id, *it, S);
+      S.add_bond(c, n);
+      
+      	
+    }
+    
+    template <class CovalentStructure>
+    void
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    operator()(const Structure& structure, CovalentStructure& S)const
+    {
+      
+      for(typename Structure::const_iterator it = structure.begin(); it != structure.end(); it++)
+	{
+	  //make the residues
+	  this->make_residues(it->first, it->second.begin(), it->second.end(), S);
+	}
+    }
+    
+  }//end namespace CSB
+
+}//end namespace SBL
+
+#endif

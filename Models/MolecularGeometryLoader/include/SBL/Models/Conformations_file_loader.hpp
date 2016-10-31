@@ -84,9 +84,13 @@ namespace SBL
     class T_Conformation_builder_cartesian_default
     {
     public:
-      inline ConformationType operator()(const ConformationType& p)
+      inline T_Conformation_builder_cartesian_default(void){}
+      template <class Model>
+      inline T_Conformation_builder_cartesian_default(const Model& model){}
+      template <class InputIterator>
+      inline ConformationType operator()(int dimension, InputIterator begin, InputIterator end)
       {
-	return p;
+	return ConformationType(dimension, begin, end);
       }
       
     };//end class T_Conformation_builder_cartesian_default
@@ -211,6 +215,9 @@ namespace SBL
       //! Collection of loaded ensembles.
       std::vector<Molecular_geometric_model_ensemble> m_ensembles;
 
+      //! COllection of builders, one per ensemble.
+      std::vector<ConformationBuilder>                m_builders;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -298,7 +305,7 @@ namespace SBL
 
       inline bool check_options(const std::string& file_name, std::string& message)const;
 
-      inline std::pair<ConformationType, bool> load_conformation_from_pdb(const std::string& pdb_file_name)const;
+      inline std::pair<ConformationType, bool> load_conformation_from_pdb(const std::string& pdb_file_name, ConformationBuilder& builder)const;
 
       template <class InputIterator>
       inline bool load_ensemble_from_pdb(InputIterator begin, InputIterator end);
@@ -681,7 +688,7 @@ namespace SBL
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     std::pair<ConformationType, bool>
     T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    load_conformation_from_pdb(const std::string& pdb_file_name)const
+    load_conformation_from_pdb(const std::string& pdb_file_name, ConformationBuilder& builder)const
     {
       std::vector<ESBTLMolecularSystem> systems;
       PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, Self::s_loaded_chains));
@@ -730,7 +737,8 @@ namespace SBL
 	      coordinates.push_back((*it).y());
 	      coordinates.push_back((*it).z());
 	    }
-	  return std::make_pair(Molecular_geometric_model(coordinates.size(), coordinates.begin(), coordinates.end()), true);
+	  
+	  return std::make_pair(builder(coordinates.size(), coordinates.begin(), coordinates.end()), true);
 	}
       else
 	return std::make_pair(Molecular_geometric_model(), false);
@@ -743,12 +751,13 @@ namespace SBL
     load_ensemble_from_pdb(InputIterator begin, InputIterator end)
     {
       this->m_ensembles.push_back(Molecular_geometric_model_ensemble());
+      this->m_builders.push_back(ConformationBuilder());
       for(InputIterator it = begin; it != end; it++)
 	{
-	  std::pair<Molecular_geometric_model, bool> pair = this->load_conformation_from_pdb(*it);
+	  std::pair<Molecular_geometric_model, bool> pair = this->load_conformation_from_pdb(*it, this->m_builders.back());
 	  if(!pair.second)
 	    return false;
-	  this->m_ensembles.back().push_back(ConformationBuilder()(pair.first));
+	  this->m_ensembles.back().push_back(pair.first);
 	}
       return true;
     }
@@ -780,6 +789,7 @@ namespace SBL
     {
       this->m_ensembles.push_back(Molecular_geometric_model_ensemble());
       std::ifstream in(file_name.c_str());
+      this->m_builders.push_back(ConformationBuilder());
       while(!in.eof())
 	{
 	  Molecular_geometric_model p;
@@ -792,7 +802,7 @@ namespace SBL
 		continue;
 	      std::istringstream iss(line);
 	      iss >> p;
-	      this->m_ensembles.back().push_back(ConformationBuilder()(p));
+	      this->m_ensembles.back().push_back(this->m_builders.back()(p.dimension(), p.cartesian_begin(), p.cartesian_end()));
 	    }
 	  catch(std::exception e)
 	    {
@@ -809,6 +819,7 @@ namespace SBL
     T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
     load_ensemble_from_xtc(const std::string& file_name)
     {
+      this->m_builders.push_back(ConformationBuilder());
       this->m_ensembles.push_back(Molecular_geometric_model_ensemble());
       t_fileio * in = open_xtc(file_name.c_str(), "r");
       int natoms;
@@ -831,7 +842,7 @@ namespace SBL
 		  coordinates.push_back(x[i][2]);
 		}
 	      Molecular_geometric_model p(coordinates.size(), coordinates.begin(), coordinates.end());
-	      this->m_ensembles.back().push_back(ConformationBuilder()(p));
+	      this->m_ensembles.back().push_back(this->m_builders.back()(p.dimension(), p.cartesian_begin(), p.cartesian_end()));
 	    }
 	  catch(std::exception e)
 	    {

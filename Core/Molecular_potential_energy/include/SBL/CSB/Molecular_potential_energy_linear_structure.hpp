@@ -70,10 +70,10 @@ namespace SBL
     template <class MolecularCovalentStructure>
     class T_Torsion_angles_in_linear_structure_visitor;
     
-    template <class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_torsion_angle_in_linear_structure_term;
     
-    template <class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_linear_structure_bonded_contribution;
 
     /**
@@ -85,7 +85,7 @@ namespace SBL
 
        \tparam MolecularCovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-  }
+       }
     */  
     template <class MolecularCovalentStructure>
     class T_Bonded_particles_in_linear_structure_visitor
@@ -117,7 +117,7 @@ namespace SBL
 
        \tparam MolecularCovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-  }
+       }
     */  
     template <class MolecularCovalentStructure>
     class T_Bond_angles_in_linear_structure_visitor
@@ -192,7 +192,7 @@ namespace SBL
 
        \tparam MolecularCovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-  }
+       }
     */  
     template <class MolecularCovalentStructure>
     class T_Torsion_angles_in_linear_structure_visitor
@@ -220,11 +220,11 @@ namespace SBL
 	      it != this->m_C->incident_bonds_end(this->m_C->get_particles(bond).second); it++)
 	    for(typename MolecularCovalentStructure::Incident_bonds_iterator jt = this->m_C->incident_bonds_begin(this->m_C->get_particles(*it).second);
 		jt != this->m_C->incident_bonds_end(this->m_C->get_particles(*it).second); jt++)
-	    {
-	      std::pair<bool, Torsion_angle_rep> b = this->m_C->get_torsion_angle_rep(bond, *it, *jt);
-	      if(b.first)
-		return b.second;
-	    }
+	      {
+		std::pair<bool, Torsion_angle_rep> b = this->m_C->get_torsion_angle_rep(bond, *it, *jt);
+		if(b.first)
+		  return b.second;
+	      }
 	  assert(false);
 	  return angle;
 	}
@@ -269,24 +269,28 @@ namespace SBL
 
        \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
 
-  }
+       }
     */  
-    template <class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_torsion_angle_in_linear_structure_term
     {
       
     public:
       
-      typedef T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<MolecularCovalentStructure,
-							   PotentialEnergyParameters> Self;
+      typedef T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<MolecularConformation, MolecularCovalentStructure,
+										  PotentialEnergyParameters> Self;
 
-      typedef typename MolecularCovalentStructure::FT FT;
+      typedef MolecularConformation                   Conformation;
+
+      typedef T_Molecular_internal_coordinates<Conformation, MolecularCovalentStructure> Internal_coordinates;
+
+      typedef typename MolecularConformation::FT FT;
       
       typedef typename MolecularCovalentStructure::Torsion_angle_rep Torsion_angle_rep;
 
     public:
 
-      inline FT operator()(const MolecularCovalentStructure& C, const Torsion_angle_rep& angle)const;
+      inline FT operator()(const MolecularConformation& C, const MolecularCovalentStructure& S, const Torsion_angle_rep& angle)const;
       
     };//end class T_Molecular_potential_energy_torsion_angle_in_linear_structure_term
 
@@ -303,25 +307,49 @@ namespace SBL
 
        \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
 
-  }
+       }
     */  
-    template <class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_linear_structure_bonded_contribution :
       public T_Molecular_potential_energy_bonded_contribution
     <
-      T_Molecular_potential_energy_contribution<T_Bonded_particles_visitor<MolecularCovalentStructure>,
-						T_Molecular_potential_energy_bond_length_term<MolecularCovalentStructure, PotentialEnergyParameters> >,
-      T_Molecular_potential_energy_contribution<T_Bond_angles_visitor<MolecularCovalentStructure>,
-						T_Molecular_potential_energy_bond_angle_term<MolecularCovalentStructure, PotentialEnergyParameters> >,
-      T_Molecular_potential_energy_contribution<T_Torsion_angles_visitor<MolecularCovalentStructure>,
-						T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<MolecularCovalentStructure, PotentialEnergyParameters> >
+      T_Molecular_potential_energy_contribution
+      <
+	T_Bonded_particles_visitor<MolecularCovalentStructure>,
+	T_Molecular_potential_energy_bond_length_term
+	<
+	  MolecularConformation,
+	  MolecularCovalentStructure,
+	  PotentialEnergyParameters
+	>
+      >,
+      T_Molecular_potential_energy_contribution
+      <
+	T_Bond_angles_visitor<MolecularCovalentStructure>,
+	T_Molecular_potential_energy_bond_angle_term
+	<
+	  MolecularConformation,
+	  MolecularCovalentStructure,
+	  PotentialEnergyParameters
+	>
+      >,
+      T_Molecular_potential_energy_contribution
+      <
+	T_Torsion_angles_visitor<MolecularCovalentStructure>,
+	T_Molecular_potential_energy_torsion_angle_in_linear_structure_term
+	<
+	  MolecularConformation,
+	  MolecularCovalentStructure,
+	  PotentialEnergyParameters
+	>
+      >
+    >
       // T_Molecular_potential_energy_contribution<T_Bonded_particles_in_linear_structure_visitor<MolecularCovalentStructure>,
       // 						T_Molecular_potential_energy_bond_length_term<MolecularCovalentStructure, PotentialEnergyParameters> >,
       // T_Molecular_potential_energy_contribution<T_Bond_angles_in_linear_structure_visitor<MolecularCovalentStructure>,
       // 						T_Molecular_potential_energy_bond_angle_term<MolecularCovalentStructure, PotentialEnergyParameters> >,
       // T_Molecular_potential_energy_contribution<T_Torsion_angles_in_linear_structure_visitor<MolecularCovalentStructure>,
       // 						T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<MolecularCovalentStructure, PotentialEnergyParameters> >
-      >
     {
       
     };//end class T_Molecular_potential_energy_linear_structure_bonded_contribution
@@ -374,16 +402,16 @@ namespace SBL
       return Iterator(it, Get_torsion_angle_from_bond(&C));
     };
     
-    template <class MolecularCovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<MolecularCovalentStructure, PotentialEnergyParameters>::FT
-    T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<MolecularCovalentStructure, PotentialEnergyParameters>::operator()(const MolecularCovalentStructure& C, const Torsion_angle_rep& angle)const
+    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
+    typename T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<MolecularConformation, MolecularCovalentStructure, PotentialEnergyParameters>::FT
+    T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<MolecularConformation, MolecularCovalentStructure, PotentialEnergyParameters>::operator()(const MolecularConformation& C, const MolecularCovalentStructure& S, const Torsion_angle_rep& angle)const
     {
-      FT a = PotentialEnergyParameters::get_dihedral_coefficient(C, C.get_particle_rep(angle, 0), 0);
-      FT b = PotentialEnergyParameters::get_dihedral_coefficient(C, C.get_particle_rep(angle, 0), 1);
-      FT c = PotentialEnergyParameters::get_dihedral_coefficient(C, C.get_particle_rep(angle, 0), 2);
-      FT d = PotentialEnergyParameters::get_dihedral_coefficient(C, C.get_particle_rep(angle, 0), 3);
+      FT a = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 0);
+      FT b = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 1);
+      FT c = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 2);
+      FT d = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 3);
 
-      FT cosine2 = C.get_signed_squared_cosine_of_torsion_angle(angle);
+      FT cosine2 = Internal_coordinates().get_signed_squared_cosine_of_torsion_angle(C, S, angle);
       FT cosine  = CGAL::sqrt(CGAL::abs(cosine2))*CGAL::sign(cosine2);
       FT sine    = CGAL::sqrt(CGAL::abs(1 - cosine2))*CGAL::sign(cosine2);
       return a*(1 + cosine) + b*(1 - cosine) + c*(1 + cosine*(4*CGAL::abs(cosine2) - 3) + d/CGAL::sqrt(2.)*(cosine + sine));

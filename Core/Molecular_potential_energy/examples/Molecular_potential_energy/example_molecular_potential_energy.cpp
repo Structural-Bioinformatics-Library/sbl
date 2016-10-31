@@ -2,6 +2,7 @@
 
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_builder_linear.hpp>
 #include <SBL/Models/Conformation_with_covalent_structure_traits.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
 #include <SBL/Models/Potential_energy_parameters_BLN.hpp>
@@ -14,21 +15,7 @@ typedef Particle_traits::Geometric_kernel          K;
 
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_traits::Particle_type, K::FT> Covalent_structure;
 
-class Covalent_structure_builder
-{
-public:
-  template <class ConformationType>
-  inline void operator()(ConformationType& C)
-  {
-    for(unsigned i = 0; i < C.dimension()/3; i++)
-      {
-	Particle_traits::Particle_type p(C[i*3], C[i*3+1], C[i*3+2]);
-	C.get_covalent_structure().add_particle(p);
-	if(i > 0)
-	  C.get_covalent_structure().add_bond(i-1, i);
-      }
-  }
-};
+typedef SBL::CSB::T_Molecular_covalent_structure_builder_linear<Covalent_structure> Covalent_structure_builder;
 
 typedef SBL::Models::T_Conformation_with_covalent_structure_traits<Covalent_structure, Covalent_structure_builder> Conformation_traits;
 typedef Conformation_traits::Conformation                                          Conformation;
