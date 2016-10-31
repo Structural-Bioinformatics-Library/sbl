@@ -1,5 +1,6 @@
 
 #include "BLN69_traits.hpp"
+
 #include "BLN69_potential_energy_gradient.hpp"
 #include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
 
@@ -12,6 +13,7 @@
 #include <fstream>
 #include <boost/program_options.hpp>
 
+BLN69_traits::Covalent_structure* BLN69_traits::Energy_evaluator::s_S = NULL;
 typedef BLN69_traits::K                                           K;
 typedef BLN69_traits::Conformation                                Sample_type;
 
@@ -140,11 +142,18 @@ int main(int argv, char** argc){
       load_conformations(options.conformations_fn, std::back_inserter(conformations));
       std::cout << conformations.size() << " conformations loaded" << std::endl;
     }
+  BLN69_traits::Covalent_structure S;
+  BLN69_traits::Covalent_structure_builder builder;
+  builder(S);
+
+  for(unsigned i = 0; i < conformations.size(); i++)
+    conformations[i]->set_covalent_structure(S);
   
-  
+
+  BLN69_traits::Energy_evaluator::s_S = &S;
+  BLN69_traits::Energy_evaluator energy_comp;
   Quencher quench;
   quench.set_tolerance(options.tolerance);
-  BLN69_traits::Energy_evaluator energy_comp;
   
   std::vector<std::pair<bool, Sample_type*> > quenched(conformations.size());
   std::vector<double> energies(conformations.size());

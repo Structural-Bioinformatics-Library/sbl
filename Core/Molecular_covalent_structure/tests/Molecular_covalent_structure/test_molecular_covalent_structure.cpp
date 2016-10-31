@@ -16,10 +16,10 @@ int main(int argc, char *argv[])
   //Loads the covalent structure from a PDB file.
   Covalent_structure_loader loader;
   loader.add_input_file_name(argv[1]);
-  if(argc >= 2)
+  if(argc > 2)
     loader.set_coarse_level(atoi(argv[2]));
   loader.load(true, std::cout);
 
-  Covalent_structure C = loader.get_covalent_structure(0);
+  Covalent_structure S = loader.get_covalent_structure(0);
   return 0;
 }

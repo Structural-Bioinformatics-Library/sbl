@@ -19,35 +19,25 @@ public:
   typedef SBL::Models::T_Geometric_particle_traits<>            Particle_traits_base;
   typedef Particle_traits_base::Geometric_kernel                K;
   
-  class BLN69_particle : public Particle_traits_base::Particle_type
-  {
-  public:
-    typedef double FT;
-    inline BLN69_particle() : Particle_traits_base::Particle_type(){}
-    inline BLN69_particle(K::FT x, K::FT y, K::FT z) : Particle_traits_base::Particle_type(x, y, z){}
-  };//end class BLN69_particle
-  
-  typedef SBL::CSB::T_Molecular_covalent_structure<BLN69_particle>                   Covalent_structure;
+  typedef SBL::CSB::T_Molecular_covalent_structure<>                                 Covalent_structure;
 
   typedef SBL::Models::T_Potential_energy_parameters_BLN<Covalent_structure>         Potential_energy_parameters;
 
   class Covalent_structure_builder
   {
   public:
-    template <class ConformationType>
-    inline void operator()(ConformationType& C)
+    inline void operator()(Covalent_structure& S)
     {
-      for(int i = 0; i < C.dimension()/3; i++)
+      for(int i = 0; i < 69; i++)
 	{
-	  BLN69_particle p(C[i*3], C[i*3+1], C[i*3+2]);
-	  C.get_covalent_structure().add_particle(p);
+	  S.add_particle();
 	  if(i > 0)
-	    C.get_covalent_structure().add_bond(i-1, i);
+	    S.add_bond(i-1, i);
 	}
     }
   };//end class Covalent_structure_builder
   
-  typedef SBL::Models::T_Conformation_with_covalent_structure_traits<Covalent_structure, Covalent_structure_builder> Conformation_traits;
+  typedef SBL::Models::T_Conformation_with_covalent_structure_traits<Covalent_structure> Conformation_traits;
 
   
   typedef Conformation_traits::Conformation Conformation;
@@ -196,12 +186,12 @@ public:
 
 
   typedef SBL::CSB::T_Molecular_potential_energy_linear_structure_bonded_contribution
-  <Covalent_structure, Potential_energy_parameters>                          Bonded_contribution;
+  <Conformation, Covalent_structure, Potential_energy_parameters>                          Bonded_contribution;
   
   typedef SBL::CSB::T_Unbounded_particles_visitor<Covalent_structure>        Non_bonded_visitor;
   
   typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-  <Covalent_structure, Potential_energy_parameters>                          Lennard_Jones_term;
+  <Conformation, Covalent_structure, Potential_energy_parameters>                          Lennard_Jones_term;
 
   typedef SBL::CSB::T_Molecular_potential_energy_contribution
   <Non_bonded_visitor, Lennard_Jones_term>                                   Non_bonded_contribution;
@@ -216,13 +206,14 @@ public:
     typedef K::FT            FT;
     
     
-    Bonded_contribution bonded;
+    Bonded_contribution     bonded;
     Non_bonded_contribution non_bonded;
-  
+    static Covalent_structure*     s_S;
+
     template <class ConformationWithCovalentStructure>
     inline FT operator()(const ConformationWithCovalentStructure& C)const
     {
-      return bonded(C.get_covalent_structure()) + non_bonded(C.get_covalent_structure());
+      return bonded(C, C.get_covalent_structure()) + non_bonded(C, C.get_covalent_structure());
     }
       
     //For the minimizer, the input is a const array of double. We make a
@@ -233,6 +224,7 @@ public:
       for(unsigned i = 0; i < 207; i++)
 	coords.push_back(C[i]);
       Conformation s(coords.size(), coords.begin(), coords.end());
+      s.set_covalent_structure(*s_S);
       return Energy_evaluator::operator()(s);
     }
     
