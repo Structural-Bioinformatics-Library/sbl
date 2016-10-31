@@ -256,6 +256,10 @@ namespace SBL
 	: m_self(self),
 	  m_with_model(with_model)
       {}
+      Has_model(const Has_model& other)
+	: m_self(other.m_self),
+	  m_with_model(other.m_with_model)
+      {}
       bool operator()(Particle_rep p)const
       {
 	return !this->m_with_model || this->m_self->has_model(p);
@@ -350,14 +354,14 @@ namespace SBL
 	return Bond_angles_iterator(&C, C.particles_end(with_model), C.particles_end(with_model), with_model);
       }
 	  
-      bool operator==(const Bond_angles_iterator& it)
+      bool operator==(const Bond_angles_iterator& it)const
       {
 	return (this->m_p_it == this->m_end_it && it.m_p_it == it.m_end_it) || (this->m_p_it == it.m_p_it && this->m_lbond_it == it.m_lbond_it && this->m_rbond_it == it.m_rbond_it);
       }
 	
-      bool operator!=(const Bond_angles_iterator& it)
+      bool operator!=(const Bond_angles_iterator& it)const
       {
-	return (this->m_p_it != this->m_end_it || it.m_p_it != it.m_end_it) && (this->m_p_it != it.m_p_it || this->m_lbond_it != it.m_lbond_it || this->m_rbond_it != it.m_rbond_it);
+	return !(*this == it);
       }
 
     public:
@@ -388,24 +392,37 @@ namespace SBL
 	      return *this;	    
 	  }
 
-	//In both cases, otherwise, increments the particle until a
-	//particle with two adjacent bonds is found:
 	do
 	  {
-	    this->m_p_it++;
-	  }
-	while(this->m_p_it != this->m_end_it &&
-	      boost::degree(*this->m_p_it, this->m_C->m_graph) < 2);
+	    //In both cases, otherwise, increments the particle until a
+	    //particle with two adjacent bonds is found:
+	    do
+	      {
+		this->m_p_it++;
+	      }
+	    while(this->m_p_it != this->m_end_it &&
+		  boost::degree(*this->m_p_it, this->m_C->m_graph) < 2);
 
-	//If at the end, returns this :
-	if(this->m_p_it == this->m_end_it)
-	  return *this;
+	    //If at the end, returns this :
+	    if(this->m_p_it == this->m_end_it)
+	      return *this;
 	
-	//If not at the end, set the left and right bonds:
-	this->m_ebond_it = this->m_C->incident_bonds_end(*this->m_p_it, this->m_with_model);
-	this->m_lbond_it = this->m_C->incident_bonds_begin(*this->m_p_it, this->m_with_model);	
-	this->m_rbond_it = this->m_lbond_it;
-	this->m_rbond_it++;  
+	    //If not at the end, set the left and right bonds:
+	    this->m_ebond_it = this->m_C->incident_bonds_end(*this->m_p_it, this->m_with_model);
+	    this->m_lbond_it = this->m_C->incident_bonds_begin(*this->m_p_it, this->m_with_model);
+	    if(this->m_lbond_it != this->m_ebond_it)
+	      this->m_rbond_it = this->m_lbond_it;
+	    this->m_rbond_it++;
+
+	    while(this->m_rbond_it == this->m_ebond_it && this->m_lbond_it != this->m_ebond_it)
+	      {
+		this->m_lbond_it++;
+		this->m_rbond_it = this->m_lbond_it;
+		if(this->m_lbond_it != this->m_ebond_it)
+		  this->m_rbond_it++;	
+	      }
+	  }
+	while(this->m_lbond_it == this->m_ebond_it);
 	
 	return *this;	   
       }
@@ -501,11 +518,14 @@ namespace SBL
 
       Torsion_angles_iterator& set_next_central_bond(void)
       {
-	do
+	if(this->m_bond_it != this->m_end_it)
 	  {
-	    this->m_bond_it++;
+	    do
+	      {
+		this->m_bond_it++;
+	      }
+	    while(!this->is_valid_central_bond());
 	  }
-	while(!this->is_valid_central_bond());
 
 	return *this;
       }
@@ -526,11 +546,14 @@ namespace SBL
 
       Torsion_angles_iterator& set_next_left_bond(void)
       {
-	do
+	if(this->m_lbond_it != this->m_elbond_it)
 	  {
-	    this->m_lbond_it++;
+	    do
+	      {
+		this->m_lbond_it++;
+	      }
+	    while(!this->is_valid_left_bond());
 	  }
-	while(!this->is_valid_left_bond());
 
 	return *this;
       }
@@ -552,12 +575,14 @@ namespace SBL
 
       Torsion_angles_iterator& set_next_right_bond(void)
       {
-	do
+	if(this->m_rbond_it != this->m_erbond_it)
 	  {
-	    this->m_rbond_it++;
+	    do
+	      {
+		this->m_rbond_it++;
+	      }
+	    while(!this->is_valid_right_bond());
 	  }
-	while(!this->is_valid_right_bond());
-
 	return *this;
       }
 
@@ -575,11 +600,25 @@ namespace SBL
 
       Torsion_angles_iterator& init_lr_bonds(void)
       {
+	//init the lbond
 	this->m_elbond_it = this->m_C->incident_bonds_end(boost::source(*this->m_bond_it, this->m_C->m_graph), this->m_with_model);
 	this->m_lbond_it = this->m_C->incident_bonds_begin(boost::source(*this->m_bond_it, this->m_C->m_graph), this->m_with_model);
+
 	this->set_valid_left_bond();
 
-	return this->init_r_bond();
+	if(this->m_lbond_it == this->m_elbond_it)
+	  return *this;
+
+	//init the rbond : iterate until rbond is not at the end and
+	//lbond is in the worst case at the end.
+	this->init_r_bond();
+	while(this->m_rbond_it == this->m_erbond_it && this->m_lbond_it != this->m_elbond_it)
+	  {
+	    this->m_lbond_it++;
+	    this->init_r_bond();
+	  }
+
+	return *this;
       }
       
     public:
@@ -595,7 +634,15 @@ namespace SBL
 	  return it;
 
 	it.init_lr_bonds();
-			
+		
+	while(it.m_lbond_it == it.m_elbond_it && it.m_bond_it != it.m_end_it)
+	  {
+	    it.m_bond_it++;
+	    it.set_valid_central_bond();
+	    if(it.m_bond_it != it.m_end_it)
+	      it.init_lr_bonds();
+	  }
+	  
 	return it;
       }
 
@@ -611,7 +658,7 @@ namespace SBL
 	
       bool operator!=(const Torsion_angles_iterator& it)
       {
-	return (this->m_bond_it != this->m_end_it || it.m_bond_it != it.m_end_it) && (this->m_bond_it != it.m_bond_it || this->m_lbond_it != it.m_lbond_it || this->m_rbond_it != it.m_rbond_it);
+	return !(*this == it);
       }
 	
       Torsion_angles_iterator& operator++()
@@ -643,7 +690,14 @@ namespace SBL
 	if(this->m_bond_it == this->m_end_it)
 	  return *this;
 
-	this->init_lr_bonds();
+	this->init_lr_bonds();		
+	while(this->m_lbond_it == this->m_elbond_it && this->m_bond_it != this->m_end_it)
+	  {
+	    this->m_bond_it++;
+	    this->set_valid_central_bond();
+	    if(this->m_bond_it != this->m_end_it)
+	      this->init_lr_bonds();
+	  }
 
 	return *this;	   
       }
@@ -783,6 +837,7 @@ namespace SBL
     int 
     T_Molecular_covalent_structure<EdgeContainer>::get_model_position(Particle_rep p)const
     {
+      assert(p < this->m_vertex_to_conformation_pos.size());
       return this->m_vertex_to_conformation_pos[p];
     }
     

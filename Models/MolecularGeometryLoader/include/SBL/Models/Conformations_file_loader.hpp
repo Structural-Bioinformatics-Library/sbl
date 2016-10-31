@@ -256,6 +256,8 @@ namespace SBL
       //! Check that hydrogen are loaded.
       inline bool is_loaded_hydrogen(void)const;
 
+      inline void set_loaded_hydrogen(bool b);
+
       inline void set_loaded_chains(const std::string& loaded_chains);
 
       //! @}
@@ -507,6 +509,14 @@ namespace SBL
     is_loaded_hydrogen(void)const
     {
       return Self::s_load_hydrogens;
+    }
+
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_loaded_hydrogen(bool b)
+    {
+      Self::s_load_hydrogens = b;
     }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
