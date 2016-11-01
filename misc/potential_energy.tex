@@ -79,9 +79,13 @@ protein.
 
 \section{Implementation}
 
+
 Three important types of data structure are defined in this package :
 
+\fc{in the def below: do you take internal coords for granted?}
+
 \begin{itemize}
+
 \item {\em Visitor} : a visitor is a class defining a type Iterator
   and methods begin / end for iterating over entities of an input
   covalent structure. For example, it is possible to iterate over the
@@ -89,6 +93,11 @@ Three important types of data structure are defined in this package :
   are not bonded. Visitors provided by the SBL are templated by the
   type {\em CovalentStructure} representing the type of the covalent
   structure (see package Molecular\_covalent\_structure).
+
+\fc{term undef: is this a pair/triple/4-tuple? 
+or is this meant to correspond ton bonded / non bonded / LJ / ??? 
+the notion of arity is also important: mention above with visitors?}
+
 \item {\em Term} : a term is a functor computing the contribution of
   the potential energy for a specific term, and for a specific
   entity. Terms provided by the SBL are templated by the type {\em
@@ -98,6 +107,13 @@ Three important types of data structure are defined in this package :
     PotentialEnergyParameters} defining all the force fields
   parameters that are used by the term (see package
   PotentialEnergyParameters).
+
+\fc{give some examples}
+\begin{itemize}
+\item exple 1
+\item exple 2
+\end{itemize}
+
 \item {\em Contribution} : a contribution is a functor computing the
   contribution of the potential energy related to a term, over all the
   entities used by this term. There is a base generuc contribution
@@ -120,6 +136,12 @@ contribution for computing a basic potential energy without
 electrostatic contribution. Adding the electrostatic contribution is
 done in the same way by using the class
 SBL::CSB::T\_Molecular\_potential\_energy\_electrostatic\_term
+
+\fc{give some examples}
+\begin{itemize}
+\item exple 1
+\item exple 2
+\end{itemize}
 
 \section{Examples}
 

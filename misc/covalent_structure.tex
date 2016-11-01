@@ -41,9 +41,27 @@
 %% macros
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+\input{\wmysty/macros-envs.sty}
+\input{\wmysty/macros-comments.sty}
+\input{\wmysty/macros-code.sty}
+\input{\wmysty/macros-symbols.sty}
+
+\input{\wmysty/macros-algorithms.sty}
+\input{\wmysty/macros-probas-stats-information-theory.sty}
+\input{\wmysty/macros-delaunay-voronoi.sty}
+
+\input{\wmysty/macros-SBL.sty}
+\input{\wmysty/macros-space-filling-models.sty}
+\input{\wmysty/macros-conformational-analysis.sty}
+
 %\input{macros-local.sty}
 %\renewcommand{\tored}{\color{black}}
 %\renewcommand{\toblue}{\color{black}}
+
 
 \title{Covalent Structures}
 \date{}
@@ -103,7 +121,15 @@ takes two vertices of the graph, and adds, if possible, an edge
 between the two vertices. It also takes optionnaly a bond type (simple
 by default, or double) for representing the covalence of the bond.
 
-\paragraph{Mapping with a geometric model.}
+
+\fc{I have a pb below: you assume that the mapping is with cartesian coordinates: why???
+a geometry is specified by cartesian OR internal coords; both are valid options.
+which raises another question: do we have a class MolecularGeometry or the like?}
+
+
+\fc{easier question: no correspondence with the DS used in ESBTL?}
+
+\paragraph{Mapping with a geometric model {\tored Establishing a correspondence with an embedded geometry specified by cartesian or internal coords}.}
 %%
 It is possible to map a geometric model over the covalent structure by
 simply mapping the vertices of the graph to the geometric
@@ -134,6 +160,9 @@ the high number of particles, the Graphviz software may take a time
 for creating its output. Also note that the {\em neato} command from
 Graphviz has a better rendering than the more classical {\em dot}
 command in this case.
+
+\fc{haha: internal coords appear below ... but have not been introduced. cf my 
+first remark above}
 
 It contains a simple boost graph where vertices are
 particles and edges are bonds between particles. It defines iterators
@@ -203,6 +232,8 @@ default type :
 \end{itemize}
   
 \subsection{SBL::CSB::T\_Molecular\_internal\_coordinates}
+
+\fc{raises one question again: what is the default (if any) geom. representation???}
 
 This class defines various methods for computing the internal
 coordinates of a covalent structure mapped over a given
