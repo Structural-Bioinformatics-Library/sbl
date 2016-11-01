@@ -605,6 +605,7 @@ namespace SBL
       S.add_bond(c_epsilon_1, he1);
       S.add_bond(c_epsilon_2, he2);
       S.add_bond(o_heta, hh);
+      S.add_bond(c_zeta, hz);
     }
       
     template <class CovalentStructure>

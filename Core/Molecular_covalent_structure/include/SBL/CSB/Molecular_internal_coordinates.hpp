@@ -244,7 +244,7 @@ namespace SBL
     T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::
     get_bond_distances(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
     {
-      *out = 0;
+      // *out = 0;
       for(Bonds_iterator it = S.bonds_begin(); it != S.bonds_end(); it++)
 	{
 	  std::pair<Particle_rep, Particle_rep> p = S.get_particles(*it);
@@ -258,8 +258,8 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_bond_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
     {
-      *out = 0;
-      *out = 0;
+      // *out = 0;
+      // *out = 0;
       for(Bond_angles_iterator it = S.bond_angles_begin(); it != S.bond_angles_end(); it++)
 	*out = this->get_bond_angle(C, S, *it);
 	    	
@@ -270,9 +270,9 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_torsion_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
     {
-      *out = 0;
-      *out = 0;
-      *out = 0;
+      // *out = 0;
+      // *out = 0;
+      // *out = 0;
       for(Torsion_angles_iterator it = S.torsion_angles_begin(); it != S.torsion_angles_end(); it++)
 	*out = this->get_torsion_angle(C, S, *it);
       return out;

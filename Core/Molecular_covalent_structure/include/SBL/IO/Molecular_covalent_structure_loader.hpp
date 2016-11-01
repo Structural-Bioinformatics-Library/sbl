@@ -497,6 +497,7 @@ namespace SBL
       	  out << "-- -- Number of particles: " << this->get_covalent_structure(i).get_number_of_particles() << std::endl;
       	  out << "-- -- Number of modeled particles: " << this->get_covalent_structure(i).get_number_of_modeled_particles() << std::endl;
       	  out << "-- -- Number of bonds: " << this->get_covalent_structure(i).get_number_of_bonds() << std::endl;
+      	  out << "-- -- Number of modeled bonds: " << this->get_covalent_structure(i).get_number_of_modeled_bonds() << std::endl;
 	}
 
     }

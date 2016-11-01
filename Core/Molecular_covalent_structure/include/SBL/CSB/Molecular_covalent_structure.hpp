@@ -136,6 +136,12 @@ namespace SBL
       typedef typename boost::tuple<Bond_rep, Bond_rep, Bond_rep>                                         Torsion_angle_rep;
 
       class Has_model;
+
+      //Check that if mapped, the positions of the particles is
+      //increasing in the input bond or angle.
+      class Is_valid;
+      
+      class Make_valid;
       
       //Here, we should iterate only over particles having a model.
       typedef typename Covalent_structure_graph_traits::vertex_iterator                                   Particles_iterator_base;
@@ -144,15 +150,21 @@ namespace SBL
 
       typedef typename Covalent_structure_graph_traits::edge_iterator                                     Bonds_iterator_base;
 
-      typedef boost::filter_iterator<Has_model, Bonds_iterator_base>                                      Bonds_iterator;
+      typedef boost::filter_iterator<Has_model, Bonds_iterator_base>                                      Bonds_iterator_filtered;
+
+      typedef boost::transform_iterator<Make_valid, Bonds_iterator_filtered>                              Bonds_iterator;
 
       typedef typename Covalent_structure_graph_traits::out_edge_iterator                                 Incident_bonds_iterator_base;
 
       typedef boost::filter_iterator<Has_model, Incident_bonds_iterator_base>                             Incident_bonds_iterator;
 
-      class Bond_angles_iterator;
+      class Bond_angles_iterator_base;
 
-      class Torsion_angles_iterator;
+      typedef boost::filter_iterator<Is_valid, Bond_angles_iterator_base>                                 Bond_angles_iterator;
+
+      class Torsion_angles_iterator_base;
+
+      typedef boost::filter_iterator<Is_valid, Torsion_angles_iterator_base>                               Torsion_angles_iterator;
       
       class Label_writer;
 
@@ -174,11 +186,17 @@ namespace SBL
 
     public:
 
+      inline const Covalent_structure_graph& get_graph(void)const;
+
+      inline Covalent_structure_graph& get_graph(void);
+
       inline unsigned get_number_of_particles(void)const;
 
       inline unsigned get_number_of_modeled_particles(void)const;
 
       inline unsigned get_number_of_bonds(void)const;
+
+      inline unsigned get_number_of_modeled_bonds(void)const;
 
       inline std::pair<Particle_rep, Particle_rep> get_particles(Bond_rep b)const;
       
@@ -325,7 +343,67 @@ namespace SBL
     };//end class Has_model
 
     template <class EdgeContainer>
-    class T_Molecular_covalent_structure<EdgeContainer>::Bond_angles_iterator
+    class T_Molecular_covalent_structure<EdgeContainer>::Is_valid
+    {
+      const Self* m_self;
+      bool  m_with_model;
+    public:
+      Is_valid(const Self* self = NULL, bool with_model = true)
+	: m_self(self),
+	  m_with_model(with_model)
+      {}
+      Is_valid(const Has_model& other)
+	: m_self(other.m_self),
+	  m_with_model(other.m_with_model)
+      {}
+      //no filter
+      template <class T> bool operator()(T a)const{return true;}
+      // bool operator()(Bond_rep b)const
+      // {
+      // 	if(!this->m_with_model)
+      // 	  return true;
+
+      // 	return this->m_self->m_vertex_to_conformation_pos[boost::source(b, this->m_self->m_graph)] < this->m_self->m_vertex_to_conformation_pos[boost::target(b, this->m_self->m_graph)];
+      // }
+      // bool operator()(Bond_angle_rep a)const
+      // {
+      // 	return (*this)(boost::get<0>(a)) && (*this)(boost::get<1>(a));
+      // }
+      // bool operator()(Torsion_angle_rep a)const
+      // {
+      // 	return (*this)(boost::get<0>(a)) && (*this)(boost::get<1>(a)) && (*this)(boost::get<2>(a));
+      // }
+    };//end class Is_valid
+
+    template <class EdgeContainer>
+    class T_Molecular_covalent_structure<EdgeContainer>::Make_valid
+    {
+      const Self* m_self;
+      bool  m_with_model;
+    public:
+      typedef Bond_rep result_type;
+      Make_valid(const Self* self = NULL, bool with_model = true)
+	: m_self(self),
+	  m_with_model(with_model)
+      {}
+      Make_valid(const Has_model& other)
+	: m_self(other.m_self),
+	  m_with_model(other.m_with_model)
+      {}
+      Bond_rep operator()(Bond_rep b)const
+      {
+	if(!this->m_with_model)
+	  return b;
+
+	if(this->m_self->m_vertex_to_conformation_pos[boost::source(b, this->m_self->m_graph)] > this->m_self->m_vertex_to_conformation_pos[boost::target(b, this->m_self->m_graph)])
+	  return this->m_self->get_mirror_bond_rep(b);
+	else
+	  return b;
+      }
+    };//end class Make_valid
+
+    template <class EdgeContainer>
+    class T_Molecular_covalent_structure<EdgeContainer>::Bond_angles_iterator_base
     {
     public:
       typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
@@ -352,7 +430,7 @@ namespace SBL
 	
     public:
 	
-      Bond_angles_iterator(const Bond_angles_iterator& it, bool with_model = true)
+      Bond_angles_iterator_base(const Bond_angles_iterator_base& it, bool with_model = true)
 	: m_C(it.m_C),
 	  m_p_it(it.m_p_it),
 	  m_lbond_it(it.m_lbond_it),
@@ -362,14 +440,14 @@ namespace SBL
 	  m_with_model(with_model)
       {}
 	
-      Bond_angles_iterator(const Self* C, const Particles_iterator& p_it, const Particles_iterator& end_it, bool with_model = true)
+      Bond_angles_iterator_base(const Self* C, const Particles_iterator& p_it, const Particles_iterator& end_it, bool with_model = true)
 	: m_C(C),
 	  m_p_it(p_it),
 	  m_end_it(end_it),
 	  m_with_model(with_model)
       {}
 	
-      Bond_angles_iterator& operator=(const Bond_angles_iterator& it)
+      Bond_angles_iterator_base& operator=(const Bond_angles_iterator_base& it)
       {
 	this->m_C = it.m_C;
 	this->m_p_it = it.m_p_it;
@@ -381,9 +459,9 @@ namespace SBL
 	return *this;
       }
 
-      static Bond_angles_iterator make_begin(const Self& C, bool with_model = true)
+      static Bond_angles_iterator_base make_begin(const Self& C, bool with_model = true)
       {
-	Bond_angles_iterator it(&C, C.particles_begin(with_model), C.particles_end(with_model), with_model);
+	Bond_angles_iterator_base it(&C, C.particles_begin(with_model), C.particles_end(with_model), with_model);
 
 	//Find the first particle with at least two neighbors.
 	while(it.m_p_it != it.m_end_it &&
@@ -401,23 +479,23 @@ namespace SBL
 	return it;
       }
 
-      static Bond_angles_iterator make_end(const Self& C, bool with_model = true)
+      static Bond_angles_iterator_base make_end(const Self& C, bool with_model = true)
       {
-	return Bond_angles_iterator(&C, C.particles_end(with_model), C.particles_end(with_model), with_model);
+	return Bond_angles_iterator_base(&C, C.particles_end(with_model), C.particles_end(with_model), with_model);
       }
 	  
-      bool operator==(const Bond_angles_iterator& it)const
+      bool operator==(const Bond_angles_iterator_base& it)const
       {
 	return (this->m_p_it == this->m_end_it && it.m_p_it == it.m_end_it) || (this->m_p_it == it.m_p_it && this->m_lbond_it == it.m_lbond_it && this->m_rbond_it == it.m_rbond_it);
       }
 	
-      bool operator!=(const Bond_angles_iterator& it)const
+      bool operator!=(const Bond_angles_iterator_base& it)const
       {
 	return !(*this == it);
       }
 
     public:
-      Bond_angles_iterator& operator++()
+      Bond_angles_iterator_base& operator++()
       {
 	//If already at the end, do nothing
 	if(this->m_p_it == this->m_end_it)
@@ -479,7 +557,7 @@ namespace SBL
 	return *this;	   
       }
 	
-      friend Bond_angles_iterator& operator++(Bond_angles_iterator& it, int)
+      friend Bond_angles_iterator_base& operator++(Bond_angles_iterator_base& it, int)
       {
 	return ++it;
       }
@@ -487,10 +565,10 @@ namespace SBL
       {
 	return Bond_angle_rep(this->m_C->get_mirror_bond_rep(*this->m_lbond_it), *this->m_rbond_it);
       }
-    };//end class Bond_angles_iterator
+    };//end class Bond_angles_iterator_base
 
     template <class EdgeContainer>
-    class T_Molecular_covalent_structure<EdgeContainer>::Torsion_angles_iterator
+    class T_Molecular_covalent_structure<EdgeContainer>::Torsion_angles_iterator_base
     {
     public:
       typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
@@ -519,7 +597,7 @@ namespace SBL
 	
     public:
 	
-      Torsion_angles_iterator(const Torsion_angles_iterator& it, bool with_model = true)
+      Torsion_angles_iterator_base(const Torsion_angles_iterator_base& it, bool with_model = true)
 	: m_C(it.m_C),
 	  m_bond_it(it.m_bond_it),
 	  m_lbond_it(it.m_lbond_it),
@@ -530,14 +608,14 @@ namespace SBL
 	  m_with_model(with_model)
       {}
 	
-      Torsion_angles_iterator(const Self* C, const Bonds_iterator& bond_it, const Bonds_iterator& end_it, bool with_model = true)
+      Torsion_angles_iterator_base(const Self* C, const Bonds_iterator& bond_it, const Bonds_iterator& end_it, bool with_model = true)
 	: m_C(C),
 	  m_bond_it(bond_it),
 	  m_end_it(end_it),
 	  m_with_model(with_model)
       {}
 	
-      Torsion_angles_iterator& operator=(const Torsion_angles_iterator& it)
+      Torsion_angles_iterator_base& operator=(const Torsion_angles_iterator_base& it)
       {
 	this->m_C = it.m_C;
 	this->m_bond_it = it.m_bond_it;
@@ -560,7 +638,7 @@ namespace SBL
 	   boost::degree(boost::target(*this->m_bond_it, this->m_C->m_graph), this->m_C->m_graph) >= 2);
       }
 
-      Torsion_angles_iterator& set_valid_central_bond(void)
+      Torsion_angles_iterator_base& set_valid_central_bond(void)
       {
 	while(!this->is_valid_central_bond())
 	  this->m_bond_it++;
@@ -568,7 +646,7 @@ namespace SBL
 	return *this;
       }
 
-      Torsion_angles_iterator& set_next_central_bond(void)
+      Torsion_angles_iterator_base& set_next_central_bond(void)
       {
 	if(this->m_bond_it != this->m_end_it)
 	  {
@@ -588,7 +666,7 @@ namespace SBL
 	  boost::target(*this->m_lbond_it, this->m_C->m_graph) != boost::target(*this->m_bond_it, this->m_C->m_graph);
       }
 
-      Torsion_angles_iterator& set_valid_left_bond(void)
+      Torsion_angles_iterator_base& set_valid_left_bond(void)
       {
 	while(!this->is_valid_left_bond())
 	  this->m_lbond_it++;
@@ -596,7 +674,7 @@ namespace SBL
 	return *this;
       }
 
-      Torsion_angles_iterator& set_next_left_bond(void)
+      Torsion_angles_iterator_base& set_next_left_bond(void)
       {
 	if(this->m_lbond_it != this->m_elbond_it)
 	  {
@@ -617,7 +695,7 @@ namespace SBL
 	   boost::target(*this->m_rbond_it, this->m_C->m_graph) != boost::target(*this->m_lbond_it, this->m_C->m_graph));
       }
 
-      Torsion_angles_iterator& set_valid_right_bond(void)
+      Torsion_angles_iterator_base& set_valid_right_bond(void)
       {
 	while(!this->is_valid_right_bond())
 	  this->m_rbond_it++;
@@ -625,7 +703,7 @@ namespace SBL
 	return *this;
       }
 
-      Torsion_angles_iterator& set_next_right_bond(void)
+      Torsion_angles_iterator_base& set_next_right_bond(void)
       {
 	if(this->m_rbond_it != this->m_erbond_it)
 	  {
@@ -638,7 +716,7 @@ namespace SBL
 	return *this;
       }
 
-      Torsion_angles_iterator& init_r_bond(void)
+      Torsion_angles_iterator_base& init_r_bond(void)
       {
 	if(this->m_lbond_it == this->m_elbond_it)
 	  return *this;
@@ -650,7 +728,7 @@ namespace SBL
 	return *this;
       }
 
-      Torsion_angles_iterator& init_lr_bonds(void)
+      Torsion_angles_iterator_base& init_lr_bonds(void)
       {
 	//init the lbond
 	this->m_elbond_it = this->m_C->incident_bonds_end(boost::source(*this->m_bond_it, this->m_C->m_graph), this->m_with_model);
@@ -675,9 +753,9 @@ namespace SBL
       
     public:
 
-      static Torsion_angles_iterator make_begin(const Self& C, bool with_model)
+      static Torsion_angles_iterator_base make_begin(const Self& C, bool with_model)
       {
-	Torsion_angles_iterator it(&C, C.bonds_begin(with_model), C.bonds_end(with_model), with_model);
+	Torsion_angles_iterator_base it(&C, C.bonds_begin(with_model), C.bonds_end(with_model), with_model);
 
 	//Find the first bond for which each particle has at least two neighbors.
 	it.set_valid_central_bond();
@@ -698,22 +776,22 @@ namespace SBL
 	return it;
       }
 
-      static Torsion_angles_iterator make_end(const Self& C, bool with_model)
+      static Torsion_angles_iterator_base make_end(const Self& C, bool with_model)
       {
-	return Torsion_angles_iterator(&C, C.bonds_end(with_model), C.bonds_end(with_model), with_model);
+	return Torsion_angles_iterator_base(&C, C.bonds_end(with_model), C.bonds_end(with_model), with_model);
       }
 	  
-      bool operator==(const Torsion_angles_iterator& it)
+      bool operator==(const Torsion_angles_iterator_base& it)const
       {
 	return (this->m_bond_it == this->m_end_it && it.m_bond_it == it.m_end_it) || (this->m_bond_it == it.m_bond_it && this->m_lbond_it == it.m_lbond_it && this->m_rbond_it == it.m_rbond_it);
       }
 	
-      bool operator!=(const Torsion_angles_iterator& it)
+      bool operator!=(const Torsion_angles_iterator_base& it)const
       {
 	return !(*this == it);
       }
 	
-      Torsion_angles_iterator& operator++()
+      Torsion_angles_iterator_base& operator++()
       {
 	//If already at the end, do nothing
 	if(this->m_bond_it == this->m_end_it)
@@ -754,7 +832,7 @@ namespace SBL
 	return *this;	   
       }
 	
-      friend Torsion_angles_iterator& operator++(Torsion_angles_iterator& it, int)
+      friend Torsion_angles_iterator_base& operator++(Torsion_angles_iterator_base& it, int)
       {
 	return ++it;
       }
@@ -762,8 +840,24 @@ namespace SBL
       {
 	return Torsion_angle_rep(this->m_C->get_mirror_bond_rep(*this->m_lbond_it), *this->m_bond_it, *this->m_rbond_it);
       }
-    };//end class Torsion_angles_iterator
+    };//end class Torsion_angles_iterator_base
 
+    template <class EdgeContainer>
+    const typename T_Molecular_covalent_structure<EdgeContainer>::Covalent_structure_graph&
+    T_Molecular_covalent_structure<EdgeContainer>::
+    get_graph(void)const
+    {
+      return this->m_graph;
+    }
+
+    template <class EdgeContainer>
+    typename T_Molecular_covalent_structure<EdgeContainer>::Covalent_structure_graph&
+    T_Molecular_covalent_structure<EdgeContainer>::
+    get_graph(void)
+    {
+      return this->m_graph;
+    }
+    
     template <class EdgeContainer>
     unsigned
     T_Molecular_covalent_structure<EdgeContainer>::
@@ -790,6 +884,17 @@ namespace SBL
     get_number_of_bonds(void)const
     {
       return boost::num_edges(this->m_graph);
+    }
+
+    template <class EdgeContainer>
+    unsigned
+    T_Molecular_covalent_structure<EdgeContainer>::
+    get_number_of_modeled_bonds(void)const
+    {
+      unsigned n = 0;
+      for(Bonds_iterator it = this->bonds_begin(); it != this->bonds_end(); it++)
+	n++;
+      return n;
     }
 
     template <class EdgeContainer>
@@ -990,14 +1095,14 @@ namespace SBL
     typename T_Molecular_covalent_structure<EdgeContainer>::Bonds_iterator
     T_Molecular_covalent_structure<EdgeContainer>::bonds_begin(bool with_model)const
     {
-      return Bonds_iterator(Has_model(this, with_model), boost::edges(this->m_graph).first, boost::edges(this->m_graph).second);
+      return Bonds_iterator(Bonds_iterator_filtered(Has_model(this, with_model), boost::edges(this->m_graph).first, boost::edges(this->m_graph).second), Make_valid(this, with_model));
     }
 
     template <class EdgeContainer>
     typename T_Molecular_covalent_structure<EdgeContainer>::Bonds_iterator
     T_Molecular_covalent_structure<EdgeContainer>::bonds_end(bool with_model)const
     {
-      return Bonds_iterator(Has_model(this, with_model), boost::edges(this->m_graph).second, boost::edges(this->m_graph).second);
+      return Bonds_iterator(Bonds_iterator_filtered(Has_model(this, with_model), boost::edges(this->m_graph).second, boost::edges(this->m_graph).second), Make_valid(this, with_model));
     }
 
     template <class EdgeContainer>
@@ -1018,28 +1123,28 @@ namespace SBL
     typename T_Molecular_covalent_structure<EdgeContainer>::Bond_angles_iterator
     T_Molecular_covalent_structure<EdgeContainer>::bond_angles_begin(bool with_model)const
     {
-      return Bond_angles_iterator::make_begin(*this, with_model);
+      return Bond_angles_iterator(Is_valid(this, with_model), Bond_angles_iterator_base::make_begin(*this, with_model), Bond_angles_iterator_base::make_end(*this, with_model));
     }
 
     template <class EdgeContainer>
     typename T_Molecular_covalent_structure<EdgeContainer>::Bond_angles_iterator
     T_Molecular_covalent_structure<EdgeContainer>::bond_angles_end(bool with_model)const
     {
-      return Bond_angles_iterator::make_end(*this, with_model);
+      return Bond_angles_iterator(Is_valid(this, with_model), Bond_angles_iterator_base::make_end(*this, with_model), Bond_angles_iterator_base::make_end(*this, with_model));
     }
 
     template <class EdgeContainer>
     typename T_Molecular_covalent_structure<EdgeContainer>::Torsion_angles_iterator
     T_Molecular_covalent_structure<EdgeContainer>::torsion_angles_begin(bool with_model)const
     {
-      return Torsion_angles_iterator::make_begin(*this, with_model);
+      return Torsion_angles_iterator(Is_valid(this, with_model), Torsion_angles_iterator_base::make_begin(*this, with_model), Torsion_angles_iterator_base::make_end(*this, with_model));
     }
 
     template <class EdgeContainer>
     typename T_Molecular_covalent_structure<EdgeContainer>::Torsion_angles_iterator
     T_Molecular_covalent_structure<EdgeContainer>::torsion_angles_end(bool with_model)const
     {
-      return Torsion_angles_iterator::make_end(*this, with_model);
+      return Torsion_angles_iterator(Is_valid(this, with_model), Torsion_angles_iterator_base::make_end(*this, with_model), Torsion_angles_iterator_base::make_end(*this, with_model));
     }
 
 
