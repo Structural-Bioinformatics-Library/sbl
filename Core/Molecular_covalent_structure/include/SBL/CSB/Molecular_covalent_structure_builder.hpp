@@ -534,11 +534,11 @@ namespace SBL
       Particle_rep c_zeta = S.add_particle(oss.str() + "-CZ");
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
-      S.add_bond(c_gamma, c_delta_1);
+      S.add_bond(c_gamma, c_delta_1, CovalentStructure::DOUBLE_BOND);
       S.add_bond(c_gamma, c_delta_2);
       S.add_bond(c_delta_1, c_epsilon_1);
-      S.add_bond(c_delta_2, c_epsilon_2);
-      S.add_bond(c_epsilon_1, c_zeta);
+      S.add_bond(c_delta_2, c_epsilon_2, CovalentStructure::DOUBLE_BOND);
+      S.add_bond(c_epsilon_1, c_zeta, CovalentStructure::DOUBLE_BOND);
       S.add_bond(c_epsilon_2, c_zeta);
       
       if(this->m_coarse_level > 0)
@@ -578,11 +578,11 @@ namespace SBL
       Particle_rep c_zeta = S.add_particle(oss.str() + "-CZ");
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
-      S.add_bond(c_gamma, c_delta_1);
+      S.add_bond(c_gamma, c_delta_1, CovalentStructure::DOUBLE_BOND);
       S.add_bond(c_gamma, c_delta_2);
       S.add_bond(c_delta_1, c_epsilon_1);
-      S.add_bond(c_delta_2, c_epsilon_2);
-      S.add_bond(c_epsilon_1, c_zeta);
+      S.add_bond(c_delta_2, c_epsilon_2, CovalentStructure::DOUBLE_BOND);
+      S.add_bond(c_epsilon_1, c_zeta, CovalentStructure::DOUBLE_BOND);
       S.add_bond(c_epsilon_2, c_zeta);
       S.add_bond(c_zeta, o_heta);
       
@@ -627,15 +627,16 @@ namespace SBL
       Particle_rep c_heta_2 = S.add_particle(oss.str() + "-CH2");
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
-      S.add_bond(c_gamma, c_delta_1);
+      S.add_bond(c_gamma, c_delta_1, CovalentStructure::DOUBLE_BOND);
       S.add_bond(c_gamma, c_delta_2);
       S.add_bond(c_delta_1, n_epsilon_1);
       S.add_bond(c_delta_2, c_epsilon_2);
-      S.add_bond(c_delta_2, c_epsilon_3);
-      S.add_bond(c_epsilon_2, c_zeta_2);
+      S.add_bond(c_delta_2, c_epsilon_3, CovalentStructure::DOUBLE_BOND);
+      S.add_bond(c_epsilon_2, c_zeta_2, CovalentStructure::DOUBLE_BOND);
       S.add_bond(c_epsilon_3, c_zeta_3);
       S.add_bond(c_zeta_2, c_heta_2);
-      S.add_bond(c_zeta_3, c_heta_2);
+      S.add_bond(c_zeta_3, c_heta_2, CovalentStructure::DOUBLE_BOND);
+      S.add_bond(n_epsilon_1, c_epsilon_3);
       
       if(this->m_coarse_level > 0)
 	return;
@@ -673,7 +674,7 @@ namespace SBL
       Particle_rep o_delta_2 = S.add_particle(oss.str() + "-OD2");
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
-      S.add_bond(c_gamma, o_delta_1);
+      S.add_bond(c_gamma, o_delta_1, CovalentStructure::DOUBLE_BOND);
       S.add_bond(c_gamma, o_delta_2);
       
       if(this->m_coarse_level > 0)
@@ -704,7 +705,7 @@ namespace SBL
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, c_delta);
-      S.add_bond(c_delta, o_epsilon_1);
+      S.add_bond(c_delta, o_epsilon_1, CovalentStructure::DOUBLE_BOND);
       S.add_bond(c_delta, o_epsilon_2);
       
       if(this->m_coarse_level > 0)
@@ -737,7 +738,7 @@ namespace SBL
       Particle_rep n_delta_2 = S.add_particle(oss.str() + "-ND2");
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
-      S.add_bond(c_gamma, o_delta_1);
+      S.add_bond(c_gamma, o_delta_1, CovalentStructure::DOUBLE_BOND);
       S.add_bond(c_gamma, n_delta_2);
       
       if(this->m_coarse_level > 0)
@@ -769,7 +770,7 @@ namespace SBL
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, c_delta);
-      S.add_bond(c_delta, o_epsilon_1);
+      S.add_bond(c_delta, o_epsilon_1, CovalentStructure::DOUBLE_BOND);
       S.add_bond(c_delta, n_epsilon_2);
       
       if(this->m_coarse_level > 0)
@@ -806,9 +807,9 @@ namespace SBL
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, n_delta_1);
-      S.add_bond(c_gamma, c_delta_2);
+      S.add_bond(c_gamma, c_delta_2, CovalentStructure::DOUBLE_BOND);
       S.add_bond(n_delta_1, c_epsilon_1);
-      S.add_bond(c_delta_2, n_epsilon_2);
+      S.add_bond(c_delta_2, n_epsilon_2, CovalentStructure::DOUBLE_BOND);
       
       if(this->m_coarse_level > 0)
 	return;
@@ -896,7 +897,7 @@ namespace SBL
       S.add_bond(c_delta, n_epsilon);
       S.add_bond(n_epsilon, c_zeta);
       S.add_bond(c_zeta, n_heta_1);
-      S.add_bond(c_zeta, n_heta_2);
+      S.add_bond(c_zeta, n_heta_2, CovalentStructure::DOUBLE_BOND);
       
       if(this->m_coarse_level > 0)
 	return;
@@ -1013,7 +1014,7 @@ namespace SBL
       
       S.add_bond(nitrogen, c_alpha);
       S.add_bond(c_alpha, carbon);
-      S.add_bond(carbon, oxygen);
+      S.add_bond(carbon, oxygen, CovalentStructure::DOUBLE_BOND);
 
       return std::make_pair(nitrogen, carbon);
     }

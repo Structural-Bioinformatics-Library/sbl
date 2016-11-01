@@ -65,6 +65,14 @@
 #include <ESBTL/line_reader_with_info.h>
 #endif
 
+#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+#endif
+
+#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_HPP_
+#include <SBL/CSB/Molecular_covalent_structure_builder.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -90,8 +98,8 @@ namespace SBL
        \tparam PDBLineFormat Format of a line in a PDB file\, determining wether a field of a line is mandatory or not (default is  ESBTL::Line_format<>)
        }
     */
-    template <class MolecularCovalentStructure,
-	      class MolecularCovalentStructureBuilder,
+    template <class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<>,
+	      class MolecularCovalentStructureBuilder = SBL::CSB::T_Molecular_covalent_structure_builder<MolecularCovalentStructure>,
 	      class ESBTLMolecularSystem = ESBTL::Molecular_system<ESBTL::Default_system_items, ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>, 
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
     class T_Molecular_covalent_structure_loader : public SBL::IO::Loader_base
@@ -259,7 +267,7 @@ namespace SBL
       options.add_options()
 	("cs-pdb-files",
 	 boost::program_options::value<std::vector<std::string> >(&Self::s_pdb_file_names),
-	 "PDB files from which covalent structures are deduced."),
+	 "PDB files from which covalent structures are deduced.")
 	("coarse-level",
 	 boost::program_options::value<unsigned>(&Self::s_coarse_level)->default_value(0),
 	 "coarse level (0 : none, 1 : heavy atoms, 2 : residues)");

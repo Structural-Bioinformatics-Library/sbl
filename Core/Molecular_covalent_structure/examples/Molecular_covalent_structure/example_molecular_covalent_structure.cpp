@@ -21,5 +21,8 @@ int main(int argc, char *argv[])
   loader.load(true, std::cout);
 
   Covalent_structure S = loader.get_covalent_structure(0);
+  std::ofstream out("structure.dot");
+  S.print(out);
+  out.close();
   return 0;
 }

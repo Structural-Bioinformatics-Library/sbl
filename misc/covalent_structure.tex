@@ -1,0 +1,232 @@
+\documentclass{article}
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}%% proof etc
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}%%[draft] : do not embed figs/picts
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+
+%% writing in French!
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes} % \textquote{}
+
+%% Misc 
+\usepackage{xparse}   % \NewDocumentCommand
+\usepackage{pifont}
+\usepackage{marvosym}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+%\usepackage{eurosym}  % \euro symbol
+%\usepackage{bibtopic}
+
+\usepackage[usenames,dvipsnames]{xcolor}
+
+\usepackage{fullpage}
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%\input{macros-local.sty}
+%\renewcommand{\tored}{\color{black}}
+%\renewcommand{\toblue}{\color{black}}
+
+\title{Covalent Structures}
+\date{}
+
+%% Main
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+Proteins have two distinct aspects : their geometric model,
+corresponding to the coordinates of the particles, and their topology,
+corresponding to their covalent structure. This package handles the
+covalent structure of a protein, regardless its geometry.
+
+\section{Implementation}
+
+Four important data structures are provided by this package :
+
+\begin{itemize}
+\item
+  SBL::CSB::T\_Molecular\_covalent\_structure : representation of the
+  covalent structure itself,
+\item
+  SBL::CSB::T\_Molecular\_covalent\_structure\_builder : creation of a
+  covalent structure,
+\item
+  SBL::IO::T\_Molecular\_covalent\_structure\_loader : load of a
+  covalent structure from a PDB file,
+\item
+  SBL::CSB::T\_Molecular\_internal\_coordinates : computation of
+  internal coordinates from a covalent structure and a given geometric
+  model.
+\end{itemize}
+
+\subsection{SBL::CSB::T\_Molecular\_covalent\_structure}
+
+Basically, this class is a wrapper for a boost graph with accessors,
+modifiers and iterators over the graph. More precisely, it uses the
+boost subgraph data structure for giving the possibility of clustering
+the covalent structure, e.g by polypeptidic chains or by
+residues. There is a unique template parameter {\em EdgeContainer}
+representing the container of edges of the graph, that is a vector by
+default. Four main functionnality are available.
+
+\paragraph{Building the covalent structure.}
+%%
+Adding a particle to the covalent structure is done using the method
+SBL::CSB::T\_Molecular\_covalent\_structure::add\_particle : this
+method takes optionally a string name representing that particle (by
+default, the string is empty).
+%%
+
+Adding a bond is done using the method
+SBL::CSB::T\_Molecular\_covalent\_structure::add\_bond : this method
+takes two vertices of the graph, and adds, if possible, an edge
+between the two vertices. It also takes optionnaly a bond type (simple
+by default, or double) for representing the covalence of the bond.
+
+\paragraph{Mapping with a geometric model.}
+%%
+It is possible to map a geometric model over the covalent structure by
+simply mapping the vertices of the graph to the geometric
+representation of the particles. In the SBL, a geometric model is
+represented by a conformation, that is basically a D-dimensional point
+made of the coordinates of the particles of a molecule. Then, the
+method
+SBL::CSB::T\_Molecular\_covalent\_structure::set\_particle\_position
+makes the map between the input vertex and the ith particles in the
+conformation.
+%%
+By default, the ith inserted vertex is mapped to the ith particle in
+the conformation.
+%%
+Given a particular conformation, it is then possible to access x, y
+and z coordinates of that particle from the covalent structure from
+the methods SBL::CSB::T\_Molecular\_covalent\_structure::get\_x,
+SBL::CSB::T\_Molecular\_covalent\_structure::get\_y and
+SBL::CSB::T\_Molecular\_covalent\_structure::get\_z. Note that a
+vertex requires to be mapped to a position in order to access x, y and
+z coordinates.
+
+\paragraph{Displaying the covalent structure.}
+%%
+The covalent structure can be bumped in a file using Graphviz through
+the method SBL::CSB::T\_Molecular\_covalent\_structure::print . Due to
+the high number of particles, the Graphviz software may take a time
+for creating its output. Also note that the {\em neato} command from
+Graphviz has a better rendering than the more classical {\em dot}
+command in this case.
+
+It contains a simple boost graph where vertices are
+particles and edges are bonds between particles. It defines iterators
+over the structure such as iterating over the particles, the bonds,
+the bond angles and the torsion angles. It contains also a mapping
+system with a possibly existing geometry for mapping particles of a
+conformation to particles of the covalent structure. More precisely,
+the mapping system consists on simply mapping a vertex of the graph to
+the position of the particle in the conformation. This allows also to
+iterate over the particles, bonds and angles that are mapped to an
+existing geometry.
+
+\paragraph{Iterating over the covalent structure.}
+%%
+It is possible to iterate over the particles, bonds, bond angles and
+torsion angles of the covalent structures. There are two modes of
+iteration : over all the entities, or over all the entities that are
+mapped with a geometric model. For example, if ones want to compute
+internal coordinates, it is only possible to do so from particles that
+are mapped. To switch between the modes, each method for iterating has
+as argument a boolean tag.
+  
+\subsection{SBL::CSB::T\_Molecular\_covalent\_structure\_builder}
+%%
+
+This class is a functor building the covalent structure from an
+arbitrary data structure
+SBL::CSB::T\_Molecular\_covalent\_structure\_builder::Structure
+defining the polypeptidic chains and their residues. More precisely, a
+protein is represented by a mapping from a chain identifier to the
+chain itself, each chain being represented by a list of pairs (residue
+name, residue id). The graph of the covalent structure can be
+constructed at different scales : (0) with all atoms from all
+residues, (1) with only the heavy atoms, or (2) with only the carbon
+alpha of each residue. The scale factor is determined at the
+construction of the builder and is 0 by default. The only template
+parameter {\em Covalentstructure} is the covalent structure type.
+  
+\subsection{SBL::IO::T\_Molecular\_covalent\_structure\_loader}
+
+This class is a loader as defined in the Module\_base package : it
+loads an input PDB file, uses a builder for building a covalent
+structure, and maps the vertices of the covalent structure to the
+loaded atoms by order of their atomic sequence identifier. Note that
+all atoms in the polypeptdic chains are loaded, but not the
+hetero-atoms nor the water molecules. In addition, it is possible to
+set the coarse level used by the builder for creating the covalent
+structure. This class has four template parameters, all having a
+default type :
+
+\begin{itemize}
+\item
+  {\em MolecularCovalentStructure} : it is a representeation of the
+  covalent structure, by default
+  SBL::CSB::T\_Molecular\_covalent\_structure<>
+\item
+  {\em MolecularCovalentStructureBuilder} : it is the builder of the
+  covalent structure, by default
+  SBL::CSB::T\_Molecular\_covalent\_structure\_builder<MolecularCovalentStructure>,
+\item
+  {\em ESBTLMolecularSystem} : it is the representation of the loaded
+  molecule from the input PDB file, using default traits from the
+  ESBTL library,
+\item
+  {\em PDBLineFormat} : it is the parser of the PDB file from the
+  ESBTL library, using default traits.
+\end{itemize}
+  
+\subsection{SBL::CSB::T\_Molecular\_internal\_coordinates}
+
+This class defines various methods for computing the internal
+coordinates of a covalent structure mapped over a given
+conformation. In particular, it computes the bond distance associated
+to a mapped bond in the covalent structure, the bond angle of a pair
+of mapped bonds, or the torsion angle of a triple of mapped bonds. It
+also offers the possibility to iterate over all the bonds, bond angles
+and torsion angles for computing all the internal coordinates at
+once. The two template parameters are the type {\em ConformationType}
+representing the geometric model of a molecule, and the type {\em
+  CovalentStructure} representing the topology of a molecule.
+  
+\section{Examples}
+
+See the files in the examples folder :
+
+\begin{itemize}
+  \item example\_molecular\_covalent\_structure loads a PDB file,
+    builds the corresponding covalent structure with an input coarse
+    level, and prints the output covalent structure in a dot file.
+  \item example\_molecular\_internal\_coordinates loads a PDB file and
+    a list of PDB files, builds the covalent structure from the first
+    PDB file, and the conformations from the second list, and computes
+    all the internal coordinates.
+\end{itemize}
+\end{document}

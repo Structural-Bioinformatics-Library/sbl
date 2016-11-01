@@ -76,6 +76,11 @@
 #include <boost/iterator/filter_iterator.hpp>
 #endif
 
+#ifndef _BOOST_GRAPH_GRAPHVIZ_HPP_
+#define _BOOST_GRAPH_GRAPHVIZ_HPP_
+#include <boost/graph/graphviz.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -105,6 +110,12 @@ namespace SBL
 
       typedef T_Molecular_covalent_structure<EdgeContainer>                                                 Self;
 
+      enum Bond_type
+	{
+	  SIMPLE_BOND,
+	  DOUBLE_BOND
+	};
+
       //! Graph representation of the covalent structure : it is
       //! subdivided in subgraphs with the following hierarchy :
       //! chains, residues, (backbone, sidechain)
@@ -112,7 +123,7 @@ namespace SBL
 						    boost::vecS,
 						    boost::undirectedS,
 						    std::string,
-						    boost::property< boost::edge_index_t, int >  > >      Covalent_structure_graph;
+						    boost::property< boost::edge_index_t, int, Bond_type>  > >      Covalent_structure_graph;
       
       typedef boost::graph_traits<Covalent_structure_graph>                                               Covalent_structure_graph_traits;
 
@@ -142,6 +153,8 @@ namespace SBL
       class Bond_angles_iterator;
 
       class Torsion_angles_iterator;
+      
+      class Label_writer;
 
       //! \name Attributes
       //! @{
@@ -153,6 +166,7 @@ namespace SBL
       std::vector<int>                     m_vertex_to_conformation_pos;
 
       std::map<std::string, Particle_rep>  m_name_map;
+
       
       //! @}
       //! \name Accessors
@@ -206,7 +220,7 @@ namespace SBL
       //! Add a new particle in the covalent structure corresponding to the ith particle in a given conformation of the molecule.
       inline Particle_rep add_particle(const std::string& name = "");
 
-      inline std::pair<Bond_rep, bool> add_bond(Particle_rep p, Particle_rep q);
+      inline std::pair<Bond_rep, bool> add_bond(Particle_rep p, Particle_rep q, Bond_type bond_type = SIMPLE_BOND);
 	
       inline void set_particle_position(Particle_rep p, int position);
 
@@ -239,12 +253,50 @@ namespace SBL
 
       //! Iterate over the torsion angles (u, v, w, t) so that so that u, v and w are the largest indices lower than t such that (u, v), (v, w) and (w, t) are bonds.
       inline Torsion_angles_iterator torsion_angles_end(bool with_model = true)const;
+      
+      //! @}
+      //! \name Print
+      //! @{
+
+    public:
+
+      std::ostream& print(std::ostream& out)const;
 	
       //! @}
   
     };//end class T_Molecular_covalent_structure
 
     //Implementation
+
+
+    template <class EdgeContainer>
+    class T_Molecular_covalent_structure<EdgeContainer>::Label_writer
+    {
+      const Covalent_structure_graph* m_graph;
+      
+      public:
+      
+      inline Label_writer(const Covalent_structure_graph* graph)
+    : m_graph(graph)
+      {
+      }
+      
+    public:
+    
+      inline void operator()(std::ostream& out, Particle_rep p)const 
+      {
+	out << "[label=\"" << (*this->m_graph)[p]  << "\"]";
+      }
+    
+      inline void operator()(std::ostream& out, Bond_rep b)const 
+      {
+	if((*this->m_graph)[b] == DOUBLE_BOND)
+	  out << "[color=\"black:white:black\"]";
+      }
+
+  //! @}
+
+};//end class Label_writer
 
     template <class EdgeContainer>
     class T_Molecular_covalent_structure<EdgeContainer>::Has_model
@@ -904,9 +956,12 @@ namespace SBL
 
     template <class EdgeContainer>
     std::pair<typename T_Molecular_covalent_structure<EdgeContainer>::Bond_rep, bool> 
-    T_Molecular_covalent_structure<EdgeContainer>::add_bond(Particle_rep p, Particle_rep q)
+    T_Molecular_covalent_structure<EdgeContainer>::add_bond(Particle_rep p, Particle_rep q, Bond_type bond_type)
     {
-      return boost::add_edge(p, q, this->m_graph);
+      std::pair<Bond_rep, bool>  b = boost::add_edge(p, q, this->m_graph);
+      if(b.second)
+	this->m_graph[b.first] = bond_type;
+      return b;
     }
 
     template <class EdgeContainer>
@@ -985,6 +1040,17 @@ namespace SBL
     T_Molecular_covalent_structure<EdgeContainer>::torsion_angles_end(bool with_model)const
     {
       return Torsion_angles_iterator::make_end(*this, with_model);
+    }
+
+
+    template <class EdgeContainer>
+    std::ostream&
+    T_Molecular_covalent_structure<EdgeContainer>::print(std::ostream& out)const
+    {
+      boost::write_graphviz(out, this->m_graph, 
+			    Label_writer(&this->m_graph),
+			    Label_writer(&this->m_graph));
+      return out;
     }
 
   }//end namespace CSB
