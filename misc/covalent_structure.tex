@@ -86,16 +86,15 @@ Basically, this class is a wrapper for a boost graph with accessors,
 modifiers and iterators over the graph. More precisely, it uses the
 boost subgraph data structure for giving the possibility of clustering
 the covalent structure, e.g by polypeptidic chains or by
-residues. There is a unique template parameter {\em EdgeContainer}
-representing the container of edges of the graph, that is a vector by
-default. Four main functionnality are available.
+residues. There is a unique template parameter {\em ParticleInfo}
+representing the information attached to a particle, that is a simple
+string by default. Four main functionnality are available.
 
 \paragraph{Building the covalent structure.}
 %%
 Adding a particle to the covalent structure is done using the method
 SBL::CSB::T\_Molecular\_covalent\_structure::add\_particle : this
-method takes optionally a string name representing that particle (by
-default, the string is empty).
+method takes a particle info representing that particle.
 %%
 
 Adding a bond is done using the method
