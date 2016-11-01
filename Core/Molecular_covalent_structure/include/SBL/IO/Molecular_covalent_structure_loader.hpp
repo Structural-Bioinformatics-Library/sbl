@@ -130,6 +130,10 @@ namespace SBL
       //! Selector checking wheter an atom has to be included in a ESBTL molecular system or not.
       typedef ESBTL::Generic_line_selector<Is_loaded_atom>            PDB_line_selector_one_system;
 
+      typedef typename MolecularCovalentStructure::Particle_info      Particle_info;
+      
+      typedef SBL::CSB::T_Particle_info_builder<Particle_info>        Info_builder;
+
       //! \name Attributes
       //! @{
 
@@ -144,6 +148,8 @@ namespace SBL
       std::vector<MolecularCovalentStructure>            m_structures;
       
       std::vector<unsigned>                              m_number_of_loaded_atoms;
+
+      Info_builder                                       m_info_builder;
       
       //! @}
       //! \name Parameters
@@ -340,9 +346,8 @@ namespace SBL
       for(typename std::map<int, const typename ESBTLMolecularSystem::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++)
 	{
 	  //Find the atom in the structure.
-	  std::ostringstream oss;
-	  oss << it->second->residue().chain().chain_identifier() << "-" << it->second->residue().residue_sequence_number() << "-" << it->second->atom_name();
-	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = structure.find_particle(oss.str());
+	  Particle_info info = this->m_info_builder(it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().residue_name(), it->second->atom_name());
+	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = structure.find_particle(info);
 	  //Set its index.
 	  if(p.first)
 	    structure.set_particle_position(p.second, i);

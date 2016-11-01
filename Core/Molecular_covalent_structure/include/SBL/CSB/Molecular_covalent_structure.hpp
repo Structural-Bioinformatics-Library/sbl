@@ -88,7 +88,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class EdgeContainer> class T_Molecular_covalent_structure;
+    template <class ParticleInfo> class T_Molecular_covalent_structure;
 
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure,
@@ -96,11 +96,11 @@ namespace SBL
 
        \details It uses a boost graph for encoding that covalent structure and offers the possibility to access internal and cartesian coordinates of the structure.
 
-       \tparam EdgeContainer Container of edges of the graph (default is boost::vecS)
+       \tparam ParticleInfo Information to attached to the particle (default is a simple string). It should be comparable (less operator) and streamable.
 
        }
     */
-    template <class EdgeContainer = boost::vecS>
+    template <class ParticleInfo = std::string>
     class T_Molecular_covalent_structure
     {
 
@@ -108,21 +108,24 @@ namespace SBL
 
     public:
 
-      typedef T_Molecular_covalent_structure<EdgeContainer>                                                 Self;
+      typedef T_Molecular_covalent_structure<ParticleInfo>                                                 Self;
 
+      typedef ParticleInfo                                                                                 Particle_info;
+      
       enum Bond_type
 	{
 	  SIMPLE_BOND,
-	  DOUBLE_BOND
+	  DOUBLE_BOND,
+	  TRIPLE_BOND
 	};
 
-      //! Graph representation of the covalent structure : it is
+      //! Graph representation of the covalent structure : it can be
       //! subdivided in subgraphs with the following hierarchy :
       //! chains, residues, (backbone, sidechain)
-      typedef boost::subgraph<boost::adjacency_list<EdgeContainer,
+      typedef boost::subgraph<boost::adjacency_list<boost::vecS,
 						    boost::vecS,
 						    boost::undirectedS,
-						    std::string,
+						    ParticleInfo,
 						    boost::property< boost::edge_index_t, int, Bond_type>  > >      Covalent_structure_graph;
       
       typedef boost::graph_traits<Covalent_structure_graph>                                               Covalent_structure_graph_traits;
@@ -165,9 +168,13 @@ namespace SBL
       class Torsion_angles_iterator_base;
 
       typedef boost::filter_iterator<Is_valid, Torsion_angles_iterator_base>                               Torsion_angles_iterator;
+
+    private:
       
       class Label_writer;
-
+      
+      typedef std::map<ParticleInfo, Particle_rep>                                                        Info_map;
+      
       //! \name Attributes
       //! @{
 
@@ -177,7 +184,7 @@ namespace SBL
 
       std::vector<int>                     m_vertex_to_conformation_pos;
 
-      std::map<std::string, Particle_rep>  m_name_map;
+      Info_map                             m_info_map;
 
       
       //! @}
@@ -214,7 +221,7 @@ namespace SBL
       
       inline std::pair<bool, Torsion_angle_rep> get_torsion_angle_rep(Bond_rep b_1, Bond_rep b_2, Bond_rep b_3)const;
 
-      inline std::pair<bool, Particle_rep> find_particle(const std::string& name)const;
+      inline std::pair<bool, Particle_rep> find_particle(const ParticleInfo& info)const;
       
       inline bool has_model(Particle_rep p)const;
 
@@ -236,7 +243,7 @@ namespace SBL
     public:
 
       //! Add a new particle in the covalent structure corresponding to the ith particle in a given conformation of the molecule.
-      inline Particle_rep add_particle(const std::string& name = "");
+      inline Particle_rep add_particle(const ParticleInfo& info);
 
       inline std::pair<Bond_rep, bool> add_bond(Particle_rep p, Particle_rep q, Bond_type bond_type = SIMPLE_BOND);
 	
@@ -287,15 +294,15 @@ namespace SBL
     //Implementation
 
 
-    template <class EdgeContainer>
-    class T_Molecular_covalent_structure<EdgeContainer>::Label_writer
+    template <class ParticleInfo>
+    class T_Molecular_covalent_structure<ParticleInfo>::Label_writer
     {
       const Covalent_structure_graph* m_graph;
       
-      public:
+    public:
       
       inline Label_writer(const Covalent_structure_graph* graph)
-    : m_graph(graph)
+	: m_graph(graph)
       {
       }
       
@@ -312,12 +319,12 @@ namespace SBL
 	  out << "[color=\"black:white:black\"]";
       }
 
-  //! @}
+      //! @}
 
-};//end class Label_writer
-
-    template <class EdgeContainer>
-    class T_Molecular_covalent_structure<EdgeContainer>::Has_model
+    };//end class Label_writer
+    
+    template <class ParticleInfo>
+    class T_Molecular_covalent_structure<ParticleInfo>::Has_model
     {
       const Self* m_self;
       bool  m_with_model;
@@ -342,8 +349,8 @@ namespace SBL
       }
     };//end class Has_model
 
-    template <class EdgeContainer>
-    class T_Molecular_covalent_structure<EdgeContainer>::Is_valid
+    template <class ParticleInfo>
+    class T_Molecular_covalent_structure<ParticleInfo>::Is_valid
     {
       const Self* m_self;
       bool  m_with_model;
@@ -375,8 +382,8 @@ namespace SBL
       // }
     };//end class Is_valid
 
-    template <class EdgeContainer>
-    class T_Molecular_covalent_structure<EdgeContainer>::Make_valid
+    template <class ParticleInfo>
+    class T_Molecular_covalent_structure<ParticleInfo>::Make_valid
     {
       const Self* m_self;
       bool  m_with_model;
@@ -402,8 +409,8 @@ namespace SBL
       }
     };//end class Make_valid
 
-    template <class EdgeContainer>
-    class T_Molecular_covalent_structure<EdgeContainer>::Bond_angles_iterator_base
+    template <class ParticleInfo>
+    class T_Molecular_covalent_structure<ParticleInfo>::Bond_angles_iterator_base
     {
     public:
       typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
@@ -567,8 +574,8 @@ namespace SBL
       }
     };//end class Bond_angles_iterator_base
 
-    template <class EdgeContainer>
-    class T_Molecular_covalent_structure<EdgeContainer>::Torsion_angles_iterator_base
+    template <class ParticleInfo>
+    class T_Molecular_covalent_structure<ParticleInfo>::Torsion_angles_iterator_base
     {
     public:
       typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
@@ -842,33 +849,33 @@ namespace SBL
       }
     };//end class Torsion_angles_iterator_base
 
-    template <class EdgeContainer>
-    const typename T_Molecular_covalent_structure<EdgeContainer>::Covalent_structure_graph&
-    T_Molecular_covalent_structure<EdgeContainer>::
+    template <class ParticleInfo>
+    const typename T_Molecular_covalent_structure<ParticleInfo>::Covalent_structure_graph&
+    T_Molecular_covalent_structure<ParticleInfo>::
     get_graph(void)const
     {
       return this->m_graph;
     }
 
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Covalent_structure_graph&
-    T_Molecular_covalent_structure<EdgeContainer>::
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Covalent_structure_graph&
+    T_Molecular_covalent_structure<ParticleInfo>::
     get_graph(void)
     {
       return this->m_graph;
     }
     
-    template <class EdgeContainer>
+    template <class ParticleInfo>
     unsigned
-    T_Molecular_covalent_structure<EdgeContainer>::
+    T_Molecular_covalent_structure<ParticleInfo>::
     get_number_of_particles(void)const
     {
       return boost::num_vertices(this->m_graph);
     }
     
-    template <class EdgeContainer>
+    template <class ParticleInfo>
     unsigned
-    T_Molecular_covalent_structure<EdgeContainer>::
+    T_Molecular_covalent_structure<ParticleInfo>::
     get_number_of_modeled_particles(void)const
     {
       unsigned n = 0;
@@ -878,17 +885,17 @@ namespace SBL
       return n;
     }
 
-    template <class EdgeContainer>
+    template <class ParticleInfo>
     unsigned
-    T_Molecular_covalent_structure<EdgeContainer>::
+    T_Molecular_covalent_structure<ParticleInfo>::
     get_number_of_bonds(void)const
     {
       return boost::num_edges(this->m_graph);
     }
 
-    template <class EdgeContainer>
+    template <class ParticleInfo>
     unsigned
-    T_Molecular_covalent_structure<EdgeContainer>::
+    T_Molecular_covalent_structure<ParticleInfo>::
     get_number_of_modeled_bonds(void)const
     {
       unsigned n = 0;
@@ -897,18 +904,18 @@ namespace SBL
       return n;
     }
 
-    template <class EdgeContainer>
-    std::pair<typename T_Molecular_covalent_structure<EdgeContainer>::Particle_rep,
-	      typename T_Molecular_covalent_structure<EdgeContainer>::Particle_rep>
-    T_Molecular_covalent_structure<EdgeContainer>::get_particles(Bond_rep b)const
+    template <class ParticleInfo>
+    std::pair<typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep,
+	      typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep>
+    T_Molecular_covalent_structure<ParticleInfo>::get_particles(Bond_rep b)const
     {
       return std::make_pair(boost::source(b, this->m_graph), boost::target(b, this->m_graph));
     }
       
       
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Particle_rep
-    T_Molecular_covalent_structure<EdgeContainer>::
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep
+    T_Molecular_covalent_structure<ParticleInfo>::
     get_particle_rep(Bond_rep b, unsigned i)const
     {
       assert(i < 2);
@@ -918,9 +925,9 @@ namespace SBL
 	return boost::target(b, this->m_graph);
     }
       
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Particle_rep
-    T_Molecular_covalent_structure<EdgeContainer>::
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep
+    T_Molecular_covalent_structure<ParticleInfo>::
     get_particle_rep(Bond_angle_rep b, unsigned i)const
     {
       assert(i < 3);
@@ -933,9 +940,9 @@ namespace SBL
 	}
     }
       
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Particle_rep
-    T_Molecular_covalent_structure<EdgeContainer>::
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep
+    T_Molecular_covalent_structure<ParticleInfo>::
     get_particle_rep(Torsion_angle_rep b, unsigned i)const
     {
       assert(i < 4);
@@ -949,25 +956,25 @@ namespace SBL
 	}
     }
     
-    template <class EdgeContainer>
-    std::pair<bool ,typename T_Molecular_covalent_structure<EdgeContainer>::Bond_rep>
-    T_Molecular_covalent_structure<EdgeContainer>::get_bond_rep(Particle_rep p, Particle_rep q)const
+    template <class ParticleInfo>
+    std::pair<bool ,typename T_Molecular_covalent_structure<ParticleInfo>::Bond_rep>
+    T_Molecular_covalent_structure<ParticleInfo>::get_bond_rep(Particle_rep p, Particle_rep q)const
     {
       std::pair<Bond_rep, bool> b = boost::edge(p, q, this->m_graph);
       return std::make_pair(b.second, b.first);
     }
       
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Bond_rep
-    T_Molecular_covalent_structure<EdgeContainer>::get_mirror_bond_rep(Bond_rep u)const
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Bond_rep
+    T_Molecular_covalent_structure<ParticleInfo>::get_mirror_bond_rep(Bond_rep u)const
     {
       std::pair<Particle_rep, Particle_rep> p = this->get_particles(u);
       return this->get_bond_rep(p.second, p.first).second; 
     }
       
-    template <class EdgeContainer>
-    std::pair<bool, typename T_Molecular_covalent_structure<EdgeContainer>::Bond_angle_rep>
-    T_Molecular_covalent_structure<EdgeContainer>::get_bond_angle_rep(Bond_rep b_1, Bond_rep b_2)const
+    template <class ParticleInfo>
+    std::pair<bool, typename T_Molecular_covalent_structure<ParticleInfo>::Bond_angle_rep>
+    T_Molecular_covalent_structure<ParticleInfo>::get_bond_angle_rep(Bond_rep b_1, Bond_rep b_2)const
     {
       std::pair<Particle_rep, Particle_rep> pb1 = this->get_particles(b_1);
       std::pair<Particle_rep, Particle_rep> pb2 = this->get_particles(b_2);
@@ -977,9 +984,9 @@ namespace SBL
 	return std::make_pair(false, Bond_angle_rep());
     }
           
-    template <class EdgeContainer>
-    std::pair<bool, typename T_Molecular_covalent_structure<EdgeContainer>::Torsion_angle_rep>
-    T_Molecular_covalent_structure<EdgeContainer>::get_torsion_angle_rep(Bond_rep b_1, Bond_rep b_2, Bond_rep b_3)const
+    template <class ParticleInfo>
+    std::pair<bool, typename T_Molecular_covalent_structure<ParticleInfo>::Torsion_angle_rep>
+    T_Molecular_covalent_structure<ParticleInfo>::get_torsion_angle_rep(Bond_rep b_1, Bond_rep b_2, Bond_rep b_3)const
     {
       std::pair<Particle_rep, Particle_rep> pb1 = this->get_particles(b_1);
       std::pair<Particle_rep, Particle_rep> pb2 = this->get_particles(b_2);
@@ -990,78 +997,78 @@ namespace SBL
 	return std::make_pair(false, Torsion_angle_rep());
     }
 
-    template <class EdgeContainer>
+    template <class ParticleInfo>
     int 
-    T_Molecular_covalent_structure<EdgeContainer>::get_model_position(Particle_rep p)const
+    T_Molecular_covalent_structure<ParticleInfo>::get_model_position(Particle_rep p)const
     {
       assert(p < this->m_vertex_to_conformation_pos.size());
       return this->m_vertex_to_conformation_pos[p];
     }
     
 
-    template <class EdgeContainer>
+    template <class ParticleInfo>
     std::pair<bool,
-	      typename T_Molecular_covalent_structure<EdgeContainer>::Particle_rep>
-    T_Molecular_covalent_structure<EdgeContainer>::find_particle(const std::string& name)const
+	      typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep>
+    T_Molecular_covalent_structure<ParticleInfo>::find_particle(const ParticleInfo& info)const
     {
-      typename std::map<std::string, Particle_rep>::const_iterator find = this->m_name_map.find(name);
-      if(find != this->m_name_map.end())
+      typename Info_map::const_iterator find = this->m_info_map.find(info);
+      if(find != this->m_info_map.end())
 	return std::make_pair(true, find->second);
       else
-	return std::make_pair(false, 0);
+	return std::make_pair(false, Particle_rep());
     }
     
-    template <class EdgeContainer>
+    template <class ParticleInfo>
     bool
-    T_Molecular_covalent_structure<EdgeContainer>::has_model(Particle_rep p)const
+    T_Molecular_covalent_structure<ParticleInfo>::has_model(Particle_rep p)const
     {
       return this->get_model_position(p) >= 0;
     }
       
-    template <class EdgeContainer>
+    template <class ParticleInfo>
     template <class Conformation>
     typename Conformation::FT
-    T_Molecular_covalent_structure<EdgeContainer>::get_x(const Conformation& C, Particle_rep p)const
+    T_Molecular_covalent_structure<ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const
     {
       assert(this->has_model(p));
       return C[3*this->get_model_position(p)];
     }
 
-    template <class EdgeContainer>
+    template <class ParticleInfo>
     template <class Conformation>
     typename Conformation::FT
-    T_Molecular_covalent_structure<EdgeContainer>::get_y(const Conformation& C, Particle_rep p)const
+    T_Molecular_covalent_structure<ParticleInfo>::get_y(const Conformation& C, Particle_rep p)const
     {
       assert(this->has_model(p));
       return C[3*this->get_model_position(p) + 1];
     }
 
-    template <class EdgeContainer>
+    template <class ParticleInfo>
     template <class Conformation>
     typename Conformation::FT
-    T_Molecular_covalent_structure<EdgeContainer>::get_z(const Conformation& C, Particle_rep p)const
+    T_Molecular_covalent_structure<ParticleInfo>::get_z(const Conformation& C, Particle_rep p)const
     {
       assert(this->has_model(p));
       return C[3*this->get_model_position(p) + 2];
     }
     
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Particle_rep
-    T_Molecular_covalent_structure<EdgeContainer>::add_particle(const std::string& name)
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep
+    T_Molecular_covalent_structure<ParticleInfo>::add_particle(const ParticleInfo& info)
     {
       Particle_rep p = boost::add_vertex(this->m_graph);
-      this->m_graph[p] = name;
+      this->m_graph[p] = info;
       //For finding a vertex from its name. Will be later replaced by
       //a hierarchical search with chains / residues for a
-      //moreefficient search.
-      this->m_name_map.insert(std::make_pair(name, p));
+      //more efficient search.
+      this->m_info_map.insert(std::make_pair(this->m_graph[p], p));
       this->m_vertex_to_conformation_pos.push_back(p);
       return p;
     }
 
-    template <class EdgeContainer>
-    std::pair<typename T_Molecular_covalent_structure<EdgeContainer>::Bond_rep, bool> 
-    T_Molecular_covalent_structure<EdgeContainer>::add_bond(Particle_rep p, Particle_rep q, Bond_type bond_type)
+    template <class ParticleInfo>
+    std::pair<typename T_Molecular_covalent_structure<ParticleInfo>::Bond_rep, bool> 
+    T_Molecular_covalent_structure<ParticleInfo>::add_bond(Particle_rep p, Particle_rep q, Bond_type bond_type)
     {
       std::pair<Bond_rep, bool>  b = boost::add_edge(p, q, this->m_graph);
       if(b.second)
@@ -1069,88 +1076,88 @@ namespace SBL
       return b;
     }
 
-    template <class EdgeContainer>
+    template <class ParticleInfo>
     void
-    T_Molecular_covalent_structure<EdgeContainer>::set_particle_position(Particle_rep p, int position)
+    T_Molecular_covalent_structure<ParticleInfo>::set_particle_position(Particle_rep p, int position)
     {
       this->m_vertex_to_conformation_pos[p] = position;
     }
     
 
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Particles_iterator
-    T_Molecular_covalent_structure<EdgeContainer>::particles_begin(bool with_model)const
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Particles_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::particles_begin(bool with_model)const
     {
       return Particles_iterator(Has_model(this, with_model), boost::vertices(this->m_graph).first, boost::vertices(this->m_graph).second);
     }
 
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Particles_iterator
-    T_Molecular_covalent_structure<EdgeContainer>::particles_end(bool with_model)const
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Particles_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::particles_end(bool with_model)const
     {
       return Particles_iterator(Has_model(this, with_model), boost::vertices(this->m_graph).second, boost::vertices(this->m_graph).second);
     }
 
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Bonds_iterator
-    T_Molecular_covalent_structure<EdgeContainer>::bonds_begin(bool with_model)const
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Bonds_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::bonds_begin(bool with_model)const
     {
       return Bonds_iterator(Bonds_iterator_filtered(Has_model(this, with_model), boost::edges(this->m_graph).first, boost::edges(this->m_graph).second), Make_valid(this, with_model));
     }
 
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Bonds_iterator
-    T_Molecular_covalent_structure<EdgeContainer>::bonds_end(bool with_model)const
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Bonds_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::bonds_end(bool with_model)const
     {
       return Bonds_iterator(Bonds_iterator_filtered(Has_model(this, with_model), boost::edges(this->m_graph).second, boost::edges(this->m_graph).second), Make_valid(this, with_model));
     }
 
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Incident_bonds_iterator
-    T_Molecular_covalent_structure<EdgeContainer>::incident_bonds_begin(Particle_rep p, bool with_model)const
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Incident_bonds_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::incident_bonds_begin(Particle_rep p, bool with_model)const
     {
       return Incident_bonds_iterator(Has_model(this, with_model), boost::out_edges(p, this->m_graph).first, boost::out_edges(p, this->m_graph).second);
     }
 
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Incident_bonds_iterator
-    T_Molecular_covalent_structure<EdgeContainer>::incident_bonds_end(Particle_rep p, bool with_model)const
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Incident_bonds_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::incident_bonds_end(Particle_rep p, bool with_model)const
     {
       return Incident_bonds_iterator(Has_model(this, with_model), boost::out_edges(p, this->m_graph).second, boost::out_edges(p, this->m_graph).second);
     }
 
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Bond_angles_iterator
-    T_Molecular_covalent_structure<EdgeContainer>::bond_angles_begin(bool with_model)const
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Bond_angles_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::bond_angles_begin(bool with_model)const
     {
       return Bond_angles_iterator(Is_valid(this, with_model), Bond_angles_iterator_base::make_begin(*this, with_model), Bond_angles_iterator_base::make_end(*this, with_model));
     }
 
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Bond_angles_iterator
-    T_Molecular_covalent_structure<EdgeContainer>::bond_angles_end(bool with_model)const
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Bond_angles_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::bond_angles_end(bool with_model)const
     {
       return Bond_angles_iterator(Is_valid(this, with_model), Bond_angles_iterator_base::make_end(*this, with_model), Bond_angles_iterator_base::make_end(*this, with_model));
     }
 
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Torsion_angles_iterator
-    T_Molecular_covalent_structure<EdgeContainer>::torsion_angles_begin(bool with_model)const
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Torsion_angles_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::torsion_angles_begin(bool with_model)const
     {
       return Torsion_angles_iterator(Is_valid(this, with_model), Torsion_angles_iterator_base::make_begin(*this, with_model), Torsion_angles_iterator_base::make_end(*this, with_model));
     }
 
-    template <class EdgeContainer>
-    typename T_Molecular_covalent_structure<EdgeContainer>::Torsion_angles_iterator
-    T_Molecular_covalent_structure<EdgeContainer>::torsion_angles_end(bool with_model)const
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Torsion_angles_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::torsion_angles_end(bool with_model)const
     {
       return Torsion_angles_iterator(Is_valid(this, with_model), Torsion_angles_iterator_base::make_end(*this, with_model), Torsion_angles_iterator_base::make_end(*this, with_model));
     }
 
 
-    template <class EdgeContainer>
+    template <class ParticleInfo>
     std::ostream&
-    T_Molecular_covalent_structure<EdgeContainer>::print(std::ostream& out)const
+    T_Molecular_covalent_structure<ParticleInfo>::print(std::ostream& out)const
     {
       boost::write_graphviz(out, this->m_graph, 
 			    Label_writer(&this->m_graph),
