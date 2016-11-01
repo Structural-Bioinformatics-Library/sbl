@@ -73,24 +73,24 @@ namespace SBL
   {
 
     //List of classes
-    template <class MolecularCovalentStructure>
+    template <class CovalentStructure>
     class T_Bonded_particles_visitor;
-    template <class MolecularCovalentStructure>
+    template <class CovalentStructure>
     class T_Bond_angles_visitor;
-    template <class MolecularCovalentStructure>
+    template <class CovalentStructure>
     class T_Torsion_angles_visitor;
-    template <class MolecularCovalentStructure>
+    template <class CovalentStructure>
     class T_Unbounded_particles_visitor;
 
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_bond_length_term;
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_bond_angle_term;
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_torsion_angle_term;
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_Lennard_Jones_term;
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_electrostatic_term;
     
     template <class Visitor, class Term>
@@ -108,33 +108,33 @@ namespace SBL
 
        \details  Defines iterator over all distinct pairs of particles.
 
-       \tparam MolecularCovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
        }
     */  
-    template <class MolecularCovalentStructure>
+    template <class CovalentStructure>
     class T_Unbounded_particles_visitor
     {
       
     public:
       
-      typedef T_Unbounded_particles_visitor<MolecularCovalentStructure> Self;
-      typedef MolecularCovalentStructure                                Covalent_structure;
+      typedef T_Unbounded_particles_visitor<CovalentStructure> Self;
+      typedef CovalentStructure                                Covalent_structure;
 
       class Iterator
       {
       public:
-	typedef typename MolecularCovalentStructure::Particle_rep Particle_rep;
+	typedef typename CovalentStructure::Particle_rep Particle_rep;
 	typedef std::ptrdiff_t difference_type; //almost always ptrdif_t
 	typedef std::pair<Particle_rep, Particle_rep> value_type; //almost always T
 	typedef std::pair<Particle_rep, Particle_rep> reference; //almost always T& or const T&
 	typedef std::pair<Particle_rep, Particle_rep>* pointer; //almost always T* or const T*
 	typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
-	typedef typename MolecularCovalentStructure::Particles_iterator Particles_iterator;
+	typedef typename CovalentStructure::Particles_iterator Particles_iterator;
 
       private:
 	
-	const MolecularCovalentStructure* m_C;
+	const CovalentStructure* m_C;
 	
 	Particles_iterator m_inner_it;
 	
@@ -151,7 +151,7 @@ namespace SBL
 	    m_end_it(it.m_end_it)
 	{}
 	
-	Iterator(const MolecularCovalentStructure* C, const Particles_iterator& inner_it, const Particles_iterator& outer_it, const Particles_iterator& end_it)
+	Iterator(const CovalentStructure* C, const Particles_iterator& inner_it, const Particles_iterator& outer_it, const Particles_iterator& end_it)
 	  : m_C(C),
 	    m_inner_it(inner_it),
 	    m_outer_it(outer_it),
@@ -167,7 +167,7 @@ namespace SBL
 	  return *this;
 	}
 
-	static Iterator make_begin(const MolecularCovalentStructure& C)
+	static Iterator make_begin(const CovalentStructure& C)
 	{
 	  Iterator it(&C, C.particles_begin(), C.particles_begin(), C.particles_end());
 	  it.m_inner_it++;
@@ -176,7 +176,7 @@ namespace SBL
 	  return it;
 	}
 
-	static Iterator make_end(const MolecularCovalentStructure& C)
+	static Iterator make_end(const CovalentStructure& C)
 	{
 	  return Iterator(&C, C.particles_end(), C.particles_end(), C.particles_end());
 	}
@@ -237,9 +237,9 @@ namespace SBL
 
     public:
 
-      static inline Iterator begin(const MolecularCovalentStructure& C);
+      static inline Iterator begin(const CovalentStructure& C);
 
-      static inline Iterator end(const MolecularCovalentStructure& C);
+      static inline Iterator end(const CovalentStructure& C);
       
     };//end class T_Unbounded_particles_visitor
 
@@ -251,26 +251,26 @@ namespace SBL
 
        \details Defines iterator over the bonds of a covalent structure.
 
-       \tparam MolecularCovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
        }
     */  
-    template <class MolecularCovalentStructure>
+    template <class CovalentStructure>
     class T_Bonded_particles_visitor
     {
       
     public:
       
-      typedef T_Bonded_particles_visitor<MolecularCovalentStructure> Self;
-      typedef MolecularCovalentStructure                             Covalent_structure;
+      typedef T_Bonded_particles_visitor<CovalentStructure> Self;
+      typedef CovalentStructure                             Covalent_structure;
 
-      typedef typename MolecularCovalentStructure::Bonds_iterator Iterator;
+      typedef typename CovalentStructure::Bonds_iterator Iterator;
 
     public:
 
-      static inline Iterator begin(const MolecularCovalentStructure& C);
+      static inline Iterator begin(const CovalentStructure& C);
 
-      static inline Iterator end(const MolecularCovalentStructure& C);
+      static inline Iterator end(const CovalentStructure& C);
       
     };//end class T_Bonded_particles_visitor
 
@@ -282,27 +282,27 @@ namespace SBL
 
        \details Defines iterator over the bond angles of a covalent structure.
 
-       \tparam MolecularCovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
        }
     */  
-    template <class MolecularCovalentStructure>
+    template <class CovalentStructure>
     class T_Bond_angles_visitor
     {
       
     public:
       
-      typedef T_Bond_angles_visitor<MolecularCovalentStructure> Self;
+      typedef T_Bond_angles_visitor<CovalentStructure> Self;
       
-      typedef MolecularCovalentStructure                        Covalent_structure;
+      typedef CovalentStructure                        Covalent_structure;
 
-      typedef typename MolecularCovalentStructure::Bond_angles_iterator Iterator;
+      typedef typename CovalentStructure::Bond_angles_iterator Iterator;
 
     public:
 
-      static inline Iterator begin(const MolecularCovalentStructure& C);
+      static inline Iterator begin(const CovalentStructure& C);
 
-      static inline Iterator end(const MolecularCovalentStructure& C);
+      static inline Iterator end(const CovalentStructure& C);
       
     };//end class T_Bond_angles_visitor
 
@@ -315,26 +315,26 @@ namespace SBL
 
        \details Defines iterator over the bond angles of a covalent structure.
 
-       \tparam MolecularCovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
        }
     */  
-    template <class MolecularCovalentStructure>
+    template <class CovalentStructure>
     class T_Torsion_angles_visitor
     {
       
     public:
       
-      typedef T_Torsion_angles_visitor<MolecularCovalentStructure> Self;
+      typedef T_Torsion_angles_visitor<CovalentStructure> Self;
 
-      typedef MolecularCovalentStructure                           Covalent_structure;
-      typedef typename MolecularCovalentStructure::Torsion_angles_iterator Iterator;
+      typedef CovalentStructure                           Covalent_structure;
+      typedef typename CovalentStructure::Torsion_angles_iterator Iterator;
 
     public:
 
-      static inline Iterator begin(const MolecularCovalentStructure& C);
+      static inline Iterator begin(const CovalentStructure& C);
 
-      static inline Iterator end(const MolecularCovalentStructure& C);
+      static inline Iterator end(const CovalentStructure& C);
       
     };//end class T_Torsion_angles_visitor
 
@@ -346,32 +346,32 @@ namespace SBL
 
        \details Defines the standard term associated to the bond length contribution.
 
-       \tparam MolecularCovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
        \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
 
        }
     */  
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_bond_length_term
     {
       
     public:
       
-      typedef T_Molecular_potential_energy_bond_length_term<MolecularConformation, MolecularCovalentStructure,
+      typedef T_Molecular_potential_energy_bond_length_term<ConformationType, CovalentStructure,
 							    PotentialEnergyParameters> Self;
 
-      typedef MolecularConformation                   Conformation;
+      typedef ConformationType                   Conformation;
 
-      typedef T_Molecular_internal_coordinates<Conformation, MolecularCovalentStructure> Internal_coordinates;
+      typedef T_Molecular_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
-      typedef typename MolecularConformation::FT FT;
+      typedef typename ConformationType::FT FT;
       
-      typedef typename MolecularCovalentStructure::Bond_rep Bond_rep;
+      typedef typename CovalentStructure::Bond_rep Bond_rep;
 
     public:
 
-      inline FT operator()(const MolecularConformation& C, const MolecularCovalentStructure& S, const Bond_rep& bond)const;
+      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Bond_rep& bond)const;
       
     };//end class T_Molecular_potential_energy_bond_length_term
 
@@ -383,32 +383,32 @@ namespace SBL
 
        \details Defines the standard term associated to the bond angle contribution.
 
-       \tparam MolecularCovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
        \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
 
        }
     */  
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_bond_angle_term
     {
       
     public:
       
-      typedef T_Molecular_potential_energy_bond_angle_term<MolecularConformation, MolecularCovalentStructure,
+      typedef T_Molecular_potential_energy_bond_angle_term<ConformationType, CovalentStructure,
 							   PotentialEnergyParameters> Self;
 
-      typedef MolecularConformation                               Conformation;
+      typedef ConformationType                               Conformation;
 
-      typedef T_Molecular_internal_coordinates<Conformation, MolecularCovalentStructure> Internal_coordinates;
+      typedef T_Molecular_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
-      typedef typename MolecularConformation::FT             FT;
+      typedef typename ConformationType::FT             FT;
       
-      typedef typename MolecularCovalentStructure::Bond_angle_rep Bond_angle_rep;
+      typedef typename CovalentStructure::Bond_angle_rep Bond_angle_rep;
 
     public:
 
-      inline FT operator()(const MolecularConformation& C, const MolecularCovalentStructure& S, const Bond_angle_rep& angle)const;
+      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const;
       
     };//end class T_Molecular_potential_energy_bond_angle_term
 
@@ -419,32 +419,32 @@ namespace SBL
 
        \details Defines the standard term associated to the torsion angle contribution.
 
-       \tparam MolecularCovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
        \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
 
        }
     */  
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_torsion_angle_term
     {
       
     public:
       
-      typedef T_Molecular_potential_energy_torsion_angle_term<MolecularConformation, MolecularCovalentStructure,
+      typedef T_Molecular_potential_energy_torsion_angle_term<ConformationType, CovalentStructure,
 							      PotentialEnergyParameters> Self;
 
-      typedef MolecularConformation                   Conformation;
+      typedef ConformationType                   Conformation;
 
-      typedef T_Molecular_internal_coordinates<Conformation, MolecularCovalentStructure> Internal_coordinates;
+      typedef T_Molecular_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef typename MolecularConformation::FT FT;
+      typedef typename ConformationType::FT FT;
       
-      typedef typename MolecularCovalentStructure::Torsion_angle_rep Torsion_angle_rep;
+      typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
 
     public:
 
-      inline FT operator()(const MolecularConformation& C, const MolecularCovalentStructure& S, const Torsion_angle_rep& angle)const;
+      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
       
     };//end class T_Molecular_potential_energy_torsion_angle_term
 
@@ -455,32 +455,32 @@ namespace SBL
 
        \details Defines the standard term associated to the Lennard Jones contribution.
 
-       \tparam MolecularCovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
        \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
 
        }
     */  
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_Lennard_Jones_term
     {
       
     public:
       
-      typedef T_Molecular_potential_energy_Lennard_Jones_term<MolecularConformation, MolecularCovalentStructure,
+      typedef T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure,
 							      PotentialEnergyParameters> Self;
 
-      typedef MolecularConformation                   Conformation;
+      typedef ConformationType                   Conformation;
 
-      typedef T_Molecular_internal_coordinates<Conformation, MolecularCovalentStructure> Internal_coordinates;
+      typedef T_Molecular_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
-      typedef typename MolecularConformation::FT FT;
+      typedef typename ConformationType::FT FT;
       
-      typedef typename MolecularCovalentStructure::Particle_rep Particle_rep;
+      typedef typename CovalentStructure::Particle_rep Particle_rep;
 
     public:
 
-      inline FT operator()(const MolecularConformation& C, const MolecularCovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const;
+      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const;
       
     };//end class T_Molecular_potential_energy_Lennard_Jones_term
 
@@ -491,32 +491,32 @@ namespace SBL
 
        \details Defines a standard term associated to the electrostatic contribution.
 
-       \tparam MolecularCovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
        \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package sbl_ref_package{PotentialEnergyParameters}
 
        }
     */  
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_electrostatic_term
     {
       
     public:
       
-      typedef T_Molecular_potential_energy_electrostatic_term<MolecularConformation, MolecularCovalentStructure,
+      typedef T_Molecular_potential_energy_electrostatic_term<ConformationType, CovalentStructure,
 							      PotentialEnergyParameters> Self;
 
-      typedef MolecularConformation                   Conformation;
+      typedef ConformationType                   Conformation;
 
-      typedef T_Molecular_internal_coordinates<Conformation, MolecularCovalentStructure> Internal_coordinates;
+      typedef T_Molecular_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
-      typedef typename MolecularConformation::FT FT;
+      typedef typename ConformationType::FT FT;
       
-      typedef typename MolecularCovalentStructure::Particle_rep Particle_rep;
+      typedef typename CovalentStructure::Particle_rep Particle_rep;
 
     public:
 
-      inline FT operator()(const MolecularConformation& C, const MolecularCovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const;
+      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const;
       
     };//end class T_Molecular_potential_energy_electrostatic_term
 
@@ -651,76 +651,76 @@ namespace SBL
       return this->m_torsion_angles_contribution(C, S);
     }
     
-    template <class MolecularCovalentStructure>
-    typename T_Bonded_particles_visitor<MolecularCovalentStructure>::Iterator
-    T_Bonded_particles_visitor<MolecularCovalentStructure>::begin(const MolecularCovalentStructure& C)
+    template <class CovalentStructure>
+    typename T_Bonded_particles_visitor<CovalentStructure>::Iterator
+    T_Bonded_particles_visitor<CovalentStructure>::begin(const CovalentStructure& C)
     {
       return C.bonds_begin();
     }
     
-    template <class MolecularCovalentStructure>
-    typename T_Bonded_particles_visitor<MolecularCovalentStructure>::Iterator
-    T_Bonded_particles_visitor<MolecularCovalentStructure>::end(const MolecularCovalentStructure& C)
+    template <class CovalentStructure>
+    typename T_Bonded_particles_visitor<CovalentStructure>::Iterator
+    T_Bonded_particles_visitor<CovalentStructure>::end(const CovalentStructure& C)
     {
       return C.bonds_end();
     }
     
-    template <class MolecularCovalentStructure>
-    typename T_Bond_angles_visitor<MolecularCovalentStructure>::Iterator
-    T_Bond_angles_visitor<MolecularCovalentStructure>::begin(const MolecularCovalentStructure& C)
+    template <class CovalentStructure>
+    typename T_Bond_angles_visitor<CovalentStructure>::Iterator
+    T_Bond_angles_visitor<CovalentStructure>::begin(const CovalentStructure& C)
     {
       return C.bond_angles_begin();
     }
     
-    template <class MolecularCovalentStructure>
-    typename T_Bond_angles_visitor<MolecularCovalentStructure>::Iterator
-    T_Bond_angles_visitor<MolecularCovalentStructure>::end(const MolecularCovalentStructure& C)
+    template <class CovalentStructure>
+    typename T_Bond_angles_visitor<CovalentStructure>::Iterator
+    T_Bond_angles_visitor<CovalentStructure>::end(const CovalentStructure& C)
     {
       return C.bond_angles_end();
     }
     
-    template <class MolecularCovalentStructure>
-    typename T_Torsion_angles_visitor<MolecularCovalentStructure>::Iterator
-    T_Torsion_angles_visitor<MolecularCovalentStructure>::begin(const MolecularCovalentStructure& C)
+    template <class CovalentStructure>
+    typename T_Torsion_angles_visitor<CovalentStructure>::Iterator
+    T_Torsion_angles_visitor<CovalentStructure>::begin(const CovalentStructure& C)
     {
       return C.torsion_angles_begin();
     }
     
-    template <class MolecularCovalentStructure>
-    typename T_Torsion_angles_visitor<MolecularCovalentStructure>::Iterator
-    T_Torsion_angles_visitor<MolecularCovalentStructure>::end(const MolecularCovalentStructure& C)
+    template <class CovalentStructure>
+    typename T_Torsion_angles_visitor<CovalentStructure>::Iterator
+    T_Torsion_angles_visitor<CovalentStructure>::end(const CovalentStructure& C)
     {
       return C.torsion_angles_end();
     }
     
-    template <class MolecularCovalentStructure>
-    typename T_Unbounded_particles_visitor<MolecularCovalentStructure>::Iterator
-    T_Unbounded_particles_visitor<MolecularCovalentStructure>::begin(const MolecularCovalentStructure& C)
+    template <class CovalentStructure>
+    typename T_Unbounded_particles_visitor<CovalentStructure>::Iterator
+    T_Unbounded_particles_visitor<CovalentStructure>::begin(const CovalentStructure& C)
     {
       return Iterator::make_begin(C);
     }
     
-    template <class MolecularCovalentStructure>
-    typename T_Unbounded_particles_visitor<MolecularCovalentStructure>::Iterator
-    T_Unbounded_particles_visitor<MolecularCovalentStructure>::end(const MolecularCovalentStructure& C)
+    template <class CovalentStructure>
+    typename T_Unbounded_particles_visitor<CovalentStructure>::Iterator
+    T_Unbounded_particles_visitor<CovalentStructure>::end(const CovalentStructure& C)
     {
       return Iterator::make_end(C);
     }
     
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_bond_length_term<MolecularConformation, MolecularCovalentStructure, PotentialEnergyParameters>::FT
-    T_Molecular_potential_energy_bond_length_term<MolecularConformation, MolecularCovalentStructure, PotentialEnergyParameters>::operator()(const MolecularConformation& C, const MolecularCovalentStructure& S, const Bond_rep& bond)const
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    typename T_Molecular_potential_energy_bond_length_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    T_Molecular_potential_energy_bond_length_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_rep& bond)const
     {
-      std::pair<typename MolecularCovalentStructure::Particle_rep, typename MolecularCovalentStructure::Particle_rep> p = S.get_particles(bond);
+      std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep> p = S.get_particles(bond);
       FT d = Internal_coordinates().get_distance(C, S, p.first, p.second) -
 	PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second);
       
       return d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second);
     }
     
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_bond_angle_term<MolecularConformation, MolecularCovalentStructure, PotentialEnergyParameters>::FT
-    T_Molecular_potential_energy_bond_angle_term<MolecularConformation, MolecularCovalentStructure, PotentialEnergyParameters>::operator()(const MolecularConformation& C, const MolecularCovalentStructure& S, const Bond_angle_rep& angle)const
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    typename T_Molecular_potential_energy_bond_angle_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    T_Molecular_potential_energy_bond_angle_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const
     {
       FT d = Internal_coordinates().get_bond_angle(C, S, angle) -
 	PotentialEnergyParameters::get_equilibrium_bond_angle
@@ -736,9 +736,9 @@ namespace SBL
 	 S.get_particle_rep(angle, 2));
     }
     
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_torsion_angle_term<MolecularConformation, MolecularCovalentStructure, PotentialEnergyParameters>::FT
-    T_Molecular_potential_energy_torsion_angle_term<MolecularConformation, MolecularCovalentStructure, PotentialEnergyParameters>::operator()(const MolecularConformation& C, const MolecularCovalentStructure& S, const Torsion_angle_rep& angle)const
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    typename T_Molecular_potential_energy_torsion_angle_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    T_Molecular_potential_energy_torsion_angle_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {
       //The formula can be found at : http://archive.ambermd.org/201010/0076.html
       FT energy = 0;
@@ -789,9 +789,9 @@ namespace SBL
       return energy;
     }
     
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_Lennard_Jones_term<MolecularConformation, MolecularCovalentStructure, PotentialEnergyParameters>::FT
-    T_Molecular_potential_energy_Lennard_Jones_term<MolecularConformation, MolecularCovalentStructure, PotentialEnergyParameters>::operator()(const MolecularConformation& C, const MolecularCovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    typename T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
     {
       FT distance6 = Internal_coordinates().get_squared_distance(C, S, p.first, p.second);
       distance6 *= distance6*distance6;
@@ -802,9 +802,9 @@ namespace SBL
 	 PotentialEnergyParameters::get_Lennard_Jones_attractive_constant(S, p.first, p.second))/distance6;
     }
     
-    template <class MolecularConformation, class MolecularCovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_electrostatic_term<MolecularConformation, MolecularCovalentStructure, PotentialEnergyParameters>::FT
-    T_Molecular_potential_energy_electrostatic_term<MolecularConformation, MolecularCovalentStructure, PotentialEnergyParameters>::operator()(const MolecularConformation& C, const MolecularCovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    typename T_Molecular_potential_energy_electrostatic_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    T_Molecular_potential_energy_electrostatic_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
     {
       FT rij = Internal_coordinates().get_distance(C, S, p.first, p.second);
       FT qi  = PotentialEnergyParameters::get_electrostatic_charge(S, p.first);

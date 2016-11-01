@@ -1,0 +1,116 @@
+\documentclass{article}
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}%% proof etc
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}%%[draft] : do not embed figs/picts
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+
+%% writing in French!
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes} % \textquote{}
+
+%% Misc 
+\usepackage{xparse}   % \NewDocumentCommand
+\usepackage{pifont}
+\usepackage{marvosym}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+%\usepackage{eurosym}  % \euro symbol
+%\usepackage{bibtopic}
+
+\usepackage[usenames,dvipsnames]{xcolor}
+
+\usepackage{fullpage}
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%\input{macros-local.sty}
+%\renewcommand{\tored}{\color{black}}
+%\renewcommand{\toblue}{\color{black}}
+
+\title{Potential Energy}
+\date{}
+
+%% Main
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+This package defines functors for computing the potential energy of a
+protein, dealing with different possible representations of the
+protein.
+
+\section{Implementation}
+
+Three important types of data structure are defined in this package :
+
+\begin{itemize}
+\item {\em Visitor} : a visitor is a class defining a type Iterator
+  and methods begin / end for iterating over entities of an input
+  covalent structure. For example, it is possible to iterate over the
+  particles, the bonds, the angles or over all pairs of particles that
+  are not bonded. Visitors provided by the SBL are templated by the
+  type {\em CovalentStructure} representing the type of the covalent
+  structure (see package Molecular\_covalent\_structure).
+\item {\em Term} : a term is a functor computing the contribution of
+  the potential energy for a specific term, and for a specific
+  entity. Terms provided by the SBL are templated by the type {\em
+    CovalentStructure} representing the type of the covalent
+  structure, the type {\em ConformationType} representing the
+  geometric model (see package ConformationTraits)., and the type {\em
+    PotentialEnergyParameters} defining all the force fields
+  parameters that are used by the term (see package
+  PotentialEnergyParameters).
+\item {\em Contribution} : a contribution is a functor computing the
+  contribution of the potential energy related to a term, over all the
+  entities used by this term. There is a base generuc contribution
+  class SBL::CSB::T\_Molecular\_potential\_energy\_contribution for
+  instantiating any contributions from a unique term and a unique
+  visitor. The template parameters are the type {\em Visitor} and the
+  type {\em Term}
+\end{itemize}
+
+Instantiating a potential energy function consists then in defining
+different contributions, and to sum them. For example, the class
+SBL::CSB::T\_Molecular\_potential\_energy\_bonded\_contribution
+instantiates the three contributions related to the bond distances,
+bond angles and torsion angles, and sum them up. It is possible to
+instantiate in addition the Lennard Jones contribution from the
+classes
+SBL::CSB::T\_Molecular\_potential\_energy\_Lennard\_Jones\_term and
+SBL::CSB::T\_Unbounded\_particles\_visitor the electrostatic
+contribution for computing a basic potential energy without
+electrostatic contribution. Adding the electrostatic contribution is
+done in the same way by using the class
+SBL::CSB::T\_Molecular\_potential\_energy\_electrostatic\_term
+
+\section{Examples}
+
+See the file in the examples folder :
+
+\begin{itemize}
+  \item example\_molecular\_potential\_energy loads conformations of
+    BLN69 from a points file, builds manually the linear covalent
+    structure of BLN69, and then computes the potential energy of each
+    conformation with the given covalent structure.
+\end{itemize}
+\end{document}
