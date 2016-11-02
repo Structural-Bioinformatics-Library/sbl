@@ -22,6 +22,7 @@ E
 [sstype]
 T
 
+;The sequence should be now encoded in the covalent structure data structure
 [sequence]
 
 B
