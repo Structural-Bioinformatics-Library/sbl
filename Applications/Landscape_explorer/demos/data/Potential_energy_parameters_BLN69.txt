@@ -1,0 +1,137 @@
+;molname
+[moleculetype]
+B
+
+;molname
+[moleculetype]
+L 
+
+;molname
+[moleculetype]
+N
+
+;ssname
+[sstype]
+H
+
+;ssname
+[sstype]
+E
+
+;ssname
+[sstype]
+T
+
+[secondary_structure]
+
+E
+E
+E
+E
+E
+E
+E
+T
+T
+T
+T
+E
+E
+E
+E
+E
+E
+E
+T
+T
+T
+T
+E
+E
+E
+E
+E
+E
+E
+E
+T
+T
+T
+T
+E
+E
+E
+E
+E
+E
+E
+T
+T
+T
+T
+E
+E
+E
+E
+E
+E
+E
+E
+T
+T
+T
+T
+E
+E
+E
+E
+E
+E
+E
+E
+E
+E
+E
+E
+
+
+;i j funct length force.c.
+[bonds]
+
+B B 1 1 115.6
+B L 1 1 115.6
+B N 1 1 115.6
+L L 1 1 115.6
+L N 1 1 115.6
+N N 1 1 115.6
+
+;i j k funct angle force.c.
+[angles]
+
+B B B 1 1.8326 10
+B B L 1 1.8326 10
+B B N 1 1.8326 10
+B L L 1 1.8326 10
+B L N 1 1.8326 10
+B N N 1 1.8326 10
+L L L 1 1.8326 10
+L L N 1 1.8326 10
+L N N 1 1.8326 10
+N N N 1 1.8326 10
+
+;SS A B C D
+[dihedrals_ss]
+
+H 1.2 0 1.2 0
+E 1.2 0 1.2 0
+T   0 0 0.2 0
+
+;i j LJ_attractive LJ_repulsive
+[nonbond_params]
+
+B B -1            1
+B L 0.6666666666  0.6666666666
+B N 0             1
+L L 0.6666666666  0.6666666666
+L N 0             1
+N N 0             1
