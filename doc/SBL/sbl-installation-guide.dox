@@ -391,8 +391,6 @@ tests, such compilations should be done locally.
 
 The \SBL library provides \VMD plugins for visualizing the output of
 the programs (details in section \ref end-user-tuto-applis-post-VMD).
-These plugins themselves call executables from the SBL,
-found from one's PATH environment variable.
 It is possible to automatically install the \VMD plugins by using
 cmake variable SBL_VMD_PLUGINS :
 
@@ -411,6 +409,8 @@ in one's home directory, and created if necessary.
 \sbl_begin{remark}
 Note that the \VMD plugins do not require any compilation. That is,
 the aforementioned install merely installs .tcl files.
+These plugins call executables from the SBL,
+found from one's PATH environment variable.
 \sbl_end{remark}
 
 \subsection install-advanced-pymol Installing PyMOL plugins
@@ -431,7 +431,9 @@ updates initialization files if necessary.
 
 \sbl_begin{remark}
 Note that the \PyMOL plugins do not require any compilation. That is,
-the aforementioned install merely installs .py files.}
+the aforementioned install merely installs .py files.
+These plugins call executables from the SBL,
+found from one's PATH environment variable.
 \sbl_end{remark}
 
 \subsection install-advanced-compile-doc Documentation compilation
