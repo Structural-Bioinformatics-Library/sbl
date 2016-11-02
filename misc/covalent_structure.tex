@@ -71,18 +71,71 @@
 \begin{document}
 \maketitle
 
-\section{Introduction}
+\section{Temporary: internal coordinates}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Proteins have two distinct aspects : their geometric model,
-corresponding to the coordinates of the particles, and their topology,
-corresponding to their covalent structure. This package handles the
-covalent structure of a protein, regardless its geometry.
+See refs and discussion at:
+\begin{itemize}
+\item (Z matrix) \url{http://www.cup.uni-muenchen.de/ch/compchem/geom/internal.html}
+\item (Top) \url{http://www.q-chem.com/qchem-website/manual/qchem43_manual/sect0077.html}
+\item (Good) \url{http://klingon.uab.es/prat/Thesis/node37.html}
+\end{itemize}
 
 
 
+\paragraph{Cartesian coordinates.}
+Easy to understand, but bad since too much coupling between the variables (3n instead of 3n-6).
+
+
+\paragraph{Non redundant internal coords -- Z-matrix coordinates.}
+A brief discussion concerning good Z-matrix construction strategy is
+given by Schlegel \cite{schlegel1984estimating}.
+
+
+\paragraph{Natural internal coordinates.}
+In 1979 Pulay et al. published a key paper, introducing what were
+termed natural internal coordinates into geometry optimization
+\cite{pulay1979systematic}.
+with algorithms to compute them in \cite{fogarasi1992calculation}.
+
+\quoteen{ The major advantage of natural internal coordinates in
+  geometry optimization is their ability to significantly reduce the
+  coupling, both harmonic and anharmonic, between the various
+  coordinates.
+%%
+Compared to natural internals, Z-matrix coordinates
+  arbitrarily omit some angles and torsions (to prevent redundancy),
+  and this can induce strong anharmonic coupling between the
+  coordinates, especially with a poorly constructed Z-matrix. Another
+  advantage of the reduced coupling is that successful minimizations
+  can be carried out in natural internals with only an approximate
+  (e.g., diagonal) Hessian provided at the starting geometry. A good
+  starting Hessian is still needed for a transition state search.}
+
+STAR in \cite{pulay1992geometry} ???
+
+
+\paragraph{Delocalized internal coordinates.}
+A set of delocalized internal coordinates [434] which eliminate all of
+the above-mentioned difficulties presented in 
+\cite{baker1996generation}.
+
+
+\paragraph{Conclusion.}
+From \url{http://www.q-chem.com/qchem-website/manual/qchem43_manual/sect0077.html},
+the best options seem to be
+
+\begin{itemize}
+\item natural internal \cite{fogarasi1992calculation}
+\item delocalized internal \cite{baker1996generation}
+\item see also \cite{paizs1998efficient}
+\end{itemize}
+
+
+\begin{comment}
 \begin{figure}[H] 
 \centerline{ 
-\includegraphics[height=cm]{fig/covalent-structure-internal-coordinates}}
+\includegraphics[height=4cm]{fig/covalent-structure-internal-coordinates}}
 \caption{{\bf Covalent structure and coordinates: example} For atoms in 3D  yield a total
 of $n=4\times3=12$ Cartesian coordinates and $n-6=6$ internal degrees of freedom.
 These dof are called internal coordinates, and their nature depends on the covalent
@@ -93,11 +146,27 @@ graph underlying the molecule.
 %%
 {\bf (B)} A molecule with  3 covalent bond lengths and 3 valence angles
 %%
-{\bf (C)} 
-
+{\bf (C)} XXX
 } 
 \label{fig:} 
 \end{figure} 
+\end{comment}
+
+
+
+
+
+
+\section{Introduction}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Proteins have two distinct aspects : their geometric model,
+corresponding to the coordinates of the particles, and their topology,
+corresponding to their covalent structure. This package handles the
+covalent structure of a protein, regardless its geometry.
+
+
+
 
 
 \section{Implementation}
@@ -281,4 +350,9 @@ See the files in the examples folder :
     PDB file, and the conformations from the second list, and computes
     all the internal coordinates.
 \end{itemize}
+
+
+\bibliographystyle{alpha}
+%\bibliographystyle{unsrt}
+\bibliography{\wmybib/biogeom,\wmybib/mcs,\wmybib/abs,\wmybib/abs-sub}
 \end{document}
