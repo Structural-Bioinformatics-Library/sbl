@@ -83,9 +83,11 @@ protein.
 Three important types of data structure are defined in this package :
 
 \fc{in the def below: do you take internal coords for granted?}
+\td{Yes}
+
 
 \begin{itemize}
-
+ 
 \item {\em Visitor} : a visitor is a class defining a type Iterator
   and methods begin / end for iterating over entities of an input
   covalent structure. For example, it is possible to iterate over the
@@ -93,10 +95,24 @@ Three important types of data structure are defined in this package :
   are not bonded. Visitors provided by the SBL are templated by the
   type {\em CovalentStructure} representing the type of the covalent
   structure (see package Molecular\_covalent\_structure).
+  
+  \begin{itemize}
+  \item Example : iterating over unbounded pairs of particles is done
+    using the visitor T\_Unbonded\_particles\_visitor$<${\em
+      CovalentStructure}$>$ . The iterator type is
+    T\_Unbouded\_particles\_visitor::Iterator, and creating the start
+    and end iterators is done using the static methods
+    T\_Unbouded\_particles\_visitor::begin({\em CovalentStructure})
+    T\_Unbouded\_particles\_visitor::end({\em CovalentStructure}). The
+    iterated entities are pairs of particle representation in the
+    covalent structure std::pair$<${\em CovalentStructure::Particle\_rep}, {\em CovalentStructure::Particle\_rep}$>$ .
+  \item Example : iterating over the bond angles is done using the
+    visitor T\_Bond\_angles\_visitor$<${\em
+      CovalentStructure}$>$. Methods and types are identical, except
+    that the iterated entites are bond angles representation in the
+    covalent structure $<${\em CovalentStructure::Bond\_angle\_rep}$>$ .
+  \end{itemize}
 
-\fc{term undef: is this a pair/triple/4-tuple? 
-or is this meant to correspond ton bonded / non bonded / LJ / ??? 
-the notion of arity is also important: mention above with visitors?}
 
 \item {\em Term} : a term is a functor computing the contribution of
   the potential energy for a specific term, and for a specific
@@ -108,11 +124,23 @@ the notion of arity is also important: mention above with visitors?}
   parameters that are used by the term (see package
   PotentialEnergyParameters).
 
-\fc{give some examples}
-\begin{itemize}
-\item exple 1
-\item exple 2
-\end{itemize}
+  \begin{itemize}
+  \item Example : computing the contribution of one bond length is
+    done using the functor
+    T\_Molecular\_potential\_energy\_bond\_length\_term$<${\em
+      ConformationType, CovalentStructure,
+      PotentialEnergyParameters}$>$. This functor takes as input a
+    conformation, a covalent structure and a bond representation in
+    the covalent structure {\em CovalentStructure::Bond\_rep}.
+  \item Example : computing the contribution of one bond angle length
+    is done using the functor
+    T\_Molecular\_potential\_energy\_bond\_angle\_term$<${\em
+      ConformationType, CovalentStructure,
+      PotentialEnergyParameters}$>$. This functor takes as input a
+    conformation, a covalent structure and a bond angle representation
+    in the covalent structure {\em
+      CovalentStructure::Bond\_angle\_rep}.
+  \end{itemize}
 
 \item {\em Contribution} : a contribution is a functor computing the
   contribution of the potential energy related to a term, over all the
@@ -121,6 +149,7 @@ the notion of arity is also important: mention above with visitors?}
   instantiating any contributions from a unique term and a unique
   visitor. The template parameters are the type {\em Visitor} and the
   type {\em Term}
+  
 \end{itemize}
 
 Instantiating a potential energy function consists then in defining
@@ -137,10 +166,46 @@ electrostatic contribution. Adding the electrostatic contribution is
 done in the same way by using the class
 SBL::CSB::T\_Molecular\_potential\_energy\_electrostatic\_term
 
-\fc{give some examples}
 \begin{itemize}
-\item exple 1
-\item exple 2
+\item Example : computing the contribution of all bond lengths is done
+  by defining the visitor T\_Bonded\_particles\_visitor$<${\em
+    CovalentStructure}$>$ and the term
+  T\_Molecular\_potential\_energy\_bond\_length\_term$<${\em
+    ConformationType, CovalentStructure,
+    PotentialEnergyParameters}$>$. Then, the functor
+  T\_Molecular\_potential\_energy\_contribution$<${\em Visitor,
+    Term}$>$ with the appropriate types defines the contribution of
+  all bonded particles.
+\begin{verbatim}
+typedef T_Bonded_particles_visitor<Covalent_structure> Visitor;
+typedef T_Molecular_potential_energy_bond_length_term<Conformation, 
+                                                      Covalent_structure, 
+                                                      Parameters> Term; 
+typedef T_Molecular_potential_energy_contribution<Visitor, Term> Contribution;
+Conformation C;
+Covalent_structure S;
+Contribution c;
+double e = c(C, S);
+\end{verbatim}
+\item Example : computing the Lennard-Jones contribution is done
+  by defining the visitor T\_Unbonded\_particles\_visitor$<${\em
+    CovalentStructure}$>$ and the term
+  T\_Molecular\_potential\_energy\_Lennard\_Jones\_term$<${\em
+    ConformationType, CovalentStructure,
+    PotentialEnergyParameters}$>$. Then, the functor
+  T\_Molecular\_potential\_energy\_contribution$<${\em Visitor,
+    Term}$>$ with the appropriate types defines the Lennard-Jones contribution.
+\begin{verbatim}
+typedef T_Unbonded_particles_visitor<Covalent_structure> Visitor;
+typedef T_Molecular_potential_energy_Lennard_Jones_term<Conformation, 
+                                                        Covalent_structure, 
+                                                        Parameters> Term; 
+typedef T_Molecular_potential_energy_contribution<Visitor, Term> Contribution;
+Conformation C;
+Covalent_structure S;
+Contribution c;
+double e = c(C, S);
+\end{verbatim}
 \end{itemize}
 
 \section{Examples}
