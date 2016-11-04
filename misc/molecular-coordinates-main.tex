@@ -1,0 +1,177 @@
+
+\section{Pre-requisites: representing molecular conformations}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Coordinates and degrees of freedom}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Notations.} We consider a molecular graph, for which we define:
+\begin{itemize}
+\item \numat: number of atoms.
+
+\item \numat: number of Cartesian coordinates. One has  $\numcc = 3\times \numat$.
+
+\item\numdof: number of degrees of freedom. for a non-linear molecules, removing 
+rigid motions (3 degrees of freedom for rotation and translation), one gets
+$\numdof = 3\numat - 6$.
+
+\item \numic: number of internal coordinates ie bond length, valence
+  angles, and torsion angles.  In general, one has $\numic >
+  \numdof$. This set of coordinates depends on the topology of the
+  molecule studied, see examples \ref{exple:ic-one} and \ref{exple:ic-two}.
+\end{itemize}
+\medskip
+
+In general (we omit in the sequel the case of linear molecules), 
+
+These notions are illustrated on Fig. \ref{fig:internal-coords-examples}, which we detail now.
+
+\begin{example}
+\label{exple:ic-one}
+Consider the two molecules (A,B) from
+Fig. \ref{fig:internal-coords-examples}. Both involve $\numat = 4$,
+wich results in $\numcc=12$ and $\numic = 12-6 = 6$. However, for case
+(A), these 6 internal coordinates are three bond lengths, two valence
+angles, and one torsion angle..  But for case (B), one gets three bond
+lengths and three valence angles.  That is, IC depend on the graph topology.
+\end{example}
+
+
+\begin{example}
+\label{exple:ic-cyclobutane}
+Consider the   cyclobutane  from Fig. \ref{fig:internal-coords-examples}. 
+With 4 bond lengths, 4 valence angles, 4 torsion angles, one gets $\numic = 12$.
+On the other hand, $\numdof = 4\times 3 - 6 = 6$. For example, it suffices 
+to use the following internal coordiantes to represent uniquely the geometry:
+four bond lengths, one valence angle, one torsion angle.
+\end{example}
+
+\begin{example}
+\label{exple:ic-fluoroethylene}
+Consider the fluoroethylene from
+Fig. \ref{fig:internal-coords-examples}.  It is easily seen that there
+are 5 bond lengths, 6 valence angles, 4 torsion angles. For the
+latter, observe that once one has fixed the $C=C$ bond, one can form 4
+tuples (whence four torsion angles) by taking the cartesian products
+of the groups of atoms bonded to the two carbons.
+%%
+Thus, $\numic = 15$. But since  $\numdof = 3\times 6 -6 = 12$,
+it turns out that the 15 IC have three redundancies.
+They can be identified as explained in \cite{baker1996generation},
+see also section \ref{}.
+\end{example}
+
+
+
+\begin{figure}[H] 
+\centerline{ 
+\includegraphics[height=8cm]{fig/covalent-structure-internal-coordinates}}
+\caption{{\bf Covalent structure and coordinates: example} For atoms in 3D  yield a total
+of $n=4\times3=12$ Cartesian coordinates and $n-6=6$ internal degrees of freedom.
+These dof are called internal coordinates, and their nature depends on the covalent
+graph underlying the molecule.
+%%
+{\bf (A)} A molecule with 4 covalent bond lengths, 2 valence angles, and
+1 dihedral angle.
+%%
+{\bf (B)} A molecule with  3 covalent bond lengths and 3 valence angles
+%%
+{\bf (C)} Cyclobutane: 4 bond lengths, 4 valence angles, 4 torsion angles.
+%
+{\bf (D)} Fluoroethylene: 5 bond lengths, 6 valence angles, 4 torsion angles.
+} 
+\label{fig:internal-coords-examples} 
+\end{figure} 
+
+
+\begin{figure}[H] 
+\centerline{ 
+\includegraphics[height=3cm]{fig/z-matrix-fluoroethylene}}
+\caption{{\bf Z-matrix representation of fluoroethylene from Fig. \ref{fig:internal-coords-examples}(D)}} 
+\label{fig:z-matrix-fluoroethylene} 
+\end{figure} 
+
+
+\subsection{Cartesian versus internal coordinates}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+As illustrated by the example \ref{exple:ic-fluoroethylene}, the
+choice of a coordinate system to represent a molecule may be non
+trivial. It is even more so in the presence of cycles.
+
+Naturally, the choice of the representation depends on the problem tackled,
+and is of paramount importance when geometric optimization is carried out, 
+that is, when minimizing the potential energy of a structure.
+
+The reader is referred to the excellent overview provided in the
+Q-Chem user manual
+(\url{http://www.q-chem.com/qchem-website/manual/qchem43_manual/index.html}
+and more specifically
+\url{http://www.q-chem.com/qchem-website/manual/qchem43_manual/sect0077.html}.
+
+%% see also (Good) \url{http://klingon.uab.es/prat/Thesis/node37.html}
+
+In the sequel, we focus in so-called delocalized internal coordinates.
+
+% \paragraph{Non redundant internal coords -- Z-matrix coordinates.}
+% A brief discussion concerning good Z-matrix construction strategy is
+% given by Schlegel \cite{schlegel1984estimating}.
+
+% \paragraph{Natural internal coordinates.}
+% In 1979 Pulay et al. published a key paper, introducing what were
+% termed natural internal coordinates into geometry optimization
+% \cite{pulay1979systematic}.
+% with algorithms to compute them in \cite{fogarasi1992calculation}.
+
+% \quoteen{ The major advantage of natural internal coordinates in
+%   geometry optimization is their ability to significantly reduce the
+%   coupling, both harmonic and anharmonic, between the various
+%   coordinates.
+% %%
+% Compared to natural internals, Z-matrix coordinates
+%   arbitrarily omit some angles and torsions (to prevent redundancy),
+%   and this can induce strong anharmonic coupling between the
+%   coordinates, especially with a poorly constructed Z-matrix. Another
+%   advantage of the reduced coupling is that successful minimizations
+%   can be carried out in natural internals with only an approximate
+%   (e.g., diagonal) Hessian provided at the starting geometry. A good
+%   starting Hessian is still needed for a transition state search.}
+
+% STAR in \cite{pulay1992geometry} ???
+
+
+
+\subsection{Delocalized internal coordinates}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Internal coordinates such as those 
+
+
+
+
+\paragraph{Cartesian coordinates.}
+Easy to understand, but bad since too much coupling between the variables (3n instead of 3n-6).
+
+
+
+
+\paragraph{Delocalized internal coordinates.}
+A set of delocalized internal coordinates [434] which eliminate all of
+the above-mentioned difficulties presented in 
+\cite{baker1996generation}.
+
+
+\paragraph{Conclusion.}
+From \url{http://www.q-chem.com/qchem-website/manual/qchem43_manual/sect0077.html},
+the best options seem to be
+
+\begin{itemize}
+\item natural internal \cite{fogarasi1992calculation}
+\item delocalized internal \cite{baker1996generation}
+\item see also \cite{paizs1998efficient}
+\end{itemize}
+
+
+
+
