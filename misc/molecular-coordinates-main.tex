@@ -239,13 +239,34 @@ We implement these functionalities using so-called C++ visitors.
     covalent structure $<${\em CovalentStructure::Bond\_angle\_rep}$>$ .
   \end{itemize}
 
-\section{Computing delocalized internal coordinates}
+\section{Computing delocalized internal coordinates (DIC)}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\subsection{Coordinates: algorithm}
+\subsection{Delocalized internal coordinates: algorithm}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-We follow \cite{baker1996generation}.
+We use the following notations:
+\begin{itemize}
+\item $q$: $n\times 1$ vector of internal coordiantes. Typically, $n=\numic$.
+\item $X$: $\numcc \times 1$ vector of cartesian coordinates.
+\item $B$: the Wilson matrix defined at the Jacobian of the tranformation
+converting cartesian coordinates into internal coordinates
+\begin{equation}
+\Delta q = B \Delta X; NB: B \text{ is a } n\times \numcc \text{ matrix}  
+\end{equation}
+\end{itemize}
+\medskip
+
+To derive the DIC, we follow \cite{baker1996generation}. 
+
+\begin{itemize}
+\item 1. Compute $G = B B^t$
+\item 2. Extract the eigenvector/values of $G$. Denote $m$ the num. of  $>0$
+eigenvalues. Typically, $m=\numdof = 3\numat - 6$.
+
+
+\item 
+\end{itemize}
 
 \subsection{Coordinates: implementation}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
