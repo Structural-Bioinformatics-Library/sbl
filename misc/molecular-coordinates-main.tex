@@ -161,34 +161,29 @@ In the sequel, we focus in so-called delocalized internal coordinates.
 \subsection{Delocalized internal coordinates}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-Internal coordinates such as those 
+Z-matrix based coordinates  are problematic due to their redundancy
+\cite{schlegel1984estimating}.
 
+To reduce the coupling, both harmonic and anharmonic, between internal
+coordinates, {\em natural internal coordinates} were designed
+\cite{pulay1979systematic}, and improved algorithms to compute them
+later simplified \cite{fogarasi1992calculation}. These algorithms,
+though, are complex.
 
-
-
-\paragraph{Cartesian coordinates.}
-Easy to understand, but bad since too much coupling between the variables (3n instead of 3n-6).
-
-
-
-
-\paragraph{Delocalized internal coordinates.}
-A set of delocalized internal coordinates [434] which eliminate all of
-the above-mentioned difficulties presented in 
-\cite{baker1996generation}.
-
-
-\paragraph{Conclusion.}
-From \url{http://www.q-chem.com/qchem-website/manual/qchem43_manual/sect0077.html},
-the best options seem to be
-
+Simplified such coordinates were provided in
+\cite{baker1996generation}, and called {\em delocalized internal
+  coordinates}.
+%%
+In a nutshell, these coordinates, which stem fro a linear
+transformation between redundant internal coordinates and cartesian
+coordinates, are characterized as follows:
 \begin{itemize}
-\item natural internal \cite{fogarasi1992calculation}
-\item delocalized internal \cite{baker1996generation}
-\item see also \cite{paizs1998efficient}
+\item they form a complete and non redundant set of \numdof internal coordinates,
+\item each such coordinate is a linear combination of a number of all
+  internal coordinates.
 \end{itemize}
-
-
+%%
+Their generation is presented below.
 
 \section{Enumerating all internal coordinates}
 \label{sec:enum-IC}
