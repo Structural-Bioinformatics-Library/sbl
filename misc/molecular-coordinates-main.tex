@@ -189,7 +189,8 @@ the best options seem to be
 
 
 
-\section{Computing coordinates}
+\section{Enumerating all internal coordinates}
+\label{sec:enum-IC}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \subsection{Algorithm}
@@ -202,6 +203,50 @@ is straightforward:
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 
+To generate all internal coordinates given the covelent structure, one proceeds
+as follows:
+
+\begin{itemize}
+\item bond lengths: one iterates over the edges of the graph.
+
+\item valence angles: one iterates over the pairs of consecutive edges of the graph.
+
+\item torsion angles: one iterates over the edges $e=(a,b)$ of the
+  graph; for each edge, one takes the cartesian products of the atoms
+  bonded to a and b, and generate a torsion angle for each such
+  pair. See for example the four torsion angles in example
+  \ref{exple:ic-fluoroethylene}.
+\end{itemize}
+\medskip
+
+As explained now, we implement these functionalities using so-called visitors.
+
+
+\fc{to be revised}
+{\em Visitor} : a visitor is a class defining a type Iterator
+  and methods begin / end for iterating over entities of an input
+  covalent structure. For example, it is possible to iterate over the
+  particles, the bonds, the angles or over all pairs of particles that
+  are not bonded. Visitors provided by the SBL are templated by the
+  type {\em CovalentStructure} representing the type of the covalent
+  structure (see package Molecular\_covalent\_structure).
+  
+  \begin{itemize}
+  \item Example : iterating over unbounded pairs of particles is done
+    using the visitor T\_Unbonded\_particles\_visitor$<${\em
+      CovalentStructure}$>$ . The iterator type is
+    T\_Unbouded\_particles\_visitor::Iterator, and creating the start
+    and end iterators is done using the static methods
+    T\_Unbouded\_particles\_visitor::begin({\em CovalentStructure})
+    T\_Unbouded\_particles\_visitor::end({\em CovalentStructure}). The
+    iterated entities are pairs of particle representation in the
+    covalent structure std::pair$<${\em CovalentStructure::Particle\_rep}, {\em CovalentStructure::Particle\_rep}$>$ .
+  \item Example : iterating over the bond angles is done using the
+    visitor T\_Bond\_angles\_visitor$<${\em
+      CovalentStructure}$>$. Methods and types are identical, except
+    that the iterated entites are bond angles representation in the
+    covalent structure $<${\em CovalentStructure::Bond\_angle\_rep}$>$ .
+  \end{itemize}
 
 \section{Computing delocalized internal coordinates}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
