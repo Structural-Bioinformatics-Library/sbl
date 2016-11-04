@@ -33,7 +33,8 @@ $\numdof = 3\numat - 6$.
 \item \numic: number of internal coordinates ie bond length, valence
   angles, and torsion angles.  In general, one has $\numic >
   \numdof$. This set of coordinates depends on the topology of the
-  molecule studied, see examples \ref{exple:ic-one} and \ref{exple:ic-two}.
+  molecule studied, see examples \ref{exple:ic-cyclobutane} 
+and \ref{exple:ic-fluoroethylene}.
 \end{itemize}
 \medskip
 
@@ -196,13 +197,6 @@ the best options seem to be
 \subsection{Algorithm}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-Given a graph coding the topology of a molecule, enumerating all \numic 
-is straightforward:
-
-\subsection{Implementation}
-%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
-
-
 To generate all internal coordinates given the covelent structure, one proceeds
 as follows:
 
@@ -219,8 +213,10 @@ as follows:
 \end{itemize}
 \medskip
 
-As explained now, we implement these functionalities using so-called visitors.
+\subsection{Implementation}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
+We implement these functionalities using so-called C++ visitors.
 
 \fc{to be revised}
 {\em Visitor} : a visitor is a class defining a type Iterator
