@@ -72,12 +72,45 @@
 \maketitle
 
 \section{Introduction}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 This package defines functors for computing the potential energy of a
 protein, dealing with different possible representations of the
 protein.
 
+
+\begin{itemize}
+\item  the potential energy $V$.
+
+\item the derivatives of $V$; in particular, first order derivatives code the
+forces.
+\end{itemize}
+
+
+A typical expression for $V$ is presented by Eq. (\ref{fig:eq-ff}), 
+and has two components:
+%%
+\begin{itemize}
+\item Bonded contribution, which consists of three terms: bond /
+  valence / torsion terms. These terms are best described in terms of
+  internal coordinates.
+
+\item Non bonded contribution, which typically consists of vdw +
+  electrostatic terms.
+\end{itemize}
+
+\begin{figure}[H] 
+\centerline{ 
+\includegraphics[height=4cm]{fig/EV}}
+\caption{{\bf Typical force field.}
+Note that covalent terms are expressed with internal coordinates;
+non-covalent terms are expressed in terms of pairwise distances}
+\label{fig:eq-ff} 
+\end{figure} 
+
+
 \section{Implementation}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 Three important types of data structure are defined in this package :
