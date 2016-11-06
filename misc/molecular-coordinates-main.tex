@@ -125,6 +125,162 @@ See examples \ref{exple:ic-one}, \ref{exple:ic-cyclobutane} and
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 
+
+
+
+\section{Pre-requisites: representing molecular conformations}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Coordinates and degrees of freedom}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Notations.} We consider a molecular graph, for which we define:
+\begin{itemize}
+\item \numat: number of atoms.
+
+\item \numat: number of Cartesian coordinates. One has  $\numcc = 3\times \numat$.
+
+\item\numdof: number of degrees of freedom. for a non-linear molecules, removing 
+rigid motions (3 degrees of freedom for rotation and translation), one gets
+$\numdof = 3\numat - 6$.
+
+\item \numic: number of internal coordinates ie bond length, valence
+  angles, and torsion angles.  In general, one has $\numic >
+  \numdof$. This set of coordinates depends on the topology of the
+  molecule studied, see examples \ref{exple:ic-cyclobutane} 
+and \ref{exple:ic-fluoroethylene}.
+\end{itemize}
+\medskip
+
+In general (we omit in the sequel the case of linear molecules), 
+
+These notions are illustrated on Fig. \ref{fig:internal-coords-examples}, which we detail now.
+
+\begin{example}
+\label{exple:ic-one}
+Consider the two molecules (A,B) from
+Fig. \ref{fig:internal-coords-examples}. Both involve $\numat = 4$,
+wich results in $\numcc=12$ and $\numic = \numdof = 12-6 =
+6$. However, for case (A), these 6 internal coordinates are three bond
+lengths, two valence angles, and one torsion angle.  But for case
+(B), one gets three bond lengths and three valence angles.  That is,
+IC depend on the graph topology.
+\end{example}
+
+
+
+\begin{example}
+\label{exple:ic-cyclobutane}
+Consider the   cyclobutane  from Fig. \ref{fig:internal-coords-examples}. 
+With 4 bond lengths, 4 valence angles, 4 torsion angles, one gets $\numic = 12$.
+On the other hand, $\numdof = 4\times 3 - 6 = 6$. For example, it suffices 
+to use the following internal coordiantes to represent uniquely the geometry:
+four bond lengths, one valence angle, one torsion angle.
+\end{example}
+
+\begin{example}
+\label{exple:ic-fluoroethylene}
+Consider the fluoroethylene from
+Fig. \ref{fig:internal-coords-examples}.  It is easily seen that there
+are 5 bond lengths, 6 valence angles, 4 torsion angles. For the
+latter, observe that once one has fixed the $C=C$ bond, one can form 4
+tuples (whence four torsion angles) by taking the cartesian products
+of the groups of atoms bonded to the two carbons.
+%%
+Thus, $\numic = 15$. But since  $\numdof = 3\times 6 -6 = 12$,
+it turns out that the 15 IC have three redundancies.
+They can be identified as explained in \cite{baker1996generation},
+see also section \ref{}.
+\end{example}
+
+
+
+\begin{figure}[H] 
+\centerline{ 
+\includegraphics[height=8cm]{fig/covalent-structure-internal-coordinates}}
+\caption{{\bf Covalent structure and coordinates: Cartesian
+    coordinates, internal coordinates, and degrees of freedom.}
+%%
+See examples \ref{exple:ic-one}, \ref{exple:ic-cyclobutane} and
+\ref{exple:ic-fluoroethylene} for details.
+%%
+{\bf (A)} A molecule with 4 covalent bond lengths, 2 valence angles, and
+1 dihedral angle.
+%%
+{\bf (B)} A molecule with  3 covalent bond lengths and 3 valence angles
+%%
+{\bf (C)} Cyclobutane: 4 bond lengths, 4 valence angles, 4 torsion angles.
+%
+{\bf (D)} Fluoroethylene: 5 bond lengths, 6 valence angles, 4 torsion angles.
+} 
+\label{fig:internal-coords-examples} 
+\end{figure} 
+
+
+\begin{figure}[H] 
+\centerline{ 
+\includegraphics[height=3cm]{fig/z-matrix-fluoroethylene}}
+\caption{{\bf Z-matrix representation of fluoroethylene from Fig. 
+\ref{fig:internal-coords-examples}(D)}
+(From \cite{baker1996generation}.)
+}
+\label{fig:z-matrix-fluoroethylene} 
+\end{figure} 
+
+
+\subsection{Cartesian versus internal coordinates}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Equations.}
+Internal coordinates are defined as follows:
+
+\noindent {\bf Bond length.}
+\begin{equation}
+\label{eq:bond-length}
+\dij = bla  bla
+\end{equation}
+
+\noindent {\bf Valence angle.}
+\begin{equation}
+\label{eq:valence-angle}
+\theta = \arccos bla  bla
+\end{equation}
+
+
+\noindent {\bf Torsion angle.}
+\begin{equation}
+\label{eq:torsion-angle}  
+\Phi = bla bla
+\end{equation}
+
+\paragraph{The Wilson B matrix.}
+Consider:
+\begin{itemize}
+\item $q$: $n\times 1$ vector of internal coordiantes. Typically, $n=\numic$.
+We call these {\bf primitive} internal coordinates.
+
+\item $X$: $\numcc \times 1$ vector of cartesian coordinates.
+\end{itemize}
+
+\begin{definition}
+The Wilson $B$ matrix is the $n\times \numcc$ matrix defined as the
+Jacobian of the transformation converting cartesian coordinates into
+internal coordinates, that is, with denoting $d$ the differential:
+\begin{equation}
+dq = B\ dX.
+\end{equation}
+\end{definition}
+
+Practically, a row of matrix $B$ is obtained by differentiating the
+relevant equation ( Eq. (\ref{eq:bond-length}) or
+Eq. (\ref{eq:valence-angle}) or Eq. (\ref{eq:torsion-angle})) with
+respect to the Cartesian coordinates defining the variable associated
+with the row.
+\medskip
+
+\fc{to define matrix B: we shall ask Maple to compute the partial derivatives for us}
+
+\paragraph{Choice of internal coordinates.}
 As illustrated by example \ref{exple:ic-fluoroethylene}, the
 choice of a coordinate system to represent a molecule may be non
 trivial. It is even more so in the presence of cycles.
@@ -262,22 +418,10 @@ so-called C++ visitors.
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 We use the following notations:
-\begin{itemize}
-\item $q$: $n\times 1$ vector of internal coordiantes. Typically, $n=\numic$.
-We call these {\bf primitive} internal coordinates.
 
-\item $X$: $\numcc \times 1$ vector of cartesian coordinates.
-\item $B$: the Wilson matrix, i.e. the $n\times \numcc$ matrix defined
-  as the Jacobian of the transformation converting cartesian
-  coordinates into internal coordinates
-\begin{equation}
-\Delta q = B \Delta X.
-\end{equation}
-\end{itemize}
-\medskip
 
-To derive the DIC, we follow \cite{baker1996generation}. 
-
+To derive the DIC, we follow \cite{baker1996generation}:
+%%
 \begin{itemize}
 \item 1. Compute $G = B B^t$
 \item 2. Extract the eigenvector/values of $G$. Denote $m$ the num. of  $>0$
