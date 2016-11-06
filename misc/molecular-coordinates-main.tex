@@ -1,5 +1,6 @@
 
 
+
 \section{Introduction}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -7,6 +8,9 @@ This package discusses the representations used to represent molecular
 conformations. Such coordinate are cornerstones of the following tasks:
 
 \begin{itemize}
+\item Energy calculations: computing the potential energy of a
+  (macro-)molecular system, using a so-called force field.
+
 \item Structure minimization: minimizing the potential energy of a system 
 by following its negative gradient.
 
@@ -46,11 +50,13 @@ These notions are illustrated on Fig. \ref{fig:internal-coords-examples}, which 
 \label{exple:ic-one}
 Consider the two molecules (A,B) from
 Fig. \ref{fig:internal-coords-examples}. Both involve $\numat = 4$,
-wich results in $\numcc=12$ and $\numic = 12-6 = 6$. However, for case
-(A), these 6 internal coordinates are three bond lengths, two valence
-angles, and one torsion angle..  But for case (B), one gets three bond
-lengths and three valence angles.  That is, IC depend on the graph topology.
+wich results in $\numcc=12$ and $\numic = \numdof = 12-6 =
+6$. However, for case (A), these 6 internal coordinates are three bond
+lengths, two valence angles, and one torsion angle.  But for case
+(B), one gets three bond lengths and three valence angles.  That is,
+IC depend on the graph topology.
 \end{example}
+
 
 
 \begin{example}
@@ -82,10 +88,11 @@ see also section \ref{}.
 \begin{figure}[H] 
 \centerline{ 
 \includegraphics[height=8cm]{fig/covalent-structure-internal-coordinates}}
-\caption{{\bf Covalent structure and coordinates: example} For atoms in 3D  yield a total
-of $n=4\times3=12$ Cartesian coordinates and $n-6=6$ internal degrees of freedom.
-These dof are called internal coordinates, and their nature depends on the covalent
-graph underlying the molecule.
+\caption{{\bf Covalent structure and coordinates: Cartesian
+    coordinates, internal coordinates, and degrees of freedom.}
+%%
+See examples \ref{exple:ic-one}, \ref{exple:ic-cyclobutane} and
+\ref{exple:ic-fluoroethylene} for details.
 %%
 {\bf (A)} A molecule with 4 covalent bond lengths, 2 valence angles, and
 1 dihedral angle.
