@@ -113,7 +113,10 @@ See examples \ref{exple:ic-one}, \ref{exple:ic-cyclobutane} and
 \begin{figure}[H] 
 \centerline{ 
 \includegraphics[height=3cm]{fig/z-matrix-fluoroethylene}}
-\caption{{\bf Z-matrix representation of fluoroethylene from Fig. \ref{fig:internal-coords-examples}(D)}} 
+\caption{{\bf Z-matrix representation of fluoroethylene from Fig. 
+\ref{fig:internal-coords-examples}(D)}
+(From \cite{baker1996generation}.)
+}
 \label{fig:z-matrix-fluoroethylene} 
 \end{figure} 
 
@@ -197,7 +200,7 @@ coordinates, are characterized as follows:
 %%
 Their generation is presented below.
 
-\section{Enumerating all internal coordinates}
+\section{Enumerating all primitive internal coordinates}
 \label{sec:enum-IC}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -261,11 +264,14 @@ so-called C++ visitors.
 We use the following notations:
 \begin{itemize}
 \item $q$: $n\times 1$ vector of internal coordiantes. Typically, $n=\numic$.
+We call these {\bf primitive} internal coordinates.
+
 \item $X$: $\numcc \times 1$ vector of cartesian coordinates.
-\item $B$: the Wilson matrix defined at the Jacobian of the tranformation
-converting cartesian coordinates into internal coordinates
+\item $B$: the Wilson matrix, i.e. the $n\times \numcc$ matrix defined
+  as the Jacobian of the transformation converting cartesian
+  coordinates into internal coordinates
 \begin{equation}
-\Delta q = B \Delta X; NB: B \text{ is a } n\times \numcc \text{ matrix}  
+\Delta q = B \Delta X.
 \end{equation}
 \end{itemize}
 \medskip
@@ -277,8 +283,25 @@ To derive the DIC, we follow \cite{baker1996generation}.
 \item 2. Extract the eigenvector/values of $G$. Denote $m$ the num. of  $>0$
 eigenvalues. Typically, $m=\numdof = 3\numat - 6$.
 
-
-\item 
+\item Denote $U$ and $R$, respectively, the eigenvectors associated to
+strictly positive and null eigenvalues. The eigen equation of $G$ satisfies
+\begin{equation}
+G (U R)=
+(U R) 
+\left[
+\begin{array}{c|c}
+\Lambda & 0 \\
+\hline
+0 & 0
+\end{array}
+\right]
+\end{equation}
+%%
+One may say that:
+\begin{itemize}
+\item $U$: spans the non redundant subspace of the original space of primitive coordinates
+\item $R$: spans the redundant subspace.
+\end{itemize}
 \end{itemize}
 
 \subsection{Coordinates: implementation}
@@ -287,13 +310,8 @@ eigenvalues. Typically, $m=\numdof = 3\numat - 6$.
 \subsection{Derivatives of coordinates: algorithm}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-We follow \cite{baker1996generation}.
-
 \subsection{Derivatives of coordinates: implementation}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
-
-
-
 
 
 
