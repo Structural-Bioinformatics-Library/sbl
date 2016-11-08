@@ -7,40 +7,46 @@
 \section{Introduction}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\paragraph{Descring a molecule: topology, geometry, biochemistry.}
+\paragraph{Describing a molecule: topology, geometry, biochemistry.}
+
 The description of a molecule encompasses several aspects:
 
-\fc{for each aspect: give the names of the main C++ classes}
 \begin{itemize}
 \item topology: the covalent structure i.e. the chemical bonds shared 
-by the atoms. The topological representation of a molecule allows one to:
+by the particles. The topological representation of a molecule allows one to:
 \begin{itemize}
-\item iterate on atoms and bonds,
+\item iterate on particles, bonds, bond angles and torsion angles,
 \item report tuples (pairs, triples, quadruples) used to compute
 potential energies,
-\item more????
 \end{itemize}
+The topology is handled by the class SBL::CSB::T\_Molecular\_covalent\_structure 
 
 \item geometry: the conformation i.e. the embedding in three
-  dimensions of the molecular graph.  The geometric representation of
+  dimensions of the molecular graph. The geometric representation of
   a molecule allows one to convert back and forth between Cartesian
   and internal coordinate representations, and to compute partial
   derivatives of potential energies wrt coordinates when performing
-  energy minimization.  Two default representations are provided:
+  energy minimization. Two default representations are provided:
 \begin{itemize}
-\item Cartesian coordinates
-\item Primitive internal coordinates, as defined in Chapter bla.
+\item Cartesian coordinates, with the default class
+  SBL::Models::T\_Geometric\_cartesian\_conformation\_traits::Conformation
+  
+\item Primitive internal coordinates, as defined in section
+  \ref{sec-pre-req-degree-freedom}, with the default class
+  SBL::Models::T\_Geometric\_internal\_conformation\_traits::Conformation
 \end{itemize}
 
-\item
-biochemistry: the properties qualifying the atoms, from 
-which potential energies are computed.
-\fc{todo: link this to the default PDB atom  we are using}
+\item biochemistry: the properties qualifying the atoms, from which
+  potential energies are computed.  
 \end{itemize}
 
-\tored
-This package handles the topological and biochemical aspects. ???
-\toblack
+\fc{todo: link this to the default PDB atom we are using}
+
+\td{problem : our usual representation handles also the geometry
+  (cartesian coordinates) + it has to be constructed from an existing
+  atom in the PDB, that is not our case.}
+
+This package handles the topological aspects.
 
 \paragraph{File formats.}
 Practically, the following file formats are used:
@@ -48,8 +54,6 @@ Practically, the following file formats are used:
 \item the PDB format: the reference format for biomolecules whose
   structure has been resolved and are deposited in the Protein Data
   Bank ( \url{http://www.rcsb.org} ).
-
-
 \item XXXX \fc{LATER: we need one to load small molecules if we want to play with them:
 \url{https://en.wikipedia.org/wiki/Simplified_molecular-input_line-entry_system}}
 \end{itemize}
@@ -58,7 +62,7 @@ Practically, the following file formats are used:
 \section{Implementation}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Four important data structures are provided by this package :
+Three important data structures are provided by this package :
 
 \begin{itemize}
 \item
@@ -70,10 +74,6 @@ Four important data structures are provided by this package :
 \item
   SBL::IO::T\_Molecular\_covalent\_structure\_loader : load of a
   covalent structure from a PDB file,
-\item
-  SBL::CSB::T\_Molecular\_internal\_coordinates : computation of
-  internal coordinates from a covalent structure and a given geometric
-  model.
 \end{itemize}
 
 \subsection{SBL::CSB::T\_Molecular\_covalent\_structure}
@@ -101,17 +101,20 @@ by default, or double) for representing the covalence of the bond.
 
 
 \fc{accessors associated with the classes mentioned before}
-\paragraph{Mapping with a geometric model {\tored Establishing a correspondence with an embedded geometry specified by cartesian or internal coords}.}
+
+\td{it is tricky to make vectors as we discussed without losing time,
+  e.g with a map. Plus, is their any utility for using such
+  representation ?  Basically, the covalent structure allows to
+  iterate easily on all bonds and angles, that is what is required.}
+
+\paragraph{Establishing a correspondence with an embedded geometry specified by cartesian coordinates.}
 %%
 It is possible to map a geometric model over the covalent structure by
 simply mapping the vertices of the graph to the geometric
 representation of the particles. In the SBL, a geometric model is
-represented by a conformation, that is basically a D-dimensional point
-made of the coordinates of the particles of a molecule. Then, the
-method
-SBL::CSB::T\_Molecular\_covalent\_structure::set\_particle\_position
-makes the map between the input vertex and the ith particles in the
-conformation.
+represented by a conformation\toblue that is a D-dimensional
+point made of the cartesian coordinates of the particles of a
+molecule.
 %%
 By default, the ith inserted vertex is mapped to the ith particle in
 the conformation.
@@ -133,20 +136,6 @@ for creating its output. Also note that the {\em neato} command from
 Graphviz has a better rendering than the more classical {\em dot}
 command in this case.
 
-\fc{haha: internal coords appear below ... but have not been introduced. cf my 
-first remark above}
-
-It contains a simple boost graph where vertices are
-particles and edges are bonds between particles. It defines iterators
-over the structure such as iterating over the particles, the bonds,
-the bond angles and the torsion angles. It contains also a mapping
-system with a possibly existing geometry for mapping particles of a
-conformation to particles of the covalent structure. More precisely,
-the mapping system consists on simply mapping a vertex of the graph to
-the position of the particle in the conformation. This allows also to
-iterate over the particles, bonds and angles that are mapped to an
-existing geometry.
-
 \paragraph{Iterating over the covalent structure.}
 %%
 It is possible to iterate over the particles, bonds, bond angles and
@@ -156,6 +145,9 @@ mapped with a geometric model. For example, if ones want to compute
 internal coordinates, it is only possible to do so from particles that
 are mapped. To switch between the modes, each method for iterating has
 as argument a boolean tag.
+
+
+
   
 \subsection{SBL::CSB::T\_Molecular\_covalent\_structure\_builder}
 %%

@@ -31,16 +31,19 @@ and has two components:
   electrostatic terms.
 \end{itemize}
 
-\fc{remove fig and plug equation}
-
-\begin{figure}[H] 
-\centerline{ 
-\includegraphics[height=4cm]{fig/EV}}
+\begin{figure}
+\begin{equation}
+  E_{\text{total}} = \sum_{\text{bonds}} K_r(r - r_{eq})^2 + \sum_{\text{angles}}
+  K_\theta(\theta - \theta_{eq})^2 + \sum_{\text{dihedrals}}
+  \frac{V_n}{2}\left[1 + \cos(n\phi - \gamma)\right] + \sum_{i \leq
+    j}\left[\frac{A_{ij}}{R_{ij}^{12}} - \frac{B_{ij}}{R_{ij}^6} +
+    \frac{q_iq_j}{\epsilon R_{ij}}\right]
+\end{equation}
 \caption{{\bf Typical force field.}
 Note that covalent terms are expressed with internal coordinates;
 non-covalent terms are expressed in terms of pairwise distances}
 \label{fig:eq-ff} 
-\end{figure} 
+\end{figure}
 
 
 \section{Implementation}
