@@ -87,75 +87,6 @@ see also section \ref{}.
 \end{example}
 
 
-
-\begin{figure}[H] 
-\centerline{ 
-\includegraphics[height=8cm]{fig/covalent-structure-internal-coordinates}}
-\caption{{\bf Covalent structure and coordinates: Cartesian
-    coordinates, internal coordinates, and degrees of freedom.}
-%%
-See examples \ref{exple:ic-one}, \ref{exple:ic-cyclobutane} and
-\ref{exple:ic-fluoroethylene} for details.
-%%
-{\bf (A)} A molecule with 4 covalent bond lengths, 2 valence angles, and
-1 dihedral angle.
-%%
-{\bf (B)} A molecule with  3 covalent bond lengths and 3 valence angles
-%%
-{\bf (C)} Cyclobutane: 4 bond lengths, 4 valence angles, 4 torsion angles.
-%
-{\bf (D)} Fluoroethylene: 5 bond lengths, 6 valence angles, 4 torsion angles.
-} 
-\label{fig:internal-coords-examples} 
-\end{figure} 
-
-
-\begin{figure}[H] 
-\centerline{ 
-\includegraphics[height=3cm]{fig/z-matrix-fluoroethylene}}
-\caption{{\bf Z-matrix representation of fluoroethylene from Fig. 
-\ref{fig:internal-coords-examples}(D)}
-(From \cite{baker1996generation}.)
-}
-\label{fig:z-matrix-fluoroethylene} 
-\end{figure} 
-
-
-\subsection{Cartesian versus internal coordinates}
-%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
-
-
-
-
-
-\section{Pre-requisites: representing molecular conformations}
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\subsection{Coordinates and degrees of freedom}
-%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
-
-\paragraph{Notations.} We consider a molecular graph, for which we define:
-\begin{itemize}
-\item \numat: number of atoms.
-
-\item \numat: number of Cartesian coordinates. One has  $\numcc = 3\times \numat$.
-
-\item\numdof: number of degrees of freedom. for a non-linear molecules, removing 
-rigid motions (3 degrees of freedom for rotation and translation), one gets
-$\numdof = 3\numat - 6$.
-
-\item \numic: number of internal coordinates ie bond length, valence
-  angles, and torsion angles.  In general, one has $\numic >
-  \numdof$. This set of coordinates depends on the topology of the
-  molecule studied, see examples \ref{exple:ic-cyclobutane} 
-and \ref{exple:ic-fluoroethylene}.
-\end{itemize}
-\medskip
-
-In general (we omit in the sequel the case of linear molecules), 
-
-These notions are illustrated on Fig. \ref{fig:internal-coords-examples}, which we detail now.
-
 \begin{example}
 \label{exple:ic-one}
 Consider the two molecules (A,B) from
@@ -228,7 +159,15 @@ See examples \ref{exple:ic-one}, \ref{exple:ic-cyclobutane} and
 \end{figure} 
 
 
-\subsection{Cartesian versus internal coordinates}
+These notions are illustrated on Fig. \ref{fig:internal-coords-examples}, which we detail now.
+
+
+
+
+
+
+
+\subsection{Cartesian versus internal coordinates, and the Wilson B matrix}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \paragraph{Equations.}
@@ -280,7 +219,11 @@ with the row.
 
 \fc{to define matrix B: we shall ask Maple to compute the partial derivatives for us}
 
-\paragraph{Choice of internal coordinates.}
+
+
+\subsection{Internal coordinates: primitive, natural, delocalized}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
 As illustrated by example \ref{exple:ic-fluoroethylene}, the
 choice of a coordinate system to represent a molecule may be non
 trivial. It is even more so in the presence of cycles.
@@ -326,10 +269,12 @@ In the sequel, we focus in so-called delocalized internal coordinates.
 % STAR in \cite{pulay1992geometry} ???
 
 
+Z-matrix: coding certain internal coordinates.
 
-\subsection{Delocalized internal coordinates}
-%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+Primitive: those associated with the topology. Usually stored using a Z-matrix.
 
+primitive: all of them.
+ 
 Z-matrix based coordinates are problematic due to their redundancy
 \cite{schlegel1984estimating}. As illustrated by example
 \ref{exple:ic-fluoroethylene}, deciding of a non redundant set of
@@ -356,7 +301,7 @@ coordinates, are characterized as follows:
 %%
 Their generation is presented below.
 
-\section{Enumerating all primitive internal coordinates}
+\section{Primitive internal coordinates}
 \label{sec:enum-IC}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -377,7 +322,22 @@ structure, one proceeds as follows:
   pair. See for example the four torsion angles in example
   \ref{exple:ic-fluoroethylene}.
 \end{itemize}
+
+\subsection{Representation}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\fc{Introduce the DS}
+We represent IC using three arrays:
+%%
+\begin{itemize}
+\item bond lengths: 
+
+\item valence angles: 
+
+\item torsion angles: 
+\end{itemize}
 \medskip
+
 
 \subsection{Implementation}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%

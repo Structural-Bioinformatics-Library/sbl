@@ -7,11 +7,10 @@
 \section{Introduction}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\fc{what is missing here is the big picture: which class encompasses
-the 3 aspects below?}
-
+\paragraph{Descring a molecule: topology, geometry, biochemistry.}
 The description of a molecule encompasses several aspects:
 
+\fc{for each aspect: give the names of the main C++ classes}
 \begin{itemize}
 \item topology: the covalent structure i.e. the chemical bonds shared 
 by the atoms. The topological representation of a molecule allows one to:
@@ -23,32 +22,36 @@ potential energies,
 \end{itemize}
 
 \item geometry: the conformation i.e. the embedding in three
-  dimensions of the molecular graph.
-The geometric  representation of a molecule allows one to:
+  dimensions of the molecular graph.  The geometric representation of
+  a molecule allows one to convert back and forth between Cartesian
+  and internal coordinate representations, and to compute partial
+  derivatives of potential energies wrt coordinates when performing
+  energy minimization.  Two default representations are provided:
 \begin{itemize}
-\item convert back and forth between Cartesian and internal coordinate
-  representations,
-
-\item compute partial derivatives of potential energies wrt
-coordinates
+\item Cartesian coordinates
+\item Primitive internal coordinates, as defined in Chapter bla.
 \end{itemize}
 
 \item
 biochemistry: the properties qualifying the atoms, from 
 which potential energies are computed.
+\fc{todo: link this to the default PDB atom  we are using}
 \end{itemize}
 
 \tored
 This package handles the topological and biochemical aspects. ???
 \toblack
 
-
+\paragraph{File formats.}
 Practically, the following file formats are used:
 \begin{itemize}
 \item the PDB format: the reference format for biomolecules whose
   structure has been resolved and are deposited in the Protein Data
   Bank ( \url{http://www.rcsb.org} ).
-\item XXXX \fc{we need one to load small molecules if we want to play with them}
+
+
+\item XXXX \fc{LATER: we need one to load small molecules if we want to play with them:
+\url{https://en.wikipedia.org/wiki/Simplified_molecular-input_line-entry_system}}
 \end{itemize}
 
 
@@ -97,14 +100,7 @@ between the two vertices. It also takes optionnaly a bond type (simple
 by default, or double) for representing the covalence of the bond.
 
 
-\fc{I have a pb below: you assume that the mapping is with cartesian coordinates: why???
-a geometry is specified by cartesian OR internal coords; both are valid options.
-which raises another question: do we have a class MolecularGeometry or the like?}
-
-
-
-\fc{does this mapping stay here???}
-
+\fc{accessors associated with the classes mentioned before}
 \paragraph{Mapping with a geometric model {\tored Establishing a correspondence with an embedded geometry specified by cartesian or internal coords}.}
 %%
 It is possible to map a geometric model over the covalent structure by
@@ -207,20 +203,7 @@ default type :
   ESBTL library, using default traits.
 \end{itemize}
   
-\subsection{SBL::CSB::T\_Molecular\_internal\_coordinates}
 
-\fc{raises one question again: what is the default (if any) geom. representation???}
-
-This class defines various methods for computing the internal
-coordinates of a covalent structure mapped over a given
-conformation. In particular, it computes the bond distance associated
-to a mapped bond in the covalent structure, the bond angle of a pair
-of mapped bonds, or the torsion angle of a triple of mapped bonds. It
-also offers the possibility to iterate over all the bonds, bond angles
-and torsion angles for computing all the internal coordinates at
-once. The two template parameters are the type {\em ConformationType}
-representing the geometric model of a molecule, and the type {\em
-  CovalentStructure} representing the topology of a molecule.
   
 \section{Examples}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
