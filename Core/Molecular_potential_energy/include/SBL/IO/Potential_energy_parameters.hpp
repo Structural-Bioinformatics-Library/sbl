@@ -95,6 +95,8 @@ namespace SBL
       static std::vector< std::vector<std::vector<std::vector<FT> > > > s_torsion_angle_force_constant;
       //! factor usually 1
       static std::vector< std::vector<std::vector<std::vector<FT> > > > s_torsion_angle_funct;
+      
+      static std::vector< std::vector<std::vector<std::vector<int> > > >s_torsion_barrier_periodicity;
 
       //! Defines the four coefficients for each secondary structure element.
       static std::vector<std::vector<FT> > s_dihedral_coefficients;
@@ -120,6 +122,8 @@ namespace SBL
       static inline void set_equilibrium_torsion_angle(unsigned i, unsigned j, unsigned k, unsigned l, const FT& v);
       
       static inline void set_torsion_angle_force_constant(unsigned i, unsigned j, unsigned k, unsigned l, const FT& v);
+      
+      static inline void set_torsion_barrier_periodicity(unsigned i, unsigned j, unsigned k, unsigned l, int pn);
       
       static inline void set_torsion_angle_funct(unsigned i, unsigned j, unsigned k, unsigned l, const FT& v);
       
@@ -249,6 +253,10 @@ namespace SBL
     template <class CovalentStructure, class GetParticleName, class FT>
     std::vector< std::vector< std::vector< std::vector< FT> > > >
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_torsion_angle_force_constant;
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    std::vector< std::vector< std::vector< std::vector< int> > > >
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_torsion_barrier_periodicity;
     
     template <class CovalentStructure, class GetParticleName, class FT>
     std::vector< std::vector< std::vector< std::vector< FT> > > >
@@ -430,6 +438,40 @@ namespace SBL
       Self::s_torsion_angle_force_constant[l][k][j][i] = v;
     }
 
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_torsion_barrier_periodicity(unsigned i, unsigned j, unsigned k, unsigned l, int pn)
+    {
+      if(Self::s_torsion_barrier_periodicity.empty())
+	Self::s_torsion_barrier_periodicity.resize(Self::s_nb_residue_types, std::vector< std::vector<std::vector<int> > >(Self::s_nb_residue_types, std::vector<std::vector<int> >(Self::s_nb_residue_types, std::vector<int>(Self::s_nb_residue_types, 0))));
+      
+      Self::s_torsion_barrier_periodicity[i][j][k][l] = pn;
+      Self::s_torsion_barrier_periodicity[i][j][l][k] = pn;
+      Self::s_torsion_barrier_periodicity[i][k][j][l] = pn;
+      Self::s_torsion_barrier_periodicity[i][k][l][j] = pn;
+      Self::s_torsion_barrier_periodicity[i][l][j][k] = pn;
+      Self::s_torsion_barrier_periodicity[i][l][k][j] = pn;
+      Self::s_torsion_barrier_periodicity[j][i][k][l] = pn;
+      Self::s_torsion_barrier_periodicity[j][i][l][k] = pn;
+      Self::s_torsion_barrier_periodicity[j][k][i][l] = pn;
+      Self::s_torsion_barrier_periodicity[j][k][l][i] = pn;
+      Self::s_torsion_barrier_periodicity[j][l][i][k] = pn;
+      Self::s_torsion_barrier_periodicity[j][l][k][i] = pn;
+      Self::s_torsion_barrier_periodicity[k][i][j][l] = pn;
+      Self::s_torsion_barrier_periodicity[k][i][l][j] = pn;
+      Self::s_torsion_barrier_periodicity[k][j][i][l] = pn;
+      Self::s_torsion_barrier_periodicity[k][j][l][i] = pn;
+      Self::s_torsion_barrier_periodicity[k][l][i][j] = pn;
+      Self::s_torsion_barrier_periodicity[k][l][j][i] = pn;
+      Self::s_torsion_barrier_periodicity[l][i][j][k] = pn;
+      Self::s_torsion_barrier_periodicity[l][i][k][j] = pn;
+      Self::s_torsion_barrier_periodicity[l][j][i][k] = pn;
+      Self::s_torsion_barrier_periodicity[l][j][k][i] = pn;
+      Self::s_torsion_barrier_periodicity[l][k][i][j] = pn;
+      Self::s_torsion_barrier_periodicity[l][k][j][i] = pn;
+    }
+    
     template <class CovalentStructure, class GetParticleName, class FT>
     void
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_torsion_angle_funct(unsigned i, unsigned j, unsigned k, unsigned l, const FT& v)
@@ -581,10 +623,12 @@ namespace SBL
 		  unsigned i3 = Self::s_molecule_types[p3];
 		  unsigned i4 = Self::s_molecule_types[p4];
 		  FT d1, d2, d3;
-		  iss >> d1 >> d2 >> d3;
+		  int d4;
+		  iss >> d1 >> d2 >> d3 >> d4;
 		  Self::set_torsion_angle_funct(i1, i2, i3, i4, d1);
 		  Self::set_equilibrium_torsion_angle(i1, i2, i3, i4, d2);
 		  Self::set_torsion_angle_force_constant(i1, i2, i3, i4, d3);
+		  Self::set_torsion_barrier_periodicity(i1, i2, i3, i4, d4);
 		  
 		  
 		}
