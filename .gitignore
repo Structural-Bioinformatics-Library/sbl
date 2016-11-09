@@ -1,0 +1,13 @@
+
+#Temporary
+*~
+tmp
+
+#CMake and Build
+build
+CMakeCache.txt
+CMakeFiles
+
+#Compiled files
+*.exe
+*.pyc
