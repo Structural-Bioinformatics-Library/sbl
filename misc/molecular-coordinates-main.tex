@@ -158,14 +158,54 @@ of Fig. \ref{fig:z-matrix-fluoroethylene}.  }
 \end{figure} 
 
 
+\begin{figure}[H] 
+%%
+\begin{center}
+\begin{verbatim}
+C2H3F
+APtclcactv11091612353D 0   0.00000     0.00000
+ 
+  6  5  0  0  0  0  0  0  0  0999 V2000
+   -1.0606    0.1723    0.0001 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1319   -0.4627   -0.0005 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2458    0.2325    0.0001 C   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1690   -1.5420    0.0030 H   0  0  0  0  0  0  0  0  0  0  0  0
+    2.1991   -0.2751   -0.0004 H   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2087    1.3119    0.0010 H   0  0  0  0  0  0  0  0  0  0  0  0
+  1  2  1  0  0  0  0
+  2  3  2  0  0  0  0
+  2  4  1  0  0  0  0
+  3  5  1  0  0  0  0
+  3  6  1  0  0  0  0
+M  END
+$$$$
+\end{verbatim}
+\end{center}
+%%
+\caption{{\bf Fluoroethylene in MOL/SDF format.}
+Generated with Jmol (right mouse click / File / Save.
+} 
+\label{fig:MDL-fluoroethylene} 
+\end{figure} 
+
+
 
 
 \subsection{Cartesian versus internal coordinates, and the Wilson B matrix}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
+Internal coordinates represent the geometry of a molecule in terms of
+bond lengths, valence angles, and torsion angles
+\cite{parsons2005practical}. In the sequel, by {\bf primitive internal
+  coordinates} we refer to the set of all internal coordinates as
+defined from the covalent structure of the molecule -- their number is
+denoted $n=\numic$.
+Such coordinates  are  classically represented using a so-called Z-matrix
+(\url{https://en.wikipedia.org/wiki/Z-matrix_(chemistry)#cite_note-NERF-2}).
+
 \paragraph{Equations.}
 Internal coordinates are defined as follows:
-
+%%
 \noindent {\bf Bond length.} The bond length between two atoms $x_i$ and $x_j$ satisfies:
 \begin{equation}
 \label{eq:bond-length}
@@ -191,12 +231,14 @@ $x_2\dots x_4$, the torsion angle is defined by:
 \paragraph{The Wilson B matrix.}
 Consider:
 \begin{itemize}
-\item $q$: $n\times 1$ vector of internal coordiantes. Typically, $n=\numic$.
-We call these {\bf primitive} internal coordinates.
+\item $q$: $n\times 1$ vector of internal coordiantes. 
 
 \item $X$: $\numcc \times 1$ vector of cartesian coordinates.
 \end{itemize}
 
+
+Following \cite{schlegel2003exploring,hratchian2005finding} and the references therein, we define:
+%%
 \begin{definition}
 The Wilson $B$ matrix is the $n\times \numcc$ matrix defined as the
 Jacobian of the transformation converting cartesian coordinates into
@@ -222,7 +264,7 @@ with the row.
 
 As illustrated by example \ref{exple:ic-fluoroethylene}, the choice of
 a coordinate system to represent a molecule may be non trivial. It is
-even more so in the presence of cycles.  Tthe choice of the
+even more so in the presence of cycles.  The choice of the
 representation depends on the problem tackled, and is of paramount
 importance when geometric optimization (minimization of the potential
 energy) is carried out.  The reader is referred to the excellent
@@ -376,10 +418,15 @@ One may say that:
 \end{itemize}
 \end{itemize}
 
-\paragraph{And their derivatives.}
+\paragraph{And their derivatives.} For the gradient in internal coordinates,
+see \cite{schlegel2003exploring,hratchian2005finding} and the
+references therein.
+
 
 \subsection{Representation}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\fc{matrices from eigen}
 
 \subsection{Implementation}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
@@ -389,9 +436,3 @@ One may say that:
 \paragraph{DIC.}
 
 \paragraph{And their derivatives.}
-
-
-
-\section{Implementation: computing partial derivatives of coordinates}
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
