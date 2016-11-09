@@ -6,6 +6,8 @@ tmp
 #CMake and Build
 build
 CMakeCache.txt
+cmake_install.cmake
+Makefile
 CMakeFiles
 
 #Compiled files
