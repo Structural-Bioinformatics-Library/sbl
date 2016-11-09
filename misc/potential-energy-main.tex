@@ -31,6 +31,7 @@ and has two components:
   electrostatic terms.
 \end{itemize}
 
+
 \begin{figure}
 \begin{equation}
   E_{\text{total}} = \sum_{\text{bonds}} K_r(r - r_{eq})^2 + \sum_{\text{angles}}
@@ -52,105 +53,120 @@ non-covalent terms are expressed in terms of pairwise distances}
 \subsection{Potential energy}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-Three important types of data structure are defined in this package :
-
 In the sequel, we take for granted the enumeration of internal coordinates, as explained 
 in section \ref{sec:enum-IC}.
 
-\fc{below: reuse the terms introduced in Intro, ref to Fig. \ref{fig:eq-ff}}
+Three important types of data structure are defined in this package :
 
 \begin{itemize}
-\item {\em Term} : a term is a functor computing the contribution of
-  the potential energy for a specific term, and for a specific
-  entity. Terms provided by the SBL are templated by the type {\em
+
+\item {\em Visitor} : a visitor is a class defining an iterator over a
+  collection of entities, entities being pair of particles, bonds or
+  angles. Visitor provided by the SBL are templated by the type {\em
     CovalentStructure} representing the type of the covalent
-  structure, the type {\em ConformationType} representing the
-  geometric model (see package ConformationTraits)., and the type {\em
-    PotentialEnergyParameters} defining all the force fields
-  parameters that are used by the term (see package
+  structure. It defines the type {\em Iterator} representing the
+  iterator itself, and the static methods {\em
+    begin(CovalentStructure)} and {\em end(CovalentStructure)} for
+  starting/ending the iteration over the target entities.
+  
+  \begin{itemize}
+  \item Example : iterating over all bonds is
+    done using the class 
+    T\_Bonded\_particles\_visitor$<${\em CovalentStructure}$>$.
+  \item Example : iterating over all unbounded pairs of particles is
+    done using the class 
+    T\_Unbonded\_particles\_visitor$<${\em CovalentStructure}$>$.
+  \end{itemize}
+  
+\item {\em Expression} : an expression is a functor computing one
+  expression of the sum of a term of $V$ for a specific entity (bond,
+  angle or pair of particles). Expressions provided by the SBL are
+  templated by the type {\em CovalentStructure} representing the type
+  of the covalent structure, the type {\em ConformationType}
+  representing the geometric model (see package ConformationTraits).,
+  and the type {\em PotentialEnergyParameters} defining all the force
+  fields parameters that are used by the term (see package
   PotentialEnergyParameters).
 
   \begin{itemize}
-  \item Example : computing the contribution of one bond length is
+  \item Example : computing the expression of one bond length is
     done using the functor
-    T\_Molecular\_potential\_energy\_bond\_length\_term$<${\em
+    T\_Molecular\_potential\_energy\_bond\_length\_expression$<${\em
       ConformationType, CovalentStructure,
       PotentialEnergyParameters}$>$. This functor takes as input a
     conformation, a covalent structure and a bond representation in
     the covalent structure {\em CovalentStructure::Bond\_rep}.
-  \item Example : computing the contribution of one bond angle length
-    is done using the functor
-    T\_Molecular\_potential\_energy\_bond\_angle\_term$<${\em
+  \item Example : computing the expression of one bond angle length is
+    done using the functor
+    T\_Molecular\_potential\_energy\_bond\_angle\_expression$<${\em
       ConformationType, CovalentStructure,
       PotentialEnergyParameters}$>$. This functor takes as input a
     conformation, a covalent structure and a bond angle representation
     in the covalent structure {\em
       CovalentStructure::Bond\_angle\_rep}.
   \end{itemize}
-
-\item {\em Contribution} : a contribution is a functor computing the
-  contribution of the potential energy related to a term, over all the
-  entities used by this term. There is a base generuc contribution
-  class SBL::CSB::T\_Molecular\_potential\_energy\_contribution for
-  instantiating any contributions from a unique term and a unique
+  
+\item {\em Term} : a term is a functor computing the contribution of
+  $V$ related to an expression, over all the entities used by this
+  expression. There is a base generic term class
+  SBL::CSB::T\_Molecular\_potential\_energy\_term for
+  instantiating any term from a unique expression and a unique
   visitor. The template parameters are the type {\em Visitor} and the
-  type {\em Term}
+  type {\em Expression}.
   
 \end{itemize}
 
 Instantiating a potential energy function consists then in defining
-different contributions, and to sum them. For example, the class
-SBL::CSB::T\_Molecular\_potential\_energy\_bonded\_contribution
-instantiates the three contributions related to the bond distances,
-bond angles and torsion angles, and sum them up. It is possible to
-instantiate in addition the Lennard Jones contribution from the
-classes
-SBL::CSB::T\_Molecular\_potential\_energy\_Lennard\_Jones\_term and
-SBL::CSB::T\_Unbounded\_particles\_visitor the electrostatic
-contribution for computing a basic potential energy without
-electrostatic contribution. Adding the electrostatic contribution is
-done in the same way by using the class
-SBL::CSB::T\_Molecular\_potential\_energy\_electrostatic\_term
+different terms, and to sum them. For example, the class
+SBL::CSB::T\_Molecular\_potential\_energy\_bonded\_term instantiates
+the three terms related to the bond distances, bond angles and torsion
+angles, and sum them up. It is possible to instantiate in addition the
+Lennard Jones term from the classes
+SBL::CSB::T\_Molecular\_potential\_energy\_Lennard\_Jones\_expression
+and SBL::CSB::T\_Unbounded\_particles\_visitor for computing a basic
+potential energy without electrostatic term. Adding the electrostatic
+contribution is done in the same way by using the class
+SBL::CSB::T\_Molecular\_potential\_energy\_electrostatic\_expression
 
 \begin{itemize}
-\item Example : computing the contribution of all bond lengths is done
-  by defining the visitor T\_Bonded\_particles\_visitor$<${\em
+\item Example : computing the term for all bond lengths is done by
+  defining the visitor T\_Bonded\_particles\_visitor$<${\em
     CovalentStructure}$>$ and the term
-  T\_Molecular\_potential\_energy\_bond\_length\_term$<${\em
+  T\_Molecular\_potential\_energy\_bond\_length\_expression$<${\em
     ConformationType, CovalentStructure,
     PotentialEnergyParameters}$>$. Then, the functor
-  T\_Molecular\_potential\_energy\_contribution$<${\em Visitor,
-    Term}$>$ with the appropriate types defines the contribution of
-  all bonded particles.
+  T\_Molecular\_potential\_energy\_term$<${\em Visitor, Expression}$>$
+  with the appropriate types defines the term for all bonded
+  particles.
 \begin{verbatim}
 typedef T_Bonded_particles_visitor<Covalent_structure> Visitor;
-typedef T_Molecular_potential_energy_bond_length_term<Conformation, 
-                                                      Covalent_structure, 
-                                                      Parameters> Term; 
-typedef T_Molecular_potential_energy_contribution<Visitor, Term> Contribution;
+typedef T_Molecular_potential_energy_bond_length_expression<Conformation, 
+                                                            Covalent_structure, 
+                                                            Parameters> Expression; 
+typedef T_Molecular_potential_energy_term<Visitor, Expression> Term;
 Conformation C;
 Covalent_structure S;
-Contribution c;
-double e = c(C, S);
+Term term;
+double e = term(C, S);
 \end{verbatim}
-\item Example : computing the Lennard-Jones contribution is done
+\item Example : computing the Lennard-Jones term is done
   by defining the visitor T\_Unbonded\_particles\_visitor$<${\em
-    CovalentStructure}$>$ and the term
-  T\_Molecular\_potential\_energy\_Lennard\_Jones\_term$<${\em
+    CovalentStructure}$>$ and the expression
+  T\_Molecular\_potential\_energy\_Lennard\_Jones\_expression$<${\em
     ConformationType, CovalentStructure,
     PotentialEnergyParameters}$>$. Then, the functor
-  T\_Molecular\_potential\_energy\_contribution$<${\em Visitor,
-    Term}$>$ with the appropriate types defines the Lennard-Jones contribution.
+  T\_Molecular\_potential\_energy\_term$<${\em Visitor,
+    Expression}$>$ with the appropriate types defines the Lennard-Jones term.
 \begin{verbatim}
 typedef T_Unbonded_particles_visitor<Covalent_structure> Visitor;
-typedef T_Molecular_potential_energy_Lennard_Jones_term<Conformation, 
-                                                        Covalent_structure, 
-                                                        Parameters> Term; 
-typedef T_Molecular_potential_energy_contribution<Visitor, Term> Contribution;
+typedef T_Molecular_potential_energy_Lennard_Jones_expression<Conformation, 
+                                                              Covalent_structure, 
+                                                              Parameters> Expression; 
+typedef T_Molecular_potential_energy_contribution<Visitor, Expression> Term;
 Conformation C;
 Covalent_structure S;
-Contribution c;
-double e = c(C, S);
+Term term;
+double e = term(C, S);
 \end{verbatim}
 \end{itemize}
 
