@@ -23,7 +23,7 @@ def run(app):
    interchains_contacts_only_1 = tkSimpleDialog.askstring('interchains-contacts-only_1', 'Inspect only  interfaces involving different chains:', parent=app.root)
    hetatoms_1 = tkSimpleDialog.askstring('hetatoms_1', 'Load hetero-atoms:', parent=app.root)
    otheroptions = tkSimpleDialog.askstring('Other Options', 'Other command-line options:', parent=app.root)
-   cmd = "sbl-bif-domainsW-atomic.exe -v3 -l -d . %s" % otheroptions
+   cmd = "sbl-bif-domainsW-atomic.exe -v -l -d . %s" % otheroptions
    if domain_labels_1 not in "":
       cmd += " --domain-labels %s" % domain_labels_1
    if filename_1 not in "":

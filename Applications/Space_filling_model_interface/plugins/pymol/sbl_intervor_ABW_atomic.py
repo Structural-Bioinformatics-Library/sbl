@@ -23,7 +23,7 @@ def run(app):
    interface_shelling_1 = tkSimpleDialog.askstring('interface-shelling_1', 'Do the shelling of each non empty tricolor interface:', parent=app.root)
    filename_1 = tkFileDialog.askopenfilename()
    otheroptions = tkSimpleDialog.askstring('Other Options', 'Other command-line options:', parent=app.root)
-   cmd = "sbl-intervor-ABW-atomic.exe -v3 -l -d . %s" % otheroptions
+   cmd = "sbl-intervor-ABW-atomic.exe -v -l -d . %s" % otheroptions
    if hetatoms_1 not in "":
       cmd += " --hetatoms %s" % hetatoms_1
    if partners_1 not in "":
