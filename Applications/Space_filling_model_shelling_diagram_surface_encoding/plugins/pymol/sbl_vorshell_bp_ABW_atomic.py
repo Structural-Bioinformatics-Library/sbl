@@ -25,7 +25,7 @@ def run(app):
    is_tree_1 = tkSimpleDialog.askstring('is-tree_1', 'Builds a tree rather than a forest for the ball shelling forest:', parent=app.root)
    hetatoms_1 = tkSimpleDialog.askstring('hetatoms_1', 'Load hetero-atoms:', parent=app.root)
    otheroptions = tkSimpleDialog.askstring('Other Options', 'Other command-line options:', parent=app.root)
-   cmd = "sbl-vorshell-bp-ABW-atomic.exe -v 3 -l -d . %s" % otheroptions
+   cmd = "sbl-vorshell-bp-ABW-atomic.exe -v -l -d . %s" % otheroptions
    if partners_1 not in "":
       cmd += " --partners %s" % partners_1
    if partners_2 not in "":

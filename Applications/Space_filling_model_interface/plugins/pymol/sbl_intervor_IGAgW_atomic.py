@@ -24,7 +24,7 @@ def run(app):
    igL_1 = tkSimpleDialog.askstring('igL_1', 'Specifying light chains:', parent=app.root)
    igH_1 = tkSimpleDialog.askstring('igH_1', 'Specifying heavy chains:', parent=app.root)
    otheroptions = tkSimpleDialog.askstring('Other Options', 'Other command-line options:', parent=app.root)
-   cmd = "sbl-intervor-IGAgW-atomic.exe -v 3 -l -d . %s" % otheroptions
+   cmd = "sbl-intervor-IGAgW-atomic.exe -v -l -d . %s" % otheroptions
    if ag_1 not in "":
       cmd += " --ag %s" % ag_1
    if filename_1 not in "":

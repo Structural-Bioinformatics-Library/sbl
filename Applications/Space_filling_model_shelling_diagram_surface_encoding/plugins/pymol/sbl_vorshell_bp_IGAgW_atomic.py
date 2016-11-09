@@ -26,7 +26,7 @@ def run(app):
    igL_1 = tkSimpleDialog.askstring('igL_1', 'Specifying light chains:', parent=app.root)
    hetatoms_1 = tkSimpleDialog.askstring('hetatoms_1', 'Load hetero-atoms:', parent=app.root)
    otheroptions = tkSimpleDialog.askstring('Other Options', 'Other command-line options:', parent=app.root)
-   cmd = "sbl-vorshell-bp-IGAgW-atomic.exe -v 3 -l -d . %s" % otheroptions
+   cmd = "sbl-vorshell-bp-IGAgW-atomic.exe -v -l -d . %s" % otheroptions
    if igH_1 not in "":
       cmd += " --igH %s" % igH_1
    if ag_1 not in "":
