@@ -7,7 +7,7 @@
 #include <SBL/Models/Conformations_file_loader.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
-#include <SBL/Models/Potential_energy_parameters_BLN.hpp>
+#include <SBL/IO/Potential_energy_parameters.hpp>
 
 //Conformation definition
 typedef SBL::Models::T_Geometric_conformation_traits<>         Conformation_traits;
@@ -21,7 +21,7 @@ typedef SBL::CSB::T_Molecular_covalent_structure<>             Covalent_structur
 typedef SBL::CSB::T_Molecular_internal_coordinates
 <Conformation, Covalent_structure>                             Internal_coordinates;
 
-typedef SBL::Models::T_Potential_energy_parameters_BLN<Covalent_structure>  Potential_energy_parameters;
+typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>  Potential_energy_parameters;
 typedef SBL::CSB::T_Molecular_potential_energy_linear_structure_bonded_contribution
 <Conformation, Covalent_structure, Potential_energy_parameters>                           Potential_energy_bonded;
 
