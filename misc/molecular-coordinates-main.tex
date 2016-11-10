@@ -191,9 +191,10 @@ Generated with Jmol (right mouse click / File / Save.
 
 
 
-\subsection{Cartesian versus internal coordinates, and the Wilson B matrix}
+\subsection{Cartesian versus internal coordinates}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
+\paragraph{From Cartesian coordinates to internal coordinates.}
 Internal coordinates represent the geometry of a molecule in terms of
 bond lengths, valence angles, and torsion angles
 \cite{parsons2005practical}. In the sequel, by {\bf primitive internal
@@ -229,7 +230,19 @@ $x_2\dots x_4$, the torsion angle is defined by:
 \fc{beware of the orientations of the 2 vectors}
 
 
-\paragraph{The Wilson B matrix.} Displacements in internal and cartesian coordinates are related
+\paragraph{From internal coordinates to Cartesian coordinates.}
+\newcommand{\snerf}{\codecx{SN-NeFR}}
+
+There exist several strategies to convert back internal coordinates
+to Cartesian coordinates, and these differ in several respects, namely the
+number and the type of floating point operations. As shown
+in \cite{parsons2005practical}, the most efficient one
+in the so-called \snerf method. This is the method used in the \sbl.
+
+\subsection{The Wilson B matrix}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Displacements in internal and cartesian coordinates are related
 by the so-called B matrix. To define it, consider:
 \begin{itemize}
 \item $q$: $n\times 1$ vector of internal coordiantes. 
