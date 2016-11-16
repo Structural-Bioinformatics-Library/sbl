@@ -1,4 +1,5 @@
 
+\fc{Let us use U for the potential energy}
 
 \section{Introduction}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -34,7 +35,7 @@ and has two components:
 
 \begin{figure}
 \begin{equation}
-  E_{\text{total}} = \sum_{\text{bonds}} K_r(r - r_{eq})^2 + \sum_{\text{angles}}
+  U_{\text{total}} = \sum_{\text{bonds}} K_r(r - r_{eq})^2 + \sum_{\text{angles}}
   K_\theta(\theta - \theta_{eq})^2 + \sum_{\text{dihedrals}}
   \frac{V_n}{2}\left[1 + \cos(n\phi - \gamma)\right] + \sum_{i \leq
     j}\left[\frac{A_{ij}}{R_{ij}^{12}} - \frac{B_{ij}}{R_{ij}^6} +
@@ -47,7 +48,7 @@ non-covalent terms are expressed in terms of pairwise distances}
 \end{figure}
 
 
-\section{Implementation}
+\section{Generic force field representation}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \subsection{Potential energy}
@@ -170,9 +171,22 @@ double e = term(C, S);
 \end{verbatim}
 \end{itemize}
 
-\section{Examples}
 
-See the file in the examples folder :
+\section{Instantiations}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{charmm}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\subsection{amber}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\subsection{martini}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+\subsection{BLN69}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \begin{itemize}
   \item example\_molecular\_potential\_energy loads conformations of
