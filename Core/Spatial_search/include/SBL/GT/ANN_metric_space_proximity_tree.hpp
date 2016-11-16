@@ -1138,6 +1138,9 @@ namespace SBL
 
 	  return *min_it;
 	}
+
+      //never reached warning
+      return -1;
     }
 
     
