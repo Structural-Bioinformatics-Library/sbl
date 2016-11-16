@@ -6,7 +6,7 @@
 #include <SBL/Models/Geometric_conformation_traits.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 
-#include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
+#include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/IO/Potential_energy_parameters.hpp>
 
 //Conformation definition
@@ -22,15 +22,18 @@ typedef SBL::CSB::T_Molecular_internal_coordinates
 <Conformation, Covalent_structure>                             Internal_coordinates;
 
 typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>  Potential_energy_parameters;
-typedef SBL::CSB::T_Molecular_potential_energy_linear_structure_bonded_contribution
-<Conformation, Covalent_structure, Potential_energy_parameters>                           Potential_energy_bonded;
 
-typedef SBL::CSB::T_Unbounded_particles_visitor<Covalent_structure>         Non_bonded_visitor;
+typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
+<Conformation, Covalent_structure, Potential_energy_parameters>     Potential_energy_bonded;
+
+typedef SBL::CSB::T_Unbounded_particles_visitor<Covalent_structure> Non_bonded_visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-<Conformation, Covalent_structure, Potential_energy_parameters>                           Lennard_Jones_term;
+<Conformation, Covalent_structure, Potential_energy_parameters>     Lennard_Jones_term;
+typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
+<Conformation, Covalent_structure, Potential_energy_parameters>     Electrostatic_term;
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term>                                    Potential_energy_non_bonded;
+<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>        Potential_energy_non_bonded;
 
 int main(int argc, char *argv[])
 {

@@ -97,7 +97,7 @@ namespace SBL
       static std::vector< std::vector<std::vector<std::vector<FT> > > > s_torsion_angle_funct;
       
       static std::vector< std::vector<std::vector<std::vector<int> > > >s_torsion_barrier_periodicity;
-
+      
       //! Defines the four coefficients for each secondary structure element.
       static std::vector<std::vector<FT> > s_dihedral_coefficients;
             
@@ -106,6 +106,15 @@ namespace SBL
       
       //! For repulsive vdW potential energy calculations
       static std::vector<std::vector<FT> > s_Lennard_Jones_repulsive_constants;
+      
+      //! fudge Lennard Jones constant
+      static FT s_fudge_LJ_constant;
+      
+      //! electrostatic charges (default is 0 for all)
+      static std::vector<FT> s_electrostatic_charges;
+      
+      //! fudge screening factor constant
+      static FT s_fudge_QQ_constant;
       
       static inline void set_equilibrium_bond_length(unsigned i, unsigned j, const FT& v);
       
@@ -133,10 +142,21 @@ namespace SBL
 
       static inline void set_Lennard_Jones_repulsive_constant(unsigned i, unsigned j, const FT& v);
 
+      static inline void set_fudge_LJ_constant(const FT& v);
+
+      static inline void set_electrostatic_charge(unsigned i, const FT& v);
+
+      static inline void set_fudge_QQ_constant(const FT& v);
+
       //! @}
       //! \name Mandatory Requirements
       //! @{
-    
+
+    private:
+      
+      template <class InputIterator>
+      inline void parse_parameters_of_type(const std::string& parameter_type, InputIterator begin, InputIterator end, std::map<std::string, unsigned>& secondary_structure_types);
+      
     public:
 
       //! \copydoc SBL::IO::Loader_base::add_options
@@ -194,7 +214,13 @@ namespace SBL
       //For vdW potential energy calculations
       static inline const FT&  get_Lennard_Jones_attractive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
       
-      static inline const FT&  get_Lennard_Jones_repulsive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);      
+      static inline const FT&  get_Lennard_Jones_repulsive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);  
+      
+      static inline const FT&  get_Lennard_Jones_epsilon_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);  
+      
+      static inline const FT&  get_electrostatic_charge(const Covalent_structure& C, const Particle_rep& p);   
+      
+      static inline const FT&  get_electrostatic_epsilon_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);      
       
       //! @}
       
@@ -273,6 +299,18 @@ namespace SBL
     template <class CovalentStructure, class GetParticleName, class FT>
     std::vector< std::vector< FT> >
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_Lennard_Jones_repulsive_constants;
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_fudge_LJ_constant = 1;
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    std::vector<FT>
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_electrostatic_charges;
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_fudge_QQ_constant = 1;
     
     template <class CovalentStructure, class GetParticleName, class FT>
     boost::program_options::options_description
@@ -540,6 +578,143 @@ namespace SBL
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_fudge_LJ_constant(const FT& v)
+    {
+      Self::s_fudge_LJ_constant = v;
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_electrostatic_charge(unsigned i, const FT& v)
+    {
+      if(Self::s_electrostatic_charges.empty())
+	Self::s_electrostatic_charges.resize(Self::s_nb_residue_types, 0);
+      
+      Self::s_electrostatic_charges[i] = v;
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_fudge_QQ_constant(const FT& v)
+    {
+      Self::s_fudge_QQ_constant = v;
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    template <class InputIterator>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_parameters_of_type(const std::string& parameter_type, InputIterator begin, InputIterator end, std::map<std::string, unsigned>& secondary_structure_types)
+    {
+      for(InputIterator it = begin; it != end; it++)
+	{
+	  std::istringstream iss(*it);
+	  if(parameter_type.compare("defaults") == 0)
+	    {
+	      int nbfunc, comb_rule;
+	      std::string gen_pairs;
+	      FT fudgeLJ, fudgeQQ;
+	      iss >> nbfunc >> comb_rule >> gen_pairs >> fudgeLJ >> fudgeQQ;
+	      Self::set_fudge_LJ_constant(fudgeLJ);
+	      Self::set_fudge_QQ_constant(fudgeQQ);
+	    }
+	  else if(parameter_type.compare("atomtypes") == 0)
+	    {
+	      std::string name, ptype;
+	      int atom_number;
+	      FT mass, charge, sigma, epsilon;
+	      iss >> name >> atom_number >> mass >> charge >> ptype >> sigma >> epsilon;
+	      unsigned i = Self::s_molecule_types[name];
+	      Self::set_electrostatic_charge(i, charge);		  
+	    }
+	  else if(parameter_type.compare("moleculetypes") == 0)
+	    {
+	      std::string name;
+	      iss >> name;
+	      Self::s_molecule_types.insert(std::make_pair(name, Self::s_nb_residue_types));
+	      Self::s_nb_residue_types++;
+	    }
+	  else if(parameter_type.compare("sstypes") == 0)
+	    {
+	      std::string name;
+	      iss >> name;
+	      secondary_structure_types.insert(std::make_pair(name, Self::s_nb_sse_types));
+	      Self::s_nb_sse_types++;
+	    }
+	  else if(parameter_type.compare("secondary_structure") == 0)
+	    {
+	      std::string name;
+	      iss >> name;
+	      Self::s_secondary_structure.push_back(secondary_structure_types[name]);
+	    }
+	  else if(parameter_type.compare("bonds") == 0)
+	    {		  
+	      std::string p1, p2;
+	      iss >> p1 >> p2;
+	      unsigned i1 = Self::s_molecule_types[p1];
+	      unsigned i2 = Self::s_molecule_types[p2];
+	      FT d1, d2, d3;
+	      iss >> d1 >> d2 >> d3;
+	      Self::set_bond_length_funct(i1, i2, d1);
+	      Self::set_equilibrium_bond_length(i1, i2, d2);
+	      Self::set_bond_length_force_constant(i1, i2, d3);
+	    }
+	  else if(parameter_type.compare("angles") == 0)
+	    {		  
+	      std::string p1, p2, p3;
+	      iss >> p1 >> p2 >> p3;
+	      unsigned i1 = Self::s_molecule_types[p1];
+	      unsigned i2 = Self::s_molecule_types[p2];
+	      unsigned i3 = Self::s_molecule_types[p3];
+	      FT d1, d2, d3;
+	      iss >> d1 >> d2 >> d3;
+	      Self::set_bond_angle_funct(i1, i2, i3, d1);
+	      Self::set_equilibrium_bond_angle(i1, i2, i3, d2);
+	      Self::set_bond_angle_force_constant(i1, i2, i3, d3);
+	    }
+	  else if(parameter_type.compare("dihedrals") == 0)
+	    {		  
+	      std::string p1, p2, p3, p4;
+	      iss >> p1 >> p2 >> p3 >> p4;
+	      unsigned i1 = Self::s_molecule_types[p1];
+	      unsigned i2 = Self::s_molecule_types[p2];
+	      unsigned i3 = Self::s_molecule_types[p3];
+	      unsigned i4 = Self::s_molecule_types[p4];
+	      FT func, phase, kd;
+	      int pn;
+	      iss >> func >> phase >> kd >> pn;
+	      Self::set_torsion_angle_funct(i1, i2, i3, i4, func);
+	      Self::set_torsion_equilibrium_torsion_angle(i1, i2, i3, i4, phase);
+	      Self::set_torsion_angle_force_constant(i1, i2, i3, i4, kd);
+	      Self::set_torsion_barrier_periodicity(i1, i2, i3, i4, pn);
+	    }
+	  else if(parameter_type.compare("dihedrals_ss") == 0)
+	    {		  
+	      std::string p1;
+	      iss >> p1;
+	      unsigned i1 = secondary_structure_types[p1];
+	      FT d1, d2, d3, d4;
+	      iss >> d1 >> d2 >> d3 >> d4;
+	      Self::set_dihedral_coefficient(i1, 0, d1);
+	      Self::set_dihedral_coefficient(i1, 1, d2);
+	      Self::set_dihedral_coefficient(i1, 2, d3);
+	      Self::set_dihedral_coefficient(i1, 3, d4);
+	    }
+	  else if(parameter_type.compare("nonbond_params") == 0)
+	    {
+	      std::string p1, p2;
+	      iss >> p1 >> p2;
+	      unsigned i1 = Self::s_molecule_types[p1];
+	      unsigned i2 = Self::s_molecule_types[p2];
+	      FT d1, d2;
+	      iss >> d1 >> d2;
+	      Self::set_Lennard_Jones_attractive_constant(i1, i2, d1);
+	      Self::set_Lennard_Jones_repulsive_constant(i1, i2, d2);
+	    }
+	}//end for
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
     bool
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::load(unsigned verbose, std::ostream& out)
     {
@@ -547,6 +722,7 @@ namespace SBL
 
       std::map<std::string, unsigned> secondary_structure_types;
       std::string parameter_type;
+      std::vector<std::string> parameter_lines;
       while(!in.eof())
 	{
 	  std::string line;
@@ -558,113 +734,38 @@ namespace SBL
 	  if(line.find_first_not_of(' ') == std::string::npos)
 	    continue;
 	  
+	  //parameters are organized by types : the loader parse the
+	  //file and store the lines for a given parameter type. The
+	  //parameters of a type are terminated either by another
+	  //parameter type, either by the end of file. Then, each line
+	  //is processed.
 
 	  boost::regex pattern("\\[\\s*([^\\s]+)\\s*\\]");
 	  boost::smatch res;
 	  bool is_parameter_type = boost::regex_search(line, res, pattern);
 	  if(is_parameter_type)
 	    {
+	      this->parse_parameters_of_type(parameter_type, parameter_lines.begin(), parameter_lines.end(), secondary_structure_types);
+	      parameter_lines.clear();
 	      parameter_type = std::string(res[1].first, res[1].second);
-	    }
+	    }	  
 	  else
 	    {
-	      std::istringstream iss(line);
-	      if(parameter_type.compare("moleculetype") == 0)
-		{
-		  std::string name;
-		  iss >> name;
-		  Self::s_molecule_types.insert(std::make_pair(name, Self::s_nb_residue_types));
-		  Self::s_nb_residue_types++;
-		}
-	      else if(parameter_type.compare("sstype") == 0)
-		{
-		  std::string name;
-		  iss >> name;
-		  secondary_structure_types.insert(std::make_pair(name, Self::s_nb_sse_types));
-		  Self::s_nb_sse_types++;
-		}
-	      else if(parameter_type.compare("secondary_structure") == 0)
-		{
-		  std::string name;
-		  iss >> name;
-		  Self::s_secondary_structure.push_back(secondary_structure_types[name]);
-		}
-	      else if(parameter_type.compare("bonds") == 0)
-		{		  
-		  std::string p1, p2;
-		  iss >> p1 >> p2;
-		  unsigned i1 = Self::s_molecule_types[p1];
-		  unsigned i2 = Self::s_molecule_types[p2];
-		  FT d1, d2, d3;
-		  iss >> d1 >> d2 >> d3;
-		  Self::set_bond_length_funct(i1, i2, d1);
-		  Self::set_equilibrium_bond_length(i1, i2, d2);
-		  Self::set_bond_length_force_constant(i1, i2, d3);
-		}
-	      else if(parameter_type.compare("angles") == 0)
-		{		  
-		  std::string p1, p2, p3;
-		  iss >> p1 >> p2 >> p3;
-		  unsigned i1 = Self::s_molecule_types[p1];
-		  unsigned i2 = Self::s_molecule_types[p2];
-		  unsigned i3 = Self::s_molecule_types[p3];
-		  FT d1, d2, d3;
-		  iss >> d1 >> d2 >> d3;
-		  Self::set_bond_angle_funct(i1, i2, i3, d1);
-		  Self::set_equilibrium_bond_angle(i1, i2, i3, d2);
-		  Self::set_bond_angle_force_constant(i1, i2, i3, d3);
-		}
-	      else if(parameter_type.compare("dihedrals") == 0)
-		{		  
-		  std::string p1, p2, p3, p4;
-		  iss >> p1 >> p2 >> p3 >> p4;
-		  unsigned i1 = Self::s_molecule_types[p1];
-		  unsigned i2 = Self::s_molecule_types[p2];
-		  unsigned i3 = Self::s_molecule_types[p3];
-		  unsigned i4 = Self::s_molecule_types[p4];
-		  FT d1, d2, d3;
-		  int d4;
-		  iss >> d1 >> d2 >> d3 >> d4;
-		  Self::set_torsion_angle_funct(i1, i2, i3, i4, d1);
-		  Self::set_equilibrium_torsion_angle(i1, i2, i3, i4, d2);
-		  Self::set_torsion_angle_force_constant(i1, i2, i3, i4, d3);
-		  Self::set_torsion_barrier_periodicity(i1, i2, i3, i4, d4);
-		  
-		  
-		}
-	      else if(parameter_type.compare("dihedrals_ss") == 0)
-		{		  
-
-		  std::string p1;
-		  iss >> p1;
-		  unsigned i1 = secondary_structure_types[p1];
-		  FT d1, d2, d3, d4;
-		  iss >> d1 >> d2 >> d3 >> d4;
-		  Self::set_dihedral_coefficient(i1, 0, d1);
-		  Self::set_dihedral_coefficient(i1, 1, d2);
-		  Self::set_dihedral_coefficient(i1, 2, d3);
-		  Self::set_dihedral_coefficient(i1, 3, d4);
-		}
-	      else if(parameter_type.compare("nonbond_params") == 0)
-		{
-		  
-		  std::string p1, p2;
-		  iss >> p1 >> p2;
-		  unsigned i1 = Self::s_molecule_types[p1];
-		  unsigned i2 = Self::s_molecule_types[p2];
-		  FT d1, d2;
-		  iss >> d1 >> d2;
-		  Self::set_Lennard_Jones_attractive_constant(i1, i2, d1);
-		  Self::set_Lennard_Jones_repulsive_constant(i1, i2, d2);
-		}
-
-	    }//end else
+	      parameter_lines.push_back(line);
+	    }
 	}//end while
 
+      this->parse_parameters_of_type(parameter_type, parameter_lines.begin(), parameter_lines.end(), secondary_structure_types);
+      
       in.close();
+
+      //If not mentionned, set electrostatic charges to 0
+      if(Self::s_electrostatic_charges.empty())
+	Self::s_electrostatic_charges.resize(Self::s_nb_residue_types, 0);
+      
       return true;
     }
-
+      
 
     template <class CovalentStructure, class GetParticleName, class FT>
     bool
@@ -814,6 +915,30 @@ namespace SBL
     get_Lennard_Jones_repulsive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
       return Self::s_Lennard_Jones_repulsive_constants[Self::s_molecule_types[GetParticleName()(C, p)] ][Self::s_molecule_types[GetParticleName()(C, q)]];
+    }
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    const FT&
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_Lennard_Jones_epsilon_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
+    {
+      return Self::s_fudge_LJ_constant;
+    }
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    const FT&
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_electrostatic_charge(const Covalent_structure& C, const Particle_rep& p)
+    {
+      return Self::s_electrostatic_charges[Self::s_molecule_types[GetParticleName()(C, p)] ];
+    }
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    const FT&
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_electrostatic_epsilon_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
+    {
+      return Self::s_fudge_QQ_constant;
     }
 
   }//end namespace IO
