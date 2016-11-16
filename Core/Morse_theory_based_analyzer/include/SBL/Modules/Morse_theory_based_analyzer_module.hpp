@@ -1381,13 +1381,16 @@ namespace SBL
 	      std::ofstream pout(points_filename.c_str());
 	      std::string weights_filename = prefix + "_MSW_chain_complex_weights.txt";
 	      std::ofstream wout(weights_filename.c_str());
+	      std::map<typename Morse_Smale_Witten_chain_complex::Critical_vertex, unsigned> indices;
+	      unsigned i = 0;
 	      for(typename Morse_Smale_Witten_chain_complex::Critical_vertices_iterator
 		    it = this->get_Morse_Smale_Witten_chain_complex()->critical_vertices_begin();
 		  it != this->get_Morse_Smale_Witten_chain_complex()->critical_vertices_end();
-		  it++)
+		  it++, i++)
 		{
 		  pout << (*this->m_nng)[this->get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it)] << std::endl;
 		  wout << (this->get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).size() + 1) << std::endl;
+		  indices.insert(std::make_pair(*it, i));
 		}
 	      pout.close();
 	      wout.close();
@@ -1399,7 +1402,10 @@ namespace SBL
 		  it != this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().edges_end();
 		  it++)
 		{
-		  eout << this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().get_parent(*it) << " " << this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().get_child(*it) << std::endl;
+		  eout << indices[this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().get_parent(*it)]
+		       << " "
+		       << indices[this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().get_child(*it)]
+		       << std::endl;
 		}
 	      
 	      eout.close();
