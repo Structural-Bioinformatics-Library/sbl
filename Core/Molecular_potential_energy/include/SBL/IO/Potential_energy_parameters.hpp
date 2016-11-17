@@ -26,8 +26,12 @@ namespace SBL
     class T_Get_particle_name_default
     {
     public:
-      const std::string& operator()(const CovalentStructure& C, typename CovalentStructure::Particle_rep p)const
-      {return C.get_graph()[p];}
+      std::string operator()(const CovalentStructure& C, typename CovalentStructure::Particle_rep p)const
+      {
+	std::ostringstream oss;
+	oss << C.get_graph()[p];
+	return oss.str();
+      }
     };
     
     template <class CovalentStructure, class GetParticleName = T_Get_particle_name_default<CovalentStructure>, class FT = double>
@@ -618,6 +622,13 @@ namespace SBL
 	      Self::set_fudge_LJ_constant(fudgeLJ);
 	      Self::set_fudge_QQ_constant(fudgeQQ);
 	    }
+	  else if(parameter_type.compare("moleculetype") == 0)
+	    {
+	      std::string name;
+	      iss >> name;
+	      Self::s_molecule_types.insert(std::make_pair(name, Self::s_nb_residue_types));
+	      Self::s_nb_residue_types++;
+	    }
 	  else if(parameter_type.compare("atomtypes") == 0)
 	    {
 	      std::string name, ptype;
@@ -626,13 +637,6 @@ namespace SBL
 	      iss >> name >> atom_number >> mass >> charge >> ptype >> sigma >> epsilon;
 	      unsigned i = Self::s_molecule_types[name];
 	      Self::set_electrostatic_charge(i, charge);		  
-	    }
-	  else if(parameter_type.compare("moleculetypes") == 0)
-	    {
-	      std::string name;
-	      iss >> name;
-	      Self::s_molecule_types.insert(std::make_pair(name, Self::s_nb_residue_types));
-	      Self::s_nb_residue_types++;
 	    }
 	  else if(parameter_type.compare("sstypes") == 0)
 	    {
@@ -647,7 +651,7 @@ namespace SBL
 	      iss >> name;
 	      Self::s_secondary_structure.push_back(secondary_structure_types[name]);
 	    }
-	  else if(parameter_type.compare("bonds") == 0)
+	  else if(parameter_type.compare("bondtypes") == 0)
 	    {		  
 	      std::string p1, p2;
 	      iss >> p1 >> p2;
@@ -659,7 +663,7 @@ namespace SBL
 	      Self::set_equilibrium_bond_length(i1, i2, d2);
 	      Self::set_bond_length_force_constant(i1, i2, d3);
 	    }
-	  else if(parameter_type.compare("angles") == 0)
+	  else if(parameter_type.compare("angletypes") == 0)
 	    {		  
 	      std::string p1, p2, p3;
 	      iss >> p1 >> p2 >> p3;
@@ -672,7 +676,7 @@ namespace SBL
 	      Self::set_equilibrium_bond_angle(i1, i2, i3, d2);
 	      Self::set_bond_angle_force_constant(i1, i2, i3, d3);
 	    }
-	  else if(parameter_type.compare("dihedrals") == 0)
+	  else if(parameter_type.compare("dihedraltypes") == 0)
 	    {		  
 	      std::string p1, p2, p3, p4;
 	      iss >> p1 >> p2 >> p3 >> p4;
@@ -684,7 +688,7 @@ namespace SBL
 	      int pn;
 	      iss >> func >> phase >> kd >> pn;
 	      Self::set_torsion_angle_funct(i1, i2, i3, i4, func);
-	      Self::set_torsion_equilibrium_torsion_angle(i1, i2, i3, i4, phase);
+	      Self::set_equilibrium_torsion_angle(i1, i2, i3, i4, phase);
 	      Self::set_torsion_angle_force_constant(i1, i2, i3, i4, kd);
 	      Self::set_torsion_barrier_periodicity(i1, i2, i3, i4, pn);
 	    }

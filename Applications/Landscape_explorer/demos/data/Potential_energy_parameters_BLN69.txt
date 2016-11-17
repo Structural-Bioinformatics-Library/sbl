@@ -2,7 +2,7 @@
 ; nbfunc        comb-rule       gen-pairs       fudgeLJ fudgeQQ
 1               2               yes             4     1
 
-[moleculetypes]
+[moleculetype]
 ;molname
 B
 L 
@@ -86,7 +86,7 @@ E
 E
 
 
-[bonds]
+[bondtypes]
 ;i j funct length force.c.
 B B 1 1 115.6
 B L 1 1 115.6
@@ -95,7 +95,7 @@ L L 1 1 115.6
 L N 1 1 115.6
 N N 1 1 115.6
 
-[angles]
+[angletypes]
 ;i j k funct angle force.c.
 B B B 1 1.8326 10
 B B L 1 1.8326 10
