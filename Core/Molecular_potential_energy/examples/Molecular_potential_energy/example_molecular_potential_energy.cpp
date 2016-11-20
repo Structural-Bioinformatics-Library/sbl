@@ -126,7 +126,7 @@ int main(int argc, char *argv[])
   //Creates the linear covalent structure from the loaded conformations.
   Covalent_structure_loader structure_loader;
   structure_loader.add_input_file_name(argv[3]);
-  //structure_loader.set_coarse_level(1);
+  structure_loader.set_coarse_level(1);
   structure_loader.load(true, std::cout);
   Covalent_structure S = structure_loader.get_covalent_structure(0);
   

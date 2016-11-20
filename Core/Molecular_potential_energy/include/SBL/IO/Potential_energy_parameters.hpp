@@ -798,7 +798,7 @@ namespace SBL
 	}//end while
 
       if(verbose > 0)
-	out << "Loading " << parameter_lines.size() << " lines for " << parameter_type << std::endl;
+	out << "-- Loading " << parameter_lines.size() << " lines for " << parameter_type << std::endl;
       this->parse_parameters_of_type(parameter_type, parameter_lines.begin(), parameter_lines.end(), secondary_structure_types);
       
       in.close();
