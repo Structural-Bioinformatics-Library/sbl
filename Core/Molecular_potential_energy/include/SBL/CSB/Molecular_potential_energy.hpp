@@ -848,7 +848,9 @@ namespace SBL
       FT energy = 0;
       Term term;
       for(typename Visitor::Iterator it = Visitor::begin(S); it != Visitor::end(S); it++)
-	energy += term(C, S, *it);
+	{
+	  energy += term(C, S, *it);
+	}
 
       return energy;
     }

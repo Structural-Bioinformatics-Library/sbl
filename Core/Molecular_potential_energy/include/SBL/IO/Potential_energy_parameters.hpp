@@ -63,6 +63,9 @@ namespace SBL
       //! Multiplicative factor for distance terms
       static FT s_metric_scale_factor;
 
+      //! Tag for the unit for angles. If degree, convert them in radian
+      static bool s_is_degree;
+
       //! Number of different residues
       static unsigned s_nb_residue_types;
       
@@ -184,6 +187,10 @@ namespace SBL
       
       static inline void set_file_name(const std::string& file_name);
       
+      static inline void set_metric_scale_factor(const FT& factor);
+      
+      static inline void set_is_degree(bool is_degree);
+      
       //! @}
       //! \name Accessors
       //! @{
@@ -215,6 +222,8 @@ namespace SBL
       //name rk_theta/2 in Wales code
       static inline const FT&  get_torsion_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
       
+      static inline int get_torsion_barrier_periodicity(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
+      
       static inline const FT&  get_torsion_angle_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
 
       //Defines the four coefficients for each secondary structure
@@ -244,7 +253,11 @@ namespace SBL
       
     template <class CovalentStructure, class GetParticleName, class FT>
     FT
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_metric_scale_factor = 1; 
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_metric_scale_factor = 1;
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    bool
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_is_degree = false; 
     
       
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -339,7 +352,10 @@ namespace SBL
 	 "Force Fields parameters file name.")
 	("ff-metric-scale",
 	 boost::program_options::value<FT>(&Self::s_metric_scale_factor), 
-	 "Metric scale factor (default 1).");
+	 "Metric scale factor applied to distances in energy calculation.")
+	("ff-anlge-in-degree",
+	 boost::program_options::value<bool>(&Self::s_is_degree)->default_value(false)->implicit_value(true), 
+	 "Angle parameters specified in degree.");
 
       return options;
     }
@@ -671,7 +687,7 @@ namespace SBL
 	      iss >> p1 >> p2;
 	      unsigned i1 = Self::s_molecule_types[p1];
 	      unsigned i2 = Self::s_molecule_types[p2];
-	      FT d1, d2, d3;
+	      FT d1; FT d2; FT d3;
 	      iss >> d1 >> d2 >> d3;
 	      Self::set_bond_length_funct(i1, i2, d1);
 	      Self::set_equilibrium_bond_length(i1, i2, d2);
@@ -686,6 +702,8 @@ namespace SBL
 	      unsigned i3 = Self::s_molecule_types[p3];
 	      FT d1, d2, d3;
 	      iss >> d1 >> d2 >> d3;
+	      if(Self::s_is_degree)
+		d2 *= 2.*CGAL_PI/360.;
 	      Self::set_bond_angle_funct(i1, i2, i3, d1);
 	      Self::set_equilibrium_bond_angle(i1, i2, i3, d2);
 	      Self::set_bond_angle_force_constant(i1, i2, i3, d3);
@@ -701,6 +719,8 @@ namespace SBL
 	      FT func, phase, kd;
 	      int pn;
 	      iss >> func >> phase >> kd >> pn;
+	      if(Self::s_is_degree)
+		phase *= 2.*CGAL_PI/360.;
 	      Self::set_torsion_angle_funct(i1, i2, i3, i4, func);
 	      Self::set_equilibrium_torsion_angle(i1, i2, i3, i4, phase);
 	      Self::set_torsion_angle_force_constant(i1, i2, i3, i4, kd);
@@ -738,6 +758,8 @@ namespace SBL
     {
       std::ifstream in(Self::s_file_name.c_str());
 
+      if(verbose > 0)
+	out << "Force Field Parameters Loader statistics :" << std::endl;
       std::map<std::string, unsigned> secondary_structure_types;
       std::string parameter_type;
       std::vector<std::string> parameter_lines;
@@ -763,6 +785,8 @@ namespace SBL
 	  bool is_parameter_type = boost::regex_search(line, res, pattern);
 	  if(is_parameter_type)
 	    {
+	      if(verbose > 0 && !parameter_lines.empty())
+		out << "-- Loading " << parameter_lines.size() << " lines for " << parameter_type << std::endl;
 	      this->parse_parameters_of_type(parameter_type, parameter_lines.begin(), parameter_lines.end(), secondary_structure_types);
 	      parameter_lines.clear();
 	      parameter_type = std::string(res[1].first, res[1].second);
@@ -773,6 +797,8 @@ namespace SBL
 	    }
 	}//end while
 
+      if(verbose > 0)
+	out << "Loading " << parameter_lines.size() << " lines for " << parameter_type << std::endl;
       this->parse_parameters_of_type(parameter_type, parameter_lines.begin(), parameter_lines.end(), secondary_structure_types);
       
       in.close();
@@ -836,6 +862,22 @@ namespace SBL
     set_file_name(const std::string& file_name)
     {
       Self::s_file_name = file_name;
+    }
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    set_metric_scale_factor(const FT& factor)
+    {
+      Self::s_metric_scale_factor = factor;
+    }
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    set_is_degree(bool is_degree)
+    {
+      Self::s_is_degree = is_degree;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -908,6 +950,14 @@ namespace SBL
     get_torsion_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
     {
       return Self::s_torsion_angle_force_constant[Self::s_molecule_types[GetParticleName()(C, p)] ][Self::s_molecule_types[GetParticleName()(C, q)] ][Self::s_molecule_types[GetParticleName()(C, r)] ][Self::s_molecule_types[GetParticleName()(C, t)] ];
+    }
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    int
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_torsion_barrier_periodicity(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
+    {
+      return Self::s_torsion_barrier_periodicity[Self::s_molecule_types[GetParticleName()(C, p)] ][Self::s_molecule_types[GetParticleName()(C, q)] ][Self::s_molecule_types[GetParticleName()(C, r)] ][Self::s_molecule_types[GetParticleName()(C, t)] ];
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>

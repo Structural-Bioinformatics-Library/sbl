@@ -82,9 +82,14 @@ typedef SBL::CSB::T_Molecular_potential_energy_contribution
  <Conformation, Covalent_structure, Potential_energy_parameters>
  >                                                                                                    Bond_angle_contribution;
 
+// typedef SBL::CSB::T_Molecular_potential_energy_contribution
+// <SBL::CSB::T_Torsion_angles_visitor<Covalent_structure>,
+//  SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_harmonic
+//  <Conformation, Covalent_structure, Potential_energy_parameters>
+//  >                                                                                                    Torsion_angle_contribution;
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
 <SBL::CSB::T_Torsion_angles_visitor<Covalent_structure>,
- SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_harmonic
+ SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_periodic
  <Conformation, Covalent_structure, Potential_energy_parameters>
  >                                                                                                    Torsion_angle_contribution;
 
@@ -111,13 +116,17 @@ int main(int argc, char *argv[])
   //Loads force field parameters.
   Potential_energy_parameters parameters;
   parameters.set_file_name(argv[2]);
-  parameters.load(3);
+  //Usually angles in FF parameters arespecified in degree
+  parameters.set_is_degree(true);
+  //Usually PDB are in Angstrom, while force fields are in 
+  if(argc > 4)
+    parameters.set_metric_scale_factor(atof(argv[4]));
+  parameters.load(true);
     
   //Creates the linear covalent structure from the loaded conformations.
   Covalent_structure_loader structure_loader;
   structure_loader.add_input_file_name(argv[3]);
-  if(argc > 4)
-    structure_loader.set_coarse_level(atoi(argv[4]));
+  //structure_loader.set_coarse_level(1);
   structure_loader.load(true, std::cout);
   Covalent_structure S = structure_loader.get_covalent_structure(0);
   
