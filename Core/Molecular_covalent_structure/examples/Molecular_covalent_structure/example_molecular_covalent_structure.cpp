@@ -36,20 +36,20 @@ struct Particle_info
   }
 };
 namespace SBL { namespace CSB {
-template <>
-class T_Particle_info_builder<Particle_info>
-{
-public:
-  Particle_info operator()(char chain_id, int res_id, const std::string& res_name, const std::string& atom_name)const
-  {
-    Particle_info info;
-    info.chain_id = chain_id;
-    info.res_id = res_id;
-    info.res_name = res_name;
-    info.atom_name = atom_name;
-    return info;
-  }
-};
+    template <>
+    class T_Particle_info_builder<Particle_info>
+    {
+    public:
+      Particle_info operator()(char chain_id, int res_id, const std::string& res_name, const std::string& atom_name)const
+      {
+	Particle_info info;
+	info.chain_id = chain_id;
+	info.res_id = res_id;
+	info.res_name = res_name;
+	info.atom_name = atom_name;
+	return info;
+      }
+    };
   }}
 
 
