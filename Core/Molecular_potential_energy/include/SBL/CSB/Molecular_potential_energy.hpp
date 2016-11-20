@@ -712,7 +712,7 @@ namespace SBL
     T_Molecular_potential_energy_bond_length_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_rep& bond)const
     {
       std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep> p = S.get_particles(bond);
-      FT d = Internal_coordinates().get_distance(C, S, p.first, p.second) -
+      FT d = Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() -
 	PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second);
       
       return d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second);
@@ -793,7 +793,7 @@ namespace SBL
     typename T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
     T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
     {
-      FT distance6 = Internal_coordinates().get_squared_distance(C, S, p.first, p.second);
+      FT distance6 = Internal_coordinates().get_squared_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor()*PotentialEnergyParameters::get_metric_scale_factor();
       distance6 *= distance6*distance6;
       
       return
@@ -806,7 +806,7 @@ namespace SBL
     typename T_Molecular_potential_energy_electrostatic_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
     T_Molecular_potential_energy_electrostatic_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
     {
-      FT rij = Internal_coordinates().get_distance(C, S, p.first, p.second);
+      FT rij = Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor();
       FT qi  = PotentialEnergyParameters::get_electrostatic_charge(S, p.first);
       FT qj  = PotentialEnergyParameters::get_electrostatic_charge(S, p.second);
       FT eps0  = PotentialEnergyParameters::get_electrostatic_screening(S, p.first, p.second);

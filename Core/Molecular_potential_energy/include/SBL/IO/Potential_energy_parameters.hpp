@@ -56,6 +56,9 @@ namespace SBL
       
       //Parameters
 
+      //! Multiplicative factor for distance terms
+      static FT s_metric_scale_factor;
+
       //! Number of different residues
       static unsigned s_nb_residue_types;
       
@@ -159,6 +162,9 @@ namespace SBL
       
     public:
       
+      //Metric scale factor to apply to metric terms in energy functions.
+      static inline const FT& get_metric_scale_factor(void);
+      
       //For bond length potential energy calculations
       static inline const FT& get_equilibrium_bond_length(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
       
@@ -201,6 +207,11 @@ namespace SBL
     template <class CovalentStructure, class GetParticleName, class FT>
     std::string
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_file_name = "";
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_metric_scale_factor = 1; 
+    
       
     template <class CovalentStructure, class GetParticleName, class FT>
     unsigned
@@ -275,7 +286,10 @@ namespace SBL
       options.add_options()
 	("ff-parameters-filename",
 	 boost::program_options::value<std::string>(&Self::s_file_name), 
-	 "Force Fields parameters file name.");
+	 "Force Fields parameters file name.")
+	("ff-metric-scale",
+	 boost::program_options::value<FT>(&Self::s_metric_scale_factor), 
+	 "Metric scale factor (default 1).");
 
       return options;
     }
@@ -673,6 +687,14 @@ namespace SBL
     set_file_name(const std::string& file_name)
     {
       Self::s_file_name = file_name;
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    const FT&
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_metric_scale_factor(void)
+    {
+      return Self::s_metric_scale_factor;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
