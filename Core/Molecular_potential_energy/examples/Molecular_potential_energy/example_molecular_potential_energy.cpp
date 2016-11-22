@@ -82,11 +82,6 @@ typedef SBL::CSB::T_Molecular_potential_energy_contribution
  <Conformation, Covalent_structure, Potential_energy_parameters>
  >                                                                                                    Bond_angle_contribution;
 
-// typedef SBL::CSB::T_Molecular_potential_energy_contribution
-// <SBL::CSB::T_Torsion_angles_visitor<Covalent_structure>,
-//  SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_harmonic
-//  <Conformation, Covalent_structure, Potential_energy_parameters>
-//  >                                                                                                    Torsion_angle_contribution;
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
 <SBL::CSB::T_Torsion_angles_visitor<Covalent_structure>,
  SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_periodic
