@@ -982,8 +982,8 @@ namespace SBL
       std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep> p = S.get_particles(bond);
       FT d = Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() -
 	PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second);
-      
-      return d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second);
+
+      return d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second)/2;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>

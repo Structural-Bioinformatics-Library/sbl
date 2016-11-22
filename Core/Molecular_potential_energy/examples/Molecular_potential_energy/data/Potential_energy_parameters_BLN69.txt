@@ -88,12 +88,12 @@ E
 
 [bondtypes]
 ;i j funct length force.c.
-B B 1 1 115.6
-B L 1 1 115.6
-B N 1 1 115.6
-L L 1 1 115.6
-L N 1 1 115.6
-N N 1 1 115.6
+B B 1 1 231.2
+B L 1 1 231.2
+B N 1 1 231.2
+L L 1 1 231.2
+L N 1 1 231.2
+N N 1 1 231.2
 
 [angletypes]
 ;i j k funct angle force.c.
