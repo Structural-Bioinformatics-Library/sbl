@@ -148,6 +148,8 @@ namespace SBL
     
     public:
 
+      inline static void add_file_name(const std::string& file_name);
+      
       //! Access to all the containers of points (const).
       inline std::vector<std::string>& get_file_names(void);
       
@@ -200,6 +202,13 @@ namespace SBL
       return options;
     }
 
+    template <class PointD>
+    void
+    T_Points_d_file_loader<PointD>::add_file_name(const std::string& file_name)
+    {
+      Self::s_file_names.push_back(file_name);
+    }
+    
     template <class PointD>
     std::vector<std::string>&
     T_Points_d_file_loader<PointD>::get_file_names(void)
