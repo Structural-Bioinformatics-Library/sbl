@@ -566,10 +566,10 @@ the cluster machine.
 
 \include batch-cluster.spec
 
-\li <b> batch-compare-cluster.spec </b> : specification of the
+\li <b> batch-compare-clusters.spec </b> : specification of the
 execution of the comparison of the clusters.
 
-\include batch-compare-cluster.spec
+\include batch-compare-clusters.spec
 
 \li <b> batch-create-run-compare-example.py </b> : python script using the
 \sbl_ref_package{Batch_manager} for generating random 2D points,
