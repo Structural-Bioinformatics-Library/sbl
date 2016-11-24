@@ -52,20 +52,61 @@ public:
      std::iter_swap(indices.begin() + rand_index, indices.begin() + num_points - i -1);
     }
 }
-
 };
 
-template <class KMPoint, class KMCenter>
+template <class KMPoint, class KMCenter, class KMDistance>
 class T_Point_selector_plus_plus
 {
 public:
   T_Point_selector_plus_plus(std::size_t num_centers, 
 			     const std::vector<KMPoint>& points, 
 			     std::vector<KMCenter>& centers)
-{
-  //
-}
+  {
+    centers.reserve(num_centers);
+    
+    std::vector<double> squared_distances(points.size(), (std::numeric_limits<double>::max)());
+    std::vector<double> squared_distances_cumulative(points.size());
+    
+    std::random_device rd;     // only used once to initialise (seed) engine
+    std::mt19937 rng(rd());    // random-number engine used (Mersenne-Twister in this case)
+    std::uniform_int_distribution<int> uni(0, points.size());
+    
+    auto first_index = uni(rng) % points.size();
+    
+    centers.push_back(points[first_index]);
+    
+    for(std::size_t i = 1; i < num_centers; ++i) {
+      double cumulated_squared_distances = 0.0;
+      // squared_distances holds closest distance that points have, so just test new coming center (i.e. centers.back())
+      for(std::size_t j = 0; j < points.size(); ++j) {
+        double new_distance = KMDistance()( centers.back().get_com(), points[j] );
+        if(new_distance < squared_distances[j]) {
+          squared_distances[j] = new_distance;
+        }
+        cumulated_squared_distances += squared_distances[j];
+        squared_distances_cumulative[j] = cumulated_squared_distances;
+      }
+      
+      // check whether there is a way to select a new center
+      double total_probability = squared_distances_cumulative.back();
+      CGAL_assertion( total_probability != 0.0 &&
+                      "Squared distances of all elements to their closest centers are 0.0");
+      
+      std::uniform_real_distribution<double> unif(0.0, total_probability);
+      std::default_random_engine re;
+      double rdd = unif(re);
+      
+      // this can not select end(), since random_ds < total_probability (i.e. squared_distances_cumulative.back())
+      // this can not select an already selected item since either (by considering that upper bounds returns greater)
+      //  - aready selected item is at 0, and its value is 0.0
+      //  - or its value is equal to value of previous element
+      std::size_t index = std::upper_bound(
+                                      squared_distances_cumulative.begin(), squared_distances_cumulative.end(), rdd)
+                                    - squared_distances_cumulative.begin();
 
+      centers.push_back(points[index]);
+    }
+  }
 };
 
 
@@ -145,11 +186,12 @@ Complexity-wise, the assignment of points to centers is made in a linear pass. w
 use a search DS since the centers only "live" one iteration.
 
 Todo:
+-- test ++
+
 -- output: 0..n-1 or 0..n?
 -- input data: vector of points, or random access iterator? see also the const& in the constructor
 -- fix my_origin
-
-
+-- add args to example-kmeans
 */
 
 template <class KMPoint, class KMVector, class KMDistance>
@@ -188,13 +230,17 @@ private:
   void dump_clusters();
 
 public:
-  
+  // Constructor; also runs the calculation
   T_k_means_clustering_algorithm(std::vector<KM_point>& points_,
 			       std::size_t num_centers_,
                      KM_initialization_mode init_mode_ = SBL_KM_PLUS_PLUS_INITIALIZATION,
                      std::size_t num_iters_max_ = SBL_KM_NUM_ITERS_MAX);
 };
 
+
+//i===============================================================================
+// Implementation
+//i===============================================================================
 
 // Return the index--in the vector centers--of the center grabbing point p
 template <class KMPoint, class KMVector, class KMDistance>
@@ -274,7 +320,7 @@ T_k_means_clustering_algorithm(std::vector<KM_point>& points_,
     if (init_mode ==  SBL_KM_RANDOM_INITIALIZATION)
       T_Point_selector_random<KM_point,KM_center>(num_centers, points, centers);
     else if (init_mode== SBL_KM_PLUS_PLUS_INITIALIZATION)
-      T_Point_selector_plus_plus<KM_point,KM_center>(num_centers, points, centers);
+      T_Point_selector_plus_plus<KM_point,KM_center, KM_distance>(num_centers, points, centers);
 
     // iterate until convergence (assignment of points to centers is stable), or num iter reached
     std::size_t num_iters = 0;

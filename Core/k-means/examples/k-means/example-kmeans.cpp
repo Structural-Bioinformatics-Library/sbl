@@ -25,6 +25,11 @@ typedef T_k_means_clustering_algorithm<Point_d, Vector_d, Distance_d> K_means;
 typedef CGAL::Cartesian_d<double>::Point_d Point_d;
 typedef SBL::Models::T_Points_d_file_loader<Point_d>  Loader;
 
+
+// One test:
+// ./example-kmeans.exe data/points-N200-d50.txt
+//  210  19:58   ./data.py -f data/points-N200-d50.txt -c clusters.txt
+
 int main(int argc, char *argv[])
 {
 Loader loader;
