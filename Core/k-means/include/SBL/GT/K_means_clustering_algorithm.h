@@ -8,6 +8,13 @@
 #include <algorithm>
 #include <random>
 
+#include <iostream>
+#include <fstream>
+
+#include "boost/format.hpp"
+
+#include <CGAL/Origin.h>
+
 // todo: specify these units
 #define SBL_KM_NUM_ITERS_MAX 10u
 #define SBL_KM_DEFAULT_SEED 19691998
@@ -32,7 +39,7 @@ public:
   // with the index of the last item not picked, at the end of the table
   std::size_t num_points = points.size();
   std::vector<std::size_t> indices( num_points );
-  for (int i = 0; i < num_points; i++) indices[i] = i;
+  for (std::size_t i = 0; i < num_points; i++) indices[i] = i;
   
   std::random_device rd;     // only used once to initialise (seed) engine
   std::mt19937 rng(rd());    // random-number engine used (Mersenne-Twister in this case)
@@ -82,22 +89,37 @@ private:
 
   KM_vector com;     // center_of_mass obtained by adding up all points with this center
   KM_vector com_next;// embedding for the next iteration 
+
+  KM_point my_origin;
 public:
-  T_KM_center(const KM_point& p) : com(p-CGAL::ORIGIN), num_points(0) {}
+  T_KM_center(const KM_point& p) {
+    unsigned d = p.dimension();
+    
+    std::vector<double> grrr(d, 0.);
+    my_origin = KM_point(d, grrr.begin(), grrr.end());
+    // com = p - KM_point(d, CGAL::Origin);//todo fix this
+
+    com = p - my_origin;
+    com_next = com;//to allocate mem.
+    
+    num_points = 0;
+}
 
   //NB: we add vectors ... not points  
-  void add_point(KM_point& p){ com_next += p-CGAL::ORIGIN; num_points++;}
+  void add_point(const KM_point& p){ 
+    com_next += p-my_origin;  num_points++;
+  }
   bool is_empty() const {return num_points == 0;}
   
-  KM_point get_com() const{return CGAL::ORIGIN + com;}
+  KM_point get_com() const{return my_origin + com;}
   
   void update_center_of_mass() {
     assert(num_points > 0);
     
     // new center of mass and reset of attributes
-    com = com_next / num_points; // xfc: improve
-    
-    com_next = KM_vector(); num_points = 0;
+    com = com_next / double(num_points); // xfc: improve
+    num_points = 0;
+    com_next = my_origin-my_origin; // KM_vector(); //xfc improve
   }
 };
 
@@ -107,6 +129,28 @@ enum KM_initialization_mode {
   SBL_KM_RANDOM_INITIALIZATION,  // centers selected at random
   SBL_KM_PLUS_PLUS_INITIALIZATION // centers selected with the ++ strategy
   };
+
+/*
+
+Centers are stored in a vector. At the end of each iteration, each center is replaced
+by the center of mass of points assigned to it. Note that the com is actually computed
+by accumulating the coords of points during the assignment, with proper normalization
+once all assignments have been done.
+
+The assignment of points to centers is recorded indirectly. That is,
+we maintain a vector (point2center_index) whose i-th entry is an
+iterator (pointer) onto the vector of centers.
+
+Complexity-wise, the assignment of points to centers is made in a linear pass. we do not
+use a search DS since the centers only "live" one iteration.
+
+Todo:
+-- output: 0..n-1 or 0..n?
+-- input data: vector of points, or random access iterator? see also the const& in the constructor
+-- fix my_origin
+
+
+*/
 
 template <class KMPoint, class KMVector, class KMDistance>
 class T_k_means_clustering_algorithm
@@ -124,74 +168,109 @@ private:
   typedef typename std::vector<KM_center>::iterator Centers_iterator;
   
   std::vector<KM_point>&  points;
-  std::vector<Centers_iterator> point2center; // id of the center each point is assigned to
-
+  std::vector<std::size_t> point2center_index; // id of the center each point is assigned to
+  
   std::size_t  num_iters_max;
   KM_initialization_mode init_mode;
 
-  KM_distance distance_functor;
+
+private:
+  // Return the index--in the vector centers--of the center grabbing point p
+  std::size_t  assign_point_to_center(const KM_point& p);
+  
+  // Assign all points to centers, and return the num of points whose center changed
+  std::size_t assign_points_to_centers(std::size_t iter_index);
+
+  // Compute the main stat: sum of distances of points to their centers
+  double sum_of_distances_within_clusters() const;
+
+  // Write clusters to a file
+  void dump_clusters();
 
 public:
   
-  Centers_iterator assign_point_to_center(const KM_point& p){
+  T_k_means_clustering_algorithm(std::vector<KM_point>& points_,
+			       std::size_t num_centers_,
+                     KM_initialization_mode init_mode_ = SBL_KM_PLUS_PLUS_INITIALIZATION,
+                     std::size_t num_iters_max_ = SBL_KM_NUM_ITERS_MAX);
+};
+
+
+// Return the index--in the vector centers--of the center grabbing point p
+template <class KMPoint, class KMVector, class KMDistance>
+std::size_t   T_k_means_clustering_algorithm<KMPoint,KMVector,KMDistance>::
+assign_point_to_center(const KM_point& p){
     double d, dmin;
+    std::size_t dmin_index;
+    Centers_iterator dmin_iter;
     
     typename std::vector<KM_center>::iterator cib = centers.begin(), cie = centers.end();
-
-    Centers_iterator dmin_iter = cie;
+    
     dmin = std::numeric_limits<double>::max();
-
-    for( ; cib != cie; cib++){
-      d = distance_functor(p, cib->get_com());
+    
+    for(std::size_t i=0 ; cib != cie; cib++, i++){
+      d = KM_distance()(p, cib->get_com());
       if (d < dmin){ 
 	dmin = d;
 	dmin_iter = cib;
+	dmin_index = i;
       }
     }
-    return dmin_iter;
+    dmin_iter->add_point(p);
+    return dmin_index;
   }
-  
-  bool re_assign_to_centers() {
-    bool one_change = false;
+
+// Assign all points to centers, and return the num of points whose center changed
+template <class KMPoint, class KMVector, class KMDistance>
+std::size_t T_k_means_clustering_algorithm<KMPoint,KMVector,KMDistance>::
+assign_points_to_centers(std::size_t iter_index) {
 
     typename std::vector<KM_point>::iterator itb = points.begin(), ite = points.end();
     std::size_t i = 0, num_points = distance(itb, ite);
+
+    std::size_t num_changes = (iter_index == 0) ? num_points : 0;
     
     // For each point, find its center, and store the information
     for( ; itb != ite; itb++, i++){
-      Centers_iterator c = assign_point_to_center(*itb);
-      // todo: 2center[]
-      if (c != point2center[i]){
-	point2center[i] = c;
-	one_change = true;
-      }
+      //std::cerr << "pt " << i << "\n";
+      std::size_t dmin_index = assign_point_to_center(*itb);
+
+      // init step: assign each sample to each center
+      if (iter_index==0)
+	point2center_index[i] = dmin_index;
+      // now, we also need to check whether the center changed for that sample
+      else
+	if (dmin_index != point2center_index[i]){
+	  point2center_index[i] = dmin_index;
+	  num_changes++;
+	}
     }
       
     // For each center, update the com
-    if (one_change){
+    if (iter_index == 0 || num_changes>0){
       typename std::vector<KM_center>::iterator cib = centers.begin(), cie = centers.end();
       for( ; cib != cie; cib++) cib->update_center_of_mass();
      } 
 
-    return one_change;
+    return num_changes;
     }
 
 
-  // todo const points&
-  T_k_means_clustering_algorithm(std::vector<KM_point>& points_,
+// Constructor; also runs the calculation
+template <class KMPoint, class KMVector, class KMDistance>
+T_k_means_clustering_algorithm<KMPoint,KMVector,KMDistance>::
+T_k_means_clustering_algorithm(std::vector<KM_point>& points_,
 			       std::size_t num_centers_,
-                     KM_initialization_mode init_mode_ = SBL_KM_PLUS_PLUS_INITIALIZATION,
-                     std::size_t num_iters_max_ = SBL_KM_NUM_ITERS_MAX) :
+			       KM_initialization_mode init_mode_,
+			       std::size_t num_iters_max_):
     points(points_),
-    point2center(points_.size()),
+    point2center_index(points_.size()),
     num_centers(num_centers_),
     init_mode(init_mode_),
     num_iters_max(num_iters_max_)
 {
     assert(points.size() >= num_centers);
     
-    distance_functor = KM_distance();
-
     if (init_mode ==  SBL_KM_RANDOM_INITIALIZATION)
       T_Point_selector_random<KM_point,KM_center>(num_centers, points, centers);
     else if (init_mode== SBL_KM_PLUS_PLUS_INITIALIZATION)
@@ -199,25 +278,57 @@ public:
 
     // iterate until convergence (assignment of points to centers is stable), or num iter reached
     std::size_t num_iters = 0;
-    bool one_change  = true;
-    while(one_change && num_iters++ < num_iters_max) {
-      one_change = re_assign_to_centers();
+    std::size_t num_changes = 0;
+
+    num_changes = assign_points_to_centers(num_iters++);
+    std::cout << boost::format("iter: %d num changes:%d\n") % num_iters % num_changes  << std::flush;
+    while(num_changes && num_iters++ < num_iters_max) {
+      num_changes = assign_points_to_centers(num_iters);
+      std::cout << boost::format("iter: %d num changes:%d\n") % num_iters % num_changes  << std::flush;
     }
     //sort(centers.begin(), centers.end());
-    sum_of_squared_distances_within_clusters();
+    sum_of_distances_within_clusters();
+    
+    dump_clusters();
 }
 
-  double sum_of_squared_distances_within_clusters() const {
-    double sum = 0.0;
+
+// Compute the main stat: sum of distances of points to their centers
+template <class KMPoint, class KMVector, class KMDistance>
+double  T_k_means_clustering_algorithm<KMPoint,KMVector,KMDistance>::
+sum_of_distances_within_clusters() const {
+    double d, sum = 0.0;
+    std::size_t i = 0;
     typename std::vector<KM_point>::const_iterator pib = points.begin(), pie = points.end();
-    for( ; pib != pie; pib++){
-      assert(0);
-      //sum += std::pow(centers[point_it->center_id].mean - point_it->data, 2);
+
+    for( ; pib != pie; pib++, i++){
+      d = KM_distance()(*pib, centers[point2center_index[i]].get_com());
+      sum += d;
     }
     return sum;
   }
-};
 
+// Write clusters to a file
+template <class KMPoint, class KMVector, class KMDistance>
+void  T_k_means_clustering_algorithm<KMPoint,KMVector,KMDistance>::
+dump_clusters(){
+    typename std::vector<KM_point>::iterator itb = points.begin(), ite = points.end();
+
+    std::ofstream of;
+    of.open("clusters.txt");
+    // we map each center to itx ide
+    Centers_iterator cib = centers.begin();
+
+    // For each point, find its center, and store the information
+    // find the index of the center grabbing the i-th point
+    
+
+    for(std::size_t i = 0 ; itb != ite; itb++, i++){
+      std::cout << i << " " << point2center_index[i] << "\n";
+      of <<  point2center_index[i] << "\n";
+    }
+    of.close();
+  }
 
 
 #undef SBL_DEFAULT_SEED

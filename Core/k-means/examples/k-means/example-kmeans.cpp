@@ -1,16 +1,21 @@
 
 
-#include <CGAL/Simple_cartesian.h>
+#include <CGAL/Cartesian_d.h>
 #include <SBL/GT/K_means_clustering_algorithm.h>
 
-typedef CGAL::Simple_cartesian<double> K;
-typedef K::Point_2 Point_2;
-typedef K::Vector_2 Vector_2;
+typedef CGAL::Cartesian_d<double> K;
+typedef K::Point_d Point_d;
+typedef K::Vector_d Vector_d;
 
 //K::Compute_squared_distance_2 squared_distance_2;
-typedef T_k_means_clustering_algorithm<Point_2, Vector_2, K::Compute_squared_distance_2> K_means;
+class Distance_d{
+public:
+  double operator()(const Point_d& a, const Point_d& b){
+    return (b-a).squared_length();}
+};
 
 
+typedef T_k_means_clustering_algorithm<Point_d, Vector_d, Distance_d> K_means;
 
 
 
@@ -26,8 +31,9 @@ Loader loader;
 loader.add_file_name(argv[1]);
 loader.load(true);
 
-  std::vector<Point_2> data;
-  std::size_t s = 10;
+  std::vector<Point_d>& data =  loader.get_geometric_model_ensemble();
+
+  std::size_t s = 4;
   std::size_t num_iters = 5;
   
   K_means(data, s,   SBL_KM_RANDOM_INITIALIZATION, num_iters);
