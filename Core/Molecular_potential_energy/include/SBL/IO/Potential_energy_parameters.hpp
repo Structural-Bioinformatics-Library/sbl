@@ -492,7 +492,6 @@ namespace SBL
       if(Self::s_torsion_barrier_periodicity.empty())
 	Self::s_torsion_barrier_periodicity.resize(Self::s_nb_residue_types, std::vector< std::vector<std::vector<std::vector<int> > > >(Self::s_nb_residue_types, std::vector<std::vector<std::vector<int> > >(Self::s_nb_residue_types, std::vector<std::vector<int> >(Self::s_nb_residue_types, std::vector<int>()))));
 
-      std::cout << i << " " << j << " " << k << " " << l << " " << pn << std::endl;
       Self::s_torsion_barrier_periodicity[i][j][k][l].push_back(pn);
       if(j != k)
 	Self::s_torsion_barrier_periodicity[i][k][j][l].push_back(pn);
