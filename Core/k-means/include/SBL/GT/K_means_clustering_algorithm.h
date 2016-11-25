@@ -22,7 +22,11 @@
 
 
 //i===============================================================================
-// Intial set of centers
+// Selection of a set of centers amidst a set of points
+// Typically used for k-means
+// Todo: 
+// -- add one selector maximizing the min distance
+// -- option to initialize with always the same seed (to make things deterministic)// use CGAL::Random???
 //i===============================================================================
 template <class KMPoint, class KMCenter>
 class T_Point_selector_random
@@ -128,7 +132,7 @@ public:
   
 private:
   std::size_t num_points;
-
+  
   KM_vector com;     // center_of_mass obtained by adding up all points with this center
   KM_vector com_next;// embedding for the next iteration 
 
@@ -139,7 +143,7 @@ public:
     
     std::vector<double> grrr(d, 0.);
     my_origin = KM_point(d, grrr.begin(), grrr.end());
-    // com = p - KM_point(d, CGAL::Origin);//todo fix this
+    //com = p - KM_point(d, CGAL::Origin);//todo fix this
 
     com = p - my_origin;
     com_next = com;//to allocate mem.
@@ -169,7 +173,8 @@ public:
 // Options for the initialization of centers
 enum KM_initialization_mode {
   SBL_KM_RANDOM_INITIALIZATION,  // centers selected at random
-  SBL_KM_PLUS_PLUS_INITIALIZATION // centers selected with the ++ strategy
+  SBL_KM_PLUS_PLUS_INITIALIZATION, // centers selected with the greedy ++ strategy
+  SBL_KM_GREEDY_MAX_MIN_DIST // centers selected by maximizing the min dist. at each step
   };
 
 /*
@@ -189,10 +194,12 @@ use a search DS since the centers only "live" one iteration.
 Todo:
 -- test ++
 
-
--- design: do we enfore Point_d or not !?
--- output: spec indices 0..n-1 or 0..n?
 -- input data: vector of points, or random access iterator? see also the const& in the constructor
+
+-- design: we enfore Point_d or not -> compatible with Point_d concept
+
+-- output: spec indices 0..n-1
+
 -- fix my_origin
 
 -- add args to example-kmeans.cpp, and tune output filenames for clusters and centers
@@ -207,7 +214,7 @@ public:
   typedef typename KernelD::Point_d::Cartesian_const_iterator Cartesian_const_iterator;
 
   typedef KMDistance KM_distance;
-
+  
   typedef T_KM_center<KM_point, KM_vector> KM_center;
 
 private:
@@ -215,8 +222,8 @@ private:
   std::size_t num_centers;
   typedef typename std::vector<KM_center>::iterator Centers_iterator;
   
-  std::vector<KM_point>&  points;
-  std::vector<std::size_t> point2center_index; // id of the center each point is assigned to
+  std::vector<KM_point>&  points;//???? random access iter on the passsed data?
+  std::vector<std::size_t> point2center_index; // index of the center (in centers) grabbing each point
   
   std::size_t  num_iters_max;
   KM_initialization_mode init_mode;
@@ -279,12 +286,12 @@ assign_point_to_center(const KM_point& p){
 // Assign all points to centers, and return the num of points whose center changed
 template <class KernelD, class KMDistance>
 std::size_t T_k_means_clustering_algorithm<KernelD,KMDistance>::
-assign_points_to_centers(std::size_t iter_index) {
+assign_points_to_centers(std::size_t iteration_index) {
 
     typename std::vector<KM_point>::iterator itb = points.begin(), ite = points.end();
     std::size_t i = 0, num_points = distance(itb, ite);
 
-    std::size_t num_changes = (iter_index == 0) ? num_points : 0;
+    std::size_t num_changes = (iteration_index == 0) ? num_points : 0;
     
     // For each point, find its center, and store the information
     for( ; itb != ite; itb++, i++){
@@ -292,7 +299,7 @@ assign_points_to_centers(std::size_t iter_index) {
       std::size_t dmin_index = assign_point_to_center(*itb);
 
       // init step: assign each sample to each center
-      if (iter_index==0)
+      if (iteration_index==0)
 	point2center_index[i] = dmin_index;
       // now, we also need to check whether the center changed for that sample
       else
@@ -303,7 +310,7 @@ assign_points_to_centers(std::size_t iter_index) {
     }
       
     // For each center, update the com
-    if (iter_index == 0 || num_changes>0){
+    if (num_changes>0){
       typename std::vector<KM_center>::iterator cib = centers.begin(), cie = centers.end();
       for( ; cib != cie; cib++) cib->update_center_of_mass();
      } 
@@ -319,11 +326,11 @@ T_k_means_clustering_algorithm(std::vector<KM_point>& points_,
 			       std::size_t num_centers_,
 			       KM_initialization_mode init_mode_,
 			       std::size_t num_iters_max_):
+    num_centers(num_centers_),
     points(points_),
     point2center_index(points_.size()),
-    num_centers(num_centers_),
-    init_mode(init_mode_),
-    num_iters_max(num_iters_max_)
+    num_iters_max(num_iters_max_),
+    init_mode(init_mode_)
 {
     assert(points.size() >= num_centers);
     
