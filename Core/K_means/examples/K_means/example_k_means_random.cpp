@@ -35,7 +35,8 @@ int main(int argc, char *argv[])
   std::vector<Point>& data =  loader.get_data();
   std::size_t s = 4;
   std::size_t num_iters = 5;
-  K_means km;
+  Selector select(0);
+  K_means km(select);
   km.set_maximal_number_of_iterations(num_iters);
 
   std::vector<std::size_t> clusters;

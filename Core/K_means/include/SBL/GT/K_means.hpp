@@ -79,11 +79,11 @@ namespace SBL
 
     template <class GeometricKernel>
     class T_K_means_center_of_mass;
-    template <class CenterOfMass>
+    template <class GeometricKernel>
     class T_K_means_point_selector_random;
-    template <class CenterOfMass, class Distance>
+    template <class GeometricKernel, class Distance>
     class T_K_means_point_selector_plus_plus;
-    template <class CenterOfMass, class Distance>
+    template <class GeometricKernel, class Distance>
     class T_K_means_point_selector_minimax;
     template <class GeometricKernel, class Distance, class PointSelector>
     class T_K_means;
@@ -156,14 +156,6 @@ namespace SBL
       //! @}
       
     };//end class T_K_means_center_of_mass
-
-    //i===============================================================================
-    // Selection of a set of centers amidst a set of points
-    // Typically used for k-means
-    // Todo: 
-    // -- add one selector maximizing the min distance
-    // -- option to initialize with always the same seed (to make things deterministic)// use CGAL::Random???
-    //i===============================================================================
     
     /**
        \sbl_add_package_main_class{K_means, T_K_means_point_selector_random,
@@ -173,10 +165,10 @@ namespace SBL
        
        It uses a uniform distribution for generating the centers of mass .
 
-       \tparam CenterOfMass Representation of a center of mass in K-means algorithm.
+       \tparam GeometricKernel Traits class defining geometric types as Point_d and Vector_d.
        }
     */
-    template <class CenterOfMass>
+    template <class GeometricKernel>
     class T_K_means_point_selector_random
     {
 
@@ -184,9 +176,30 @@ namespace SBL
       
     public:
 
-      typedef T_K_means_point_selector_random<CenterOfMass> Self;
+      typedef T_K_means_point_selector_random<GeometricKernel> Self;
 
-      typedef CenterOfMass                                  Center_of_mass;
+      typedef T_K_means_center_of_mass<GeometricKernel>        Center_of_mass;
+      
+      //! \name Attributes
+      //! @{
+
+    public:
+      
+      std::random_device m_rd;
+      
+      std::mt19937       m_rng;// random-number engine used (Mersenne-Twister in this case)
+      
+      //! @}
+      //! \name Constructors
+      //! @{
+
+    public:
+
+      inline T_K_means_point_selector_random(void);
+
+      inline T_K_means_point_selector_random(std::size_t generator);
+
+      inline T_K_means_point_selector_random(const Self& other);
       
       //! @}
       //! \name Functor
@@ -195,7 +208,7 @@ namespace SBL
     public:
 
       template <class InputIterator, class OutputIterator>
-      OutputIterator operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)const;
+      OutputIterator operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out);
 
       //! @}
       
@@ -209,12 +222,13 @@ namespace SBL
        
        Select initial centers of mass using the ++ strategy.
 
-       \tparam CenterOfMass Representation of a center of mass in K-means algorithm.
+
+       \tparam GeometricKernel Traits class defining geometric types as Point_d and Vector_d.
 
        \tparam Distance Compute the distance between a point and a center of mass.
        }
     */
-    template <class CenterOfMass, class Distance>
+    template <class GeometricKernel, class Distance>
     class T_K_means_point_selector_plus_plus
     {
 
@@ -222,11 +236,35 @@ namespace SBL
       
     public:
 
-      typedef T_K_means_point_selector_plus_plus<CenterOfMass, Distance> Self;
+      typedef T_K_means_point_selector_plus_plus<GeometricKernel, Distance> Self;
       
-      typedef CenterOfMass                                               Center_of_mass;
+      typedef T_K_means_center_of_mass<GeometricKernel>                     Center_of_mass;
 
       typedef typename Distance::FT                                      FT;
+
+      
+      //! \name Attributes
+      //! @{
+
+    private:
+      
+      std::default_random_engine m_ref;
+      
+      std::random_device         m_rd;
+      
+      std::mt19937               m_rng;// random-number engine used (Mersenne-Twister in this case)
+      
+      //! @}
+      //! \name Constructors
+      //! @{
+
+    public:
+
+      inline T_K_means_point_selector_plus_plus(void);
+
+      inline T_K_means_point_selector_plus_plus(std::size_t generator);
+
+      inline T_K_means_point_selector_plus_plus(const Self& other);
       
       //! @}
       //! \name Functor
@@ -235,7 +273,7 @@ namespace SBL
     public:
 
       template <class InputIterator, class OutputIterator>
-      OutputIterator operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)const;
+      OutputIterator operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out);
 
       //! @}
 
@@ -247,12 +285,12 @@ namespace SBL
        
        \details Select initial centers of mass by maximizing the min distance between centers of mass at each selection step
 
-       \tparam CenterOfMass Representation of a center of mass in K-means algorithm.
+       \tparam GeometricKernel Traits class defining geometric types as Point_d and Vector_d.
 
        \tparam Distance Compute the distance between a point and a center of mass.
        }
     */
-    template <class CenterOfMass, class Distance>
+    template <class GeometricKernel, class Distance>
     class T_K_means_point_selector_minimax
     {
 
@@ -260,12 +298,33 @@ namespace SBL
       
     public:
 
-      typedef T_K_means_point_selector_minimax<CenterOfMass, Distance> Self;
-
-      typedef CenterOfMass                                             Center_of_mass;
-
-      typedef typename Distance::FT                                    FT;
+      typedef T_K_means_point_selector_minimax<GeometricKernel, Distance> Self;
       
+      typedef T_K_means_center_of_mass<GeometricKernel>                   Center_of_mass;
+
+      typedef typename Distance::FT                                       FT;
+      
+      //! \name Attributes
+      //! @{
+
+    public:
+      
+      std::random_device m_rd;
+      
+      std::mt19937       m_rng;// random-number engine used (Mersenne-Twister in this case)
+      
+      //! @}
+      //! \name Constructors
+      //! @{
+
+    public:
+
+      inline T_K_means_point_selector_minimax(void);
+
+      inline T_K_means_point_selector_minimax(std::size_t generator);
+
+      inline T_K_means_point_selector_minimax(const Self& other);
+            
       //! @}
       //! \name Functor
       //! @{
@@ -273,40 +332,11 @@ namespace SBL
     public:
 
       template <class InputIterator, class OutputIterator>
-      OutputIterator operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)const;
+      OutputIterator operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out);
 
       //! @}
       
     };//end class T_K_means_point_selector_minimax
-
-
-    // // Options for the initialization of centers
-    // enum KM_initialization_mode {
-    //   SBL_KM_RANDOM_INITIALIZATION,  // centers selected at random
-    //   SBL_KM_PLUS_PLUS_INITIALIZATION, // centers selected with the greedy ++ strategy
-    //   SBL_KM_GREEDY_MAX_MIN_DIST // centers selected by maximizing the min dist. at each step
-    // };
-
-    /*
-
-      Centers are stored in a vector. At the end of each iteration, each center is replaced
-      by the center of mass of points assigned to it. Note that the com is actually computed
-      by accumulating the coords of points during the assignment, with proper normalization
-      once all assignments have been done.
-
-      The assignment of points to centers is recorded indirectly. That is,
-      we maintain a vector (point2center_index) whose i-th entry is an
-      iterator (pointer) onto the vector of centers.
-
-      Complexity-wise, the assignment of points to centers is made in a linear pass. we do not
-      use a search DS since the centers only "live" one iteration.
-
-      Todo:
-      -- test ++
-
-      -- add args to example-kmeans.cpp, and tune output filenames for clusters and centers
-    */
-
     
     /**
        \sbl_add_package_main_class{K_means, T_K_means,
@@ -344,6 +374,8 @@ namespace SBL
     public:
 
       typedef T_K_means<GeometricKernel, Distance, PointSelector> Self;
+
+      typedef PointSelector                                       Point_selector;
         
       typedef T_K_means_center_of_mass<GeometricKernel>           Center_of_mass;
 
@@ -356,7 +388,9 @@ namespace SBL
 
     private:
   
-      std::size_t  m_max_iter;
+      std::size_t    m_max_iter;
+
+      Point_selector m_selector;
       
       //! @}
       //! \name Constructors
@@ -365,6 +399,8 @@ namespace SBL
     public:
       
       inline T_K_means(void);
+      
+      inline T_K_means(const Point_selector& selector);
       
       //! @}
       //! \name Functor
@@ -473,12 +509,36 @@ namespace SBL
       return this->m_center_of_mass;
     }
 
+    template <class GeometricKernel>
+    T_K_means_point_selector_random<GeometricKernel>::
+    T_K_means_point_selector_random(void)
+      : m_rd(),
+	m_rng(this->m_rd())
+    {
+    }
 
-    template <class CenterOfMass>
+    template <class GeometricKernel>
+    T_K_means_point_selector_random<GeometricKernel>::
+    T_K_means_point_selector_random(std::size_t generator)
+    : m_rd(),
+      m_rng(generator)
+    {
+    }
+
+    template <class GeometricKernel>
+    T_K_means_point_selector_random<GeometricKernel>::
+    T_K_means_point_selector_random(const Self& other)
+    : m_rd(),
+      m_rng(other.m_rng)
+    {
+    }
+
+
+    template <class GeometricKernel>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_K_means_point_selector_random<CenterOfMass>::
-    operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)const
+    T_K_means_point_selector_random<GeometricKernel>::
+    operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)
     {
       // we draw an index at random in the following table; once picked, we exchange it
       // with the index of the last item not picked, at the end of the table
@@ -487,13 +547,11 @@ namespace SBL
       for(std::size_t i = 0; i < n; i++)
 	indices[i] = i;
   
-      std::random_device rd;     // only used once to initialise (seed) engine
-      std::mt19937 rng(rd());    // random-number engine used (Mersenne-Twister in this case)
       std::uniform_int_distribution<std::size_t> dice(0, n);
   
       for(std::size_t i = 0; i < k; i++)
 	{
-	  std::size_t rand_index = dice(rng) % (n - i);// in 0..num_pts-i-1
+	  std::size_t rand_index = dice(this->m_rng) % (n - i);// in 0..num_pts-i-1
 	  InputIterator it = begin;
 	  std::advance(it, indices[rand_index]);
 	  *out = *it;
@@ -503,61 +561,85 @@ namespace SBL
       return out;
     }
 
-    template <class CenterOfMass, class Distance>
+    template <class GeometricKernel, class Distance>
+    T_K_means_point_selector_plus_plus<GeometricKernel, Distance>::
+    T_K_means_point_selector_plus_plus(void)
+      : m_rd(),
+	m_rng(this->m_rd()),
+	m_ref()
+    {
+    }
+
+    template <class GeometricKernel, class Distance>
+    T_K_means_point_selector_plus_plus<GeometricKernel, Distance>::
+    T_K_means_point_selector_plus_plus(std::size_t generator)
+    : m_rd(),
+      m_rng(generator),
+      m_ref(generator)
+    {
+    }
+
+    template <class GeometricKernel, class Distance>
+    T_K_means_point_selector_plus_plus<GeometricKernel, Distance>::
+    T_K_means_point_selector_plus_plus(const Self& other)
+    : m_rd(),
+      m_rng(other.m_rng),
+      m_ref(other.m_ref)
+    {
+    }
+
+    template <class GeometricKernel, class Distance>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_K_means_point_selector_plus_plus<CenterOfMass, Distance>::
-    operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)const
+    T_K_means_point_selector_plus_plus<GeometricKernel, Distance>::
+    operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)
     {
       std::size_t n = std::distance(begin, end);
-      std::vector<FT> squared_distances(n, (std::numeric_limits<FT>::max)());
-      std::vector<FT> squared_distances_cumulative(n);
+      std::vector<FT> distances(n, (std::numeric_limits<FT>::max)());
+      std::vector<FT> distances_cumulative(n);
       std::vector<std::size_t> indices;
     
-      std::random_device rd;     // only used once to initialise (seed) engine
-      std::mt19937 rng(rd());    // random-number engine used (Mersenne-Twister in this case)
       std::uniform_int_distribution<int> dice(0, n);
     
       InputIterator first = begin;
-      indices.push_back(dice(rng) % n);
+      indices.push_back(dice(this->m_rng) % n);
       std::advance(first, indices.back());
       *out = *first;
     
       for(std::size_t i = 1; i < k; i++)
 	{
-	  FT cumulated_squared_distances = 0;
+	  FT cumulated_distances = 0;
 	  
 	  InputIterator current = begin;
 	  std::advance(current, indices.back());
 	      
-	  // squared_distances holds closest distance that points have, so just test new coming center (i.e. centers.back())
+	  // distances holds closest distance that points have, so just test new coming center (i.e. centers.back())
 	  std::size_t j = 0;
 	  for(InputIterator it = begin; it != end; it++, j++)
 	    {
 	      FT new_distance = Distance()(*current, *it);
-	      if(new_distance < squared_distances[j])
-		squared_distances[j] = new_distance;
+	      if(new_distance < distances[j])
+		distances[j] = new_distance;
 	      
-	      cumulated_squared_distances += squared_distances[j];
-	      squared_distances_cumulative[j] = cumulated_squared_distances;
+	      cumulated_distances += distances[j];
+	      distances_cumulative[j] = cumulated_distances;
 	    }
       
 	  // check whether there is a way to select a new center
-	  FT total_probability = squared_distances_cumulative.back();
+	  FT total_probability = distances_cumulative.back();
 	  assert(total_probability != 0);
 	  
-	  std::default_random_engine re;
 	  std::uniform_real_distribution<double> dicef(0, total_probability);
 	  
-	  // this can not select end(), since random_ds < total_probability (i.e. squared_distances_cumulative.back())
+	  // this can not select end(), since random_ds < total_probability (i.e. distances_cumulative.back())
 	  // this can not select an already selected item since either (by considering that upper bounds returns greater)
 	  //  - aready selected item is at 0, and its value is 0.0
 	  //  - or its value is equal to value of previous element
 	  std::size_t index =
-	    std::upper_bound(squared_distances_cumulative.begin(),
-			     squared_distances_cumulative.end(),
-			     dicef(re)) -
-	    squared_distances_cumulative.begin();
+	    std::upper_bound(distances_cumulative.begin(),
+			     distances_cumulative.end(),
+			     dicef(this->m_ref)) -
+	    distances_cumulative.begin();
 	  
 	  InputIterator next = begin;
 	  indices.push_back(index);
@@ -567,16 +649,72 @@ namespace SBL
       
       return out;
     }
+
+    template <class GeometricKernel, class Distance>
+    T_K_means_point_selector_minimax<GeometricKernel, Distance>::
+    T_K_means_point_selector_minimax(void)
+      : m_rd(),
+	m_rng(this->m_rd())
+    {
+    }
+
+    template <class GeometricKernel, class Distance>
+    T_K_means_point_selector_minimax<GeometricKernel, Distance>::
+    T_K_means_point_selector_minimax(std::size_t generator)
+    : m_rd(),
+      m_rng(generator)
+    {
+    }
+
+    template <class GeometricKernel, class Distance>
+    T_K_means_point_selector_minimax<GeometricKernel, Distance>::
+    T_K_means_point_selector_minimax(const Self& other)
+    : m_rd(),
+      m_rng(other.m_rng)
+    {
+    }
     
-    template <class CenterOfMass, class Distance>
+    template <class GeometricKernel, class Distance>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_K_means_point_selector_minimax<CenterOfMass, Distance>::
-    operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)const
+    T_K_means_point_selector_minimax<GeometricKernel, Distance>::
+    operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)
     {
+      std::size_t n = std::distance(begin, end);
 
+      std::vector<Center_of_mass> centers;
+      
+      std::uniform_int_distribution<std::size_t> dice(0, n);
+      InputIterator it = begin;
+      std::advance(it, dice(this->m_rng));
+      centers.push_back(*it);
 
-      return out;
+      //select the remaining centers
+      for(std::size_t i = 1; i < k; i++)
+	{
+	  //for each point, compute the minimal distance towards the selected centers, and keep the maximal one
+	  InputIterator max;
+	  FT max_d = 0;
+	  for(InputIterator it = begin; it != end; it++)
+	    {
+	      FT min_d = 0;
+	      for(unsigned j = 0; j < centers.size(); j++)
+		{
+		  FT d = Distance()(centers[j].get(), *it);
+		  if(j == 0 || d < min_d)
+		    min_d = d;
+		}
+	      if(it == begin || max_d < min_d)
+		{
+		  max_d = min_d;
+		  max = it;
+		}
+	    }
+
+	  centers.push_back(*max);
+	}
+
+      return std::copy(centers.begin(), centers.end(), out);
     }
    
     
@@ -584,7 +722,18 @@ namespace SBL
     template <class GeometricKernel, class Distance, class PointSelector>
     T_K_means<GeometricKernel, Distance, PointSelector>::
     T_K_means(void)
-      : m_max_iter(10)
+      : m_max_iter(10),
+	m_selector()
+    {
+    }
+   
+    
+    // Constructor; also runs the calculation
+    template <class GeometricKernel, class Distance, class PointSelector>
+    T_K_means<GeometricKernel, Distance, PointSelector>::
+    T_K_means(const Point_selector& selector)
+      : m_max_iter(10),
+	m_selector(selector)
     {
     }
     
@@ -607,8 +756,7 @@ namespace SBL
       assert(!(n < k));
 
       std::vector<Center_of_mass> centers;
-      PointSelector select;
-      select(k, begin, end, std::back_inserter(centers));
+      this->m_selector(k, begin, end, std::back_inserter(centers));
 
       std::vector<std::size_t> p2c_map(n, 0);// index of the center (in centers) grabbing each point
       // iterate until convergence (assignment of points to centers is stable), or num iter reached
