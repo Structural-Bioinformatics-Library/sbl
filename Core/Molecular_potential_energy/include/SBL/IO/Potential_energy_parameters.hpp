@@ -48,6 +48,17 @@ namespace SBL
 
       typedef typename CovalentStructure::Particle_rep                 Particle_rep;
 
+      class Is_less_string
+      {
+      public:
+	bool operator()(const std::string& str_1, const std::string& str_2)const
+	{
+	  return std::lexicographical_compare(str_1.begin(), str_1.end(), str_2.begin(), str_2.end());	    
+	}
+      };//end class Is_less_string
+      
+      typedef std::map<std::string, unsigned, Is_less_string>             Molecule_type_map;
+
       //! \name Attributes
       //! @{
       
@@ -74,7 +85,7 @@ namespace SBL
       
       //! Molecule types : mapping between their name and their
       //! representation here for accessing the parameters.
-      static std::map<std::string, unsigned> s_molecule_types;
+      static Molecule_type_map s_molecule_types;
       
       //! Secondary structure associated to the input molecule, if any
       //! : the integer corresponds to the secondary structure type
@@ -283,7 +294,7 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_nb_sse_types = 0;
         
     template <class CovalentStructure, class GetParticleName, class FT>
-    std::map<std::string, unsigned>
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Molecule_type_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_molecule_types;
         
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -831,24 +842,27 @@ namespace SBL
     {
       std::string name = GetParticleName()(C, p);
       std::string name_tmp = name;
-      typename std::map<std::string, unsigned>::const_iterator find = Self::s_molecule_types.find(name);
-      
+      typename Molecule_type_map::const_iterator find = Self::s_molecule_types.find(name);
+
       if(find != Self::s_molecule_types.end())
 	return find->second;
 
+      // name_tmp = name_tmp.replace(name_tmp.size() - 1, 1, "*");
+      // if(find != Self::s_molecule_types.end())
+      //  	return find->second;
       while(name_tmp.compare("*") != 0 && find == Self::s_molecule_types.end())
-	{
+      	{
 	  if(name_tmp.find_first_of("*") != std::string::npos)
-	    name_tmp = name_tmp.replace(name_tmp.size() - 2, 2, "*");
-	  else
-	    name_tmp = name_tmp.replace(name_tmp.size() - 1, 1, "*");
+      	    name_tmp = name_tmp.replace(name_tmp.size() - 2, 2, "*");
+      	  else
+      	    name_tmp = name_tmp.replace(name_tmp.size() - 1, 1, "*");
 	  
-	  find = Self::s_molecule_types.find(name_tmp);
-	}
+      	  find = Self::s_molecule_types.find(name_tmp);
+      	}
 
       //if found wild card, do the wild card
       if(find != Self::s_molecule_types.end())
-	return find->second;
+      	return find->second;
 
       //if no wild card found, return value associated to X
       return Self::s_molecule_types["X"];

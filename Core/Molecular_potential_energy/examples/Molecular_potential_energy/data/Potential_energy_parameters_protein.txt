@@ -75,6 +75,8 @@ EP
 Li
 Zn
 Mw
+C*
+N*
 [ atomtypes ]
 ; name      at.num  mass     charge ptype  sigma      epsilon
 Br          35      79.90    0.0000  A   0.00000e+00  0.00000e+00
