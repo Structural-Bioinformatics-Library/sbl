@@ -3,9 +3,10 @@
 #include <CGAL/Cartesian_d.h>
 #include <SBL/GT/K_means_clustering_algorithm.h>
 
-typedef CGAL::Cartesian_d<double> K;
-typedef K::Point_d Point_d;
-typedef K::Vector_d Vector_d;
+typedef CGAL::Cartesian_d<double> Kernel_d;
+typedef Kernel_d::Point_d Point_d;
+typedef Kernel_d::Vector_d Vector_d;
+
 
 //K::Compute_squared_distance_2 squared_distance_2;
 class Distance_d{
@@ -15,7 +16,7 @@ public:
 };
 
 
-typedef T_k_means_clustering_algorithm<Point_d, Vector_d, Distance_d> K_means;
+typedef T_k_means_clustering_algorithm<Kernel_d,Distance_d> K_means;
 
 
 
@@ -41,8 +42,11 @@ loader.load(true);
   std::size_t s = 4;
   std::size_t num_iters = 5;
   
-  K_means(data, s,   SBL_KM_RANDOM_INITIALIZATION, num_iters);
-
+  K_means km(data, s,   SBL_KM_RANDOM_INITIALIZATION, num_iters);
+  
+  km.dump_clusters("clusters.txt");
+  km.dump_centers("centers.txt");
+  
   return 1;
 
 }
