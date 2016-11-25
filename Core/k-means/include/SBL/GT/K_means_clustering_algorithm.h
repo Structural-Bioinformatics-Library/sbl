@@ -194,7 +194,8 @@ Todo:
 -- output: spec indices 0..n-1 or 0..n?
 -- input data: vector of points, or random access iterator? see also the const& in the constructor
 -- fix my_origin
--- add args to example-kmeans
+
+-- add args to example-kmeans.cpp, and tune output filenames for clusters and centers
 */
 
 template <class KernelD, class KMDistance>
