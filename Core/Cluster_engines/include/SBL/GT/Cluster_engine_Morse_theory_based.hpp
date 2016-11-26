@@ -222,6 +222,8 @@ namespace SBL
       //! @{
 
     public:
+      
+      static inline void set_number_of_neighbors(unsigned n);
 
       template <class OptionsDescription>
       static inline void add_options(OptionsDescription& options);
@@ -372,6 +374,14 @@ namespace SBL
       return out;
     }
 
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    void
+    T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
+    set_number_of_neighbors(unsigned n)
+    {
+      Self::s_number_of_neighbors = n;
+    }
+    
     template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
     template <class OptionsDescription>
     void

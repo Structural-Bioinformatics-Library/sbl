@@ -29,6 +29,7 @@ int main(int argc, char *argv[])
   loader.add_file_name(argv[1]);
   loader.load(true);
 
+  Cluster_engine::set_number_of_neighbors(8);
   Cluster_engine engine;
   std::vector<std::size_t> clusters;
   engine(loader.get_data().begin(), loader.get_data().end(), std::back_inserter(clusters));
