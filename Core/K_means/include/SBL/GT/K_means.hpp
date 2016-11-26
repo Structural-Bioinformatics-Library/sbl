@@ -260,7 +260,7 @@ namespace SBL
       
       typedef T_K_means_center_of_mass<GeometricKernel>                     Center_of_mass;
 
-      typedef typename Distance::FT                                      FT;
+      typedef typename GeometricKernel::FT                                  FT;
 
       
       //! \name Attributes

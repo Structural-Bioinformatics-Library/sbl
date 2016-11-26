@@ -11,7 +11,65 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+\section sec-kmeans-intro Introduction
+
+\section sec-kmeans-implementation Implementation
+
+\subsection sec-kmeans-implementation-terminology Terminology
+
+\subsection sec-kmeans-implementation-design Design
+
+There are two import type of classes :
+
+<ul>
+<li> The selectors aiming at initializing the k-means algorithm by selecting the first centers of mass; the \SBL provides three selectors : SBL::GT::T_K_means_selector_random for a random selection amongst the input points, SBL::GT::T_K_means_selector_plus_plus for the "++" strategy used by k-means and SBL::GT::T_K_means_selector_minimax for selecting incrementally the centers by maximizing the minimal distance towards the already selected centers. 
+</li>
+<li> The algorithm itself that returns the clustering of the input points and a score computed from the distance between the centers of mass and the points in their respective clusters; the algorithm is available from the class SBL::GT::T_K_means
+</ul>
+
+In addition, the \SBL provides the module SBL::GT::T_K_means_module
+. In order to use this module, its \sbl_tparam{ModuleTraits} class has
+to define the type \sbl_tparam{GeometricKernel} defining points
+(Point_d) and vectors (Vector_d) in a D-dimensional space, as provided
+by the \CGAL library, and \sbl_tparam{Distance} defining a functor
+computing the distance between two points.
+
+\section sec-kmeans-examples Examples
+
+The following examples show how to use the K-means algorithm with the
+different selectors, and how to use the provided module.
+
+\subsection sec-kmeans-examples-random Using random selector
+
+This example loads an input set of points and computes 4 clusters
+using k-means algorithm using the random strategy for selecting the
+initial centers of mass.
+
+\include "K_means/example_k_means_random.cpp"
+
+\subsection sec-kmeans-examples-plusplus Using plus-plus selector
+
+This example loads an input set of points and computes 4 clusters
+using k-means algorithm using the ++ strategy for selecting the
+initial centers of mass.
+
+\include "K_means/example_k_means_plus_plus.cpp"
+
+\subsection sec-kmeans-examples-minimax Using minimax selector
+
+This example loads an input set of points and computes 4 clusters
+using k-means algorithm using the minimax strategy for selecting the
+initial centers of mass.
+
+\include "K_means/example_k_means_minimax.cpp"
+
+\subsection sec-kmeans-examples-module Using the module
+
+This example loads an input set of points and instantiates the K-means
+module for computing an input number of clusters using the default
+(random) strategy for selecting the initial centers of mass.
+
+\include "K_means/example_k_means_module.cpp"
 
 \sbl_end_package_user_manual{k-means}
 */

@@ -1,20 +1,15 @@
 #include <CGAL/Cartesian_d.h>
-#include <SBL/Models/Points_d_file_loader.hpp>
 #include <SBL/Modules/K_means_module.hpp>
+#include <SBL/Models/Points_d_file_loader.hpp>
 
 struct Traits
 {  
-  typedef CGAL::Cartesian_d<double> Geometric_kernel;
-  typedef Geometric_kernel::Point_d Point;
-  struct Distance
-  {
-    typedef double FT;
-    double operator()(const Point& a, const Point& b){return (b-a).squared_length();}
-  };
+  typedef CGAL::Cartesian_d<double>             Geometric_kernel;
+  typedef Geometric_kernel::Squared_distance_d  Distance;
 };
-
-typedef SBL::Modules::T_K_means_module<Traits>            K_means_module;
-typedef SBL::Models::T_Points_d_file_loader<Traits::Point>Loader;
+typedef SBL::Modules::T_K_means_module<Traits>  K_means_module;
+typedef SBL::Models::T_Points_d_file_loader
+<Traits::Geometric_kernel::Point>               Loader;
 
 int main(int argc, char *argv[])
 {
@@ -29,6 +24,5 @@ int main(int argc, char *argv[])
   module.report("example_");
   
   return 0;
-
 }
   
