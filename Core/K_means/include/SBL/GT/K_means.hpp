@@ -26,6 +26,26 @@
 #ifndef _SBL_GT_K_MEANS_HPP_
 #define _SBL_GT_K_MEANS_HPP_
 
+
+/**
+   \file K_means.hpp
+
+   \brief K means algorithm with different initialization methods.
+
+   \author Frederic Cazals, Tom Dreyfus
+
+   \details 
+
+   <b>Namespace</b>: Modules\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :
+
+ */
+
 #ifndef _STL_VECTOR_
 #define _STL_VECTOR_
 #include <vector>
@@ -85,7 +105,7 @@ namespace SBL
     class T_K_means_point_selector_plus_plus;
     template <class GeometricKernel, class Distance>
     class T_K_means_point_selector_minimax;
-    template <class GeometricKernel, class Distance, class PointSelector>
+    template <class GeometricKernel, class Distance>
     class T_K_means;
         
     /**
@@ -362,10 +382,9 @@ namespace SBL
 
        \tparam Distance Compute the distance between two points.
 
-      \tparam PointSelector Functor defining an algorithm for initializing the K-means algorithm with k center of masses amongst the input n points.
        }
     */
-    template <class GeometricKernel, class Distance, class PointSelector>
+    template <class GeometricKernel, class Distance>
     class T_K_means
     {
 
@@ -373,9 +392,7 @@ namespace SBL
       
     public:
 
-      typedef T_K_means<GeometricKernel, Distance, PointSelector> Self;
-
-      typedef PointSelector                                       Point_selector;
+      typedef T_K_means<GeometricKernel, Distance> Self;
         
       typedef T_K_means_center_of_mass<GeometricKernel>           Center_of_mass;
 
@@ -390,8 +407,6 @@ namespace SBL
   
       std::size_t    m_max_iter;
 
-      Point_selector m_selector;
-      
       //! @}
       //! \name Constructors
       //! @{
@@ -400,16 +415,14 @@ namespace SBL
       
       inline T_K_means(void);
       
-      inline T_K_means(const Point_selector& selector);
-      
       //! @}
       //! \name Functor
       //! @{
 
     public:
 
-      template <class InputIterator, class OutputIterator>
-      inline FT operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out);
+      template <class PointSelector, class InputIterator, class OutputIterator>
+      inline FT operator()(std::size_t k, PointSelector& selector, InputIterator begin, InputIterator end, OutputIterator out);
       
       //! @}
       //! \name Parameters
@@ -719,44 +732,33 @@ namespace SBL
    
     
     // Constructor; also runs the calculation
-    template <class GeometricKernel, class Distance, class PointSelector>
-    T_K_means<GeometricKernel, Distance, PointSelector>::
+    template <class GeometricKernel, class Distance>
+    T_K_means<GeometricKernel, Distance>::
     T_K_means(void)
-      : m_max_iter(10),
-	m_selector()
+      : m_max_iter(10)
     {
     }
    
-    
-    // Constructor; also runs the calculation
-    template <class GeometricKernel, class Distance, class PointSelector>
-    T_K_means<GeometricKernel, Distance, PointSelector>::
-    T_K_means(const Point_selector& selector)
-      : m_max_iter(10),
-	m_selector(selector)
-    {
-    }
-    
-    template <class GeometricKernel, class Distance, class PointSelector>
+    template <class GeometricKernel, class Distance>
     void
-    T_K_means<GeometricKernel, Distance, PointSelector>::
+    T_K_means<GeometricKernel, Distance>::
     set_maximal_number_of_iterations(std::size_t max)
     {
       this->m_max_iter = max;
     }
 
     // Constructor; also runs the calculation
-    template <class GeometricKernel, class Distance, class PointSelector>
-    template <class InputIterator, class OutputIterator>
-    typename T_K_means<GeometricKernel, Distance, PointSelector>::FT
-    T_K_means<GeometricKernel, Distance, PointSelector>::
-    operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)
+    template <class GeometricKernel, class Distance>
+    template <class PointSelector, class InputIterator, class OutputIterator>
+    typename T_K_means<GeometricKernel, Distance>::FT
+    T_K_means<GeometricKernel, Distance>::
+    operator()(std::size_t k, PointSelector& selector, InputIterator begin, InputIterator end, OutputIterator out)
     {
       std::size_t n = std::distance(begin, end);
       assert(!(n < k));
 
       std::vector<Center_of_mass> centers;
-      this->m_selector(k, begin, end, std::back_inserter(centers));
+      selector(k, begin, end, std::back_inserter(centers));
 
       std::vector<std::size_t> p2c_map(n, 0);// index of the center (in centers) grabbing each point
       // iterate until convergence (assignment of points to centers is stable), or num iter reached
@@ -778,8 +780,8 @@ namespace SBL
     }
 
     // Return the index--in the vector centers--of the center grabbing point p
-    template <class GeometricKernel, class Distance, class PointSelector>
-    std::size_t T_K_means<GeometricKernel, Distance, PointSelector>::
+    template <class GeometricKernel, class Distance>
+    std::size_t T_K_means<GeometricKernel, Distance>::
     assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers)const
     {
       FT d = 0;
@@ -801,9 +803,9 @@ namespace SBL
     }
 
     // Assign all points to centers, and return the num of points whose center changed
-    template <class GeometricKernel, class Distance, class PointSelector>
+    template <class GeometricKernel, class Distance>
     template <class InputIterator>
-    std::size_t T_K_means<GeometricKernel, Distance, PointSelector>::
+    std::size_t T_K_means<GeometricKernel, Distance>::
     assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers, std::vector<std::size_t>& p2c_map)const
     {
       std::size_t i = 0;
@@ -839,10 +841,10 @@ namespace SBL
     }
 
     // Compute the main stat: sum of distances of points to their centers
-    template <class GeometricKernel, class Distance, class PointSelector>
+    template <class GeometricKernel, class Distance>
     template <class InputIterator>
-    typename T_K_means<GeometricKernel, Distance, PointSelector>::FT
-    T_K_means<GeometricKernel, Distance, PointSelector>::
+    typename T_K_means<GeometricKernel, Distance>::FT
+    T_K_means<GeometricKernel, Distance>::
     compute_sum_of_distances_to_centers(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map)const
     {
       FT sum = 0;
@@ -852,10 +854,10 @@ namespace SBL
       return sum;
     }
     
-    template <class GeometricKernel, class Distance, class PointSelector>
+    template <class GeometricKernel, class Distance>
     template <class PointsIterator, class ClustersIterator, class OutputIterator>
     OutputIterator
-    T_K_means<GeometricKernel, Distance, PointSelector>::
+    T_K_means<GeometricKernel, Distance>::
     get_centers_of_mass(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, OutputIterator out)const
     {
       std::set<std::size_t> indices(c_begin, c_end);
@@ -873,10 +875,10 @@ namespace SBL
     }
 
     // Write clusters and centers to files
-    template <class GeometricKernel, class Distance, class PointSelector>
+    template <class GeometricKernel, class Distance>
     template <class InputIterator>
     std::ostream&
-    T_K_means<GeometricKernel, Distance, PointSelector>::
+    T_K_means<GeometricKernel, Distance>::
     dump_clusters(InputIterator begin, InputIterator end, std::ostream& out)const
     {
       std::size_t i = 0;
@@ -886,10 +888,10 @@ namespace SBL
       return out;
     }
 
-    template <class GeometricKernel, class Distance, class PointSelector>
+    template <class GeometricKernel, class Distance>
     template <class InputIterator>
     std::ostream&
-    T_K_means<GeometricKernel, Distance, PointSelector>::
+    T_K_means<GeometricKernel, Distance>::
     dump_centers(InputIterator begin, InputIterator end, std::ostream& out)const
     {
       for(InputIterator it = begin; it != end; it++)

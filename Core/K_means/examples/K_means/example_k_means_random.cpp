@@ -18,7 +18,7 @@ public:
 typedef SBL::GT::T_K_means_point_selector_random<K> Selector;
 //typedef SBL::GT::T_K_means_point_selector_plus_plus<K, Distance> Selector;
 //typedef SBL::GT::T_K_means_point_selector_minimax<K, Distance> Selector;
-typedef SBL::GT::T_K_means<K, Distance, Selector>            K_means;
+typedef SBL::GT::T_K_means<K, Distance>            K_means;
 
 typedef SBL::Models::T_Points_d_file_loader<Point>  Loader;
 
@@ -35,12 +35,13 @@ int main(int argc, char *argv[])
   std::vector<Point>& data =  loader.get_data();
   std::size_t s = 4;
   std::size_t num_iters = 5;
-  Selector select(0);
-  K_means km(select);
+  //Selector select(0);//without random
+  Selector select;
+  K_means km;
   km.set_maximal_number_of_iterations(num_iters);
 
   std::vector<std::size_t> clusters;
-  double score = km(s, data.begin(), data.end(), std::back_inserter(clusters));//SBL_KM_RANDOM_INITIALIZATION
+  double score = km(s, select, data.begin(), data.end(), std::back_inserter(clusters));//SBL_KM_RANDOM_INITIALIZATION
 
   std::cout << "Score : " << score << std::endl;
   std::vector<K_means::Center_of_mass> centers;

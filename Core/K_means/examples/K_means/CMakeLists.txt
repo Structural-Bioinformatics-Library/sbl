@@ -11,5 +11,6 @@ if ( SBL_FOUND )
   create_sbl_program(example_k_means_random)
   create_sbl_program(example_k_means_plus_plus)
   create_sbl_program(example_k_means_minimax)
+  create_sbl_program(example_k_means_module)
 
 endif()
