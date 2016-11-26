@@ -1,0 +1,99 @@
+/**
+\sbl_new_GT_package{Cluster_engines, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Cluster_engines}
+
+\sbl_add_logo_legend{Cluster_engines}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+\section sec-clusters-intro Introduction
+
+We provide a generic framework for clustering algorithms, together
+with specific implementations corresponding to various algorithms,
+namely k-means and tomato.
+
+\section sec-clusters-implementation Implementation
+
+\subsection sec-clusters-implementation-terminology Terminology
+
+\sbl_begin{definition}
+A <em>clustering</em> is a partition of an input dataset : two clusters are thus disjoint.
+\sbl_end{definition}
+
+\sbl_begin{definition}
+A clustering is <em>partial</em> if the union of clusters miss some points (e.g outliers)
+\sbl_end{definition}
+
+\subsection sec-clusters-implementation-design Design
+
+Like for the aligner: generic shell parameterized by a specific algorithm.
+
+
+
+There are two import type of classes :
+
+<ul>
+<li> The selectors aiming at initializing the k-means algorithm by selecting the first centers of mass; the \SBL provides three selectors : SBL::GT::T_K_means_selector_random for a random selection amongst the input points, SBL::GT::T_K_means_selector_plus_plus for the "++" strategy used by k-means and SBL::GT::T_K_means_selector_minimax for selecting incrementally the centers by maximizing the minimal distance towards the already selected centers. 
+</li>
+<li> The algorithm itself that returns the clustering of the input points and a score computed from the distance between the centers of mass and the points in their respective clusters; the algorithm is available from the class SBL::GT::T_K_means
+</ul>
+
+In addition, the \SBL provides the module SBL::GT::T_K_means_module
+. In order to use this module, its \sbl_tparam{ModuleTraits} class has
+to define the type \sbl_tparam{GeometricKernel} defining points
+(Point_d) and vectors (Vector_d) in a D-dimensional space, as provided
+by the \CGAL library, and \sbl_tparam{Distance} defining a functor
+computing the distance between two points.
+
+\subsection sec-clusters-implementation-functionnality Functionnality
+
+-- Generic input: 
+
+Input: a file containing points, complying with the Point_d concept (a line list the dimension 
+and then the number of coordinates)
+
+-- Generic output:
+
+a text file giving for each point, the index of its clusters (0..n-1 convention).
+
+
+-- Visu: we also provide a script display the clusters 
+todo fc: if dim is more than 2, perform dim reduction before displaying the points
+
+
+\section sec-clusters-examples Examples
+
+The following examples show how to use the K-means algorithm with the
+different selectors, and how to use the provided module.
+
+\subsection sec-clusters-examples-k-means Using k-means
+
+This example loads an input set of points and computes 4 clusters
+using k-means algorithm using the random strategy for selecting the
+initial centers of mass.
+
+\include "K_means/example_cluster_engine_k_means.cpp"
+
+\subsection sec-clusters-examples-morse Using Morse theory based strategy
+
+This example loads an input set of points and computes 4 clusters
+using k-means algorithm using the random strategy for selecting the
+initial centers of mass.
+
+\include "K_means/example_cluster_engine_Morse_theory_based.cpp"
+
+\subsection sec-clusters-examples-module Using the module
+
+This example loads an input set of points and instantiates the K-means
+module for computing an input number of clusters using the default
+(random) strategy for selecting the initial centers of mass.
+
+\include "K_means/example_clustern_engine_module.cpp"
+
+\sbl_end_package_user_manual{Cluster_engines}
+*/
