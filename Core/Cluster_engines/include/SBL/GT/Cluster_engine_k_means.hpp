@@ -91,6 +91,11 @@
 #include <CGAL/Origin.h>
 #endif
 
+#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
+#define _BOOST_PROGRAM_OPTIONS_HPP_
+#include <boost/program_options.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -172,7 +177,7 @@ namespace SBL
       inline void add_next(const Point& p);
 
       inline Self get_next(void)const;
-      
+  
       //! @}
       
     };//end class T_Cluster_engine_k_means_center_of_mass
@@ -217,7 +222,7 @@ namespace SBL
 
       inline T_Cluster_engine_k_means_point_selector_random(void);
 
-      inline T_Cluster_engine_k_means_point_selector_random(std::size_t generator);
+      inline T_Cluster_engine_k_means_point_selector_random(int generator);
 
       inline T_Cluster_engine_k_means_point_selector_random(const Self& other);
       
@@ -282,7 +287,7 @@ namespace SBL
 
       inline T_Cluster_engine_k_means_point_selector_plus_plus(void);
 
-      inline T_Cluster_engine_k_means_point_selector_plus_plus(std::size_t generator);
+      inline T_Cluster_engine_k_means_point_selector_plus_plus(int generator);
 
       inline T_Cluster_engine_k_means_point_selector_plus_plus(const Self& other);
       
@@ -341,7 +346,7 @@ namespace SBL
 
       inline T_Cluster_engine_k_means_point_selector_minimax(void);
 
-      inline T_Cluster_engine_k_means_point_selector_minimax(std::size_t generator);
+      inline T_Cluster_engine_k_means_point_selector_minimax(int generator);
 
       inline T_Cluster_engine_k_means_point_selector_minimax(const Self& other);
             
@@ -395,6 +400,15 @@ namespace SBL
       typedef T_Cluster_engine_k_means<GeometricKernel, Distance> Self;
         
       typedef T_Cluster_engine_k_means_center_of_mass<GeometricKernel>           Center_of_mass;
+      
+      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_minimax
+      <GeometricKernel, Distance>                                                Selector_minimax;
+
+      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_plus_plus
+      <GeometricKernel, Distance>                                                Selector_plus_plus;
+      
+      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_random
+      <GeometricKernel>                                                          Selector_random;
 
       typedef typename GeometricKernel::Point_d                   Point;
 
@@ -405,8 +419,18 @@ namespace SBL
 
     private:
   
-      std::size_t    m_max_iter;
-
+      //! Maximal number of iterations
+      static unsigned s_iter_max;
+  
+      //! Number of clusters
+      static unsigned s_k;
+  
+      //! If non-negative, seed for random generators
+      static int s_seed;
+  
+      //! Type of selector
+      static std::string s_selector_mode;
+  
       //! @}
       //! \name Constructors
       //! @{
@@ -421,8 +445,8 @@ namespace SBL
 
     public:
 
-      template <class PointSelector, class InputIterator, class OutputIterator>
-      inline FT operator()(std::size_t k, PointSelector& selector, InputIterator begin, InputIterator end, OutputIterator out);
+      template <class InputIterator, class OutputIterator>
+      inline OutputIterator operator()(InputIterator begin, InputIterator end, OutputIterator out);
       
       //! @}
       //! \name Parameters
@@ -430,7 +454,13 @@ namespace SBL
 
     public:
 
-      inline void set_maximal_number_of_iterations(std::size_t max);
+      static inline void set_maximal_number_of_iterations(std::size_t max);
+      
+      static inline void set_k(std::size_t k);
+      
+      static inline void set_mode(const std::string& mode);
+      
+      static inline void set_seed(std::size_t seed);
       
       //! @}
       //! \name Internal Methods
@@ -446,8 +476,11 @@ namespace SBL
       inline std::size_t assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers, std::vector<std::size_t>& p2c_map)const;
 
       // Compute the main stat: sum of distances of points to their centers
+      
+    public:
+      
       template <class InputIterator>
-      inline FT compute_sum_of_distances_to_centers(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map)const;
+      inline FT get_score(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map)const;
       
       //! @}
       //! \name Print
@@ -465,6 +498,21 @@ namespace SBL
       
       template <class InputIterator>
       inline std::ostream& dump_centers(InputIterator begin, InputIterator end, std::ostream& out)const;
+      
+      //! @}
+      //! \name Command line options
+      //! @{
+
+    public:
+
+      template <class OptionsDescription>
+      static inline void add_options(OptionsDescription& options);
+      
+      static inline bool check_options(std::string& message);
+      
+      static inline std::string get_output_prefix(void);
+      
+      //! @}
       
     };//end class T_Cluster_engine_k_means
 
@@ -532,9 +580,9 @@ namespace SBL
 
     template <class GeometricKernel>
     T_Cluster_engine_k_means_point_selector_random<GeometricKernel>::
-    T_Cluster_engine_k_means_point_selector_random(std::size_t generator)
+    T_Cluster_engine_k_means_point_selector_random(int generator)
     : m_rd(),
-      m_rng(generator)
+      m_rng()
     {
     }
 
@@ -585,7 +633,7 @@ namespace SBL
 
     template <class GeometricKernel, class Distance>
     T_Cluster_engine_k_means_point_selector_plus_plus<GeometricKernel, Distance>::
-    T_Cluster_engine_k_means_point_selector_plus_plus(std::size_t generator)
+    T_Cluster_engine_k_means_point_selector_plus_plus(int generator)
     : m_rd(),
       m_rng(generator),
       m_ref(generator)
@@ -673,7 +721,7 @@ namespace SBL
 
     template <class GeometricKernel, class Distance>
     T_Cluster_engine_k_means_point_selector_minimax<GeometricKernel, Distance>::
-    T_Cluster_engine_k_means_point_selector_minimax(std::size_t generator)
+    T_Cluster_engine_k_means_point_selector_minimax(int generator)
     : m_rd(),
       m_rng(generator)
     {
@@ -730,12 +778,26 @@ namespace SBL
       return std::copy(centers.begin(), centers.end(), out);
     }
    
+    template <class GeometricKernel, class Distance>
+    unsigned
+    T_Cluster_engine_k_means<GeometricKernel, Distance>::s_iter_max = 10;
+
+    template <class GeometricKernel, class Distance>
+    unsigned
+    T_Cluster_engine_k_means<GeometricKernel, Distance>::s_k = 0;
+
+    template <class GeometricKernel, class Distance>
+    int
+    T_Cluster_engine_k_means<GeometricKernel, Distance>::s_seed = -1;
+
+    template <class GeometricKernel, class Distance>
+    std::string
+    T_Cluster_engine_k_means<GeometricKernel, Distance>::s_selector_mode = "random";
     
     // Constructor; also runs the calculation
     template <class GeometricKernel, class Distance>
     T_Cluster_engine_k_means<GeometricKernel, Distance>::
     T_Cluster_engine_k_means(void)
-      : m_max_iter(10)
     {
     }
    
@@ -744,21 +806,66 @@ namespace SBL
     T_Cluster_engine_k_means<GeometricKernel, Distance>::
     set_maximal_number_of_iterations(std::size_t max)
     {
-      this->m_max_iter = max;
+      Self::s_iter_max = max;
+    }
+   
+    template <class GeometricKernel, class Distance>
+    void
+    T_Cluster_engine_k_means<GeometricKernel, Distance>::      
+    set_k(std::size_t k)
+    {
+      Self::s_k = k;
+    }
+      
+   
+    template <class GeometricKernel, class Distance>
+    void
+    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    set_mode(const std::string& mode)
+    {
+      Self::s_selector_mode = mode;
+    }
+         
+    template <class GeometricKernel, class Distance>
+    void
+    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    set_seed(std::size_t seed)
+    {
+      Self::s_seed = seed;
     }
 
     // Constructor; also runs the calculation
     template <class GeometricKernel, class Distance>
-    template <class PointSelector, class InputIterator, class OutputIterator>
-    typename T_Cluster_engine_k_means<GeometricKernel, Distance>::FT
+    template <class InputIterator, class OutputIterator>
+    OutputIterator
     T_Cluster_engine_k_means<GeometricKernel, Distance>::
-    operator()(std::size_t k, PointSelector& selector, InputIterator begin, InputIterator end, OutputIterator out)
+    operator()(InputIterator begin, InputIterator end, OutputIterator out)
     {
       std::size_t n = std::distance(begin, end);
-      assert(!(n < k));
+      assert(!(n < Self::s_k));
 
       std::vector<Center_of_mass> centers;
-      selector(k, begin, end, std::back_inserter(centers));
+      if(Self::s_selector_mode.compare("random") == 0)
+	{
+	  if(Self::s_seed < 0)
+	    Selector_random()(Self::s_k, begin, end, std::back_inserter(centers));
+	  else
+	    Selector_random(Self::s_seed)(Self::s_k, begin, end, std::back_inserter(centers));
+	}
+      else if(Self::s_selector_mode.compare("plusplus") == 0)
+	{
+	  if(Self::s_seed < 0)
+	    Selector_plus_plus()(Self::s_k, begin, end, std::back_inserter(centers));
+	  else
+	    Selector_plus_plus(Self::s_seed)(Self::s_k, begin, end, std::back_inserter(centers));
+	}
+      else if(Self::s_selector_mode.compare("minimax") == 0)
+	{
+	  if(Self::s_seed < 0)
+	    Selector_minimax()(Self::s_k, begin, end, std::back_inserter(centers));
+	  else
+	    Selector_minimax(Self::s_seed)(Self::s_k, begin, end, std::back_inserter(centers));
+	}
 
       std::vector<std::size_t> p2c_map(n, 0);// index of the center (in centers) grabbing each point
       // iterate until convergence (assignment of points to centers is stable), or num iter reached
@@ -768,15 +875,14 @@ namespace SBL
       num_changes = this->assign_points_to_centers(num_iters, begin, end, centers, p2c_map);
       num_iters++;
       
-      while(0 < num_changes && num_iters < this->m_max_iter)
+      while(0 < num_changes && num_iters < Self::s_iter_max)
 	{
 	  num_changes = this->assign_points_to_centers(num_iters, begin, end, centers, p2c_map);
 	  num_iters++;
 	}
 
-      std::copy(p2c_map.begin(), p2c_map.end(), out);
+      return std::copy(p2c_map.begin(), p2c_map.end(), out);
 
-      return this->compute_sum_of_distances_to_centers(begin, end, centers, p2c_map);
     }
 
     // Return the index--in the vector centers--of the center grabbing point p
@@ -845,7 +951,7 @@ namespace SBL
     template <class InputIterator>
     typename T_Cluster_engine_k_means<GeometricKernel, Distance>::FT
     T_Cluster_engine_k_means<GeometricKernel, Distance>::
-    compute_sum_of_distances_to_centers(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map)const
+    get_score(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map)const
     {
       FT sum = 0;
       std::size_t i = 0;
@@ -898,6 +1004,80 @@ namespace SBL
 	out << it->get() << std::endl;
       return out;
     }
+
+    template <class GeometricKernel, class Distance>
+    template <class OptionsDescription>
+    void
+    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    add_options(OptionsDescription& options)
+    {
+      options.add_options()
+	("k-means-k", 
+	 boost::program_options::value<unsigned>(&Self::s_k), 
+	 "Number of clusters (at least 1)")
+	("k-means-rseed", 
+	 boost::program_options::value<int>(&Self::s_seed), 
+	 "Seed for random engines (default is time)")
+	("k-means-selector", 
+	 boost::program_options::value<std::string>(&Self::s_selector_mode)->default_value("random"), 
+	 "Selector for initializing the first centers : random (default), plusplus or minimax")
+	("k-means-itermax", 
+	 boost::program_options::value<unsigned>(&Self::s_iter_max)->default_value(10), 
+	 "Maximal number of iterations of k-means before stopping");
+
+    }
+
+    template <class GeometricKernel, class Distance>
+    bool
+    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    check_options(std::string& message)
+    {
+      std::ostringstream oss;
+      if(Self::s_k < 1)
+	{
+	  oss << "Error : k should be strictely positive but is " << Self::s_k;
+	  message = oss.str();
+	  return false;
+	}
+      if(Self::s_iter_max < 1)
+	{
+	  oss << "Error : maximal number of iterations should be strictely positive but is " << Self::s_iter_max;
+	  message = oss.str();
+	  return false;
+	}
+      if(Self::s_selector_mode.compare("random") != 0 &&
+	 Self::s_selector_mode.compare("plusplus") != 0 &&
+	 Self::s_selector_mode.compare("minimax") != 0)
+	{
+	  oss << "Error : selectore mode should be random|plusplus|minimax but is " << Self::s_selector_mode;
+	  message = oss.str();
+	  return false;
+	}
+      
+      return true;
+    }
+
+    template <class GeometricKernel, class Distance>
+    std::string
+    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    get_output_prefix(void)
+    {
+      std::string prefix = "";
+      
+      prefix += "_mode_" + Self::s_selector_mode + "_";
+      std::ostringstream nb_oss;
+      nb_oss << Self::s_iter_max;
+      prefix += "_iter_max_" + nb_oss.str() + "_";
+      std::ostringstream k_oss;
+      nb_oss << Self::s_k;
+      prefix += "_k_" + k_oss.str() + "_";
+      std::ostringstream seed_oss;
+      seed_oss << Self::s_seed;
+      prefix += "_seed_" + seed_oss.str() + "_";
+	      
+      return prefix;
+    }
+
 
   }//end namespace GT
   

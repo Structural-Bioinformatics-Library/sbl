@@ -49,8 +49,14 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _SBL_GT_CLUSTER_ENGINE_K_MEANS_HPP_
-#include <SBL/GT/Cluster_engine_k_means.hpp>
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream>
 #endif
 
 namespace SBL
@@ -64,7 +70,7 @@ namespace SBL
 
     /**
        \sbl_add_module{Cluster_engines, T_Cluster_engine_module,
-       Module which computes k clusters from a cloud of points,
+       Module which computes clusters from a cloud of points,
      
        }
     */
@@ -82,28 +88,10 @@ namespace SBL
   
       typedef SBL::Modules::Module_base                         Base;
 
-      typedef typename ModuleTraits::Geometric_kernel           Geometric_kernel;
-
-      typedef typename ModuleTraits::Distance                   Distance;
-
-      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_random
-      <Geometric_kernel>                                        Selector_random;
-
-      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_plus_plus
-      <Geometric_kernel, Distance>                              Selector_plus_plus;
-
-      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_minimax
-      <Geometric_kernel, Distance>                              Selector_minimax;
-
-      typedef SBL::GT::T_Cluster_engine_k_means<Geometric_kernel, Distance>    K_means;
-
-      typedef typename K_means::Center_of_mass                  Center_of_mass;
+      typedef typename ModuleTraits::Cluster_engine             Cluster_engine;
       
-      typedef typename Geometric_kernel::Point_d                Point_d;
-      
-      
-      typedef typename Geometric_kernel::FT                     FT;
-      
+      typedef typename ModuleTraits::Point                      Point;
+
       //! @}
       //! \name Attributes
       //! @{
@@ -112,33 +100,15 @@ namespace SBL
 
       // Inputs
 
-      std::vector<Point_d>* m_points;
+      std::vector<Point>* m_points;
 
       // Output
 
-      FT                          m_score;
-
       std::vector<std::size_t>    m_clusters;
-
-      std::vector<Center_of_mass> m_centers;
-
+      
       // Engine
 
-      K_means  m_engine;
-
-      //Parameters
-  
-      //! Maximal number of iterations
-      static unsigned s_iter_max;
-  
-      //! Number of clusters
-      static unsigned s_k;
-  
-      //! If non-negative, seed for random generators
-      static int s_seed;
-  
-      //! Type of selector
-      static std::string s_selector_mode;
+      Cluster_engine  m_engine;
   
       //! \cond INTERNAL_PUBLIC_METHODS
   
@@ -162,15 +132,9 @@ namespace SBL
 
     public:
 
-      inline std::vector<Point_d>*& get_points(void);
-
-      inline const FT& get_score(void);
+      inline std::vector<Point>*& get_points(void);
 
       inline std::vector<std::size_t>& get_clusters(void);
-
-      inline std::vector<Center_of_mass>& get_centers(void);
-
-      static inline void set_k(unsigned k);	
   
       //! @}
       //! \name Mandatory Requirements
@@ -204,24 +168,14 @@ namespace SBL
   
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
+
+      inline std::string get_output_prefix(void);
   
       //! @}
   
     };//end class T_Cluster_engine_module
 
     //Implementation
-
-    template <class ModuleTraits>
-    unsigned T_Cluster_engine_module<ModuleTraits>::s_iter_max = 10;
-
-    template <class ModuleTraits>
-    unsigned T_Cluster_engine_module<ModuleTraits>::s_k = 0;
-
-    template <class ModuleTraits>
-    int T_Cluster_engine_module<ModuleTraits>::s_seed = -1;
-
-    template <class ModuleTraits>
-    std::string T_Cluster_engine_module<ModuleTraits>::s_selector_mode = "random";
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -230,9 +184,7 @@ namespace SBL
     T_Cluster_engine_module(void)
       : Base(),
 	m_points(NULL),
-	m_score(0),
 	m_clusters(),
-	m_centers(),
 	m_engine()
     {
     }
@@ -242,9 +194,7 @@ namespace SBL
     T_Cluster_engine_module(const Self& other)
       : Base(),
 	m_points(NULL),
-	m_score(0),
 	m_clusters(),
-	m_centers(),
 	m_engine()
     {
     }
@@ -252,19 +202,11 @@ namespace SBL
     //! \endcond
 
     template <class ModuleTraits>
-    std::vector<typename T_Cluster_engine_module<ModuleTraits>::Point_d>*&
+    std::vector<typename T_Cluster_engine_module<ModuleTraits>::Point>*&
     T_Cluster_engine_module<ModuleTraits>::
     get_points(void)
     {
       return this->m_points;
-    }
-
-    template <class ModuleTraits>
-    const typename T_Cluster_engine_module<ModuleTraits>::FT&
-    T_Cluster_engine_module<ModuleTraits>::
-    get_score(void)
-    {
-      return this->m_score;
     }
 
     template <class ModuleTraits>
@@ -276,73 +218,16 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    std::vector<typename T_Cluster_engine_module<ModuleTraits>::Center_of_mass>&
-    T_Cluster_engine_module<ModuleTraits>::
-    get_centers(void)
-    {
-      return this->m_centers;
-    }
-
-    template <class ModuleTraits>
-    void
-    T_Cluster_engine_module<ModuleTraits>::
-    set_k(unsigned k)
-    {
-      Self::s_k = k;
-    }
-
-    template <class ModuleTraits>
     void
     T_Cluster_engine_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      this->m_engine.set_maximal_number_of_iterations(Self::s_iter_max);
       this->m_clusters.clear();
-      this->m_centers.clear();
+      
       if(this->m_points == NULL)
 	return;
-      
-      if(Self::s_selector_mode.compare("random") == 0)
-	{
-	  if(Self::s_seed >= 0)
-	    {
-	      Selector_random selector(Self::s_seed);
-	      this->m_score = this->m_engine(Self::s_k, selector, this->m_points->begin(), this->m_points->end(), std::back_inserter(this->m_clusters));
-	    }
-	  else
-	    {
-	      Selector_random selector;
-	      this->m_score = this->m_engine(Self::s_k, selector, this->m_points->begin(), this->m_points->end(), std::back_inserter(this->m_clusters));
-	    }
-	}
-      else if(Self::s_selector_mode.compare("plusplus") == 0)
-	{
-	  if(Self::s_seed >= 0)
-	    {
-	      Selector_plus_plus selector(Self::s_seed);
-	      this->m_score = this->m_engine(Self::s_k, selector, this->m_points->begin(), this->m_points->end(), std::back_inserter(this->m_clusters));
-	    }
-	  else
-	    {
-	      Selector_plus_plus selector;
-	      this->m_score = this->m_engine(Self::s_k, selector, this->m_points->begin(), this->m_points->end(), std::back_inserter(this->m_clusters));
-	    }	  
-	}
-      else if(Self::s_selector_mode.compare("minimax") == 0)
-	{
-	  if(Self::s_seed >= 0)
-	    {
-	      Selector_minimax selector(Self::s_seed);
-	      this->m_score = this->m_engine(Self::s_k, selector, this->m_points->begin(), this->m_points->end(), std::back_inserter(this->m_clusters));
-	    }
-	  else
-	    {
-	      Selector_minimax selector;
-	      this->m_score = this->m_engine(Self::s_k, selector, this->m_points->begin(), this->m_points->end(), std::back_inserter(this->m_clusters));
-	    }	  
-	}
 
-      this->m_engine.get_centers_of_mass(this->m_points->begin(), this->m_points->end(), this->m_clusters.begin(), this->m_clusters.end(), std::back_inserter(this->m_centers));
+      this->m_engine(this->m_points->begin(), this->m_points->end(), std::back_inserter(this->m_clusters));
     }
 
     template <class ModuleTraits>
@@ -358,7 +243,6 @@ namespace SBL
     T_Cluster_engine_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      out << "Score : " << this->m_score << std::endl;
     }
 
     template <class ModuleTraits>
@@ -374,21 +258,9 @@ namespace SBL
     T_Cluster_engine_module<ModuleTraits>::
     add_options(void)const
     {
+      
       boost::program_options::options_description options("Alignment Engine");
-      options.add_options()
-	("k-means-k", 
-	 boost::program_options::value<unsigned>(&Self::s_k), 
-	 "Number of clusters (at least 1)")
-	("k-means-rseed", 
-	 boost::program_options::value<int>(&Self::s_seed), 
-	 "Seed for random engines (default is time)")
-	("k-means-selector", 
-	 boost::program_options::value<std::string>(&Self::s_selector_mode)->default_value("random"), 
-	 "Selector for initializing the first centers : random (default), plusplus or minimax")
-	("k-means-itermax", 
-	 boost::program_options::value<unsigned>(&Self::s_iter_max)->default_value(10), 
-	 "Maximal number of iterations of k-means before stopping");
-
+      Cluster_engine::add_options(options);
       return options;
     }
 
@@ -397,29 +269,18 @@ namespace SBL
     T_Cluster_engine_module<ModuleTraits>::
     check_options(std::string& message)const
     {
-      std::ostringstream oss;
-      if(Self::s_k < 1)
-	{
-	  oss << "Error : k should be strictely positive but is " << Self::s_k;
-	  message = oss.str();
-	  return false;
-	}
-      if(Self::s_iter_max < 1)
-	{
-	  oss << "Error : maximal number of iterations should be strictely positive but is " << Self::s_iter_max;
-	  message = oss.str();
-	  return false;
-	}
-      if(Self::s_selector_mode.compare("random") != 0 &&
-	 Self::s_selector_mode.compare("plusplus") != 0 &&
-	 Self::s_selector_mode.compare("minimax") != 0)
-	{
-	  oss << "Error : selectore mode should be random|plusplus|minimax but is " << Self::s_selector_mode;
-	  message = oss.str();
-	  return false;
-	}
-      
+      if(!Cluster_engine::check_options(message))
+	return false;
+            
       return Base::check_options(message);
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Cluster_engine_module<ModuleTraits>::
+    get_output_prefix(void)
+    {
+      return Cluster_engine::get_output_prefix();
     }
 
 
@@ -431,11 +292,7 @@ namespace SBL
       std::ofstream clusters_out((prefix + "_clusters.txt").c_str());
       this->m_engine.dump_clusters(this->m_clusters.begin(), this->m_clusters.end(), clusters_out);
       clusters_out.close();
-      
-      std::ofstream centers_out((prefix + "_centers_of_mass.txt").c_str());
-      this->m_engine.dump_centers(this->m_centers.begin(), this->m_centers.end(), centers_out);
-      centers_out.close();
- 
+       
     }
     
   }//end namespace Modules

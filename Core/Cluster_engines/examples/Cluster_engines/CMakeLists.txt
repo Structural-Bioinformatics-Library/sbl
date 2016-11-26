@@ -8,7 +8,9 @@ find_package(SBL)
 if ( SBL_FOUND )
   include(${SBL_USE_FILE})
   
-  create_sbl_program(example_cluster_engine_k_means)
-  create_sbl_program(example_cluster_engine_module)
+  create_sbl_program(example_cluster_engine_k_means)  
+  create_sbl_program(example_cluster_engine_Morse_theory_based)
+  create_sbl_program(example_cluster_engine_module_k_means)
+  create_sbl_program(example_cluster_engine_module_MTB)
 
 endif()
