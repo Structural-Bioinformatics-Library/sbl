@@ -243,6 +243,21 @@ namespace SBL
     T_Cluster_engine_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
+      std::map<std::size_t, std::size_t> cluster_sizes;
+      for(unsigned i = 0; i < this->m_clusters.size(); i++)
+	{
+	  typename std::map<std::size_t, std::size_t>::iterator find = cluster_sizes.find(this->m_clusters[i]);
+	  if(find == cluster_sizes.end())
+	    cluster_sizes[this->m_clusters[i]] = 1;
+	  else
+	    cluster_sizes[this->m_clusters[i]]++;
+	}
+
+      out << "-- Number of clusters : " << cluster_sizes.size() << std::endl;
+      out << "-- Size of clusters :";
+      for(typename std::map<std::size_t, std::size_t>::const_iterator it = cluster_sizes.begin(); it != cluster_sizes.end(); it++)
+	out << " (" << it->first << ", " << it->second << ")";
+      out << std::endl;
     }
 
     template <class ModuleTraits>
@@ -292,6 +307,8 @@ namespace SBL
       std::ofstream clusters_out((prefix + "_clusters.txt").c_str());
       this->m_engine.dump_clusters(this->m_clusters.begin(), this->m_clusters.end(), clusters_out);
       clusters_out.close();
+
+      this->m_engine.report(this->m_points->begin(), this->m_points->end(), this->m_clusters.begin(), this->m_clusters.end(), prefix);
        
     }
     

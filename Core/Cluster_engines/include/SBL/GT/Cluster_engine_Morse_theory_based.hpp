@@ -203,7 +203,7 @@ namespace SBL
     public:
                  
       template <class InputIterator>
-      inline void set_cluster_number(InputIterator begin, InputIterator end, unsigned i, std::vector<std::size_t>& clusters)const;
+      inline void set_cluster_number(InputIterator begin, InputIterator end, unsigned i, std::vector<int>& clusters)const;
       
       inline bool is_nng_connected(const Graph& G)const;
 
@@ -216,6 +216,9 @@ namespace SBL
       // Write clusters and centers to files
       template <class InputIterator>
       inline std::ostream& dump_clusters(InputIterator begin, InputIterator end, std::ostream& out)const;
+            
+      template <class PointsIterator, class ClustersIterator>
+      inline void report(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, const std::string& prefix)const;
       
       //! @}
       //! \name Command line options
@@ -326,17 +329,38 @@ namespace SBL
       Get_density density(G);
       msw_builder(G, msw, density);
 
+      //Use the analyzer for simplifying the MSW CC
       MTB_analyzer analyzer(msw);      
       if(Self::s_persistence_threshold >= 0)
 	analyzer.simplify(Self::s_persistence_threshold);
       
-      std::vector<std::vector<typename Graph::vertex_descriptor> > stable_manifolds;
-      analyzer.get_stable_manifold_partition(std::back_inserter(stable_manifolds));
+      std::vector<int> clusters(std::distance(begin, end), -1);
 
-      std::vector<std::size_t> clusters(std::distance(begin, end), 0);
-      std::size_t i = 0;
-      for(std::size_t i = 0; i < stable_manifolds.size(); i++)
-	this->set_cluster_number(stable_manifolds[i].begin(), stable_manifolds[i].end(), i, clusters);
+      //Get all the points in the basins and attribute an index
+      //correspondign to the basin.
+      unsigned i = 0;
+      std::map<typename MSW_chain_complex::Critical_vertex, unsigned> indices;
+      for(typename MSW_chain_complex::Critical_vertices_of_same_index_iterator it = msw.critical_vertices_begin(0); it != msw.critical_vertices_end(0); it++, i++)
+	{
+	  clusters[msw.get_critical_point(*it)] = i;
+	  typename MSW_chain_complex::Stable_manifold& sm = msw.get_stable_manifold(*it);
+	  this->set_cluster_number(sm.begin(), sm.end(), i, clusters);
+	  indices[*it] = i;
+	}
+
+      //Do not forget the saddles and their stable manifold ! Add them
+      //to their lowest incident basin.
+      for(typename MSW_chain_complex::Critical_vertices_of_same_index_iterator it = msw.critical_vertices_begin(1); it != msw.critical_vertices_end(1); it++)
+	{
+	  typename MSW_chain_complex::Stable_manifold& sm = msw.get_stable_manifold(*it);
+	  typename MSW_chain_complex::Critical_vertex min = *it;
+	  for(typename MSW_chain_complex::Cofaces_iterator jt = msw.cofaces_begin(*it); jt != msw.cofaces_end(*it); jt++)
+	    if(min == *it || msw.get_Morse_function_value(*jt) < msw.get_Morse_function_value(min))
+	      min = *jt;
+	  
+	  clusters[msw.get_critical_point(*it)] = indices[min];
+	  this->set_cluster_number(sm.begin(), sm.end(), indices[min], clusters);
+	}
 	
       return std::copy(clusters.begin(), clusters.end(), out);
     }
@@ -345,7 +369,7 @@ namespace SBL
     template <class InputIterator>
     void
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
-    set_cluster_number(InputIterator begin, InputIterator end, unsigned i, std::vector<std::size_t>& clusters)const
+    set_cluster_number(InputIterator begin, InputIterator end, unsigned i, std::vector<int>& clusters)const
     {
       for(InputIterator it = begin; it != end; it++)
 	clusters[*it] = i;
@@ -373,6 +397,15 @@ namespace SBL
 
       return out;
     }
+    
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointsIterator, class ClustersIterator>
+    void
+    T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
+    report(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, const std::string& prefix)const
+    {
+    }
+      
 
     template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
     void

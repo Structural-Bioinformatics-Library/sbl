@@ -499,6 +499,9 @@ namespace SBL
       template <class InputIterator>
       inline std::ostream& dump_centers(InputIterator begin, InputIterator end, std::ostream& out)const;
       
+      template <class PointsIterator, class ClustersIterator>
+      inline void report(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, const std::string& prefix)const;
+      
       //! @}
       //! \name Command line options
       //! @{
@@ -1003,6 +1006,19 @@ namespace SBL
       for(InputIterator it = begin; it != end; it++)
 	out << it->get() << std::endl;
       return out;
+    }
+
+    template <class GeometricKernel, class Distance>
+    template <class PointsIterator, class ClustersIterator>
+    void
+    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    report(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, const std::string& prefix)const
+    {
+      std::vector<Center_of_mass> centers;
+      this->get_centers_of_mass(p_begin, p_end, c_begin, c_end, std::back_inserter(centers));
+      std::ofstream out((prefix + "_centers.txt").c_str());
+      this->dump_centers(centers.begin(), centers.end(), out);
+      out.close();
     }
 
     template <class GeometricKernel, class Distance>
