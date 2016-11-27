@@ -8,7 +8,7 @@ struct Traits
   typedef CGAL::Cartesian_d<double>             K;
   typedef K::Point_d                            Point;
   typedef K::Squared_distance_d                 Distance;
-  typedef SBL::GT::T_Cluster_engine_k_means<K, Distance>  Cluster_engine;
+  typedef SBL::GT::T_Cluster_engine_k_means<Point, K::Vector_d, Distance>  Cluster_engine;
 };
 
 typedef SBL::Modules::T_Cluster_engine_module<Traits>       Cluster_engine_module;

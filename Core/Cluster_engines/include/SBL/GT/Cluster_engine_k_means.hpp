@@ -102,15 +102,15 @@ namespace SBL
   namespace GT
   {
 
-    template <class GeometricKernel>
+    template <class PointType, class VectorType>
     class T_Cluster_engine_k_means_center_of_mass;
-    template <class GeometricKernel>
+    template <class PointType, class VectorType>
     class T_Cluster_engine_k_means_point_selector_random;
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     class T_Cluster_engine_k_means_point_selector_plus_plus;
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     class T_Cluster_engine_k_means_point_selector_minimax;
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     class T_Cluster_engine_k_means;
         
     /**
@@ -120,11 +120,13 @@ namespace SBL
        \details The representation used for a center. must provide a
        += operation since we accumulate points on a center.
        
-       \tparam GeometricKernel Traits class defining the types Point_d and Vector_d.
+       \tparam PointType Representation of a point.
+
+       \tparam VectorType Representation of a vector.
 
        }
     */
-    template <class GeometricKernel>
+    template <class PointType, class VectorType>
     class T_Cluster_engine_k_means_center_of_mass
     {
 
@@ -132,14 +134,14 @@ namespace SBL
       
     public:
 
-      typedef T_Cluster_engine_k_means_center_of_mass<GeometricKernel> Self;
+      typedef T_Cluster_engine_k_means_center_of_mass<PointType, VectorType> Self;
 
-      typedef typename GeometricKernel::Point_d         Point;
+      typedef PointType         Point;
 
-      typedef typename GeometricKernel::Vector_d        Vector;
+      typedef VectorType        Vector;
 
-      typedef typename GeometricKernel::FT              FT;
-      
+      typedef double            FT;
+
       //! \name Attributes
       //! @{
   
@@ -190,10 +192,13 @@ namespace SBL
        
        It uses a uniform distribution for generating the centers of mass .
 
-       \tparam GeometricKernel Traits class defining geometric types as Point_d and Vector_d.
+       
+       \tparam PointType Representation of a point.
+
+       \tparam VectorType Representation of a vector.
        }
     */
-    template <class GeometricKernel>
+    template <class PointType, class VectorType>
     class T_Cluster_engine_k_means_point_selector_random
     {
 
@@ -201,9 +206,9 @@ namespace SBL
       
     public:
 
-      typedef T_Cluster_engine_k_means_point_selector_random<GeometricKernel> Self;
+      typedef T_Cluster_engine_k_means_point_selector_random<PointType, VectorType> Self;
 
-      typedef T_Cluster_engine_k_means_center_of_mass<GeometricKernel>        Center_of_mass;
+      typedef T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>        Center_of_mass;
       
       //! \name Attributes
       //! @{
@@ -247,13 +252,15 @@ namespace SBL
        
        Select initial centers of mass using the ++ strategy.
 
+       
+       \tparam PointType Representation of a point.
 
-       \tparam GeometricKernel Traits class defining geometric types as Point_d and Vector_d.
+       \tparam VectorType Representation of a vector.
 
        \tparam Distance Compute the distance between a point and a center of mass.
        }
     */
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     class T_Cluster_engine_k_means_point_selector_plus_plus
     {
 
@@ -261,11 +268,11 @@ namespace SBL
       
     public:
 
-      typedef T_Cluster_engine_k_means_point_selector_plus_plus<GeometricKernel, Distance> Self;
+      typedef T_Cluster_engine_k_means_point_selector_plus_plus<PointType, VectorType, Distance> Self;
       
-      typedef T_Cluster_engine_k_means_center_of_mass<GeometricKernel>                     Center_of_mass;
+      typedef T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>                     Center_of_mass;
 
-      typedef typename GeometricKernel::FT                                  FT;
+      typedef double                                                                             FT;
 
       
       //! \name Attributes
@@ -310,12 +317,15 @@ namespace SBL
        
        \details Select initial centers of mass by maximizing the min distance between centers of mass at each selection step
 
-       \tparam GeometricKernel Traits class defining geometric types as Point_d and Vector_d.
+       
+       \tparam PointType Representation of a point.
+
+       \tparam VectorType Representation of a vector.
 
        \tparam Distance Compute the distance between a point and a center of mass.
        }
     */
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     class T_Cluster_engine_k_means_point_selector_minimax
     {
 
@@ -323,11 +333,11 @@ namespace SBL
       
     public:
 
-      typedef T_Cluster_engine_k_means_point_selector_minimax<GeometricKernel, Distance> Self;
+      typedef T_Cluster_engine_k_means_point_selector_minimax<PointType, VectorType, Distance> Self;
       
-      typedef T_Cluster_engine_k_means_center_of_mass<GeometricKernel>                   Center_of_mass;
+      typedef T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>                   Center_of_mass;
 
-      typedef typename GeometricKernel::FT                                               FT;
+      typedef double                                                                           FT;
       
       //! \name Attributes
       //! @{
@@ -382,14 +392,16 @@ namespace SBL
       Complexity-wise\, the assignment of points to centers is made in
       a linear pass. we do not use a search DS since the centers only
       "live" one iteration.
+       
+       \tparam PointType Representation of a point.
 
-      \tparam GeometricKernel Traits class defining the types Poin_d and Vector_d.
+       \tparam VectorType Representation of a vector.
 
        \tparam Distance Compute the distance between two points.
 
        }
     */
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     class T_Cluster_engine_k_means
     {
 
@@ -397,22 +409,22 @@ namespace SBL
       
     public:
 
-      typedef T_Cluster_engine_k_means<GeometricKernel, Distance> Self;
+      typedef T_Cluster_engine_k_means<PointType, VectorType, Distance> Self;
         
-      typedef T_Cluster_engine_k_means_center_of_mass<GeometricKernel>           Center_of_mass;
+      typedef T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>           Center_of_mass;
       
       typedef SBL::GT::T_Cluster_engine_k_means_point_selector_minimax
-      <GeometricKernel, Distance>                                                Selector_minimax;
+      <PointType, VectorType, Distance>                                                Selector_minimax;
 
       typedef SBL::GT::T_Cluster_engine_k_means_point_selector_plus_plus
-      <GeometricKernel, Distance>                                                Selector_plus_plus;
+      <PointType, VectorType, Distance>                                                Selector_plus_plus;
       
       typedef SBL::GT::T_Cluster_engine_k_means_point_selector_random
-      <GeometricKernel>                                                          Selector_random;
+      <PointType, VectorType>                                                          Selector_random;
 
-      typedef typename GeometricKernel::Point_d                   Point;
-
-      typedef typename GeometricKernel::FT                        FT;
+      typedef PointType                                                                Point;
+ 
+      typedef double                                                                   FT;
       
       //! \name Attributes
       //! @{
@@ -521,8 +533,8 @@ namespace SBL
 
     // Implementation
 
-    template <class GeometricKernel>
-    T_Cluster_engine_k_means_center_of_mass<GeometricKernel>::
+    template <class PointType, class VectorType>
+    T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>::
     T_Cluster_engine_k_means_center_of_mass(unsigned d)
       : m_center_of_mass(Point(d, CGAL::ORIGIN)),
 	m_next_center_of_mass(Point(d, CGAL::ORIGIN) - Point(d, CGAL::ORIGIN)),
@@ -530,8 +542,8 @@ namespace SBL
     {
     }
 
-    template <class GeometricKernel>
-    T_Cluster_engine_k_means_center_of_mass<GeometricKernel>::
+    template <class PointType, class VectorType>
+    T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>::
     T_Cluster_engine_k_means_center_of_mass(const Point& p)
       : m_center_of_mass(p),
 	m_next_center_of_mass(Point(p.dimension(), CGAL::ORIGIN) - Point(p.dimension(), CGAL::ORIGIN)),
@@ -539,8 +551,8 @@ namespace SBL
     {
     }
 
-    template <class GeometricKernel>
-    T_Cluster_engine_k_means_center_of_mass<GeometricKernel>::
+    template <class PointType, class VectorType>
+    T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>::
     T_Cluster_engine_k_means_center_of_mass(const Vector& center_of_mass)
       : m_center_of_mass(center_of_mass.dimension(), center_of_mass.cartesian_begin(), center_of_mass.cartesian_end()),
 	m_next_center_of_mass(Point(center_of_mass.dimension(), CGAL::ORIGIN) - Point(center_of_mass.dimension(), CGAL::ORIGIN)),
@@ -548,49 +560,49 @@ namespace SBL
     {
     }
 
-    template <class GeometricKernel>
+    template <class PointType, class VectorType>
     void
-    T_Cluster_engine_k_means_center_of_mass<GeometricKernel>::
+    T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>::
     add_next(const Point& p)
     {
       this->m_next_center_of_mass += (p - CGAL::ORIGIN);
       this->m_n_next++;
     }
     
-    template <class GeometricKernel>
-    T_Cluster_engine_k_means_center_of_mass<GeometricKernel>
-    T_Cluster_engine_k_means_center_of_mass<GeometricKernel>::
+    template <class PointType, class VectorType>
+    T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>
+    T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>::
     get_next(void)const
     {
       return Self(this->m_next_center_of_mass / FT(this->m_n_next));
     }
 
-    template <class GeometricKernel>
-    const typename T_Cluster_engine_k_means_center_of_mass<GeometricKernel>::Point&
-    T_Cluster_engine_k_means_center_of_mass<GeometricKernel>::
+    template <class PointType, class VectorType>
+    const typename T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>::Point&
+    T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>::
     get(void)const
     {
       return this->m_center_of_mass;
     }
 
-    template <class GeometricKernel>
-    T_Cluster_engine_k_means_point_selector_random<GeometricKernel>::
+    template <class PointType, class VectorType>
+    T_Cluster_engine_k_means_point_selector_random<PointType, VectorType>::
     T_Cluster_engine_k_means_point_selector_random(void)
       : m_rd(),
 	m_rng(this->m_rd())
     {
     }
 
-    template <class GeometricKernel>
-    T_Cluster_engine_k_means_point_selector_random<GeometricKernel>::
+    template <class PointType, class VectorType>
+    T_Cluster_engine_k_means_point_selector_random<PointType, VectorType>::
     T_Cluster_engine_k_means_point_selector_random(int generator)
     : m_rd(),
       m_rng()
     {
     }
 
-    template <class GeometricKernel>
-    T_Cluster_engine_k_means_point_selector_random<GeometricKernel>::
+    template <class PointType, class VectorType>
+    T_Cluster_engine_k_means_point_selector_random<PointType, VectorType>::
     T_Cluster_engine_k_means_point_selector_random(const Self& other)
     : m_rd(),
       m_rng(other.m_rng)
@@ -598,10 +610,10 @@ namespace SBL
     }
 
 
-    template <class GeometricKernel>
+    template <class PointType, class VectorType>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_Cluster_engine_k_means_point_selector_random<GeometricKernel>::
+    T_Cluster_engine_k_means_point_selector_random<PointType, VectorType>::
     operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)
     {
       // we draw an index at random in the following table; once picked, we exchange it
@@ -625,8 +637,8 @@ namespace SBL
       return out;
     }
 
-    template <class GeometricKernel, class Distance>
-    T_Cluster_engine_k_means_point_selector_plus_plus<GeometricKernel, Distance>::
+    template <class PointType, class VectorType, class Distance>
+    T_Cluster_engine_k_means_point_selector_plus_plus<PointType, VectorType, Distance>::
     T_Cluster_engine_k_means_point_selector_plus_plus(void)
       : m_rd(),
 	m_rng(this->m_rd()),
@@ -634,8 +646,8 @@ namespace SBL
     {
     }
 
-    template <class GeometricKernel, class Distance>
-    T_Cluster_engine_k_means_point_selector_plus_plus<GeometricKernel, Distance>::
+    template <class PointType, class VectorType, class Distance>
+    T_Cluster_engine_k_means_point_selector_plus_plus<PointType, VectorType, Distance>::
     T_Cluster_engine_k_means_point_selector_plus_plus(int generator)
     : m_rd(),
       m_rng(generator),
@@ -643,8 +655,8 @@ namespace SBL
     {
     }
 
-    template <class GeometricKernel, class Distance>
-    T_Cluster_engine_k_means_point_selector_plus_plus<GeometricKernel, Distance>::
+    template <class PointType, class VectorType, class Distance>
+    T_Cluster_engine_k_means_point_selector_plus_plus<PointType, VectorType, Distance>::
     T_Cluster_engine_k_means_point_selector_plus_plus(const Self& other)
     : m_rd(),
       m_rng(other.m_rng),
@@ -652,10 +664,10 @@ namespace SBL
     {
     }
 
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_Cluster_engine_k_means_point_selector_plus_plus<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means_point_selector_plus_plus<PointType, VectorType, Distance>::
     operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)
     {
       std::size_t n = std::distance(begin, end);
@@ -714,34 +726,34 @@ namespace SBL
       return out;
     }
 
-    template <class GeometricKernel, class Distance>
-    T_Cluster_engine_k_means_point_selector_minimax<GeometricKernel, Distance>::
+    template <class PointType, class VectorType, class Distance>
+    T_Cluster_engine_k_means_point_selector_minimax<PointType, VectorType, Distance>::
     T_Cluster_engine_k_means_point_selector_minimax(void)
       : m_rd(),
 	m_rng(this->m_rd())
     {
     }
 
-    template <class GeometricKernel, class Distance>
-    T_Cluster_engine_k_means_point_selector_minimax<GeometricKernel, Distance>::
+    template <class PointType, class VectorType, class Distance>
+    T_Cluster_engine_k_means_point_selector_minimax<PointType, VectorType, Distance>::
     T_Cluster_engine_k_means_point_selector_minimax(int generator)
     : m_rd(),
       m_rng(generator)
     {
     }
 
-    template <class GeometricKernel, class Distance>
-    T_Cluster_engine_k_means_point_selector_minimax<GeometricKernel, Distance>::
+    template <class PointType, class VectorType, class Distance>
+    T_Cluster_engine_k_means_point_selector_minimax<PointType, VectorType, Distance>::
     T_Cluster_engine_k_means_point_selector_minimax(const Self& other)
     : m_rd(),
       m_rng(other.m_rng)
     {
     }
     
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_Cluster_engine_k_means_point_selector_minimax<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means_point_selector_minimax<PointType, VectorType, Distance>::
     operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)
     {
       std::size_t n = std::distance(begin, end);
@@ -781,67 +793,67 @@ namespace SBL
       return std::copy(centers.begin(), centers.end(), out);
     }
    
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     unsigned
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::s_iter_max = 10;
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::s_iter_max = 10;
 
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     unsigned
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::s_k = 0;
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::s_k = 0;
 
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     int
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::s_seed = -1;
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::s_seed = -1;
 
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     std::string
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::s_selector_mode = "random";
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::s_selector_mode = "random";
     
     // Constructor; also runs the calculation
-    template <class GeometricKernel, class Distance>
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    template <class PointType, class VectorType, class Distance>
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     T_Cluster_engine_k_means(void)
     {
     }
    
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     void
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     set_maximal_number_of_iterations(std::size_t max)
     {
       Self::s_iter_max = max;
     }
    
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     void
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::      
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::      
     set_k(std::size_t k)
     {
       Self::s_k = k;
     }
       
    
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     void
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     set_mode(const std::string& mode)
     {
       Self::s_selector_mode = mode;
     }
          
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     void
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     set_seed(std::size_t seed)
     {
       Self::s_seed = seed;
     }
 
     // Constructor; also runs the calculation
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     operator()(InputIterator begin, InputIterator end, OutputIterator out)
     {
       std::size_t n = std::distance(begin, end);
@@ -889,8 +901,8 @@ namespace SBL
     }
 
     // Return the index--in the vector centers--of the center grabbing point p
-    template <class GeometricKernel, class Distance>
-    std::size_t T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    template <class PointType, class VectorType, class Distance>
+    std::size_t T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers)const
     {
       FT d = 0;
@@ -912,9 +924,9 @@ namespace SBL
     }
 
     // Assign all points to centers, and return the num of points whose center changed
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     template <class InputIterator>
-    std::size_t T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    std::size_t T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers, std::vector<std::size_t>& p2c_map)const
     {
       std::size_t i = 0;
@@ -950,10 +962,10 @@ namespace SBL
     }
 
     // Compute the main stat: sum of distances of points to their centers
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     template <class InputIterator>
-    typename T_Cluster_engine_k_means<GeometricKernel, Distance>::FT
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    typename T_Cluster_engine_k_means<PointType, VectorType, Distance>::FT
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     get_score(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map)const
     {
       FT sum = 0;
@@ -963,10 +975,10 @@ namespace SBL
       return sum;
     }
     
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     template <class PointsIterator, class ClustersIterator, class OutputIterator>
     OutputIterator
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     get_centers_of_mass(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, OutputIterator out)const
     {
       std::set<std::size_t> indices(c_begin, c_end);
@@ -984,10 +996,10 @@ namespace SBL
     }
 
     // Write clusters and centers to files
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     template <class InputIterator>
     std::ostream&
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     dump_clusters(InputIterator begin, InputIterator end, std::ostream& out)const
     {
       std::size_t i = 0;
@@ -997,10 +1009,10 @@ namespace SBL
       return out;
     }
 
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     template <class InputIterator>
     std::ostream&
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     dump_centers(InputIterator begin, InputIterator end, std::ostream& out)const
     {
       for(InputIterator it = begin; it != end; it++)
@@ -1008,10 +1020,10 @@ namespace SBL
       return out;
     }
 
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     template <class PointsIterator, class ClustersIterator>
     void
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     report(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, const std::string& prefix)const
     {
       std::vector<Center_of_mass> centers;
@@ -1021,10 +1033,10 @@ namespace SBL
       out.close();
     }
 
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     template <class OptionsDescription>
     void
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     add_options(OptionsDescription& options)
     {
       options.add_options()
@@ -1043,9 +1055,9 @@ namespace SBL
 
     }
 
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     bool
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     check_options(std::string& message)
     {
       std::ostringstream oss;
@@ -1073,9 +1085,9 @@ namespace SBL
       return true;
     }
 
-    template <class GeometricKernel, class Distance>
+    template <class PointType, class VectorType, class Distance>
     std::string
-    T_Cluster_engine_k_means<GeometricKernel, Distance>::
+    T_Cluster_engine_k_means<PointType, VectorType, Distance>::
     get_output_prefix(void)
     {
       std::string prefix = "";

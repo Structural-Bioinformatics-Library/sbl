@@ -30,11 +30,11 @@
 #include <boost/graph/graph_traits.hpp>
 #include <boost/graph/adjacency_list.hpp>
 
-template <class Graph, class NT>
+template <class Graph>
 class T_Morse_function_for_NNG_density_from_neighbors
 {
 public:
-  typedef NT                                                      FT;
+  typedef double                                                  FT;
   typedef typename boost::graph_traits<Graph>::vertex_descriptor  Vertex;
   typedef Vertex                                                  Point;
   
@@ -55,11 +55,11 @@ public:
 };
 
 //we assume that the edges are stored in the weight of edges
-template <class Graph, class NT>
+template <class Graph>
 class T_Morse_function_for_NNG_density_from_distance_to_neighbors
 {
 public:
-  typedef NT                                                      FT;
+  typedef double                                                  FT;
   typedef typename boost::graph_traits<Graph>::vertex_descriptor  Vertex;
   typedef Vertex                                                  Point;
   
@@ -84,11 +84,11 @@ public:
   }
 };
 
-template <class Graph, class NT>
+template <class Graph>
 class T_Morse_function_for_NNG_density_from_inverse_distance_to_neighbors
 {
 public:
-  typedef NT                                                      FT;
+  typedef double                                                  FT;
   typedef typename boost::graph_traits<Graph>::vertex_descriptor  Vertex;
   typedef Vertex                                                  Point;
   
@@ -119,11 +119,11 @@ public:
   }
 };
 
-template <class Graph, class NT>
+template <class Graph>
 class T_Morse_function_for_NNG_density_from_gaussian
 {
 public:
-  typedef NT                                                      FT;
+  typedef double                                                  FT;
   typedef typename boost::graph_traits<Graph>::vertex_descriptor  Vertex;
   typedef Vertex                                                  Point;
   

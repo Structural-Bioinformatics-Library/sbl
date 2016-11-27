@@ -99,7 +99,7 @@ namespace SBL
   namespace GT
   {
 
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     class T_Cluster_engine_Morse_theory_based;
            
     /**
@@ -116,7 +116,7 @@ namespace SBL
 
        }
     */
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     class T_Cluster_engine_Morse_theory_based
     {
 
@@ -155,7 +155,7 @@ namespace SBL
 
       typedef typename Distance::FT                                     FT;
       
-      typedef TGetDensity<Graph, FT>                                    Get_density;
+      typedef TGetDensity<Graph>                                        Get_density;
       
       typedef SBL::GT::Nearest_neighbors_graph_builder                  NNG_builder;
       
@@ -241,31 +241,31 @@ namespace SBL
 
     // Implementation
 
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     unsigned
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::s_number_of_neighbors = 0;
 
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     typename T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::FT
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::s_range_of_neighbors = 0;
 
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     unsigned
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::s_is_connected = 0;
     
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     typename T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::FT
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::s_persistence_threshold = -1;
 
     // Constructor; also runs the calculation
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
     T_Cluster_engine_Morse_theory_based(void)
     {
     }
 
     // Constructor; also runs the calculation
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     template <class InputIterator, class OutputIterator>
     OutputIterator
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
@@ -365,7 +365,7 @@ namespace SBL
       return std::copy(clusters.begin(), clusters.end(), out);
     }
 
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     template <class InputIterator>
     void
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
@@ -375,7 +375,7 @@ namespace SBL
 	clusters[*it] = i;
     }
 
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     bool
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
     is_nng_connected(const Graph& G)const
@@ -385,7 +385,7 @@ namespace SBL
     }  
 
     // Write clusters and centers to files
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     template <class InputIterator>
     std::ostream&
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
@@ -398,7 +398,7 @@ namespace SBL
       return out;
     }
     
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     template <class PointsIterator, class ClustersIterator>
     void
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
@@ -407,7 +407,7 @@ namespace SBL
     }
       
 
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     void
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
     set_number_of_neighbors(unsigned n)
@@ -415,7 +415,7 @@ namespace SBL
       Self::s_number_of_neighbors = n;
     }
     
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     template <class OptionsDescription>
     void
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
@@ -429,7 +429,7 @@ namespace SBL
 
     }
 
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     bool
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
     check_options(std::string& message)
@@ -449,7 +449,7 @@ namespace SBL
       return true;
     }
 
-    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G, class FT> class TGetDensity>
+    template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     std::string
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
     get_output_prefix(void)

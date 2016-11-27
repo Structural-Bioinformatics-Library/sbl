@@ -4,7 +4,7 @@
 
 typedef CGAL::Cartesian_d<double>                       K;
 typedef K::Squared_distance_d                           Distance;
-typedef SBL::GT::T_Cluster_engine_k_means<K, Distance>  K_means;
+typedef SBL::GT::T_Cluster_engine_k_means<K::Point_d, K::Vector_d, Distance>  K_means;
 typedef SBL::Models::T_Points_d_file_loader<K::Point_d> Loader;
 
 int main(int argc, char *argv[])

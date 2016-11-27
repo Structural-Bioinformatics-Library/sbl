@@ -31,24 +31,19 @@ A clustering is <em>partial</em> if the union of clusters miss some points (e.g 
 
 \subsection sec-clusters-implementation-design Design
 
-Like for the aligner: generic shell parameterized by a specific algorithm.
-
-
-
-There are two import type of classes :
+The package is designed around the module class
+SBL::Modules::T_Cluster_engine_module : while each engine is
+implemented in its own base file, the need of a common design for each
+engine is necessary for using a general cluster module. The two main
+engines are:
 
 <ul>
-<li> The selectors aiming at initializing the k-means algorithm by selecting the first centers of mass; the \SBL provides three selectors : SBL::GT::T_K_means_selector_random for a random selection amongst the input points, SBL::GT::T_K_means_selector_plus_plus for the "++" strategy used by k-means and SBL::GT::T_K_means_selector_minimax for selecting incrementally the centers by maximizing the minimal distance towards the already selected centers. 
-</li>
-<li> The algorithm itself that returns the clustering of the input points and a score computed from the distance between the centers of mass and the points in their respective clusters; the algorithm is available from the class SBL::GT::T_K_means
+<li>K-means, implemented by SBL::GT::T_Cluster_engine_k_means\<\sbl_tparam{PointType}, \sbl_tparam{VectorType}, \sbl_tparam{Distance}\> ; The parameter \sbl_tparam{PointType} is a representation of a geometric point, while the parameter \sbl_tparam{VectorType}  is a representation of ageometric vector supporting operations like addition and division; the parameter \sbl_tparam{Distance} is a functor computing the distance between two points; the \CGAL library offers naturally all these types, e.g using the class <a href="http://doc.cgal.org/latest/Kernel_d/classCGAL_1_1Cartesian__d.html">CGAL::Cartesian_d</a>;</li>
+
+<li>Morse theory based algorithm (see package \sbl_ref_package{Morse_theory_based_analyzer} for details), implemented by SBL::GT::T_Cluster_engine_Morse_theory_based\<\sbl_tparam{PointType}, \sbl_tparam{Distance}, \sbl_tparam{TNNQuery}, \sbl_tparam{TGetDensity}\> ; The parameters \sbl_tparam{PointType} and \sbl_tparam{Distance} have the exact same sense as previously mentionned; the parameter \sbl_tparam{TNNQuery} is the spatial search engine used for building the nearest neighbors graph (NNG); the parameter \sbl_tparam{TNNQuery} is a template itself parametrized by a distance functor computing distances between vertices of NNG (this distance data structure is internal to the clustering engine); finally, the parameter \sbl_tparam{TGetDensity} is a functor computing the density of a vertex in the NNG; it is also a template parametrized by the type of NNG (which is defined internally to the clustering engine);</li>
+
 </ul>
 
-In addition, the \SBL provides the module SBL::GT::T_K_means_module
-. In order to use this module, its \sbl_tparam{ModuleTraits} class has
-to define the type \sbl_tparam{GeometricKernel} defining points
-(Point_d) and vectors (Vector_d) in a D-dimensional space, as provided
-by the \CGAL library, and \sbl_tparam{Distance} defining a functor
-computing the distance between two points.
 
 \subsection sec-clusters-implementation-functionnality Functionnality
 
@@ -64,6 +59,18 @@ a text file giving for each point, the index of its clusters (0..n-1 convention)
 
 -- Visu: we also provide a script display the clusters 
 todo fc: if dim is more than 2, perform dim reduction before displaying the points
+
+
+\subsection sec-clusters-implementation-app Application
+
+This package offers programs for computing a clustering of a set of
+points in an Euclidean space, using k-means
+(sbl-cluster-k-means-euclid.exe) or the Morse theory based strategy
+(sbl-cluster-MTB-euclid.exe). The last program is a simplified version
+of programs provided by the package
+\sbl_ref_package{Morse_theory_based_analyzer}. For a more complete
+analysis of a cloud of points, please use the package
+\sbl_ref_package{Morse_theory_based_analyzer}.
 
 
 \section sec-clusters-examples Examples
@@ -93,7 +100,7 @@ This example loads an input set of points and instantiates the K-means
 module for computing an input number of clusters using the default
 (random) strategy for selecting the initial centers of mass.
 
-\include "K_means/example_clustern_engine_module.cpp"
+\include "K_means/example_clustern_engine_module_k_means.cpp"
 
 \sbl_end_package_user_manual{Cluster_engines}
 */
