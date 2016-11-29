@@ -23,10 +23,21 @@ to minimize the sum of squared distances of samples to their nearest
 center.  We provide in particular the smart seeding procedure from
 \cite arthur2007k .
 
+
+\sbl_begin{remark} k-means minimizes, within each cluster, the sum of
+squared distances. In doing so, one uses the centroid of each
+cluster. Note that the centroid is distinct from the point minimizing
+the sum of distances to sample points, known as the Fermat--Weber
+point or geometric median, a problem still under scrutiny \cite
+{cohen2016geometric} .  \sbl_end{remark}
+
 \li Tomato. Tomato is a clustering algorithm defining clusters from
  local maxima of an estimated density.  The method uses topological
  persistence to identify the most significant clusters, as detailed in
  \cite chazal2013persistence .
+
+toto
+
 
 \section sec-clusters-implementation Implementation
 
@@ -52,10 +63,33 @@ engine is necessary for using a general cluster module. The two main
 engines are:
 
 
-<ul>
-<li>K-means, implemented by SBL::GT::T_Cluster_engine_k_means\<\sbl_tparam{PointType}, \sbl_tparam{VectorType}, \sbl_tparam{Distance}\> ; The parameter \sbl_tparam{PointType} is a representation of a geometric point, while the parameter \sbl_tparam{VectorType}  is a representation of ageometric vector supporting operations like addition and division; the parameter \sbl_tparam{Distance} is a functor computing the distance between two points; the \CGAL library offers naturally all these types, e.g using the class <a href="http://doc.cgal.org/latest/Kernel_d/classCGAL_1_1Cartesian__d.html">CGAL::Cartesian_d</a>;</li>
+<ul> <li>K-means, implemented by
+SBL::GT::T_Cluster_engine_k_means\<\sbl_tparam{PointType},
+\sbl_tparam{VectorType}, \sbl_tparam{Distance}\> ; The parameter
+\sbl_tparam{PointType} is a representation of a geometric point, while
+the parameter \sbl_tparam{VectorType} is a representation of
+a geometric vector supporting operations like addition and division;
+the parameter \sbl_tparam{Distance} is a functor computing the
+distance between two points; the \CGAL library naturally offers  all
+these types, e.g using the class <a
+href="http://doc.cgal.org/latest/Kernel_d/classCGAL_1_1Cartesian__d.html">CGAL::Cartesian_d</a>;</li>
 
-<li>Morse theory based algorithm (see package \sbl_ref_package{Morse_theory_based_analyzer} for details), implemented by SBL::GT::T_Cluster_engine_Morse_theory_based\<\sbl_tparam{PointType}, \sbl_tparam{Distance}, \sbl_tparam{TNNQuery}, \sbl_tparam{TGetDensity}\> ; The parameters \sbl_tparam{PointType} and \sbl_tparam{Distance} have the exact same sense as previously mentionned; the parameter \sbl_tparam{TNNQuery} is the spatial search engine used for building the nearest neighbors graph (NNG); the parameter \sbl_tparam{TNNQuery} is a template itself parametrized by a distance functor computing distances between vertices of NNG (this distance data structure is internal to the clustering engine); finally, the parameter \sbl_tparam{TGetDensity} is a functor computing the density of a vertex in the NNG; it is also a template parametrized by the type of NNG (which is defined internally to the clustering engine);</li>
+<li>Morse theory based algorithm (see package
+\sbl_ref_package{Morse_theory_based_analyzer} for details),
+implemented by
+SBL::GT::T_Cluster_engine_Morse_theory_based\<\sbl_tparam{PointType},
+\sbl_tparam{Distance}, \sbl_tparam{TNNQuery},
+\sbl_tparam{TGetDensity}\> ; The parameters \sbl_tparam{PointType} and
+\sbl_tparam{Distance} have the exact same sense as previously
+mentionned; the parameter \sbl_tparam{TNNQuery} is the spatial search
+engine used for building the nearest neighbors graph (NNG); the
+parameter \sbl_tparam{TNNQuery} is a template itself parametrized by a
+distance functor computing distances between vertices of NNG (this
+distance data structure is internal to the clustering engine);
+finally, the parameter \sbl_tparam{TGetDensity} is a functor computing
+the density of a vertex in the NNG; it is also a template parametrized
+by the type of NNG (which is defined internally to the clustering
+engine);</li>
 
 
 \subsection sec-clusters-implementation-functionnality Functionnality

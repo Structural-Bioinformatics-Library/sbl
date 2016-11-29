@@ -21,6 +21,39 @@ class Project:
     def __init__(self, options):
         self.options = options
 
+
+        # a line in the persistence file provides
+        # (i) the pt index (ii) the birth date b (possibly infinity) (iii) the death date d < b
+        # Example
+        #883 infinity -0.021
+        #417 infinity -0.018
+        #39 infinity -0.019
+        #219 infinity -0.02
+        #692 -0.02 -0.013
+    def display_persistences(self):
+
+            lines = open(self.options.ifn_persistences).readlines()
+            leaders = []
+            xxp = []; yyp = []; n = 0
+            for line in lines:
+                if re.search("infinity", line):
+                    #leaders.append(line.rstrip())
+                    continue
+            
+                # 2 finite numbers
+                xy = line.rstrip(); 
+                words = re.split('\s+', xy)
+                xxp.append(float(words[1]))
+                yyp.append(float(words[2]))
+                print len(words)
+            ofn_png = "%s--%s--persistences.png" % (self.prefix_points, self.prefix_clusters)
+            plt.scatter(xxp,yyp)
+            print min(xxp)," ",max(xxp)
+            print min(yyp)," ",max(yyp)
+            plt.plot([0,0], [1.5*max(xxp), 1.5*max(yyp)], 'k-', lw=2)
+            plt.savefig(ofn_png)
+            plt.show()
+
     def display(self):
 
         # data
@@ -62,8 +95,9 @@ class Project:
             zz.append(c_index)
             #fp.write( ("%s %s %s\n" % (words[1],words[2],cluster_index)))
 
-        print "Processing k-means centers..."
+
         if self.options.ifn_centers:
+            print "Processing k-means centers..."
             # new index for centers
             centers_index = num_clusters+1
             print "Adding centers, num_centers=",num_centers
@@ -75,39 +109,28 @@ class Project:
                 zz.append(centers_index)
         
         # output file name to dump the figure
-        prefix_points = re.sub('\..*', '', words_points[1])
-        prefix_clusters = re.sub('\..*', '', words_clusters[1])
+        self.prefix_points = re.sub('\..*', '', words_points[1])
+        self.prefix_clusters = re.sub('\..*', '', words_clusters[1])
         if self.options.ifn_centers:
             prefix_centers  = re.sub('\..*', '', words_centers[1])
         
         if self.options.ifn_centers:
-            ofn_png = "%s--%s--%s.png" % (prefix_points, prefix_clusters, prefix_centers)
+            ofn_png = "%s--%s--%s.png" % (self.prefix_points, self.prefix_clusters, prefix_centers)
         else:
-            ofn_png = "%s--%s.png" % (prefix_points, prefix_clusters)
+            ofn_png = "%s--%s.png" % (self.prefix_points, self.prefix_clusters)
             
         #fp.close()
         plt.scatter(xx,yy,c=zz)
         plt.savefig(ofn_png)
         plt.show()
 
-        
-        if self.options.ifn_persistences:
-            lines = open(self.options.ifn_persistences).readlines()
-            xxp = []
-            yyp = []
-            for line in lines:
-                xy = line.rstrip()
-                words = re.split('\s+', xy)
-                xxp.append(words[1])
-                yyp.append(words[2])
-            ofn_png = "%s--%s--persistences.png" % (prefix_points, prefix_clusters)
-            plt.scatter(xxp,yyp)
-            plt.savefig(ofn_png)
-            plt.show()
+
 
     def run(self):
         self.display()
 
+        if self.options.ifn_persistences:
+            self.display_persistences()
 
 
 
