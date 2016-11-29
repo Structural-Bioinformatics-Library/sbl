@@ -36,8 +36,6 @@ point or geometric median, a problem still under scrutiny \cite
  persistence to identify the most significant clusters, as detailed in
  \cite chazal2013persistence .
 
-toto
-
 
 \section sec-clusters-implementation Implementation
 
@@ -174,16 +172,13 @@ a text file listing the points in the Point_d format (dimension
 followed by coordinates).
 
 
-\sbl_begin_fig{points-N200-d50.png, A 2D point set defined by a mixture of 5 gaussians
+\sbl_begin_fig{points-N200-d50-points-N200-d50.png, A 2D point set defined by a mixture of 5 gaussians
 (1000 points in total)
 \sbl_end_fig
 
 
-
 Example 1: using k-means with random seeding, computing a clustering
 with 4 clusters of . Then, visualizing the corresponding clusters:
-
-
 
 
 sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-k-means-euclid__clusters.txt -C sbl-cluster-k-means-euclid__centers.txt -h
@@ -198,32 +193,27 @@ sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-k-means-euclid__cl
 
 
 
-todo : fig with 2 panels
+\fc{todo : fig with 2 panels}
 
-result-k-means-k4-init-random.png
-result-k-means-k4-init-plus-plus.png  
+points-N200-d50-result-k-means-k4-init-plus-plus.png
+points-N200-d50-result-k-means-k4-init-random.png
+
 
 (A) The result of k-means with four clusters. Note that the top right cluster has been 
 split into two clusters, due to the initialization with 2 centers in that region.
 (B) The <em>correct</em> clustering obtained with the plus_plus seeding.
 
 
-
-
-
-
-
-
-
 Example 3: using Tomato at a persistence threshold of p=0.1, computing a clustering of the same dataset:
 
 sbl-cluster-MTB-euclid.exe --points-file points-N200-d50.txt --num-neighbors=10 --persistence-threshold=.1
-sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-MTB-euclid__clusters.txt
+sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-MTB-euclid__clusters.txt -p sbl-cluster-MTB-euclid__persistence_diagram.txt
 
 
-todo: fig with 2 panels
+\fc{tom:make a fig with 2 panels}
 
-result-tomato-pdot1.png
+points-N200-d50-result-tomato-pdot1.png
+points-N200-d50-PD.png
 
 (A) The clustering into four clusters, corresponding to four
 local maxima of the density estimate from the points. 
@@ -235,3 +225,5 @@ from which one gets that there are four main local maxima.
 
 \sbl_end_package_user_manual{Cluster_engines}
 */
+
+
