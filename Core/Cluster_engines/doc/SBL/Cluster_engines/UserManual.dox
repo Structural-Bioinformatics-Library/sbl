@@ -24,13 +24,7 @@ center.  We provide in particular the smart seeding procedure from
 \cite arthur2007k .
 
 
-\sbl_begin{remark}
-k-means minimizes, within each cluster, the sum of
-squared distances. In doing so, one uses the centroid of each
-cluster. Note that the centroid is distinct from the point minimizing
-the sum of distances to sample points, known as the Fermat--Weber
-point or geometric median, a problem still under scrutiny \cite cohen2016geometric .
-\sbl_end{remark}
+
 
 \li Tomato. Tomato is a clustering algorithm defining clusters from
  local maxima of an estimated density.  The method uses topological
@@ -139,7 +133,7 @@ module for computing an input number of clusters using the default
 
 \include "Cluster_engines/example_cluster_engine_module_k_means.cpp"
 
-\subsection sec-clusters-implementation-app Applications
+\section sec-clusters-implementation-app Applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This package offers programs for computing a clustering of a set of
@@ -152,25 +146,32 @@ analysis of a cloud of points, please use the package
 \sbl_ref_package{Morse_theory_based_analyzer}.
 
 
+In addition, this package provides instantitations of the engines.  We
+briefly review these algorithms, and illustrate them on the following
+dataset.
+toto
+
+\sbl_begin_fig{points-N200-d50-points-N200-d50.png, A 2D point set defined by a mixture of 5 gaussians (1000 points in total), fig-cluster-mixture-gaussian}
+\sbl_end_fig
 
 
-In addition, this package defines two programs for using the K-means
-algorithm or the Morse theory based clustering algorithm :
+\subsection sec-clusters-implementation-app-k-means k-means
 
 \li <b>sbl-cluster-k-means-euclid.exe</b> : a program comparing two
 sets of D-dimensional points using the Euclidean metric and k-means
 algorithm. Note that the input is a text file listing the points in
 the Point_d format (dimension followed by coordinates).
 
-\li <b>sbl-cluster-MTB-euclid.exe</b> : a program comparing two sets
-of D-dimensional points using Euclidean metric and the package
-\sbl_ref_package{Morse_theory_based_analyzer}. Note that the input is
-a text file listing the points in the Point_d format (dimension
-followed by coordinates).
 
 
-\sbl_begin_fig{points-N200-d50-points-N200-d50.png, A 2D point set defined by a mixture of 5 gaussians (1000 points in total), fig-cluster-mixture-gaussian}
-\sbl_end_fig
+\sbl_begin{remark} k-means minimizes, within each cluster, the sum of
+squared distances. In doing so, one uses the centroid of each
+cluster. Note that the centroid is distinct from the point minimizing
+the sum of distances to sample points, known as the Fermat--Weber
+point or geometric median, a problem still under scrutiny \cite
+cohen2016geometric .  The variation of k-means using the median
+instead of the centroid is known as k-medians.
+\sbl_end{remark}
 
 
 <b>Example 1:</b> using k-means with random seeding, computing a clustering
@@ -181,6 +182,7 @@ with 4 clusters of . Then, visualizing the corresponding clusters:
 sbl-cluster-k-means-euclid.exe --k-means-k 4 --points-file points-N200-d50.txt --k-means-selector=random
 sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-k-means-euclid__clusters.txt -C sbl-cluster-k-means-euclid__centers.txt
 \endverbatim
+
 
 <b>Example 2:</b> using k-means with the so-called ++ initialization,
 computing a clustering with 4 clusters of the same dataset
@@ -213,10 +215,35 @@ sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-k-means-euclid__cl
 <tr><td colspan=2 class="caption"> 
 (A) The result of k-means with four clusters. Note that the top right cluster has been 
 split into two clusters, due to the initialization with 2 centers in that region.
-(B) The <em>correct</em> clustering obtained with the plus_plus seeding.
+(B) The <em>correct</em> clustering obtained with the plus_plus seeding. NB:
+the red points in the middle of the clusters are the centers.
 </td></tr>
 </table>
 </center>
+
+
+
+\subsection sec-clusters-implementation-app-tomato Tomato
+
+\li <b>sbl-cluster-MTB-euclid.exe</b> : a program comparing two sets
+of D-dimensional points using Euclidean metric and the package
+\sbl_ref_package{Morse_theory_based_analyzer}. Note that the input is
+a text file listing the points in the Point_d format (dimension
+followed by coordinates).
+
+While the details are provided in the package 
+\sbl_ref_package{Morse_theory_based_analyzer}, the following comments are in 
+order:
+
+\li Tomato performs an analysis of the density estimate by sweeping the height
+function provided by the density estimate, from top top bottom. A local 
+maximum dies when it merges with another local maximum, upon encountering
+a pass (an index d-1 saddle) connecting them. Consequently,
+the death date of a local maximum is less than its birth date.
+This explains points on the  persistence diagram are located
+below the diagonal y=x.
+
+
 
 
 <b>Example 3:</b> using Tomato at a persistence threshold of p=0.1, computing a clustering of the same dataset:
@@ -247,10 +274,13 @@ sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-MTB-euclid__cluste
 </td>
 </tr>
 <tr><td colspan=2 class="caption"> 
-(A) The clustering into four clusters, corresponding to four
-local maxima of the density estimate from the points. 
-(B) The persistence diagram showing the persistences of local minima,
-from which one gets that there are four main local maxima, all located at the right bottom dot in the diagram.
+(A) The clustering into four clusters, corresponding to four local
+maxima of the density estimate from the points.  (B) The persistence
+diagram showing the persistences of local minima, from which one gets
+that there are four main local maxima, all located at the right bottom
+dot in the diagram. Inspecting the text file providing the persistences,
+it actually turns out that there are four superimposed points on the
+persistence diagram, corresponding to the four clusters.
 </td></tr>
 </table>
 </center>
