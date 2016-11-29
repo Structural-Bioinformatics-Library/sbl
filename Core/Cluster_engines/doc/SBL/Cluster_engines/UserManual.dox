@@ -104,11 +104,10 @@ its clusters (0..n-1 convention).  </li>
 
 
 \sbl_begin{remark}
-Visualization: we also provide a script display the clusters 
-todo fc: if dim is more than 2, perform dim reduction before displaying the points
+Visualization: we also provide a script displaying the clusters.
 \sbl_end{remark}
 
-
+\sbl_comment{todo fc: if dim is more than 2 perform dim reduction before displaying the points}
 
 
 \section sec-clusters-examples Examples
