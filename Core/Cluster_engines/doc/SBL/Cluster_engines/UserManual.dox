@@ -1,5 +1,5 @@
 /**
-\sbl_new_GT_package{Cluster_engines, Here you should put an abstract of your package}
+\sbl_new_GT_package{Cluster_engines, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
@@ -84,7 +84,7 @@ This example loads an input set of points and computes 4 clusters
 using k-means algorithm using the random strategy for selecting the
 initial centers of mass.
 
-\include "K_means/example_cluster_engine_k_means.cpp"
+\include "Cluster_engines/example_cluster_engine_k_means.cpp"
 
 \subsection sec-clusters-examples-morse Using Morse theory based strategy
 
@@ -92,7 +92,7 @@ This example loads an input set of points and computes 4 clusters
 using k-means algorithm using the random strategy for selecting the
 initial centers of mass.
 
-\include "K_means/example_cluster_engine_Morse_theory_based.cpp"
+\include "Cluster_engines/example_cluster_engine_Morse_theory_based.cpp"
 
 \subsection sec-clusters-examples-module Using the module
 
@@ -100,7 +100,7 @@ This example loads an input set of points and instantiates the K-means
 module for computing an input number of clusters using the default
 (random) strategy for selecting the initial centers of mass.
 
-\include "K_means/example_clustern_engine_module_k_means.cpp"
+\include "Cluster_engines/example_cluster_engine_module_k_means.cpp"
 
 \sbl_end_package_user_manual{Cluster_engines}
 */

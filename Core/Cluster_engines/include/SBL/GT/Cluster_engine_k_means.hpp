@@ -246,12 +246,11 @@ namespace SBL
 
     /**
        \sbl_add_package_main_class{Cluster_engines, T_Cluster_engine_k_means_point_selector_plus_plus,
-       Select initial centers of mass using the ++ strategy.
+       Select initial centers of mass using the ++ strategy.,
 
        \details 
        
        Select initial centers of mass using the ++ strategy.
-
        
        \tparam PointType Representation of a point.
 
