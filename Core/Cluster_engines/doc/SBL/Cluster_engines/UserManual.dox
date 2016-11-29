@@ -102,5 +102,24 @@ module for computing an input number of clusters using the default
 
 \include "Cluster_engines/example_cluster_engine_module_k_means.cpp"
 
+\subsection sec-clusters-examples-src Applications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In addition, this package defines two programs for using the K-means
+algorithm or the Morse theory based clustering algorithm :
+
+\li <b>sbl-cluster-k-means-euclid.exe</b> : a program comparing two
+sets of D-dimensional points using the Euclidean metric and k-means
+algorithm. Note that the input is a text file listing the points in
+the Point_d format (dimension followed by coordinates).
+
+\li <b>sbl-cluster-MTB-euclid.exe</b> : a program comparing two sets
+of D-dimensional points using Euclidean metric and the package
+\sbl_ref_package{Morse_theory_based_analyzer}. Note that the input is
+a text file listing the points in the Point_d format (dimension
+followed by coordinates).
+
+
+
 \sbl_end_package_user_manual{Cluster_engines}
 */
