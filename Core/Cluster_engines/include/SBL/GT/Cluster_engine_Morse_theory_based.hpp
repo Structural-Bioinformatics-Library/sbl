@@ -433,8 +433,8 @@ namespace SBL
       for(unsigned i = 0; i < minima.size(); i++)
 	{
 	  out << this->m_analyzer->get_point(minima[i])
-	      << " infinity "
-	      << this->m_analyzer->get_Morse_function_value(minima[i])
+	      << " 1 "
+	      << -this->m_analyzer->get_Morse_function_value(minima[i])
 	      << std::endl;
 	}
 	
@@ -443,9 +443,9 @@ namespace SBL
 	  it != this->m_analyzer->get_persistence_diagram().rend(); it++)
 	out << this->m_analyzer->get_point((*it).first)
 	    << " "
-	    << this->m_analyzer->get_Morse_function_value((*it).first)
+	    << -this->m_analyzer->get_Morse_function_value((*it).first)
 	    << " "
-	    << this->m_analyzer->get_Morse_function_value((*it).second)  
+	    << -this->m_analyzer->get_Morse_function_value((*it).second)  
 	    << std::endl;
       out.close();
 
