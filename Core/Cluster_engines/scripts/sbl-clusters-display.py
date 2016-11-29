@@ -50,7 +50,7 @@ class Project:
             plt.scatter(xxp,yyp)
             print min(xxp)," ",max(xxp)
             print min(yyp)," ",max(yyp)
-            plt.plot([0,0], [1.5*max(xxp), 1.5*max(yyp)], 'k-', lw=2)
+            plt.plot([0,max(max(xxp), max(yyp))], [0, max(max(xxp), max(yyp))], 'k-', lw=2)
             plt.savefig(ofn_png)
             plt.show()
 
