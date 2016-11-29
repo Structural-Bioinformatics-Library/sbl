@@ -24,12 +24,13 @@ center.  We provide in particular the smart seeding procedure from
 \cite arthur2007k .
 
 
-\sbl_begin{remark} k-means minimizes, within each cluster, the sum of
+\sbl_begin{remark}
+k-means minimizes, within each cluster, the sum of
 squared distances. In doing so, one uses the centroid of each
 cluster. Note that the centroid is distinct from the point minimizing
 the sum of distances to sample points, known as the Fermat--Weber
-point or geometric median, a problem still under scrutiny \cite
-{cohen2016geometric} .  \sbl_end{remark}
+point or geometric median, a problem still under scrutiny \cite cohen2016geometric .
+\sbl_end{remark}
 
 \li Tomato. Tomato is a clustering algorithm defining clusters from
  local maxima of an estimated density.  The method uses topological
@@ -139,11 +140,8 @@ module for computing an input number of clusters using the default
 
 \include "Cluster_engines/example_cluster_engine_module_k_means.cpp"
 
-\subsection sec-clusters-examples-src Applications
+\subsection sec-clusters-implementation-app Applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-\subsection sec-clusters-implementation-app Application
 
 This package offers programs for computing a clustering of a set of
 points in an Euclidean space, using k-means
@@ -172,56 +170,91 @@ a text file listing the points in the Point_d format (dimension
 followed by coordinates).
 
 
-\sbl_begin_fig{points-N200-d50-points-N200-d50.png, A 2D point set defined by a mixture of 5 gaussians
-(1000 points in total)
+\sbl_begin_fig{points-N200-d50-points-N200-d50.png, A 2D point set defined by a mixture of 5 gaussians (1000 points in total), fig-cluster-mixture-gaussian}
 \sbl_end_fig
 
 
-Example 1: using k-means with random seeding, computing a clustering
+<b>Example 1:</b> using k-means with random seeding, computing a clustering
 with 4 clusters of . Then, visualizing the corresponding clusters:
 
 
-sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-k-means-euclid__clusters.txt -C sbl-cluster-k-means-euclid__centers.txt -h
+\verbatim
+sbl-cluster-k-means-euclid.exe --k-means-k 4 --points-file points-N200-d50.txt --k-means-selector=random
 sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-k-means-euclid__clusters.txt -C sbl-cluster-k-means-euclid__centers.txt
+\endverbatim
 
-
-Example 2: using k-means with the so-called ++ initialization,
+<b>Example 2:</b> using k-means with the so-called ++ initialization,
 computing a clustering with 4 clusters of the same dataset
 
+\verbatim
 sbl-cluster-k-means-euclid.exe --k-means-k 4 --points-file points-N200-d50.txt --k-means-selector=plusplus
 sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-k-means-euclid__clusters.txt -C sbl-cluster-k-means-euclid__centers.txt
+\endverbatim
 
 
-
-\fc{todo : fig with 2 panels}
-
-points-N200-d50-result-k-means-k4-init-plus-plus.png
-points-N200-d50-result-k-means-k4-init-random.png
-
-
+\anchor fig-cluster-k-mean-example
+<center>
+<table  border="1" class="image">
+<tr>
+<td>
+<center>(A)</center>
+</td>
+<td>
+<center>(B)</center>
+</td>
+</tr>
+<tr>
+<td>
+<IMG align="MIDDLE" src="../fig/points-N200-d50-result-k-means-k4-init-random.png" height="350"/>
+</td>
+<td>
+<IMG align="MIDDLE" src="../fig/points-N200-d50-result-k-means-k4-init-plus-plus.png" height="350"/>
+</td>
+</tr>
+<tr><td colspan=2 class="caption"> 
 (A) The result of k-means with four clusters. Note that the top right cluster has been 
 split into two clusters, due to the initialization with 2 centers in that region.
 (B) The <em>correct</em> clustering obtained with the plus_plus seeding.
+</td></tr>
+</table>
+</center>
 
 
-Example 3: using Tomato at a persistence threshold of p=0.1, computing a clustering of the same dataset:
+<b>Example 3:</b> using Tomato at a persistence threshold of p=0.1, computing a clustering of the same dataset:
 
+\verbatim
 sbl-cluster-MTB-euclid.exe --points-file points-N200-d50.txt --num-neighbors=10 --persistence-threshold=.1
 sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-MTB-euclid__clusters.txt -p sbl-cluster-MTB-euclid__persistence_diagram.txt
+\endverbatim
 
 
-\fc{tom:make a fig with 2 panels}
-
-points-N200-d50-result-tomato-pdot1.png
-points-N200-d50-PD.png
-
+\anchor fig-cluster-tomato-example
+<center>
+<table  border="1" class="image">
+<tr>
+<td>
+<center>(A)</center>
+</td>
+<td>
+<center>(B)</center>
+</td>
+</tr>
+<tr>
+<td>
+<IMG align="MIDDLE" src="../fig/points-N200-d50-result-tomato-pdot1.png" height="350"/>
+</td>
+<td>
+<IMG align="MIDDLE" src="../fig/points-N200-d50-PD.png" height="350"/>
+</td>
+</tr>
+<tr><td colspan=2 class="caption"> 
 (A) The clustering into four clusters, corresponding to four
 local maxima of the density estimate from the points. 
 (B) The persistence diagram showing the persistences of local minima,
 from which one gets that there are four main local maxima.
-
-
-
+</td></tr>
+</table>
+</center>
 
 \sbl_end_package_user_manual{Cluster_engines}
 */
