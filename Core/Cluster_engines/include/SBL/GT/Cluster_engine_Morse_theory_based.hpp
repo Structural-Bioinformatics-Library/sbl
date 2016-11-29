@@ -178,6 +178,14 @@ namespace SBL
       static unsigned          s_is_connected;
       
       static FT                s_persistence_threshold;
+
+      Graph*                   m_G;
+
+      Get_density*             m_density;
+
+      MSW_chain_complex*       m_msw;
+      
+      MTB_analyzer*            m_analyzer;
       
       //! @}
       //! \name Constructors
@@ -261,6 +269,10 @@ namespace SBL
     template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
     T_Cluster_engine_Morse_theory_based(void)
+      : m_G(NULL),
+	m_density(NULL),
+	m_msw(NULL),
+	m_analyzer(NULL)
     {
     }
 
@@ -272,14 +284,16 @@ namespace SBL
     operator()(InputIterator begin, InputIterator end, OutputIterator out)
     {
       //Building the NNG
-      Graph G;
+      if(this->m_G != NULL)
+	delete this->m_G;
+      this->m_G = new Graph();
 
       //First, fil G with vertices, one per point
       NNG_builder nng_builder;
-      nng_builder(begin, end, G);
+      nng_builder(begin, end, *this->m_G);
 
       //Then add the edges
-      Distance dist(G);
+      Distance dist(*this->m_G);
       NN_query query(dist);
       //Set the query options
       if(Self::s_number_of_neighbors > 0)
@@ -294,9 +308,9 @@ namespace SBL
 	}
 
       //Build the query engine
-      query.insert(boost::vertices(G).first, boost::vertices(G).second);
+      query.insert(boost::vertices(*this->m_G).first, boost::vertices(*this->m_G).second);
       //Build the edges of NNG
-      nng_builder(query, G);
+      nng_builder(query, *this->m_G);
 
       //If connected option, add edges until it is connected.
       if(Self::s_is_connected > 0)
@@ -305,34 +319,40 @@ namespace SBL
 	  if(start == 0)
 	    {
 	      for(typename boost::graph_traits<Graph>::vertex_iterator 
-		    it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
-		if(start == 0 || boost::out_degree(*it, G) < start)
-		  start = boost::out_degree(*it, G);
+		    it = boost::vertices(*this->m_G).first; it != boost::vertices(*this->m_G).second; it++)
+		if(start == 0 || boost::out_degree(*it, *this->m_G) < start)
+		  start = boost::out_degree(*it, *this->m_G);
 	    }
 	  
 	  query.set_query_type(NN_query::ANN_BY_K);
 	  unsigned i = start + 1;
-	  while(!this->is_nng_connected(G) && i <= Self::s_is_connected)
+	  while(!this->is_nng_connected(*this->m_G) && i <= Self::s_is_connected)
 	    {
-	      query.insert(boost::vertices(G).first, boost::vertices(G).second);
+	      query.insert(boost::vertices(*this->m_G).first, boost::vertices(*this->m_G).second);
 	      query.set_number_of_neighbors(i);
 	      for(typename boost::graph_traits<Graph>::vertex_iterator 
-		    it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
-		nng_builder(*it, query, G);
+		    it = boost::vertices(*this->m_G).first; it != boost::vertices(*this->m_G).second; it++)
+		nng_builder(*it, query, *this->m_G);
 	    }
 	  i++;
 	}//end while
 
 	  
       MSW_builder msw_builder;
-      MSW_chain_complex msw;
-      Get_density density(G);
-      msw_builder(G, msw, density);
+      if(this->m_msw != NULL)
+	delete this->m_msw;
+      this->m_msw = new MSW_chain_complex();
+      if(this->m_density != NULL)
+	delete this->m_density;
+      this->m_density = new Get_density(*this->m_G);
+      msw_builder(*this->m_G, *this->m_msw, *this->m_density);
 
       //Use the analyzer for simplifying the MSW CC
-      MTB_analyzer analyzer(msw);      
+      if(this->m_analyzer != NULL)
+	delete this->m_analyzer;
+      this->m_analyzer = new MTB_analyzer(*this->m_msw);      
       if(Self::s_persistence_threshold >= 0)
-	analyzer.simplify(Self::s_persistence_threshold);
+	this->m_analyzer->simplify(Self::s_persistence_threshold);
       
       std::vector<int> clusters(std::distance(begin, end), -1);
 
@@ -340,25 +360,25 @@ namespace SBL
       //correspondign to the basin.
       unsigned i = 0;
       std::map<typename MSW_chain_complex::Critical_vertex, unsigned> indices;
-      for(typename MSW_chain_complex::Critical_vertices_of_same_index_iterator it = msw.critical_vertices_begin(0); it != msw.critical_vertices_end(0); it++, i++)
+      for(typename MSW_chain_complex::Critical_vertices_of_same_index_iterator it = this->m_msw->critical_vertices_begin(0); it != this->m_msw->critical_vertices_end(0); it++, i++)
 	{
-	  clusters[msw.get_critical_point(*it)] = i;
-	  typename MSW_chain_complex::Stable_manifold& sm = msw.get_stable_manifold(*it);
+	  clusters[this->m_msw->get_critical_point(*it)] = i;
+	  typename MSW_chain_complex::Stable_manifold& sm = this->m_msw->get_stable_manifold(*it);
 	  this->set_cluster_number(sm.begin(), sm.end(), i, clusters);
 	  indices[*it] = i;
 	}
 
       //Do not forget the saddles and their stable manifold ! Add them
       //to their lowest incident basin.
-      for(typename MSW_chain_complex::Critical_vertices_of_same_index_iterator it = msw.critical_vertices_begin(1); it != msw.critical_vertices_end(1); it++)
+      for(typename MSW_chain_complex::Critical_vertices_of_same_index_iterator it = this->m_msw->critical_vertices_begin(1); it != this->m_msw->critical_vertices_end(1); it++)
 	{
-	  typename MSW_chain_complex::Stable_manifold& sm = msw.get_stable_manifold(*it);
+	  typename MSW_chain_complex::Stable_manifold& sm = this->m_msw->get_stable_manifold(*it);
 	  typename MSW_chain_complex::Critical_vertex min = *it;
-	  for(typename MSW_chain_complex::Cofaces_iterator jt = msw.cofaces_begin(*it); jt != msw.cofaces_end(*it); jt++)
-	    if(min == *it || msw.get_Morse_function_value(*jt) < msw.get_Morse_function_value(min))
+	  for(typename MSW_chain_complex::Cofaces_iterator jt = this->m_msw->cofaces_begin(*it); jt != this->m_msw->cofaces_end(*it); jt++)
+	    if(min == *it || this->m_msw->get_Morse_function_value(*jt) < this->m_msw->get_Morse_function_value(min))
 	      min = *jt;
 	  
-	  clusters[msw.get_critical_point(*it)] = indices[min];
+	  clusters[this->m_msw->get_critical_point(*it)] = indices[min];
 	  this->set_cluster_number(sm.begin(), sm.end(), indices[min], clusters);
 	}
 	
@@ -404,6 +424,31 @@ namespace SBL
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
     report(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, const std::string& prefix)const
     {
+      std::string out_filename = prefix + "_persistence_diagram.txt";
+      std::ofstream out(out_filename.c_str());
+      //First plot the infinite persistent minima
+      //add infinity
+      std::vector<typename boost::graph_traits<typename MTB_analyzer::Disconnectivity_forest>::vertex_descriptor> minima;
+      this->m_analyzer->get_infinite_persistent_critical_vertices(std::back_inserter(minima));
+      for(unsigned i = 0; i < minima.size(); i++)
+	{
+	  out << this->m_analyzer->get_point(minima[i])
+	      << " infinity "
+	      << this->m_analyzer->get_Morse_function_value(minima[i])
+	      << std::endl;
+	}
+	
+      //Then plot the other minima by decreasing persistence
+      for(typename MTB_analyzer::Persistence_diagram::const_reverse_iterator it = this->m_analyzer->get_persistence_diagram().rbegin();  
+	  it != this->m_analyzer->get_persistence_diagram().rend(); it++)
+	out << this->m_analyzer->get_point((*it).first)
+	    << " "
+	    << this->m_analyzer->get_Morse_function_value((*it).first)
+	    << " "
+	    << this->m_analyzer->get_Morse_function_value((*it).second)  
+	    << std::endl;
+      out.close();
+
     }
       
 

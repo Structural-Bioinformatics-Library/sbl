@@ -23,10 +23,10 @@ struct Traits
   <K::Point_d,
    Distance,
    T_NN_query,
-   //T_Morse_function_for_NNG_density_from_neighbors>
+   T_Morse_function_for_NNG_density_from_neighbors>
    //T_Morse_function_for_NNG_density_from_distance_to_neighbors>
    //T_Morse_function_for_NNG_density_from_gaussian>
-   T_Morse_function_for_NNG_density_from_inverse_distance_to_neighbors>
+   //T_Morse_function_for_NNG_density_from_inverse_distance_to_neighbors>
   Cluster_engine;
 };
 
