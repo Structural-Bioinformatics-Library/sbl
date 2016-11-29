@@ -51,7 +51,8 @@ class Project:
         yy = []
         zz = []
         
-        print "Processing points..."
+
+        print "Processing points and clusters"
         for i in range(0, num_points):
             c_index = int(clusters[i].rstrip())
             xy = points[i].rstrip()
@@ -61,6 +62,7 @@ class Project:
             zz.append(c_index)
             #fp.write( ("%s %s %s\n" % (words[1],words[2],cluster_index)))
 
+        print "Processing k-means centers..."
         if self.options.ifn_centers:
             # new index for centers
             centers_index = num_clusters+1
@@ -72,7 +74,6 @@ class Project:
                 yy.append(words[2])
                 zz.append(centers_index)
         
-            
         # output file name to dump the figure
         prefix_points = re.sub('\..*', '', words_points[1])
         prefix_clusters = re.sub('\..*', '', words_clusters[1])
@@ -89,7 +90,20 @@ class Project:
         plt.savefig(ofn_png)
         plt.show()
 
-
+        
+        if self.options.ifn_persistences:
+            lines = open(self.options.ifn_persistences).readlines()
+            xxp = []
+            yyp = []
+            for line in lines:
+                xy = line.rstrip()
+                words = re.split('\s+', xy)
+                xxp.append(words[1])
+                yyp.append(words[2])
+            ofn_png = "%s--%s--persistences.png" % (prefix_points, prefix_clusters)
+            plt.scatter(xxp,yyp)
+            plt.savefig(ofn_png)
+            plt.show()
 
     def run(self):
         self.display()
@@ -105,7 +119,12 @@ parser = OptionParser()
 
 parser.add_option("-f", dest="ifn_points", help="Points")
 parser.add_option("-c", dest="ifn_clusters", help="Clusters")
+
+# this option is specific to k-means
 parser.add_option("-C", dest="ifn_centers", help="Centers")
+
+# this option is specific to Tomato
+parser.add_option("-p", dest="ifn_persistences", help="Persistences of local maxima")
 
 
 (options, args) = parser.parse_args()
