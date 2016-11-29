@@ -250,7 +250,7 @@ sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-MTB-euclid__cluste
 (A) The clustering into four clusters, corresponding to four
 local maxima of the density estimate from the points. 
 (B) The persistence diagram showing the persistences of local minima,
-from which one gets that there are four main local maxima.
+from which one gets that there are four main local maxima, all located at the right bottom dot in the diagram.
 </td></tr>
 </table>
 </center>
