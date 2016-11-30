@@ -95,10 +95,10 @@ namespace SBL
       typedef SBL::IO::Loader_base                      Base;
 
       //! Representation of a point.
-      typedef PointD                                    Molecular_geometric_model;
+      typedef PointD                                    Point;
 
       //! List of points in a file.
-      typedef std::vector<Molecular_geometric_model>    Molecular_geometric_model_ensemble;
+      typedef std::vector<Point>                        Points_ensemble;
 
       //! \name Attributes
       //! @{
@@ -109,7 +109,7 @@ namespace SBL
       static std::vector<std::string>             s_file_names;
 
       //! Containers for the points, one per file.
-      std::vector<Molecular_geometric_model_ensemble>  m_points;
+      std::vector<Points_ensemble>  m_points;
 
       //! @}
       //! \name Constructors
@@ -148,23 +148,25 @@ namespace SBL
     
     public:
 
+      inline static void add_file_name(const std::string& file_name);
+      
       //! Access to all the containers of points (const).
       inline std::vector<std::string>& get_file_names(void);
       
       //! Number of containers of points.
-      inline unsigned get_number_of_loaded_geometric_model_ensembles(void)const;
+      inline unsigned get_number_of_loaded_data(void)const;
 
       //! ith container of points corresponding to the ith input file (const).
-      inline const Molecular_geometric_model_ensemble& get_geometric_model_ensemble(unsigned i)const;
+      inline const Points_ensemble& get_data(unsigned i)const;
 
       //! ith container of points corresponding to the ith input file.
-      inline Molecular_geometric_model_ensemble& get_geometric_model_ensemble(unsigned i);
+      inline Points_ensemble& get_data(unsigned i);
 
       //! Container of points (use only if one input file was provided) (const).
-      inline const Molecular_geometric_model_ensemble& get_geometric_model_ensemble(void)const;
+      inline const Points_ensemble& get_data(void)const;
 
       //! Container of points (use only if one input file was provided).
-      inline Molecular_geometric_model_ensemble& get_geometric_model_ensemble(void);
+      inline Points_ensemble& get_data(void);
 
       //! Once the command line options were parsed, build the containers of points from the input files.
       inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
@@ -201,6 +203,13 @@ namespace SBL
     }
 
     template <class PointD>
+    void
+    T_Points_d_file_loader<PointD>::add_file_name(const std::string& file_name)
+    {
+      Self::s_file_names.push_back(file_name);
+    }
+    
+    template <class PointD>
     std::vector<std::string>&
     T_Points_d_file_loader<PointD>::get_file_names(void)
     {
@@ -210,44 +219,44 @@ namespace SBL
     template <class PointD>
     unsigned
     T_Points_d_file_loader<PointD>::
-    get_number_of_loaded_geometric_model_ensembles(void)const
+    get_number_of_loaded_data(void)const
     {
       return this->m_points.size();
     }
 
     template <class PointD>
-    const typename T_Points_d_file_loader<PointD>::Molecular_geometric_model_ensemble&
+    const typename T_Points_d_file_loader<PointD>::Points_ensemble&
     T_Points_d_file_loader<PointD>::
-    get_geometric_model_ensemble(unsigned i)const
+    get_data(unsigned i)const
     {
-      assert(i < this->get_number_of_loaded_geometric_model_ensembles());
+      assert(i < this->get_number_of_loaded_data());
       return this->m_points[i];
     }
 
     template <class PointD>
-    typename T_Points_d_file_loader<PointD>::Molecular_geometric_model_ensemble&
+    typename T_Points_d_file_loader<PointD>::Points_ensemble&
     T_Points_d_file_loader<PointD>::
-    get_geometric_model_ensemble(unsigned i)
+    get_data(unsigned i)
     {
-      assert(i < this->get_number_of_loaded_geometric_model_ensembles());
+      assert(i < this->get_number_of_loaded_data());
       return this->m_points[i];
     }
 
     template <class PointD>
-    const typename T_Points_d_file_loader<PointD>::Molecular_geometric_model_ensemble&
+    const typename T_Points_d_file_loader<PointD>::Points_ensemble&
     T_Points_d_file_loader<PointD>::
-    get_geometric_model_ensemble(void)const
+    get_data(void)const
     {
-      assert(this->get_number_of_loaded_geometric_model_ensembles() == 1);
+      assert(this->get_number_of_loaded_data() == 1);
       return this->m_points[0];
     }
 
     template <class PointD>
-    typename T_Points_d_file_loader<PointD>::Molecular_geometric_model_ensemble&
+    typename T_Points_d_file_loader<PointD>::Points_ensemble&
     T_Points_d_file_loader<PointD>::
-    get_geometric_model_ensemble(void)
+    get_data(void)
     {
-      assert(this->get_number_of_loaded_geometric_model_ensembles() == 1);
+      assert(this->get_number_of_loaded_data() == 1);
       return this->m_points[0];
     }
 
@@ -311,10 +320,10 @@ namespace SBL
       for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
 	  std::ifstream in(Self::s_file_names[i].c_str());
-	  this->m_points.push_back(Molecular_geometric_model_ensemble());
+	  this->m_points.push_back(Points_ensemble());
 	  while(!in.eof())
 	    {
-	      Molecular_geometric_model p;
+	      Point p;
 	      try
 		{
 		  //waiting that a better solution is implemented for checking a line format
@@ -349,7 +358,7 @@ namespace SBL
     {
       out << "Number of loaded data: " << this->m_points.size() << std::endl;
       for(unsigned i = 0; i < this->m_points.size(); i++)
-	out << "-- Number of loaded geometric models in ensemble: " << this->m_points[i].size() << std::endl;
+	out << "-- Number of loaded points in ensemble: " << this->m_points[i].size() << std::endl;
     }
 
   }//end namespace Models

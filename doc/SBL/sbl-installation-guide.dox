@@ -268,6 +268,15 @@ Note that if a new version of the library is available, the
     repository.
 
 \sbl_begin{remark}
+The variable CMAKE_INSTALL_PREFIX calls for one
+comment. This variable should contain the name of the directory
+containing all subdirectories to be installed, namely include, doc,
+bin. Phrased differently, if one set CMAKE_INSTALL_PREFIX to
+/path/to/my/directory/bin, then, all sub-directories will be found
+below /bin, which is clearly an undesired ending.
+\sbl_end{remark}
+
+\sbl_begin{remark}
 To update one's version of the library, it is sufficient to update
 one's local git repository.  However, note that the examples, tests
 and programs have to be compiled one by one. Therefore, using the

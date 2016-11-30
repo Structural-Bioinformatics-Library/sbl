@@ -54,6 +54,11 @@ these complex models and operations.
 <td align="center" title="Basic concepts and terms used throughout the library">\ref sbl-terminology "Terminology and Concepts"</td>
 <td align="center" title="References mentioned in all packages">\ref citelist "Bibliography"</td>
 </tr>
+<tr>
+<td align="center" title="Manual for the contributors of the \SBL library">\ref sbl-manual-contributors "Contributors : Manual"</td>
+<td></td>
+<td></td>
+</tr>
 </table> 
 </center>
 

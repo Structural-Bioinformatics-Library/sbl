@@ -1,0 +1,208 @@
+/**
+\page sbl-manual-contributors Contributors: Manual
+
+\brief Manual guiding a contributor for using the \SBL library.
+
+\details
+
+\tableofcontents
+
+
+\section contributor-git Manipulating the Git repository
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following section details the architecture of the git of the SBL.
+The architecture is of prime importance for all collaborators
+contributing to the SBL.
+
+
+
+\anchor fig-doc-git-architecture
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/git-schema.png" height="350"/>
+</td></tr>
+<tr><td class="caption">
+<b> Overview of the git architecture: boxes represent the different
+types of branches and arrows the permitted operations between
+branches. The three categories of branches are the mature branches,
+the branches under development, and the archives.</b>
+</td></tr>
+</table>
+</center>
+
+\subsection contributor-git-master Release / production: the master branch
+
+The code released is stored in the <b>master</b> branch. The master
+branch is only used for public purposes and is never directly
+edited. In particular, it is only updated by merging from the develop
+branch, as specified in the next section. Note that the master branch
+exists on two repositories : the GForge repository, only accessible
+from contributors, and the sbl.inria.fr repository, accessible from
+every body. All other remote branches are only available from the
+GForge repository.
+
+\subsection contributor-git-develop Development / pre-production: the develop branch
+
+The pre-production of the library is represented by the <b>develop</b>
+branch. The develop branch is used for three purposes :
+
+
+<ul>
+<li>to update the production.</li>
+  
+<li>to share between all contributors all the code which is in
+  production, and is about to migrate to the master branch.</li>
+  
+<li>to receive new experimental features which have been thoroughly
+  tested,  and which are schedule to move into production.</li>
+</ul>
+
+Basically, updating the production consists on a simple merge :
+
+\verbatim
+> git checkout master
+> git merge origin/develop
+\endverbatim
+
+Similarly, updating a particular branch so that it is up to date with
+the develop branch is a simple merge.
+
+\subsection contributor-git-exp Experimental features: the exp/XXX branches
+
+In order to ease the development and the sharing of experimental
+features, each such feature should be developed in separate
+branches. For example, developing a new algorithm for computing the
+potential energy of a molecule will be done in a new branch. The name
+of those branches are determined by the prefix "exp/", followed by a
+short name for the feature (e.g <b>exp/energy</b>). First, one should
+create this branch locally from the develop branch:
+
+\verbatim
+> git branch exp/energy origin/develop
+> git checkout exp/energy
+\endverbatim
+
+Once the work is ready to be shared, the branch has to be pushed on
+the GForge repository, commonly called origin :
+
+\verbatim
+> git push -u origin exp/energy
+\endverbatim
+
+Note that the option <em>-u</em> is a short-hand for <em>--set-upstream</em>, allowing to track the branch being pushed onto
+a repository.  If a collaborator want to access this particular
+feature, he has to track the corresponding branch :
+
+\verbatim
+> git checkout --track origin/exp/energy
+\endverbatim
+
+Once the feature is enough stable and should be included in the
+production, it is merged into the develop branch :
+
+\verbatim
+> git checkout develop
+> git merge origin/exp/energy
+\endverbatim
+
+Note that once a feature is integrated into the develop branch, the
+branch of the feature is no more living and has to be deleted :
+
+\verbatim
+> git push origin :exp/energy
+\endverbatim
+
+Note the <em>:</em> just before the name of the branch to remove : it
+means that the remote branch should be replaced by nothing, i.e it is
+deleted. It is also possible to use a feature <b>exp/energy</b> not yet
+in develop into another feature <b>exp/more-energy</b> :
+
+\verbatim
+> git checkout exp/more-energy
+> git merge origin/exp/energy
+\endverbatim
+
+\subsection contributor-git-user Personal laboratories: the user/login branches
+
+Personal laboratories are branches specific to a collaborator -
+contributor to the SBL. There name are prefixed by "user/" followed by
+the login of the corresponding collaborator. A personal laboratory is
+created from the develop branch and <em>should never be merged into
+  any other branch</em> : it is a personal version of the library
+containing the work of a collaborator. Creating a personal laboratory
+is done as :
+
+\verbatim
+> git branch user/login origin/develop // create from origin/develop
+> git checkout user/login              // move into the new branch
+> git push -u origin user/login        // push the branch and track it
+\endverbatim
+
+In order to be up-to-date with all the recent works that is integrated
+into the production, one has to merge the develop branch regularly
+into its own branch :
+
+\verbatim
+> git checkout user/login
+> git merge origin/develop
+\endverbatim
+
+Note that you should always commit your work before making any merge
+operations : if you are already in the branch you want to update, the
+<em>checkout</em> command will revert all your unstage modified files to
+their last commit version. It is also possible to use experimental
+features not yet integrated into the develop branch :
+
+\verbatim
+> git checkout user/login
+> git merge origin/exp/energy
+\endverbatim
+
+A common case is that of  a feature is developed on a personal laboratory,
+until the point where this feature is mature enough  to be shared with other
+collaborators, or even in production. It is a better practice to
+develop a feature as soon as possible on a separate branch, but if it
+is not the case, the contributor has to create a new feature branch
+from develop, and to manually copy the modified / new files from its
+feature into this new branch :
+
+\verbatim
+> git branch exp/energy origin/develop           // new branch for the specific feature
+> git checkout exp/energy                        // move into it
+> git diff user/login > diff.txt              // files which differ in user/login
+> git checkout user/login -- /path/to/my/file // pull version from user/login
+\endverbatim
+
+Note that the diff command is used for targeting which files differ
+from the develop branch, so that it is easier to group files to
+include in the new branch. The last command allows to copy one by one
+those files / directories into the new branch. Note that if there is
+an existing file / directory in the same path, it will be replaced
+with no warning.
+
+When a collaborator is no longer working on the SBL,
+its branch is renamed "alumni/login" :
+
+\verbatim
+> git branch alumni/login origin/user/login // create new branch
+> git push -u origin alumni/login              // push the branch and track it//
+> git push origin :user/login                  // delete the old remote branch
+\endverbatim
+
+
+\subsection contributor-git-admin Administration: the admin branch
+
+The administration part of the SBL is represented in the <b>admin</b>
+branch and is never used for updating any other branch. In particular,
+it contains the folders administration, website and
+sbl-scripts-devel. It is also the branch that contains the script that
+automates the update of the website and of the production branch. In
+order to work properly, the admin branch should be regularly
+up-to-date with the develop branch.
+
+
+
+
+*/
