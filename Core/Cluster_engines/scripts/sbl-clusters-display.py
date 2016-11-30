@@ -2,8 +2,12 @@
 
 # This script display the clusters yielded by the kmeans algorithm from the SBL.
 # A typical call looks as follows:
+
+# Result of k-means:
 # ./data.py -f data/points-N200-d50.txt -c clusters.txt -C centers.txt
 
+# Result of tomato:
+# ./sbl-clusters-display.py -f points-N100-d100.txt -c sbl-cluster-MTB-euclid__clusters.txt -C sbl-cluster-MTB-euclid__centers.txt -p sbl-cluster-MTB-euclid__persistence_diagram.txt
 
 # Requirements:
 # -- all points should have the Point_d format
