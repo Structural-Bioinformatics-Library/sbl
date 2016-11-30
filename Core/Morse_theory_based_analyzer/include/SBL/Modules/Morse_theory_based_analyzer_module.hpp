@@ -1150,7 +1150,7 @@ namespace SBL
       for(unsigned i = 0; i < minima.size(); i++)
 	{
 	  out << this->m_analyzer->get_point(minima[i])
-	      << " infinity "
+	      << " inf "
 	      << this->m_analyzer->get_Morse_function_value(minima[i])
 	      << std::endl;
 	}

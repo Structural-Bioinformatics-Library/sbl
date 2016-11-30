@@ -60,8 +60,8 @@ public:
     if(this->m_points_loader->get_number_of_loaded_geometric_model_ensembles() == 0)
       return;
     this->m_nng_module->get_points() = new typename NNG_module::Points_vector();
-    for(unsigned i = 0; i != this->m_points_loader->get_geometric_model_ensemble(0).size(); i++)
-      this->m_nng_module->get_points()->push_back(this->m_points_loader->get_geometric_model_ensemble(0)[i]);
+    for(unsigned i = 0; i != this->m_points_loader->get_data(0).size(); i++)
+      this->m_nng_module->get_points()->push_back(this->m_points_loader->get_data(0)[i]);
   }
 
   static inline void set_NNG(NNG_module* nng_module, MTB_analyzer_module* MSW_module)
