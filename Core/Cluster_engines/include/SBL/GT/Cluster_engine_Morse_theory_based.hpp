@@ -433,9 +433,8 @@ namespace SBL
       for(unsigned i = 0; i < minima.size(); i++)
 	{
 	  out << this->m_analyzer->get_point(minima[i])
-	      << -this->m_analyzer->get_Morse_function_value(minima[i])
-	      << " -inf "
-	      << std::endl;
+	      << " " << -this->m_analyzer->get_Morse_function_value(minima[i])
+	      << " -inf" << std::endl;
 	}
 	
       //Then plot the other minima by decreasing persistence
