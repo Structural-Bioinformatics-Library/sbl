@@ -570,8 +570,6 @@ and fourth, the main python script.
 
 \include batch-create-and-run-example.py
 
-\sbl_begin{blue}
-
 \subsubsection sec-batch-manager-using-example-complex-run Using more complex association rules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -581,9 +579,7 @@ into a file), and then to process these data using a second program
 (clustering those points following their proximity in space). Finally,
 the clusters from the different data, are compared two by two.
 
-
-\tored{the following is good: but we need to replace the exes and scripts by those
-of the clustering package}
+\sbl_begin{blue}
 
 The tricky point here is that clusters are abstractly represented by
 graphs with one node per cluster and one edge when two clusters are
@@ -628,6 +624,7 @@ computing clusters and comparing those clusters.
 \include batch-create-run-compare-example.py
 
 \sbl_end{blue}
+
 
 \section sec-batch-manager-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
