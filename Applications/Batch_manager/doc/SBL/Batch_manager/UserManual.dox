@@ -61,6 +61,16 @@ to run batches.
 \subsection sec-batch-manager-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+We define sequentially the notions required
+to use the batch manager:
+
+\li The run specification: specifies a particular run via
+so-called input file options (IFO) and non input file options (NFO)
+
+\li The run specification files: the file defining IFO and NFO,
+and from which the individual runs are defined.
+
+\li The batches: groups of individual runs.
 
 \subsubsection  sec-batch-manager-using-input-dataset Dataset
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -213,14 +223,28 @@ IFO-ASSOC-RULE combinatorial <arity>
 \sbl_eql{k > 1} with a dataset of \sbl_eql{n \geq k} files, a
 \sbl_eql{k}-tuple of name-value-pairs is created for all
 \sbl_eql{\{n\choose k\}} possible combinations of files in the input
-dataset. \tored{This implies in particular that the ordering of input
-files does not matter.} Note that the arity is specified with the
+dataset.  \tored{This implies in particular that the ordering of input
+files does not matter.}  Note that the arity is specified with the
 rule. Note also that only one IFO or tuple of IFO is authorized, so
 that the specified arity is a multiple of the number of IFO. The batch
 manager manages to multiply the number of options, in the order they
 are specified, so that the specified arity is reached.
 
 \tored{above: one IFO or tuple of IFO: I understand the first part but not the second}
+
+
+
+\sbl_begin{remark} Except for the none rule, it is possible to use
+tuples of IFO in combination with every association rule. Combined
+with the unary rule, a tuple of k IFO means that the program requires
+k input files : as a result, every possible tuples of k IFO matching
+the input regular expressions will be used for generating the batch of
+runs. The behavior of the tuple of IFO combined with the other rules
+is identical, except that the specified arity has to match the total
+number of IFO, including the number of IFO in a tuple.
+\sbl_end{remark}
+
+
 
 
 \subsubsection  sec-batch-manager-using-prereqs-nfo Non-input File Options
