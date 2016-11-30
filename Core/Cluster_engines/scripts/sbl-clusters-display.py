@@ -77,7 +77,7 @@ class Project:
         # make sure we have a cluster index for each point
         if num_points != len(clusters):
             msg = "Size mismatch: we must have one label for each sample point but got #p: %s #l:%d" %(num_points,len(clusters))
-            sys.exit(msd)
+            sys.exit(msg)
             
         # tables for coordinates
         xx = []

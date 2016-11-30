@@ -70,7 +70,8 @@ class Project:
                  Drt[0], Drt[1], 'ro', Ert[0], Ert[1], 'go')
 
         plt.axis('equal')
-        #plt.show()
+        if self.options.viewer:
+            plt.show()
 
 
         XY = numpy.concatenate( (Art, Brt, Crt, Drt, Ert), axis=1)
@@ -95,7 +96,7 @@ class Project:
         #pdb.set_trace()
         ofname_png = "points-N%d-d%d.png" % (N,d)
         plt.savefig(ofname_png)
-        plt.show()
+
         #cmd = "mv %s %s" % (ofname_png,odn); os.system(cmd)
         #os.system( ("display %s&" % ofname_png) )
 
@@ -112,6 +113,7 @@ parser = OptionParser()
 parser.add_option("-N", dest="N", help="nb samples per gaussian")
 parser.add_option("-d", dest="d", help="distance d")
 parser.add_option("-o", dest="odn", default =  "./", help="Output directory name")
+parser.add_option("-v", action="store_true", dest="viewer", default=False, help="Open a window to display the points")
 
 (options, args) = parser.parse_args()
 
