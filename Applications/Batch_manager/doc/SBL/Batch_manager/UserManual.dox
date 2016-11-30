@@ -212,6 +212,19 @@ that the specified arity is reached.
 IFO-ASSOC-RULE combinatorial <arity>
 \endverbatim
 
+\sbl_begin{remark}
+
+Except for the none rule, it is possible to use tuples of IFO in
+combination with every rules. Combined with the unary rule, a tuple of
+k IFO means that the program requires k input files : as a result,
+every possible tuples of k IFO matching the input regular expressions
+will be used for generating the batch of runs. The behavior of the
+tuple of IFO combined with the other rules is identical, except that
+the specified arity has to match the total number of IFO, including
+the number of IFO in a tuple.
+
+\sbl_end{remark}
+
 \sbl_end{blue}
 
 
