@@ -452,6 +452,8 @@ namespace SBL
       //Plot the graph as txt file
       std::string points_filename = prefix + "_msw_points.txt";
       std::ofstream pout(points_filename.c_str());
+      std::string centers_filename = prefix + "_centers.txt";
+      std::ofstream ceout(centers_filename.c_str());
       std::string weights_filename = prefix + "_msw_weights.txt";
       std::ofstream wout(weights_filename.c_str());
       std::map<typename MSW_chain_complex::Critical_vertex, unsigned> indices;
@@ -462,11 +464,14 @@ namespace SBL
 	  it++, i++)
 	{
 	  pout << (*this->m_G)[this->m_msw->get_critical_point(*it)] << std::endl;
+	  if(this->m_msw->get_Morse_index(*it) == 0)
+	    ceout << (*this->m_G)[this->m_msw->get_critical_point(*it)] << std::endl;
 	  wout << (this->m_msw->get_stable_manifold(*it).size() + 1) << std::endl;
 	  indices.insert(std::make_pair(*it, i));
 	}
       pout.close();
       wout.close();
+      ceout.close();
       
       std::string edges_filename = prefix + "_msw_edges.txt";
       std::ofstream eout(edges_filename.c_str());

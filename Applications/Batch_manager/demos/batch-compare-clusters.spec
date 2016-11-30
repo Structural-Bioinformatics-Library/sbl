@@ -7,7 +7,7 @@ IFO-ASSOC-RULE combinatorial 2
 #the weights and the edges of a graph representing the cluster. The
 #IFO arity of the program is six, meaning that two tuples will be
 #combined to make the input of the program.
-IFO (vertex-points-file, vertex-weights-file, edges-file) ".*MSW_chain_complex_" ("points\.txt", "weights\.txt", "edges\.txt")
+IFO (vertex-points-file, vertex-weights-file, edges-file) ".*msw_" ("points\.txt", "weights\.txt", "edges\.txt")
 
 NFO v
 
