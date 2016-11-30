@@ -232,7 +232,7 @@ are specified, so that the specified arity is reached.
 \tored{above: one IFO or tuple of IFO: I understand the first part but not the second}
 
 
-\tored{pb in your explanation: with the regexp rule, one does not specify k IFO...}
+\tored{pb in your explanation: with the regexp rule\, one does not specify k IFO...}
 
 \sbl_begin{remark} Except for the none rule, it is possible to use
 tuples of IFO in combination with every association rule. Combined
