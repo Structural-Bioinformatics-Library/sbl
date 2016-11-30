@@ -179,8 +179,9 @@ it is not the case, an error is returned.
 <b> Specification: Dataset.</b> Specified by the name of the directory
 defining the dataset.
 
+\tored{FC: I move the verbatim before, because it is more visible in the doc}
+
 \tored{question: coherence between IFO with regex and the assoc rules???}
-\tored{answer: the regex assoc rule does not exist anymore}
  
 <b> Specification: Name-value-pairs.</b> There are five types of rules
 to specify the name-value-pairs. We illustrate each of them with an
@@ -229,10 +230,14 @@ that the specified arity is a multiple of the number of IFO. The batch
 manager manages to multiply the number of options, in the order they
 are specified, so that the specified arity is reached.
 
-\tored{above: one IFO or tuple of IFO: I understand the first part but not the second}
 
 
-\tored{pb in your explanation: with the regexp rule, one does not specify k IFO...}
+\sbl_begin{red}
+above: one IFO or tuple of IFO: I understand the first part but not the secondd
+
+pb in your explanation: with the regexp rule one does not specify k IFO...
+\sbl_end{red}
+
 
 \sbl_begin{remark} Except for the none rule, it is possible to use
 tuples of IFO in combination with every association rule. Combined
