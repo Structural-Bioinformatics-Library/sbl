@@ -179,9 +179,8 @@ it is not the case, an error is returned.
 <b> Specification: Dataset.</b> Specified by the name of the directory
 defining the dataset.
 
-\tored{FC: I move the verbatim before, because it is more visible in the doc}
-
 \tored{question: coherence between IFO with regex and the assoc rules???}
+\tored{answer: the regex assoc rule does not exist anymore}
  
 <b> Specification: Name-value-pairs.</b> There are five types of rules
 to specify the name-value-pairs. We illustrate each of them with an
