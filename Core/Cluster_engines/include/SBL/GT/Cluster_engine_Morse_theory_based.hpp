@@ -449,6 +449,40 @@ namespace SBL
 	    << std::endl;
       out.close();
 
+      //Plot the graph as txt file
+      std::string points_filename = prefix + "_msw_points.txt";
+      std::ofstream pout(points_filename.c_str());
+      std::string weights_filename = prefix + "_msw_weights.txt";
+      std::ofstream wout(weights_filename.c_str());
+      std::map<typename MSW_chain_complex::Critical_vertex, unsigned> indices;
+      unsigned i = 0;
+      for(typename MSW_chain_complex::Critical_vertices_iterator
+	    it = this->m_msw->critical_vertices_begin();
+	  it != this->m_msw->critical_vertices_end();
+	  it++, i++)
+	{
+	  pout << (*this->m_G)[this->m_msw->get_critical_point(*it)] << std::endl;
+	  wout << (this->m_msw->get_stable_manifold(*it).size() + 1) << std::endl;
+	  indices.insert(std::make_pair(*it, i));
+	}
+      pout.close();
+      wout.close();
+      
+      std::string edges_filename = prefix + "_msw_edges.txt";
+      std::ofstream eout(edges_filename.c_str());
+      for(typename MSW_chain_complex::Directed_acyclic_graph::Edges_iterator
+	    it = this->m_msw->get_directed_acyclic_graph().edges_begin();
+	  it != this->m_msw->get_directed_acyclic_graph().edges_end();
+	  it++)
+	{
+	  eout << indices[this->m_msw->get_directed_acyclic_graph().get_parent(*it)]
+	       << " "
+	       << indices[this->m_msw->get_directed_acyclic_graph().get_child(*it)]
+	       << std::endl;
+	}
+      eout.close();
+
+      
     }
       
 

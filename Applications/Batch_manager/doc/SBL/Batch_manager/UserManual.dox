@@ -135,7 +135,15 @@ option, (ii) a dataset containing the possible input files of the
 option, and (iii) a rule specifying how to generate the
 name-value-pairs of IFO within a run. 
 
-<b> Specification: Option name.</b> The IFO are specified in a run
+\sbl_begin{red}
+For the sequel, we wish to stress the following:
+\sbl_begin{definition}
+An IFO declaration specifies a single file (case simple IFO),
+or a tuple of file (declaration tuple IFO).
+\sbl_end{definition}
+\sbl_end{red}
+
+<b> \tored{Simple IFO declaration.}</b> The IFO are specified in a run
 specification file formally defined below, with the keyword IFO
 followed by the option name and possibly a regular expression
 characterizing the input file names for this option. In the following
@@ -158,11 +166,12 @@ not *.pdb.
 \sbl_end{remark}
 
 
-In the previous specification, both input files are totally
- independent, that is, there is association rule between them.
- Sometimes, one wishes to group input files, for example by pairs of
- files with a common prefix. This is possibly by specifying tuples of
- IFO :
+<b> \tored{Tuple  IFO declaration.}</b>
+In using say two simple IFO declaration, both input files are totally
+independent, that is, there is association rule between them.
+Sometimes, one wishes to group input files, for example by pairs of
+files with a common prefix. This is possibly by specifying tuples of
+IFO :
 
 \verbatim 
 IFO (file-1, file-2) "common regex" ("regex_1", "regex_2")
@@ -179,10 +188,7 @@ it is not the case, an error is returned.
 <b> Specification: Dataset.</b> Specified by the name of the directory
 defining the dataset.
 
-\tored{FC: I move the verbatim before, because it is more visible in the doc}
 
-\tored{question: coherence between IFO with regex and the assoc rules???}
- 
 <b> Specification: Name-value-pairs.</b> There are five types of rules
 to specify the name-value-pairs. We illustrate each of them with an
 example;
@@ -191,45 +197,75 @@ example;
 IFO-ASSOC-RULE none
 \endverbatim
 
-\li <em> none </em> rule : when a program has no IFO, there is no rule.
+\li <em> none </em> rule : when a program has no IFO, there is no
+association rule.
 
 
 \verbatim 
 IFO-ASSOC-RULE unary
 \endverbatim
 
-\li <em> unary </em> rule : when a program has a unique IFO, or a
-unique tuple of IFO, one name-value-pair is created for each file in
-an input dataset.
+\li <em> unary </em> rule :  this case covers two sub-cases:
+
+\sbl_begin{red}
+<p>Case 1: for a simple IFO declaration: the unary rule states that a
+single file is used as input.
+
+<p>Case 2: for a tuple IFO declaration: the unary rule states that a
+unique/single tuple of input files is used as input.
+\sbl_end{red} 
+
 
 
 \verbatim 
 IFO-ASSOC-RULE cartesian-product <arity>
 \endverbatim
 
+\sbl_begin{red}
+\li <em> cartesian-product </em> rule : in this case, k>1 IFO
+specifications (simple or tuple) are provided.  The cartesian product
+between the name-value pairs for these k declarations is taken.
+\sbl_end{red}
 
+\sbl_begin{comment}
 \li <em> cartesian-product </em> rule : when a program has an arity
 \sbl_eql{k > 1} with a dataset of \sbl_eql{n \geq k} files, a
 \sbl_eql{k}-tuple of name-value-pairs is created per run for all
 \sbl_eql{n^k} possible tuples of files in the input dataset. Note that
 the arity is specified with the rule, and has to match the number of
 different IFO (including the IFO in the tuples) provided in the specification file.
+\sbl_end{comment}
+
 
 \verbatim 
 IFO-ASSOC-RULE combinatorial <arity>
 \endverbatim
 
+\sbl_begin{red}
+\li <em> combinatorial </em> rule : This case is identical 
+to the cartesian product, yet, the order of name-value pairs does not
+matters. Therefore the \sbl_eql{n \geq k} cases are generated.
+
+Note that since the order does not matter, the k IFO declarations 
+must be consistent. To enforce this, the user is forced to use
+a single IFO  declaration (simple or tuple).
+\sbl_end{red}
+
+
+\sbl_begin{comment}
 \li <em> combinatorial </em> rule : when a program has an arity
 \sbl_eql{k > 1} with a dataset of \sbl_eql{n \geq k} files, a
 \sbl_eql{k}-tuple of name-value-pairs is created for all
 \sbl_eql{\{n\choose k\}} possible combinations of files in the input
-dataset.  \tored{This implies in particular that the ordering of input
-files does not matter.}  Note that the arity is specified with the
+dataset.  
+This implies in particular that the ordering of input
+files does not matter.
+Note that the arity is specified with the
 rule. Note also that only one IFO or tuple of IFO is authorized, so
 that the specified arity is a multiple of the number of IFO. The batch
 manager manages to multiply the number of options, in the order they
 are specified, so that the specified arity is reached.
-
+\sbl_end{comment}
 
 
 \sbl_begin{red}
@@ -242,7 +278,10 @@ pb in your explanation: with the regexp rule one does not specify k IFO...
 tuples of IFO in combination with every association rule. Combined
 with the unary rule, a tuple of k IFO means that the program requires
 k input files : as a result, every possible tuples of k IFO matching
-the input regular expressions will be used for generating the batch of
+the input regular expressions 
+
+
+will be used for generating the batch of
 runs. The behavior of the tuple of IFO combined with the other rules
 is identical, except that the specified arity has to match the total
 number of IFO, including the number of IFO in a tuple.
@@ -579,7 +618,14 @@ into a file), and then to process these data using a second program
 (clustering those points following their proximity in space). Finally,
 the clusters from the different data, are compared two by two.
 
+<<<<<<< HEAD
 \sbl_begin{blue}
+=======
+
+\sbl_begin{red}the following is good: but we need to replace the exes and scripts by those
+of the clustering package
+\sbl_end{red}
+>>>>>>> 441505a8f94402345c986675e51cd8b37cc43c25
 
 The tricky point here is that clusters are abstractly represented by
 graphs with one node per cluster and one edge when two clusters are
