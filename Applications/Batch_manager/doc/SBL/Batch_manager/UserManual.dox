@@ -147,20 +147,20 @@ For example, for PDB files with extensions .pdb, one writes .*.pdb and
 not *.pdb.  
 \sbl_end{remark}
 
-\sbl_begin{blue}
 
-Note that both input files are totally independent and there is no
-rule of association over these files. If one wants to group input
-files, for example by pairs of files with a common prefix, it is
-possible to specify tuples of IFO :
+In the previous specification, both input files are totally
+ independent, that is, there is association rule between them.
+ Sometimes, one wishes to group input files, for example by pairs of
+ files with a common prefix. This is possibly by specifying tuples of
+ IFO :
 
 \verbatim 
 IFO (file-1, file-2) "common regex" ("regex_1", "regex_2")
 \endverbatim
 
-In this case, pairs of input files will be filtered such that both
+In this case, pairs of input files are  filtered such that both
 files match the common regular expression exactly in the same way, and
-each file is sub-specified by its particular regular expression. Note
+each file is further specified by its particular regular expression. Note
 that the regular expressions have to be enough specific : a file for
 the first option has to match a unique file of the second option. If
 it is not the case, an error is returned.
@@ -168,51 +168,59 @@ it is not the case, an error is returned.
 
 <b> Specification: Dataset.</b> Specified by the name of the directory
 defining the dataset.
+
+\tored{FC: I move the verbatim before, because it is more visible in the doc}
+
+\tored{question: coherence between IFO with regex and the assoc rules???}
  
 <b> Specification: Name-value-pairs.</b> There are five types of rules
 to specify the name-value-pairs. We illustrate each of them with an
 example;
 
-\li <em> none </em> rule : when a program has no IFO, there is no rule.
-
 \verbatim 
 IFO-ASSOC-RULE none
+\endverbatim
+
+\li <em> none </em> rule : when a program has no IFO, there is no rule.
+
+
+\verbatim 
+IFO-ASSOC-RULE unary
 \endverbatim
 
 \li <em> unary </em> rule : when a program has a unique IFO, or a
 unique tuple of IFO, one name-value-pair is created for each file in
 an input dataset.
 
+
 \verbatim 
-IFO-ASSOC-RULE unary
+IFO-ASSOC-RULE cartesian-product <arity>
 \endverbatim
+
 
 \li <em> cartesian-product </em> rule : when a program has an arity
 \sbl_eql{k > 1} with a dataset of \sbl_eql{n \geq k} files, a
 \sbl_eql{k}-tuple of name-value-pairs is created per run for all
 \sbl_eql{n^k} possible tuples of files in the input dataset. Note that
 the arity is specified with the rule, and has to match the number of
-different IFO (including the IFO in the tuples).
+different IFO (including the IFO in the tuples) provided in the specification file.
 
 \verbatim 
-IFO-ASSOC-RULE cartesian-product <arity>
+IFO-ASSOC-RULE combinatorial <arity>
 \endverbatim
 
 \li <em> combinatorial </em> rule : when a program has an arity
 \sbl_eql{k > 1} with a dataset of \sbl_eql{n \geq k} files, a
 \sbl_eql{k}-tuple of name-value-pairs is created for all
 \sbl_eql{\{n\choose k\}} possible combinations of files in the input
-dataset. Note that the arity is specified with the rule. Note also
-that only one IFO or tuple of IFO is authorized, so that the specified
-arity is a multiple of the number of IFO. The batch manager manages to
-multiply the number of options, in the order they are specified, so
-that the specified arity is reached.
+dataset. \tored{This implies in particular that the ordering of input
+files does not matter.} Note that the arity is specified with the
+rule. Note also that only one IFO or tuple of IFO is authorized, so
+that the specified arity is a multiple of the number of IFO. The batch
+manager manages to multiply the number of options, in the order they
+are specified, so that the specified arity is reached.
 
-\verbatim 
-IFO-ASSOC-RULE combinatorial <arity>
-\endverbatim
-
-\sbl_end{blue}
+\tored{above: one IFO or tuple of IFO: I understand the first part but not the second}
 
 
 \subsubsection  sec-batch-manager-using-prereqs-nfo Non-input File Options
