@@ -168,8 +168,7 @@ the Point_d format (dimension followed by coordinates).
 squared distances. In doing so, one uses the centroid of each
 cluster. Note that the centroid is distinct from the point minimizing
 the sum of distances to sample points, known as the Fermat--Weber
-point or geometric median, a problem still under scrutiny \cite
-cohen2016geometric .  The variation of k-means using the median
+point or geometric median, a problem still under scrutiny \cite cohen2016geometric .  The variation of k-means using the median
 instead of the centroid is known as k-medians.
 \sbl_end{remark}
 
