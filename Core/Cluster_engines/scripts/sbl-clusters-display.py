@@ -33,11 +33,14 @@ class Project:
     def display_persistences(self):
 
             lines = open(self.options.ifn_persistences).readlines()
-            leaders = []
+            #leaders = []
             xxp = []; yyp = []; n = 0
             for line in lines:
-                if re.search("infinity", line):
+                if re.search("-inf", line):
                     #leaders.append(line.rstrip())
+                    words = re.split('\s+', line.rstrip())
+                    xxp.append(float(words[2]))
+                    yyp.append(0)
                     continue
             
                 # 2 finite numbers
@@ -53,6 +56,8 @@ class Project:
             plt.plot([0,max(max(xxp), max(yyp))], [0, max(max(xxp), max(yyp))], 'k-', lw=2)
             plt.savefig(ofn_png)
             plt.show()
+
+            print leaders
 
     def display(self):
 
@@ -140,11 +145,9 @@ class Project:
 
 parser = OptionParser()
 
-parser.add_option("-f", dest="ifn_points", help="Points")
-parser.add_option("-c", dest="ifn_clusters", help="Clusters")
-
-# this option is specific to k-means
-parser.add_option("-C", dest="ifn_centers", help="Centers")
+parser.add_option("-f", dest="ifn_points", help="File containing the points (Point_d) format")
+parser.add_option("-c", dest="ifn_clusters", help="File containing the indices mapping points to clusters")
+parser.add_option("-C", dest="ifn_centers", help="Centers (k-means: centers of mass) (tomato: local max of density) ")
 
 # this option is specific to Tomato
 parser.add_option("-p", dest="ifn_persistences", help="Persistences of local maxima")
