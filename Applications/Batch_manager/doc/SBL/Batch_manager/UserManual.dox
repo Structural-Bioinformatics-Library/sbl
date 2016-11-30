@@ -233,6 +233,7 @@ are specified, so that the specified arity is reached.
 \tored{above: one IFO or tuple of IFO: I understand the first part but not the second}
 
 
+\tored{pb in your explanation: with the regexp rule, one does not specify k IFO...}
 
 \sbl_begin{remark} Except for the none rule, it is possible to use
 tuples of IFO in combination with every association rule. Combined
@@ -568,7 +569,7 @@ and fourth, the main python script.
 
 \sbl_begin{blue}
 
-\subsubsection sec-batch-manager-using-example-complex-run Using more complex rules
+\subsubsection sec-batch-manager-using-example-complex-run Using more complex association rules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In this example, \sbl_ref_package{Batch_manager} is first used to
@@ -577,9 +578,23 @@ into a file), and then to process these data using a second program
 (clustering those points following their proximity in space). Finally,
 the clusters from the different data, are compared two by two.
 
+
+\tored{the following is good: but we need to replace the exes and scripts by those
+of the clustering package}
+
 The tricky point here is that clusters are abstractly represented by
-graphs, specified over three text files. We need to make tuples of
-three files, and to compare all possible combinations of those tuples.
+graphs with one node per cluster and one edge when two clusters are
+linked. More precisely, the three files are: 
+
+\li the <em>points</em> file
+specifying the points to be compared--these are vertices of a graph.
+
+\li the <em>weights</em> file which assigns a weight to each point
+(the size of the corresponding cluster).
+
+\li the <em>edges</em> file which links points (i.e. clusters). To
+compare two clustering, we therefore need to compare all possible
+combinations of those tuples.
 
 This pipeline requires three specification files, namely one to
 generate the input points, one to compute the clusters, and one to
