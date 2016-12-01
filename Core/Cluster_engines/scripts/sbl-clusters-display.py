@@ -2,8 +2,12 @@
 
 # This script display the clusters yielded by the kmeans algorithm from the SBL.
 # A typical call looks as follows:
+
+# Result of k-means:
 # ./data.py -f data/points-N200-d50.txt -c clusters.txt -C centers.txt
 
+# Result of tomato:
+# ./sbl-clusters-display.py -f points-N100-d100.txt -c sbl-cluster-MTB-euclid__clusters.txt -C sbl-cluster-MTB-euclid__centers.txt -p sbl-cluster-MTB-euclid__persistence_diagram.txt
 
 # Requirements:
 # -- all points should have the Point_d format
@@ -25,11 +29,9 @@ class Project:
         # a line in the persistence file provides
         # (i) the pt index (ii) the birth date b (possibly infinity) (iii) the death date d < b
         # Example
-        #883 infinity -0.021
-        #417 infinity -0.018
-        #39 infinity -0.019
-        #219 infinity -0.02
-        #692 -0.02 -0.013
+        #292 0.036 -inf
+        #145 0.034 0.026
+        #457 0.036 0.028
     def display_persistences(self):
 
             lines = open(self.options.ifn_persistences).readlines()
@@ -39,7 +41,7 @@ class Project:
                 if re.search("-inf", line):
                     #leaders.append(line.rstrip())
                     words = re.split('\s+', line.rstrip())
-                    xxp.append(float(words[2]))
+                    xxp.append(float(words[1]))
                     yyp.append(0)
                     continue
             
@@ -56,8 +58,6 @@ class Project:
             plt.plot([0,max(max(xxp), max(yyp))], [0, max(max(xxp), max(yyp))], 'k-', lw=2)
             plt.savefig(ofn_png)
             plt.show()
-
-            print leaders
 
     def display(self):
 
