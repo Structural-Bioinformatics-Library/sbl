@@ -3,13 +3,13 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/Models/Points_d_file_loader.hpp>
 #include <boost/progress.hpp>
 
 typedef double                                             FT;
 typedef CGAL::Cartesian_d<FT>                              K;
 typedef CGAL::Cartesian<FT>                                K3;
-typedef SBL::Models::T_Conformations_file_loader<K::Point_d>    Points_d_loader;
+typedef SBL::Models::T_Points_d_file_loader<K::Point_d>    Points_d_loader;
 typedef SBL::GT::T_Point_cloud_rigid_registration_3<FT>    Registration_3;
 
 void parse_command_line(int argc, char*argv[], Points_d_loader& loader)
@@ -57,7 +57,7 @@ int main(int argc, char *argv[])
   parse_command_line(argc, argv, loader);
   loader.load(true, std::cout);
     
-  if(loader.get_number_of_loaded_geometric_model_ensembles() != 2)
+  if(loader.get_number_of_loaded_data() != 2)
     {
       std::cerr << "Error: two input files are required !" << std::endl;
       return -1;
