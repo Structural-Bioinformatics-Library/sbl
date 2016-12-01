@@ -169,7 +169,7 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
 
-      inline std::string get_output_prefix(void);
+      inline std::string get_output_prefix(void)const;
   
       //! @}
   
@@ -293,7 +293,7 @@ namespace SBL
     template <class ModuleTraits>
     std::string
     T_Cluster_engine_module<ModuleTraits>::
-    get_output_prefix(void)
+    get_output_prefix(void)const
     {
       return Cluster_engine::get_output_prefix();
     }

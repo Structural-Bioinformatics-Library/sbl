@@ -1096,11 +1096,14 @@ namespace SBL
       nb_oss << Self::s_iter_max;
       prefix += "_iter_max_" + nb_oss.str() + "_";
       std::ostringstream k_oss;
-      nb_oss << Self::s_k;
+      k_oss << Self::s_k;
       prefix += "_k_" + k_oss.str() + "_";
-      std::ostringstream seed_oss;
-      seed_oss << Self::s_seed;
-      prefix += "_seed_" + seed_oss.str() + "_";
+      if(Self::s_seed >= 0)
+	{
+	  std::ostringstream seed_oss;
+	  seed_oss << Self::s_seed;
+	  prefix += "_seed_" + seed_oss.str() + "_";
+	}
 	      
       return prefix;
     }
