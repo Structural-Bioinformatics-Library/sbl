@@ -1,7 +1,7 @@
 EXECUTABLE sbl-emd-graph-euclid.exe
 
 #Make a combination of all the IFO so that there is 6 input files per run
-IFO-ASSOC-RULE combinatorial 2
+IFO-ASSOC-RULE combinatorial 1
 
 #Specify tuples of three input files corresponding to the vertices,
 #the weights and the edges of a graph representing the cluster. The

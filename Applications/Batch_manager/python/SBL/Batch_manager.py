@@ -495,19 +495,21 @@ class BM_Dataset_association_rules:
                                 if len(IFO_regexs) != 1:
                                         print "Error at BM_Dataset_association_rules::build_input_files_tuples combinatorial rule, arity is given by the rule, only one IFO is expected" % len(IFO_regexs)
                                         exit(1)
-                                tuples.extend(self._build_input_files_tuples_from_combinatorial_rule(self.arity[i], dataset, IFO_regexs))
+                                tuples.extend(self._build_input_files_tuples_from_combinatorial_rule(int(self.arity[i])*(len(IFO_regexs)-1), dataset, IFO_regexs))
 
                         elif self.association_mode_list[i] in ('cartesian-product'):
                                 n = 0
                                 for j in range(len(IFO_regexs)):
-                                        n += len(IFO_regexs[j])
-                                        #if more than 1 regex, 1 is the common regex from the tuple
                                         if len(IFO_regexs[j]) > 1:
-                                                n -= 1
-                                if n != int(self.arity[i]):
-                                        print "Error at BM_Dataset_association_rules::build_input_files_tuples cartesian-product rule but arity is %d and should be %d (arity is given by the rule)" % (n, int(self.arity[i]))
+                                                n += len(IFO_regexs[j])-1
+                                        else:
+                                                n += 1
+                                if len(IFO_regexs) != int(self.arity[i]):
+                                        print "Error at BM_Dataset_association_rules::build_input_files_tuples cartesian-product rule but arity is %d and should be %d (arity is given by the rule)" % (len(IFO_regexs), int(self.arity[i]))
                                         exit(1)
-                                tuples.extend(self._build_input_files_tuples_from_cartesian_product_rule(self.arity[i], dataset, IFO_regexs))
+                                print "POULPE"
+                                print n
+                                tuples.extend(self._build_input_files_tuples_from_cartesian_product_rule(n, dataset, IFO_regexs))
 
                 return tuples
 
@@ -602,7 +604,7 @@ class BM_Run_specification_tuple:
 
         ##Starts the specified run.
         def run(self):
-                print "Running : " + self.build_run_command()                
+                print "Running : " + self.build_run_command()
                 os.system(self.build_run_command())
 
         ## @}
@@ -1089,7 +1091,7 @@ class BM_Batch:
         ## possible values of the option.
         def load_run_specification(self, file_name):
 
-                print "Loading the run specification..."
+                print "Loading the run specification from %s" % os.path.basename(file_name)
                 self.output_directory = ""
                 self.executable_path = ""
                 self.NFO = BM_NFO_set()
@@ -1148,7 +1150,7 @@ class BM_Batch:
 
                 if not self.is_built:
                         
-                        print("Building the batch from the whole...")
+                        print("Building the batch for %s..." % os.path.basename(self.executable_path))
 
                         if len(self.IFO.get_options_list()) == 0:
                                 self.IFO.build_options_list(self.dataset, self.association_rules)
