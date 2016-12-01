@@ -1148,13 +1148,16 @@ class BM_Batch:
 
                 if not self.is_built:
                         
-                        print "Building the batch from the whole..."
+                        print("Building the batch from the whole...")
 
                         if len(self.IFO.get_options_list()) == 0:
                                 self.IFO.build_options_list(self.dataset, self.association_rules)
                         if len(self.NFO.get_options_list()) == 0:
                                 self.NFO.build_options_list()
 
+                        if len(self.IFO.get_options_list()) == 0:
+                                self.IFO.options_list.append([])
+                                
                         for IFO_options in self.IFO.get_options_list():
                                 for NFO_options in self.NFO.get_options_list():
                                         run_spec_tuple = BM_Run_specification_tuple()
