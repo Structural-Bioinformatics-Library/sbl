@@ -183,11 +183,11 @@ class BM_Dataset:
                                 for i in range(len(file_names_list)):
                                         found_file = False
                                         for file_name in file_names_list[i]:
-                                                file_name_rem = re.search(pattern, file_name)
-                                                if not found_file and file_name_rem:
+                                                file_name_rem = re.search("(" + common_regex + ")", file_name)
+                                                if not found_file and file_name_rem and file_name_rem.group(1) == pattern:
                                                         file_tuple.append(file_name)
                                                         found_file = True
-                                                elif found_file and file_name_rem:
+                                                elif found_file and file_name_rem and file_name_rem.group(1) == pattern:
                                                         print "Error at BM_Dataset::get_tuple_data: IFO value identified by common regular expression is not unique"
                                                         print "Index (0..n-1) of the IFO in the spec file",i+1
                                                         print "Regexp",common_regex
@@ -507,8 +507,6 @@ class BM_Dataset_association_rules:
                                 if len(IFO_regexs) != int(self.arity[i]):
                                         print "Error at BM_Dataset_association_rules::build_input_files_tuples cartesian-product rule but arity is %d and should be %d (arity is given by the rule)" % (len(IFO_regexs), int(self.arity[i]))
                                         exit(1)
-                                print "POULPE"
-                                print n
                                 tuples.extend(self._build_input_files_tuples_from_cartesian_product_rule(n, dataset, IFO_regexs))
 
                 return tuples
