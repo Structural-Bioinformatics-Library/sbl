@@ -182,6 +182,22 @@ that the regular expressions have to be enough specific : a file for
 the first option has to match a unique file of the second option. If
 it is not the case, an error is returned.
 
+\sbl_begin{remark}
+<b>Advanced</b>
+The tuples are constructed with the following strategy : for each
+regular expression in parenthesis, the list of files having a
+sub-string matching the corresponding regular expression is filtered.
+Then, for each element, the sub-list of filtered files having a
+sub-string matching the common regular expression is computed. At this
+step, the matching sub-string for each file in the sub-list is stored.
+The tuples of files are then constructed by associating files having
+the exact same matching sub-string for each element of the
+tuple.
+Note that if there are multiple files with the same matching
+sub-string for the same element, tuples cannot be constructed in a
+unique way, and an error is returned. This can be avoided by setting
+more specific regular expressions
+\sbl_end{remark}
 
 <b> Specification: Dataset.</b> Specified by the name of the directory
 defining the dataset.
