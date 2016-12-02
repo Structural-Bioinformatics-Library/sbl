@@ -910,6 +910,7 @@ class BM_IFO_set:
         ##Add the name of an option into the list and the regex represented the list of files (default is all files).
         def _add_tuple_option(self, names, common_regex, regexs):
 
+                print common_regex, regexs
                 names = names.split(",")
                 all_regexs = [common_regex]
                 all_regexs.extend(regexs.split(","))
@@ -1108,12 +1109,12 @@ class BM_Batch:
                         if re.search(r'[^\s\n]', line) and not re.search(r'\s*\#', line):
 
                                 #look for key words and treat each case
-                                EXECUTABLE_rem = re.search(r'\s*EXECUTABLE\s+(.+)\n', line)
-                                IFO_REGEX_rem = re.search(r'\s*IFO-ASSOC-RULE\s+(.+)\n', line)
-                                IFO_with_tuple_rem = re.search(r'\s*IFO\s+\((.+)\)\s+\"(.*)\"\s+\((.+)\)\n', line)
-                                IFO_with_regex_rem = re.search(r'\s*IFO\s+(\S+)\s+\"(.*)\"\n', line)
+                                EXECUTABLE_rem = re.search(r'\s*EXECUTABLE\s+(.+)\s*\n', line)
+                                IFO_REGEX_rem = re.search(r'\s*IFO-ASSOC-RULE\s+(.+)\s*\n', line)
+                                IFO_with_tuple_rem = re.search(r'\s*IFO\s+\((.+)\)\s+\"(.*)\"\s+\((.+)\)\s*\n', line)
+                                IFO_with_regex_rem = re.search(r'\s*IFO\s+(\S+)\s+\"(.*)\"\s*\n', line)
                                 IFO_rem = re.search(r'\s*IFO\s+(\S+)\s*\n', line)
-                                NFO_rem = re.search(r'\s*NFO\s+(.+)\n', line)
+                                NFO_rem = re.search(r'\s*NFO\s+(.+)\s*\n', line)
                                 if EXECUTABLE_rem:
                                         self.executable_path = which(EXECUTABLE_rem.group(1))
                                         short_name_rem = re.search(r'/([^/]+)\.', self.executable_path)
