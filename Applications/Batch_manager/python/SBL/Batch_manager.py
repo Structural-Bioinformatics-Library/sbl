@@ -593,6 +593,8 @@ class BM_Run_specification_tuple:
                 for nvp in self.nvp_list:
                         if len(nvp[0]) == 1:
                                 cmd += " -" + nvp[0]
+                        if len(nvp) > 1:
+                                cmd += nvp[1]
                         else:
                                 cmd += " --"+ nvp[0]
                         if len(nvp) > 1:
