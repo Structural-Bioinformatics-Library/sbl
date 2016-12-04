@@ -288,8 +288,6 @@ class BioPDB_vs_XML_Etree:
 ## 	       	       specific elements common to all trees thanks to
 ## 	       	       so-called XPath queries.
 ## 	
-## 	       	       xfc-comment: possibly pass the filter string to build_Document_Object_Models(self)
-## todo: add comments on filters\, and mention examples of filters
 ## }
 class PALSE_xml_DB:
 

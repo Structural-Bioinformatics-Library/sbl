@@ -236,6 +236,10 @@ The search path does not contain the global tag \<boost_serialization\>, since
 by default, the XML tree is represented by its root.
 \sbl_end{remark}
 
+\sbl_begin{remark}
+If the database is partitioned over several subdirectories, it is possible to recursively load all the XML files using the method <em>load_from_directory(input_dir, regex, True)</em>
+\sbl_end{remark}
+
 \sbl_begin{remark} 
 One XML file listing several volumes, and a database possibly
 containing several XML files, the method
