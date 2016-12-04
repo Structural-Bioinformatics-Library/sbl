@@ -596,7 +596,7 @@ class BM_Run_specification_tuple:
                         else:
                                 cmd += " --"+ nvp[0]
                         if len(nvp) > 1:
-                                cmd += " " + nvp[1]
+                                cmd += "=" + nvp[1]
                 return cmd
 
         ##Starts the specified run.
