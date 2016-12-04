@@ -326,13 +326,13 @@ class PALSE_xml_DB:
         ## @{
         
         def _load_from_directory_recursive(self, directory, file_name_re, recursive, filenames):
-                                      
+
                 for item in os.listdir(directory):
                         if os.path.isfile(os.path.join(directory, item)):
                                 if re.search(file_name_re, item):
                                         filenames.append(os.path.join(directory, item))  
                         elif recursive and os.path.isdir(os.path.join(directory, item)):
-                                self._load_from_directory_recursive(os.path.join(directory, item), file_name_re, recursive)
+                                self._load_from_directory_recursive(os.path.join(directory, item), file_name_re, recursive, filenames)
 		
         ##Parse the input directory, possibly filter the filenames, and build one ETree for each file retained.
 	def load_from_directory(self, input_dir, regex="", subdirs=False):
@@ -349,11 +349,12 @@ class PALSE_xml_DB:
                 self._load_from_directory_recursive(input_dir, re_filter, subdirs, list_of_files)
 		list_of_files = sorted(list_of_files)
 
+                print list_of_files
 		xml_counter = 0
 		for fname in list_of_files:
 			#dir_fname = list_of_files[i][:-1]
 			#fname = os.path.split(dir_fname)[1]
-			dir_fname = self.input_dir+"/"+fname
+			dir_fname = fname
 			#only consider .xml or .XML files
 			
 			splitted_name = fname.split('.')
