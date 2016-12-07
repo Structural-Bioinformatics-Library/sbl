@@ -11,6 +11,16 @@
 #include <boost/regex.hpp>
 #endif
 
+#ifndef _LIBXML_PARSER_H_
+#define _LIBXML_PARSER_H_
+#include <libxml/parser.h>
+#endif
+
+#ifndef _LIBXML_TREE_H_
+#define _LIBXML_TREE_H_
+#include <libxml/tree.h>
+#endif
+
 namespace SBL
 {
   namespace IO
@@ -19,6 +29,7 @@ namespace SBL
     //List of classes
     template <class CovalentStructure>
     class T_Get_particle_name_default;
+    
     template <class CovalentStructure, class GetParticleName, class FT>
     class T_Potential_energy_parameters;
     
@@ -33,6 +44,7 @@ namespace SBL
 	return oss.str();
       }
     };
+
     
     template <class CovalentStructure, class GetParticleName = T_Get_particle_name_default<CovalentStructure>, class FT = double>
     class T_Potential_energy_parameters : public SBL::IO::Loader_base
@@ -203,10 +215,40 @@ namespace SBL
       static inline void set_is_degree(bool is_degree);
       
       //! @}
+      //! \name XML Parser
+      //! @{
+      
+    private:  
+
+      static inline std::string get_value(xmlNode* node, const std::string& key);
+
+      static inline std::string get_value(xmlNode* node, const std::string& key, std::string);
+
+      static inline int get_value(xmlNode* node, const std::string& key, int);
+
+      static inline FT get_value(xmlNode* node, const std::string& key, FT);
+      
+      static inline void parse_force_field(unsigned verbose, std::ostream& out);
+      
+      static inline void parse_force_field_parameter_type(xmlNode* a_node, unsigned verbose, std::ostream& out);
+      
+      static inline void parse_force_field_atom_types(xmlNode* a_node);
+      
+      static inline void parse_force_field_residues(xmlNode* a_node);
+      
+      static inline void parse_force_field_harmonic_bond_force(xmlNode* a_node);
+      
+      static inline void parse_force_field_harmonic_angle_force(xmlNode* a_node);
+      
+      static inline void parse_force_field_periodic_torsion_force(xmlNode* a_node);
+      
+      static inline void parse_force_field_non_bonded_force(xmlNode* a_node);
+      
+      //! @}
       //! \name Accessors
       //! @{
       
-    private:
+    private:    
       
       static inline int get_index(const Covalent_structure& C, const Particle_rep& p);
 
@@ -594,33 +636,7 @@ namespace SBL
       for(InputIterator it = begin; it != end; it++)
 	{
 	  std::istringstream iss(*it);
-	  if(parameter_type.compare("defaults") == 0)
-	    {
-	      int nbfunc, comb_rule;
-	      std::string gen_pairs;
-	      FT fudgeLJ, fudgeQQ;
-	      iss >> nbfunc >> comb_rule >> gen_pairs >> fudgeLJ >> fudgeQQ;
-	      Self::set_fudge_LJ_constant(fudgeLJ);
-	      Self::set_fudge_QQ_constant(fudgeQQ);
-	    }
-	  else if(parameter_type.compare("moleculetype") == 0)
-	    {
-	      std::string name;
-	      iss >> name;
-	      Self::s_molecule_types.insert(std::make_pair(name, Self::s_nb_residue_types));
-
-	      Self::s_nb_residue_types++;
-	    }
-	  else if(parameter_type.compare("atomtypes") == 0)
-	    {
-	      std::string name, ptype;
-	      int atom_number;
-	      FT mass, charge, sigma, epsilon;
-	      iss >> name >> atom_number >> mass >> charge >> ptype >> sigma >> epsilon;
-	      unsigned i = Self::s_molecule_types[name];
-	      Self::set_electrostatic_charge(i, charge);		  
-	    }
-	  else if(parameter_type.compare("sstypes") == 0)
+	  if(parameter_type.compare("sstypes") == 0)
 	    {
 	      std::string name;
 	      iss >> name;
@@ -632,51 +648,6 @@ namespace SBL
 	      std::string name;
 	      iss >> name;
 	      Self::s_secondary_structure.push_back(secondary_structure_types[name]);
-	    }
-	  else if(parameter_type.compare("bondtypes") == 0)
-	    {		  
-	      std::string p1, p2;
-	      iss >> p1 >> p2;
-	      unsigned i1 = Self::s_molecule_types[p1];
-	      unsigned i2 = Self::s_molecule_types[p2];
-	      FT d1; FT d2; FT d3;
-	      iss >> d1 >> d2 >> d3;
-	      Self::set_bond_length_funct(i1, i2, d1);
-	      Self::set_equilibrium_bond_length(i1, i2, d2);
-	      Self::set_bond_length_force_constant(i1, i2, d3);
-	    }
-	  else if(parameter_type.compare("angletypes") == 0)
-	    {		  
-	      std::string p1, p2, p3;
-	      iss >> p1 >> p2 >> p3;
-	      unsigned i1 = Self::s_molecule_types[p1];
-	      unsigned i2 = Self::s_molecule_types[p2];
-	      unsigned i3 = Self::s_molecule_types[p3];
-	      FT d1, d2, d3;
-	      iss >> d1 >> d2 >> d3;
-	      if(Self::s_is_degree)
-		d2 *= 2.*CGAL_PI/360.;
-	      Self::set_bond_angle_funct(i1, i2, i3, d1);
-	      Self::set_equilibrium_bond_angle(i1, i2, i3, d2);
-	      Self::set_bond_angle_force_constant(i1, i2, i3, d3);
-	    }
-	  else if(parameter_type.compare("dihedraltypes") == 0)
-	    {		  
-	      std::string p1, p2, p3, p4;
-	      iss >> p1 >> p2 >> p3 >> p4;
-	      unsigned i1 = Self::s_molecule_types[p1];
-	      unsigned i2 = Self::s_molecule_types[p2];
-	      unsigned i3 = Self::s_molecule_types[p3];
-	      unsigned i4 = Self::s_molecule_types[p4];
-	      FT func, phase, kd;
-	      int pn;
-	      iss >> func >> phase >> kd >> pn;
-	      if(Self::s_is_degree)
-		phase *= 2.*CGAL_PI/360.;
-	      Self::set_torsion_angle_funct(i1, i2, i3, i4, pn, func);
-	      Self::set_equilibrium_torsion_angle(i1, i2, i3, i4, pn, phase);
-	      Self::set_torsion_angle_force_constant(i1, i2, i3, i4, pn, kd);
-	      Self::set_torsion_barrier_periodicity(i1, i2, i3, i4, pn);
 	    }
 	  else if(parameter_type.compare("dihedrals_ss") == 0)
 	    {		  
@@ -690,74 +661,312 @@ namespace SBL
 	      Self::set_dihedral_coefficient(i1, 2, d3);
 	      Self::set_dihedral_coefficient(i1, 3, d4);
 	    }
-	  else if(parameter_type.compare("nonbond_params") == 0)
-	    {
-	      std::string p1, p2;
-	      iss >> p1 >> p2;
-	      unsigned i1 = Self::s_molecule_types[p1];
-	      unsigned i2 = Self::s_molecule_types[p2];
-	      FT d1, d2;
-	      iss >> d1 >> d2;
-	      Self::set_Lennard_Jones_attractive_constant(i1, i2, d1);
-	      Self::set_Lennard_Jones_repulsive_constant(i1, i2, d2);
-	    }
 	}//end for
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field(unsigned verbose, std::ostream& out)
+    {
+      xmlDoc *doc = NULL;
+      xmlNode *root_element = NULL;
+
+      /*
+       * this initialize the library and check potential ABI mismatches
+       * between the version it was compiled for and the actual shared
+       * library used.
+       */
+      LIBXML_TEST_VERSION
+
+	/*parse the file and get the DOM */
+	doc = xmlReadFile(Self::s_file_name.c_str(), NULL, 0);
+
+      if (doc == NULL) {
+        printf("error: could not parse file %s\n", Self::s_file_name.c_str());
+      }
+
+      /*Get the root element node */
+      root_element = xmlDocGetRootElement(doc);
+
+      if(root_element->type == XML_ELEMENT_NODE)
+	{
+	  std::string name((const char*)root_element->name);
+	  if(name.compare("ForceField") == 0)
+	    Self::parse_force_field_parameter_type(root_element->children, verbose, out);
+	}
+    
+      
+      /*free the document */
+      xmlFreeDoc(doc);
+
+      /*
+       *Free the global variables that may
+       *have been allocated by the parser.
+       */
+      xmlCleanupParser();
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_parameter_type(xmlNode* a_node, unsigned verbose, std::ostream& out)
+    {
+      xmlNode *cur_node = NULL;
+
+      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+	{
+	  if (cur_node->type == XML_ELEMENT_NODE)
+	    {
+	      std::string name((const char*)cur_node->name);
+	      if(verbose > 0)
+		out << "-- Loading " << name << std::endl;
+	      if(name.compare("AtomTypes") == 0)
+		Self::parse_force_field_atom_types(cur_node->children);
+	      else if(name.compare("Residues") == 0)
+		Self::parse_force_field_residues(cur_node->children);
+	      else if(name.compare("HarmonicBondForce") == 0)
+		Self::parse_force_field_harmonic_bond_force(cur_node->children);
+	      else if(name.compare("HarmonicAngleForce") == 0)
+		Self::parse_force_field_harmonic_angle_force(cur_node->children);
+	      else if(name.compare("PeriodicTorsionForce") == 0)
+		Self::parse_force_field_periodic_torsion_force(cur_node->children);
+	      else if(name.compare("NonbondedForce") == 0)
+		Self::parse_force_field_non_bonded_force(cur_node->children);
+	    }
+
+	}
+      
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    std::string
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_value(xmlNode* node, const std::string& key)
+    {
+      xmlChar* val = xmlGetProp(node, (const xmlChar*)key.c_str());
+      return std::string((const char*)val);
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    std::string
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_value(xmlNode* node, const std::string& key, std::string)
+    {
+      return Self::get_value(node, key);
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    int
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_value(xmlNode* node, const std::string& key, int)
+    {
+      return atoi(Self::get_value(node, key).c_str());
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_value(xmlNode* node, const std::string& key, FT)
+    {
+      return atof(Self::get_value(node, key).c_str());
+    }
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_atom_types(xmlNode* a_node)
+    {
+      xmlNode *cur_node = NULL;
+      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+	{
+	  if (cur_node->type == XML_ELEMENT_NODE)
+	    {
+	      std::string node_name((const char*)cur_node->name);
+	      if(node_name.compare("Type") == 0)
+		{
+		  int index = Self::get_value(cur_node, "name", int());
+		  std::string name = Self::get_value(cur_node, "class", std::string());
+		  std::string element = Self::get_value(cur_node, "element", std::string());
+		  FT mass = Self::get_value(cur_node, "mass", FT());
+		  
+		  Self::s_molecule_types.insert(std::make_pair(name, index));
+		}
+	    }
+
+	}
+
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_residues(xmlNode* a_node)
+    {
+      xmlNode *cur_node = NULL;
+      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+	{
+	  if (cur_node->type == XML_ELEMENT_NODE)
+	    {
+	      std::string node_name((const char*)cur_node->name);
+	      if(node_name.compare("Residue") == 0)
+		{
+		}
+	    }
+
+	}
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_harmonic_bond_force(xmlNode* a_node)
+    {
+      xmlNode *cur_node = NULL;
+      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+	{
+	  if (cur_node->type == XML_ELEMENT_NODE)
+	    {
+	      std::string node_name((const char*)cur_node->name);
+	      if(node_name.compare("Bond") == 0)
+		{
+		  std::string name_1 = Self::get_value(cur_node, "class1", std::string());
+		  std::string name_2 = Self::get_value(cur_node, "class2", std::string());
+		  FT length = Self::get_value(cur_node, "length", FT());
+		  FT k = Self::get_value(cur_node, "k", FT());
+		  
+		  std::cout << name_1 << " " << name_2 << " " << length << " " << k << std::endl;
+		  unsigned i1 = Self::s_molecule_types[name_1];
+		  unsigned i2 = Self::s_molecule_types[name_2];
+		  std::cout << "SET " << i1 << " " << i2 << std::endl;
+		  Self::set_equilibrium_bond_length(i1, i2, length);
+		  Self::set_bond_length_force_constant(i1, i2, k);
+		  std::cout << "SET " << std::endl;
+		}
+	    }
+
+	}
+
+    }
+
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_harmonic_angle_force(xmlNode* a_node)
+    {
+      xmlNode *cur_node = NULL;
+      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+	{
+	  if (cur_node->type == XML_ELEMENT_NODE)
+	    {
+	      std::string node_name((const char*)cur_node->name);
+	      if(node_name.compare("Angle") == 0)
+		{
+		  std::string name_1 = Self::get_value(cur_node, "class1", std::string());
+		  std::string name_2 = Self::get_value(cur_node, "class2", std::string());
+		  std::string name_3 = Self::get_value(cur_node, "class3", std::string());
+		  FT angle = Self::get_value(cur_node, "angle", FT());
+		  FT k = Self::get_value(cur_node, "k", FT());
+		  
+		  unsigned i1 = Self::s_molecule_types[name_1];
+		  unsigned i2 = Self::s_molecule_types[name_2];
+		  unsigned i3 = Self::s_molecule_types[name_3];
+		  Self::set_equilibrium_bond_angle(i1, i2, i3, angle);
+		  Self::set_bond_angle_force_constant(i1, i2, i3, k);
+		}
+	    }
+	}
+    }
+
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_periodic_torsion_force(xmlNode* a_node)
+    {
+      xmlNode *cur_node = NULL;
+      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+	{
+	  if (cur_node->type == XML_ELEMENT_NODE)
+	    {
+	      std::string node_name((const char*)cur_node->name);
+	      if(node_name.compare("Proper") == 0)
+		{
+		  std::string name_1 = Self::get_value(cur_node, "class1", std::string());
+		  std::string name_2 = Self::get_value(cur_node, "class2", std::string());
+		  std::string name_3 = Self::get_value(cur_node, "class3", std::string());
+		  std::string name_4 = Self::get_value(cur_node, "class4", std::string());
+
+		  int n = 1;
+		  std::ostringstream oss;
+		  oss << "periodicity" << n;
+		  xmlChar* val = xmlGetProp(cur_node, (const xmlChar*)oss.str().c_str());
+		  do
+		    {
+		      std::ostringstream oss_periodicity;
+		      oss_periodicity << "periodicity" << n;
+		      int periodicity = Self::get_value(cur_node, oss_periodicity.str(), int());
+		      
+		      std::ostringstream oss_phase;
+		      oss_phase << "phase" << n;
+		      FT phase = Self::get_value(cur_node, oss_phase.str(), FT());
+		      
+		      std::ostringstream oss_k;
+		      oss_k << "k" << n;
+		      FT k = Self::get_value(cur_node, oss_k.str(), FT());
+		  
+		      unsigned i1 = Self::s_molecule_types[name_1];
+		      unsigned i2 = Self::s_molecule_types[name_2];
+		      unsigned i3 = Self::s_molecule_types[name_3];
+		      unsigned i4 = Self::s_molecule_types[name_4];
+		  
+		      Self::set_equilibrium_torsion_angle(i1, i2, i3, i4, periodicity, phase);
+		      Self::set_torsion_angle_force_constant(i1, i2, i3, i4, periodicity, k);
+		      Self::set_torsion_barrier_periodicity(i1, i2, i3, i4, periodicity);
+
+		      n++;
+		      std::ostringstream oss2;
+		      oss2 << "periodicity" << n;
+		      val = xmlGetProp(cur_node, (const xmlChar*)oss2.str().c_str());
+		    }
+		  while(val != NULL);
+		}
+	    }
+	}
+    }
+
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_non_bonded_force(xmlNode* a_node)
+    {
+      FT coulomb = Self::get_value(a_node, "coulomb14scale", FT());
+      FT lj = Self::get_value(a_node, "lj14scale", FT());
+      Self::set_fudge_LJ_constant(lj);
+      Self::set_fudge_QQ_constant(coulomb);
+
+      xmlNode *cur_node = NULL;
+      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+	{
+	  if (cur_node->type == XML_ELEMENT_NODE)
+	    {
+	      std::string node_name((const char*)cur_node->name);
+	      if(node_name.compare("Atom") == 0)
+		{
+		  int index = Self::get_value(cur_node, "type", int());
+		  FT charge = Self::get_value(cur_node, "charge", FT());
+		  FT sigma = Self::get_value(cur_node, "sigma", FT());
+		  FT epsilon = Self::get_value(cur_node, "epsilon", FT());
+		  FT k = Self::get_value(cur_node, "k", FT());
+		  Self::set_electrostatic_charge(index, charge);
+		}
+	    }
+	}
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
     bool
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::load(unsigned verbose, std::ostream& out)
     {
-      std::ifstream in(Self::s_file_name.c_str());
 
       if(verbose > 0)
 	out << "Force Field Parameters Loader statistics :" << std::endl;
-      std::map<std::string, unsigned> secondary_structure_types;
-      std::string parameter_type;
-      std::vector<std::string> parameter_lines;
-      //Add first the "wild card" atom
-      Self::s_molecule_types.insert(std::make_pair("X", Self::s_nb_residue_types));
-      Self::s_nb_residue_types++;
-      while(!in.eof())
-	{
-	  std::string line;
-	  std::getline(in, line);
-	  
-	  std::size_t comment = line.find_first_of(';');
-	  if(comment != std::string::npos)
-	    line = line.substr(0, comment);
-	  if(line.find_first_not_of(' ') == std::string::npos)
-	    continue;
-	  
-	  //parameters are organized by types : the loader parse the
-	  //file and store the lines for a given parameter type. The
-	  //parameters of a type are terminated either by another
-	  //parameter type, either by the end of file. Then, each line
-	  //is processed.
-
-	  boost::regex pattern("\\[\\s*([^\\s]+)\\s*\\]");
-	  boost::smatch res;
-	  bool is_parameter_type = boost::regex_search(line, res, pattern);
-	  if(is_parameter_type)
-	    {
-	      if(verbose > 0 && !parameter_lines.empty())
-		out << "-- Loading " << parameter_lines.size() << " lines for " << parameter_type << std::endl;
-	      this->parse_parameters_of_type(parameter_type, parameter_lines.begin(), parameter_lines.end(), secondary_structure_types);
-	      parameter_lines.clear();
-	      parameter_type = std::string(res[1].first, res[1].second);
-	    }	  
-	  else
-	    {
-	      parameter_lines.push_back(line);
-	    }
-	}//end while
-
-      if(verbose > 0)
-	out << "-- Loading " << parameter_lines.size() << " lines for " << parameter_type << std::endl;
-      this->parse_parameters_of_type(parameter_type, parameter_lines.begin(), parameter_lines.end(), secondary_structure_types);
+      Self::parse_force_field(verbose, out);
       
-      in.close();
-
       //If not mentionned, set electrostatic charges to 0
       if(Self::s_electrostatic_charges.empty())
 	Self::s_electrostatic_charges.resize(Self::s_nb_residue_types, 0);
