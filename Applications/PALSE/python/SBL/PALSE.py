@@ -288,8 +288,6 @@ class BioPDB_vs_XML_Etree:
 ## 	       	       specific elements common to all trees thanks to
 ## 	       	       so-called XPath queries.
 ## 	
-## 	       	       xfc-comment: possibly pass the filter string to build_Document_Object_Models(self)
-## todo: add comments on filters\, and mention examples of filters
 ## }
 class PALSE_xml_DB:
 
@@ -324,9 +322,18 @@ class PALSE_xml_DB:
         ## @}
         ## \name Load Files
         ## @{
+        
+        def _load_from_directory_recursive(self, directory, file_name_re, recursive, filenames):
+
+                for item in os.listdir(directory):
+                        if os.path.isfile(os.path.join(directory, item)):
+                                if re.search(file_name_re, item):
+                                        filenames.append(os.path.join(directory, item))  
+                        elif recursive and os.path.isdir(os.path.join(directory, item)):
+                                self._load_from_directory_recursive(os.path.join(directory, item), file_name_re, recursive, filenames)
 		
         ##Parse the input directory, possibly filter the filenames, and build one ETree for each file retained.
-	def load_from_directory(self, input_dir, regex=""):
+	def load_from_directory(self, input_dir, regex="", subdirs=False):
 		self.input_dir = input_dir
 		self.input_file_filter_str = regex
 		re_filter = re.compile("")
@@ -335,13 +342,17 @@ class PALSE_xml_DB:
 
 		#ls_cmd = "ls %s/*.xml" % self.input_dir
 		#list_of_files =  os.popen(ls_cmd).readlines()
-		
-		list_of_files = sorted(os.listdir(self.input_dir))
+
+		list_of_files = []
+                self._load_from_directory_recursive(input_dir, re_filter, subdirs, list_of_files)
+		list_of_files = sorted(list_of_files)
+
+                print list_of_files
 		xml_counter = 0
 		for fname in list_of_files:
 			#dir_fname = list_of_files[i][:-1]
 			#fname = os.path.split(dir_fname)[1]
-			dir_fname = self.input_dir+"/"+fname
+			dir_fname = fname
 			#only consider .xml or .XML files
 			
 			splitted_name = fname.split('.')

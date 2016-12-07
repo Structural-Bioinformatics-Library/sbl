@@ -26,7 +26,7 @@ def run(app):
    r_inner_balls_1 = tkSimpleDialog.askstring('r-inner-balls_1', 'Select balls for inner selection until the input ratio of number of balls is reached:', parent=app.root)
    v_inner_balls_1 = tkSimpleDialog.askstring('v-inner-balls_1', 'Select balls for inner selection until the input ratio of volumes is reached:', parent=app.root)
    otheroptions = tkSimpleDialog.askstring('Other Options', 'Other command-line options:', parent=app.root)
-   cmd = "sbl-ballcovor-pdb-C.exe -v3 -l -d . %s" % otheroptions
+   cmd = "sbl-ballcovor-pdb-C.exe -v -l -d . %s" % otheroptions
    if outer_1 not in "":
       cmd += " --outer %s" % outer_1
    if interpolated_1 not in "":
