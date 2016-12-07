@@ -157,7 +157,7 @@ class BM_Dataset:
   
                 return file_names
         
-        def get_tuple_data(self, common_regex, regexs):
+        def get_tuple_data(self, common_regex, regexs, general_regex = None):
 
                 #For each regex, get the candidates in the dataset
                 file_names_list = []
@@ -171,9 +171,17 @@ class BM_Dataset:
 
                         #Find the common_regex
                         file_name_ref_rem = re.search("(" + common_regex + ")", file_name_ref)
-                        if file_name_ref_rem:
+                        if general_regex != None:
+                                gen_rem = re.search("(" + general_regex + ")", file_name_ref)
+                        else:
+                                gen_rem = None
+                        if file_name_ref_rem and (not general_regex or gen_rem):
                                 #Pattern to follow with this ref file
                                 pattern = file_name_ref_rem.group(1)
+                                if gen_rem:
+                                        gen_pattern = gen_rem.group(1)
+                                else:
+                                        gen_pattern = None
                                 file_tuple = []
                                 file_tuple.append(file_name_ref)
                                 #For each other list of files, find a
@@ -184,13 +192,19 @@ class BM_Dataset:
                                         found_file = False
                                         for file_name in file_names_list[i]:
                                                 file_name_rem = re.search("(" + common_regex + ")", file_name)
-                                                if not found_file and file_name_rem and file_name_rem.group(1) == pattern:
+                                                if general_regex != None:
+                                                        gen_rem = re.search("(" + general_regex + ")", file_name)
+                                                else:
+                                                        gen_rem = None
+                                                if not found_file and file_name_rem and file_name_rem.group(1) == pattern and (not general_regex or (gen_rem and gen_rem.group(1) == gen_pattern)):
                                                         file_tuple.append(file_name)
                                                         found_file = True
-                                                elif found_file and file_name_rem and file_name_rem.group(1) == pattern:
+                                                elif found_file and file_name_rem and file_name_rem.group(1) == pattern and (not general_regex or (gen_rem and gen_rem.group(1) == gen_pattern)):
                                                         print "Error at BM_Dataset::get_tuple_data: IFO value identified by common regular expression is not unique"
                                                         print "Index (0..n-1) of the IFO in the spec file",i+1
                                                         print "Regexp",common_regex
+                                                        if general_regex:
+                                                                print "General regexp",general_regex
                                                         print "Candidate file #1:",file_tuple[-1]
                                                         print "Candidate file #2:",file_name
 
@@ -434,12 +448,40 @@ class BM_Dataset_association_rules:
                 return tuples
         
 	#Return the list of tuples of files in the dataset matching the cartesian-product rule.
-        def _build_files_tuples_recursively(self, arity, tuples_base, tuples, index = 0, files_tuple = []):
+        def _build_files_tuples_recursively(self, arity, tuples_base, tuples, general_regex, index = 0, files_tuple = []):
 
                 if len(tuples_base) > 0:
 
                         #Make the cartesian product. To do so, I need to take 
                         for i in range(len(tuples_base[index])):
+
+                                #If the general_regex is set, try to find the general regex value
+                                if general_regex:
+                                        
+                                        rem_gen = re.search("(" + general_regex + ")", tuples_base[index][i][0])
+                                        
+                                        #If none, pass this IFO
+                                        if not rem_gen:
+                                                continue
+
+                                        #Otherwise keep the value
+                                        value_gen = rem_gen.group(1)
+
+                                        #If the IFO is a tuple, check
+                                        #that all other elements of
+                                        #the tuple has the same
+                                        #value. If not, pass the IFO.
+                                        valid_tuple = True
+                                        if len(tuples_base[index][i]) > 1:
+                                                for j in range(len(tuples_base[index][i]) - 1):
+                                                        rem_value = re.search(value_gen, tuples_base[index][i][j])
+                                                        if not rem_value:
+                                                                valid_tuple = False
+                                                                break
+                                        if not valid_tuple:
+                                                continue
+
+                                                                                                
                                 files_tuple.extend(tuples_base[index][i])
                                 if len(files_tuple) == arity:
                                         obj = []
@@ -447,13 +489,36 @@ class BM_Dataset_association_rules:
                                                 obj.append(name)
                                         tuples.append(obj)
                                 else:
-                                        self._build_files_tuples_recursively(arity, tuples_base, tuples, index + 1, files_tuple)
+                                        #if the general_regex is set,
+                                        #then we pass the value of the
+                                        #regex rather than the regex
+                                        #itself, ensuring the same
+                                        #value amongst the whole tuple
+                                        if general_regex:
+                                                self._build_files_tuples_recursively(arity, tuples_base, tuples, value_gen, index + 1, files_tuple)
+                                        else:
+                                                self._build_files_tuples_recursively(arity, tuples_base, tuples, None, index + 1, files_tuple)
+                                                
                                 for j in range(len(tuples_base[index][i])):
                                         files_tuple.pop()                                    
         
 	#Return the list of tuples of files in the dataset matching the cartesian-product rule.
-        def _build_input_files_tuples_from_cartesian_product_rule(self, arity, dataset, regular_expressions):
+        def _build_input_files_tuples_from_cartesian_product_rule(self, arity, dataset, regular_expressions, general_regex):
 
+                #The structure of tuples_base : for each element of
+                #the tuple to generate, there is a sublist of files
+                #tuples of size > 0. When the input is a simple IFO,
+                #the sublist contains tuples of size 1. When the input
+                #is a k-tuple of IFO, the sublist contains tuples of
+                #size k.
+
+                #When building recursively the tuples, we have to
+                #match the general regular expression for all elements
+                #of the tuple. When building recursively the tuples to
+                #generate, we match the first file with the general
+                #regex, and then authorize only matching files to be
+                #added. If not matching, we pass to the next item.
+                
                 tuples_base = []
                 for i in range(len(regular_expressions)):
                         if len(regular_expressions[i]) == 1:
@@ -462,15 +527,16 @@ class BM_Dataset_association_rules:
                                 for f in file_names:
                                         tuples_base[-1].append([f])
                         else:
-                                tuples_base.append(dataset.get_tuple_data(regular_expressions[i][0], regular_expressions[i][1:]))
+                                tuples_base.append(dataset.get_tuple_data(regular_expressions[i][0], regular_expressions[i][1:], general_regex))
+                                print tuples_base
 
                 tuples = []
                 #build tuples of files of arity n over k options such that one tuple is (f11, ..., f1k, f21, ..., f2k, ..., fn1, ..., fnk)
-                self._build_files_tuples_recursively(int(arity), tuples_base, tuples)
+                self._build_files_tuples_recursively(int(arity), tuples_base, tuples, general_regex)
                 return tuples                                        
                 
 	##Return the list of tuples of files in the dataset matching the association rules.
-        def build_input_files_tuples(self, IFO_regexs, dataset):
+        def build_input_files_tuples(self, IFO_regexs, general_regex, dataset):
 
                 if not isinstance(dataset, BM_Dataset):
                         print "Error at BM_Dataset_association_rules::build_input_files_tuples Entry is not a dataset"
@@ -506,7 +572,7 @@ class BM_Dataset_association_rules:
                                 if len(IFO_regexs) != int(self.arity[i]):
                                         print "Error at BM_Dataset_association_rules::build_input_files_tuples cartesian-product rule but arity is %d and should be %d (arity is given by the rule)" % (len(IFO_regexs), int(self.arity[i]))
                                         exit(1)
-                                tuples.extend(self._build_input_files_tuples_from_cartesian_product_rule(n, dataset, IFO_regexs))
+                                tuples.extend(self._build_input_files_tuples_from_cartesian_product_rule(n, dataset, IFO_regexs, general_regex))
 
                 return tuples
 
@@ -899,13 +965,19 @@ class BM_IFO_set:
                 self.option_regexs = []
                 
                 self.options_list = []
+
+                self.general_regex = None
        
         ##\endcond
 
         ## @}
         ## \name Options Management
         ## @{
+        
+        def _set_regular_expression(self, regex):
 
+                self.general_regex = regex
+                
         ##Add the name of an option into the list and the regex represented the list of files (default is all files).
         def _add_tuple_option(self, names, common_regex, regexs):
 
@@ -939,7 +1011,7 @@ class BM_IFO_set:
         def build_options_list(self, dataset, association_rules):
                 
                 self.options_list = []
-                files_tuples = association_rules.build_input_files_tuples(self.option_regexs, dataset)
+                files_tuples = association_rules.build_input_files_tuples(self.option_regexs, self.general_regex, dataset)
                 
                 if len(files_tuples) == 0 or len(files_tuples[0]) == 0:
                         return
@@ -1109,7 +1181,8 @@ class BM_Batch:
 
                                 #look for key words and treat each case
                                 EXECUTABLE_rem = re.search(r'\s*EXECUTABLE\s+(.+)\s*\n', line)
-                                IFO_REGEX_rem = re.search(r'\s*IFO-ASSOC-RULE\s+(.+)\s*\n', line)
+                                IFO_RULE_rem = re.search(r'\s*IFO-ASSOC-RULE\s+(.+)\s*\n', line)
+                                IFO_REGEX_rem = re.search(r'\s*IFO-REGEX\s+\"(.+)\"\s*\n', line)
                                 IFO_with_tuple_rem = re.search(r'\s*IFO\s+\((.+)\)\s+\"(.*)\"\s+\((.+)\)\s*\n', line)
                                 IFO_with_regex_rem = re.search(r'\s*IFO\s+(\S+)\s+\"(.*)\"\s*\n', line)
                                 IFO_rem = re.search(r'\s*IFO\s+(\S+)\s*\n', line)
@@ -1125,8 +1198,10 @@ class BM_Batch:
                                                         self.output_directory = "%s-%s" % (self.dataset.get_directory(), short_dir_rem.group(1))
                                         else:
                                                 self.output_directory = "%s" % short_name_rem.group(1)
+                                elif IFO_RULE_rem:
+                                        self.association_rules._add_association_from_line(IFO_RULE_rem.group(1))
                                 elif IFO_REGEX_rem:
-                                        self.association_rules._add_association_from_line(IFO_REGEX_rem.group(1))
+                                        self.IFO._set_regular_expression(IFO_REGEX_rem.group(1))
                                 elif IFO_with_tuple_rem:
                                         self.IFO._add_tuple_option(IFO_with_tuple_rem.group(1), IFO_with_tuple_rem.group(2), IFO_with_tuple_rem.group(3))
                                 elif IFO_with_regex_rem:
