@@ -1,15 +1,12 @@
+#The executable.
 EXECUTABLE sbl-emd-graph-euclid.exe
 
-#Make a combination of all the IFO so that there is 6 input files per run
-IFO-ASSOC-RULE combinatorial 1
+#We which to make all combinations of pairs of the next IFO
+IFO-ASSOC-RULE combinatorial 2
 
-#Specify tuples of three input files corresponding to the vertices,
-#the weights and the edges of a graph representing the cluster. The
-#IFO arity of the program is six, meaning that two tuples will be
-#combined to make the input of the program.
-IFO (vertex-points-file, vertex-weights-file, edges-file) ".*msw_" ("points\.txt", "weights\.txt", "edges\.txt")
+IFO (vertex-points-file, vertex-weights-file, edges-file) "N\d+-d\d+.*persistence_0dot\d+" ("points\.txt", "weights\.txt", "edges\.txt")
 
 NFO v
-
-#Just gives a unique identifier in the output file names for each run.
 NFO u
+NFO with-connectivity-constraints 1 0
+
