@@ -13,8 +13,8 @@ public:
   class Get_weight
   {    
     typedef boost::graph_traits<Graph>                               Graph_traits;
-    typedef typename Graph_traits::vertex_descriptor                 Vertex;
-    typedef typename Graph_traits::edge_descriptor                   Edge;
+    typedef Graph_traits::vertex_descriptor                 Vertex;
+    typedef Graph_traits::edge_descriptor                   Edge;
   public:
     typedef Vertex                                                   value_type;
     typedef NT                                                       FT;    
