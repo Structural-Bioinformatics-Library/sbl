@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 2.6)
 
-set(SBL_USE_LIBS FLANN CGAL MPFR GMP Boost)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost)
 find_package(SBL)
 if(SBL_FOUND)
 
@@ -9,7 +9,7 @@ if(SBL_FOUND)
   create_sbl_program(example_NN_naive)
   create_sbl_program(example_ANN_metric_space_LAESA)
   create_sbl_program(example_ANN_metric_space_proximity_forest)
-  create_sbl_program(example_compare_naive_to_proximity_forest)
+  #create_sbl_program(example_compare_naive_to_proximity_forest)
 
 endif()
 
