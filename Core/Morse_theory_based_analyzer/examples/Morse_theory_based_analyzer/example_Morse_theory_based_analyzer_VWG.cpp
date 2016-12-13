@@ -35,8 +35,8 @@ int main(int argc, char *argv[]){
     return 0;
 
   Graph_loader loader;
-  loader.m_vertex_weights_file_name = argv[1];
-  loader.m_edges_file_name = argv[2];
+  loader.s_vertex_weights_file_name = argv[1];
+  loader.s_edges_file_name = argv[2];
   loader.load(true);
   
   MTB_analyzer_module module;

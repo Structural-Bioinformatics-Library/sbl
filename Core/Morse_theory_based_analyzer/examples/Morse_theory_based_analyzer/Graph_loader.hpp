@@ -103,7 +103,7 @@ namespace SBL
       //! \name Attributes
       //! @{
 
-    private:
+    public:
 
       static std::string                          s_vertex_weights_file_name;
 
