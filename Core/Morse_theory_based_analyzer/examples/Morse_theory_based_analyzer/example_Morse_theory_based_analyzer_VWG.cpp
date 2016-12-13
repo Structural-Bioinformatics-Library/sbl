@@ -26,11 +26,11 @@ public:
 };
 
 
-typedef T_Graph_loader<Traits::Graph, Traits::NT>  Graph_loader;
+typedef SBL::Models::T_Graph_loader<Traits::Graph, Traits::NT>  Graph_loader;
 typedef SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<Traits> MTB_analyzer_module;
 
 int main(int argc, char *argv[]){
-
+  
   if(argc < 3)
     return 0;
 
