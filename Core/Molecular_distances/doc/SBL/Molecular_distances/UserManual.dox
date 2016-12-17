@@ -22,17 +22,17 @@ sets of 3D points. Conformations can be represented with cartesian
 coordinates, or with internal coordinates.
 
 \sbl_begin{comment}
-\tored{above: we should specify the representations used ie
-cartesian and internal coords}
+above: we should specify the representations used ie
+cartesian and internal coords
 
-\tored{below.  when you mention the angular distance:
+below.  when you mention the angular distance:
 to what angles does this refer to ??? use terms which have been defined
 in the package on coordinates. this means that we also have to revise
 section 2.2.
 also, I propose to use 2 sections to list distances: 
 distances for representations in cartesian coords
 distances for representations in internal coordinates
-NB: I am also asking Romain to send you his code on binnet-cauchy}
+NB: I am also asking Romain to send you his code on binnet-cauchy
 \sbl_end{comment}
 
 
