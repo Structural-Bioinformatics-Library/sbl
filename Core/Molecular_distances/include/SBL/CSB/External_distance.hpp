@@ -24,6 +24,11 @@
 #include <iostream>
 #endif
 
+#ifndef _STL_CSTDLIB_
+#define _STL_CSTDLIB_
+#include <cstdlib>
+#endif
+
 namespace SBL
 {
 

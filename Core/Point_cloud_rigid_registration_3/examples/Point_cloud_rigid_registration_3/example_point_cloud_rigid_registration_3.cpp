@@ -39,7 +39,7 @@ int main(int argc, char *argv[])
   registration(points, points_transformed, std::back_inserter(points_registered));
 
   //Comptes the distance between pairs of 3D points
-  d = 0;
+  K::FT d = 0;
   for(unsigned i = 0;i < points.size(); i++)
     d += (points[i] - Point_3(points_registered[3*i], points_registered[3*i + 1], points_registered[3*i + 2])).squared_length()/(K::FT)points.size();
   
