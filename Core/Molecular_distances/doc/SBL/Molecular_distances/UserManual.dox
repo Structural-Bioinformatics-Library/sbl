@@ -18,8 +18,10 @@ successive triple of coordinates are a 3D point representing a
 particle of the molecule. Then, computing the distance between two
 conformations consists on matching each particle from both
 conformations, then computing the distance between the two aligned
-sets of 3D points.
+sets of 3D points. Conformations can be represented with cartesian
+coordinates, or with internal coordinates.
 
+\sbl_begin{comment}
 \tored{above: we should specify the representations used ie
 cartesian and internal coords}
 
@@ -31,19 +33,20 @@ also, I propose to use 2 sections to list distances:
 distances for representations in cartesian coords
 distances for representations in internal coordinates
 NB: I am also asking Romain to send you his code on binnet-cauchy}
+\sbl_end{comment}
 
 
 This package offers a variety of distances for comparing
-conformations.
+conformations, depending on their coordinate system.
 
 \section sec-mol-dist-implementation Implementation
 
 In this section, we will list and define all the distances that are
-used in this package.
+used in this package. 
 
 \subsection sec-mol-dist-implementation-lRMSD Least-RMSD
 
-\anchor def-rmsd
+\anchor def-mol-dist-rmsd
 \sbl_begin{definition}
 Let \eql{C_1} and \eql{C_2} be two conformations of a molecule of
 \eql{N} atoms. We note \eql{x_{1, 3*i}, x_{1, 3*i+1}, x_{1, 3*i+2}}
@@ -63,7 +66,13 @@ translations. In this package, we also need to take account for
 chirality, so that we need in addition a mirror transformation in the
 registration.
 
-\subsection sec-mol-dist-implementation-angle Angular distance
+\sbl_begin{remark}
+The least-RMSD is defined over conformations with
+cartesian coordinates.
+\sbl_end{remark} 
+
+\sbl_begin{comment}
+subsection sec-mol-dist-implementation-angle Angular distance
 
 While the l-RMSD is a distance between two conformations in a
 Euclidean space, the angular distance is defined in a space of
@@ -71,6 +80,13 @@ angles. Saying that, the coordinates of particles are internal
 coordinates and vary in the interval \sbl_eql{[0, 2\pi]}. The angular
 distance is a RMSD where the pairwise distances between particles is
 defined over \sbl_eql{[0, 2\pi]}.
+
+\sbl_begin{remark}
+The angular distance is defined over the angles of
+conformations with internal coordinates.
+\sbl_end{remark}
+
+\sbl_end{comment}
 
 \subsection sec-mol-dist-implementation-internal RMSD internal distance
 
@@ -80,12 +96,21 @@ between all possible pairs of particles of one conformation with all
 matching pairs of particles of the other conformation. The resulting
 distance is called the RMSD internal distance.
 
+\sbl_begin{remark}
+The RMSD internal distance is defined over conformations with
+cartesian coordinates.
+\sbl_end{remark} 
+
 \subsection sec-mol-dist-implementation-external Other distances
 
 This package offers also the possibility to plug any executable that
 takes two input D dimensional points and returns a single value
 distance. In this way, any other kind of distance, that is externally
 defined, can be used in the \SBL.
+
+\sbl_begin{remark}
+The coordinate system to use with the conformations depends on the definition of the distance in the external program.
+\sbl_end{remark} 
 
 \subsection sec-mol-dist-implementation-design Design
 
@@ -131,7 +156,8 @@ SBL::CSB::T_Least_RMSD_cartesian_with_chirality\<\sbl_tparam{Conformation},
 the distances between mirror images of the input conformations, and
 returns the smallest distance.
 
-\subsubsection sec-mol-dist-implementation-design-angle Angular distance
+\sbl_begin{comment}
+subsubsection sec-mol-dist-implementation-design-angle Angular distance
 
 The angular distance is defined in the class
 SBL::CSB::T_Squared_angular_internal_distance\<\sbl_tparam{Conformation},
@@ -141,6 +167,7 @@ default, the double type), while the two other parameters were both
 previously described. Note that this functor returns the squared
 distance, avoiding the use of the square root operation, that might
 not be necessary.
+\sbl_end{comment}
 
 \subsubsection sec-mol-dist-implementation-design-internal RMSD internal distance
 
@@ -179,12 +206,14 @@ and computes the least-RMSD between those two conformations.
 
 \include "Molecular_distances/example_least_RMSD_cartesian.cpp"
 
-\subsection sec-mol-dist-examples-angle Angular distance
+\sbl_begin{comment}
+subsection sec-mol-dist-examples-angle Angular distance
 
 The following example loads two conformations from two input files,
 and computes the angular distance between those two conformations.
 
 \include "Molecular_distances/example_angular_distance.cpp"
+\sbl_end{comment}
 
 \subsection sec-mol-dist-examples-internal RMSD internal distance
 
