@@ -524,7 +524,8 @@ class File_data(object):
 ## }
 class Complex_data_collector(object):
     def  __init__(self, rd, bdo = False,
-                  vlfn="sbl-vorlume_eisenberg_solvation_parameters__surface_volumes.xml",
+                  # vlfn="sbl-vorlume_eisenberg_solvation_parameters__surface_volumes.xml",
+                  vlfn="sbl-vorlume-pdb-whole-output__surface_volumes.xml",
                   vpfns=("sbl-vorshell-bp-ABW-atomic__AB_packing.xml", "sbl-vorshell-bp-ABW-atomic__BA_packing.xml"),
                   ifn = "sbl-intervor-ABW-atomic__AB__interfaces.xml",
                   ams = "_atom_matchings.txt",
