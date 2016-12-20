@@ -95,11 +95,25 @@ namespace SBL
 
       typedef SBL::IO::Loader_base                                Base;
 
+      typedef std::vector<std::string>                            Clonotype;
+
+      typedef std::vector<Clonotype>                              Clonotype_ensemble;
+
 
       //! \name Attributes
       //! @{
 
     private:
+
+      std::vector<Clonotype_ensemble> m_clonotypes;
+
+      std::vector<FT>                 m_total_weights;
+
+      std::vector<std::vector<FT> >   m_all_weights;
+
+      static std::vector<std::string> s_filenames;
+
+      static std::string              s_sequence_type;
 
       //! @}
       //! \name Constructors
@@ -140,7 +154,20 @@ namespace SBL
     
     public:
 
+      inline const std::string& get_sequence_type(void);
+
+      inline unsigned get_number_of_loaded_ensembles(void);
+
+      inline Clonotype_ensemble& get_clonotype_ensemble(unsigned i);
+
+      inline const FT& get_total_weight(unsigned i);
+
+      inline const std::vector<FT>& get_weights(unsigned i);
+      
       inline boost::program_options::options_description add_options(void)const;
+
+      //! Once the command line options were parsed, build the containers of weights from the input files.
+      inline bool load(unsigned verbose, std::ostream& out, unsigned i);
 
       //! Once the command line options were parsed, build the containers of weights from the input files.
       inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
@@ -168,15 +195,58 @@ namespace SBL
     }
 
     template <class FT>
+    const std::string&
+    T_Sequences_loader<FT>::
+    get_sequence_type(void)
+    {
+      return Self::s_sequence_type;
+    }
+
+    template <class FT>
+    unsigned
+    T_Sequences_loader<FT>::
+    get_number_of_loaded_ensembles(void)
+    {
+      return this->m_total_weights.size();
+    }
+
+    template <class FT>
+    typename T_Sequences_loader<FT>::Clonotype_ensemble& 
+    T_Sequences_loader<FT>::
+    get_clonotype_ensemble(unsigned i)
+    {
+      assert(i < this->m_clonotypes.size());
+      return this->m_clonotypes[i];
+    }
+
+    template <class FT>
+    const FT&
+    T_Sequences_loader<FT>::
+    get_total_weight(unsigned i)
+    {
+      assert(i < this->m_total_weights.size());
+      return this->m_total_weights[i];
+    }
+
+    template <class FT>
+    const std::vector<FT>&
+    T_Sequences_loader<FT>::
+    get_weights(unsigned i)
+    {
+      assert(i < this->m_weights.size());
+      return this->m_all_weights[i];
+    }
+
+    template <class FT>
     boost::program_options::options_description
     T_Sequences_loader<FT>::
     add_options(void)const
     {
       boost::program_options::options_description options("Sequences loader");
       options.add_options()
-	("count-files", boost::program_options::value<std::vector<std::string> >(Self::s_filenames),
+	("count-files", boost::program_options::value<std::vector<std::string> >(&Self::s_filenames),
 	 "Sequence count files (exactly two)")
-	("seq-type", boost::program_options::value<std::string>(Self::s_sequence_type)->default_value("aa"),
+	("seq-type", boost::program_options::value<std::string>(&Self::s_sequence_type)->default_value("aa"),
 	 "Sequence type ('nt' or 'aa' for nucleotides or amino-acids)");
       return options;
     }
@@ -192,10 +262,10 @@ namespace SBL
 	  std::size_t pos = Self::s_filenames[i].find_last_of('/');
 	  if(pos == std::string::npos) pos = 0;
 	  else pos+=1;
-	  std::size_t j = Self::s_filenames.find_last_of('.');
+	  std::size_t j = Self::s_filenames[i].find_last_of('.');
 	  if(j == std::string::npos)
-	    j = Self::s_filenames.size();
-	  std::string sub_file_name = Self::s_filenames.substr(pos, j - pos);
+	    j = Self::s_filenames[i].size();
+	  std::string sub_file_name = Self::s_filenames[i].substr(pos, j - pos);
 	  prefix_oss << "_count_file_" << sub_file_name << "_";
 	}
       
@@ -218,7 +288,7 @@ namespace SBL
 	}
       for(std::size_t i = 0; i < Self::s_filenames.size(); i++)
 	{
-	  std::ifstream in(Self::s_filenames.c_str());
+	  std::ifstream in(Self::s_filenames[i].c_str());
 	  if(!in.is_open())
 	    {
 	      oss << "Cannot open " << Self::s_filenames[i] << " .";
@@ -234,29 +304,42 @@ namespace SBL
     template <class FT>
     bool
     T_Sequences_loader<FT>::
+    load(unsigned verbose, std::ostream& out, unsigned i)
+    {
+      this->m_clonotypes.push_back(Clonotype_ensemble());
+      this->m_total_weights.push_back(0);
+      this->m_all_weights.push_back(std::vector<FT>());
+
+      std::ifstream in(Self::s_filenames[i].c_str());
+      assert(in.is_open() && in.good());
+
+      std::string line;
+      // skip the header
+      std::getline(in, line);
+
+      while(std::getline(in, line))
+	{
+	  std::vector<std::string> tokens;
+	  boost::split(tokens, line, boost::is_any_of(" "));
+	  this->m_clonotypes.back().push_back(tokens);
+	  FT weight = std::atof(tokens[4].c_str());
+	  this->m_total_weights.back() += weight;
+	  this->m_all_weights.back().push_back(weight);
+	}
+      in.close();
+
+      return true;
+    }
+
+    template <class FT>
+    bool
+    T_Sequences_loader<FT>::
     load(unsigned verbose, std::ostream& out)
     {
-      std::vector<EMD_vertices_accessor::Weighted_vertex> cont;
-      std::vector<double> weights1, weights2;
-      double total_weight1 = load_weights(fpath1, weights1),
-	total_weight2 = load_weights(fpath2, weights2);
 
-      if (normalize)
-	{
-	  for (unsigned i = 0; i < weights1.size(); i++)
-	    cont1.push_back(EMD_vertices_accessor::Weighted_vertex(i, weights1[i] / total_weight1));
-	  for (unsigned i = 0; i < weights2.size(); i++)
-	    cont2.push_back(EMD_vertices_accessor::Weighted_vertex(i, weights2[i] / total_weight2));
-	}
-      else
-	{
-	  for (unsigned i = 0; i < weights1.size(); i++)
-	    cont1.push_back(EMD_vertices_accessor::Weighted_vertex(i, weights1[i]));
-
-	  for (unsigned i = 0; i < weights2.size(); i++)
-	    cont2.push_back(EMD_vertices_accessor::Weighted_vertex(i, weights2[i])); 	  
-	}
-
+      for(unsigned i = 0; i < Self::s_filenames.size(); i++)
+	this->load(verbose, out, i);
+      
       if(verbose)
 	this->statistics(out);
 
@@ -268,7 +351,6 @@ namespace SBL
     T_Sequences_loader<FT>::
     statistics(std::ostream& out)const
     {
-      out << "Number of loaded vertices / edges: " << boost::num_vertices(this->m_graph) << " / " << boost::num_edges(this->m_graph) << std::endl;
     }
 
   }//end namespace Models

@@ -31,7 +31,7 @@
 #include <SBL/Modules/Earth_mover_distance_module.hpp>
 
 template <class Traits>
-class T_EMD_workflow
+class T_EMD_sequences_workflow
 {
 
 public:
@@ -40,7 +40,7 @@ public:
 
 private:
 
-  typedef typename Traits::Vertices_loader                         Vertices_loader;
+  typedef typename Traits::Sequences_loader                        Sequences_loader;
 
   typedef typename SBL::Modules::Module_based_workflow::Vertex     Workflow_vertex;
 
@@ -48,23 +48,30 @@ private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
   Workflow_vertex                             m_EMD;
-  Vertices_loader*                            m_loader;
+  Sequences_loader*                           m_loader;
   EMD_module*                                 m_EMD_module;
 
 public:
 
-  inline void set_vertices_containers(void)
+  inline void initialize_emd(void)
   {
-    this->m_EMD_module->get_source() = &m_loader->get_data(0);
-    this->m_EMD_module->get_demand() = &m_loader->get_data(1);
+    
+    Traits::EMD_distance::initialize_distances(this->m_loader->get_clonotype_ensemble(0), this->m_loader->get_clonotype_ensemble(1), this->m_loader->get_sequence_type());
+    
+    this->m_EMD_module->get_source() = new std::vector<typename Traits::EMD_vertices_accessor::Weighted_vertex>();
+    this->m_EMD_module->get_demand() = new std::vector<typename Traits::EMD_vertices_accessor::Weighted_vertex>();
+    for(unsigned i = 0; i < this->m_loader->get_weights(0).size(); i++)
+      this->m_EMD_module->get_source()->push_back(typename Traits::EMD_vertices_accessor::Weighted_vertex(i, this->m_loader->get_weights(0)[i]/this->m_loader->get_total_weight(0)));
+    for(unsigned i = 0; i < this->m_loader->get_weights(1).size(); i++)
+      this->m_EMD_module->get_demand()->push_back(typename Traits::EMD_vertices_accessor::Weighted_vertex(i, this->m_loader->get_weights(1)[i]/this->m_loader->get_total_weight(1)));
   }
 
-  inline T_EMD_workflow(const std::string& application_name, const std::string& specific_help) 
+  inline T_EMD_sequences_workflow(const std::string& application_name, const std::string& specific_help) 
     : m_workflow(application_name)
   {
     this->m_workflow.add_helper(application_name + " is an application to compare set of vertices.\n" + specific_help);
 
-    this->m_loader = this->m_workflow.template add_loader<Vertices_loader>("Vertices Loader");
+    this->m_loader = this->m_workflow.template add_loader<Sequences_loader>("Sequences Loader");
 
     this->m_EMD = this->m_workflow.template register_module<EMD_module>("EMD");
     this->m_EMD_module = (EMD_module*)&this->m_workflow.get_module(this->m_EMD);
@@ -72,14 +79,20 @@ public:
     this->m_workflow.set_end_module(this->m_EMD);
   }
 
+  inline ~T_EMD_sequences_workflow(void) 
+  {
+    delete  this->m_EMD_module->get_source();
+    delete  this->m_EMD_module->get_demand();
+  }
+
   inline void start(int argc, char *argv[])
   {
     this->m_workflow.parse_command_line(argc, argv); 
     this->m_workflow.load();  
-    this->set_vertices_containers(); 
+    this->initialize_emd(); 
     this->m_workflow.start();  
     
   }
-};//end class T_EMD_workflow
+};//end class T_EMD_sequences_workflow
 
 #endif
