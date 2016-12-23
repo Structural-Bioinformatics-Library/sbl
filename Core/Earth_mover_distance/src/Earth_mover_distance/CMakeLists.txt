@@ -1,8 +1,8 @@
 project(Earth_mover_distance)
 
 CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
-
-set(SBL_USE_LIBS CGAL MPFR GMP Boost)
+add_definitions(-std=c++11)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost Seqan)
 set(SBL_USE_OPT_LIBS LP_SOLVE)
 find_package(SBL)
 
@@ -14,4 +14,6 @@ if ( SBL_FOUND )
   create_sbl_application(sbl-emd-graph-euclid)
   create_sbl_application(sbl-emd-tg-euclid)
   create_sbl_application(sbl-emd-tg-lrmsd)
+  create_sbl_application(sbl-emd-sequences)
+  
 endif()

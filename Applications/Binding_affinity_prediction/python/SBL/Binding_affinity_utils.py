@@ -166,7 +166,7 @@ def prepare_PALSE_database(m_dir, fname):
     tmp = sys.stdout
     sys.stdout = open("/dev/null", "w")
 
-    if not os.path.isfile(fname):
+    if not os.path.isfile(os.path.join(m_dir, fname)):
         sys.exit("File not found: %s" % fname)
         
     # PALSE actually takes a regex as its second parameter.
