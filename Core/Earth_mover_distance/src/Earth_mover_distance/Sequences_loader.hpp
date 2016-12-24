@@ -23,8 +23,8 @@
 //                 Simon Marillet <simon.marillet@inria.fr>
 //                
 //                
-#ifndef _SBL_MODELS_SEQUENCES_LOADER_HPP_
-#define _SBL_MODELS_SEQUENCES_LOADER_HPP_
+#ifndef _SBL_IO_SEQUENCES_LOADER_HPP_
+#define _SBL_IO_SEQUENCES_LOADER_HPP_
 
 /** \file src/Earth_mover_distance/Sequences_loader.hpp
    \brief Loader for exactly two sequences.
@@ -69,7 +69,7 @@
 namespace SBL
 {
 
-  namespace Models
+  namespace IO
   {
 
     //List of classes
@@ -78,7 +78,7 @@ namespace SBL
 
     /**
        \sbl_add_package_main_class{Earth_mover_distance, T_Sequences_loader,
-       Loader for exactly two sequences.
+       Loader for exactly two sequences.,
 
        \tparam FT  Representation of a weight.
        }
@@ -142,7 +142,7 @@ namespace SBL
       //! Access to the output prefix of this loader.
       inline std::string get_name(void)const
       {
-	return "SBL::Models::T_Sequences_loader";
+	return "SBL::IO::T_Sequences_loader";
       }
 
       //! Access to the output prefix of this loader.
@@ -353,7 +353,7 @@ namespace SBL
     {
     }
 
-  }//end namespace Models
+  }//end namespace IO
 
 }//end namespace SBL
 

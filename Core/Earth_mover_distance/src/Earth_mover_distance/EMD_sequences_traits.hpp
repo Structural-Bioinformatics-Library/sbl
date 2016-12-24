@@ -38,7 +38,7 @@ class T_EMD_sequences_traits
 {
 public:
 
-  typedef SBL::Models::T_Sequences_loader<NT>                                       Sequences_loader;
+  typedef SBL::IO::T_Sequences_loader<NT>                                       Sequences_loader;
   
   typedef SBL::CADS::T_Earth_mover_distance_vertices_accessor_vector<unsigned, NT>  EMD_vertices_accessor;
 
