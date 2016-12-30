@@ -1,0 +1,2302 @@
+<ForceField>
+ <AtomTypes>
+  <Type name="0" class="HC" element="H" mass="1.007947"/>
+  <Type name="1" class="CT" element="C" mass="12.01078"/>
+  <Type name="2" class="C" element="C" mass="12.01078"/>
+  <Type name="3" class="O" element="O" mass="15.99943"/>
+  <Type name="4" class="N" element="N" mass="14.00672"/>
+  <Type name="5" class="H" element="H" mass="1.007947"/>
+  <Type name="6" class="CT" element="C" mass="12.01078"/>
+  <Type name="7" class="H1" element="H" mass="1.007947"/>
+  <Type name="8" class="CT" element="C" mass="12.01078"/>
+  <Type name="9" class="HC" element="H" mass="1.007947"/>
+  <Type name="10" class="C" element="C" mass="12.01078"/>
+  <Type name="11" class="O" element="O" mass="15.99943"/>
+  <Type name="12" class="N" element="N" mass="14.00672"/>
+  <Type name="13" class="H" element="H" mass="1.007947"/>
+  <Type name="14" class="CT" element="C" mass="12.01078"/>
+  <Type name="15" class="H1" element="H" mass="1.007947"/>
+  <Type name="16" class="CT" element="C" mass="12.01078"/>
+  <Type name="17" class="HC" element="H" mass="1.007947"/>
+  <Type name="18" class="CT" element="C" mass="12.01078"/>
+  <Type name="19" class="HC" element="H" mass="1.007947"/>
+  <Type name="20" class="CT" element="C" mass="12.01078"/>
+  <Type name="21" class="H1" element="H" mass="1.007947"/>
+  <Type name="22" class="N2" element="N" mass="14.00672"/>
+  <Type name="23" class="H" element="H" mass="1.007947"/>
+  <Type name="24" class="CA" element="C" mass="12.01078"/>
+  <Type name="25" class="N2" element="N" mass="14.00672"/>
+  <Type name="26" class="H" element="H" mass="1.007947"/>
+  <Type name="27" class="N2" element="N" mass="14.00672"/>
+  <Type name="28" class="H" element="H" mass="1.007947"/>
+  <Type name="29" class="C" element="C" mass="12.01078"/>
+  <Type name="30" class="O" element="O" mass="15.99943"/>
+  <Type name="31" class="N" element="N" mass="14.00672"/>
+  <Type name="32" class="H" element="H" mass="1.007947"/>
+  <Type name="33" class="CT" element="C" mass="12.01078"/>
+  <Type name="34" class="H1" element="H" mass="1.007947"/>
+  <Type name="35" class="CT" element="C" mass="12.01078"/>
+  <Type name="36" class="HC" element="H" mass="1.007947"/>
+  <Type name="37" class="C" element="C" mass="12.01078"/>
+  <Type name="38" class="O" element="O" mass="15.99943"/>
+  <Type name="39" class="OH" element="O" mass="15.99943"/>
+  <Type name="40" class="HO" element="H" mass="1.007947"/>
+  <Type name="41" class="C" element="C" mass="12.01078"/>
+  <Type name="42" class="O" element="O" mass="15.99943"/>
+  <Type name="43" class="N" element="N" mass="14.00672"/>
+  <Type name="44" class="H" element="H" mass="1.007947"/>
+  <Type name="45" class="CT" element="C" mass="12.01078"/>
+  <Type name="46" class="H1" element="H" mass="1.007947"/>
+  <Type name="47" class="CT" element="C" mass="12.01078"/>
+  <Type name="48" class="HC" element="H" mass="1.007947"/>
+  <Type name="49" class="C" element="C" mass="12.01078"/>
+  <Type name="50" class="O" element="O" mass="15.99943"/>
+  <Type name="51" class="N" element="N" mass="14.00672"/>
+  <Type name="52" class="H" element="H" mass="1.007947"/>
+  <Type name="53" class="C" element="C" mass="12.01078"/>
+  <Type name="54" class="O" element="O" mass="15.99943"/>
+  <Type name="55" class="N" element="N" mass="14.00672"/>
+  <Type name="56" class="H" element="H" mass="1.007947"/>
+  <Type name="57" class="CT" element="C" mass="12.01078"/>
+  <Type name="58" class="H1" element="H" mass="1.007947"/>
+  <Type name="59" class="CT" element="C" mass="12.01078"/>
+  <Type name="60" class="HC" element="H" mass="1.007947"/>
+  <Type name="61" class="C" element="C" mass="12.01078"/>
+  <Type name="62" class="O2" element="O" mass="15.99943"/>
+  <Type name="63" class="O2" element="O" mass="15.99943"/>
+  <Type name="64" class="C" element="C" mass="12.01078"/>
+  <Type name="65" class="O" element="O" mass="15.99943"/>
+  <Type name="66" class="N" element="N" mass="14.00672"/>
+  <Type name="67" class="H" element="H" mass="1.007947"/>
+  <Type name="68" class="CT" element="C" mass="12.01078"/>
+  <Type name="69" class="H1" element="H" mass="1.007947"/>
+  <Type name="70" class="CT" element="C" mass="12.01078"/>
+  <Type name="71" class="H1" element="H" mass="1.007947"/>
+  <Type name="72" class="SH" element="S" mass="32.0655"/>
+  <Type name="73" class="C" element="C" mass="12.01078"/>
+  <Type name="74" class="O" element="O" mass="15.99943"/>
+  <Type name="75" class="N" element="N" mass="14.00672"/>
+  <Type name="76" class="H" element="H" mass="1.007947"/>
+  <Type name="77" class="CT" element="C" mass="12.01078"/>
+  <Type name="78" class="H1" element="H" mass="1.007947"/>
+  <Type name="79" class="CT" element="C" mass="12.01078"/>
+  <Type name="80" class="H1" element="H" mass="1.007947"/>
+  <Type name="81" class="SH" element="S" mass="32.0655"/>
+  <Type name="82" class="HS" element="H" mass="1.007947"/>
+  <Type name="83" class="C" element="C" mass="12.01078"/>
+  <Type name="84" class="O" element="O" mass="15.99943"/>
+  <Type name="85" class="N" element="N" mass="14.00672"/>
+  <Type name="86" class="H" element="H" mass="1.007947"/>
+  <Type name="87" class="CT" element="C" mass="12.01078"/>
+  <Type name="88" class="H1" element="H" mass="1.007947"/>
+  <Type name="89" class="CT" element="C" mass="12.01078"/>
+  <Type name="90" class="H1" element="H" mass="1.007947"/>
+  <Type name="91" class="S" element="S" mass="32.0655"/>
+  <Type name="92" class="C" element="C" mass="12.01078"/>
+  <Type name="93" class="O" element="O" mass="15.99943"/>
+  <Type name="94" class="N" element="N" mass="14.00672"/>
+  <Type name="95" class="H" element="H" mass="1.007947"/>
+  <Type name="96" class="CT" element="C" mass="12.01078"/>
+  <Type name="97" class="H1" element="H" mass="1.007947"/>
+  <Type name="98" class="CT" element="C" mass="12.01078"/>
+  <Type name="99" class="HC" element="H" mass="1.007947"/>
+  <Type name="100" class="CT" element="C" mass="12.01078"/>
+  <Type name="101" class="HC" element="H" mass="1.007947"/>
+  <Type name="102" class="C" element="C" mass="12.01078"/>
+  <Type name="103" class="O" element="O" mass="15.99943"/>
+  <Type name="104" class="OH" element="O" mass="15.99943"/>
+  <Type name="105" class="HO" element="H" mass="1.007947"/>
+  <Type name="106" class="C" element="C" mass="12.01078"/>
+  <Type name="107" class="O" element="O" mass="15.99943"/>
+  <Type name="108" class="N" element="N" mass="14.00672"/>
+  <Type name="109" class="H" element="H" mass="1.007947"/>
+  <Type name="110" class="CT" element="C" mass="12.01078"/>
+  <Type name="111" class="H1" element="H" mass="1.007947"/>
+  <Type name="112" class="CT" element="C" mass="12.01078"/>
+  <Type name="113" class="HC" element="H" mass="1.007947"/>
+  <Type name="114" class="CT" element="C" mass="12.01078"/>
+  <Type name="115" class="HC" element="H" mass="1.007947"/>
+  <Type name="116" class="C" element="C" mass="12.01078"/>
+  <Type name="117" class="O" element="O" mass="15.99943"/>
+  <Type name="118" class="N" element="N" mass="14.00672"/>
+  <Type name="119" class="H" element="H" mass="1.007947"/>
+  <Type name="120" class="C" element="C" mass="12.01078"/>
+  <Type name="121" class="O" element="O" mass="15.99943"/>
+  <Type name="122" class="N" element="N" mass="14.00672"/>
+  <Type name="123" class="H" element="H" mass="1.007947"/>
+  <Type name="124" class="CT" element="C" mass="12.01078"/>
+  <Type name="125" class="H1" element="H" mass="1.007947"/>
+  <Type name="126" class="CT" element="C" mass="12.01078"/>
+  <Type name="127" class="HC" element="H" mass="1.007947"/>
+  <Type name="128" class="CT" element="C" mass="12.01078"/>
+  <Type name="129" class="HC" element="H" mass="1.007947"/>
+  <Type name="130" class="C" element="C" mass="12.01078"/>
+  <Type name="131" class="O2" element="O" mass="15.99943"/>
+  <Type name="132" class="O2" element="O" mass="15.99943"/>
+  <Type name="133" class="C" element="C" mass="12.01078"/>
+  <Type name="134" class="O" element="O" mass="15.99943"/>
+  <Type name="135" class="N" element="N" mass="14.00672"/>
+  <Type name="136" class="H" element="H" mass="1.007947"/>
+  <Type name="137" class="CT" element="C" mass="12.01078"/>
+  <Type name="138" class="H0" element="H" mass="1.007947"/>
+  <Type name="139" class="C" element="C" mass="12.01078"/>
+  <Type name="140" class="O" element="O" mass="15.99943"/>
+  <Type name="141" class="N" element="N" mass="14.00672"/>
+  <Type name="142" class="H" element="H" mass="1.007947"/>
+  <Type name="143" class="CT" element="C" mass="12.01078"/>
+  <Type name="144" class="H1" element="H" mass="1.007947"/>
+  <Type name="145" class="CT" element="C" mass="12.01078"/>
+  <Type name="146" class="HC" element="H" mass="1.007947"/>
+  <Type name="147" class="CC" element="C" mass="12.01078"/>
+  <Type name="148" class="NA" element="N" mass="14.00672"/>
+  <Type name="149" class="H" element="H" mass="1.007947"/>
+  <Type name="150" class="CR" element="C" mass="12.01078"/>
+  <Type name="151" class="H5" element="H" mass="1.007947"/>
+  <Type name="152" class="NB" element="N" mass="14.00672"/>
+  <Type name="153" class="CV" element="C" mass="12.01078"/>
+  <Type name="154" class="H4" element="H" mass="1.007947"/>
+  <Type name="155" class="C" element="C" mass="12.01078"/>
+  <Type name="156" class="O" element="O" mass="15.99943"/>
+  <Type name="157" class="N" element="N" mass="14.00672"/>
+  <Type name="158" class="H" element="H" mass="1.007947"/>
+  <Type name="159" class="CT" element="C" mass="12.01078"/>
+  <Type name="160" class="H1" element="H" mass="1.007947"/>
+  <Type name="161" class="CT" element="C" mass="12.01078"/>
+  <Type name="162" class="HC" element="H" mass="1.007947"/>
+  <Type name="163" class="CC" element="C" mass="12.01078"/>
+  <Type name="164" class="NB" element="N" mass="14.00672"/>
+  <Type name="165" class="CR" element="C" mass="12.01078"/>
+  <Type name="166" class="H5" element="H" mass="1.007947"/>
+  <Type name="167" class="NA" element="N" mass="14.00672"/>
+  <Type name="168" class="H" element="H" mass="1.007947"/>
+  <Type name="169" class="CW" element="C" mass="12.01078"/>
+  <Type name="170" class="H4" element="H" mass="1.007947"/>
+  <Type name="171" class="C" element="C" mass="12.01078"/>
+  <Type name="172" class="O" element="O" mass="15.99943"/>
+  <Type name="173" class="N" element="N" mass="14.00672"/>
+  <Type name="174" class="H" element="H" mass="1.007947"/>
+  <Type name="175" class="CT" element="C" mass="12.01078"/>
+  <Type name="176" class="H1" element="H" mass="1.007947"/>
+  <Type name="177" class="CT" element="C" mass="12.01078"/>
+  <Type name="178" class="HC" element="H" mass="1.007947"/>
+  <Type name="179" class="CC" element="C" mass="12.01078"/>
+  <Type name="180" class="NA" element="N" mass="14.00672"/>
+  <Type name="181" class="H" element="H" mass="1.007947"/>
+  <Type name="182" class="CR" element="C" mass="12.01078"/>
+  <Type name="183" class="H5" element="H" mass="1.007947"/>
+  <Type name="184" class="NA" element="N" mass="14.00672"/>
+  <Type name="185" class="H" element="H" mass="1.007947"/>
+  <Type name="186" class="CW" element="C" mass="12.01078"/>
+  <Type name="187" class="H4" element="H" mass="1.007947"/>
+  <Type name="188" class="C" element="C" mass="12.01078"/>
+  <Type name="189" class="O" element="O" mass="15.99943"/>
+  <Type name="190" class="N" element="N" mass="14.00672"/>
+  <Type name="191" class="H" element="H" mass="1.007947"/>
+  <Type name="192" class="CT" element="C" mass="12.01078"/>
+  <Type name="193" class="H1" element="H" mass="1.007947"/>
+  <Type name="194" class="CT" element="C" mass="12.01078"/>
+  <Type name="195" class="HC" element="H" mass="1.007947"/>
+  <Type name="196" class="CT" element="C" mass="12.01078"/>
+  <Type name="197" class="HC" element="H" mass="1.007947"/>
+  <Type name="198" class="CT" element="C" mass="12.01078"/>
+  <Type name="199" class="HC" element="H" mass="1.007947"/>
+  <Type name="200" class="CT" element="C" mass="12.01078"/>
+  <Type name="201" class="HC" element="H" mass="1.007947"/>
+  <Type name="202" class="C" element="C" mass="12.01078"/>
+  <Type name="203" class="O" element="O" mass="15.99943"/>
+  <Type name="204" class="N" element="N" mass="14.00672"/>
+  <Type name="205" class="H" element="H" mass="1.007947"/>
+  <Type name="206" class="CT" element="C" mass="12.01078"/>
+  <Type name="207" class="H1" element="H" mass="1.007947"/>
+  <Type name="208" class="CT" element="C" mass="12.01078"/>
+  <Type name="209" class="HC" element="H" mass="1.007947"/>
+  <Type name="210" class="CT" element="C" mass="12.01078"/>
+  <Type name="211" class="HC" element="H" mass="1.007947"/>
+  <Type name="212" class="CT" element="C" mass="12.01078"/>
+  <Type name="213" class="HC" element="H" mass="1.007947"/>
+  <Type name="214" class="CT" element="C" mass="12.01078"/>
+  <Type name="215" class="HC" element="H" mass="1.007947"/>
+  <Type name="216" class="C" element="C" mass="12.01078"/>
+  <Type name="217" class="O" element="O" mass="15.99943"/>
+  <Type name="218" class="N" element="N" mass="14.00672"/>
+  <Type name="219" class="H" element="H" mass="1.007947"/>
+  <Type name="220" class="CT" element="C" mass="12.01078"/>
+  <Type name="221" class="H1" element="H" mass="1.007947"/>
+  <Type name="222" class="CT" element="C" mass="12.01078"/>
+  <Type name="223" class="HC" element="H" mass="1.007947"/>
+  <Type name="224" class="CT" element="C" mass="12.01078"/>
+  <Type name="225" class="HC" element="H" mass="1.007947"/>
+  <Type name="226" class="CT" element="C" mass="12.01078"/>
+  <Type name="227" class="HC" element="H" mass="1.007947"/>
+  <Type name="228" class="CT" element="C" mass="12.01078"/>
+  <Type name="229" class="HP" element="H" mass="1.007947"/>
+  <Type name="230" class="N3" element="N" mass="14.00672"/>
+  <Type name="231" class="H" element="H" mass="1.007947"/>
+  <Type name="232" class="C" element="C" mass="12.01078"/>
+  <Type name="233" class="O" element="O" mass="15.99943"/>
+  <Type name="234" class="N" element="N" mass="14.00672"/>
+  <Type name="235" class="H" element="H" mass="1.007947"/>
+  <Type name="236" class="CT" element="C" mass="12.01078"/>
+  <Type name="237" class="H1" element="H" mass="1.007947"/>
+  <Type name="238" class="CT" element="C" mass="12.01078"/>
+  <Type name="239" class="HC" element="H" mass="1.007947"/>
+  <Type name="240" class="CT" element="C" mass="12.01078"/>
+  <Type name="241" class="HC" element="H" mass="1.007947"/>
+  <Type name="242" class="CT" element="C" mass="12.01078"/>
+  <Type name="243" class="HC" element="H" mass="1.007947"/>
+  <Type name="244" class="CT" element="C" mass="12.01078"/>
+  <Type name="245" class="HP" element="H" mass="1.007947"/>
+  <Type name="246" class="N3" element="N" mass="14.00672"/>
+  <Type name="247" class="H" element="H" mass="1.007947"/>
+  <Type name="248" class="C" element="C" mass="12.01078"/>
+  <Type name="249" class="O" element="O" mass="15.99943"/>
+  <Type name="250" class="N" element="N" mass="14.00672"/>
+  <Type name="251" class="H" element="H" mass="1.007947"/>
+  <Type name="252" class="CT" element="C" mass="12.01078"/>
+  <Type name="253" class="H1" element="H" mass="1.007947"/>
+  <Type name="254" class="CT" element="C" mass="12.01078"/>
+  <Type name="255" class="HC" element="H" mass="1.007947"/>
+  <Type name="256" class="CT" element="C" mass="12.01078"/>
+  <Type name="257" class="H1" element="H" mass="1.007947"/>
+  <Type name="258" class="S" element="S" mass="32.0655"/>
+  <Type name="259" class="CT" element="C" mass="12.01078"/>
+  <Type name="260" class="H1" element="H" mass="1.007947"/>
+  <Type name="261" class="C" element="C" mass="12.01078"/>
+  <Type name="262" class="O" element="O" mass="15.99943"/>
+  <Type name="263" class="N" element="N" mass="14.00672"/>
+  <Type name="264" class="H" element="H" mass="1.007947"/>
+  <Type name="265" class="N" element="N" mass="14.00672"/>
+  <Type name="266" class="H" element="H" mass="1.007947"/>
+  <Type name="267" class="CT" element="C" mass="12.01078"/>
+  <Type name="268" class="H1" element="H" mass="1.007947"/>
+  <Type name="269" class="N" element="N" mass="14.00672"/>
+  <Type name="270" class="H" element="H" mass="1.007947"/>
+  <Type name="271" class="CT" element="C" mass="12.01078"/>
+  <Type name="272" class="H1" element="H" mass="1.007947"/>
+  <Type name="273" class="CT" element="C" mass="12.01078"/>
+  <Type name="274" class="HC" element="H" mass="1.007947"/>
+  <Type name="275" class="CA" element="C" mass="12.01078"/>
+  <Type name="276" class="CA" element="C" mass="12.01078"/>
+  <Type name="277" class="HA" element="H" mass="1.007947"/>
+  <Type name="278" class="CA" element="C" mass="12.01078"/>
+  <Type name="279" class="HA" element="H" mass="1.007947"/>
+  <Type name="280" class="CA" element="C" mass="12.01078"/>
+  <Type name="281" class="HA" element="H" mass="1.007947"/>
+  <Type name="282" class="CA" element="C" mass="12.01078"/>
+  <Type name="283" class="HA" element="H" mass="1.007947"/>
+  <Type name="284" class="CA" element="C" mass="12.01078"/>
+  <Type name="285" class="HA" element="H" mass="1.007947"/>
+  <Type name="286" class="C" element="C" mass="12.01078"/>
+  <Type name="287" class="O" element="O" mass="15.99943"/>
+  <Type name="288" class="N" element="N" mass="14.00672"/>
+  <Type name="289" class="CT" element="C" mass="12.01078"/>
+  <Type name="290" class="H1" element="H" mass="1.007947"/>
+  <Type name="291" class="CT" element="C" mass="12.01078"/>
+  <Type name="292" class="HC" element="H" mass="1.007947"/>
+  <Type name="293" class="CT" element="C" mass="12.01078"/>
+  <Type name="294" class="HC" element="H" mass="1.007947"/>
+  <Type name="295" class="CT" element="C" mass="12.01078"/>
+  <Type name="296" class="H1" element="H" mass="1.007947"/>
+  <Type name="297" class="C" element="C" mass="12.01078"/>
+  <Type name="298" class="O" element="O" mass="15.99943"/>
+  <Type name="299" class="N" element="N" mass="14.00672"/>
+  <Type name="300" class="H" element="H" mass="1.007947"/>
+  <Type name="301" class="CT" element="C" mass="12.01078"/>
+  <Type name="302" class="H1" element="H" mass="1.007947"/>
+  <Type name="303" class="CT" element="C" mass="12.01078"/>
+  <Type name="304" class="H1" element="H" mass="1.007947"/>
+  <Type name="305" class="OH" element="O" mass="15.99943"/>
+  <Type name="306" class="HO" element="H" mass="1.007947"/>
+  <Type name="307" class="C" element="C" mass="12.01078"/>
+  <Type name="308" class="O" element="O" mass="15.99943"/>
+  <Type name="309" class="N" element="N" mass="14.00672"/>
+  <Type name="310" class="H" element="H" mass="1.007947"/>
+  <Type name="311" class="CT" element="C" mass="12.01078"/>
+  <Type name="312" class="H1" element="H" mass="1.007947"/>
+  <Type name="313" class="CT" element="C" mass="12.01078"/>
+  <Type name="314" class="H1" element="H" mass="1.007947"/>
+  <Type name="315" class="CT" element="C" mass="12.01078"/>
+  <Type name="316" class="HC" element="H" mass="1.007947"/>
+  <Type name="317" class="OH" element="O" mass="15.99943"/>
+  <Type name="318" class="HO" element="H" mass="1.007947"/>
+  <Type name="319" class="C" element="C" mass="12.01078"/>
+  <Type name="320" class="O" element="O" mass="15.99943"/>
+  <Type name="321" class="N" element="N" mass="14.00672"/>
+  <Type name="322" class="H" element="H" mass="1.007947"/>
+  <Type name="323" class="CT" element="C" mass="12.01078"/>
+  <Type name="324" class="H1" element="H" mass="1.007947"/>
+  <Type name="325" class="CT" element="C" mass="12.01078"/>
+  <Type name="326" class="HC" element="H" mass="1.007947"/>
+  <Type name="327" class="C*" element="C" mass="12.01078"/>
+  <Type name="328" class="CW" element="C" mass="12.01078"/>
+  <Type name="329" class="H4" element="H" mass="1.007947"/>
+  <Type name="330" class="NA" element="N" mass="14.00672"/>
+  <Type name="331" class="H" element="H" mass="1.007947"/>
+  <Type name="332" class="CN" element="C" mass="12.01078"/>
+  <Type name="333" class="CA" element="C" mass="12.01078"/>
+  <Type name="334" class="HA" element="H" mass="1.007947"/>
+  <Type name="335" class="CA" element="C" mass="12.01078"/>
+  <Type name="336" class="HA" element="H" mass="1.007947"/>
+  <Type name="337" class="CA" element="C" mass="12.01078"/>
+  <Type name="338" class="HA" element="H" mass="1.007947"/>
+  <Type name="339" class="CA" element="C" mass="12.01078"/>
+  <Type name="340" class="HA" element="H" mass="1.007947"/>
+  <Type name="341" class="CB" element="C" mass="12.01078"/>
+  <Type name="342" class="C" element="C" mass="12.01078"/>
+  <Type name="343" class="O" element="O" mass="15.99943"/>
+  <Type name="344" class="N" element="N" mass="14.00672"/>
+  <Type name="345" class="H" element="H" mass="1.007947"/>
+  <Type name="346" class="CT" element="C" mass="12.01078"/>
+  <Type name="347" class="H1" element="H" mass="1.007947"/>
+  <Type name="348" class="CT" element="C" mass="12.01078"/>
+  <Type name="349" class="HC" element="H" mass="1.007947"/>
+  <Type name="350" class="CA" element="C" mass="12.01078"/>
+  <Type name="351" class="CA" element="C" mass="12.01078"/>
+  <Type name="352" class="HA" element="H" mass="1.007947"/>
+  <Type name="353" class="CA" element="C" mass="12.01078"/>
+  <Type name="354" class="HA" element="H" mass="1.007947"/>
+  <Type name="355" class="C" element="C" mass="12.01078"/>
+  <Type name="356" class="OH" element="O" mass="15.99943"/>
+  <Type name="357" class="HO" element="H" mass="1.007947"/>
+  <Type name="358" class="CA" element="C" mass="12.01078"/>
+  <Type name="359" class="HA" element="H" mass="1.007947"/>
+  <Type name="360" class="CA" element="C" mass="12.01078"/>
+  <Type name="361" class="HA" element="H" mass="1.007947"/>
+  <Type name="362" class="C" element="C" mass="12.01078"/>
+  <Type name="363" class="O" element="O" mass="15.99943"/>
+  <Type name="364" class="N" element="N" mass="14.00672"/>
+  <Type name="365" class="H" element="H" mass="1.007947"/>
+  <Type name="366" class="CT" element="C" mass="12.01078"/>
+  <Type name="367" class="H1" element="H" mass="1.007947"/>
+  <Type name="368" class="CT" element="C" mass="12.01078"/>
+  <Type name="369" class="HC" element="H" mass="1.007947"/>
+  <Type name="370" class="CT" element="C" mass="12.01078"/>
+  <Type name="371" class="HC" element="H" mass="1.007947"/>
+  <Type name="372" class="CT" element="C" mass="12.01078"/>
+  <Type name="373" class="HC" element="H" mass="1.007947"/>
+  <Type name="374" class="C" element="C" mass="12.01078"/>
+  <Type name="375" class="O" element="O" mass="15.99943"/>
+ </AtomTypes>
+ <Residues>
+  <Residue name="ACE">
+   <Atom name="HH31" type="0"/>
+   <Atom name="CH3" type="1"/>
+   <Atom name="HH32" type="0"/>
+   <Atom name="HH33" type="0"/>
+   <Atom name="C" type="2"/>
+   <Atom name="O" type="3"/>
+   <Bond from="0" to="1"/>
+   <Bond from="1" to="2"/>
+   <Bond from="1" to="3"/>
+   <Bond from="1" to="4"/>
+   <Bond from="4" to="5"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="4"/>
+  </Residue>
+  <Residue name="ALA">
+   <Atom name="N" type="4"/>
+   <Atom name="H" type="5"/>
+   <Atom name="CA" type="6"/>
+   <Atom name="HA" type="7"/>
+   <Atom name="CB" type="8"/>
+   <Atom name="HB1" type="9"/>
+   <Atom name="HB2" type="9"/>
+   <Atom name="HB3" type="9"/>
+   <Atom name="C" type="10"/>
+   <Atom name="O" type="11"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="8"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="8" to="9"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="8"/>
+  </Residue>
+  <Residue name="ARG">
+   <Atom name="N" type="12"/>
+   <Atom name="H" type="13"/>
+   <Atom name="CA" type="14"/>
+   <Atom name="HA" type="15"/>
+   <Atom name="CB" type="16"/>
+   <Atom name="HB2" type="17"/>
+   <Atom name="HB3" type="17"/>
+   <Atom name="CG" type="18"/>
+   <Atom name="HG2" type="19"/>
+   <Atom name="HG3" type="19"/>
+   <Atom name="CD" type="20"/>
+   <Atom name="HD2" type="21"/>
+   <Atom name="HD3" type="21"/>
+   <Atom name="NE" type="22"/>
+   <Atom name="HE" type="23"/>
+   <Atom name="CZ" type="24"/>
+   <Atom name="NH1" type="25"/>
+   <Atom name="HH11" type="26"/>
+   <Atom name="HH12" type="26"/>
+   <Atom name="NH2" type="27"/>
+   <Atom name="HH21" type="28"/>
+   <Atom name="HH22" type="28"/>
+   <Atom name="C" type="29"/>
+   <Atom name="O" type="30"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="22"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="9"/>
+   <Bond from="7" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="10" to="13"/>
+   <Bond from="13" to="14"/>
+   <Bond from="13" to="15"/>
+   <Bond from="15" to="16"/>
+   <Bond from="15" to="19"/>
+   <Bond from="16" to="17"/>
+   <Bond from="16" to="18"/>
+   <Bond from="19" to="20"/>
+   <Bond from="19" to="21"/>
+   <Bond from="22" to="23"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="22"/>
+  </Residue>
+  <Residue name="ASH">
+   <Atom name="N" type="31"/>
+   <Atom name="H" type="32"/>
+   <Atom name="CA" type="33"/>
+   <Atom name="HA" type="34"/>
+   <Atom name="CB" type="35"/>
+   <Atom name="HB2" type="36"/>
+   <Atom name="HB3" type="36"/>
+   <Atom name="CG" type="37"/>
+   <Atom name="OD1" type="38"/>
+   <Atom name="OD2" type="39"/>
+   <Atom name="HD2" type="40"/>
+   <Atom name="C" type="41"/>
+   <Atom name="O" type="42"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="11"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="9"/>
+   <Bond from="9" to="10"/>
+   <Bond from="11" to="12"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="11"/>
+  </Residue>
+  <Residue name="ASN">
+   <Atom name="N" type="43"/>
+   <Atom name="H" type="44"/>
+   <Atom name="CA" type="45"/>
+   <Atom name="HA" type="46"/>
+   <Atom name="CB" type="47"/>
+   <Atom name="HB2" type="48"/>
+   <Atom name="HB3" type="48"/>
+   <Atom name="CG" type="49"/>
+   <Atom name="OD1" type="50"/>
+   <Atom name="ND2" type="51"/>
+   <Atom name="HD21" type="52"/>
+   <Atom name="HD22" type="52"/>
+   <Atom name="C" type="53"/>
+   <Atom name="O" type="54"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="12"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="9"/>
+   <Bond from="9" to="10"/>
+   <Bond from="9" to="11"/>
+   <Bond from="12" to="13"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="12"/>
+  </Residue>
+  <Residue name="ASP">
+   <Atom name="N" type="55"/>
+   <Atom name="H" type="56"/>
+   <Atom name="CA" type="57"/>
+   <Atom name="HA" type="58"/>
+   <Atom name="CB" type="59"/>
+   <Atom name="HB2" type="60"/>
+   <Atom name="HB3" type="60"/>
+   <Atom name="CG" type="61"/>
+   <Atom name="OD1" type="62"/>
+   <Atom name="OD2" type="63"/>
+   <Atom name="C" type="64"/>
+   <Atom name="O" type="65"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="10"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="9"/>
+   <Bond from="10" to="11"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="10"/>
+  </Residue>
+  <Residue name="CYM">
+   <Atom name="N" type="66"/>
+   <Atom name="HN" type="67"/>
+   <Atom name="CA" type="68"/>
+   <Atom name="HA" type="69"/>
+   <Atom name="CB" type="70"/>
+   <Atom name="HB3" type="71"/>
+   <Atom name="HB2" type="71"/>
+   <Atom name="SG" type="72"/>
+   <Atom name="C" type="73"/>
+   <Atom name="O" type="74"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="8"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="8" to="9"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="8"/>
+  </Residue>
+  <Residue name="CYS">
+   <Atom name="N" type="75"/>
+   <Atom name="H" type="76"/>
+   <Atom name="CA" type="77"/>
+   <Atom name="HA" type="78"/>
+   <Atom name="CB" type="79"/>
+   <Atom name="HB2" type="80"/>
+   <Atom name="HB3" type="80"/>
+   <Atom name="SG" type="81"/>
+   <Atom name="HG" type="82"/>
+   <Atom name="C" type="83"/>
+   <Atom name="O" type="84"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="9"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="9" to="10"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="9"/>
+  </Residue>
+  <Residue name="CYX">
+   <Atom name="N" type="85"/>
+   <Atom name="H" type="86"/>
+   <Atom name="CA" type="87"/>
+   <Atom name="HA" type="88"/>
+   <Atom name="CB" type="89"/>
+   <Atom name="HB2" type="90"/>
+   <Atom name="HB3" type="90"/>
+   <Atom name="SG" type="91"/>
+   <Atom name="C" type="92"/>
+   <Atom name="O" type="93"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="8"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="8" to="9"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="8"/>
+   <ExternalBond from="7"/>
+  </Residue>
+  <Residue name="GLH">
+   <Atom name="N" type="94"/>
+   <Atom name="H" type="95"/>
+   <Atom name="CA" type="96"/>
+   <Atom name="HA" type="97"/>
+   <Atom name="CB" type="98"/>
+   <Atom name="HB2" type="99"/>
+   <Atom name="HB3" type="99"/>
+   <Atom name="CG" type="100"/>
+   <Atom name="HG2" type="101"/>
+   <Atom name="HG3" type="101"/>
+   <Atom name="CD" type="102"/>
+   <Atom name="OE1" type="103"/>
+   <Atom name="OE2" type="104"/>
+   <Atom name="HE2" type="105"/>
+   <Atom name="C" type="106"/>
+   <Atom name="O" type="107"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="14"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="9"/>
+   <Bond from="7" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="12" to="13"/>
+   <Bond from="14" to="15"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="14"/>
+  </Residue>
+  <Residue name="GLN">
+   <Atom name="N" type="108"/>
+   <Atom name="H" type="109"/>
+   <Atom name="CA" type="110"/>
+   <Atom name="HA" type="111"/>
+   <Atom name="CB" type="112"/>
+   <Atom name="HB2" type="113"/>
+   <Atom name="HB3" type="113"/>
+   <Atom name="CG" type="114"/>
+   <Atom name="HG2" type="115"/>
+   <Atom name="HG3" type="115"/>
+   <Atom name="CD" type="116"/>
+   <Atom name="OE1" type="117"/>
+   <Atom name="NE2" type="118"/>
+   <Atom name="HE21" type="119"/>
+   <Atom name="HE22" type="119"/>
+   <Atom name="C" type="120"/>
+   <Atom name="O" type="121"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="15"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="9"/>
+   <Bond from="7" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="12" to="13"/>
+   <Bond from="12" to="14"/>
+   <Bond from="15" to="16"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="15"/>
+  </Residue>
+  <Residue name="GLU">
+   <Atom name="N" type="122"/>
+   <Atom name="H" type="123"/>
+   <Atom name="CA" type="124"/>
+   <Atom name="HA" type="125"/>
+   <Atom name="CB" type="126"/>
+   <Atom name="HB2" type="127"/>
+   <Atom name="HB3" type="127"/>
+   <Atom name="CG" type="128"/>
+   <Atom name="HG2" type="129"/>
+   <Atom name="HG3" type="129"/>
+   <Atom name="CD" type="130"/>
+   <Atom name="OE1" type="131"/>
+   <Atom name="OE2" type="132"/>
+   <Atom name="C" type="133"/>
+   <Atom name="O" type="134"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="13"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="9"/>
+   <Bond from="7" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="13" to="14"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="13"/>
+  </Residue>
+  <Residue name="GLY">
+   <Atom name="N" type="135"/>
+   <Atom name="H" type="136"/>
+   <Atom name="CA" type="137"/>
+   <Atom name="HA2" type="138"/>
+   <Atom name="HA3" type="138"/>
+   <Atom name="C" type="139"/>
+   <Atom name="O" type="140"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="5"/>
+   <Bond from="5" to="6"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="5"/>
+  </Residue>
+  <Residue name="HID">
+   <Atom name="N" type="141"/>
+   <Atom name="H" type="142"/>
+   <Atom name="CA" type="143"/>
+   <Atom name="HA" type="144"/>
+   <Atom name="CB" type="145"/>
+   <Atom name="HB2" type="146"/>
+   <Atom name="HB3" type="146"/>
+   <Atom name="CG" type="147"/>
+   <Atom name="ND1" type="148"/>
+   <Atom name="HD1" type="149"/>
+   <Atom name="CE1" type="150"/>
+   <Atom name="HE1" type="151"/>
+   <Atom name="NE2" type="152"/>
+   <Atom name="CD2" type="153"/>
+   <Atom name="HD2" type="154"/>
+   <Atom name="C" type="155"/>
+   <Atom name="O" type="156"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="15"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="13"/>
+   <Bond from="8" to="9"/>
+   <Bond from="8" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="12" to="13"/>
+   <Bond from="13" to="14"/>
+   <Bond from="15" to="16"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="15"/>
+  </Residue>
+  <Residue name="HIE">
+   <Atom name="N" type="157"/>
+   <Atom name="H" type="158"/>
+   <Atom name="CA" type="159"/>
+   <Atom name="HA" type="160"/>
+   <Atom name="CB" type="161"/>
+   <Atom name="HB2" type="162"/>
+   <Atom name="HB3" type="162"/>
+   <Atom name="CG" type="163"/>
+   <Atom name="ND1" type="164"/>
+   <Atom name="CE1" type="165"/>
+   <Atom name="HE1" type="166"/>
+   <Atom name="NE2" type="167"/>
+   <Atom name="HE2" type="168"/>
+   <Atom name="CD2" type="169"/>
+   <Atom name="HD2" type="170"/>
+   <Atom name="C" type="171"/>
+   <Atom name="O" type="172"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="15"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="13"/>
+   <Bond from="8" to="9"/>
+   <Bond from="9" to="10"/>
+   <Bond from="9" to="11"/>
+   <Bond from="11" to="12"/>
+   <Bond from="11" to="13"/>
+   <Bond from="13" to="14"/>
+   <Bond from="15" to="16"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="15"/>
+  </Residue>
+  <Residue name="HIP">
+   <Atom name="N" type="173"/>
+   <Atom name="H" type="174"/>
+   <Atom name="CA" type="175"/>
+   <Atom name="HA" type="176"/>
+   <Atom name="CB" type="177"/>
+   <Atom name="HB2" type="178"/>
+   <Atom name="HB3" type="178"/>
+   <Atom name="CG" type="179"/>
+   <Atom name="ND1" type="180"/>
+   <Atom name="HD1" type="181"/>
+   <Atom name="CE1" type="182"/>
+   <Atom name="HE1" type="183"/>
+   <Atom name="NE2" type="184"/>
+   <Atom name="HE2" type="185"/>
+   <Atom name="CD2" type="186"/>
+   <Atom name="HD2" type="187"/>
+   <Atom name="C" type="188"/>
+   <Atom name="O" type="189"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="16"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="14"/>
+   <Bond from="8" to="9"/>
+   <Bond from="8" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="12" to="13"/>
+   <Bond from="12" to="14"/>
+   <Bond from="14" to="15"/>
+   <Bond from="16" to="17"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="16"/>
+  </Residue>
+  <Residue name="ILE">
+   <Atom name="N" type="190"/>
+   <Atom name="H" type="191"/>
+   <Atom name="CA" type="192"/>
+   <Atom name="HA" type="193"/>
+   <Atom name="CB" type="194"/>
+   <Atom name="HB" type="195"/>
+   <Atom name="CG2" type="196"/>
+   <Atom name="HG21" type="197"/>
+   <Atom name="HG22" type="197"/>
+   <Atom name="HG23" type="197"/>
+   <Atom name="CG1" type="198"/>
+   <Atom name="HG12" type="199"/>
+   <Atom name="HG13" type="199"/>
+   <Atom name="CD1" type="200"/>
+   <Atom name="HD11" type="201"/>
+   <Atom name="HD12" type="201"/>
+   <Atom name="HD13" type="201"/>
+   <Atom name="C" type="202"/>
+   <Atom name="O" type="203"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="17"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="10"/>
+   <Bond from="6" to="7"/>
+   <Bond from="6" to="8"/>
+   <Bond from="6" to="9"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="10" to="13"/>
+   <Bond from="13" to="14"/>
+   <Bond from="13" to="15"/>
+   <Bond from="13" to="16"/>
+   <Bond from="17" to="18"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="17"/>
+  </Residue>
+  <Residue name="LEU">
+   <Atom name="N" type="204"/>
+   <Atom name="H" type="205"/>
+   <Atom name="CA" type="206"/>
+   <Atom name="HA" type="207"/>
+   <Atom name="CB" type="208"/>
+   <Atom name="HB2" type="209"/>
+   <Atom name="HB3" type="209"/>
+   <Atom name="CG" type="210"/>
+   <Atom name="HG" type="211"/>
+   <Atom name="CD1" type="212"/>
+   <Atom name="HD11" type="213"/>
+   <Atom name="HD12" type="213"/>
+   <Atom name="HD13" type="213"/>
+   <Atom name="CD2" type="214"/>
+   <Atom name="HD21" type="215"/>
+   <Atom name="HD22" type="215"/>
+   <Atom name="HD23" type="215"/>
+   <Atom name="C" type="216"/>
+   <Atom name="O" type="217"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="17"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="9"/>
+   <Bond from="7" to="13"/>
+   <Bond from="9" to="10"/>
+   <Bond from="9" to="11"/>
+   <Bond from="9" to="12"/>
+   <Bond from="13" to="14"/>
+   <Bond from="13" to="15"/>
+   <Bond from="13" to="16"/>
+   <Bond from="17" to="18"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="17"/>
+  </Residue>
+  <Residue name="LYN">
+   <Atom name="N" type="218"/>
+   <Atom name="H" type="219"/>
+   <Atom name="CA" type="220"/>
+   <Atom name="HA" type="221"/>
+   <Atom name="CB" type="222"/>
+   <Atom name="HB2" type="223"/>
+   <Atom name="HB3" type="223"/>
+   <Atom name="CG" type="224"/>
+   <Atom name="HG2" type="225"/>
+   <Atom name="HG3" type="225"/>
+   <Atom name="CD" type="226"/>
+   <Atom name="HD2" type="227"/>
+   <Atom name="HD3" type="227"/>
+   <Atom name="CE" type="228"/>
+   <Atom name="HE2" type="229"/>
+   <Atom name="HE3" type="229"/>
+   <Atom name="NZ" type="230"/>
+   <Atom name="HZ2" type="231"/>
+   <Atom name="HZ3" type="231"/>
+   <Atom name="C" type="232"/>
+   <Atom name="O" type="233"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="19"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="9"/>
+   <Bond from="7" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="10" to="13"/>
+   <Bond from="13" to="14"/>
+   <Bond from="13" to="15"/>
+   <Bond from="13" to="16"/>
+   <Bond from="16" to="17"/>
+   <Bond from="16" to="18"/>
+   <Bond from="19" to="20"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="19"/>
+  </Residue>
+  <Residue name="LYS">
+   <Atom name="N" type="234"/>
+   <Atom name="H" type="235"/>
+   <Atom name="CA" type="236"/>
+   <Atom name="HA" type="237"/>
+   <Atom name="CB" type="238"/>
+   <Atom name="HB2" type="239"/>
+   <Atom name="HB3" type="239"/>
+   <Atom name="CG" type="240"/>
+   <Atom name="HG2" type="241"/>
+   <Atom name="HG3" type="241"/>
+   <Atom name="CD" type="242"/>
+   <Atom name="HD2" type="243"/>
+   <Atom name="HD3" type="243"/>
+   <Atom name="CE" type="244"/>
+   <Atom name="HE2" type="245"/>
+   <Atom name="HE3" type="245"/>
+   <Atom name="NZ" type="246"/>
+   <Atom name="HZ1" type="247"/>
+   <Atom name="HZ2" type="247"/>
+   <Atom name="HZ3" type="247"/>
+   <Atom name="C" type="248"/>
+   <Atom name="O" type="249"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="20"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="9"/>
+   <Bond from="7" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="10" to="13"/>
+   <Bond from="13" to="14"/>
+   <Bond from="13" to="15"/>
+   <Bond from="13" to="16"/>
+   <Bond from="16" to="17"/>
+   <Bond from="16" to="18"/>
+   <Bond from="16" to="19"/>
+   <Bond from="20" to="21"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="20"/>
+  </Residue>
+  <Residue name="MET">
+   <Atom name="N" type="250"/>
+   <Atom name="H" type="251"/>
+   <Atom name="CA" type="252"/>
+   <Atom name="HA" type="253"/>
+   <Atom name="CB" type="254"/>
+   <Atom name="HB2" type="255"/>
+   <Atom name="HB3" type="255"/>
+   <Atom name="CG" type="256"/>
+   <Atom name="HG2" type="257"/>
+   <Atom name="HG3" type="257"/>
+   <Atom name="SD" type="258"/>
+   <Atom name="CE" type="259"/>
+   <Atom name="HE1" type="260"/>
+   <Atom name="HE2" type="260"/>
+   <Atom name="HE3" type="260"/>
+   <Atom name="C" type="261"/>
+   <Atom name="O" type="262"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="15"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="9"/>
+   <Bond from="7" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="11" to="12"/>
+   <Bond from="11" to="13"/>
+   <Bond from="11" to="14"/>
+   <Bond from="15" to="16"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="15"/>
+  </Residue>
+  <Residue name="NHE">
+   <Atom name="N" type="263"/>
+   <Atom name="HN1" type="264"/>
+   <Atom name="HN2" type="264"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="0"/>
+  </Residue>
+  <Residue name="NME">
+   <Atom name="N" type="265"/>
+   <Atom name="H" type="266"/>
+   <Atom name="CH3" type="267"/>
+   <Atom name="HH31" type="268"/>
+   <Atom name="HH32" type="268"/>
+   <Atom name="HH33" type="268"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="5"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="2"/>
+  </Residue>
+  <Residue name="PHE">
+   <Atom name="N" type="269"/>
+   <Atom name="H" type="270"/>
+   <Atom name="CA" type="271"/>
+   <Atom name="HA" type="272"/>
+   <Atom name="CB" type="273"/>
+   <Atom name="HB2" type="274"/>
+   <Atom name="HB3" type="274"/>
+   <Atom name="CG" type="275"/>
+   <Atom name="CD1" type="276"/>
+   <Atom name="HD1" type="277"/>
+   <Atom name="CE1" type="278"/>
+   <Atom name="HE1" type="279"/>
+   <Atom name="CZ" type="280"/>
+   <Atom name="HZ" type="281"/>
+   <Atom name="CE2" type="282"/>
+   <Atom name="HE2" type="283"/>
+   <Atom name="CD2" type="284"/>
+   <Atom name="HD2" type="285"/>
+   <Atom name="C" type="286"/>
+   <Atom name="O" type="287"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="18"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="16"/>
+   <Bond from="8" to="9"/>
+   <Bond from="8" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="12" to="13"/>
+   <Bond from="12" to="14"/>
+   <Bond from="14" to="15"/>
+   <Bond from="14" to="16"/>
+   <Bond from="16" to="17"/>
+   <Bond from="18" to="19"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="18"/>
+  </Residue>
+  <Residue name="PRO">
+   <Atom name="N" type="288"/>
+   <Atom name="CD" type="289"/>
+   <Atom name="HD2" type="290"/>
+   <Atom name="HD3" type="290"/>
+   <Atom name="CG" type="291"/>
+   <Atom name="HG2" type="292"/>
+   <Atom name="HG3" type="292"/>
+   <Atom name="CB" type="293"/>
+   <Atom name="HB2" type="294"/>
+   <Atom name="HB3" type="294"/>
+   <Atom name="CA" type="295"/>
+   <Atom name="HA" type="296"/>
+   <Atom name="C" type="297"/>
+   <Atom name="O" type="298"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="10"/>
+   <Bond from="1" to="2"/>
+   <Bond from="1" to="3"/>
+   <Bond from="1" to="4"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="9"/>
+   <Bond from="7" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="12" to="13"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="12"/>
+  </Residue>
+  <Residue name="SER">
+   <Atom name="N" type="299"/>
+   <Atom name="H" type="300"/>
+   <Atom name="CA" type="301"/>
+   <Atom name="HA" type="302"/>
+   <Atom name="CB" type="303"/>
+   <Atom name="HB2" type="304"/>
+   <Atom name="HB3" type="304"/>
+   <Atom name="OG" type="305"/>
+   <Atom name="HG" type="306"/>
+   <Atom name="C" type="307"/>
+   <Atom name="O" type="308"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="9"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="9" to="10"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="9"/>
+  </Residue>
+  <Residue name="THR">
+   <Atom name="N" type="309"/>
+   <Atom name="H" type="310"/>
+   <Atom name="CA" type="311"/>
+   <Atom name="HA" type="312"/>
+   <Atom name="CB" type="313"/>
+   <Atom name="HB" type="314"/>
+   <Atom name="CG2" type="315"/>
+   <Atom name="HG21" type="316"/>
+   <Atom name="HG22" type="316"/>
+   <Atom name="HG23" type="316"/>
+   <Atom name="OG1" type="317"/>
+   <Atom name="HG1" type="318"/>
+   <Atom name="C" type="319"/>
+   <Atom name="O" type="320"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="12"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="10"/>
+   <Bond from="6" to="7"/>
+   <Bond from="6" to="8"/>
+   <Bond from="6" to="9"/>
+   <Bond from="10" to="11"/>
+   <Bond from="12" to="13"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="12"/>
+  </Residue>
+  <Residue name="TRP">
+   <Atom name="N" type="321"/>
+   <Atom name="H" type="322"/>
+   <Atom name="CA" type="323"/>
+   <Atom name="HA" type="324"/>
+   <Atom name="CB" type="325"/>
+   <Atom name="HB2" type="326"/>
+   <Atom name="HB3" type="326"/>
+   <Atom name="CG" type="327"/>
+   <Atom name="CD1" type="328"/>
+   <Atom name="HD1" type="329"/>
+   <Atom name="NE1" type="330"/>
+   <Atom name="HE1" type="331"/>
+   <Atom name="CE2" type="332"/>
+   <Atom name="CZ2" type="333"/>
+   <Atom name="HZ2" type="334"/>
+   <Atom name="CH2" type="335"/>
+   <Atom name="HH2" type="336"/>
+   <Atom name="CZ3" type="337"/>
+   <Atom name="HZ3" type="338"/>
+   <Atom name="CE3" type="339"/>
+   <Atom name="HE3" type="340"/>
+   <Atom name="CD2" type="341"/>
+   <Atom name="C" type="342"/>
+   <Atom name="O" type="343"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="22"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="21"/>
+   <Bond from="8" to="9"/>
+   <Bond from="8" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="12" to="13"/>
+   <Bond from="12" to="21"/>
+   <Bond from="13" to="14"/>
+   <Bond from="13" to="15"/>
+   <Bond from="15" to="16"/>
+   <Bond from="15" to="17"/>
+   <Bond from="17" to="18"/>
+   <Bond from="17" to="19"/>
+   <Bond from="19" to="20"/>
+   <Bond from="19" to="21"/>
+   <Bond from="22" to="23"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="22"/>
+  </Residue>
+  <Residue name="TYR">
+   <Atom name="N" type="344"/>
+   <Atom name="H" type="345"/>
+   <Atom name="CA" type="346"/>
+   <Atom name="HA" type="347"/>
+   <Atom name="CB" type="348"/>
+   <Atom name="HB2" type="349"/>
+   <Atom name="HB3" type="349"/>
+   <Atom name="CG" type="350"/>
+   <Atom name="CD1" type="351"/>
+   <Atom name="HD1" type="352"/>
+   <Atom name="CE1" type="353"/>
+   <Atom name="HE1" type="354"/>
+   <Atom name="CZ" type="355"/>
+   <Atom name="OH" type="356"/>
+   <Atom name="HH" type="357"/>
+   <Atom name="CE2" type="358"/>
+   <Atom name="HE2" type="359"/>
+   <Atom name="CD2" type="360"/>
+   <Atom name="HD2" type="361"/>
+   <Atom name="C" type="362"/>
+   <Atom name="O" type="363"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="19"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="17"/>
+   <Bond from="8" to="9"/>
+   <Bond from="8" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="12" to="13"/>
+   <Bond from="12" to="15"/>
+   <Bond from="13" to="14"/>
+   <Bond from="15" to="16"/>
+   <Bond from="15" to="17"/>
+   <Bond from="17" to="18"/>
+   <Bond from="19" to="20"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="19"/>
+  </Residue>
+  <Residue name="VAL">
+   <Atom name="N" type="364"/>
+   <Atom name="H" type="365"/>
+   <Atom name="CA" type="366"/>
+   <Atom name="HA" type="367"/>
+   <Atom name="CB" type="368"/>
+   <Atom name="HB" type="369"/>
+   <Atom name="CG1" type="370"/>
+   <Atom name="HG11" type="371"/>
+   <Atom name="HG12" type="371"/>
+   <Atom name="HG13" type="371"/>
+   <Atom name="CG2" type="372"/>
+   <Atom name="HG21" type="373"/>
+   <Atom name="HG22" type="373"/>
+   <Atom name="HG23" type="373"/>
+   <Atom name="C" type="374"/>
+   <Atom name="O" type="375"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="14"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="10"/>
+   <Bond from="6" to="7"/>
+   <Bond from="6" to="8"/>
+   <Bond from="6" to="9"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="10" to="13"/>
+   <Bond from="14" to="15"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="14"/>
+  </Residue>
+ </Residues>
+ <HarmonicBondForce>
+  <Bond class1="C" class2="C" length="0.1525" k="259408.0"/>
+  <Bond class1="C" class2="CA" length="0.1409" k="392459.2"/>
+  <Bond class1="C" class2="CB" length="0.1419" k="374049.6"/>
+  <Bond class1="C" class2="CM" length="0.1444" k="343088.0"/>
+  <Bond class1="C" class2="CT" length="0.1522" k="265265.6"/>
+  <Bond class1="C" class2="N" length="0.1335" k="410032.0"/>
+  <Bond class1="C" class2="N*" length="0.1383" k="354803.2"/>
+  <Bond class1="C" class2="NA" length="0.1388" k="349782.4"/>
+  <Bond class1="C" class2="NC" length="0.1358" k="382417.6"/>
+  <Bond class1="C" class2="O" length="0.1229" k="476976.0"/>
+  <Bond class1="C" class2="O2" length="0.125" k="548940.8"/>
+  <Bond class1="C" class2="OH" length="0.1364" k="376560.0"/>
+  <Bond class1="C" class2="OS" length="0.1323" k="376560.0"/>
+  <Bond class1="C" class2="H4" length="0.108" k="307105.6"/>
+  <Bond class1="C" class2="H5" length="0.108" k="307105.6"/>
+  <Bond class1="CA" class2="CA" length="0.14" k="392459.2"/>
+  <Bond class1="CA" class2="CB" length="0.1404" k="392459.2"/>
+  <Bond class1="CA" class2="CM" length="0.1433" k="357313.6"/>
+  <Bond class1="CA" class2="CN" length="0.14" k="392459.2"/>
+  <Bond class1="CA" class2="CT" length="0.151" k="265265.6"/>
+  <Bond class1="CA" class2="HA" length="0.108" k="307105.6"/>
+  <Bond class1="CA" class2="H4" length="0.108" k="307105.6"/>
+  <Bond class1="CA" class2="N2" length="0.134" k="402500.8"/>
+  <Bond class1="CA" class2="NA" length="0.1381" k="357313.6"/>
+  <Bond class1="CA" class2="NC" length="0.1339" k="404174.4"/>
+  <Bond class1="CA" class2="OH" length="0.1364" k="376560.0"/>
+  <Bond class1="CB" class2="CB" length="0.137" k="435136.0"/>
+  <Bond class1="CB" class2="N*" length="0.1374" k="364844.8"/>
+  <Bond class1="CB" class2="NB" length="0.1391" k="346435.2"/>
+  <Bond class1="CB" class2="NC" length="0.1354" k="385764.8"/>
+  <Bond class1="CD" class2="HA" length="0.108" k="307105.6"/>
+  <Bond class1="CD" class2="CD" length="0.14" k="392459.2"/>
+  <Bond class1="CD" class2="CM" length="0.135" k="459403.2"/>
+  <Bond class1="CD" class2="CT" length="0.151" k="265265.6"/>
+  <Bond class1="CK" class2="H5" length="0.108" k="307105.6"/>
+  <Bond class1="CK" class2="N*" length="0.1371" k="368192.0"/>
+  <Bond class1="CK" class2="NB" length="0.1304" k="442667.2"/>
+  <Bond class1="CM" class2="CM" length="0.135" k="459403.2"/>
+  <Bond class1="CM" class2="CT" length="0.151" k="265265.6"/>
+  <Bond class1="CM" class2="HA" length="0.108" k="307105.6"/>
+  <Bond class1="CM" class2="H4" length="0.108" k="307105.6"/>
+  <Bond class1="CM" class2="H5" length="0.108" k="307105.6"/>
+  <Bond class1="CM" class2="N*" length="0.1365" k="374886.4"/>
+  <Bond class1="CM" class2="OS" length="0.124" k="401664.0"/>
+  <Bond class1="CQ" class2="H5" length="0.108" k="307105.6"/>
+  <Bond class1="CQ" class2="NC" length="0.1324" k="420073.6"/>
+  <Bond class1="CT" class2="CT" length="0.1526" k="259408.0"/>
+  <Bond class1="CT" class2="HC" length="0.109" k="284512.0"/>
+  <Bond class1="CT" class2="H1" length="0.109" k="284512.0"/>
+  <Bond class1="CT" class2="H2" length="0.109" k="284512.0"/>
+  <Bond class1="CT" class2="H3" length="0.109" k="284512.0"/>
+  <Bond class1="CT" class2="HP" length="0.109" k="284512.0"/>
+  <Bond class1="CT" class2="N*" length="0.1475" k="282001.6"/>
+  <Bond class1="CT" class2="N2" length="0.1463" k="282001.6"/>
+  <Bond class1="CT" class2="OH" length="0.141" k="267776.0"/>
+  <Bond class1="CT" class2="OS" length="0.141" k="267776.0"/>
+  <Bond class1="C*" class2="HC" length="0.108" k="307105.6"/>
+  <Bond class1="C*" class2="CB" length="0.1459" k="324678.4"/>
+  <Bond class1="C*" class2="CT" length="0.1495" k="265265.6"/>
+  <Bond class1="C*" class2="CW" length="0.1352" k="456892.8"/>
+  <Bond class1="CB" class2="CN" length="0.1419" k="374049.6"/>
+  <Bond class1="CC" class2="CT" length="0.1504" k="265265.6"/>
+  <Bond class1="CC" class2="CV" length="0.1375" k="428441.6"/>
+  <Bond class1="CC" class2="CW" length="0.1371" k="433462.4"/>
+  <Bond class1="CC" class2="NA" length="0.1385" k="353129.6"/>
+  <Bond class1="CC" class2="NB" length="0.1394" k="343088.0"/>
+  <Bond class1="CN" class2="NA" length="0.138" k="358150.4"/>
+  <Bond class1="CR" class2="H5" length="0.108" k="307105.6"/>
+  <Bond class1="CR" class2="NA" length="0.1343" k="399153.6"/>
+  <Bond class1="CR" class2="NB" length="0.1335" k="408358.4"/>
+  <Bond class1="CT" class2="N" length="0.1449" k="282001.6"/>
+  <Bond class1="CT" class2="N3" length="0.1471" k="307105.6"/>
+  <Bond class1="CT" class2="NT" length="0.1471" k="307105.6"/>
+  <Bond class1="CT" class2="S" length="0.181" k="189953.6"/>
+  <Bond class1="CT" class2="SH" length="0.181" k="198321.6"/>
+  <Bond class1="CT" class2="CY" length="0.1458" k="334720.0"/>
+  <Bond class1="CT" class2="CZ" length="0.1459" k="334720.0"/>
+  <Bond class1="CV" class2="H4" length="0.108" k="307105.6"/>
+  <Bond class1="CV" class2="NB" length="0.1394" k="343088.0"/>
+  <Bond class1="CW" class2="H4" length="0.108" k="307105.6"/>
+  <Bond class1="CW" class2="NA" length="0.1381" k="357313.6"/>
+  <Bond class1="CY" class2="NY" length="0.115" k="502080.0"/>
+  <Bond class1="CZ" class2="CZ" length="0.1206" k="502080.0"/>
+  <Bond class1="CZ" class2="HZ" length="0.1056" k="334720.0"/>
+  <Bond class1="O2" class2="P" length="0.148" k="439320.0"/>
+  <Bond class1="OH" class2="P" length="0.161" k="192464.0"/>
+  <Bond class1="OS" class2="P" length="0.161" k="192464.0"/>
+  <Bond class1="H" class2="N2" length="0.101" k="363171.2"/>
+  <Bond class1="H" class2="N*" length="0.101" k="363171.2"/>
+  <Bond class1="H" class2="NA" length="0.101" k="363171.2"/>
+  <Bond class1="H" class2="N" length="0.101" k="363171.2"/>
+  <Bond class1="H" class2="N3" length="0.101" k="363171.2"/>
+  <Bond class1="H" class2="NT" length="0.101" k="363171.2"/>
+  <Bond class1="HO" class2="OH" length="0.096" k="462750.4"/>
+  <Bond class1="HO" class2="OS" length="0.096" k="462750.4"/>
+  <Bond class1="HS" class2="SH" length="0.1336" k="229283.2"/>
+  <Bond class1="S" class2="S" length="0.2038" k="138908.8"/>
+  <Bond class1="F" class2="CT" length="0.138" k="307105.6"/>
+  <Bond class1="Cl" class2="CT" length="0.1766" k="194137.6"/>
+  <Bond class1="Br" class2="CT" length="0.1944" k="133051.2"/>
+  <Bond class1="I" class2="CT" length="0.2166" k="123846.4"/>
+  <Bond class1="F" class2="CA" length="0.1359" k="323004.8"/>
+  <Bond class1="Cl" class2="CA" length="0.1727" k="161502.4"/>
+  <Bond class1="I" class2="CA" length="0.2075" k="143092.8"/>
+  <Bond class1="Br" class2="CA" length="0.189" k="143929.6"/>
+  <Bond class1="LP" class2="O" length="0.02" k="502080.0"/>
+  <Bond class1="LP" class2="OH" length="0.02" k="502080.0"/>
+  <Bond class1="LP" class2="OS" length="0.02" k="502080.0"/>
+  <Bond class1="LP" class2="N3" length="0.02" k="502080.0"/>
+  <Bond class1="LP" class2="NT" length="0.02" k="502080.0"/>
+  <Bond class1="LP" class2="NB" length="0.02" k="502080.0"/>
+  <Bond class1="LP" class2="NC" length="0.02" k="502080.0"/>
+  <Bond class1="LP" class2="S" length="0.07" k="502080.0"/>
+  <Bond class1="LP" class2="SH" length="0.07" k="502080.0"/>
+ </HarmonicBondForce>
+ <HarmonicAngleForce>
+  <Angle class1="C" class2="C" class3="O" angle="2.09439510239" k="669.44"/>
+  <Angle class1="C" class2="C" class3="OH" angle="2.09439510239" k="669.44"/>
+  <Angle class1="CA" class2="C" class3="CA" angle="2.09439510239" k="527.184"/>
+  <Angle class1="CA" class2="C" class3="OH" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CB" class2="C" class3="NA" angle="1.94255145747" k="585.76"/>
+  <Angle class1="CB" class2="C" class3="O" angle="2.24798407657" k="669.44"/>
+  <Angle class1="CM" class2="C" class3="NA" angle="1.99142067653" k="585.76"/>
+  <Angle class1="CM" class2="C" class3="O" angle="2.18689755275" k="669.44"/>
+  <Angle class1="CT" class2="C" class3="O" angle="2.1013764194" k="669.44"/>
+  <Angle class1="CT" class2="C" class3="O2" angle="2.04203522483" k="585.76"/>
+  <Angle class1="CT" class2="C" class3="N" angle="2.03505390783" k="585.76"/>
+  <Angle class1="CT" class2="C" class3="CT" angle="2.04203522483" k="527.184"/>
+  <Angle class1="CT" class2="C" class3="OS" angle="2.00712863979" k="669.44"/>
+  <Angle class1="CT" class2="C" class3="OH" angle="1.91986217719" k="669.44"/>
+  <Angle class1="N*" class2="C" class3="NA" angle="2.0141099568" k="585.76"/>
+  <Angle class1="N*" class2="C" class3="NC" angle="2.06996049287" k="585.76"/>
+  <Angle class1="N*" class2="C" class3="O" angle="2.11010306566" k="669.44"/>
+  <Angle class1="NA" class2="C" class3="O" angle="2.10486707791" k="669.44"/>
+  <Angle class1="NC" class2="C" class3="O" angle="2.13802833369" k="669.44"/>
+  <Angle class1="N" class2="C" class3="O" angle="2.1450096507" k="669.44"/>
+  <Angle class1="O" class2="C" class3="O" angle="2.19911485751" k="669.44"/>
+  <Angle class1="O" class2="C" class3="OH" angle="2.09439510239" k="669.44"/>
+  <Angle class1="O" class2="C" class3="OS" angle="2.18166156499" k="669.44"/>
+  <Angle class1="O2" class2="C" class3="O2" angle="2.19911485751" k="669.44"/>
+  <Angle class1="H4" class2="C" class3="C" angle="2.09439510239" k="418.4"/>
+  <Angle class1="H4" class2="C" class3="CM" angle="2.00712863979" k="418.4"/>
+  <Angle class1="H4" class2="C" class3="CT" angle="2.00712863979" k="418.4"/>
+  <Angle class1="H4" class2="C" class3="O" angle="2.09439510239" k="418.4"/>
+  <Angle class1="H4" class2="C" class3="OH" angle="2.09439510239" k="418.4"/>
+  <Angle class1="H5" class2="C" class3="N" angle="2.09439510239" k="418.4"/>
+  <Angle class1="H5" class2="C" class3="O" angle="2.07694180987" k="418.4"/>
+  <Angle class1="H5" class2="C" class3="OH" angle="1.86750229963" k="418.4"/>
+  <Angle class1="H5" class2="C" class3="OS" angle="1.86750229963" k="418.4"/>
+  <Angle class1="C" class2="CA" class3="CA" angle="2.09439510239" k="527.184"/>
+  <Angle class1="C" class2="CA" class3="HA" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CA" class2="CA" class3="CA" angle="2.09439510239" k="527.184"/>
+  <Angle class1="CA" class2="CA" class3="CB" angle="2.09439510239" k="527.184"/>
+  <Angle class1="CA" class2="CA" class3="CT" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CA" class2="CA" class3="HA" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CA" class2="CA" class3="H4" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CA" class2="CA" class3="OH" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CA" class2="CA" class3="CN" angle="2.09439510239" k="527.184"/>
+  <Angle class1="CB" class2="CA" class3="HA" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CB" class2="CA" class3="H4" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CB" class2="CA" class3="N2" angle="2.15548162621" k="585.76"/>
+  <Angle class1="CB" class2="CA" class3="NC" angle="2.04727121259" k="585.76"/>
+  <Angle class1="CM" class2="CA" class3="N2" angle="2.09614043165" k="585.76"/>
+  <Angle class1="CM" class2="CA" class3="NC" angle="2.12057504117" k="585.76"/>
+  <Angle class1="CN" class2="CA" class3="HA" angle="2.09439510239" k="418.4"/>
+  <Angle class1="NA" class2="CA" class3="NC" angle="2.15199096771" k="585.76"/>
+  <Angle class1="N2" class2="CA" class3="NA" angle="2.02458193231" k="585.76"/>
+  <Angle class1="N2" class2="CA" class3="NC" angle="2.08217779763" k="585.76"/>
+  <Angle class1="N2" class2="CA" class3="N2" angle="2.09439510239" k="585.76"/>
+  <Angle class1="F" class2="CA" class3="CA" angle="2.11184839491" k="585.76"/>
+  <Angle class1="Cl" class2="CA" class3="CA" angle="2.07345115137" k="585.76"/>
+  <Angle class1="Br" class2="CA" class3="CA" angle="2.07345115137" k="585.76"/>
+  <Angle class1="I" class2="CA" class3="CA" angle="2.07345115137" k="585.76"/>
+  <Angle class1="C" class2="CB" class3="CB" angle="2.08043246838" k="527.184"/>
+  <Angle class1="C" class2="CB" class3="NB" angle="2.26892802759" k="585.76"/>
+  <Angle class1="CA" class2="CB" class3="CB" angle="2.04727121259" k="527.184"/>
+  <Angle class1="CA" class2="CB" class3="NB" angle="2.31081592964" k="585.76"/>
+  <Angle class1="CB" class2="CB" class3="N*" angle="1.85353966562" k="585.76"/>
+  <Angle class1="CB" class2="CB" class3="NB" angle="1.9268434942" k="585.76"/>
+  <Angle class1="CB" class2="CB" class3="NC" angle="2.2287854548" k="585.76"/>
+  <Angle class1="C*" class2="CB" class3="CA" angle="2.35444916094" k="527.184"/>
+  <Angle class1="C*" class2="CB" class3="CN" angle="1.89891822617" k="527.184"/>
+  <Angle class1="CA" class2="CB" class3="CN" angle="2.02807259082" k="527.184"/>
+  <Angle class1="N*" class2="CB" class3="NC" angle="2.20260551602" k="585.76"/>
+  <Angle class1="CD" class2="CD" class3="CM" angle="2.09439510239" k="527.184"/>
+  <Angle class1="CD" class2="CD" class3="CT" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CM" class2="CD" class3="CT" angle="2.09439510239" k="585.76"/>
+  <Angle class1="HA" class2="CD" class3="HA" angle="2.07694180987" k="292.88"/>
+  <Angle class1="HA" class2="CD" class3="CD" angle="2.09439510239" k="418.4"/>
+  <Angle class1="HA" class2="CD" class3="CM" angle="2.09439510239" k="418.4"/>
+  <Angle class1="H5" class2="CK" class3="N*" angle="2.14762764458" k="418.4"/>
+  <Angle class1="H5" class2="CK" class3="NB" angle="2.14762764458" k="418.4"/>
+  <Angle class1="N*" class2="CK" class3="NB" angle="1.98793001802" k="585.76"/>
+  <Angle class1="C" class2="CM" class3="CM" angle="2.10661240716" k="527.184"/>
+  <Angle class1="C" class2="CM" class3="CT" angle="2.08915911464" k="585.76"/>
+  <Angle class1="C" class2="CM" class3="HA" angle="2.08915911464" k="418.4"/>
+  <Angle class1="C" class2="CM" class3="H4" angle="2.08915911464" k="418.4"/>
+  <Angle class1="CA" class2="CM" class3="CM" angle="2.04203522483" k="527.184"/>
+  <Angle class1="CA" class2="CM" class3="HA" angle="2.15199096771" k="418.4"/>
+  <Angle class1="CA" class2="CM" class3="H4" angle="2.15199096771" k="418.4"/>
+  <Angle class1="CM" class2="CM" class3="CT" angle="2.08915911464" k="585.76"/>
+  <Angle class1="CM" class2="CM" class3="HA" angle="2.08915911464" k="418.4"/>
+  <Angle class1="CM" class2="CM" class3="H4" angle="2.08915911464" k="418.4"/>
+  <Angle class1="CM" class2="CM" class3="N*" angle="2.11533905342" k="585.76"/>
+  <Angle class1="CM" class2="CM" class3="OS" angle="2.18166156499" k="669.44"/>
+  <Angle class1="H4" class2="CM" class3="N*" angle="2.07868713913" k="418.4"/>
+  <Angle class1="H4" class2="CM" class3="OS" angle="1.97222205475" k="418.4"/>
+  <Angle class1="HA" class2="CM" class3="HA" angle="2.09439510239" k="292.88"/>
+  <Angle class1="HA" class2="CM" class3="CD" angle="2.09439510239" k="418.4"/>
+  <Angle class1="HA" class2="CM" class3="CT" angle="2.09439510239" k="418.4"/>
+  <Angle class1="NC" class2="CQ" class3="NC" angle="2.25322006432" k="585.76"/>
+  <Angle class1="H5" class2="CQ" class3="NC" angle="2.01498262143" k="418.4"/>
+  <Angle class1="H1" class2="CT" class3="H1" angle="1.91113553093" k="292.88"/>
+  <Angle class1="H1" class2="CT" class3="N*" angle="1.91113553093" k="418.4"/>
+  <Angle class1="H1" class2="CT" class3="OH" angle="1.91113553093" k="418.4"/>
+  <Angle class1="H1" class2="CT" class3="OS" angle="1.91113553093" k="418.4"/>
+  <Angle class1="H1" class2="CT" class3="CM" angle="1.91113553093" k="418.4"/>
+  <Angle class1="H1" class2="CT" class3="CY" angle="1.91986217719" k="418.4"/>
+  <Angle class1="H1" class2="CT" class3="CZ" angle="1.91986217719" k="418.4"/>
+  <Angle class1="H1" class2="CT" class3="N" angle="1.91113553093" k="418.4"/>
+  <Angle class1="H1" class2="CT" class3="S" angle="1.91113553093" k="418.4"/>
+  <Angle class1="H1" class2="CT" class3="SH" angle="1.91113553093" k="418.4"/>
+  <Angle class1="H1" class2="CT" class3="N2" angle="1.91113553093" k="418.4"/>
+  <Angle class1="H1" class2="CT" class3="NT" angle="1.91113553093" k="418.4"/>
+  <Angle class1="H2" class2="CT" class3="H2" angle="1.91113553093" k="292.88"/>
+  <Angle class1="H2" class2="CT" class3="N*" angle="1.91113553093" k="418.4"/>
+  <Angle class1="H2" class2="CT" class3="OS" angle="1.91113553093" k="418.4"/>
+  <Angle class1="HP" class2="CT" class3="HP" angle="1.91113553093" k="292.88"/>
+  <Angle class1="HP" class2="CT" class3="N3" angle="1.91113553093" k="418.4"/>
+  <Angle class1="HC" class2="CT" class3="HC" angle="1.91113553093" k="292.88"/>
+  <Angle class1="HC" class2="CT" class3="CM" angle="1.91113553093" k="418.4"/>
+  <Angle class1="HC" class2="CT" class3="CD" angle="1.91113553093" k="418.4"/>
+  <Angle class1="HC" class2="CT" class3="CZ" angle="1.91986217719" k="418.4"/>
+  <Angle class1="C" class2="CT" class3="H1" angle="1.91113553093" k="418.4"/>
+  <Angle class1="C" class2="CT" class3="HP" angle="1.91113553093" k="418.4"/>
+  <Angle class1="C" class2="CT" class3="HC" angle="1.91113553093" k="418.4"/>
+  <Angle class1="C" class2="CT" class3="N" angle="1.92160750645" k="527.184"/>
+  <Angle class1="C" class2="CT" class3="N3" angle="1.94080612822" k="669.44"/>
+  <Angle class1="C" class2="CT" class3="CT" angle="1.93906079897" k="527.184"/>
+  <Angle class1="C" class2="CT" class3="OS" angle="1.91113553093" k="502.08"/>
+  <Angle class1="CA" class2="CT" class3="HC" angle="1.91113553093" k="418.4"/>
+  <Angle class1="CC" class2="CT" class3="CT" angle="1.97396738401" k="527.184"/>
+  <Angle class1="CC" class2="CT" class3="HC" angle="1.91113553093" k="418.4"/>
+  <Angle class1="CM" class2="CT" class3="CT" angle="1.93731546971" k="527.184"/>
+  <Angle class1="CM" class2="CT" class3="OS" angle="1.91113553093" k="418.4"/>
+  <Angle class1="CT" class2="CT" class3="CT" angle="1.91113553093" k="334.72"/>
+  <Angle class1="CT" class2="CT" class3="HC" angle="1.91113553093" k="418.4"/>
+  <Angle class1="CT" class2="CT" class3="H1" angle="1.91113553093" k="418.4"/>
+  <Angle class1="CT" class2="CT" class3="H2" angle="1.91113553093" k="418.4"/>
+  <Angle class1="CT" class2="CT" class3="HP" angle="1.91113553093" k="418.4"/>
+  <Angle class1="CT" class2="CT" class3="N*" angle="1.91113553093" k="418.4"/>
+  <Angle class1="CT" class2="CT" class3="OH" angle="1.91113553093" k="418.4"/>
+  <Angle class1="CT" class2="CT" class3="OS" angle="1.91113553093" k="418.4"/>
+  <Angle class1="CT" class2="CT" class3="S" angle="2.00189265204" k="418.4"/>
+  <Angle class1="CT" class2="CT" class3="SH" angle="1.89542756767" k="418.4"/>
+  <Angle class1="CT" class2="CT" class3="CA" angle="1.98967534727" k="527.184"/>
+  <Angle class1="CT" class2="CT" class3="N2" angle="1.94080612822" k="669.44"/>
+  <Angle class1="CT" class2="CT" class3="N" angle="1.91462618944" k="669.44"/>
+  <Angle class1="CT" class2="CT" class3="N3" angle="1.94080612822" k="669.44"/>
+  <Angle class1="CT" class2="CT" class3="NT" angle="1.94080612822" k="669.44"/>
+  <Angle class1="CT" class2="CT" class3="CY" angle="1.91986217719" k="527.184"/>
+  <Angle class1="CT" class2="CT" class3="CZ" angle="1.91986217719" k="527.184"/>
+  <Angle class1="C*" class2="CT" class3="CT" angle="2.01760061531" k="527.184"/>
+  <Angle class1="C*" class2="CT" class3="HC" angle="1.91113553093" k="418.4"/>
+  <Angle class1="OS" class2="CT" class3="OS" angle="1.76278254451" k="1338.88"/>
+  <Angle class1="OS" class2="CT" class3="CY" angle="1.91986217719" k="418.4"/>
+  <Angle class1="OS" class2="CT" class3="CZ" angle="1.91986217719" k="418.4"/>
+  <Angle class1="OS" class2="CT" class3="N*" angle="1.91113553093" k="418.4"/>
+  <Angle class1="F" class2="CT" class3="F" angle="1.90415421393" k="644.336"/>
+  <Angle class1="F" class2="CT" class3="H1" angle="1.91113553093" k="418.4"/>
+  <Angle class1="F" class2="CT" class3="CT" angle="1.90240888467" k="418.4"/>
+  <Angle class1="F" class2="CT" class3="H2" angle="1.91113553093" k="418.4"/>
+  <Angle class1="Cl" class2="CT" class3="CT" angle="1.89368223841" k="418.4"/>
+  <Angle class1="Cl" class2="CT" class3="H1" angle="1.89368223841" k="418.4"/>
+  <Angle class1="Br" class2="CT" class3="CT" angle="1.88495559215" k="418.4"/>
+  <Angle class1="Br" class2="CT" class3="H1" angle="1.85877565337" k="418.4"/>
+  <Angle class1="I" class2="CT" class3="CT" angle="1.85004900711" k="418.4"/>
+  <Angle class1="CT" class2="CC" class3="NA" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CT" class2="CC" class3="CV" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CT" class2="CC" class3="NB" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CV" class2="CC" class3="NA" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CW" class2="CC" class3="NA" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CW" class2="CC" class3="NB" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CT" class2="CC" class3="CW" angle="2.09439510239" k="585.76"/>
+  <Angle class1="H5" class2="CR" class3="NA" angle="2.09439510239" k="418.4"/>
+  <Angle class1="H5" class2="CR" class3="NB" angle="2.09439510239" k="418.4"/>
+  <Angle class1="NA" class2="CR" class3="NA" angle="2.09439510239" k="585.76"/>
+  <Angle class1="NA" class2="CR" class3="NB" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CC" class2="CV" class3="H4" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CC" class2="CV" class3="NB" angle="2.09439510239" k="585.76"/>
+  <Angle class1="H4" class2="CV" class3="NB" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CC" class2="CW" class3="H4" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CC" class2="CW" class3="NA" angle="2.09439510239" k="585.76"/>
+  <Angle class1="C*" class2="CW" class3="H4" angle="2.09439510239" k="418.4"/>
+  <Angle class1="C*" class2="CW" class3="NA" angle="1.89717289692" k="585.76"/>
+  <Angle class1="H4" class2="CW" class3="NA" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CB" class2="C*" class3="CT" angle="2.24449341806" k="585.76"/>
+  <Angle class1="CB" class2="C*" class3="CW" angle="1.85703032412" k="527.184"/>
+  <Angle class1="CT" class2="C*" class3="CW" angle="2.18166156499" k="585.76"/>
+  <Angle class1="CA" class2="CN" class3="CB" angle="2.1415189922" k="527.184"/>
+  <Angle class1="CA" class2="CN" class3="NA" angle="2.31779724665" k="585.76"/>
+  <Angle class1="CB" class2="CN" class3="NA" angle="1.82212373908" k="585.76"/>
+  <Angle class1="CT" class2="CY" class3="NY" angle="3.14159265359" k="669.44"/>
+  <Angle class1="CT" class2="CZ" class3="CZ" angle="3.14159265359" k="669.44"/>
+  <Angle class1="CZ" class2="CZ" class3="HZ" angle="3.14159265359" k="418.4"/>
+  <Angle class1="C" class2="N" class3="CT" angle="2.12755635818" k="418.4"/>
+  <Angle class1="C" class2="N" class3="H" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CT" class2="N" class3="H" angle="2.06018664905" k="418.4"/>
+  <Angle class1="CT" class2="N" class3="CT" angle="2.05948851735" k="418.4"/>
+  <Angle class1="H" class2="N" class3="H" angle="2.09439510239" k="292.88"/>
+  <Angle class1="C" class2="N*" class3="CM" angle="2.12232037043" k="585.76"/>
+  <Angle class1="C" class2="N*" class3="CT" angle="2.05250720035" k="585.76"/>
+  <Angle class1="C" class2="N*" class3="H" angle="2.08043246838" k="418.4"/>
+  <Angle class1="CB" class2="N*" class3="CK" angle="1.8395770316" k="585.76"/>
+  <Angle class1="CB" class2="N*" class3="CT" angle="2.19562419901" k="585.76"/>
+  <Angle class1="CB" class2="N*" class3="H" angle="2.19562419901" k="418.4"/>
+  <Angle class1="CK" class2="N*" class3="CT" angle="2.24798407657" k="585.76"/>
+  <Angle class1="CK" class2="N*" class3="H" angle="2.24798407657" k="418.4"/>
+  <Angle class1="CM" class2="N*" class3="CT" angle="2.11533905342" k="585.76"/>
+  <Angle class1="CM" class2="N*" class3="H" angle="2.11533905342" k="418.4"/>
+  <Angle class1="CA" class2="N2" class3="H" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CA" class2="N2" class3="CT" angle="2.15024563846" k="418.4"/>
+  <Angle class1="CT" class2="N2" class3="H" angle="2.06646983436" k="418.4"/>
+  <Angle class1="H" class2="N2" class3="H" angle="2.09439510239" k="292.88"/>
+  <Angle class1="CT" class2="N3" class3="H" angle="1.91113553093" k="418.4"/>
+  <Angle class1="CT" class2="N3" class3="CT" angle="1.91113553093" k="418.4"/>
+  <Angle class1="H" class2="N3" class3="H" angle="1.91113553093" k="292.88"/>
+  <Angle class1="CT" class2="NT" class3="H" angle="1.91113553093" k="418.4"/>
+  <Angle class1="CT" class2="NT" class3="CT" angle="1.91113553093" k="418.4"/>
+  <Angle class1="H" class2="NT" class3="H" angle="1.91113553093" k="292.88"/>
+  <Angle class1="C" class2="NA" class3="C" angle="2.20609617452" k="585.76"/>
+  <Angle class1="C" class2="NA" class3="CA" angle="2.1851522235" k="585.76"/>
+  <Angle class1="C" class2="NA" class3="H" angle="2.03854456633" k="418.4"/>
+  <Angle class1="CA" class2="NA" class3="H" angle="2.05948851735" k="418.4"/>
+  <Angle class1="CC" class2="NA" class3="CR" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CC" class2="NA" class3="H" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CR" class2="NA" class3="CW" angle="2.09439510239" k="585.76"/>
+  <Angle class1="CR" class2="NA" class3="H" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CW" class2="NA" class3="H" angle="2.09439510239" k="418.4"/>
+  <Angle class1="CN" class2="NA" class3="CW" angle="1.94778744523" k="585.76"/>
+  <Angle class1="CN" class2="NA" class3="H" angle="2.14850030921" k="418.4"/>
+  <Angle class1="CB" class2="NB" class3="CK" angle="1.81165176357" k="585.76"/>
+  <Angle class1="CC" class2="NB" class3="CR" angle="2.04203522483" k="585.76"/>
+  <Angle class1="CR" class2="NB" class3="CV" angle="2.04203522483" k="585.76"/>
+  <Angle class1="C" class2="NC" class3="CA" angle="2.10312174865" k="585.76"/>
+  <Angle class1="CA" class2="NC" class3="CB" angle="1.95825942074" k="585.76"/>
+  <Angle class1="CA" class2="NC" class3="CQ" angle="2.06996049287" k="585.76"/>
+  <Angle class1="CB" class2="NC" class3="CQ" angle="1.93731546971" k="585.76"/>
+  <Angle class1="C" class2="OH" class3="HO" angle="1.97222205475" k="418.4"/>
+  <Angle class1="CA" class2="OH" class3="HO" angle="1.97222205475" k="418.4"/>
+  <Angle class1="CT" class2="OH" class3="HO" angle="1.89368223841" k="460.24"/>
+  <Angle class1="HO" class2="OH" class3="P" angle="1.89368223841" k="376.56"/>
+  <Angle class1="C" class2="OS" class3="CT" angle="2.04203522483" k="502.08"/>
+  <Angle class1="CM" class2="OS" class3="CT" angle="2.04203522483" k="502.08"/>
+  <Angle class1="CT" class2="OS" class3="CT" angle="1.91113553093" k="502.08"/>
+  <Angle class1="CT" class2="OS" class3="P" angle="2.10312174865" k="836.8"/>
+  <Angle class1="P" class2="OS" class3="P" angle="2.10312174865" k="836.8"/>
+  <Angle class1="O2" class2="P" class3="OH" angle="1.88896984943" k="376.56"/>
+  <Angle class1="O2" class2="P" class3="O2" angle="2.09264977314" k="1171.52"/>
+  <Angle class1="O2" class2="P" class3="OS" angle="1.88896984943" k="836.8"/>
+  <Angle class1="OH" class2="P" class3="OS" angle="1.79070781255" k="376.56"/>
+  <Angle class1="OS" class2="P" class3="OS" angle="1.79070781255" k="376.56"/>
+  <Angle class1="CT" class2="S" class3="CT" angle="1.72613063022" k="518.816"/>
+  <Angle class1="CT" class2="S" class3="S" angle="1.80990643432" k="569.024"/>
+  <Angle class1="CT" class2="SH" class3="HS" angle="1.67551608191" k="359.824"/>
+  <Angle class1="HS" class2="SH" class3="HS" angle="1.60692464231" k="292.88"/>
+  <Angle class1="CB" class2="NB" class3="LP" angle="2.19911485751" k="1255.2"/>
+  <Angle class1="CC" class2="NB" class3="LP" angle="2.19911485751" k="1255.2"/>
+  <Angle class1="CK" class2="NB" class3="LP" angle="2.19911485751" k="1255.2"/>
+  <Angle class1="CR" class2="NB" class3="LP" angle="2.19911485751" k="1255.2"/>
+  <Angle class1="CV" class2="NB" class3="LP" angle="2.19911485751" k="1255.2"/>
+  <Angle class1="C" class2="NC" class3="LP" angle="2.09439510239" k="1255.2"/>
+  <Angle class1="CA" class2="NC" class3="LP" angle="2.09439510239" k="1255.2"/>
+  <Angle class1="CB" class2="NC" class3="LP" angle="2.09439510239" k="1255.2"/>
+  <Angle class1="CQ" class2="NC" class3="LP" angle="2.09439510239" k="1255.2"/>
+  <Angle class1="CT" class2="N3" class3="LP" angle="1.91113553093" k="1255.2"/>
+  <Angle class1="H" class2="N3" class3="LP" angle="1.91113553093" k="1255.2"/>
+  <Angle class1="CT" class2="NT" class3="LP" angle="1.91113553093" k="1255.2"/>
+  <Angle class1="H" class2="NT" class3="LP" angle="1.91113553093" k="1255.2"/>
+  <Angle class1="C" class2="O" class3="LP" angle="2.09439510239" k="1255.2"/>
+  <Angle class1="LP" class2="O" class3="LP" angle="2.09439510239" k="1255.2"/>
+  <Angle class1="C" class2="OH" class3="LP" angle="2.09439510239" k="1255.2"/>
+  <Angle class1="CT" class2="OH" class3="LP" angle="1.91113553093" k="1255.2"/>
+  <Angle class1="HO" class2="OH" class3="LP" angle="1.91113553093" k="1255.2"/>
+  <Angle class1="LP" class2="OH" class3="LP" angle="1.91113553093" k="1255.2"/>
+  <Angle class1="C" class2="OS" class3="LP" angle="1.91113553093" k="1255.2"/>
+  <Angle class1="CM" class2="OS" class3="LP" angle="1.91113553093" k="1255.2"/>
+  <Angle class1="CT" class2="OS" class3="LP" angle="1.91113553093" k="1255.2"/>
+  <Angle class1="LP" class2="OS" class3="LP" angle="1.91113553093" k="1255.2"/>
+  <Angle class1="CT" class2="S" class3="LP" angle="1.57079632679" k="1255.2"/>
+  <Angle class1="CT" class2="SH" class3="LP" angle="1.57079632679" k="1255.2"/>
+  <Angle class1="P" class2="OS" class3="LP" angle="1.91113553093" k="1255.2"/>
+  <Angle class1="LP" class2="S" class3="LP" angle="3.14159265359" k="1255.2"/>
+  <Angle class1="LP" class2="SH" class3="LP" angle="3.14159265359" k="1255.2"/>
+  <Angle class1="HS" class2="SH" class3="LP" angle="1.57079632679" k="1255.2"/>
+ </HarmonicAngleForce>
+ <PeriodicTorsionForce>
+  <Proper class1="H4" class2="CM" class3="OS" class4="LP" periodicity1="2" phase1="3.14159265359" k1="0.0"/>
+  <Proper class1="HA" class2="CM" class3="OS" class4="LP" periodicity1="2" phase1="3.14159265359" k1="0.0"/>
+  <Proper class1="CM" class2="CM" class3="OS" class4="LP" periodicity1="2" phase1="3.14159265359" k1="0.0"/>
+  <Proper class1="CT" class2="CT" class3="OS" class4="LP" periodicity1="3" phase1="0.0" k1="0.0"/>
+  <Proper class1="H2" class2="CT" class3="OS" class4="LP" periodicity1="3" phase1="0.0" k1="0.0"/>
+  <Proper class1="H1" class2="CT" class3="OS" class4="LP" periodicity1="3" phase1="0.0" k1="0.0"/>
+  <Proper class1="CT" class2="CT" class3="OH" class4="LP" periodicity1="3" phase1="0.0" k1="0.0"/>
+  <Proper class1="H1" class2="CT" class3="OH" class4="LP" periodicity1="3" phase1="0.0" k1="0.0"/>
+  <Proper class1="O" class2="C" class3="N" class4="LP" periodicity1="2" phase1="3.14159265359" k1="0.0"/>
+  <Proper class1="CT" class2="C" class3="N" class4="LP" periodicity1="2" phase1="3.14159265359" k1="0.0"/>
+  <Proper class1="CT" class2="CT" class3="NT" class4="LP" periodicity1="3" phase1="0.0" k1="0.0"/>
+  <Proper class1="H1" class2="CT" class3="NT" class4="LP" periodicity1="3" phase1="0.0" k1="0.0"/>
+  <Proper class1="HC" class2="CT" class3="CT" class4="Br" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="0.0" k2="2.3012"/>
+  <Proper class1="HC" class2="CT" class3="CT" class4="Cl" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="0.0" k2="1.046"/>
+  <Proper class1="HC" class2="CT" class3="CT" class4="F" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="0.0" k2="0.79496"/>
+  <Proper class1="HC" class2="CT" class3="CT" class4="OH" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="0.0" k2="1.046"/>
+  <Proper class1="HC" class2="CT" class3="CT" class4="OS" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="0.0" k2="1.046"/>
+  <Proper class1="H1" class2="CT" class3="CT" class4="Br" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="0.0" k2="2.3012"/>
+  <Proper class1="H1" class2="CT" class3="CT" class4="Cl" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="0.0" k2="1.046"/>
+  <Proper class1="H1" class2="CT" class3="CT" class4="F" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="0.0" k2="0.79496"/>
+  <Proper class1="H1" class2="CT" class3="CT" class4="OH" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="0.0" k2="1.046"/>
+  <Proper class1="H1" class2="CT" class3="CT" class4="OS" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="0.0" k2="1.046"/>
+  <Proper class1="Br" class2="CT" class3="CT" class4="Br" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="3.14159265359" k2="0.0"/>
+  <Proper class1="Cl" class2="CT" class3="CT" class4="Cl" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="3.14159265359" k2="1.8828"/>
+  <Proper class1="F" class2="CT" class3="CT" class4="F" periodicity1="3" phase1="0.0" k1="0.0" periodicity2="1" phase2="3.14159265359" k2="5.0208"/>
+  <Proper class1="OH" class2="CT" class3="CT" class4="OH" periodicity1="3" phase1="0.0" k1="0.602496" periodicity2="2" phase2="0.0" k2="4.9162"/>
+  <Proper class1="OS" class2="CT" class3="CT" class4="OH" periodicity1="3" phase1="0.0" k1="0.602496" periodicity2="2" phase2="0.0" k2="4.9162"/>
+  <Proper class1="OS" class2="CT" class3="CT" class4="OS" periodicity1="3" phase1="0.0" k1="0.602496" periodicity2="2" phase2="0.0" k2="4.9162"/>
+  <Proper class1="OS" class2="CT" class3="N*" class4="CM" periodicity1="2" phase1="0.0" k1="0.0" periodicity2="1" phase2="0.0" k2="10.46"/>
+  <Proper class1="OS" class2="CT" class3="N*" class4="CK" periodicity1="2" phase1="0.0" k1="0.0" periodicity2="1" phase2="0.0" k2="10.46"/>
+  <Proper class1="O" class2="C" class3="OS" class4="CT" periodicity1="2" phase1="3.14159265359" k1="11.2968" periodicity2="1" phase2="3.14159265359" k2="5.8576"/>
+  <Proper class1="CT" class2="CZ" class3="CZ" class4="HZ" periodicity1="1" phase1="0.0" k1="0.0"/>
+  <Proper class1="CT" class2="OS" class3="CT" class4="N*" periodicity1="3" phase1="0.0" k1="1.602472" periodicity2="2" phase2="0.0" k2="2.7196"/>
+  <Proper class1="CT" class2="OS" class3="CT" class4="OS" periodicity1="3" phase1="0.0" k1="0.4184" periodicity2="2" phase2="3.14159265359" k2="3.5564" periodicity3="1" phase3="3.14159265359" k3="5.6484"/>
+  <Proper class1="CT" class2="CT" class3="OS" class4="C" periodicity1="3" phase1="0.0" k1="1.602472" periodicity2="1" phase2="3.14159265359" k2="3.3472"/>
+  <Proper class1="CT" class2="CT" class3="OS" class4="CT" periodicity1="3" phase1="0.0" k1="1.602472" periodicity2="2" phase2="3.14159265359" k2="0.4184"/>
+  <Proper class1="CT" class2="CT" class3="NT" class4="CT" periodicity1="3" phase1="0.0" k1="1.2552" periodicity2="2" phase2="3.14159265359" k2="2.00832"/>
+  <Proper class1="CT" class2="CT" class3="CT" class4="CT" periodicity1="3" phase1="0.0" k1="0.75312" periodicity2="2" phase2="3.14159265359" k2="1.046" periodicity3="1" phase3="3.14159265359" k3="0.8368"/>
+  <Proper class1="CT" class2="CM" class3="CM" class4="CT" periodicity1="2" phase1="3.14159265359" k1="27.8236" periodicity2="1" phase2="3.14159265359" k2="7.9496"/>
+  <Proper class1="CM" class2="CM" class3="C" class4="O" periodicity1="2" phase1="3.14159265359" k1="9.1002" periodicity2="3" phase2="0.0" k2="1.2552"/>
+  <Proper class1="HO" class2="OH" class3="C" class4="O" periodicity1="2" phase1="3.14159265359" k1="9.6232" periodicity2="1" phase2="0.0" k2="7.9496"/>
+  <Proper class1="HO" class2="OH" class3="CT" class4="CT" periodicity1="3" phase1="0.0" k1="0.66944" periodicity2="1" phase2="0.0" k2="1.046"/>
+  <Proper class1="HC" class2="CT" class3="CM" class4="CM" periodicity1="3" phase1="3.14159265359" k1="1.58992" periodicity2="1" phase2="0.0" k2="4.8116"/>
+  <Proper class1="HC" class2="CT" class3="CT" class4="CT" periodicity1="3" phase1="0.0" k1="0.66944"/>
+  <Proper class1="HC" class2="CT" class3="CT" class4="HC" periodicity1="3" phase1="0.0" k1="0.6276"/>
+  <Proper class1="HC" class2="CT" class3="C" class4="O" periodicity1="1" phase1="0.0" k1="3.3472" periodicity2="2" phase2="0.0" k2="0.0" periodicity3="3" phase3="3.14159265359" k3="0.33472"/>
+  <Proper class1="H1" class2="CT" class3="C" class4="O" periodicity1="1" phase1="0.0" k1="3.3472" periodicity2="2" phase2="0.0" k2="0.0" periodicity3="3" phase3="3.14159265359" k3="0.33472"/>
+  <Proper class1="OS" class2="P" class3="OS" class4="CT" periodicity1="3" phase1="0.0" k1="1.046" periodicity2="2" phase2="0.0" k2="5.0208"/>
+  <Proper class1="OH" class2="P" class3="OS" class4="CT" periodicity1="3" phase1="0.0" k1="1.046" periodicity2="2" phase2="0.0" k2="5.0208"/>
+  <Proper class1="CT" class2="S" class3="S" class4="CT" periodicity1="2" phase1="0.0" k1="14.644" periodicity2="3" phase2="0.0" k2="2.5104"/>
+  <Proper class1="H" class2="N" class3="C" class4="O" periodicity1="2" phase1="3.14159265359" k1="10.46" periodicity2="1" phase2="0.0" k2="8.368"/>
+  <Proper class1="CT" class2="CT" class3="C" class4="N" periodicity1="4" phase1="0.0" k1="0.4184" periodicity2="2" phase2="0.0" k2="0.29288"/>
+  <Proper class1="CT" class2="CT" class3="N" class4="C" periodicity1="4" phase1="3.14159265359" k1="2.092" periodicity2="3" phase2="3.14159265359" k2="0.6276" periodicity3="2" phase3="0.0" k3="0.0" periodicity4="1" phase4="0.0" k4="2.21752"/>
+  <Proper class1="C" class2="N" class3="CT" class4="C" periodicity1="2" phase1="3.14159265359" k1="3.5564" periodicity2="1" phase2="0.0" k2="3.3472"/>
+  <Proper class1="N" class2="CT" class3="C" class4="N" periodicity1="1" phase1="3.14159265359" k1="7.1128" periodicity2="2" phase2="3.14159265359" k2="8.368"/>
+  <Proper class1="" class2="OS" class3="P" class4="" periodicity1="3" phase1="0.0" k1="1.046"/>
+  <Proper class1="" class2="OH" class3="P" class4="" periodicity1="3" phase1="0.0" k1="1.046"/>
+  <Proper class1="" class2="CW" class3="NA" class4="" periodicity1="2" phase1="3.14159265359" k1="6.276"/>
+  <Proper class1="" class2="CV" class3="NB" class4="" periodicity1="2" phase1="3.14159265359" k1="10.0416"/>
+  <Proper class1="" class2="CR" class3="NB" class4="" periodicity1="2" phase1="3.14159265359" k1="20.92"/>
+  <Proper class1="" class2="CR" class3="NA" class4="" periodicity1="2" phase1="3.14159265359" k1="9.7278"/>
+  <Proper class1="" class2="C*" class3="CW" class4="" periodicity1="2" phase1="3.14159265359" k1="27.3006"/>
+  <Proper class1="" class2="C*" class3="CT" class4="" periodicity1="2" phase1="0.0" k1="0.0"/>
+  <Proper class1="" class2="C*" class3="CB" class4="" periodicity1="2" phase1="3.14159265359" k1="7.0082"/>
+  <Proper class1="" class2="CT" class3="SH" class4="" periodicity1="3" phase1="0.0" k1="1.046"/>
+  <Proper class1="" class2="CT" class3="S" class4="" periodicity1="3" phase1="0.0" k1="1.39466666667"/>
+  <Proper class1="" class2="CT" class3="OS" class4="" periodicity1="3" phase1="0.0" k1="1.60386666667"/>
+  <Proper class1="" class2="CT" class3="OH" class4="" periodicity1="3" phase1="0.0" k1="0.697333333333"/>
+  <Proper class1="" class2="CT" class3="N3" class4="" periodicity1="3" phase1="0.0" k1="0.650844444444"/>
+  <Proper class1="" class2="CT" class3="NT" class4="" periodicity1="3" phase1="0.0" k1="1.2552"/>
+  <Proper class1="" class2="CT" class3="N2" class4="" periodicity1="3" phase1="0.0" k1="0.0"/>
+  <Proper class1="" class2="CT" class3="N*" class4="" periodicity1="2" phase1="0.0" k1="0.0"/>
+  <Proper class1="" class2="CT" class3="N" class4="" periodicity1="2" phase1="0.0" k1="0.0"/>
+  <Proper class1="" class2="CT" class3="CZ" class4="" periodicity1="1" phase1="0.0" k1="0.0"/>
+  <Proper class1="" class2="CT" class3="CY" class4="" periodicity1="1" phase1="0.0" k1="0.0"/>
+  <Proper class1="" class2="CT" class3="CT" class4="" periodicity1="3" phase1="0.0" k1="0.650844444444"/>
+  <Proper class1="" class2="CQ" class3="NC" class4="" periodicity1="2" phase1="3.14159265359" k1="28.4512"/>
+  <Proper class1="" class2="CN" class3="NA" class4="" periodicity1="2" phase1="3.14159265359" k1="6.3806"/>
+  <Proper class1="" class2="CM" class3="OS" class4="" periodicity1="2" phase1="3.14159265359" k1="4.3932"/>
+  <Proper class1="" class2="CM" class3="N*" class4="" periodicity1="2" phase1="3.14159265359" k1="7.7404"/>
+  <Proper class1="" class2="CM" class3="CT" class4="" periodicity1="3" phase1="0.0" k1="0.0"/>
+  <Proper class1="" class2="CM" class3="CM" class4="" periodicity1="2" phase1="3.14159265359" k1="27.8236"/>
+  <Proper class1="" class2="CK" class3="NB" class4="" periodicity1="2" phase1="3.14159265359" k1="41.84"/>
+  <Proper class1="" class2="CK" class3="N*" class4="" periodicity1="2" phase1="3.14159265359" k1="7.1128"/>
+  <Proper class1="" class2="CD" class3="CM" class4="" periodicity1="2" phase1="3.14159265359" k1="27.8236"/>
+  <Proper class1="" class2="CD" class3="CT" class4="" periodicity1="2" phase1="0.0" k1="0.0"/>
+  <Proper class1="" class2="CD" class3="CD" class4="" periodicity1="2" phase1="3.14159265359" k1="4.184"/>
+  <Proper class1="" class2="CC" class3="NB" class4="" periodicity1="2" phase1="3.14159265359" k1="10.0416"/>
+  <Proper class1="" class2="CC" class3="NA" class4="" periodicity1="2" phase1="3.14159265359" k1="5.8576"/>
+  <Proper class1="" class2="CC" class3="CW" class4="" periodicity1="2" phase1="3.14159265359" k1="22.489"/>
+  <Proper class1="" class2="CC" class3="CV" class4="" periodicity1="2" phase1="3.14159265359" k1="21.5476"/>
+  <Proper class1="" class2="CC" class3="CT" class4="" periodicity1="2" phase1="0.0" k1="0.0"/>
+  <Proper class1="" class2="CB" class3="NC" class4="" periodicity1="2" phase1="3.14159265359" k1="17.3636"/>
+  <Proper class1="" class2="CB" class3="NB" class4="" periodicity1="2" phase1="3.14159265359" k1="10.6692"/>
+  <Proper class1="" class2="CB" class3="N*" class4="" periodicity1="2" phase1="3.14159265359" k1="6.9036"/>
+  <Proper class1="" class2="CB" class3="CN" class4="" periodicity1="2" phase1="3.14159265359" k1="12.552"/>
+  <Proper class1="" class2="CB" class3="CB" class4="" periodicity1="2" phase1="3.14159265359" k1="22.8028"/>
+  <Proper class1="" class2="CA" class3="OH" class4="" periodicity1="2" phase1="3.14159265359" k1="3.7656"/>
+  <Proper class1="" class2="CA" class3="NC" class4="" periodicity1="2" phase1="3.14159265359" k1="20.0832"/>
+  <Proper class1="" class2="CA" class3="NA" class4="" periodicity1="2" phase1="3.14159265359" k1="6.276"/>
+  <Proper class1="" class2="CA" class3="N2" class4="" periodicity1="2" phase1="3.14159265359" k1="10.0416"/>
+  <Proper class1="" class2="CA" class3="CT" class4="" periodicity1="2" phase1="0.0" k1="0.0"/>
+  <Proper class1="" class2="CA" class3="CN" class4="" periodicity1="2" phase1="3.14159265359" k1="15.167"/>
+  <Proper class1="" class2="CA" class3="CM" class4="" periodicity1="2" phase1="3.14159265359" k1="10.6692"/>
+  <Proper class1="" class2="CA" class3="CB" class4="" periodicity1="2" phase1="3.14159265359" k1="14.644"/>
+  <Proper class1="" class2="CA" class3="CA" class4="" periodicity1="2" phase1="3.14159265359" k1="15.167"/>
+  <Proper class1="" class2="C" class3="OS" class4="" periodicity1="2" phase1="3.14159265359" k1="11.2968"/>
+  <Proper class1="" class2="C" class3="OH" class4="" periodicity1="2" phase1="3.14159265359" k1="9.6232"/>
+  <Proper class1="" class2="C" class3="O" class4="" periodicity1="2" phase1="3.14159265359" k1="11.7152"/>
+  <Proper class1="" class2="C" class3="NC" class4="" periodicity1="2" phase1="3.14159265359" k1="16.736"/>
+  <Proper class1="" class2="C" class3="NA" class4="" periodicity1="2" phase1="3.14159265359" k1="5.6484"/>
+  <Proper class1="" class2="C" class3="N*" class4="" periodicity1="2" phase1="3.14159265359" k1="6.0668"/>
+  <Proper class1="" class2="C" class3="N" class4="" periodicity1="2" phase1="3.14159265359" k1="10.46"/>
+  <Proper class1="" class2="C" class3="CT" class4="" periodicity1="2" phase1="0.0" k1="0.0"/>
+  <Proper class1="" class2="C" class3="CM" class4="" periodicity1="2" phase1="3.14159265359" k1="9.1002"/>
+  <Proper class1="" class2="C" class3="CB" class4="" periodicity1="2" phase1="3.14159265359" k1="12.552"/>
+  <Proper class1="" class2="C" class3="CA" class4="" periodicity1="2" phase1="3.14159265359" k1="15.167"/>
+  <Proper class1="" class2="C" class3="C" class4="" periodicity1="2" phase1="3.14159265359" k1="15.167"/>
+  <Improper class1="N" class2="C" class3="CT" class4="O" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="N" class2="C" class3="CT" class4="H" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="C" class2="CM" class3="H4" class4="O" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CA" class2="Br" class3="CA" class4="CA" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CM" class2="CM" class3="CT" class4="HA" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="C" class2="H5" class3="O" class4="OS" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="C" class2="H5" class3="O" class4="OH" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CA" class2="CA" class3="CA" class4="OH" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="C" class2="CA" class3="CA" class4="OH" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CA" class2="N2" class3="NA" class4="NC" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CA" class2="CB" class3="N2" class4="NC" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CA" class2="CM" class3="N2" class4="NC" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CM" class2="C" class3="CM" class4="CT" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CA" class2="CA" class3="CA" class4="CT" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="C*" class2="CB" class3="CT" class4="CW" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CC" class2="CT" class3="CW" class4="NA" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CC" class2="CT" class3="CW" class4="NB" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CC" class2="CT" class3="CV" class4="NA" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="C" class2="CT" class3="O" class4="OH" periodicity1="2" phase1="3.14159265359" k1="43.932"/>
+  <Improper class1="N*" class2="C" class3="CM" class4="CT" periodicity1="2" phase1="3.14159265359" k1="4.184"/>
+  <Improper class1="N*" class2="CB" class3="CK" class4="CT" periodicity1="2" phase1="3.14159265359" k1="4.184"/>
+  <Improper class1="CA" class2="" class3="" class4="H5" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CA" class2="" class3="" class4="H4" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CM" class2="" class3="" class4="HA" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CM" class2="" class3="" class4="H4" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CK" class2="" class3="" class4="H5" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CQ" class2="" class3="" class4="H5" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CV" class2="" class3="" class4="H4" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CR" class2="" class3="" class4="H5" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CW" class2="" class3="" class4="H4" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="CA" class2="" class3="" class4="HA" periodicity1="2" phase1="3.14159265359" k1="4.6024"/>
+  <Improper class1="N" class2="" class3="CT" class4="CT" periodicity1="2" phase1="3.14159265359" k1="4.184"/>
+  <Improper class1="CA" class2="" class3="N2" class4="N2" periodicity1="2" phase1="3.14159265359" k1="43.932"/>
+  <Improper class1="NA" class2="" class3="" class4="H" periodicity1="2" phase1="3.14159265359" k1="4.184"/>
+  <Improper class1="N2" class2="" class3="" class4="H" periodicity1="2" phase1="3.14159265359" k1="4.184"/>
+  <Improper class1="N" class2="" class3="" class4="H" periodicity1="2" phase1="3.14159265359" k1="4.184"/>
+  <Improper class1="C" class2="" class3="O2" class4="O2" periodicity1="2" phase1="3.14159265359" k1="43.932"/>
+  <Improper class1="C" class2="" class3="" class4="O" periodicity1="2" phase1="3.14159265359" k1="43.932"/>
+ </PeriodicTorsionForce>
+ <NonbondedForce coulomb14scale="0.833333" lj14scale="0.5">
+  <Atom type="0" charge="0.07601" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="1" charge="-0.190263" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="2" charge="0.512403" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="3" charge="-0.55017" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="4" charge="-0.404773" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="5" charge="0.294276" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="6" charge="-0.027733" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="7" charge="0.120802" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="8" charge="-0.229951" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="9" charge="0.077428" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="10" charge="0.570224" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="11" charge="-0.555129" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="12" charge="-0.300879" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="13" charge="0.233693" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="14" charge="-0.131381" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="15" charge="0.053266" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="16" charge="0.036707" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="17" charge="0.028012" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="18" charge="0.012454" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="19" charge="0.002964" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="20" charge="0.126329" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="21" charge="0.068148" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="22" charge="-0.46489" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="23" charge="0.326274" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="24" charge="0.565543" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="25" charge="-0.685774" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="26" charge="0.391052" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="27" charge="-0.685774" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="28" charge="0.391052" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="29" charge="0.730308" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="30" charge="-0.578332" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="31" charge="-0.392069" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="32" charge="0.282413" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="33" charge="-0.035317" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="34" charge="0.094292" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="35" charge="-0.121405" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="36" charge="0.069032" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="37" charge="0.67864" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="38" charge="-0.55094" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="39" charge="-0.587163" sigma="0.306647338784" epsilon="0.8803136"/>
+  <Atom type="40" charge="0.438035" sigma="1" epsilon="0"/>
+  <Atom type="41" charge="0.620495" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="42" charge="-0.565045" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="43" charge="-0.430106" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="44" charge="0.254543" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="45" charge="0.044609" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="46" charge="0.059601" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="47" charge="-0.09365" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="48" charge="0.043321" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="49" charge="0.583519" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="50" charge="-0.526813" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="51" charge="-0.781735" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="52" charge="0.355079" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="53" charge="0.617141" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="54" charge="-0.523909" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="55" charge="-0.558201" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="56" charge="0.319676" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="57" charge="0.007225" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="58" charge="0.082375" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="59" charge="-0.047555" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="60" charge="-0.014836" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="61" charge="0.745168" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="62" charge="-0.730385" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="63" charge="-0.730385" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="64" charge="0.443199" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="65" charge="-0.501445" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="66" charge="-0.4157" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="67" charge="0.2719" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="68" charge="-0.0351" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="69" charge="0.0508" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="70" charge="-0.2413" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="71" charge="0.1122" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="72" charge="-0.8844" sigma="0.356359487256" epsilon="1.046"/>
+  <Atom type="73" charge="0.5973" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="74" charge="-0.5679" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="75" charge="-0.396165" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="76" charge="0.295187" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="77" charge="-0.073501" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="78" charge="0.14051" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="79" charge="-0.221371" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="80" charge="0.146537" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="81" charge="-0.285182" sigma="0.356359487256" epsilon="1.046"/>
+  <Atom type="82" charge="0.189274" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="83" charge="0.643035" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="84" charge="-0.584861" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="85" charge="-0.435921" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="86" charge="0.290077" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="87" charge="-0.030547" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="88" charge="0.132146" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="89" charge="-0.033006" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="90" charge="0.078951" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="91" charge="-0.132272" sigma="0.356359487256" epsilon="1.046"/>
+  <Atom type="92" charge="0.624788" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="93" charge="-0.573167" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="94" charge="-0.384536" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="95" charge="0.263963" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="96" charge="-0.060898" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="97" charge="0.10962" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="98" charge="-0.018753" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="99" charge="0.034966" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="100" charge="-0.038364" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="101" charge="0.048444" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="102" charge="0.638937" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="103" charge="-0.559031" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="104" charge="-0.588722" sigma="0.306647338784" epsilon="0.8803136"/>
+  <Atom type="105" charge="0.447661" sigma="1" epsilon="0"/>
+  <Atom type="106" charge="0.587056" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="107" charge="-0.563753" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="108" charge="-0.387353" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="109" charge="0.300605" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="110" charge="0.03747" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="111" charge="0.152255" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="112" charge="-0.032112" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="113" charge="0.030995" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="114" charge="-0.020264" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="115" charge="0.030791" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="116" charge="0.667812" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="117" charge="-0.628483" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="118" charge="-0.883393" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="119" charge="0.408312" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="120" charge="0.418577" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="121" charge="-0.56531" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="122" charge="-0.423392" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="123" charge="0.306811" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="124" charge="0.031633" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="125" charge="0.0651" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="126" charge="0.074772" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="127" charge="-0.003535" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="128" charge="-0.033909" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="129" charge="-0.004135" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="130" charge="0.765188" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="131" charge="-0.824035" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="132" charge="-0.824035" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="133" charge="0.469735" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="134" charge="-0.592528" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="135" charge="-0.374282" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="136" charge="0.253981" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="137" charge="-0.128844" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="138" charge="0.088859" sigma="1" epsilon="0"/>
+  <Atom type="139" charge="0.580584" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="140" charge="-0.509157" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="141" charge="-0.506799" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="142" charge="0.351021" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="143" charge="0.119066" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="144" charge="0.137761" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="145" charge="-0.122638" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="146" charge="0.086329" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="147" charge="-0.001547" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="148" charge="-0.205785" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="149" charge="0.318273" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="150" charge="0.147273" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="151" charge="0.122182" sigma="0.242146271591" epsilon="0.06276"/>
+  <Atom type="152" charge="-0.601482" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="153" charge="0.043744" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="154" charge="0.110157" sigma="0.251055258772" epsilon="0.06276"/>
+  <Atom type="155" charge="0.515947" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="156" charge="-0.599831" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="157" charge="-0.52812" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="158" charge="0.281695" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="159" charge="0.031249" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="160" charge="0.085175" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="161" charge="-0.152267" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="162" charge="0.054608" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="163" charge="0.278406" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="164" charge="-0.423316" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="165" charge="0.02596" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="166" charge="0.126832" sigma="0.242146271591" epsilon="0.06276"/>
+  <Atom type="167" charge="-0.097984" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="168" charge="0.266865" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="169" charge="-0.297563" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="170" charge="0.160413" sigma="0.251055258772" epsilon="0.06276"/>
+  <Atom type="171" charge="0.662405" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="172" charge="-0.528966" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="173" charge="-0.424967" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="174" charge="0.285873" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="175" charge="0.375022" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="176" charge="-0.014621" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="177" charge="-0.332123" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="178" charge="0.107725" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="179" charge="0.182399" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="180" charge="-0.087602" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="181" charge="0.305096" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="182" charge="-0.013105" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="183" charge="0.230635" sigma="0.242146271591" epsilon="0.06276"/>
+  <Atom type="184" charge="-0.148766" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="185" charge="0.377295" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="186" charge="-0.192052" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="187" charge="0.235237" sigma="0.251055258772" epsilon="0.06276"/>
+  <Atom type="188" charge="0.566646" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="189" charge="-0.560417" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="190" charge="-0.451047" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="191" charge="0.328831" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="192" charge="-0.101874" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="193" charge="0.174193" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="194" charge="0.062238" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="195" charge="0.061662" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="196" charge="-0.129989" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="197" charge="0.030227" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="198" charge="0.02223" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="199" charge="0.011551" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="200" charge="-0.101251" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="201" charge="0.023792" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="202" charge="0.569383" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="203" charge="-0.619535" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="204" charge="-0.355153" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="205" charge="0.262417" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="206" charge="-0.101497" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="207" charge="0.136951" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="208" charge="-0.144399" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="209" charge="0.052533" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="210" charge="0.191982" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="211" charge="0.000825" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="212" charge="-0.123036" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="213" charge="0.022376" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="214" charge="-0.123036" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="215" charge="0.022376" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="216" charge="0.573471" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="217" charge="-0.557847" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="218" charge="-0.453388" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="219" charge="0.289695" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="220" charge="-0.0245" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="221" charge="0.099553" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="222" charge="0.035478" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="223" charge="0.004797" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="224" charge="-0.019962" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="225" charge="-0.01561" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="226" charge="0.041105" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="227" charge="0.008304" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="228" charge="0.188382" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="229" charge="0.01681" sigma="0.195997717991" epsilon="0.0656888"/>
+  <Atom type="230" charge="-0.894254" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="231" charge="0.332053" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="232" charge="0.608464" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="233" charge="-0.563281" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="234" charge="-0.435875" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="235" charge="0.251302" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="236" charge="-0.038773" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="237" charge="0.129478" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="238" charge="-0.108273" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="239" charge="0.045214" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="240" charge="0.033341" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="241" charge="0.010208" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="242" charge="-0.047841" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="243" charge="0.070715" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="244" charge="-0.069974" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="245" charge="0.119522" sigma="0.195997717991" epsilon="0.0656888"/>
+  <Atom type="246" charge="-0.250358" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="247" charge="0.294561" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="248" charge="0.725129" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="249" charge="-0.563157" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="250" charge="-0.394918" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="251" charge="0.280537" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="252" charge="-0.087681" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="253" charge="0.12308" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="254" charge="0.019227" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="255" charge="0.04884" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="256" charge="-0.208167" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="257" charge="0.124228" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="258" charge="-0.211958" sigma="0.356359487256" epsilon="1.046"/>
+  <Atom type="259" charge="-0.284698" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="260" charge="0.128394" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="261" charge="0.599684" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="262" charge="-0.566424" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="263" charge="-0.463" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="264" charge="0.2315" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="265" charge="-0.423888" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="266" charge="0.290111" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="267" charge="-0.054293" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="268" charge="0.06269" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="269" charge="-0.37129" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="270" charge="0.234053" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="271" charge="-0.030057" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="272" charge="0.102448" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="273" charge="-0.09872" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="274" charge="0.060989" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="275" charge="0.021313" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="276" charge="-0.083109" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="277" charge="0.098466" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="278" charge="-0.156974" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="279" charge="0.123731" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="280" charge="-0.099824" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="281" charge="0.114679" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="282" charge="-0.156974" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="283" charge="0.123731" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="284" charge="-0.083109" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="285" charge="0.098466" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="286" charge="0.547987" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="287" charge="-0.506795" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="288" charge="-0.088116" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="289" charge="-0.011906" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="290" charge="0.043951" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="291" charge="0.013059" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="292" charge="0.019574" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="293" charge="-0.003351" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="294" charge="0.019352" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="295" charge="-0.034577" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="296" charge="0.059977" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="297" charge="0.33372" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="298" charge="-0.434559" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="299" charge="-0.54143" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="300" charge="0.345415" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="301" charge="0.11814" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="302" charge="0.142177" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="303" charge="0.146998" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="304" charge="0.040081" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="305" charge="-0.640312" sigma="0.306647338784" epsilon="0.8803136"/>
+  <Atom type="306" charge="0.446255" sigma="1" epsilon="0"/>
+  <Atom type="307" charge="0.483424" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="308" charge="-0.580829" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="309" charge="-0.245382" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="310" charge="0.255339" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="311" charge="-0.271249" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="312" charge="0.163757" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="313" charge="0.237868" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="314" charge="0.044688" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="315" charge="-0.176489" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="316" charge="0.060019" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="317" charge="-0.601931" sigma="0.306647338784" epsilon="0.8803136"/>
+  <Atom type="318" charge="0.405484" sigma="1" epsilon="0"/>
+  <Atom type="319" charge="0.559878" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="320" charge="-0.55202" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="321" charge="-0.427579" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="322" charge="0.241716" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="323" charge="-0.020082" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="324" charge="0.106629" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="325" charge="-0.098364" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="326" charge="0.065424" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="327" charge="-0.099797" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="328" charge="-0.174053" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="329" charge="0.170633" sigma="0.251055258772" epsilon="0.06276"/>
+  <Atom type="330" charge="-0.298433" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="331" charge="0.322375" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="332" charge="0.141523" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="333" charge="-0.210701" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="334" charge="0.125512" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="335" charge="-0.133022" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="336" charge="0.119467" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="337" charge="-0.164054" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="338" charge="0.11925" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="339" charge="-0.153992" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="340" charge="0.123084" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="341" charge="0.089641" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="342" charge="0.584129" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="343" charge="-0.49473" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="344" charge="-0.48756" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="345" charge="0.263521" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="346" charge="0.009614" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="347" charge="0.095501" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="348" charge="-0.051853" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="349" charge="0.019145" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="350" charge="0.112601" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="351" charge="-0.183461" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="352" charge="0.132715" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="353" charge="-0.181823" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="354" charge="0.137303" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="355" charge="0.206277" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="356" charge="-0.421233" sigma="0.306647338784" epsilon="0.8803136"/>
+  <Atom type="357" charge="0.329691" sigma="1" epsilon="0"/>
+  <Atom type="358" charge="-0.181823" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="359" charge="0.137303" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="360" charge="-0.183461" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="361" charge="0.132715" sigma="0.259964245953" epsilon="0.06276"/>
+  <Atom type="362" charge="0.62229" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="363" charge="-0.526607" sigma="0.295992190115" epsilon="0.87864"/>
+  <Atom type="364" charge="-0.450087" sigma="0.324999852378" epsilon="0.71128"/>
+  <Atom type="365" charge="0.440048" sigma="0.106907846177" epsilon="0.0656888"/>
+  <Atom type="366" charge="-0.051858" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="367" charge="-0.026204" sigma="0.247135304412" epsilon="0.0656888"/>
+  <Atom type="368" charge="0.395217" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="369" charge="-0.115672" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="370" charge="-0.090132" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="371" charge="-0.008985" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="372" charge="-0.090132" sigma="0.339966950842" epsilon="0.4577296"/>
+  <Atom type="373" charge="-0.008985" sigma="0.264953278775" epsilon="0.0656888"/>
+  <Atom type="374" charge="0.447359" sigma="0.339966950842" epsilon="0.359824"/>
+  <Atom type="375" charge="-0.404629" sigma="0.295992190115" epsilon="0.87864"/>
+ </NonbondedForce>
+</ForceField>

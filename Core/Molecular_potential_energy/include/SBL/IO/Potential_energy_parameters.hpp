@@ -435,6 +435,7 @@ namespace SBL
 	Self::s_equilibrium_bond_length.resize(Self::s_nb_residue_types,
 					       std::vector<FT>(Self::s_nb_residue_types, -1));
 
+      std::cout << i << " " << j << " " << Self::s_equilibrium_bond_length.size() << " " << Self::s_equilibrium_bond_length[i].size() << " " << Self::s_equilibrium_bond_length[j].size() << std::endl;
       Self::s_equilibrium_bond_length[i][j] = v;
       if(i != j)
 	Self::s_equilibrium_bond_length[j][i] = v;
@@ -786,8 +787,10 @@ namespace SBL
 		  std::string name = Self::get_value(cur_node, "class", std::string());
 		  std::string element = Self::get_value(cur_node, "element", std::string());
 		  FT mass = Self::get_value(cur_node, "mass", FT());
-		  
-		  Self::s_molecule_types.insert(std::make_pair(name, index));
+
+		  if(Self::s_molecule_types.find(name) == Self::s_molecule_types.end())
+		    Self::s_molecule_types.insert(std::make_pair(name, index));
+		  Self::s_nb_residue_types = Self::s_molecule_types.size();
 		}
 	    }
 
@@ -830,13 +833,10 @@ namespace SBL
 		  FT length = Self::get_value(cur_node, "length", FT());
 		  FT k = Self::get_value(cur_node, "k", FT());
 		  
-		  std::cout << name_1 << " " << name_2 << " " << length << " " << k << std::endl;
 		  unsigned i1 = Self::s_molecule_types[name_1];
 		  unsigned i2 = Self::s_molecule_types[name_2];
-		  std::cout << "SET " << i1 << " " << i2 << std::endl;
 		  Self::set_equilibrium_bond_length(i1, i2, length);
 		  Self::set_bond_length_force_constant(i1, i2, k);
-		  std::cout << "SET " << std::endl;
 		}
 	    }
 
