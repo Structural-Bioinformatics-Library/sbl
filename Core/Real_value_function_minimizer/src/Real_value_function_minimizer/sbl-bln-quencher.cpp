@@ -132,7 +132,7 @@ int main(int argv, char** argc){
   BLN69_traits::Potential_energy_parameters pep;
   Options options;
   parse_command_line(argv, argc, options);
-
+  
   if(options.conformations_fn.compare("") == 0)
     {
       std::cerr << "Error: Conformations file is mandatory" << std::endl;
@@ -146,13 +146,12 @@ int main(int argv, char** argc){
       load_conformations(options.conformations_fn, std::back_inserter(conformations));
       std::cout << conformations.size() << " conformations loaded" << std::endl;
     }
+  
+  pep.load(true, std::cout);
+    
   BLN69_traits::Covalent_structure S;
   BLN69_traits::Covalent_structure_builder builder;
-  builder(S);
-
-  for(unsigned i = 0; i < conformations.size(); i++)
-    conformations[i]->set_covalent_structure(S);
-  
+  builder(S);  
 
   BLN69_traits::Energy_evaluator::s_S = &S;
   BLN69_traits::Energy_evaluator energy_comp;
@@ -161,7 +160,7 @@ int main(int argv, char** argc){
   
   std::vector<std::pair<bool, Sample_type*> > quenched(conformations.size());
   std::vector<double> energies(conformations.size());
-	
+  
 #ifdef SBL_OPENMP
 #pragma omp parallel for
 #endif
@@ -174,12 +173,11 @@ int main(int argv, char** argc){
       if(quenched[i].first)
 	{
 	  energies[i] = energy_comp(*quenched[i].second);
-	  
-	  std::cout << "Conformation " << i << " / " << conformations.size() << ", energy quenched: " << energies[i] << std::endl;
+	  std::cout << "Conformation " << (i+1) << " / " << conformations.size() << ", energy quenched: " << energies[i] << std::endl;
 	}
       else
 	{
-	  std::cout << "Conformation " << i << " / " << conformations.size() << ", quench failed" << std::endl;
+	  std::cout << "Conformation " << (i+1) << " / " << conformations.size() << ", quench failed" << std::endl;
 	}
     }
 

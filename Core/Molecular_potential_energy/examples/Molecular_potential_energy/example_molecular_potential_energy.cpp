@@ -135,10 +135,11 @@ int main(int argc, char *argv[])
       double bl = blc(conformation_loader.get_geometric_model_ensemble()[i], S);
       double ba = bac(conformation_loader.get_geometric_model_ensemble()[i], S);
       double ta = tac(conformation_loader.get_geometric_model_ensemble()[i], S);
-      // double nb = calculator_non_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
-      std::cout << bl << " + " << ba << " + " << ta << " = " << (bl + ba + ta);
-      // std::cout << " " << nb << " ";
-      // std::cout << (b + nb);
+      //double nb = calculator_non_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
+      std::cout << bl << " + " << ba << " + " << ta;
+      //std::cout << " + " << nb;
+      std::cout << " = " << (bl + ba + ta);
+      //std::cout << " + " << nb << " = " << (bl + ba + ta + nb);
       std::cout << std::endl;
     }
 
