@@ -193,7 +193,7 @@ public:
   typedef SBL::CSB::T_Molecular_potential_energy_linear_structure_bonded_contribution
   <Conformation, Covalent_structure, Potential_energy_parameters>                          Bonded_contribution;
   
-  typedef SBL::CSB::T_Unbounded_particles_visitor<Covalent_structure>        Non_bonded_visitor;
+  typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure>        Non_bonded_visitor;
   
   typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
   <Conformation, Covalent_structure, Potential_energy_parameters>                          Lennard_Jones_term;

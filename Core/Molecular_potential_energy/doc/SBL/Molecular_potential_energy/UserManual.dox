@@ -72,11 +72,12 @@ Three important types of data structure are defined in this package :
 
 <ul>
 
-<li> {\em Visitor} : a visitor is a class defining an iterator over a
+<li> <em>Visitor</em> : a visitor is a class defining an iterator over a
   collection of entities, entities being pair of particles, bonds or
   angles. Visitor provided by the SBL are templated by the type
   <em>CovalentStructure</em> representing the type of the covalent
-  structure. It defines the type <em>Iterator</em> representing the
+  structure (see
+  package \sbl_ref_package{Molecular_covalent_structure}). It defines the type <em>Iterator</em> representing the
   iterator itself, and the static methods <em>
   begin(CovalentStructure)</em> and <em>end(CovalentStructure)</em>
   for starting/ending the iteration over the target entities.
@@ -90,88 +91,88 @@ Three important types of data structure are defined in this package :
     SBL::CSB::T_Unbonded_particles_visitor\<\sbl_tparam{CovalentStructure}\>.</li>
   </ul>
   
-<li> {\em Expression} : an expression is a functor computing one
-  expression of the sum of a term of \eql{V} for a specific entity
-  (bond, angle or pair of particles). Expressions provided by the SBL
+<li> <em>Term</em> : a term is a functor computing one
+  term of the sum of a contribution of \eql{V} for a specific entity
+  (bond, angle or pair of particles). Terms provided by the SBL
   are templated by the type <em>CovalentStructure</em> representing
   the type of the covalent structure, the type
   <em>ConformationType</em> representing the geometric model (see
-  package ConformationTraits)., and the type
+  package \sbl_ref_package{ConformationTraits}), and the type
   <em>PotentialEnergyParameters</em> defining all the force fields
   parameters that are used by the term.
 
-  <ul> <li> Example : computing the expression of one bond length is
+  <ul> <li> Example : computing the term of one bond length is
   done using the functor
-  SBL::CSB::T_Molecular_potential_energy_bond_length_expression\<\sbl_tparam{ConformationType},
+  SBL::CSB::T_Molecular_potential_energy_bond_length_term_harmonic\<\sbl_tparam{ConformationType},
   \sbl_tparam{CovalentStructure},
   \sbl_tparam{PotentialEnergyParameters}\>. This functor takes as
   input a conformation, a covalent structure and a bond representation
   in the covalent structure CovalentStructure::Bond_rep.</li>
 
-  <li> Example : computing the expression of one bond angle length is
+  <li> Example : computing the term of one bond angle length is
   done using the functor
-  SBL::CSB::T_Molecular_potential_energy_bond_angle_expression\<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure},
+  SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic\<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure},
  \sbl_tparam{PotentialEnergyParameters}\>. This functor takes as input a
   conformation, a covalent structure and a bond angle representation
   in the covalent structure CovalentStructure::Bond_angle_rep.</li> </ul>
   
-<li> {\em Term} : a term is a functor computing the contribution of
-  \eql{V} related to an expression, over all the entities used by this
-  expression. There is a base generic term class
-  SBL::CSB::T_Molecular_potential_energy_term\<\sbl_tparam{Visitor},
-  \sbl_tparam{Expression}\> for instantiating any term from a unique
-  expression and a unique visitor.</li>
+<li> <em>Contribution</em> : a contribution is a functor computing the contribution of
+  \eql{V} related to a term, over all the entities used by this
+  contribution. There is a base generic contribution class
+  SBL::CSB::T_Molecular_potential_energy_contribution\<\sbl_tparam{Visitor},
+  \sbl_tparam{Term}\> for instantiating any contribution from a unique
+  term and a unique visitor.</li>
   
 </ul>
 
 Instantiating a potential energy function consists then in defining
-different terms, and to sum them. For example, the class
-SBL::CSB::T_Molecular_potential_energy_bonded_term instantiates
-the three terms related to the bond distances, bond angles and torsion
+different contributions, and to sum them. For example, the class
+SBL::CSB::T_Molecular_potential_energy_bonded_contribution instantiates
+the three contributions related to the bond distances, bond angles and torsion
 angles, and sum them up. It is possible to instantiate in addition the
-Lennard Jones term from the classes
-SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_expression
-and SBL::CSB::T_Unbounded_particles_visitor for computing a basic
+Lennard Jones contribution from the classes
+SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
+and SBL::CSB::T_Unbonded_particles_visitor for computing a basic
 potential energy without electrostatic term. Adding the electrostatic
 contribution is done in the same way by using the class
-SBL::CSB::T_Molecular_potential_energy_electrostatic_expression
+SBL::CSB::T_Molecular_potential_energy_electrostatic_term
 
 <ul>
-<li> Example : computing the term for all bond lengths is done by
+<li> Example : computing the contribution of all bond lengths is done by
   defining the visitor SBL::CSB::T_Bonded_particles_visitor\<\sbl_tparam{CovalentStructure}\> and the term
-  SBL::CSB::T_Molecular_potential_energy_bond_length_expression\<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure},
+  SBL::CSB::T_Molecular_potential_energy_bond_length_term_harmonic\<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure},
     \sbl_tparam{PotentialEnergyParameters}\>. Then, the functor
-  SBL::CSB::T_Molecular_potential_energy_term\<\sbl_tparam{Visitor}, \sbl_tparam{Expression}\>
-  with the appropriate types defines the term for all bonded
+  SBL::CSB::T_Molecular_potential_energy_contribution\<\sbl_tparam{Visitor}, \sbl_tparam{Term}\>
+  with the appropriate types defines the contribution of all bonded
   particles.
 \verbatim
 typedef SBL::CSB::T_Bonded_particles_visitor<Covalent_structure> Visitor;
-typedef SBL::CSB::T_Molecular_potential_energy_bond_length_expression<Conformation, 
+typedef SBL::CSB::T_Molecular_potential_energy_bond_length_term<Conformation, 
                                                             Covalent_structure, 
-                                                            Parameters> Expression; 
-typedef SBL::CSB::T_Molecular_potential_energy_term<Visitor, Expression> Term;
+                                                            Parameters> Term; 
+typedef SBL::CSB::T_Molecular_potential_energy_term<Visitor, Term> Term;
 Conformation C;
 Covalent_structure S;
-Term term;
-double e = term(C, S);
+Contribution contrib;
+double e = contrib(C, S);
 \endverbatim
 </li>
-<li> Example : computing the Lennard-Jones term is done
-  by defining the visitor SBL::CSB::T_Unbonded_particles_visitor\<\sbl_tparam{CovalentStructure}\> and the expression
-  SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_expression\<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure},
+<li> Example : computing the Lennard-Jones contribution is done
+  by defining the visitor SBL::CSB::T_Unbonded_particles_visitor\<\sbl_tparam{CovalentStructure}\> and the term
+  SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term\<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure},
     \sbl_tparam{PotentialEnergyParameters}\>. Then, the functor
-  SBL::CSB::T_Molecular_potential_energy_term\<\sbl_tparam{Visitor},
-    \sbl_tparam{Expression}\> with the appropriate types defines the Lennard-Jones term.
+  SBL::CSB::T_Molecular_potential_energy_contribution\<\sbl_tparam{Visitor},
+    \sbl_tparam{Term}\> with the appropriate types defines the Lennard-Jones contribution.
 \verbatim
 typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure> Visitor;
-typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_expression<Conformation, 
+typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term<Conformation, 
                                                               Covalent_structure, 
-                                                              Parameters> Expression; 
-typedef SBL::CSB::T_Molecular_potential_energy_contribution<Visitor, Expression> Term;
+                                                              Parameters> Term; 
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Visitor, Expression> Contribution;
 Conformation C;
 Covalent_structure S;
-Term term;
-double e = term(C, S);
+Contribution contrib;
+double e = contrib(C, S);
 \endverbatim
 </li>
 </ul>
@@ -180,25 +181,89 @@ double e = term(C, S);
 \section energy-instantiations Instantiations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection energy-instantiations-charmm charmm
+\subsection energy-instantiations-ffxml ffxml Format
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The FFXML format (for Force Field XML format) is a simplified and
+hierarchical format for representing a given force field. It can be
+manually written for simple force fields as in section \ref energy-instantiations-bln ,
+or it can be automatically created using
+the \OpenMM library. For each case, the procedure for creating such a
+XML file is described in its own section.
+
+The global architecture of a FFXML file is as follows :
+
+\verbatim
+<ForceField>
+ <AtomTypes>
+ </AtomTypes>
+ <Residues>
+ </Residues>
+ <HarmonicBondForce>
+ </HarmonicBondForce>
+ <HarmonicAngleForce>
+ </HarmonicAngleForce>
+ <PeriodicTorsionForce>
+ </PeriodicTorsionForce>
+ <NonbondedForce coulomb14scale="1.0" lj14scale="1.0">
+ </NonbondedForce>
+</ForceField>
+\endverbatim
+
+Depending on the input force field, some tags may appear or
+disappear. For example, an \Amber force field is represented here in
+the FFXML format : <a href="../demos/data/amber.xml">Amber in
+FFXML</a>.
 
 \subsection energy-instantiations-amber amber
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+The XMLFF files from \Amber force fields are automatically created
+from the \OpenMM developer script
+<em>processAmberForceField.py</em>. This script takes as input a
+<em>.lib</em> library file describing the atoms and the topology of
+the amino acids, and a <em>.dat</em> parm file describing the bond and
+angle parameters. An example force field is given here : <a href="../demos/data/amber.xml">Amber Force Field</a>. The following
+example instantiates a potential energy function over a protein, loads
+the \Amber force field parameters, a PDB file for building the
+covalent structure of the protein, a text file listing PDB files, one
+per conformation to be loaded, and computes the potential energy of
+all the loaded conformations.
+
+\include example_molecular_potential_energy.cpp
+
+
+\subsection energy-instantiations-charmm charmm
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The XMLFF files from \CHARMM force fields are automatically created from
+the \OpenMM developer script <em>processCharmmForceField.py</em>
+
+\sbl_begin{blue}Actually, I have to contact the authors since it does
+not work so easily\sbl_end{blue}
+
+Note that the example of section \ref energy-instantiations-amber
+works also for this type of force field since the data structures are
+exactly the same.
+
 \subsection energy-instantiations-martini martini
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{blue}Not yet investigated, see \Martini \sbl_end{blue}
 
 
 \subsection energy-instantiations-bln BLN69
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<ul>
-  <li> example_molecular_potential_energy loads conformations of
-    BLN69 from a points file, builds manually the linear covalent
-    structure of BLN69, and then computes the potential energy of each
-    conformation with the given covalent structure.</li>
-</ul>
+BLN69 is used as a toy model for testing the different algorithms on a
+simple model. It is represented by a coarse grain model of 69 amino
+acids with only one pseudo-atom per amino acid. A specialized pseudo
+force field model is given here : <a href="../demos/data/bln69.xml">BLN69
+Force Field</a>. The following example instantiates a potential energy
+function over BLN69, loads the force field parameters, a file listing
+conformations of BLN69, and computes their potential energy.
+
+\include example_molecular_potential_energy_BLN.cpp
 
 \sbl_end_package_user_manual{Molecular_potential_energy}
 */

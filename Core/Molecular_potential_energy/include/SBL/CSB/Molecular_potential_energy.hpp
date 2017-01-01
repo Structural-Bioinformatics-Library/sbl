@@ -80,7 +80,7 @@ namespace SBL
     template <class CovalentStructure>
     class T_Torsion_angles_visitor;
     template <class CovalentStructure>
-    class T_Unbounded_particles_visitor;
+    class T_Unbonded_particles_visitor;
 
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_bond_length_term_harmonic;
@@ -120,7 +120,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Molecular_potential_energy, T_Unbounded_particles_visitor,      
+       \sbl_add_package_main_class{Molecular_potential_energy, T_Unbonded_particles_visitor,      
        Defines iterator over all distinct pairs of particles.,
 
        \details  Defines iterator over all distinct pairs of particles.
@@ -130,12 +130,12 @@ namespace SBL
        }
     */  
     template <class CovalentStructure>
-    class T_Unbounded_particles_visitor
+    class T_Unbonded_particles_visitor
     {
       
     public:
       
-      typedef T_Unbounded_particles_visitor<CovalentStructure> Self;
+      typedef T_Unbonded_particles_visitor<CovalentStructure> Self;
       typedef CovalentStructure                                Covalent_structure;
 
       class Iterator
@@ -258,7 +258,7 @@ namespace SBL
 
       static inline Iterator end(const CovalentStructure& C);
       
-    };//end class T_Unbounded_particles_visitor
+    };//end class T_Unbonded_particles_visitor
 
 
     /**
@@ -962,15 +962,15 @@ namespace SBL
     }
     
     template <class CovalentStructure>
-    typename T_Unbounded_particles_visitor<CovalentStructure>::Iterator
-    T_Unbounded_particles_visitor<CovalentStructure>::begin(const CovalentStructure& C)
+    typename T_Unbonded_particles_visitor<CovalentStructure>::Iterator
+    T_Unbonded_particles_visitor<CovalentStructure>::begin(const CovalentStructure& C)
     {
       return Iterator::make_begin(C);
     }
     
     template <class CovalentStructure>
-    typename T_Unbounded_particles_visitor<CovalentStructure>::Iterator
-    T_Unbounded_particles_visitor<CovalentStructure>::end(const CovalentStructure& C)
+    typename T_Unbonded_particles_visitor<CovalentStructure>::Iterator
+    T_Unbonded_particles_visitor<CovalentStructure>::end(const CovalentStructure& C)
     {
       return Iterator::make_end(C);
     }
