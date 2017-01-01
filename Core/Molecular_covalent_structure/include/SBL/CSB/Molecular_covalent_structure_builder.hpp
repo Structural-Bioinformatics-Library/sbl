@@ -72,9 +72,9 @@ namespace SBL
        Builds a covalent structure from a given structure.,
 
        \details Builds a covalent structure from a given structure. It
-       can handle different level of coarse graining, where vertices
-       may represent any atom, heavy atom or residues. The input is a
-       map from chain identifiers to list of pairs (res_id, res_name)
+       can handle different level of coarse graining\, where vertices
+       may represent any atom\, heavy atom or residues. The input is a
+       map from chain identifiers to list of pairs (res_id\, res_name)
        representing the residues.
 
        \tparam CovalentStructure Representation of a covalent structure of a conformation.

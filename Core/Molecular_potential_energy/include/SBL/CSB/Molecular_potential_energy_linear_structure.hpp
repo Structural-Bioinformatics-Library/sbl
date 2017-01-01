@@ -76,7 +76,7 @@ namespace SBL
 
        \details It uses knowledge on the secondary structure to infer this term.
 
-       \tparam ConformationType Type of the input geometric conformation as defined in the package \sbl_ref_package{ConformationTraitse}
+       \tparam ConformationType Type of the input geometric conformation as defined in the package \sbl_ref_package{ConformationTraits}
 
        \tparam CovalentStructure Type of the input covalent structure as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 

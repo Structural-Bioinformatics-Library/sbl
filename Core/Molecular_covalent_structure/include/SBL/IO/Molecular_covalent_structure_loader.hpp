@@ -26,7 +26,7 @@
 #ifndef _SBL_MODELS_MOLECULAR_COVALENT_STRUCTURE_LOADER_HPP_
 #define _SBL_MODELS_MOLECULAR_COVALENT_STRUCTURE_LOADER_HPP_
 
-/** \file molecular_covalent_structure_loader.hpp
+/** \file Molecular_covalent_structure_loader.hpp
    \brief Loader for covalent structures from PDB files.
    \author Frederic Cazals and Tom Dreyfus
    \details 
@@ -87,7 +87,7 @@ namespace SBL
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_loader,
        Loader for covalent structures from PDB files using ESBTL,
 
-       Loader for covalent structures from PDB files using ESBTL; For now, it loads everything except heteroatoms and water molecules.
+       Loader for covalent structures from PDB files using ESBTL; For now\, it loads everything except heteroatoms and water molecules.
 
        \tparam MolecularCovalentStructure Graph representation of a covalent structure.
 

@@ -635,7 +635,7 @@ namespace SBL
 
        \tparam Term model of functor taking a tuple of particles as input and returning their contribution to the energy function for the given term.
 
-       \tparam Terms With C++11, it is possible to add different terms using the same visitor through the variadic template feature.
+       \tparam Terms With C++11\, it is possible to add different terms using the same visitor through the variadic template feature.
 
        }
     */  
@@ -786,7 +786,7 @@ namespace SBL
 
        \tparam Contribution model of a functor taking a conformation and its covalent structure and returning a given energy contribution.
 
-       \tparam Contributions With C++11, it is possible to add different contributions through the variadic template feature.
+       \tparam Contributions With C++11\, it is possible to add different contributions through the variadic template feature.
 
        }
     */  
