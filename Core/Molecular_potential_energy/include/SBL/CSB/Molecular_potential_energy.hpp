@@ -1002,7 +1002,7 @@ namespace SBL
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
 	 S.get_particle_rep(angle, 2));
-      
+
       return e;
     }
     
@@ -1068,6 +1068,7 @@ namespace SBL
 	  FT cos = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(pn*phi - phi0);
 	  e += k*(1 + cos);
 	}
+
       return e;
     }
     
