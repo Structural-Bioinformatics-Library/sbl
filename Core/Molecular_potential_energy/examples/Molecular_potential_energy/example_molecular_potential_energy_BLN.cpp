@@ -47,11 +47,11 @@ int main(int argc, char *argv[])
   for(int i = 0; i < conformation_loader.get_geometric_model_ensemble()[0].dimension()/3; i++)
     {
       if(i < 9 || i == 13 || i == 15 || i == 17 || i == 19 || (i > 22 && i < 32) || i == 36 || i == 38 || i == 40 || i == 42 || (i > 45 && i < 55) || i == 59 || i == 61 || i == 63 || i == 65 || i == 67)
-	S.add_particle("B");
+	S.add_particle("B-ASX");
       if(i == 12 || i == 14 || i == 16 || i == 18 || i == 35 || i == 37 || i == 39 || i == 41 || i == 58 || i == 60 || i == 62 || i == 64 || i == 66 || i == 68)
-	S.add_particle("L");
+	S.add_particle("L-LEU");
       if(i == 9 || i == 10 || i == 11 || i == 20 || i == 21 || i == 22 || i == 32 || i == 33 || i == 34 || i == 43 || i == 44 || i == 45 || i == 55 || i == 56 || i == 57)
-	S.add_particle("N");
+	S.add_particle("N-ASN");
       if(i > 0)
 	S.add_bond(i-1, i);
     }
@@ -59,14 +59,14 @@ int main(int argc, char *argv[])
   //Loads BLN parameters.
   Potential_energy_parameters parameters;
   parameters.set_file_name(argv[2]);
-  parameters.load();
+  parameters.load(true);
   
   Potential_energy_bonded calculator_bonded;
   Potential_energy_non_bonded calculator_non_bonded;
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
-      double b = calculator_bonded( conformation_loader.get_geometric_model_ensemble()[i], S);
-      double nb = calculator_non_bonded( conformation_loader.get_geometric_model_ensemble()[i], S);
+      double b = calculator_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
+      double nb = calculator_non_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
       std::cout << b;
       std::cout << " " << nb << " ";
       std::cout << (b + nb);

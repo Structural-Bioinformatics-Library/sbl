@@ -2,8 +2,12 @@
 #define _SBL_IO_POTENTIAL_ENERGY_PARAMETERS_HPP_
 
 
-#ifndef _SBL_MODULE_LOADER_BASE_HPP_
+#ifndef _SBL_IO_LOADER_BASE_HPP_
 #include <SBL/IO/Loader_base.hpp>
+#endif
+
+#ifndef _SBL_CADS_DIRECTED_ACYCLIC_GRAPH_WITH_LAYERS_HPP_
+#include <SBL/CADS/Directed_acyclic_graph_with_layers.hpp>
 #endif
 
 #ifndef _BOOST_REGEX_HPP_
@@ -20,6 +24,17 @@
 #define _LIBXML_TREE_H_
 #include <libxml/tree.h>
 #endif
+
+//Problems : names given in the atomic description are not the correct
+//ones. However, they give a mapping to the correct names in residues
+//through their index.
+
+//Problems : some atom names are same as the elements. Example : N, O,
+//C on the backbone
+
+//Indices are mapped with atom names. Atom types are associated to
+//several indices, so to several atom names. We need a map from atom
+//name to index, then from to index to atom type.
 
 namespace SBL
 {
@@ -56,21 +71,44 @@ namespace SBL
 
       typedef SBL::IO::Loader_base                                     Base;
 
+      class Str_equal
+      {
+      public:
+	inline bool operator()(const std::string& s1, const std::string& s2)const{return s1.compare(s2) == 0;}
+      };
+
       typedef CovalentStructure                                        Covalent_structure;
 
       typedef typename CovalentStructure::Particle_rep                 Particle_rep;
-
-      class Is_less_string
-      {
-      public:
-	bool operator()(const std::string& str_1, const std::string& str_2)const
-	{
-	  return std::lexicographical_compare(str_1.begin(), str_1.end(), str_2.begin(), str_2.end());	    
-	}
-      };//end class Is_less_string
       
-      typedef std::map<std::string, unsigned, Is_less_string>             Molecule_type_map;
-
+      typedef std::map<unsigned, std::string>              Index_to_type_map;
+      
+      typedef std::map<std::string, unsigned>              Name_to_index_map;
+      
+      typedef std::map<std::string, FT>                    Unary_parameters_map;
+      
+      typedef std::map<unsigned, FT>                       Unary_nonbonded_parameters_map;
+      
+      typedef std::map<std::string, Unary_parameters_map>  Binary_parameters_map;
+      
+      typedef std::map<std::string, Binary_parameters_map> Ternary_parameters_map;
+      
+      typedef std::vector<FT>                                 Unary_coefficients_parameters_map;
+      
+      typedef std::vector<Unary_coefficients_parameters_map>  Binary_coefficients_parameters_map;
+      
+      typedef std::map<unsigned, FT>                                  Unary_torsion_parameters_map;
+      
+      typedef std::map<std::string, Unary_torsion_parameters_map>     Binary_torsion_parameters_map;
+      
+      typedef std::map<std::string, Binary_torsion_parameters_map>    Ternary_torsion_parameters_map;
+      
+      typedef std::map<std::string, Ternary_torsion_parameters_map>   Quaternary_torsion_parameters_map;
+      
+      typedef std::map<std::string, Quaternary_torsion_parameters_map>Quinternary_torsion_parameters_map;
+      
+      typedef SBL::CADS::T_Directed_acyclic_graph_with_layers<std::string> Wildcards_DAG;
+      
       //! \name Attributes
       //! @{
       
@@ -88,16 +126,15 @@ namespace SBL
 
       //! Tag for the unit for angles. If degree, convert them in radian
       static bool s_is_degree;
-
-      //! Number of different residues
-      static unsigned s_nb_residue_types;
       
       //! Number of secondary structure element tyeps
       static unsigned s_nb_sse_types;
       
       //! Molecule types : mapping between their name and their
       //! representation here for accessing the parameters.
-      static Molecule_type_map s_molecule_types;
+      static Index_to_type_map s_index_to_type;
+      
+      static Name_to_index_map s_name_to_index;
       
       //! Secondary structure associated to the input molecule, if any
       //! : the integer corresponds to the secondary structure type
@@ -105,90 +142,69 @@ namespace SBL
       static std::vector<unsigned> s_secondary_structure;
       
       //! For bond length potential energy calculations
-      static std::vector<std::vector<FT> > s_equilibrium_bond_length;
+      static Binary_parameters_map s_equilibrium_bond_length;
       
       //! name rk_r/2 in Wales code
-      static std::vector<std::vector<FT> > s_bond_length_force_constant;
-      
-      //! factor usually 1
-      static std::vector<std::vector<FT> > s_bond_length_funct;
+      static Binary_parameters_map s_bond_length_force_constant;
       
       //! For bond angle potential energy calculations
-      static std::vector< std::vector<std::vector<FT> > > s_equilibrium_bond_angle;
+      static Ternary_parameters_map s_equilibrium_bond_angle;
       //! name rk_theta/2 in Wales code
-      static std::vector< std::vector<std::vector<FT> > > s_bond_angle_force_constant;
-      
-      //! factor usually 1
-      static std::vector< std::vector<std::vector<FT> > > s_bond_angle_funct;
-
-      //! For torsion angle potential energy calculations
-      static std::vector< std::vector<std::vector<std::vector<std::map<unsigned, FT> > > > > s_equilibrium_torsion_angle;
+      static Ternary_parameters_map s_bond_angle_force_constant;
       
       //! For torsion angle potential energy calculations
-      static std::vector< std::vector<std::vector<std::vector<std::map<unsigned, FT> > > > > s_torsion_angle_force_constant;
-      //! factor usually 1
-      static std::vector< std::vector<std::vector<std::vector<std::map<unsigned, FT> > > > > s_torsion_angle_funct;
+      static Quinternary_torsion_parameters_map s_equilibrium_torsion_angle;
       
-      static std::vector< std::vector<std::vector<std::vector<std::vector<int> > > > >s_torsion_barrier_periodicity;
+      //! For torsion angle potential energy calculations
+      static Quinternary_torsion_parameters_map s_torsion_angle_force_constant;
       
       //! Defines the four coefficients for each secondary structure element.
-      static std::vector<std::vector<FT> > s_dihedral_coefficients;
+      static Binary_coefficients_parameters_map s_dihedral_coefficients;
             
       //! For attractive vdW potential energy calculations
-      static std::vector<std::vector<FT> > s_Lennard_Jones_attractive_constants;
+      static Binary_parameters_map s_Lennard_Jones_attractive_constants;
       
       //! For repulsive vdW potential energy calculations
-      static std::vector<std::vector<FT> > s_Lennard_Jones_repulsive_constants;
+      static Binary_parameters_map s_Lennard_Jones_repulsive_constants;
       
       //! fudge Lennard Jones constant
       static FT s_fudge_LJ_constant;
       
       //! electrostatic charges (default is 0 for all)
-      static std::vector<FT> s_electrostatic_charges;
+      static Unary_nonbonded_parameters_map s_electrostatic_charges;
       
       //! fudge screening factor constant
       static FT s_fudge_QQ_constant;
-      
-      static inline void set_equilibrium_bond_length(unsigned i, unsigned j, const FT& v);
-      
-      static inline void set_bond_length_force_constant(unsigned i, unsigned j, const FT& v);
-      
-      static inline void set_bond_length_funct(unsigned i, unsigned j, const FT& v);
-      
-      static inline void set_equilibrium_bond_angle(unsigned i, unsigned j, unsigned k, const FT& v);
-      
-      static inline void set_bond_angle_force_constant(unsigned i, unsigned j, unsigned k, const FT& v);
-      
-      static inline void set_bond_angle_funct(unsigned i, unsigned j, unsigned k, const FT& v);
-      
-      static inline void set_equilibrium_torsion_angle(unsigned i, unsigned j, unsigned k, unsigned l, unsigned n, const FT& v);
-      
-      static inline void set_torsion_angle_force_constant(unsigned i, unsigned j, unsigned k, unsigned l, unsigned n, const FT& v);
-      
-      static inline void set_torsion_barrier_periodicity(unsigned i, unsigned j, unsigned k, unsigned l, int pn);
-      
-      static inline void set_torsion_angle_funct(unsigned i, unsigned j, unsigned k, unsigned l, unsigned n, const FT& v);
-      
-      static inline void set_dihedral_coefficient(unsigned i, unsigned j, const FT& v);
-      
-      static inline void set_Lennard_Jones_attractive_constant(unsigned i, unsigned j, const FT& v);
 
-      static inline void set_Lennard_Jones_repulsive_constant(unsigned i, unsigned j, const FT& v);
+      static Wildcards_DAG s_dag;
+      
+      static inline void set_equilibrium_bond_length(const std::string& p1, const std::string& p2, const FT& v);
+      
+      static inline void set_bond_length_force_constant(const std::string& p1, const std::string& p2, const FT& v);
+      
+      static inline void set_equilibrium_bond_angle(const std::string& p1, const std::string& p2, const std::string& p3, const FT& v);
+      
+      static inline void set_bond_angle_force_constant(const std::string& p1, const std::string& p2, const std::string& p3, const FT& v);
+            
+      static inline void set_equilibrium_torsion_angle(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v);
+      
+      static inline void set_torsion_angle_force_constant(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v);
+      
+      static inline void set_dihedral_coefficient(unsigned ss_rep, unsigned num_coeff, const FT& v);
+      
+      static inline void set_Lennard_Jones_attractive_constant(const std::string& p1, const std::string& p2, const FT& v);
+
+      static inline void set_Lennard_Jones_repulsive_constant(const std::string& p1, const std::string& p2, const FT& v);
 
       static inline void set_fudge_LJ_constant(const FT& v);
 
-      static inline void set_electrostatic_charge(unsigned i, const FT& v);
+      static inline void set_electrostatic_charge(unsigned index, const FT& v);
 
       static inline void set_fudge_QQ_constant(const FT& v);
 
       //! @}
       //! \name Mandatory Requirements
       //! @{
-
-    private:
-      
-      template <class InputIterator>
-      inline void parse_parameters_of_type(const std::string& parameter_type, InputIterator begin, InputIterator end, std::map<std::string, unsigned>& secondary_structure_types);
       
     public:
 
@@ -227,6 +243,18 @@ namespace SBL
       static inline int get_value(xmlNode* node, const std::string& key, int);
 
       static inline FT get_value(xmlNode* node, const std::string& key, FT);
+
+      template <class UnaryMap>
+      static inline void complete_missing_unary_parameters_values(UnaryMap& map);
+      
+      template <class BinaryMap>
+      static inline void complete_missing_binary_parameters_values(BinaryMap& map);
+      
+      template <class TernaryMap>
+      static inline void complete_missing_ternary_parameters_values(TernaryMap& map);
+      
+      template <class QuinternaryMap>
+      static inline void complete_missing_quinternary_parameters_values(QuinternaryMap& map);
       
       static inline void parse_force_field(unsigned verbose, std::ostream& out);
       
@@ -235,6 +263,12 @@ namespace SBL
       static inline void parse_force_field_atom_types(xmlNode* a_node);
       
       static inline void parse_force_field_residues(xmlNode* a_node);
+      
+      static inline void parse_force_field_residue(const std::string& res_name, xmlNode* a_node);
+      
+      static inline void parse_force_field_ss_types(xmlNode* a_node);
+      
+      static inline void parse_force_field_ss(xmlNode* a_node);
       
       static inline void parse_force_field_harmonic_bond_force(xmlNode* a_node);
       
@@ -248,19 +282,6 @@ namespace SBL
       //! \name Accessors
       //! @{
       
-    private:    
-      
-      static inline int get_index(const Covalent_structure& C, const Particle_rep& p);
-
-      template <class ParametersMap>
-      static inline std::pair<bool, boost::tuple<int, int> > get_indices(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, ParametersMap& params);
-
-      template <class ParametersMap>
-      static inline std::pair<bool, boost::tuple<int, int, int> > get_indices(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, ParametersMap& params);
-
-      template <class ParametersMap>
-      static inline std::pair<bool, boost::tuple<int, int, int, int> > get_indices(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t, ParametersMap& params);
-      
     public:
             
       //Metric scale factor to apply to metric terms in energy functions.
@@ -272,28 +293,17 @@ namespace SBL
       //name rk_r/2 in Wales code
       static inline FT  get_bond_length_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
       
-      static inline FT  get_bond_length_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
-      
       //For bond angle potential energy calculations
       static inline FT  get_equilibrium_bond_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
       
       //name rk_theta/2 in Wales code
       static inline FT  get_bond_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
-      
-      static inline FT  get_bond_angle_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
-      
       //For torsion angle potential energy calculations
-      static inline FT  get_equilibrium_torsion_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t, unsigned n);
+      static inline const std::map<unsigned, FT>* get_equilibrium_torsion_angles(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
       
       //name rk_theta/2 in Wales code
-      static inline FT  get_torsion_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t, unsigned n);
+      static inline const std::map<unsigned, FT>* get_torsion_angle_force_constants(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
       
-      static inline int get_torsion_barrier_periodicity(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t, unsigned n);
-      
-      static inline int get_nb_torsion_barrier_periodicity(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
-      
-      static inline FT  get_torsion_angle_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t, unsigned n);
-
       //Defines the four coefficients for each secondary structure
       //element.
       static inline FT  get_dihedral_coefficient(const Covalent_structure& C, const Particle_rep& p, unsigned i);
@@ -329,70 +339,54 @@ namespace SBL
     
     template <class CovalentStructure, class GetParticleName, class FT>
     unsigned
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_nb_residue_types = 0; 
-    
-    template <class CovalentStructure, class GetParticleName, class FT>
-    unsigned
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_nb_sse_types = 0;
         
     template <class CovalentStructure, class GetParticleName, class FT>
-    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Molecule_type_map
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_molecule_types;
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Index_to_type_map 
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_index_to_type;
+        
+    template <class CovalentStructure, class GetParticleName, class FT>
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Name_to_index_map 
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_name_to_index;
         
     template <class CovalentStructure, class GetParticleName, class FT>
     std::vector<unsigned>
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_secondary_structure;
                   
     template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< FT> >
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Binary_parameters_map
       T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_equilibrium_bond_length;
     
     template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< FT> >
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Binary_parameters_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_bond_length_force_constant;
-    
-    template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< FT> >
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_bond_length_funct;
       
     template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< std::vector< FT> > >
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Ternary_parameters_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_equilibrium_bond_angle;
 
     template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< std::vector< FT> > >
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Ternary_parameters_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_bond_angle_force_constant;
-
-    template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< std::vector< FT> > >
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_bond_angle_funct;
     
     template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< std::vector< std::vector< std::map<unsigned, FT> > > > >
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Quinternary_torsion_parameters_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_equilibrium_torsion_angle;
 
     template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< std::vector< std::vector< std::map<unsigned, FT> > > > >
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Quinternary_torsion_parameters_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_torsion_angle_force_constant;
-    
+            
     template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< std::vector< std::vector< std::vector<int> > > > >
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_torsion_barrier_periodicity;
-    
-    template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< std::vector< std::vector< std::map<unsigned, FT> > > > >
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_torsion_angle_funct;
-    
-    template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< FT> >
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Binary_coefficients_parameters_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_dihedral_coefficients;
 
     template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< FT> >
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Binary_parameters_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_Lennard_Jones_attractive_constants;
     
     template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector< std::vector< FT> >
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Binary_parameters_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_Lennard_Jones_repulsive_constants;
     
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -400,12 +394,16 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_fudge_LJ_constant = 1;
       
     template <class CovalentStructure, class GetParticleName, class FT>
-    std::vector<FT>
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Unary_nonbonded_parameters_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_electrostatic_charges;
     
     template <class CovalentStructure, class GetParticleName, class FT>
     FT
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_fudge_QQ_constant = 1;
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Wildcards_DAG
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_dag;
     
     template <class CovalentStructure, class GetParticleName, class FT>
     boost::program_options::options_description
@@ -429,180 +427,148 @@ namespace SBL
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_equilibrium_bond_length(unsigned i, unsigned j, const FT& v)
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_equilibrium_bond_length(const std::string& p1, const std::string& p2, const FT& v)
     {
-      if(Self::s_equilibrium_bond_length.empty())
-	Self::s_equilibrium_bond_length.resize(Self::s_nb_residue_types,
-					       std::vector<FT>(Self::s_nb_residue_types, -1));
+      //Ordering names so that we have a unique search to make.      
+      typename Binary_parameters_map::iterator find1 = Self::s_equilibrium_bond_length.find(p1);
 
-      std::cout << i << " " << j << " " << Self::s_equilibrium_bond_length.size() << " " << Self::s_equilibrium_bond_length[i].size() << " " << Self::s_equilibrium_bond_length[j].size() << std::endl;
-      Self::s_equilibrium_bond_length[i][j] = v;
-      if(i != j)
-	Self::s_equilibrium_bond_length[j][i] = v;
+      if(find1 == Self::s_equilibrium_bond_length.end())
+	find1 = Self::s_equilibrium_bond_length.insert(std::make_pair(p1, Unary_parameters_map())).first;
+
+      find1->second[p2] = v;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_bond_length_force_constant(unsigned i, unsigned j, const FT& v)
-    {
-      if(Self::s_bond_length_force_constant.empty())
-	Self::s_bond_length_force_constant.resize(Self::s_nb_residue_types,
-						  std::vector<FT>(Self::s_nb_residue_types, -1));
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_bond_length_force_constant(const std::string& p1, const std::string& p2, const FT& v)
+    {      
+      typename Binary_parameters_map::iterator find1 = Self::s_bond_length_force_constant.find(p1);
 
-      
-      Self::s_bond_length_force_constant[i][j] = v;
-      if(i != j)
-	Self::s_bond_length_force_constant[j][i] = v;
+      if(find1 == Self::s_bond_length_force_constant.end())
+	find1 = Self::s_bond_length_force_constant.insert(std::make_pair(p1, Unary_parameters_map())).first;
+
+      find1->second[p2] = v;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_bond_length_funct(unsigned i, unsigned j, const FT& v)
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_equilibrium_bond_angle(const std::string& p1, const std::string& p2, const std::string& p3, const FT& v)
     {
-      if(Self::s_bond_length_funct.empty())
-	Self::s_bond_length_funct.resize(Self::s_nb_residue_types,
-					 std::vector<FT>(Self::s_nb_residue_types, -1));
+      typename Ternary_parameters_map::iterator find1 = Self::s_equilibrium_bond_angle.find(p1);
 
-      Self::s_bond_length_funct[i][j] = v;
-      if(i != j)
-	Self::s_bond_length_funct[j][i] = v;
+      if(find1 == Self::s_equilibrium_bond_angle.end())
+	find1 = Self::s_equilibrium_bond_angle.insert(std::make_pair(p1, Binary_parameters_map())).first;
 
+      typename Binary_parameters_map::iterator find2 = find1->second.find(p2);
+
+      if(find2 == find1->second.end())
+	find2 = find1->second.insert(std::make_pair(p2, Unary_parameters_map())).first;
+
+      find2->second[p3] = v;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_equilibrium_bond_angle(unsigned i, unsigned j, unsigned k, const FT& v)
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_bond_angle_force_constant(const std::string& p1, const std::string& p2, const std::string& p3, const FT& v)
     {
-      if(Self::s_equilibrium_bond_angle.empty())
-	Self::s_equilibrium_bond_angle.resize(Self::s_nb_residue_types, std::vector< std::vector<FT> >(Self::s_nb_residue_types, std::vector<FT>(Self::s_nb_residue_types, -1)));
-    
-		  
-      Self::s_equilibrium_bond_angle[i][j][k] = v;
-      if(i != k)
-	Self::s_equilibrium_bond_angle[k][j][i] = v;
+      typename Ternary_parameters_map::iterator find1 = Self::s_bond_angle_force_constant.find(p1);
+
+      if(find1 == Self::s_bond_angle_force_constant.end())
+	find1 = Self::s_bond_angle_force_constant.insert(std::make_pair(p1, Binary_parameters_map())).first;
+
+      typename Binary_parameters_map::iterator find2 = find1->second.find(p2);
+
+      if(find2 == find1->second.end())
+	find2 = find1->second.insert(std::make_pair(p2, Unary_parameters_map())).first;
+
+      find2->second[p3] = v;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_bond_angle_force_constant(unsigned i, unsigned j, unsigned k, const FT& v)
-    {
-      if( Self::s_bond_angle_force_constant.empty())
-	Self::s_bond_angle_force_constant.resize(Self::s_nb_residue_types, std::vector< std::vector<FT> >(Self::s_nb_residue_types, std::vector<FT>(Self::s_nb_residue_types, -1)));
-	      
-      Self::s_bond_angle_force_constant[i][j][k] = v;
-      if(i != k)	  
-	Self::s_bond_angle_force_constant[k][j][i] = v;
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_equilibrium_torsion_angle(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v)
+    {      
+      typename Quinternary_torsion_parameters_map::iterator find1 = Self::s_equilibrium_torsion_angle.find(p1);
+
+      if(find1 == Self::s_equilibrium_torsion_angle.end())
+	find1 = Self::s_equilibrium_torsion_angle.insert(std::make_pair(p1, Quaternary_torsion_parameters_map())).first;
+
+      typename Quaternary_torsion_parameters_map::iterator find2 = find1->second.find(p2);
+
+      if(find2 == find1->second.end())
+	find2 = find1->second.insert(std::make_pair(p2, Ternary_torsion_parameters_map())).first;
+
+      typename Ternary_torsion_parameters_map::iterator find3 = find2->second.find(p3);
+
+      if(find3 == find2->second.end())
+	find3 = find2->second.insert(std::make_pair(p3, Binary_torsion_parameters_map())).first;
+
+      typename Binary_torsion_parameters_map::iterator find4 = find3->second.find(p4);
+
+      if(find4 == find3->second.end())
+	find4 = find3->second.insert(std::make_pair(p4, Unary_torsion_parameters_map())).first;
+
+      find4->second[n] = v;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_bond_angle_funct(unsigned i, unsigned j, unsigned k, const FT& v)
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_torsion_angle_force_constant(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v)
     {
-      if(Self::s_bond_angle_funct.empty())
-	Self::s_bond_angle_funct.resize(Self::s_nb_residue_types, std::vector< std::vector<FT> >(Self::s_nb_residue_types, std::vector<FT>(Self::s_nb_residue_types, -1)));
-      
-      Self::s_bond_angle_funct[i][j][k] = v;
-      if(i != k)
-	Self::s_bond_angle_funct[k][j][i] = v;
+      typename Quinternary_torsion_parameters_map::iterator find1 = Self::s_torsion_angle_force_constant.find(p1);
+
+      if(find1 == Self::s_torsion_angle_force_constant.end())
+	find1 = Self::s_torsion_angle_force_constant.insert(std::make_pair(p1, Quaternary_torsion_parameters_map())).first;
+
+      typename Quaternary_torsion_parameters_map::iterator find2 = find1->second.find(p2);
+
+      if(find2 == find1->second.end())
+	find2 = find1->second.insert(std::make_pair(p2, Ternary_torsion_parameters_map())).first;
+
+      typename Ternary_torsion_parameters_map::iterator find3 = find2->second.find(p3);
+
+      if(find3 == find2->second.end())
+	find3 = find2->second.insert(std::make_pair(p3, Binary_torsion_parameters_map())).first;
+
+      typename Binary_torsion_parameters_map::iterator find4 = find3->second.find(p4);
+
+      if(find4 == find3->second.end())
+	find4 = find3->second.insert(std::make_pair(p4, Unary_torsion_parameters_map())).first;
+
+      find4->second[n] = v;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_equilibrium_torsion_angle(unsigned i, unsigned j, unsigned k, unsigned l, unsigned n, const FT& v)
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_dihedral_coefficient(unsigned ss_rep, unsigned num_coeff, const FT& v)
     {
-      if(Self::s_equilibrium_torsion_angle.empty())
-	Self::s_equilibrium_torsion_angle.resize(Self::s_nb_residue_types, std::vector< std::vector<std::vector<std::map<unsigned, FT> > > >(Self::s_nb_residue_types, std::vector<std::vector<std::map<unsigned, FT> > >(Self::s_nb_residue_types, std::vector<std::map<unsigned, FT> >(Self::s_nb_residue_types, std::map<unsigned, FT>()))));
-
-      Self::s_equilibrium_torsion_angle[i][j][k][l].insert(std::make_pair(n, v));
-      if(j != k)
-	Self::s_equilibrium_torsion_angle[i][k][j][l].insert(std::make_pair(n, v));
-      if(i != l)
-	Self::s_equilibrium_torsion_angle[l][j][k][i].insert(std::make_pair(n, v));
-      if(j != k && l != i)
-      Self::s_equilibrium_torsion_angle[l][k][j][i].insert(std::make_pair(n, v));
+      while(ss_rep >= Self::s_dihedral_coefficients.size())
+	Self::s_dihedral_coefficients.push_back(std::vector<FT>(4, 0));
+      Self::s_dihedral_coefficients[ss_rep][num_coeff] = v;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_torsion_angle_force_constant(unsigned i, unsigned j, unsigned k, unsigned l, unsigned n, const FT& v)
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_Lennard_Jones_attractive_constant(const std::string& p1, const std::string& p2, const FT& v)
     {
-      if(Self::s_torsion_angle_force_constant.empty())
-	Self::s_torsion_angle_force_constant.resize(Self::s_nb_residue_types, std::vector< std::vector<std::vector<std::map<unsigned, FT> > > >(Self::s_nb_residue_types, std::vector<std::vector<std::map<unsigned, FT> > >(Self::s_nb_residue_types, std::vector<std::map<unsigned, FT> >(Self::s_nb_residue_types, std::map<unsigned, FT>()))));
-      
-      Self::s_torsion_angle_force_constant[i][j][k][l].insert(std::make_pair(n, v));
-      if(j != k)
-      Self::s_torsion_angle_force_constant[i][k][j][l].insert(std::make_pair(n, v));
-      if(i != l)
-      Self::s_torsion_angle_force_constant[l][j][k][i].insert(std::make_pair(n, v));
-      if(j != k && l != i)
-      Self::s_torsion_angle_force_constant[l][k][j][i].insert(std::make_pair(n, v));
-    }
+      typename Binary_parameters_map::iterator find1 = Self::s_Lennard_Jones_attractive_constants.find(p1);
 
+      if(find1 == Self::s_Lennard_Jones_attractive_constants.end())
+	find1 = Self::s_Lennard_Jones_attractive_constants.insert(std::make_pair(p1, Unary_parameters_map())).first;
 
-    template <class CovalentStructure, class GetParticleName, class FT>
-    void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_torsion_barrier_periodicity(unsigned i, unsigned j, unsigned k, unsigned l, int pn)
-    {
-      if(Self::s_torsion_barrier_periodicity.empty())
-	Self::s_torsion_barrier_periodicity.resize(Self::s_nb_residue_types, std::vector< std::vector<std::vector<std::vector<int> > > >(Self::s_nb_residue_types, std::vector<std::vector<std::vector<int> > >(Self::s_nb_residue_types, std::vector<std::vector<int> >(Self::s_nb_residue_types, std::vector<int>()))));
-
-      Self::s_torsion_barrier_periodicity[i][j][k][l].push_back(pn);
-      if(j != k)
-	Self::s_torsion_barrier_periodicity[i][k][j][l].push_back(pn);
-      if(l != i)
-	Self::s_torsion_barrier_periodicity[l][j][k][i].push_back(pn);
-      if(j != k && l != i)
-	Self::s_torsion_barrier_periodicity[l][k][j][i].push_back(pn);
-    }
-    
-    template <class CovalentStructure, class GetParticleName, class FT>
-    void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_torsion_angle_funct(unsigned i, unsigned j, unsigned k, unsigned l, unsigned n, const FT& v)
-    {
-      if(Self::s_torsion_angle_funct.empty())
-	Self::s_torsion_angle_funct.resize(Self::s_nb_residue_types, std::vector< std::vector<std::vector<std::map<unsigned, FT> > > >(Self::s_nb_residue_types, std::vector<std::vector<std::map<unsigned, FT> > >(Self::s_nb_residue_types, std::vector<std::map<unsigned, FT> >(Self::s_nb_residue_types, std::map<unsigned, FT>()))));
-      
-      Self::s_torsion_angle_funct[i][j][k][l].insert(std::make_pair(n, v));
-      if(j != k)
-	Self::s_torsion_angle_funct[i][k][j][l].insert(std::make_pair(n, v));
-      if(l != i)
-	Self::s_torsion_angle_funct[l][j][k][i].insert(std::make_pair(n, v));
-      if(j != k && l != i)
-	Self::s_torsion_angle_funct[l][k][j][i].insert(std::make_pair(n, v));
+      find1->second[p2] = v;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_dihedral_coefficient(unsigned i, unsigned j, const FT& v)
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_Lennard_Jones_repulsive_constant(const std::string& p1, const std::string& p2, const FT& v)
     {
-      if(Self::s_dihedral_coefficients.empty())
-	Self::s_dihedral_coefficients.resize(Self::s_nb_sse_types, std::vector<FT>(4, 0));
+      typename Binary_parameters_map::iterator find1 = Self::s_Lennard_Jones_repulsive_constants.find(p1);
 
-      Self::s_dihedral_coefficients[i][j] = v;
-    }
+      if(find1 == Self::s_Lennard_Jones_repulsive_constants.end())
+	find1 = Self::s_Lennard_Jones_repulsive_constants.insert(std::make_pair(p1, Unary_parameters_map())).first;
 
-    template <class CovalentStructure, class GetParticleName, class FT>
-    void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_Lennard_Jones_attractive_constant(unsigned i, unsigned j, const FT& v)
-    {
-      if(Self::s_Lennard_Jones_attractive_constants.empty())
-	Self::s_Lennard_Jones_attractive_constants.resize(Self::s_nb_residue_types,
-							  std::vector<FT>(Self::s_nb_residue_types, -1));
-      
-      Self::s_Lennard_Jones_attractive_constants[i][j] = v;
-      Self::s_Lennard_Jones_attractive_constants[j][i] = v;
-    }
-
-    template <class CovalentStructure, class GetParticleName, class FT>
-    void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_Lennard_Jones_repulsive_constant(unsigned i, unsigned j, const FT& v)
-    {
-      if(Self::s_Lennard_Jones_repulsive_constants.empty())
-	Self::s_Lennard_Jones_repulsive_constants.resize(Self::s_nb_residue_types,
-							 std::vector<FT>(Self::s_nb_residue_types, -1));
-      
-      Self::s_Lennard_Jones_repulsive_constants[i][j] = v;
-      Self::s_Lennard_Jones_repulsive_constants[j][i] = v;
+      find1->second[p2] = v;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -614,12 +580,9 @@ namespace SBL
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_electrostatic_charge(unsigned i, const FT& v)
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_electrostatic_charge(unsigned index, const FT& v)
     {
-      if(Self::s_electrostatic_charges.empty())
-	Self::s_electrostatic_charges.resize(Self::s_nb_residue_types, 0);
-      
-      Self::s_electrostatic_charges[i] = v;
+      Self::s_electrostatic_charges[index] = v;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -630,45 +593,13 @@ namespace SBL
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
-    template <class InputIterator>
-    void
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_parameters_of_type(const std::string& parameter_type, InputIterator begin, InputIterator end, std::map<std::string, unsigned>& secondary_structure_types)
-    {
-      for(InputIterator it = begin; it != end; it++)
-	{
-	  std::istringstream iss(*it);
-	  if(parameter_type.compare("sstypes") == 0)
-	    {
-	      std::string name;
-	      iss >> name;
-	      secondary_structure_types.insert(std::make_pair(name, Self::s_nb_sse_types));
-	      Self::s_nb_sse_types++;
-	    }
-	  else if(parameter_type.compare("secondary_structure") == 0)
-	    {
-	      std::string name;
-	      iss >> name;
-	      Self::s_secondary_structure.push_back(secondary_structure_types[name]);
-	    }
-	  else if(parameter_type.compare("dihedrals_ss") == 0)
-	    {		  
-	      std::string p1;
-	      iss >> p1;
-	      unsigned i1 = secondary_structure_types[p1];
-	      FT d1, d2, d3, d4;
-	      iss >> d1 >> d2 >> d3 >> d4;
-	      Self::set_dihedral_coefficient(i1, 0, d1);
-	      Self::set_dihedral_coefficient(i1, 1, d2);
-	      Self::set_dihedral_coefficient(i1, 2, d3);
-	      Self::set_dihedral_coefficient(i1, 3, d4);
-	    }
-	}//end for
-    }
-
-    template <class CovalentStructure, class GetParticleName, class FT>
     void
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field(unsigned verbose, std::ostream& out)
     {
+      //Prepare the DAG of names with the root wild card
+      Self::s_dag.increment_maximal_height(3);
+      Self::s_dag.add_vertex("*", 2);
+      
       xmlDoc *doc = NULL;
       xmlNode *root_element = NULL;
 
@@ -721,17 +652,21 @@ namespace SBL
 	      if(verbose > 0)
 		out << "-- Loading " << name << std::endl;
 	      if(name.compare("AtomTypes") == 0)
-		Self::parse_force_field_atom_types(cur_node->children);
+		Self::parse_force_field_atom_types(cur_node);
+	      if(name.compare("SecondaryStructureTypes") == 0)
+		Self::parse_force_field_ss_types(cur_node);
+	      if(name.compare("SecondaryStructure") == 0)
+		Self::parse_force_field_ss(cur_node);
 	      else if(name.compare("Residues") == 0)
-		Self::parse_force_field_residues(cur_node->children);
+		Self::parse_force_field_residues(cur_node);
 	      else if(name.compare("HarmonicBondForce") == 0)
-		Self::parse_force_field_harmonic_bond_force(cur_node->children);
+		Self::parse_force_field_harmonic_bond_force(cur_node);
 	      else if(name.compare("HarmonicAngleForce") == 0)
-		Self::parse_force_field_harmonic_angle_force(cur_node->children);
+		Self::parse_force_field_harmonic_angle_force(cur_node);
 	      else if(name.compare("PeriodicTorsionForce") == 0)
-		Self::parse_force_field_periodic_torsion_force(cur_node->children);
+		Self::parse_force_field_periodic_torsion_force(cur_node);
 	      else if(name.compare("NonbondedForce") == 0)
-		Self::parse_force_field_non_bonded_force(cur_node->children);
+		Self::parse_force_field_non_bonded_force(cur_node);
 	    }
 
 	}
@@ -775,8 +710,10 @@ namespace SBL
     void
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_atom_types(xmlNode* a_node)
     {
+      typename Wildcards_DAG::Vertex wildcard = *Self::s_dag.layer_begin(2);
+
       xmlNode *cur_node = NULL;
-      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
 	{
 	  if (cur_node->type == XML_ELEMENT_NODE)
 	    {
@@ -788,9 +725,30 @@ namespace SBL
 		  std::string element = Self::get_value(cur_node, "element", std::string());
 		  FT mass = Self::get_value(cur_node, "mass", FT());
 
-		  if(Self::s_molecule_types.find(name) == Self::s_molecule_types.end())
-		    Self::s_molecule_types.insert(std::make_pair(name, index));
-		  Self::s_nb_residue_types = Self::s_molecule_types.size();
+		  Self::s_index_to_type.insert(std::make_pair(index, name));
+
+		  std::list<typename Wildcards_DAG::Vertex> vertices;
+		  Self::s_dag.find_vertices_compared_to_data(element + "*", std::back_inserter(vertices), Str_equal());
+		  typename Wildcards_DAG::Vertex ev;
+		  if(vertices.size() == 0)
+		    {
+		      ev = Self::s_dag.add_vertex(element + "*", 1);
+		      Self::s_dag.add_edge(wildcard, ev);
+		    }
+		  else
+		    ev = vertices.front();
+		  vertices.clear();
+
+		  if(name.find_first_of("*") == std::string::npos)
+		    {
+		      Self::s_dag.find_vertices_compared_to_data(name + "-*", std::back_inserter(vertices),  Str_equal());
+		      if(vertices.size() == 0)
+			{
+			  typename Wildcards_DAG::Vertex nv = Self::s_dag.add_vertex(name, 0);
+			  Self::s_dag.add_edge(ev, nv);
+			}
+		    }
+		  
 		}
 	    }
 
@@ -803,13 +761,87 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_residues(xmlNode* a_node)
     {
       xmlNode *cur_node = NULL;
-      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
 	{
 	  if (cur_node->type == XML_ELEMENT_NODE)
 	    {
 	      std::string node_name((const char*)cur_node->name);
 	      if(node_name.compare("Residue") == 0)
 		{
+		  std::string res_name = Self::get_value(cur_node, "name");
+		  Self::parse_force_field_residue(res_name, cur_node);
+		}
+	    }
+
+	}
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_ss_types(xmlNode* a_node)
+    {
+      xmlNode *cur_node = NULL;
+      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+	{
+	  if (cur_node->type == XML_ELEMENT_NODE)
+	    {
+	      std::string node_name((const char*)cur_node->name);
+	      if(node_name.compare("Type") == 0)
+		{
+		  int index = Self::get_value(cur_node, "name", 0);
+		  std::string name = Self::get_value(cur_node, "class");
+		  FT a = Self::get_value(cur_node, "coeff1", FT());
+		  FT b = Self::get_value(cur_node, "coeff2", FT());
+		  FT c = Self::get_value(cur_node, "coeff3", FT());
+		  FT d = Self::get_value(cur_node, "coeff4", FT());
+		  Self::set_dihedral_coefficient(index, 0, a);
+		  Self::set_dihedral_coefficient(index, 1, b);
+		  Self::set_dihedral_coefficient(index, 2, c);
+		  Self::set_dihedral_coefficient(index, 3, d);
+		}
+	    }
+
+	}
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_ss(xmlNode* a_node)
+    {
+      xmlNode *cur_node = NULL;
+      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+	{
+	  if (cur_node->type == XML_ELEMENT_NODE)
+	    {
+	      std::string node_name((const char*)cur_node->name);
+	      if(node_name.compare("Atom") == 0)
+		{
+		  int pos = Self::get_value(cur_node, "position", 0) - 1;
+		  int type = Self::get_value(cur_node, "type", 0);
+		  while(Self::s_secondary_structure.size() <= pos)
+		    Self::s_secondary_structure.push_back(0);
+		  Self::s_secondary_structure[pos] = type;
+		}
+	    }
+
+	}
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_residue(const std::string& res_name, xmlNode* a_node)
+    {
+      xmlNode *cur_node = NULL;
+      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+	{
+	  if (cur_node->type == XML_ELEMENT_NODE)
+	    {
+	      std::string node_name((const char*)cur_node->name);
+	      if(node_name.compare("Atom") == 0)
+		{
+		  std::string atom_name = Self::get_value(cur_node, "name");
+		  int atom_index = Self::get_value(cur_node, "type", 0);
+		  Self::s_name_to_index.insert(std::make_pair(atom_name + "-" + res_name, atom_index));
 		}
 	    }
 
@@ -821,76 +853,104 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_harmonic_bond_force(xmlNode* a_node)
     {
       xmlNode *cur_node = NULL;
-      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
 	{
 	  if (cur_node->type == XML_ELEMENT_NODE)
 	    {
 	      std::string node_name((const char*)cur_node->name);
 	      if(node_name.compare("Bond") == 0)
 		{
-		  std::string name_1 = Self::get_value(cur_node, "class1", std::string());
-		  std::string name_2 = Self::get_value(cur_node, "class2", std::string());
+		  std::string p1 = Self::get_value(cur_node, "class1", std::string());
+		  if(p1.compare("") == 0)
+		    p1 = "*";		  
+		  std::string p2 = Self::get_value(cur_node, "class2", std::string());
+		  if(p2.compare("") == 0)
+		    p2 = "*";
+		  if(p2 < p1)
+		    std::swap(p1, p2);
+		  
 		  FT length = Self::get_value(cur_node, "length", FT());
 		  FT k = Self::get_value(cur_node, "k", FT());
-		  
-		  unsigned i1 = Self::s_molecule_types[name_1];
-		  unsigned i2 = Self::s_molecule_types[name_2];
-		  Self::set_equilibrium_bond_length(i1, i2, length);
-		  Self::set_bond_length_force_constant(i1, i2, k);
+
+		  Self::set_equilibrium_bond_length(p1, p2, length);
+		  Self::set_bond_length_force_constant(p1, p2, k);
 		}
 	    }
 
 	}
 
     }
-
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_harmonic_angle_force(xmlNode* a_node)
     {
       xmlNode *cur_node = NULL;
-      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
 	{
 	  if (cur_node->type == XML_ELEMENT_NODE)
 	    {
 	      std::string node_name((const char*)cur_node->name);
 	      if(node_name.compare("Angle") == 0)
 		{
-		  std::string name_1 = Self::get_value(cur_node, "class1", std::string());
-		  std::string name_2 = Self::get_value(cur_node, "class2", std::string());
-		  std::string name_3 = Self::get_value(cur_node, "class3", std::string());
+		  std::string p1 = Self::get_value(cur_node, "class1", std::string());
+		  if(p1.compare("") == 0)
+		    p1 = "*";
+		  
+		  std::string p2 = Self::get_value(cur_node, "class2", std::string());
+		  if(p2.compare("") == 0)
+		    p2 = "*";
+		  
+		  std::string p3 = Self::get_value(cur_node, "class3", std::string());
+		  if(p3.compare("") == 0)
+		    p3 = "*";
+		  
+		  if(p3 < p1)
+		    std::swap(p1, p3);
+
 		  FT angle = Self::get_value(cur_node, "angle", FT());
 		  FT k = Self::get_value(cur_node, "k", FT());
 		  
-		  unsigned i1 = Self::s_molecule_types[name_1];
-		  unsigned i2 = Self::s_molecule_types[name_2];
-		  unsigned i3 = Self::s_molecule_types[name_3];
-		  Self::set_equilibrium_bond_angle(i1, i2, i3, angle);
-		  Self::set_bond_angle_force_constant(i1, i2, i3, k);
+		  Self::set_equilibrium_bond_angle(p1, p2, p3, angle);
+		  Self::set_bond_angle_force_constant(p1, p2, p3, k);
 		}
 	    }
 	}
     }
-
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_periodic_torsion_force(xmlNode* a_node)
     {
       xmlNode *cur_node = NULL;
-      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
 	{
 	  if (cur_node->type == XML_ELEMENT_NODE)
 	    {
 	      std::string node_name((const char*)cur_node->name);
 	      if(node_name.compare("Proper") == 0)
 		{
-		  std::string name_1 = Self::get_value(cur_node, "class1", std::string());
-		  std::string name_2 = Self::get_value(cur_node, "class2", std::string());
-		  std::string name_3 = Self::get_value(cur_node, "class3", std::string());
-		  std::string name_4 = Self::get_value(cur_node, "class4", std::string());
+		  std::string p1 = Self::get_value(cur_node, "class1", std::string());
+		  if(p1.compare("") == 0)
+		    p1 = "*";
+		  
+		  std::string p2 = Self::get_value(cur_node, "class2", std::string());
+		  if(p2.compare("") == 0)
+		    p2 = "*";
+		  
+		  std::string p3 = Self::get_value(cur_node, "class3", std::string());
+		  if(p3.compare("") == 0)
+		    p3 = "*";
+		  
+		  std::string p4 = Self::get_value(cur_node, "class3", std::string());
+		  if(p4.compare("") == 0)
+		    p4 = "*";
 
+		  if(p4 < p1)
+		    {
+		      std::swap(p1, p4);
+		      std::swap(p2, p3);
+		    }
 		  int n = 1;
 		  std::ostringstream oss;
 		  oss << "periodicity" << n;
@@ -909,14 +969,8 @@ namespace SBL
 		      oss_k << "k" << n;
 		      FT k = Self::get_value(cur_node, oss_k.str(), FT());
 		  
-		      unsigned i1 = Self::s_molecule_types[name_1];
-		      unsigned i2 = Self::s_molecule_types[name_2];
-		      unsigned i3 = Self::s_molecule_types[name_3];
-		      unsigned i4 = Self::s_molecule_types[name_4];
-		  
-		      Self::set_equilibrium_torsion_angle(i1, i2, i3, i4, periodicity, phase);
-		      Self::set_torsion_angle_force_constant(i1, i2, i3, i4, periodicity, k);
-		      Self::set_torsion_barrier_periodicity(i1, i2, i3, i4, periodicity);
+		      Self::set_equilibrium_torsion_angle(p1, p2, p3, p4, periodicity, phase);
+		      Self::set_torsion_angle_force_constant(p1, p2, p3, p4, periodicity, k);
 
 		      n++;
 		      std::ostringstream oss2;
@@ -940,7 +994,7 @@ namespace SBL
       Self::set_fudge_QQ_constant(coulomb);
 
       xmlNode *cur_node = NULL;
-      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
 	{
 	  if (cur_node->type == XML_ELEMENT_NODE)
 	    {
@@ -951,13 +1005,179 @@ namespace SBL
 		  FT charge = Self::get_value(cur_node, "charge", FT());
 		  FT sigma = Self::get_value(cur_node, "sigma", FT());
 		  FT epsilon = Self::get_value(cur_node, "epsilon", FT());
-		  FT k = Self::get_value(cur_node, "k", FT());
 		  Self::set_electrostatic_charge(index, charge);
+		}
+	      else if(node_name.compare("Pair") == 0)
+		{
+		  int index_1 = Self::get_value(cur_node, "type1", int());
+		  std::string p1 = Self::s_index_to_type[index_1];
+		  if(p1.compare("") == 0)
+		    p1 = "*";
+		  int index_2 = Self::get_value(cur_node, "type2", int());
+		  std::string p2 = Self::s_index_to_type[index_2];
+		  if(p2.compare("") == 0)
+		    p2 = "*";
+		  FT att = Self::get_value(cur_node, "attractive", FT());
+		  FT rep = Self::get_value(cur_node, "repulsive", FT());
+		  Self::set_Lennard_Jones_attractive_constant(p1, p2, att);
+		  Self::set_Lennard_Jones_repulsive_constant(p1, p2, rep);
 		}
 	    }
 	}
     }
 
+    template <class CovalentStructure, class GetParticleName, class FT>
+    template <class UnaryMap>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::complete_missing_unary_parameters_values(UnaryMap& map)
+    {      
+      std::vector<typename UnaryMap::iterator> wildcards;
+      for(typename UnaryMap::iterator it = map.begin(); it != map.end(); it++)
+	//We only expect names of the form *, ELEMENT* or ATOMNAME,
+	//since these parameters are necessary independent from the
+	//residue.
+	if(it->first.find_first_of("*") != std::string::npos)
+	  wildcards.push_back(it);
+
+      for(unsigned i = 0; i < wildcards.size(); i++)
+	{
+	  std::vector<typename Wildcards_DAG::Vertex> vertices;
+	  Self::s_dag.find_vertices_compared_to_data(wildcards[i]->first, std::back_inserter(vertices), Str_equal());
+	  typename Wildcards_DAG::Vertex wildcard = vertices.front();
+	  for(typename Wildcards_DAG::Children_iterator it = Self::s_dag.children_begin(wildcard); it != Self::s_dag.children_end(wildcard); it++)
+	    {
+	      typename UnaryMap::iterator find = map.find(Self::s_dag[*it]);
+	      if(find == map.end())
+		map.insert(std::make_pair(Self::s_dag[*it], wildcards[i]->second));
+	      for(typename Wildcards_DAG::Children_iterator jt = Self::s_dag.children_begin(*it); jt != Self::s_dag.children_end(*it); jt++)
+		{
+		  typename UnaryMap::iterator find = map.find(Self::s_dag[*jt]);
+		  if(find == map.end())
+		    map.insert(std::make_pair(Self::s_dag[*jt], wildcards[i]->second));
+		  
+		}
+	    }
+	}
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    template <class BinaryMap>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::complete_missing_binary_parameters_values(BinaryMap& map)
+    {      
+      std::vector<std::pair<typename BinaryMap::iterator, typename BinaryMap::mapped_type::iterator> > wildcards;
+      for(typename BinaryMap::iterator it = map.begin(); it != map.end(); it++)
+	for(typename BinaryMap::mapped_type::iterator jt = it->second.begin(); jt != it->second.end(); jt++)
+	  //We only expect names of the form ELEMENT* or ATOMNAME-*,
+	  //since these parameters are independent from the residue, and
+	  //no full wild card is used.
+	  if(jt->first.find_first_of("*") != std::string::npos)
+	    wildcards.push_back(std::make_pair(it, jt));
+
+      for(unsigned i = 0; i < wildcards.size(); i++)
+	{
+	  std::vector<typename Wildcards_DAG::Vertex> vertices;
+	  Self::s_dag.find_vertices_compared_to_data(wildcards[i].second->first, std::back_inserter(vertices), Str_equal());
+	  typename Wildcards_DAG::Vertex wildcard = vertices.front();
+	  for(typename Wildcards_DAG::Children_iterator it = Self::s_dag.children_begin(wildcard); it != Self::s_dag.children_end(wildcard); it++)
+	    {
+	      typename BinaryMap::mapped_type::iterator find = wildcards[i].first->second.find(Self::s_dag[*it]);
+	      if(find == wildcards[i].first->second.end())
+		wildcards[i].first->second.insert(std::make_pair(Self::s_dag[*it], wildcards[i].second->second));
+	      
+	      for(typename Wildcards_DAG::Children_iterator jt = Self::s_dag.children_begin(*it); jt != Self::s_dag.children_end(*it); jt++)
+		{
+		  typename BinaryMap::mapped_type::iterator find = wildcards[i].first->second.find(Self::s_dag[*jt]);
+		  if(find == wildcards[i].first->second.end())
+		    wildcards[i].first->second.insert(std::make_pair(Self::s_dag[*jt], wildcards[i].second->second));
+		  
+		}
+	    }
+	}
+      
+      Self::complete_missing_unary_parameters_values(map);
+    }
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    template <class TernaryMap>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::complete_missing_ternary_parameters_values(TernaryMap& map)
+    {
+      std::vector<std::pair<typename TernaryMap::mapped_type::iterator, typename TernaryMap::mapped_type::mapped_type::iterator> > wildcards;
+      for(typename TernaryMap::iterator it = map.begin(); it != map.end(); it++)
+	for(typename TernaryMap::mapped_type::iterator jt = it->second.begin(); jt != it->second.end(); jt++)
+	  for(typename TernaryMap::mapped_type::mapped_type::iterator kt = jt->second.begin(); kt != jt->second.end(); kt++)
+	    //We only expect names of the form ELEMENT* or ATOMNAME-*,
+	    //since these parameters are independent from the residue, and
+	    //no full wild card is used.
+	    if(kt->first.find_first_of("*") != std::string::npos)
+	      wildcards.push_back(std::make_pair(jt, kt));
+
+      for(unsigned i = 0; i < wildcards.size(); i++)
+	{
+	  std::vector<typename Wildcards_DAG::Vertex> vertices;
+	  Self::s_dag.find_vertices_compared_to_data(wildcards[i].second->first, std::back_inserter(vertices), Str_equal());
+	  typename Wildcards_DAG::Vertex wildcard = vertices.front();
+	  for(typename Wildcards_DAG::Children_iterator it = Self::s_dag.children_begin(wildcard); it != Self::s_dag.children_end(wildcard); it++)
+	    {
+	      typename TernaryMap::mapped_type::mapped_type::iterator find = wildcards[i].first->second.find(Self::s_dag[*it]);
+	      if(find == wildcards[i].first->second.end())
+		wildcards[i].first->second.insert(std::make_pair(Self::s_dag[*it], wildcards[i].second->second));
+	      
+	      for(typename Wildcards_DAG::Children_iterator jt = Self::s_dag.children_begin(*it); jt != Self::s_dag.children_end(*it); jt++)
+		{
+		  typename TernaryMap::mapped_type::mapped_type::iterator find = wildcards[i].first->second.find(Self::s_dag[*jt]);
+		  if(find == wildcards[i].first->second.end())
+		    wildcards[i].first->second.insert(std::make_pair(Self::s_dag[*jt], wildcards[i].second->second));
+		  
+		}
+	    }
+	}
+      
+      Self::complete_missing_binary_parameters_values(map);
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    template <class QuinternaryMap>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::complete_missing_quinternary_parameters_values(QuinternaryMap& map)
+    {      
+      std::vector<std::pair<typename QuinternaryMap::mapped_type::mapped_type::iterator, typename QuinternaryMap::mapped_type::mapped_type::mapped_type::iterator> > wildcards;
+      for(typename QuinternaryMap::iterator it = map.begin(); it != map.end(); it++)
+	for(typename QuinternaryMap::mapped_type::iterator jt = it->second.begin(); jt != it->second.end(); jt++)
+	  for(typename QuinternaryMap::mapped_type::mapped_type::iterator kt = jt->second.begin(); kt != jt->second.end(); kt++)
+	    for(typename QuinternaryMap::mapped_type::mapped_type::mapped_type::iterator lt = kt->second.begin(); lt != kt->second.end(); lt++)
+	      //We only expect names of the form ELEMENT* or ATOMNAME-*,
+	      //since these parameters are independent from the residue, and
+	      //no full wild card is used.
+	      if(lt->first.find_first_of("*") != std::string::npos)
+		wildcards.push_back(std::make_pair(kt, lt));
+      
+      for(unsigned i = 0; i < wildcards.size(); i++)
+	{
+	  std::vector<typename Wildcards_DAG::Vertex> vertices;
+	  Self::s_dag.find_vertices_compared_to_data(wildcards[i].second->first, std::back_inserter(vertices), Str_equal());
+	  typename Wildcards_DAG::Vertex wildcard = vertices.front();
+	  for(typename Wildcards_DAG::Children_iterator it = Self::s_dag.children_begin(wildcard); it != Self::s_dag.children_end(wildcard); it++)
+	    {
+	      typename QuinternaryMap::mapped_type::mapped_type::mapped_type::iterator find = wildcards[i].first->second.find(Self::s_dag[*it]);
+	      if(find == wildcards[i].first->second.end())
+		wildcards[i].first->second.insert(std::make_pair(Self::s_dag[*it], wildcards[i].second->second));
+	      
+	      for(typename Wildcards_DAG::Children_iterator jt = Self::s_dag.children_begin(*it); jt != Self::s_dag.children_end(*it); jt++)
+		{
+		  typename QuinternaryMap::mapped_type::mapped_type::mapped_type::iterator find = wildcards[i].first->second.find(Self::s_dag[*jt]);
+		  if(find == wildcards[i].first->second.end())
+		    wildcards[i].first->second.insert(std::make_pair(Self::s_dag[*jt], wildcards[i].second->second));
+		  
+		}
+	    }
+	}
+      
+      Self::complete_missing_ternary_parameters_values(map);
+    }
+
+    
     template <class CovalentStructure, class GetParticleName, class FT>
     bool
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::load(unsigned verbose, std::ostream& out)
@@ -966,11 +1186,27 @@ namespace SBL
       if(verbose > 0)
 	out << "Force Field Parameters Loader statistics :" << std::endl;
       Self::parse_force_field(verbose, out);
+
+      //When non specified values exist, complete the maps with
+      //missing specified values.
+      if(verbose > 0)
+	out << "-- Completing missing bond parameters..." << std::endl;
+      Self::complete_missing_binary_parameters_values(Self::s_equilibrium_bond_length);
+      Self::complete_missing_binary_parameters_values(Self::s_bond_length_force_constant);
+      if(verbose > 0)
+	out << "-- Completing missing bond angles parameters..." << std::endl;
+      Self::complete_missing_ternary_parameters_values(Self:: s_equilibrium_bond_angle);
+      Self::complete_missing_ternary_parameters_values(Self::s_bond_angle_force_constant);
+      if(verbose > 0)
+	out << "-- Completing missing torsion angles parameters..." << std::endl;
+      Self::complete_missing_quinternary_parameters_values(Self::s_equilibrium_torsion_angle);
+      Self::complete_missing_quinternary_parameters_values(Self::s_torsion_angle_force_constant);
       
-      //If not mentionned, set electrostatic charges to 0
-      if(Self::s_electrostatic_charges.empty())
-	Self::s_electrostatic_charges.resize(Self::s_nb_residue_types, 0);
-      
+      if(verbose > 0)
+	out << "-- Completing missing non-bonded parameters..." << std::endl;
+      Self::complete_missing_binary_parameters_values(Self::s_Lennard_Jones_attractive_constants);
+      Self::complete_missing_binary_parameters_values(Self::s_Lennard_Jones_repulsive_constants);
+            
       return true;
     }
       
@@ -1045,128 +1281,6 @@ namespace SBL
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
-    int
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
-    get_index(const Covalent_structure& C, const Particle_rep& p)
-    {
-      std::string name = GetParticleName()(C, p);
-      std::string name_tmp = name;
-      typename Molecule_type_map::const_iterator find = Self::s_molecule_types.find(name);
-
-      if(find != Self::s_molecule_types.end())
-	return find->second;
-
-      // name_tmp = name_tmp.replace(name_tmp.size() - 1, 1, "*");
-      // if(find != Self::s_molecule_types.end())
-      //  	return find->second;
-      while(name_tmp.compare("*") != 0 && find == Self::s_molecule_types.end())
-      	{
-	  if(name_tmp.find_first_of("*") != std::string::npos)
-      	    name_tmp = name_tmp.replace(name_tmp.size() - 2, 2, "*");
-      	  else
-      	    name_tmp = name_tmp.replace(name_tmp.size() - 1, 1, "*");
-	  
-      	  find = Self::s_molecule_types.find(name_tmp);
-      	}
-
-      //if found wild card, do the wild card
-      if(find != Self::s_molecule_types.end())
-      	return find->second;
-
-      //if no wild card found, return value associated to X
-      return Self::s_molecule_types["X"];
-    }
-
-    template <class CovalentStructure, class GetParticleName, class FT>
-    template <class ParametersMap>
-    std::pair<bool, boost::tuple<int, int> >
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
-    get_indices(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, ParametersMap& params)
-    {
-      int i1 = Self::get_index(C, p);
-      int i2 = Self::get_index(C, q);
-      int x = Self::s_molecule_types["X"];
-      if(params[i1][i2] >= 0)
-	return std::make_pair(true, boost::make_tuple(i1, i2));
-      
-      if(params[x][i2] >= 0)
-	return std::make_pair(true, boost::make_tuple(x, i2));
-      if(params[i1][x] >= 0)
-	return std::make_pair(true, boost::make_tuple(i1, x));
-
-      return std::make_pair(false, boost::make_tuple(x, x));
-    }
-
-    template <class CovalentStructure, class GetParticleName, class FT>
-    template <class ParametersMap>
-    std::pair<bool, boost::tuple<int, int, int> >
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
-    get_indices(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, ParametersMap& params)
-    {
-      int i1 = Self::get_index(C, p);
-      int i2 = Self::get_index(C, q);
-      int i3 = Self::get_index(C, r);
-      int x = Self::s_molecule_types["X"];
-      if(params[i1][i2][i3] >= 0)
-	return std::make_pair(true, boost::make_tuple(i1, i2, i3));
-      
-      if(params[x][i2][i3] >= 0)
-	return std::make_pair(true, boost::make_tuple(x, i2, i3));
-      if(params[i1][x][i3] >= 0)
-	return std::make_pair(true, boost::make_tuple(i1, x, i3));
-      if(params[i1][i2][x] >= 0)
-	return std::make_pair(true, boost::make_tuple(i1, i2, x));
-      
-      if(params[x][x][i3] >= 0)
-	return std::make_pair(true, boost::make_tuple(x, x, i3));
-      if(params[x][i2][x] >= 0)
-	return std::make_pair(true, boost::make_tuple(x, i2, x));
-      if(params[i1][x][x] >= 0)
-	return std::make_pair(true, boost::make_tuple(i1, x, x));
-
-      return std::make_pair(false, boost::make_tuple(x, x, x));
-    }
-
-    template <class CovalentStructure, class GetParticleName, class FT>
-    template <class ParametersMap>
-    std::pair<bool, boost::tuple<int, int, int, int> >
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
-    get_indices(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t, ParametersMap& params)
-    {
-      int i1 = Self::get_index(C, p);
-      int i2 = Self::get_index(C, q);
-      int i3 = Self::get_index(C, r);
-      int i4 = Self::get_index(C, t);
-      int x = Self::s_molecule_types["X"];
-      if(!params[i1][i2][i3][i4].empty())
-	return std::make_pair(true, boost::make_tuple(i1, i2, i3, i4));
-      
-      if(!params[x][i2][i3][i4].empty())
-	return std::make_pair(true, boost::make_tuple(x, i2, i3, i4));
-      if(!params[i1][x][i3][i4].empty())
-	return std::make_pair(true, boost::make_tuple(i1, x, i3, i4));
-      if(!params[i1][i2][x][i4].empty())
-	return std::make_pair(true, boost::make_tuple(i1, i2, x, i4));
-      if(!params[i1][i2][i3][x].empty())
-	return std::make_pair(true, boost::make_tuple(i1, i2, i3, x));
-      
-      if(!params[x][x][i3][i4].empty())
-	return std::make_pair(true, boost::make_tuple(x, x, i3, i4));
-      if(!params[x][i2][x][i4].empty())
-	return std::make_pair(true, boost::make_tuple(x, i2, x, i4));
-      if(!params[x][i2][i3][x].empty())
-	return std::make_pair(true, boost::make_tuple(x, i2, i3, x));
-      if(!params[i1][x][x][i4].empty())
-	return std::make_pair(true, boost::make_tuple(i1, x, x, i4));
-      if(!params[i1][x][i3][x].empty())
-	return std::make_pair(true, boost::make_tuple(i1, x, i3, x));
-      if(!params[i1][i2][x][x].empty())
-	return std::make_pair(true, boost::make_tuple(i1, i2, x, x));
-
-      return std::make_pair(false, boost::make_tuple(x, x, x, x));
-    }
-
-    template <class CovalentStructure, class GetParticleName, class FT>
     const FT&
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_metric_scale_factor(void)
@@ -1179,11 +1293,25 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_equilibrium_bond_length(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
-      std::pair<bool, boost::tuple<int, int> > tuple = Self::get_indices(C, p, q, Self::s_equilibrium_bond_length);
-      if(tuple.first)
-	return Self::s_equilibrium_bond_length[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)];
-      else
+      std::string name_p = GetParticleName()(C, p);
+      unsigned i = Self::s_name_to_index[name_p];
+      std::string tp = Self::s_index_to_type[i];
+      std::string name_q = GetParticleName()(C, q);
+      unsigned j = Self::s_name_to_index[name_q];
+      std::string tq = Self::s_index_to_type[j];
+
+      if(tq < tp)
+	std::swap(tp, tq);
+      
+      typename Binary_parameters_map::iterator find_p = Self::s_equilibrium_bond_length.find(tp);
+      if(find_p == Self::s_equilibrium_bond_length.end())
 	return 0;
+
+      typename Unary_parameters_map::iterator find_q = find_p->second.find(tq);      
+      if(find_q == find_p->second.end())
+	return 0;
+
+      return find_q->second;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1191,23 +1319,25 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_bond_length_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
-      std::pair<bool, boost::tuple<int, int> > tuple = Self::get_indices(C, p, q, Self::s_bond_length_force_constant);
-      if(tuple.first)
-	return Self::s_bond_length_force_constant[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)];
-      else
+      std::string name_p = GetParticleName()(C, p);
+      unsigned i = Self::s_name_to_index[name_p];
+      std::string tp = Self::s_index_to_type[i];
+      std::string name_q = GetParticleName()(C, q);
+      unsigned j = Self::s_name_to_index[name_q];
+      std::string tq = Self::s_index_to_type[j];
+
+      if(tq < tp)
+	std::swap(tp, tq);
+            
+      typename Binary_parameters_map::iterator find_p = Self::s_bond_length_force_constant.find(tp);
+      if(find_p == Self::s_bond_length_force_constant.end())
 	return 0;
-    }
+
+      typename Unary_parameters_map::iterator find_q = find_p->second.find(tq);      
+      if(find_q == find_p->second.end())
+	return 0;
       
-    template <class CovalentStructure, class GetParticleName, class FT>
-    FT
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
-    get_bond_length_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
-    {
-      std::pair<bool, boost::tuple<int, int> > tuple = Self::get_indices(C, p, q, Self::s_bond_length_funct);
-      if(tuple.first)
-	return Self::s_bond_length_funct[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)];
-      else
-	return 0;
+      return find_q->second;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1215,11 +1345,32 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_equilibrium_bond_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)
     {
-      std::pair<bool, boost::tuple<int, int, int> > tuple = Self::get_indices(C, p, q, r, Self::s_equilibrium_bond_angle);
-      if(tuple.first)
-	return Self::s_equilibrium_bond_angle[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)][boost::get<2>(tuple.second)];
-      else
+      std::string name_p = GetParticleName()(C, p);
+      unsigned i = Self::s_name_to_index[name_p];
+      std::string tp = Self::s_index_to_type[i];
+      std::string name_q = GetParticleName()(C, q);
+      unsigned j = Self::s_name_to_index[name_q];
+      std::string tq = Self::s_index_to_type[j];
+      std::string name_r = GetParticleName()(C, r);
+      unsigned k = Self::s_name_to_index[name_r];
+      std::string tr = Self::s_index_to_type[k];
+
+      if(tr < tp)
+	std::swap(tp, tr);
+      
+      typename Ternary_parameters_map::iterator find_p = Self::s_equilibrium_bond_angle.find(tp);
+      if(find_p == Self::s_equilibrium_bond_angle.end())
 	return 0;
+
+      typename Binary_parameters_map::iterator find_q = find_p->second.find(tq);      
+      if(find_q == find_p->second.end())
+	return 0;
+
+      typename Unary_parameters_map::iterator find_r = find_q->second.find(tr);      
+      if(find_r == find_q->second.end())
+	return 0;
+      
+      return find_r->second;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1227,83 +1378,110 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_bond_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)
     {
-      std::pair<bool, boost::tuple<int, int, int> > tuple = Self::get_indices(C, p, q, r, Self::s_bond_angle_force_constant);
-      if(tuple.first)
-	return Self::s_bond_angle_force_constant[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)][boost::get<2>(tuple.second)];
-      else
+      std::string name_p = GetParticleName()(C, p);
+      unsigned i = Self::s_name_to_index[name_p];
+      std::string tp = Self::s_index_to_type[i];
+      std::string name_q = GetParticleName()(C, q);
+      unsigned j = Self::s_name_to_index[name_q];
+      std::string tq = Self::s_index_to_type[j];
+      std::string name_r = GetParticleName()(C, r);
+      unsigned k = Self::s_name_to_index[name_r];
+      std::string tr = Self::s_index_to_type[k];
+
+      if(tr < tp)
+	std::swap(tp, tr);
+      
+      typename Ternary_parameters_map::iterator find_p = Self::s_bond_angle_force_constant.find(tp);
+      if(find_p == Self::s_bond_angle_force_constant.end())
 	return 0;
+
+      typename Binary_parameters_map::iterator find_q = find_p->second.find(tq);      
+      if(find_q == find_p->second.end())
+	return 0;
+
+      typename Unary_parameters_map::iterator find_r = find_q->second.find(tr);      
+      if(find_r == find_q->second.end())
+	return 0;
+      
+      return find_r->second;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
-    FT
+    const std::map<unsigned, FT>*
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
-    get_bond_angle_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)
+    get_equilibrium_torsion_angles(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
     {
-      std::pair<bool, boost::tuple<int, int, int> > tuple = Self::get_indices(C, p, q, r, Self::s_bond_angle_funct);
-      if(tuple.first)
-	return Self::s_bond_angle_funct[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)][boost::get<2>(tuple.second)];
-      else
-	return 0;
+      std::string name_p = GetParticleName()(C, p);
+      unsigned i = Self::s_name_to_index[name_p];
+      std::string tp = Self::s_index_to_type[i];
+      std::string name_q = GetParticleName()(C, q);
+      unsigned j = Self::s_name_to_index[name_q];
+      std::string tq = Self::s_index_to_type[j];
+      std::string name_r = GetParticleName()(C, r);
+      unsigned k = Self::s_name_to_index[name_r];
+      std::string tr = Self::s_index_to_type[k];
+      std::string name_t = GetParticleName()(C, t);
+      unsigned l = Self::s_name_to_index[name_t];
+      std::string tt = Self::s_index_to_type[l];
+
+      if(tt < tp)
+	{
+	  std::swap(tp, tt);
+	  std::swap(tq, tr);
+	}
+      
+      typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_equilibrium_torsion_angle.find(tp);
+      if(find_p == Self::s_equilibrium_torsion_angle.end())
+	return NULL;
+      typename Quaternary_torsion_parameters_map::iterator find_q = find_p->second.find(tq);
+      if(find_q == find_p->second.end())
+	return NULL;
+      typename Ternary_torsion_parameters_map::iterator find_r = find_q->second.find(tr);
+      if(find_r == find_q->second.end())
+	return NULL;
+      typename Binary_torsion_parameters_map::iterator find_t = find_r->second.find(tt);
+      if(find_t == find_r->second.end())
+	return NULL;
+      return &find_t->second;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
-    FT
+    const std::map<unsigned, FT>*
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
-    get_equilibrium_torsion_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t, unsigned n)
+    get_torsion_angle_force_constants(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
     {
-      std::pair<bool, boost::tuple<int, int, int, int> > tuple = Self::get_indices(C, p, q, r, t, Self::s_equilibrium_torsion_angle);
-      if(tuple.first)
-	return Self::s_equilibrium_torsion_angle[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)][boost::get<2>(tuple.second)][boost::get<3>(tuple.second)][n];
-      else
-	return 0;
-    }
+      std::string name_p = GetParticleName()(C, p);
+      unsigned i = Self::s_name_to_index[name_p];
+      std::string tp = Self::s_index_to_type[i];
+      std::string name_q = GetParticleName()(C, q);
+      unsigned j = Self::s_name_to_index[name_q];
+      std::string tq = Self::s_index_to_type[j];
+      std::string name_r = GetParticleName()(C, r);
+      unsigned k = Self::s_name_to_index[name_r];
+      std::string tr = Self::s_index_to_type[k];
+      std::string name_t = GetParticleName()(C, t);
+      unsigned l = Self::s_name_to_index[name_t];
+      std::string tt = Self::s_index_to_type[l];
+
+      if(tt < tp)
+	{
+	  std::swap(tp, tt);
+	  std::swap(tq, tr);
+	}
       
-    template <class CovalentStructure, class GetParticleName, class FT>
-    FT
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
-    get_torsion_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t, unsigned n)
-    {
-      std::pair<bool, boost::tuple<int, int, int, int> > tuple = Self::get_indices(C, p, q, r, t, Self::s_torsion_angle_force_constant);
-      if(tuple.first)
-	return Self::s_torsion_angle_force_constant[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)][boost::get<2>(tuple.second)][boost::get<3>(tuple.second)][n];
-      else
-	return 0;
-    }
-      
-    template <class CovalentStructure, class GetParticleName, class FT>
-    int
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
-    get_nb_torsion_barrier_periodicity(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
-    {
-      std::pair<bool, boost::tuple<int, int, int, int> > tuple = Self::get_indices(C, p, q, r, t, Self::s_torsion_barrier_periodicity);
-      if(tuple.first)
-	return Self::s_torsion_barrier_periodicity[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)][boost::get<2>(tuple.second)][boost::get<3>(tuple.second)].size();
-      else
-	return 0;
-    }
-      
-    template <class CovalentStructure, class GetParticleName, class FT>
-    int
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
-    get_torsion_barrier_periodicity(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t, unsigned n)
-    {
-      std::pair<bool, boost::tuple<int, int, int, int> > tuple = Self::get_indices(C, p, q, r, t, Self::s_torsion_barrier_periodicity);
-      if(tuple.first)
-	return Self::s_torsion_barrier_periodicity[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)][boost::get<2>(tuple.second)][boost::get<3>(tuple.second)][n];
-      else
-	return 0;
-    }
-      
-    template <class CovalentStructure, class GetParticleName, class FT>
-    FT
-    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
-    get_torsion_angle_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t, unsigned n)
-    {
-      std::pair<bool, boost::tuple<int, int, int, int> > tuple = Self::get_indices(C, p, q, r, t, Self::s_torsion_angle_funct);
-      if(tuple.first)
-	return Self::s_torsion_angle_funct[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)][boost::get<2>(tuple.second)][boost::get<3>(tuple.second)][n];
-      else
-	return 0;
+      typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_torsion_angle_force_constant.find(tp);
+      if(find_p == Self::s_torsion_angle_force_constant.end())
+	return NULL;
+      typename Quaternary_torsion_parameters_map::iterator find_q = find_p->second.find(tq);
+      if(find_q == find_p->second.end())
+	return NULL;
+      typename Ternary_torsion_parameters_map::iterator find_r = find_q->second.find(tr);
+      if(find_r == find_q->second.end())
+	return NULL;
+      typename Binary_torsion_parameters_map::iterator find_t = find_r->second.find(tt);
+      if(find_t == find_r->second.end())
+	return NULL;
+      return &find_t->second;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1320,11 +1498,25 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_Lennard_Jones_attractive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
-      std::pair<bool, boost::tuple<int, int> > tuple = Self::get_indices(C, p, q, Self::s_Lennard_Jones_attractive_constants);
-      if(tuple.first)
-	return Self::s_Lennard_Jones_attractive_constants[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)];
-      else
+      std::string name_p = GetParticleName()(C, p);
+      unsigned i = Self::s_name_to_index[name_p];
+      std::string tp = Self::s_index_to_type[i];
+      std::string name_q = GetParticleName()(C, q);
+      unsigned j = Self::s_name_to_index[name_q];
+      std::string tq = Self::s_index_to_type[j];
+
+      if(tq < tp)
+	std::swap(tp, tq);
+      
+      typename Binary_parameters_map::iterator find_p = Self::s_Lennard_Jones_attractive_constants.find(tp);
+      if(find_p == Self::s_Lennard_Jones_attractive_constants.end())
 	return 0;
+
+      typename Unary_parameters_map::iterator find_q = find_p->second.find(tq);      
+      if(find_q == find_p->second.end())
+	return 0;
+      
+      return find_q->second;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1332,11 +1524,25 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_Lennard_Jones_repulsive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
-      std::pair<bool, boost::tuple<int, int> > tuple = Self::get_indices(C, p, q, Self::s_Lennard_Jones_repulsive_constants);
-      if(tuple.first)
-	return Self::s_Lennard_Jones_repulsive_constants[boost::get<0>(tuple.second)][boost::get<1>(tuple.second)];
-      else
+      std::string name_p = GetParticleName()(C, p);
+      unsigned i = Self::s_name_to_index[name_p];
+      std::string tp = Self::s_index_to_type[i];
+      std::string name_q = GetParticleName()(C, q);
+      unsigned j = Self::s_name_to_index[name_q];
+      std::string tq = Self::s_index_to_type[j];
+
+      if(tq < tp)
+	std::swap(tp, tq);
+      
+      typename Binary_parameters_map::iterator find_p = Self::s_Lennard_Jones_repulsive_constants.find(tp);
+      if(find_p == Self::s_Lennard_Jones_repulsive_constants.end())
 	return 0;
+
+      typename Unary_parameters_map::iterator find_q = find_p->second.find(tq);      
+      if(find_q == find_p->second.end())
+	return 0;
+      
+      return find_q->second;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1352,10 +1558,9 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_electrostatic_charge(const Covalent_structure& C, const Particle_rep& p)
     {
-      int i1 = Self::get_index(C, p);
-      if(i1 < 0)
-	return 0;
-      return Self::s_electrostatic_charges[i1];
+      std::string name_p = GetParticleName()(C, p);
+      unsigned index = Self::s_name_to_index[name_p];
+      return Self::s_electrostatic_charges[index];
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>

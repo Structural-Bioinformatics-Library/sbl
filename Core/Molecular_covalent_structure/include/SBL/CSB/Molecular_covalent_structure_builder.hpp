@@ -621,13 +621,13 @@ namespace SBL
       S.add_bond(c_gamma, c_delta_1, CovalentStructure::DOUBLE_BOND);
       S.add_bond(c_gamma, c_delta_2);
       S.add_bond(c_delta_1, n_epsilon_1);
-      S.add_bond(c_delta_2, c_epsilon_2);
-      S.add_bond(c_delta_2, c_epsilon_3, CovalentStructure::DOUBLE_BOND);
-      S.add_bond(c_epsilon_2, c_zeta_2, CovalentStructure::DOUBLE_BOND);
-      S.add_bond(c_epsilon_3, c_zeta_3);
+      S.add_bond(c_delta_2, c_epsilon_3);
+      S.add_bond(c_delta_2, c_epsilon_2, CovalentStructure::DOUBLE_BOND);
+      S.add_bond(c_epsilon_3, c_zeta_3, CovalentStructure::DOUBLE_BOND);
+      S.add_bond(c_epsilon_2, c_zeta_2);
       S.add_bond(c_zeta_2, c_heta_2);
       S.add_bond(c_zeta_3, c_heta_2, CovalentStructure::DOUBLE_BOND);
-      S.add_bond(n_epsilon_1, c_epsilon_3);
+      S.add_bond(n_epsilon_1, c_epsilon_2);
       
       if(this->m_coarse_level > 0)
 	return;

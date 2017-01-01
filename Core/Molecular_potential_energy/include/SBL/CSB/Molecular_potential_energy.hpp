@@ -982,7 +982,8 @@ namespace SBL
       std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep> p = S.get_particles(bond);
       FT d = Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() -
 	PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second);
-      return d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second)/2;
+      FT e = d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second)/2;
+      return e;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -996,11 +997,13 @@ namespace SBL
 	 S.get_particle_rep(angle, 1),
 	 S.get_particle_rep(angle, 2));
 
-      return d*d*PotentialEnergyParameters::get_bond_angle_force_constant
+      FT e = d*d*PotentialEnergyParameters::get_bond_angle_force_constant
 	(S,
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
 	 S.get_particle_rep(angle, 2));
+      
+      return e;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -1008,18 +1011,22 @@ namespace SBL
     T_Molecular_potential_energy_torsion_angle_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {
       FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
-      FT phi0 = PotentialEnergyParameters::get_equilibrium_torsion_angle
+      const std::map<unsigned, FT>* phi0s = PotentialEnergyParameters::get_equilibrium_torsion_angles
 	(S,
 	 S.get_particle_rep(angle, 0),
     	 S.get_particle_rep(angle, 1),
      	 S.get_particle_rep(angle, 2),
      	 S.get_particle_rep(angle, 3));
-      FT k = PotentialEnergyParameters::get_torsion_angle_force_constant
+      if(phi0s == NULL)
+	return 0;
+      FT phi0 = phi0s->begin()->second;
+      const std::map<unsigned, FT>* ks = PotentialEnergyParameters::get_torsion_angle_force_constant
 	(S,
 	 S.get_particle_rep(angle, 0),
     	 S.get_particle_rep(angle, 1),
      	 S.get_particle_rep(angle, 2),
      	 S.get_particle_rep(angle, 3));
+      FT k = ks->begin()->second;
 
       FT energy = (phi - phi0);
       energy *= energy;
@@ -1031,39 +1038,33 @@ namespace SBL
     T_Molecular_potential_energy_torsion_angle_term_periodic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {
       FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
-      FT n = PotentialEnergyParameters::get_nb_torsion_barrier_periodicity
+
+      const std::map<unsigned, FT>* phi0s = PotentialEnergyParameters::get_equilibrium_torsion_angles
 	(S,
 	 S.get_particle_rep(angle, 0),
-    	 S.get_particle_rep(angle, 1),
-     	 S.get_particle_rep(angle, 2),
-     	 S.get_particle_rep(angle, 3));
+	 S.get_particle_rep(angle, 1),
+	 S.get_particle_rep(angle, 2),
+	 S.get_particle_rep(angle, 3));
+      const std::map<unsigned, FT>* ks = PotentialEnergyParameters::get_torsion_angle_force_constants
+	(S,
+	 S.get_particle_rep(angle, 0),
+	 S.get_particle_rep(angle, 1),
+	 S.get_particle_rep(angle, 2),
+	 S.get_particle_rep(angle, 3));
+
+      if(ks == NULL || phi0s == NULL)
+	return 0;
+      
       FT e = 0;
       
-      for(unsigned i = 0; i < n; i++)
+      assert(ks->size() == phi0s->size());
+      typename std::map<unsigned, FT>::const_iterator jt = ks->begin();
+      for(typename std::map<unsigned, FT>::const_iterator it = phi0s->begin();  it != phi0s->end(); it++,jt++)
 	{
-	  FT pn = PotentialEnergyParameters::get_torsion_barrier_periodicity
-	    (S,
-	     S.get_particle_rep(angle, 0),
-	     S.get_particle_rep(angle, 1),
-	     S.get_particle_rep(angle, 2),
-	     S.get_particle_rep(angle, 3),
-	     i);
-	  
-	  FT phi0 = PotentialEnergyParameters::get_equilibrium_torsion_angle
-	    (S,
-	     S.get_particle_rep(angle, 0),
-	     S.get_particle_rep(angle, 1),
-	     S.get_particle_rep(angle, 2),
-	     S.get_particle_rep(angle, 3),
-	     pn);
-	  FT k = PotentialEnergyParameters::get_torsion_angle_force_constant
-	    (S,
-	     S.get_particle_rep(angle, 0),
-	     S.get_particle_rep(angle, 1),
-	     S.get_particle_rep(angle, 2),
-	     S.get_particle_rep(angle, 3),
-	     pn);
-	  
+	  assert(it->first == jt->first);
+	  FT pn = it->first;	  
+	  FT phi0 = it->second;
+	  FT k = jt->second;	  
 	  FT cos = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(pn*phi - phi0);
 	  e += k*(1 + cos);
 	}

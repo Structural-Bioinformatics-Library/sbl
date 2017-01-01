@@ -748,6 +748,44 @@
    <ExternalBond from="0"/>
    <ExternalBond from="5"/>
   </Residue>
+  <Residue name="HIS">
+   <Atom name="N" type="141"/>
+   <Atom name="H" type="142"/>
+   <Atom name="CA" type="143"/>
+   <Atom name="HA" type="144"/>
+   <Atom name="CB" type="145"/>
+   <Atom name="HB2" type="146"/>
+   <Atom name="HB3" type="146"/>
+   <Atom name="CG" type="147"/>
+   <Atom name="ND1" type="148"/>
+   <Atom name="HD1" type="149"/>
+   <Atom name="CE1" type="150"/>
+   <Atom name="HE1" type="151"/>
+   <Atom name="NE2" type="152"/>
+   <Atom name="CD2" type="153"/>
+   <Atom name="HD2" type="154"/>
+   <Atom name="C" type="155"/>
+   <Atom name="O" type="156"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="2" to="3"/>
+   <Bond from="2" to="4"/>
+   <Bond from="2" to="15"/>
+   <Bond from="4" to="5"/>
+   <Bond from="4" to="6"/>
+   <Bond from="4" to="7"/>
+   <Bond from="7" to="8"/>
+   <Bond from="7" to="13"/>
+   <Bond from="8" to="9"/>
+   <Bond from="8" to="10"/>
+   <Bond from="10" to="11"/>
+   <Bond from="10" to="12"/>
+   <Bond from="12" to="13"/>
+   <Bond from="13" to="14"/>
+   <Bond from="15" to="16"/>
+   <ExternalBond from="0"/>
+   <ExternalBond from="15"/>
+  </Residue>
   <Residue name="HID">
    <Atom name="N" type="141"/>
    <Atom name="H" type="142"/>

@@ -34,7 +34,7 @@ struct Particle_info
   }
   friend std::ostream& operator<<(std::ostream& out, const Particle_info& info)
   {
-    out << info.atom_name;
+    out << info.atom_name + "-" + info.res_name;
     return out;
   }
 };
