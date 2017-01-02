@@ -54,6 +54,12 @@ public:
   inline ConformationType operator()(int dimension, InputIterator begin, InputIterator end)
   {
     ConformationType C(dimension, begin, end);
+    //From here, based on the atoms and their residue, build the pseudo atoms in Martini model
+    std::string res_name = s_atom_names[0].first;
+    for(unsigned i = 0; i < s_atom_names.size(); i++)
+      {
+	
+      }
     return ConformationType(dimension, begin, end);
   }
 
