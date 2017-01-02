@@ -249,8 +249,16 @@ exactly the same.
 \subsection energy-instantiations-martini martini
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\sbl_begin{blue}Not yet investigated, see \Martini \sbl_end{blue}
+\Martini force fields are coarse grain force fields designed to be
+used with \Gromacs . In order to use those Force Fields in the \SBL, two steps are required :
 
+\li converting the \Gromacs itp files of the \Martini force fields (this is done using the \SBL script processMartiniForceField.py)
+
+\li generating the coarse grain models to be used with these force fields (this is done using ???)
+
+The following example shows how to use Martini force fields in the \SBL.
+
+\sbl_begin{blue}I need to generate the configurations before the example.\sbl_end{blue}
 
 \subsection energy-instantiations-bln BLN69
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
