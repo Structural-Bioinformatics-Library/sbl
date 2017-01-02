@@ -816,7 +816,7 @@ namespace SBL
 	      std::string node_name((const char*)cur_node->name);
 	      if(node_name.compare("Atom") == 0)
 		{
-		  int pos = Self::get_value(cur_node, "position", 0) - 1;
+		  unsigned pos = Self::get_value(cur_node, "position", 0) - 1;
 		  int type = Self::get_value(cur_node, "type", 0);
 		  while(Self::s_secondary_structure.size() <= pos)
 		    Self::s_secondary_structure.push_back(0);
@@ -928,7 +928,7 @@ namespace SBL
 	  if (cur_node->type == XML_ELEMENT_NODE)
 	    {
 	      std::string node_name((const char*)cur_node->name);
-	      if(node_name.compare("Proper") == 0)
+	      if(node_name.compare("Proper") == 0 || node_name.compare("Improper") == 0)
 		{
 		  std::string p1 = Self::get_value(cur_node, "class1", std::string());
 		  if(p1.compare("") == 0)

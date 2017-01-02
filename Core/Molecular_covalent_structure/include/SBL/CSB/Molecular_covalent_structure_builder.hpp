@@ -102,7 +102,7 @@ namespace SBL
     private:
 
       //Level of coarse graining the structure : 0 for none, 1 for
-      //only heavy atoms, 2 for one vertex per residue.
+      //only heavy atoms, 2 for one vertex per residue, 3 martini coarse grain.
       unsigned m_coarse_level;
 
       Info_builder m_info_builder;
@@ -183,13 +183,12 @@ namespace SBL
       
       
       inline std::pair<Particle_rep, Particle_rep> make_backbone(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep& c_alpha)const;
-
+            
+      inline std::pair<Particle_rep, Particle_rep> make_martini(char chain_id, const Residue& residue, CovalentStructure& S)const;
       
       inline Particle_rep make_first_residue(char chain_id, const Residue& residue, CovalentStructure& S)const;
       
-      
       inline std::pair<Particle_rep, Particle_rep> make_residue(char chain_id, const Residue& residue, CovalentStructure& S)const;
-
       
       inline Particle_rep make_last_residue(char chain_id, const Residue& residue, CovalentStructure& S)const;
 
@@ -232,6 +231,9 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_alanine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	return;
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       S.add_bond(c_alpha, c_beta);
       
@@ -254,6 +256,12 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_serine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "P1-SER-1"));
+	  S.add_bond(c_alpha, p1);
+	  return;
+	}
       
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep o_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "OG"));
@@ -278,6 +286,12 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_threonine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "P1-THR-1"));
+	  S.add_bond(c_alpha, p1);
+	  return;
+	}
 
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG2"));
@@ -308,6 +322,12 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_cysteine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C5-CYS-1"));
+	  S.add_bond(c_alpha, p1);
+	  return;
+	}
       
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep s_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SG"));
@@ -332,6 +352,12 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_valine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C2-VAL-1"));
+	  S.add_bond(c_alpha, p1);
+	  return;
+	}
       
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG1"));
@@ -365,6 +391,12 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_leucine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C1-LEU-1"));
+	  S.add_bond(c_alpha, p1);
+	  return;
+	}
       
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
@@ -405,6 +437,13 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_isoleucine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C1-ISO-1"));
+	  S.add_bond(c_alpha, p1);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG2"));
       Particle_rep c_gamma_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG1"));
@@ -444,6 +483,13 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_methionine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C5-MET-1"));
+	  S.add_bond(c_alpha, p1);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
       Particle_rep s_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SD"));
@@ -479,6 +525,13 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_proline(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C2-PRO-1"));
+	  S.add_bond(c_alpha, p1);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
       Particle_rep c_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CD"));
@@ -519,6 +572,18 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_phenylalanine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SC4-PHE-1"));
+	  Particle_rep p2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SC4-PHE-2"));
+	  Particle_rep p3 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SC4-PHE-3"));
+	  S.add_bond(c_alpha, p1);
+	  S.add_bond(p1, p2);
+	  S.add_bond(p1, p3);
+	  S.add_bond(p2, p3);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
       Particle_rep c_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CD1"));
@@ -560,6 +625,18 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_tyrosine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SC4-TYR-1"));
+	  Particle_rep p2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SC4-TYR-2"));
+	  Particle_rep p3 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SP1-TYR-3"));
+	  S.add_bond(c_alpha, p1);
+	  S.add_bond(p1, p2);
+	  S.add_bond(p1, p3);
+	  S.add_bond(p2, p3);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
       Particle_rep c_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CD1"));
@@ -606,6 +683,21 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_tryptophan(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SC4-TRP-1"));
+	  Particle_rep p2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SP1-TRP-2"));
+	  Particle_rep p3 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SC4-TRP-3"));
+	  Particle_rep p4 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SC4-TRP-4"));
+	  S.add_bond(c_alpha, p1);
+	  S.add_bond(p1, p2);
+	  S.add_bond(p1, p3);
+	  S.add_bond(p2, p3);
+	  S.add_bond(p2, p4);
+	  S.add_bond(p3, p4);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
       Particle_rep c_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CD1"));
@@ -657,6 +749,13 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_aspartic_acid(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "Qa-ASP-1"));
+	  S.add_bond(c_alpha, p1);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
       Particle_rep o_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "OD1"));
@@ -684,6 +783,13 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_glutamic_acid(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "Qa-GLU-1"));
+	  S.add_bond(c_alpha, p1);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
       Particle_rep c_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CD"));
@@ -717,6 +823,13 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_asparagine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "P5-ASP-1"));
+	  S.add_bond(c_alpha, p1);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
       Particle_rep o_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "OD1"));
@@ -745,6 +858,13 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_glutamine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "P4-GLN-1"));
+	  S.add_bond(c_alpha, p1);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
       Particle_rep c_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CD"));
@@ -779,6 +899,18 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_histidine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SC4-HIS-1"));
+	  Particle_rep p2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SP1-HIS-2"));
+	  Particle_rep p3 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "SP1-HIS-3"));
+	  S.add_bond(c_alpha, p1);
+	  S.add_bond(p1, p2);
+	  S.add_bond(p1, p3);
+	  S.add_bond(p2, p3);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
       Particle_rep n_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "ND1"));
@@ -816,6 +948,15 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_lysine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C3-LYS-1"));
+	  Particle_rep p2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "Qd-LYS-2"));
+	  S.add_bond(c_alpha, p1);
+	  S.add_bond(p1, p2);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
       Particle_rep c_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CD"));
@@ -861,6 +1002,15 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_arginine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
+      if(this->m_coarse_level == 3)
+	{
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "P5-ARG-1"));
+	  Particle_rep p2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "N0-ARG-2"));
+	  S.add_bond(c_alpha, p1);
+	  S.add_bond(p1, p2);
+	  return;
+	}
+      
       Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CB"));
       Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CG"));
       Particle_rep c_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CD"));
@@ -995,10 +1145,30 @@ namespace SBL
     }
     
     template <class CovalentStructure>
+    std::pair<typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep,
+	      typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep>
+    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    make_martini(char chain_id, const Residue& residue, CovalentStructure& S)const
+    {
+      //Make backbone particle
+      std::string atom_name;
+      if(residue.second.compare("ALA") == 0 || residue.second.compare("A") == 0)
+	atom_name = "P4-ALA-0";
+      else
+	atom_name = "P5-" + residue.second + "-0";
+      Particle_rep bb = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, atom_name));
+
+      this->make_sidechain(chain_id, residue, S, bb);
+      return std::make_pair(bb, bb);
+    }
+    
+    template <class CovalentStructure>
     typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_first_residue(char chain_id, const Residue& residue, CovalentStructure& S)const
     {
+      if(this->m_coarse_level == 3)
+	return this->make_martini(chain_id, residue, S).first;
       
       Particle_rep c_alpha;
       std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha);
@@ -1024,6 +1194,9 @@ namespace SBL
     make_residue(char chain_id, const Residue& residue, CovalentStructure& S)const
     {
 
+      if(this->m_coarse_level == 3)
+	return this->make_martini(chain_id, residue, S);
+      
       Particle_rep c_alpha;
       std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha);
       if(this->m_coarse_level < 1)
@@ -1041,6 +1214,8 @@ namespace SBL
     T_Molecular_covalent_structure_builder<CovalentStructure>::
     make_last_residue(char chain_id, const Residue& residue, CovalentStructure& S)const
     {
+      if(this->m_coarse_level == 3)
+	return this->make_martini(chain_id, residue, S).first;
       
       Particle_rep c_alpha;
       std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha);
