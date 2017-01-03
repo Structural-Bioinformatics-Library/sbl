@@ -14,13 +14,38 @@
 \section energy-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section energy-prereq Pre-requisites
+\section pe-terminology Terminology
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This package defines functors for computing the potential energy of a
 protein, dealing with different possible representations of the
 protein.
 
+\subsection energy-ff-rep-potential Potential energy
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+To describe a PE, we shall need:
+<ul>
+<li> particle types (for atoms or pseudo-atoms)
+
+<li> particle  names: a given name always refers to a particle type </li>
+
+<li> (bonded terms) pairs / triples / quadruples of particle names. 
+NB: for proteins, parameters may 
+depend on  the a.a., whence XXXX 
+</li>
+
+<li> (non bonded terms) pairs of particle types</li>
+</ul>
+
+
+Exple1: from atomic force field
+
+Exple2: from CG force field
+
+
+todo: can we provide a tuple whose entries are the numbers of params for types / pairs? num of independent params
 
 <ul>
 <li>the potential energy \eql{V}.</li>
@@ -42,6 +67,9 @@ and has two components:
 </ul>
 
 
+\tored{more generalformula; we should also discuss the KB terms such as
+those related to SSE}
+
 \anchor fig-eq-ff
 
 \sbl_begin{equation}
@@ -58,15 +86,28 @@ and has two components:
 expressed with internal coordinates; non-covalent terms are expressed
 in terms of pairwise distances</center>
 
+\subsection pe-units Potential energy: units
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\section energy-ff-rep Generic force field representation
+todo: add Units or reduced units???
+
+\subsection pe-output Output: granularity
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+todo: output: which granularity? comment with respect to the generic / general formula
+to be added at the beg.
+
+
+
+\section energy-ff-rep Generic force field representation and design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection energy-ff-rep-potential Potential energy
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In the sequel, we take for granted the enumeration of internal coordinates, as explained 
-in the package \sbl_ref_package{Molecular_covalent_structure}.
+In the sequel, we take for granted the enumeration of internal
+coordinates WHICH ONES: NATURAL???, as explained in the package
+\sbl_ref_package{Molecular_covalent_structure}.
 
 Three important types of data structure are defined in this package :
 
