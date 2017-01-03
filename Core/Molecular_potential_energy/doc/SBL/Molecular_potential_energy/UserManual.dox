@@ -60,7 +60,7 @@ parameters for the non bonded terms (e.g for their charge).
 \sbl_end{example}
 
 
-\todo{do not we have a page with some models, including bln69?}
+\tored{do not we have a page with some models, including bln69?}
 
 \sbl_begin{example} BLNxx is a protein model involving three types of
 beads i.e. pseudo amino-acids (B, L, N), with xx referring to the
@@ -154,24 +154,30 @@ The following units are used consistently:
 \li time: picoseconds
 
 
-\sbl_begin{remark}(Conversions)
-Some force fields use different units, typically 
-Angstroms for lengths, kcal/mol for energies. We provide constants (functors)
-to perform conversions back and forth.
+\sbl_begin{remark}(Conversions) Amongst the previous units, the one
+which is most susceptible to changes is the distance unit, as it is
+typically used to store Cartesian coordinates.  Angles may also be
+expressed in degrees rather than radians.  As for the remaining units,
+they are mostly used internally by force fields.
+To allow users to vary conventions in particular for distances and angles,
+the loader of a force field can be passed as input conversion factors.
 \sbl_end{remark}
 
-\sbl_begin{remark}(Reduced units)
-At times, units known as dimensionless  units or reduced units are used.
-This allows (i) working with numerical values of the order of unity, (ii) simplifying 
-the equations of motions. Reduced units are mentioned where appropriate.
-\todo{eg for BLN?}
-\sbl_end{remark}
+\tored{above: add ref to the doc}
+
+\tored{below: mention  BLN and martini?}
+
+\sbl_begin{remark}(Reduced units) At times, units known as
+dimensionless units or reduced units are used.  This allows (i)
+working with numerical values of the order of unity, (ii) simplifying
+the equations of motions. Reduced units are mentioned wherever
+appropriate.  \sbl_end{remark}
 
 \subsection pe-output Output: granularity
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-todo: output: which granularity? comment with respect to the generic / general formula
-to be added at the beg.
+\tored{ output: which granularity? comment with respect to the generic / general formula
+to be added at the beg.}
 
 
 
