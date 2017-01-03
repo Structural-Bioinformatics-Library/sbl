@@ -102,7 +102,7 @@ of Fig. \ref fig-z-matrix-fluoroethylene .
 \sbl_end_fig
 
 
-\sbl_begin_fig{z-matrix-fluoroethylene.png, Z-matrix representation of fluoroethylene from Fig. \ref fig-internal-coords-examples (D), \ref fig-z-matrix-fluoroethylene
+\sbl_begin_fig{z-matrix-fluoroethylene.png, Z-matrix representation of fluoroethylene from Fig. \ref fig-internal-coords-examples (D), fig-z-matrix-fluoroethylene}
 (From \cite baker1996generation .)
 \sbl_end_fig
 
@@ -126,7 +126,7 @@ APtclcactv11091612353D 0   0.00000     0.00000
 M  END
 $$$$
 \endverbatim
-<center><b>Fluoroethylene in MOL/SDF format.</b>Generated with Jmol (right mouse click / File / Save.}</center>
+<center><b>Fluoroethylene in MOL/SDF format.</b>Generated with Jmol (right mouse click / File / Save.</center>
 
 
 \subsection mol-coords-prereq-cart-internal Cartesian versus internal coordinates
