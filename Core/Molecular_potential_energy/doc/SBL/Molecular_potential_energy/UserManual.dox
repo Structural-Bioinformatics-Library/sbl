@@ -14,38 +14,77 @@
 \section energy-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section pe-terminology Terminology
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
 This package defines functors for computing the potential energy of a
 protein, dealing with different possible representations of the
 protein.
 
-\subsection energy-ff-rep-potential Potential energy
+\section pe-terminology Terminology
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection energy-terminology-potential Potential energy
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-To describe a PE, we shall need:
+To describe a potential energy of a protein, we shall need:
+
 <ul>
-<li> particle types (for atoms or pseudo-atoms)
 
-<li> particle  names: a given name always refers to a particle type </li>
+<li> <em>particle types</em> (for atoms or pseudo-atoms) : a particle
+type has at least a name uniquely identifying the type, and a class
+partitioning the different types;
 
-<li> (bonded terms) pairs / triples / quadruples of particle names. 
-NB: for proteins, parameters may 
-depend on  the a.a., whence XXXX 
+<li> <em>particle names</em> : a given name always refers to a unique particle type;</li>
+
+<li> (bonded terms) pairs / triples / quadruples of classes of particle types;
 </li>
 
-<li> (non bonded terms) pairs of particle types</li>
+<li> (non bonded terms) singletons and pairs of names of particle types.</li>
+
 </ul>
 
+\sbl_begin{example}
+For an atomic force field as \Amber, the class <em>CT</em> of particle
+types groups the alpha-carbon and the carbons of the side chains with
+no double valence bond. Each particle type in the class <em>CT</em>
+has its own identifier, that is a number, allowing to map the
+corresponding carbon and its residue to the particle type. While all
+the carbons of class <em>CT</em> will be treated in the exact same way
+for the bonded terms, they may have different set of parameters for
+the non bonded terms (e.g for their charge).
+\sbl_end{example}
 
-Exple1: from atomic force field
+\sbl_begin{example}
+For a coarse grain force field as BLN69, each particle represents one
+of the three amino acids. Therefore, there is no distinction between
+classes of particle types and the particle names : there are three
+particle types of classes <em>B</em> (ASX, asparagine or aspartic
+acid), <em>L</em> (LEU, leucine) and <em>N</em> (ASN, asparagine).
+\sbl_end{example}
 
-Exple2: from CG force field
+Given an expression for the potential energy, the maximum number of
+parameters in a force field depends on the different combinations of
+particle types. Let \sbl_eql{n} be the number of particle types, and
+\sbl_eql{p} the number of classes. There are :
 
+<ul> 
 
-todo: can we provide a tuple whose entries are the numbers of params for types / pairs? num of independent params
+<li> \sbl_eql{n} set of parameters for describing each type of particle (one per particle type), </li>
+
+<li> \sbl_eql{C_2^{n+1}} set of parameters for describing each
+non-bonded pair of particles (each unordered pair of possibly
+identical particle types),</li>
+
+<li> \sbl_eql{C_2^{p+1}} set of parameters for describing the bonds
+(each unordered pair of possibly identical classes),</li>
+
+<li> \sbl_eql{C_3^{p+2}} set of parameters for describing the
+angles (each unordered triple of possibly identical classes),</li>
+
+<li> \sbl_eql{C_4^{p+3}} set of parameters for describing the dihedral
+angles (each unordered quadruple of possibly identical classes) </li>
+
+</ul>
+
 
 <ul>
 <li>the potential energy \eql{U}.</li>
@@ -74,10 +113,7 @@ those related to SSE}
 
 \sbl_begin{equation}
 \f$
-  U_{\text{total}} = \sum_{\text{bonds}} E_{\text{bond}} + \sum_{\text{angles}}
-  E_{\text{angle}} + \sum_{\text{dihedrals}} (E_{\text{proper}} + E_{\text{improper}}) +
-  \sum_{i \leq
-    j}(E_{vdw} + E_{electro}})
+  U_{\text{total}} = E_{\text{bond}} + E_{\text{angle}} + (E_{\text{proper}} + E_{\text{improper}}) + (E_{\text{vdw}} + E_{\text{electro}})
 \f$
 \sbl_end{equation}
 
@@ -97,6 +133,17 @@ in terms of pairwise distances</center>
 
 \subsection pe-units Potential energy: units
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Depending on the force field, different units could be
+used. \toblue{Angstrom VS nanometer, radian VS degree}
+
+<ul>
+
+<li> </li>
+
+<li> </li>
+
+</ul>
 
 todo: add Units or reduced units???
 

@@ -26,7 +26,7 @@
 #ifndef _CONFORMATIONS_BUILDER_FOR_MARTINI_HPP_
 #define _CONFORMATIONS_BUILDER_FOR_MARTINI_HPP_
 
-/** \file examples/Molecular_potential_energy/Conformations_builder_for_Martini.hpp
+/** \file examples/Molecular_potential_energy/Conformation_builder_for_Martini.hpp
    \brief Functor building a Martini coarse grain conformation based on a PDB file.
    \author Frederic Cazals and Tom Dreyfus
    \details 
