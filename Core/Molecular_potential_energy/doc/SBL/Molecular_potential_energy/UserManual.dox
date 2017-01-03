@@ -48,14 +48,14 @@ Exple2: from CG force field
 todo: can we provide a tuple whose entries are the numbers of params for types / pairs? num of independent params
 
 <ul>
-<li>the potential energy \eql{V}.</li>
+<li>the potential energy \eql{U}.</li>
 
-<li> the derivatives of \eql{V}; in particular, first order derivatives code the
+<li> the derivatives of \eql{U}; in particular, first order derivatives code the
 forces.</li>
 </ul>
 
 
-A typical expression for \eql{V} is presented by Eq. (\ref fig-eq-ff), 
+A typical expression for \eql{U} is presented by Eq. (\ref fig-eq-ff), 
 and has two components:
 <ul>
 <li> Bonded contribution, which consists of three terms: bond /
@@ -74,13 +74,22 @@ those related to SSE}
 
 \sbl_begin{equation}
 \f$
+  U_{\text{total}} = \sum_{\text{bonds}} E_{\text{bond}} + \sum_{\text{angles}}
+  E_{\text{angle}} + \sum_{\text{dihedrals}} (E_{\text{proper}} + E_{\text{improper}}) +
+  \sum_{i \leq
+    j}(E_{vdw} + E_{electro}})
+\f$
+\sbl_end{equation}
+
+\sbl_begin{comment}
+\f$
   U_{\text{total}} = \sum_{\text{bonds}} K_r(r - r_{eq})^2 + \sum_{\text{angles}}
   K_\theta(\theta - \theta_{eq})^2 + \sum_{\text{dihedrals}}
   \frac{V_n}{2}\left[1 + \cos(n\phi - \gamma)\right] + \sum_{i \leq
     j}\left[\frac{A_{ij}}{R_{ij}^{12}} - \frac{B_{ij}}{R_{ij}^6} +
     \frac{q_iq_j}{\epsilon R_{ij}}\right]
 \f$
-\sbl_end{equation}
+\sbl_end{comment}
 
 <center><b>Typical force field.</b>Note that covalent terms are
 expressed with internal coordinates; non-covalent terms are expressed
@@ -133,7 +142,7 @@ Three important types of data structure are defined in this package :
   </ul>
   
 <li> <em>Term</em> : a term is a functor computing one
-  term of the sum of a contribution of \eql{V} for a specific entity
+  term of the sum of a contribution of \eql{U} for a specific entity
   (bond, angle or pair of particles). Terms provided by the SBL
   are templated by the type <em>CovalentStructure</em> representing
   the type of the covalent structure, the type
@@ -158,7 +167,7 @@ Three important types of data structure are defined in this package :
   in the covalent structure CovalentStructure::Bond_angle_rep.</li> </ul>
   
 <li> <em>Contribution</em> : a contribution is a functor computing the contribution of
-  \eql{V} related to a term, over all the entities used by this
+  \eql{U} related to a term, over all the entities used by this
   contribution. There is a base generic contribution class
   SBL::CSB::T_Molecular_potential_energy_contribution\<\sbl_tparam{Visitor},
   \sbl_tparam{Term}\> for instantiating any contribution from a unique
