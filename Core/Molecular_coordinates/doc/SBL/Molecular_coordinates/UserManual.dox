@@ -11,6 +11,8 @@
 
 \tableofcontents
 
+\toblue{Make a logo}
+
 \section mol-coords-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -29,9 +31,6 @@ by following its negative gradient.</li>
   structure -- aka a move set.</li>
 </ul>
 
-\tored{see the general comment in the previous chapter: overview of classes; where are 
-coordinates  stored?}
-
 \section mol-coords-prereq Pre-requisites: representing molecular conformations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -40,7 +39,7 @@ coordinates  stored?}
 
 <p><b>Notations.</b></p> We consider a molecular graph, for which we define:
 <ul>
-<li> \sbl_eql{\numat}: number of atoms.</li>
+<li> \sbl_eql{\numat}: number of particles.</li>
 
 <li> \sbl_eql{\numcc}: number of Cartesian coordinates. One has  \sbl_eql{\numcc = 3\times \numat}.</li>
 
@@ -61,7 +60,7 @@ We now discuss several examples illustrating these definitions.
 \sbl_begin{example}
 Consider the two molecules from Fig. \ref fig-internal-coords-examples (A,B). Both involve \sbl_eql{\numat = 4}, wich results in \sbl_eql{\numcc=12} and \sbl_eql{\numic = \numdof = 12-6 = 6}. However, for case (A), these 6 internal coordinates are three bond
 lengths, two valence angles, and one torsion angle.  But for case (B),
-one gets three bond lengths and three valence angles.  That is, IC
+one gets three bond lengths and three valence angles.  That is, internal coordinates
 depend on the graph topology.
 \sbl_end{example}
 
@@ -70,8 +69,7 @@ depend on the graph topology.
 \sbl_begin{example}
 Consider the   cyclobutane  from Fig. \ref fig-internal-coords-examples (C). 
 With 4 bond lengths, 4 valence angles, 4 torsion angles, one gets \sbl_eql{\numic = 12}.
-On the other hand, \sbl_eql{\numdof = 4\times 3 - 6 = 6}. For example, it suffices 
-to use the following internal coordiantes to represent uniquely the geometry:
+On the other hand, \sbl_eql{\numdof = 4\times 3 - 6 = 6}. The following internal coordinates are sufficient to represent uniquely the geometry:
 four bond lengths, one valence angle, one torsion angle.
 \sbl_end{example}
 
@@ -84,7 +82,7 @@ latter, observe that once one has fixed the \sbl_eql{C=C} bond, one can form 4
 tuples (whence four torsion angles) by taking the cartesian products
 of the groups of atoms bonded to the two carbons.
 Thus, \sbl_eql{\numic = 15}. But since  \sbl_eql{\numdof = 3\times 6 -6 = 12},
-it turns out that the 15 IC have three redundancies.
+it turns out that the 15 internal coordinates have three redundancies.
 They can be identified as explained in \cite baker1996generation .
 \sbl_end{example}
 
@@ -102,7 +100,7 @@ of Fig. \ref fig-z-matrix-fluoroethylene .
 \sbl_end_fig
 
 
-\sbl_begin_fig{z-matrix-fluoroethylene.png, Z-matrix representation of fluoroethylene from Fig. \ref fig-internal-coords-examples (D), fig-z-matrix-fluoroethylene}
+\sbl_begin_fig{z-matrix-fluoroethylene.png, Z-matrix representation of fluoroethylene from Fig. \ref fig-internal-coords-examples (D), fig-z-matrix-fluoroethylene, 250}
 (From \cite baker1996generation .)
 \sbl_end_fig
 
@@ -144,7 +142,7 @@ Such coordinates  are  classically represented using a so-called Z-matrix
 
 <b><p>Equations.</b></p>
 Internal coordinates are defined as follows:
-<b>Bond length.</b> The bond length between two atoms \sbl_eql{x_i} and \sbl_eql{x_j} satisfies:
+<b>Bond length.</b> The bond length between two particles \sbl_eql{x_i} and \sbl_eql{x_j} satisfies:
 \anchor eq-bond-length
 \sbl_begin{equation}
 \f$
@@ -152,17 +150,19 @@ Internal coordinates are defined as follows:
 \f$
 \sbl_end{equation}
 
-<b>Valence angle.</b> The valence angle at atom \sbl_eql{x_j} is defined by:
+\toblue{There is a "no value" term appearing in the equations ??}
+
+<b>Valence angle.</b> The valence angle at particle \sbl_eql{x_j} is defined by:
 \anchor eq-valence-angle
 \sbl_begin{equation}
 \f$
-\theta = \arccos \frac{ \dotp{x_jx_i}{x_jx_k} } { \vvnorm{x_jx_i}\vvnorm{x_jx_k} }.
+\theta = \arccos{ \frac{ \dotp{x_jx_i}{x_jx_k} } { \vvnorm{x_jx_i}\vvnorm{x_jx_k} } }.
 \f$
 \sbl_end{equation}
 
 
-<b>Torsion angle.</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
-vectors to the two planes defined by atoms \sbl_eql{x_1\dots x_3} and atoms
+<b>Torsion angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
+vectors to the two planes defined by particles \sbl_eql{x_1\dots x_3} and particles
 \sbl_eql{x_2\dots x_4}, the torsion angle is defined by:
 \anchor eq-torsion-angle  
 \sbl_begin{equation}
@@ -170,7 +170,8 @@ vectors to the two planes defined by atoms \sbl_eql{x_1\dots x_3} and atoms
 \Phi = \arccos -\frac{\dotp{n_1}{n_2}} {\vvnorm{n_1} \vvnorm{n_2}}.
 \f$
 \sbl_end{equation}
-\tored{beware of the orientations of the 2 vectors}
+
+\toblue{Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2} is important for determining the value of \sbl_eql{\Phi}.}
 
 
 <b><p>From internal coordinates to Cartesian coordinates.</b></p>
@@ -187,7 +188,7 @@ in the so-called SN-NeFR method. This is the method used in the \SBL .
 Displacements in internal and cartesian coordinates are related
 by the so-called B matrix. To define it, consider:
 <ul>
-<li> \sbl_eql{q}: \sbl_eql{n\times 1} vector of internal coordiantes. </li>
+<li> \sbl_eql{q}: \sbl_eql{n\times 1} vector of internal coordinates. </li>
 
 <li> \sbl_eql{X}: \sbl_eql{\numcc \times 1} vector of cartesian coordinates.</li>
 </ul>
@@ -197,11 +198,9 @@ Following \cite schlegel2003exploring , \cite hratchian2005finding and the refer
 The Wilson \sbl_eql{B} matrix is the \sbl_eql{n\times \numcc} matrix defined as the
 Jacobian of the transformation converting cartesian coordinates into
 internal coordinates, that is, with denoting \sbl_eql{d} the differential:
-\sbl_begin{equation}
 \f$
 dq = B\ dX.
 \f$
-\sbl_end{equation}
 \sbl_end{definition}
 
 Practically, a row of matrix \sbl_eql{B} is obtained by differentiating the
@@ -210,12 +209,7 @@ Eq. (\ref eq-valence-angle) or Eq. (\ref eq-torsion-angle)) with
 respect to the Cartesian coordinates defining the variable associated
 with the row.
 
-
-\tored{the B matrix must be filled by the package computing the primitive internals}
-
-
-
-\subsection mol-coords-prereq-internal-types Internal coordinates: primitive, natural, delocalized}
+\subsection mol-coords-prereq-internal-types Internal coordinates: primitive, natural, delocalized
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 As illustrated by example \ref exple-ic-fluoroethylene, the choice of
@@ -227,7 +221,7 @@ energy) is carried out.  The reader is referred to the excellent
 overview provided in the Q-Chem user manual
 (<a href="http://www.q-chem.com/qchem-website/manual/qchem43_manual/index.html">Q-Chem</a>
 and more specifically
-<a href="http://www.q-chem.com/qchem-website/manual/qchem43_manual/sect0077.html">here</a>.
+<a href="http://www.q-chem.com/qchem-website/manual/qchem43_manual/sect0077.html">here</a>).
 
 In short:
 <ul>
@@ -250,7 +244,7 @@ though.</li>
 Following the spirit of natural internals, yet with much simpler
 generation algorithms, <b>delocalized internal coordinates</b> were
 finally proposed \cite baker1996generation .
-In a nutshell, these coordinates, which stem fro a linear
+In a nutshell, these coordinates, which stem for a linear
 transformation between redundant internal coordinates and cartesian
 coordinates, are characterized as follows:
 <ul>
@@ -270,16 +264,17 @@ delocalized internal coordinates (DIC).
 \subsection mol-coords-pic-algo Algorithm
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-To generate all internal coordinates associated with a covalent
-structure, one proceeds as follows:
+Given a covalent structure represented by agraph -- see
+\sbl_ref_package{Molecular_covalent_structure}, all primitive internal
+coordinates are generated as follows:
 
 <ul>
 <li> bond lengths: one iterates over the edges of the graph.</li>
 
 <li> valence angles: one iterates over the pairs of consecutive edges of the graph.</li>
 
-<li> torsion angles: one iterates over the edges \sbl_eql{e=(a,b)} of the
-  graph; for each edge, one takes the cartesian products of the atoms
+<li> proper torsion angles: one iterates over the edges \sbl_eql{e=(a,b)} of the
+  graph; for each edge, one takes the cartesian products of the particles
   bonded to a and b, and generate a torsion angle for each such
   pair. See for example the four torsion angles in example
   \ref exple-ic-fluoroethylene .</li>
@@ -288,46 +283,33 @@ structure, one proceeds as follows:
 \subsection mol-coords-pic-rep Representation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{Introduce the DS}
-We represent IC using three arrays:
+The primitive internal coordinates are computed using the class
+SBL::CSB::T_Molecular_internal_coordinates
+\<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure}\>,
+where \sbl_tparam{ConformationType} represents a conformation with
+cartesian coordinates as defined in the package
+\sbl_ref_package{ConformationTraits}, and
+\sbl_tparam{CovalentStructure} represents a covalent structure as
+defined in the package
+\sbl_ref_package{Molecular_covalent_structure}.
 
-<ul>
-<li> bond lengths: </li>
+The class SBL::CSB::T_Molecular_internal_coordinates provides methods
+for computing the primitive internal coordinates of :
 
-<li> valence angles: </li>
+\li a given bond : SBL::CSB::T_Molecular_internal_coordinates::get_distance ,
 
-<li> torsion angles: </li>
-</ul>
+\li a valence angle : SBL::CSB::T_Molecular_internal_coordinates::get_bond_angle ,
 
-\subsection mol-coords-pic-impl Implementation
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\li a proper torsion angle : SBL::CSB::T_Molecular_internal_coordinates::get_torsion_angle .
 
-The generation of all internal coordinates is implemented via
-so-called C++ visitors.
+It provides also methods to fill arrays (or other compliant data
+structures) with all primitive internal coordinates for :
 
-\tored{to be revised}
-\sbl_tparam{Visitor} : a visitor is a class defining a type Iterator
-  and methods begin / end for iterating over entities of an input
-  covalent structure. For example, it is possible to iterate over the
-  particles, the bonds, the angles or over all pairs of particles that
-  are not bonded. Visitors provided by the SBL are templated by the
-  type \sbl_tparam{CovalentStructure} representing the type of the covalent
-  structure (see package Molecular_covalent_structure).
-  
-  <ul>
-  <li> Example : iterating over unbounded pairs of particles is done
-    using the visitor T_Unbonded_particles_visitor <\sbl_tparam{CovalentStructure}> . The iterator type is
-    T_Unbouded_particles_visitor::Iterator, and creating the start
-    and end iterators is done using the static methods
-    T_Unbouded_particles_visitor::begin(\sbl_tparam{CovalentStructure})
-    T_Unbouded_particles_visitor::end(\sbl_tparam{CovalentStructure}). The
-    iterated entities are pairs of particle representation in the
-    covalent structure std::pair<\sbl_tparam{CovalentStructure::Particle_rep}, \sbl_tparam{CovalentStructure::Particle_rep}> .</li>
-  <li> Example : iterating over the bond angles is done using the
-    visitor T_Bond_angles_visitor<\sbl_tparam{CovalentStructure}>. Methods and types are identical, except
-    that the iterated entites are bond angles representation in the
-    covalent structure <\sbl_tparam{CovalentStructure::Bond_angle_rep}> .</li>
-  </ul>
+\li bonds : SBL::CSB::T_Molecular_internal_coordinates::get_bond_distances ,
+
+\li valence angles : SBL::CSB::T_Molecular_internal_coordinates::get_bond_angles ,
+
+\li torsion angles : SBL::CSB::T_Molecular_internal_coordinates::get_torsion_angles .
 
 \section mol-coords-dic Delocalized internal coordinates (DIC)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -335,7 +317,6 @@ so-called C++ visitors.
 \subsection mol-coords-dic-alg Algorithm
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<b><p>DIC.</b></p>
 To derive the DIC, we follow \cite baker1996generation :
 
 <ul>
@@ -368,20 +349,23 @@ One may say that:
 see \cite schlegel2003exploring , \cite hratchian2005finding and the
 references therein.
 
-
 \subsection mol-coords-dic-rep Representation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{matrices from eigen}
+matrices from eigen
 
 \subsection mol-coords-dic-impl Implementation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{Later: rep is using matrices}
+Not yet implemented.
+
+\sbl_begin{comment}
+Later: rep is using matrices
 
 <b><p>DIC.</b></p>
 
 <b><p>And their derivatives.</b></p>
+\sbl_end{comment}
 
 
 \sbl_end_package_user_manual{Molecular_coordinates}

@@ -175,7 +175,7 @@ bonded contributions.
 \subsection energy-ff-rep-potential Potential energy
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In the sequel, we take for granted the enumeration of natural internal
+In the sequel, we take for granted the enumeration of primitive internal
 coordinates, as explained in the package
 \sbl_ref_package{Molecular_coordinates}.
 
