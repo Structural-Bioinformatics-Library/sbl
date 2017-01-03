@@ -226,8 +226,10 @@ namespace SBL
       
       static inline void set_file_name(const std::string& file_name);
       
+      //! Set a multiplicative factor for changing the metric unit of the force field.
       static inline void set_metric_scale_factor(const FT& factor);
-      
+
+      //! If true, angles are assumed to be expressed in degree rather than radian.
       static inline void set_is_degree(bool is_degree);
       
       //! @}

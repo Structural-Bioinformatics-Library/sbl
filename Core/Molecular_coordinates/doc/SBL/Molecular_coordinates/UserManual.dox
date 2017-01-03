@@ -40,17 +40,17 @@ coordinates  stored?}
 
 <p><b>Notations.</b></p> We consider a molecular graph, for which we define:
 <ul>
-<li> \sbl_eql{numat}: number of atoms.</li>
+<li> \sbl_eql{\numat}: number of atoms.</li>
 
-<li> \sbl_eql{numcc}: number of Cartesian coordinates. One has  \sbl_eql{numcc = 3\times numat}.</li>
+<li> \sbl_eql{\numcc}: number of Cartesian coordinates. One has  \sbl_eql{\numcc = 3\times \numat}.</li>
 
-<li>\sbl_eql{numdof}: number of degrees of freedom. for a non-linear molecules, removing 
+<li>\sbl_eql{\numdof}: number of degrees of freedom. for a non-linear molecules, removing 
 rigid motions (3 degrees of freedom for rotation and translation), one gets
-\sbl_eql{numdof = 3numat - 6}. (NB: we omit in the sequel the case of linear molecules.)</li>
+\sbl_eql{\numdof = 3\numat - 6}. (NB: we omit in the sequel the case of linear molecules.)</li>
 
-<li> \sbl_eql{numic}: number of internal coordinates ie bond length, valence
-  angles, and torsion angles.  In general, one has \sbl_eql{numic >
-  numdof}. This set of coordinates depends on the topology of the
+<li> \sbl_eql{\numic}: number of internal coordinates ie bond length, valence
+  angles, and torsion angles.  In general, one has \sbl_eql{\numic >
+  \numdof}. This set of coordinates depends on the topology of the
   molecule studied, see examples \ref exple-ic-cyclobutane
 and \ref exple-ic-fluoroethylene .</li>
 </ul>
@@ -59,7 +59,7 @@ We now discuss several examples illustrating these definitions.
 
 \anchor exple-ic-one
 \sbl_begin{example}
-Consider the two molecules from Fig. \ref fig-internal-coords-examples (A,B). Both involve \sbl_eql{numat = 4}, wich results in \sbl_eql{numcc=12} and \sbl_eql{numic = numdof = 12-6 = 6}. However, for case (A), these 6 internal coordinates are three bond
+Consider the two molecules from Fig. \ref fig-internal-coords-examples (A,B). Both involve \sbl_eql{\numat = 4}, wich results in \sbl_eql{\numcc=12} and \sbl_eql{\numic = \numdof = 12-6 = 6}. However, for case (A), these 6 internal coordinates are three bond
 lengths, two valence angles, and one torsion angle.  But for case (B),
 one gets three bond lengths and three valence angles.  That is, IC
 depend on the graph topology.
@@ -69,8 +69,8 @@ depend on the graph topology.
 \anchor exple-ic-cyclobutane
 \sbl_begin{example}
 Consider the   cyclobutane  from Fig. \ref fig-internal-coords-examples (C). 
-With 4 bond lengths, 4 valence angles, 4 torsion angles, one gets \sbl_eql{numic = 12}.
-On the other hand, \sbl_eql{numdof = 4\times 3 - 6 = 6}. For example, it suffices 
+With 4 bond lengths, 4 valence angles, 4 torsion angles, one gets \sbl_eql{\numic = 12}.
+On the other hand, \sbl_eql{\numdof = 4\times 3 - 6 = 6}. For example, it suffices 
 to use the following internal coordiantes to represent uniquely the geometry:
 four bond lengths, one valence angle, one torsion angle.
 \sbl_end{example}
@@ -83,7 +83,7 @@ are 5 bond lengths, 6 valence angles, 4 torsion angles. For the
 latter, observe that once one has fixed the \sbl_eql{C=C} bond, one can form 4
 tuples (whence four torsion angles) by taking the cartesian products
 of the groups of atoms bonded to the two carbons.
-Thus, \sbl_eql{numic = 15}. But since  \sbl_eql{numdof = 3\times 6 -6 = 12},
+Thus, \sbl_eql{\numic = 15}. But since  \sbl_eql{\numdof = 3\times 6 -6 = 12},
 it turns out that the 15 IC have three redundancies.
 They can be identified as explained in \cite baker1996generation .
 \sbl_end{example}
@@ -138,7 +138,7 @@ bond lengths, valence angles, and torsion angles
 \cite parsons2005practical . In the sequel, by <b>primitive internal
   coordinates</b> we refer to the set of all internal coordinates as
 defined from the covalent structure of the molecule -- their number is
-denoted \sbl_eql{n=numic}.
+denoted \sbl_eql{n=\numic}.
 Such coordinates  are  classically represented using a so-called Z-matrix
 (<a href="https://en.wikipedia.org/wiki/Z-matrix_(chemistry)#cite_note-NERF-2">Z-matrix</a>).
 
@@ -189,12 +189,12 @@ by the so-called B matrix. To define it, consider:
 <ul>
 <li> \sbl_eql{q}: \sbl_eql{n\times 1} vector of internal coordiantes. </li>
 
-<li> \sbl_eql{X}: \sbl_eql{numcc \times 1} vector of cartesian coordinates.</li>
+<li> \sbl_eql{X}: \sbl_eql{\numcc \times 1} vector of cartesian coordinates.</li>
 </ul>
 
 Following \cite schlegel2003exploring , \cite hratchian2005finding and the references therein, we define:
 \sbl_begin{definition}
-The Wilson \sbl_eql{B} matrix is the \sbl_eql{n\times numcc} matrix defined as the
+The Wilson \sbl_eql{B} matrix is the \sbl_eql{n\times \numcc} matrix defined as the
 Jacobian of the transformation converting cartesian coordinates into
 internal coordinates, that is, with denoting \sbl_eql{d} the differential:
 \sbl_begin{equation}
@@ -254,7 +254,7 @@ In a nutshell, these coordinates, which stem fro a linear
 transformation between redundant internal coordinates and cartesian
 coordinates, are characterized as follows:
 <ul>
-<li> they form a complete and non redundant set of numdof internal coordinates,</li>
+<li> they form a complete and non redundant set of \sbl_eql{\numdof} internal coordinates,</li>
 <li> each such coordinate is a linear combination of a number of all
   internal coordinates.</li></li>
 </ul>
@@ -341,7 +341,7 @@ To derive the DIC, we follow \cite baker1996generation :
 <ul>
 <li> 1. Compute \sbl_eql{G = B B^t}</li>
 <li> 2. Extract the eigenvector/values of \sbl_eql{G}. Denote \sbl_eql{m} the num. of  \sbl_eql{>0}
-eigenvalues. Typically, \sbl_eql{m=numdof = 3numat - 6}.</li>
+eigenvalues. Typically, \sbl_eql{m=\numdof = 3\numat - 6}.</li>
 
 <li> Denote \sbl_eql{U} and \sbl_eql{R}, respectively, the eigenvectors associated to
 strictly positive and null eigenvalues. The eigen equation of \sbl_eql{G} satisfies

@@ -1792,7 +1792,6 @@ EXTRA_PACKAGES         = comment \
                          "../macros-symbols" \
                          "../macros-code" \
                          "../macros-SBL" \
-                         "../macros-space-filling-models" \
                          "../macros-connectivity-inference" \
                          "../macros-probas-stats-information-theory" \
                          "../macros-data-analysis" \

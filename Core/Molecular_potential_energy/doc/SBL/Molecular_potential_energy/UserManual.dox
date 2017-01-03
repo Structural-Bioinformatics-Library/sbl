@@ -59,44 +59,37 @@ equivalent for the bonded terms, they may have different set of
 parameters for the non bonded terms (e.g for their charge).
 \sbl_end{example}
 
-
-\tored{do not we have a page with some models, including bln69?}
-
 \sbl_begin{example} BLNxx is a protein model involving three types of
 beads i.e. pseudo amino-acids (B, L, N), with xx referring to the
-number of such particles. In that case, each particle represents one
-of the three amino acids. Therefore, there is no distinction between
-classes of particle types and the particle names : there are three
-particle types of classes <em>B</em> (ASX, asparagine or aspartic
-acid), <em>L</em> (LEU, leucine) and <em>N</em> (ASN, asparagine).
-\sbl_end{example}
+number of such particles -- see \ref sec-CA-example-landscapes-bln
+. In that case, each particle represents one of the three amino
+acids. Therefore, there is no distinction between classes of particle
+types and the particle names : there are three particle types of
+classes <em>B</em> (ASX, asparagine or aspartic acid), <em>L</em>
+(LEU, leucine) and <em>N</em> (ASN, asparagine).  \sbl_end{example}
 
-Given an expression for the potential energy, the maximum number of
-parameters in a force field depends on the different combinations of
-particle types. Let \sbl_eql{n} be the number of particle types, and
-\sbl_eql{p} the number of classes. There are :
+Given an expression for the potential energy, the number of parameters
+in a force field depends on the different possible combinations of
+particle types. The tuple \sbl_eql{(B,A,PD,ID,LJ,E)} identifies the
+number of set of parameters used for computing the bond, angle, proper
+and improper dihedrals, Lennard-Jones and electrostatic contributions
+in a force field.
 
-<ul> 
+\sbl_begin{example} For the example <a href="../data/amber.xml">Amber
+force field</a>, this tuple is \sbl_eql{(114,279,118,38,0,376)}. Note
+that there is no Lennard-Jones contribution in this force field. Note
+also that the charge is defined separately for each particle type,
+explaining the high number of parameters for the electrostatic
+contribution.\sbl_end{example}
 
-<li> \sbl_eql{n} set of parameters for describing each type of particle (one per particle type), </li>
-
-<li> \sbl_eql{C_2^{n+1}} set of parameters for describing each
-non-bonded pair of particles (each unordered pair of possibly
-identical particle types),</li>
-
-<li> \sbl_eql{C_2^{p+1}} set of parameters for describing the bonds
-(each unordered pair of possibly identical classes),</li>
-
-<li> \sbl_eql{C_3^{p+2}} set of parameters for describing the
-angles (each unordered triple of possibly identical classes),</li>
-
-<li> \sbl_eql{C_4^{p+3}} set of parameters for describing the dihedral
-angles (each unordered quadruple of possibly identical classes) </li>
-
-</ul>
+\sbl_begin{example} For the example <a href="../data/bln69.xml">BLN69
+force field</a>, this tuple is \sbl_eql{(1,1,3,0,6,0)}. Note that
+there is a unique set of parameters for bonds and for angles. Note
+also that there is no improper dihedral contribution, neither
+electrostatic contribution.\sbl_end{example}
 
 A typical expression for \eql{U} is presented by Eq. (\ref fig-eq-ff), 
-and has two components:
+and has three components:
 <ul>
 <li> Bonded contributions:  consist of three terms: bond /
   valence / torsion terms. These terms are best described in terms of
@@ -112,12 +105,15 @@ sub-structures (SSE, native contacts, etc) in a conformation.
 
 
 \anchor fig-eq-ff
-
+<b>Typical force field.</b>
 \sbl_begin{equation}
 \f$
 U_{\text{total}} = E_{\text{bond}} + E_{\text{angle}} + (E_{\text{proper}} + E_{\text{improper}}) + (E_{\text{vdw}} + E_{\text{electro}}) + E_{\text{KB}}
 \f$
 \sbl_end{equation}
+Note that covalent terms are
+expressed with internal coordinates; non-covalent terms are expressed
+in terms of pairwise distances
 
 \sbl_begin{comment}
 \f$
@@ -129,9 +125,6 @@ U_{\text{total}} = E_{\text{bond}} + E_{\text{angle}} + (E_{\text{proper}} + E_{
 \f$
 \sbl_end{comment}
 
-<center><b>Typical force field.</b>Note that covalent terms are
-expressed with internal coordinates; non-covalent terms are expressed
-in terms of pairwise distances</center>
 
 \subsection pe-units Potential energy: units
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -139,41 +132,42 @@ in terms of pairwise distances</center>
 
 The following units are used consistently:
 
-\li charge: proton charge
-\li temperature: Kelvin
-\li angle: radians
-\li energy: kJ/mol
-\li force: kJ/mol/nm
-\li mass: atomic mass units, i.e. daltons
-\li time: picoseconds
+\li <em>charge</em>: proton charge
+\li <em>temperature</em>: Kelvin
+\li <em>angle</em>: radians
+\li <em>energy</em>: kJ/mol
+\li <em>force</em>: kJ/mol/nm
+\li <em>mass</em>: atomic mass units, i.e. daltons
+\li <em>time</em>: picoseconds
 
 
 \sbl_begin{remark}(Conversions) Amongst the previous units, the one
-which is most susceptible to changes is the distance unit, as it is
-typically used to store Cartesian coordinates.  Angles may also be
-expressed in degrees rather than radians.  As for the remaining units,
-they are mostly used internally by force fields.
-To allow users to vary conventions in particular for distances and angles,
-the loader of a force field can be passed as input conversion factors.
+which is most susceptible to change is the distance unit, as it is
+typically used to store Cartesian coordinates. Angles may also be
+expressed in degrees rather than radians. As for the remaining units,
+they are mostly used internally by force fields. To allow users to
+vary conventions in particular for distances and angles, conversion
+can be set in the force field loader through the methods
+SBL::IO::T_Potential_energy_parameters::set_metric_scale_factor and
+SBL::IO::T_Potential_energy_parameters::set_is_degree .
 \sbl_end{remark}
-
-\tored{above: add ref to the doc}
-
-\tored{below: mention  BLN and martini?}
 
 \sbl_begin{remark}(Reduced units) At times, units known as
 dimensionless units or reduced units are used.  This allows (i)
 working with numerical values of the order of unity, (ii) simplifying
 the equations of motions. Reduced units are mentioned wherever
-appropriate.  \sbl_end{remark}
+appropriate. In particular, the force field for BLNxx uses reduced
+units. \sbl_end{remark}
 
 \subsection pe-output Output: granularity
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{ output: which granularity? comment with respect to the generic / general formula
-to be added at the beg.}
-
-
+The potential energy \sbl_eql{U} described in Eq. (\ref fig-eq-ff) is
+decomposed in several contributions. This package is designed so that
+each contribution can be computed separately. This package provides
+also data structures computing a group of contributions, as for
+example the sum of the bonded contributions, or the sum of the non
+bonded contributions.
 
 \section energy-ff-rep Generic force field representation and design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -181,9 +175,9 @@ to be added at the beg.}
 \subsection energy-ff-rep-potential Potential energy
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In the sequel, we take for granted the enumeration of internal
-coordinates WHICH ONES: NATURAL???, as explained in the package
-\sbl_ref_package{Molecular_covalent_structure}.
+In the sequel, we take for granted the enumeration of natural internal
+coordinates, as explained in the package
+\sbl_ref_package{Molecular_coordinates}.
 
 Three important types of data structure are defined in this package :
 
@@ -191,31 +185,31 @@ Three important types of data structure are defined in this package :
 
 <li> <em>Visitor</em> : a visitor is a class defining an iterator over a
   collection of entities, entities being pair of particles, bonds or
-  angles. Visitor provided by the SBL are templated by the type
-  <em>CovalentStructure</em> representing the type of the covalent
+  angles. Visitor provided by the \SBL are templated by the type
+  \sbl_tparam{CovalentStructure} representing the type of the covalent
   structure (see
   package \sbl_ref_package{Molecular_covalent_structure}). It defines the type <em>Iterator</em> representing the
   iterator itself, and the static methods <em>
-  begin(CovalentStructure)</em> and <em>end(CovalentStructure)</em>
+  begin(\sbl_tparam{CovalentStructure})</em> and <em>end(\sbl_tparam{CovalentStructure})</em>
   for starting/ending the iteration over the target entities.
   
   <ul>
   <li> Example : iterating over all bonds is
     done using the class 
     SBL::CSB::T_Bonded_particles_visitor\<\sbl_tparam{CovalentStructure}\>.</li>
-  <li> Example : iterating over all unbounded pairs of particles is
+  <li> Example : iterating over all non bonded pairs of particles is
     done using the class 
     SBL::CSB::T_Unbonded_particles_visitor\<\sbl_tparam{CovalentStructure}\>.</li>
   </ul>
   
 <li> <em>Term</em> : a term is a functor computing one
   term of the sum of a contribution of \eql{U} for a specific entity
-  (bond, angle or pair of particles). Terms provided by the SBL
-  are templated by the type <em>CovalentStructure</em> representing
+  (bond, angle or pair of particles). Terms provided by the \SBL
+  are templated by the type \sbl_tparam{CovalentStructure} representing
   the type of the covalent structure, the type
-  <em>ConformationType</em> representing the geometric model (see
+  \sbl_tparam{ConformationType} representing the geometric model (see
   package \sbl_ref_package{ConformationTraits}), and the type
-  <em>PotentialEnergyParameters</em> defining all the force fields
+  \sbl_tparam{PotentialEnergyParameters} defining all the force fields
   parameters that are used by the term.
 
   <ul> <li> Example : computing the term of one bond length is
@@ -226,12 +220,14 @@ Three important types of data structure are defined in this package :
   input a conformation, a covalent structure and a bond representation
   in the covalent structure CovalentStructure::Bond_rep.</li>
 
-  <li> Example : computing the term of one bond angle length is
-  done using the functor
-  SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic\<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure},
- \sbl_tparam{PotentialEnergyParameters}\>. This functor takes as input a
-  conformation, a covalent structure and a bond angle representation
-  in the covalent structure CovalentStructure::Bond_angle_rep.</li> </ul>
+  <li> Example : computing the term of one bond angle is done using
+  the functor
+  SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic\<\sbl_tparam{ConformationType},
+  \sbl_tparam{CovalentStructure},
+  \sbl_tparam{PotentialEnergyParameters}\>. This functor takes as
+  input a conformation, a covalent structure and a bond angle
+  representation in the covalent structure
+  CovalentStructure::Bond_angle_rep.</li> </ul>
   
 <li> <em>Contribution</em> : a contribution is a functor computing the contribution of
   \eql{U} related to a term, over all the entities used by this
@@ -254,14 +250,19 @@ potential energy without electrostatic term. Adding the electrostatic
 contribution is done in the same way by using the class
 SBL::CSB::T_Molecular_potential_energy_electrostatic_term
 
-<ul>
-<li> Example : computing the contribution of all bond lengths is done by
-  defining the visitor SBL::CSB::T_Bonded_particles_visitor\<\sbl_tparam{CovalentStructure}\> and the term
-  SBL::CSB::T_Molecular_potential_energy_bond_length_term_harmonic\<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure},
-    \sbl_tparam{PotentialEnergyParameters}\>. Then, the functor
-  SBL::CSB::T_Molecular_potential_energy_contribution\<\sbl_tparam{Visitor}, \sbl_tparam{Term}\>
-  with the appropriate types defines the contribution of all bonded
-  particles.
+\sbl_begin{example}
+Computing the contribution of all bond lengths is done by defining the
+visitor
+SBL::CSB::T_Bonded_particles_visitor\<\sbl_tparam{CovalentStructure}\>
+and the term
+SBL::CSB::T_Molecular_potential_energy_bond_length_term_harmonic\<\sbl_tparam{ConformationType},
+\sbl_tparam{CovalentStructure},
+\sbl_tparam{PotentialEnergyParameters}\>. Then, the functor
+SBL::CSB::T_Molecular_potential_energy_contribution\<\sbl_tparam{Visitor},
+\sbl_tparam{Term}\> with the appropriate types defines the
+contribution of all bonded particles.
+\sbl_end{example}
+
 \verbatim
 typedef SBL::CSB::T_Bonded_particles_visitor<Covalent_structure> Visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_bond_length_term<Conformation, 
@@ -273,13 +274,20 @@ Covalent_structure S;
 Contribution contrib;
 double e = contrib(C, S);
 \endverbatim
-</li>
-<li> Example : computing the Lennard-Jones contribution is done
-  by defining the visitor SBL::CSB::T_Unbonded_particles_visitor\<\sbl_tparam{CovalentStructure}\> and the term
-  SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term\<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure},
-    \sbl_tparam{PotentialEnergyParameters}\>. Then, the functor
-  SBL::CSB::T_Molecular_potential_energy_contribution\<\sbl_tparam{Visitor},
-    \sbl_tparam{Term}\> with the appropriate types defines the Lennard-Jones contribution.
+
+\sbl_begin{example}
+Computing the Lennard-Jones contribution is done by defining the
+visitor
+SBL::CSB::T_Unbonded_particles_visitor\<\sbl_tparam{CovalentStructure}\>
+and the term
+SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term\<\sbl_tparam{ConformationType},
+\sbl_tparam{CovalentStructure},
+\sbl_tparam{PotentialEnergyParameters}\>. Then, the functor
+SBL::CSB::T_Molecular_potential_energy_contribution\<\sbl_tparam{Visitor},
+\sbl_tparam{Term}\> with the appropriate types defines the
+Lennard-Jones contribution.  
+\sbl_end{example}
+
 \verbatim
 typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure> Visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term<Conformation, 
@@ -291,11 +299,121 @@ Covalent_structure S;
 Contribution contrib;
 double e = contrib(C, S);
 \endverbatim
-</li>
-</ul>
+
+\subsection energy-ff-rep-bonded Bond length terms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+There is a unique class provided for computing the harmonic bond
+length term that is
+SBL::CSB::T_Molecular_potential_energy_bond_length_term_harmonic . For
+two bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$k(d - d_0)^2\f$
+\sbl_end{equation}
+
+where \sbl_eql{k} is a force constant, \sbl_eql{d_0} is an equilibrium
+distance constant, and \sbl_eql{d} is the distance between the
+particles.
 
 
-\section energy-instantiations Instantiations
+\subsection energy-ff-rep-angle  Valence angle terms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+There is a unique class provided for computing the harmonic bond angle
+term that is
+SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic . For
+three bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$ k(\theta - \theta_0)^2 \f$
+\sbl_end{equation}
+
+where \sbl_eql{k} is a force constant, \sbl_eql{\theta_0} is an
+equilibrium angle constant, and \sbl_eql{\theta} is the valence angle
+formed by the three bonded particles.
+
+\subsection energy-ff-rep-torsion Torsion angle terms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-}
+
+There are four classes provided for computing the possible torsion angle
+terms :
+
+\li harmonic torsion angle term :
+SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_harmonic
+. For four bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$ k(\phi - \phi_0)^2 \f$
+\sbl_end{equation}
+
+where \sbl_eql{k} is a force constant, \sbl_eql{\phi_0} is an
+equilibrium angle constant, and \sbl_eql{\phi} is a torsion angle
+formed by the four bonded particles.
+
+\li periodic torsion angle term : SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_periodic . For
+four bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$\sum_{n}(k(1 + \cos{n\phi - \phi_0}))\f$
+\sbl_end{equation}
+
+where \sbl_eql{n} is the periodicity of the term, \sbl_eql{k} is a
+force constant, \sbl_eql{\phi_0} is a phase shift angle, and
+\sbl_eql{\phi} is a torsion angle formed by the four bonded particles.
+
+\li Fourier torsion angle term : SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_Fourier . For
+four bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$\sum_{n=1}^4(\frac{V_n}{2}\cos{n\phi})\f$
+\sbl_end{equation}
+
+where \sbl_eql{V_n} is a torsional rotation force constant, , and
+\sbl_eql{\phi} is a torsion angle formed by the four bonded particles.
+
+\li Secondary structure knowledge based torsion angle term, in coarse
+grain model where the covalent structure is a simple sequence of
+pseudo-atoms :
+SBL::CSB::T_Molecular_potential_energy_torsion_angle_in_linear_structure_term . For
+four successive particles, the formula is :
+
+
+\sbl_begin{equation}
+\f$a(1 + \cos{\phi}) + b(1 - \cos{\phi}) + c(1 + \cos{\phi}(4\cos{\phi}^2 - 3)) + \frac{d}{\sqrt{2}}(\cos{\phi} + \sin{\phi})\f$
+\sbl_end{equation}
+
+where \sbl_eql{a\,b\,c\,d} are coefficients and \sbl_eql{\phi} is a
+torsion angle estimated from the four given particles.
+
+\subsection energy-ff-rep-nonbond Non bonded terms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+There are two classes provided for computing the different non bonded terms :
+
+\li for computing the vdW term : SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term . For
+two non bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$\epsilon(\frac{\theta^-}{d^12} + \frac{\theta^+}{d^6})\f$
+\sbl_end{equation}
+
+where \sbl_eql{\epsilon} is a constant, \sbl_eql{\theta^-,\theta^+}
+are the repulsive and attractive Lennard-Jones terms, and \sbl_eql{d}
+is the distance between particles.
+
+\li for computing a simplified electrostatic term : SBL::CSB::T_Molecular_potential_energy_electrostatic_term  . For
+two non bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$\frac{q_iq_j}{4\pi\epsilon d}\f$
+\sbl_end{equation}
+
+where \sbl_eql{\epsilon} is a constant, \sbl_eql{q_i, q_j} are the
+charges of the two particles, and \sbl_eql{d} is the distance between
+particles.
+
+\section energy-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection energy-instantiations-ffxml ffxml Format
@@ -371,11 +489,15 @@ used with \Gromacs . In order to use those Force Fields in the \SBL, two steps a
 
 \li converting the \Gromacs itp files of the \Martini force fields (this is done using the \SBL script processMartiniForceField.py)
 
-\li generating the coarse grain models to be used with these force fields (this is done using ???)
+\li generating the coarse grain models to be used with these force fields .
 
-The following example shows how to use Martini force fields in the \SBL.
+The following example loads a Martini force field, a covalent
+structure with Martini pseudo atoms from a PDB file , and
+conformations from PDB files. It builds the conformations by creating
+the Martini coarse grain model from the PDB entries, then computes
+their potential energy using the loaded force field. 
 
-\sbl_begin{blue}I need to generate the configurations before the example.\sbl_end{blue}
+\include example_molecular_potential_energy_Martini.cpp
 
 \subsection energy-instantiations-bln BLN69
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
