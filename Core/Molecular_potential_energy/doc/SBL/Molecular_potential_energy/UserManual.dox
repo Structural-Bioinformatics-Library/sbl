@@ -14,9 +14,14 @@
 \section energy-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This package defines functors for computing the potential energy of a
-protein, dealing with different possible representations of the
-protein.
+
+This package defines functors to compute the potential energy \eql{U}
+of molecular conformations, using atomic or coarse grain
+representations.
+
+The functors typically give access to bonded and non bonded terms.
+
+The computation of potential energy gradients---usually used as forces---will be provided elsewhere. 
 
 \section pe-terminology Terminology
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -39,22 +44,27 @@ partitioning the different types;
 </li>
 
 <li> (non bonded terms) singletons and pairs of names of particle types.</li>
-
 </ul>
 
-\sbl_begin{example}
-For an atomic force field as \Amber, the class <em>CT</em> of particle
-types groups the alpha-carbon and the carbons of the side chains with
-no double valence bond. Each particle type in the class <em>CT</em>
-has its own identifier, that is a number, allowing to map the
-corresponding carbon and its residue to the particle type. While all
-the carbons of class <em>CT</em> will be treated in the exact same way
-for the bonded terms, they may have different set of parameters for
-the non bonded terms (e.g for their charge).
+
+The following examples stress the roles of particle types versus particle names.
+
+\sbl_begin{example} For an atomic force field as \Amber, the class
+<em>CT</em> of particle types groups the alpha-carbon and the carbons
+of the side chains with no double valence bond. Each particle type in
+the class <em>CT</em> has its own identifier, that is a number,
+allowing to map the corresponding carbon and its residue to the
+particle type. While all the carbons of class <em>CT</em> are
+equivalent for the bonded terms, they may have different set of
+parameters for the non bonded terms (e.g for their charge).
 \sbl_end{example}
 
-\sbl_begin{example}
-For a coarse grain force field as BLN69, each particle represents one
+
+\todo{do not we have a page with some models, including bln69?}
+
+\sbl_begin{example} BLNxx is a protein model involving three types of
+beads i.e. pseudo amino-acids (B, L, N), with xx referring to the
+number of such particles. In that case, each particle represents one
 of the three amino acids. Therefore, there is no distinction between
 classes of particle types and the particle names : there are three
 particle types of classes <em>B</em> (ASX, asparagine or aspartic
@@ -87,33 +97,31 @@ angles (each unordered quadruple of possibly identical classes) </li>
 
 
 <ul>
-<li>the potential energy \eql{U}.</li>
 
-<li> the derivatives of \eql{U}; in particular, first order derivatives code the
-forces.</li>
 </ul>
 
 
 A typical expression for \eql{U} is presented by Eq. (\ref fig-eq-ff), 
 and has two components:
 <ul>
-<li> Bonded contribution, which consists of three terms: bond /
+<li> Bonded contributions:  consist of three terms: bond /
   valence / torsion terms. These terms are best described in terms of
   internal coordinates.</li>
 
-<li> Non bonded contribution, which typically consists of vdw +
+<li> Non bonded contribution:  typically consists of van der Waals and 
   electrostatic terms.</li>
+
+<li> Knowledge based terms: terms depending on the presence of specific 
+sub-structures (SSE, native contacts, etc) in a conformation. 
 </ul>
 
 
-\tored{more generalformula; we should also discuss the KB terms such as
-those related to SSE}
 
 \anchor fig-eq-ff
 
 \sbl_begin{equation}
 \f$
-  U_{\text{total}} = E_{\text{bond}} + E_{\text{angle}} + (E_{\text{proper}} + E_{\text{improper}}) + (E_{\text{vdw}} + E_{\text{electro}})
+U_{\text{total}} = E_{\text{bond}} + E_{\text{angle}} + (E_{\text{proper}} + E_{\text{improper}}) + (E_{\text{vdw}} + E_{\text{electro}}) + E_{\text{KB}}
 \f$
 \sbl_end{equation}
 
@@ -134,18 +142,30 @@ in terms of pairwise distances</center>
 \subsection pe-units Potential energy: units
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Depending on the force field, different units could be
-used. \toblue{Angstrom VS nanometer, radian VS degree}
 
-<ul>
+The following units are used consistently:
 
-<li> </li>
+\li charge: proton charge
+\li temperature: Kelvin
+\li angle: radians
+\li energy: kJ/mol
+\li force: kJ/mol/nm
+\li mass: atomic mass units, i.e. daltons
+\li time: picoseconds
 
-<li> </li>
 
-</ul>
+\sbl_begin{remark}(Conversions)
+Some force fields use different units, typically 
+Angstroms for lengths, kcal/mol for energies. We provide constants (functors)
+to perform conversions back and forth.
+\sbl_end{remark}
 
-todo: add Units or reduced units???
+\sbl_begin{remark}(Reduced units)
+At times, units known as dimensionless  units or reduced units are used.
+This allows (i) working with numerical values of the order of unity, (ii) simplifying 
+the equations of motions. Reduced units are mentioned where appropriate.
+\todo{eg for BLN?}
+\sbl_end{remark}
 
 \subsection pe-output Output: granularity
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
