@@ -71,7 +71,7 @@ namespace SBL
     template <class ConformationType, class CovalentStructure> class T_Molecular_internal_coordinates;
 
     /**
-       \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_internal_coordinates,
+       \sbl_add_package_main_class{Molecular_coordinates, T_Molecular_internal_coordinates,
        Computes the internal coordinates from the covalent structure of a molecular conformation.,
 
        \details Computes the internal coordinates from the covalent structure of a molecular conformation.
@@ -229,7 +229,7 @@ namespace SBL
       
       //! @}
   
-    };//end class T_Molecular_covalent_structure
+    };//end class T_Molecular_internal_coordinates
 
     //Implementation
 
