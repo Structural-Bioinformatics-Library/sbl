@@ -16,18 +16,56 @@
 
 
 This package defines generic functors to compute the potential energy
-\eql{U} of molecular conformations, using atomic or coarse grain
-representations.  Instantiations of these generic functors are
-provided for several classical force fields, including \CHARMM,
-\Amber, Martini.
+\eql{U} of a molecular system:
+
+<ul>
+<li> Atomic and coarse grain representations are supported.</li>
+
+<li>
+The potential energy decomposes as a sum of
+<em>contributions</em>, which themselves decomposes into <em>
+terms</em>. The functors give access to contributions and terms.
+</li>
+
+<li>
+ Instantiations of these generic functors are provided for several
+classical force fields, including \CHARMM, \Amber, \Martini. Additional
+force fields are easily incorporated using the FFXML format, from the
+\OpenMM library.
+</li>
+
+<li>
+Novel force fields are also easily defined by defining terms, which
+add up to define contributions.
+</li>
+
+<li>  The ability to support various force fields aims at leveraging three key operations
+on energy landscapes, namely:
+
+<ul>
+<li>
+exploring energy landscapes, see package \sbl_ref_package{Landscape_explorer}  
+</li>
+
+<li>
+analyzing energy landscapes, see package \sbl_ref_package{Energy_landscape_analysis}  
+</li>
+
+<li>
+comparing energy landscapes, see package \sbl_ref_package{Energy_landscape_comparison}
+</li>
+</ul>
 
 
-The potential energy decomposes as a sum of <em>contributions</em>,
-which themselves decomposes into <em> terms</em>. The functors give
-access to contributions and terms.
-
-The computation of potential energy gradients (usually used as forces)
+<li>
+NB: The computation of potential energy gradients (usually used as forces)
 using on automatic differentiation tools, will be provided elsewhere.
+</li>
+
+</ul>
+
+
+
 
 \section pe-terminology Terminology
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -174,8 +212,14 @@ there is a unique set of parameters for bonds and for angles. Note
 also that there is no improper dihedral contribution, neither
 electrostatic contribution.
 </li>
-
 </ul>
+
+
+<li> Knowledge based information may be incorporated into the aforedefined terms.
+For example, information on SSE can be incorporated into the contributions for
+dihedral angles. Below, we illustrate this possibility for the potential energy of
+the BLN69 protein model.
+</li>
 
 </ul>
 
@@ -211,13 +255,13 @@ The following units are used consistently:
 \li <em>time</em>: picoseconds
 
 
-\sbl_begin{remark}(Conversions) Amongst the previous units, the one
-which is most susceptible to change is the distance unit, as it is
-typically used to store Cartesian coordinates. Angles may also be
-expressed in degrees rather than radians. As for the remaining units,
-they are mostly used internally by force fields. To allow users to
-vary conventions in particular for distances and angles, conversion
-can be set in the force field loader through the methods
+\sbl_begin{remark}(Conversions) Amongst the previous units, two of
+them are especially subject to different conventions, namely distances
+(typically used to store Cartesian coordinates) and angles (in radians
+or degrees).  The remaining ones are mostly used for internal
+calculations within force fields. To allow users to vary conventions
+in particular for distances and angles, conversion can be set in the
+force field loader through the methods
 SBL::IO::T_Potential_energy_parameters::set_metric_scale_factor and
 SBL::IO::T_Potential_energy_parameters::set_is_degree .
 \sbl_end{remark}
@@ -226,7 +270,7 @@ SBL::IO::T_Potential_energy_parameters::set_is_degree .
 dimensionless units or reduced units are used.  This allows (i)
 working with numerical values of the order of unity, (ii) simplifying
 the equations of motions. Reduced units are mentioned wherever
-appropriate. In particular, the force field for BLNxx uses reduced
+appropriate. In particular, the force field for BLN69 uses reduced
 units. \sbl_end{remark}
 
 \subsection pe-output Output: granularity
@@ -249,11 +293,16 @@ In the sequel, we take for granted the enumeration of primitive internal
 coordinates, as explained in the package
 \sbl_ref_package{Molecular_coordinates}.
 
-Three important types of data structure are defined in this package :
+Three important types of C++ data structure are defined in this
+package. Following definition \ref fig-eq-ff, contributions are
+defined from terms which are themselves defined from visitors:
 
-<ul>
 
-<li> <em>Visitor</em> : a visitor is a class defining an iterator over a
+\tored{def below not consistent: pair calls for pair/triple/quadruples; 
+bonds or angles are physical objects}
+
+
+<p><em>Visitor</em> : a visitor is a class defining an iterator over a
   collection of entities, entities being pair of particles, bonds or
   angles. Visitor provided by the \SBL are templated by the type
   \sbl_tparam{CovalentStructure} representing the type of the covalent
@@ -267,12 +316,15 @@ Three important types of data structure are defined in this package :
   <li> Example : iterating over all bonds is
     done using the class 
     SBL::CSB::T_Bonded_particles_visitor\<\sbl_tparam{CovalentStructure}\>.</li>
+
+\tored{fc: mention that the function computing LJ has a distance threshold}
+
   <li> Example : iterating over all non bonded pairs of particles is
     done using the class 
     SBL::CSB::T_Unbonded_particles_visitor\<\sbl_tparam{CovalentStructure}\>.</li>
   </ul>
   
-<li> <em>Term</em> : a term is a functor computing one
+<em>Term</em> : a term is a functor computing one
   term of the sum of a contribution of \eql{U} for a specific entity
   (bond, angle or pair of particles). Terms provided by the \SBL
   are templated by the type \sbl_tparam{CovalentStructure} representing
@@ -282,15 +334,16 @@ Three important types of data structure are defined in this package :
   \sbl_tparam{PotentialEnergyParameters} defining all the force fields
   parameters that are used by the term.
 
-  <ul> <li> Example : computing the term of one bond length is
+
+\li Example : computing the term of one bond length is
   done using the functor
   SBL::CSB::T_Molecular_potential_energy_bond_length_term_harmonic\<\sbl_tparam{ConformationType},
   \sbl_tparam{CovalentStructure},
   \sbl_tparam{PotentialEnergyParameters}\>. This functor takes as
   input a conformation, a covalent structure and a bond representation
-  in the covalent structure CovalentStructure::Bond_rep.</li>
+  in the covalent structure CovalentStructure::Bond_rep.
 
-  <li> Example : computing the term of one bond angle is done using
+\li Example : computing the term of one bond angle is done using
   the functor
   SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic\<\sbl_tparam{ConformationType},
   \sbl_tparam{CovalentStructure},
@@ -299,14 +352,13 @@ Three important types of data structure are defined in this package :
   representation in the covalent structure
   CovalentStructure::Bond_angle_rep.</li> </ul>
   
-<li> <em>Contribution</em> : a contribution is a functor computing the contribution of
+<em>Contribution</em> : a contribution is a functor computing the contribution of
   \eql{U} related to a term, over all the entities used by this
   contribution. There is a base generic contribution class
   SBL::CSB::T_Molecular_potential_energy_contribution\<\sbl_tparam{Visitor},
   \sbl_tparam{Term}\> for instantiating any contribution from a unique
-  term and a unique visitor.</li>
-  
-</ul>
+  term and a unique visitor.
+
 
 Instantiating a potential energy function consists then in defining
 different contributions, and to sum them. For example, the class
@@ -409,7 +461,7 @@ formed by the three bonded particles.
 There are four classes provided for computing the possible torsion angle
 terms :
 
-\li harmonic torsion angle term :
+<b>  1. Harmonic torsion angle term :</b>
 SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_harmonic
 . For four bonded particles, the formula is :
 
@@ -421,7 +473,7 @@ where \sbl_eql{k} is a force constant, \sbl_eql{\phi_0} is an
 equilibrium angle constant, and \sbl_eql{\phi} is a torsion angle
 formed by the four bonded particles.
 
-\li periodic torsion angle term : SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_periodic . For
+<b> 2. Periodic torsion angle term :</b> SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_periodic . For
 four bonded particles, the formula is :
 
 \sbl_begin{equation}
@@ -432,7 +484,8 @@ where \sbl_eql{n} is the periodicity of the term, \sbl_eql{k} is a
 force constant, \sbl_eql{\phi_0} is a phase shift angle, and
 \sbl_eql{\phi} is a torsion angle formed by the four bonded particles.
 
-\li Fourier torsion angle term : SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_Fourier . For
+<b> 3. Fourier torsion angle term :</b> 
+SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_Fourier . For
 four bonded particles, the formula is :
 
 \sbl_begin{equation}
@@ -442,11 +495,12 @@ four bonded particles, the formula is :
 where \sbl_eql{V_n} is a torsional rotation force constant, , and
 \sbl_eql{\phi} is a torsion angle formed by the four bonded particles.
 
-\li Secondary structure knowledge based torsion angle term, in coarse
-grain model where the covalent structure is a simple sequence of
-pseudo-atoms :
-SBL::CSB::T_Molecular_potential_energy_torsion_angle_in_linear_structure_term . For
-four successive particles, the formula is :
+
+<b> 4. Secondary structure knowledge based torsion angle terms: </b> in
+selected coarse grain models, where the covalent structure is a simple
+sequence of pseudo-atoms :
+SBL::CSB::T_Molecular_potential_energy_torsion_angle_in_linear_structure_term
+. For four successive particles, the formula is :
 
 
 \sbl_begin{equation}
@@ -461,7 +515,7 @@ torsion angle estimated from the four given particles.
 
 There are two classes provided for computing the different non bonded terms :
 
-\li for computing the vdW term : SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term . For
+<b> 1. To compute the vdW term :</b> SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term . For
 two non bonded particles, the formula is :
 
 \sbl_begin{equation}
@@ -472,7 +526,8 @@ where \sbl_eql{\epsilon} is a constant, \sbl_eql{\theta^-,\theta^+}
 are the repulsive and attractive Lennard-Jones terms, and \sbl_eql{d}
 is the distance between particles.
 
-\li for computing a simplified electrostatic term : SBL::CSB::T_Molecular_potential_energy_electrostatic_term  . For
+<b> To compute a simplified electrostatic term :</b>
+ SBL::CSB::T_Molecular_potential_energy_electrostatic_term  . For
 two non bonded particles, the formula is :
 
 \sbl_begin{equation}
@@ -551,7 +606,7 @@ Note that the example of section \ref energy-instantiations-amber
 works also for this type of force field since the data structures are
 exactly the same.
 
-\subsection energy-instantiations-martini martini
+\subsection energy-instantiations-martini \martini
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \Martini force fields are coarse grain force fields designed to be
@@ -579,6 +634,9 @@ force field model is given here : <a href="../demos/data/bln69.xml">BLN69
 Force Field</a>. The following example instantiates a potential energy
 function over BLN69, loads the force field parameters, a file listing
 conformations of BLN69, and computes their potential energy.
+
+
+\tored{fc : in the code, explain the long test with indices...}
 
 \include example_molecular_potential_energy_BLN.cpp
 
