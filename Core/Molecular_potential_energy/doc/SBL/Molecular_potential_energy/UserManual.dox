@@ -15,13 +15,19 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-This package defines functors to compute the potential energy \eql{U}
-of molecular conformations, using atomic or coarse grain
-representations.
+This package defines generic functors to compute the potential energy
+\eql{U} of molecular conformations, using atomic or coarse grain
+representations.  Instantiations of these generic functors are
+provided for several classical force fields, including \CHARMM,
+\Amber, Martini.
 
-The functors typically give access to bonded and non bonded terms.
 
-The computation of potential energy gradients---usually used as forces---will be provided elsewhere. 
+The potential energy decomposes as a sum of <em>contributions</em>,
+which themselves decomposes into <em> terms</em>. The functors give
+access to contributions and terms.
+
+The computation of potential energy gradients (usually used as forces)
+using on automatic differentiation tools, will be provided elsewhere.
 
 \section pe-terminology Terminology
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -30,15 +36,24 @@ The computation of potential energy gradients---usually used as forces---will be
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-To describe a potential energy of a protein, we shall need:
+To describe the potential energy of a macro-molecular system,  we shall 
+use the following terminology:
+
+\tored{fc: I added particle class}
 
 <ul>
+<li> <em>particle class</em> (for atoms or pseudo-atoms) : a class is 
+a group of particle types. The various classes are used to define
+ a partition of particle types.
 
-<li> <em>particle types</em> (for atoms or pseudo-atoms) : a particle
-type has at least a name uniquely identifying the type, and a class
-partitioning the different types;
+<li> <em>particle names</em> : a name (string) uniquely identifying
+a particle type;</li>
 
-<li> <em>particle names</em> : a given name always refers to a unique particle type;</li>
+
+\tored{fc: I removed "at least"}
+
+<li> <em>particle types</em> (for atoms or pseudo-atoms) : a pair
+consisting of  a particle name and a particle type.
 
 <li> (bonded terms) pairs / triples / quadruples of classes of particle types;
 </li>
@@ -48,6 +63,8 @@ partitioning the different types;
 
 
 The following examples stress the roles of particle types versus particle names.
+
+\tored{fc: below, remove identifier and number ie stick to terms used above}
 
 \sbl_begin{example} For an atomic force field as \Amber, the class
 <em>CT</em> of particle types groups the alpha-carbon and the carbons
@@ -68,25 +85,7 @@ types and the particle names : there are three particle types of
 classes <em>B</em> (ASX, asparagine or aspartic acid), <em>L</em>
 (LEU, leucine) and <em>N</em> (ASN, asparagine).  \sbl_end{example}
 
-Given an expression for the potential energy, the number of parameters
-in a force field depends on the different possible combinations of
-particle types. The tuple \sbl_eql{(B,A,PD,ID,LJ,E)} identifies the
-number of set of parameters used for computing the bond, angle, proper
-and improper dihedrals, Lennard-Jones and electrostatic contributions
-in a force field.
 
-\sbl_begin{example} For the example <a href="../data/amber.xml">Amber
-force field</a>, this tuple is \sbl_eql{(114,279,118,38,0,376)}. Note
-that there is no Lennard-Jones contribution in this force field. Note
-also that the charge is defined separately for each particle type,
-explaining the high number of parameters for the electrostatic
-contribution.\sbl_end{example}
-
-\sbl_begin{example} For the example <a href="../data/bln69.xml">BLN69
-force field</a>, this tuple is \sbl_eql{(1,1,3,0,6,0)}. Note that
-there is a unique set of parameters for bonds and for angles. Note
-also that there is no improper dihedral contribution, neither
-electrostatic contribution.\sbl_end{example}
 
 A typical expression for \eql{U} is presented by Eq. (\ref fig-eq-ff), 
 and has three components:
@@ -103,17 +102,88 @@ sub-structures (SSE, native contacts, etc) in a conformation.
 </ul>
 
 
-
+\sbl_begin{definition}
+Consider a conformation of a macro-molecular system. 
+A <em>potential energy </em> is a real-valued function of the coordinates (internal, cartesian), defined by a sum of <em>contributions </em>, which themselves
+decompose as a sum of <em>terms </em>.  The typical 
+expression is as follows:
 \anchor fig-eq-ff
-<b>Typical force field.</b>
 \sbl_begin{equation}
 \f$
-U_{\text{total}} = E_{\text{bond}} + E_{\text{angle}} + (E_{\text{proper}} + E_{\text{improper}}) + (E_{\text{vdw}} + E_{\text{electro}}) + E_{\text{KB}}
+U_{\text{total}} = E_{\text{bond}} + E_{\text{angle}} + (E_{\text{proper}} + E_{\text{improper}}) + (E_{\text{vdw}} + E_{\text{electro}})
 \f$
 \sbl_end{equation}
-Note that covalent terms are
-expressed with internal coordinates; non-covalent terms are expressed
-in terms of pairwise distances
+with
+<ul>
+<li>
+\eql{E_{\text{bond}}}: contribution for bonds.
+</li>
+
+<li>
+\eql{E_{\text{angle}}}: contribution for covalent angles.
+</li>
+
+<li>
+\eql{E_{\text{proper}}}: contribution for proper dihedral angles.
+</li>
+
+
+<li>
+\eql{E_{\text{improper}}}: contribution for improper dihedral angles.
+</li>
+
+<li>
+\eql{E_{\text{vdw}}}: contribution for van der Walls interactions (typically a  Lennard-Jones potential).
+</li>
+
+<li>
+\eql{E_{\text{electro}}}: contribution for electrostatic interactions.
+</li>
+</ul>
+The number of parameters used to compute these six contributions is
+stored in a 6-tuple denoted  \sbl_eql{(B,A,PD,ID,LJ,E)}.
+\sbl_end{definition}
+
+The following remarks are in order:
+
+<ul>
+
+<li> Covalent terms are expressed with internal coordinates;
+non-covalent terms are expressed in terms of pairwise distances
+</li>
+
+<li> The 6-tuple aims at scaling the complexity of a force field, which
+depends on the different possible combinations of particle types.  in
+a force field.
+
+
+<ul>
+<li>
+<a href="../data/amber.xml">Amber force field</a>: 
+the 6-tuple is \sbl_eql{(114,279,118,38,0,376)}. Note
+that there is no Lennard-Jones contribution in this force field. Note
+also that the charge is defined separately for each particle type,
+explaining the high number of parameters for the electrostatic
+contribution.
+</li>
+
+<li>
+<a href="../data/bln69.xml">BLN69 force field</a>: the 6-tuple is 
+\sbl_eql{(1,1,3,0,6,0)}. Note that
+there is a unique set of parameters for bonds and for angles. Note
+also that there is no improper dihedral contribution, neither
+electrostatic contribution.
+</li>
+
+</ul>
+
+</ul>
+
+
+
+
+
+
 
 \sbl_begin{comment}
 \f$
