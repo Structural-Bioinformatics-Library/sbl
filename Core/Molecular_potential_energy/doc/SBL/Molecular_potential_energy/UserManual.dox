@@ -11,6 +11,17 @@
 
 \tableofcontents
 
+
+\tored{Interesting comment from Augustin, which I quote. as a user, I would like to get in section 2 a piece of 
+code showing (i) how to load a force field and a molecular and (ii) how to compute the contributions of the PE. 
+that is to say, the current User manual is too detailed, and well suited for a developer, but not for a user.}
+
+\tored{fc: I pretty much agree. between section 1 and 2, we should insert a simple section 
+showing how to perform the operations Augusting wants to see.
+NB: the same applies with the User of landscape explorer, where there is a confusion between using
+instantiations to explore the PEL of a system, and performing new instantiations}
+
+
 \section energy-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
