@@ -191,9 +191,18 @@ amnino-acids and polypeptide chains, or can be explicit i.e. provided
 in the input file. This accounts for the two types of builders
 provided thereafter.
 
-
-\tored{make a comment wrt Gromacs itp files and other 
-classical formats for the topology}
+\sbl_begin{remark}
+In the context of potential energy calculations -- see
+\sbl_ref_package{Molecular_potential_energy}, molecular dynamics
+software (e.g \Gromacs) usually use parameter files including the
+topology of those molecules (e.g itp file format). We deliberately
+choose to separate the topology from those parameters, allowing to
+perform independently analysis and calculations over the covalent
+structure. In particular, the covalent structure is represented by a
+graph that can be used as input of combinatorial packages in \ref sbl-core-cads
+such as \sbl_ref_package{Betti_numbers} or
+\sbl_ref_package{Earth_mover_distance}
+\sbl_end{remark}
 
 <p> <b>Implicit builders for polypeptide chains.</b>
 The class SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins is a
