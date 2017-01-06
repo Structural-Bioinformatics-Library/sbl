@@ -63,8 +63,8 @@
 #include <CGAL/number_utils.h>
 #endif
 
-#ifndef _SBL_CSB_MOLECULAR_INTERNAL_COORDINATES_HPP_
-#include <SBL/CSB/Molecular_internal_coordinates.hpp>
+#ifndef _SBL_CSB_MOLECULAR_PRIMITIVE_INTERNAL_COORDINATES_HPP_
+#include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #endif
 
 namespace SBL
@@ -382,7 +382,7 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
-      typedef T_Molecular_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
+      typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
       typedef typename ConformationType::FT FT;
       
@@ -421,7 +421,7 @@ namespace SBL
 
       typedef ConformationType                               Conformation;
 
-      typedef T_Molecular_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
+      typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
       typedef typename ConformationType::FT             FT;
       
@@ -459,7 +459,7 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
-      typedef T_Molecular_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
+      typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
       typedef typename ConformationType::FT FT;
       
@@ -497,7 +497,7 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
-      typedef T_Molecular_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
+      typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
       typedef typename ConformationType::FT FT;
       
@@ -535,7 +535,7 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
-      typedef T_Molecular_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
+      typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
       typedef typename ConformationType::FT FT;
       
@@ -573,7 +573,7 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
-      typedef T_Molecular_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
+      typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
       typedef typename ConformationType::FT FT;
       
@@ -611,7 +611,7 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
-      typedef T_Molecular_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
+      typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
       typedef typename ConformationType::FT FT;
       
