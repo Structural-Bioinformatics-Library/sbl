@@ -47,8 +47,8 @@
 */
 
 //Definition of the particle info builder, for template specialization
-#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_HPP_
-#include <SBL/CSB/Molecular_covalent_structure_builder.hpp>
+#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_FOR_PROTEINS_HPP_
+#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #endif
 
 namespace SBL

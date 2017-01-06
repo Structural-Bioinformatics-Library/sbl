@@ -81,9 +81,9 @@ Three important data structures are provided by this package :
 <li>
   SBL::CSB::T_Molecular_covalent_structure : representing a   covalent structure,</li>
 <li>
-  SBL::CSB::T_Molecular_covalent_structure_builder : creating a  covalent structure,</li>
+ SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins and SBL::CSB::T_Molecular_covalent_structure_builder_from_topology : creating a  covalent structure of a molecule (proteins or others),</li>
 <li>
-  SBL::IO::T_Molecular_covalent_structure_loader : loading a
+  SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::IO::T_Molecular_covalent_structure_loader_from_MOL : loading a
   covalent structure from a PDB or MOL file.</li>
 </ul>
 
@@ -215,7 +215,7 @@ The class
 SBL::CSB::T_Molecular_covalent_structure_builder_from_topology is a
 functor building the covalent structure from an arbitrary data
 structure
-SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins::Topology
+SBL::CSB::T_Molecular_covalent_structure_builder_for_topology::Topology
 representing the topology of the input molecule
 
 \toblue{TODO}
@@ -245,7 +245,7 @@ SBL::CSB::T_Molecular_covalent_structure <> (the parameter
 
 <li>\sbl_tparam{MolecularCovalentStructureBuilder} : builder of the
 covalent structure, by default
-SBL::CSB::T_Molecular_covalent_structure_builder
+SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
 <\sbl_tparam{MolecularCovalentStructure}>,</li>
 
 <li>\sbl_tparam{ESBTLMolecularSystem} : representation of the loaded

@@ -5,13 +5,13 @@
 
 #include <SBL/CSB/Particle_info_for_force_field.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 
 typedef SBL::CSB::Particle_info_for_force_field                              Particle_info;
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>              Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder<Covalent_structure> Covalent_structure_builder;
-typedef SBL::IO::T_Molecular_covalent_structure_loader
+typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
+typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
 <Covalent_structure, Covalent_structure_builder>                             Covalent_structure_loader;
 
 int main(int argc, char *argv[])

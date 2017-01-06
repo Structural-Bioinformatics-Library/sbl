@@ -1,8 +1,8 @@
 #include <iostream>
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 #include <SBL/CSB/Molecular_internal_coordinates.hpp>
 
 #include <SBL/Models/Geometric_conformation_traits.hpp>
@@ -15,9 +15,9 @@ typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loa
 
 //Covalent Structure definition
 typedef SBL::CSB::T_Molecular_covalent_structure<>             Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder
+typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
 <Covalent_structure>                                           Covalent_structure_builder;
-typedef SBL::IO::T_Molecular_covalent_structure_loader
+typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
 <Covalent_structure, Covalent_structure_builder>               Covalent_structure_loader;
 
 //Internal Coordinates

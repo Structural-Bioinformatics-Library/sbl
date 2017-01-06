@@ -5,7 +5,7 @@
 
 #include <SBL/CSB/Particle_info_for_force_field.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/IO/Potential_energy_parameters.hpp>
@@ -13,10 +13,10 @@
 #include "Conformation_builder_for_Martini.hpp"
 
 //Covalent Structure definition
-typedef SBL::CSB::Particle_info_for_force_field                                                        Particle_info;
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                        Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder<Covalent_structure>                           Covalent_structure_builder;
-typedef SBL::IO::T_Molecular_covalent_structure_loader<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
+typedef SBL::CSB::Particle_info_for_force_field                                                                 Particle_info;
+typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                 Covalent_structure;
+typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
+typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
 
 //Conformation definition
 typedef SBL::Models::T_Geometric_conformation_traits<>                               Conformation_traits;

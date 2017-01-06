@@ -248,8 +248,7 @@ In short:
 <li> Primitive internal coordinates are encoded in the graph topology.
 As illustrated by example \ref exple-ic-fluoroethylene, such
 coordinates are usually redundant, so that deciding of a non redundant
-set of coordinates does not admit a unique solution.  See also \cite
-schlegel1984estimating .</li>
+set of coordinates does not admit a unique solution.  See also \cite schlegel1984estimating .</li>
 
 
 <li> 
