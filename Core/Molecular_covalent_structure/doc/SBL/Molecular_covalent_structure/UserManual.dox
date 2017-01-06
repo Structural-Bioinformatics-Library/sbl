@@ -192,6 +192,8 @@ in the input file. This accounts for the two types of builders
 provided thereafter.
 
 
+\tored{make a comment wrt Gromacs itp files and other 
+classical formats for the topology}
 
 <p> <b>Implicit builders for polypeptide chains.</b>
 The class SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins is a
