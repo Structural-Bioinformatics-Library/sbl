@@ -12,47 +12,47 @@
 
 #include "Conformation_builder_for_Martini.hpp"
 
-//Conformation definition
-typedef SBL::Models::T_Geometric_conformation_traits<>                               Conformation_traits;
-typedef Conformation_traits::Conformation                                            Conformation;
-typedef T_Conformation_builder_for_Martini<Conformation, Covalent_structure>         Conformation_builder;
-typedef SBL::Models::T_Conformations_file_loader<Conformation, Conformation_builder> Conformations_loader;
-
 //Covalent Structure definition
 typedef SBL::CSB::Particle_info_for_force_field                                                        Particle_info;
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                        Covalent_structure;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder<Covalent_structure>                           Covalent_structure_builder;
 typedef SBL::IO::T_Molecular_covalent_structure_loader<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
 
+//Conformation definition
+typedef SBL::Models::T_Geometric_conformation_traits<>                               Conformation_traits;
+typedef Conformation_traits::Conformation                                            Conformation;
+typedef T_Conformation_builder_for_Martini<Conformation, Covalent_structure>         Conformation_builder;
+typedef SBL::Models::T_Conformations_file_loader<Conformation, Conformation_builder> Conformations_loader;
+
 //Potential Energy definition
-typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>                                    Potential_energy_parameters;
+typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>                   Potential_energy_parameters;
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
 <SBL::CSB::T_Bonded_particles_visitor<Covalent_structure>,
  SBL::CSB::T_Molecular_potential_energy_bond_length_term_harmonic
  <Conformation, Covalent_structure, Potential_energy_parameters>
- >                                                                                                    Bond_length_contribution;
+ >                                                                                   Bond_length_contribution;
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
 <SBL::CSB::T_Bond_angles_visitor<Covalent_structure>,
  SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic
  <Conformation, Covalent_structure, Potential_energy_parameters>
- >                                                                                                    Bond_angle_contribution;
+ >                                                                                   Bond_angle_contribution;
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
 <SBL::CSB::T_Torsion_angles_visitor<Covalent_structure>,
  SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_periodic
  <Conformation, Covalent_structure, Potential_energy_parameters>
- >                                                                                                    Torsion_angle_contribution;
+ >                                                                                   Torsion_angle_contribution;
 
-typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure>                                    Non_bonded_visitor;
+typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure>                   Non_bonded_visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-<Conformation, Covalent_structure, Potential_energy_parameters>                                       Lennard_Jones_term;
+<Conformation, Covalent_structure, Potential_energy_parameters>                      Lennard_Jones_term;
 typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
-<Conformation, Covalent_structure, Potential_energy_parameters>                                       Electrostatic_term;
+<Conformation, Covalent_structure, Potential_energy_parameters>                      Electrostatic_term;
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                          Potential_energy_non_bonded;
+<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                         Potential_energy_non_bonded;
 
 int main(int argc, char *argv[])
 {
