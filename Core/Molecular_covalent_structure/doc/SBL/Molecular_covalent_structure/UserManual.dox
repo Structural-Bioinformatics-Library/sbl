@@ -66,7 +66,7 @@ Practically, the following file formats are used:
   Bank ( <a href="http://www.rcsb.org">PDB website</a>).</li>
 
 <li> For molecules other than peptides and proteins,  we use the MOL format
--- see  section \ref sec-CA-example-covalent-beyond 
+-- see  section \ref end-user-tuto-data-beyond 
 and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.</li>
 
 </ul>
