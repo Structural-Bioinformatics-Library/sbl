@@ -792,7 +792,6 @@ conformation, one picks a random conformation at a predefined distance
 \eql{\delta} from the current sample.
 
 
-
 \subsubsection sec-CA-example-landscapes-bln Model protein used: BLN69
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -874,6 +873,66 @@ The three types of beads are represented as follows: hydrophobic (B)
 in red, hydrophylic (L) in blue, and neutral (N) in green.
 Note the formation of a hydrophobic core clubbing the hydrophobic
 \sbl_end_fig
+
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\subsection sec-CA-example-covalent Covalent structures
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+When dealing with the potential energy of a molecular conformation,
+the topology (i.e its covalent structure, or molecular graph) of the
+molecule is required. If the molecule is a protein, the general case
+within the \SBL, the topology is implicitly encoded by the sequence of
+amino acids of its polypeptide chains. In such a case, the topology
+can be loaded and built from a PDB file. The next section focuses on
+the case of other classes of molecules.
+
+
+\subsection sec-CA-example-covalent-beyond Beyond proteins
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+There is a vast array of molecular formats, and a reference conversion
+tool is <a HREF="http://openbabel.org/wiki/Main_Page"> Open babel</a>.
+
+The focus of the SBL being on biomolecules rather than chemicals, the
+<a HREF="https://en.wikipedia.org/wiki/Chemical_table_file"> MOL
+format </a> is used despite a number of <a
+HREF="http://molmatinf.com/whynotmolsdf.html"> shortcomings</a>.
+
+A precise specification of MDL can be found <a
+HREF="http://infochim.u-strasbg.fr/recherche/Download/Fragmentor/MDL_SDF.pdf">
+here</a>.
+
+
+<p><b>Creating molecules with the pymol builder.</b>
+A very convenient strategy to create molecules consists in using the
+builder from Pymol.
+
+<p><b>Creating molecules using JSME and Jmol.</b>
+Another simple strategy to create 3D molecular models of simple molecules
+operates in two steps. (One can for example follow the following <a
+HREF="https://www.youtube.com/watch?v=HVpfDNoPe-s"> tutorial</a>.)
+
+<ul> <li> First, the <a HREF="http://peter-ertl.com/jsme/"> JSME
+editor</a> can be used to design the topology of the molecule.  A 3D
+model can then be exported in MDL file format (mouse right click).
+</li>
+
+<li> Second, the model can be copy-pasted and then edited into a 3D
+molecular viewer / editor such as <a
+HREF="http://wiki.jmol.org/index.php/Main_Page"> Jmol</a>.  Within
+jmol, hydrogen atoms can be added and the structure minimized, and
+finally exported into the MOL format.
+
+Note also that the File > Get Mol functionality of jmol allows one to
+pull molecules, as retrieved by the <a
+HREF="https://pubchem.ncbi.nlm.nih.gov/search/search.cgi"> PubChem
+structure search engine</a> or as resolved by the <a
+HREF="https://cactus.nci.nih.gov/chemical/structure"> NCI/NIH chemical
+structure resolver</a>. As an example, one may download
+aspirine or caffeine !
+
+\sbl_comment{NB: to install jmol under fedora: dnf install jmol.noarch jmol-doc.noarch}
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 \sbl_comment{\section sec-large-assemblies Work Package: Large Assemblies}

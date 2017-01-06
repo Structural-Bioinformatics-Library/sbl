@@ -765,7 +765,7 @@ Note that the example of section \ref energy-instantiations-amber
 works also for this type of force field since the data structures are
 exactly the same.
 
-\subsection energy-instantiations-martini \martini
+\subsection energy-instantiations-martini Martini
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \Martini force fields are coarse grain force fields designed to be
