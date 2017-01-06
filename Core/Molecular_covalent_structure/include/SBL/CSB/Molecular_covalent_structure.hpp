@@ -87,9 +87,9 @@ namespace SBL
   namespace CSB
   {
 
-    //List of classes
     template <class ParticleInfo> class T_Molecular_covalent_structure;
 
+    
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure,
        Representation of the covalent structure of a molecular conformation.,
