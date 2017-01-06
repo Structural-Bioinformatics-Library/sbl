@@ -22,7 +22,9 @@ conformations. Such coordinate are cornerstones of the following tasks
 
 <ul>
 <li> Energy calculations: computing the potential energy of a
-  (macro-)molecular system, using a so-called force field.</li>
+  (macro-)molecular system, using a so-called force field, see the 
+package \sbl_ref_package{Molecular_potential_energy}.</li>
+
 
 <li> Structure minimization: minimizing the potential energy of a system 
 by following its negative gradient.</li>
@@ -37,18 +39,20 @@ by following its negative gradient.</li>
 \subsection mol-coords-prereq-freedom Coordinates and degrees of freedom
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b>Notations.</b></p> We consider a molecular graph, for which we define:
+<p><b>Notations.</b></p> We consider a molecular graph,  as introduced in the package
+\sbl_ref_package{Molecular_covalent_structure}, for which we define:
 <ul>
 <li> \sbl_eql{\numat}: number of particles.</li>
 
 <li> \sbl_eql{\numcc}: number of Cartesian coordinates. One has  \sbl_eql{\numcc = 3\times \numat}.</li>
 
-<li>\sbl_eql{\numdof}: number of degrees of freedom. for a non-linear molecules, removing 
+<li>\sbl_eql{\numdof}: number of degrees of freedom. For a non-linear molecules, removing 
 rigid motions (3 degrees of freedom for rotation and translation), one gets
 \sbl_eql{\numdof = 3\numat - 6}. (NB: we omit in the sequel the case of linear molecules.)</li>
 
-<li> \sbl_eql{\numic}: number of internal coordinates ie bond length, valence
-  angles, and torsion angles.  In general, one has \sbl_eql{\numic >
+<li> \sbl_eql{\numic}: number of \tored{all} internal coordinates ie bond length, valence
+  angles, and torsion angles.  We call these \tored{primitive} internal coordinates.
+In general, one has \sbl_eql{\numic >
   \numdof}. This set of coordinates depends on the topology of the
   molecule studied, see examples \ref exple-ic-cyclobutane
 and \ref exple-ic-fluoroethylene .</li>
@@ -56,13 +60,15 @@ and \ref exple-ic-fluoroethylene .</li>
 
 We now discuss several examples illustrating these definitions.
 
-\anchor exple-ic-one
-\sbl_begin{example}
-Consider the two molecules from Fig. \ref fig-internal-coords-examples (A,B). Both involve \sbl_eql{\numat = 4}, wich results in \sbl_eql{\numcc=12} and \sbl_eql{\numic = \numdof = 12-6 = 6}. However, for case (A), these 6 internal coordinates are three bond
-lengths, two valence angles, and one torsion angle.  But for case (B),
-one gets three bond lengths and three valence angles.  That is, internal coordinates
-depend on the graph topology.
-\sbl_end{example}
+\anchor exple-ic-one 
+\sbl_begin{example} Consider the two molecules
+from Fig. \ref fig-internal-coords-examples (A,B). Both involve
+\sbl_eql{\numat = 4}, wich results in \sbl_eql{\numcc=12} and
+\sbl_eql{\numic = \numdof = 12-6 = 6}. However, for case (A), these 6
+internal coordinates are three bond lengths, two valence angles, and
+one torsion angle.  But for case (B), one gets three bond lengths and
+three valence angles.  That is, the internal coordinates available
+depend on the graph topology.  \sbl_end{example}
 
 
 \anchor exple-ic-cyclobutane
@@ -90,9 +96,9 @@ They can be identified as explained in \cite baker1996generation .
     coordinates\, internal coordinates\, and degrees of freedom., fig-internal-coords-examples} 
 See examples \ref exple-ic-one , \ref exple-ic-cyclobutane and
 \ref exple-ic-fluoroethylene for details.
-<b>(A)</b> A molecule with 4 covalent bond lengths, 2 valence angles, and
+<b>(A)</b> A molecular graph with 4 covalent bond lengths, 2 valence angles, and
 1 dihedral angle.
-<b>(B)</b> A molecule with  3 covalent bond lengths and 3 valence angles
+<b>(B)</b> A molecular graph with  3 covalent bond lengths and 3 valence angles
 <b>(C)</b> Cyclobutane: 4 bond lengths, 4 valence angles, 4 torsion angles.
 <b>(D)</b> Fluoroethylene: 5 bond lengths, 6 valence angles, 4 torsion
 angles.  Inset: indices of the atoms for the z-matrix representation
@@ -142,7 +148,12 @@ Such coordinates  are  classically represented using a so-called Z-matrix
 
 <b><p>Equations.</b></p>
 Internal coordinates are defined as follows:
-<b>Bond length.</b> The bond length between two particles \sbl_eql{x_i} and \sbl_eql{x_j} satisfies:
+
+
+<b>Bond length.</b> 
+The bond length between two particles \sbl_eql{x_i} and \sbl_eql{x_j}
+satisfies:
+
 \anchor eq-bond-length
 \sbl_begin{equation}
 \f$
