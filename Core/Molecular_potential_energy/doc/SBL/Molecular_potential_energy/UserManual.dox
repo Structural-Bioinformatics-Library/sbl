@@ -681,9 +681,13 @@ two non bonded particles, the formula is :
 
 where \sbl_eql{\epsilon} is a constant, \sbl_eql{\theta^-,\theta^+}
 are the repulsive and attractive Lennard-Jones terms, and \sbl_eql{d}
-is the distance between particles. \toblue{Note that the functor has a
-distance threshold parameter to limit the number of unbond pairs for
-which the term is computed.}
+is the distance between particles. 
+
+
+\sbl_begin{remark} The functor has a distance threshold parameter to
+limit the number of unbonded included in
+the calculation. \tored{how are these pairs identified? algorithm?}
+\sbl_end{remark}
 
 <b> To compute a simplified electrostatic term :</b>
  SBL::CSB::T_Molecular_potential_energy_electrostatic_term  . For
@@ -758,8 +762,8 @@ all the loaded conformations.
 The XMLFF files from \CHARMM force fields are automatically created from
 the \OpenMM developer script <em>processCharmmForceField.py</em>
 
-\sbl_begin{blue}Actually, I have to contact the authors since it does
-not work so easily\sbl_end{blue}
+<b> Under testing.</b>
+
 
 Note that the example of section \ref energy-instantiations-amber
 works also for this type of force field since the data structures are
