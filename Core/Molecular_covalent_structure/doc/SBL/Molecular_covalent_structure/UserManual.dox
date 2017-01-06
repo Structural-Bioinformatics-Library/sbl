@@ -169,7 +169,7 @@ mapped particles).
 
 <p><b>Displaying the covalent structure.</b></p>
 
-The covalent structure can be bumped in a file using \Graphviz through
+The covalent structure can be dumped in a file using \Graphviz through
 the method SBL::CSB::T_Molecular_covalent_structure::print .  For
 large systems (e.g. large proteins), the high number of particles, the
 \Graphviz software may take a time to create the output. Also note that
@@ -194,9 +194,9 @@ provided thereafter.
 
 
 <p> <b>Implicit builders for polypeptide chains.</b>
-The class SBL::CSB::T_Molecular_covalent_structure_builder is a
+The class SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins is a
 functor building the covalent structure from an arbitrary data
-structure SBL::CSB::T_Molecular_covalent_structure_builder::Structure
+structure SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins::Structure
 defining the polypeptidic chains and their residues. More precisely, a
 protein is represented by a mapping from a chain identifier to the
 chain itself, each chain being represented by a list of pairs (residue
@@ -211,6 +211,14 @@ of the builder and is 0 by default. The only template parameter
 
 <p> <b>Explicit builder for other molecules. </b>
 
+The class
+SBL::CSB::T_Molecular_covalent_structure_builder_from_topology is a
+functor building the covalent structure from an arbitrary data
+structure
+SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins::Topology
+representing the topology of the input molecule
+
+\toblue{TODO}
 
 
 
@@ -218,31 +226,46 @@ of the builder and is 0 by default. The only template parameter
 
 <p> <b>Loader from PDB files. </b>
 
-<p> <b> Loader from MOL files. </b>
+The class SBL::IO::T_Molecular_covalent_structure_loader_from_PDB is a
+loader as defined in the \sbl_ref_package{Module_base} package : it
+loads an input PDB , uses a builder to build a covalent structure, and
+maps the vertices of the covalent structure to the loaded atoms by
+order of their atomic sequence identifier. Notes that all atoms in the
+polypeptdic chains are loaded, but not the hetero-atoms nor the water
+molecules. In addition, it is possible to set the coarse level used by
+the builder to create the covalent structure. This class has four
+template parameters, all having a default type :
 
-The class SBL::IO::T_Molecular_covalent_structure_loader is a loader
-as defined in the \sbl_ref_package{Module_base} package : it loads an
-input PDB or MOL file, uses a builder to build  a covalent
-structure, and maps the vertices of the covalent structure to the
-loaded atoms by order of their atomic sequence identifier. For PDB
-files, notes that all atoms in the polypeptdic chains are loaded, but
-not the hetero-atoms nor the water molecules. In addition, it is
-possible to set the coarse level used by the builder to create  the
-covalent structure. This class has four template parameters, all
-having a default type : <ul> <li>
-\sbl_tparam{MolecularCovalentStructure} : representation of the
+<ul>
+
+<li>\sbl_tparam{MolecularCovalentStructure} : representation of the
 covalent structure, by default
 SBL::CSB::T_Molecular_covalent_structure <> (the parameter
-\sbl_tparam{ParticleInfo} is by default a simple string)</li> <li>
-\sbl_tparam{MolecularCovalentStructureBuilder} : builder of the
+\sbl_tparam{ParticleInfo} is by default a simple string)</li>
+
+<li>\sbl_tparam{MolecularCovalentStructureBuilder} : builder of the
 covalent structure, by default
 SBL::CSB::T_Molecular_covalent_structure_builder
-<\sbl_tparam{MolecularCovalentStructure}>,</li> <li>
-\sbl_tparam{ESBTLMolecularSystem} : representation of the loaded
+<\sbl_tparam{MolecularCovalentStructure}>,</li>
+
+<li>\sbl_tparam{ESBTLMolecularSystem} : representation of the loaded
 molecule from the input PDB file, using default traits from the \ESBTL
-library,</li> <li> \sbl_tparam{PDBLineFormat} : it is the parser of
-the PDB file from the \ESBTL library, using default traits.</li> </ul>
+library,</li>
+
+<li> \sbl_tparam{PDBLineFormat} : it is the parser of the PDB file from the \ESBTL library, using default traits.</li>
+
+</ul>
+
+<p> <b> Loader from MOL files. </b>
+
+The class SBL::IO::T_Molecular_covalent_structure_loader_from_MOL is a loader
+as defined in the \sbl_ref_package{Module_base} package : it loads an
+input MOL file, uses a builder to build  a covalent
+structure, and maps the vertices of the covalent structure to the
+loaded particles.
   
+\toblue{TODO}
+
 \section covalent-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
