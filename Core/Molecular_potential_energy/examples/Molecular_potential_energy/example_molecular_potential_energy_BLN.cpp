@@ -43,7 +43,7 @@ int main(int argc, char *argv[])
     
   //Creates the linear covalent structure from knowledge of it.
   Covalent_structure S;
-  Covalent_structure_builder(S);
+  Covalent_structure_builder()(S);
   
   //Loads BLN parameters.
   Potential_energy_parameters parameters;
