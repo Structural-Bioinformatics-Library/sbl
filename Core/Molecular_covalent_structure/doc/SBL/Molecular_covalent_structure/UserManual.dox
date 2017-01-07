@@ -26,6 +26,9 @@ for coarse grain models; the edges of the graph are the covalent bonds
 connecting the particles.
 
 
+See also \ref end-user-tuto-data-biomolecules for a discussion of topology
+issues with respect to molecular data formats.
+
 The topological representation of a molecule allows one to:</li>
 <ul>
 <li> iterate on particles, bonds, bond angles and torsion angles,</li>
@@ -43,7 +46,7 @@ The topology is handled by the class SBL::CSB::T_Molecular_covalent_structure
   coordinates with the class
   SBL::Models::T_Geometric_cartesian_conformation_traits::Conformation
   .  These coordinates can be converted into internal coordinates as
-  explained in the chapter \sbl_ref_package{Molecular_coordinates} 
+  explained in the package \sbl_ref_package{Molecular_coordinates} 
 </li>
 
 <li> biochemistry: the properties qualifying the particles, from which
