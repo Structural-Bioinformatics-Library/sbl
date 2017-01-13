@@ -65,6 +65,7 @@ analyzing energy landscapes, see package \sbl_ref_package{Energy_landscape_analy
 <li>
 comparing energy landscapes, see package \sbl_ref_package{Energy_landscape_comparison}
 </li>
+</li>
 </ul>
 
 
@@ -74,9 +75,6 @@ using on automatic differentiation tools, will be provided elsewhere.
 </li>
 
 </ul>
-
-
-
 
 \section pe-terminology Terminology
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -88,21 +86,16 @@ using on automatic differentiation tools, will be provided elsewhere.
 To describe the potential energy of a macro-molecular system,  we shall 
 use the following terminology:
 
-\tored{fc: I added particle class}
-
 <ul>
 <li> <em>particle class</em> (for atoms or pseudo-atoms) : a class is 
 a group of particle types. The various classes are used to define
  a partition of particle types.
 
-<li> <em>particle names</em> : a name (string) uniquely identifying
+<li> <em>particle identifiers</em> : an identifier (string) uniquely identifying
 a particle type;</li>
 
-
-\tored{fc: I removed "at least"}
-
 <li> <em>particle types</em> (for atoms or pseudo-atoms) : a pair
-consisting of  a particle name and a particle type.
+consisting of a particle class and a particle identifier.
 
 <li> (bonded terms) pairs / triples / quadruples of classes of particle types;
 </li>
@@ -110,10 +103,7 @@ consisting of  a particle name and a particle type.
 <li> (non bonded terms) singletons and pairs of names of particle types.</li>
 </ul>
 
-
-The following examples stress the roles of particle types versus particle names.
-
-\tored{fc: below, remove identifier and number ie stick to terms used above}
+The following examples stress the roles of particle types versus particle classes.
 
 \sbl_begin{example} For an atomic force field as \Amber, the class
 <em>CT</em> of particle types groups the alpha-carbon and the carbons
@@ -129,12 +119,10 @@ parameters for the non bonded terms (e.g for their charge).
 beads i.e. pseudo amino-acids (B, L, N), with xx referring to the
 number of such particles -- see \ref sec-CA-example-landscapes-bln
 . In that case, each particle represents one of the three amino
-acids. Therefore, there is no distinction between classes of particle
-types and the particle names : there are three particle types of
-classes <em>B</em> (ASX, asparagine or aspartic acid), <em>L</em>
-(LEU, leucine) and <em>N</em> (ASN, asparagine).  \sbl_end{example}
-
-
+acids. Therefore, there is a unique particle type for each class :
+there are three particle types of classes <em>B</em> (ASX, asparagine
+or aspartic acid), <em>L</em> (LEU, leucine) and <em>N</em> (ASN,
+asparagine).  \sbl_end{example}
 
 A typical expression for \eql{U} is presented by Eq. (\ref fig-eq-ff), 
 and has three components:
@@ -294,6 +282,28 @@ also data structures computing a group of contributions, as for
 example the sum of the bonded contributions, or the sum of the non
 bonded contributions.
 
+\section energy-ff-using Using potential energies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This section shows briefly how to compute the potential energy of a
+protein from a PDB file using a \Amber force field. In order to do so,
+five steps wre required :
+
+\li defining the types that will be used (conformations, covalent
+structures, force fields and potential energy),
+
+\li loading the covalent structure of the protein,
+
+\li loading the force field parameters,
+
+\li loading the geometry of the protein,
+
+\li computing the potential energy of the input protein.
+
+\verbatim
+
+\endverbatim
+
 \section energy-ff-rep Generic force field representation and design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -309,26 +319,23 @@ package. Following definition \ref fig-eq-ff, contributions are
 defined from terms which are themselves defined from visitors:
 
 
-\tored{def below not consistent: pair calls for pair/triple/quadruples; 
-bonds or angles are physical objects}
-
-
 <p><em>Visitor</em> : a visitor is a class defining an iterator over a
-  collection of entities, entities being pair of particles, bonds or
-  angles. Visitor provided by the \SBL are templated by the type
+  collection of entities, entities being pairs, triples or quadruples
+  of particles. An entity can represent an non-bonded pair of
+  particles, a bond, a valence angle or a torsion angle. Visitor
+  provided by the \SBL are templated by the type
   \sbl_tparam{CovalentStructure} representing the type of the covalent
-  structure (see
-  package \sbl_ref_package{Molecular_covalent_structure}). It defines the type <em>Iterator</em> representing the
-  iterator itself, and the static methods <em>
-  begin(\sbl_tparam{CovalentStructure})</em> and <em>end(\sbl_tparam{CovalentStructure})</em>
-  for starting/ending the iteration over the target entities.
+  structure (see package
+  \sbl_ref_package{Molecular_covalent_structure}). It defines the type
+  <em>Iterator</em> representing the iterator itself, and the static
+  methods <em> begin(\sbl_tparam{CovalentStructure})</em> and
+  <em>end(\sbl_tparam{CovalentStructure})</em> for starting/ending the
+  iteration over the target entities.
   
   <ul>
   <li> Example : iterating over all bonds is
     done using the class 
     SBL::CSB::T_Bonded_particles_visitor\<\sbl_tparam{CovalentStructure}\>.</li>
-
-\tored{fc: mention that the function computing LJ has a distance threshold}
 
   <li> Example : iterating over all non bonded pairs of particles is
     done using the class 
@@ -337,14 +344,13 @@ bonds or angles are physical objects}
   
 <em>Term</em> : a term is a functor computing one
   term of the sum of a contribution of \eql{U} for a specific entity
-  (bond, angle or pair of particles). Terms provided by the \SBL
+  (pair, triple or quadruple of particles). Terms provided by the \SBL
   are templated by the type \sbl_tparam{CovalentStructure} representing
   the type of the covalent structure, the type
   \sbl_tparam{ConformationType} representing the geometric model (see
   package \sbl_ref_package{ConformationTraits}), and the type
   \sbl_tparam{PotentialEnergyParameters} defining all the force fields
   parameters that are used by the term.
-
 
 \li Example : computing the term of one bond length is
   done using the functor
@@ -535,7 +541,9 @@ two non bonded particles, the formula is :
 
 where \sbl_eql{\epsilon} is a constant, \sbl_eql{\theta^-,\theta^+}
 are the repulsive and attractive Lennard-Jones terms, and \sbl_eql{d}
-is the distance between particles.
+is the distance between particles. \toblue{Note that the functor has a
+distance threshold parameter to limit the number of unbond pairs for
+which the term is computed.}
 
 <b> To compute a simplified electrostatic term :</b>
  SBL::CSB::T_Molecular_potential_energy_electrostatic_term  . For
@@ -648,6 +656,9 @@ conformations of BLN69, and computes their potential energy.
 
 
 \tored{fc : in the code, explain the long test with indices...}
+\toblue{it is the sequence of BLN69. Unfortunately, comments are
+vanished in the snippet. I can put the sequence of BLN69 in a
+separated header file.}
 
 \include example_molecular_potential_energy_BLN.cpp
 
