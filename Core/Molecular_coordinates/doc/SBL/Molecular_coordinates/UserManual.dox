@@ -11,18 +11,19 @@
 
 \tableofcontents
 
-\toblue{Make a logo}
 
 \section mol-coords-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This package discusses the representations used to represent molecular
-conformations. Such coordinate are cornerstones of the following tasks
+conformations. Such coordinates are cornerstones of the following tasks
 \cite schlegel2003exploring , \cite wales2003energy , \cite hratchian2005finding :
 
 <ul>
 <li> Energy calculations: computing the potential energy of a
-  (macro-)molecular system, using a so-called force field.</li>
+  (macro-)molecular system, using a so-called force field, see the 
+package \sbl_ref_package{Molecular_potential_energy}.</li>
+
 
 <li> Structure minimization: minimizing the potential energy of a system 
 by following its negative gradient.</li>
@@ -37,18 +38,31 @@ by following its negative gradient.</li>
 \subsection mol-coords-prereq-freedom Coordinates and degrees of freedom
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b>Notations.</b></p> We consider a molecular graph, for which we define:
+<p><b>Notations.</b></p> We consider a molecular graph,  as introduced in the package
+\sbl_ref_package{Molecular_covalent_structure}. We define:
+
+\sbl_begin{definition} 
+<b>Primitive internal coordinates</b> 
+refer to the set of all internal coordinates (bond lengths, valence
+angles, dihedral angles) defined from a covalent structure.
+\sbl_end{definition}
+
+Such coordinates  are  classically represented using a so-called Z-matrix
+(<a href="https://en.wikipedia.org/wiki/Z-matrix_(chemistry)#cite_note-NERF-2">Z-matrix</a>).
+
+To understand subtleties between the various types of coordinates, 
+the  following notations will be useful:
 <ul>
 <li> \sbl_eql{\numat}: number of particles.</li>
 
 <li> \sbl_eql{\numcc}: number of Cartesian coordinates. One has  \sbl_eql{\numcc = 3\times \numat}.</li>
 
-<li>\sbl_eql{\numdof}: number of degrees of freedom. for a non-linear molecules, removing 
+<li>\sbl_eql{\numdof}: number of degrees of freedom. For a non-linear molecules, removing 
 rigid motions (3 degrees of freedom for rotation and translation), one gets
 \sbl_eql{\numdof = 3\numat - 6}. (NB: we omit in the sequel the case of linear molecules.)</li>
 
-<li> \sbl_eql{\numic}: number of internal coordinates ie bond length, valence
-  angles, and torsion angles.  In general, one has \sbl_eql{\numic >
+<li> \sbl_eql{\numic}: number of primitive internal coordinates.
+In general, one has \sbl_eql{\numic >
   \numdof}. This set of coordinates depends on the topology of the
   molecule studied, see examples \ref exple-ic-cyclobutane
 and \ref exple-ic-fluoroethylene .</li>
@@ -56,13 +70,15 @@ and \ref exple-ic-fluoroethylene .</li>
 
 We now discuss several examples illustrating these definitions.
 
-\anchor exple-ic-one
-\sbl_begin{example}
-Consider the two molecules from Fig. \ref fig-internal-coords-examples (A,B). Both involve \sbl_eql{\numat = 4}, wich results in \sbl_eql{\numcc=12} and \sbl_eql{\numic = \numdof = 12-6 = 6}. However, for case (A), these 6 internal coordinates are three bond
-lengths, two valence angles, and one torsion angle.  But for case (B),
-one gets three bond lengths and three valence angles.  That is, internal coordinates
-depend on the graph topology.
-\sbl_end{example}
+\anchor exple-ic-one 
+\sbl_begin{example} Consider the two molecules
+from Fig. \ref fig-internal-coords-examples (A,B). Both involve
+\sbl_eql{\numat = 4}, wich results in \sbl_eql{\numcc=12} and
+\sbl_eql{\numic = \numdof = 12-6 = 6}. However, for case (A), these 6
+internal coordinates are three bond lengths, two valence angles, and
+one torsion angle.  But for case (B), one gets three bond lengths and
+three valence angles.  That is, the internal coordinates available
+depend on the graph topology.  \sbl_end{example}
 
 
 \anchor exple-ic-cyclobutane
@@ -90,9 +106,9 @@ They can be identified as explained in \cite baker1996generation .
     coordinates\, internal coordinates\, and degrees of freedom., fig-internal-coords-examples} 
 See examples \ref exple-ic-one , \ref exple-ic-cyclobutane and
 \ref exple-ic-fluoroethylene for details.
-<b>(A)</b> A molecule with 4 covalent bond lengths, 2 valence angles, and
+<b>(A)</b> A molecular graph with 4 covalent bond lengths, 2 valence angles, and
 1 dihedral angle.
-<b>(B)</b> A molecule with  3 covalent bond lengths and 3 valence angles
+<b>(B)</b> A molecular graph with  3 covalent bond lengths and 3 valence angles
 <b>(C)</b> Cyclobutane: 4 bond lengths, 4 valence angles, 4 torsion angles.
 <b>(D)</b> Fluoroethylene: 5 bond lengths, 6 valence angles, 4 torsion
 angles.  Inset: indices of the atoms for the z-matrix representation
@@ -133,16 +149,16 @@ $$$$
 <b><p>From Cartesian coordinates to internal coordinates.</b></p>
 Internal coordinates represent the geometry of a molecule in terms of
 bond lengths, valence angles, and torsion angles
-\cite parsons2005practical . In the sequel, by <b>primitive internal
-  coordinates</b> we refer to the set of all internal coordinates as
-defined from the covalent structure of the molecule -- their number is
-denoted \sbl_eql{n=\numic}.
-Such coordinates  are  classically represented using a so-called Z-matrix
-(<a href="https://en.wikipedia.org/wiki/Z-matrix_(chemistry)#cite_note-NERF-2">Z-matrix</a>).
+\cite parsons2005practical . 
 
 <b><p>Equations.</b></p>
 Internal coordinates are defined as follows:
-<b>Bond length.</b> The bond length between two particles \sbl_eql{x_i} and \sbl_eql{x_j} satisfies:
+
+
+<b>Bond length.</b> 
+The bond length between two particles \sbl_eql{x_i} and \sbl_eql{x_j}
+satisfies:
+
 \anchor eq-bond-length
 \sbl_begin{equation}
 \f$
@@ -150,13 +166,11 @@ Internal coordinates are defined as follows:
 \f$
 \sbl_end{equation}
 
-\toblue{There is a "no value" term appearing in the equations ??}
-
 <b>Valence angle.</b> The valence angle at particle \sbl_eql{x_j} is defined by:
 \anchor eq-valence-angle
 \sbl_begin{equation}
 \f$
-\theta = \arccos{ \frac{ \dotp{x_jx_i}{x_jx_k} } { \vvnorm{x_jx_i}\vvnorm{x_jx_k} } }.
+\theta = \arccos{ \frac{ \dotp{x_jx_i}{x_jx_k} } { \vvnormt{x_jx_i}\vvnormt{x_jx_k} } }.
 \f$
 \sbl_end{equation}
 
@@ -167,20 +181,31 @@ vectors to the two planes defined by particles \sbl_eql{x_1\dots x_3} and partic
 \anchor eq-torsion-angle  
 \sbl_begin{equation}
 \f$
-\Phi = \arccos -\frac{\dotp{n_1}{n_2}} {\vvnorm{n_1} \vvnorm{n_2}}.
+\Phi = \arccos \frac{\dotp{n_1}{n_2}} {\vvnormt{n_1} \vvnormt{n_2}}.
 \f$
 \sbl_end{equation}
 
-\toblue{Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2} is important for determining the value of \sbl_eql{\Phi}.}
+\toblue{Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
+is important for determining the value of \sbl_eql{\Phi}. However, the
+image of the arc cosine function is defined over \sbl_eql{[0,\pi]} : a
+supplemental calculation for determining the orientations of
+\sbl_eql{n_1} and \sbl_eql{n_2} is necessary for signing
+\sbl_eql{\Phi}.}
 
 
 <b><p>From internal coordinates to Cartesian coordinates.</b></p>
 
-There exist several strategies to convert back internal coordinates
-to Cartesian coordinates, and these differ in several respects, namely the
-number and the type of floating point operations. As shown
-in \cite parsons2005practical , the most efficient one
-in the so-called SN-NeFR method. This is the method used in the \SBL .
+There exist several strategies to convert back internal coordinates to
+Cartesian coordinates, and these differ in several respects, namely
+the number and the type of floating point operations. As shown in
+\cite parsons2005practical , the most efficient one in the so-called
+SN-NeFR method. \toblue{This is the method that will be implemented in
+the \SBL}.
+
+\tored{above: do we provide this?}  \sbl_begin{blue}No, we are not. We are
+using another method, but I have some problems for mapping the bonds
+to their distances, etc. I commented out this functionnality, to be
+worked.\sbl_end{blue}
 
 \subsection mol-coords-prereq-wilson The Wilson B matrix
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -197,7 +222,8 @@ Following \cite schlegel2003exploring , \cite hratchian2005finding and the refer
 \sbl_begin{definition}
 The Wilson \sbl_eql{B} matrix is the \sbl_eql{n\times \numcc} matrix defined as the
 Jacobian of the transformation converting cartesian coordinates into
-internal coordinates, that is, with denoting \sbl_eql{d} the differential:
+internal coordinates, that is, denoting
+\sbl_eql{d} the differential used in multivariate calculus:
 \f$
 dq = B\ dX.
 \f$
@@ -225,12 +251,11 @@ and more specifically
 
 In short:
 <ul>
-<li> <b>Primitive internal coordinates</b> refer to all internal
-  coordinates associated with a graph topology.
+
+<li> Primitive internal coordinates are encoded in the graph topology.
 As illustrated by example \ref exple-ic-fluoroethylene, such
 coordinates are usually redundant, so that deciding of a non redundant
-set of coordinates does not admit a unique solution.  See also
-\cite schlegel1984estimating .</li>
+set of coordinates does not admit a unique solution.  See also \cite schlegel1984estimating .</li>
 
 
 <li> 
@@ -264,7 +289,7 @@ delocalized internal coordinates (DIC).
 \subsection mol-coords-pic-algo Algorithm
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Given a covalent structure represented by agraph -- see
+Given a molecular graph, see package
 \sbl_ref_package{Molecular_covalent_structure}, all primitive internal
 coordinates are generated as follows:
 
@@ -284,7 +309,7 @@ coordinates are generated as follows:
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The primitive internal coordinates are computed using the class
-SBL::CSB::T_Molecular_internal_coordinates
+SBL::CSB::T_Molecular_primitive_internal_coordinates
 \<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure}\>,
 where \sbl_tparam{ConformationType} represents a conformation with
 cartesian coordinates as defined in the package
@@ -293,23 +318,23 @@ cartesian coordinates as defined in the package
 defined in the package
 \sbl_ref_package{Molecular_covalent_structure}.
 
-The class SBL::CSB::T_Molecular_internal_coordinates provides methods
+The class SBL::CSB::T_Molecular_primitive_internal_coordinates provides methods
 for computing the primitive internal coordinates of :
 
-\li a given bond : SBL::CSB::T_Molecular_internal_coordinates::get_distance ,
+\li a given bond : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_distance ,
 
-\li a valence angle : SBL::CSB::T_Molecular_internal_coordinates::get_bond_angle ,
+\li a valence angle : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_angle ,
 
-\li a proper torsion angle : SBL::CSB::T_Molecular_internal_coordinates::get_torsion_angle .
+\li a proper torsion angle : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_torsion_angle .
 
 It provides also methods to fill arrays (or other compliant data
 structures) with all primitive internal coordinates for :
 
-\li bonds : SBL::CSB::T_Molecular_internal_coordinates::get_bond_distances ,
+\li bonds : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_distances ,
 
-\li valence angles : SBL::CSB::T_Molecular_internal_coordinates::get_bond_angles ,
+\li valence angles : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_angles ,
 
-\li torsion angles : SBL::CSB::T_Molecular_internal_coordinates::get_torsion_angles .
+\li torsion angles : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_torsion_angles .
 
 \section mol-coords-dic Delocalized internal coordinates (DIC)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

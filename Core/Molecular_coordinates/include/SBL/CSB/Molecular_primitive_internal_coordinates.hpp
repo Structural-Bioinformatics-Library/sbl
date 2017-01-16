@@ -24,11 +24,11 @@
 //                
 //
 
-#ifndef _SBL_CSB_MOLECULAR_INTERNAL_COORDINATES_HPP_
-#define _SBL_CSB_MOLECULAR_INTERNAL_COORDINATES_HPP_
+#ifndef _SBL_CSB_MOLECULAR_PRIMITIVE_INTERNAL_COORDINATES_HPP_
+#define _SBL_CSB_MOLECULAR_PRIMITIVE_INTERNAL_COORDINATES_HPP_
 
 /**
-   \file Molecular_internal_coordinates.hpp
+   \file Molecular_primitive_internal_coordinates.hpp
    \brief Computes the internal coordinates from the covalent structure of a molecular conformation.
    \author Frederic Cazals and Tom Dreyfus
    \details
@@ -68,10 +68,10 @@ namespace SBL
   {
 
     //List of classes
-    template <class ConformationType, class CovalentStructure> class T_Molecular_internal_coordinates;
+    template <class ConformationType, class CovalentStructure> class T_Molecular_primitive_internal_coordinates;
 
     /**
-       \sbl_add_package_main_class{Molecular_coordinates, T_Molecular_internal_coordinates,
+       \sbl_add_package_main_class{Molecular_coordinates, T_Molecular_primitive_internal_coordinates,
        Computes the internal coordinates from the covalent structure of a molecular conformation.,
 
        \details Computes the internal coordinates from the covalent structure of a molecular conformation.
@@ -82,14 +82,14 @@ namespace SBL
        }
     */
     template <class ConformationType, class CovalentStructure>
-    class T_Molecular_internal_coordinates
+    class T_Molecular_primitive_internal_coordinates
     {
 
       //Types
 
     public:
 
-      typedef T_Molecular_internal_coordinates<ConformationType, CovalentStructure>                        Self;
+      typedef T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>                        Self;
 
       typedef ConformationType                                                                             Conformation;
 
@@ -122,7 +122,7 @@ namespace SBL
     public:
 
       //! Builds an empty covalent structure.
-      inline T_Molecular_internal_coordinates(void);
+      inline T_Molecular_primitive_internal_coordinates(void);
       
       //! @}
       //! \name Internal calculations
@@ -229,19 +229,19 @@ namespace SBL
       
       //! @}
   
-    };//end class T_Molecular_internal_coordinates
+    };//end class T_Molecular_primitive_internal_coordinates
 
     //Implementation
 
     template <class ConformationType, class CovalentStructure>
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::T_Molecular_internal_coordinates(void)
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::T_Molecular_primitive_internal_coordinates(void)
     {
     }
           
     template <class ConformationType, class CovalentStructure>
     template <class OutputIterator>
     OutputIterator
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::
     get_bond_distances(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
     {
       // *out = 0;
@@ -256,7 +256,7 @@ namespace SBL
 
     template <class ConformationType, class CovalentStructure>
     template <class OutputIterator>
-    OutputIterator T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_bond_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
+    OutputIterator T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_bond_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
     {
       // *out = 0;
       // *out = 0;
@@ -268,7 +268,7 @@ namespace SBL
 
     template <class ConformationType, class CovalentStructure>
     template <class OutputIterator>
-    OutputIterator T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_torsion_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
+    OutputIterator T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_torsion_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
     {
       // *out = 0;
       // *out = 0;
@@ -280,7 +280,7 @@ namespace SBL
 
     template <class ConformationType, class CovalentStructure>
     template <class OutputIterator>
-    OutputIterator T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_squared_bond_distances(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
+    OutputIterator T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_squared_bond_distances(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
     {
       *out = 0;
       for(Bonds_iterator it = S.bonds_begin(); it != S.bonds_end(); it++)
@@ -295,7 +295,7 @@ namespace SBL
 
     template <class ConformationType, class CovalentStructure>
     template <class OutputIterator>
-    OutputIterator T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_bond_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
+    OutputIterator T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_bond_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
     {
       *out = 0;
       *out = 0;
@@ -306,7 +306,7 @@ namespace SBL
 
     template <class ConformationType, class CovalentStructure>
     template <class OutputIterator>
-    OutputIterator T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_torsion_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
+    OutputIterator T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_torsion_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
     {
       *out = 0;
       *out = 0;
@@ -317,53 +317,53 @@ namespace SBL
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_dx(const Conformation& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_dx(const Conformation& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
     {
       return S.get_x(C, q) - S.get_x(C, p);
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_dx(const Conformation& C, const CovalentStructure& S, Bond_rep u)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_dx(const Conformation& C, const CovalentStructure& S, Bond_rep u)const
     {
       std::pair<Particle_rep, Particle_rep> p = S.get_particles(u);
       return this->get_dx(C, S, p.first, p.second);
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_dy(const Conformation& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_dy(const Conformation& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
     {
       return S.get_y(C, q) - S.get_y(C, p);
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_dy(const Conformation& C, const CovalentStructure& S, Bond_rep u)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_dy(const Conformation& C, const CovalentStructure& S, Bond_rep u)const
     {
       std::pair<Particle_rep, Particle_rep> p = S.get_particles(u);
       return this->get_dy(C, S, p.first, p.second);
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_dz(const Conformation& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_dz(const Conformation& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
     {
       return S.get_z(C, q) - S.get_z(C, p);
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_dz(const Conformation& C, const CovalentStructure& S, Bond_rep u)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_dz(const Conformation& C, const CovalentStructure& S, Bond_rep u)const
     {
       std::pair<Particle_rep, Particle_rep> p = S.get_particles(u);
       return this->get_dz(C, S, p.first, p.second);
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_squared_distance(const Conformation& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_squared_distance(const Conformation& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
     {
       FT dx = this->get_dx(C, S, p, q);
       FT dy = this->get_dy(C, S, p, q);
@@ -372,15 +372,15 @@ namespace SBL
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_distance(const Conformation& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_distance(const Conformation& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
     {
       return CGAL::sqrt(this->get_squared_distance(C, S, p, q));
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_dot_product(const Conformation& C, const CovalentStructure& S, Bond_rep u, Bond_rep v)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_dot_product(const Conformation& C, const CovalentStructure& S, Bond_rep u, Bond_rep v)const
     {
       FT dxu = this->get_dx(C, S, u);
       FT dyu = this->get_dy(C, S, u);
@@ -392,8 +392,8 @@ namespace SBL
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_x_cross_product(const Conformation& C, const CovalentStructure& S, Bond_rep u, Bond_rep v)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_x_cross_product(const Conformation& C, const CovalentStructure& S, Bond_rep u, Bond_rep v)const
     {
       FT dyu = this->get_dy(C, S, u);
       FT dzu = this->get_dz(C, S, u);
@@ -403,8 +403,8 @@ namespace SBL
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_y_cross_product(const Conformation& C, const CovalentStructure& S, Bond_rep u, Bond_rep v)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_y_cross_product(const Conformation& C, const CovalentStructure& S, Bond_rep u, Bond_rep v)const
     {
       FT dxu = this->get_dx(C, S, u);
       FT dzu = this->get_dz(C, S, u);
@@ -414,8 +414,8 @@ namespace SBL
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_z_cross_product(const Conformation& C, const CovalentStructure& S, Bond_rep u, Bond_rep v)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_z_cross_product(const Conformation& C, const CovalentStructure& S, Bond_rep u, Bond_rep v)const
     {
       FT dxu = this->get_dx(C, S, u);
       FT dyu = this->get_dy(C, S, u);
@@ -425,8 +425,8 @@ namespace SBL
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_squared_norm_of_cross_product(const Conformation& C, const CovalentStructure& S, Bond_rep u, Bond_rep v)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_squared_norm_of_cross_product(const Conformation& C, const CovalentStructure& S, Bond_rep u, Bond_rep v)const
     {
       FT dot_product_uu = this->get_dot_product(C, S, u, u);
       FT dot_product_vv = this->get_dot_product(C, S, v, v);
@@ -435,8 +435,8 @@ namespace SBL
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_angle_from_signed_squared_cosine(const FT& squared_cosine)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_angle_from_signed_squared_cosine(const FT& squared_cosine)const
     {
       CGAL::Sign sign = CGAL::sign(squared_cosine);
       FT double_angle_cosine = 2*CGAL::abs(squared_cosine) - 1;
@@ -447,8 +447,8 @@ namespace SBL
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_bond_angle(const Conformation& C, const CovalentStructure& S, const Bond_angle_rep& b)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_bond_angle(const Conformation& C, const CovalentStructure& S, const Bond_angle_rep& b)const
     {
       Bond_rep u = b.template get<0>();
       Bond_rep v = b.template get<1>();
@@ -462,15 +462,15 @@ namespace SBL
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>:: get_bond_angle(const Conformation& C, const CovalentStructure& S, const Bond_angle_rep& b)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>:: get_bond_angle(const Conformation& C, const CovalentStructure& S, const Bond_angle_rep& b)const
     {
       return this->get_angle_from_signed_squared_cosine(this->get_signed_squared_cosine_of_bond_angle(C, S, b));
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
     {  
       //I denote u(i, i+1), v(i+1, i+2) and w(i+2, i+3).
       Bond_rep u = b.template get<0>();
@@ -495,7 +495,7 @@ namespace SBL
 
     template <class ConformationType, class CovalentStructure>
     CGAL::Sign
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::get_sign_of_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_sign_of_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
     {
       //ADAPTED FROM Wales; original text is:
   
@@ -528,8 +528,8 @@ namespace SBL
     }
 
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_internal_coordinates<ConformationType, CovalentStructure>::FT
-    T_Molecular_internal_coordinates<ConformationType, CovalentStructure>:: get_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>:: get_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
     {
       FT angle = this->get_angle_from_signed_squared_cosine(this->get_signed_squared_cosine_of_torsion_angle(C, S, b));
 

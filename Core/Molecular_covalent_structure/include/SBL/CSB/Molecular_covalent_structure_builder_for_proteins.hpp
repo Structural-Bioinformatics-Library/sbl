@@ -24,11 +24,11 @@
 //                
 //
 
-#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_HPP_
-#define _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_HPP_
+#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_FOR_PROTEINS_HPP_
+#define _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_FOR_PROTEINS_HPP_
 
 /**
-   \file Molecular_covalent_structure_builder.hpp
+   \file Molecular_covalent_structure_builder_for_proteins.hpp
    \brief Builds a covalent structure from a given molecular structure.
    \author Frederic Cazals and Tom Dreyfus
    \details
@@ -53,7 +53,7 @@ namespace SBL
 
     //List of classes
     template <class ParticleInfo> class T_Particle_info_builder;
-    template <class CovalentStructure> class T_Molecular_covalent_structure_builder;
+    template <class CovalentStructure> class T_Molecular_covalent_structure_builder_for_proteins;
 
     template <>
     class T_Particle_info_builder<std::string>
@@ -68,7 +68,7 @@ namespace SBL
     };
 
     /**
-       \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_builder,
+       \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_builder_for_proteins,
        Builds a covalent structure from a given structure.,
 
        \details Builds a covalent structure from a given structure. It
@@ -82,12 +82,12 @@ namespace SBL
        }
     */
     template <class CovalentStructure>
-    class T_Molecular_covalent_structure_builder
+    class T_Molecular_covalent_structure_builder_for_proteins
     {
 
     public:
 
-      typedef T_Molecular_covalent_structure_builder<CovalentStructure> Self;
+      typedef T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure> Self;
 
       typedef T_Particle_info_builder<typename CovalentStructure::Particle_info> Info_builder;
 
@@ -109,7 +109,7 @@ namespace SBL
       
     public:
       
-      inline T_Molecular_covalent_structure_builder(unsigned coarse_level = 0);
+      inline T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level = 0);
 
     private:
       
@@ -202,18 +202,18 @@ namespace SBL
       //! represented by pairs of id / name.
       inline void operator()(const Structure& structure, CovalentStructure& S)const;
 
-    };//end class T_Molecular_covalent_structure_builder
+    };//end class T_Molecular_covalent_structure_builder_for_proteins
           
     template <class CovalentStructure>
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
-    T_Molecular_covalent_structure_builder(unsigned coarse_level)
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level)
       : m_coarse_level(coarse_level)
     {
     }
     
     template <class CovalentStructure>
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_glycine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level > 0)
@@ -228,7 +228,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_alanine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -253,7 +253,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_serine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -283,7 +283,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_threonine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -319,7 +319,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_cysteine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -349,7 +349,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_valine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -388,7 +388,7 @@ namespace SBL
       
     template <class CovalentStructure>
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_leucine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -434,7 +434,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_isoleucine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -480,7 +480,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_methionine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -522,7 +522,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_proline(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -569,7 +569,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_phenylalanine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -622,7 +622,7 @@ namespace SBL
       
     template <class CovalentStructure>    
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_tyrosine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -680,7 +680,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_tryptophan(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -746,7 +746,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_aspartic_acid(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -780,7 +780,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_glutamic_acid(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -820,7 +820,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_asparagine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -855,7 +855,7 @@ namespace SBL
       
     template <class CovalentStructure>    
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_glutamine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -896,7 +896,7 @@ namespace SBL
       
     template <class CovalentStructure>    
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_histidine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -945,7 +945,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_lysine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -999,7 +999,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_arginine(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(this->m_coarse_level == 3)
@@ -1057,7 +1057,7 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_asx(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
     }
@@ -1065,14 +1065,14 @@ namespace SBL
     template <class CovalentStructure>
     
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_glx(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
     }
     
     template <class CovalentStructure>
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_sidechain(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const
     {
       if(residue.second.compare("GLY") == 0 || residue.second.compare("G") == 0)
@@ -1123,17 +1123,20 @@ namespace SBL
     }
     
     template <class CovalentStructure>
-    std::pair<typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep,
-	      typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep>
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    std::pair<typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep,
+	      typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep>
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_backbone(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep& c_alpha)const
     {
       
-      c_alpha = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CA"));
       if(this->m_coarse_level > 1)
-	return std::make_pair(c_alpha, c_alpha);
+	{
+	  c_alpha = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CA"));
+	  return std::make_pair(c_alpha, c_alpha);
+	}
 
       Particle_rep nitrogen = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "N"));
+      c_alpha = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CA"));
       Particle_rep carbon = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C"));
       Particle_rep oxygen = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "O"));
       
@@ -1145,9 +1148,9 @@ namespace SBL
     }
     
     template <class CovalentStructure>
-    std::pair<typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep,
-	      typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep>
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    std::pair<typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep,
+	      typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep>
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_martini(char chain_id, const Residue& residue, CovalentStructure& S)const
     {
       //Make backbone particle
@@ -1163,8 +1166,8 @@ namespace SBL
     }
     
     template <class CovalentStructure>
-    typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_first_residue(char chain_id, const Residue& residue, CovalentStructure& S)const
     {
       if(this->m_coarse_level == 3)
@@ -1188,9 +1191,9 @@ namespace SBL
     }
     
     template <class CovalentStructure>
-    std::pair<typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep,
-	      typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep>
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    std::pair<typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep,
+	      typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep>
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_residue(char chain_id, const Residue& residue, CovalentStructure& S)const
     {
 
@@ -1210,8 +1213,8 @@ namespace SBL
     }
     
     template <class CovalentStructure>
-    typename T_Molecular_covalent_structure_builder<CovalentStructure>::Particle_rep
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_last_residue(char chain_id, const Residue& residue, CovalentStructure& S)const
     {
       if(this->m_coarse_level == 3)
@@ -1238,7 +1241,7 @@ namespace SBL
     template <class CovalentStructure>
     template <class InputIterator>
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_residues(char chain_id, InputIterator begin, InputIterator end, CovalentStructure& S)const
     {
 
@@ -1263,7 +1266,7 @@ namespace SBL
     
     template <class CovalentStructure>
     void
-    T_Molecular_covalent_structure_builder<CovalentStructure>::
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     operator()(const Structure& structure, CovalentStructure& S)const
     {
       

@@ -71,6 +71,11 @@
 #include <boost/tuple/tuple.hpp>
 #endif
 
+#ifndef _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
+#define _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
+#include <boost/tuple/tuple_comparison.hpp>
+#endif
+
 #ifndef _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
 #define _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
 #include <boost/iterator/filter_iterator.hpp>
@@ -87,9 +92,9 @@ namespace SBL
   namespace CSB
   {
 
-    //List of classes
     template <class ParticleInfo> class T_Molecular_covalent_structure;
 
+    
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure,
        Representation of the covalent structure of a molecular conformation.,
