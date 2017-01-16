@@ -67,6 +67,11 @@
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #endif
 
+#ifndef _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
+#define _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
+#include <boost/iterator/filter_iterator.hpp>
+#endif
+
 namespace SBL
 {
   namespace CSB
@@ -81,6 +86,8 @@ namespace SBL
     class T_Torsion_angles_visitor;
     template <class CovalentStructure>
     class T_Unbonded_particles_visitor;
+    template <class CovalentStructure, class ConformationType>
+    class T_Unbonded_particles_with_threshold_visitor;
 
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_bond_length_term_harmonic;
@@ -123,7 +130,8 @@ namespace SBL
        \sbl_add_package_main_class{Molecular_potential_energy, T_Unbonded_particles_visitor,      
        Defines iterator over all distinct pairs of particles.,
 
-       \details  Defines iterator over all distinct pairs of particles.
+       \details Defines iterator over all distinct pairs of
+       particles.
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -136,7 +144,8 @@ namespace SBL
     public:
       
       typedef T_Unbonded_particles_visitor<CovalentStructure> Self;
-      typedef CovalentStructure                                Covalent_structure;
+      
+      typedef CovalentStructure                               Covalent_structure;
 
       class Iterator
       {
@@ -158,7 +167,7 @@ namespace SBL
 	Particles_iterator m_outer_it;
 	
 	Particles_iterator m_end_it;
-	
+
       public:
 	
 	Iterator(const Iterator& it)
@@ -175,6 +184,8 @@ namespace SBL
 	    m_end_it(end_it)
 	{}
 	
+      public:
+	
 	Iterator& operator=(const Iterator& it)
 	{
 	  this->m_C = it.m_C;
@@ -187,9 +198,9 @@ namespace SBL
 	static Iterator make_begin(const CovalentStructure& C)
 	{
 	  Iterator it(&C, C.particles_begin(), C.particles_begin(), C.particles_end());
-	  it.m_inner_it++;
-	  if(it.m_inner_it != C.particles_end())
-	    it.m_inner_it++;
+	  //increments by one to position the inner iterator to the
+	  //next valid inner particle.
+	  it++;
 	  return it;
 	}
 
@@ -198,12 +209,12 @@ namespace SBL
 	  return Iterator(&C, C.particles_end(), C.particles_end(), C.particles_end());
 	}
 	  
-	bool operator==(const Iterator& it)
+	bool operator==(const Iterator& it)const
 	{
 	  return this->m_inner_it == it.m_inner_it && this->m_outer_it == it.m_outer_it;
 	}
 	
-	bool operator!=(const Iterator& it)
+	bool operator!=(const Iterator& it)const
 	{
 	  return this->m_inner_it != it.m_inner_it || this->m_outer_it != it.m_outer_it;
 	}
@@ -213,7 +224,7 @@ namespace SBL
 	  //If already at the end, do nothing
 	  if(this->m_inner_it == this->m_end_it || this->m_outer_it == this->m_end_it)
 	    return *this;
-	  
+
 	  this->m_inner_it++;
 	  //If not at the inner end, do nothing more
 	  if(this->m_inner_it != this->m_end_it)
@@ -227,7 +238,7 @@ namespace SBL
 	  if(this->m_outer_it == this->m_end_it)
 	    return *this;
 
-	  //Iterate over inner iterator until unbounded particles are found
+	  //Iterate over inner iterator until unbonded particles are found
 	  do
 	    {
 	      this->m_inner_it++;
@@ -259,6 +270,110 @@ namespace SBL
       static inline Iterator end(const CovalentStructure& C);
       
     };//end class T_Unbonded_particles_visitor
+
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy, T_Unbonded_particles_with_threshold_visitor,      
+       Defines iterator over all distinct pairs of particles.,
+
+       \details Defines iterator over all distinct pairs of
+       particles. It also implements a threshold over which pairs of
+       particles are not considered.
+
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+
+       \tparam ConformationType Representation of a geometric conformation
+
+       }
+    */  
+    template <class CovalentStructure, class ConformationType>
+    class T_Unbonded_particles_with_threshold_visitor
+    {
+      
+    public:
+      
+      typedef T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType> Self;
+      
+      typedef CovalentStructure                                                  Covalent_structure;
+      
+      typedef ConformationType                                                   Conformation;
+      
+      typedef typename ConformationType::FT                                      FT;
+
+      typedef T_Unbonded_particles_visitor<CovalentStructure>                    Visitor_base;
+
+      typedef typename Visitor_base::Iterator                                    Iterator_base;
+
+      class Is_under_threshold
+      {
+	
+      private:
+	
+	static FT s_threshold;
+
+	static const Conformation* s_C;
+	
+	const CovalentStructure* m_S;
+	
+      public:
+
+	static void set_threshold(const FT& threshold)
+	{
+	  s_threshold = threshold;
+	}
+
+	static void set_geometry(const Conformation& C)
+	{
+	  s_C = &C;
+	}
+
+	inline Is_under_threshold(const CovalentStructure& S)
+	  : m_S(&S)
+	{
+	}
+
+	inline Is_under_threshold(void)
+	  : m_S(NULL)
+	{
+	}
+
+	inline Is_under_threshold(const Is_under_threshold& other)
+	  : m_S(other.m_S)
+	{
+	}
+	
+	inline bool operator()(const std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep>& p)const
+	{
+	  if(s_threshold <= 0)
+	    return true;
+	  
+	  FT x = this->m_S->get_x(*s_C, p.first) - this->m_S->get_x(*s_C, p.second);
+	  FT y = this->m_S->get_y(*s_C, p.first) - this->m_S->get_y(*s_C, p.second);
+	  FT z = this->m_S->get_z(*s_C, p.first) - this->m_S->get_z(*s_C, p.second);
+
+	  return x*x + y*y + z*z < s_threshold;
+	}
+	
+      };
+      
+      typedef boost::filter_iterator<Is_under_threshold, Iterator_base>          Iterator;
+	
+    public:
+
+      static inline void set_threshold(const FT& threshold)
+      {
+	Is_under_threshold::set_threshold(threshold);
+      }
+
+      static inline void set_geometry(const Conformation& C)
+      {
+	Is_under_threshold::set_geometry(C);
+      }
+
+      static inline Iterator begin(const CovalentStructure& S);
+
+      static inline Iterator end(const CovalentStructure& S);
+      
+    };//end class T_Unbonded_particles_with_threshold_visitor
 
 
     /**
@@ -973,6 +1088,28 @@ namespace SBL
     T_Unbonded_particles_visitor<CovalentStructure>::end(const CovalentStructure& C)
     {
       return Iterator::make_end(C);
+    }
+    
+    template <class CovalentStructure, class ConformationType>
+    typename ConformationType::FT
+    T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_threshold = 0;
+
+    template <class CovalentStructure, class ConformationType>
+    const ConformationType*
+    T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_C = NULL;
+
+    template <class CovalentStructure, class ConformationType>
+    typename T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Iterator
+    T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::begin(const CovalentStructure& S)
+    {
+      return Iterator(Is_under_threshold(S), Visitor_base::begin(S), Visitor_base::end(S));
+    }
+    
+    template <class CovalentStructure, class ConformationType>
+    typename T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Iterator
+    T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::end(const CovalentStructure& S)
+    {
+      return Iterator(Is_under_threshold(S), Visitor_base::end(S), Visitor_base::end(S));
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
