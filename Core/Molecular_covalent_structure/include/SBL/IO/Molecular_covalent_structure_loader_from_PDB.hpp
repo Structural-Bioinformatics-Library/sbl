@@ -269,7 +269,7 @@ namespace SBL
     T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
     add_options(void)const
     {
-      boost::program_options::options_description options("Conformations loader");
+      boost::program_options::options_description options("Covalent structures loader");
       options.add_options()
 	("cs-pdb-files",
 	 boost::program_options::value<std::vector<std::string> >(&Self::s_pdb_file_names),
