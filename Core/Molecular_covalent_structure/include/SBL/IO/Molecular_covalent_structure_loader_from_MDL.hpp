@@ -309,7 +309,7 @@ namespace SBL
     load_covalent_structure_from_mdl(const std::string& mdl_file_name)
     {
       this->m_structures.push_back(MolecularCovalentStructure());
-      std::ifstream in(mdl_file_name);
+      std::ifstream in(mdl_file_name.c_str());
       unsigned mode = 0;//0 header, 1 passed the counts
       unsigned nb_atoms = 0;
       unsigned nb_bonds = 0;
@@ -320,8 +320,8 @@ namespace SBL
       boost::regex bond("M\\s+V30\\s+(\\d+)\\s+(\\d+)\\s+(\\d+))", boost::regbase::normal | boost::regbase::icase);
       while(!in.eof())
 	{
-	  std::string line;
-	  in.getline(line);
+	  std::string line = "";
+	  std::getline(in, line);
 	  
 	  if(mode == 0)
 	    {
@@ -342,8 +342,7 @@ namespace SBL
 	      for(unsigned i = 0; i < nb_atoms; i++)
 		{
 		  boost::match_results< std::string::const_iterator > matches;
-		  line = "";
-		  in.getline(line);
+		  std::getline(in, line);
 		  if(boost::regex_match(line, matches, atom))
 		    {
 		      //add a particle
@@ -358,8 +357,7 @@ namespace SBL
 	      for(unsigned i = 0; i < nb_bonds; i++)
 		{
 		  boost::match_results< std::string::const_iterator > matches;
-		  line = "";
-		  in.getline(line);
+		  std::getline(in, line);
 		  if(boost::regex_match(line, matches, bond))
 		    {
 		      //add a bond
