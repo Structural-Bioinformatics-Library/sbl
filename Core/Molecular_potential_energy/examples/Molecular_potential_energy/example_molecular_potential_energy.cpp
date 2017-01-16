@@ -37,7 +37,7 @@ typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
 //<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                           Non_bonded_contributions;
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term>                                           Non_bonded_contributions;
+<Non_bonded_visitor, Lennard_Jones_term>                                                               Non_bonded_contributions;
 
 int main(int argc, char *argv[])
 {
@@ -68,7 +68,10 @@ int main(int argc, char *argv[])
   Bonded_contributions bc_funct;
   Non_bonded_contributions nbc_funct;
   //Do not consider pairs over 5 Angstroms
-  Non_bonded_visitor::set_threshold(5);
+  if(argc > 4)
+    Non_bonded_visitor::set_threshold(atof(argv[4]));
+ else
+    Non_bonded_visitor::set_threshold(5);
   
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
