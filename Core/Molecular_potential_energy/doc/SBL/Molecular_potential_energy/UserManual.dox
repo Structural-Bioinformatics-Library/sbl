@@ -745,12 +745,16 @@ from the \OpenMM developer script
 <em>processAmberForceField.py</em>. This script takes as input a
 <em>.lib</em> library file describing the atoms and the topology of
 the amino acids, and a <em>.dat</em> parm file describing the bond and
-angle parameters. An example force field is given here : <a href="../demos/data/amber.xml">Amber Force Field</a>. The following
-example instantiates a potential energy function over a protein, loads
-the \Amber force field parameters, a PDB file for building the
-covalent structure of the protein, a text file listing PDB files, one
-per conformation to be loaded, and computes the potential energy of
-all the loaded conformations.
+angle parameters. An example force field is given here : <a
+href="../demos/data/amber.xml">Amber Force Field</a>. \to_blue{It has
+been created using the <em>all_amino03.lib</em> file together with the
+<em>parm99.dat</em> file. The 6-tuple is
+\sbl_eql{(114,279,118,38,0,376)}.} The following example instantiates
+a potential energy function over a protein, loads the previous \Amber
+force field parameters, a PDB file for building the covalent structure
+of the protein, a text file listing PDB files, one per conformation to
+be loaded, and computes the potential energy of all the loaded
+conformations.
 
 \include example_molecular_potential_energy.cpp
 
@@ -763,7 +767,6 @@ the \OpenMM developer script <em>processCharmmForceField.py</em>
 
 <b> Under testing.</b>
 
-
 Note that the example of section \ref energy-instantiations-amber
 works also for this type of force field since the data structures are
 exactly the same.
@@ -772,17 +775,20 @@ exactly the same.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \Martini force fields are coarse grain force fields designed to be
-used with \Gromacs . In order to use those Force Fields in the \SBL, two steps are required :
+used with \Gromacs . In order to use
+those Force Fields in the \SBL, two steps are required :
 
 \li converting the \Gromacs itp files of the \Martini force fields (this is done using the \SBL script processMartiniForceField.py)
 
 \li generating the coarse grain models to be used with these force fields .
 
-The following example loads a Martini force field, a covalent
-structure with Martini pseudo atoms from a PDB file , and
-conformations from PDB files. It builds the conformations by creating
-the Martini coarse grain model from the PDB entries, then computes
-their potential energy using the loaded force field. 
+\toblue{Here is such a force field in the ffxml format : <a
+href="../demos/data/martini.xml">Martini force field</a>. The 6-tuple
+is \sbl_eql{(26,8,0,2,703,3)}. The following example loads a Martini
+force field, a covalent structure with Martini pseudo atoms from a PDB
+file , and conformations from PDB files. It builds the conformations
+by creating the Martini coarse grain model from the PDB entries, then
+computes their potential energy using the loaded force field.
 
 \include example_molecular_potential_energy_Martini.cpp
 
@@ -792,10 +798,12 @@ their potential energy using the loaded force field.
 BLN69 is used as a toy model for testing the different algorithms on a
 simple model. It is represented by a coarse grain model of 69 amino
 acids with only one pseudo-atom per amino acid. A specialized pseudo
-force field model is given here : <a href="../demos/data/bln69.xml">BLN69
-Force Field</a>. The following example instantiates a potential energy
-function over BLN69, loads the force field parameters, a file listing
-conformations of BLN69, and computes their potential energy.
+force field model is given here : <a
+href="../demos/data/bln69.xml">BLN69 Force Field</a>. \to_blue{The
+6-tuple is \sbl_eql{(1,1,3,0,6,0)}.} The following example
+instantiates a potential energy function over BLN69, loads the force
+field parameters, a file listing conformations of BLN69, and computes
+their potential energy.
 
 \include example_molecular_potential_energy_BLN.cpp
 

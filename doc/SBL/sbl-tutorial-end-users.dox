@@ -181,15 +181,16 @@ studies
 &raquo;
 </em>.  
 
-See details full details at 
-<a HREF="http://www.wwpdb.org/documentation/file-format.php"> Protein Data Bank Contents Guide  </a>,
-or an executive summary to
-<a HREF="http://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/dealing-with-coordinates"> deal with coordinates.</a>
+See full details at <a
+HREF="http://www.wwpdb.org/documentation/file-format.php"> Protein
+Data Bank Contents Guide </a>, or an executive summary to <a
+HREF="http://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/dealing-with-coordinates">
+deal with coordinates.</a>
 
 One difficulty with PDB files is the lack of topological information,
 that is chemical bonds between the atoms whose coordinates are
 listed. For proteins, this is not a real issue since the topology of
-amino-acids and peptide bonds is know. The situation for other
+amino-acids and peptide bonds is known. The situation for other
 molecules is different, as explained below.
 
 

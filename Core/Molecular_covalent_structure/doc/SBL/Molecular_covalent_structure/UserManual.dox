@@ -68,9 +68,9 @@ Practically, the following file formats are used:
   structure has been resolved and are deposited in the Protein Data
   Bank ( <a href="http://www.rcsb.org">PDB website</a>).</li>
 
-<li> For molecules other than peptides and proteins,  we use the MOL format
+<li> For molecules other than peptides and proteins,  we use the MDL format
 -- see  section \ref end-user-tuto-data-beyond 
-and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.</li>
+and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MDL format</a>.</li>
 
 </ul>
 
@@ -86,8 +86,8 @@ Three important data structures are provided by this package :
 <li>
  SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins and SBL::CSB::T_Molecular_covalent_structure_builder_from_topology : creating a  covalent structure of a molecule (proteins or others),</li>
 <li>
-  SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::IO::T_Molecular_covalent_structure_loader_from_MOL : loading a
-  covalent structure from a PDB or MOL file.</li>
+  SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::IO::T_Molecular_covalent_structure_loader_from_MDL : loading a
+  covalent structure from a PDB or MDL file.</li>
 </ul>
 
 \subsection covalent-impl-info ParticleInfo concept
@@ -270,11 +270,11 @@ library,</li>
 
 </ul>
 
-<p> <b> Loader from MOL files. </b>
+<p> <b> Loader from MDL files. </b>
 
-The class SBL::IO::T_Molecular_covalent_structure_loader_from_MOL is a loader
+The class SBL::IO::T_Molecular_covalent_structure_loader_from_MDL is a loader
 as defined in the \sbl_ref_package{Module_base} package : it loads an
-input MOL file, uses a builder to build  a covalent
+input MDL file, uses a builder to build  a covalent
 structure, and maps the vertices of the covalent structure to the
 loaded particles.
   

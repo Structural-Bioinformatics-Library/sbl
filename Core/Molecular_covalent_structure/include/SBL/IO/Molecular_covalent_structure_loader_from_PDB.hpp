@@ -26,7 +26,7 @@
 #ifndef _SBL_MODELS_MOLECULAR_COVALENT_STRUCTURE_LOADER_FROM_PDB_HPP_
 #define _SBL_MODELS_MOLECULAR_COVALENT_STRUCTURE_LOADER_FROM_PDB_HPP_
 
-/** \file Molecular_covalent_structure_loader.hpp
+/** \file Molecular_covalent_structure_loader_from_PDB.hpp
    \brief Loader for covalent structures from PDB files.
    \author Frederic Cazals and Tom Dreyfus
    \details 
