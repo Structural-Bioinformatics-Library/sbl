@@ -200,13 +200,8 @@ There exist several strategies to convert back internal coordinates to
 Cartesian coordinates, and these differ in several respects, namely
 the number and the type of floating point operations. As shown in
 \cite parsons2005practical , the most efficient one in the so-called
-SN-NeFR method. \toblue{This is the method that will be implemented in
-the \SBL}.
+SN-NeFR method. 
 
-\tored{above: do we provide this?}  \sbl_begin{blue}No, we are not. We are
-using another method, but I have some problems for mapping the bonds
-to their distances, etc. I commented out this functionnality, to be
-worked.\sbl_end{blue}
 
 \subsection mol-coords-prereq-wilson The Wilson B matrix
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -375,15 +370,19 @@ One may say that:
 see \cite schlegel2003exploring , \cite hratchian2005finding and the
 references therein.
 
-\subsection mol-coords-dic-rep Representation
+
+\sbl_begin{comment}
+subsection mol-coords-dic-rep Representation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 matrices from eigen
+\sbl_end{comment}
+
 
 \subsection mol-coords-dic-impl Implementation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Not yet implemented.
+To be added soon.
 
 \sbl_begin{comment}
 Later: rep is using matrices
