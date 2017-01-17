@@ -737,7 +737,7 @@ contribution.
 An example force field is given here : <a href="../demos/data/amber.xml">Amber Force Field</a>. 
 \toblue{It has
 been created using the <em>all_amino03.lib</em> file together with the
-<em>parm99.dat</em> file. 
+<em>parm99.dat</em> file.}
 
 
 
@@ -782,13 +782,14 @@ those Force Fields in the \SBL, two steps are required :
 
 \li generating the coarse grain models to be used with these force fields .
 
-\toblue{Here is such a force field in the ffxml format : <a
+\sbl_begin{blue}Here is such a force field in the ffxml format : <a
 href="../demos/data/martini.xml">Martini force field</a>. The 6-tuple
 is \sbl_eql{(26,8,0,2,703,3)}. The following example loads a Martini
 force field, a covalent structure with Martini pseudo atoms from a PDB
 file , and conformations from PDB files. It builds the conformations
 by creating the Martini coarse grain model from the PDB entries, then
 computes their potential energy using the loaded force field.
+\sbl_end{blue}
 
 \include example_molecular_potential_energy_Martini.cpp
 
