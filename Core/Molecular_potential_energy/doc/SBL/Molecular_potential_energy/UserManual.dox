@@ -181,38 +181,16 @@ non-covalent terms are expressed in terms of pairwise distances
 </li>
 
 <li> The 6-tuple aims at scaling the complexity of a force field, which
-depends on the different possible combinations of particle types.  in
-a force field.
-
-
-<ul>
-<li>
-<a href="../data/amber.xml">Amber force field</a>: 
-the 6-tuple is \sbl_eql{(114,279,118,38,0,376)}. Note
-that there is no Lennard-Jones contribution in this force field. Note
-also that the charge is defined separately for each particle type,
-explaining the high number of parameters for the electrostatic
-contribution.
-</li>
-
-<li>
-<a href="../data/bln69.xml">BLN69 force field</a>: the 6-tuple is 
-\sbl_eql{(1,1,3,0,6,0)}. Note that
-there is a unique set of parameters for bonds and for angles. Note
-also that there is no improper dihedral contribution, neither
-electrostatic contribution.
-</li>
-</ul>
-</li>
-
+depends on the different possible combinations of particle types  in
+a force field. See \ref energy-examples .
 
 <li> Knowledge based information may be incorporated into the aforedefined terms.
 For example, information on SSE can be incorporated into the contributions for
 dihedral angles. Below, we illustrate this possibility for the potential energy of
 the BLN69 protein model.
 </li>
-
 </ul>
+
 
 
 
@@ -344,6 +322,8 @@ typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structu
 \endverbatim
 
 <p><b>Defining the potential energy</b></p> Three important types have to be defined :
+
+\tored{how come we do not have have the 6 entires: bonds angles PD ID LJ E?}
 
 \li the representation of the force field parameters : it provides an
 easy way to load the parameters from a ffxml file, and gives access to
@@ -700,7 +680,7 @@ where \sbl_eql{\epsilon} is a constant, \sbl_eql{q_i, q_j} are the
 charges of the two particles, and \sbl_eql{d} is the distance between
 particles.
 
-\section energy-examples Examples
+\section energy-examples Examples: instantiating classical force fields
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection energy-instantiations-ffxml ffxml Format
@@ -740,16 +720,36 @@ FFXML</a>.
 \subsection energy-instantiations-amber amber
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\Amber refers to a suite of force fields, see 
+<a HREF="http://ambermd.org/"> Amber</a>.
+
+\tored{which one do we talk about?}
+
+Its  6-tuple is \sbl_eql{(114,279,118,38,0,376)}.
+
+<a href="../data/amber.xml">Amber force field</a>: 
+the 6-tuple is \sbl_eql{(114,279,118,38,0,376)}. Note
+that there is no Lennard-Jones contribution in this force field. Note
+also that the charge is defined separately for each particle type,
+explaining the high number of parameters for the electrostatic
+contribution.
+
+An example force field is given here : <a href="../demos/data/amber.xml">Amber Force Field</a>. 
+\toblue{It has
+been created using the <em>all_amino03.lib</em> file together with the
+<em>parm99.dat</em> file. 
+
+
+
 The XMLFF files from \Amber force fields are automatically created
 from the \OpenMM developer script
 <em>processAmberForceField.py</em>. This script takes as input a
 <em>.lib</em> library file describing the atoms and the topology of
 the amino acids, and a <em>.dat</em> parm file describing the bond and
-angle parameters. An example force field is given here : <a
-href="../demos/data/amber.xml">Amber Force Field</a>. \to_blue{It has
-been created using the <em>all_amino03.lib</em> file together with the
-<em>parm99.dat</em> file. The 6-tuple is
-\sbl_eql{(114,279,118,38,0,376)}.} The following example instantiates
+angle parameters. 
+
+
+The following example instantiates
 a potential energy function over a protein, loads the previous \Amber
 force field parameters, a PDB file for building the covalent structure
 of the protein, a text file listing PDB files, one per conformation to
@@ -795,15 +795,27 @@ computes their potential energy using the loaded force field.
 \subsection energy-instantiations-bln BLN69
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-BLN69 is used as a toy model for testing the different algorithms on a
-simple model. It is represented by a coarse grain model of 69 amino
-acids with only one pseudo-atom per amino acid. A specialized pseudo
-force field model is given here : <a
-href="../demos/data/bln69.xml">BLN69 Force Field</a>. \to_blue{The
-6-tuple is \sbl_eql{(1,1,3,0,6,0)}.} The following example
-instantiates a potential energy function over BLN69, loads the force
-field parameters, a file listing conformations of BLN69, and computes
-their potential energy.
+\tored{cite page with models; why do we ref 2 diff bln69 files?}
+
+BLN69 is  a protein model based on three types of particles, each representing
+a pseudo amino-acid.
+
+The corresponding 6-tuple   is  \sbl_eql{(1,1,3,0,6,0)}. 
+
+See the  <a href="../demos/data/bln69.xml">BLN69 Force Field</a>. 
+
+
+<a href="../data/bln69.xml">BLN69 force field</a>
+
+Note that there is a unique set of parameters for bonds and for
+angles. Note also that neither  dihedral nor 
+electrostatic terms are present in this force field.
+
+
+
+The following example instantiates a potential energy function for
+BLN69, loads the force field parameters, loads a file listing
+conformations of BLN69, and computes their potential energy.
 
 \include example_molecular_potential_energy_BLN.cpp
 
