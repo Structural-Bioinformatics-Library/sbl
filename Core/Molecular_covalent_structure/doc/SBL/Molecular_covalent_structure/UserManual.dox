@@ -225,15 +225,10 @@ of the builder and is 0 by default. The only template parameter
 
 <p> <b>Explicit builder for other molecules. </b>
 
-The class
-SBL::CSB::T_Molecular_covalent_structure_builder_from_topology is a
-functor building the covalent structure from an arbitrary data
-structure
-SBL::CSB::T_Molecular_covalent_structure_builder_for_topology::Topology
-representing the topology of the input molecule
-
-\toblue{TODO}
-
+Since there is no particular difficulty nor operation for loading
+molecules from the MOL format, building the covalent structure from a
+MOL file is directly done in the loader
+SBL::CSB::T_Molecular_covalent_structure_loader_from_MOL .
 
 
 \subsection covalent-impl-struct-loader Loading covalent structures
