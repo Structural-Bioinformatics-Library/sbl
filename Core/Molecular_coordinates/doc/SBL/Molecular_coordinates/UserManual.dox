@@ -185,14 +185,14 @@ vectors to the two planes defined by particles \sbl_eql{x_1\dots x_3} and partic
 \f$
 \sbl_end{equation}
 
-\toblue{Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
-is important for determining the value of \sbl_eql{\Phi}. However, the
-image of the arc cosine function is defined over \sbl_eql{[0,\pi]} : a
-supplemental calculation for determining the orientations of
-\sbl_eql{n_1} and \sbl_eql{n_2} is necessary for signing
-\sbl_eql{\Phi}.}
+\sbl_begin{blue}
 
-\tored{are you using http://www.uark.edu/ua/fengwang/DLPOLY2/node49.html ?}
+Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2} is
+important for determining the value of \sbl_eql{\Phi}. The sign of
+\sbl_eql{\Phi} is determined by the dot product of \sbl_eql{n_1} and
+\sbl_eql{n_2}.
+
+\sbl_end{blue}
 
 <b><p>From internal coordinates to Cartesian coordinates.</b></p>
 

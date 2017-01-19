@@ -23,11 +23,11 @@
 //                
 //                
 
-#ifndef _SBL_MODELS_MOLECULAR_COVALENT_STRUCTURE_LOADER_FROM_MDL_HPP_
-#define _SBL_MODELS_MOLECULAR_COVALENT_STRUCTURE_LOADER_FROM_MDL_HPP_
+#ifndef _SBL_MODELS_MOLECULAR_COVALENT_STRUCTURE_LOADER_FROM_MOL_HPP_
+#define _SBL_MODELS_MOLECULAR_COVALENT_STRUCTURE_LOADER_FROM_MOL_HPP_
 
-/** \file Molecular_covalent_structure_loader_from_MDL.hpp
-   \brief Loader for covalent structures from MDL files.
+/** \file Molecular_covalent_structure_loader_from_MOL.hpp
+   \brief Loader for covalent structures from MOL files.
    \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: None\n
@@ -71,13 +71,13 @@ namespace SBL
 
     //List of classes
     template <class MolecularCovalentStructure>
-    class T_Molecular_covalent_structure_loader_from_MDL;
+    class T_Molecular_covalent_structure_loader_from_MOL;
 
     /**
-       \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_loader_from_MDL,
-       Loader for covalent structures from MDL files,
+       \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_loader_from_MOL,
+       Loader for covalent structures from MOL files,
 
-       Loader for covalent structures from MDL files.
+       Loader for covalent structures from MOL files.
 
        \tparam MolecularCovalentStructure Graph representation of a covalent structure.
 
@@ -85,14 +85,14 @@ namespace SBL
        }
     */
     template <class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<> >
-    class T_Molecular_covalent_structure_loader_from_MDL : public SBL::IO::Loader_base
+    class T_Molecular_covalent_structure_loader_from_MOL : public SBL::IO::Loader_base
     {
 
       //Types
 
     public:
   
-      typedef T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure> Self;
+      typedef T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure> Self;
 
       typedef SBL::IO::Loader_base                                        Base;
 
@@ -107,8 +107,8 @@ namespace SBL
 
     private:
 
-      //! File names for mdl, one per conformations ensemble.
-      static std::vector<std::string>                    s_mdl_file_names;
+      //! File names for mol, one per conformations ensemble.
+      static std::vector<std::string>                    s_mol_file_names;
      
       //! Collection of loaded structures.
       std::vector<MolecularCovalentStructure>            m_structures;
@@ -129,7 +129,7 @@ namespace SBL
       //! Return the name of the ith input file.
       inline const std::string& get_input_file_name(unsigned i)const;
 
-      //! \brief Add manually the name of an input MDL file.
+      //! \brief Add manually the name of an input MOL file.
       static inline void add_input_file_name(const std::string& file_name);
 
       //! @}
@@ -167,48 +167,48 @@ namespace SBL
     
     private:
       
-      inline std::string get_output_prefix_from_mdl(const std::string& file_name)const;
+      inline std::string get_output_prefix_from_mol(const std::string& file_name)const;
 
       inline bool check_options(const std::string& file_name, std::string& message)const;
 
-      inline bool load_covalent_structure_from_mdl(const std::string& mdl_file_name);
+      inline bool load_covalent_structure_from_mol(const std::string& mol_file_name);
       
       inline void statistics(std::ostream& out);
 
       //! @}
 
-    };//end class T_Molecular_covalent_structure_loader_from_MDL
+    };//end class T_Molecular_covalent_structure_loader_from_MOL
 
     //Implementation
 
     template <class MolecularCovalentStructure>
-    std::vector<std::string> T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::s_mdl_file_names;
+    std::vector<std::string> T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::s_mol_file_names;
 
     template <class MolecularCovalentStructure>
     boost::program_options::options_description
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
     add_options(void)const
     {
       boost::program_options::options_description options("Covalent structures loader");
       options.add_options()
-	("cs-mdl-files",
-	 boost::program_options::value<std::vector<std::string> >(&Self::s_mdl_file_names),
-	 "MDL files from which covalent structures are deduced.");
+	("cs-mol-files",
+	 boost::program_options::value<std::vector<std::string> >(&Self::s_mol_file_names),
+	 "MOL files from which covalent structures are deduced.");
             
       return options;
     }
 
     template <class MolecularCovalentStructure>
     void
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
     add_input_file_name(const std::string& file_name)
     {
-      Self::s_mdl_file_names.push_back(file_name);
+      Self::s_mol_file_names.push_back(file_name);
     }
 
     template <class MolecularCovalentStructure>
     unsigned
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
     get_number_of_loaded_covalent_structures(void)const
     {
       return this->m_structures.size();
@@ -216,7 +216,7 @@ namespace SBL
 
     template <class MolecularCovalentStructure>
     const MolecularCovalentStructure&
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
     get_covalent_structure(unsigned i)const
     {
       assert(i < this->get_number_of_loaded_covalent_structures());
@@ -225,7 +225,7 @@ namespace SBL
 
     template <class MolecularCovalentStructure>
     MolecularCovalentStructure&
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
     get_covalent_structure(unsigned i)
     {
       assert(i < this->get_number_of_loaded_covalent_structures());
@@ -234,38 +234,38 @@ namespace SBL
     
     template <class MolecularCovalentStructure>
     std::string
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
-    get_output_prefix_from_mdl(const std::string& file_name)const
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
+    get_output_prefix_from_mol(const std::string& file_name)const
     {
       boost::filesystem::path path(file_name);
       std::ostringstream prefix_oss;
-      prefix_oss << "_cs_mdl_files_"  << path.stem().string() << "_";
+      prefix_oss << "_cs_mol_files_"  << path.stem().string() << "_";
       return prefix_oss.str();
     }
 
     template <class MolecularCovalentStructure>
     std::string
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
-      for(unsigned i = 0; i < Self::s_mdl_file_names.size(); i++)
-	prefix_oss << this->get_output_prefix_from_mdl(Self::s_mdl_file_names[i]);
+      for(unsigned i = 0; i < Self::s_mol_file_names.size(); i++)
+	prefix_oss << this->get_output_prefix_from_mol(Self::s_mol_file_names[i]);
 
       return prefix_oss.str();
     }
 
     template <class MolecularCovalentStructure>
     std::string
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
     get_name(void)const
     {
-      return "SBL::IO::T_Molecular_covalent_structure_loader_from_MDL";
+      return "SBL::IO::T_Molecular_covalent_structure_loader_from_MOL";
     }
 
     template <class MolecularCovalentStructure>
     bool
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
     check_options(const std::string& file_name, std::string& message)const
     {
       std::ostringstream oss;
@@ -293,11 +293,11 @@ namespace SBL
 
     template <class MolecularCovalentStructure>
     bool
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
     check_options(std::string& message)const
     {
-      for(unsigned i = 0; i < Self::s_mdl_file_names.size(); i++)
-	if(!this->check_options(Self::s_mdl_file_names[i], message))
+      for(unsigned i = 0; i < Self::s_mol_file_names.size(); i++)
+	if(!this->check_options(Self::s_mol_file_names[i], message))
 	  return false;
   
       return true;
@@ -305,70 +305,62 @@ namespace SBL
 
     template <class MolecularCovalentStructure>
     bool
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
-    load_covalent_structure_from_mdl(const std::string& mdl_file_name)
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
+    load_covalent_structure_from_mol(const std::string& mol_file_name)
     {
       this->m_structures.push_back(MolecularCovalentStructure());
-      std::ifstream in(mdl_file_name.c_str());
+      std::ifstream in(mol_file_name.c_str());
       unsigned mode = 0;//0 header, 1 passed the counts
       unsigned nb_atoms = 0;
       unsigned nb_bonds = 0;
-      boost::regex counts("M\\s+V30\\s+COUNTS\\s+(\\d+)\\s+(\\d+)\\s+(\\d+)\\s+(\\d+)\\s+(\\d+)", boost::regbase::normal | boost::regbase::icase);
-      boost::regex atoms("M\\s+V30\\s+BEGIN\\s+ATOM", boost::regbase::normal | boost::regbase::icase);
-      boost::regex atom("M\\s+V30\\s+(\\d+)\\s+([^\\s]+)", boost::regbase::normal | boost::regbase::icase);
-      boost::regex bonds("M\\s+V30\\s+BEGIN\\s+BOND", boost::regbase::normal | boost::regbase::icase);
-      boost::regex bond("M\\s+V30\\s+(\\d+)\\s+(\\d+)\\s+(\\d+))", boost::regbase::normal | boost::regbase::icase);
-      while(!in.eof())
+      boost::regex counts("^\\s*(\\d+)\\s+(\\d+).*", boost::regbase::normal | boost::regbase::icase);
+      bool has_counts = false;
+      while(!in.eof() && !has_counts)
 	{
 	  std::string line = "";
 	  std::getline(in, line);
 	  
-	  if(mode == 0)
+	  boost::match_results< std::string::const_iterator > matches;
+	  if(boost::regex_match(line, matches, counts))
 	    {
-	      boost::match_results< std::string::const_iterator > matches;
-	      if(boost::regex_match(line, matches, counts))
-		{
-		  nb_atoms = boost::lexical_cast<unsigned>(matches[1]);
-		  nb_bonds = boost::lexical_cast<unsigned>(matches[2]);
-		}
-	      mode = 1;
-	      continue;
-	    }
-	  	  
-	  boost::match_results< std::string::const_iterator > matches_atoms;
-	  boost::match_results< std::string::const_iterator > matches_bonds;
-	  if(boost::regex_match(line, matches_atoms, atoms))
-	    {
-	      for(unsigned i = 0; i < nb_atoms; i++)
-		{
-		  boost::match_results< std::string::const_iterator > matches;
-		  std::getline(in, line);
-		  if(boost::regex_match(line, matches, atom))
-		    {
-		      //add a particle
-		      unsigned index = boost::lexical_cast<unsigned>(matches[1]);
-		      std::string name = boost::lexical_cast<std::string>(matches[2]);
-		      this->m_structures.back().add_particle(this->m_info_builder(name, index));
-		    }
-		}
-	    }
-	  else if(boost::regex_match(line, matches_bonds, bonds))
-	    {
-	      for(unsigned i = 0; i < nb_bonds; i++)
-		{
-		  boost::match_results< std::string::const_iterator > matches;
-		  std::getline(in, line);
-		  if(boost::regex_match(line, matches, bond))
-		    {
-		      //add a bond
-		      unsigned index = boost::lexical_cast<unsigned>(matches[1]);
-		      unsigned i1 = boost::lexical_cast<unsigned>(matches[2]);
-		      unsigned i2 = boost::lexical_cast<unsigned>(matches[3]);
-		      this->m_structures.back().add_bond(i1-1, i2-1);
-		    }
-		}
+	      nb_atoms = boost::lexical_cast<unsigned>(matches[1]);
+	      nb_bonds = boost::lexical_cast<unsigned>(matches[2]);
+	      has_counts = true;
 	    }
 	}
+
+      if(!has_counts)
+	{
+	  in.close();
+	  return false;
+	}
+
+
+      for(unsigned i = 0; i < nb_atoms; i++)
+	{
+	  double x, y, z;
+	  std::string element;
+	  int i1, i2, i3, i4, i5, i6;
+	  in >> x >> y >> z >> element >> i1 >> i2 >> i3 >> i4 >> i5 >> i6;
+	  this->m_structures.back().add_particle(this->m_info_builder(element, i+1));
+	}
+
+      for(unsigned i = 0; i < nb_bonds; i++)
+	{
+	  unsigned index_1, index_2, valence;
+	  int i1, i2, i3;
+	  in >> index_1 >> index_2 >> valence >> i1 >> i2 >> i3;
+	  typename MolecularCovalentStructure::Bond_type t;
+	  switch(valence)
+	    {
+	    case 1 : t = MolecularCovalentStructure::SIMPLE_BOND; break;
+	    case 2 : t = MolecularCovalentStructure::DOUBLE_BOND; break;
+	    case 3 : t = MolecularCovalentStructure::TRIPLE_BOND; break;
+	    default: assert(false);
+	    }
+	  this->m_structures.back().add_bond(index_1-1, index_2-1, t);
+	}
+      
       in.close();
       
       return true;
@@ -376,7 +368,7 @@ namespace SBL
 
     template <class MolecularCovalentStructure>
     bool
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
     load(unsigned verbose, std::ostream& out)
     {
       std::string message;
@@ -385,10 +377,10 @@ namespace SBL
 	  std::cerr << message << std::endl;
 	  return false;
 	}
-      for(unsigned i = 0; i < Self::s_mdl_file_names.size(); i++)
-	if(!this->load_covalent_structure_from_mdl(Self::s_mdl_file_names[i]))
+      for(unsigned i = 0; i < Self::s_mol_file_names.size(); i++)
+	if(!this->load_covalent_structure_from_mol(Self::s_mol_file_names[i]))
 	  {
-	    std::cerr << "Problem while parsing file " << Self::s_mdl_file_names[i] << std::endl;
+	    std::cerr << "Problem while parsing file " << Self::s_mol_file_names[i] << std::endl;
 	    return false;
 	  }
       if(verbose)
@@ -402,7 +394,7 @@ namespace SBL
 
     template <class MolecularCovalentStructure>
     void
-    T_Molecular_covalent_structure_loader_from_MDL<MolecularCovalentStructure>::
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
     statistics(std::ostream& out)
     {
       out << "Number of loaded covalent structures: " << this->get_number_of_loaded_covalent_structures() << std::endl;

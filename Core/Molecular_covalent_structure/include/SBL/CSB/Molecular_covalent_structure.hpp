@@ -119,9 +119,9 @@ namespace SBL
       
       enum Bond_type
 	{
-	  SIMPLE_BOND,
-	  DOUBLE_BOND,
-	  TRIPLE_BOND
+	  SIMPLE_BOND = 1,
+	  DOUBLE_BOND = 2,
+	  TRIPLE_BOND = 3
 	};
 
       //! Graph representation of the covalent structure : it can be

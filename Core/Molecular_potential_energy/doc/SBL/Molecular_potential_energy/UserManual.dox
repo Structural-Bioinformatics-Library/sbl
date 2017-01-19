@@ -656,7 +656,7 @@ There are two classes provided for computing the different non bonded terms :
 two non bonded particles, the formula is :
 
 \sbl_begin{equation}
-\f$\epsilon(\frac{\theta^-}{d^12} + \frac{\theta^+}{d^6})\f$
+\f$\epsilon(\frac{\theta^-}{d^{12}} + \frac{\theta^+}{d^6})\f$
 \sbl_end{equation}
 
 where \sbl_eql{\epsilon} is a constant, \sbl_eql{\theta^-,\theta^+}

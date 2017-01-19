@@ -205,8 +205,8 @@ The focus of the SBL being on biomolecules rather than chemicals, the
 format </a> is used despite a number of <a
 HREF="http://molmatinf.com/whynotmolsdf.html"> shortcomings</a>.
 
-A precise specification of MDL can be found <a
-HREF="http://infochim.u-strasbg.fr/recherche/Download/Fragmentor/MDL_SDF.pdf">
+A precise specification of MOL can be found <a
+HREF="http://infochim.u-strasbg.fr/recherche/Download/Fragmentor/MOL_SDF.pdf">
 here</a>.
 
 
@@ -221,7 +221,7 @@ HREF="https://www.youtube.com/watch?v=HVpfDNoPe-s"> tutorial</a>.)
 
 <ul> <li> First, the <a HREF="http://peter-ertl.com/jsme/"> JSME
 editor</a> can be used to design the topology of the molecule.  A 3D
-model can then be exported in MDL file format (mouse right click).
+model can then be exported in MOL file format (mouse right click).
 </li>
 
 <li> Second, the model can be copy-pasted and then edited into a 3D
