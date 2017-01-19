@@ -334,5 +334,5 @@ class MartiniForceFieldParser:
 parser = MartiniForceFieldParser()
 for inputfile in sys.argv[1:] :
     parser.parse_input_file(inputfile)
-parser.print_ffxml("ff.xml")
+parser.print_ffxml("martini.xml")
                     
