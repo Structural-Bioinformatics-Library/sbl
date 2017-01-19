@@ -255,7 +255,8 @@ template parameters, all having a default type :
 <li>\sbl_tparam{MolecularCovalentStructure} : representation of the
 covalent structure, by default
 SBL::CSB::T_Molecular_covalent_structure <> (the parameter
-\sbl_tparam{ParticleInfo} is by default a simple string)</li>
+\sbl_tparam{ParticleInfo} is by default a simple string, see package
+\sbl_ref_package{Molecular_covalent_structure})</li>
 
 <li>\sbl_tparam{MolecularCovalentStructureBuilder} : builder of the
 covalent structure, by default
@@ -272,14 +273,16 @@ library,</li>
 
 <p> <b> Loader from MOL files. </b>
 
-The class SBL::IO::T_Molecular_covalent_structure_loader_from_MOL is a loader
-as defined in the \sbl_ref_package{Module_base} package : it loads an
-input MOL file, uses a builder to build  a covalent
-structure, and maps the vertices of the covalent structure to the
-loaded particles.
+The class SBL::IO::T_Molecular_covalent_structure_loader_from_MOL is a
+loader as defined in the \sbl_ref_package{Module_base} package : it
+simply loads an input MOL file, and directly builds the covalent
+structure from the loaded data and maps the vertices to the laoded
+particles. It has a unique template parameter
+\sbl_tparam{MolecularCovalentStructure}, that is the representation of
+the covalent structure, by default
+SBL::CSB::T_Molecular_covalent_structure <> (see package
+\sbl_ref_package{Molecular_covalent_structure})
   
-\toblue{TODO}
-
 \section covalent-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
