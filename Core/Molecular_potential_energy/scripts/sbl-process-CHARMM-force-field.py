@@ -28,6 +28,18 @@ class CharmmForceFieldParser:
 
     #############################################################
 
+    def get_element(self, name):
+        
+        element = name
+        if len(element) <= 1:
+            element = name
+        elif not element[1].islower:
+            element = element[0]
+        else:
+            element = element[0:1]
+
+        return element
+            
     def print_atom_type(self, fp, name, atype, index, mass):
         
         fp.write(" <Type name=\"%d\" class=\"%s\" element=\"%s\" mass=\"%s\"/>\n" % (index, atype, name, mass))
@@ -37,29 +49,33 @@ class CharmmForceFieldParser:
         fp.write(" <AtomTypes>\n")
         for name in self.params.atom_types.keys():
             atom = self.params.atom_types[name]
-            self.print_atom_type(fp, name, name, atom.number, atom.mass)
+            element = self.get_element(name)
+            self.print_atom_type(fp, element, name, atom._idx, atom.mass)
         fp.write(" </AtomTypes>\n")
         
     def print_residue_atom(self, fp, res, atom):
 
         #Uniquely identify an atom in a residue by adding to him the
         #residue name and its index
-        fp.write("   <Atom name=\"%s-%s-%s\" type=\"%s\"/>\n" % (atom.name, res, atom.element, atom.type))
+        element = self.get_element(atom.name)
+        fp.write("   <Atom name=\"%s-%s-%s\" type=\"%s\"/>\n" % (atom.name, res, element, atom.type))
         
     def print_residue_bond(self, fp, index_1, index_2):
         
         fp.write("   <Bond from=\"%d\" to=\"%d\"/>\n" % (index_1, index_2))
         
-    def print_residue(self, fp, res, atoms, bonds):
+    def print_residue(self, fp, res, residue, atoms, bonds):
         
         fp.write("  <Residue name=\"%s\">\n" % res)
-        for atom in atoms:
-            self.print_residue_atom(fp, res, atom)   
+        for atom in sorted(atoms.keys()):
+            self.print_residue_atom(fp, res, atoms[atom])   
         for bond in bonds:
-            self.print_residue_bond(fp, bond.atom1.number, bond.atom2.number)
+            self.print_residue_bond(fp, bond.atom1.idx, bond.atom2.idx)
 
-        fp.write("   <ExternalBond from =\"0\"/>\n")           
-        fp.write("   <ExternalBond from =\"0\"/>\n")      
+        if residue.head != None:
+            fp.write("   <ExternalBond from =\"%d\"/>\n" % residue.head.idx)           
+        if residue.tail != None:
+            fp.write("   <ExternalBond from =\"%d\"/>\n" % residue.tail.idx)      
         fp.write("  </Residue>\n")
         
     def print_residues(self, fp):
@@ -70,7 +86,11 @@ class CharmmForceFieldParser:
             bonds = []
             for a in residue.atoms:
                 bonds.extend(a.bonds)
-            self.print_residue(fp, residue.name[1:], residue.atoms, bonds)
+            i = 0
+            atoms = {}
+            for atom in residue.atoms:
+                atoms[atom.idx] = atom
+            self.print_residue(fp, residue.name[1:], residue, atoms, bonds)
             
         fp.write(" </Residues>\n")
         
@@ -86,7 +106,7 @@ class CharmmForceFieldParser:
             if bond.type != None:
                 a1 = bond.atom1
                 a2 = bond.atom2
-                fp.write("   <Bond class1=\"%s-%s-%s\" class2=\"%s-%s-%s\" length=\"%s\" k=\"%s\"/>\n" % (a1.name, residue.name[1:], a1.element, a2.name, residue.name[1:], a2.element, bond.type.req, bond.type.k))
+                fp.write("   <Bond class1=\"%s-%s-%s\" class2=\"%s-%s-%s\" length=\"%s\" k=\"%s\"/>\n" % (a1.name, residue.name[1:], self.get_element(a1.name), a2.name, residue.name[1:], self.get_element(a2.name), bond.type.req, bond.type.k))
         fp.write(" </HarmonicBondForce>\n")
         
     def print_harmonic_angle_force(self, fp):
@@ -102,7 +122,7 @@ class CharmmForceFieldParser:
                 a1 = angle.atom1
                 a2 = angle.atom2
                 a3 = angle.atom3
-                fp.write("   <Angle class1=\"%s-%s-%s\" class2=\"%s-%s-%s\" class3=\"%s-%s-%s\" length=\"%s\" k=\"%s\"/>\n" % (a1.name, residue.name[1:], a1.element, a2.name, residue.name[1:], a2.element, a3.name, residue.name[1:], a3.element, angle.type.theteq, angle.type.k))
+                fp.write("   <Angle class1=\"%s-%s-%s\" class2=\"%s-%s-%s\" class3=\"%s-%s-%s\" length=\"%s\" k=\"%s\"/>\n" % (a1.name, residue.name[1:], self.get_element(a1.name), a2.name, residue.name[1:], self.get_element(a2.name), a3.name, residue.name[1:], self.get_element(a3.name), angle.type.theteq, angle.type.k))
         fp.write(" </HarmonicAngleForce>\n")
         
     def print_periodic_torsion_force(self, fp):
@@ -121,7 +141,7 @@ class CharmmForceFieldParser:
                 a3 = dihedral.atom3
                 a3 = dihedral.atom4
                 #Here, and all others, classify the dihedrals and make one line for all periodicity values
-                fp.write("   <Proper class1=\"%s-%s-%s\" class2=\"%s-%s-%s\" class3=\"%s-%s-%s\" class4=\"%s-%s-%s\" periodicity1=\"%d\" phase1=\"%s\" k1=\"%s\"/>\n" % (a1.name, residue.name[1:], a1.element, a2.name, residue.name[1:], a2.element, a3.name, residue.name[1:], a3.element, a4.name, residue.name[1:], a4.element, dihedral.type.per, dihedral.type.phase, dihedral.type.phi_k))
+                fp.write("   <Proper class1=\"%s-%s-%s\" class2=\"%s-%s-%s\" class3=\"%s-%s-%s\" class4=\"%s-%s-%s\" periodicity1=\"%d\" phase1=\"%s\" k1=\"%s\"/>\n" % (a1.name, residue.name[1:], self.get_element(a1.name), a2.name, residue.name[1:], self.get_element(a2.name), a3.name, residue.name[1:], self.get_element(a3.name), a4.name, residue.name[1:], self.get_element(a4.name), dihedral.type.per, dihedral.type.phase, dihedral.type.phi_k))
 
         
         impropers = []
@@ -135,7 +155,7 @@ class CharmmForceFieldParser:
                 a2 = improper.atom2
                 a3 = improper.atom3
                 a3 = improper.atom4
-                fp.write("   <Improper class1=\"%s-%s-%s\" class2=\"%s-%s-%s\" class3=\"%s-%s-%s\" class4=\"%s-%s-%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%s\"/>\n" % (a1.name, residue.name[1:], a1.element, a2.name, residue.name[1:], a2.element, a3.name, residue.name[1:], a3.element, a4.name, residue.name[1:], a4.element, improper.type.psi_eq, improper.type.psi_k))
+                fp.write("   <Improper class1=\"%s-%s-%s\" class2=\"%s-%s-%s\" class3=\"%s-%s-%s\" class4=\"%s-%s-%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%s\"/>\n" % (a1.name, residue.name[1:], self.get_element(a1.name), a2.name, residue.name[1:], self.get_element(a2.name), a3.name, residue.name[1:], self.get_element(a3.name), a4.name, residue.name[1:], self.get_element(a4.name), improper.type.psi_eq, improper.type.psi_k))
 
         fp.write(" </PeriodicTorsionForce>\n")
             
