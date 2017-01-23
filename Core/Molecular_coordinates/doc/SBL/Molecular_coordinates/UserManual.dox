@@ -112,7 +112,7 @@ They can be identified as explained in \cite baker1996generation .
 \sbl_end{example}
 
 
-\sbl_begin_fig{dihedral-angle-types.png, Proper and improper dihedral angles, fig-coord-dihedrals}
+\sbl_begin_fig{dihedral-angle-types.png, Proper and improper dihedral angles, fig-coord-dihedrals, 300}
 (<b>A</b>) Proper dihedral angles (dihedral angles for short) are made
 of four successive particles. The angle is the one in between the two
 planes \sbl_eql{(p_1, p_2, p_3)} and \sbl_eql{(p_2, p_3, p_4)}
