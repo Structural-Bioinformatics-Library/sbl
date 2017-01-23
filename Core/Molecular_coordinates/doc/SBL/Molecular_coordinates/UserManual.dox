@@ -76,7 +76,7 @@ from Fig. \ref fig-internal-coords-examples (A,B). Both involve
 \sbl_eql{\numat = 4}, wich results in \sbl_eql{\numcc=12} and
 \sbl_eql{\numic = \numdof = 12-6 = 6}. However, for case (A), these 6
 internal coordinates are three bond lengths, two valence angles, and
-one torsion angle.  But for case (B), one gets three bond lengths and
+one dihedral angle.  But for case (B), one gets three bond lengths and
 three valence angles.  That is, the internal coordinates available
 depend on the graph topology.  \sbl_end{example}
 
@@ -84,18 +84,18 @@ depend on the graph topology.  \sbl_end{example}
 \anchor exple-ic-cyclobutane
 \sbl_begin{example}
 Consider the   cyclobutane  from Fig. \ref fig-internal-coords-examples (C). 
-With 4 bond lengths, 4 valence angles, 4 torsion angles, one gets \sbl_eql{\numic = 12}.
+With 4 bond lengths, 4 valence angles, 4 dihedral angles, one gets \sbl_eql{\numic = 12}.
 On the other hand, \sbl_eql{\numdof = 4\times 3 - 6 = 6}. The following internal coordinates are sufficient to represent uniquely the geometry:
-four bond lengths, one valence angle, one torsion angle.
+four bond lengths, one valence angle, one dihedral angle.
 \sbl_end{example}
 
 \anchor exple-ic-fluoroethylene
 \sbl_begin{example}
 Consider the fluoroethylene from
 Fig. \ref fig-internal-coords-examples (D).  It is easily seen that there
-are 5 bond lengths, 6 valence angles, 4 torsion angles. For the
+are 5 bond lengths, 6 valence angles, 4 dihedral angles. For the
 latter, observe that once one has fixed the \sbl_eql{C=C} bond, one can form 4
-tuples (whence four torsion angles) by taking the cartesian products
+tuples (whence four dihedral angles) by taking the cartesian products
 of the groups of atoms bonded to the two carbons.
 Thus, \sbl_eql{\numic = 15}. But since  \sbl_eql{\numdof = 3\times 6 -6 = 12},
 it turns out that the 15 internal coordinates have three redundancies.
@@ -109,8 +109,8 @@ See examples \ref exple-ic-one , \ref exple-ic-cyclobutane and
 <b>(A)</b> A molecular graph with 4 covalent bond lengths, 2 valence angles, and
 1 dihedral angle.
 <b>(B)</b> A molecular graph with  3 covalent bond lengths and 3 valence angles
-<b>(C)</b> Cyclobutane: 4 bond lengths, 4 valence angles, 4 torsion angles.
-<b>(D)</b> Fluoroethylene: 5 bond lengths, 6 valence angles, 4 torsion
+<b>(C)</b> Cyclobutane: 4 bond lengths, 4 valence angles, 4 dihedral angles.
+<b>(D)</b> Fluoroethylene: 5 bond lengths, 6 valence angles, 4 dihedral
 angles.  Inset: indices of the atoms for the z-matrix representation
 of Fig. \ref fig-z-matrix-fluoroethylene .
 \sbl_end_fig
@@ -148,7 +148,7 @@ $$$$
 
 <b><p>From Cartesian coordinates to internal coordinates.</b></p>
 Internal coordinates represent the geometry of a molecule in terms of
-bond lengths, valence angles, and torsion angles
+bond lengths, valence angles, and dihedral angles
 \cite parsons2005practical . 
 
 <b><p>Equations.</b></p>
@@ -175,9 +175,9 @@ satisfies:
 \sbl_end{equation}
 
 
-<b>Torsion angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
+<b>Dihedral angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
 vectors to the two planes defined by particles \sbl_eql{x_1\dots x_3} and particles
-\sbl_eql{x_2\dots x_4}, the torsion angle is defined by:
+\sbl_eql{x_2\dots x_4}, the dihedral angle is defined by:
 \anchor eq-torsion-angle  
 \sbl_begin{equation}
 \f$
@@ -294,10 +294,10 @@ coordinates are generated as follows:
 
 <li> valence angles: one iterates over the pairs of consecutive edges of the graph.</li>
 
-<li> proper torsion angles: one iterates over the edges \sbl_eql{e=(a,b)} of the
+<li> proper dihedral angles: one iterates over the edges \sbl_eql{e=(a,b)} of the
   graph; for each edge, one takes the cartesian products of the particles
-  bonded to a and b, and generate a torsion angle for each such
-  pair. See for example the four torsion angles in example
+  bonded to a and b, and generate a dihedral angle for each such
+  pair. See for example the four dihedral angles in example
   \ref exple-ic-fluoroethylene .</li>
 </ul>
 
@@ -321,7 +321,7 @@ for computing the primitive internal coordinates of :
 
 \li a valence angle : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_angle ,
 
-\li a proper torsion angle : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_torsion_angle .
+\li a proper dihedral angle : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_dihedral_angle .
 
 It provides also methods to fill arrays (or other compliant data
 structures) with all primitive internal coordinates for :
@@ -330,7 +330,7 @@ structures) with all primitive internal coordinates for :
 
 \li valence angles : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_angles ,
 
-\li torsion angles : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_torsion_angles .
+\li dihedral angles : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_dihedral_angles .
 
 \section mol-coords-dic Delocalized internal coordinates (DIC)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

@@ -40,10 +40,10 @@ typedef SBL::CSB::T_Molecular_potential_energy_contribution
  >                                                                                   Bond_angle_contribution;
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<SBL::CSB::T_Torsion_angles_visitor<Covalent_structure>,
+<SBL::CSB::T_Dihedral_angles_visitor<Covalent_structure>,
  SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_periodic
  <Conformation, Covalent_structure, Potential_energy_parameters>
- >                                                                                   Torsion_angle_contribution;
+ >                                                                                   Dihedral_angle_contribution;
 
 typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure>                   Non_bonded_visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
@@ -91,7 +91,7 @@ int main(int argc, char *argv[])
   // Potential_energy_bonded calculator_bonded;
   Bond_length_contribution blc;
   Bond_angle_contribution bac;
-  Torsion_angle_contribution tac;
+  Dihedral_angle_contribution tac;
   Potential_energy_non_bonded calculator_non_bonded;
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {

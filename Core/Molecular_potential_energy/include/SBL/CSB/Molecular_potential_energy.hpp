@@ -83,7 +83,9 @@ namespace SBL
     template <class CovalentStructure>
     class T_Bond_angles_visitor;
     template <class CovalentStructure>
-    class T_Torsion_angles_visitor;
+    class T_Dihedral_angles_visitor;
+    template <class CovalentStructure>
+    class T_Improper_angles_visitor;
     template <class CovalentStructure>
     class T_Unbonded_particles_visitor;
     template <class CovalentStructure, class ConformationType>
@@ -117,7 +119,7 @@ namespace SBL
 	      class PotentialEnergyParameters,
 	      class EnergyBondedLengthsTerm,
 	      class EnergyBondAnglesTerm,
-	      class EnergyTorsionAnglesTerm>
+	      class EnergyDihedralAnglesTerm>
     class T_Molecular_potential_energy_bonded_contribution;
     
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
@@ -441,26 +443,26 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Molecular_potential_energy,T_Torsion_angles_visitor,
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Dihedral_angles_visitor,
        
-       Defines iterator over the bond angles of a covalent structure.,
+       Defines iterator over the dihedral angles of a covalent structure.,
 
-       \details Defines iterator over the bond angles of a covalent structure.
+       \details Defines iterator over the dihedral angles of a covalent structure.
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
        }
     */  
     template <class CovalentStructure>
-    class T_Torsion_angles_visitor
+    class T_Dihedral_angles_visitor
     {
       
     public:
       
-      typedef T_Torsion_angles_visitor<CovalentStructure> Self;
+      typedef T_Dihedral_angles_visitor<CovalentStructure> Self;
 
       typedef CovalentStructure                           Covalent_structure;
-      typedef typename CovalentStructure::Torsion_angles_iterator Iterator;
+      typedef typename CovalentStructure::Dihedral_angles_iterator Iterator;
 
     public:
 
@@ -468,7 +470,37 @@ namespace SBL
 
       static inline Iterator end(const CovalentStructure& C);
       
-    };//end class T_Torsion_angles_visitor
+    };//end class T_Dihedral_angles_visitor
+
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Improper_angles_visitor,
+       
+       Defines iterator over the improper angles of a covalent structure.,
+
+       \details Defines iterator over the improper angles of a covalent structure.
+
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+
+       }
+    */  
+    template <class CovalentStructure>
+    class T_Improper_angles_visitor
+    {
+      
+    public:
+      
+      typedef T_Improper_angles_visitor<CovalentStructure> Self;
+
+      typedef CovalentStructure                           Covalent_structure;
+      typedef typename CovalentStructure::Improper_angles_iterator Iterator;
+
+    public:
+
+      static inline Iterator begin(const CovalentStructure& C);
+
+      static inline Iterator end(const CovalentStructure& C);
+      
+    };//end class T_Improper_angles_visitor
 
 
     /**
@@ -823,7 +855,7 @@ namespace SBL
        Contribution of all bonded energy terms to the potential energy function.,
 
        \details It combines the three contributions to the energy
-       function related to bonded lengths\, bonded angles and torsion angles.
+       function related to bonded lengths\, bonded angles and dihedral angles.
 
        \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
 
@@ -835,7 +867,7 @@ namespace SBL
 
        \tparam EnergyBondAnglesTerm model of term from bonded angles.
 
-       \tparam EnergyTorsionAnglesTerm model of term from torsion angles.
+       \tparam EnergyDihedralAnglesTerm model of term from dihedral angles.
        }
     */  
     template <class ConformationType,
@@ -843,7 +875,7 @@ namespace SBL
 	      class PotentialEnergyParameters,
 	      class EnergyBondedLengthsTerm = T_Molecular_potential_energy_bond_length_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>,
 	      class EnergyBondAnglesTerm = T_Molecular_potential_energy_bond_angle_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>,
-	      class EnergyTorsionAnglesTerm = T_Molecular_potential_energy_torsion_angle_term_periodic<ConformationType, CovalentStructure, PotentialEnergyParameters> >
+	      class EnergyDihedralAnglesTerm = T_Molecular_potential_energy_torsion_angle_term_periodic<ConformationType, CovalentStructure, PotentialEnergyParameters> >
     class T_Molecular_potential_energy_bonded_contribution
     {
       
@@ -854,7 +886,7 @@ namespace SBL
 							       PotentialEnergyParameters,
 							       EnergyBondedLengthsTerm,
 							       EnergyBondAnglesTerm,
-							       EnergyTorsionAnglesTerm>     Self;
+							       EnergyDihedralAnglesTerm>     Self;
 
       typedef typename EnergyBondedLengthsTerm::FT                                          FT;
 
@@ -868,8 +900,8 @@ namespace SBL
       typedef T_Molecular_potential_energy_contribution<T_Bond_angles_visitor<CovalentStructure>,
 							EnergyBondAnglesTerm>                         Bond_angles_contribution;
 
-      typedef T_Molecular_potential_energy_contribution<T_Torsion_angles_visitor<CovalentStructure>,
-							EnergyTorsionAnglesTerm>                        Torsion_angles_contribution;
+      typedef T_Molecular_potential_energy_contribution<T_Dihedral_angles_visitor<CovalentStructure>,
+							EnergyDihedralAnglesTerm>                        Dihedral_angles_contribution;
                                   
     private:
 
@@ -877,7 +909,7 @@ namespace SBL
 
       Bond_angles_contribution  m_bond_angles_contribution;
 
-      Torsion_angles_contribution m_torsion_angles_contribution;
+      Dihedral_angles_contribution m_dihedral_angles_contribution;
            
     public:
 
@@ -887,7 +919,7 @@ namespace SBL
 
       inline FT get_bond_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
 
-      inline FT get_torsion_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
+      inline FT get_dihedral_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
 	
     };//end class T_Molecular_potential_energy_bonded_contribution
     
@@ -988,14 +1020,14 @@ namespace SBL
 	      class PotentialEnergyParameters,
 	      class EnergyBondedLengthsTerm,
 	      class EnergyBondAnglesTerm,
-	      class EnergyTorsionAnglesTerm>
-    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyTorsionAnglesTerm>::FT
-    T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyTorsionAnglesTerm>::operator()(const Conformation& C, const Covalent_structure& S)const
+	      class EnergyDihedralAnglesTerm>
+    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm>::FT
+    T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm>::operator()(const Conformation& C, const Covalent_structure& S)const
     {
       return
 	this->get_bond_lengths_contribution(C, S) +
 	this->get_bond_angles_contribution(C, S) +
-	this->get_torsion_angles_contribution(C, S);
+	this->get_dihedral_angles_contribution(C, S);
     }
     
     template <class ConformationType,
@@ -1003,9 +1035,9 @@ namespace SBL
 	      class PotentialEnergyParameters,
 	      class EnergyBondedLengthsTerm,
 	      class EnergyBondAnglesTerm,
-	      class EnergyTorsionAnglesTerm>
-    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyTorsionAnglesTerm>::FT
-    T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyTorsionAnglesTerm>::get_bond_lengths_contribution(const Conformation& C, const Covalent_structure& S)const
+	      class EnergyDihedralAnglesTerm>
+    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm>::FT
+    T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm>::get_bond_lengths_contribution(const Conformation& C, const Covalent_structure& S)const
     {
       return this->m_bond_lengths_contribution(C, S);
     }
@@ -1015,9 +1047,9 @@ namespace SBL
 	      class PotentialEnergyParameters,
 	      class EnergyBondedLengthsTerm,
 	      class EnergyBondAnglesTerm,
-	      class EnergyTorsionAnglesTerm>
-    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyTorsionAnglesTerm>::FT
-    T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyTorsionAnglesTerm>::get_bond_angles_contribution(const Conformation& C, const Covalent_structure& S)const
+	      class EnergyDihedralAnglesTerm>
+    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm>::FT
+    T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm>::get_bond_angles_contribution(const Conformation& C, const Covalent_structure& S)const
     {
       return this->m_bond_angles_contribution(C, S);
     }
@@ -1027,11 +1059,11 @@ namespace SBL
 	      class PotentialEnergyParameters,
 	      class EnergyBondedLengthsTerm,
 	      class EnergyBondAnglesTerm,
-	      class EnergyTorsionAnglesTerm>
-    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyTorsionAnglesTerm>::FT
-    T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyTorsionAnglesTerm>::get_torsion_angles_contribution(const Conformation& C, const Covalent_structure& S)const
+	      class EnergyDihedralAnglesTerm>
+    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm>::FT
+    T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm>::get_dihedral_angles_contribution(const Conformation& C, const Covalent_structure& S)const
     {
-      return this->m_torsion_angles_contribution(C, S);
+      return this->m_dihedral_angles_contribution(C, S);
     }
     
     template <class CovalentStructure>
@@ -1063,17 +1095,31 @@ namespace SBL
     }
     
     template <class CovalentStructure>
-    typename T_Torsion_angles_visitor<CovalentStructure>::Iterator
-    T_Torsion_angles_visitor<CovalentStructure>::begin(const CovalentStructure& C)
+    typename T_Dihedral_angles_visitor<CovalentStructure>::Iterator
+    T_Dihedral_angles_visitor<CovalentStructure>::begin(const CovalentStructure& C)
     {
-      return C.torsion_angles_begin();
+      return C.dihedral_angles_begin();
     }
     
     template <class CovalentStructure>
-    typename T_Torsion_angles_visitor<CovalentStructure>::Iterator
-    T_Torsion_angles_visitor<CovalentStructure>::end(const CovalentStructure& C)
+    typename T_Dihedral_angles_visitor<CovalentStructure>::Iterator
+    T_Dihedral_angles_visitor<CovalentStructure>::end(const CovalentStructure& C)
     {
-      return C.torsion_angles_end();
+      return C.dihedral_angles_end();
+    }
+    
+    template <class CovalentStructure>
+    typename T_Improper_angles_visitor<CovalentStructure>::Iterator
+    T_Improper_angles_visitor<CovalentStructure>::begin(const CovalentStructure& C)
+    {
+      return C.improper_angles_begin();
+    }
+    
+    template <class CovalentStructure>
+    typename T_Improper_angles_visitor<CovalentStructure>::Iterator
+    T_Improper_angles_visitor<CovalentStructure>::end(const CovalentStructure& C)
+    {
+      return C.improper_angles_end();
     }
     
     template <class CovalentStructure>

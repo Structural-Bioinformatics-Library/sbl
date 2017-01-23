@@ -45,17 +45,17 @@ int main(int argc, char *argv[])
   Covalent_structure S = structure_loader.get_covalent_structure(0);
 
   Internal_coordinates ic;
-  //Iterate over bonds, bond angles and torsion angles
+  //Iterate over bonds, bond angles and dihedral angles
   std::vector<double> bond_distances;
   ic.get_bond_distances(C, S, std::back_inserter(bond_distances));
   std::vector<double> bond_angles;
   ic.get_bond_angles(C, S, std::back_inserter(bond_angles));
-  std::vector<double> torsion_angles;
-  ic.get_torsion_angles(C, S, std::back_inserter(torsion_angles));
+  std::vector<double> dihedral_angles;
+  ic.get_dihedral_angles(C, S, std::back_inserter(dihedral_angles));
 
   std::cout << "bond distances : " << bond_distances.size() << std::endl;
   std::cout << "bond angles : " << bond_angles.size() << std::endl;
-  std::cout << "torsion angles : " << torsion_angles.size() << std::endl;
+  std::cout << "dihedral angles : " << dihedral_angles.size() << std::endl;
 
   return 0;
 }

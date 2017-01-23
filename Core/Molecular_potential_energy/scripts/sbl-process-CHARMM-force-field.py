@@ -116,7 +116,7 @@ class CharmmForceFieldParser:
         fp.write(" <HarmonicAngleForce>\n")
         for angle in self.params.angle_types:
             angle_type = self.params.angle_types[angle]
-            fp.write("   <Angle class1=\"%s\" class2=\"%s\" class3=\"%s\" length=\"%s\" k=\"%s\"/>\n" % (angle[0], angle[1], angle[2], angle_type.theteq, angle_type.k))
+            fp.write("   <Angle class1=\"%s\" class2=\"%s\" class3=\"%s\" angle=\"%s\" k=\"%s\"/>\n" % (angle[0], angle[1], angle[2], angle_type.theteq, angle_type.k))
         fp.write(" </HarmonicAngleForce>\n")
         
     def print_periodic_torsion_force(self, fp):

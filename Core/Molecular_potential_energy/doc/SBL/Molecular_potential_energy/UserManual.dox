@@ -754,17 +754,15 @@ conformations.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p> \CHARMM refers to a suite of force fields, see \CHARMM. We
-consider here the XXX force field from \CHARMM. The 6-tuple of this
-force filed is \sbl_eql{(0,0,0,0,0,0)} for a total of XXX parameters.
+consider here the charmm36 force field for proteins. The 6-tuple of this
+force filed is \sbl_eql{(253,704,1081,25,53,53)} for a total of 2169 parameters.
 
-The ffxml file of the XXX force field is given here : <a
-href="../demos/data/charmm.xml">CHARMM Force Field</a>.  It has been
-automatically created from the \OpenMM developer script
-<em>processCharmmForceField.py</em>. This script takes as input CHARMM
+The ffxml file of the charmm36 force field is given here : <a
+href="../demos/data/charmm36.xml">CHARMM Force Field</a>.  It has been
+automatically created from the \SBL script
+<em>sbl-process-CHARMM-force-field.py</em>. This script takes as input CHARMM
 files describing atoms and topology of the amino acids, and the bonded
 and non bonded parameters.
-
-<b> Under testing.</b>
 
 Note that the example of section \ref energy-instantiations-amber
 works also for this type of force field since the data structures are
@@ -783,7 +781,7 @@ href="../demos/data/martini.xml">Martini Force Field</a>. In order to
 use the \Martini force field in the \SBL, two steps are required:
 
 \li converting the \Gromacs itp files of the \Martini force fields
-(this is done using the \SBL script processMartiniForceField.py)
+(this is done using the \SBL script sbl-process-Martini-force-field.py)
 
 \li generating the coarse grain models to be used with these force fields .
 

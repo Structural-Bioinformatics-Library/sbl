@@ -111,7 +111,9 @@ namespace SBL
 
       typedef typename Covalent_structure::Bond_angles_iterator                                            Bond_angles_iterator;
 
-      typedef typename Covalent_structure::Torsion_angles_iterator                                         Torsion_angles_iterator;
+      typedef typename Covalent_structure::Dihedral_angles_iterator                                        Dihedral_angles_iterator;
+
+      typedef typename Covalent_structure::Improper_angles_iterator                                        Improper_angles_iterator;
 
       typedef typename Covalent_structure::Incident_bonds_iterator                                         Incident_bonds_iterator;
 
@@ -210,7 +212,10 @@ namespace SBL
       inline OutputIterator get_bond_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const;
 
       template <class OutputIterator>
-      inline OutputIterator get_torsion_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const;
+      inline OutputIterator get_dihedral_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const;
+
+      template <class OutputIterator>
+      inline OutputIterator get_improper_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const;
 
       //! @}
       //! \name Exact internal coordinates
@@ -225,7 +230,10 @@ namespace SBL
       inline OutputIterator get_signed_squared_cosine_of_bond_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const;
 
       template <class OutputIterator>
-      inline OutputIterator get_signed_squared_cosine_of_torsion_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const;
+      inline OutputIterator get_signed_squared_cosine_of_dihedral_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const;
+
+      template <class OutputIterator>
+      inline OutputIterator get_signed_squared_cosine_of_improper_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const;
       
       //! @}
   
@@ -268,12 +276,24 @@ namespace SBL
 
     template <class ConformationType, class CovalentStructure>
     template <class OutputIterator>
-    OutputIterator T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_torsion_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
+    OutputIterator T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_dihedral_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
     {
       // *out = 0;
       // *out = 0;
       // *out = 0;
-      for(Torsion_angles_iterator it = S.torsion_angles_begin(); it != S.torsion_angles_end(); it++)
+      for(Dihedral_angles_iterator it = S.dihedral_angles_begin(); it != S.dihedral_angles_end(); it++)
+	*out = this->get_torsion_angle(C, S, *it);
+      return out;
+    }
+
+    template <class ConformationType, class CovalentStructure>
+    template <class OutputIterator>
+    OutputIterator T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_improper_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
+    {
+      // *out = 0;
+      // *out = 0;
+      // *out = 0;
+      for(Improper_angles_iterator it = S.improper_angles_begin(); it != S.improper_angles_end(); it++)
 	*out = this->get_torsion_angle(C, S, *it);
       return out;
     }
@@ -306,12 +326,24 @@ namespace SBL
 
     template <class ConformationType, class CovalentStructure>
     template <class OutputIterator>
-    OutputIterator T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_torsion_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
+    OutputIterator T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_dihedral_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
     {
       *out = 0;
       *out = 0;
       *out = 0;
-      for(Torsion_angles_iterator it = S.torsion_angles_begin(); it != S.torsion_angles_end(); it++)
+      for(Dihedral_angles_iterator it = S.dihedral_angles_begin(); it != S.dihedral_angles_end(); it++)
+	*out = this->get_signed_squared_cosine_of_torsion_angle(C, S, *it);
+      return out;
+    }
+
+    template <class ConformationType, class CovalentStructure>
+    template <class OutputIterator>
+    OutputIterator T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_improper_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
+    {
+      *out = 0;
+      *out = 0;
+      *out = 0;
+      for(Improper_angles_iterator it = S.improper_angles_begin(); it != S.improper_angles_end(); it++)
 	*out = this->get_signed_squared_cosine_of_torsion_angle(C, S, *it);
       return out;
     }
@@ -472,7 +504,7 @@ namespace SBL
     typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
     T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
     {  
-      //I denote u(i, i+1), v(i+1, i+2) and w(i+2, i+3).
+      //I denote u(i, i+1), v(i+1, i+2) and w(i+2, i+3) for dihedrals and u(i, i+1), v(i, i+2) and w(i, i+3) for impropers.
       Bond_rep u = b.template get<0>();
       Bond_rep v = b.template get<1>();
       Bond_rep w = b.template get<2>();
@@ -500,8 +532,8 @@ namespace SBL
       //ADAPTED FROM Wales; original text is:
   
       // angle is returned in the range 0 to Pi.  dummy should take the
-      // opposite sign from the dihedral angle. Negative values of the
-      // dihedral should be subtracted from 2*pi.  This is only necessary
+      // opposite sign from the torsion angle. Negative values of the
+      // torsion should be subtracted from 2*pi.  This is only necessary
       // when the potential contains cos(phi+pi/4) terms because the
       // gradient is discontinuous when phi goes through pi for such terms
       // if phi is restricted to 0 < phi < pi.
@@ -515,7 +547,7 @@ namespace SBL
       //angle, so that this dummy thing allows to sign the angle
       //correctly.
 
-      //I denote u(i, i+1), v(i+1, i+2) and w(i+2, i+3).
+      //I denote u(i, i+1), v(i+1, i+2) and w(i+2, i+3) for dihedrals and u(i, i+1), v(i, i+2) and w(i, i+3) for impropers.
       Bond_rep u = b.template get<0>();
       Bond_rep v = b.template get<1>();
       Bond_rep w = b.template get<2>();

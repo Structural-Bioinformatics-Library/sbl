@@ -53,7 +53,7 @@ int main(int argc, char *argv[])
   S.print(out);
   out.close();
   Internal_coordinates ic;
-  //Iterate over bonds, bond angles and torsion angles
+  //Iterate over bonds, bond angles and dihedral angles
   
   std::map<Covalent_structure::Bond_rep, double> bond_distances;
   for(Covalent_structure::Bonds_iterator it = S.bonds_begin(); it != S.bonds_end(); it++)
@@ -63,12 +63,12 @@ int main(int argc, char *argv[])
   for(Covalent_structure::Bond_angles_iterator it = S.bond_angles_begin(); it != S.bond_angles_end(); it++)
     bond_angles[*it] = ic.get_bond_angle(C, S, *it);
   
-  std::map<Covalent_structure::Torsion_angle_rep, double> torsion_angles;
-  for(Covalent_structure::Torsion_angles_iterator it = S.torsion_angles_begin(); it != S.torsion_angles_end(); it++)
-    torsion_angles[*it] = ic.get_torsion_angle(C, S, *it);
+  std::map<Covalent_structure::Torsion_angle_rep, double> dihedral_angles;
+  for(Covalent_structure::Dihedral_angles_iterator it = S.dihedral_angles_begin(); it != S.dihedral_angles_end(); it++)
+    dihedral_angles[*it] = ic.get_torsion_angle(C, S, *it);
 
   Cartesian_coordinates cc;
-  Conformation Cp = cc(S, bond_distances, bond_angles, torsion_angles);
+  Conformation Cp = cc(S, bond_distances, bond_angles, dihedral_angles);
   std::cout << Cp << std::endl;
   std::cout << "distance : " << Distance()(C, Cp) << std::endl;
   return 0;

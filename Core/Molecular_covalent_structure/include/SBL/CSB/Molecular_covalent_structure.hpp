@@ -170,9 +170,13 @@ namespace SBL
 
       typedef boost::filter_iterator<Is_valid, Bond_angles_iterator_base>                                 Bond_angles_iterator;
 
-      class Torsion_angles_iterator_base;
+      class Dihedral_angles_iterator_base;
 
-      typedef boost::filter_iterator<Is_valid, Torsion_angles_iterator_base>                               Torsion_angles_iterator;
+      typedef boost::filter_iterator<Is_valid, Dihedral_angles_iterator_base>                             Dihedral_angles_iterator;
+
+      class Improper_angles_iterator_base;
+
+      typedef boost::filter_iterator<Is_valid, Improper_angles_iterator_base>                             Improper_angles_iterator;
 
     private:
       
@@ -272,17 +276,23 @@ namespace SBL
 
       inline Incident_bonds_iterator incident_bonds_end(Particle_rep p, bool with_model = true)const;
 
-      //! Iterate over the bond angles (u, v, w) so that so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
+      //! Iterate over the bond angles (u, v, w) so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
       inline Bond_angles_iterator bond_angles_begin(bool with_model = true)const;
 
-      //! Iterate over the bond angles (u, v, w) so that so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
+      //! Iterate over the bond angles (u, v, w) so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
       inline Bond_angles_iterator bond_angles_end(bool with_model = true)const;
 
-      //! Iterate over the torsion angles (u, v, w, t) so that so that u, v and w are the largest indices lower than t such that (u, v), (v, w) and (w, t) are bonds.
-      inline Torsion_angles_iterator torsion_angles_begin(bool with_model = true)const;
+      //! Iterate over the torsion angles (u, v, w, t) so that u, v and w are the largest indices lower than t such that (u, v), (v, w) and (w, t) are bonds.
+      inline Dihedral_angles_iterator dihedral_angles_begin(bool with_model = true)const;
 
-      //! Iterate over the torsion angles (u, v, w, t) so that so that u, v and w are the largest indices lower than t such that (u, v), (v, w) and (w, t) are bonds.
-      inline Torsion_angles_iterator torsion_angles_end(bool with_model = true)const;
+      //! Iterate over the torsion angles (u, v, w, t) so that u, v and w are the largest indices lower than t such that (u, v), (v, w) and (w, t) are bonds.
+      inline Dihedral_angles_iterator dihedral_angles_end(bool with_model = true)const;
+
+      //! Iterate over the torsion angles (u, v, w, t) so that (u, v), (u, w) and (u, t) are bonds.
+      inline Improper_angles_iterator improper_angles_begin(bool with_model = true)const;
+
+      //! Iterate over the torsion angles (u, v, w, t) so that (u, v), (u, w) and (u, t) are bonds.
+      inline Improper_angles_iterator improper_angles_end(bool with_model = true)const;
       
       //! @}
       //! \name Print
@@ -370,21 +380,7 @@ namespace SBL
       {}
       //no filter
       template <class T> bool operator()(T a)const{return true;}
-      // bool operator()(Bond_rep b)const
-      // {
-      // 	if(!this->m_with_model)
-      // 	  return true;
-
-      // 	return this->m_self->m_vertex_to_conformation_pos[boost::source(b, this->m_self->m_graph)] < this->m_self->m_vertex_to_conformation_pos[boost::target(b, this->m_self->m_graph)];
-      // }
-      // bool operator()(Bond_angle_rep a)const
-      // {
-      // 	return (*this)(boost::get<0>(a)) && (*this)(boost::get<1>(a));
-      // }
-      // bool operator()(Torsion_angle_rep a)const
-      // {
-      // 	return (*this)(boost::get<0>(a)) && (*this)(boost::get<1>(a)) && (*this)(boost::get<2>(a));
-      // }
+      
     };//end class Is_valid
 
     template <class ParticleInfo>
@@ -580,7 +576,7 @@ namespace SBL
     };//end class Bond_angles_iterator_base
 
     template <class ParticleInfo>
-    class T_Molecular_covalent_structure<ParticleInfo>::Torsion_angles_iterator_base
+    class T_Molecular_covalent_structure<ParticleInfo>::Dihedral_angles_iterator_base
     {
     public:
       typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
@@ -609,7 +605,7 @@ namespace SBL
 	
     public:
 	
-      Torsion_angles_iterator_base(const Torsion_angles_iterator_base& it, bool with_model = true)
+      Dihedral_angles_iterator_base(const Dihedral_angles_iterator_base& it, bool with_model = true)
 	: m_C(it.m_C),
 	  m_bond_it(it.m_bond_it),
 	  m_lbond_it(it.m_lbond_it),
@@ -620,14 +616,14 @@ namespace SBL
 	  m_with_model(with_model)
       {}
 	
-      Torsion_angles_iterator_base(const Self* C, const Bonds_iterator& bond_it, const Bonds_iterator& end_it, bool with_model = true)
+      Dihedral_angles_iterator_base(const Self* C, const Bonds_iterator& bond_it, const Bonds_iterator& end_it, bool with_model = true)
 	: m_C(C),
 	  m_bond_it(bond_it),
 	  m_end_it(end_it),
 	  m_with_model(with_model)
       {}
 	
-      Torsion_angles_iterator_base& operator=(const Torsion_angles_iterator_base& it)
+      Dihedral_angles_iterator_base& operator=(const Dihedral_angles_iterator_base& it)
       {
 	this->m_C = it.m_C;
 	this->m_bond_it = it.m_bond_it;
@@ -650,7 +646,7 @@ namespace SBL
 	   boost::degree(boost::target(*this->m_bond_it, this->m_C->m_graph), this->m_C->m_graph) >= 2);
       }
 
-      Torsion_angles_iterator_base& set_valid_central_bond(void)
+      Dihedral_angles_iterator_base& set_valid_central_bond(void)
       {
 	while(!this->is_valid_central_bond())
 	  this->m_bond_it++;
@@ -658,7 +654,7 @@ namespace SBL
 	return *this;
       }
 
-      Torsion_angles_iterator_base& set_next_central_bond(void)
+      Dihedral_angles_iterator_base& set_next_central_bond(void)
       {
 	if(this->m_bond_it != this->m_end_it)
 	  {
@@ -678,7 +674,7 @@ namespace SBL
 	  boost::target(*this->m_lbond_it, this->m_C->m_graph) != boost::target(*this->m_bond_it, this->m_C->m_graph);
       }
 
-      Torsion_angles_iterator_base& set_valid_left_bond(void)
+      Dihedral_angles_iterator_base& set_valid_left_bond(void)
       {
 	while(!this->is_valid_left_bond())
 	  this->m_lbond_it++;
@@ -686,7 +682,7 @@ namespace SBL
 	return *this;
       }
 
-      Torsion_angles_iterator_base& set_next_left_bond(void)
+      Dihedral_angles_iterator_base& set_next_left_bond(void)
       {
 	if(this->m_lbond_it != this->m_elbond_it)
 	  {
@@ -707,7 +703,7 @@ namespace SBL
 	   boost::target(*this->m_rbond_it, this->m_C->m_graph) != boost::target(*this->m_lbond_it, this->m_C->m_graph));
       }
 
-      Torsion_angles_iterator_base& set_valid_right_bond(void)
+      Dihedral_angles_iterator_base& set_valid_right_bond(void)
       {
 	while(!this->is_valid_right_bond())
 	  this->m_rbond_it++;
@@ -715,7 +711,7 @@ namespace SBL
 	return *this;
       }
 
-      Torsion_angles_iterator_base& set_next_right_bond(void)
+      Dihedral_angles_iterator_base& set_next_right_bond(void)
       {
 	if(this->m_rbond_it != this->m_erbond_it)
 	  {
@@ -728,7 +724,7 @@ namespace SBL
 	return *this;
       }
 
-      Torsion_angles_iterator_base& init_r_bond(void)
+      Dihedral_angles_iterator_base& init_r_bond(void)
       {
 	if(this->m_lbond_it == this->m_elbond_it)
 	  return *this;
@@ -740,7 +736,7 @@ namespace SBL
 	return *this;
       }
 
-      Torsion_angles_iterator_base& init_lr_bonds(void)
+      Dihedral_angles_iterator_base& init_lr_bonds(void)
       {
 	//init the lbond
 	this->m_elbond_it = this->m_C->incident_bonds_end(boost::source(*this->m_bond_it, this->m_C->m_graph), this->m_with_model);
@@ -765,9 +761,9 @@ namespace SBL
       
     public:
 
-      static Torsion_angles_iterator_base make_begin(const Self& C, bool with_model)
+      static Dihedral_angles_iterator_base make_begin(const Self& C, bool with_model)
       {
-	Torsion_angles_iterator_base it(&C, C.bonds_begin(with_model), C.bonds_end(with_model), with_model);
+	Dihedral_angles_iterator_base it(&C, C.bonds_begin(with_model), C.bonds_end(with_model), with_model);
 
 	//Find the first bond for which each particle has at least two neighbors.
 	it.set_valid_central_bond();
@@ -788,22 +784,22 @@ namespace SBL
 	return it;
       }
 
-      static Torsion_angles_iterator_base make_end(const Self& C, bool with_model)
+      static Dihedral_angles_iterator_base make_end(const Self& C, bool with_model)
       {
-	return Torsion_angles_iterator_base(&C, C.bonds_end(with_model), C.bonds_end(with_model), with_model);
+	return Dihedral_angles_iterator_base(&C, C.bonds_end(with_model), C.bonds_end(with_model), with_model);
       }
 	  
-      bool operator==(const Torsion_angles_iterator_base& it)const
+      bool operator==(const Dihedral_angles_iterator_base& it)const
       {
 	return (this->m_bond_it == this->m_end_it && it.m_bond_it == it.m_end_it) || (this->m_bond_it == it.m_bond_it && this->m_lbond_it == it.m_lbond_it && this->m_rbond_it == it.m_rbond_it);
       }
 	
-      bool operator!=(const Torsion_angles_iterator_base& it)const
+      bool operator!=(const Dihedral_angles_iterator_base& it)const
       {
 	return !(*this == it);
       }
 	
-      Torsion_angles_iterator_base& operator++()
+      Dihedral_angles_iterator_base& operator++()
       {
 	//If already at the end, do nothing
 	if(this->m_bond_it == this->m_end_it)
@@ -844,7 +840,7 @@ namespace SBL
 	return *this;	   
       }
 	
-      friend Torsion_angles_iterator_base& operator++(Torsion_angles_iterator_base& it, int)
+      friend Dihedral_angles_iterator_base& operator++(Dihedral_angles_iterator_base& it, int)
       {
 	return ++it;
       }
@@ -852,7 +848,195 @@ namespace SBL
       {
 	return Torsion_angle_rep(this->m_C->get_mirror_bond_rep(*this->m_lbond_it), *this->m_bond_it, *this->m_rbond_it);
       }
-    };//end class Torsion_angles_iterator_base
+    };//end class Dihedral_angles_iterator_base
+
+    template <class ParticleInfo>
+    class T_Molecular_covalent_structure<ParticleInfo>::Improper_angles_iterator_base
+    {
+    public:
+      typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
+      typedef Torsion_angle_rep         value_type; //almost always T
+      typedef Torsion_angle_rep         reference; //almost always T& or const T&
+      typedef Torsion_angle_rep*        pointer; //almost always T* or const T*
+      typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
+
+    private:
+	
+      const Self* m_C;
+	
+      Particles_iterator m_particle_it;
+	
+      Incident_bonds_iterator m_bond1_it;
+	
+      Incident_bonds_iterator m_bond2_it;
+	
+      Incident_bonds_iterator m_bond3_it;
+	
+      Incident_bonds_iterator m_ebond_it;
+	
+      Particles_iterator m_end_it;
+
+      bool           m_with_model;
+	
+    public:
+	
+      Improper_angles_iterator_base(const Improper_angles_iterator_base& it, bool with_model = true)
+	: m_C(it.m_C),
+	  m_particle_it(it.m_particle_it),
+	  m_bond1_it(it.m_bond1_it),
+	  m_bond2_it(it.m_bond2_it),
+	  m_bond3_it(it.m_bond3_it),
+	  m_ebond_it(it.m_ebond_it),
+	  m_end_it(it.m_end_it),
+	  m_with_model(with_model)
+      {}
+	
+      Improper_angles_iterator_base(const Self* C, const Particles_iterator& particle_it, const Particles_iterator& end_it, bool with_model = true)
+	: m_C(C),
+	  m_particle_it(particle_it),
+	  m_end_it(end_it),
+	  m_with_model(with_model)
+      {}
+	
+      Improper_angles_iterator_base& operator=(const Improper_angles_iterator_base& it)
+      {
+	this->m_C = it.m_C;
+	this->m_particle_it = it.m_particle_it;
+	this->m_bond1_it = it.m_bond1_it;
+	this->m_bond2_it = it.m_bond2_it;
+	this->m_bond3_it = it.m_bond3_it;
+	this->m_ebond_it = it.m_ebond_it;
+	this->m_end_it = it.m_end_it;
+	this->m_with_model = it.m_with_model;
+	return *this;
+      }
+
+    private:
+
+      void set_next_central_particle()
+      {
+	while(this->m_particle_it != this->m_end_it &&
+	      std::distance(this->m_C->incident_bonds_begin(*this->m_particle_it, this->m_with_model),
+			    this->m_C->incident_bonds_end(*this->m_particle_it, this->m_with_model)) < 3)
+	  this->m_particle_it++;
+	
+	if(this->m_particle_it != this->m_end_it)
+	  {	
+	    this->m_bond1_it = this->m_C->incident_bonds_begin(*this->m_particle_it, this->m_with_model);
+	    this->m_bond2_it = this->m_bond1_it; this->m_bond2_it++;
+	    this->m_bond3_it = this->m_bond2_it; this->m_bond3_it++;
+	    this->m_ebond_it = this->m_C->incident_bonds_end(*this->m_particle_it, this->m_with_model);
+	  }
+      }
+
+
+      void set_next_first_bond()
+      {
+
+	do
+	  {
+	    this->m_bond1_it++;
+	    this->m_bond2_it = this->m_bond1_it;
+	    if(this->m_bond2_it != this->m_ebond_it)
+	      this->set_next_second_bond();
+	  }
+	while(this->m_bond1_it != this->m_ebond_it &&
+	      (this->m_bond2_it == this->m_ebond_it ||
+	       (!this->m_with_model || this->m_C->has_model(boost::target(*this->m_bond1_it, this->m_C->m_graph)))));
+      }
+
+      void set_next_second_bond()
+      {
+
+	do
+	  {
+	    this->m_bond2_it++;
+	    this->m_bond3_it = this->m_bond2_it;
+	    if(this->m_bond3_it != this->m_ebond_it)
+	      this->set_next_third_bond();
+	  }
+	while(this->m_bond2_it != this->m_ebond_it &&
+	      (this->m_bond3_it == this->m_ebond_it ||
+	       (!this->m_with_model || this->m_C->has_model(boost::target(*this->m_bond2_it, this->m_C->m_graph)))));
+      }
+
+      void set_next_third_bond()
+      {
+
+	do
+	  {
+	    this->m_bond3_it++;
+	  }
+	while(this->m_bond3_it != this->m_ebond_it && (!this->m_with_model || this->m_C->has_model(boost::target(*this->m_bond3_it, this->m_C->m_graph))));
+      }
+      
+    public:
+
+      static Improper_angles_iterator_base make_begin(const Self& C, bool with_model)
+      {
+	Improper_angles_iterator_base it(&C, C.particles_begin(with_model), C.particles_end(with_model), with_model);
+	it.set_next_central_particle();	  
+	return it;
+      }
+
+      static Improper_angles_iterator_base make_end(const Self& C, bool with_model)
+      {
+	return Improper_angles_iterator_base(&C, C.particles_end(with_model), C.particles_end(with_model), with_model);
+      }
+	  
+      bool operator==(const Improper_angles_iterator_base& it)const
+      {
+	return (this->m_particle_it == this->m_end_it && it.m_particle_it == it.m_end_it) || (this->m_particle_it == it.m_particle_it && this->m_bond1_it == it.m_bond1_it && this->m_bond2_it == it.m_bond2_it && this->m_bond3_it == it.m_bond3_it);
+      }
+	
+      bool operator!=(const Improper_angles_iterator_base& it)const
+      {
+	return !(*this == it);
+      }
+	
+      Improper_angles_iterator_base& operator++()
+      {
+	//If already at the end, do nothing
+	if(this->m_particle_it == this->m_end_it)
+	  return *this;
+	  
+	//Otherwise, increments the third bond :
+	this->set_next_third_bond();
+
+	//If not at the end, returns this;
+	if(this->m_bond3_it != this->m_ebond_it)
+	  return *this;
+	
+	//Otherwise, increments the second bond and restarts the third bond :
+	this->set_next_second_bond();
+
+	//If not at the end, returns this;
+	if(this->m_bond2_it != this->m_ebond_it)
+	  return *this;
+	
+	//Otherwise, increments the first bond and restarts the second bond :
+	this->set_next_first_bond();
+
+	//If not at the end, returns this;
+	if(this->m_bond1_it != this->m_ebond_it)
+	  return *this;
+	
+	//Otherwise increments the central particle :
+	this->m_particle_it++;
+	this->set_next_central_particle();
+
+	return *this;	   
+      }
+	
+      friend Improper_angles_iterator_base& operator++(Improper_angles_iterator_base& it, int)
+      {
+	return ++it;
+      }
+      reference operator*() const
+      {
+	return Torsion_angle_rep(*this->m_bond1_it, *this->m_bond2_it, *this->m_bond3_it);
+      }
+    };//end class Improper_angles_iterator_base
 
     template <class ParticleInfo>
     const typename T_Molecular_covalent_structure<ParticleInfo>::Covalent_structure_graph&
@@ -1146,17 +1330,31 @@ namespace SBL
     }
 
     template <class ParticleInfo>
-    typename T_Molecular_covalent_structure<ParticleInfo>::Torsion_angles_iterator
-    T_Molecular_covalent_structure<ParticleInfo>::torsion_angles_begin(bool with_model)const
+    typename T_Molecular_covalent_structure<ParticleInfo>::Dihedral_angles_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::dihedral_angles_begin(bool with_model)const
     {
-      return Torsion_angles_iterator(Is_valid(this, with_model), Torsion_angles_iterator_base::make_begin(*this, with_model), Torsion_angles_iterator_base::make_end(*this, with_model));
+      return Dihedral_angles_iterator(Is_valid(this, with_model), Dihedral_angles_iterator_base::make_begin(*this, with_model), Dihedral_angles_iterator_base::make_end(*this, with_model));
     }
 
     template <class ParticleInfo>
-    typename T_Molecular_covalent_structure<ParticleInfo>::Torsion_angles_iterator
-    T_Molecular_covalent_structure<ParticleInfo>::torsion_angles_end(bool with_model)const
+    typename T_Molecular_covalent_structure<ParticleInfo>::Dihedral_angles_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::dihedral_angles_end(bool with_model)const
     {
-      return Torsion_angles_iterator(Is_valid(this, with_model), Torsion_angles_iterator_base::make_end(*this, with_model), Torsion_angles_iterator_base::make_end(*this, with_model));
+      return Dihedral_angles_iterator(Is_valid(this, with_model), Dihedral_angles_iterator_base::make_end(*this, with_model), Dihedral_angles_iterator_base::make_end(*this, with_model));
+    }
+
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Improper_angles_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::improper_angles_begin(bool with_model)const
+    {
+      return Improper_angles_iterator(Is_valid(this, with_model), Improper_angles_iterator_base::make_begin(*this, with_model), Improper_angles_iterator_base::make_end(*this, with_model));
+    }
+
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Improper_angles_iterator
+    T_Molecular_covalent_structure<ParticleInfo>::improper_angles_end(bool with_model)const
+    {
+      return Improper_angles_iterator(Is_valid(this, with_model), Improper_angles_iterator_base::make_end(*this, with_model), Improper_angles_iterator_base::make_end(*this, with_model));
     }
 
 
