@@ -167,6 +167,12 @@ namespace SBL
       //! For repulsive vdW potential energy calculations
       static Binary_parameters_map s_Lennard_Jones_repulsive_constants;
       
+      //! For epsilon vdW potential energy calculations
+      static Unary_nonbonded_parameters_map s_Lennard_Jones_epsilon_constants;
+      
+      //! For sigma vdW potential energy calculations
+      static Unary_nonbonded_parameters_map s_Lennard_Jones_sigma_constants;
+      
       //! fudge Lennard Jones constant
       static FT s_fudge_LJ_constant;
       
@@ -175,6 +181,9 @@ namespace SBL
       
       //! fudge screening factor constant
       static FT s_fudge_QQ_constant;
+      
+      //! sixth root of 2 constant
+      static FT s_2_6_constant;
 
       static Wildcards_DAG s_dag;
       
@@ -195,6 +204,10 @@ namespace SBL
       static inline void set_Lennard_Jones_attractive_constant(const std::string& p1, const std::string& p2, const FT& v);
 
       static inline void set_Lennard_Jones_repulsive_constant(const std::string& p1, const std::string& p2, const FT& v);
+
+      static inline void set_Lennard_Jones_epsilon_constant(unsigned index, const FT& v);
+
+      static inline void set_Lennard_Jones_sigma_constant(unsigned index, const FT& v);
 
       static inline void set_fudge_LJ_constant(const FT& v);
 
@@ -392,6 +405,14 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_Lennard_Jones_repulsive_constants;
     
     template <class CovalentStructure, class GetParticleName, class FT>
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Unary_nonbonded_parameters_map
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_Lennard_Jones_epsilon_constants;
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Unary_nonbonded_parameters_map
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_Lennard_Jones_sigma_constants;
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
     FT
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_fudge_LJ_constant = 1;
       
@@ -402,6 +423,10 @@ namespace SBL
     template <class CovalentStructure, class GetParticleName, class FT>
     FT
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_fudge_QQ_constant = 1;
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_2_6_constant = CGAL::sqrt(2.)*CGAL::sqrt(2.)*CGAL::sqrt(2.);
     
     template <class CovalentStructure, class GetParticleName, class FT>
     typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Wildcards_DAG
@@ -571,6 +596,20 @@ namespace SBL
 	find1 = Self::s_Lennard_Jones_repulsive_constants.insert(std::make_pair(p1, Unary_parameters_map())).first;
 
       find1->second[p2] = v;
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_Lennard_Jones_epsilon_constant(unsigned index, const FT& v)
+    {
+      Self::s_Lennard_Jones_epsilon_constants[index] = v;
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_Lennard_Jones_sigma_constant(unsigned index, const FT& v)
+    {
+      Self::s_Lennard_Jones_sigma_constants[index] = v;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1008,6 +1047,8 @@ namespace SBL
 		  FT sigma = Self::get_value(cur_node, "sigma", FT());
 		  FT epsilon = Self::get_value(cur_node, "epsilon", FT());
 		  Self::set_electrostatic_charge(index, charge);
+		  Self::set_Lennard_Jones_epsilon_constant(index, epsilon);
+		  Self::set_Lennard_Jones_sigma_constant(index, sigma);
 		}
 	      else if(node_name.compare("Pair") == 0)
 		{
@@ -1499,7 +1540,8 @@ namespace SBL
     FT
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_Lennard_Jones_attractive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
-    {
+    {      
+      
       std::string name_p = GetParticleName()(C, p);
       unsigned i = Self::s_name_to_index[name_p];
       std::string tp = Self::s_index_to_type[i];
@@ -1509,6 +1551,18 @@ namespace SBL
 
       if(tq < tp)
 	std::swap(tp, tq);
+
+      
+      if(Self::s_Lennard_Jones_sigma_constants.find(i) != Self::s_Lennard_Jones_sigma_constants.end() &&
+	 Self::s_Lennard_Jones_sigma_constants[i] > 0 &&
+	 Self::s_Lennard_Jones_sigma_constants.find(j) != Self::s_Lennard_Jones_sigma_constants.end() &&
+	 Self::s_Lennard_Jones_sigma_constants[j] > 0)
+	{
+	  FT v = (Self::s_Lennard_Jones_sigma_constants[i] + Self::s_Lennard_Jones_sigma_constants[j])/2;
+	  v *= v;
+	  v = v*v*v;
+	  return -2*v;
+	}
       
       typename Binary_parameters_map::iterator find_p = Self::s_Lennard_Jones_attractive_constants.find(tp);
       if(find_p == Self::s_Lennard_Jones_attractive_constants.end())
@@ -1517,7 +1571,7 @@ namespace SBL
       typename Unary_parameters_map::iterator find_q = find_p->second.find(tq);      
       if(find_q == find_p->second.end())
 	return 0;
-      
+
       return find_q->second;
     }
       
@@ -1535,6 +1589,17 @@ namespace SBL
 
       if(tq < tp)
 	std::swap(tp, tq);
+
+      if(Self::s_Lennard_Jones_sigma_constants.find(i) != Self::s_Lennard_Jones_sigma_constants.end() &&
+	 Self::s_Lennard_Jones_sigma_constants[i] > 0 &&
+	 Self::s_Lennard_Jones_sigma_constants.find(j) != Self::s_Lennard_Jones_sigma_constants.end() &&
+	 Self::s_Lennard_Jones_sigma_constants[j] > 0)
+	{
+	  FT v = (Self::s_Lennard_Jones_sigma_constants[i] + Self::s_Lennard_Jones_sigma_constants[j])/2;
+	  v *= v;
+	  v = v*v*v;
+	  return 4*v*v;
+	}
       
       typename Binary_parameters_map::iterator find_p = Self::s_Lennard_Jones_repulsive_constants.find(tp);
       if(find_p == Self::s_Lennard_Jones_repulsive_constants.end())
@@ -1552,7 +1617,17 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_Lennard_Jones_epsilon_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
-      return Self::s_fudge_LJ_constant;
+      std::string name_p = GetParticleName()(C, p);
+      unsigned i1 = Self::s_name_to_index[name_p];
+      std::string name_q = GetParticleName()(C, q);
+      unsigned i2 = Self::s_name_to_index[name_q];
+      if(Self::s_Lennard_Jones_epsilon_constants.find(i1) != Self::s_Lennard_Jones_epsilon_constants.end() &&
+	 Self::s_Lennard_Jones_epsilon_constants[i1] > 0 &&
+	 Self::s_Lennard_Jones_epsilon_constants.find(i2) != Self::s_Lennard_Jones_epsilon_constants.end() &&
+	 Self::s_Lennard_Jones_epsilon_constants[i2] > 0)
+	return CGAL::sqrt(Self::s_Lennard_Jones_epsilon_constants[i1]*Self::s_Lennard_Jones_epsilon_constants[i2]);
+      else
+	return Self::s_fudge_LJ_constant;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>

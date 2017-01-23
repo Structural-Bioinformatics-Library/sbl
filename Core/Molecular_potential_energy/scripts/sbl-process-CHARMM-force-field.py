@@ -7,6 +7,7 @@ import sys #misc system
 import os
 from optparse import OptionParser
 import pdb
+import numpy
 import SBL
 
 class CharmmForceFieldParser:
@@ -105,107 +106,48 @@ class CharmmForceFieldParser:
     def print_harmonic_bond_force(self, fp):
         
         fp.write(" <HarmonicBondForce>\n")
-        bonds = []
-        added_bonds = []
-        for a1 in self.params.atom_types:
-            for a2 in self.params.atom_types:
-                if (a1, a2) not in self.params.bond_types:
-                    continue
-                if (a1, a2) in added_bonds or (a2, a1) in added_bonds:
-                    continue
-            added_bonds.append((a1, a2))
-            bond_type = self.params.bond_types[(a1, a2)]
-            fp.write("   <Bond class1=\"%s\" class2=\"%s\" length=\"%s\" k=\"%s\"/>\n" % (a1, a2, bond_type.req, bond_type.k))
+        for bond in self.params.bond_types:
+            bond_type = self.params.bond_types[bond]
+            fp.write("   <Bond class1=\"%s\" class2=\"%s\" length=\"%s\" k=\"%s\"/>\n" % (bond[0], bond[1], bond_type.req, bond_type.k))
         fp.write(" </HarmonicBondForce>\n")
         
     def print_harmonic_angle_force(self, fp):
         
         fp.write(" <HarmonicAngleForce>\n")
-        angles = []
-        added_angles = []
-        for res in self.params.residues.keys():
-            residue = self.params.residues[res]
-            for a in residue.atoms:
-                angles.extend(a.angles)
-        for angle in angles:
-            a1 = angle.atom1
-            a2 = angle.atom2
-            a3 = angle.atom3
-            if (a1.type, a2.type, a3.type) not in self.params.angle_types:
-                continue
-            if (a1.type, a2.type, a3.type) in added_angles or (a3.type, a2.type, a1.type) in added_angles:
-                continue
-            added_angles.append((a1.type, a2.type, a3.type))
-            angle_type = self.params.angle_types[(a1.type, a2.type, a3.type)]
-            fp.write("   <Angle class1=\"%s\" class2=\"%s\" class3=\"%s\" length=\"%s\" k=\"%s\"/>\n" % (a1.type, a2.type, a3.type, angle_type.theteq, angle_type.k))
+        for angle in self.params.angle_types:
+            angle_type = self.params.angle_types[angle]
+            fp.write("   <Angle class1=\"%s\" class2=\"%s\" class3=\"%s\" length=\"%s\" k=\"%s\"/>\n" % (angle[0], angle[1], angle[2], angle_type.theteq, angle_type.k))
         fp.write(" </HarmonicAngleForce>\n")
         
     def print_periodic_torsion_force(self, fp):
         
         fp.write(" <PeriodicTorsionForce>\n")
         
-        dihedrals = []
-        added_angles = []
-        for res in self.params.residues.keys():
-            residue = self.params.residues[res]
-            for a in residue.atoms:
-                dihedrals.extend(a.dihedrals)
-        for dihedral in dihedrals:
-            a1 = dihedral.atom1
-            a2 = dihedral.atom2
-            a3 = dihedral.atom3
-            a4 = dihedral.atom4
-            if (a1.type, a2.type, a3.type, a4.type) not in self.params.dihedral_types:
-                continue
-            if (a1.type, a2.type, a3.type, a4.type) in added_angles or (a4.type, a3.type, a2.type, a1.type) in added_angles:
-                continue
+        #Here, and all others, classify the dihedrals and make one line for all periodicity values
+        for dihedral in self.params.dihedral_types:
+            dihedral_types = self.params.dihedral_types[dihedral]
+            fp.write("   <Proper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\"" % (dihedral[0], dihedral[1], dihedral[2], dihedral[3]))
+            for i in range(len(dihedral_types)):
+                fp.write(" periodicity%d=\"%d\" phase%d=\"%s\" k%d=\"%s\"" % (i+1, dihedral_types[i].per, i+1, dihedral_types[i].phase, i+1, dihedral_types[i].phi_k))
+            fp.write("/>\n")
             
-            added_angles.append((a1.type, a2.type, a3.type, a4.type))
-            dihedral_type = self.params.dihedral_types[(a1.type, a2.type, a3.type, a4.type)]
+        for improper in self.params.improper_types:
+            improper_type = self.params.improper_types[improper]
+            fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%s\"/>\n" % (improper[0], improper[1], improper[2], improper[3], improper_type.psi_eq, improper_type.psi_k))
             
-            #Here, and all others, classify the dihedrals and make one line for all periodicity values
-            fp.write("   <Proper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"%d\" phase1=\"%s\" k1=\"%s\"/>\n" % (a1.type, a2.type, a3.type, a4.type, dihedral_type.per, dihedral_type.phase, dihedral_type.phi_k))
-
-        
-        impropers = []
-        added_angles = []
-        for res in self.params.residues.keys():
-            residue = self.params.residues[res]
-            for a in residue.atoms:
-                impropers.extend(a.impropers)
-        for improper in impropers:
-            a1 = improper.atom1
-            a2 = improper.atom2
-            a3 = improper.atom3
-            a4 = improper.atom4
-            
-            if (a1.type, a2.type, a3.type, a4.type) not in self.params.improper_types:
-                continue
-            if (a1.type, a2.type, a3.type, a4.type) in added_angles or (a1.type, a2.type, a4.type, a3.type) in added_angles or  (a1.type, a3.type, a2.type, a4.type) in added_angles or (a1.type, a3.type, a4.type, a2.type) in added_angles or (a1.type, a4.type, a2.type, a3.type) in added_angles or (a1.type, a4.type, a3.type, a2.type) in added_angles :
-                continue
-            
-            added_angles.append((a1.type, a2.type, a3.type, a4.type))
-            improper_type = self.params.improper_types[(a1.type, a2.type, a3.type, a4.type)]
-            
-            fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%s\"/>\n" % (a1.type, a2.type, a3.type, a4.type, improper_type.psi_eq, improper_type.psi_k))
-
         fp.write(" </PeriodicTorsionForce>\n")
             
     def print_atom_non_bonded_force(self, fp, index, charge, sigma, epsilon):
         
         fp.write("  <Atom type=\"%s\" charge=\"%f\" sigma=\"%f\" epsilon=\"%f\"/>\n" % (index, charge, sigma, epsilon))
         
-    def print_pair_non_bonded_force(self, fp, index_1, index_2, attractive, repulsive):
-        
-        fp.write("  <Pair type1=\"%s\" type2=\"%s\" attractive=\"%s\" repulsive=\"%s\"/>\n" % (index_1, index_2, attractive, repulsive))
-        
     def print_non_bonded_force(self, fp):
         
         fp.write(" <NonbondedForce coulomb14scale=\"%s\" lj14scale=\"%s\">\n" % ("1", "1"))
-        for name in self.params.atom_types.keys():
-            atom = self.params.atom_types[name]
-            self.print_atom_non_bonded_force(fp, atom.name, atom.charge, atom.sigma, atom.epsilon)
-            #self.print_pair_non_bonded_force(fp, params[0], params[1], params[2], params[3])
+        for atom in self.params.atom_types:
+            atom_type = self.params.atom_types[atom]
+            self.print_atom_non_bonded_force(fp, atom_type, atom_type.charge, atom_type.sigma, atom_type.epsilon)
+                            
         fp.write(" </NonbondedForce>\n")
                 
     def print_ffxml(self, fname):
