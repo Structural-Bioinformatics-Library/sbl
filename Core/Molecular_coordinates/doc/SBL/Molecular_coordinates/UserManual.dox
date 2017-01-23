@@ -47,6 +47,15 @@ refer to the set of all internal coordinates (bond lengths, valence
 angles, dihedral angles) defined from a covalent structure.
 \sbl_end{definition}
 
+\sbl_begin{blue}
+\sbl_begin{remark}
+Dihedral angles refer to two types of angles : proper and improper
+angles -- see Figure \ref fig-coord-dihedrals . In the following, when we refer to dihedral, we refer to the
+proper dihedral angles. Improper dihedral angles are referred as
+improper angles
+\sbl_end{remark}
+\sbl_end{blue}
+
 Such coordinates  are  classically represented using a so-called Z-matrix
 (<a href="https://en.wikipedia.org/wiki/Z-matrix_(chemistry)#cite_note-NERF-2">Z-matrix</a>).
 
@@ -101,6 +110,17 @@ Thus, \sbl_eql{\numic = 15}. But since  \sbl_eql{\numdof = 3\times 6 -6 = 12},
 it turns out that the 15 internal coordinates have three redundancies.
 They can be identified as explained in \cite baker1996generation .
 \sbl_end{example}
+
+
+\sbl_begin_fig{dihedral-angle-types.png, Proper and improper dihedral angles, fig-coord-dihedrals}
+(<b>A</b>) Proper dihedral angles (dihedral angles for short) are made
+of four successive particles. The angle is the one in between the two
+planes \sbl_eql{(p_1, p_2, p_3)} and \sbl_eql{(p_2, p_3, p_4)}
+(<b>B</b>) Improper dihedral angles (improper angles for short) are
+made of one central particle with three bonded particles. The angle is
+the one in between the two planes \sbl_eql{(p_1, p_2, p_3)} and
+\sbl_eql{(p_1, p_3, p_4)}
+\sbl_end_fig
 
 \sbl_begin_fig{covalent-structure-internal-coordinates.png, Covalent structure and coordinates: Cartesian
     coordinates\, internal coordinates\, and degrees of freedom., fig-internal-coords-examples} 
