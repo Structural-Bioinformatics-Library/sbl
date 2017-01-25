@@ -53,8 +53,13 @@ int main(int argc, char *argv[])
   //Loads force field parameters.
   Potential_energy_parameters parameters;
   parameters.set_file_name(argv[2]);
-  //Usually PDB are in Angstrom, while force fields are in nanometers
-  parameters.set_metric_scale_factor(0.1);
+
+  parameters.set_metric_scale_factor(1);//CHARMM metric scale in Angstrom
+  parameters.set_is_degree(true);//CHARMM angles in degree
+
+  //parameters.set_metric_scale_factor(.1);//Amber metric scale in nanometer
+  //parameters.set_is_degree(false);//Amber angles in radian
+  
   parameters.load(true);
     
   //Creates the linear covalent structure from the loaded conformations.
@@ -78,7 +83,13 @@ int main(int argc, char *argv[])
       Non_bonded_visitor::set_geometry(conformation_loader.get_geometric_model_ensemble()[i]);
       double bc = bc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
       double nbc = nbc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
-      std::cout << bc << " + " << nbc << " = " << (bc + nbc) << std::endl;
+      std::cout << bc_funct.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S)
+		<< " + "
+		<< bc_funct.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S)
+		<< " + "
+		<< bc_funct.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S)
+		<< " + " << nbc
+		<< " = " << (bc + nbc) << std::endl;
     }
 
   return 0;

@@ -227,7 +227,13 @@ namespace SBL
 	  if(this->m_inner_it == this->m_end_it || this->m_outer_it == this->m_end_it)
 	    return *this;
 
-	  this->m_inner_it++;
+	  do
+	    {
+	      this->m_inner_it++;
+	    }
+	  while(this->m_inner_it != this->m_end_it &&
+		this->m_C->get_bond_rep(*this->m_outer_it, *this->m_inner_it).first);
+	  
 	  //If not at the inner end, do nothing more
 	  if(this->m_inner_it != this->m_end_it)
 	    return *this;
@@ -1276,10 +1282,9 @@ namespace SBL
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     typename T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
     T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
-    {
+    {	
       FT distance6 = Internal_coordinates().get_squared_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor()*PotentialEnergyParameters::get_metric_scale_factor();
       distance6 *= distance6*distance6;
-      
       return
 	PotentialEnergyParameters::get_Lennard_Jones_epsilon_constant(S, p.first, p.second)*
 	(PotentialEnergyParameters::get_Lennard_Jones_repulsive_constant(S, p.first, p.second)/distance6 +

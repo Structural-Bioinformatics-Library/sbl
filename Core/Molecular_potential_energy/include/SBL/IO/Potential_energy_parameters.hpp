@@ -881,7 +881,7 @@ namespace SBL
 	      if(node_name.compare("Atom") == 0)
 		{
 		  std::string atom_name = Self::get_value(cur_node, "name");
-		  int atom_index = Self::get_value(cur_node, "type", 0);
+		  int atom_index = Self::get_value(cur_node, "type", int());
 		  Self::s_name_to_index.insert(std::make_pair(atom_name + "-" + res_name, atom_index));
 		}
 	    }
@@ -950,6 +950,8 @@ namespace SBL
 		    std::swap(p1, p3);
 
 		  FT angle = Self::get_value(cur_node, "angle", FT());
+		  if(Self::s_is_degree)
+		    angle = angle/360.*2.*CGAL_PI;
 		  FT k = Self::get_value(cur_node, "k", FT());
 		  
 		  Self::set_equilibrium_bond_angle(p1, p2, p3, angle);
@@ -1010,6 +1012,8 @@ namespace SBL
 		      oss_k << "k" << n;
 		      FT k = Self::get_value(cur_node, oss_k.str(), FT());
 		  
+		      if(Self::s_is_degree)
+			phase = phase/360.*2.*CGAL_PI;
 		      Self::set_equilibrium_torsion_angle(p1, p2, p3, p4, periodicity, phase);
 		      Self::set_torsion_angle_force_constant(p1, p2, p3, p4, periodicity, k);
 
@@ -1622,12 +1626,10 @@ namespace SBL
       std::string name_q = GetParticleName()(C, q);
       unsigned i2 = Self::s_name_to_index[name_q];
       if(Self::s_Lennard_Jones_epsilon_constants.find(i1) != Self::s_Lennard_Jones_epsilon_constants.end() &&
-	 Self::s_Lennard_Jones_epsilon_constants[i1] > 0 &&
-	 Self::s_Lennard_Jones_epsilon_constants.find(i2) != Self::s_Lennard_Jones_epsilon_constants.end() &&
-	 Self::s_Lennard_Jones_epsilon_constants[i2] > 0)
-	return CGAL::sqrt(Self::s_Lennard_Jones_epsilon_constants[i1]*Self::s_Lennard_Jones_epsilon_constants[i2]);
+	 Self::s_Lennard_Jones_epsilon_constants.find(i2) != Self::s_Lennard_Jones_epsilon_constants.end())
+	return -CGAL::sqrt(Self::s_Lennard_Jones_epsilon_constants[i1]*Self::s_Lennard_Jones_epsilon_constants[i2]);
       else
-	return Self::s_fudge_LJ_constant;
+	return -Self::s_fudge_LJ_constant;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>

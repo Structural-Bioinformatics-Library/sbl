@@ -1138,11 +1138,9 @@ namespace SBL
       Particle_rep nitrogen = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "N"));
       c_alpha = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CA"));
       Particle_rep carbon = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C"));
-      Particle_rep oxygen = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "O"));
       
       S.add_bond(nitrogen, c_alpha);
       S.add_bond(c_alpha, carbon);
-      S.add_bond(carbon, oxygen, CovalentStructure::DOUBLE_BOND);
 
       return std::make_pair(nitrogen, carbon);
     }
@@ -1175,6 +1173,8 @@ namespace SBL
       
       Particle_rep c_alpha;
       std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha);
+      Particle_rep oxygen = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "O"));
+      S.add_bond(p.second, oxygen, CovalentStructure::DOUBLE_BOND);
       if(this->m_coarse_level < 1)
 	{
 	  Particle_rep h1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "H1"));
@@ -1202,6 +1202,9 @@ namespace SBL
       
       Particle_rep c_alpha;
       std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha);
+      Particle_rep oxygen = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "O"));
+      S.add_bond(p.second, oxygen, CovalentStructure::DOUBLE_BOND);
+            
       if(this->m_coarse_level < 1)
 	{
 	  Particle_rep h = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "H"));
@@ -1224,14 +1227,14 @@ namespace SBL
       std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha);
       if(this->m_coarse_level < 2)
 	{
-	  Particle_rep oxygen = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "OXT"));
-	  S.add_bond(p.second, oxygen);
+	  Particle_rep ot1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "O"));
+	  Particle_rep ot2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "OXT"));
+	  S.add_bond(p.second, ot1, CovalentStructure::DOUBLE_BOND);
+	  S.add_bond(p.second, ot2);
 	  if(this->m_coarse_level < 1)
 	    {
 	      Particle_rep h = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "H"));
-	      Particle_rep hydrogen = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "HXT"));
 	      S.add_bond(p.first, h);
-	      S.add_bond(oxygen, hydrogen);
 	    }
 	  this->make_sidechain(chain_id, residue, S, c_alpha);   
 	}    

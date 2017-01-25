@@ -15,7 +15,8 @@ class CharmmForceFieldParser:
     def __init__(self):
 
         self.params = CharmmParameterSet()
-
+        self.name_to_index = {}
+        
     #############################################################
                 
     def parse_input_files(self, fnames):
@@ -34,6 +35,12 @@ class CharmmForceFieldParser:
                 
         print("Parsed %d atom types in %d residues." % (len(self.params.atom_types), len(self.params.residues)))
         print("Parsed %d bond types, %d angle types, %d dihedrals and %d impropers." % (len(self.params.bond_types), len(self.params.angle_types), len(self.params.dihedral_types), len(self.params.improper_types)))
+
+        i = 0
+        for name in self.params.atom_types.keys():
+            atom = self.params.atom_types[name]
+            self.name_to_index[name] = i
+            i += 1
             
     #############################################################
 
@@ -51,7 +58,7 @@ class CharmmForceFieldParser:
             
     def print_atom_type(self, fp, name, atype, index, mass):
         
-        fp.write(" <Type name=\"%s\" class=\"%s\" element=\"%s\" mass=\"%s\"/>\n" % (atype, atype, name, mass))
+        fp.write(" <Type name=\"%d\" class=\"%s\" element=\"%s\" mass=\"%s\"/>\n" % (self.name_to_index[atype], atype, name, mass))
 
     def print_atom_types(self, fp):
         
@@ -67,7 +74,7 @@ class CharmmForceFieldParser:
         #Uniquely identify an atom in a residue by adding to him the
         #residue name and its index
         element = self.get_element(atom.name)
-        fp.write("   <Atom name=\"%s-%s-%s\" type=\"%s\"/>\n" % (atom.name, res, element, atom.type))
+        fp.write("   <Atom name=\"%s\" type=\"%d\"/>\n" % (atom.name, self.name_to_index[atom.type]))
         
     def print_residue_bond(self, fp, index_1, index_2):
         
@@ -99,7 +106,7 @@ class CharmmForceFieldParser:
             atoms = {}
             for atom in residue.atoms:
                 atoms[atom.idx] = atom
-            self.print_residue(fp, residue.name[1:], residue, atoms, bonds)
+            self.print_residue(fp, residue.name, residue, atoms, bonds)
             
         fp.write(" </Residues>\n")
         
@@ -108,7 +115,12 @@ class CharmmForceFieldParser:
         fp.write(" <HarmonicBondForce>\n")
         for bond in self.params.bond_types:
             bond_type = self.params.bond_types[bond]
-            fp.write("   <Bond class1=\"%s\" class2=\"%s\" length=\"%s\" k=\"%s\"/>\n" % (bond[0], bond[1], bond_type.req, bond_type.k))
+            classes = []
+            for i in range(2):
+                classes.append(bond[i])
+                if classes[-1] in "X":
+                    classes[-1] = ""
+            fp.write("   <Bond class1=\"%s\" class2=\"%s\" length=\"%s\" k=\"%s\"/>\n" % (classes[0], classes[1], bond_type.req, bond_type.k))
         fp.write(" </HarmonicBondForce>\n")
         
     def print_harmonic_angle_force(self, fp):
@@ -116,7 +128,12 @@ class CharmmForceFieldParser:
         fp.write(" <HarmonicAngleForce>\n")
         for angle in self.params.angle_types:
             angle_type = self.params.angle_types[angle]
-            fp.write("   <Angle class1=\"%s\" class2=\"%s\" class3=\"%s\" angle=\"%s\" k=\"%s\"/>\n" % (angle[0], angle[1], angle[2], angle_type.theteq, angle_type.k))
+            classes = []
+            for i in range(3):
+                classes.append(angle[i])
+                if classes[-1] in "X":
+                    classes[-1] = ""
+            fp.write("   <Angle class1=\"%s\" class2=\"%s\" class3=\"%s\" angle=\"%s\" k=\"%s\"/>\n" % (classes[0], classes[1], classes[2], angle_type.theteq, angle_type.k))
         fp.write(" </HarmonicAngleForce>\n")
         
     def print_periodic_torsion_force(self, fp):
@@ -126,14 +143,24 @@ class CharmmForceFieldParser:
         #Here, and all others, classify the dihedrals and make one line for all periodicity values
         for dihedral in self.params.dihedral_types:
             dihedral_types = self.params.dihedral_types[dihedral]
-            fp.write("   <Proper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\"" % (dihedral[0], dihedral[1], dihedral[2], dihedral[3]))
+            classes = []
+            for i in range(4):
+                classes.append(dihedral[i])
+                if classes[-1] in "X":
+                    classes[-1] = ""
+            fp.write("   <Proper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\"" % (classes[0], classes[1], classes[2], classes[3]))
             for i in range(len(dihedral_types)):
                 fp.write(" periodicity%d=\"%d\" phase%d=\"%s\" k%d=\"%s\"" % (i+1, dihedral_types[i].per, i+1, dihedral_types[i].phase, i+1, dihedral_types[i].phi_k))
             fp.write("/>\n")
             
         for improper in self.params.improper_types:
             improper_type = self.params.improper_types[improper]
-            fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%s\"/>\n" % (improper[0], improper[1], improper[2], improper[3], improper_type.psi_eq, improper_type.psi_k))
+            classes = []
+            for i in range(4):
+                classes.append(improper[i])
+                if classes[-1] in "X":
+                    classes[-1] = ""
+            fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%s\"/>\n" % (classes[0], classes[1], classes[2], classes[3], improper_type.psi_eq, improper_type.psi_k))
             
         fp.write(" </PeriodicTorsionForce>\n")
             
@@ -146,7 +173,7 @@ class CharmmForceFieldParser:
         fp.write(" <NonbondedForce coulomb14scale=\"%s\" lj14scale=\"%s\">\n" % ("1", "1"))
         for atom in self.params.atom_types:
             atom_type = self.params.atom_types[atom]
-            self.print_atom_non_bonded_force(fp, atom_type, atom_type.charge, atom_type.sigma, atom_type.epsilon)
+            self.print_atom_non_bonded_force(fp, self.name_to_index[atom_type.name], atom_type.charge, atom_type.sigma, atom_type.epsilon)
                             
         fp.write(" </NonbondedForce>\n")
                 

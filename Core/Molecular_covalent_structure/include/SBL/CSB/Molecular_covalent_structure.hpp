@@ -473,7 +473,8 @@ namespace SBL
 
 	//Find the first particle with at least two neighbors.
 	while(it.m_p_it != it.m_end_it &&
-	      boost::degree(*it.m_p_it, C.m_graph) < 2)
+	      std::distance(C.incident_bonds_begin(*it.m_p_it, with_model),
+			    C.incident_bonds_end(*it.m_p_it, with_model)) < 2)
 	  it.m_p_it++;
 
 	if(it.m_p_it == it.m_end_it)
@@ -483,7 +484,7 @@ namespace SBL
 	it.m_lbond_it = C.incident_bonds_begin(*it.m_p_it, with_model);
 	it.m_rbond_it = it.m_lbond_it;
 	it.m_rbond_it++;
-
+	
 	return it;
       }
 
