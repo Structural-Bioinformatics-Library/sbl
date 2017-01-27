@@ -9,6 +9,8 @@ if ( SBL_FOUND )
   include(${SBL_USE_FILE})
   
   create_sbl_application(sbl-cluster-k-means-euclid)  
+  create_sbl_application(sbl-cluster-k-means-lrmsd)  
+
   create_sbl_application(sbl-cluster-MTB-euclid)  
 
 endif()
