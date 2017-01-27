@@ -49,10 +49,10 @@ angles, dihedral angles) defined from a covalent structure.
 
 \sbl_begin{blue}
 \sbl_begin{remark}
-Dihedral angles refer to two types of angles : proper and improper
-angles -- see Figure \ref fig-coord-dihedrals . In the following, when we refer to dihedral, we refer to the
-proper dihedral angles. Improper dihedral angles are referred as
-improper angles
+Dihedral angles in the previous definition actually refer to proper
+dihedral angles (Figure \ref fig-coord-dihedrals).  In the following,
+proper dihedral angles are plainly called dihedral angles, while
+improper dihedral angles are referred to as improper angles.
 \sbl_end{remark}
 \sbl_end{blue}
 
@@ -113,11 +113,11 @@ They can be identified as explained in \cite baker1996generation .
 
 
 \sbl_begin_fig{dihedral-angle-types.png, Proper and improper dihedral angles, fig-coord-dihedrals, 300}
-(<b>A</b>) Proper dihedral angles (dihedral angles for short) are made
-of four successive particles. The angle is the one in between the two
+(<b>A</b>) Proper dihedral angles (dihedral angles for short) are defined
+from  four successive particles. The angle is the one in between the two
 planes \sbl_eql{(p_1, p_2, p_3)} and \sbl_eql{(p_2, p_3, p_4)}
 (<b>B</b>) Improper dihedral angles (improper angles for short) are
-made of one central particle with three bonded particles. The angle is
+defined from one central particle with three bonded particles. The angle is
 the one in between the two planes \sbl_eql{(p_1, p_2, p_3)} and
 \sbl_eql{(p_1, p_3, p_4)}
 \sbl_end_fig
@@ -206,7 +206,6 @@ vectors to the two planes defined by particles \sbl_eql{x_1\dots x_3} and partic
 \sbl_end{equation}
 
 \sbl_begin{blue}
-
 Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2} is
 important for determining the value of \sbl_eql{\Phi}. The sign of
 \sbl_eql{\Phi} is determined by the dot product of \sbl_eql{n_1} and
@@ -402,7 +401,7 @@ matrices from eigen
 \subsection mol-coords-dic-impl Implementation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-To be added soon.
+To be added.
 
 \sbl_begin{comment}
 Later: rep is using matrices
