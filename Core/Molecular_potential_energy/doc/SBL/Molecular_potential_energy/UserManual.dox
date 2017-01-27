@@ -78,16 +78,19 @@ To describe the potential energy of a macro-molecular system,  we shall
 use the following terminology:
 
 <ul>
-<li> <em>particle class</em> (for atoms or pseudo-atoms) : a class is 
-a group of particle types. The various classes are used to define
- a partition of particle types.</li>
+<li> <em>particle class</em> (for atoms or pseudo-atoms) : a class 
+particles. 
+Example for proteins: C-alpha (CA) carbons. </li>
 
-<li> <em>particle identifiers</em> : an identifier (string) uniquely identifying
-a particle type;</li>
+<li> <em>particle type</em>: a subblass of  a particle class,
+with identical  (chemical, physical) properties.
+The type is in one-to-one correspondance with its <em>identifier<em>.
+Example: the CA carbons of specific amino-acids.
+</li>
+</ul>
 
-<li> <em>particle types</em> (for atoms or pseudo-atoms) : a pair
-consisting of a particle class and a particle identifier.</li>
-
+To describe a force field, we  shall need:
+<ul>
 <li> (bonded terms) pairs / triples / quadruples of classes of particle types;
 </li>
 
@@ -99,7 +102,7 @@ The following examples stress the roles of particle types versus particle classe
 \sbl_begin{example} For an atomic force field as \Amber, the class
 <em>CT</em> of particle types groups the alpha-carbon and the carbons
 of the side chains with no double valence bond. Each particle type in
-the class <em>CT</em> has its own identifier, that is a number,
+the class <em>CT</em> has its own identifier--a number,
 allowing to map the corresponding carbon and its residue to the
 particle type. While all the carbons of class <em>CT</em> are
 equivalent for the bonded terms, they may have different set of
@@ -168,16 +171,27 @@ with
 \eql{E_{\text{electro}}}: contribution for electrostatic interactions.
 </li>
 </ul>
-The number of parameters used to compute these six contributions is
-stored in a 6-tuple denoted  \sbl_eql{(B,A,PD,ID,LJ,E)}.
 \sbl_end{definition}
+
+\sbl_begin{red}
+\li 
+The number of parameters used to compute these six contributions is
+stored in a 6-tuple denoted  \sbl_eql{S_e = (B,A,PD,ID,LJ,E)}.
+
+\li We also report the same 6-tuple in which identical values are counted
+once only, denote \sbl_eql{S_u = (B,A,PD,ID,LJ,E)}.  Consider e.g. two
+carbon types from the same class. If two pairs from this class have
+the same spring constant, we count one value and not two.
+\sbl_end{red}
+
 
 The following remarks are in order:
 
 <ul>
 
-<li> Covalent terms are expressed with internal coordinates;
-non-covalent terms are expressed in terms of pairwise distances
+<li> Covalent terms are expressed with primitive internal coordinates
+(\sbl_ref_package{Molecular_coordinates}), while
+non-covalent terms are expressed with pairwise distances.
 </li>
 
 <li> The 6-tuple aims at scaling the complexity of a force field, which
@@ -254,6 +268,8 @@ bonded contributions.
 
 \section energy-ff-using Using potential energies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
 
 This section shows briefly how to compute the potential energy of a
 protein from a PDB file using a \Amber force field. In order
