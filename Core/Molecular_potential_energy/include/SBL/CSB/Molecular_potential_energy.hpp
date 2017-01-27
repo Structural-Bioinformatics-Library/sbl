@@ -1169,8 +1169,9 @@ namespace SBL
     T_Molecular_potential_energy_bond_length_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_rep& bond)const
     {
       std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep> p = S.get_particles(bond);
-      FT d = Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() -
-	PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second);
+      FT d = (Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() -
+	      PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second));
+      std::cout << S.get_graph()[p.first] << " " << S.get_graph()[p.second] << " : " << Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() << ", " << PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second) << ", " << PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second) << std::endl;
       FT e = d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second)/2;
       return e;
     }

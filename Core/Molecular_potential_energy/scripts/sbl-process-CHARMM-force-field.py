@@ -120,7 +120,8 @@ class CharmmForceFieldParser:
                 classes.append(bond[i])
                 if classes[-1] in "X":
                     classes[-1] = ""
-            fp.write("   <Bond class1=\"%s\" class2=\"%s\" length=\"%s\" k=\"%s\"/>\n" % (classes[0], classes[1], bond_type.req, bond_type.k))
+            #Multiply the force constant by 2 since our formula is divided it by 2, while it is not the case for CHARMM.
+            fp.write("   <Bond class1=\"%s\" class2=\"%s\" length=\"%s\" k=\"%s\"/>\n" % (classes[0], classes[1], bond_type.req, bond_type.k*2))
         fp.write(" </HarmonicBondForce>\n")
         
     def print_harmonic_angle_force(self, fp):
