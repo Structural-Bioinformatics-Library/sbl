@@ -75,3 +75,10 @@ if(SBL_PROFILING)
   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -pg")  
   add_definitions(-pg -g)
 endif()
+
+
+if(SBL_MISSING_DEPENDENCIES)
+  message(STATUS "WARNING !!! The following libraries are missing and some of the executables will not be compiled : ${SBL_MISSING_DEPENDENCIES}")
+  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -pg")  
+  add_definitions(-pg -g)
+endif()
