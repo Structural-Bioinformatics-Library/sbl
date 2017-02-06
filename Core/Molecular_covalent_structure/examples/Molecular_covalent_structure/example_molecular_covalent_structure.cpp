@@ -26,11 +26,46 @@ int main(int argc, char *argv[])
     loader.set_coarse_level(atoi(argv[2]));
   loader.load(true, std::cout);
 
-  
-  
   Covalent_structure S = loader.get_covalent_structure(0);
   std::ofstream out("structure.dot");
   S.print(out);
   out.close();
+
+  std::cout << "Number of bonds (theoretical vs traversal) : " << boost::num_edges(S.get_graph()) << " " << std::distance(S.bonds_begin(false), S.bonds_end(false)) << std::endl;
+  
+  //Compute the theoretical number of bond angles.
+  unsigned nb = 0;
+  for(Covalent_structure::Particles_iterator it = S.particles_begin(false); it != S.particles_end(false); it++)
+    {
+      unsigned n = boost::degree(*it, S.get_graph());
+      if(n > 1)
+	nb += n*(n-1)/2;   
+    }
+
+  std::cout << "Number of bond angles (theoretical vs traversal) : " << nb << " " << std::distance(S.bond_angles_begin(false), S.bond_angles_end(false)) << std::endl;
+  
+  //Compute the theoretical number of proper dihedrals.
+  nb = 0;
+  for(Covalent_structure::Bonds_iterator it = S.bonds_begin(false); it != S.bonds_end(false); it++)
+    {
+      unsigned n1 = boost::degree(boost::source(*it, S.get_graph()), S.get_graph()) - 1;
+      unsigned n2 = boost::degree(boost::target(*it, S.get_graph()), S.get_graph()) - 1;
+      if(n1 > 0 && n2 > 0)
+	nb += n1*n2;   
+    }
+
+  std::cout << "Number of proper dihedrals (theoretical vs traversal) : " << nb << " " << std::distance(S.dihedral_angles_begin(false), S.dihedral_angles_end(false)) << std::endl;
+  
+  //Compute the theoretical number of improper angles.
+  nb = 0;
+  for(Covalent_structure::Particles_iterator it = S.particles_begin(false); it != S.particles_end(false); it++)
+    {
+      unsigned n = boost::degree(*it, S.get_graph());
+      if(n > 2)
+	nb += n*(n-1)*(n-2)/6;   
+    }
+
+  std::cout << "Number of improper angles (theoretical vs traversal) : " << nb << " " << std::distance(S.improper_angles_begin(false), S.improper_angles_end(false)) << std::endl;
+  
   return 0;
 }

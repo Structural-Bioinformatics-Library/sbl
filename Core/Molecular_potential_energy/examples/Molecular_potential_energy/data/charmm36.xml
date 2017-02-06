@@ -57,7 +57,7 @@
  <Residues>
   <Residue name="ILE">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="18"/>
@@ -182,7 +182,7 @@
   </Residue>
   <Residue name="GLN">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -235,7 +235,7 @@
   </Residue>
   <Residue name="GLY">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="19"/>
    <Atom name="HA1" type="5"/>
    <Atom name="HA2" type="5"/>
@@ -258,7 +258,7 @@
   </Residue>
   <Residue name="GLU">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="20"/>
@@ -305,7 +305,7 @@
   </Residue>
   <Residue name="CYS">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -340,7 +340,7 @@
   </Residue>
   <Residue name="ASP">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="20"/>
@@ -378,7 +378,7 @@
   </Residue>
   <Residue name="SER">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -413,7 +413,7 @@
   </Residue>
   <Residue name="HSD">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -468,7 +468,7 @@
   </Residue>
   <Residue name="HSE">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -569,7 +569,7 @@
   </Residue>
   <Residue name="HSP">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="20"/>
@@ -627,7 +627,7 @@
   </Residue>
   <Residue name="ASN">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -671,7 +671,7 @@
   </Residue>
   <Residue name="CYM">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="31"/>
@@ -703,7 +703,7 @@
   </Residue>
   <Residue name="VAL">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="18"/>
@@ -753,7 +753,7 @@
   </Residue>
   <Residue name="THR">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="18"/>
@@ -797,7 +797,7 @@
   </Residue>
   <Residue name="TRP">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -875,7 +875,7 @@
   </Residue>
   <Residue name="LYS">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -943,7 +943,7 @@
   </Residue>
   <Residue name="PHE">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -1007,7 +1007,7 @@
   </Residue>
   <Residue name="ALA">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="21"/>
@@ -1039,7 +1039,7 @@
   </Residue>
   <Residue name="MET">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -1092,7 +1092,7 @@
   </Residue>
   <Residue name="LEU">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -1151,7 +1151,7 @@
   </Residue>
   <Residue name="ARG">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -1225,7 +1225,7 @@
   </Residue>
   <Residue name="TYR">
    <Atom name="N" type="39"/>
-   <Atom name="HN" type="0"/>
+   <Atom name="H" type="0"/>
    <Atom name="CA" type="18"/>
    <Atom name="HA" type="4"/>
    <Atom name="CB" type="19"/>
@@ -1289,6 +1289,22 @@
    <Bond from="20" to="19"/>
    <ExternalBond from ="0"/>
    <ExternalBond from ="19"/>
+  </Residue>
+  <Residue name="NTER">
+   <Atom name="N" type="41"/>
+   <Atom name="H1" type="1"/>
+   <Atom name="H2" type="1"/>
+   <Atom name="H3" type="1"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
+   <Bond from="0" to="3"/>
+  </Residue>
+  <Residue name="CTER">
+   <Atom name="C" type="29"/>
+   <Atom name="O" type="47"/>
+   <Atom name="OXT" type="47"/>
+   <Bond from="0" to="1"/>
+   <Bond from="0" to="2"/>
   </Residue>
  </Residues>
  <HarmonicBondForce>

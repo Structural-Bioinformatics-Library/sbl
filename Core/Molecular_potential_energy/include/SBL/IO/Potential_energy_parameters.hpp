@@ -985,7 +985,7 @@ namespace SBL
 		  if(p3.compare("") == 0)
 		    p3 = "*";
 		  
-		  std::string p4 = Self::get_value(cur_node, "class3", std::string());
+		  std::string p4 = Self::get_value(cur_node, "class4", std::string());
 		  if(p4.compare("") == 0)
 		    p4 = "*";
 
@@ -1194,11 +1194,13 @@ namespace SBL
 	for(typename QuinternaryMap::mapped_type::iterator jt = it->second.begin(); jt != it->second.end(); jt++)
 	  for(typename QuinternaryMap::mapped_type::mapped_type::iterator kt = jt->second.begin(); kt != jt->second.end(); kt++)
 	    for(typename QuinternaryMap::mapped_type::mapped_type::mapped_type::iterator lt = kt->second.begin(); lt != kt->second.end(); lt++)
-	      //We only expect names of the form ELEMENT* or ATOMNAME-*,
-	      //since these parameters are independent from the residue, and
-	      //no full wild card is used.
-	      if(lt->first.find_first_of("*") != std::string::npos)
-		wildcards.push_back(std::make_pair(kt, lt));
+	      //We only expect names of the form ELEMENT* or
+	      //ATOMNAME-*, since these parameters are independent
+	      //from the residue, and no full wild card is used.
+	      {
+		if(lt->first.find_first_of("*") != std::string::npos)
+		  wildcards.push_back(std::make_pair(kt, lt));
+	      }
       
       for(unsigned i = 0; i < wildcards.size(); i++)
 	{
@@ -1341,9 +1343,13 @@ namespace SBL
     get_equilibrium_bond_length(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
       std::string name_p = GetParticleName()(C, p);
+      if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
+	return 0;
       unsigned i = Self::s_name_to_index[name_p];
       std::string tp = Self::s_index_to_type[i];
       std::string name_q = GetParticleName()(C, q);
+      if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
+	return 0;
       unsigned j = Self::s_name_to_index[name_q];
       std::string tq = Self::s_index_to_type[j];
 
@@ -1367,9 +1373,13 @@ namespace SBL
     get_bond_length_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
       std::string name_p = GetParticleName()(C, p);
+      if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
+	return 0;
       unsigned i = Self::s_name_to_index[name_p];
       std::string tp = Self::s_index_to_type[i];
       std::string name_q = GetParticleName()(C, q);
+      if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
+	return 0;
       unsigned j = Self::s_name_to_index[name_q];
       std::string tq = Self::s_index_to_type[j];
 
@@ -1393,12 +1403,18 @@ namespace SBL
     get_equilibrium_bond_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)
     {
       std::string name_p = GetParticleName()(C, p);
+      if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
+	return 0;
       unsigned i = Self::s_name_to_index[name_p];
       std::string tp = Self::s_index_to_type[i];
       std::string name_q = GetParticleName()(C, q);
+      if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
+	return 0;
       unsigned j = Self::s_name_to_index[name_q];
       std::string tq = Self::s_index_to_type[j];
       std::string name_r = GetParticleName()(C, r);
+      if(Self::s_name_to_index.find(name_r) == Self::s_name_to_index.end())
+	return 0;
       unsigned k = Self::s_name_to_index[name_r];
       std::string tr = Self::s_index_to_type[k];
 
@@ -1426,12 +1442,18 @@ namespace SBL
     get_bond_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)
     {
       std::string name_p = GetParticleName()(C, p);
+      if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
+	return 0;
       unsigned i = Self::s_name_to_index[name_p];
       std::string tp = Self::s_index_to_type[i];
       std::string name_q = GetParticleName()(C, q);
+      if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
+	return 0;
       unsigned j = Self::s_name_to_index[name_q];
       std::string tq = Self::s_index_to_type[j];
       std::string name_r = GetParticleName()(C, r);
+      if(Self::s_name_to_index.find(name_r) == Self::s_name_to_index.end())
+	return 0;
       unsigned k = Self::s_name_to_index[name_r];
       std::string tr = Self::s_index_to_type[k];
 
@@ -1459,15 +1481,23 @@ namespace SBL
     get_equilibrium_torsion_angles(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
     {
       std::string name_p = GetParticleName()(C, p);
+      if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
+	return 0;
       unsigned i = Self::s_name_to_index[name_p];
       std::string tp = Self::s_index_to_type[i];
       std::string name_q = GetParticleName()(C, q);
+      if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
+	return 0;
       unsigned j = Self::s_name_to_index[name_q];
       std::string tq = Self::s_index_to_type[j];
       std::string name_r = GetParticleName()(C, r);
+      if(Self::s_name_to_index.find(name_r) == Self::s_name_to_index.end())
+	return 0;
       unsigned k = Self::s_name_to_index[name_r];
       std::string tr = Self::s_index_to_type[k];
       std::string name_t = GetParticleName()(C, t);
+      if(Self::s_name_to_index.find(name_t) == Self::s_name_to_index.end())
+	return 0;
       unsigned l = Self::s_name_to_index[name_t];
       std::string tt = Self::s_index_to_type[l];
 
@@ -1498,15 +1528,23 @@ namespace SBL
     get_torsion_angle_force_constants(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
     {
       std::string name_p = GetParticleName()(C, p);
+      if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
+	return 0;
       unsigned i = Self::s_name_to_index[name_p];
       std::string tp = Self::s_index_to_type[i];
       std::string name_q = GetParticleName()(C, q);
+      if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
+	return 0;
       unsigned j = Self::s_name_to_index[name_q];
       std::string tq = Self::s_index_to_type[j];
       std::string name_r = GetParticleName()(C, r);
+      if(Self::s_name_to_index.find(name_r) == Self::s_name_to_index.end())
+	return 0;
       unsigned k = Self::s_name_to_index[name_r];
       std::string tr = Self::s_index_to_type[k];
       std::string name_t = GetParticleName()(C, t);
+      if(Self::s_name_to_index.find(name_t) == Self::s_name_to_index.end())
+	return 0;
       unsigned l = Self::s_name_to_index[name_t];
       std::string tt = Self::s_index_to_type[l];
 
@@ -1547,9 +1585,13 @@ namespace SBL
     {      
       
       std::string name_p = GetParticleName()(C, p);
+      if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
+	return 0;
       unsigned i = Self::s_name_to_index[name_p];
       std::string tp = Self::s_index_to_type[i];
       std::string name_q = GetParticleName()(C, q);
+      if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
+	return 0;
       unsigned j = Self::s_name_to_index[name_q];
       std::string tq = Self::s_index_to_type[j];
 
@@ -1585,9 +1627,13 @@ namespace SBL
     get_Lennard_Jones_repulsive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
       std::string name_p = GetParticleName()(C, p);
+      if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
+	return 0;
       unsigned i = Self::s_name_to_index[name_p];
       std::string tp = Self::s_index_to_type[i];
       std::string name_q = GetParticleName()(C, q);
+      if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
+	return 0;
       unsigned j = Self::s_name_to_index[name_q];
       std::string tq = Self::s_index_to_type[j];
 
@@ -1623,7 +1669,11 @@ namespace SBL
     {
       std::string name_p = GetParticleName()(C, p);
       unsigned i1 = Self::s_name_to_index[name_p];
+      if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
+	return 0;
       std::string name_q = GetParticleName()(C, q);
+      if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
+	return 0;
       unsigned i2 = Self::s_name_to_index[name_q];
       if(Self::s_Lennard_Jones_epsilon_constants.find(i1) != Self::s_Lennard_Jones_epsilon_constants.end() &&
 	 Self::s_Lennard_Jones_epsilon_constants.find(i2) != Self::s_Lennard_Jones_epsilon_constants.end())
@@ -1638,6 +1688,8 @@ namespace SBL
     get_electrostatic_charge(const Covalent_structure& C, const Particle_rep& p)
     {
       std::string name_p = GetParticleName()(C, p);
+      if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
+	return 0;
       unsigned index = Self::s_name_to_index[name_p];
       return Self::s_electrostatic_charges[index];
     }

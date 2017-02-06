@@ -7,9 +7,12 @@
 
 #include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/IO/Potential_energy_parameters.hpp>
+#include <CGAL/Interval_nt.h>
 
 //Conformation definition
-typedef SBL::Models::T_Geometric_conformation_traits<>         Conformation_traits;
+typedef double                                                 FT;
+//typedef CGAL::Interval_nt<>                                    FT;
+typedef SBL::Models::T_Geometric_conformation_traits<FT>       Conformation_traits;
 typedef Conformation_traits::Conformation                      Conformation;
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 
@@ -20,7 +23,9 @@ typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_s
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
 
 //Potential Energy definition
-typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>                                     Potential_energy_parameters;
+typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure,
+					       SBL::IO::T_Get_particle_name_default<Covalent_structure>,
+					       FT> Potential_energy_parameters;
 
 typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
 <Conformation, Covalent_structure, Potential_energy_parameters>                                        Bonded_contributions;

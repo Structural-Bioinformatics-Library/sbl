@@ -74,17 +74,54 @@ class CharmmForceFieldParser:
         #Uniquely identify an atom in a residue by adding to him the
         #residue name and its index
         element = self.get_element(atom.name)
-        fp.write("   <Atom name=\"%s\" type=\"%d\"/>\n" % (atom.name, self.name_to_index[atom.type]))
+
+        #Patch : HN is the atom name attached to the N terminal, while
+        #it is simply called H in other nomenclatures. We stick to H
+        #rather than HN. 
+        name = atom.name
+        if name in "HN" and "HN" in name:
+            name = "H"
+        
+        fp.write("   <Atom name=\"%s\" type=\"%d\"/>\n" % (name, self.name_to_index[atom.type]))
         
     def print_residue_bond(self, fp, index_1, index_2):
         
         fp.write("   <Bond from=\"%d\" to=\"%d\"/>\n" % (index_1, index_2))
         
+    def print_N_terminus(self, fp):
+        
+        fp.write("  <Residue name=\"NTER\">\n")
+        fp.write("   <Atom name=\"N\" type=\"%d\"/>\n" % self.name_to_index["NH3"])
+        fp.write("   <Atom name=\"H1\" type=\"%d\"/>\n" % self.name_to_index["HC"])
+        fp.write("   <Atom name=\"H2\" type=\"%d\"/>\n" % self.name_to_index["HC"])
+        fp.write("   <Atom name=\"H3\" type=\"%d\"/>\n" % self.name_to_index["HC"])
+        fp.write("   <Bond from=\"0\" to=\"1\"/>\n")
+        fp.write("   <Bond from=\"0\" to=\"2\"/>\n")
+        fp.write("   <Bond from=\"0\" to=\"3\"/>\n")
+        fp.write("  </Residue>\n")
+        
+    def print_C_terminus(self, fp):
+        
+        fp.write("  <Residue name=\"CTER\">\n")
+        fp.write("   <Atom name=\"C\" type=\"%d\"/>\n" % self.name_to_index["CC"])
+        fp.write("   <Atom name=\"O\" type=\"%d\"/>\n" % self.name_to_index["OC"])
+        fp.write("   <Atom name=\"OXT\" type=\"%d\"/>\n" % self.name_to_index["OC"])
+        fp.write("   <Bond from=\"0\" to=\"1\"/>\n")
+        fp.write("   <Bond from=\"0\" to=\"2\"/>\n")
+        fp.write("  </Residue>\n")
+        
     def print_residue(self, fp, res, residue, atoms, bonds):
         
         fp.write("  <Residue name=\"%s\">\n" % res)
+        n_index = 0
+        max_index = 0
         for atom in sorted(atoms.keys()):
-            self.print_residue_atom(fp, res, atoms[atom])   
+            if atoms[atom].name in "N":
+                n_index = atoms[atom].idx
+            if max_index < atoms[atom].idx:
+                max_index = atoms[atom].idx
+            self.print_residue_atom(fp, res, atoms[atom])
+                    
         for bond in bonds:
             self.print_residue_bond(fp, bond.atom1.idx, bond.atom2.idx)
 
@@ -107,7 +144,10 @@ class CharmmForceFieldParser:
             for atom in residue.atoms:
                 atoms[atom.idx] = atom
             self.print_residue(fp, residue.name, residue, atoms, bonds)
-            
+
+        self.print_N_terminus(fp)
+        self.print_C_terminus(fp)
+        
         fp.write(" </Residues>\n")
         
     def print_harmonic_bond_force(self, fp):

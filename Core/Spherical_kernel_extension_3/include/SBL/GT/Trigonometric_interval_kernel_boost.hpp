@@ -220,7 +220,7 @@ namespace SBL
 
       inline double operator()(double angle)const
       {           
-	return std::sin(angle);
+	return std::cos(angle);
       }
 
       template <bool PROTECTED>

@@ -1163,7 +1163,7 @@ namespace SBL
     {
       return Iterator(Is_under_threshold(S), Visitor_base::end(S), Visitor_base::end(S));
     }
-    
+        
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     typename T_Molecular_potential_energy_bond_length_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
     T_Molecular_potential_energy_bond_length_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_rep& bond)const
@@ -1171,8 +1171,8 @@ namespace SBL
       std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep> p = S.get_particles(bond);
       FT d = (Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() -
 	      PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second));
-      std::cout << S.get_graph()[p.first] << " " << S.get_graph()[p.second] << " : " << Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() << ", " << PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second) << ", " << PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second) << std::endl;
       FT e = d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second)/2;
+      std::cout << S.get_graph()[p.first] << " " << S.get_graph()[p.second] << " : " << Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() << ", " << PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second) << ", " << PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second) << ", " << d*d << " : " << e << std::endl;
       return e;
     }
     
@@ -1193,6 +1193,8 @@ namespace SBL
 	 S.get_particle_rep(angle, 1),
 	 S.get_particle_rep(angle, 2));
 
+      //std::cout << S.get_graph()[S.get_particle_rep(angle, 0)] << " " << S.get_graph()[S.get_particle_rep(angle, 1)] << " " << S.get_graph()[S.get_particle_rep(angle, 2)] << " : " << Internal_coordinates().get_bond_angle(C, S, angle) << ", " << PotentialEnergyParameters::get_equilibrium_bond_angle(S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 1), S.get_particle_rep(angle, 2)) << ", " << PotentialEnergyParameters::get_bond_angle_force_constant(S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 1), S.get_particle_rep(angle, 2)) << ", " << CGAL::abs(d) << " : " << e << std::endl;
+      
       return e;
     }
     
@@ -1241,7 +1243,7 @@ namespace SBL
 	 S.get_particle_rep(angle, 1),
 	 S.get_particle_rep(angle, 2),
 	 S.get_particle_rep(angle, 3));
-
+            
       if(ks == NULL || phi0s == NULL)
 	return 0;
       

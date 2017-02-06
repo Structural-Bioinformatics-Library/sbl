@@ -1,5 +1,6 @@
 #include <iostream>
 
+
 #include "Force_field_atomic.hpp"
 
 int main(int argc, char *argv[])
@@ -17,11 +18,19 @@ int main(int argc, char *argv[])
   Potential_energy_parameters parameters;
   parameters.set_file_name(argv[2]);
 
-  parameters.set_metric_scale_factor(1);//CHARMM metric scale in Angstrom
-  parameters.set_is_degree(true);//CHARMM angles in degree
-
-  //parameters.set_metric_scale_factor(.1);//Amber metric scale in nanometer
-  //parameters.set_is_degree(false);//Amber angles in radian
+  std::string mode = "charmm";
+  if(argc > 4)
+    mode = argv[4];
+  if(mode.compare("charmm") == 0)
+    {
+      parameters.set_metric_scale_factor(1);//CHARMM metric scale in Angstrom
+      parameters.set_is_degree(true);//CHARMM angles in degree
+    }
+  if(mode.compare("amber") == 0)
+    {
+      parameters.set_metric_scale_factor(.1);//Amber metric scale in nanometer
+      parameters.set_is_degree(false);//Amber angles in radian
+    }
   
   parameters.load(true);
     
@@ -36,23 +45,22 @@ int main(int argc, char *argv[])
   Bonded_contributions bc_funct;
   Non_bonded_contributions nbc_funct;
   //Do not consider pairs over 5 Angstroms
-  if(argc > 4)
-    Non_bonded_visitor::set_threshold(atof(argv[4]));
- else
-    Non_bonded_visitor::set_threshold(5);
+  // Non_bonded_visitor::set_threshold(5);
   
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
       Non_bonded_visitor::set_geometry(conformation_loader.get_geometric_model_ensemble()[i]);
-      double bc = bc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
-      double nbc = nbc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
-      std::cout << bc_funct.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S)
+      FT bcb =  bc_funct.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
+      FT bca =  bc_funct.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
+      FT bct =  bc_funct.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
+      FT nbc = nbc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      std::cout << bcb
 		<< " + "
-		<< bc_funct.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S)
+		<< bca
 		<< " + "
-		<< bc_funct.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S)
+		<< bct
 		<< " + " << nbc
-		<< " = " << (bc + nbc) << std::endl;
+		<< " = " << (bcb + bca + bct + nbc) << std::endl;
     }
 
   return 0;

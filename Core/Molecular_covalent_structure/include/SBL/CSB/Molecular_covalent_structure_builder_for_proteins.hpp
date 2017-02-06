@@ -182,7 +182,7 @@ namespace SBL
       inline void make_sidechain(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep c_alpha)const;
       
       
-      inline std::pair<Particle_rep, Particle_rep> make_backbone(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep& c_alpha)const;
+      inline std::pair<Particle_rep, Particle_rep> make_backbone(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep& c_alpha, bool is_first, bool is_last)const;
             
       inline std::pair<Particle_rep, Particle_rep> make_martini(char chain_id, const Residue& residue, CovalentStructure& S)const;
       
@@ -1126,7 +1126,7 @@ namespace SBL
     std::pair<typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep,
 	      typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep>
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
-    make_backbone(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep& c_alpha)const
+    make_backbone(char chain_id, const Residue& residue, CovalentStructure& S, Particle_rep& c_alpha, bool is_first, bool is_last)const
     {
       
       if(this->m_coarse_level > 1)
@@ -1135,9 +1135,15 @@ namespace SBL
 	  return std::make_pair(c_alpha, c_alpha);
 	}
 
-      Particle_rep nitrogen = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "N"));
+      std::string nter = residue.second;
+      std::string cter = residue.second;
+      if(is_first)
+	nter = "NTER";
+      if(is_last)
+	cter = "CTER";
+      Particle_rep nitrogen = S.add_particle(this->m_info_builder(chain_id, residue.first, nter, "N"));
       c_alpha = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CA"));
-      Particle_rep carbon = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C"));
+      Particle_rep carbon = S.add_particle(this->m_info_builder(chain_id, residue.first, cter, "C"));
       
       S.add_bond(nitrogen, c_alpha);
       S.add_bond(c_alpha, carbon);
@@ -1172,14 +1178,14 @@ namespace SBL
 	return this->make_martini(chain_id, residue, S).first;
       
       Particle_rep c_alpha;
-      std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha);
+      std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha, true, false);
       Particle_rep oxygen = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "O"));
       S.add_bond(p.second, oxygen, CovalentStructure::DOUBLE_BOND);
       if(this->m_coarse_level < 1)
 	{
-	  Particle_rep h1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "H1"));
-	  Particle_rep h2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "H2"));
-	  Particle_rep h3 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "H3"));
+	  Particle_rep h1 = S.add_particle(this->m_info_builder(chain_id, residue.first, "NTER", "H1"));
+	  Particle_rep h2 = S.add_particle(this->m_info_builder(chain_id, residue.first, "NTER", "H2"));
+	  Particle_rep h3 = S.add_particle(this->m_info_builder(chain_id, residue.first, "NTER", "H3"));
 	  S.add_bond(p.first, h1);
 	  S.add_bond(p.first, h2);
 	  S.add_bond(p.first, h3);
@@ -1201,7 +1207,7 @@ namespace SBL
 	return this->make_martini(chain_id, residue, S);
       
       Particle_rep c_alpha;
-      std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha);
+      std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha, false, false);
       Particle_rep oxygen = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "O"));
       S.add_bond(p.second, oxygen, CovalentStructure::DOUBLE_BOND);
             
@@ -1224,11 +1230,11 @@ namespace SBL
 	return this->make_martini(chain_id, residue, S).first;
       
       Particle_rep c_alpha;
-      std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha);
+      std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha, false, true);
       if(this->m_coarse_level < 2)
 	{
-	  Particle_rep ot1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "O"));
-	  Particle_rep ot2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "OXT"));
+	  Particle_rep ot1 = S.add_particle(this->m_info_builder(chain_id, residue.first, "CTER", "O"));
+	  Particle_rep ot2 = S.add_particle(this->m_info_builder(chain_id, residue.first, "CTER", "OXT"));
 	  S.add_bond(p.second, ot1, CovalentStructure::DOUBLE_BOND);
 	  S.add_bond(p.second, ot2);
 	  if(this->m_coarse_level < 1)
