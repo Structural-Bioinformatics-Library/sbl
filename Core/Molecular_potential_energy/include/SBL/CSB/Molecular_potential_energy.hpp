@@ -1172,7 +1172,7 @@ namespace SBL
       FT d = (Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() -
 	      PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second));
       FT e = d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second)/2;
-      std::cout << S.get_graph()[p.first] << " " << S.get_graph()[p.second] << " : " << Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() << ", " << PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second) << ", " << PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second) << ", " << d*d << " : " << e << std::endl;
+      // std::cout << S.get_graph()[p.first] << " " << S.get_graph()[p.second] << " : " << Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() << ", " << PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second) << ", " << PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second) << ", " << d*d << " : " << e << std::endl;
       return e;
     }
     

@@ -24,17 +24,17 @@ class CharmmForceFieldParser:
         for fname in fnames:
             ext = os.path.splitext(fname)[1]
             if ext in ".str":
-                print("Parsing stream file")
+                #print("Parsing stream file")
                 self.params.read_stream_file(fname)
             elif ext in ".rtf" or ext in ".top":
-                print("Parsing topology")
+                #print("Parsing topology")
                 self.params.read_topology_file(fname)
             elif ext in ".par" or ext in ".prm":
                 self.params.read_parameter_file(fname)
-                print("Parsing parameters")
+                #print("Parsing parameters")
                 
-        print("Parsed %d atom types in %d residues." % (len(self.params.atom_types), len(self.params.residues)))
-        print("Parsed %d bond types, %d angle types, %d dihedrals and %d impropers." % (len(self.params.bond_types), len(self.params.angle_types), len(self.params.dihedral_types), len(self.params.improper_types)))
+        #print("Parsed %d atom types in %d residues." % (len(self.params.atom_types), len(self.params.residues)))
+        #print("Parsed %d bond types, %d angle types, %d dihedrals and %d impropers." % (len(self.params.bond_types), len(self.params.angle_types), len(self.params.dihedral_types), len(self.params.improper_types)))
 
         i = 0
         for name in self.params.atom_types.keys():

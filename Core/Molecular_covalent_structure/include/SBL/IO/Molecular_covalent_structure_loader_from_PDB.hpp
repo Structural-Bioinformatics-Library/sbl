@@ -454,7 +454,8 @@ namespace SBL
 	      char id = it->chain_identifier();
 	      S.insert(std::make_pair(id, C));
 	    }
-	  MolecularCovalentStructureBuilder(Self::s_coarse_level)(S, this->m_structures.back());
+	  MolecularCovalentStructureBuilder builder(Self::s_coarse_level);
+	  builder(S, this->m_structures.back());
 
 	  this->make_covalent_structure_conformation_mapping(systems[0].get_model(1), this->m_structures.back());
 	}

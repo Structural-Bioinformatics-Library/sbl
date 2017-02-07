@@ -33,7 +33,7 @@ int main(int argc, char *argv[])
     }
   
   parameters.load(true);
-    
+      
   //Creates the linear covalent structure from the loaded conformations.
   Covalent_structure_loader structure_loader;
   structure_loader.add_input_file_name(argv[3]);
@@ -55,12 +55,12 @@ int main(int argc, char *argv[])
       FT bct =  bc_funct.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       FT nbc = nbc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
       std::cout << bcb
-		<< " + "
-		<< bca
-		<< " + "
-		<< bct
-		<< " + " << nbc
-		<< " = " << (bcb + bca + bct + nbc) << std::endl;
+      		<< " + "
+      		<< bca
+      		<< " + "
+      		<< bct
+      		<< " + " << nbc
+      		<< " = " << (bcb + bca + bct + nbc) << " kCal/mole" << std::endl;
     }
 
   return 0;

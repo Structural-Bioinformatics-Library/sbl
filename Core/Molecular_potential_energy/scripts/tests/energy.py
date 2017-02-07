@@ -11,10 +11,17 @@ from parmed.charmm import CharmmParameterSet, CharmmPsfFile
 
 from parmed.formats import pdb
 
-params = CharmmParameterSet('par_all36_prot.prm')
+fname = "par_all36_prot.prm"
+fname_psf = "ala5_autopsf.psf"
+fname_pdb = "ala5_autopsf.pdb"
+if len(sys.argv) > 3:
+    fname = sys.argv[1]
+    fname_psf = sys.argv[2]
+    fname_pdb = sys.argv[3]
+params = CharmmParameterSet(fname)
 
-gas = CharmmPsfFile('ala5_autopsf.psf')
-crds = app.PDBFile('ala5_autopsf.pdb')
+gas = CharmmPsfFile(fname_psf)
+crds = app.PDBFile(fname_pdb)
 
 system = gas.createSystem(params)
 integrator = mm.VerletIntegrator(0.001)

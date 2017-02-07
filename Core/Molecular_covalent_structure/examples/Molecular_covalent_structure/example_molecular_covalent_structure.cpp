@@ -31,7 +31,7 @@ int main(int argc, char *argv[])
   S.print(out);
   out.close();
 
-  std::cout << "Number of bonds (theoretical vs traversal) : " << boost::num_edges(S.get_graph()) << " " << std::distance(S.bonds_begin(false), S.bonds_end(false)) << std::endl;
+  std::cout << "Number of bonds (theoretical vs traversal) : " << boost::num_edges(S.get_graph()) << " " << std::distance(S.bonds_begin(true), S.bonds_end(true)) << "/" << std::distance(S.bonds_begin(false), S.bonds_end(false)) << std::endl;
   
   //Compute the theoretical number of bond angles.
   unsigned nb = 0;
@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
 	nb += n*(n-1)/2;   
     }
 
-  std::cout << "Number of bond angles (theoretical vs traversal) : " << nb << " " << std::distance(S.bond_angles_begin(false), S.bond_angles_end(false)) << std::endl;
+  std::cout << "Number of bond angles (theoretical vs traversal) : " << nb << " " << std::distance(S.bond_angles_begin(true), S.bond_angles_end(true)) << "/" << std::distance(S.bond_angles_begin(false), S.bond_angles_end(false)) << std::endl;
   
   //Compute the theoretical number of proper dihedrals.
   nb = 0;
@@ -54,7 +54,7 @@ int main(int argc, char *argv[])
 	nb += n1*n2;   
     }
 
-  std::cout << "Number of proper dihedrals (theoretical vs traversal) : " << nb << " " << std::distance(S.dihedral_angles_begin(false), S.dihedral_angles_end(false)) << std::endl;
+  std::cout << "Number of proper dihedrals (theoretical vs traversal) : " << nb << " " << std::distance(S.dihedral_angles_begin(true), S.dihedral_angles_end(true)) << "/" << std::distance(S.dihedral_angles_begin(false), S.dihedral_angles_end(false)) << std::endl;
   
   //Compute the theoretical number of improper angles.
   nb = 0;
@@ -65,7 +65,7 @@ int main(int argc, char *argv[])
 	nb += n*(n-1)*(n-2)/6;   
     }
 
-  std::cout << "Number of improper angles (theoretical vs traversal) : " << nb << " " << std::distance(S.improper_angles_begin(false), S.improper_angles_end(false)) << std::endl;
+  std::cout << "Number of improper angles (theoretical vs traversal) : " << nb << " " << std::distance(S.improper_angles_begin(true), S.improper_angles_end(true))  << "/" << std::distance(S.improper_angles_begin(false), S.improper_angles_end(false)) << std::endl;
   
   return 0;
 }

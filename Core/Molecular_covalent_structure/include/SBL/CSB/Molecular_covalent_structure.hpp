@@ -438,7 +438,7 @@ namespace SBL
 	
     public:
 	
-      Bond_angles_iterator_base(const Bond_angles_iterator_base& it, bool with_model = true)
+      Bond_angles_iterator_base(const Bond_angles_iterator_base& it, bool with_model)
 	: m_C(it.m_C),
 	  m_p_it(it.m_p_it),
 	  m_lbond_it(it.m_lbond_it),
@@ -448,7 +448,7 @@ namespace SBL
 	  m_with_model(with_model)
       {}
 	
-      Bond_angles_iterator_base(const Self* C, const Particles_iterator& p_it, const Particles_iterator& end_it, bool with_model = true)
+      Bond_angles_iterator_base(const Self* C, const Particles_iterator& p_it, const Particles_iterator& end_it, bool with_model)
 	: m_C(C),
 	  m_p_it(p_it),
 	  m_end_it(end_it),
@@ -606,7 +606,7 @@ namespace SBL
 	
     public:
 	
-      Dihedral_angles_iterator_base(const Dihedral_angles_iterator_base& it, bool with_model = true)
+      Dihedral_angles_iterator_base(const Dihedral_angles_iterator_base& it, bool with_model)
 	: m_C(it.m_C),
 	  m_bond_it(it.m_bond_it),
 	  m_lbond_it(it.m_lbond_it),
@@ -617,7 +617,7 @@ namespace SBL
 	  m_with_model(with_model)
       {}
 	
-      Dihedral_angles_iterator_base(const Self* C, const Bonds_iterator& bond_it, const Bonds_iterator& end_it, bool with_model = true)
+      Dihedral_angles_iterator_base(const Self* C, const Bonds_iterator& bond_it, const Bonds_iterator& end_it, bool with_model)
 	: m_C(C),
 	  m_bond_it(bond_it),
 	  m_end_it(end_it),
@@ -881,7 +881,7 @@ namespace SBL
 	
     public:
 	
-      Improper_angles_iterator_base(const Improper_angles_iterator_base& it, bool with_model = true)
+      Improper_angles_iterator_base(const Improper_angles_iterator_base& it, bool with_model)
 	: m_C(it.m_C),
 	  m_particle_it(it.m_particle_it),
 	  m_bond1_it(it.m_bond1_it),
@@ -892,7 +892,7 @@ namespace SBL
 	  m_with_model(with_model)
       {}
 	
-      Improper_angles_iterator_base(const Self* C, const Particles_iterator& particle_it, const Particles_iterator& end_it, bool with_model = true)
+      Improper_angles_iterator_base(const Self* C, const Particles_iterator& particle_it, const Particles_iterator& end_it, bool with_model)
 	: m_C(C),
 	  m_particle_it(particle_it),
 	  m_end_it(end_it),
@@ -942,8 +942,7 @@ namespace SBL
 	      this->set_next_second_bond();
 	  }
 	while(this->m_bond1_it != this->m_ebond_it &&
-	      (this->m_bond2_it == this->m_ebond_it ||
-	       (!this->m_with_model || this->m_C->has_model(boost::target(*this->m_bond1_it, this->m_C->m_graph)))));
+	      this->m_bond2_it == this->m_ebond_it);
       }
 
       void set_next_second_bond()
@@ -954,21 +953,15 @@ namespace SBL
 	    this->m_bond2_it++;
 	    this->m_bond3_it = this->m_bond2_it;
 	    if(this->m_bond3_it != this->m_ebond_it)
-	      this->set_next_third_bond();
+	      this->m_bond3_it++;
 	  }
 	while(this->m_bond2_it != this->m_ebond_it &&
-	      (this->m_bond3_it == this->m_ebond_it ||
-	       (!this->m_with_model || this->m_C->has_model(boost::target(*this->m_bond2_it, this->m_C->m_graph)))));
+	      this->m_bond3_it == this->m_ebond_it);
       }
 
       void set_next_third_bond()
       {
-
-	do
-	  {
-	    this->m_bond3_it++;
-	  }
-	while(this->m_bond3_it != this->m_ebond_it && (!this->m_with_model || this->m_C->has_model(boost::target(*this->m_bond3_it, this->m_C->m_graph))));
+	this->m_bond3_it++;
       }
       
     public:
@@ -1121,13 +1114,16 @@ namespace SBL
     get_particle_rep(Bond_angle_rep b, unsigned i)const
     {
       assert(i < 3);
+      Particle_rep p;
       switch(i)
 	{
-	case 0 : return boost::source(boost::get<0>(b), this->m_graph); break;
-	case 1 : return boost::target(boost::get<0>(b), this->m_graph); break;
-	case 2 : return boost::target(boost::get<1>(b), this->m_graph); break;
+	case 0 : p = boost::source(boost::get<0>(b), this->m_graph); break;
+	case 1 : p = boost::target(boost::get<0>(b), this->m_graph); break;
+	case 2 : p = boost::target(boost::get<1>(b), this->m_graph); break;
 	default: assert(false);
 	}
+
+      return p;
     }
       
     template <class ParticleInfo>
@@ -1136,14 +1132,17 @@ namespace SBL
     get_particle_rep(Torsion_angle_rep b, unsigned i)const
     {
       assert(i < 4);
+      Particle_rep p;
       switch(i)
 	{
-	case 0 : return boost::source(boost::get<0>(b), this->m_graph); break;
-	case 1 : return boost::target(boost::get<0>(b), this->m_graph); break;
-	case 2 : return boost::target(boost::get<1>(b), this->m_graph); break;
-	case 3 : return boost::target(boost::get<2>(b), this->m_graph); break;
+	case 0 : p = boost::source(boost::get<0>(b), this->m_graph); break;
+	case 1 : p = boost::target(boost::get<0>(b), this->m_graph); break;
+	case 2 : p = boost::target(boost::get<1>(b), this->m_graph); break;
+	case 3 : p = boost::target(boost::get<2>(b), this->m_graph); break;
 	default: assert(false);
 	}
+
+      return p;
     }
     
     template <class ParticleInfo>
