@@ -123,7 +123,7 @@ public:
     }
     else if(line_format.record_type()==PDB::SSBOND)
       {
-	systems_[system_info].add_ss_bond(line_format, line);
+	systems_[system_info-1].add_ss_bond(line_format, line);
       }
     else{
       //ensure that references remains valid. You must use the function reserve for this purpose.

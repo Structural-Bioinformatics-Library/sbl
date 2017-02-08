@@ -238,6 +238,9 @@ class PDB_line_selector_chain{
   \
   template <class Line_format,class Occupancy_handler> \
   int keep(const Line_format& line_format,const std::string& line,Occupancy_handler& occupancy) const{ \
+    if (line_format.record_type()==PDB::SSBOND){ \
+      return 1;								\
+    }									\
     if (line_format.record_type()==PDB::HELIX || line_format.record_type()==PDB::SHEET){ \
       return 1;								\
     }									\
