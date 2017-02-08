@@ -10,8 +10,8 @@
 #include <CGAL/Interval_nt.h>
 
 //Conformation definition
-typedef double                                                 FT;
-//typedef CGAL::Interval_nt<>                                    FT;
+//typedef double                                                 FT;
+typedef CGAL::Interval_nt<>                                    FT;
 typedef SBL::Models::T_Geometric_conformation_traits<FT>       Conformation_traits;
 typedef Conformation_traits::Conformation                      Conformation;
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
@@ -33,11 +33,11 @@ typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
 typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation>        Non_bonded_visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
 <Conformation, Covalent_structure, Potential_energy_parameters>                                        Lennard_Jones_term;
-//typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
-//<Conformation, Covalent_structure, Potential_energy_parameters>                                      Electrostatic_term;
-
-//typedef SBL::CSB::T_Molecular_potential_energy_contribution
-//<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                         Non_bonded_contributions;
+typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
+<Conformation, Covalent_structure, Potential_energy_parameters>                                      Electrostatic_term;
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term>                                                               Non_bonded_contributions;
+<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                         Non_bonded_contributions;
+
+//typedef SBL::CSB::T_Molecular_potential_energy_contribution
+//<Non_bonded_visitor, Lennard_Jones_term>                                                               Non_bonded_contributions;

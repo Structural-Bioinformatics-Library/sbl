@@ -44,8 +44,8 @@ int main(int argc, char *argv[])
   // Potential_energy_bonded calculator_bonded;
   Bonded_contributions bc_funct;
   Non_bonded_contributions nbc_funct;
-  //Do not consider pairs over 5 Angstroms
-  // Non_bonded_visitor::set_threshold(5);
+  if(argc > 5)
+    Non_bonded_visitor::set_threshold(atof(argv[5]));
   
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
@@ -53,14 +53,18 @@ int main(int argc, char *argv[])
       FT bcb =  bc_funct.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       FT bca =  bc_funct.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       FT bct =  bc_funct.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
+      FT bci =  bc_funct.get_improper_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       FT nbc = nbc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      std::cout << std::setprecision(20);
       std::cout << bcb
       		<< " + "
       		<< bca
       		<< " + "
       		<< bct
+      		<< " + "
+      		<< bci
       		<< " + " << nbc
-      		<< " = " << (bcb + bca + bct + nbc) << " kCal/mole" << std::endl;
+      		<< " = " << (bcb + bca + bct + bci + nbc) << " kCal/mole" << std::endl;
     }
 
   return 0;

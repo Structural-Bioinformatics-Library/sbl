@@ -158,6 +158,12 @@ namespace SBL
       //! For torsion angle potential energy calculations
       static Quinternary_torsion_parameters_map s_torsion_angle_force_constant;
       
+      //! For torsion angle potential energy calculations
+      static Quinternary_torsion_parameters_map s_equilibrium_improper_angle;
+      
+      //! For torsion angle potential energy calculations
+      static Quinternary_torsion_parameters_map s_improper_angle_force_constant;
+      
       //! Defines the four coefficients for each secondary structure element.
       static Binary_coefficients_parameters_map s_dihedral_coefficients;
             
@@ -198,6 +204,11 @@ namespace SBL
       static inline void set_equilibrium_torsion_angle(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v);
       
       static inline void set_torsion_angle_force_constant(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v);
+      
+            
+      static inline void set_equilibrium_improper_angle(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v);
+      
+      static inline void set_improper_angle_force_constant(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v);
       
       static inline void set_dihedral_coefficient(unsigned ss_rep, unsigned num_coeff, const FT& v);
       
@@ -319,6 +330,12 @@ namespace SBL
       //name rk_theta/2 in Wales code
       static inline const std::map<unsigned, FT>* get_torsion_angle_force_constants(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
       
+      //For improper angle potential energy calculations
+      static inline FT get_equilibrium_improper_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
+      
+      //name rk_theta/2 in Wales code
+      static inline FT get_improper_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
+      
       //Defines the four coefficients for each secondary structure
       //element.
       static inline FT  get_dihedral_coefficient(const Covalent_structure& C, const Particle_rep& p, unsigned i);
@@ -391,6 +408,14 @@ namespace SBL
     template <class CovalentStructure, class GetParticleName, class FT>
     typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Quinternary_torsion_parameters_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_torsion_angle_force_constant;
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Quinternary_torsion_parameters_map
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_equilibrium_improper_angle;
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Quinternary_torsion_parameters_map
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_improper_angle_force_constant;
             
     template <class CovalentStructure, class GetParticleName, class FT>
     typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Binary_coefficients_parameters_map
@@ -564,6 +589,61 @@ namespace SBL
 
       find4->second[n] = v;
     }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_equilibrium_improper_angle(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v)
+    {      
+      typename Quinternary_torsion_parameters_map::iterator find1 = Self::s_equilibrium_improper_angle.find(p1);
+
+      if(find1 == Self::s_equilibrium_improper_angle.end())
+	find1 = Self::s_equilibrium_improper_angle.insert(std::make_pair(p1, Quaternary_torsion_parameters_map())).first;
+
+      typename Quaternary_torsion_parameters_map::iterator find2 = find1->second.find(p2);
+
+      if(find2 == find1->second.end())
+	find2 = find1->second.insert(std::make_pair(p2, Ternary_torsion_parameters_map())).first;
+
+      typename Ternary_torsion_parameters_map::iterator find3 = find2->second.find(p3);
+
+      if(find3 == find2->second.end())
+	find3 = find2->second.insert(std::make_pair(p3, Binary_torsion_parameters_map())).first;
+
+      typename Binary_torsion_parameters_map::iterator find4 = find3->second.find(p4);
+
+      if(find4 == find3->second.end())
+	find4 = find3->second.insert(std::make_pair(p4, Unary_torsion_parameters_map())).first;
+
+      find4->second[n] = v;
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_improper_angle_force_constant(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v)
+    {
+      typename Quinternary_torsion_parameters_map::iterator find1 = Self::s_improper_angle_force_constant.find(p1);
+
+      if(find1 == Self::s_improper_angle_force_constant.end())
+	find1 = Self::s_improper_angle_force_constant.insert(std::make_pair(p1, Quaternary_torsion_parameters_map())).first;
+
+      typename Quaternary_torsion_parameters_map::iterator find2 = find1->second.find(p2);
+
+      if(find2 == find1->second.end())
+	find2 = find1->second.insert(std::make_pair(p2, Ternary_torsion_parameters_map())).first;
+
+      typename Ternary_torsion_parameters_map::iterator find3 = find2->second.find(p3);
+
+      if(find3 == find2->second.end())
+	find3 = find2->second.insert(std::make_pair(p3, Binary_torsion_parameters_map())).first;
+
+      typename Binary_torsion_parameters_map::iterator find4 = find3->second.find(p4);
+
+      if(find4 == find3->second.end())
+	find4 = find3->second.insert(std::make_pair(p4, Unary_torsion_parameters_map())).first;
+
+      find4->second[n] = v;
+    }
+
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
@@ -1014,8 +1094,17 @@ namespace SBL
 		  
 		      if(Self::s_is_degree)
 			phase = phase/360.*2.*CGAL_PI;
-		      Self::set_equilibrium_torsion_angle(p1, p2, p3, p4, periodicity, phase);
-		      Self::set_torsion_angle_force_constant(p1, p2, p3, p4, periodicity, k);
+		      
+		      if(node_name.compare("Proper") == 0)
+			{
+			  Self::set_equilibrium_torsion_angle(p1, p2, p3, p4, periodicity, phase);
+			  Self::set_torsion_angle_force_constant(p1, p2, p3, p4, periodicity, k);
+			}
+		      else
+			{
+			  Self::set_equilibrium_improper_angle(p1, p2, p3, p4, periodicity, phase);
+			  Self::set_improper_angle_force_constant(p1, p2, p3, p4, periodicity, k);
+			}
 
 		      n++;
 		      std::ostringstream oss2;
@@ -1250,6 +1339,10 @@ namespace SBL
 	out << "-- Completing missing torsion angles parameters..." << std::endl;
       Self::complete_missing_quinternary_parameters_values(Self::s_equilibrium_torsion_angle);
       Self::complete_missing_quinternary_parameters_values(Self::s_torsion_angle_force_constant);
+      if(verbose > 0)
+	out << "-- Completing missing improper angles parameters..." << std::endl;
+      Self::complete_missing_quinternary_parameters_values(Self::s_equilibrium_improper_angle);
+      Self::complete_missing_quinternary_parameters_values(Self::s_improper_angle_force_constant);
       
       if(verbose > 0)
 	out << "-- Completing missing non-bonded parameters..." << std::endl;
@@ -1572,6 +1665,100 @@ namespace SBL
     template <class CovalentStructure, class GetParticleName, class FT>
     FT
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_equilibrium_improper_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
+    {
+      std::string name_p = GetParticleName()(C, p);
+      if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
+	return 0;
+      unsigned i = Self::s_name_to_index[name_p];
+      std::string tp = Self::s_index_to_type[i];
+      std::string name_q = GetParticleName()(C, q);
+      if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
+	return 0;
+      unsigned j = Self::s_name_to_index[name_q];
+      std::string tq = Self::s_index_to_type[j];
+      std::string name_r = GetParticleName()(C, r);
+      if(Self::s_name_to_index.find(name_r) == Self::s_name_to_index.end())
+	return 0;
+      unsigned k = Self::s_name_to_index[name_r];
+      std::string tr = Self::s_index_to_type[k];
+      std::string name_t = GetParticleName()(C, t);
+      if(Self::s_name_to_index.find(name_t) == Self::s_name_to_index.end())
+	return 0;
+      unsigned l = Self::s_name_to_index[name_t];
+      std::string tt = Self::s_index_to_type[l];
+
+      if(tt < tp)
+	{
+	  std::swap(tp, tt);
+	  std::swap(tq, tr);
+	}
+      
+      typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_equilibrium_improper_angle.find(tp);
+      if(find_p == Self::s_equilibrium_improper_angle.end())
+	return 0;
+      typename Quaternary_torsion_parameters_map::iterator find_q = find_p->second.find(tq);
+      if(find_q == find_p->second.end())
+	return 0;
+      typename Ternary_torsion_parameters_map::iterator find_r = find_q->second.find(tr);
+      if(find_r == find_q->second.end())
+	return 0;
+      typename Binary_torsion_parameters_map::iterator find_t = find_r->second.find(tt);
+      if(find_t == find_r->second.end())
+	return 0;
+      return find_t->second.begin()->second;
+    }
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_improper_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
+    {
+      std::string name_p = GetParticleName()(C, p);
+      if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
+	return 0;
+      unsigned i = Self::s_name_to_index[name_p];
+      std::string tp = Self::s_index_to_type[i];
+      std::string name_q = GetParticleName()(C, q);
+      if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
+	return 0;
+      unsigned j = Self::s_name_to_index[name_q];
+      std::string tq = Self::s_index_to_type[j];
+      std::string name_r = GetParticleName()(C, r);
+      if(Self::s_name_to_index.find(name_r) == Self::s_name_to_index.end())
+	return 0;
+      unsigned k = Self::s_name_to_index[name_r];
+      std::string tr = Self::s_index_to_type[k];
+      std::string name_t = GetParticleName()(C, t);
+      if(Self::s_name_to_index.find(name_t) == Self::s_name_to_index.end())
+	return 0;
+      unsigned l = Self::s_name_to_index[name_t];
+      std::string tt = Self::s_index_to_type[l];
+
+      if(tt < tp)
+	{
+	  std::swap(tp, tt);
+	  std::swap(tq, tr);
+	}
+      
+      typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_improper_angle_force_constant.find(tp);
+      if(find_p == Self::s_improper_angle_force_constant.end())
+	return 0;
+      typename Quaternary_torsion_parameters_map::iterator find_q = find_p->second.find(tq);
+      if(find_q == find_p->second.end())
+	return 0;
+      typename Ternary_torsion_parameters_map::iterator find_r = find_q->second.find(tr);
+      if(find_r == find_q->second.end())
+	return 0;
+      typename Binary_torsion_parameters_map::iterator find_t = find_r->second.find(tt);
+      if(find_t == find_r->second.end())
+	return 0;
+      return find_t->second.begin()->second;
+    }
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_dihedral_coefficient(const Covalent_structure& C, const Particle_rep& p, unsigned i)
     {
       assert(i < 4);
@@ -1604,10 +1791,11 @@ namespace SBL
 	 Self::s_Lennard_Jones_sigma_constants.find(j) != Self::s_Lennard_Jones_sigma_constants.end() &&
 	 Self::s_Lennard_Jones_sigma_constants[j] > 0)
 	{
+	  //The attractive term is set to -4*sigma^6
 	  FT v = (Self::s_Lennard_Jones_sigma_constants[i] + Self::s_Lennard_Jones_sigma_constants[j])/2;
 	  v *= v;
 	  v = v*v*v;
-	  return -2*v;
+	  return -4*v;
 	}
       
       typename Binary_parameters_map::iterator find_p = Self::s_Lennard_Jones_attractive_constants.find(tp);
@@ -1626,6 +1814,7 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_Lennard_Jones_repulsive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
+      std::cout << GetParticleName()(C, p) << " " << GetParticleName()(C, q) << std::endl;
       std::string name_p = GetParticleName()(C, p);
       if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
 	return 0;
@@ -1637,6 +1826,7 @@ namespace SBL
       unsigned j = Self::s_name_to_index[name_q];
       std::string tq = Self::s_index_to_type[j];
 
+      std::cout << "types : " << i << " " << j << std::endl;
       if(tq < tp)
 	std::swap(tp, tq);
 
@@ -1645,12 +1835,13 @@ namespace SBL
 	 Self::s_Lennard_Jones_sigma_constants.find(j) != Self::s_Lennard_Jones_sigma_constants.end() &&
 	 Self::s_Lennard_Jones_sigma_constants[j] > 0)
 	{
+	  //The repulsive term is set to 4*sigma^12
 	  FT v = (Self::s_Lennard_Jones_sigma_constants[i] + Self::s_Lennard_Jones_sigma_constants[j])/2;
 	  v *= v;
 	  v = v*v*v;
 	  return 4*v*v;
 	}
-      
+
       typename Binary_parameters_map::iterator find_p = Self::s_Lennard_Jones_repulsive_constants.find(tp);
       if(find_p == Self::s_Lennard_Jones_repulsive_constants.end())
 	return 0;
@@ -1677,9 +1868,13 @@ namespace SBL
       unsigned i2 = Self::s_name_to_index[name_q];
       if(Self::s_Lennard_Jones_epsilon_constants.find(i1) != Self::s_Lennard_Jones_epsilon_constants.end() &&
 	 Self::s_Lennard_Jones_epsilon_constants.find(i2) != Self::s_Lennard_Jones_epsilon_constants.end())
-	return -CGAL::sqrt(Self::s_Lennard_Jones_epsilon_constants[i1]*Self::s_Lennard_Jones_epsilon_constants[i2]);
+	{
+	  return CGAL::sqrt(Self::s_Lennard_Jones_epsilon_constants[i1]*Self::s_Lennard_Jones_epsilon_constants[i2]);
+	}
       else
-	return -Self::s_fudge_LJ_constant;
+	{
+	  return Self::s_fudge_LJ_constant;
+	}
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>

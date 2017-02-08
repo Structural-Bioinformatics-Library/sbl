@@ -33,8 +33,8 @@ class CharmmForceFieldParser:
                 self.params.read_parameter_file(fname)
                 #print("Parsing parameters")
                 
-        #print("Parsed %d atom types in %d residues." % (len(self.params.atom_types), len(self.params.residues)))
-        #print("Parsed %d bond types, %d angle types, %d dihedrals and %d impropers." % (len(self.params.bond_types), len(self.params.angle_types), len(self.params.dihedral_types), len(self.params.improper_types)))
+        print("Parsed %d atom types in %d residues." % (len(self.params.atom_types), len(self.params.residues)))
+        print("Parsed %d bond types, %d angle types, %d dihedrals and %d impropers." % (len(self.params.bond_types), len(self.params.angle_types), len(self.params.dihedral_types), len(self.params.improper_types)))
 
         i = 0
         for name in self.params.atom_types.keys():
@@ -202,6 +202,9 @@ class CharmmForceFieldParser:
                 if classes[-1] in "X":
                     classes[-1] = ""
             fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%s\"/>\n" % (classes[0], classes[1], classes[2], classes[3], improper_type.psi_eq, improper_type.psi_k))
+            fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%s\"/>\n" % (classes[1], classes[0], classes[2], classes[3], improper_type.psi_eq, improper_type.psi_k))
+            fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%s\"/>\n" % (classes[2], classes[1], classes[0], classes[3], improper_type.psi_eq, improper_type.psi_k))
+            fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%s\"/>\n" % (classes[3], classes[1], classes[2], classes[0], improper_type.psi_eq, improper_type.psi_k))
             
         fp.write(" </PeriodicTorsionForce>\n")
             
@@ -214,6 +217,8 @@ class CharmmForceFieldParser:
         fp.write(" <NonbondedForce coulomb14scale=\"%s\" lj14scale=\"%s\">\n" % ("1", "1"))
         for atom in self.params.atom_types:
             atom_type = self.params.atom_types[atom]
+            #Patch : the division of sigma is coming from a factor 2
+            #added in the parmed library for sigma.            
             self.print_atom_non_bonded_force(fp, self.name_to_index[atom_type.name], atom_type.charge, atom_type.sigma, atom_type.epsilon)
                             
         fp.write(" </NonbondedForce>\n")

@@ -24,7 +24,7 @@ gas = CharmmPsfFile(fname_psf)
 crds = app.PDBFile(fname_pdb)
 
 system = gas.createSystem(params)
-integrator = mm.VerletIntegrator(0.001)
+integrator = mm.VerletIntegrator(1)
 platform = mm.Platform.getPlatformByName('Reference')
 sim = app.Simulation(gas.topology, system, integrator, platform)
 sim.context.setPositions(crds.positions)
