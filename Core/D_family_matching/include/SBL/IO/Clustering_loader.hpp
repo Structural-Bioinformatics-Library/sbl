@@ -70,11 +70,9 @@ public:
   typedef typename boost::graph_traits<Graph>::vertex_descriptor Graph_vertex;
 
   typedef std::vector<Graph_vertex>                              Graph_part;
-
-  //! @}
+  
   //! \name Attributes
   //! @{
-
 
 private:
 

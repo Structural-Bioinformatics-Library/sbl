@@ -53,14 +53,8 @@
 #include <boost/graph/graphviz.hpp>
 #endif
 
-// #include  <libs/graph/src/read_graphviz_new.cpp>
-
-
-
-// #include <iostream>     // std::cin, std::cout
-
-#include <string>     // std::cin, std::cout
-#include <fstream>      // std::ifstream
+#include <string>     
+#include <fstream>     
 
 
 template <class Graph>
@@ -75,8 +69,7 @@ public:
   typedef T_Graph_loader<Graph>     Self;
 
   typedef SBL::IO::Loader_base        Base;
-
-  //! @}
+  
   //! \name Attributes
   //! @{
 
@@ -226,10 +219,6 @@ build()
   input_file.open(this->s_filename.c_str());
   
   boost::dynamic_properties dp(boost::ignore_other_properties);
-  
-  // typename boost::property_map<Graph, boost::vertex_name_t>::type name =
-  //   boost::get(boost::vertex_name, m_graph);
-  // dp.property("node_id",name);
   
   typename boost::property_map<Graph, boost::edge_weight_t>::type weight =
     boost::get(boost::edge_weight, proxy);
