@@ -17,6 +17,7 @@ import sys
 import re
 from optparse import OptionParser
 import matplotlib.pyplot as plt
+import matplotlib.colors as clr
 import pdb
 import os.path
 
@@ -88,8 +89,25 @@ class Project:
         xx = []
         yy = []
         zz = []
-        
 
+        #xrt: cluster point dicts
+        cluster_dicts = {}
+        for i in range(num_clusters + 1):
+            x = []
+            y = []
+            l = []
+            l.append(x)
+            l.append(y)
+            cluster_dicts[i] = l
+
+        #xrt: colors for my version ( <= 10) must find a better way..
+        #cluster_colors = ['chocolate', 'g', 'b', 'c', 'm', 'y', 'maroon', 'darkcyan', 'rosybrown', 'teal', 'r']
+
+        #xrt: colors for the legend
+        cluster_colors = []
+        for name in clr.cnames.iteritems():
+            cluster_colors.append(name)
+            
         print "Processing points and clusters"
         for i in range(0, num_points):
             c_index = int(clusters[i].rstrip())
@@ -98,6 +116,9 @@ class Project:
             xx.append(words[1])
             yy.append(words[2])
             zz.append(c_index)
+            #xrt: my version
+            cluster_dicts[c_index][0].append(words[1])
+            cluster_dicts[c_index][1].append(words[2])  
             #fp.write( ("%s %s %s\n" % (words[1],words[2],cluster_index)))
 
 
@@ -112,6 +133,9 @@ class Project:
                 xx.append(words[1])
                 yy.append(words[2])
                 zz.append(centers_index)
+                #xrt:my version
+                cluster_dicts[num_clusters][0].append(words[1])
+                cluster_dicts[num_clusters][1].append(words[2])
         
         # output file name to dump the figure
         self.prefix_points = re.sub('\..*', '', words_points[1])
@@ -125,7 +149,12 @@ class Project:
             ofn_png = "%s--%s.png" % (self.prefix_points, self.prefix_clusters)
             
         #fp.close()
-        plt.scatter(xx,yy,c=zz)
+        #plt.scatter(xx,yy,label=zz, c=zz)
+        #xrt:my version
+        for i in range(num_clusters):
+            plt.scatter(cluster_dicts[i][0], cluster_dicts[i][1], label=str(i+1), color=cluster_colors[i])
+        plt.scatter(cluster_dicts[num_clusters][0], cluster_dicts[num_clusters][1], color = 'r', label="centers")
+        plt.legend(loc='lower right')
         plt.savefig(ofn_png)
         plt.show()
 
