@@ -1016,6 +1016,7 @@ namespace SBL
 	    (this->get_geometric_model(i).atoms_begin(),
 	     this->get_geometric_model(i).atoms_end())
 	      << std::endl;
+      	  out << "-- -- Number of loaded SS bonds: " << (*this->m_systems[i])[0].number_of_ss_bonds() << std::endl;
 
 	  //stats on discarded atoms / hetatoms / hydrogens
 	  out << "-- -- Number of discarded waters: " << this->m_hoh_discarded[i] << std::endl;

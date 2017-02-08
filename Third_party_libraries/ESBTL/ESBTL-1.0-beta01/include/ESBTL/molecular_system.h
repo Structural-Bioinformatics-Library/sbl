@@ -170,6 +170,12 @@ public:
 
     return *added_sse;
   }
+  
+  template <class Line_format>
+    SS_bond& add_ss_bond(const Line_format& line_format,const std::string& line){
+    ss_bonds_.push_back(SS_bond(line_format, line, this));
+    return ss_bonds_.back();
+  }
 
   //Model_container& model_container(){return model_container_;}
 private:
@@ -178,6 +184,12 @@ private:
   std::multimap<std::string, std::list<Secondary_structure_element> > sheet_container_;
   std::set<std::string> sheet_id_container_;
   std::list<SS_bond> ss_bonds_;
+  
+ public:
+  unsigned number_of_ss_bonds(void)const
+  {
+    return ss_bonds_.size();
+  }
 
   //iterators
   //---------
@@ -199,9 +211,9 @@ public:
   typedef typename std::list<Secondary_structure_element>::const_iterator Sheet_const_iterator;
   
   /** \ingroup grp_iters*/
-  typedef typename std::list<SS_bond>::iterator       SS_bond_iterator;
+  typedef typename std::list<SS_bond>::iterator       SS_bonds_iterator;
   /** \ingroup grp_iters*/
-  typedef typename std::list<SS_bond>::const_iterator SS_bond_const_iterator;
+  typedef typename std::list<SS_bond>::const_iterator SS_bonds_const_iterator;
 
   Chain& get_chain_from_sheet_identifier(const std::string& id)
   {
@@ -289,6 +301,31 @@ public:
     assert(sheet_container_.find(id) != sheet_container_.end());
     return sheet_container_.find(id)->second.end();
   }
+
+  /** \ingroup grp_iters*/
+  SS_bonds_const_iterator ss_bonds_begin(void)const
+  {
+    return ss_bonds_.begin();
+  }
+
+  /** \ingroup grp_iters*/
+  SS_bonds_const_iterator ss_bonds_end(void)const
+  {
+    return ss_bonds_.end();
+  }
+
+  /** \ingroup grp_iters*/
+  SS_bonds_iterator ss_bonds_begin(void)
+  {
+    return ss_bonds_.begin();
+  }
+
+  /** \ingroup grp_iters*/
+  SS_bonds_iterator ss_bonds_end(void)
+  {
+    return ss_bonds_.end();
+  }
+
 };
 
 
@@ -620,8 +657,8 @@ public:
 public:
   
   template<class Line_format>  
-  Molecular_SS_bond(const Line_format& line_format,const std::string& line)
-    : system(NULL)
+    Molecular_SS_bond(const Line_format& line_format,const std::string& line, System* sys)
+    : system(sys)
   {
     if(line_format.get_record_name(line).compare("SSBOND") == 0)
       {
@@ -657,59 +694,31 @@ public:
 
   //! Returns the chain of the first residue of the bond in the given
   //! model :
-  Chain* get_first_chain(int model = 1)
+  Chain& get_first_chain(int model = 1)
     {
-      if(this->system == NULL)
-	return NULL;
-      
-      Model& M = this->system->get_model(model);
-      Chain* chain = NULL;
-      for(typename Model::Chains_iterator it = M.chains_begin(); it != M.chains_end() && chain == NULL; it++)
-	if(it->chain_identifier() == this->first_residue_chain())
-	  chain = &*chain;
-
-      return chain;
+      assert(this->system != NULL);
+      return this->system->get_model(model).get_or_create_chain(this->first_residue_chain());
     }
 
   //! Returns the chain of the second residue of the bond in the given
   //! model :
-  Chain* get_second_chain(int model = 1)
+  Chain& get_second_chain(int model = 1)
     {
-      if(this->system == NULL)
-	return NULL;
-      
-      Model& M = this->system->get_model(model);
-      Chain* chain = NULL;
-      for(typename Model::Chains_iterator it = M.chains_begin(); it != M.chains_end() && chain == NULL; it++)
-	if(it->chain_identifier() == this->second_residue_chain())
-	  chain = &*chain;
-
-      return chain;
+      assert(this->system != NULL);
+      return this->system->get_model(model).get_or_create_chain(this->second_residue_chain());
     }
 
 
   //! Returns the first residue of the bond in the given model :
-  Residue* get_first_residue(int model = 1)
+  Residue& get_first_residue(int model = 1, char insertion_code = ' ')
     {
-      Chain* chain = this->get_first_chain(model);
-      Residue* residue = NULL;
-      for(typename Chain::Residues_iterator it = chain->residues_begin(); it != chain->residues_end() && residue == NULL; it++)
-	if(it->residue_sequence_number() == this->first_residue_id())
-	  residue = &*it;
-
-      return residue;      
+      return this->get_first_chain(model).get_or_create_residue(this->first_residue_name(),this->first_residue_id(), insertion_code);      
     }
 
   //! Returns the second residue of the bond in the given model :
-  Residue* get_second_residue(int model = 1)
+  Residue& get_second_residue(int model = 1, char insertion_code = ' ')
     {
-      Chain* chain = this->get_second_chain(model);
-      Residue* residue = NULL;
-      for(typename Chain::Residues_iterator it = chain->residues_begin(); it != chain->residues_end() && residue == NULL; it++)
-	if(it->residue_sequence_number() == this->second_residue_id())
-	  residue = &*it;
-
-      return residue;    
+      return this->get_second_chain(model).get_or_create_residue(this->second_residue_name(),this->second_residue_id(), insertion_code);          
     }
 
 };
