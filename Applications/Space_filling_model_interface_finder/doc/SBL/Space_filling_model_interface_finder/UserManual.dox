@@ -19,9 +19,10 @@ Space_filling_model_interface is a package proposing algorithms to
 
 
 
-\section sec-bif-goals  Goals: Finding Interfaces in Macro-Molecular complexes
+\section sec-bif-goals  Goals:  Interfaces and interactions within macro-molecular complexes
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+<b> Interfaces.</b>
 Given a structure consisting of several molecules (polypeptide chains,
 nucleic acids, metabolites, etc), an important task consists of
 identifying the contacts between pairs of molecules, or between
@@ -33,6 +34,42 @@ pairwise interfaces observed.
 \li Given a protein complex, be it a homomer or a multimer, report the
 contact between the domains of the proteins involved. 
 
+
+\sbl_begin{red}
+
+<b> Biochemical annotations.</b> In addition to the interfaces just
+mentioned, which correspond to non-covalent interactions, one is also
+often interested in two types of biochemical annotations within a
+structure,namely
+
+
+<p><b>Disulfide bonds.</b> S-S bonds are typically reported in the PDB file.
+
+<p> <b>Ionic interactions.</b> This topic has a long history in structural
+biology \cite barlow1983ion , \cite kumar2002close, 
+\cite donald2011salt .  The difficulty in defining such interactions owes to
+(i) the dynamic nature of interactions, (ii) the charged status of
+atoms, (iii) the environoment of residues, (iv) the multiplicity of H
+bonds (presence of bifurcated H bonds), etc.
+
+Practically, we focus on salt bridges, and provide two methods to identify them:
+
+
+ROMAIN JUST LIST THE CONDITIONS YOU ARE USING THE DEFINE THE SALT BRIDGES
+
+A method  from \cite barlow1983ion , based on distances between O and N atoms :
+
+Define condition 1
+
+A method from  \cite kumar2002close , based on distances between the center of masses of
+charged groups:
+
+Define condition 2:
+\sbl_end{red}
+
+
+
+<b> Applications provided.</b>
 The applications \b \latex{\bifEC} and \b \latex{\bifED}, for Binary Interfaces Finder,
 automate this task. The information returned is twofold, namely:
 
@@ -53,7 +90,7 @@ average 10 squared Angstroms \cite jbc-ppiqs-08.}
 
 
 
-\section sec-bif-using-chains Using BIF: Finding Binary Interfaces Between Chains of a Molecule
+\section sec-bif-using-chains Using BIF: analysis between chains of a molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This section presents the program \latex{\bifEC}.
@@ -109,7 +146,10 @@ contact; the water molecule \eql{w_1} makes two mediated contacts.
 \sbl_end_fig
 
 
-\subsection sec-bif-using-chains-input Input: Specifications and File Types
+
+
+
+\subsection sec-bif-using-chains-input Input: Specifications and file types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Running \latex{\bifEC} requires only one input file, that is the input PDB
@@ -143,7 +183,7 @@ to define the \sbl_ref{def-SAS-model} of the input molecule.
 </center>
 
 
-\subsection sec-bif-using-chains-output Output: Binary Interfaces Graph
+\subsection sec-bif-using-chains-output Output: Binary interfaces graph
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \anchor table-bif-chains-output-files
@@ -179,12 +219,51 @@ graph where interfaces with less than 15 atoms were removed.
 
 \sbl_end_fig
 
-\section sec-bif-using-domains Using BIF: Finding Binary Interfaces Between Domains of a Molecule
+
+\subsection sec-bif-using-chains-output-biochem Output: biochemical annotations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{red}
+Three pieces of information are reported for biochemical annotations:
+
+<b> Graph.</b> A graph defined as follows is reported in dot format:
+
+<ol>
+<li>
+Vertices: polypeptides chains
+</li>
+
+<li>
+Edges: three types of edges
+
+<ol>
+<li>edge tagged S-S: only disulfide bonds connect the two chains</li>
+
+<li> edge tagged S-B: only salt-bridges connect the two chains</li>
+
+<li> edge tagged M: the two chains are connected by disulfide bonds
+and salt bridges</li>
+</ol>
+</li>
+</ol>
+
+<b> Enumeration file.</b> All interactions are listed within an xml
+file. For each salt bridge, its defining geometric
+parameters are provided.
+
+
+<b> Visualization file.</b> For salt bridges, a visualization file is also
+provided, both for VMD and Pymol.
+
+\sbl_end{red}
+
+
+\section sec-bif-using-domains Using BIF: analysis between domains of a molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This section presents the program \latex{\bifED}.
 
-\subsection sec-bif-using-domains-prereqs Pre-requisites
+\subsection sec-bif-using-domains-prereqs pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -214,7 +293,7 @@ defined.
 \sbl_end{remark}
 
 
-\subsection sec-bif-using-domains-input Input: Specifications and File Types
+\subsection sec-bif-using-domains-input Input: Specifications and file types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Running \latex{\bifED} requires two input files: the input PDB file, and the
@@ -247,7 +326,7 @@ sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels d
 </center>
 
 
-\subsection sec-bif-using-domains-output Output: Binary Interfaces Graph
+\subsection sec-bif-using-domains-output Output: binary interfaces graph
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \anchor table-bif-output-files
@@ -270,7 +349,17 @@ sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels d
 <b> Output files for the runs described in section \ref sec-bif-using-domains-output .</b>
 </center>
 
-\section sec-bif-plugins Visualization, Plugins, GUIs
+
+
+\subsection sec-bif-using-domains-output-biochem Output: biochemical annotations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Annotations are identical to those reported in the case of chains, see
+\ref sec-bif-using-chains-output-biochem , except that the nodes of the graph
+reported correspond to domains, as specified by the user.
+
+
+\section sec-bif-plugins Visualization, plugins, GUIs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_applications_plugins_section_header{\sfmbif}
@@ -288,8 +377,10 @@ components of the corresponding interface.</li>
 
 </ul>
 
-\section sec-bif-algos Algorithms and Methods
+\section sec-bif-algos Algorithms and methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-bif-algo-interfaces Interfaces
 
 Using the notions of bicolor and mediated contacts recalled in the section \ref sec-bif-using-chains-prereqs, 
 assume that
@@ -310,7 +401,16 @@ the three types.
 so as to identify the connected components between the previous
 interfaces.
 
-\section sec-bif-code Programmer's Workflow
+\sbl_begin{red}
+\subsection sec-bif-algo-interfaces Ionic interactions
+
+The detection of salt bridges merely requires running two loops on all
+amino-acids, so as to find the possibly interactions D/E
+(Aspartate/Glutamate) and A/L/H (Arginine/Lysine/Histidine).
+
+\sbl_end{red}
+
+\section sec-bif-code Programmer's workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The programs of \sfmbif described above are based upon generic C++
@@ -319,13 +419,13 @@ protein or nucleic acids, both at atomic or coarse-grain resolution.
 
 In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
 
-\subsection sec-bif-code-workflow-traits The Traits Class
+\subsection sec-bif-code-workflow-traits The traits class
 
 T_Space_filling_model_interface_finder_traits:
 
 \copydetails T_Space_filling_model_interface_finder_traits
 
-\subsection sec-bif-code-workflow-class The Workflow Class
+\subsection sec-bif-code-workflow-class The workflow class
 
 T_Space_filling_model_interface_finder_workflow:
 
