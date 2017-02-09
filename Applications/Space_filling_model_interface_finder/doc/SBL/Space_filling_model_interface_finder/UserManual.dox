@@ -35,45 +35,45 @@ pairwise interfaces observed.
 contact between the domains of the proteins involved. 
 
 
-\sbl_begin{red}
-
 <b> Biochemical annotations.</b> In addition to the interfaces just
 mentioned, which correspond to non-covalent interactions, one is also
 often interested in two types of biochemical annotations within a
 structure,namely
 
-
+\tored{
 <p><b>Disulfide bonds.</b> S-S bonds are typically reported in the PDB file.
 
 <p> <b>Ionic interactions.</b> This topic has a long history in structural
 biology \cite barlow1983ion , \cite kumar2002close, 
 \cite donald2011salt .  The difficulty in defining such interactions owes to
 (i) the dynamic nature of interactions, (ii) the charged status of
-atoms, (iii) the environoment of residues, (iv) the multiplicity of H
+atoms, (iii) the environment of residues, (iv) the multiplicity of H
 bonds (presence of bifurcated H bonds), etc.
 
-Practically, we focus on salt bridges, and provide two methods to identify them:
+Practically, we focus on salt bridges, and provide two methods to
+identify them.  To see how, recall that atoms of interest for acidic
+residues are:
 
+\li D (ASP): OD2
+\li E (GLU): OD2
 
-Recall that the charged grouping of atoms is the O atom and its associated C for
-the acidic residue (Asp or Glu), and the N atoms and their associated C for the
-basic residue (Arg, Lys or His).
+Likewise, for basic residues:
 
-We provide one method  from \cite barlow1983ion , based on distances between O and N atoms :
-We scan for the charged O atom in the acidic residue (Asp or Glu) and we compute
-the distances to all N atoms from the charged grouping in the basic residue
-(Arg, Lys or His). We then use a threshold on the minimum of these distances to
-decide wether the pair forms a salt bridge.
+\li A (ARG): NH1 and NH2
+\li L (LYS): NZ
+\li H (HIS): ND1 and NE2
 
-We provide an alternative method from  \cite kumar2002close , based on distances
-between the center of masses of charged groups:
-For both the basic and acidic residue, we compute the center of mass of their
-charged grouping of atoms. We then use a threshold on the distance between the
-two points thus computed to determine wether the pair forms a salt bridge.
+Method 1, from \cite barlow1983ion : based on inter atomic
+ distances. The aforementioned atoms (one on he acidic residue, one on
+ the basic residue) are scanned. If the minimum distance found is less
+ than a threshold, the pair is termed a salt bridge.
 
-\sbl_end{red}
-
-
+Method 2, from \cite kumar2002close : based on distances between the
+center of masses of the charged groups.  For both the basic and acidic
+residue, the center of mass of their charged groups are computed.  If
+the distance between these is less than a user defined threshold
+(typically 4\AA), the pair is termed a salt bridge.
+}
 
 <b> Applications provided.</b>
 The applications \b \latex{\bifEC} and \b \latex{\bifED}, for Binary Interfaces Finder,
