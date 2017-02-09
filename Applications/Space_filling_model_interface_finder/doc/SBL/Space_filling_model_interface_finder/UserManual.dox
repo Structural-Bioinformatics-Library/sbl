@@ -35,45 +35,17 @@ pairwise interfaces observed.
 contact between the domains of the proteins involved. 
 
 
-\sbl_begin{red}
-
 <b> Biochemical annotations.</b> In addition to the interfaces just
 mentioned, which correspond to non-covalent interactions, one is also
 often interested in two types of biochemical annotations within a
 structure,namely
 
-
+\tored{
 <p><b>Disulfide bonds.</b> S-S bonds are typically reported in the PDB file.
 
-<p> <b>Ionic interactions.</b> This topic has a long history in structural
-biology \cite barlow1983ion , \cite kumar2002close, 
-\cite donald2011salt .  The difficulty in defining such interactions owes to
-(i) the dynamic nature of interactions, (ii) the charged status of
-atoms, (iii) the environoment of residues, (iv) the multiplicity of H
-bonds (presence of bifurcated H bonds), etc.
-
-Practically, we focus on salt bridges, and provide two methods to identify them:
-
-
-Recall that the charged grouping of atoms is the O atom and its associated C for
-the acidic residue (Asp or Glu), and the N atoms and their associated C for the
-basic residue (Arg, Lys or His).
-
-We provide one method  from \cite barlow1983ion , based on distances between O and N atoms :
-We scan for the charged O atom in the acidic residue (Asp or Glu) and we compute
-the distances to all N atoms from the charged grouping in the basic residue
-(Arg, Lys or His). We then use a threshold on the minimum of these distances to
-decide wether the pair forms a salt bridge.
-
-We provide an alternative method from  \cite kumar2002close , based on distances
-between the center of masses of charged groups:
-For both the basic and acidic residue, we compute the center of mass of their
-charged grouping of atoms. We then use a threshold on the distance between the
-two points thus computed to determine wether the pair forms a salt bridge.
-
-\sbl_end{red}
-
-
+<p> <b>Ionic interactions.</b> Salt bridges are reported, as explained in 
+\sbl_ref_package{Ionic_interactions}
+}
 
 <b> Applications provided.</b>
 The applications \b \latex{\bifEC} and \b \latex{\bifED}, for Binary Interfaces Finder,
@@ -410,9 +382,7 @@ interfaces.
 \sbl_begin{red}
 \subsection sec-bif-algo-interfaces Ionic interactions
 
-The detection of salt bridges merely requires running two loops on all
-amino-acids, so as to find the possibly interactions D/E
-(Aspartate/Glutamate) and A/L/H (Arginine/Lysine/Histidine).
+See algorithms in \sbl_ref_package{Ionic_interactions}.
 
 \sbl_end{red}
 
