@@ -55,16 +55,22 @@ bonds (presence of bifurcated H bonds), etc.
 Practically, we focus on salt bridges, and provide two methods to identify them:
 
 
-ROMAIN JUST LIST THE CONDITIONS YOU ARE USING THE DEFINE THE SALT BRIDGES
+Recall that the charged grouping of atoms is the O atom and its associated C for
+the basic residue (Asp or Glu), and the N atoms and their associated C for the
+acidic residue (Arg, Lys or His).
 
-A method  from \cite barlow1983ion , based on distances between O and N atoms :
+We provide one method  from \cite barlow1983ion , based on distances between O and N atoms :
+We scan for the charged O atom in the basic residue (Asp or Glu) and we compute
+the distances to all N atoms from the charged grouping in the acidic residue
+(Arg, Lys or His). We then use a threshold on the minimum of these distances to
+decide wether the pair forms a salt bridge.
 
-Define condition 1
+We provide an alternative method from  \cite kumar2002close , based on distances
+between the center of masses of charged groups:
+For both the basic and acidic residue, we compute the center of mass of their
+charged grouping of atoms. We then use a threshold on the distance between the
+two points thus computed to determine wether the pair forms a salt bridge.
 
-A method from  \cite kumar2002close , based on distances between the center of masses of
-charged groups:
-
-Define condition 2:
 \sbl_end{red}
 
 
