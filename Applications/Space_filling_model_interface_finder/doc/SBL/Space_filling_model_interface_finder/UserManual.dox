@@ -24,14 +24,16 @@ Space_filling_model_interface is a package proposing algorithms to
 
 
 We consider a structure (molecule, complex) decomposed into <em></em>
-units.  A unit may be: a polypeptide chain, a domain, a set of
-residues, etc.  Our focus in on interactions between these units,
-which for the sake of simplicity, we ascribe to two groups: geometric
-interfaces, and biochemical interfaces.
+units.  A unit may be a polypeptide chain, a domain, a set of
+residues, etc.  Our focus is on interactions between these units, and
+we assign such interactions to two categories, referred to as
+geometric interactions/interfaces and biochemical
+interactions/interfaces.
 
-<b> Geometric interfaces.</b> Such interfaces typically correspond to
-non-covalent interactions between atoms ascribed to the aforementioned
-units.  Typical examples where such interfaces are of interest are:
+
+<b> Geometric interactions/interfaces.</b> Such interfaces typically
+correspond to non-covalent interactions between atoms ascribed to
+units. Typical cases where such interfaces are of interest are:
 
 \li Given the asymmetric unit of a crystal structure, report the
 pairwise interfaces observed.
@@ -39,9 +41,7 @@ pairwise interfaces observed.
 \li Given a protein complex, be it a homomer or a multimer, report the
 contact between the domains of the proteins involved. 
 
-
-For each interface between two units, high level information is provided by:
-
+For each geometric interface between two units, high level information is provided by:
 
 \li The number of particles involved at each interface.
 
@@ -49,7 +49,8 @@ For each interface between two units, high level information is provided by:
 
 These pieces of information provide a first indication on the various
 contacts between the molecules in presence, e.g. to select interfaces
-to further investigate using the applications of \sfmintervor.
+to further investigate using the applications of \sfmintervor
+from \sbl_ref_package{Space_filling_model_interface} .
 
 \sbl_begin{remark} For protein - protein interfaces, the number of
 interface atoms contributed by a sub-unit strongly correlates with the
@@ -59,9 +60,9 @@ contributing on average 10 squared Angstroms \cite jbc-ppiqs-08.
 
 
 
-<b> Biochemical annotations.</b> In addition to geometric interfaces,
+<b> Biochemical interactions/interfaces.</b> In addition to geometric interfaces,
 one is also often interested in biochemical annotations between units,
-such as:
+involving more local interactions such as:
 
 <p><b>Disulfide bonds.</b> S-S bonds are typically reported in the PDB file.
 
@@ -81,7 +82,7 @@ reporting geometric and biochemical interfaces between units.
 
 This section presents the program \latex{\bifEC}.
 
-\subsection sec-bif-using-chains-prereqs Pre-requisites
+\subsection sec-bif-using-chains-prereqs Pre-requisites for geometric interfaces
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <b> Contacts.</b> Consider a model in a PDB file,
