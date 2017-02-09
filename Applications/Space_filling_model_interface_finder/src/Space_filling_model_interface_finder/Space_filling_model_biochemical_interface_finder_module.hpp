@@ -308,7 +308,7 @@ private:
   static bool           s_add_ss_bonds;
 
   static bool           s_add_salt_bridges;
-
+  
   static bool           s_internal;
 
   //! \cond INTERNAL_PUBLIC_METHODS
@@ -747,6 +747,11 @@ add_options(void)const
      boost::program_options::bool_switch(&Self::s_add_ss_bonds)->implicit_value(true)->default_value(false), "Add SS bonds between vertices")
     ("salt-bridges",
      boost::program_options::bool_switch(&Self::s_add_salt_bridges)->implicit_value(true)->default_value(false), "Add salt bridges between vertices")
+    ("salt-distance",
+     boost::program_options::value<double>(&Salt_bridges_finder::s_threshold)->default_value(4), "Distance threshold for salt bridges -- default 4 A.")
+    ("salt-use-center-of-mass",
+     boost::program_options::bool_switch(&Salt_bridges_finder::s_use_center_of_mass),
+     "Use the center of mass for distance calculations.")
     ("internal",
      boost::program_options::bool_switch(&Self::s_internal)->implicit_value(true)->default_value(false), "Add also SS bonds and salt bridges within a vertex")
     ("bbif-viewer",
@@ -773,6 +778,26 @@ T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
 get_output_prefix(void)const
 {
   std::string prefix = "";
+  if(Self::s_add_covalent_bonds)
+    prefix += "_covalent_";
+  if(Self::s_add_ss_bonds)
+    prefix += "_ss_bonds_";
+  if(Self::s_add_salt_bridges)
+    prefix += "_salt_bridges_";
+  if(Salt_bridges_finder::s_threshold != 4)
+    {
+      std::ostringstream oss;
+      oss << Salt_bridges_finder::s_threshold;
+      std::string v = oss.str();
+      std::size_t i = v.find_first_of('.');
+      if(i != std::string::npos)
+	v = v.replace(i, 1, "dot");
+      prefix += "_salt_distance_" + v + "_";
+    }
+  if(Salt_bridges_finder::s_use_center_of_mass)
+    prefix += "_use_center_of_mass_";
+  if(Self::s_internal)
+    prefix += "_internal_";
   return prefix;
 }
 

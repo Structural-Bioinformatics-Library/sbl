@@ -133,6 +133,8 @@ namespace SBL
 
       Salt_bridges m_salt_bridges;
 
+    public:
+
       static double s_threshold;
 
       static bool s_use_center_of_mass;
