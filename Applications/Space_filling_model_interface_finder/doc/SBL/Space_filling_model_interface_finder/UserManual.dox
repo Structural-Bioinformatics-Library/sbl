@@ -43,36 +43,8 @@ structure,namely
 \tored{
 <p><b>Disulfide bonds.</b> S-S bonds are typically reported in the PDB file.
 
-<p> <b>Ionic interactions.</b> This topic has a long history in structural
-biology \cite barlow1983ion , \cite kumar2002close, 
-\cite donald2011salt .  The difficulty in defining such interactions owes to
-(i) the dynamic nature of interactions, (ii) the charged status of
-atoms, (iii) the environment of residues, (iv) the multiplicity of H
-bonds (presence of bifurcated H bonds), etc.
-
-Practically, we focus on salt bridges, and provide two methods to
-identify them.  To see how, recall that atoms of interest for acidic
-residues are:
-
-\li D (ASP): OD2
-\li E (GLU): OD2
-
-Likewise, for basic residues:
-
-\li A (ARG): NH1 and NH2
-\li L (LYS): NZ
-\li H (HIS): ND1 and NE2
-
-Method 1, from \cite barlow1983ion : based on inter atomic
- distances. The aforementioned atoms (one on he acidic residue, one on
- the basic residue) are scanned. If the minimum distance found is less
- than a threshold, the pair is termed a salt bridge.
-
-Method 2, from \cite kumar2002close : based on distances between the
-center of masses of the charged groups.  For both the basic and acidic
-residue, the center of mass of their charged groups are computed.  If
-the distance between these is less than a user defined threshold
-(typically 4\AA), the pair is termed a salt bridge.
+<p> <b>Ionic interactions.</b> Salt bridges are reported, as explained in 
+\sbl_ref_package{Ionic_interactions}
 }
 
 <b> Applications provided.</b>
@@ -410,9 +382,7 @@ interfaces.
 \sbl_begin{red}
 \subsection sec-bif-algo-interfaces Ionic interactions
 
-The detection of salt bridges merely requires running two loops on all
-amino-acids, so as to find the possibly interactions D/E
-(Aspartate/Glutamate) and A/L/H (Arginine/Lysine/Histidine).
+See algorithms in \sbl_ref_package{Ionic_interactions}.
 
 \sbl_end{red}
 
