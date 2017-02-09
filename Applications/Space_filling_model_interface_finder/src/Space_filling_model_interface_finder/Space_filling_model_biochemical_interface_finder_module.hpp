@@ -222,11 +222,6 @@ private:
 
   //!   \cond INTERNAL_PUBLIC_METHODS
 
-  struct Is_less_edge;
-
-  template <class Name1, class Name2>
-  class T_Double_label_writer;
-
   //! \endcond
 
   //! Vertex type in the Interfaces Graph.
@@ -244,9 +239,6 @@ private:
   //! Iterator over all the edges of the Interfaces Graph.
   typedef typename boost::graph_traits<Interfaces_graph>::
   edge_iterator                                                   Interfaces_graph_edges_iterator; 
-
-  //! Set of edges sorted by increasing interface size.
-  typedef std::multiset<Interfaces_graph_edge, Is_less_edge>      Interfaces_graph_edges_set;
 
   //! \name Attributes
   //! @{
@@ -267,6 +259,12 @@ private:
 
   //! Output Interfaces Graph.
   Interfaces_graph      m_graph;
+
+  unsigned              m_nb_total_covalent_bonds;
+
+  unsigned              m_nb_total_ss_bonds;
+
+  unsigned              m_nb_total_salt_bonds;
 
   static std::string    s_bif_viewer_name;
 
@@ -373,14 +371,6 @@ private:
   template <class InputIterator, class MolecularViewer>
   inline void report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer& viewer);
 
-  //! Allows to write the vertices' label and the edges' weights in the dot file.
-  template <class Name1, class Name2>
-  T_Double_label_writer<Name1, Name2> make_double_label_writer(const Name1& name1, const Name2& name2)const;
-
-  //! Constructs the interfaces_graph from the input range of particles, with a possible added radius to all particles, and a possible threshold on the size of the interfaces to be reported.
-  template <class InputIterator>
-  inline void run(InputIterator begin, InputIterator end, Interfaces_graph& graph, unsigned threshold = 0);
-
   //! Prints the graph on dot format into an output stream.
   inline void print(const Interfaces_graph& graph, std::ostream& out)const;
 
@@ -403,101 +393,6 @@ bool T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::s_
 
 template <class ModuleTraits>
 bool T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::s_add_salt_bonds = false;
-
-//! Functor allowing to write two properties associated to a vertex or an edge into a dot file representing a graph.
-template <class ModuleTraits>
-template <class Name1, class Name2>
-class  T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
-  T_Double_label_writer
-{
-  //Type
-
-public:
-
-  typedef T_Double_label_writer<Name1, Name2> Self;
-
-  //! \name Attributes
-  //! @{
-
-private:
-
-  //! First property of the graph item.
-  Name1 m_name1;
-
-  //! Second property of the graph item.
-  Name2 m_name2;
-
-  //! @}
-  //! \name Constructors
-  //! @{
-
-public:
-
-  //! Initialize the two properties to the graph item.
-  inline T_Double_label_writer(const Name1& name1, const Name2& name2)
-    : m_name1(name1),
-      m_name2(name2)
-  {
-  }
-
-  //! @}
-  //! \name Functors
-  //! @{
-
-public:
-    
-  //! Write in the otuput stream the two properties associated to one graph item.
-  template <class VertexOrEdge>
-  inline void operator()(std::ostream& out, const VertexOrEdge& v)const 
-  {
-    out << "[label=\"(" << this->m_name1[v]  << ", " << this->m_name2[v] << ")\"]";
-  }
-
-  //! @}
-
-};//end class  T_Double_label_writer
-
-template <class ModuleTraits>
-struct T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::Is_less_edge
-{
-  //Type
-
-public:
-
-  typedef Is_less_edge Self;
-
-  //! \name Attributes
-  //! @{
-
-private:
-
-  const Interfaces_graph& m_graph;
-
-  //! @}
-  //! \name Constructors
-  //! @{
-
-public:
-
-  //! Initialize the two properties to the graph item.
-  inline Is_less_edge(const Interfaces_graph& graph)
-    : m_graph(graph)
-  {
-  }
-
-  //! @}
-  //! \name Functors
-  //! @{
-
-public:
-    
-  //! Write in the otuput stream the two properties associated to one graph item.
-  inline bool operator()(Interfaces_graph_edge e, Interfaces_graph_edge f)const 
-  {
-    return  boost::get(boost::edge_weight, this->m_graph, e) < boost::get(boost::edge_weight, this->m_graph, f);
-  }
-
-};//end class Is_less_edge
 
 template <class ModuleTraits>
 T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
@@ -575,6 +470,9 @@ T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
 run(unsigned verbose, std::ostream& out)
 {
   this->m_graph.clear();
+  this->m_nb_total_covalent_bonds = 0;
+  this->m_nb_total_ss_bonds = 0;
+  this->m_nb_total_salt_bonds = 0;
 
   //Step 1 : For all particles, take the identifier, make a vertex if
   //not existing, and make a map from the identifiers to the vertices.
@@ -625,6 +523,7 @@ run(unsigned verbose, std::ostream& out)
 
 	  for(; kt != it->second.end(); jt++,kt++)
 	    {
+	      this->m_nb_total_covalent_bonds++;
 	      Identifier_type id1 = this->m_identifier(*jt->second);
 	      Identifier_type id2 = this->m_identifier(*kt->second);
 	      if(id1 != id2)
@@ -652,6 +551,8 @@ run(unsigned verbose, std::ostream& out)
 	      Identifier_type id1 = this->m_identifier(*p1);
 	      Identifier_type id2 = this->m_identifier(*p2);
 
+	      this->m_nb_total_ss_bonds++;
+	      
 	      if(id_to_vertex[id1] == id_to_vertex[id2])
 		continue;
 	      
@@ -675,6 +576,7 @@ run(unsigned verbose, std::ostream& out)
       const typename Salt_bridges_finder::Salt_bridges& sb = finder.get_salt_bridges();
       for(unsigned i = 0; i < sb.size(); i++)
 	{
+	  this->m_nb_total_salt_bonds++;
 	  Particle_type * p1 = sorted_particles.find(sb[i].acidic_residue.chain)->second.find(sb[i].acidic_residue.resid)->second;
 	  Particle_type * p2 = sorted_particles.find(sb[i].basic_residue.chain)->second.find(sb[i].basic_residue.resid)->second;
 	  Identifier_type id1 = this->m_identifier(*p1);
@@ -716,9 +618,9 @@ statistics(std::ostream& out)
       case NONE_BOND : break;
       }
   out << "Found " << boost::num_edges(this->m_graph) << " biochemical interfaces : "<< std::endl;
-  out << "-- " << nb_cov_bonds << " covalent bonds"<< std::endl;
-  out << "-- " << nb_ss_bonds << " ss bonds"<< std::endl;
-  out << "-- " << nb_salt_bonds << " salt bonds"<< std::endl;
+  out << "-- " << nb_cov_bonds << " / " << this->m_nb_total_covalent_bonds << " covalent bonds (pairs of residues)"<< std::endl;
+  out << "-- " << nb_ss_bonds << " / " << this->m_nb_total_ss_bonds << " ss bonds"<< std::endl;
+  out << "-- " << nb_salt_bonds << " / " << this->m_nb_total_salt_bonds << " salt bonds"<< std::endl;
 
 }
 
