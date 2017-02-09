@@ -29,6 +29,8 @@
 #include <CGAL/squared_distance_3.h> //for 3D functions
 #include <CGAL/centroid.h>
 #include <boost/program_options/options_description.hpp>
+#include <boost/serialization/vector.hpp>
+#include <string>
 
 /**
    \file Salt_bridges_finder.hpp
@@ -79,11 +81,46 @@ namespace SBL
 
       typedef typename Get_geometric_representation::Point_3         Point_3;
 
+      struct Residue_info
+      { 
+        std::string chain;
+        std::string resname;
+        unsigned resid;
+
+        Residue_info() {};
+
+        Residue_info(Residue* res)
+        {
+          chain = res->chain_identifier();
+          resname = res->residue_name();
+          resid = res->residue_sequence_number();
+        }
+
+        template <class Archive>
+        inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+        {
+          ar & boost::serialization::make_nvp("Chain", chain);
+          ar & boost::serialization::make_nvp("Residue_name", resname);
+          ar & boost::serialization::make_nvp("Residue_sequence_number", resid);
+        }
+      };
+
       struct Salt_bridge
       {
-        Residue acidic_residue;
-        Residue basic_residue;
+        Residue_info acidic_residue;
+        Residue_info basic_residue;
         double distance;
+
+        Salt_bridge(Residue* acidic, Residue* basic, double dist) : acidic_residue(acidic), basic_residue(basic), distance(dist) {};
+
+        template <class Archive>
+        inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+        {
+          ar & boost::serialization::make_nvp("Acidic_residue", acidic_residue);
+          ar & boost::serialization::make_nvp("Basic_residue", basic_residue);
+          ar & boost::serialization::make_nvp("Distance", distance);
+        }
+
       };
 
       typedef std::vector<Salt_bridge>                               Salt_bridges;
@@ -113,6 +150,13 @@ namespace SBL
       template <class InputIterator>
       void add_residues(InputIterator begin, InputIterator end);
 
+      template <class Archive>
+      inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version) const
+      {
+        ar & boost::serialization::make_nvp("Salt_bridges", this->m_salt_bridges);
+      };
+
+
     private:
 
       bool is_acidic_residue(const Residue& res) const;
@@ -128,7 +172,7 @@ namespace SBL
 
       void get_charged_atoms_for_acidic_residues(const Residue& res, std::vector<Point_3>& atoms_as_points) const;
 
-      void record_salt_bridge(Residue& acidic, Residue& basic, double distance);
+      void record_salt_bridge(Residue* acidic, Residue* basic, double distance);
     
     };//end class T_Salt_bridges_finder
 
@@ -193,7 +237,7 @@ namespace SBL
                           std::cout << "SALT BRIDGE: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number()
                                     << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
                                     << std::endl;
-                          //this->record_salt_bridge(*it_one, *it_two, distance);
+                          this->record_salt_bridge(*it_one, *it_two, distance);
                         }
                     }
                 }
@@ -204,12 +248,9 @@ namespace SBL
     template <class ParticleTraits>
     void
     T_Salt_bridges_finder<ParticleTraits>::
-    record_salt_bridge(Residue& acidic, Residue& basic, double distance)
+    record_salt_bridge(Residue* acidic, Residue* basic, double distance)
     {
-      Salt_bridge new_bridge;
-      new_bridge.acidic_residue = acidic;
-      new_bridge.basic_residue = basic;
-      new_bridge.distance = distance;
+      Salt_bridge new_bridge(acidic, basic, distance);
       this->m_salt_bridges.push_back(new_bridge);
     }
 

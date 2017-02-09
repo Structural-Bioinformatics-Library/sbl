@@ -1,5 +1,4 @@
 //! \sbl_add_program_to_Applications{sbl-salt-bridges.exe, List all salt bridges in the given pdb file}
-
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
 #include <SBL/Models/Particle_annotator_collector.hpp>
@@ -18,8 +17,7 @@ typedef SBL::Models::T_PDB_file_loader<Molecular_system>                    File
 
 typedef typename Particle_traits::Annotator_default                         Annotations_loader;
 
-typedef SBL::CSB::T_Salt_bridges_finder<Particle_traits>                   Salt_bridges_finder;
-
+typedef SBL::CSB::T_Salt_bridges_finder<Particle_traits>                    Salt_bridges_finder;
 
 void parse_command_line(int argc, char *argv[], boost::program_options::options_description& options)
 {   
@@ -53,20 +51,28 @@ int main(int argc, char *argv[])
   File_loader pdb_file_loader;
   Annotations_loader annotator;
   Salt_bridges_finder finder;
+  std::ofstream out("sbl-salt-bridges.xml");
+  {//to make sur the archive closes
 
-  boost::program_options::options_description options;
-  options.add(finder.add_options());
-  options.add(pdb_file_loader.add_options());
-  options.add(annotator.add_options());
+    boost::archive::xml_oarchive ar(out);
 
-  parse_command_line(argc, argv, options);
-  
-  pdb_file_loader.load(0, std::cout);
-  annotator.load(0, std::cout);
 
-  finder.add_residues(pdb_file_loader.get_geometric_model(0).residues_begin(),
-                      pdb_file_loader.get_geometric_model(0).residues_end());
+    boost::program_options::options_description options;
+    options.add(finder.add_options());
+    options.add(pdb_file_loader.add_options());
+    options.add(annotator.add_options());
+    
+    parse_command_line(argc, argv, options);
+    
+    pdb_file_loader.load(0, std::cout);
+    annotator.load(0, std::cout);
+    
+    finder.add_residues(pdb_file_loader.get_geometric_model(0).residues_begin(),
+                        pdb_file_loader.get_geometric_model(0).residues_end());
 
-  finder.find_salt_bridges();
+    finder.find_salt_bridges();
+    ar & boost::serialization::make_nvp("Salt_bridges_finder", finder);
+  }// to make sure the archive closes
+  out.close();
   return 0;
 }
