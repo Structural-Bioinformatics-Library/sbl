@@ -59,7 +59,6 @@ contributing on average 10 squared Angstroms \cite jbc-ppiqs-08.
 
 
 
-\tored{
 <b> Biochemical annotations.</b> In addition to geometric interfaces,
 one is also often interested in biochemical annotations between units,
 such as:
@@ -69,7 +68,7 @@ such as:
 <p><b>Other covalent bonds.</b> 
 
 <p> <b>Ionic interactions.</b> Salt bridges, as explained in
-\sbl_ref_package{Ionic_interactions} }
+\sbl_ref_package{Ionic_interactions}
 
 <b> Applications provided.</b> The applications \b \latex{\bifEC} and
 \b \latex{\bifED}, for Binary Interfaces Finder, automate the task of
@@ -146,12 +145,14 @@ default: removing them is done using the options <em> --no-water
 immunoglobulin-antigen complex 1vfb :
 
 \verbatim
-sbl-bif-chainsW-atomic.exe -f data/1vfb.pdb --directory results --verbose --output-prefix --log
+sbl-bif-chainsW-atomic.exe -f data/1vfb.pdb --directory results --verbose --output-prefix --log --geom --bioch
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_option_header{\latex{\bifEC}}
 \sbl_program_option_string{-f,PDB file of the input molecule}
+\sbl_program_option_string{--geom,Tag for running geometrical interface computation}
+\sbl_program_option_string{--bioch,Tag for running biochemical interface computation}
 \sbl_end{options}
 
 Note that a default radius of \sbl_eql{1.4 \AA} is added to all atoms
@@ -210,7 +211,6 @@ graph where interfaces with less than 15 atoms were removed.
 \subsection sec-bif-using-chains-output-biochem Output: biochemical annotations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\sbl_begin{red}
 Three pieces of information are reported for biochemical annotations:
 
 <b> Graph.</b> A graph defined as follows is reported in dot format:
@@ -244,8 +244,6 @@ parameters are provided.
 
 <b> Visualization file.</b> For salt bridges, a visualization file is also
 provided, both for VMD and Pymol.
-
-\sbl_end{red}
 
 
 \section sec-bif-using-domains Using BIF: analysis between domains of a molecule
@@ -292,13 +290,15 @@ homotrimer secret-C_elegans-EFF-1, dividing its three chains onto
 their domains:
 
 \verbatim
-sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels data/secret-C_elegans-EFF-1-partners.txt --directory results --verbose --output-prefix --log
+sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels data/secret-C_elegans-EFF-1-partners.txt --directory results --verbose --output-prefix --log --geom --bioch
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\bifED}}
 \sbl_program_option_string{-f,PDB file of the input molecule}
 \sbl_program_option_string{--domain-labels,file specifying the domains of the input molecule}
+\sbl_program_option_string{--geom,Tag for running geometrical interface computation}
+\sbl_program_option_string{--bioch,Tag for running biochemical interface computation}
 \sbl_end{options}
 
 \anchor table-bif-domains-input-files
@@ -391,12 +391,9 @@ the three types.
 so as to identify the connected components between the previous
 interfaces.
 
-\sbl_begin{red}
 \subsection sec-bif-algo-interfaces Ionic interactions
 
 See algorithms in \sbl_ref_package{Ionic_interactions}.
-
-\sbl_end{red}
 
 \section sec-bif-code Programmer's workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

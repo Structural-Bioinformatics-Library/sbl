@@ -583,7 +583,7 @@ run(unsigned verbose, std::ostream& out)
 		      boost::put(boost::edge_weight, this->m_graph, e, COVALENT_BOND);
 		    }
 		  Bond_rep rep;
-		  rep.name = "covalent";
+		  rep.name = "C";
 		  rep.chain_id_1 = it->first;
 		  rep.res_id_1 = jt->first;
 		  rep.chain_id_2 = it->first;
@@ -629,7 +629,7 @@ run(unsigned verbose, std::ostream& out)
 		  boost::put(boost::edge_weight, this->m_graph, e, SS_BOND);
 		}
 	      Bond_rep rep;		
-	      rep.name = "SS";
+	      rep.name = "S-S";
 	      rep.chain_id_1 = it->first_residue_chain();
 	      rep.res_id_1 = it->first_residue_id();
 	      rep.chain_id_2 = it->second_residue_chain();
@@ -676,7 +676,7 @@ run(unsigned verbose, std::ostream& out)
 	      boost::put(boost::edge_weight, this->m_graph, e, SALT_BRIDGE);
 	    }
 	  Bond_rep rep;
-	  rep.name = "salt";
+	  rep.name = "S-B";
 	  rep.chain_id_1 = sb[i].acidic_residue.chain;
 	  rep.res_id_1 = sb[i].acidic_residue.resid;
 	  rep.chain_id_2 = sb[i].basic_residue.chain;
@@ -840,7 +840,7 @@ report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer&
 	  }
         
       viewer.set_graphics_color("red");
-      viewer << std::make_pair("SS bonds", std::make_pair(ss_bonds.begin(), ss_bonds.end()));
+      viewer << std::make_pair("S-S", std::make_pair(ss_bonds.begin(), ss_bonds.end()));
       viewer.finalize_molecule();
     }
   
@@ -879,7 +879,7 @@ report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer&
 	      }
 	  }
       viewer.set_graphics_color("blue");
-      viewer << std::make_pair("salt bridges", std::make_pair(salt_bridges.begin(), salt_bridges.end()));
+      viewer << std::make_pair("S-B", std::make_pair(salt_bridges.begin(), salt_bridges.end()));
       viewer.finalize_molecule();
     }
 
