@@ -56,12 +56,12 @@ Practically, we focus on salt bridges, and provide two methods to identify them:
 
 
 Recall that the charged grouping of atoms is the O atom and its associated C for
-the basic residue (Asp or Glu), and the N atoms and their associated C for the
-acidic residue (Arg, Lys or His).
+the acidic residue (Asp or Glu), and the N atoms and their associated C for the
+basic residue (Arg, Lys or His).
 
 We provide one method  from \cite barlow1983ion , based on distances between O and N atoms :
-We scan for the charged O atom in the basic residue (Asp or Glu) and we compute
-the distances to all N atoms from the charged grouping in the acidic residue
+We scan for the charged O atom in the acidic residue (Asp or Glu) and we compute
+the distances to all N atoms from the charged grouping in the basic residue
 (Arg, Lys or His). We then use a threshold on the minimum of these distances to
 decide wether the pair forms a salt bridge.
 
