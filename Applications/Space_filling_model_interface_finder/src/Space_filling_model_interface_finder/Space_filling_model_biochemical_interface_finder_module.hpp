@@ -300,6 +300,8 @@ private:
 
   static bool           s_add_salt_bridges;
 
+  static bool           s_internal;
+
   //! \cond INTERNAL_PUBLIC_METHODS
 
   //! @}
@@ -419,6 +421,9 @@ bool T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::s_
 
 template <class ModuleTraits>
 bool T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::s_add_salt_bridges = false;
+
+template <class ModuleTraits>
+bool T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::s_internal = false;
 
 template <class ModuleTraits>
 T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
@@ -584,7 +589,7 @@ run(unsigned verbose, std::ostream& out)
 
 	      this->m_nb_total_ss_bonds++;
 	      
-	      if(id_to_vertex[id1] == id_to_vertex[id2])
+	      if(!(Self::s_internal || id_to_vertex[id1] != id_to_vertex[id2]))
 		continue;
 	      
 	      Interfaces_graph_edge e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
@@ -618,7 +623,7 @@ run(unsigned verbose, std::ostream& out)
 	  Identifier_type id1 = this->m_identifier(*p1);
 	  Identifier_type id2 = this->m_identifier(*p2);
 
-	  if(id_to_vertex[id1] == id_to_vertex[id2])
+	  if(!(Self::s_internal || id_to_vertex[id1] != id_to_vertex[id2]))
 	    continue;
 	      
 	  Interfaces_graph_edge e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
@@ -694,6 +699,8 @@ add_options(void)const
      boost::program_options::bool_switch(&Self::s_add_ss_bonds)->implicit_value(true)->default_value(false), "Add SS bonds between vertices")
     ("salt-bridges",
      boost::program_options::bool_switch(&Self::s_add_salt_bridges)->implicit_value(true)->default_value(false), "Add salt bridges between vertices")
+    ("internal",
+     boost::program_options::bool_switch(&Self::s_internal)->implicit_value(true)->default_value(false), "Add also SS bonds and salt bridges within a vertex")
     ("bbif-viewer",
      boost::program_options::value<std::string>(&Self::s_bif_viewer_name)->default_value("none"), "Viewer for the binary interfaces graph (vmd or pymol or none)");
   return options;

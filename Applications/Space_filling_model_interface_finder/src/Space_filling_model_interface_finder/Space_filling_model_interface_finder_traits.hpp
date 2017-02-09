@@ -219,8 +219,12 @@ public:
   {
     std::ostringstream oss;
     std::pair<bool, typename Partner_label_traits::Label> pair = (*this->m_classifier)(p);
-    if(!pair.first)
-      return "";
+    if(!pair.first && p.residue_name().compare("HOH") == 0)
+      return "HOH";
+    else if(!pair.first && p.is_hetatm())
+      return "het";
+    else if(!pair.first)
+      return "other";
     else
       {
 	return Partner_label_traits::to_string(pair.second);
