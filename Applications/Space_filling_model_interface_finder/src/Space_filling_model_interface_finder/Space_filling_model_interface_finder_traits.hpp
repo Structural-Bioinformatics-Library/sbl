@@ -172,7 +172,7 @@ public:
   typedef PartnerLabelsTraits                                                      Partner_label_traits;
 
   //! \copydoc SBL::Models::Water_label_traits 
-  typedef SBL::Models::Water_label_traits                                         Mediator_label_traits;
+  typedef SBL::Models::Water_label_traits                                          Mediator_label_traits;
 
   struct Get_label_identifier;
 

@@ -44,18 +44,6 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _SBL_MODELS_ONE_LABEL_TRAITS_HPP_
-#include <SBL/Models/One_label_traits.hpp>
-#endif
-
-#ifndef _SBL_MODELS_NO_LABEL_TRAITS_HPP_
-#include <SBL/Models/No_label_traits.hpp>
-#endif
-
-#ifndef _SBL_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
-#include <SBL/Models/Particle_with_system_label_traits.hpp>
-#endif
-
 #ifndef _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
 #define _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
 #include <boost/tuple/tuple_comparison.hpp>
@@ -188,8 +176,7 @@ public:
 
 private:
 
-
-  typedef SBL::CSB::T_Salt_bridges_finder<Particle_traits>                    Salt_bridges_finder;
+  typedef SBL::CSB::T_Salt_bridges_finder<Particle_traits>               Salt_bridges_finder;
   
   //! Type of the partner's identifier.
   typedef typename Get_label_identifier::result_type                     Identifier_type;
@@ -232,9 +219,27 @@ private:
     }
   };
 
+  struct Bond_rep_set
+  {
+    std::list<Bond_rep> bonds;
+    
+    friend std::ostream& operator<<(std::ostream& out, const Bond_rep_set& br)
+    {
+      out << br.bonds.size() << br.bonds.front();
+      return out;
+    }
+    
+    friend class boost::serialization::access;
+    template <class Archive>
+    void serialize(Archive& ar, long unsigned int version)
+    {
+      ar & boost::serialization::make_nvp("bonds", this->bonds);
+    }
+  };
+
   //! Attach two weights (the number of contacts and the number of connected components) to the edges of the interfaces graph.
   typedef boost::property
-  <boost::edge_name_t, Bond_rep, boost::property<boost::edge_weight_t, Bond_type> > Edge_properties;
+  <boost::edge_name_t, Bond_rep_set, boost::property<boost::edge_weight_t, Bond_type> > Edge_properties;
 
 public:
 
@@ -265,6 +270,10 @@ private:
   //! Iterator over all the edges of the Interfaces Graph.
   typedef typename boost::graph_traits<Interfaces_graph>::
   edge_iterator                                                   Interfaces_graph_edges_iterator; 
+
+  //! Iterator over all the incdient edges of the Interfaces Graph.
+  typedef typename boost::graph_traits<Interfaces_graph>::
+  out_edge_iterator                                                   Interfaces_graph_out_edges_iterator; 
 
   //! \name Attributes
   //! @{
@@ -559,14 +568,27 @@ run(unsigned verbose, std::ostream& out)
 	      Identifier_type id2 = this->m_identifier(*kt->second);
 	      if(id1 != id2)
 		{
-		  Interfaces_graph_edge e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
-		  boost::put(boost::edge_weight, this->m_graph, e, COVALENT_BOND);
-		  Bond_rep& rep = boost::get(boost::edge_name, this->m_graph, e);
+		  Interfaces_graph_edge e;
+		  bool found = false;
+		  for(Interfaces_graph_out_edges_iterator lt = boost::out_edges(id_to_vertex[id1], this->m_graph).first; lt != boost::out_edges(id_to_vertex[id1], this->m_graph).second; lt++)
+		    if(id_to_vertex[id2] == boost::target(*lt, this->m_graph) && boost::get(boost::edge_weight, this->m_graph, *lt) == COVALENT_BOND)
+		      {
+			e = *lt;
+			found = true;
+			break;
+		      }
+		  if(!found)
+		    {
+		      e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
+		      boost::put(boost::edge_weight, this->m_graph, e, COVALENT_BOND);
+		    }
+		  Bond_rep rep;
 		  rep.name = "covalent";
 		  rep.chain_id_1 = it->first;
 		  rep.res_id_1 = jt->first;
 		  rep.chain_id_2 = it->first;
 		  rep.res_id_2 = kt->first;
+		  boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
 		}
 	    }
       
@@ -592,14 +614,27 @@ run(unsigned verbose, std::ostream& out)
 	      if(!(Self::s_internal || id_to_vertex[id1] != id_to_vertex[id2]))
 		continue;
 	      
-	      Interfaces_graph_edge e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
-	      boost::put(boost::edge_weight, this->m_graph, e, SS_BOND);
-	      Bond_rep& rep = boost::get(boost::edge_name, this->m_graph, e);
+	      Interfaces_graph_edge e;
+	      bool found = false;
+	      for(Interfaces_graph_out_edges_iterator jt = boost::out_edges(id_to_vertex[id1], this->m_graph).first; jt != boost::out_edges(id_to_vertex[id1], this->m_graph).second; jt++)
+		if(id_to_vertex[id2] == boost::target(*jt, this->m_graph) && boost::get(boost::edge_weight, this->m_graph, *jt) == SS_BOND)
+		  {
+		    e = *jt;
+		    found = true;
+		    break;
+		  }
+	      if(!found)
+		{
+		  e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
+		  boost::put(boost::edge_weight, this->m_graph, e, SS_BOND);
+		}
+	      Bond_rep rep;		
 	      rep.name = "SS";
 	      rep.chain_id_1 = it->first_residue_chain();
 	      rep.res_id_1 = it->first_residue_id();
 	      rep.chain_id_2 = it->second_residue_chain();
 	      rep.res_id_2 = it->second_residue_id();
+	      boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
 	    }
 	
 	}
@@ -626,14 +661,27 @@ run(unsigned verbose, std::ostream& out)
 	  if(!(Self::s_internal || id_to_vertex[id1] != id_to_vertex[id2]))
 	    continue;
 	      
-	  Interfaces_graph_edge e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
-	  boost::put(boost::edge_weight, this->m_graph, e, SALT_BRIDGE);
-	  Bond_rep& rep = boost::get(boost::edge_name, this->m_graph, e);
+	  Interfaces_graph_edge e;
+	  bool found = false;
+	  for(Interfaces_graph_out_edges_iterator jt = boost::out_edges(id_to_vertex[id1], this->m_graph).first; jt != boost::out_edges(id_to_vertex[id1], this->m_graph).second; jt++)
+	    if(id_to_vertex[id2] == boost::target(*jt, this->m_graph) && boost::get(boost::edge_weight, this->m_graph, *jt) == SALT_BRIDGE)
+	      {
+		e = *jt;
+		found = true;
+		break;
+	      }
+	  if(!found)
+	    {
+	      e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
+	      boost::put(boost::edge_weight, this->m_graph, e, SALT_BRIDGE);
+	    }
+	  Bond_rep rep;
 	  rep.name = "salt";
 	  rep.chain_id_1 = sb[i].acidic_residue.chain;
 	  rep.res_id_1 = sb[i].acidic_residue.resid;
 	  rep.chain_id_2 = sb[i].basic_residue.chain;
 	  rep.res_id_2 = sb[i].basic_residue.resid;
+	  boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
 	}
     }
   
@@ -658,9 +706,9 @@ statistics(std::ostream& out)
   for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
     switch(boost::get(boost::edge_weight, this->m_graph, *it))
       {
-      case COVALENT_BOND : nb_cov_bonds++;break;
-      case SS_BOND : nb_ss_bonds++;break;
-      case SALT_BRIDGE : nb_salt_bridges++;break;
+      case COVALENT_BOND : nb_cov_bonds+=boost::get(boost::edge_name, this->m_graph, *it).bonds.size();break;
+      case SS_BOND : nb_ss_bonds+=boost::get(boost::edge_name, this->m_graph, *it).bonds.size();break;
+      case SALT_BRIDGE : nb_salt_bridges+=boost::get(boost::edge_name, this->m_graph, *it).bonds.size();break;
       case NONE_BOND : break;
       }
   out << "Found " << boost::num_edges(this->m_graph) << " biochemical interfaces : "<< std::endl;
@@ -742,25 +790,28 @@ report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer&
       for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
 	if(boost::get(boost::edge_weight, this->m_graph, *it) == SS_BOND)
 	  {
-	    Bond_rep& br = boost::get(boost::edge_name, this->m_graph, *it);
-	    //Find the sulfures for each residue.
-	    Particle_type* p1 = NULL;
-	    Particle_type* p2 = NULL;
-	    for(unsigned i = 0; i < this->m_particles->size(); i++)
+	    Bond_rep_set& br = boost::get(boost::edge_name, this->m_graph, *it);
+	    for(typename std::list<Bond_rep>::const_iterator jt = br.bonds.begin(); jt != br.bonds.end(); jt++)
 	      {
-		if((*this->m_particles)[i].chain_identifier() == br.chain_id_1 &&
-		   (*this->m_particles)[i].residue_sequence_number() == br.res_id_1 && 
-		   (*this->m_particles)[i].element().compare("S") == 0)
-		  p1 = &(*this->m_particles)[i]; 
-		if((*this->m_particles)[i].chain_identifier() == br.chain_id_2 &&
-		   (*this->m_particles)[i].residue_sequence_number() == br.res_id_2 && 
-		   (*this->m_particles)[i].element().compare("S") == 0)
-		  p2 = &(*this->m_particles)[i];
-		if(p1 != NULL && p2 != NULL)
-		  break;
+		//Find the sulfures for each residue.
+		Particle_type* p1 = NULL;
+		Particle_type* p2 = NULL;
+		for(unsigned i = 0; i < this->m_particles->size(); i++)
+		  {
+		    if((*this->m_particles)[i].chain_identifier() == jt->chain_id_1 &&
+		       (*this->m_particles)[i].residue_sequence_number() == jt->res_id_1 && 
+		       (*this->m_particles)[i].element().compare("S") == 0)
+		      p1 = &(*this->m_particles)[i]; 
+		    if((*this->m_particles)[i].chain_identifier() == jt->chain_id_2 &&
+		       (*this->m_particles)[i].residue_sequence_number() == jt->res_id_2 && 
+		       (*this->m_particles)[i].element().compare("S") == 0)
+		      p2 = &(*this->m_particles)[i];
+		    if(p1 != NULL && p2 != NULL)
+		      break;
+		  }
+		ss_bonds.push_back(std::make_pair(typename CGAL::Cartesian<double>::Point_3(p1->x(), p1->y(), p1->z()),
+						  typename CGAL::Cartesian<double>::Point_3(p2->x(), p2->y(), p2->z())));
 	      }
-	    ss_bonds.push_back(std::make_pair(typename CGAL::Cartesian<double>::Point_3(p1->x(), p1->y(), p1->z()),
-					      typename CGAL::Cartesian<double>::Point_3(p2->x(), p2->y(), p2->z())));
 	  }
         
       viewer.set_graphics_color("red");
@@ -776,28 +827,31 @@ report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer&
       for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
 	if(boost::get(boost::edge_weight, this->m_graph, *it) == SALT_BRIDGE)
 	  {
-	    Bond_rep& br = boost::get(boost::edge_name, this->m_graph, *it);
-	    //Find the sulfures for each residue.
-	    Particle_type* p1 = NULL;
-	    Particle_type* p2 = NULL;
-	    for(unsigned i = 0; i < this->m_particles->size(); i++)
+	    Bond_rep_set& br = boost::get(boost::edge_name, this->m_graph, *it);
+	    for(typename std::list<Bond_rep>::const_iterator jt = br.bonds.begin(); jt != br.bonds.end(); jt++)
 	      {
-		if((*this->m_particles)[i].chain_identifier() == br.chain_id_1 &&
-		   (*this->m_particles)[i].residue_sequence_number() == br.res_id_1 && 
-		   ((*this->m_particles)[i].atom_name().compare("OD2") == 0 ||
-		    (*this->m_particles)[i].atom_name().compare("OE2") == 0))
-		  p1 = &(*this->m_particles)[i]; 
-		if((*this->m_particles)[i].chain_identifier() == br.chain_id_2 &&
-		   (*this->m_particles)[i].residue_sequence_number() == br.res_id_2 &&  
-		   ((*this->m_particles)[i].atom_name().compare("NH1") == 0 ||
-		    (*this->m_particles)[i].atom_name().compare("NZ") == 0 ||
-		    (*this->m_particles)[i].atom_name().compare("ND1") == 0))
-		  p2 = &(*this->m_particles)[i];
-		if(p1 != NULL && p2 != NULL)
-		  break;
+		//Find the sulfures for each residue.
+		Particle_type* p1 = NULL;
+		Particle_type* p2 = NULL;
+		for(unsigned i = 0; i < this->m_particles->size(); i++)
+		  {
+		    if((*this->m_particles)[i].chain_identifier() == jt->chain_id_1 &&
+		       (*this->m_particles)[i].residue_sequence_number() == jt->res_id_1 && 
+		       ((*this->m_particles)[i].atom_name().compare("OD2") == 0 ||
+			(*this->m_particles)[i].atom_name().compare("OE2") == 0))
+		      p1 = &(*this->m_particles)[i]; 
+		    if((*this->m_particles)[i].chain_identifier() == jt->chain_id_2 &&
+		       (*this->m_particles)[i].residue_sequence_number() == jt->res_id_2 &&  
+		       ((*this->m_particles)[i].atom_name().compare("NH1") == 0 ||
+			(*this->m_particles)[i].atom_name().compare("NZ") == 0 ||
+			(*this->m_particles)[i].atom_name().compare("ND1") == 0))
+		      p2 = &(*this->m_particles)[i];
+		    if(p1 != NULL && p2 != NULL)
+		      break;
+		  }
+		salt_bridges.push_back(std::make_pair(typename CGAL::Cartesian<double>::Point_3(p1->x(), p1->y(), p1->z()),
+						      typename CGAL::Cartesian<double>::Point_3(p2->x(), p2->y(), p2->z())));
 	      }
-	    salt_bridges.push_back(std::make_pair(typename CGAL::Cartesian<double>::Point_3(p1->x(), p1->y(), p1->z()),
-						  typename CGAL::Cartesian<double>::Point_3(p2->x(), p2->y(), p2->z())));
 	  }
       viewer.set_graphics_color("blue");
       viewer << std::make_pair("salt bridges", std::make_pair(salt_bridges.begin(), salt_bridges.end()));
