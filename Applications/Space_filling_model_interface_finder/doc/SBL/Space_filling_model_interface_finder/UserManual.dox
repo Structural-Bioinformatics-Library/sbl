@@ -22,11 +22,16 @@ Space_filling_model_interface is a package proposing algorithms to
 \section sec-bif-goals  Goals:  Interfaces and interactions within macro-molecular complexes
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<b> Interfaces.</b>
-Given a structure consisting of several molecules (polypeptide chains,
-nucleic acids, metabolites, etc), an important task consists of
-identifying the contacts between pairs of molecules, or between
-domains of these molecules. Typical examples are:
+
+We consider a structure (molecule, complex) decomposed into <em></em>
+units.  A unit may be: a polypeptide chain, a domain, a set of
+residues, etc.  Our focus in on interactions between these units,
+which for the sake of simplicity, we ascribe to two groups: geometric
+interfaces, and biochemical interfaces.
+
+<b> Geometric interfaces.</b> Such interfaces typically correspond to
+non-covalent interactions between atoms ascribed to the aforementioned
+units.  Typical examples where such interfaces are of interest are:
 
 \li Given the asymmetric unit of a crystal structure, report the
 pairwise interfaces observed.
@@ -35,36 +40,40 @@ pairwise interfaces observed.
 contact between the domains of the proteins involved. 
 
 
-<b> Biochemical annotations.</b> In addition to the interfaces just
-mentioned, which correspond to non-covalent interactions, one is also
-often interested in two types of biochemical annotations within a
-structure,namely
+For each interface between two units, high level information is provided by:
 
-\tored{
-<p><b>Disulfide bonds.</b> S-S bonds are typically reported in the PDB file.
-
-<p> <b>Ionic interactions.</b> Salt bridges are reported, as explained in 
-\sbl_ref_package{Ionic_interactions}
-}
-
-<b> Applications provided.</b>
-The applications \b \latex{\bifEC} and \b \latex{\bifED}, for Binary Interfaces Finder,
-automate this task. The information returned is twofold, namely:
 
 \li The number of particles involved at each interface.
 
-\li The number of connected components of each interface.
+\li The number of connected components i.e. patches of each interface.
 
 These pieces of information provide a first indication on the various
 contacts between the molecules in presence, e.g. to select interfaces
 to further investigate using the applications of \sfmintervor.
 
-\sbl_comment{
-Recall in particular
-that for protein - protein interfaces, the number of interface atoms
-contributed by a sub-unit strongly correlates with the interface area
-(measured by the buried surface area), each atom contributing on
-average 10 squared Angstroms \cite jbc-ppiqs-08.}
+\sbl_begin{remark} For protein - protein interfaces, the number of
+interface atoms contributed by a sub-unit strongly correlates with the
+interface area (measured by the buried surface area), each atom
+contributing on average 10 squared Angstroms \cite jbc-ppiqs-08.
+\sbl_end{remark}
+
+
+
+\tored{
+<b> Biochemical annotations.</b> In addition to geometric interfaces,
+one is also often interested in biochemical annotations between units,
+such as:
+
+<p><b>Disulfide bonds.</b> S-S bonds are typically reported in the PDB file.
+
+<p><b>Other covalent bonds.</b> 
+
+<p> <b>Ionic interactions.</b> Salt bridges, as explained in
+\sbl_ref_package{Ionic_interactions} }
+
+<b> Applications provided.</b> The applications \b \latex{\bifEC} and
+\b \latex{\bifED}, for Binary Interfaces Finder, automate the task of
+reporting geometric and biochemical interfaces between units. 
 
 
 
@@ -212,16 +221,19 @@ Vertices: polypeptides chains
 </li>
 
 <li>
-Edges: three types of edges
+Edges: three types of edges between two vertices may be found:
 
 <ol>
-<li>edge tagged S-S: only disulfide bonds connect the two chains</li>
+<li>edge  S-S: edge counting the number of disulfide  bonds between the two untis.</li>
 
-<li> edge tagged S-B: only salt-bridges connect the two chains</li>
+<li> edge S-B: edge counting the number of only salt-bridges between the two units.</li>
 
-<li> edge tagged M: the two chains are connected by disulfide bonds
-and salt bridges</li>
+<li> edge C: edge counting the number of covalent bonds other than S-S
+between the two units. </li>
 </ol>
+Note that loops i.e. edges are also present: such edges indeed count the number
+of self-contacts--e.g. the number of S-S bonds present within a given unit.
+
 </li>
 </ol>
 
