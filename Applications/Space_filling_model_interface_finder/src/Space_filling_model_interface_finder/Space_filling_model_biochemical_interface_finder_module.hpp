@@ -198,7 +198,7 @@ private:
     {
       COVALENT_BOND,
       SS_BOND,
-      SALT_BOND,
+      SALT_BRIDGE,
       NONE_BOND
     };
 
@@ -206,9 +206,35 @@ private:
   typedef boost::property
   <boost::vertex_name_t, Identifier_type> Vertex_properties;
 
+  struct Bond_rep
+  {
+    std::string name;
+    char        chain_id_1;
+    int         res_id_1;
+    char        chain_id_2;
+    int         res_id_2;
+    
+    friend std::ostream& operator<<(std::ostream& out, const Bond_rep& br)
+    {
+      out << br.name;
+      return out;
+    }
+    
+    friend class boost::serialization::access;
+    template <class Archive>
+    void serialize(Archive& ar, long unsigned int version)
+    {
+      ar & boost::serialization::make_nvp("name", this->name);
+      ar & boost::serialization::make_nvp("chain_id_1",this->chain_id_1);
+      ar & boost::serialization::make_nvp("res_id_1",this->res_id_1);
+      ar & boost::serialization::make_nvp("chain_id_2",this->chain_id_2);
+      ar & boost::serialization::make_nvp("res_id_2",this->res_id_2);
+    }
+  };
+
   //! Attach two weights (the number of contacts and the number of connected components) to the edges of the interfaces graph.
   typedef boost::property
-  <boost::edge_name_t, std::string, boost::property<boost::edge_weight_t, Bond_type> > Edge_properties;
+  <boost::edge_name_t, Bond_rep, boost::property<boost::edge_weight_t, Bond_type> > Edge_properties;
 
 public:
 
@@ -264,7 +290,7 @@ private:
 
   unsigned              m_nb_total_ss_bonds;
 
-  unsigned              m_nb_total_salt_bonds;
+  unsigned              m_nb_total_salt_bridges;
 
   static std::string    s_bif_viewer_name;
 
@@ -272,7 +298,7 @@ private:
 
   static bool           s_add_ss_bonds;
 
-  static bool           s_add_salt_bonds;
+  static bool           s_add_salt_bridges;
 
   //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -392,7 +418,7 @@ template <class ModuleTraits>
 bool T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::s_add_ss_bonds = false;
 
 template <class ModuleTraits>
-bool T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::s_add_salt_bonds = false;
+bool T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::s_add_salt_bridges = false;
 
 template <class ModuleTraits>
 T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
@@ -472,7 +498,7 @@ run(unsigned verbose, std::ostream& out)
   this->m_graph.clear();
   this->m_nb_total_covalent_bonds = 0;
   this->m_nb_total_ss_bonds = 0;
-  this->m_nb_total_salt_bonds = 0;
+  this->m_nb_total_salt_bridges = 0;
 
   //Step 1 : For all particles, take the identifier, make a vertex if
   //not existing, and make a map from the identifiers to the vertices.
@@ -530,7 +556,12 @@ run(unsigned verbose, std::ostream& out)
 		{
 		  Interfaces_graph_edge e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
 		  boost::put(boost::edge_weight, this->m_graph, e, COVALENT_BOND);
-		  boost::put(boost::edge_name, this->m_graph, e, "covalent");
+		  Bond_rep& rep = boost::get(boost::edge_name, this->m_graph, e);
+		  rep.name = "covalent";
+		  rep.chain_id_1 = it->first;
+		  rep.res_id_1 = jt->first;
+		  rep.chain_id_2 = it->first;
+		  rep.res_id_2 = kt->first;
 		}
 	    }
       
@@ -558,15 +589,20 @@ run(unsigned verbose, std::ostream& out)
 	      
 	      Interfaces_graph_edge e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
 	      boost::put(boost::edge_weight, this->m_graph, e, SS_BOND);
-	      boost::put(boost::edge_name, this->m_graph, e, "SS");
+	      Bond_rep& rep = boost::get(boost::edge_name, this->m_graph, e);
+	      rep.name = "SS";
+	      rep.chain_id_1 = it->first_residue_chain();
+	      rep.res_id_1 = it->first_residue_id();
+	      rep.chain_id_2 = it->second_residue_chain();
+	      rep.res_id_2 = it->second_residue_id();
 	    }
 	
 	}
     }
 
-  if(Self::s_add_salt_bonds)
+  if(Self::s_add_salt_bridges)
     {
-      //Step 5 : For each salt bond, take the corresponding chains and
+      //Step 5 : For each salt bridge, take the corresponding chains and
       //find the corresponding residues. Make an edge between the two
       //found vertices.
       Salt_bridges_finder finder;
@@ -576,7 +612,7 @@ run(unsigned verbose, std::ostream& out)
       const typename Salt_bridges_finder::Salt_bridges& sb = finder.get_salt_bridges();
       for(unsigned i = 0; i < sb.size(); i++)
 	{
-	  this->m_nb_total_salt_bonds++;
+	  this->m_nb_total_salt_bridges++;
 	  Particle_type * p1 = sorted_particles.find(sb[i].acidic_residue.chain)->second.find(sb[i].acidic_residue.resid)->second;
 	  Particle_type * p2 = sorted_particles.find(sb[i].basic_residue.chain)->second.find(sb[i].basic_residue.resid)->second;
 	  Identifier_type id1 = this->m_identifier(*p1);
@@ -586,8 +622,13 @@ run(unsigned verbose, std::ostream& out)
 	    continue;
 	      
 	  Interfaces_graph_edge e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
-	  boost::put(boost::edge_weight, this->m_graph, e, SALT_BOND);
-	  boost::put(boost::edge_name, this->m_graph, e, "salt");
+	  boost::put(boost::edge_weight, this->m_graph, e, SALT_BRIDGE);
+	  Bond_rep& rep = boost::get(boost::edge_name, this->m_graph, e);
+	  rep.name = "salt";
+	  rep.chain_id_1 = sb[i].acidic_residue.chain;
+	  rep.res_id_1 = sb[i].acidic_residue.resid;
+	  rep.chain_id_2 = sb[i].basic_residue.chain;
+	  rep.res_id_2 = sb[i].basic_residue.resid;
 	}
     }
   
@@ -608,19 +649,19 @@ statistics(std::ostream& out)
 {
   unsigned nb_ss_bonds = 0;
   unsigned nb_cov_bonds = 0;
-  unsigned nb_salt_bonds = 0;
+  unsigned nb_salt_bridges = 0;
   for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
     switch(boost::get(boost::edge_weight, this->m_graph, *it))
       {
       case COVALENT_BOND : nb_cov_bonds++;break;
       case SS_BOND : nb_ss_bonds++;break;
-      case SALT_BOND : nb_salt_bonds++;break;
+      case SALT_BRIDGE : nb_salt_bridges++;break;
       case NONE_BOND : break;
       }
   out << "Found " << boost::num_edges(this->m_graph) << " biochemical interfaces : "<< std::endl;
   out << "-- " << nb_cov_bonds << " / " << this->m_nb_total_covalent_bonds << " covalent bonds (pairs of residues)"<< std::endl;
   out << "-- " << nb_ss_bonds << " / " << this->m_nb_total_ss_bonds << " ss bonds"<< std::endl;
-  out << "-- " << nb_salt_bonds << " / " << this->m_nb_total_salt_bonds << " salt bonds"<< std::endl;
+  out << "-- " << nb_salt_bridges << " / " << this->m_nb_total_salt_bridges << " salt bridges"<< std::endl;
 
 }
 
@@ -645,14 +686,14 @@ boost::program_options::options_description
 T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
 add_options(void)const
 {
-  boost::program_options::options_description options("Binary Interfaces Finder");
+  boost::program_options::options_description options("Biochemichal Interfaces Finder");
   options.add_options()
     ("covalent-bonds",
      boost::program_options::bool_switch(&Self::s_add_covalent_bonds)->implicit_value(true)->default_value(false), "Add covalent bonds between vertices")
     ("ss-bonds",
      boost::program_options::bool_switch(&Self::s_add_ss_bonds)->implicit_value(true)->default_value(false), "Add SS bonds between vertices")
-    ("salt-bonds",
-     boost::program_options::bool_switch(&Self::s_add_salt_bonds)->implicit_value(true)->default_value(false), "Add salt bonds between vertices")
+    ("salt-bridges",
+     boost::program_options::bool_switch(&Self::s_add_salt_bridges)->implicit_value(true)->default_value(false), "Add salt bridges between vertices")
     ("bbif-viewer",
      boost::program_options::value<std::string>(&Self::s_bif_viewer_name)->default_value("none"), "Viewer for the binary interfaces graph (vmd or pymol or none)");
   return options;
@@ -686,68 +727,76 @@ void
 T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
 report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer& viewer)
 {
-  // //Compute centroid of all atoms for a given label
-  // std::map<Identifier_type, std::pair<typename CGAL::Cartesian<FT>::Point_3, unsigned> > identifier_to_centroid;
-  // for(InputIterator it = begin; it != end; it++)
-  //   {
-  //     typename std::map<Identifier_type, std::pair<typename CGAL::Cartesian<FT>::Point_3, unsigned> >::iterator
-  // 	find = identifier_to_centroid.find(this->m_identifier(*it));
-  //     if(find == identifier_to_centroid.end())
-  // 	find = identifier_to_centroid.insert(std::make_pair(this->m_identifier(*it),
-  // 							    std::make_pair(typename CGAL::Cartesian<FT>::Point_3((*it).x(), (*it).y(), (*it).z()),
-  // 									   1))).first;
-  //     else
-  // 	{
-  // 	  find->second.first = typename CGAL::Cartesian<FT>::Point_3(find->second.first.x() + (*it).x(), 
-  // 								     find->second.first.y() + (*it).y(),
-  // 								     find->second.first.z() + (*it).z());
-  // 	  find->second.second++;
-  // 	}
-  //   }
-  
-  // std::list<std::pair<std::string, typename CGAL::Cartesian<FT>::Point_3> > centroids;
-  // for(typename std::map<Identifier_type, std::pair<typename CGAL::Cartesian<FT>::Point_3, unsigned> >::iterator
-  // 	it = identifier_to_centroid.begin(); it != identifier_to_centroid.end(); it++)
-  //   {
-  //     (*it).second.first = typename CGAL::Cartesian<FT>::Point_3((*it).second.first.x() / (*it).second.second,
-  // 								 (*it).second.first.y() / (*it).second.second,
-  // 								 (*it).second.first.z() / (*it).second.second);
-  //     std::ostringstream oss;
-  //     oss << (*it).first;
-  //     centroids.push_back(std::make_pair(oss.str(), (*it).second.first));
-  //   }
-  
+  //Draw the SS bonds
+  if(Self::s_add_ss_bonds)
+    {
+      std::list<std::pair<typename CGAL::Cartesian<double>::Point_3, typename CGAL::Cartesian<double>::Point_3> > ss_bonds;
 
-  // //For each interface, draw an edge linking the centroids
-  // std::list<std::pair<typename CGAL::Cartesian<FT>::Point_3, typename CGAL::Cartesian<FT>::Point_3> > interfaces;
-  // std::list<std::pair<std::string, typename CGAL::Cartesian<FT>::Point_3> > interfaces_info;
-  // for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
-  //   {
-  //     interfaces.push_back(std::make_pair(identifier_to_centroid[boost::get(boost::vertex_name, this->m_graph, boost::source(*it, this->m_graph))].first,
-  // 					  identifier_to_centroid[boost::get(boost::vertex_name, this->m_graph, boost::target(*it, this->m_graph))].first));
-  //     std::ostringstream oss;
-  //     oss << "(" << boost::get(boost::edge_weight, this->m_graph, *it) << ", " << boost::get(boost::edge_weight2, this->m_graph, *it) << ")";
-  //     interfaces_info.push_back(std::make_pair(oss.str(),
-  // 					       typename CGAL::Cartesian<FT>::Point_3((interfaces.back().first.x() + interfaces.back().second.x())/2,
-  // 										     (interfaces.back().first.y() + interfaces.back().second.y())/2,
-  // 										     (interfaces.back().first.z() + interfaces.back().second.z())/2)
-  // 					       )
-  // 				);
-  //   }
+      for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
+	if(boost::get(boost::edge_weight, this->m_graph, *it) == SS_BOND)
+	  {
+	    Bond_rep& br = boost::get(boost::edge_name, this->m_graph, *it);
+	    //Find the sulfures for each residue.
+	    Particle_type* p1 = NULL;
+	    Particle_type* p2 = NULL;
+	    for(unsigned i = 0; i < this->m_particles->size(); i++)
+	      {
+		if((*this->m_particles)[i].chain_identifier() == br.chain_id_1 &&
+		   (*this->m_particles)[i].residue_sequence_number() == br.res_id_1 && 
+		   (*this->m_particles)[i].element().compare("S") == 0)
+		  p1 = &(*this->m_particles)[i]; 
+		if((*this->m_particles)[i].chain_identifier() == br.chain_id_2 &&
+		   (*this->m_particles)[i].residue_sequence_number() == br.res_id_2 && 
+		   (*this->m_particles)[i].element().compare("S") == 0)
+		  p2 = &(*this->m_particles)[i];
+		if(p1 != NULL && p2 != NULL)
+		  break;
+	      }
+	    ss_bonds.push_back(std::make_pair(typename CGAL::Cartesian<double>::Point_3(p1->x(), p1->y(), p1->z()),
+					      typename CGAL::Cartesian<double>::Point_3(p2->x(), p2->y(), p2->z())));
+	  }
+        
+      viewer.set_graphics_color("red");
+      viewer << std::make_pair("SS bonds", std::make_pair(ss_bonds.begin(), ss_bonds.end()));
+      viewer.finalize_molecule();
+    }
   
-  // //Draw the centroids
-  // viewer.set_graphics_color("blue");
-  // viewer << std::make_pair("Identifiers", std::make_pair(centroids.begin(), centroids.end()));
+  //Draw the salt bridges
+  if(Self::s_add_salt_bridges)
+    {
+      std::list<std::pair<typename CGAL::Cartesian<double>::Point_3, typename CGAL::Cartesian<double>::Point_3> > salt_bridges;
       
-  // //Draw the interfaces
-  // viewer.set_graphics_color("red");
-  // viewer << std::make_pair("Interfaces", std::make_pair(interfaces.begin(), interfaces.end()));
-  // viewer.finalize_molecule();
+      for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
+	if(boost::get(boost::edge_weight, this->m_graph, *it) == SALT_BRIDGE)
+	  {
+	    Bond_rep& br = boost::get(boost::edge_name, this->m_graph, *it);
+	    //Find the sulfures for each residue.
+	    Particle_type* p1 = NULL;
+	    Particle_type* p2 = NULL;
+	    for(unsigned i = 0; i < this->m_particles->size(); i++)
+	      {
+		if((*this->m_particles)[i].chain_identifier() == br.chain_id_1 &&
+		   (*this->m_particles)[i].residue_sequence_number() == br.res_id_1 && 
+		   ((*this->m_particles)[i].atom_name().compare("OD2") == 0 ||
+		    (*this->m_particles)[i].atom_name().compare("OE2") == 0))
+		  p1 = &(*this->m_particles)[i]; 
+		if((*this->m_particles)[i].chain_identifier() == br.chain_id_2 &&
+		   (*this->m_particles)[i].residue_sequence_number() == br.res_id_2 &&  
+		   ((*this->m_particles)[i].atom_name().compare("NH1") == 0 ||
+		    (*this->m_particles)[i].atom_name().compare("NZ") == 0 ||
+		    (*this->m_particles)[i].atom_name().compare("ND1") == 0))
+		  p2 = &(*this->m_particles)[i];
+		if(p1 != NULL && p2 != NULL)
+		  break;
+	      }
+	    salt_bridges.push_back(std::make_pair(typename CGAL::Cartesian<double>::Point_3(p1->x(), p1->y(), p1->z()),
+						  typename CGAL::Cartesian<double>::Point_3(p2->x(), p2->y(), p2->z())));
+	  }
+      viewer.set_graphics_color("blue");
+      viewer << std::make_pair("salt bridges", std::make_pair(salt_bridges.begin(), salt_bridges.end()));
+      viewer.finalize_molecule();
+    }
 
-  // //Draw interfaces info
-  // viewer.set_graphics_color("blue");
-  // viewer << std::make_pair("Interfaces Info", std::make_pair(interfaces_info.begin(), interfaces_info.end()));
-  // viewer.finalize_molecule();
 }
 
 template <class ModuleTraits>
@@ -757,11 +806,11 @@ report(const std::string& prefix)
 {
   std::ofstream out((prefix + "_biochemical_interfaces_graph.dot").c_str());
   boost::write_graphviz(out, this->m_graph, 
-			boost::make_label_writer(boost::get(boost::vertex_name, this->m_graph)),
-			boost::make_label_writer(boost::get(boost::edge_name, this->m_graph)));
+  			boost::make_label_writer(boost::get(boost::vertex_name, this->m_graph)),
+  			boost::make_label_writer(boost::get(boost::edge_name, this->m_graph)));
   out.close();
 
-  std::ofstream out_xml((prefix + "_interfaces_graph.xml").c_str());
+  std::ofstream out_xml((prefix + "_biochemical_interfaces_graph.xml").c_str());
   boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out_xml);
   *xml  << boost::serialization::make_nvp("interfaces_graph", this->m_graph);
   delete xml;

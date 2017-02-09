@@ -381,12 +381,12 @@ namespace SBL
       Atoms_const_iterator end = res.atoms_end();
       for(; begin != end; begin++)
         {
-          if(res.residue_name() == "ASP")
-            if(begin->atom_name() == "OD2")
+          if(res.residue_name().compare("ASP") == 0)
+            if(begin->atom_name().compare("OD2") == 0)
               atoms_as_points.push_back(Point_3(begin->x(), begin->y(), begin->z()));
 
-          if(res.residue_name() == "GLU")
-            if(begin->atom_name() == "OE2")
+          if(res.residue_name().compare("GLU") == 0)
+            if(begin->atom_name().compare("OE2") == 0)
               atoms_as_points.push_back(Point_3(begin->x(), begin->y(), begin->z()));
         }
     };
