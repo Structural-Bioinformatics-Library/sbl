@@ -249,6 +249,7 @@ initialize(void)
 
   bbif_module.get_label_identifier().set_label_classifier(this->m_labels_loader->get_partner_classifier());
   bbif_module.get_molecular_system() = &this->m_molecule_loader->get_geometric_model().system();
+  bbif_module.get_model_number() = this->m_molecule_loader->get_model_number();
 
   
 }
@@ -264,7 +265,7 @@ build(void)
 
   this->m_bif_vertex = this->m_workflow.template register_module<BIF_module>("BIF");
   this->m_workflow.set_start_module(this->m_bif_vertex);
-  this->m_workflow.make_optional_module(this->m_bbif_vertex, "geom", "Run geometrical interface graph calculations");
+  this->m_workflow.make_optional_module(this->m_bif_vertex, "geom", "Run geometrical interface graph calculations");
   
   this->m_bbif_vertex = this->m_workflow.template register_module<BBIF_module>("BBIF");
   this->m_workflow.set_start_module(this->m_bbif_vertex);

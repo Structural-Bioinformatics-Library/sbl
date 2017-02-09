@@ -100,6 +100,10 @@
 #ifndef _SBL_IO_TEXT_MOLECULAR_VIEW_HPP_
 #include <SBL/IO/Text_molecular_view.hpp>
 #endif
+
+#ifndef _SBL_CSB_SALT_BRIDGES_FINDER_HPP_
+#include <SBL/CSB/Salt_bridges_finder.hpp>
+#endif
  
 //List of classes
 template <class ModuleTraits> 
@@ -184,6 +188,9 @@ public:
 
 private:
 
+
+  typedef SBL::CSB::T_Salt_bridges_finder<Particle_traits>                    Salt_bridges_finder;
+  
   //! Type of the partner's identifier.
   typedef typename Get_label_identifier::result_type                     Identifier_type;
 
@@ -201,7 +208,7 @@ private:
 
   //! Attach two weights (the number of contacts and the number of connected components) to the edges of the interfaces graph.
   typedef boost::property
-  <boost::edge_name_t, Bond_type> Edge_properties;
+  <boost::edge_name_t, std::string, boost::property<boost::edge_weight_t, Bond_type> > Edge_properties;
 
 public:
 
@@ -255,10 +262,19 @@ private:
   // //! Input data structure representing the topology of the molecule.
   const ESBTL_molecular_system* m_system;
 
+  // //! Input model number of the system to consider.
+  unsigned m_model_number;
+
   //! Output Interfaces Graph.
   Interfaces_graph      m_graph;
 
   static std::string    s_bif_viewer_name;
+
+  static bool           s_add_covalent_bonds;
+
+  static bool           s_add_ss_bonds;
+
+  static bool           s_add_salt_bonds;
 
   //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -290,6 +306,9 @@ public:
 
   // //! Reference to the representation of the molecule.
   inline const ESBTL_molecular_system*& get_molecular_system(void);
+
+  // //! Reference to the representation of the molecule.
+  inline unsigned& get_model_number(void);
 
   //! Reference to the functor labeling the particles.
   inline Get_label_identifier& get_label_identifier(void);
@@ -375,6 +394,15 @@ private:
 
 template <class ModuleTraits>
 std::string T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::s_bif_viewer_name = "none";
+
+template <class ModuleTraits>
+bool T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::s_add_covalent_bonds = false;
+
+template <class ModuleTraits>
+bool T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::s_add_ss_bonds = false;
+
+template <class ModuleTraits>
+bool T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::s_add_salt_bonds = false;
 
 //! Functor allowing to write two properties associated to a vertex or an edge into a dot file representing a graph.
 template <class ModuleTraits>
@@ -510,6 +538,14 @@ get_molecular_system(void)
 }
 
 template <class ModuleTraits>
+unsigned&
+T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
+get_model_number(void)
+{
+  return this->m_model_number;
+}
+
+template <class ModuleTraits>
 typename T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::Get_label_identifier&
 T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
 get_label_identifier(void)
@@ -576,50 +612,83 @@ run(unsigned verbose, std::ostream& out)
   //Step 3 : Covalent bonds. For two successive residues in the same
   //chain, if their particle have different identifiers, make a link
   //between the corresponding vertices
-  for(typename std::map<char, std::map<int, Particle_type*> >::const_iterator it = sorted_particles.begin(); it != sorted_particles.end(); it++)
+  if(Self::s_add_covalent_bonds)
     {
-      typename std::map<int, Particle_type*>::const_iterator jt = it->second.begin();
-      if(jt == it->second.end())
-	continue;
+      for(typename std::map<char, std::map<int, Particle_type*> >::const_iterator it = sorted_particles.begin(); it != sorted_particles.end(); it++)
+	{
+	  typename std::map<int, Particle_type*>::const_iterator jt = it->second.begin();
+	  if(jt == it->second.end())
+	    continue;
       
-      typename std::map<int, Particle_type*>::const_iterator kt = jt;
-      kt++;
+	  typename std::map<int, Particle_type*>::const_iterator kt = jt;
+	  kt++;
 
-      for(; kt != it->second.end(); jt++,kt++)
-	{
-	  Identifier_type id1 = this->m_identifier(*jt->second);
-	  Identifier_type id2 = this->m_identifier(*kt->second);
-	  if(id1 != id2)
+	  for(; kt != it->second.end(); jt++,kt++)
 	    {
-	      Interfaces_graph_edge e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
-	      boost::put(boost::edge_name, this->m_graph, e, COVALENT_BOND);
+	      Identifier_type id1 = this->m_identifier(*jt->second);
+	      Identifier_type id2 = this->m_identifier(*kt->second);
+	      if(id1 != id2)
+		{
+		  Interfaces_graph_edge e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
+		  boost::put(boost::edge_weight, this->m_graph, e, COVALENT_BOND);
+		  boost::put(boost::edge_name, this->m_graph, e, "covalent");
+		}
 	    }
-	}
       
+	}
     }
-  
-  //Step 4 : For each SSBOND, take the corresponding chains and find
-  //the corresponding residues. Make an edge between the two found
-  //vertices.
-  if(this->m_system != NULL)
+
+  if(Self::s_add_ss_bonds)
     {
-      for(typename ESBTL_molecular_system::SS_bonds_const_iterator it = this->m_system->ss_bonds_begin(); it != this->m_system->ss_bonds_end(); it++)
+      //Step 4 : For each SSBOND, take the corresponding chains and find
+      //the corresponding residues. Make an edge between the two found
+      //vertices if they are different.
+      if(this->m_system != NULL)
 	{
-	  Particle_type * p1 = sorted_particles.find(it->first_residue_chain())->second.find(it->first_residue_id())->second;
-	  Particle_type * p2 = sorted_particles.find(it->second_residue_chain())->second.find(it->second_residue_id())->second;
+	  for(typename ESBTL_molecular_system::SS_bonds_const_iterator it = this->m_system->ss_bonds_begin(); it != this->m_system->ss_bonds_end(); it++)
+	    {
+	      Particle_type * p1 = sorted_particles.find(it->first_residue_chain())->second.find(it->first_residue_id())->second;
+	      Particle_type * p2 = sorted_particles.find(it->second_residue_chain())->second.find(it->second_residue_id())->second;
+	      Identifier_type id1 = this->m_identifier(*p1);
+	      Identifier_type id2 = this->m_identifier(*p2);
+
+	      if(id_to_vertex[id1] == id_to_vertex[id2])
+		continue;
+	      
+	      Interfaces_graph_edge e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
+	      boost::put(boost::edge_weight, this->m_graph, e, SS_BOND);
+	      boost::put(boost::edge_name, this->m_graph, e, "SS");
+	    }
+	
+	}
+    }
+
+  if(Self::s_add_salt_bonds)
+    {
+      //Step 5 : For each salt bond, take the corresponding chains and
+      //find the corresponding residues. Make an edge between the two
+      //found vertices.
+      Salt_bridges_finder finder;
+      finder.add_residues(this->m_system->get_model(this->m_model_number).residues_begin(),
+			  this->m_system->get_model(this->m_model_number).residues_end());
+      finder.find_salt_bridges();
+      const typename Salt_bridges_finder::Salt_bridges& sb = finder.get_salt_bridges();
+      for(unsigned i = 0; i < sb.size(); i++)
+	{
+	  Particle_type * p1 = sorted_particles.find(sb[i].acidic_residue.chain)->second.find(sb[i].acidic_residue.resid)->second;
+	  Particle_type * p2 = sorted_particles.find(sb[i].basic_residue.chain)->second.find(sb[i].basic_residue.resid)->second;
 	  Identifier_type id1 = this->m_identifier(*p1);
 	  Identifier_type id2 = this->m_identifier(*p2);
-	  
+
+	  if(id_to_vertex[id1] == id_to_vertex[id2])
+	    continue;
+	      
 	  Interfaces_graph_edge e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
-	  boost::put(boost::edge_name, this->m_graph, e, SS_BOND);
+	  boost::put(boost::edge_weight, this->m_graph, e, SALT_BOND);
+	  boost::put(boost::edge_name, this->m_graph, e, "salt");
 	}
-	
     }
-
-  //Step 5 : For each salt bond, take the corresponding chains and
-  //find the corresponding residues. Make an edge between the two
-  //found vertices.
-
+  
 }
 
 template <class ModuleTraits>
@@ -639,7 +708,7 @@ statistics(std::ostream& out)
   unsigned nb_cov_bonds = 0;
   unsigned nb_salt_bonds = 0;
   for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
-    switch(boost::get(boost::edge_name, this->m_graph, *it))
+    switch(boost::get(boost::edge_weight, this->m_graph, *it))
       {
       case COVALENT_BOND : nb_cov_bonds++;break;
       case SS_BOND : nb_ss_bonds++;break;
@@ -676,6 +745,12 @@ add_options(void)const
 {
   boost::program_options::options_description options("Binary Interfaces Finder");
   options.add_options()
+    ("covalent-bonds",
+     boost::program_options::bool_switch(&Self::s_add_covalent_bonds)->implicit_value(true)->default_value(false), "Add covalent bonds between vertices")
+    ("ss-bonds",
+     boost::program_options::bool_switch(&Self::s_add_ss_bonds)->implicit_value(true)->default_value(false), "Add SS bonds between vertices")
+    ("salt-bonds",
+     boost::program_options::bool_switch(&Self::s_add_salt_bonds)->implicit_value(true)->default_value(false), "Add salt bonds between vertices")
     ("bbif-viewer",
      boost::program_options::value<std::string>(&Self::s_bif_viewer_name)->default_value("none"), "Viewer for the binary interfaces graph (vmd or pymol or none)");
   return options;

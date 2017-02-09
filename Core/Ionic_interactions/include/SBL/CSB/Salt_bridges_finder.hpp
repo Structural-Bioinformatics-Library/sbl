@@ -23,8 +23,8 @@
 //                 Romain Tetley <romain.tetley@inria.fr>
 //                
 //                
-#ifndef _SBL_SALT_BRIDGES_FINDER_HPP_
-#define _SBL_SALT_BRIDGES_FINDER_HPP_
+#ifndef _SBL_CSB_SALT_BRIDGES_FINDER_HPP_
+#define _SBL_CSB_SALT_BRIDGES_FINDER_HPP_
 
 #include <CGAL/squared_distance_3.h> //for 3D functions
 #include <CGAL/centroid.h>
@@ -83,13 +83,13 @@ namespace SBL
 
       struct Residue_info
       { 
-        std::string chain;
+        char chain;
         std::string resname;
         unsigned resid;
 
         Residue_info() {};
 
-        Residue_info(Residue* res)
+        Residue_info(const Residue* res)
         {
           chain = res->chain_identifier();
           resname = res->residue_name();
@@ -111,7 +111,7 @@ namespace SBL
         Residue_info basic_residue;
         double distance;
 
-        Salt_bridge(Residue* acidic, Residue* basic, double dist) : acidic_residue(acidic), basic_residue(basic), distance(dist) {};
+        Salt_bridge(const Residue* acidic, const Residue* basic, double dist) : acidic_residue(acidic), basic_residue(basic), distance(dist) {};
 
         template <class Archive>
         inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
@@ -125,7 +125,7 @@ namespace SBL
 
       typedef std::vector<Salt_bridge>                               Salt_bridges;
 
-      typedef std::vector<Residue*>                                  Structure;  
+      typedef std::vector<const Residue*>                            Structure;  
 
     private:
 
@@ -150,6 +150,9 @@ namespace SBL
       template <class InputIterator>
       void add_residues(InputIterator begin, InputIterator end);
 
+      
+      const Salt_bridges& get_salt_bridges(void)const;
+
       template <class Archive>
       inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version) const
       {
@@ -172,7 +175,7 @@ namespace SBL
 
       void get_charged_atoms_for_acidic_residues(const Residue& res, std::vector<Point_3>& atoms_as_points) const;
 
-      void record_salt_bridge(Residue* acidic, Residue* basic, double distance);
+      void record_salt_bridge(const Residue* acidic, const Residue* basic, double distance);
     
     };//end class T_Salt_bridges_finder
 
@@ -213,6 +216,14 @@ namespace SBL
           begin++;
         }
     }
+      
+    template <class ParticleTraits>
+    const typename T_Salt_bridges_finder<ParticleTraits>::Salt_bridges&
+    T_Salt_bridges_finder<ParticleTraits>::
+    get_salt_bridges(void)const
+    {
+      return this->m_salt_bridges;
+    }
 
     template <class ParticleTraits>
     void
@@ -234,9 +245,9 @@ namespace SBL
                       double distance = this->compute_distance(**it_one, **it_two);
                       if(distance < this->s_threshold)
                         {
-                          std::cout << "SALT BRIDGE: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number()
-                                    << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
-                                    << std::endl;
+                          // std::cout << "SALT BRIDGE: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number()
+                                    // << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
+                                    // << std::endl;
                           this->record_salt_bridge(*it_one, *it_two, distance);
                         }
                     }
@@ -248,7 +259,7 @@ namespace SBL
     template <class ParticleTraits>
     void
     T_Salt_bridges_finder<ParticleTraits>::
-    record_salt_bridge(Residue* acidic, Residue* basic, double distance)
+    record_salt_bridge(const Residue* acidic, const Residue* basic, double distance)
     {
       Salt_bridge new_bridge(acidic, basic, distance);
       this->m_salt_bridges.push_back(new_bridge);
@@ -336,26 +347,26 @@ namespace SBL
       Atoms_const_iterator end = res.atoms_end();
       for(; begin != end; begin++)
         {
-          if(res.residue_name() == "ARG")
+          if(res.residue_name().compare("ARG"))
             {
-              if(begin->atom_name() == "NH1" | begin->atom_name() == "NH2")
+              if(begin->atom_name().compare("NH1") == 0 || begin->atom_name().compare("NH2") == 0)
                 atoms_as_points.push_back(Point_3(begin->x(), begin->y(), begin->z()));
-              if(begin->atom_name() == "CZ" & this->s_use_center_of_mass)
+              if(begin->atom_name().compare("CZ") == 0 && this->s_use_center_of_mass)
                 atoms_as_points.push_back(Point_3(begin->x(), begin->y(), begin->z()));
             }
-          if(res.residue_name() == "LYS")
+          if(res.residue_name().compare("LYS") == 0)
             {
-              if(begin->atom_name() == "NZ")
+              if(begin->atom_name().compare("NZ") == 0)
                 atoms_as_points.push_back(Point_3(begin->x(), begin->y(), begin->z()));
-              if(begin->atom_name() == "CE" & this->s_use_center_of_mass)
+              if(begin->atom_name().compare("CE") == 0 && this->s_use_center_of_mass)
                 atoms_as_points.push_back(Point_3(begin->x(), begin->y(), begin->z()));
             }
 
-          if(res.residue_name() == "HIS")
+          if(res.residue_name().compare("HIS") == 0)
             {
-              if(begin->atom_name() == "ND1" | begin->atom_name() == "NE2")
+              if(begin->atom_name().compare("ND1") == 0 || begin->atom_name().compare("NE2") == 0)
                 atoms_as_points.push_back(Point_3(begin->x(), begin->y(), begin->z()));
-              if((begin->atom_name() == "CG" | begin->atom_name() == "CD1" | begin->atom_name() == "CE2") & this->s_use_center_of_mass)
+              if((begin->atom_name().compare("CG") == 0 || begin->atom_name().compare("CD1") == 0 || begin->atom_name().compare("CE2") == 0) && this->s_use_center_of_mass)
                 atoms_as_points.push_back(Point_3(begin->x(), begin->y(), begin->z()));
             }
         }
