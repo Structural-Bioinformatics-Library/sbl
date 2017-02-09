@@ -26,7 +26,7 @@ Space_filling_model_interface is a package proposing algorithms to
 We consider a structure (molecule, complex) decomposed into <em></em>
 units.  A unit may be a polypeptide chain, a domain, a set of
 residues, etc.  Our focus is on interactions between these units, and
-we assign such interactions to two categories, referred to as
+we ascribe such interactions to two categories, referred to as
 geometric interactions/interfaces and biochemical
 interactions/interfaces.
 
@@ -59,10 +59,8 @@ contributing on average 10 squared Angstroms \cite jbc-ppiqs-08.
 \sbl_end{remark}
 
 
-
-<b> Biochemical interactions/interfaces.</b> In addition to geometric interfaces,
-one is also often interested in biochemical annotations between units,
-involving more local interactions such as:
+<b> Biochemical interactions/interfaces.</b> The focus here is on more
+local interactions between units, such as:
 
 <p><b>Disulfide bonds.</b> S-S bonds are typically reported in the PDB file.
 
@@ -80,7 +78,8 @@ reporting geometric and biochemical interfaces between units.
 \section sec-bif-using-chains Using BIF: analysis between chains of a molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section presents the program \latex{\bifEC}.
+This section presents the program \latex{\bifEC},
+which deals with the case where one unit refers to one polypeptide chain.
 
 \subsection sec-bif-using-chains-prereqs Pre-requisites for geometric interfaces
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -218,7 +217,7 @@ Three pieces of information are reported for biochemical annotations:
 
 <ol>
 <li>
-Vertices: polypeptides chains
+Vertices: one vertex corresponds to one unit namely one polypeptide chain.
 </li>
 
 <li>
@@ -250,7 +249,8 @@ provided, both for VMD and Pymol.
 \section sec-bif-using-domains Using BIF: analysis between domains of a molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section presents the program \latex{\bifED}.
+This section presents the program \latex{\bifED}, which deals with the
+case where one unit refers to a set of residues in a protein.
 
 \subsection sec-bif-using-domains-prereqs pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
