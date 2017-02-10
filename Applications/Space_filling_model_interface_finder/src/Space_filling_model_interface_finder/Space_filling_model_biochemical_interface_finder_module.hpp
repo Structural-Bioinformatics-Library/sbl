@@ -818,7 +818,7 @@ statistics(std::ostream& out)
   out << "-- " << nb_salt_bridges << " / " << this->m_nb_total_salt_bridges << " salt bridges"<< std::endl;
   if(!this->m_forbidden_ids.empty())
     {
-      out << "The following labels have been skiped : ";
+      out << "The following labels have been skipped : ";
       for(typename std::set<Identifier_type>::const_iterator it = this->m_forbidden_ids.begin(); it != this->m_forbidden_ids.end(); it++)
 	out << *it << " ";
       out << std::endl;
