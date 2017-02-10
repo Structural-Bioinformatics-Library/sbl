@@ -293,6 +293,8 @@ private:
 
   //! Output Interfaces Graph.
   Interfaces_graph      m_graph;
+  
+  std::set<Identifier_type> m_forbidden_ids;
 
   unsigned              m_nb_total_covalent_bonds;
 
@@ -544,6 +546,7 @@ T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
 run(unsigned verbose, std::ostream& out)
 {
   this->m_graph.clear();
+  this->m_forbidden_ids.clear();
   this->m_nb_total_covalent_bonds = 0;
   this->m_nb_total_ss_bonds = 0;
   this->m_nb_total_salt_bridges = 0;
@@ -607,7 +610,6 @@ run(unsigned verbose, std::ostream& out)
   //Step 1 : For all particles, take the identifier, make a vertex if
   //not existing, and make a map from the identifiers to the vertices.
   std::map<Identifier_type, Interfaces_graph_vertex> id_to_vertex;
-  std::set<Identifier_type> forbidden_ids;
   for(typename std::map<Identifier_type, unsigned>::const_iterator it = ids_by_covalent_bonds.begin(); it != ids_by_covalent_bonds.end(); it++)
     {
       if(it->second <= 2)
@@ -617,7 +619,7 @@ run(unsigned verbose, std::ostream& out)
 	  id_to_vertex.insert(std::make_pair(it->first,v));
 	}
       else
-	forbidden_ids.insert(it->first);
+	this->m_forbidden_ids.insert(it->first);
     }
   
   //Step 3 : Covalent bonds. For two successive residues in the same
@@ -637,7 +639,7 @@ run(unsigned verbose, std::ostream& out)
 	  Identifier_type id1 = this->m_identifier(*jt->second);
 	  Identifier_type id2 = this->m_identifier(*kt->second);
 
-	  while(jt != it->second.end() && forbidden_ids.find(id1) != forbidden_ids.end())
+	  while(jt != it->second.end() && this->m_forbidden_ids.find(id1) != this->m_forbidden_ids.end())
 	    {
 	      jt++;
 	      if(jt != it->second.end())
@@ -649,7 +651,7 @@ run(unsigned verbose, std::ostream& out)
 	  if(kt == it->second.end())
 	    continue;
 	  id2 = this->m_identifier(*kt->second);
-	  while(kt != it->second.end() && forbidden_ids.find(id2) != forbidden_ids.end())
+	  while(kt != it->second.end() && this->m_forbidden_ids.find(id2) != this->m_forbidden_ids.end())
 	    {
 	      kt++;
 	      if(kt != it->second.end())
@@ -705,8 +707,8 @@ run(unsigned verbose, std::ostream& out)
 	  Identifier_type id1 = this->m_identifier(*p1);
 	  Identifier_type id2 = this->m_identifier(*p2);
 
-	  if(forbidden_ids.find(id1) != forbidden_ids.end() ||
-	     forbidden_ids.find(id2) != forbidden_ids.end())
+	  if(this->m_forbidden_ids.find(id1) != this->m_forbidden_ids.end() ||
+	     this->m_forbidden_ids.find(id2) != this->m_forbidden_ids.end())
 	    continue;
 	  
 	  this->m_nb_total_ss_bonds++;
@@ -755,8 +757,8 @@ run(unsigned verbose, std::ostream& out)
       Identifier_type id1 = this->m_identifier(*p1);
       Identifier_type id2 = this->m_identifier(*p2);
 
-      if(forbidden_ids.find(id1) != forbidden_ids.end() ||
-	 forbidden_ids.find(id2) != forbidden_ids.end())
+      if(this->m_forbidden_ids.find(id1) != this->m_forbidden_ids.end() ||
+	 this->m_forbidden_ids.find(id2) != this->m_forbidden_ids.end())
 	continue;
 	  
       if(!(Self::s_internal || id_to_vertex[id1] != id_to_vertex[id2]))
@@ -814,7 +816,13 @@ statistics(std::ostream& out)
   out << "-- " << nb_cov_bonds << " / " << this->m_nb_total_covalent_bonds << " covalent bonds (pairs of residues)"<< std::endl;
   out << "-- " << nb_ss_bonds << " / " << this->m_nb_total_ss_bonds << " ss bonds"<< std::endl;
   out << "-- " << nb_salt_bridges << " / " << this->m_nb_total_salt_bridges << " salt bridges"<< std::endl;
-
+  if(!this->m_forbidden_ids.empty())
+    {
+      out << "The following labels have been skiped : ";
+      for(typename std::set<Identifier_type>::const_iterator it = this->m_forbidden_ids.begin(); it != this->m_forbidden_ids.end(); it++)
+	out << *it << " ";
+      out << std::endl;
+    }
 }
 
 template <class ModuleTraits>
