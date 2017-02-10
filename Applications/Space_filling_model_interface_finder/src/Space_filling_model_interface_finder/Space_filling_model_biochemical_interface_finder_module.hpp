@@ -251,9 +251,8 @@ public:
 
 private:
 
-  //!   \cond INTERNAL_PUBLIC_METHODS
+  class Edge_label_writer;
 
-  //! \endcond
 
   //! Vertex type in the Interfaces Graph.
   typedef typename boost::graph_traits<Interfaces_graph>::
@@ -411,6 +410,56 @@ private:
   
 //Implementation
 
+//! Functor allowing to write two properties associated to a vertex or an edge into a dot file representing a graph.
+template <class ModuleTraits>
+class  T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
+  Edge_label_writer
+{
+  //Type
+
+public:
+
+  typedef Edge_label_writer Self;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  Interfaces_graph* m_graph;
+
+  //! @}
+  //! \name Constructors
+  //! @{
+
+public:
+
+  inline Edge_label_writer(Interfaces_graph* graph)
+    : m_graph(graph)
+  {
+  }
+
+  //! @}
+  //! \name Functors
+  //! @{
+
+public:
+    
+  //! Write in the otuput stream the two properties associated to one graph item.
+  template <class Edge>
+  inline void operator()(std::ostream& out, const Edge& e)const 
+  {
+    out << "[label=\"(" << boost::get(boost::edge_name, *this->m_graph, e) << ")\"";
+    if(boost::get(boost::edge_weight, *this->m_graph, e) == COVALENT_BOND &&
+       boost::get(boost::edge_name, *this->m_graph, e).bonds.front().res_id_1 + 1 < boost::get(boost::edge_name, *this->m_graph, e).bonds.front().res_id_2)
+      out << ", style=\"dashed\"";
+    out << "]";
+  }
+
+  //! @}
+
+};//end class  Edge_label_writer
+
 //!   \cond INTERNAL_PUBLIC_METHODS
 
 template <class ModuleTraits>
@@ -507,7 +556,7 @@ run(unsigned verbose, std::ostream& out)
       Identifier_type id = this->m_identifier((*this->m_particles)[i]);
       if(id_to_vertex.find(id) != id_to_vertex.end())
 	continue;
-      Interfaces_graph_vertex v =  boost::add_vertex(id, this->m_graph);
+      Interfaces_graph_vertex v =  boost::add_vertex(this->m_graph);
       boost::put(boost::vertex_name, this->m_graph, v, id);
       id_to_vertex.insert(std::make_pair(id,v));
     }
@@ -849,7 +898,7 @@ report(const std::string& prefix)
   std::ofstream out((prefix + "_biochemical_interfaces_graph.dot").c_str());
   boost::write_graphviz(out, this->m_graph, 
   			boost::make_label_writer(boost::get(boost::vertex_name, this->m_graph)),
-  			boost::make_label_writer(boost::get(boost::edge_name, this->m_graph)));
+  			Edge_label_writer(&this->m_graph));
   out.close();
 
   std::ofstream out_xml((prefix + "_biochemical_interfaces_graph.xml").c_str());
@@ -860,7 +909,7 @@ report(const std::string& prefix)
 
   if(Self::s_bif_viewer_name.compare("vmd") == 0)
     {
-      std::ofstream* vmd_out = new std::ofstream((prefix + "_interfaces_graph.vmd").c_str());
+      std::ofstream* vmd_out = new std::ofstream((prefix + "_biochemical_interfaces_graph.vmd").c_str());
       SBL::IO::VMD_viewer* vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
       vmd_viewer->set_cloning(true);
       this->report_interfaces_graph(this->m_particles->begin(), this->m_particles->end(), *vmd_viewer);
@@ -869,7 +918,7 @@ report(const std::string& prefix)
     }
   else if(Self::s_bif_viewer_name.compare("pymol") == 0)
     {
-      std::ofstream* pymol_out = new std::ofstream((prefix + "_interfaces_graph.py").c_str());
+      std::ofstream* pymol_out = new std::ofstream((prefix + "_biochemical_interfaces_graph.py").c_str());
       SBL::IO::PyMOL_viewer* pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
       this->report_interfaces_graph(this->m_particles->begin(), this->m_particles->end(), *pymol_viewer);
       delete pymol_viewer;
@@ -885,7 +934,8 @@ print(const Interfaces_graph& graph, std::ostream& out)const
 {
   boost::write_graphviz(out, graph, 
 			boost::make_label_writer(boost::get(boost::vertex_name, graph)),
-			boost::make_label_writer(boost::get(boost::edge_name, graph)));
+  			Edge_label_writer(&this->m_graph));
+
 }
 
 #endif
