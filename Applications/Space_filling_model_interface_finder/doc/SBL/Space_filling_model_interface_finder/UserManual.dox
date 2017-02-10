@@ -63,8 +63,12 @@ contributing on average 10 squared Angstroms \cite jbc-ppiqs-08.
 local interactions between units, such as:
 
 <p><b>Disulfide bonds.</b> S-S bonds are typically reported in the PDB file.
+\tored{mention the finder in Pointwise_interactions}
 
-<p><b>Other covalent bonds.</b> 
+<p><b>Other covalent bonds.</b> An addition to covalent bonds, knowing
+that two units are connected by covalent bonds (e.g. along the
+sequence of a polypeptide chain) is of interest.
+
 
 <p> <b>Ionic interactions.</b> Salt bridges, as explained in
 \sbl_ref_package{Ionic_interactions}
@@ -231,7 +235,15 @@ Edges: three types of edges between two vertices may be found:
 <li> edge S-B: edge counting the number of only salt-bridges between the two units.</li>
 
 <li> edge C: edge counting the number of covalent bonds other than S-S
-between the two units. </li>
+between the two units.
+
+<ol> <li> \tored{ Particular case: when two units are defined by
+ranges of a.a., and are consecutive along the sequence, a dashed edge
+is added to connect them. This is of particular interest for the cases
+where a structure misses regions, typically flexible loops which could
+not be reconstructed in crystallography.}  </li> </ol>
+
+</li>
 </ol>
 Note that loops i.e. edges are also present: such edges indeed count the number
 of self-contacts--e.g. the number of S-S bonds present within a given unit.
