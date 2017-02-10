@@ -92,6 +92,10 @@
 #ifndef _SBL_CSB_SALT_BRIDGES_FINDER_HPP_
 #include <SBL/CSB/Salt_bridges_finder.hpp>
 #endif
+
+#ifndef _SBL_CSB_DISULFIDE_BONDS_FINDER_HPP_
+#include <SBL/CSB/Disulfide_bonds_finder.hpp>
+#endif
  
 //List of classes
 template <class ModuleTraits> 
@@ -177,6 +181,8 @@ public:
 private:
 
   typedef SBL::CSB::T_Salt_bridges_finder<Particle_traits>               Salt_bridges_finder;
+
+  typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>            Disulfide_bonds_finder;
   
   //! Type of the partner's identifier.
   typedef typename Get_label_identifier::result_type                     Identifier_type;
@@ -698,47 +704,47 @@ run(unsigned verbose, std::ostream& out)
   //Step 4 : For each SSBOND, take the corresponding chains and find
   //the corresponding residues. Make an edge between the two found
   //vertices if they are different.
-  if(this->m_system != NULL)
+  Disulfide_bonds_finder ss_finder;
+  ss_finder.add_residues(this->m_system->get_model(this->m_model_number).residues_begin(),
+			 this->m_system->get_model(this->m_model_number).residues_end());
+  ss_finder.find_disulfide_bonds();
+  const typename Disulfide_bonds_finder::Disulfide_bonds& ss = ss_finder.get_disulfide_bonds();
+  for(unsigned i = 0; i < ss.size(); i++)
     {
-      for(typename ESBTL_molecular_system::SS_bonds_const_iterator it = this->m_system->ss_bonds_begin(); it != this->m_system->ss_bonds_end(); it++)
-	{
-	  Particle_type * p1 = sorted_particles.find(it->first_residue_chain())->second.find(it->first_residue_id())->second;
-	  Particle_type * p2 = sorted_particles.find(it->second_residue_chain())->second.find(it->second_residue_id())->second;
-	  Identifier_type id1 = this->m_identifier(*p1);
-	  Identifier_type id2 = this->m_identifier(*p2);
+      this->m_nb_total_ss_bonds++;
+      Particle_type * p1 = sorted_particles.find(ss[i].cys_one.chain)->second.find(ss[i].cys_one.resid)->second;
+      Particle_type * p2 = sorted_particles.find(ss[i].cys_two.chain)->second.find(ss[i].cys_two.resid)->second;
+      Identifier_type id1 = this->m_identifier(*p1);
+      Identifier_type id2 = this->m_identifier(*p2);
 
-	  if(this->m_forbidden_ids.find(id1) != this->m_forbidden_ids.end() ||
-	     this->m_forbidden_ids.find(id2) != this->m_forbidden_ids.end())
-	    continue;
+      if(this->m_forbidden_ids.find(id1) != this->m_forbidden_ids.end() ||
+	 this->m_forbidden_ids.find(id2) != this->m_forbidden_ids.end())
+	continue;
 	  
-	  this->m_nb_total_ss_bonds++;
+      if(!(Self::s_internal || id_to_vertex[id1] != id_to_vertex[id2]))
+	continue;
 	      
-	  if(!(Self::s_internal || id_to_vertex[id1] != id_to_vertex[id2]))
-	    continue;
-	      
-	  Interfaces_graph_edge e;
-	  bool found = false;
-	  for(Interfaces_graph_out_edges_iterator jt = boost::out_edges(id_to_vertex[id1], this->m_graph).first; jt != boost::out_edges(id_to_vertex[id1], this->m_graph).second; jt++)
-	    if(id_to_vertex[id2] == boost::target(*jt, this->m_graph) && boost::get(boost::edge_weight, this->m_graph, *jt) == SS_BOND)
-	      {
-		e = *jt;
-		found = true;
-		break;
-	      }
-	  if(!found)
-	    {
-	      e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
-	      boost::put(boost::edge_weight, this->m_graph, e, SS_BOND);
-	    }
-	  Bond_rep rep;		
-	  rep.name = "S-S";
-	  rep.chain_id_1 = it->first_residue_chain();
-	  rep.res_id_1 = it->first_residue_id();
-	  rep.chain_id_2 = it->second_residue_chain();
-	  rep.res_id_2 = it->second_residue_id();
-	  boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
+      Interfaces_graph_edge e;
+      bool found = false;
+      for(Interfaces_graph_out_edges_iterator jt = boost::out_edges(id_to_vertex[id1], this->m_graph).first; jt != boost::out_edges(id_to_vertex[id1], this->m_graph).second; jt++)
+	if(id_to_vertex[id2] == boost::target(*jt, this->m_graph) && boost::get(boost::edge_weight, this->m_graph, *jt) == SS_BOND)
+	  {
+	    e = *jt;
+	    found = true;
+	    break;
+	  }
+      if(!found)
+	{
+	  e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
+	  boost::put(boost::edge_weight, this->m_graph, e, SS_BOND);
 	}
-	
+      Bond_rep rep;
+      rep.name = "S-S";
+      rep.chain_id_1 = ss[i].cys_one.chain;
+      rep.res_id_1 = ss[i].cys_one.resid;
+      rep.chain_id_2 = ss[i].cys_two.chain;
+      rep.res_id_2 = ss[i].cys_two.resid;
+      boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
     }
   
   //Step 5 : For each salt bridge, take the corresponding chains and
