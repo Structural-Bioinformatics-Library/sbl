@@ -13,7 +13,18 @@
 
 
 
-\section sec-intro-ionicInter Introduction
+\section sec-ionicInter-intro Introduction
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides elementary methods to detect selected pointwise interactions
+within molecules, such as:
+
+\li Salt bridges
+
+\li Disulfide bonds
+
+
+\section sec-ionicInter-SB Salt bridges
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -48,17 +59,55 @@ residue, the center of mass of their charged groups are computed.  If
 the distance between these is less than a user defined threshold
 (typically 4\AA), the pair is termed a salt bridge.
 
-\section sec-algos-ionicInter Algorithms
+\sbl_begin{remark}
+To display salt bridges under: make a selection with the proper atom
+types, as defined above, and use the <em>Drawing method:
+DynamicBonds</em> with the appropriate distance cutoff.
+\sbl_end{remark}
+
+\sbl_begin{remark} To display salt bridges under  Pymol: ???
+\sbl_end{remark}
+
+\section sec-ionicInter-ssbonds Disulfide bonds
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The detection of salt bridges merely requires running two loops on all
+Disulfide bonds are defined as follows:
+
+\li Two sulfer atoms at distance less than 2.1 \eql{AA}, see <a
+HREF="https://en.wikipedia.org/wiki/Disulfide"> disulfide</a>.
+
+\sbl_begin{remark}
+To display SS bonds under VMD  make a selection with
+<em>Selected atoms: resname CYS and name SG</em>,
+and <Drawing method: DynamicBonds with distance cutoff : 2.1 A</em>.
+\sbl_end{remark}
+
+\sbl_begin{remark} To display SS bonds under Pymol: the Show menu has
+an option <em>disulfide</em>.  
+\sbl_end{remark}
+
+
+\section sec-ionicInter-algos Algorithms
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following algorithms are used for proteins:
+
+\li The detection of salt bridges merely requires running two loops on all
 amino-acids, so as to find the possibly interactions D/E
 (Aspartate/Glutamate) and A/L/H (Arginine/Lysine/Histidine).
 
-\section sec-exples-ionicInter Implementation and functionalities
+\li The detection of disulfide bonds proceeds in two steps. First, all
+CYS a.a. are sought. Second, for each of them, it is checked whether
+the sulfer atom (SG) has another sulfer atoms at distance less than 2.1 \eql{AA},
+see
+<a HREF="https://en.wikipedia.org/wiki/Disulfide"> disulfide</a>.
+
+
+
+\section sec-ionicInter-impl Implementation and functionalities
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-advanced-ionicInter Examples
+\section sec-ionicInter-exples Examples
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
