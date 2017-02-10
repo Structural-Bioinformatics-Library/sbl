@@ -548,21 +548,8 @@ run(unsigned verbose, std::ostream& out)
   this->m_nb_total_ss_bonds = 0;
   this->m_nb_total_salt_bridges = 0;
 
-  //Step 1 : For all particles, take the identifier, make a vertex if
-  //not existing, and make a map from the identifiers to the vertices.
-  std::map<Identifier_type, Interfaces_graph_vertex> id_to_vertex;
-  for(unsigned i = 0; i < this->m_particles->size(); i++)
-    {
-      Identifier_type id = this->m_identifier((*this->m_particles)[i]);
-      if(id_to_vertex.find(id) != id_to_vertex.end())
-	continue;
-      Interfaces_graph_vertex v =  boost::add_vertex(this->m_graph);
-      boost::put(boost::vertex_name, this->m_graph, v, id);
-      id_to_vertex.insert(std::make_pair(id,v));
-    }
-
   //Step 2 : Classify the particles by increasing residue sequence
-  //number, for each chain. 
+  //number, for each chain.
   std::map<char, std::map<int, Particle_type*> > sorted_particles;
   for(unsigned i = 0; i < this->m_particles->size(); i++)
     {
@@ -580,6 +567,58 @@ run(unsigned verbose, std::ostream& out)
       if(chain->find(res_id) == chain->end())
 	chain->insert(std::make_pair(res_id, &(*this->m_particles)[i]));
     }
+
+  //Step 2b : For each identifier, counts the number of covalent bonds
+  //with other identifiers. If more than two : it is a parent domain
+  //absorbing all connexions between sub-domains with unspecified
+  //residues between them. We do not put those identifiers from the
+  //graph
+  std::map<Identifier_type, unsigned> ids_by_covalent_bonds;
+  for(typename std::map<char, std::map<int, Particle_type*> >::const_iterator it = sorted_particles.begin(); it != sorted_particles.end(); it++)
+    {
+      typename std::map<int, Particle_type*>::const_iterator jt = it->second.begin();
+      if(jt == it->second.end())
+	continue;
+
+      for(; jt != it->second.end(); jt++)
+	ids_by_covalent_bonds[this->m_identifier(*jt->second)] = 0;
+      
+      jt = it->second.begin();
+      typename std::map<int, Particle_type*>::const_iterator kt = jt;
+      kt++;
+      
+      for(; kt != it->second.end(); jt++,kt++)
+	{
+	  Identifier_type id1 = this->m_identifier(*jt->second);
+	  Identifier_type id2 = this->m_identifier(*kt->second);
+	  
+	  if(id1 != id2)
+	    {
+	      if(ids_by_covalent_bonds.find(id1) == ids_by_covalent_bonds.end())
+		ids_by_covalent_bonds[id1] = 0;
+	      if(ids_by_covalent_bonds.find(id2) == ids_by_covalent_bonds.end())
+		ids_by_covalent_bonds[id2] = 0;
+		ids_by_covalent_bonds[id1]++;
+		ids_by_covalent_bonds[id2]++;
+	    }
+	}
+    }
+
+  //Step 1 : For all particles, take the identifier, make a vertex if
+  //not existing, and make a map from the identifiers to the vertices.
+  std::map<Identifier_type, Interfaces_graph_vertex> id_to_vertex;
+  std::set<Identifier_type> forbidden_ids;
+  for(typename std::map<Identifier_type, unsigned>::const_iterator it = ids_by_covalent_bonds.begin(); it != ids_by_covalent_bonds.end(); it++)
+    {
+      if(it->second <= 2)
+	{
+	  Interfaces_graph_vertex v =  boost::add_vertex(this->m_graph);
+	  boost::put(boost::vertex_name, this->m_graph, v, it->first);
+	  id_to_vertex.insert(std::make_pair(it->first,v));
+	}
+      else
+	forbidden_ids.insert(it->first);
+    }
   
   //Step 3 : Covalent bonds. For two successive residues in the same
   //chain, if their particle have different identifiers, make a link
@@ -592,12 +631,36 @@ run(unsigned verbose, std::ostream& out)
       
       typename std::map<int, Particle_type*>::const_iterator kt = jt;
       kt++;
-
-      for(; kt != it->second.end(); jt++,kt++)
+      
+      while(kt != it->second.end())
 	{
-	  this->m_nb_total_covalent_bonds++;
 	  Identifier_type id1 = this->m_identifier(*jt->second);
 	  Identifier_type id2 = this->m_identifier(*kt->second);
+
+	  while(jt != it->second.end() && forbidden_ids.find(id1) != forbidden_ids.end())
+	    {
+	      jt++;
+	      if(jt != it->second.end())
+		id1 = this->m_identifier(*jt->second);
+	    }
+	  kt = jt;
+	  kt++;
+	  
+	  if(kt == it->second.end())
+	    continue;
+	  id2 = this->m_identifier(*kt->second);
+	  while(kt != it->second.end() && forbidden_ids.find(id2) != forbidden_ids.end())
+	    {
+	      kt++;
+	      if(kt != it->second.end())
+		id2 = this->m_identifier(*kt->second);
+	    }
+	  
+	  if(kt == it->second.end())
+	    continue;
+	  
+	  this->m_nb_total_covalent_bonds++;
+	  	  
 	  if(id1 != id2)
 	    {
 	      Interfaces_graph_edge e;
@@ -622,6 +685,10 @@ run(unsigned verbose, std::ostream& out)
 	      rep.res_id_2 = kt->first;
 	      boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
 	    }
+
+
+	  jt = kt;
+	  kt++;
 	}
       
     }
@@ -638,6 +705,10 @@ run(unsigned verbose, std::ostream& out)
 	  Identifier_type id1 = this->m_identifier(*p1);
 	  Identifier_type id2 = this->m_identifier(*p2);
 
+	  if(forbidden_ids.find(id1) != forbidden_ids.end() ||
+	     forbidden_ids.find(id2) != forbidden_ids.end())
+	    continue;
+	  
 	  this->m_nb_total_ss_bonds++;
 	      
 	  if(!(Self::s_internal || id_to_vertex[id1] != id_to_vertex[id2]))
@@ -684,6 +755,10 @@ run(unsigned verbose, std::ostream& out)
       Identifier_type id1 = this->m_identifier(*p1);
       Identifier_type id2 = this->m_identifier(*p2);
 
+      if(forbidden_ids.find(id1) != forbidden_ids.end() ||
+	 forbidden_ids.find(id2) != forbidden_ids.end())
+	continue;
+	  
       if(!(Self::s_internal || id_to_vertex[id1] != id_to_vertex[id2]))
 	continue;
 	      
