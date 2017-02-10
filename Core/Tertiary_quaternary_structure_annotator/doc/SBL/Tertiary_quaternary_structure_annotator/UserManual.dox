@@ -13,7 +13,7 @@
 
 
 \section sec-TQann-intro Introduction
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 This package provides annotations of tertiary and quaternary structures.
@@ -29,7 +29,7 @@ bonds (disulfide bonds), salt bridges, etc.
 
 
 \section sec-TQann-background Pre-requisites
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 \sbl_begin{definition} A <em>decomposition</em> for a polypeptide
@@ -40,9 +40,17 @@ a.a. sequence of a polypeptide chain, a <em>gap</em> refers to the set
 of a.a.  squeezed in-between two consecutive intervals.
 \sbl_end{definition}
 
-\tored{Romain: give an example of decomposition for a class II molecule}
+\tored{Tom: do we need 2 links?}
 
-Note that gaps are of special interest when a region of a molecule
+Two comments are in order:
+
+\li Practically,  one <em>label </em> is attached to each 
+unit of the decomposition, as specified
+from the class
+SBL::Models::Domain_label_traits.
+and the package \sbl_ref_package{MolecularSystemLabelsTraits}.
+
+\li Gaps are of special interest when a region of a molecule
 could not be reconstructed--e.g. a flexible loop in a crystal
 structure.
 
@@ -128,17 +136,17 @@ the region.
 
 
 \section sec-TQann-algos Algorithms
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-TQann-exples Implementation and functionalities
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \tored{Romain: 
 mimick what I did for the package: \sbl_ref_package{Space_filling_model_interface_finder}  :
-illustrate the structure and the graph for a class II molecule}
+illustrate the structure and the graph obtained for a class II molecule}
 
 \section sec-TQann-advanced Examples
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 
