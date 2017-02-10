@@ -133,7 +133,7 @@ private:
 
   Particle_annotator*                         m_annotator;
 
-  Molecular_geometry_loader*           m_molecule_loader;
+  Molecular_geometry_loader*                  m_molecule_loader;
 
   Labels_loader*                              m_labels_loader;
 
@@ -209,7 +209,7 @@ void
 T_Space_filling_model_interface_finder_workflow<Traits>::
 start(int argc, char *argv[])
 {
-  this->m_workflow.parse_command_line(argc, argv);  
+  this->m_workflow.parse_command_line(argc, argv);
   this->m_workflow.load(); 
   this->initialize();
   this->m_workflow.start();   
@@ -265,11 +265,9 @@ build(void)
 
   this->m_bif_vertex = this->m_workflow.template register_module<BIF_module>("BIF");
   this->m_workflow.set_start_module(this->m_bif_vertex);
-  this->m_workflow.make_optional_module(this->m_bif_vertex, "geom", "Run geometrical interface graph calculations");
   
   this->m_bbif_vertex = this->m_workflow.template register_module<BBIF_module>("BBIF");
   this->m_workflow.set_start_module(this->m_bbif_vertex);
-  this->m_workflow.make_optional_module(this->m_bbif_vertex, "bioch", "Run biochemical interface graph calculations");
 
   Workflow_vertex bsas = this->m_workflow.template register_module<BSA_modules_collection>("BSA modules (loop over root partner labels)");
   this->m_workflow.make_optional_module(bsas, "bsa", "Run BSA calculations");
