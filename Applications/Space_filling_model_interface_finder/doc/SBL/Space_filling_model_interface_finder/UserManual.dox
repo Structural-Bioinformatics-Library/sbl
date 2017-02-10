@@ -217,7 +217,12 @@ graph where interfaces with less than 15 atoms were removed.
 \subsection sec-bif-using-chains-output-biochem Output: biochemical annotations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
- The following command runs \latex{\bifEC} over the
+The command  \latex{\bifEC} also calls the functionalities
+from the package
+ \sbl_ref_package{Tertiary_quaternary_structure_annotator} ,
+reporting 
+
+
 immunoglobulin-antigen complex 1vfb :
 
 \verbatim
@@ -225,47 +230,10 @@ sbl-bif-chainsW-atomic.exe -f data/1igt.pdb --directory results --verbose -p 1 -
 \endverbatim
 
 
-Three pieces of information are reported for biochemical annotations:
-
-<b> Graph.</b> A graph defined as follows is reported in dot format:
-
-<ol>
-<li>
-Vertices: one vertex corresponds to one unit namely one polypeptide chain.
-</li>
-
-<li>
-Edges: three types of edges between two vertices may be found:
-
-<ol>
-<li>edge  S-S: edge counting the number of disulfide  bonds between the two untis.</li>
-
-<li> edge S-B: edge counting the number of only salt-bridges between the two units.</li>
-
-<li> edge C: edge counting the number of covalent bonds other than S-S
-between the two units.
-
-<ol> <li> \tored{ Particular case: when two units are defined by
-ranges of a.a., and are consecutive along the sequence, a dashed edge
-is added to connect them. This is of particular interest for the cases
-where a structure misses regions, typically flexible loops which could
-not be reconstructed in crystallography.}  </li> </ol>
-
-</li>
-</ol>
-Note that loops i.e. edges are also present: such edges indeed count the number
-of self-contacts--e.g. the number of S-S bonds present within a given unit.
-
-</li>
-</ol>
-
-<b> Enumeration file.</b> All interactions are listed within an xml
-file. For each salt bridge, its defining geometric
-parameters are provided.
-
-
+\tored{
 <b> Visualization file.</b> For salt bridges, a visualization file is also
 provided, both for VMD and Pymol.
+???}
 
 
 \sbl_begin_fig{
