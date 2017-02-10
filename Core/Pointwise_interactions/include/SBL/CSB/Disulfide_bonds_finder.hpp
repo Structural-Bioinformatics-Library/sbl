@@ -213,9 +213,9 @@ namespace SBL
                       // The SS Bond is about 2.05 Angstroms
                       if(distance < 2.1)
                         {
-                          std::cout << "SS BOND: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number()
-                                    << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
-                                    << std::endl;
+                          // std::cout << "SS BOND: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number()
+                          //           << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
+                          //           << std::endl;
                           this->record_disulfide_bond(*it_one, *it_two, distance);
                         }
                     }
@@ -267,6 +267,9 @@ namespace SBL
           if(begin->atom_name().compare("SG") == 0)
             return Point_3(begin->x(), begin->y(), begin->z());
         }
+
+      assert(false);
+      return Point_3(0, 0, 0);
     }
 
 

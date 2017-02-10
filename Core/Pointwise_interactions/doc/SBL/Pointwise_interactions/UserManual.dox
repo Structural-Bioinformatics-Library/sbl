@@ -1,11 +1,11 @@
 /**
-\sbl_new_CSB_package{Ionic_interactions, F. Cazals and R. Tetley, A package to report ionic interactions from atomic data}
+\sbl_new_CSB_package{Pointwise_interactions, F. Cazals and R. Tetley, A package to report pointwise interactions from atomic data}
 */
 
 /**
-\sbl_start_package_user_manual{Ionic_interactions}
+\sbl_start_package_user_manual{Pointwise_interactions}
 
-\sbl_add_logo_legend{Ionic_interactions}
+\sbl_add_logo_legend{Pointwise_interactions}
 
 \sbl_add_authors{F. Cazals and R. Tetley}
 
@@ -115,5 +115,5 @@ see
 
 
 
-\sbl_end_package_user_manual{Ionic_interactions}
+\sbl_end_package_user_manual{Pointwise_interactions}
 */

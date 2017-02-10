@@ -173,7 +173,7 @@ to define the \sbl_ref{def-SAS-model} of the input molecule.
 </center>
 
 
-\subsection sec-bif-using-chains-output Output: Binary interfaces graph
+\subsection sec-bif-using-chains-output Output: geometric interfaces
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \anchor table-bif-chains-output-files
@@ -217,6 +217,14 @@ graph where interfaces with less than 15 atoms were removed.
 \subsection sec-bif-using-chains-output-biochem Output: biochemical annotations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+ The following command runs \latex{\bifEC} over the
+immunoglobulin-antigen complex 1vfb :
+
+\verbatim
+sbl-bif-chainsW-atomic.exe -f data/1igt.pdb --directory results --verbose -p 1 --internal 
+\endverbatim
+
+
 Three pieces of information are reported for biochemical annotations:
 
 <b> Graph.</b> A graph defined as follows is reported in dot format:
@@ -258,6 +266,18 @@ parameters are provided.
 
 <b> Visualization file.</b> For salt bridges, a visualization file is also
 provided, both for VMD and Pymol.
+
+
+\sbl_begin_fig{
+1igt-biochem-annotations--montage.png,
+Biochemical annotations for a complete immunoglobulin (PDB:1igt)., fig-1igt-example}
+
+(left) The structure involves four chains. Note in particular the 3 disulfides bonds connecting
+the two heavy chains (right) The graph produced, with edges counting difulfide bonds and salt bridges.
+Note that there is a total of  17 / 17 S-S bonds and 18 salt bridges.
+
+\sbl_end_fig
+
 
 
 \section sec-bif-using-domains Using BIF: analysis between domains of a molecule
