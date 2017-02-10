@@ -28,7 +28,7 @@ residues, etc.
 bonds (disulfide bonds), salt bridges, etc.
 
 
-\section sec-TQann-background Background
+\section sec-TQann-background Pre-requisites
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -40,6 +40,7 @@ a.a. sequence of a polypeptide chain, a <em>gap</em> refers to the set
 of a.a.  squeezed in-between two consecutive intervals.
 \sbl_end{definition}
 
+\tored{Romain: give an example of decomposition for a class II molecule}
 
 Note that gaps are of special interest when a region of a molecule
 could not be reconstructed--e.g. a flexible loop in a crystal
@@ -55,9 +56,9 @@ decomposition.
 We are interested in building graphs connecting units. Edges between 
 units encode, in particular, feature of biochemical interest:
 
-<ol>
-<li>
-Vertices: one vertex corresponds to one unit. There are 2 cases:
+
+
+<b>Vertices.</b> one vertex corresponds to one unit. There are 2 cases:
 
 <ol>
 <li>A unit  represents a polypeptide chain</li>
@@ -65,36 +66,65 @@ Vertices: one vertex corresponds to one unit. There are 2 cases:
 </li>
 </ol>
 
-</li>
 
-<li>
-Edges: three types of edges between two vertices may be found:
+<b>Edges.</b>
+The following edges are sought between two units:
+
 
 <ol>
-<li>edge  S-S: edge counting the number of disulfide  bonds between the two untis.</li>
+<li> edge S-B: edge counting the number of only salt-bridges between the two units.
+See the package \sbl_ref_package{Pointwise_interactions} .
+</li>
 
-<li> edge S-B: edge counting the number of only salt-bridges between the two units.</li>
+<li>edge  S-S: edge counting the number of disulfide  bonds between the two untis.
+See the package \sbl_ref_package{Pointwise_interactions} .
+</li>
 
 <li> edge C: edge counting the number of covalent bonds other than S-S
 between the two units.
+</li>
 
-<ol> <li> \tored{ Particular case: when two units are defined by
-ranges of a.a., and are consecutive along the sequence, a dashed edge
-is added to connect them. This is of particular interest for the cases
-where a structure misses regions, typically flexible loops which could
-not be reconstructed in crystallography.}  </li> </ol>
+Note that an edge can be a loop i.e. can point to itself in the case
+of a unit displaying internally salt bridges of disulfide bonds.
 
+
+In the context of chain decomposition, the following comments
+are in order:
+
+
+<ol>
+<li>
+Consider a unit representing a gap in the sequence, for which
+there is no structural information--this is the typical case of a
+missing flexible loop in a crystal structure. In the graph reported,
+the vertices representing these units are linked by a dashed-line.
+</li>
+
+<li>
+Consider a unit representing a gap in the sequence, for which 
+there is structural information in the structure:
+<ol>
+<li>Case 1: no structural information (salt bridge, disulfide bond) is
+found in this region. The vertices linking the units before and after
+along the sequence are linked by a solid line.
+</li>
+
+<li>
+Case 2: structural information (salt bridge, disulfide bond) is
+found in this region.  A new label is created by concatenating
+those of the unit before and after, and the corresponding
+vertex is endowed with one/two loop(s) reporting the 
+structural information (salt bridge, disulfide bond)  found within 
+the region.
 </li>
 </ol>
-Note that loops i.e. edges are also present: such edges indeed count the number
-of self-contacts--e.g. the number of S-S bonds present within a given unit.
-
 </li>
+
 </ol>
 
-<b> Enumeration file.</b> All interactions are listed within an xml
-file. For each salt bridge, its defining geometric
-parameters are provided.
+
+
+
 
 
 \section sec-TQann-algos Algorithms
@@ -102,6 +132,10 @@ parameters are provided.
 
 \section sec-TQann-exples Implementation and functionalities
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{Romain: 
+mimick what I did for the package: \sbl_ref_package{Space_filling_model_interface_finder}  :
+illustrate the structure and the graph for a class II molecule}
 
 \section sec-TQann-advanced Examples
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
