@@ -291,7 +291,7 @@ homotrimer secret-C_elegans-EFF-1, dividing its three chains onto
 their domains:
 
 \verbatim
-sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels data/secret-C_elegans-EFF-1-partners.txt --directory results --verbose --output-prefix --log --geom --bioch
+sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels data/secret-C_elegans-EFF-1-partners.txt --directory results --verbose --output-prefix --log --geom --bioch --salt-bridges
 \endverbatim
 
 \sbl_begin{options}
@@ -300,6 +300,7 @@ sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels d
 \sbl_program_option_string{--domain-labels,file specifying the domains of the input molecule}
 \sbl_program_option_string{--geom,Tag for running geometrical interface computation}
 \sbl_program_option_string{--bioch,Tag for running biochemical interface computation}
+\sbl_program_option_string{--salt-bridges,Add salt bridges to the biochemical interface}
 \sbl_end{options}
 
 \anchor table-bif-domains-input-files
@@ -335,6 +336,10 @@ sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels d
 <tr><td>\sbl_embedded_xml{../demos/results/sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__interfaces_graph.xml, 150}</td> <td> <a HREF="../demos/results/sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
 
 <tr><td>\sbl_embedded_dot{sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__interfaces_graph, 150}</td> <td> <a HREF="../demos/results/sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
+
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__biochemical_interfaces_graph.xml, 150}</td> <td> <a HREF="../demos/results/sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__biochemical_interfaces_graph.xml"> Biochemical Interfaces Graph xml file </a></td> <td> XML archive containing the serialized biochemical interfaces graph </td></tr>
+
+<tr><td>\sbl_embedded_dot{sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__biochemical_interfaces_graph, 150}</td> <td> <a HREF="../demos/results/sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__biochemical_interfaces_graph.dot"> Biochemical Interfaces Graph dot file </a></td> <td> dot file for visualizing the biochemical interfaces graph using Graphviz</tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-bif-using-domains-output .</b>
