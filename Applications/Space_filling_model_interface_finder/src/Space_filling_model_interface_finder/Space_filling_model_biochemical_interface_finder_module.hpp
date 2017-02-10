@@ -556,7 +556,7 @@ run(unsigned verbose, std::ostream& out)
       Identifier_type id = this->m_identifier((*this->m_particles)[i]);
       if(id_to_vertex.find(id) != id_to_vertex.end())
 	continue;
-      Interfaces_graph_vertex v =  boost::add_vertex(id, this->m_graph);
+      Interfaces_graph_vertex v =  boost::add_vertex(this->m_graph);
       boost::put(boost::vertex_name, this->m_graph, v, id);
       id_to_vertex.insert(std::make_pair(id,v));
     }
@@ -909,7 +909,7 @@ report(const std::string& prefix)
 
   if(Self::s_bif_viewer_name.compare("vmd") == 0)
     {
-      std::ofstream* vmd_out = new std::ofstream((prefix + "_interfaces_graph.vmd").c_str());
+      std::ofstream* vmd_out = new std::ofstream((prefix + "_biochemical_interfaces_graph.vmd").c_str());
       SBL::IO::VMD_viewer* vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
       vmd_viewer->set_cloning(true);
       this->report_interfaces_graph(this->m_particles->begin(), this->m_particles->end(), *vmd_viewer);
@@ -918,7 +918,7 @@ report(const std::string& prefix)
     }
   else if(Self::s_bif_viewer_name.compare("pymol") == 0)
     {
-      std::ofstream* pymol_out = new std::ofstream((prefix + "_interfaces_graph.py").c_str());
+      std::ofstream* pymol_out = new std::ofstream((prefix + "_biochemical_interfaces_graph.py").c_str());
       SBL::IO::PyMOL_viewer* pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
       this->report_interfaces_graph(this->m_particles->begin(), this->m_particles->end(), *pymol_viewer);
       delete pymol_viewer;
