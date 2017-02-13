@@ -280,6 +280,22 @@ private:
   typedef typename boost::graph_traits<Interfaces_graph>::
   out_edge_iterator                                                   Interfaces_graph_out_edges_iterator; 
 
+
+  typedef std::map<Identifier_type, unsigned>                     Id_to_nb_bonds_map;
+
+  typedef std::map<int, Particle_type*>                           Resid_to_particle_map;
+  
+  typedef typename Resid_to_particle_map::iterator                Resid_to_particle_map_iterator;
+  
+  typedef std::map<char,  Resid_to_particle_map>                  Resid_to_particle_by_chain_map;
+  
+  typedef typename Resid_to_particle_by_chain_map::iterator             Resid_to_particle_by_chain_map_iterator;
+
+  typedef std::map<int, std::string>                              Resid_to_id_map;
+  
+  typedef std::map<char,  Resid_to_id_map>                        Resid_to_id_by_chain_map;
+
+  
   //! \name Attributes
   //! @{
     
@@ -405,6 +421,29 @@ public:
   //! @{
 
 private:
+  
+  //Returns the first interval of missing residues, if any. Otherwise, returns a pair of zero.
+  inline std::pair<int, int> get_first_missing_interval(Resid_to_particle_map& resid_to_particles)const;
+
+  //Complete missing resids in the map.
+  inline void complete_missing_resids(Resid_to_particle_map& resid_to_particles)const;
+
+  //Sort all particles by increasing resid. If there are missing
+  //residues, they are completed with NULL particles.
+  template <class InputIterator>
+  inline void sort_particles_by_resid(InputIterator begin, InputIterator end, Resid_to_particle_by_chain_map& sorted_particles)const;
+
+  template <class InputIterator>
+  inline void count_connexions_between_ids(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds)const;
+
+  template <class InputIterator>
+  inline void make_resid_by_id(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds, Resid_to_id_map& resid_to_id)const;
+  
+  template <class InputIterator>
+  inline std::pair<bool,InputIterator> get_first_missing_subdomain(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds)const;
+
+  template <class InputIterator>
+  inline std::pair<bool,InputIterator> get_first_non_missing_subdomain(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds)const;
 
   template <class InputIterator, class MolecularViewer>
   inline void report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer& viewer);
@@ -557,151 +596,70 @@ run(unsigned verbose, std::ostream& out)
   this->m_nb_total_ss_bonds = 0;
   this->m_nb_total_salt_bridges = 0;
 
-  //Step 2 : Classify the particles by increasing residue sequence
-  //number, for each chain.
-  std::map<char, std::map<int, Particle_type*> > sorted_particles;
-  for(unsigned i = 0; i < this->m_particles->size(); i++)
+  //Step 1 : Classify the particles by increasing residue sequence
+  //number, for each chain. If there are missing residues, chains are
+  //completed.
+  Resid_to_particle_by_chain_map sorted_particles;
+  this->sort_particles_by_resid(this->m_particles->begin(),
+				this->m_particles->end(),
+				sorted_particles);
+
+  //Step 2 : For each identifier, counts the number of connexions with
+  //other identifiers. 
+  Id_to_nb_bonds_map id_by_covalent_bonds;
+  for(Resid_to_particle_by_chain_map_iterator it = sorted_particles.begin(); it != sorted_particles.end(); it++)
+    this->count_connexions_between_ids(it->second.begin(), it->second.end(), id_by_covalent_bonds);
+
+  //Step 3 : Creates the identifier map for each residue. If an
+  //identifier has more than 2 connexions, it has to be split into
+  //pieces in between different specified subdomains.
+  Resid_to_id_by_chain_map resid_to_id;
+  for(Resid_to_particle_by_chain_map_iterator it = sorted_particles.begin(); it != sorted_particles.end(); it++)
     {
-      if((*this->m_particles)[i].atom_name().compare("CA") != 0)
-	continue;
-      
-      char chain_id = (*this->m_particles)[i].chain_identifier();
-      std::map<int, Particle_type*>* chain;
-      if(sorted_particles.find(chain_id) != sorted_particles.end())
-	chain = &sorted_particles.find(chain_id)->second;
-      else
-	chain = &sorted_particles.insert(std::make_pair(chain_id, std::map<int, Particle_type*>())).first->second;
-
-      int res_id = (*this->m_particles)[i].residue_sequence_number();
-      if(chain->find(res_id) == chain->end())
-	chain->insert(std::make_pair(res_id, &(*this->m_particles)[i]));
-    }
-
-  //Step 2b : For each identifier, counts the number of covalent bonds
-  //with other identifiers. If more than two : it is a parent domain
-  //absorbing all connexions between sub-domains with unspecified
-  //residues between them. We do not put those identifiers from the
-  //graph
-  std::map<Identifier_type, unsigned> ids_by_covalent_bonds;
-  for(typename std::map<char, std::map<int, Particle_type*> >::const_iterator it = sorted_particles.begin(); it != sorted_particles.end(); it++)
-    {
-      typename std::map<int, Particle_type*>::const_iterator jt = it->second.begin();
-      if(jt == it->second.end())
-	continue;
-
-      for(; jt != it->second.end(); jt++)
-	ids_by_covalent_bonds[this->m_identifier(*jt->second)] = 0;
-      
-      jt = it->second.begin();
-      typename std::map<int, Particle_type*>::const_iterator kt = jt;
-      kt++;
-      
-      for(; kt != it->second.end(); jt++,kt++)
-	{
-	  Identifier_type id1 = this->m_identifier(*jt->second);
-	  Identifier_type id2 = this->m_identifier(*kt->second);
-	  
-	  if(id1 != id2)
-	    {
-	      if(ids_by_covalent_bonds.find(id1) == ids_by_covalent_bonds.end())
-		ids_by_covalent_bonds[id1] = 0;
-	      if(ids_by_covalent_bonds.find(id2) == ids_by_covalent_bonds.end())
-		ids_by_covalent_bonds[id2] = 0;
-		ids_by_covalent_bonds[id1]++;
-		ids_by_covalent_bonds[id2]++;
-	    }
-	}
-    }
-
-  //Step 1 : For all particles, take the identifier, make a vertex if
-  //not existing, and make a map from the identifiers to the vertices.
-  std::map<Identifier_type, Interfaces_graph_vertex> id_to_vertex;
-  for(typename std::map<Identifier_type, unsigned>::const_iterator it = ids_by_covalent_bonds.begin(); it != ids_by_covalent_bonds.end(); it++)
-    {
-      if(it->second <= 2)
-	{
-	  Interfaces_graph_vertex v =  boost::add_vertex(this->m_graph);
-	  boost::put(boost::vertex_name, this->m_graph, v, it->first);
-	  id_to_vertex.insert(std::make_pair(it->first,v));
-	}
-      else
-	this->m_forbidden_ids.insert(it->first);
+      Resid_to_id_map map;
+      this->make_resid_by_id(it->second.begin(), it->second.end(), id_by_covalent_bonds, map);
+      resid_to_id.insert(std::make_pair(it->first, map));
     }
   
-  //Step 3 : Covalent bonds. For two successive residues in the same
-  //chain, if their particle have different identifiers, make a link
-  //between the corresponding vertices
-  for(typename std::map<char, std::map<int, Particle_type*> >::const_iterator it = sorted_particles.begin(); it != sorted_particles.end(); it++)
+  //Step 4 : For all residues, take the identifier, make a vertex if
+  //not existing, and make a map from the identifiers to the
+  //vertices. Then, make the linear covalent bonds between successive
+  //subdomains.
+  std::map<std::string, Interfaces_graph_vertex> id_to_vertex;
+  for(typename Resid_to_id_by_chain_map::const_iterator it = resid_to_id.begin(); it != resid_to_id.end(); it++)
     {
-      typename std::map<int, Particle_type*>::const_iterator jt = it->second.begin();
-      if(jt == it->second.end())
-	continue;
-      
-      typename std::map<int, Particle_type*>::const_iterator kt = jt;
-      kt++;
-      
-      while(kt != it->second.end())
-	{
-	  Identifier_type id1 = this->m_identifier(*jt->second);
-	  Identifier_type id2 = this->m_identifier(*kt->second);
+      bool is_first = true;
+      Interfaces_graph_vertex last_v;
+      for(typename Resid_to_id_map::const_iterator jt = it->second.begin(); jt != it->second.end(); jt++)
+	if(id_to_vertex.find(jt->second) == id_to_vertex.end())
+	  {
+	    Interfaces_graph_vertex v =  boost::add_vertex(this->m_graph);
+	    boost::put(boost::vertex_name, this->m_graph, v, jt->second);
+	    id_to_vertex.insert(std::make_pair(jt->second,v));
+	    
+	    if(is_first)
+	      {
+		is_first = false;
+		last_v = v;
+	      }
+	    else
+	      {
+		Interfaces_graph_edge e = boost::add_edge(last_v, v, this->m_graph).first;
+		boost::put(boost::edge_weight, this->m_graph, e, COVALENT_BOND);
+		Bond_rep rep;
+		rep.name = "C";
+		rep.chain_id_1 = it->first;
+		rep.res_id_1 = jt->first-1;
+		rep.chain_id_2 = it->first;
+		rep.res_id_2 = jt->first;
+		boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
+		this->m_nb_total_covalent_bonds++;
+	      }
+	  }
 
-	  while(jt != it->second.end() && this->m_forbidden_ids.find(id1) != this->m_forbidden_ids.end())
-	    {
-	      jt++;
-	      if(jt != it->second.end())
-		id1 = this->m_identifier(*jt->second);
-	    }
-	  kt = jt;
-	  kt++;
-	  
-	  if(kt == it->second.end())
-	    continue;
-	  id2 = this->m_identifier(*kt->second);
-	  while(kt != it->second.end() && this->m_forbidden_ids.find(id2) != this->m_forbidden_ids.end())
-	    {
-	      kt++;
-	      if(kt != it->second.end())
-		id2 = this->m_identifier(*kt->second);
-	    }
-	  
-	  if(kt == it->second.end())
-	    continue;
-	  
-	  this->m_nb_total_covalent_bonds++;
-	  	  
-	  if(id1 != id2)
-	    {
-	      Interfaces_graph_edge e;
-	      bool found = false;
-	      for(Interfaces_graph_out_edges_iterator lt = boost::out_edges(id_to_vertex[id1], this->m_graph).first; lt != boost::out_edges(id_to_vertex[id1], this->m_graph).second; lt++)
-		if(id_to_vertex[id2] == boost::target(*lt, this->m_graph) && boost::get(boost::edge_weight, this->m_graph, *lt) == COVALENT_BOND)
-		  {
-		    e = *lt;
-		    found = true;
-		    break;
-		  }
-	      if(!found)
-		{
-		  e = boost::add_edge(id_to_vertex[id1], id_to_vertex[id2], this->m_graph).first;
-		  boost::put(boost::edge_weight, this->m_graph, e, COVALENT_BOND);
-		}
-	      Bond_rep rep;
-	      rep.name = "C";
-	      rep.chain_id_1 = it->first;
-	      rep.res_id_1 = jt->first;
-	      rep.chain_id_2 = it->first;
-	      rep.res_id_2 = kt->first;
-	      boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
-	    }
-
-
-	  jt = kt;
-	  kt++;
-	}
-      
     }
 
-  //Step 4 : For each SSBOND, take the corresponding chains and find
+  //Step 5 : For each SSBOND, take the corresponding chains and find
   //the corresponding residues. Make an edge between the two found
   //vertices if they are different.
   Disulfide_bonds_finder ss_finder;
@@ -712,14 +670,8 @@ run(unsigned verbose, std::ostream& out)
   for(unsigned i = 0; i < ss.size(); i++)
     {
       this->m_nb_total_ss_bonds++;
-      Particle_type * p1 = sorted_particles.find(ss[i].cys_one.chain)->second.find(ss[i].cys_one.resid)->second;
-      Particle_type * p2 = sorted_particles.find(ss[i].cys_two.chain)->second.find(ss[i].cys_two.resid)->second;
-      Identifier_type id1 = this->m_identifier(*p1);
-      Identifier_type id2 = this->m_identifier(*p2);
-
-      if(this->m_forbidden_ids.find(id1) != this->m_forbidden_ids.end() ||
-	 this->m_forbidden_ids.find(id2) != this->m_forbidden_ids.end())
-	continue;
+      Identifier_type id1 = resid_to_id.find(ss[i].cys_one.chain)->second.find(ss[i].cys_one.resid)->second;
+      Identifier_type id2 = resid_to_id.find(ss[i].cys_two.chain)->second.find(ss[i].cys_two.resid)->second;
 	  
       if(!(Self::s_internal || id_to_vertex[id1] != id_to_vertex[id2]))
 	continue;
@@ -747,7 +699,7 @@ run(unsigned verbose, std::ostream& out)
       boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
     }
   
-  //Step 5 : For each salt bridge, take the corresponding chains and
+  //Step 6 : For each salt bridge, take the corresponding chains and
   //find the corresponding residues. Make an edge between the two
   //found vertices.
   Salt_bridges_finder finder;
@@ -758,15 +710,9 @@ run(unsigned verbose, std::ostream& out)
   for(unsigned i = 0; i < sb.size(); i++)
     {
       this->m_nb_total_salt_bridges++;
-      Particle_type * p1 = sorted_particles.find(sb[i].acidic_residue.chain)->second.find(sb[i].acidic_residue.resid)->second;
-      Particle_type * p2 = sorted_particles.find(sb[i].basic_residue.chain)->second.find(sb[i].basic_residue.resid)->second;
-      Identifier_type id1 = this->m_identifier(*p1);
-      Identifier_type id2 = this->m_identifier(*p2);
+      Identifier_type id1 = resid_to_id.find(sb[i].acidic_residue.chain)->second.find(sb[i].acidic_residue.resid)->second;
+      Identifier_type id2 = resid_to_id.find(sb[i].basic_residue.chain)->second.find(sb[i].basic_residue.resid)->second;
 
-      if(this->m_forbidden_ids.find(id1) != this->m_forbidden_ids.end() ||
-	 this->m_forbidden_ids.find(id2) != this->m_forbidden_ids.end())
-	continue;
-	  
       if(!(Self::s_internal || id_to_vertex[id1] != id_to_vertex[id2]))
 	continue;
 	      
@@ -900,6 +846,271 @@ get_output_prefix(void)const
   if(Self::s_internal)
     prefix += "_internal_";
   return prefix;
+}
+
+template <class ModuleTraits>
+template <class InputIterator>
+void
+T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
+count_connexions_between_ids(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds)const
+{  
+  if(begin == end)
+    return;
+
+  //Initialize the number of covalentbonds to 0 for all identifiers.
+  for(InputIterator it = begin; it != end; it++)
+    if(it->second != NULL)
+      id_by_covalent_bonds[this->m_identifier(*it->second)] = 0;
+
+  //Find the two first non missing residues
+  InputIterator it = begin;
+  while(it->second == NULL)
+    it++;
+  InputIterator next = it;
+  if(next != end)
+    do
+      {
+	next++;
+      }
+    while(next != end && next->second == NULL);
+
+  //For each two consecutive non missing residues, if they are
+  //different, count the connexion.
+  while(next != end)
+    {
+      Identifier_type id1 = this->m_identifier(*it->second);
+      Identifier_type id2 = this->m_identifier(*next->second);
+	  
+      if(id1 != id2)
+	{
+	  id_by_covalent_bonds[id1]++;
+	  id_by_covalent_bonds[id2]++;
+	}
+
+      do
+	{
+	  it++;
+	}
+      while(it != end && it->second == NULL);
+
+      next = it;
+      if(next != end)
+	do
+	  {
+	    next++;
+	  }
+	while(next != end && next->second == NULL);
+    }
+}
+
+template <class ModuleTraits>
+template <class InputIterator>
+void
+T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
+make_resid_by_id(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds, Resid_to_id_map& resid_to_id)const
+{
+  //First, insert known ids with at most 2 connexions.
+  for(InputIterator it = begin; it != end; it++)
+    {
+      if(it->second == NULL)
+	continue;
+      Identifier_type id = this->m_identifier(*it->second);
+      unsigned n = id_by_covalent_bonds[id];
+      if(n <= 2)
+	resid_to_id.insert(std::make_pair(it->first, id));    
+    }
+  
+  //Second, insert known ids with more than 2 connexions.
+
+  //Find the first and last residues that has been recorded
+  int first_resid = resid_to_id.begin()->first;
+  int last_resid = resid_to_id.rbegin()->first;
+  
+  for(InputIterator it = begin; it != end; it++)
+    {
+      if(it->second == NULL)
+	continue;
+      
+      Identifier_type id = this->m_identifier(*it->second);
+      unsigned n = id_by_covalent_bonds[id];
+      if(n > 2)
+	{
+	  //If the first residue with more than 2 connexions is before
+	  //the first residue with at most 2 connexions, insert it as
+	  //NTER
+	  if(it->first < first_resid)
+	    {
+	      std::string new_id = id + "-NTER";
+	      resid_to_id.insert(std::make_pair(it->first, new_id));
+	    }
+	  
+	  //If the last residue with more than 2 connexions is after
+	  //the last residue with at most 2 connexions, insert it as
+	  //CTER
+	  else if(it->first > last_resid)
+	    {
+	      std::string new_id = id + "-CTER";
+	      resid_to_id.insert(std::make_pair(it->first, new_id));
+	    }
+	  
+	  //Otherwise, find the ids before and after this residue, and
+	  //make the new id as a composition of those
+	  else
+	    {
+	      InputIterator last_it = it;
+	      while(last_it != begin && last_it->second != NULL && id_by_covalent_bonds[this->m_identifier(*last_it->second)] >=2)
+		{
+		  last_it--;
+		}
+	      InputIterator next_it = it;
+	      while(next_it != end && next_it->second != NULL && id_by_covalent_bonds[this->m_identifier(*next_it->second)] >=2)
+		{
+		  next_it++;
+		}
+	      std::string new_id = this->m_identifier(*last_it->second) + "-" + this->m_identifier(*next_it->second);
+	      resid_to_id.insert(std::make_pair(it->first, new_id));
+	    }
+	}
+    }
+
+  //Third, insert unknown residues with the last known residue, if any
+  //(with the next known otherwise).
+  std::string id = resid_to_id.begin()->second;
+  for(InputIterator it = begin; it != end; it++)
+    {
+      if(it->second != NULL)
+	id = resid_to_id[it->first];
+      else
+	resid_to_id.insert(std::make_pair(it->first, id));   
+    }
+}
+
+template <class ModuleTraits>
+std::pair<int, int>
+T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
+get_first_missing_interval(Resid_to_particle_map& resid_to_particles)const
+{
+  assert(!resid_to_particles.empty());
+  
+  Resid_to_particle_map_iterator it = resid_to_particles.begin();
+  int end = it->first;
+  if(1 < end)
+    return std::make_pair(1, end);
+
+  Resid_to_particle_map_iterator next = it;
+  next++;
+
+  while(next != resid_to_particles.end())
+    {
+      int begin = it->first;
+      end = next->first;
+      if(begin + 1 < end)
+	return std::make_pair(begin+1, end);
+      it++;
+      next++;
+    }
+  return std::make_pair(0, 0);
+}
+
+template <class ModuleTraits>
+void
+T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
+complete_missing_resids(Resid_to_particle_map& resid_to_particles)const
+{
+  std::pair<int, int> missing_resids(0, 0);
+  do
+    {
+      missing_resids = this->get_first_missing_interval(resid_to_particles);
+      for(int i = missing_resids.first; i < missing_resids.second; i++)
+	resid_to_particles[i] = NULL;
+    }
+  while(missing_resids.first < missing_resids.second);
+}
+
+template <class ModuleTraits>
+template <class InputIterator>
+void
+T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
+sort_particles_by_resid(InputIterator begin, InputIterator end, Resid_to_particle_by_chain_map& sorted_particles)const
+{
+  for(InputIterator it = begin; it != end; it++)
+    {
+      if(it->atom_name().compare("CA") != 0)
+	continue;
+      
+      char chain_id = it->chain_identifier();
+      Resid_to_particle_map* chain;
+      if(sorted_particles.find(chain_id) != sorted_particles.end())
+	chain = &sorted_particles.find(chain_id)->second;
+      else
+	chain = &sorted_particles.insert(std::make_pair(chain_id, Resid_to_particle_map())).first->second;
+
+      int res_id = it->residue_sequence_number();
+      if(chain->find(res_id) == chain->end())
+	chain->insert(std::make_pair(res_id, &*it));
+    }
+
+  //Complete with missing resids.
+  for(Resid_to_particle_by_chain_map_iterator it = sorted_particles.begin();
+      it != sorted_particles.end(); it++)
+    this->complete_missing_resids(it->second);
+}
+
+
+template <class ModuleTraits>
+template <class InputIterator>
+std::pair<bool, InputIterator>
+T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
+get_first_missing_subdomain(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds)const
+{
+  InputIterator it = begin;
+  if(it == end)
+    return std::make_pair(false, end);
+  
+  Identifier_type id = this->m_identifier(*it->second);
+  unsigned nb_bonds = id_by_covalent_bonds[id];
+  if(nb_bonds > 2)
+    return std::make_pair(true, it);
+
+  while(it != end && nb_bonds <= 2)
+    {
+      it++;
+      if(it != end)
+	{
+	  id = this->m_identifier(*it->second);
+	  nb_bonds = id_by_covalent_bonds[id];
+	}      
+    }
+
+  return std::make_pair(it == end, it);
+}
+
+template <class ModuleTraits>
+template <class InputIterator>
+std::pair<bool, InputIterator>
+T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
+get_first_non_missing_subdomain(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds)const
+{
+  InputIterator it = begin;
+  if(it == end)
+    return std::make_pair(false, end);
+  
+  Identifier_type id = this->m_identifier(*it->second);
+  unsigned nb_bonds = id_by_covalent_bonds[id];
+  if(nb_bonds <= 2)
+    return std::make_pair(true, it);
+
+  while(it != end && nb_bonds > 2)
+    {
+      it++;
+      if(it != end)
+	{
+	  id = this->m_identifier(*it->second);
+	  nb_bonds = id_by_covalent_bonds[id];
+	}      
+    }
+
+  return std::make_pair(it == end, it);
 }
 
 template <class ModuleTraits>
