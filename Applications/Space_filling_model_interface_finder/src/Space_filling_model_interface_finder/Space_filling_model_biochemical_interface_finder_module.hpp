@@ -190,6 +190,7 @@ private:
   enum Bond_type
     {
       COVALENT_BOND,
+      MISSING_BOND,
       SS_BOND,
       SALT_BRIDGE,
       NONE_BOND
@@ -197,7 +198,7 @@ private:
 
   //! Attach the identifier of partners to the corresponding vertices in the interfaces graph.
   typedef boost::property
-  <boost::vertex_name_t, std::string, boost::property<boost::vertex_index1_t, int> > Vertex_properties;
+  <boost::vertex_name_t, std::string, boost::property<boost::vertex_index1_t, int, boost::property<boost::vertex_index2_t, int> > > Vertex_properties;
 
   struct Bond_rep
   {
@@ -441,12 +442,6 @@ private:
   template <class InputIterator>
   inline void make_resid_by_id(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds, Resid_to_id_map& resid_to_id)const;
   
-  template <class InputIterator>
-  inline std::pair<bool,InputIterator> get_first_missing_subdomain(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds)const;
-
-  template <class InputIterator>
-  inline std::pair<bool,InputIterator> get_first_non_missing_subdomain(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds)const;
-
   template <class InputIterator, class MolecularViewer>
   inline void report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer& viewer);
 
@@ -498,7 +493,7 @@ public:
   template <class Vertex>
   inline void operator()(std::ostream& out, const Vertex& v)const 
   {
-    out << "[label=\"" << boost::get(boost::vertex_name, *this->m_graph, v) << ", " << boost::get(boost::vertex_index1, *this->m_graph, v) << "\"" << "]";
+    out << "[label=\"" << boost::get(boost::vertex_name, *this->m_graph, v) << ", " << boost::get(boost::vertex_index1, *this->m_graph, v) << " / " << (boost::get(boost::vertex_index1, *this->m_graph, v) + boost::get(boost::vertex_index2, *this->m_graph, v)) << "\"" << "]";
   }
 
   //! @}
@@ -544,11 +539,12 @@ public:
   template <class Edge>
   inline void operator()(std::ostream& out, const Edge& e)const 
   {
-    out << "[label=\"(" << boost::get(boost::edge_name, *this->m_graph, e) << ")\"";
-    if(boost::get(boost::edge_weight, *this->m_graph, e) == COVALENT_BOND &&
-       boost::get(boost::edge_name, *this->m_graph, e).bonds.front().res_id_1 + 1 < boost::get(boost::edge_name, *this->m_graph, e).bonds.front().res_id_2)
-      out << ", style=\"dashed\"";
-    out << "]";
+    if(boost::get(boost::edge_weight, *this->m_graph, e) == COVALENT_BOND)
+      out << "[label=\"(C)\"]";
+    else if(boost::get(boost::edge_weight, *this->m_graph, e) == MISSING_BOND)
+      out << "[label=\"(M)\", style=\"dashed\"]";
+    else
+      out << "[label=\"(" << boost::get(boost::edge_name, *this->m_graph, e) << ")\"]";
   }
 
   //! @}
@@ -681,13 +677,22 @@ run(unsigned verbose, std::ostream& out)
       for(typename Resid_to_id_map::const_iterator jt = it->second.begin(); jt != it->second.end(); jt++)
 	if(id_to_vertex.find(jt->second) != id_to_vertex.end())
 	  {
-	    boost::get(boost::vertex_index1, this->m_graph, id_to_vertex[jt->second])++;
+	    Interfaces_graph_vertex v = id_to_vertex[jt->second];
+	    boost::get(boost::vertex_index1, this->m_graph, v)++;
+	    
+	    //If the resid is missing, add a missing residue.
+	    if(sorted_particles.find(it->first)->second.find(jt->first)->second == NULL)
+	      boost::get(boost::vertex_index2, this->m_graph, v)++;
 	  }
 	else
 	  {
 	    Interfaces_graph_vertex v =  boost::add_vertex(this->m_graph);
 	    boost::put(boost::vertex_name, this->m_graph, v, jt->second);
 	    boost::put(boost::vertex_index1, this->m_graph, v, 1);
+	    boost::put(boost::vertex_index2, this->m_graph, v, 0);
+	    //If the resid is missing, add a missing residue.
+	    if(sorted_particles.find(it->first)->second.find(jt->first)->second == NULL)
+	      boost::get(boost::vertex_index2, this->m_graph, v)++;
 	    id_to_vertex.insert(std::make_pair(jt->second,v));
 	    
 	    if(is_first)
@@ -698,14 +703,31 @@ run(unsigned verbose, std::ostream& out)
 	    else
 	      {
 		Interfaces_graph_edge e = boost::add_edge(last_v, v, this->m_graph).first;
-		boost::put(boost::edge_weight, this->m_graph, e, COVALENT_BOND);
-		Bond_rep rep;
-		rep.name = "C";
-		rep.chain_id_1 = it->first;
-		rep.res_id_1 = jt->first-1;
-		rep.chain_id_2 = it->first;
-		rep.res_id_2 = jt->first;
-		boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
+		//If one of the resid is missing, add a missing bond
+		//loop, or increments it.
+		if(sorted_particles.find(it->first)->second.find(jt->first)->second == NULL ||
+		   sorted_particles.find(it->first)->second.find(jt->first-1)->second == NULL)
+		  {
+		    boost::put(boost::edge_weight, this->m_graph, e, MISSING_BOND);
+		    Bond_rep rep;
+		    rep.name = "M";
+		    rep.chain_id_1 = it->first;
+		    rep.res_id_1 = jt->first-1;
+		    rep.chain_id_2 = it->first;
+		    rep.res_id_2 = jt->first;
+		    boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
+		  }
+		else
+		  {
+		    boost::put(boost::edge_weight, this->m_graph, e, COVALENT_BOND);
+		    Bond_rep rep;
+		    rep.name = "C";
+		    rep.chain_id_1 = it->first;
+		    rep.res_id_1 = jt->first-1;
+		    rep.chain_id_2 = it->first;
+		    rep.res_id_2 = jt->first;
+		    boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
+		  }
 		last_v = v;
 		this->m_nb_total_covalent_bonds++;
 	      }
@@ -809,6 +831,7 @@ statistics(std::ostream& out)
 {
   unsigned nb_ss_bonds = 0;
   unsigned nb_cov_bonds = 0;
+  unsigned nb_missing_bonds = 0;
   unsigned nb_salt_bridges = 0;
   for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
     switch(boost::get(boost::edge_weight, this->m_graph, *it))
@@ -816,10 +839,12 @@ statistics(std::ostream& out)
       case COVALENT_BOND : nb_cov_bonds+=boost::get(boost::edge_name, this->m_graph, *it).bonds.size();break;
       case SS_BOND : nb_ss_bonds+=boost::get(boost::edge_name, this->m_graph, *it).bonds.size();break;
       case SALT_BRIDGE : nb_salt_bridges+=boost::get(boost::edge_name, this->m_graph, *it).bonds.size();break;
+      case MISSING_BOND :nb_missing_bonds+=boost::get(boost::edge_name, this->m_graph, *it).bonds.size(); break;
       case NONE_BOND : break;
       }
   out << "Found " << boost::num_edges(this->m_graph) << " biochemical interfaces : "<< std::endl;
-  out << "-- " << nb_cov_bonds << " / " << this->m_nb_total_covalent_bonds << " covalent bonds (pairs of residues)"<< std::endl;
+  out << "-- " << nb_cov_bonds << " / " << this->m_nb_total_covalent_bonds << " covalent bonds (by pairs of residues)"<< std::endl;
+  out << "-- " << nb_missing_bonds << " / " << this->m_nb_total_covalent_bonds << " missing covalent bonds (by pairs of residues)"<< std::endl;
   out << "-- " << nb_ss_bonds << " / " << this->m_nb_total_ss_bonds << " ss bonds"<< std::endl;
   out << "-- " << nb_salt_bridges << " / " << this->m_nb_total_salt_bridges << " salt bridges"<< std::endl;
   if(!this->m_forbidden_ids.empty())
@@ -1109,63 +1134,6 @@ sort_particles_by_resid(InputIterator begin, InputIterator end, Resid_to_particl
   for(Resid_to_particle_by_chain_map_iterator it = sorted_particles.begin();
       it != sorted_particles.end(); it++)
     this->complete_missing_resids(it->second);
-}
-
-
-template <class ModuleTraits>
-template <class InputIterator>
-std::pair<bool, InputIterator>
-T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
-get_first_missing_subdomain(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds)const
-{
-  InputIterator it = begin;
-  if(it == end)
-    return std::make_pair(false, end);
-  
-  Identifier_type id = this->m_identifier(*it->second);
-  unsigned nb_bonds = id_by_covalent_bonds[id];
-  if(nb_bonds > 2)
-    return std::make_pair(true, it);
-
-  while(it != end && nb_bonds <= 2)
-    {
-      it++;
-      if(it != end)
-	{
-	  id = this->m_identifier(*it->second);
-	  nb_bonds = id_by_covalent_bonds[id];
-	}      
-    }
-
-  return std::make_pair(it == end, it);
-}
-
-template <class ModuleTraits>
-template <class InputIterator>
-std::pair<bool, InputIterator>
-T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
-get_first_non_missing_subdomain(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_by_covalent_bonds)const
-{
-  InputIterator it = begin;
-  if(it == end)
-    return std::make_pair(false, end);
-  
-  Identifier_type id = this->m_identifier(*it->second);
-  unsigned nb_bonds = id_by_covalent_bonds[id];
-  if(nb_bonds <= 2)
-    return std::make_pair(true, it);
-
-  while(it != end && nb_bonds > 2)
-    {
-      it++;
-      if(it != end)
-	{
-	  id = this->m_identifier(*it->second);
-	  nb_bonds = id_by_covalent_bonds[id];
-	}      
-    }
-
-  return std::make_pair(it == end, it);
 }
 
 template <class ModuleTraits>
