@@ -197,7 +197,7 @@ private:
 
   //! Attach the identifier of partners to the corresponding vertices in the interfaces graph.
   typedef boost::property
-  <boost::vertex_name_t, Identifier_type> Vertex_properties;
+  <boost::vertex_name_t, std::string, boost::property<boost::vertex_index1_t, int> > Vertex_properties;
 
   struct Bond_rep
   {
@@ -256,6 +256,8 @@ public:
 				Edge_properties>                   Interfaces_graph;
 
 private:
+
+  class Vertex_label_writer;
 
   class Edge_label_writer;
 
@@ -457,6 +459,52 @@ private:
   
 //Implementation
 
+//! Functor allowing to write two properties associated to a vertex into a dot file representing a graph.
+template <class ModuleTraits>
+class  T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
+  Vertex_label_writer
+{
+  //Type
+
+public:
+
+  typedef Vertex_label_writer Self;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  Interfaces_graph* m_graph;
+
+  //! @}
+  //! \name Constructors
+  //! @{
+
+public:
+
+  inline Vertex_label_writer(Interfaces_graph* graph)
+    : m_graph(graph)
+  {
+  }
+
+  //! @}
+  //! \name Functors
+  //! @{
+
+public:
+    
+  //! Write in the otuput stream the two properties associated to one graph item.
+  template <class Vertex>
+  inline void operator()(std::ostream& out, const Vertex& v)const 
+  {
+    out << "[label=\"" << boost::get(boost::vertex_name, *this->m_graph, v) << ", " << boost::get(boost::vertex_index1, *this->m_graph, v) << "\"" << "]";
+  }
+
+  //! @}
+
+};//end class  Vertex_label_writer
+
 //! Functor allowing to write two properties associated to a vertex or an edge into a dot file representing a graph.
 template <class ModuleTraits>
 class  T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
@@ -631,10 +679,15 @@ run(unsigned verbose, std::ostream& out)
       bool is_first = true;
       Interfaces_graph_vertex last_v;
       for(typename Resid_to_id_map::const_iterator jt = it->second.begin(); jt != it->second.end(); jt++)
-	if(id_to_vertex.find(jt->second) == id_to_vertex.end())
+	if(id_to_vertex.find(jt->second) != id_to_vertex.end())
+	  {
+	    boost::get(boost::vertex_index1, this->m_graph, id_to_vertex[jt->second])++;
+	  }
+	else
 	  {
 	    Interfaces_graph_vertex v =  boost::add_vertex(this->m_graph);
 	    boost::put(boost::vertex_name, this->m_graph, v, jt->second);
+	    boost::put(boost::vertex_index1, this->m_graph, v, 1);
 	    id_to_vertex.insert(std::make_pair(jt->second,v));
 	    
 	    if(is_first)
@@ -653,6 +706,7 @@ run(unsigned verbose, std::ostream& out)
 		rep.chain_id_2 = it->first;
 		rep.res_id_2 = jt->first;
 		boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
+		last_v = v;
 		this->m_nb_total_covalent_bonds++;
 	      }
 	  }
@@ -958,15 +1012,16 @@ make_resid_by_id(InputIterator begin, InputIterator end, Id_to_nb_bonds_map& id_
 	  else
 	    {
 	      InputIterator last_it = it;
-	      while(last_it != begin && last_it->second != NULL && id_by_covalent_bonds[this->m_identifier(*last_it->second)] >=2)
+	      while(last_it != begin && (last_it->second == NULL || id_by_covalent_bonds[this->m_identifier(*last_it->second)] >2))
 		{
 		  last_it--;
 		}
 	      InputIterator next_it = it;
-	      while(next_it != end && next_it->second != NULL && id_by_covalent_bonds[this->m_identifier(*next_it->second)] >=2)
+	      while(next_it != end && (next_it->second == NULL || id_by_covalent_bonds[this->m_identifier(*next_it->second)] >2))
 		{
 		  next_it++;
 		}
+	      assert(last_it != begin && next_it != end);
 	      std::string new_id = this->m_identifier(*last_it->second) + "-" + this->m_identifier(*next_it->second);
 	      resid_to_id.insert(std::make_pair(it->first, new_id));
 	    }
@@ -1197,7 +1252,7 @@ report(const std::string& prefix)
 {
   std::ofstream out((prefix + "_biochemical_interfaces_graph.dot").c_str());
   boost::write_graphviz(out, this->m_graph, 
-  			boost::make_label_writer(boost::get(boost::vertex_name, this->m_graph)),
+  			Vertex_label_writer(&this->m_graph),
   			Edge_label_writer(&this->m_graph));
   out.close();
 
@@ -1233,7 +1288,7 @@ T_Space_filling_model_biochemical_interface_finder_module<ModuleTraits>::
 print(const Interfaces_graph& graph, std::ostream& out)const
 {
   boost::write_graphviz(out, graph, 
-			boost::make_label_writer(boost::get(boost::vertex_name, graph)),
+  			Vertex_label_writer(&this->m_graph),
   			Edge_label_writer(&this->m_graph));
 
 }
