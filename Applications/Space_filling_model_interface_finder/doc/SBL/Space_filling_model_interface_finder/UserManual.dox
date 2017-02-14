@@ -179,10 +179,6 @@ to define the \sbl_ref{def-SAS-model} of the input molecule.
 
 <tr><td>\sbl_embedded_dot{sbl-bif-chainsW-atomic__1vfb__interfaces_graph, 150}</td>  <td> <a HREF="../demos/results/sbl-bif-chainsW-atomic__1vfb__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
 
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-bif-chainsW-atomic__1vfb__biochemical_interfaces_graph.xml, 150}</td>  <td> <a HREF="../demos/results/sbl-bif-chainsW-atomic__1vfb__biochemical_interfaces_graph.xml"> Biochemical Interfaces Graph xml file </a></td> <td> XML archive containing the serialized biochemical interfaces graph </td></tr>
-
-<tr><td>\sbl_embedded_dot{sbl-bif-chainsW-atomic__1vfb__biochemical_interfaces_graph, 150}</td>  <td> <a HREF="../demos/results/sbl-bif-chainsW-atomic__1vfb__biochemical_interfaces_graph.dot"> Biochemical Interfaces Graph dot file </a></td> <td> dot file for visualizing the biochemical interfaces graph using Graphviz</tr>
-
 </table>
 <b> Output files for the runs described in section \ref sec-bif-using-chains-input, classified by modules -- see Fig. fig-bif-workflow .</b>
 </center>
@@ -229,7 +225,7 @@ sbl-bif-chainsW-atomic.exe -f data/1igt.pdb --directory results --verbose -p 1 -
 Biochemical annotations for a complete immunoglobulin (PDB:1igt)., fig-1igt-example}
 
 (left) The structure involves four chains. Note in particular the 3 disulfides bonds connecting
-the two heavy chains (right) The graph produced, with edges counting difulfide bonds and salt bridges.
+the two heavy chains (right) The graph produced, with edges counting disulfide bonds and salt bridges.
 Note that there is a total of  17 / 17 S-S bonds and 18 salt bridges.
 
 \sbl_end_fig
@@ -323,10 +319,6 @@ sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels d
 <tr><td>\sbl_embedded_xml{../demos/results/sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__interfaces_graph.xml, 150}</td> <td> <a HREF="../demos/results/sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
 
 <tr><td>\sbl_embedded_dot{sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__interfaces_graph, 150}</td> <td> <a HREF="../demos/results/sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
-
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__biochemical_interfaces_graph.xml, 150}</td> <td> <a HREF="../demos/results/sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__biochemical_interfaces_graph.xml"> Biochemical Interfaces Graph xml file </a></td> <td> XML archive containing the serialized biochemical interfaces graph </td></tr>
-
-<tr><td>\sbl_embedded_dot{sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__biochemical_interfaces_graph, 150}</td> <td> <a HREF="../demos/results/sbl-bif-domainsW-atomic__secret-C_elegans-EFF-1__biochemical_interfaces_graph.dot"> Biochemical Interfaces Graph dot file </a></td> <td> dot file for visualizing the biochemical interfaces graph using Graphviz</tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-bif-using-domains-output .</b>
