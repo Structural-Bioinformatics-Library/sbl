@@ -119,11 +119,11 @@ and after, and a node v is created.
  that these edges may be loops if the disulfide bond or salt bridge
  is internal to the region.
 
+\tored{Tom: can we make the graph clickable? we need to be able to zoom}
 
-
-
-
-
+\sbl_begin_fig{
+EFF1-domainII-graph.png,
+Annotating the domain II of a class II fusion protein (left) structure (right) graph, TQ_structure_annotator}
 
 
 \section sec-TQann-algos Algorithms
