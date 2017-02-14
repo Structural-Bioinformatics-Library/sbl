@@ -57,7 +57,7 @@ Method 2, from \cite kumar2002close : based on distances between the
 center of masses of the charged groups.  For both the basic and acidic
 residue, the center of mass of their charged groups are computed.  If
 the distance between these is less than a user defined threshold
-(typically 4\AA), the pair is termed a salt bridge.
+(typically 4\sbl_eql{\AA}), the pair is termed a salt bridge.
 
 \sbl_begin{remark}
 To display salt bridges under: make a selection with the proper atom
@@ -79,7 +79,7 @@ HREF="https://en.wikipedia.org/wiki/Disulfide"> disulfide</a>.
 \sbl_begin{remark}
 To display SS bonds under VMD  make a selection with
 <em>Selected atoms: resname CYS and name SG</em>,
-and <Drawing method: DynamicBonds with distance cutoff : 2.1 A</em>.
+and <Drawing method: DynamicBonds with distance cutoff : 2.1 \eql{AA}.
 \sbl_end{remark}
 
 \sbl_begin{remark} To display SS bonds under Pymol: the Show menu has

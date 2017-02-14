@@ -137,6 +137,7 @@ public:
   typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                                 Molecular_geometry_loader;
 
+  //! Representation of a loaded PDB file with a hierarchical data structure.
   typedef typename ParticleTraitsBase::Molecular_system                           ESBTL_molecular_system;
   
   //! Loader of annotations for the input particles.

@@ -384,7 +384,7 @@ the three types.
 so as to identify the connected components between the previous
 interfaces.
 
-\subsection sec-bif-algo-interfaces Ionic interactions
+\subsection sec-bif-algo-interfaces-ionic Ionic interactions
 
 See algorithms in the package \sbl_ref_package{Pointwise_interactions}.
 
