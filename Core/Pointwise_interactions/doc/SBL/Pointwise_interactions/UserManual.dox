@@ -122,7 +122,7 @@ We provide to main classes to search for Pointwise interactions:
 The template parameter has the following requirements:
 
 <ul>
-<li> \sbl_tparam{ParticleTraits} should define anything inherent to the strucutre. That is, residues, atoms, but also their geometric representations. See the \sbl_ref_package{Particle_traits} package for a complete description.</li>
+<li> \sbl_tparam{ParticleTraits} should define anything inherent to the strucutre. That is, residues, atoms, but also their geometric representations. See the \sbl_ref_package{ParticleTraits} package for a complete description.</li>
 </ul>
 
 \subsection sec-ionincInter-impl-functionality Functionality

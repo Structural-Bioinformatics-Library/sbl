@@ -20,8 +20,8 @@ This package provides annotations of tertiary and quaternary structures.
 
 In a nutshell:
 
-\li Consider a structure (molecule, complex) decomposed into <em></em>
-units.  A unit may be a polypeptide chain, a domain, a set of
+\li Consider a structure (molecule, complex) decomposed into <em>units</em>
+ A unit may be a polypeptide chain, a domain, a set of
 residues, etc.  
 
 \li We seek interactions between these units, which may be: covalent
@@ -121,20 +121,33 @@ and after, and a node v is created.
 
 \tored{Tom: can we make the graph clickable? we need to be able to zoom}
 
+<p> <b>Illustration.</b> Fig. \ref  TQ_structure_annotator illustrates the annotation functionalities
+for the so-called domain II of a class II fusion protein \cite perez2014structural .
+
+Note that the nodes of the graph correspond on the structure to beta
+sheets and the loops connecting them.  The solid lines illustrate salt
+bridges and disulfide bonds between these elements.
+
+\tored{tom: pb in macro of the fig ... see the warning produced by sbl-doc-manager}
 \sbl_begin_fig{
 EFF1-domainII-graph.png,
-Annotating the domain II of a class II fusion protein (left) structure (right) graph, TQ_structure_annotator}
+Annotating the domain II of a class II fusion protei--structure and graph, TQ_structure_annotator}
 
 
 \section sec-TQann-algos Algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+Annotating a structure requires 
+finding salt bridges and disulfides bonds, see the package \sbl_ref_package{Pointwise_interactions} .
+
 \section sec-TQann-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{Romain: 
-mimick what I did for the package: \sbl_ref_package{Space_filling_model_interface_finder}  :
-illustrate the structure and the graph obtained for a class II molecule}
+\tored{Tom: is the following correct?}
+
+Functionalities of this package are made available via the package
+\sbl_ref_package{Space_filling_model_interface_finder} .
+
 
 \section sec-TQann-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
