@@ -113,30 +113,30 @@ see
 
 We provide to main classes to search for Pointwise interactions:
 
+
 <ul>
-
-\li SBL::CSB::T_Salt_bridges_finder\<\sbl_tparam{ParticleTraits}\>: for finding salt bridges in a given structure.
-\li SBL::CSB::T_Disulfide_bonds_finder\<\sbl_tparam{ParticleTraits}\>: for finding disulfide bonds in a given structure. 
-
-<\ul>
+<li> SBL::CSB::T_Salt_bridges_finder\<\sbl_tparam{ParticleTraits}\>: for finding salt bridges in a given structure.</li>
+<li> SBL::CSB::T_Disulfide_bonds_finder\<\sbl_tparam{ParticleTraits}\>: for finding disulfide bonds in a given structure.</li>
+</ul>
 
 The template parameter has the following requirements:
 
 <ul>
-
-\li \sbl_tparam{ParticleTraits} should define anything inherent to the strucutre. That is, residues, atoms, but also their geometric representations. See the \sbl_ref_package{Particle_traits} package for a complete description.
-
-<\ul>
+<li> \sbl_tparam{ParticleTraits} should define anything inherent to the strucutre. That is, residues, atoms, but also their geometric representations. See the \sbl_ref_package{Particle_traits} package for a complete description.</li>
+</ul>
 
 \subsection sec-ionincInter-impl-functionality Functionality
 
 The two classes provide a member function for finding salt bridges (or disulfide bonds). 
 
 <ul>
-\li SBL::CSB::T_Salt_bridges_finder\<\sbl_tparam{ParticleTraits}\>: By default, this class uses Method 1 described above. Alternatively, by using the option --use-center-of-mass, the user can specify that the algorithm should instead use Method 2 (based on the center of mass of charged atoms).
+<li> SBL::CSB::T_Salt_bridges_finder\<\sbl_tparam{ParticleTraits}\>: By default, this class uses Method 1 described above. Alternatively, by using the option --use-center-of-mass, the user can specify that the algorithm should instead use Method 2 (based on the center of mass of charged atoms).</li>
 
-\li SBL::CSB::T_Disulfide_bonds_finder\<\sbl_tparam{ParticleTraits}\>: This class simply scans all the cysteins of the structure and check if their S atoms are within a threshold distance of each other (2.1 Angstroms by default). 
-<\ul>
+<li> SBL::CSB::T_Disulfide_bonds_finder\<\sbl_tparam{ParticleTraits}\>: This class simply scans all the cysteins of the structure and check if their S atoms are within a threshold distance of each other (2.1 Angstroms by default). </li>
+</ul>
+
+
+
 
 The output of both classes is a serialized list of the pairs of residues which form salt bridges or disulfide bonds. 
 
