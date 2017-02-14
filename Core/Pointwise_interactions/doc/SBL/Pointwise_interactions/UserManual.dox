@@ -49,7 +49,7 @@ Likewise, for basic residues:
 \li H (HIS): ND1 and NE2
 
 Method 1, from \cite barlow1983ion : based on inter atomic
- distances. The aforementioned atoms (one on he acidic residue, one on
+ distances. The aforementioned atoms (one on the acidic residue, one on
  the basic residue) are scanned. If the minimum distance found is less
  than a threshold, the pair is termed a salt bridge.
 
@@ -64,6 +64,9 @@ To display salt bridges under: make a selection with the proper atom
 types, as defined above, and use the <em>Drawing method:
 DynamicBonds</em> with the appropriate distance cutoff.
 \sbl_end{remark}
+
+\toblue{Where does this comes from ? VMD ? I think it should be
+introduced.}
 
 \sbl_begin{remark} To display salt bridges under  Pymol: ???
 \sbl_end{remark}
@@ -107,9 +110,13 @@ see
 \section sec-ionicInter-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\toblue{Romain, you should describe your main implementation.}
+
 \section sec-ionicInter-exples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+
+\toblue{Romain : Based on your src, I will produce two examples and plug them here.}
 
 
 
