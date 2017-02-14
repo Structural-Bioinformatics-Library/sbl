@@ -54,7 +54,6 @@ and the package \sbl_ref_package{MolecularSystemLabelsTraits}.
 could not be reconstructed--e.g. a flexible loop in a crystal
 structure.
 
-
 \sbl_begin{definition} A <em>unit</em> in a structure refers either to
 (i) a polypeptide chain, an interval in a decomposition, or a gap in a
 decomposition.
@@ -75,9 +74,15 @@ units encode, in particular, feature of biochemical interest:
 </ol>
 
 
-<b>Edges.</b>
-The following edges are sought between two units:
+<b>Edges coding the primary sequence.</b> Two units which are
+consecutive along the sequence are linked by a dashed line.
 
+<b>Edges coding biophysical features.</b>
+
+
+
+The following edges, represented by bold lines, are sought between two
+units:
 
 <ol>
 <li> edge S-B: edge counting the number of only salt-bridges between the two units.
@@ -87,19 +92,26 @@ See the package \sbl_ref_package{Pointwise_interactions} .
 <li>edge  S-S: edge counting the number of disulfide  bonds between the two untis.
 See the package \sbl_ref_package{Pointwise_interactions} .
 </li>
+</ol>
 
-<li> edge C: edge counting the number of covalent bonds other than S-S
-between the two units.
-</li>
+A particular case is that of a disulfide bond or salt-bridge involving
+a region corresponding to a gap (see Definition above), yet present in
+the structure.  Since by definition, such a region does not have a
+label, we proceed as follows:
 
-Note that an edge can be a loop i.e. can point to itself in the case
-of a unit displaying internally salt bridges of disulfide bonds.
+\li a new label is created by concatenating those of the unit before
+and after, and a node v is created.
+
+\li node v is linked to those before and after by dashed lines
+(indicating the sequentiality along the sequence).
+
+\li node v is endowed with edges reporting the S-S and/or S-B. Note
+ that these edges may be loops if the disulfide bond or salt bridge
+ is internal to the region.
 
 
-In the context of chain decomposition, the following comments
-are in order:
 
-
+\sbl_begin{comment}
 <ol>
 <li>
 Consider a unit representing a gap in the sequence, for which
@@ -127,9 +139,8 @@ the region.
 </li>
 </ol>
 </li>
-
 </ol>
-
+\sbl_end{comment}
 
 
 

@@ -198,7 +198,7 @@ private:
 
   //! Attach the identifier of partners to the corresponding vertices in the interfaces graph.
   typedef boost::property
-  <boost::vertex_name_t, std::string, boost::property<boost::vertex_index1_t, int, boost::property<boost::vertex_index2_t, int> > > Vertex_properties;
+  <boost::vertex_index_t, int, boost::property<boost::vertex_name_t, std::string, boost::property<boost::vertex_index1_t, int, boost::property<boost::vertex_index2_t, int> > > > Vertex_properties;
 
   struct Bond_rep
   {
@@ -251,7 +251,7 @@ private:
 public:
 
   //! Representation of the interfaces graph, where vertices are labeled with an identifier, and edges are weighted with the number of c.c and the number of contacts.
-  typedef boost::adjacency_list<boost::vecS, boost::vecS,
+  typedef boost::adjacency_list<boost::listS, boost::listS,
 				boost::undirectedS,
 				Vertex_properties, 
 				Edge_properties>                   Interfaces_graph;
@@ -542,7 +542,7 @@ public:
     if(boost::get(boost::edge_weight, *this->m_graph, e) == COVALENT_BOND)
       out << "[label=\"(C)\"]";
     else if(boost::get(boost::edge_weight, *this->m_graph, e) == MISSING_BOND)
-      out << "[label=\"(M)\", style=\"dashed\"]";
+      out << "[label=\"(M," << boost::get(boost::edge_name, *this->m_graph, e).bonds.front().res_id_1 << "-" <<boost::get(boost::edge_name, *this->m_graph, e).bonds.front().res_id_2 << ") \", style=\"dashed\"]";
     else
       out << "[label=\"(" << boost::get(boost::edge_name, *this->m_graph, e) << ")\"]";
   }
@@ -687,6 +687,7 @@ run(unsigned verbose, std::ostream& out)
 	else
 	  {
 	    Interfaces_graph_vertex v =  boost::add_vertex(this->m_graph);
+	    boost::put(boost::vertex_index, this->m_graph, v, boost::num_vertices(this->m_graph)-1);
 	    boost::put(boost::vertex_name, this->m_graph, v, jt->second);
 	    boost::put(boost::vertex_index1, this->m_graph, v, 1);
 	    boost::put(boost::vertex_index2, this->m_graph, v, 0);
@@ -814,6 +815,47 @@ run(unsigned verbose, std::ostream& out)
       rep.res_id_2 = sb[i].basic_residue.resid;
       boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
     }  
+  
+  //Step 7 : For each inter-subdomain, if it has no S-S or S-B, remove
+  //it from the graph (except for NTER and CTER ???).
+  Interfaces_graph_vertices_iterator it = boost::vertices(this->m_graph).first;
+  while(it != boost::vertices(this->m_graph).second)
+    {
+      unsigned nb_cov= 0;
+      for(Interfaces_graph_out_edges_iterator jt = boost::out_edges(*it, this->m_graph).first;  jt != boost::out_edges(*it, this->m_graph).second; jt++)
+	if(boost::get(boost::edge_weight, this->m_graph, *jt) == COVALENT_BOND ||
+	   boost::get(boost::edge_weight, this->m_graph, *jt) == MISSING_BOND )
+	  nb_cov++;
+
+      unsigned nb_tot = boost::degree(*it, this->m_graph);
+
+      //Remove this vertex if it has exactly two incident subdomains
+      //and no other edge
+      if(nb_cov == 2 && nb_tot == nb_cov)
+	{
+	  Interfaces_graph_out_edges_iterator jt = boost::out_edges(*it, this->m_graph).first;
+	  Interfaces_graph_vertex u = boost::target(*jt, this->m_graph);
+	  Bond_rep& rep_u = boost::get(boost::edge_name, this->m_graph, *jt).bonds.front();
+	  jt++;
+	  Interfaces_graph_vertex v = boost::target(*jt, this->m_graph);
+	  Bond_rep& rep_v = boost::get(boost::edge_name, this->m_graph, *jt).bonds.front();
+
+	  boost::clear_vertex(*it, this->m_graph);
+	  boost::remove_vertex(*it, this->m_graph);
+	  Interfaces_graph_edge e = boost::add_edge(u, v, this->m_graph).first;
+	  boost::put(boost::edge_weight, this->m_graph, e, MISSING_BOND);
+	  Bond_rep rep;
+	  rep.name = "M";
+	  rep.chain_id_1 = rep_u.chain_id_1;
+	  rep.res_id_1 = std::min(rep_u.res_id_1, rep_v.res_id_1);
+	  rep.chain_id_2 = rep_u.chain_id_2;
+	  rep.res_id_2 = std::max(rep_u.res_id_2, rep_v.res_id_2);
+	  boost::get(boost::edge_name, this->m_graph, e).bonds.push_back(rep);
+	  it = boost::vertices(this->m_graph).first;
+	}
+      else
+	it++;
+    }
 }
 
 template <class ModuleTraits>
