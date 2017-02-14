@@ -40,15 +40,12 @@ a.a. sequence of a polypeptide chain, a <em>gap</em> refers to the set
 of a.a.  squeezed in-between two consecutive intervals.
 \sbl_end{definition}
 
-\tored{Tom: do we need 2 links?}
 
 Two comments are in order:
 
 \li Practically,  one <em>label </em> is attached to each 
 unit of the decomposition, as specified
-from the class
-SBL::Models::Domain_label_traits.
-and the package \sbl_ref_package{MolecularSystemLabelsTraits}.
+from the package \sbl_ref_package{MolecularSystemLabelsTraits}.
 
 \li Gaps are of special interest when a region of a molecule
 could not be reconstructed--e.g. a flexible loop in a crystal
@@ -67,18 +64,31 @@ units encode, in particular, feature of biochemical interest:
 
 <b>Vertices.</b> one vertex corresponds to one unit. There are 2 cases:
 
-<ol>
-<li>A unit  represents a polypeptide chain</li>
-<li>A unit represents an interval or a gap in a decomposition.</li>
-</li>
+<ol> 
+
+<li>A vertex represents a polypeptide chain or an interval in a
+decomposition. </li>
+
+<li>A vertex represents a gap in a decomposition if an annotation
+(salt-bridge, disulfide bond) involves  the region of the structure
+defined by this gap.   
+</li> 
+
 </ol>
 
+In addition, each vertex is decorated with two numbers \eql{a/b},
+with a the number of residues found in the structure, and b the number
+of residues specifying the interval.
 
 <b>Edges coding the primary sequence.</b> Two units which are
-consecutive along the sequence are linked by a dashed line.
+consecutive along the sequence are linked by a dashed line. 
+In addition, if the two units are separated by a gap,
+the corresponding internal (in terms of residue ids) is displayed
+with the edge. (Corollary: a dashed edge with no interval connects
+two units linked by a peptide bond.)
+
 
 <b>Edges coding biophysical features.</b>
-
 
 
 The following edges, represented by bold lines, are sought between two
@@ -111,36 +121,6 @@ and after, and a node v is created.
 
 
 
-\sbl_begin{comment}
-<ol>
-<li>
-Consider a unit representing a gap in the sequence, for which
-there is no structural information--this is the typical case of a
-missing flexible loop in a crystal structure. In the graph reported,
-the vertices representing these units are linked by a dashed-line.
-</li>
-
-<li>
-Consider a unit representing a gap in the sequence, for which 
-there is structural information in the structure:
-<ol>
-<li>Case 1: no structural information (salt bridge, disulfide bond) is
-found in this region. The vertices linking the units before and after
-along the sequence are linked by a solid line.
-</li>
-
-<li>
-Case 2: structural information (salt bridge, disulfide bond) is
-found in this region.  A new label is created by concatenating
-those of the unit before and after, and the corresponding
-vertex is endowed with one/two loop(s) reporting the 
-structural information (salt bridge, disulfide bond)  found within 
-the region.
-</li>
-</ol>
-</li>
-</ol>
-\sbl_end{comment}
 
 
 
