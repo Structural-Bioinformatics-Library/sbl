@@ -49,7 +49,7 @@ Likewise, for basic residues:
 \li H (HIS): ND1 and NE2
 
 Method 1, from \cite barlow1983ion : based on inter atomic
- distances. The aforementioned atoms (one on he acidic residue, one on
+ distances. The aforementioned atoms (one on the acidic residue, one on
  the basic residue) are scanned. If the minimum distance found is less
  than a threshold, the pair is termed a salt bridge.
 
@@ -57,13 +57,16 @@ Method 2, from \cite kumar2002close : based on distances between the
 center of masses of the charged groups.  For both the basic and acidic
 residue, the center of mass of their charged groups are computed.  If
 the distance between these is less than a user defined threshold
-(typically 4\AA), the pair is termed a salt bridge.
+(typically 4\sbl_eql{\AA}), the pair is termed a salt bridge.
 
 \sbl_begin{remark}
 To display salt bridges under: make a selection with the proper atom
 types, as defined above, and use the <em>Drawing method:
 DynamicBonds</em> with the appropriate distance cutoff.
 \sbl_end{remark}
+
+\toblue{Where does this comes from ? VMD ? I think it should be
+introduced.}
 
 \sbl_begin{remark} To display salt bridges under  Pymol: ???
 \sbl_end{remark}
@@ -79,7 +82,7 @@ HREF="https://en.wikipedia.org/wiki/Disulfide"> disulfide</a>.
 \sbl_begin{remark}
 To display SS bonds under VMD  make a selection with
 <em>Selected atoms: resname CYS and name SG</em>,
-and <Drawing method: DynamicBonds with distance cutoff : 2.1 A</em>.
+and <Drawing method: DynamicBonds with distance cutoff : 2.1 \eql{AA}.
 \sbl_end{remark}
 
 \sbl_begin{remark} To display SS bonds under Pymol: the Show menu has
@@ -107,9 +110,13 @@ see
 \section sec-ionicInter-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\toblue{Romain, you should describe your main implementation.}
+
 \section sec-ionicInter-exples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+
+\toblue{Romain : Based on your src, I will produce two examples and plug them here.}
 
 
 
