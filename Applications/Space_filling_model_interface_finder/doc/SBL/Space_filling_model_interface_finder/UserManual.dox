@@ -213,7 +213,9 @@ in a structure or complex, such as:
 
 Figure \ref fig-1igt-example illustrates the result of the following calculation
 on a complete antibody, so as to illustrate the disulfide bonds found
-between the four chains:
+between the four chains.
+For a more complex example involving the decomposition of a chain into 
+regions called units, the user is referred to  the package \sbl_ref_package{Tertiary_quaternary_structure_annotator} .
 
 \verbatim
 sbl-bif-chainsW-atomic.exe -f data/1igt.pdb --directory results --verbose -p 1 --internal 
