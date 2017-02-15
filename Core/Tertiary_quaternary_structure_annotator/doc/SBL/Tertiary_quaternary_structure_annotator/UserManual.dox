@@ -129,7 +129,7 @@ Note that the nodes of the graph correspond on the structure to beta
 sheets and the loops connecting them.  The solid lines illustrate salt
 bridges and disulfide bonds between these elements.
 
-\dotfile ../fig/sbl-bif-domainsW-atomic__biochemical_interfaces_graph.dot
+\dotfile "sbl-bif-domainsW-atomic__biochemical_interfaces_graph.dot"
 
 \sbl_begin_fig{
 EFF1-domainII-graph.png,
