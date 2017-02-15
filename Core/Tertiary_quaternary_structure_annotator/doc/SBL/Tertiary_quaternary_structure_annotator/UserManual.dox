@@ -99,7 +99,7 @@ units:
 See the package \sbl_ref_package{Pointwise_interactions} .
 </li>
 
-<li>edge  S-S: edge counting the number of disulfide  bonds between the two untis.
+<li>edge  S-S: edge counting the number of disulfide  bonds between the two units.
 See the package \sbl_ref_package{Pointwise_interactions} .
 </li>
 </ol>
@@ -120,6 +120,7 @@ and after, and a node v is created.
  is internal to the region.
 
 \tored{Tom: can we make the graph clickable? we need to be able to zoom}
+\toblue{Like that ? We need the .dot file to do so.}
 
 <p> <b>Illustration.</b> Fig. \ref  TQ_structure_annotator illustrates the annotation functionalities
 for the so-called domain II of a class II fusion protein \cite perez2014structural .
@@ -128,10 +129,12 @@ Note that the nodes of the graph correspond on the structure to beta
 sheets and the loops connecting them.  The solid lines illustrate salt
 bridges and disulfide bonds between these elements.
 
-\tored{tom: pb in macro of the fig ... see the warning produced by sbl-doc-manager}
+\dotfile ../fig/sbl-bif-domainsW-atomic__biochemical_interfaces_graph.dot
+
 \sbl_begin_fig{
 EFF1-domainII-graph.png,
 Annotating the domain II of a class II fusion protei--structure and graph, TQ_structure_annotator}
+\sbl_end_fig
 
 
 \section sec-TQann-algos Algorithms

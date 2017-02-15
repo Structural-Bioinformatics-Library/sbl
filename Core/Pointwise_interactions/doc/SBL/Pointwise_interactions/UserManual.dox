@@ -115,8 +115,8 @@ We provide to main classes to search for Pointwise interactions:
 
 
 <ul>
-<li> SBL::CSB::T_Salt_bridges_finder\<\sbl_tparam{ParticleTraits}\>: for finding salt bridges in a given structure.</li>
-<li> SBL::CSB::T_Disulfide_bonds_finder\<\sbl_tparam{ParticleTraits}\>: for finding disulfide bonds in a given structure.</li>
+<li> SBL::CSB::T_Salt_bridges_finder \<\sbl_tparam{ParticleTraits}\>: for finding salt bridges in a given structure.</li>
+<li> SBL::CSB::T_Disulfide_bonds_finder \<\sbl_tparam{ParticleTraits}\>: for finding disulfide bonds in a given structure.</li>
 </ul>
 
 The template parameter has the following requirements:
