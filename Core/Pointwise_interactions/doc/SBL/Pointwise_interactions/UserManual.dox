@@ -146,8 +146,19 @@ The output of both classes is a serialized list of the pairs of residues which f
 \section sec-ionicInter-exples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-ionicInter-exples-ss Disulfide bonds finder
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{Romain : Based on your src, I will produce two examples and plug them here.}
+The following example show how to compute the set of disulfide bonds from an input PDB file.
+
+\include example_disulfide_bonds_finder.cpp
+
+\subsection sec-ionicInter-exples-sb Salt bridges finder
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following example show how to compute the set of salt bridges from an input PDB file.
+
+\include example_salt_bridges_finder.cpp
 
 
 
