@@ -203,11 +203,11 @@ namespace SBL
         {
           if(this->is_cystein(**it_one))
             {
-              for(typename Structure::iterator it_two = this->m_struct.begin();
+              for(typename Structure::iterator it_two = it_one;
                   it_two != this->m_struct.end();
                   it_two++)
                 {
-                  if(this->is_cystein(**it_two))
+                  if(it_two != it_one && this->is_cystein(**it_two))
                     {
                       double distance = this->compute_distance(**it_one, **it_two);
                       // The SS Bond is about 2.05 Angstroms
