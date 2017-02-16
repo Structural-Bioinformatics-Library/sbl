@@ -121,12 +121,16 @@ public:
       //      the attributation at the finalization step
       this->m_internal_sses.push_back(Secondary_structure_element(line_format, line));
     }
+    else if(line_format.record_type()==PDB::SSBOND)
+      {
+	systems_[system_info-1].add_ss_bond(line_format, line);
+      }
     else{
       //ensure that references remains valid. You must use the function reserve for this purpose.
       assert(systems_.capacity()>=(unsigned) system_info);
       if (!prebuilt_systems && systems_.size()<(unsigned) system_info)
         systems_.push_back(System(system_info));
-      systems_[system_info-1].interpret_line(line_format,line,current_model);
+	systems_[system_info-1].interpret_line(line_format,line,current_model);
     }
   }
 
