@@ -50,8 +50,8 @@
 #include <SBL/Modules/Buried_surface_area_without_label_module.hpp>
 #endif
 
-#ifndef _SPACE_FILLING_MODEL_BIOCHEMICAL_INTERFACE_FINDER_MODULE_HPP_
-#include "Space_filling_model_biochemical_interface_finder_module.hpp"
+#ifndef _SBL_MODULES_TERTIARY_QUATERNARY_STRUCTURE_ANNOTATOR_MODULE_HPP_
+#include <SBL/Modules/Tertiary_quaternary_structure_annotator_module.hpp>
 #endif
 
 #ifndef _SPACE_FILLING_MODEL_INTERFACE_FINDER_MODULE_HPP_
@@ -74,7 +74,7 @@ class T_Space_filling_model_interface_finder_workflow;
 
     \li T_Space_filling_model_interface_finder_workflow::BIF_module: computes the Interfaces Graph of the input molecule\, w.r.t the input labels.
 
-    \li T_Space_filling_model_interface_finder_workflow::BBIF_module: computes the Biochemical Interfaces Graph of the input molecule\, w.r.t the input labels.
+    \li T_Space_filling_model_interface_finder_workflow::TQSA_module: computes the Biochemical Interfaces Graph of the input molecule\, w.r.t the input labels.
 
     \li T_Space_filling_model_interface_finder_workflow::BSA_module (optional): computes the Buried Surface Area of each input partner.
    
@@ -102,8 +102,8 @@ public:
   //! \copydoc T_Space_filling_model_interface_finder_module 
   typedef T_Space_filling_model_interface_finder_module<Traits>            BIF_module;
 
-  //! \copydoc T_Space_filling_model_interface_finder_module 
-  typedef T_Space_filling_model_biochemical_interface_finder_module<Traits>BBIF_module;
+  //! \copydoc SBL::Modules::T_Tertiary_quaternary_structure_annotator_module
+  typedef SBL::Modules::T_Tertiary_quaternary_structure_annotator_module<Traits> TQSA_module;
 
   //! \copydoc SBL::Modules::T_Buried_surface_area_without_label_module
   typedef SBL::Modules::T_Buried_surface_area_without_label_module<Traits> BSA_module;
@@ -139,7 +139,7 @@ private:
 
   Workflow_vertex                             m_bif_vertex;
 
-  Workflow_vertex                             m_bbif_vertex;
+  Workflow_vertex                             m_tqsa_vertex;
 
   //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -244,14 +244,8 @@ initialize(void)
 
   bif_module.get_label_identifier().set_label_classifier(this->m_labels_loader->get_partner_classifier());
   
-  BBIF_module&  bbif_module  = (BBIF_module&)this->m_workflow.get_module(this->m_bbif_vertex);
-  bbif_module.get_particles() = bif_module.get_particles();
-
-  bbif_module.get_label_identifier().set_label_classifier(this->m_labels_loader->get_partner_classifier());
-  bbif_module.get_molecular_system() = &this->m_molecule_loader->get_geometric_model().system();
-  bbif_module.get_model_number() = this->m_molecule_loader->get_model_number();
-
-  
+  TQSA_module&  tqsa_module  = (TQSA_module&)this->m_workflow.get_module(this->m_tqsa_vertex);
+  tqsa_module.get_molecular_model() = &this->m_molecule_loader->get_geometric_model(); 
 }
 
 template <class Traits>
@@ -266,15 +260,15 @@ build(void)
   this->m_bif_vertex = this->m_workflow.template register_module<BIF_module>("BIF");
   this->m_workflow.set_start_module(this->m_bif_vertex);
   
-  this->m_bbif_vertex = this->m_workflow.template register_module<BBIF_module>("BBIF");
-  this->m_workflow.set_start_module(this->m_bbif_vertex);
+  this->m_tqsa_vertex = this->m_workflow.template register_module<TQSA_module>("Ternary / Quaternary Structure Annotator");
+  this->m_workflow.set_start_module(this->m_tqsa_vertex);
 
   Workflow_vertex bsas = this->m_workflow.template register_module<BSA_modules_collection>("BSA modules (loop over root partner labels)");
   this->m_workflow.make_optional_module(bsas, "bsa", "Run BSA calculations");
   this->m_workflow.make_module_flow(this->m_bif_vertex, bsas, &set_label_identifier_for_BSA, "alpha-complex and partner's labels");
 
   this->m_workflow.set_end_module(this->m_bif_vertex);
-  this->m_workflow.set_end_module(this->m_bbif_vertex);
+  this->m_workflow.set_end_module(this->m_tqsa_vertex);
   this->m_workflow.set_end_module(bsas);
 }
 
