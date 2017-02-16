@@ -358,6 +358,9 @@ namespace SBL
       //! Checks that water molecules are loaded.
       static inline void set_loaded_water(bool b);
 
+      //! Checks that water molecules are loaded.
+      static inline void set_loaded_hetatoms(bool b);
+
       //! @}
       //! \name Mandatory Requirements
       //! @{
@@ -692,6 +695,15 @@ namespace SBL
     set_loaded_water(bool b)
     {
       Self::s_no_load_water = !b;
+    }
+
+
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
+    set_loaded_hetatoms(bool b)
+    {
+      Self::s_load_hetatms = b;
     }
 
     template <class ESBTLMolecularSystem, class PDBLineFormat>
