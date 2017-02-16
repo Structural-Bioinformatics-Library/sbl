@@ -35,9 +35,8 @@ biology \cite barlow1983ion , \cite kumar2002close,
 atoms, (iii) the environment of residues, (iv) the multiplicity of H
 bonds (presence of bifurcated H bonds), etc.
 
-Practically, we focus on salt bridges, and provide two methods to
-identify them.  To see how, recall that atoms of interest for acidic
-residues are:
+Practically, we provide two methods to identify salt bridges.  To
+describe them, recall that atoms of interest for acidic residues are:
 
 \li D (ASP): OD2
 \li E (GLU): OD2
@@ -49,9 +48,10 @@ Likewise, for basic residues:
 \li H (HIS): ND1 and NE2
 
 Method 1, from \cite barlow1983ion : based on inter atomic
- distances. The aforementioned atoms (one on the acidic residue, one on
- the basic residue) are scanned. If the minimum distance found is less
- than a threshold, the pair is termed a salt bridge.
+ distances. The aforementioned atoms (one on the acidic residue, one
+ on the basic residue) are identified. For two of them, if the minimum
+ distance found is less than a threshold, the pair is termed a salt
+ bridge.
 
 Method 2, from \cite kumar2002close : based on distances between the
 center of masses of the charged groups.  For both the basic and acidic
@@ -76,8 +76,9 @@ navigate the menus: [A]->find->polar contacts->within selection.
 
 Disulfide bonds are defined as follows:
 
-\li Two sulfer atoms at distance less than 2.1 \eql{AA}, see <a
-HREF="https://en.wikipedia.org/wiki/Disulfide"> disulfide</a>.
+\li Two sulfer atoms from CYS amino acids, at distance less than 2.1
+\eql{AA}, see <a HREF="https://en.wikipedia.org/wiki/Disulfide">
+disulfide</a>.
 
 \sbl_begin{remark}
 To display SS bonds under VMD  make a selection with
@@ -101,7 +102,7 @@ amino-acids, so as to find the possibly interactions D/E
 
 \li The detection of disulfide bonds proceeds in two steps. First, all
 CYS a.a. are sought. Second, for each of them, it is checked whether
-the sulfer atom (SG) has another sulfer atoms at distance less than 2.1 \eql{AA},
+the sulfer atom (SG) has another SG atom within  2.1 \eql{AA},
 see
 <a HREF="https://en.wikipedia.org/wiki/Disulfide"> disulfide</a>.
 

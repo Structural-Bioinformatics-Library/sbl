@@ -20,7 +20,7 @@ This package provides annotations of tertiary and quaternary structures.
 
 In a nutshell:
 
-\li Consider a structure (molecule, complex) decomposed into <em>units</em>
+\li Consider a structure (molecule, complex) decomposed into <em>units</em>.
  A unit may be a polypeptide chain, a domain, a set of
 residues, etc.  
 
@@ -58,11 +58,10 @@ decomposition.
 
 
 We are interested in building graphs connecting units. Edges between 
-units encode, in particular, feature of biochemical interest:
+units encode, in particular, features of biochemical interest:
 
 
-
-<b>Vertices.</b> one vertex corresponds to one unit. There are 2 cases:
+<b>Vertices.</b> A  vertex corresponds to one unit. There are 2 cases:
 
 <ol> 
 
@@ -70,20 +69,19 @@ units encode, in particular, feature of biochemical interest:
 decomposition. </li>
 
 <li>A vertex represents a gap in a decomposition if an annotation
-(salt-bridge, disulfide bond) involves  the region of the structure
-defined by this gap.   
-</li> 
+(salt-bridge, disulfide bond) involves the amino acids defined by this
+gap.  </li>
 
 </ol>
 
-In addition, each vertex is decorated with two numbers \eql{a/b},
-with a the number of residues found in the structure, and b the number
-of residues specifying the interval.
+In addition, each vertex is decorated with two numbers \eql{a/b}, with
+\eql{a} the number of residues found in the structure, and \eql{b} the
+number of residues specifying the interval.
 
 <b>Edges coding the primary sequence.</b> Two units which are
 consecutive along the sequence are linked by a dashed line. 
 In addition, if the two units are separated by a gap,
-the corresponding internal (in terms of residue ids) is displayed
+the corresponding interval (in terms of residue ids) is displayed
 with the edge. (Corollary: a dashed edge with no interval connects
 two units linked by a peptide bond.)
 
@@ -109,15 +107,24 @@ a region corresponding to a gap (see Definition above), yet present in
 the structure.  Since by definition, such a region does not have a
 label, we proceed as follows:
 
-\li a new label is created by concatenating those of the unit before
-and after, and a node v is created.
+\li a new label is created by concatenating those of the units before
+and after, and a node \eql{v} is created.
 
-\li node v is linked to those before and after by dashed lines
+\li node \eql{v} is linked to those before and after by dashed lines
 (indicating the sequentiality along the sequence).
 
-\li node v is endowed with edges reporting the S-S and/or S-B. Note
+\li node \eql{v} is endowed with edges reporting the S-S and/or S-B. Note
  that these edges may be loops if the disulfide bond or salt bridge
  is internal to the region.
+
+
+<p> <b>Illustration.</b> As a simple illustration where the units are
+polypeptide chains, package
+\sbl_ref_package{Space_filling_model_interface_finder} provides an
+example of an antibody whose disulfide bonds are sought.
+
+\fc{Tom: below: just include (i) the spec file for EFF1
+and (ii) the command line used to generate the graph}
 
 <p> <b>Illustration.</b> Fig. \ref  TQ_structure_annotator illustrates the annotation functionalities
 for the so-called domain II of a class II fusion protein \cite perez2014structural .
@@ -186,7 +193,7 @@ dot -Tpdf interface.dot -o interfaces.pdf
 \section sec-TQann-funct-module Module
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Finally, the package provides a module
+The package provides a module (see \sbl_ref_package{Module_base})
 SBL::Modules::T_Tertiary_quaternary_structure_annotator_module
 allowing to easily tune different parameters related to the different
 bonds and bridges -- see package
