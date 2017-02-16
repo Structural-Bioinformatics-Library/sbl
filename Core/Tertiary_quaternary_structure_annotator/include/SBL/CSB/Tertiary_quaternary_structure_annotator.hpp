@@ -130,7 +130,7 @@ namespace SBL
       //! Functor returning the unit identifier associated to an atom.
       typedef typename MolecularSystemLabelTraits::Primitive_label_classifier                       Primitive_label_classifier;
 
-    private:
+    public:
 
       typedef SBL::CSB::T_Salt_bridges_finder<ParticleTraits>                                       Salt_bridges_finder;
 

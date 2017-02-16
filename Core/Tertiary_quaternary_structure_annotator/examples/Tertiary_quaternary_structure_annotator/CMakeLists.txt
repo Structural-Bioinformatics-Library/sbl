@@ -8,5 +8,6 @@ if ( SBL_FOUND )
   include(${SBL_USE_FILE}) 
   create_sbl_program(example_tertiary_quaternary_structure_annotator_chains)
   create_sbl_program(example_tertiary_quaternary_structure_annotator_domains)
+  create_sbl_program(example_tertiary_quaternary_structure_annotator_module)
 
 endif()
