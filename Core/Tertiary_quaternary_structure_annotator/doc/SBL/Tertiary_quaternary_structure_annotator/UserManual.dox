@@ -123,16 +123,15 @@ polypeptide chains, package
 \sbl_ref_package{Space_filling_model_interface_finder} provides an
 example of an antibody whose disulfide bonds are sought.
 
-\fc{Tom: below: just include (i) the spec file for EFF1
-and (ii) the command line used to generate the graph}
-
-<p> <b>Illustration.</b> Fig. \ref  TQ_structure_annotator illustrates the annotation functionalities
-for the so-called domain II of a class II fusion protein \cite perez2014structural .
+<p> <b>Illustration.</b> Fig. \ref TQ_structure_annotator_graph
+illustrates the annotation functionalities for the so-called domain II
+of a class II fusion protein \cite perez2014structural .
 
 Note that the nodes of the graph correspond on the structure to beta
 sheets and the loops connecting them.  The solid lines illustrate salt
 bridges and disulfide bonds between these elements.
 
+\anchor TQ_structure_annotator_graph
 \dotfile "interfaces_EFF1_domainII.dot"
 
 \sbl_begin_fig{
@@ -140,6 +139,15 @@ EFF1-domainII-graph.png,
 Annotating the domain II of a class II fusion protein--structure and graph, TQ_structure_annotator}
 \sbl_end_fig
 
+The specification file used for representing the domain is :
+
+\include data/EFF1.spec
+
+The \Graphviz command used for generating the graph is :
+
+\verbatim
+dot -Tsvg interface.dot -o interfaces.svg
+\endverbatim
 
 \section sec-TQann-algos Algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
