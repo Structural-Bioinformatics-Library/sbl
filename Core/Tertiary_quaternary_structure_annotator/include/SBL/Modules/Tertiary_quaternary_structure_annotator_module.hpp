@@ -88,15 +88,12 @@ namespace SBL
     class T_Tertiary_quaternary_structure_annotator_module; 
 
     /**
-       \sbl_add_package_main_class{Tertiary_quaternary_structure_annotator, 
-
-       \class T_Tertiary_quaternary_structure_annotator_module
-
-       \brief Module building the Biochemical Interfaces Graph of a molecular structure.
+       \sbl_add_package_main_class{Tertiary_quaternary_structure_annotator,  T_Tertiary_quaternary_structure_annotator_module,
+       Module building the Biochemical Interfaces Graph of a molecular structure.,
 
        \details 
 
-       \tparam ModuleTraits Traits class defining the types T_Tertiary_quaternary_structure_annotator_module::Particle_traits from the concept \sbl_ref_package{ParticleTraits} \,  and T_Tertiary_quaternary_structure_annotator_module::Label_traits from the concept \sbl_ref_package{MolecularSystemLabelTraits} .
+       \tparam ModuleTraits Traits class defining the types T_Tertiary_quaternary_structure_annotator_module::Particle_traits from the concept \sbl_ref_package{ParticleTraits} \,  and T_Tertiary_quaternary_structure_annotator_module::Label_traits from the concept \sbl_ref_package{MolecularSystemLabelsTraits} .
        } 
     */
     template <class ModuleTraits>

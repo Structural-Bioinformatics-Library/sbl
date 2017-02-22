@@ -3,7 +3,6 @@ project(Salt_bridges)
 cmake_minimum_required(VERSION 2.6)
 
 set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost)
-set(SBL_USE_OPT_LIBS MPFI)
 
 #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pg")
 

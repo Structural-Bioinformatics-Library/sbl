@@ -7,16 +7,17 @@ else()
 endif()
 
 find_package(Boost COMPONENTS regex program_options filesystem serialization thread system date_time REQUIRED)
+find_package(Threads)
 
-if(Boost_FOUND)
+if(Boost_FOUND AND Threads_FOUND)
   
   message(STATUS "Boost library found: ${Boost_LIBRARY_DIRS}")
   include_directories(${Boost_INCLUDE_DIR})
   link_directories(${Boost_LIBRARY_DIRS})
   if(SBL_COMMON_LIBS)
-    set(SBL_COMMON_LIBS "${SBL_COMMON_LIBS};${Boost_REGEX_LIBRARY};${Boost_PROGRAM_OPTIONS_LIBRARY};${Boost_FILESYSTEM_LIBRARY};${Boost_SERIALIZATION_LIBRARY};${Boost_THREAD_LIBRARY};${Boost_SYSTEM_LIBRARY};${Boost_DATE_TIME_LIBRARY}")
+    set(SBL_COMMON_LIBS "${SBL_COMMON_LIBS};${Boost_REGEX_LIBRARY};${Boost_PROGRAM_OPTIONS_LIBRARY};${Boost_FILESYSTEM_LIBRARY};${Boost_SERIALIZATION_LIBRARY};${Boost_THREAD_LIBRARY};${Boost_SYSTEM_LIBRARY};${Boost_DATE_TIME_LIBRARY};${CMAKE_THREAD_LIBS_INIT}")
   else()
-    set(SBL_COMMON_LIBS "${Boost_REGEX_LIBRARY};${Boost_PROGRAM_OPTIONS_LIBRARY};${Boost_FILESYSTEM_LIBRARY};${Boost_SERIALIZATION_LIBRARY};${Boost_THREAD_LIBRARY};${Boost_SYSTEM_LIBRARY};${Boost_DATE_TIME_LIBRARY}")
+    set(SBL_COMMON_LIBS "${Boost_REGEX_LIBRARY};${Boost_PROGRAM_OPTIONS_LIBRARY};${Boost_FILESYSTEM_LIBRARY};${Boost_SERIALIZATION_LIBRARY};${Boost_THREAD_LIBRARY};${Boost_SYSTEM_LIBRARY};${Boost_DATE_TIME_LIBRARY};${CMAKE_THREAD_LIBS_INIT}")
   endif()
 
   #In 1.59, no more BOOST_PFTO
