@@ -391,26 +391,24 @@ where \sbl_eql{\epsilon} is a constant, \sbl_eql{q_i, q_j} are the
 charges of the two particles, and \sbl_eql{d} is the distance between
 particles.
 
-\section energy-examples Examples: instantiating force fields
+\section energy-examples Examples: instantiating classical force fields
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection energy-instantiations-overview Overview
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-TODO TOM
-
 The following examples computes the potential energy with different
-force fields. These examples follow the same pattern :
+force fields, following the same pattern :
 
-\li loading a list of conformations described in a text file listing
+\li Step 1: loading a list of conformations described in a text file listing
 PDB files;
 
-\li loading the force field parameters;
+\li Step 2: loading the force field parameters;
 
-\li creating the covalent structure of the input conformations based
+\li Step 3: creating the covalent structure of the input conformations based
 on an input PDB file;
 
-\li computing the different contributions to the potential energy for
+\li Step 4: computing the different contributions to the potential energy for
 each loaded conformation.
 
 
@@ -453,9 +451,13 @@ FFXML</a>.
 
 \wwwAmber refers to a suite of force fields, see <a
 HREF="http://ambermd.org/"> Amber</a>. We consider here the ff14sb
-force field from \wwwAmber. The 6-tuples of this force filed are
-\sbl_eql{S_e = (149,398,183,59,1057,1057), S_u =
-(73,133,112,3,14,758)} for a total of 2903 (1093 unique) parameters.
+force field from \wwwAmber. The 6-tuples of this force filed are:
+
+
+\li \sbl_eql{S_e = (149,398,183,59,1057,1057); 2903} parameters.
+
+
+\li \sbl_eql{S_u = (73,133,112,3,14,758); 1093} unique parameters.
 
 Note that there is no Lennard-Jones contribution in this force
 field. Note also that the charge is defined separately for each
@@ -483,8 +485,11 @@ href="../examples/Molecular_potential_energy/Force_field_atomic.hpp">Force_field
 
 <p> \wwwCHARMM refers to a suite of force fields, see \wwwCHARMM. We
 consider here the charmm36 force field for proteins. The 6-tuples of
-this force filed are \sbl_eql{S_e = (253,704,1081,100,53,53), S_u =
-(85,152,209,13,33,1)} for a total of 2244 (493 unique) parameters.
+this force filed are 
+
+\li \sbl_eql{S_e = (253,704,1081,100,53,53); 2244} parameters.
+
+\li \sbl_eql{S_u = (85,152,209,13,33,1); 493} unique parameters.
 
 The ffxml file of the charmm36 force field is given here : <a
 href="../demos/data/charmm36.xml">CHARMM Force Field</a>.  It has been
@@ -503,8 +508,11 @@ exactly the same.
 
 The \wwwMartini force field is a coarse grain force field designed to be
 used with \Gromacs . The 6-tuples of
-this force filed are \sbl_eql{S_e = (26,8,0,2,706,3), S_u =
-(16,4,0,2,21,3)} for a total of 745 (46 unique) parameters.
+this force filed are 
+
+\li \sbl_eql{S_e = (26,8,0,2,706,3); 745} parameters. 
+
+\li \sbl_eql{S_u = (16,4,0,2,21,3);  46} unique parameters.
 
 The ffxml file of the \wwwMartini force field is given here : <a
 href="../demos/data/martini.xml">Martini Force Field</a>. In order to
@@ -525,9 +533,11 @@ The following example instantiates the \wwwMartini potential energy :
 BLN69 is a protein model based on three types of particles, each
 representing a pseudo amino-acid. There is a specific force field
 based on the coarse grain model of BLN69. The 6-tuples of
-this force filed are \sbl_eql{S_e = (1,1,3,0,6,0), S_u =
-(1,1,2,0,3,0)} for a total of 11 (7 unique) parameters.
+this force filed are 
 
+\li \sbl_eql{S_e = (1,1,3,0,6,0); 11} parameters.
+
+\li \sbl_eql{S_u = (1,1,2,0,3,0);  7} unique parameters.
 
 Note that there is a unique set of parameters for bonds and for
 angles. Note also that neither  dihedral nor 
@@ -544,8 +554,8 @@ The following example instantiates the BLN69 potential energy :
 \section energy-ff-types Advanced : defining potential energy types
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section shows the different types defining the potential energy,
-then provides examples of instantiations of those types.
+This section introduces  the different types defining the potential energy,
+used in the examples above.
 
 \subsection energy-ff-types-potential Potential energy
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
