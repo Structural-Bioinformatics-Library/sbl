@@ -1,6 +1,6 @@
 message(STATUS "Looking for CGAL library...")
 
-find_package(CGAL COMPONENTS Core REQUIRED)
+find_package(CGAL COMPONENTS Core)
 
 
 if(CGAL_FOUND)

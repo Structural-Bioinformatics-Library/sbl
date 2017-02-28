@@ -29,7 +29,7 @@
 
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 
-#include <SBL/Models/Points_d_file_loader.hpp>
+#include <SBL/Models/Conformations_file_loader.hpp>
 
 #include "Weights_file_loader.hpp"
 
@@ -41,7 +41,8 @@ class T_Morse_theory_based_analyzer_for_NNG_workflow
 
 public:
 
-  typedef SBL::Models::T_Points_d_file_loader<typename Traits::Point_d>           Points_loader;
+
+  typedef SBL::Models::T_Conformations_file_loader<typename Traits::Point_d>           Points_d_loader;
 
   typedef SBL::Models::T_Weights_file_loader<typename Traits::FT>                 Weights_loader;
 
@@ -56,7 +57,7 @@ private:
 private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
-  Points_loader*                              m_points_loader;
+  Points_d_loader*                              m_points_loader;
   Weights_loader*                             m_weights_loader;
   NNG_module   *                              m_nng_module;
 
@@ -68,8 +69,8 @@ public:
       return;
 
     m_nng_module->get_points() = new typename NNG_module::Points_vector();
-    for(unsigned i = 0; i != m_points_loader->get_data(0).size(); i++)
-      m_nng_module->get_points()->push_back(typename Traits::Elevated_point(this->m_points_loader->get_data(0)[i], this->m_weights_loader->get_data()[i]));
+    for(unsigned i = 0; i != m_points_loader->get_geometric_model_ensemble(0).size(); i++)
+      m_nng_module->get_points()->push_back(typename Traits::Elevated_point(this->m_points_loader->get_geometric_model_ensemble(0)[i], this->m_weights_loader->get_data()[i]));
   }
 
   static inline void set_NNG(NNG_module* nng_module, MTB_analyzer_module* MSW_module)
@@ -84,7 +85,7 @@ public:
   {
     this->m_workflow.add_helper(application_name + " is an application to make clusters of points from a computed NNG.\n" + specific_help);
 
-    m_points_loader = this->m_workflow.template add_loader<Points_loader>("D-points Loader");
+    m_points_loader = this->m_workflow.template add_loader<Points_d_loader>("D-points Loader");
     m_weights_loader = this->m_workflow.template add_loader<Weights_loader>("Heights Loader");
 
     Workflow_vertex nng = this->m_workflow.template register_module<NNG_module>("Nearest Neighbors Graph");

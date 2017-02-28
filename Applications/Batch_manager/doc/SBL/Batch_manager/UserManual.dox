@@ -166,21 +166,21 @@ not *.pdb.
 
 <b> Tuple  IFO declaration.</b>
 In using say two simple IFO declaration, both input files are totally
-independent, that is, there is association rule between them.
+independent, that is, there is an association rule between them.
 Sometimes, one wishes to group input files, for example by pairs of
-files with a common prefix. This is possibly by specifying tuples of
+files with a common prefix. This is possible by specifying tuples of
 IFO :
 
 \verbatim 
 IFO (file-1, file-2) "common regex" ("regex_1", "regex_2")
 \endverbatim
 
-In this case, pairs of input files are  filtered such that both
-files match the common regular expression exactly in the same way, and
-each file is further specified by its particular regular expression. Note
-that the regular expressions have to be enough specific : a file for
-the first option has to match a unique file of the second option. If
-it is not the case, an error is returned.
+In this case, pairs of input files are filtered such that both files
+match the common regular expression exactly in the same way, and each
+file is further specified by its particular regular expression. Note
+that the regular expressions have to be enough specific : if there is
+an ambiguity on how several files should be associated within a tuple,
+an error is returned.
 
 \sbl_begin{remark}
 <b>Advanced</b>
@@ -246,6 +246,18 @@ Note that since the order does not matter, the k IFO declarations
 must be consistent. To enforce this, the user is forced to use
 a single IFO  declaration (simple or tuple).
 
+<b> IFO restrictions.</b> When using the cartesian-product rule, one
+would like to form only a subset of tuples of input files. For
+example, only files starting with the same keyword should form a tuple
+of input files for a given run. To do so, one can use the IFO-REGEX
+specification:
+
+\verbatim 
+IFO-REGEX "regex"
+\endverbatim
+
+This additional specification will constrain all input files of a
+given run to match identically the input regular expression.
 
 \subsubsection  sec-batch-manager-using-prereqs-nfo Non-input File Options
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -572,12 +584,30 @@ and fourth, the main python script.
 In this example, \sbl_ref_package{Batch_manager} is first used to
 generate data using one program (dumping a collection of 2D points
 into a file), and then to process these data using a second program
-(clustering those points following their proximity in space). Finally,
-the clusters from the different data, are compared two by two.
+(clustering those points following their proximity in space). A Python
+script is then called for visualizing the clusters. Finally, the
+clusters from the different data, are compared two by two.
 
-The tricky point here is that clusters are abstractly represented by
-graphs with one node per cluster and one edge when two clusters are
-linked. More precisely, the three files are: 
+There are two tricks in this pipeline.
+
+<b>The visualisation</b> script requires three input files :
+
+\li the <em>original points</em> file
+
+\li the <em>clusters</em> file, each cluster being represented by an
+index associated to each point in the original points file.
+
+\li the <em>centers</em> file, listing points representing each
+cluster
+
+If one wants to run several times the clustering with different
+parameter values, then we obtain several clusters and centers files :
+we do need to specify how these fiels are associated. Moreover, if
+several original points are generated, we need to associate each
+origin points files to a set of tuples of clusters and centers.
+
+<b>The comparison</b> program requires two input graphs as input, each
+graph being represented by three input files :
 
 \li the <em>points</em> file
 specifying the points to be compared--these are vertices of a graph.
@@ -589,11 +619,11 @@ specifying the points to be compared--these are vertices of a graph.
 compare two clustering, we therefore need to compare all possible
 combinations of those tuples.
 
-This pipeline requires three specification files, namely one to
-generate the input points, one to compute the clusters, and one to
-compare the clusters.
+This pipeline requires four specification files, namely one to
+generate the input points, one to compute the clusters, one to
+visualize them, and one to compare the clusters.
 
-The four files below are as follows: the three specification files and
+The five files below are as follows: the four specification files and
 the main python script;
 
 \li <b> batch-generate-points-2.spec </b> : specification of the
@@ -605,6 +635,11 @@ execution of the random 2D points generator.
 the cluster machine.
 
 \include batch-cluster.spec
+
+\li <b> batch-cluster-visu.spec </b> : specification of the execution of
+the visualization script.
+
+\include batch-cluster-visu.spec
 
 \li <b> batch-compare-clusters.spec </b> : specification of the
 execution of the comparison of the clusters.

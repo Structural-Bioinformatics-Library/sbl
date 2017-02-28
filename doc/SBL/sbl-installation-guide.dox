@@ -230,8 +230,13 @@ the source code:
 > mkdir build_sbl; cd build_sbl
 \endverbatim
 
-\li 2) Running cmake. To compile the programs during
-the installation, you can set the SBL_APPLICATIONS tag to ON. 
+\li 2) Running cmake. To compile the programs during the installation,
+you can set the SBL_APPLICATIONS tag to ON. It is also possible to
+compile only part of the programs by specifying a value for
+SBL_APPLICATIONS (<em>Core</em> for all applications in Core,
+<em>SFM</em> for all Space Filling Model applications, <em>CA</em> for
+Conformational Analysis applications, <em>DM</em> for Data Managment
+applications)
 
 \verbatim
 > cmake \<path/to/your/sbl/git/directory\> -DSBL_APPLICATIONS=ON

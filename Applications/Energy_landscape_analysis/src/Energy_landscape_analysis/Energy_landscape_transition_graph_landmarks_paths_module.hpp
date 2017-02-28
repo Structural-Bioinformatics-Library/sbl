@@ -237,7 +237,7 @@ namespace SBL
       Landmark_path_oserialization(Self* self, unsigned i) : m_self(self), m_i(i){}
 
       //! \cond INTERNAL_PUBLIC_METHODS
-      friend boost::serialization::access;
+      friend class boost::serialization::access;
       //! \endcond
 
       template <class Archive>

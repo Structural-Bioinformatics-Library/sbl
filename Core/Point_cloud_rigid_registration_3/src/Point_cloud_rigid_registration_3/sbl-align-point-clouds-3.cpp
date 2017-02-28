@@ -76,9 +76,9 @@ int main(int argc, char *argv[])
     {
       std::vector<K3::Point_3> cloud;
       for(unsigned j = 0; j < loader.get_data(1)[i].dimension()/3; j++)
-	cloud.push_back(K3::Point_3(loader.get_data(0)[i][j*3],
-				    loader.get_data(0)[i][j*3 + 1],
-				    loader.get_data(0)[i][j*3 + 2]));
+	cloud.push_back(K3::Point_3(loader.get_data(1)[i][j*3],
+				    loader.get_data(1)[i][j*3 + 1],
+				    loader.get_data(1)[i][j*3 + 2]));
 
       std::vector<K::FT> registered_cloud;
       registration(reference_cloud, cloud, std::back_inserter(registered_cloud));

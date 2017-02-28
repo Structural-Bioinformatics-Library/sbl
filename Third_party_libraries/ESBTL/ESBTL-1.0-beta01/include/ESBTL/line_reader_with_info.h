@@ -104,7 +104,6 @@ private:
 
       if(system_index != DISCARD)
 	system_index = line_selector.keep(line_format,line,occupancy);
-
       
       if(system_index != DISCARD)
 	{

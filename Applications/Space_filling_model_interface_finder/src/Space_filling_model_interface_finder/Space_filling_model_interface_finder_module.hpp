@@ -737,7 +737,7 @@ boost::program_options::options_description
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 add_options(void)const
 {
-  boost::program_options::options_description options("Binary Interfaces Finder");
+  boost::program_options::options_description options("Geomtrical Interfaces Finder");
   options.add_options()
     ("interchains-contacts-only",
      boost::program_options::bool_switch(&Self::s_only_interchains_contacts)->default_value(false)->implicit_value(true), "Inspect only  interfaces involving different chains")

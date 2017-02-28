@@ -307,7 +307,7 @@ namespace SBL
       inline void remove_all_points(Point_container& points);
 
       //insert a point registered in the database in the tree (bucket or sons) and split the bucket if necessary.
-      inline void insert(unsigned i);
+      inline void insert_registered(unsigned i);
 
       //insert a point registered in the database in the tree (bucket or sons) and split the bucket if necessary.
       template <class InputIterator>
@@ -629,8 +629,8 @@ namespace SBL
       assert(this->is_split_bucket());
       switch(this->m_splitter((*this->m_database)[i]))
 	{
-	case Splitter::LEFT  : this->m_left_son->insert(i); break;
-	case Splitter::RIGHT : this->m_right_son->insert(i); break;
+	case Splitter::LEFT  : this->m_left_son->insert_registered(i); break;
+	case Splitter::RIGHT : this->m_right_son->insert_registered(i); break;
 	default              : assert(false);
 	}
     }
@@ -717,7 +717,7 @@ namespace SBL
     template<class DistanceFunction, class SplitterFunction>
     void
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    insert(unsigned i)
+    insert_registered(unsigned i)
     {
       assert(i < this->m_database->size());
       
@@ -755,7 +755,7 @@ namespace SBL
 	this->m_database = new std::vector<Point>();
       unsigned i = this->m_database->size();
       this->m_database->push_back(p);
-      this->insert(i);
+      this->insert_registered(i);
     }
   
     template<class DistanceFunction, class SplitterFunction>

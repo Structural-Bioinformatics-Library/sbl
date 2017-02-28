@@ -1,0 +1,169 @@
+/**
+\sbl_new_CSB_package{Pointwise_interactions, F. Cazals and R. Tetley, A package to report pointwise interactions from atomic data}
+*/
+
+/**
+\sbl_start_package_user_manual{Pointwise_interactions}
+
+\sbl_add_logo_legend{Pointwise_interactions}
+
+\sbl_add_authors{F. Cazals and R. Tetley}
+
+\tableofcontents
+
+
+
+\section sec-ionicInter-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides elementary methods to detect selected pointwise interactions
+within molecules, such as:
+
+\li Salt bridges
+
+\li Disulfide bonds
+
+
+\section sec-ionicInter-SB Salt bridges
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+This topic has a long history in structural
+biology \cite barlow1983ion , \cite kumar2002close, 
+\cite donald2011salt .  The difficulty in defining such interactions owes to
+(i) the dynamic nature of interactions, (ii) the charged status of
+atoms, (iii) the environment of residues, (iv) the multiplicity of H
+bonds (presence of bifurcated H bonds), etc.
+
+Practically, we provide two methods to identify salt bridges.  To
+describe them, recall that atoms of interest for acidic residues are:
+
+\li D (ASP): OD2
+\li E (GLU): OD2
+
+Likewise, for basic residues:
+
+\li A (ARG): NH1 and NH2
+\li L (LYS): NZ
+\li H (HIS): ND1 and NE2
+
+Method 1, from \cite barlow1983ion : based on inter atomic
+ distances. The aforementioned atoms (one on the acidic residue, one
+ on the basic residue) are identified. For two of them, if the minimum
+ distance found is less than a threshold, the pair is termed a salt
+ bridge.
+
+Method 2, from \cite kumar2002close : based on distances between the
+center of masses of the charged groups.  For both the basic and acidic
+residue, the center of mass of their charged groups are computed.  If
+the distance between these is less than a user defined threshold
+(typically 4\sbl_eql{\AA}), the pair is termed a salt bridge.
+
+\sbl_begin{remark}
+To display salt bridges under VMD: make a selection with the proper atom
+types, as defined above, and use the <em>Drawing method:
+DynamicBonds</em> with the appropriate distance cutoff.
+\sbl_end{remark}
+
+\sbl_begin{remark} To display salt bridges under  Pymol:
+Create a selection with the proper residues. Then using the Action [A]
+button for your selection (displayed on the righthand side of the GUI),
+navigate the menus: [A]->find->polar contacts->within selection.
+\sbl_end{remark}
+
+\section sec-ionicInter-ssbonds Disulfide bonds
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Disulfide bonds are defined as follows:
+
+\li Two sulfer atoms from CYS amino acids, at distance less than 2.1
+\eql{AA}, see <a HREF="https://en.wikipedia.org/wiki/Disulfide">
+disulfide</a>.
+
+\sbl_begin{remark}
+To display SS bonds under VMD  make a selection with
+<em>Selected atoms: resname CYS and name SG</em>,
+and <Drawing method: DynamicBonds with distance cutoff : 2.1 \eql{AA}.
+\sbl_end{remark}
+
+\sbl_begin{remark} To display SS bonds under Pymol: the Show menu has
+an option <em>disulfide</em>.  
+\sbl_end{remark}
+
+
+\section sec-ionicInter-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following algorithms are used for proteins:
+
+\li The detection of salt bridges merely requires running two loops on all
+amino-acids, so as to find the possibly interactions D/E
+(Aspartate/Glutamate) and A/L/H (Arginine/Lysine/Histidine).
+
+\li The detection of disulfide bonds proceeds in two steps. First, all
+CYS a.a. are sought. Second, for each of them, it is checked whether
+the sulfer atom (SG) has another SG atom within  2.1 \eql{AA},
+see
+<a HREF="https://en.wikipedia.org/wiki/Disulfide"> disulfide</a>.
+
+
+
+\section sec-ionicInter-impl Implementation and functionalities
+
+\subsection sec-ionincInter-impl-design Design
+
+We provide to main classes to search for Pointwise interactions:
+
+
+<ul>
+<li> SBL::CSB::T_Salt_bridges_finder \<\sbl_tparam{ParticleTraits}\>: for finding salt bridges in a given structure.</li>
+<li> SBL::CSB::T_Disulfide_bonds_finder \<\sbl_tparam{ParticleTraits}\>: for finding disulfide bonds in a given structure.</li>
+</ul>
+
+The template parameter has the following requirements:
+
+<ul>
+<li> \sbl_tparam{ParticleTraits} should define anything inherent to the strucutre. That is, residues, atoms, but also their geometric representations. See the \sbl_ref_package{ParticleTraits} package for a complete description.</li>
+</ul>
+
+\subsection sec-ionincInter-impl-functionality Functionality
+
+The two classes provide a member function for finding salt bridges (or disulfide bonds). 
+
+<ul>
+<li> SBL::CSB::T_Salt_bridges_finder\<\sbl_tparam{ParticleTraits}\>: By default, this class uses Method 1 described above. Alternatively, by using the option --use-center-of-mass, the user can specify that the algorithm should instead use Method 2 (based on the center of mass of charged atoms).</li>
+
+<li> SBL::CSB::T_Disulfide_bonds_finder\<\sbl_tparam{ParticleTraits}\>: This class simply scans all the cysteins of the structure and check if their S atoms are within a threshold distance of each other (2.1 Angstroms by default). </li>
+</ul>
+
+
+
+
+The output of both classes is a serialized list of the pairs of residues which form salt bridges or disulfide bonds. 
+
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-ionicInter-exples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-ionicInter-exples-ss Disulfide bonds finder
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following example show how to compute the set of disulfide bonds from an input PDB file.
+
+\include example_disulfide_bonds_finder.cpp
+
+\subsection sec-ionicInter-exples-sb Salt bridges finder
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following example show how to compute the set of salt bridges from an input PDB file.
+
+\include example_salt_bridges_finder.cpp
+
+
+
+
+
+\sbl_end_package_user_manual{Pointwise_interactions}
+*/

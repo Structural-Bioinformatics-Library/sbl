@@ -123,7 +123,7 @@ int main(int argc, char *argv[]){
   
   MTB_analyzer_module mtb_module;
   mtb_module.get_nearest_neighbors_graph() = &nng_module.get_nearest_neighbors_graph();
-  mtb_module.get_Morse_function() = new typename Traits::Morse_function();
+  mtb_module.get_Morse_function() = new Traits::Morse_function();
   mtb_module.get_Morse_function()->graph = mtb_module.get_nearest_neighbors_graph();
   
   mtb_module.run(3, std::cout);

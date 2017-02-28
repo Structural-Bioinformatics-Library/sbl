@@ -32,7 +32,7 @@ public:
 
 private:
 
-  typedef typename SBL::Modules::Module_based_workflow::Vertex     Workflow_vertex;
+  typedef SBL::Modules::Module_based_workflow::Vertex              Workflow_vertex;
 
 private:
 
@@ -46,7 +46,7 @@ public:
     : m_workflow("example_emd_module")
   {
     this->m_workflow.add_helper("Example of instantiation of the EMD module.");
-    this->m_EMD = this->m_workflow.template register_module<EMD_module>("EMD");
+    this->m_EMD = this->m_workflow.register_module<EMD_module>("EMD");
     this->m_EMD_module = (EMD_module*)&this->m_workflow.get_module(this->m_EMD);
     this->m_workflow.set_start_module(this->m_EMD);
     this->m_workflow.set_end_module(this->m_EMD);
