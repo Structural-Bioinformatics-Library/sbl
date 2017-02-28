@@ -83,8 +83,8 @@ Example for proteins: C-alpha (CA) carbons. </li>
 
 <li> <em>particle type</em>: a subblass of  a particle class,
 with identical  (chemical, physical) properties.
-The type is in one-to-one correspondance with its so-called <em>identifier</em>.
-Example: the CA carbons of specific amino-acids.
+The type is in one-to-one correspondence with its so-called <em>identifier</em>.
+Example: the CA carbon of a given amino-acid.
 </li>
 </ul>
 
@@ -93,7 +93,7 @@ To describe a force field, we  shall need:
 <li> (bonded terms) pairs / triples / quadruples of classes of particle types;
 </li>
 
-<li> (non bonded terms) singletons and pairs of names of particle types.</li>
+<li> (non bonded terms) singletons and pairs of particle types.</li>
 </ul>
 
 The following examples stress the roles of particle types versus particle classes.
@@ -108,14 +108,15 @@ equivalent for the bonded terms, they may have different set of
 parameters for the non bonded terms (e.g for their charge).
 \sbl_end{example}
 
+
 \sbl_begin{example} BLNxx is a protein model involving three types of
 beads i.e. pseudo amino-acids (B, L, N), with xx referring to the
 number of such particles -- see \ref sec-CA-example-landscapes-bln
 . In that case, each particle represents one of the three model amino
-acids. Therefore, there is a unique particle type for each class :
-there are three particle types of classes <em>B</em> (ASX, asparagine
-or aspartic acid), <em>L</em> (LEU, leucine) and <em>N</em> (ASN,
-asparagine).  \sbl_end{example}
+acids. Therefore, there are three classes, namely hydrophilic (L)
+hydrophobic (B) neutral (N), with a unique particle type for each
+class.
+\sbl_end{example}
 
 A typical expression for \eql{U} is presented by Eq. (\ref fig-eq-ff), 
 and has three components:
