@@ -1105,10 +1105,10 @@ namespace SBL
 			{
 			  Self::set_equilibrium_improper_angle(p1, p2, p3, p4, periodicity, phase);
 			  Self::set_improper_angle_force_constant(p1, p2, p3, p4, periodicity, k);
-			  // Self::set_equilibrium_improper_angle(p1, p3, p4, p2, periodicity, phase);
-			  // Self::set_improper_angle_force_constant(p1, p3, p4, p2, periodicity, k);
-			  // Self::set_equilibrium_improper_angle(p1, p4, p2, p3, periodicity, phase);
-			  // Self::set_improper_angle_force_constant(p1, p4, p2, p3, periodicity, k);
+			  Self::set_equilibrium_improper_angle(p1, p3, p4, p2, periodicity, phase);
+			  Self::set_improper_angle_force_constant(p1, p3, p4, p2, periodicity, k);
+			  Self::set_equilibrium_improper_angle(p1, p4, p2, p3, periodicity, phase);
+			  Self::set_improper_angle_force_constant(p1, p4, p2, p3, periodicity, k);
 			}
 
 		      n++;
