@@ -528,6 +528,7 @@ namespace SBL
 
       //u is pure abstract or has a lower Morse function value
       assert(this->is_pure_abstract_critical_vertex(u) || 
+	     this->is_pure_abstract_critical_vertex(v) || 
 	     (this->get_Morse_function_value(v) <= this->get_Morse_function_value(u)));
       this->m_dag.add_edge(u, v);
 

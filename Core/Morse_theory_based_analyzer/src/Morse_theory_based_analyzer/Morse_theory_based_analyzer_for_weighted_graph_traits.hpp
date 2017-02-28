@@ -43,39 +43,6 @@ struct T_Morse_theory_based_analyzer_for_weighted_graph_traits
 
   //! Example with a weight over the vertices and edges.
 
-  class Get_weight
-  {
-    
-    //Types
-    
-    typedef boost::graph_traits<Graph>                               Graph_traits;
-    
-    typedef typename Graph_traits::vertex_descriptor                 Vertex;
-    
-    typedef typename Graph_traits::edge_descriptor                   Edge;
-    
-  public:
-    
-    typedef NT                                                       FT;
-
-    typedef Vertex                                                   value_type;
-    //typedef typename SBL::IO::T_Index_wrapper<Vertex> value_type;
-    
-    inline const FT& operator()(Edge e, const Graph& G)const
-    {
-      return boost::get(boost::edge_weight, G, e);
-    }
-    
-    inline const FT& operator()(const value_type& v, const Graph& G)const
-    {
-      // return G[v.index()];
-      return G[v];
-    }
-    
-  };
-
-  //! Example with a weight over the vertices only !
-
   // class Get_weight
   // {
     
@@ -90,18 +57,51 @@ struct T_Morse_theory_based_analyzer_for_weighted_graph_traits
   // public:
     
   //   typedef NT                                                       FT;
+
+  //   typedef Vertex                                                   value_type;
+  //   //typedef typename SBL::IO::T_Index_wrapper<Vertex> value_type;
     
   //   inline const FT& operator()(Edge e, const Graph& G)const
   //   {
-  //     return std::max(G[boost::source(e, G)], G[boost::target(e, G)]);
+  //     return boost::get(boost::edge_weight, G, e);
   //   }
     
-  //   inline const FT& operator()(Vertex v, const Graph& G)const
+  //   inline const FT& operator()(const value_type& v, const Graph& G)const
   //   {
+  //     // return G[v.index()];
   //     return G[v];
   //   }
     
   // };
+
+  //! Example with a weight over the vertices only !
+
+  class Get_weight
+  {
+    
+    //Types
+    
+    typedef boost::graph_traits<Graph>                               Graph_traits;
+    
+    typedef typename Graph_traits::vertex_descriptor                 Vertex;
+    
+    typedef typename Graph_traits::edge_descriptor                   Edge;
+    
+  public:
+    
+    typedef NT                                                       FT;
+    
+    inline const FT& operator()(Edge e, const Graph& G)const
+    {
+      return std::max(G[boost::source(e, G)], G[boost::target(e, G)]);
+    }
+    
+    inline const FT& operator()(Vertex v, const Graph& G)const
+    {
+      return G[v];
+    }
+    
+  };
 
   //! Example with a weight over the edges only !  
 
