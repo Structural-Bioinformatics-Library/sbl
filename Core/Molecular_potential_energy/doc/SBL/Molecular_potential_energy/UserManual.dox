@@ -24,8 +24,7 @@ This package defines generic functors to compute the potential energy
 
 <li>
 The potential energy decomposes as a sum of
-<em>contributions</em>, which themselves decomposes into <em>
-terms</em>. The functors give access to contributions and terms.
+<em>contributions</em>, which themselves decomposes into <em> terms</em>. The functors give access to contributions and terms.
 </li>
 
 <li>
@@ -84,7 +83,7 @@ Example for proteins: C-alpha (CA) carbons. </li>
 
 <li> <em>particle type</em>: a subblass of  a particle class,
 with identical  (chemical, physical) properties.
-The type is in one-to-one correspondance with its <em>identifier<em>.
+The type is in one-to-one correspondance with its <em>identifier</em>.
 Example: the CA carbons of specific amino-acids.
 </li>
 </ul>
@@ -171,17 +170,21 @@ with
 \eql{E_{\text{electro}}}: contribution for electrostatic interactions.
 </li>
 </ul>
-\sbl_end{definition}
+\sbl_end{equation}
 
 \sbl_begin{red}
-\li 
-The number of parameters used to compute these six contributions is
-stored in a 6-tuple denoted  \sbl_eql{S_e = (B,A,PD,ID,LJ,E)}.
+<ul>
 
-\li We also report the same 6-tuple in which identical values are counted
+<li>The number of parameters used to compute these six contributions is
+stored in a 6-tuple denoted  \sbl_eql{S_e = (B,A,PD,ID,LJ,E)}.</li>
+
+<li> We also report the same 6-tuple in which identical values are counted
 once only, denote \sbl_eql{S_u = (B,A,PD,ID,LJ,E)}.  Consider e.g. two
 carbon types from the same class. If two pairs from this class have
-the same spring constant, we count one value and not two.
+the same spring constant, we count one value and not two.</li>
+
+</ul>
+
 \sbl_end{red}
 
 
