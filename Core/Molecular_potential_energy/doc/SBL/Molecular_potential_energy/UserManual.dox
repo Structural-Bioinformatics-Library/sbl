@@ -78,12 +78,12 @@ use the following terminology:
 
 <ul>
 <li> <em>particle class</em> (for atoms or pseudo-atoms) : a class 
-particles. 
+of particles. 
 Example for proteins: C-alpha (CA) carbons. </li>
 
 <li> <em>particle type</em>: a subblass of  a particle class,
 with identical  (chemical, physical) properties.
-The type is in one-to-one correspondance with its <em>identifier</em>.
+The type is in one-to-one correspondance with its so-called <em>identifier</em>.
 Example: the CA carbons of specific amino-acids.
 </li>
 </ul>
@@ -111,7 +111,7 @@ parameters for the non bonded terms (e.g for their charge).
 \sbl_begin{example} BLNxx is a protein model involving three types of
 beads i.e. pseudo amino-acids (B, L, N), with xx referring to the
 number of such particles -- see \ref sec-CA-example-landscapes-bln
-. In that case, each particle represents one of the three amino
+. In that case, each particle represents one of the three model amino
 acids. Therefore, there is a unique particle type for each class :
 there are three particle types of classes <em>B</em> (ASX, asparagine
 or aspartic acid), <em>L</em> (LEU, leucine) and <em>N</em> (ASN,
@@ -302,8 +302,8 @@ set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost LibXml2)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 <p><b>Defining conformation related types.</b></p> We need to define
-the types for representing a conformation, and for loading
-conformations from an input file.
+the types to represent a conformation, and to load conformations from
+an input file.
 
 \verbatim
 #include <SBL/Models/Geometric_conformation_traits.hpp>
@@ -379,7 +379,7 @@ typedef SBL::CSB::T_Molecular_potential_energy_contribution
 \subsection energy-ff-using-conf Loading conformations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Loading the conformations is simply done by instantiating the loader,
+Loading the conformations reduces to instantiating the loader,
 adding PDB files and/or Point_d text files to the loader, and calling
 the load routine. Note that hydrogens are not loaded, so that
 conformations are only made of heavy atoms.
@@ -394,7 +394,7 @@ conformations are only made of heavy atoms.
 \subsection energy-ff-using-energy Loading force field parameters
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Loading the parameters is simply done by instantiating the parameters
+Loading the parameters requires instantiating the parameters
 class, adding the ffxml file to the class, and calling the load
 routine. Note that while coordinates in PDB files are in Angstrom,
 force field parameters are in nanometers, so that we need to scale the
@@ -410,7 +410,7 @@ metric in the force field parameters.
 \subsection energy-ff-using-covalent Loading the covalent structure
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Loading the covalent structure is simply done by instantiating the
+Loading the covalent structure requires instantiating the
 covalent structure loader, adding an input PDB file for the topology,
 and calling the load routine. Note that the coarse level method allows
 to specify which particles are added to the covalent structure : 0 for
@@ -429,8 +429,8 @@ heavy atoms are considered.
 \subsection energy-ff-using-computing Computing the potential energy
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Computing the potential energy consists simply on iterating over all
-the loaded conformations, and computing each contribution.
+Computing the potential energy consists in iterating over all the
+loaded conformations, and computing each contribution.
 
 \verbatim
   Bonded_contributions bc_funct;
@@ -711,7 +711,7 @@ The FFXML format (for Force Field XML format) is a simplified and
 hierarchical format for representing a given force field. It can be
 manually written for simple force fields as in section \ref energy-instantiations-bln ,
 or it can be automatically created using
-the \OpenMM library. For each case, the procedure for creating such a
+the \OpenMM library. For each case, the procedure for creating such an
 XML file is described in its own section.
 
 The global architecture of a FFXML file is as follows :
