@@ -48,7 +48,12 @@ vdws = []
 for i in range(len(nonbonded_elements)):
     charges.append(float(nonbonded_elements[i].attrib["charge"]))
     vdws.append((float(nonbonded_elements[i].attrib["sigma"]), float(nonbonded_elements[i].attrib["epsilon"])))
+    
+nonbonded_elements = database.get_all_elements_from_database("NonbondedForce/Pair")[0]
+pairs = []
+for i in range(len(nonbonded_elements)):
+    pairs.append((float(nonbonded_elements[i].attrib["attractive"]), float(nonbonded_elements[i].attrib["repulsive"])))
 
-print(len(bond_elements), len(angle_elements), len(proper_elements), len(improper_elements), len(vdws), len(charges))
-print(len(sorted(set(bonds))), len(sorted(set(angles))), len(sorted(set(propers))), len(sorted(set(impropers))), len(sorted(set(vdws))), len(sorted(set(charges))))
+print(len(bond_elements), len(angle_elements), len(proper_elements), len(improper_elements), len(vdws) + len(pairs), len(charges))
+print(len(sorted(set(bonds))), len(sorted(set(angles))), len(sorted(set(propers))), len(sorted(set(impropers))), len(sorted(set(vdws))) + len(sorted(set(pairs))), len(sorted(set(charges))))
 

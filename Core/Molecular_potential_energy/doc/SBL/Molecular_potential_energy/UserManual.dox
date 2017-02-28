@@ -744,7 +744,8 @@ FFXML</a>.
 \Amber refers to a suite of force fields, see <a
 HREF="http://ambermd.org/"> Amber</a>. We consider here the ff14sb
 force field from \Amber. The 6-tuples of this force filed are
-\sbl_eql{S_e = (149,398,184,59,0,1058), S_u = (149,398,184,59,0,1058)} for a total of 1848 and XXX parameters.
+\sbl_eql{S_e = (149,398,183,59,1057,1057), S_u =
+(73,133,112,3,14,758)} for a total of 2903 (1093 unique) parameters.
 
 Note that there is no Lennard-Jones contribution in this force
 field. Note also that the charge is defined separately for each
@@ -773,8 +774,9 @@ conformations.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p> \CHARMM refers to a suite of force fields, see \CHARMM. We
-consider here the charmm36 force field for proteins. The 6-tuple of this
-force filed is \sbl_eql{(253,704,1081,25,53,53)} for a total of 2169 parameters.
+consider here the charmm36 force field for proteins. The 6-tuples of
+this force filed are \sbl_eql{S_e = (253,704,1081,100,53,53), S_u =
+(85,152,209,13,33,1)} for a total of 2244 (493 unique) parameters.
 
 The ffxml file of the charmm36 force field is given here : <a
 href="../demos/data/charmm36.xml">CHARMM Force Field</a>.  It has been
@@ -792,8 +794,9 @@ exactly the same.
 
 
 The \Martini force field is a coarse grain force field designed to be
-used with \Gromacs .  The 6-tuple of this force filed is
-\sbl_eql{(26,8,0,2,703,3)} for a total of 742 parameters.
+used with \Gromacs . The 6-tuples of
+this force filed are \sbl_eql{S_e = (26,8,0,2,706,3), S_u =
+(16,4,0,2,21,3)} for a total of 745 (46 unique) parameters.
 
 The ffxml file of the \Martini force field is given here : <a
 href="../demos/data/martini.xml">Martini Force Field</a>. In order to
@@ -817,8 +820,10 @@ their potential energy using the loaded force field.
 
 BLN69 is a protein model based on three types of particles, each
 representing a pseudo amino-acid. There is a specific force field
-based on the coarse grain model of BLN69. Its 6-tuple is
-\sbl_eql{(1,1,3,0,6,0)}.
+based on the coarse grain model of BLN69. The 6-tuples of
+this force filed are \sbl_eql{S_e = (1,1,3,0,6,0), S_u =
+(1,1,2,0,3,0)} for a total of 11 (7 unique) parameters.
+
 
 Note that there is a unique set of parameters for bonds and for
 angles. Note also that neither  dihedral nor 
