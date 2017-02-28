@@ -90,6 +90,8 @@ struct T_Morse_theory_based_analyzer_for_weighted_graph_traits
   public:
     
     typedef NT                                                       FT;
+
+    typedef Vertex                                                   value_type;
     
     inline const FT& operator()(Edge e, const Graph& G)const
     {
