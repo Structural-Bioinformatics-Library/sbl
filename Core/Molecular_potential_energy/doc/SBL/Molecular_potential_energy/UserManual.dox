@@ -172,20 +172,15 @@ with
 </ul>
 \sbl_end{equation}
 
-\sbl_begin{red}
 <ul>
-
 <li>The number of parameters used to compute these six contributions is
 stored in a 6-tuple denoted  \sbl_eql{S_e = (B,A,PD,ID,LJ,E)}.</li>
 
 <li> We also report the same 6-tuple in which identical values are counted
 once only, denote \sbl_eql{S_u = (B,A,PD,ID,LJ,E)}.  Consider e.g. two
 carbon types from the same class. If two pairs from this class have
-the same spring constant, we count one value and not two.</li>
-
+the same spring constant, this value is counted once.</li>
 </ul>
-
-\sbl_end{red}
 
 
 The following remarks are in order:
