@@ -743,8 +743,8 @@ FFXML</a>.
 
 \Amber refers to a suite of force fields, see <a
 HREF="http://ambermd.org/"> Amber</a>. We consider here the ff14sb
-force field from \Amber. The 6-tuple of this force filed is
-\sbl_eql{(149,398,184,59,0,1058)} for a total of 1848 parameters.
+force field from \Amber. The 6-tuples of this force filed are
+\sbl_eql{S_e = (149,398,184,59,0,1058), S_u = (149,398,184,59,0,1058)} for a total of 1848 and XXX parameters.
 
 Note that there is no Lennard-Jones contribution in this force
 field. Note also that the charge is defined separately for each
