@@ -8,13 +8,14 @@ int main(int argc, char *argv[])
   if(argc < 4)
     return -1;
   
-  //Loads a a conformation file.
+  //! [Loading conformations]
   Conformations_loader conformation_loader;
   conformation_loader.set_loaded_hydrogen(true);
   conformation_loader.add_input_pdb_file_name(argv[1]);
   conformation_loader.load(true, std::cout);
+  //! [Loading conformations]
   
-  //Loads force field parameters.
+  //! [Loading force field parameters]
   Potential_energy_parameters parameters;
   parameters.set_file_name(argv[2]);
 
@@ -33,15 +34,17 @@ int main(int argc, char *argv[])
     }
   
   parameters.load(true);
+  //! [Loading force field parameters]
       
-  //Creates the linear covalent structure from the loaded conformations.
+  //! [Creating the covalent structure]
   Covalent_structure_loader structure_loader;
   structure_loader.add_input_file_name(argv[3]);
   structure_loader.set_coarse_level(0);
   structure_loader.load(true, std::cout);
   Covalent_structure S = structure_loader.get_covalent_structure(0);
+  //! [Creating the covalent structure]
   
-  // Potential_energy_bonded calculator_bonded;
+  //! [Computing potential energy]
   Bonded_contributions bc_funct;
   Non_bonded_contributions nbc_funct;
   if(argc > 5)
@@ -66,6 +69,7 @@ int main(int argc, char *argv[])
       		<< " + " << nbc
       		<< " = " << (bcb + bca + bct + bci + nbc) << " kCal/mole" << std::endl;
     }
+  //! [Computing potential energy]
 
   return 0;
 }

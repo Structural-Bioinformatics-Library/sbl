@@ -10,8 +10,8 @@
 #include <CGAL/Interval_nt.h>
 
 //Conformation definition
-//typedef double                                                 FT;
-typedef CGAL::Interval_nt<>                                    FT;
+typedef double                                                 FT;
+//typedef CGAL::Interval_nt<>                                    FT;
 typedef SBL::Models::T_Geometric_conformation_traits<FT>       Conformation_traits;
 typedef Conformation_traits::Conformation                      Conformation;
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;

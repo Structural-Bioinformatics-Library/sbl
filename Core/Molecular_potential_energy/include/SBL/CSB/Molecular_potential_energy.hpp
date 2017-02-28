@@ -1229,6 +1229,7 @@ namespace SBL
     T_Molecular_potential_energy_torsion_angle_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {
       FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
+      
       FT phi0 = PotentialEnergyParameters::get_equilibrium_improper_angle
 	(S,
 	 S.get_particle_rep(angle, 0),
@@ -1241,9 +1242,10 @@ namespace SBL
     	 S.get_particle_rep(angle, 1),
      	 S.get_particle_rep(angle, 2),
      	 S.get_particle_rep(angle, 3));
-
+      
       FT energy = (phi - phi0);
       energy *= energy;
+      std::cout << phi << " " << phi0 << " " << k << " " << k*energy/2 << std::endl;
       return k*energy/2;
     }
     
@@ -1259,6 +1261,7 @@ namespace SBL
 	 S.get_particle_rep(angle, 1),
 	 S.get_particle_rep(angle, 2),
 	 S.get_particle_rep(angle, 3));
+
       const std::map<unsigned, FT>* ks = PotentialEnergyParameters::get_torsion_angle_force_constants
 	(S,
 	 S.get_particle_rep(angle, 0),

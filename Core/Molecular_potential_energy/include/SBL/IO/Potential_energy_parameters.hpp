@@ -1069,6 +1069,7 @@ namespace SBL
 		  if(p4.compare("") == 0)
 		    p4 = "*";
 
+		  // if(node_name.compare("Proper") == 0 && p4 < p1)
 		  if(p4 < p1)
 		    {
 		      std::swap(p1, p4);
@@ -1104,6 +1105,10 @@ namespace SBL
 			{
 			  Self::set_equilibrium_improper_angle(p1, p2, p3, p4, periodicity, phase);
 			  Self::set_improper_angle_force_constant(p1, p2, p3, p4, periodicity, k);
+			  // Self::set_equilibrium_improper_angle(p1, p3, p4, p2, periodicity, phase);
+			  // Self::set_improper_angle_force_constant(p1, p3, p4, p2, periodicity, k);
+			  // Self::set_equilibrium_improper_angle(p1, p4, p2, p3, periodicity, phase);
+			  // Self::set_improper_angle_force_constant(p1, p4, p2, p3, periodicity, k);
 			}
 
 		      n++;
@@ -1339,6 +1344,7 @@ namespace SBL
 	out << "-- Completing missing torsion angles parameters..." << std::endl;
       Self::complete_missing_quinternary_parameters_values(Self::s_equilibrium_torsion_angle);
       Self::complete_missing_quinternary_parameters_values(Self::s_torsion_angle_force_constant);
+      	
       if(verbose > 0)
 	out << "-- Completing missing improper angles parameters..." << std::endl;
       Self::complete_missing_quinternary_parameters_values(Self::s_equilibrium_improper_angle);
@@ -1595,10 +1601,10 @@ namespace SBL
       std::string tt = Self::s_index_to_type[l];
 
       if(tt < tp)
-	{
-	  std::swap(tp, tt);
-	  std::swap(tq, tr);
-	}
+       	{
+       	  std::swap(tp, tt);
+       	  std::swap(tq, tr);
+       	}
       
       typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_equilibrium_torsion_angle.find(tp);
       if(find_p == Self::s_equilibrium_torsion_angle.end())
@@ -1642,10 +1648,10 @@ namespace SBL
       std::string tt = Self::s_index_to_type[l];
 
       if(tt < tp)
-	{
-	  std::swap(tp, tt);
-	  std::swap(tq, tr);
-	}
+      	{
+      	  std::swap(tp, tt);
+      	  std::swap(tq, tr);
+      	}
       
       typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_torsion_angle_force_constant.find(tp);
       if(find_p == Self::s_torsion_angle_force_constant.end())
@@ -1689,11 +1695,12 @@ namespace SBL
       std::string tt = Self::s_index_to_type[l];
 
       if(tt < tp)
-	{
-	  std::swap(tp, tt);
-	  std::swap(tq, tr);
-	}
+       	{
+       	  std::swap(tp, tt);
+       	  std::swap(tq, tr);
+       	}
       
+      std::cout << tp << " " << tq << " " << tr << " " << tt << std::endl;
       typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_equilibrium_improper_angle.find(tp);
       if(find_p == Self::s_equilibrium_improper_angle.end())
 	return 0;
@@ -1734,12 +1741,12 @@ namespace SBL
 	return 0;
       unsigned l = Self::s_name_to_index[name_t];
       std::string tt = Self::s_index_to_type[l];
-
+      
       if(tt < tp)
-	{
-	  std::swap(tp, tt);
-	  std::swap(tq, tr);
-	}
+       	{
+       	  std::swap(tp, tt);
+       	  std::swap(tq, tr);
+       	}
       
       typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_improper_angle_force_constant.find(tp);
       if(find_p == Self::s_improper_angle_force_constant.end())
@@ -1814,7 +1821,6 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_Lennard_Jones_repulsive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
-      std::cout << GetParticleName()(C, p) << " " << GetParticleName()(C, q) << std::endl;
       std::string name_p = GetParticleName()(C, p);
       if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
 	return 0;
@@ -1826,7 +1832,6 @@ namespace SBL
       unsigned j = Self::s_name_to_index[name_q];
       std::string tq = Self::s_index_to_type[j];
 
-      std::cout << "types : " << i << " " << j << std::endl;
       if(tq < tp)
 	std::swap(tp, tq);
 

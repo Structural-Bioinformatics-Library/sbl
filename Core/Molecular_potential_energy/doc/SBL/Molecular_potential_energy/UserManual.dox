@@ -265,180 +265,6 @@ also data structures computing a group of contributions, as for
 example the sum of the bonded contributions, or the sum of the non
 bonded contributions.
 
-\section energy-ff-using Using potential energies
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-
-This section shows briefly how to compute the potential energy of a
-protein from a PDB file using a \Amber force field. In order
-to do so, five steps wre required :
-
-\li defining the types that will be used (about conformations, covalent
-structures, and potential energy),
-
-\li loading the geometry of the protein,
-
-\li loading the force field parameters,
-
-\li loading the covalent structure of the protein,
-
-\li computing the potential energy of the input protein.
-
-In the following, we dissect the example shown in section \ref
-energy-instantiations-amber . In order to compile this example, one
-needs a number of libraries that are described in the dependencies of
-the \CMake project configuration file (CMakeLists.txt) :
-
-\verbatim
-set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost LibXml2)
-\endverbatim
-
-\subsection energy-ff-using-types Defining the types
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-<p><b>Defining conformation related types.</b></p> We need to define
-the types to represent a conformation, and to load conformations from
-an input file.
-
-\verbatim
-#include <SBL/Models/Geometric_conformation_traits.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
-typedef SBL::Models::T_Geometric_conformation_traits<>         Conformation_traits;
-typedef Conformation_traits::Conformation                      Conformation;
-typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
-\endverbatim
-
-<p><b>Defining covalent structure related types.</b></p> Four types have to be defined :
-
-\li the representation of a particle in the covalent structure : it
-will be used for identifying a particle in the covalent structure so
-that a force field parameter can be easily associated to a given
-particle;
-
-\li the covalent structure type : it is the main data structure, that
-is a wrapper for a graph representing the topology of the protein;
-
-\li the covalent structure builder : it fills a covalent structure
-from an arbitrary data structure built from a loaded file;
-
-\li the covalent structure loader : it loads the covalent structure
-from a PDB file into an arbitrary data structure, then uses the
-builder for filling the desired covalent structure object.
-
-\verbatim
-#include <SBL/CSB/Particle_info_for_force_field.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PD.Bhpp>
-typedef SBL::CSB::Particle_info_for_force_field                                                                 Particle_info;
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>						        Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
-typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
-\endverbatim
-
-<p><b>Defining the potential energy</b></p> Three important types have to be defined :
-
-
-\li the representation of the force field parameters : it provides an
-easy way to load the parameters from a ffxml file, and gives access to
-the parameters;
-
-\li the bonded contribution of the potential energy : computes the
-sum of all bonded contributions, corresponding to the
-first four entries in the 6-tuple above. Note  that it is possible to compute
-separately each contribution, at the cost of some more type
-definitions.
-
-\li the non bonded contributions of the potential energy : 
-compute the vdw and electrostatic contributions, corresponding
-to the 5th and 6th terms  in the 6-tuple above. 
-
-
-\verbatim
-#include <SBL/CSB/Molecular_potential_energy.hpp>
-#include <SBL/IO/Potential_energy_parameters.hpp>
-typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>                                     Potential_energy_parameters;
-
-typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
-<Conformation, Covalent_structure, Potential_energy_parameters>                                        Bonded_contributions;
-
-typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure>                                     Non_bonded_visitor;
-typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-<Conformation, Covalent_structure, Potential_energy_parameters>                                        Lennard_Jones_term;
-typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
-<Conformation, Covalent_structure, Potential_energy_parameters>                                        Electrostatic_term;
-
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                           Non_bonded_contributions;
-\endverbatim
-
-\subsection energy-ff-using-conf Loading conformations
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-Loading the conformations reduces to instantiating the loader,
-adding PDB files and/or Point_d text files to the loader, and calling
-the load routine. Note that hydrogens are not loaded, so that
-conformations are only made of heavy atoms.
-
-\verbatim
-  Conformations_loader conformation_loader;
-  conformation_loader.add_input_pdb_file_name(argv[1]);
-  conformation_loader.set_loaded_hydrogen(false);
-  conformation_loader.load(true, std::cout);
-\endverbatim
-
-\subsection energy-ff-using-energy Loading force field parameters
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-Loading the parameters requires instantiating the parameters
-class, adding the ffxml file to the class, and calling the load
-routine. Note that while coordinates in PDB files are in Angstrom,
-force field parameters are in nanometers, so that we need to scale the
-metric in the force field parameters.
-
-\verbatim
-  Potential_energy_parameters parameters;
-  parameters.set_file_name(argv[2]);
-  parameters.set_metric_scale_factor(0.1);
-  parameters.load(true);
-\endverbatim
-
-\subsection energy-ff-using-covalent Loading the covalent structure
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-Loading the covalent structure requires instantiating the
-covalent structure loader, adding an input PDB file for the topology,
-and calling the load routine. Note that the coarse level method allows
-to specify which particles are added to the covalent structure : 0 for
-all, 1 for heavy atoms, 2 for one pseudo-atom per residue, 3 and more
-for specific coarse grain models (see the documentation). Here, only
-heavy atoms are considered.
-
-\verbatim
-  Covalent_structure_loader structure_loader;
-  structure_loader.add_input_file_name(argv[3]);
-  structure_loader.set_coarse_level(1);
-  structure_loader.load(true, std::cout);
-  Covalent_structure S = structure_loader.get_covalent_structure(0);
-\endverbatim
-
-\subsection energy-ff-using-computing Computing the potential energy
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-Computing the potential energy consists in iterating over all the
-loaded conformations, and computing each contribution.
-
-\verbatim
-  Bonded_contributions bc_funct;
-  Non_bonded_contributions nbc_funct;
-  for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
-    {
-      double bc = bc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
-      double nbc = nbc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
-      std::cout << bc << " + " << nbc << " = " << (bc + nbc) << std::endl;
-    }
-\endverbatim
-
 \section energy-ff-rep Generic force field representation and design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -756,12 +582,34 @@ files describing atoms and topology of the amino acids, and the bonded
 and non bonded parameters.
 
 
-The following example instantiates
-a potential energy function over a protein, loads the previous \Amber
-force field parameters, a PDB file for building the covalent structure
-of the protein, a text file listing PDB files, one per conformation to
-be loaded, and computes the potential energy of all the loaded
-conformations.
+The following example instantiates a potential energy function over a
+protein defined in the included file <a
+href="../examples/Molecular_potential_energy/Force_field_atomic.hpp">Force_field_atomic.hpp</a>
+(see section \ref energy-ff-types for the specifications),
+and then :
+
+\li loads a list of conformations described in a text file listing PDB
+files;
+
+\snippet example_molecular_potential_energy.cpp Loading conformations
+
+\li loads the previously described \Amber force field parameters; note
+that there is a distinction on the way to load force fields from
+\Amber and \CHARMM;
+
+\snippet example_molecular_potential_energy.cpp Loading force field parameters
+
+\li creates the covalent structure of the input conformations based on
+an input PDB file;
+
+\snippet example_molecular_potential_energy.cpp Creating the covalent structure
+
+\li computes the different contributions to the potential energy for
+each loaded conformation;
+
+\snippet example_molecular_potential_energy.cpp Computing potential energy
+
+Here is the full example :
 
 \include example_molecular_potential_energy.cpp
 
@@ -833,6 +681,96 @@ BLN69, loads the force field parameters, loads a file listing
 conformations of BLN69, and computes their potential energy.
 
 \include example_molecular_potential_energy_BLN.cpp
+
+
+\section energy-ff-types Advanced : defining potential energy types
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+This section shows briefly how to define the types used in the section
+\ref energy-instantiations-amber .
+
+\subsection energy-ff-types-conformations Defining conformation related types
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We need to define the types to represent a conformation, and to load
+conformations from an input file.
+
+\verbatim
+#include <SBL/Models/Geometric_conformation_traits.hpp>
+#include <SBL/Models/Conformations_file_loader.hpp>
+typedef SBL::Models::T_Geometric_conformation_traits<>         Conformation_traits;
+typedef Conformation_traits::Conformation                      Conformation;
+typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
+\endverbatim
+
+\subsection energy-ff-types-cov Defining covalent structure related types
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Four types have to be defined :
+
+\li the representation of a particle in the covalent structure : it
+will be used for identifying a particle in the covalent structure so
+that a force field parameter can be easily associated to a given
+particle;
+
+\li the covalent structure type : it is the main data structure, that
+is a wrapper for a graph representing the topology of the protein;
+
+\li the covalent structure builder : it fills a covalent structure
+from an arbitrary data structure built from a loaded file;
+
+\li the covalent structure loader : it loads the covalent structure
+from a PDB file into an arbitrary data structure, then uses the
+builder for filling the desired covalent structure object.
+
+\verbatim
+#include <SBL/CSB/Particle_info_for_force_field.hpp>
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader_from_PD.Bhpp>
+typedef SBL::CSB::Particle_info_for_force_field                                                                 Particle_info;
+typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>						        Covalent_structure;
+typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
+typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
+\endverbatim
+
+\subsection energy-ff-types-energy Defining the potential energy
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Three important types have to be defined :
+
+\li the representation of the force field parameters : it provides an
+easy way to load the parameters from a ffxml file, and gives access to
+the parameters;
+
+\li the bonded contribution of the potential energy : computes the
+sum of all bonded contributions, corresponding to the
+first four entries in the 6-tuple above. Note  that it is possible to compute
+separately each contribution, at the cost of some more type
+definitions.
+
+\li the non bonded contributions of the potential energy : 
+compute the vdw and electrostatic contributions, corresponding
+to the 5th and 6th terms  in the 6-tuple above. 
+
+
+\verbatim
+#include <SBL/CSB/Molecular_potential_energy.hpp>
+#include <SBL/IO/Potential_energy_parameters.hpp>
+typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>                                     Potential_energy_parameters;
+
+typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
+<Conformation, Covalent_structure, Potential_energy_parameters>                                        Bonded_contributions;
+
+typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure>                                     Non_bonded_visitor;
+typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
+<Conformation, Covalent_structure, Potential_energy_parameters>                                        Lennard_Jones_term;
+typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
+<Conformation, Covalent_structure, Potential_energy_parameters>                                        Electrostatic_term;
+
+typedef SBL::CSB::T_Molecular_potential_energy_contribution
+<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                           Non_bonded_contributions;
+\endverbatim
 
 \sbl_end_package_user_manual{Molecular_potential_energy}
 */
