@@ -58,6 +58,7 @@ def make_new_params(fname, new_fname, index, params):
                     a3 = rem_params.group(3)
                     a4 = rem_params.group(4)
                     out.write("%s %s %s %s 0 0 0\n" % (a1, a2, a3, a4))
+                i += 1
             else:
                 out.write(line)
 
@@ -91,6 +92,6 @@ for i in range(len(params)):
     
     new_fname = name + "_" + a1 + "_" + a2 + "_" + a3 + "_" + a4 + ext
     make_new_params(fname, new_fname, i, params[i])
-    test_openmm(new_fname)
+    #test_openmm(new_fname)
     test_sbl(new_fname)
                 
