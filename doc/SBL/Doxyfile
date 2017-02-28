@@ -349,10 +349,9 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "Apurva=\sbl_ref_package{Apurva}"\
                          "OpenMM=<a HREF=\"http://simtk.org/projects/openmm\">OpenMM</a>"\
                          "Gromacs=<a HREF=\"http://www.gromacs.org/\">Gromacs</a>"\
-                         "Amber=<a HREF=\"http://ambermd.org/\">Amber</a>"\
-			 "Martini=<a HREF=\"http://cgmartini.nl/\">Martini</a>"\
-                         "CHARMM=<a HREF=\"http://www.charmm.org/\">CHARMM</a>"\
-                         "Martini=<a HREF=\"http://cgmartini.nl/\">Martini</a>"\
+                         "wwwAmber=<a HREF=\"http://ambermd.org/\">Amber</a>"\
+			 "wwwMartini=<a HREF=\"http://cgmartini.nl/\">Martini</a>"\
+                         "wwwCHARMM=<a HREF=\"http://www.charmm.org/\">CHARMM</a>"\
 			 "sbl_begin{1}=<div class=\"\1\">" \
                          "sbl_end{1}=</div><br/>" \
                          "sbl_comment{1}=" \
