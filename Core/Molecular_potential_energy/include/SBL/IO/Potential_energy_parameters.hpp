@@ -1069,8 +1069,8 @@ namespace SBL
 		  if(p4.compare("") == 0)
 		    p4 = "*";
 
-		  // if(node_name.compare("Proper") == 0 && p4 < p1)
-		  if(p4 < p1)
+		  if(node_name.compare("Proper") == 0 && p4 < p1)
+		    //if(p4 < p1)
 		    {
 		      std::swap(p1, p4);
 		      std::swap(p2, p3);
