@@ -26,7 +26,6 @@ def collect_params(fname):
         else:
             rem_params = re_params.search(line)
             if rem_params:
-                print(line)
                 params.append(line)
 
     fp.close()
