@@ -26,7 +26,6 @@ def collect_params(fname):
         else:
             rem_params = re_params.search(line)
             if rem_params:
-                print(line)
                 params.append(line)
 
     fp.close()
@@ -88,6 +87,7 @@ for i in range(len(params)):
     a2 = rem_params.group(2)
     a3 = rem_params.group(3)
     a4 = rem_params.group(4)
+    print("DOING %s %s %s %s" % (a1, a2, a3, a4))
     
     new_fname = name + "_" + a1 + "_" + a2 + "_" + a3 + "_" + a4 + ext
     make_new_params(fname, new_fname, i, params[i])
