@@ -1694,11 +1694,11 @@ namespace SBL
       unsigned l = Self::s_name_to_index[name_t];
       std::string tt = Self::s_index_to_type[l];
 
-      if(tt < tp)
-       	{
-       	  std::swap(tp, tt);
-       	  std::swap(tq, tr);
-       	}
+      // if(tt < tp)
+      //  	{
+      //  	  std::swap(tp, tt);
+      //  	  std::swap(tq, tr);
+      //  	}
       
       // std::cout << tp << " " << tq << " " << tr << " " << tt << std::endl;
       typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_equilibrium_improper_angle.find(tp);
@@ -1742,11 +1742,11 @@ namespace SBL
       unsigned l = Self::s_name_to_index[name_t];
       std::string tt = Self::s_index_to_type[l];
       
-      if(tt < tp)
-       	{
-       	  std::swap(tp, tt);
-       	  std::swap(tq, tr);
-       	}
+      // if(tt < tp)
+      //  	{
+      //  	  std::swap(tp, tt);
+      //  	  std::swap(tq, tr);
+      //  	}
       
       typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_improper_angle_force_constant.find(tp);
       if(find_p == Self::s_improper_angle_force_constant.end())
