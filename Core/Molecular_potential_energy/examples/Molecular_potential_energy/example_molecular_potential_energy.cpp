@@ -12,7 +12,7 @@ int main(int argc, char *argv[])
   Conformations_loader conformation_loader;
   conformation_loader.set_loaded_hydrogen(true);
   conformation_loader.add_input_pdb_file_name(argv[1]);
-  conformation_loader.load(true, std::cout);
+  conformation_loader.load(false, std::cout);
   //! [Loading conformations]
   
   //! [Loading force field parameters]
@@ -33,14 +33,14 @@ int main(int argc, char *argv[])
       parameters.set_is_degree(false);//Amber angles in radian
     }
   
-  parameters.load(true);
+  parameters.load(false);
   //! [Loading force field parameters]
       
   //! [Creating the covalent structure]
   Covalent_structure_loader structure_loader;
   structure_loader.add_input_file_name(argv[3]);
   structure_loader.set_coarse_level(0);
-  structure_loader.load(true, std::cout);
+  structure_loader.load(false, std::cout);
   Covalent_structure S = structure_loader.get_covalent_structure(0);
   //! [Creating the covalent structure]
   

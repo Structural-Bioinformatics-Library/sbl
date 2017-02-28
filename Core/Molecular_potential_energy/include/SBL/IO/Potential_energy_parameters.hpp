@@ -1700,7 +1700,7 @@ namespace SBL
        	  std::swap(tq, tr);
        	}
       
-      std::cout << tp << " " << tq << " " << tr << " " << tt << std::endl;
+      // std::cout << tp << " " << tq << " " << tr << " " << tt << std::endl;
       typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_equilibrium_improper_angle.find(tp);
       if(find_p == Self::s_equilibrium_improper_angle.end())
 	return 0;
