@@ -202,6 +202,8 @@ class CharmmForceFieldParser:
                 if classes[-1] in "X":
                     classes[-1] = ""
             fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[0], classes[1], classes[2], classes[3], improper_type.psi_eq, float(improper_type.psi_k)/2.))
+            fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[0], classes[2], classes[3], classes[1], improper_type.psi_eq, float(improper_type.psi_k)/2.))
+            fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[0], classes[3], classes[1], classes[2], improper_type.psi_eq, float(improper_type.psi_k)/2.))
             #fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[0], classes[1], classes[2], classes[3], improper_type.psi_eq, float(improper_type.psi_k)))
             #fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[1], classes[0], classes[2], classes[3], improper_type.psi_eq, float(improper_type.psi_k)/2.))
             #fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[2], classes[1], classes[0], classes[3], improper_type.psi_eq, float(improper_type.psi_k)/2.))

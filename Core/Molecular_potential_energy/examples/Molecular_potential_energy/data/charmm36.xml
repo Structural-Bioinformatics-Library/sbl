@@ -3350,160 +3350,135 @@
    <Proper class1="OC" class2="CT2" class3="CT1" class4="CD" periodicity1="3" phase1="0.0" k1="0.2"/>
    <Proper class1="HB1" class2="CT1" class3="CT2" class4="OC" periodicity1="3" phase1="0.0" k1="0.2"/>
    <Proper class1="OC" class2="CT2" class3="CT1" class4="HB1" periodicity1="3" phase1="0.0" k1="0.2"/>
-   <Improper class1="CE2" class2="CE2" class3="HE2" class4="HE2" periodicity1="2" phase1="0.0" k1="3.0"/>
-   <Improper class1="CE2" class2="CE2" class3="HE2" class4="HE2" periodicity1="2" phase1="0.0" k1="3.0"/>
-   <Improper class1="HE2" class2="CE2" class3="CE2" class4="HE2" periodicity1="2" phase1="0.0" k1="3.0"/>
-   <Improper class1="HE2" class2="CE2" class3="HE2" class4="CE2" periodicity1="2" phase1="0.0" k1="3.0"/>
-   <Improper class1="CPH2" class2="HR1" class3="NR1" class4="NR2" periodicity1="2" phase1="0.0" k1="0.5"/>
-   <Improper class1="HR1" class2="CPH2" class3="NR1" class4="NR2" periodicity1="2" phase1="0.0" k1="0.5"/>
-   <Improper class1="NR1" class2="HR1" class3="CPH2" class4="NR2" periodicity1="2" phase1="0.0" k1="0.5"/>
-   <Improper class1="NR2" class2="HR1" class3="NR1" class4="CPH2" periodicity1="2" phase1="0.0" k1="0.5"/>
-   <Improper class1="CPH1" class2="CPH1" class3="HR3" class4="NR1" periodicity1="2" phase1="0.0" k1="0.5"/>
-   <Improper class1="CPH1" class2="CPH1" class3="HR3" class4="NR1" periodicity1="2" phase1="0.0" k1="0.5"/>
-   <Improper class1="HR3" class2="CPH1" class3="CPH1" class4="NR1" periodicity1="2" phase1="0.0" k1="0.5"/>
-   <Improper class1="NR1" class2="CPH1" class3="HR3" class4="CPH1" periodicity1="2" phase1="0.0" k1="0.5"/>
-   <Improper class1="CPH1" class2="CPH1" class3="HR3" class4="NR2" periodicity1="2" phase1="0.0" k1="0.5"/>
-   <Improper class1="CPH1" class2="CPH1" class3="HR3" class4="NR2" periodicity1="2" phase1="0.0" k1="0.5"/>
-   <Improper class1="HR3" class2="CPH1" class3="CPH1" class4="NR2" periodicity1="2" phase1="0.0" k1="0.5"/>
-   <Improper class1="NR2" class2="CPH1" class3="HR3" class4="CPH1" periodicity1="2" phase1="0.0" k1="0.5"/>
-   <Improper class1="CPH1" class2="CPH1" class3="HR3" class4="NR3" periodicity1="2" phase1="0.0" k1="1.0"/>
-   <Improper class1="CPH1" class2="CPH1" class3="HR3" class4="NR3" periodicity1="2" phase1="0.0" k1="1.0"/>
-   <Improper class1="HR3" class2="CPH1" class3="CPH1" class4="NR3" periodicity1="2" phase1="0.0" k1="1.0"/>
-   <Improper class1="NR3" class2="CPH1" class3="HR3" class4="CPH1" periodicity1="2" phase1="0.0" k1="1.0"/>
-   <Improper class1="C" class2="CP1" class3="CP3" class4="N" periodicity1="2" phase1="0.0" k1="0.0"/>
-   <Improper class1="CP1" class2="C" class3="CP3" class4="N" periodicity1="2" phase1="0.0" k1="0.0"/>
-   <Improper class1="CP3" class2="CP1" class3="C" class4="N" periodicity1="2" phase1="0.0" k1="0.0"/>
-   <Improper class1="N" class2="CP1" class3="CP3" class4="C" periodicity1="2" phase1="0.0" k1="0.0"/>
-   <Improper class1="C" class2="NC2" class3="" class4="" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="NC2" class2="C" class3="" class4="" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="" class2="NC2" class3="C" class4="" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="" class2="NC2" class3="" class4="C" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="C" class2="HC" class3="HC" class4="NC2" periodicity1="2" phase1="0.0" k1="0.0"/>
-   <Improper class1="HC" class2="C" class3="HC" class4="NC2" periodicity1="2" phase1="0.0" k1="0.0"/>
-   <Improper class1="HC" class2="HC" class3="C" class4="NC2" periodicity1="2" phase1="0.0" k1="0.0"/>
-   <Improper class1="NC2" class2="HC" class3="HC" class4="C" periodicity1="2" phase1="0.0" k1="0.0"/>
-   <Improper class1="HC" class2="NC2" class3="" class4="" periodicity1="2" phase1="0.0" k1="-2.0"/>
-   <Improper class1="NC2" class2="HC" class3="" class4="" periodicity1="2" phase1="0.0" k1="-2.0"/>
-   <Improper class1="" class2="NC2" class3="HC" class4="" periodicity1="2" phase1="0.0" k1="-2.0"/>
-   <Improper class1="" class2="NC2" class3="" class4="HC" periodicity1="2" phase1="0.0" k1="-2.0"/>
-   <Improper class1="H" class2="NH1" class3="" class4="" periodicity1="2" phase1="0.0" k1="20.0"/>
-   <Improper class1="NH1" class2="H" class3="" class4="" periodicity1="2" phase1="0.0" k1="20.0"/>
-   <Improper class1="" class2="NH1" class3="H" class4="" periodicity1="2" phase1="0.0" k1="20.0"/>
-   <Improper class1="" class2="NH1" class3="" class4="H" periodicity1="2" phase1="0.0" k1="20.0"/>
-   <Improper class1="H" class2="NH2" class3="" class4="" periodicity1="2" phase1="0.0" k1="4.0"/>
-   <Improper class1="NH2" class2="H" class3="" class4="" periodicity1="2" phase1="0.0" k1="4.0"/>
-   <Improper class1="" class2="NH2" class3="H" class4="" periodicity1="2" phase1="0.0" k1="4.0"/>
-   <Improper class1="" class2="NH2" class3="" class4="H" periodicity1="2" phase1="0.0" k1="4.0"/>
-   <Improper class1="CPH1" class2="CPH2" class3="H" class4="NR1" periodicity1="2" phase1="0.0" k1="0.45"/>
-   <Improper class1="CPH2" class2="CPH1" class3="H" class4="NR1" periodicity1="2" phase1="0.0" k1="0.45"/>
-   <Improper class1="H" class2="CPH2" class3="CPH1" class4="NR1" periodicity1="2" phase1="0.0" k1="0.45"/>
-   <Improper class1="NR1" class2="CPH2" class3="H" class4="CPH1" periodicity1="2" phase1="0.0" k1="0.45"/>
-   <Improper class1="CPH1" class2="CPH2" class3="H" class4="NR3" periodicity1="2" phase1="0.0" k1="1.2"/>
-   <Improper class1="CPH2" class2="CPH1" class3="H" class4="NR3" periodicity1="2" phase1="0.0" k1="1.2"/>
-   <Improper class1="H" class2="CPH2" class3="CPH1" class4="NR3" periodicity1="2" phase1="0.0" k1="1.2"/>
-   <Improper class1="NR3" class2="CPH2" class3="H" class4="CPH1" periodicity1="2" phase1="0.0" k1="1.2"/>
-   <Improper class1="CC" class2="CP1" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="CP1" class2="CC" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="NH2" class2="CP1" class3="CC" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="O" class2="CP1" class3="NH2" class4="CC" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="CC" class2="CT1" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="CT1" class2="CC" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="NH2" class2="CT1" class3="CC" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="O" class2="CT1" class3="NH2" class4="CC" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="CC" class2="CT2" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="CT2" class2="CC" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="NH2" class2="CT2" class3="CC" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="O" class2="CT2" class3="NH2" class4="CC" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="CC" class2="CT3" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="CT3" class2="CC" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="NH2" class2="CT3" class3="CC" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="O" class2="CT3" class3="NH2" class4="CC" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="CC" class2="HA1" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="HA1" class2="CC" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="NH2" class2="HA1" class3="CC" class4="O" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="O" class2="HA1" class3="NH2" class4="CC" periodicity1="2" phase1="0.0" k1="45.0"/>
-   <Improper class1="CC" class2="CT2" class3="N" class4="O" periodicity1="2" phase1="0.0" k1="120.0"/>
-   <Improper class1="CT2" class2="CC" class3="N" class4="O" periodicity1="2" phase1="0.0" k1="120.0"/>
-   <Improper class1="N" class2="CT2" class3="CC" class4="O" periodicity1="2" phase1="0.0" k1="120.0"/>
-   <Improper class1="O" class2="CT2" class3="N" class4="CC" periodicity1="2" phase1="0.0" k1="120.0"/>
-   <Improper class1="C" class2="O" class3="" class4="" periodicity1="2" phase1="0.0" k1="120.0"/>
-   <Improper class1="O" class2="C" class3="" class4="" periodicity1="2" phase1="0.0" k1="120.0"/>
-   <Improper class1="" class2="O" class3="C" class4="" periodicity1="2" phase1="0.0" k1="120.0"/>
-   <Improper class1="" class2="O" class3="" class4="C" periodicity1="2" phase1="0.0" k1="120.0"/>
-   <Improper class1="CD" class2="OB" class3="" class4="" periodicity1="2" phase1="0.0" k1="100.0"/>
-   <Improper class1="OB" class2="CD" class3="" class4="" periodicity1="2" phase1="0.0" k1="100.0"/>
-   <Improper class1="" class2="OB" class3="CD" class4="" periodicity1="2" phase1="0.0" k1="100.0"/>
-   <Improper class1="" class2="OB" class3="" class4="CD" periodicity1="2" phase1="0.0" k1="100.0"/>
-   <Improper class1="CC" class2="OC" class3="" class4="" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="OC" class2="CC" class3="" class4="" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="" class2="OC" class3="CC" class4="" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="" class2="OC" class3="" class4="CC" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="CC" class2="CT1" class3="" class4="" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="CT1" class2="CC" class3="" class4="" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="" class2="CT1" class3="CC" class4="" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="" class2="CT1" class3="" class4="CC" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="CC" class2="CT2" class3="" class4="" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="CT2" class2="CC" class3="" class4="" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="" class2="CT2" class3="CC" class4="" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="" class2="CT2" class3="" class4="CC" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="CC" class2="CT3" class3="" class4="" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="CT3" class2="CC" class3="" class4="" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="" class2="CT3" class3="CC" class4="" periodicity1="2" phase1="0.0" k1="96.0"/>
-   <Improper class1="" class2="CT3" class3="" class4="CC" periodicity1="2" phase1="0.0" k1="96.0"/>
+   <Improper class1="CE2" class2="CE2" class3="HE2" class4="HE2" periodicity1="2" phase1="0.0" k1="1.500000"/>
+   <Improper class1="CE2" class2="HE2" class3="HE2" class4="CE2" periodicity1="2" phase1="0.0" k1="1.500000"/>
+   <Improper class1="CE2" class2="HE2" class3="CE2" class4="HE2" periodicity1="2" phase1="0.0" k1="1.500000"/>
+   <Improper class1="CPH2" class2="HR1" class3="NR1" class4="NR2" periodicity1="2" phase1="0.0" k1="0.250000"/>
+   <Improper class1="CPH2" class2="NR1" class3="NR2" class4="HR1" periodicity1="2" phase1="0.0" k1="0.250000"/>
+   <Improper class1="CPH2" class2="NR2" class3="HR1" class4="NR1" periodicity1="2" phase1="0.0" k1="0.250000"/>
+   <Improper class1="CPH1" class2="CPH1" class3="HR3" class4="NR1" periodicity1="2" phase1="0.0" k1="0.250000"/>
+   <Improper class1="CPH1" class2="HR3" class3="NR1" class4="CPH1" periodicity1="2" phase1="0.0" k1="0.250000"/>
+   <Improper class1="CPH1" class2="NR1" class3="CPH1" class4="HR3" periodicity1="2" phase1="0.0" k1="0.250000"/>
+   <Improper class1="CPH1" class2="CPH1" class3="HR3" class4="NR2" periodicity1="2" phase1="0.0" k1="0.250000"/>
+   <Improper class1="CPH1" class2="HR3" class3="NR2" class4="CPH1" periodicity1="2" phase1="0.0" k1="0.250000"/>
+   <Improper class1="CPH1" class2="NR2" class3="CPH1" class4="HR3" periodicity1="2" phase1="0.0" k1="0.250000"/>
+   <Improper class1="CPH1" class2="CPH1" class3="HR3" class4="NR3" periodicity1="2" phase1="0.0" k1="0.500000"/>
+   <Improper class1="CPH1" class2="HR3" class3="NR3" class4="CPH1" periodicity1="2" phase1="0.0" k1="0.500000"/>
+   <Improper class1="CPH1" class2="NR3" class3="CPH1" class4="HR3" periodicity1="2" phase1="0.0" k1="0.500000"/>
+   <Improper class1="C" class2="CP1" class3="CP3" class4="N" periodicity1="2" phase1="0.0" k1="0.000000"/>
+   <Improper class1="C" class2="CP3" class3="N" class4="CP1" periodicity1="2" phase1="0.0" k1="0.000000"/>
+   <Improper class1="C" class2="N" class3="CP1" class4="CP3" periodicity1="2" phase1="0.0" k1="0.000000"/>
+   <Improper class1="C" class2="NC2" class3="" class4="" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="C" class2="" class3="" class4="NC2" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="C" class2="" class3="NC2" class4="" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="C" class2="HC" class3="HC" class4="NC2" periodicity1="2" phase1="0.0" k1="0.000000"/>
+   <Improper class1="C" class2="HC" class3="NC2" class4="HC" periodicity1="2" phase1="0.0" k1="0.000000"/>
+   <Improper class1="C" class2="NC2" class3="HC" class4="HC" periodicity1="2" phase1="0.0" k1="0.000000"/>
+   <Improper class1="HC" class2="NC2" class3="" class4="" periodicity1="2" phase1="0.0" k1="-1.000000"/>
+   <Improper class1="HC" class2="" class3="" class4="NC2" periodicity1="2" phase1="0.0" k1="-1.000000"/>
+   <Improper class1="HC" class2="" class3="NC2" class4="" periodicity1="2" phase1="0.0" k1="-1.000000"/>
+   <Improper class1="H" class2="NH1" class3="" class4="" periodicity1="2" phase1="0.0" k1="10.000000"/>
+   <Improper class1="H" class2="" class3="" class4="NH1" periodicity1="2" phase1="0.0" k1="10.000000"/>
+   <Improper class1="H" class2="" class3="NH1" class4="" periodicity1="2" phase1="0.0" k1="10.000000"/>
+   <Improper class1="H" class2="NH2" class3="" class4="" periodicity1="2" phase1="0.0" k1="2.000000"/>
+   <Improper class1="H" class2="" class3="" class4="NH2" periodicity1="2" phase1="0.0" k1="2.000000"/>
+   <Improper class1="H" class2="" class3="NH2" class4="" periodicity1="2" phase1="0.0" k1="2.000000"/>
+   <Improper class1="CPH1" class2="CPH2" class3="H" class4="NR1" periodicity1="2" phase1="0.0" k1="0.225000"/>
+   <Improper class1="CPH1" class2="H" class3="NR1" class4="CPH2" periodicity1="2" phase1="0.0" k1="0.225000"/>
+   <Improper class1="CPH1" class2="NR1" class3="CPH2" class4="H" periodicity1="2" phase1="0.0" k1="0.225000"/>
+   <Improper class1="CPH1" class2="CPH2" class3="H" class4="NR3" periodicity1="2" phase1="0.0" k1="0.600000"/>
+   <Improper class1="CPH1" class2="H" class3="NR3" class4="CPH2" periodicity1="2" phase1="0.0" k1="0.600000"/>
+   <Improper class1="CPH1" class2="NR3" class3="CPH2" class4="H" periodicity1="2" phase1="0.0" k1="0.600000"/>
+   <Improper class1="CC" class2="CP1" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="NH2" class3="O" class4="CP1" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="O" class3="CP1" class4="NH2" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="CT1" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="NH2" class3="O" class4="CT1" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="O" class3="CT1" class4="NH2" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="CT2" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="NH2" class3="O" class4="CT2" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="O" class3="CT2" class4="NH2" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="CT3" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="NH2" class3="O" class4="CT3" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="O" class3="CT3" class4="NH2" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="HA1" class3="NH2" class4="O" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="NH2" class3="O" class4="HA1" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="O" class3="HA1" class4="NH2" periodicity1="2" phase1="0.0" k1="22.500000"/>
+   <Improper class1="CC" class2="CT2" class3="N" class4="O" periodicity1="2" phase1="0.0" k1="60.000000"/>
+   <Improper class1="CC" class2="N" class3="O" class4="CT2" periodicity1="2" phase1="0.0" k1="60.000000"/>
+   <Improper class1="CC" class2="O" class3="CT2" class4="N" periodicity1="2" phase1="0.0" k1="60.000000"/>
+   <Improper class1="C" class2="O" class3="" class4="" periodicity1="2" phase1="0.0" k1="60.000000"/>
+   <Improper class1="C" class2="" class3="" class4="O" periodicity1="2" phase1="0.0" k1="60.000000"/>
+   <Improper class1="C" class2="" class3="O" class4="" periodicity1="2" phase1="0.0" k1="60.000000"/>
+   <Improper class1="CD" class2="OB" class3="" class4="" periodicity1="2" phase1="0.0" k1="50.000000"/>
+   <Improper class1="CD" class2="" class3="" class4="OB" periodicity1="2" phase1="0.0" k1="50.000000"/>
+   <Improper class1="CD" class2="" class3="OB" class4="" periodicity1="2" phase1="0.0" k1="50.000000"/>
+   <Improper class1="CC" class2="OC" class3="" class4="" periodicity1="2" phase1="0.0" k1="48.000000"/>
+   <Improper class1="CC" class2="" class3="" class4="OC" periodicity1="2" phase1="0.0" k1="48.000000"/>
+   <Improper class1="CC" class2="" class3="OC" class4="" periodicity1="2" phase1="0.0" k1="48.000000"/>
+   <Improper class1="CC" class2="CT1" class3="" class4="" periodicity1="2" phase1="0.0" k1="48.000000"/>
+   <Improper class1="CC" class2="" class3="" class4="CT1" periodicity1="2" phase1="0.0" k1="48.000000"/>
+   <Improper class1="CC" class2="" class3="CT1" class4="" periodicity1="2" phase1="0.0" k1="48.000000"/>
+   <Improper class1="CC" class2="CT2" class3="" class4="" periodicity1="2" phase1="0.0" k1="48.000000"/>
+   <Improper class1="CC" class2="" class3="" class4="CT2" periodicity1="2" phase1="0.0" k1="48.000000"/>
+   <Improper class1="CC" class2="" class3="CT2" class4="" periodicity1="2" phase1="0.0" k1="48.000000"/>
+   <Improper class1="CC" class2="CT3" class3="" class4="" periodicity1="2" phase1="0.0" k1="48.000000"/>
+   <Improper class1="CC" class2="" class3="" class4="CT3" periodicity1="2" phase1="0.0" k1="48.000000"/>
+   <Improper class1="CC" class2="" class3="CT3" class4="" periodicity1="2" phase1="0.0" k1="48.000000"/>
  </PeriodicTorsionForce>
  <NonbondedForce coulomb14scale="1" lj14scale="1">
-  <Atom type="0" charge="0.000000" sigma="0.400014" epsilon="0.046000"/>
-  <Atom type="1" charge="0.000000" sigma="0.400014" epsilon="0.046000"/>
-  <Atom type="2" charge="0.000000" sigma="2.351973" epsilon="0.022000"/>
-  <Atom type="3" charge="0.000000" sigma="2.420037" epsilon="0.030000"/>
-  <Atom type="4" charge="0.000000" sigma="2.351973" epsilon="0.022000"/>
-  <Atom type="5" charge="0.000000" sigma="2.387609" epsilon="0.028000"/>
-  <Atom type="6" charge="0.000000" sigma="1.603618" epsilon="0.046000"/>
-  <Atom type="7" charge="0.000000" sigma="1.247258" epsilon="0.046000"/>
-  <Atom type="8" charge="0.000000" sigma="2.615679" epsilon="0.007800"/>
-  <Atom type="9" charge="0.000000" sigma="0.801809" epsilon="0.100000"/>
-  <Atom type="10" charge="0.000000" sigma="2.227247" epsilon="0.031000"/>
-  <Atom type="11" charge="0.000000" sigma="2.245065" epsilon="0.026000"/>
-  <Atom type="12" charge="0.000000" sigma="2.387609" epsilon="0.045000"/>
-  <Atom type="13" charge="0.000000" sigma="2.387609" epsilon="0.034000"/>
-  <Atom type="14" charge="0.000000" sigma="2.387609" epsilon="0.024000"/>
-  <Atom type="15" charge="0.000000" sigma="3.563595" epsilon="0.110000"/>
-  <Atom type="16" charge="0.000000" sigma="3.550053" epsilon="0.070000"/>
-  <Atom type="17" charge="0.000000" sigma="4.053589" epsilon="0.020000"/>
-  <Atom type="18" charge="0.000000" sigma="3.563595" epsilon="0.032000"/>
-  <Atom type="19" charge="0.000000" sigma="3.581413" epsilon="0.056000"/>
-  <Atom type="20" charge="0.000000" sigma="3.581413" epsilon="0.056000"/>
-  <Atom type="21" charge="0.000000" sigma="3.634867" epsilon="0.078000"/>
-  <Atom type="22" charge="0.000000" sigma="3.207235" epsilon="0.050000"/>
-  <Atom type="23" charge="0.000000" sigma="3.207235" epsilon="0.050000"/>
-  <Atom type="24" charge="0.000000" sigma="3.314143" epsilon="0.099000"/>
-  <Atom type="25" charge="0.000000" sigma="3.545777" epsilon="0.073000"/>
-  <Atom type="26" charge="0.000000" sigma="4.053589" epsilon="0.020000"/>
-  <Atom type="27" charge="0.000000" sigma="3.875409" epsilon="0.055000"/>
-  <Atom type="28" charge="0.000000" sigma="3.875409" epsilon="0.055000"/>
-  <Atom type="29" charge="0.000000" sigma="3.563595" epsilon="0.070000"/>
-  <Atom type="30" charge="0.000000" sigma="3.563595" epsilon="0.070000"/>
-  <Atom type="31" charge="0.000000" sigma="3.919954" epsilon="0.110000"/>
-  <Atom type="32" charge="0.000000" sigma="3.723957" epsilon="0.068000"/>
-  <Atom type="33" charge="0.000000" sigma="3.706139" epsilon="0.064000"/>
-  <Atom type="34" charge="0.000000" sigma="3.545777" epsilon="0.073000"/>
-  <Atom type="35" charge="0.000000" sigma="3.296325" epsilon="0.200000"/>
-  <Atom type="36" charge="0.000000" sigma="3.296325" epsilon="0.200000"/>
-  <Atom type="37" charge="0.000000" sigma="3.296325" epsilon="0.200000"/>
-  <Atom type="38" charge="0.000000" sigma="3.296325" epsilon="0.200000"/>
-  <Atom type="39" charge="0.000000" sigma="3.296325" epsilon="0.200000"/>
-  <Atom type="40" charge="0.000000" sigma="3.296325" epsilon="0.200000"/>
-  <Atom type="41" charge="0.000000" sigma="3.296325" epsilon="0.200000"/>
-  <Atom type="42" charge="0.000000" sigma="3.296325" epsilon="0.200000"/>
-  <Atom type="43" charge="0.000000" sigma="3.296325" epsilon="0.200000"/>
-  <Atom type="44" charge="0.000000" sigma="3.296325" epsilon="0.200000"/>
-  <Atom type="45" charge="0.000000" sigma="3.029056" epsilon="0.120000"/>
-  <Atom type="46" charge="0.000000" sigma="3.029056" epsilon="0.120000"/>
-  <Atom type="47" charge="0.000000" sigma="3.029056" epsilon="0.120000"/>
-  <Atom type="48" charge="0.000000" sigma="3.153781" epsilon="0.152100"/>
-  <Atom type="49" charge="0.000000" sigma="3.153781" epsilon="0.152100"/>
-  <Atom type="50" charge="0.000000" sigma="3.563595" epsilon="0.450000"/>
-  <Atom type="51" charge="0.000000" sigma="3.519050" epsilon="0.380000"/>
-  <Atom type="52" charge="0.000000" sigma="3.919954" epsilon="0.470000"/>
+  <Atom type="0" charge="0.000000" sigma="0.400014" epsilon="-0.046000"/>
+  <Atom type="1" charge="0.000000" sigma="0.400014" epsilon="-0.046000"/>
+  <Atom type="2" charge="0.000000" sigma="2.351973" epsilon="-0.022000"/>
+  <Atom type="3" charge="0.000000" sigma="2.420037" epsilon="-0.030000"/>
+  <Atom type="4" charge="0.000000" sigma="2.351973" epsilon="-0.022000"/>
+  <Atom type="5" charge="0.000000" sigma="2.387609" epsilon="-0.028000"/>
+  <Atom type="6" charge="0.000000" sigma="1.603618" epsilon="-0.046000"/>
+  <Atom type="7" charge="0.000000" sigma="1.247258" epsilon="-0.046000"/>
+  <Atom type="8" charge="0.000000" sigma="2.615679" epsilon="-0.007800"/>
+  <Atom type="9" charge="0.000000" sigma="0.801809" epsilon="-0.100000"/>
+  <Atom type="10" charge="0.000000" sigma="2.227247" epsilon="-0.031000"/>
+  <Atom type="11" charge="0.000000" sigma="2.245065" epsilon="-0.026000"/>
+  <Atom type="12" charge="0.000000" sigma="2.387609" epsilon="-0.045000"/>
+  <Atom type="13" charge="0.000000" sigma="2.387609" epsilon="-0.034000"/>
+  <Atom type="14" charge="0.000000" sigma="2.387609" epsilon="-0.024000"/>
+  <Atom type="15" charge="0.000000" sigma="3.563595" epsilon="-0.110000"/>
+  <Atom type="16" charge="0.000000" sigma="3.550053" epsilon="-0.070000"/>
+  <Atom type="17" charge="0.000000" sigma="4.053589" epsilon="-0.020000"/>
+  <Atom type="18" charge="0.000000" sigma="3.563595" epsilon="-0.032000"/>
+  <Atom type="19" charge="0.000000" sigma="3.581413" epsilon="-0.056000"/>
+  <Atom type="20" charge="0.000000" sigma="3.581413" epsilon="-0.056000"/>
+  <Atom type="21" charge="0.000000" sigma="3.634867" epsilon="-0.078000"/>
+  <Atom type="22" charge="0.000000" sigma="3.207235" epsilon="-0.050000"/>
+  <Atom type="23" charge="0.000000" sigma="3.207235" epsilon="-0.050000"/>
+  <Atom type="24" charge="0.000000" sigma="3.314143" epsilon="-0.099000"/>
+  <Atom type="25" charge="0.000000" sigma="3.545777" epsilon="-0.073000"/>
+  <Atom type="26" charge="0.000000" sigma="4.053589" epsilon="-0.020000"/>
+  <Atom type="27" charge="0.000000" sigma="3.875409" epsilon="-0.055000"/>
+  <Atom type="28" charge="0.000000" sigma="3.875409" epsilon="-0.055000"/>
+  <Atom type="29" charge="0.000000" sigma="3.563595" epsilon="-0.070000"/>
+  <Atom type="30" charge="0.000000" sigma="3.563595" epsilon="-0.070000"/>
+  <Atom type="31" charge="0.000000" sigma="3.919954" epsilon="-0.110000"/>
+  <Atom type="32" charge="0.000000" sigma="3.723957" epsilon="-0.068000"/>
+  <Atom type="33" charge="0.000000" sigma="3.706139" epsilon="-0.064000"/>
+  <Atom type="34" charge="0.000000" sigma="3.545777" epsilon="-0.073000"/>
+  <Atom type="35" charge="0.000000" sigma="3.296325" epsilon="-0.200000"/>
+  <Atom type="36" charge="0.000000" sigma="3.296325" epsilon="-0.200000"/>
+  <Atom type="37" charge="0.000000" sigma="3.296325" epsilon="-0.200000"/>
+  <Atom type="38" charge="0.000000" sigma="3.296325" epsilon="-0.200000"/>
+  <Atom type="39" charge="0.000000" sigma="3.296325" epsilon="-0.200000"/>
+  <Atom type="40" charge="0.000000" sigma="3.296325" epsilon="-0.200000"/>
+  <Atom type="41" charge="0.000000" sigma="3.296325" epsilon="-0.200000"/>
+  <Atom type="42" charge="0.000000" sigma="3.296325" epsilon="-0.200000"/>
+  <Atom type="43" charge="0.000000" sigma="3.296325" epsilon="-0.200000"/>
+  <Atom type="44" charge="0.000000" sigma="3.296325" epsilon="-0.200000"/>
+  <Atom type="45" charge="0.000000" sigma="3.029056" epsilon="-0.120000"/>
+  <Atom type="46" charge="0.000000" sigma="3.029056" epsilon="-0.120000"/>
+  <Atom type="47" charge="0.000000" sigma="3.029056" epsilon="-0.120000"/>
+  <Atom type="48" charge="0.000000" sigma="3.153781" epsilon="-0.152100"/>
+  <Atom type="49" charge="0.000000" sigma="3.153781" epsilon="-0.152100"/>
+  <Atom type="50" charge="0.000000" sigma="3.563595" epsilon="-0.450000"/>
+  <Atom type="51" charge="0.000000" sigma="3.519050" epsilon="-0.380000"/>
+  <Atom type="52" charge="0.000000" sigma="3.919954" epsilon="-0.470000"/>
  </NonbondedForce>
 </ForceField>
