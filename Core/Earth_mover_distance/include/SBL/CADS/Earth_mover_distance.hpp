@@ -604,7 +604,7 @@ namespace SBL
 	      boost::match_results< std::string::const_iterator > matches;
 	      if (boost::regex_match(line, matches, e)){
 
-		//for(int i = 0; i < matches.size(); i++) 
+		//for(std::size_t i = 0; i < matches.size(); i++) 
 		//  std::cout << i << " " << matches[i] << "\n";
 	    
 		assert( matches.size() == 4 );

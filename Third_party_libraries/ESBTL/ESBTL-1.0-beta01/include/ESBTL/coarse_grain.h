@@ -229,6 +229,11 @@ struct System_items_with_coarse_grain{
   };
   
   template <class System,class Point_3>
+    struct SS_bond_wrapper{
+      typedef Molecular_SS_bond<System> Type;
+    };
+  
+  template <class System,class Point_3>
   struct Model_wrapper{
     typedef Molecular_model<System>         Type;
   };

@@ -24,8 +24,7 @@ This package defines generic functors to compute the potential energy
 
 <li>
 The potential energy decomposes as a sum of
-<em>contributions</em>, which themselves decomposes into <em>
-terms</em>. The functors give access to contributions and terms.
+<em>contributions</em>, which themselves decomposes into <em> terms</em>. The functors give access to contributions and terms.
 </li>
 
 <li>
@@ -79,13 +78,13 @@ use the following terminology:
 
 <ul>
 <li> <em>particle class</em> (for atoms or pseudo-atoms) : a class 
-particles. 
+of particles. 
 Example for proteins: C-alpha (CA) carbons. </li>
 
 <li> <em>particle type</em>: a subblass of  a particle class,
 with identical  (chemical, physical) properties.
-The type is in one-to-one correspondance with its <em>identifier<em>.
-Example: the CA carbons of specific amino-acids.
+The type is in one-to-one correspondence with its so-called <em>identifier</em>.
+Example: the CA carbon of a given amino-acid.
 </li>
 </ul>
 
@@ -94,7 +93,7 @@ To describe a force field, we  shall need:
 <li> (bonded terms) pairs / triples / quadruples of classes of particle types;
 </li>
 
-<li> (non bonded terms) singletons and pairs of names of particle types.</li>
+<li> (non bonded terms) singletons and pairs of particle types.</li>
 </ul>
 
 The following examples stress the roles of particle types versus particle classes.
@@ -109,14 +108,15 @@ equivalent for the bonded terms, they may have different set of
 parameters for the non bonded terms (e.g for their charge).
 \sbl_end{example}
 
+
 \sbl_begin{example} BLNxx is a protein model involving three types of
 beads i.e. pseudo amino-acids (B, L, N), with xx referring to the
 number of such particles -- see \ref sec-CA-example-landscapes-bln
-. In that case, each particle represents one of the three amino
-acids. Therefore, there is a unique particle type for each class :
-there are three particle types of classes <em>B</em> (ASX, asparagine
-or aspartic acid), <em>L</em> (LEU, leucine) and <em>N</em> (ASN,
-asparagine).  \sbl_end{example}
+. In that case, each particle represents one of the three model amino
+acids. Therefore, there are three classes, namely hydrophilic (L)
+hydrophobic (B) neutral (N), with a unique particle type for each
+class.
+\sbl_end{example}
 
 A typical expression for \eql{U} is presented by Eq. (\ref fig-eq-ff), 
 and has three components:
@@ -171,18 +171,17 @@ with
 \eql{E_{\text{electro}}}: contribution for electrostatic interactions.
 </li>
 </ul>
-\sbl_end{definition}
+\sbl_end{equation}
 
-\sbl_begin{red}
-\li 
-The number of parameters used to compute these six contributions is
-stored in a 6-tuple denoted  \sbl_eql{S_e = (B,A,PD,ID,LJ,E)}.
+<ul>
+<li>The number of parameters used to compute these six contributions is
+stored in a 6-tuple denoted  \sbl_eql{S_e = (B,A,PD,ID,LJ,E)}.</li>
 
-\li We also report the same 6-tuple in which identical values are counted
+<li> We also report the same 6-tuple in which identical values are counted
 once only, denote \sbl_eql{S_u = (B,A,PD,ID,LJ,E)}.  Consider e.g. two
 carbon types from the same class. If two pairs from this class have
-the same spring constant, we count one value and not two.
-\sbl_end{red}
+the same spring constant, this value is counted once.</li>
+</ul>
 
 
 The following remarks are in order:
@@ -299,8 +298,8 @@ set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost LibXml2)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 <p><b>Defining conformation related types.</b></p> We need to define
-the types for representing a conformation, and for loading
-conformations from an input file.
+the types to represent a conformation, and to load conformations from
+an input file.
 
 \verbatim
 #include <SBL/Models/Geometric_conformation_traits.hpp>
@@ -376,7 +375,7 @@ typedef SBL::CSB::T_Molecular_potential_energy_contribution
 \subsection energy-ff-using-conf Loading conformations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Loading the conformations is simply done by instantiating the loader,
+Loading the conformations reduces to instantiating the loader,
 adding PDB files and/or Point_d text files to the loader, and calling
 the load routine. Note that hydrogens are not loaded, so that
 conformations are only made of heavy atoms.
@@ -391,7 +390,7 @@ conformations are only made of heavy atoms.
 \subsection energy-ff-using-energy Loading force field parameters
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Loading the parameters is simply done by instantiating the parameters
+Loading the parameters requires instantiating the parameters
 class, adding the ffxml file to the class, and calling the load
 routine. Note that while coordinates in PDB files are in Angstrom,
 force field parameters are in nanometers, so that we need to scale the
@@ -407,7 +406,7 @@ metric in the force field parameters.
 \subsection energy-ff-using-covalent Loading the covalent structure
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Loading the covalent structure is simply done by instantiating the
+Loading the covalent structure requires instantiating the
 covalent structure loader, adding an input PDB file for the topology,
 and calling the load routine. Note that the coarse level method allows
 to specify which particles are added to the covalent structure : 0 for
@@ -426,8 +425,8 @@ heavy atoms are considered.
 \subsection energy-ff-using-computing Computing the potential energy
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Computing the potential energy consists simply on iterating over all
-the loaded conformations, and computing each contribution.
+Computing the potential energy consists in iterating over all the
+loaded conformations, and computing each contribution.
 
 \verbatim
   Bonded_contributions bc_funct;
@@ -708,7 +707,7 @@ The FFXML format (for Force Field XML format) is a simplified and
 hierarchical format for representing a given force field. It can be
 manually written for simple force fields as in section \ref energy-instantiations-bln ,
 or it can be automatically created using
-the \OpenMM library. For each case, the procedure for creating such a
+the \OpenMM library. For each case, the procedure for creating such an
 XML file is described in its own section.
 
 The global architecture of a FFXML file is as follows :
@@ -740,8 +739,9 @@ FFXML</a>.
 
 \Amber refers to a suite of force fields, see <a
 HREF="http://ambermd.org/"> Amber</a>. We consider here the ff14sb
-force field from \Amber. The 6-tuple of this force filed is
-\sbl_eql{(149,398,184,59,0,1058)} for a total of 1848 parameters.
+force field from \Amber. The 6-tuples of this force filed are
+\sbl_eql{S_e = (149,398,183,59,1057,1057), S_u =
+(73,133,112,3,14,758)} for a total of 2903 (1093 unique) parameters.
 
 Note that there is no Lennard-Jones contribution in this force
 field. Note also that the charge is defined separately for each
@@ -770,8 +770,9 @@ conformations.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p> \CHARMM refers to a suite of force fields, see \CHARMM. We
-consider here the charmm36 force field for proteins. The 6-tuple of this
-force filed is \sbl_eql{(253,704,1081,25,53,53)} for a total of 2169 parameters.
+consider here the charmm36 force field for proteins. The 6-tuples of
+this force filed are \sbl_eql{S_e = (253,704,1081,100,53,53), S_u =
+(85,152,209,13,33,1)} for a total of 2244 (493 unique) parameters.
 
 The ffxml file of the charmm36 force field is given here : <a
 href="../demos/data/charmm36.xml">CHARMM Force Field</a>.  It has been
@@ -789,8 +790,9 @@ exactly the same.
 
 
 The \Martini force field is a coarse grain force field designed to be
-used with \Gromacs .  The 6-tuple of this force filed is
-\sbl_eql{(26,8,0,2,703,3)} for a total of 742 parameters.
+used with \Gromacs . The 6-tuples of
+this force filed are \sbl_eql{S_e = (26,8,0,2,706,3), S_u =
+(16,4,0,2,21,3)} for a total of 745 (46 unique) parameters.
 
 The ffxml file of the \Martini force field is given here : <a
 href="../demos/data/martini.xml">Martini Force Field</a>. In order to
@@ -814,8 +816,10 @@ their potential energy using the loaded force field.
 
 BLN69 is a protein model based on three types of particles, each
 representing a pseudo amino-acid. There is a specific force field
-based on the coarse grain model of BLN69. Its 6-tuple is
-\sbl_eql{(1,1,3,0,6,0)}.
+based on the coarse grain model of BLN69. The 6-tuples of
+this force filed are \sbl_eql{S_e = (1,1,3,0,6,0), S_u =
+(1,1,2,0,3,0)} for a total of 11 (7 unique) parameters.
+
 
 Note that there is a unique set of parameters for bonds and for
 angles. Note also that neither  dihedral nor 

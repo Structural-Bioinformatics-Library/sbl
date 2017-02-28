@@ -41,6 +41,9 @@ cmake .. -DCMAKE_INSTALL_PREFIX=</path/to/root/directory>
 #Compiling and installing all the applications:
 cmake .. -DSBL_APPLICATIONS=ON
 
+#Compiling and installing some applications (Core / SFM / CA / DM):
+cmake .. -DSBL_APPLICATIONS=Core
+
 #Compiling the tests:
 cmake .. -DSBL_TESTS=ON
 

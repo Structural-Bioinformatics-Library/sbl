@@ -34,7 +34,7 @@ typedef T_Cluster_engine_workflow<Traits>       Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-cluster-MTB-euclid", "This application is designed for Euclidean distance using Morse theory.");
+  Workflow workflow("sbl-cluster-MTB-euclid", "This application implements the Morse theory based clustering algorithm for Point_d data and the Euclidean distance.");
   workflow.start(argc, argv);  
   return 0;
 }

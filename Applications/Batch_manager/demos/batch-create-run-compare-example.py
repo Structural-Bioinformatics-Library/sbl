@@ -21,6 +21,13 @@ for directory in odirs_data:
     batch.run()
     odirs_clust.append(batch.get_output_directory())
 
+####---- visualizing
+for directory in odirs_clust:
+    batch = BM_Batch()
+    batch.load_dataset(directory, ".*.txt", False)
+    batch.load_run_specification("batch-cluster-visu.spec")
+    batch.run()
+
 ####---- comparison
 for directory in odirs_clust:
     batch = BM_Batch()

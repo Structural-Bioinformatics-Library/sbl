@@ -3,3 +3,5 @@ no-water = false #Do not load water molecules
 hetatoms = false #Load hetero-atoms
 bif-threshold = "" #Threshold on the number of atoms at an interface
 #hidden bif-viewer = vmd #Viewer for the binary interfaces graph
+#hidden bbif-viewer = vmd #Viewer for the biochemical interfaces graph
+internal = true

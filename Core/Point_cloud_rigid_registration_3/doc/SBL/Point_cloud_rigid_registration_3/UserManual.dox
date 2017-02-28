@@ -10,7 +10,114 @@
 
 \tableofcontents
 
-Under Construction.
+\section sec-registration-intro Introduction
+
+The point set registration consists on finding a spatial
+transformation aligning a set of points onto another one. The
+registration is said rigid if the distance between all pairs of points
+is conserved by the transformation. This package defines a rigid
+registration between two set of 3D points where the spatial
+transformation is a composition of translations and rotations.
+
+\section sec-registration-implementation Implementation
+
+The rigid registration is done using a linear algebra algorithm that
+computes the optimal rotation matrix between the two input set of
+points using the Singular Value Decomposition (SVD) of their
+covariance matrix. Basically, once centered on the origin, the
+covariance matrix \sbl_eql{C} of the two input sets of points
+\sbl_eql{X} and \sbl_eql{Y} is computed. The SVD of \sbl_eql{C = V * S
+* W^t} then produces orthogonal matrices representing rotations
+(\sbl_eql{V, W}) and deformations (\sbl_eql{S}) from \sbl_eql{X} to
+\sbl_eql{Y}. By "removing" the deformation, it is then possible to
+compute the optimal rotation for aligning both set of points.
+
+The algorithm then consists :
+
+\li 1) computes  the centroids of \sbl_eql{X} and \sbl_eql{Y} to
+center the input set of points, and fills the matrices \sbl_eql{M_X}
+and \sbl_eql{M_Y} of size \sbl_eql{(3,N)} and \sbl_eql{(3,M)} with the
+new centered points;
+
+\li 2) computes the covariance matrix \sbl_eql{C = M_X * M_Y^t};
+
+\li 3) computes the SVD of \sbl_eql{C = V * S * W^t};
+
+\li 4) computes the matrix \sbl_eql{E} that is the identity matrix
+\sbl_eql{(3, 3)}, except that \sbl_eql{E(2, 2) = \mid C\mid}, and then
+computes the optimal rotation matrix \sbl_eql{U = W * E * V^t};
+
+\li 5) rotates the matrix \sbl_eql{M_X} using \sbl_eql{U} and
+translates the resulting points using the centroid of \sbl_eql{Y};
+
+\subsection sec-registration-implementation-design Design
+
+The algorithm is coded in the class
+SBL::GT::T_Point_cloud_rigid_registration_3\<\sbl_tparam{FT}\>, where
+\sbl_tparam{FT} is the number type used for representing the
+coordinates of the points (by default, the double type). The class is
+a functor that takes as input the two set of points and fills an
+output container of 3D points. The type of the output 3D points has to
+be constructible from the type of the input 3D points. In other words,
+if the input and output points have the same type, it should be copy
+constructible. There are three way to call the functor :
+
+\li by providing two random-access containers of points (e.g arrays or
+vectors), 
+
+\li by providing two pairs of (begin, end) iterators over the
+containers of points,
+
+\li by providing two triples (size, begin, end), corresponding to the
+size and iterators over containers of the coordinates of the input
+points.
+
+The last one is useful when the input sets of points are represented
+by D-dimensional points, for exemple when computing the distance
+between molecular conformations (see package
+\sbl_ref_package{Molecular_distances})
+
+\section sec-registration-examples Examples
+
+\subsection sec-registration-examples-simple Registration with rotated and translated set of points
+
+The following example makes a registration of a set of points with the
+same set of points, but translated and rotated. It then computes the
+distance between pairs of corresponding points, computing the so
+called l-RMSD (see package \sbl_ref_package{Molecular_distances}).
+
+\include "Point_cloud_rigid_registration_3/example_point_cloud_rigid_registration_3.cpp"
+
+
+\section sec-registration-applis Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package offers alors a program for performing the rigid
+registration between a reference set of 3D points and a collection of
+sets of 3D points : <b>sbl-align-point-clouds-3.exe</b> . An input set
+of 3D points is represented as a D dimensional point, where D is
+divisable by 3. A file listing D dimensional points is a text file
+where each point is represented by its dimension followed by its
+coordinates. Note that breaklines are not considered, so that having
+one D dimensional point per line, or one 3D point per line are both
+acceptable :
+
+\verbatim
+6 0 0 0 1 1 1
+\endverbatim
+
+or
+
+\verbatim
+6
+0 0 0
+1 1 1
+\endverbatim
+
+The program <b>sbl-align-point-clouds-3.exe</b> takes two files as
+input : the first one containing one D dimensional point representing
+the reference set of points, and the second containing any number of D
+dimensional points.
 
 \sbl_end_package_user_manual{Point_cloud_rigid_registration_3}
 */

@@ -284,6 +284,20 @@ namespace SBL
 
   }//end namespace IO
 
+  namespace CSB
+  {
+    template <class System, class Point>
+    inline bool is_fake_particle(const ESBTL::Molecular_atom<System, Point>& p)
+    {
+      return false;
+    }
+    template <class System, class Point>
+    inline bool is_atom_particle(const ESBTL::Molecular_atom<System, Point>& p)
+    {
+      return true;
+    }
+  }//end namespace CSB
+
 }//end namespace SBL
 
 #endif
