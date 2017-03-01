@@ -446,6 +446,16 @@ disappear. For example, an \wwwAmber force field is represented here in
 the FFXML format : <a href="../demos/data/amber-ff14sb.xml">Amber in
 FFXML</a>.
 
+\subsection energy-ff-script Generating parameter files for force fields
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\todo{fc: we need more information on the scripts
+such as <em>processAmberForceField.py</em>
+: input, output, what they do. indeed,
+there are so many different force fields that bla bla}
+
+
 \subsection energy-instantiations-amber amber
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
