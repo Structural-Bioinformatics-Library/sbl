@@ -1245,7 +1245,6 @@ namespace SBL
       
       FT energy = (phi - phi0);
       energy *= energy;
-      // std::cout << phi << " " << phi0 << " " << k << " " << k*energy/2 << std::endl;
       return k*energy/2;
     }
     
@@ -1286,6 +1285,15 @@ namespace SBL
 	  e += k*(1 + cos);
 	}
 
+      // if(e > 0)
+      // 	{
+      // 	  std::cout << "Dihedral : " << S.get_graph()[S.get_particle_rep(angle, 0)] << " " << S.get_graph()[S.get_particle_rep(angle, 1)] << " " << S.get_graph()[S.get_particle_rep(angle, 2)] << " " << S.get_graph()[S.get_particle_rep(angle, 3)] << std::endl;
+      // 	  typename std::map<unsigned, FT>::const_iterator jt = ks->begin();
+      // 	  for(typename std::map<unsigned, FT>::const_iterator it = phi0s->begin();  it != phi0s->end(); it++,jt++)
+      // 	    {
+      // 	      std::cout << it->first << " " << it->second << " " << jt->second << std::endl;
+      // 	    }
+      // 	}
       return e;
     }
     

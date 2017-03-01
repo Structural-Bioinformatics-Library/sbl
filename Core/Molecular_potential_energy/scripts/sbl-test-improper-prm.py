@@ -15,6 +15,7 @@ def collect_params(fname):
     fp = open(fname, 'r')
     params = []
     re_improper = re.compile(r'^\s*IMPROPER\s*$')
+    re_proper = re.compile(r'^\s*DIHEDRALS\s*$')
     re_params = re.compile(r'^\s*(\w+)\s+(\w+)\s+(\w+)\s+(\w+)\s+(\-?\d+\.\d+)\s+(\d+)\s+(\d+\.\d+)\s*')
     is_improper = False
     for line in fp:
@@ -24,6 +25,10 @@ def collect_params(fname):
                 is_improper = True
             continue
         else:
+            rem_proper = re_proper.search(line)
+            if rem_proper:
+                is_improper = False
+                continue
             rem_params = re_params.search(line)
             if rem_params:
                 params.append(line)
@@ -37,6 +42,7 @@ def make_new_params(fname, new_fname, index, params):
     out = open(new_fname, 'w')
 
     re_improper = re.compile(r'^\s*IMPROPER\s*$')
+    re_proper = re.compile(r'^\s*DIHEDRALS\s*$')
     re_params = re.compile(r'^\s*(\w+)\s+(\w+)\s+(\w+)\s+(\w+)\s+(\-?\d+\.\d+)\s+(\d+)\s+(\d+\.\d+)\s*')
     is_improper = False
     i = 0
@@ -48,6 +54,11 @@ def make_new_params(fname, new_fname, index, params):
             out.write(line)
             continue
         else:
+            rem_proper = re_proper.search(line)
+            if rem_proper:
+                is_improper = False
+                out.write(line)
+                continue
             rem_params = re_params.search(line)
             if rem_params:
                 if i == index:

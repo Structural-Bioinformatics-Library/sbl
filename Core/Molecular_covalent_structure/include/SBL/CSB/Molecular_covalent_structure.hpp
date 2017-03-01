@@ -934,11 +934,22 @@ namespace SBL
       void set_next_first_bond()
       {
 
+	//iterate until :
+	// -- a second valid bond is bound
+	// -- there is no more candidate bond
+	
+	//At each increment, second and third bonds are reinit. Then,
+	//we look for the next third valid bond. If it is found, we
+	//know that the second bond is valid, and it is
+	//fine. Otherwise, we look for the next second valid bond
+	//(that is fixing also the third valid bond)
 	do
 	  {
 	    this->m_bond1_it++;
-	    this->m_bond2_it = this->m_bond1_it;
-	    if(this->m_bond2_it != this->m_ebond_it)
+	    this->m_bond2_it = this->m_C->incident_bonds_begin(*this->m_particle_it, this->m_with_model);
+	    this->m_bond3_it = this->m_C->incident_bonds_begin(*this->m_particle_it, this->m_with_model);
+	    this->set_next_third_bond();
+	    if(this->m_bond3_it == this->m_ebond_it)
 	      this->set_next_second_bond();
 	  }
 	while(this->m_bond1_it != this->m_ebond_it &&
@@ -948,20 +959,36 @@ namespace SBL
       void set_next_second_bond()
       {
 
+	//iterate until :
+	// -- a bond different from the first one with a valid third bond is found
+	// -- there is no more candidate bond
+	
+	//To found valid bonds, the third bond is reinit : it cannot
+	//be equal to the second bond that has just been incremented,
+	//so we just test if it equals the first bond. If so, we look
+	//for the next valid third bond.
 	do
 	  {
 	    this->m_bond2_it++;
-	    this->m_bond3_it = this->m_bond2_it;
-	    if(this->m_bond3_it != this->m_ebond_it)
-	      this->m_bond3_it++;
+	    this->m_bond3_it = this->m_C->incident_bonds_begin(*this->m_particle_it, this->m_with_model);
+	    if(this->m_bond3_it == this->m_bond1_it)
+	      this->set_next_third_bond();
 	  }
 	while(this->m_bond2_it != this->m_ebond_it &&
-	      this->m_bond3_it == this->m_ebond_it);
+	      (this->m_bond2_it == this->m_bond1_it ||
+	       this->m_bond3_it == this->m_ebond_it));
       }
 
       void set_next_third_bond()
       {
-	this->m_bond3_it++;
+	//iterate until :
+	//-- a bond different from the two first is found.
+	//-- there is no more candidate bond
+	do
+	  {
+	    this->m_bond3_it++;
+	  }
+	while(this->m_bond3_it != this->m_ebond_it && (this->m_bond3_it == this->m_bond1_it || this->m_bond3_it == this->m_bond2_it));
       }
       
     public:
