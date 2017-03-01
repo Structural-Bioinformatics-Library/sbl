@@ -36,7 +36,7 @@ def collect_params(fname):
     fp.close()
     return params
 
-def make_new_params(fname, new_fname, index, params):
+def make_new_params(fname, new_fname, index, A1, A2, A3, A4, params):
 
     fp = open(fname, 'r')
     out = open(new_fname, 'w')
@@ -61,13 +61,13 @@ def make_new_params(fname, new_fname, index, params):
                 continue
             rem_params = re_params.search(line)
             if rem_params:
-                if i == index:
-                    out.write(params + "\n")
+                a1 = rem_params.group(1)
+                a2 = rem_params.group(2)
+                a3 = rem_params.group(3)
+                a4 = rem_params.group(4)
+                if a1 == A1 and a2 == A2 and a3 == A3 and a4 == A4:
+                    out.write(line)
                 else:
-                    a1 = rem_params.group(1)
-                    a2 = rem_params.group(2)
-                    a3 = rem_params.group(3)
-                    a4 = rem_params.group(4)
                     out.write("%s %s %s %s 0 1 0\n" % (a1, a2, a3, a4))
                 i += 1
             else:
@@ -102,7 +102,7 @@ for i in range(len(params)):
     print("DOING %s %s %s %s" % (a1, a2, a3, a4))
     
     new_fname = name + "_" + a1 + "_" + a2 + "_" + a3 + "_" + a4 + ext
-    make_new_params(fname, new_fname, i, params[i])
+    make_new_params(fname, new_fname, i, a1, a2, a3, a4, params[i])
     #test_openmm(new_fname)
     test_sbl(new_fname)
                 
