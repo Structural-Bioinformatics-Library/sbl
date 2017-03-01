@@ -391,6 +391,12 @@ where \sbl_eql{\epsilon} is a constant, \sbl_eql{q_i, q_j} are the
 charges of the two particles, and \sbl_eql{d} is the distance between
 particles.
 
+\subsection energy-mols-sol Molecules and solvent
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{add a comment on molecules and the solvent. or move this as first subsection after all?}
+
+
 \section energy-examples Examples: instantiating classical force fields
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -450,7 +456,7 @@ FFXML</a>.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\todo{fc: we need more information on the scripts
+\tored{fc: we need more information on the scripts
 such as <em>processAmberForceField.py</em>
 : input, output, what they do. indeed,
 there are so many different force fields that bla bla}
