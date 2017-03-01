@@ -1245,7 +1245,6 @@ namespace SBL
       
       FT energy = (phi - phi0);
       energy *= energy;
-      // std::cout << phi << " " << phi0 << " " << k << " " << k*energy/2 << std::endl;
       return k*energy/2;
     }
     

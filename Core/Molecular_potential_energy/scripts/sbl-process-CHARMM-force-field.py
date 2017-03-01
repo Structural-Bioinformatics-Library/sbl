@@ -1,6 +1,7 @@
 #!/usr/bin/python
 
 from parmed.charmm import CharmmParameterSet
+from parmed.charmm import CharmmPsfFile
 
 import re  #regular expressions 
 import sys #misc system
@@ -15,6 +16,7 @@ class CharmmForceFieldParser:
     def __init__(self):
 
         self.params = CharmmParameterSet()
+        self.struct = None
         self.name_to_index = {}
         
     #############################################################
@@ -26,6 +28,9 @@ class CharmmForceFieldParser:
             if ext in ".str":
                 #print("Parsing stream file")
                 self.params.read_stream_file(fname)
+            elif ext in ".psf":
+                #print("Parsing structure")
+                self.struct = CharmmPsfFile(fname)
             elif ext in ".rtf" or ext in ".top":
                 #print("Parsing topology")
                 self.params.read_topology_file(fname)
@@ -193,7 +198,7 @@ class CharmmForceFieldParser:
             for i in range(len(dihedral_types)):
                 fp.write(" periodicity%d=\"%d\" phase%d=\"%s\" k%d=\"%s\"" % (i+1, dihedral_types[i].per, i+1, dihedral_types[i].phase, i+1, dihedral_types[i].phi_k))
             fp.write("/>\n")
-            
+
         for improper in self.params.improper_types:
             improper_type = self.params.improper_types[improper]
             classes = []
@@ -202,12 +207,6 @@ class CharmmForceFieldParser:
                 if classes[-1] in "X":
                     classes[-1] = ""
             fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[0], classes[1], classes[2], classes[3], improper_type.psi_eq, float(improper_type.psi_k)/2.))
-            fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[0], classes[2], classes[3], classes[1], improper_type.psi_eq, float(improper_type.psi_k)/2.))
-            fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[0], classes[3], classes[1], classes[2], improper_type.psi_eq, float(improper_type.psi_k)/2.))
-            #fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[0], classes[1], classes[2], classes[3], improper_type.psi_eq, float(improper_type.psi_k)))
-            #fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[1], classes[0], classes[2], classes[3], improper_type.psi_eq, float(improper_type.psi_k)/2.))
-            #fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[2], classes[1], classes[0], classes[3], improper_type.psi_eq, float(improper_type.psi_k)/2.))
-            #fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[3], classes[1], classes[2], classes[0], improper_type.psi_eq, float(improper_type.psi_k)/2.))
             
         fp.write(" </PeriodicTorsionForce>\n")
             
@@ -244,7 +243,7 @@ class CharmmForceFieldParser:
         
     #############################################################
                 
-        
+print("WARNING : PARMED IS SORTING ATOM TYPES IN IMPROPER ANGLES (line 559 in parmed/charmm/parameters.py)")
 parser = CharmmForceFieldParser()
 parser.parse_input_files(sys.argv[1:])
 parser.print_ffxml("charmm.xml")
