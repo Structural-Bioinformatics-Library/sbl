@@ -31,12 +31,17 @@ def collect_params(fname):
                 return params
             rem_params = re_params.search(line)
             if rem_params:
-                params.append(line)
+                a1 = rem_params.group(1)
+                a2 = rem_params.group(2)
+                a3 = rem_params.group(3)
+                a4 = rem_params.group(4)
+                if (a1, a2, a3, a4) not in params:
+                    params.append((a1, a2, a3, a4))
 
     fp.close()
     return params
 
-def make_new_params(fname, new_fname, index, A1, A2, A3, A4, params):
+def make_new_params(fname, new_fname, index, A1, A2, A3, A4):
 
     fp = open(fname, 'r')
     out = open(new_fname, 'w')
@@ -93,16 +98,14 @@ name = os.path.splitext(fname)[0]
 params = collect_params(fname)
 
 for i in range(len(params)):
-    re_params = re.compile(r'^\s*(\w+)\s+(\w+)\s+(\w+)\s+(\w+)\s+(\-?\d+\.\d+)\s+(\d+)\s+(\d+\.\d+)\s*')
-    rem_params = re_params.search(params[i])
-    a1 = rem_params.group(1)
-    a2 = rem_params.group(2)
-    a3 = rem_params.group(3)
-    a4 = rem_params.group(4)
+    a1 = params[i][0]
+    a2 = params[i][1]
+    a3 = params[i][2]
+    a4 = params[i][3]
     print("DOING %s %s %s %s" % (a1, a2, a3, a4))
     
     new_fname = name + "_" + a1 + "_" + a2 + "_" + a3 + "_" + a4 + ext
-    make_new_params(fname, new_fname, i, a1, a2, a3, a4, params[i])
+    make_new_params(fname, new_fname, i, a1, a2, a3, a4)
     #test_openmm(new_fname)
     test_sbl(new_fname)
                 
