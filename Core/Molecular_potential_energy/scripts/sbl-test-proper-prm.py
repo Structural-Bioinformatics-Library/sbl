@@ -83,13 +83,30 @@ def make_new_params(fname, new_fname, index, A1, A2, A3, A4):
 
 
 def test_openmm(fname):
-    print("From OpenMM")
-    os.system("/usr/bin/python2 tests/energy.py %s tests/ala5_autopsf.psf tests/ala5_autopsf.pdb" % fname)
+    os.system("/usr/bin/python2 tests/energy.py %s tests/ala5_autopsf.psf tests/ala5_autopsf.pdb > openmm.txt" % fname)
+    fp = open("openmm.txt")
+    re_dihedral = re.compile(r"\'dihedral\',\s(\-?\d*\.?\d*e?\-?\d*),\s\'kCal\sper\smole\'")
+    for line in fp:
+        rem_dihedral = re_dihedral.search(line)
+        if rem_dihedral:
+            val = float(rem_dihedral.group(1))
+            fp.close()
+            return val
+
+    return 0
 
 def test_sbl(fname):
-    print("From SBL")
-    os.system("/usr/bin/python2 sbl-process-CHARMM-force-field.py toppar/top_all36_prot.rtf %s" % fname)
-    os.system("../examples/Molecular_potential_energy/build/example_molecular_potential_energy.exe pdb.txt charmm.xml ala5.pdb charmm")
+    os.system("/usr/bin/python2 sbl-process-CHARMM-force-field.py toppar/top_all36_prot.rtf %s > parser.txt" % fname)
+    os.system("../examples/Molecular_potential_energy/build/example_molecular_potential_energy.exe pdb.txt charmm.xml ala5.pdb charmm > sbl.txt")
+    fp = open("sbl.txt")
+    re_dihedral = re.compile(r"^(\-?\d*\.?\d*e?\-?\d*)\s\+\s(\-?\d*\.?\d*e?\-?\d*)\s\+\s(\-?\d*\.?\d*e?\-?\d*)\s\+\s(\-?\d*\.?\d*e?\-?\d*)\s\+\s(\-?\d*\.?\d*e?\-?\d*)\s=\s")
+    for line in fp:
+        rem_dihedral = re_dihedral.search(line)
+        if rem_dihedral:
+            val = float(rem_dihedral.group(3))
+            fp.close()
+            return val
+    return 0
     
 
 fname = sys.argv[1]
@@ -97,15 +114,25 @@ ext = os.path.splitext(fname)[1]
 name = os.path.splitext(fname)[0]
 params = collect_params(fname)
 
+sums =  0
 for i in range(len(params)):
     a1 = params[i][0]
     a2 = params[i][1]
     a3 = params[i][2]
     a4 = params[i][3]
-    print("DOING %s %s %s %s" % (a1, a2, a3, a4))
     
+    print("%s %s %s %s :" % (a1, a2, a3, a4))
     new_fname = name + "_" + a1 + "_" + a2 + "_" + a3 + "_" + a4 + ext
     make_new_params(fname, new_fname, i, a1, a2, a3, a4)
-    #test_openmm(new_fname)
-    test_sbl(new_fname)
+    d1 = test_openmm(new_fname)
+    d2 = test_sbl(new_fname)
+    if d1 == 0 and d2 == 0:
+        continue
+    else:
+        val = (d1 - d2)*(d1 - d2)
+        print("OpenMM : %f" % d1)
+        print("SBL : %f" % d2)
+        print("Difference : %f" % val)
+        sums += val
+print("Sum of differences : %f" % sums)
                 
