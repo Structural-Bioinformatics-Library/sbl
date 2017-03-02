@@ -33,7 +33,7 @@ int main(int argc, char *argv[])
       parameters.set_is_degree(false);//Amber angles in radian
     }
   
-  parameters.load(false);
+  parameters.load(true);
   //! [Loading force field parameters]
       
   //! [Creating the covalent structure]

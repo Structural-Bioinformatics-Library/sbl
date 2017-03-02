@@ -102,6 +102,8 @@ namespace SBL
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_torsion_angle_term_Fourier;
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    class T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_Lennard_Jones_term;
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_electrostatic_term;
@@ -630,7 +632,7 @@ namespace SBL
        
        Defines the periodic term associated to the proper dihedral angle contribution.,
 
-       \details Defines the periodic term associated to the proper dihedral angle contribution.
+       \details Note that if this term is used\, 1-4 LJ special interactions have to be included (i.e interactions between first and fourth particles of a proper dihedral angle).
 
        \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
 
@@ -700,6 +702,44 @@ namespace SBL
       inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
       
     };//end class T_Molecular_potential_energy_torsion_angle_term_Fourier
+
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans,
+       
+       Defines the Ryckaert_Bellemans term associated to the proper dihedral angle contribution. ,
+
+       \details Values for the five coefficients are taken from Gromacs. Note that if this term is used\, 1-4 LJ special interactions are excluded (i.e interactions between first and fourth particles of a proper dihedral angle).
+
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+
+       }
+    */  
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    class T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans
+    {
+      
+    public:
+      
+      typedef T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans<ConformationType, CovalentStructure,
+								      PotentialEnergyParameters> Self;
+
+      typedef ConformationType                   Conformation;
+
+      typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
+      
+      typedef typename ConformationType::FT FT;
+      
+      typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
+
+    public:
+
+      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
+      
+    };//end class T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans
 
     /**
        \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_Lennard_Jones_term,
@@ -1284,16 +1324,7 @@ namespace SBL
 	  FT cos = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(pn*phi - phi0);
 	  e += k*(1 + cos);
 	}
-
-      // if(e > 0)
-      // 	{
-      // 	  std::cout << "Dihedral : " << S.get_graph()[S.get_particle_rep(angle, 0)] << " " << S.get_graph()[S.get_particle_rep(angle, 1)] << " " << S.get_graph()[S.get_particle_rep(angle, 2)] << " " << S.get_graph()[S.get_particle_rep(angle, 3)] << std::endl;
-      // 	  typename std::map<unsigned, FT>::const_iterator jt = ks->begin();
-      // 	  for(typename std::map<unsigned, FT>::const_iterator it = phi0s->begin();  it != phi0s->end(); it++,jt++)
-      // 	    {
-      // 	      std::cout << it->first << " " << it->second << " " << jt->second << std::endl;
-      // 	    }
-      // 	}
+      
       return e;
     }
     
@@ -1313,6 +1344,28 @@ namespace SBL
       FT d = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 3);
 
       return a*(1 + cos1) + b*(1 - cos2) + c*(1 + cos3) + d*(1 - cos4);
+    }
+    
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    typename T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
+    {
+      //Values obtained from Gromacs
+      FT C0 = 9.28;
+      FT C1 = 12.16;
+      FT C2 = -13.12;
+      FT C3 = -3.06;
+      FT C4 = 26.24;
+      FT C5 = -31.5;
+      FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
+      FT cos0 = 1;
+      FT cos1 = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(phi - CGAL_PI);
+      FT cos2 = cos1*cos1;
+      FT cos3 = cos1*cos2;
+      FT cos4 = cos2*cos2;
+      FT cos5 = cos4*cos1;
+      
+      return C0*cos0 + C1*cos1 + C2*cos2 + C3*cos3 + C4*cos4 + C5*cos5; 
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
