@@ -114,7 +114,8 @@ ext = os.path.splitext(fname)[1]
 name = os.path.splitext(fname)[0]
 params = collect_params(fname)
 
-sums =  0
+sum1 =  0
+sum2 = 0
 for i in range(len(params)):
     a1 = params[i][0]
     a2 = params[i][1]
@@ -129,10 +130,13 @@ for i in range(len(params)):
     if d1 == 0 and d2 == 0:
         continue
     else:
-        val = (d1 - d2)*(d1 - d2)
         print("OpenMM : %f" % d1)
         print("SBL : %f" % d2)
-        print("Difference : %f" % val)
-        sums += val
-print("Sum of differences : %f" % sums)
+        print("Difference : %f" % abs(d1-d2))
+        sum1 += d1
+        sum2 += d2
+print("Total :")
+print("OpenMM : %f" % sum1)
+print("SBL : %f" % sum2)
+print("Difference : %f" % abs(sum1-sum2))
                 
