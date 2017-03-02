@@ -127,7 +127,7 @@ namespace SBL
       //! Tag for the unit for angles. If degree, convert them in radian
       static bool s_is_degree;
       
-      //! Number of secondary structure element tyeps
+      //! Number of secondary structure element types
       static unsigned s_nb_sse_types;
       
       //! Molecule types : mapping between their name and their
@@ -1286,10 +1286,12 @@ namespace SBL
 	      //We only expect names of the form ELEMENT* or
 	      //ATOMNAME-*, since these parameters are independent
 	      //from the residue, and no full wild card is used.
-	      {
+	      {		
 		if(lt->first.find_first_of("*") != std::string::npos)
 		  wildcards.push_back(std::make_pair(kt, lt));
 	      }
+
+      std::cout << "wild cards found at fourth level : " << wildcards.size() << std::endl;
       
       for(unsigned i = 0; i < wildcards.size(); i++)
 	{
