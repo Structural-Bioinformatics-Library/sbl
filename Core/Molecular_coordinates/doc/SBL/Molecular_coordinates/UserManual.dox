@@ -47,14 +47,13 @@ refer to the set of all internal coordinates (bond lengths, valence
 angles, dihedral angles) defined from a covalent structure.
 \sbl_end{definition}
 
-\sbl_begin{blue}
 \sbl_begin{remark}
 Dihedral angles in the previous definition actually refer to proper
 dihedral angles (Figure \ref fig-coord-dihedrals).  In the following,
 proper dihedral angles are plainly called dihedral angles, while
 improper dihedral angles are referred to as improper angles.
 \sbl_end{remark}
-\sbl_end{blue}
+
 
 Such coordinates  are  classically represented using a so-called Z-matrix
 (<a href="https://en.wikipedia.org/wiki/Z-matrix_(chemistry)#cite_note-NERF-2">Z-matrix</a>).
@@ -112,14 +111,14 @@ They can be identified as explained in \cite baker1996generation .
 \sbl_end{example}
 
 
-\sbl_begin_fig{dihedral-angle-types.png, Proper and improper dihedral angles, fig-coord-dihedrals, 300}
+\sbl_begin_fig{dihedral-angle-types-v2.png, Proper and improper dihedral angles, fig-coord-dihedrals, 300}
 (<b>A</b>) Proper dihedral angles (dihedral angles for short) are defined
-from  four successive particles. The angle is the one in between the two
-planes \sbl_eql{(p_1, p_2, p_3)} and \sbl_eql{(p_2, p_3, p_4)}
+from  four successive particles. The angle \sql_eql{\Phi_{ijkl}} is the one in between the two
+planes \sbl_eql{(p_i, p_j, p_k)} and \sbl_eql{(p_j, p_k, p_l)}
 (<b>B</b>) Improper dihedral angles (improper angles for short) are
-defined from one central particle with three bonded particles. The angle is
-the one in between the two planes \sbl_eql{(p_1, p_2, p_3)} and
-\sbl_eql{(p_1, p_3, p_4)}
+defined from one central particle with three bonded particles.
+The three edges emanating from the central particle define
+three planes, whence three improper dihedral angles (one for each pair of planes).
 \sbl_end_fig
 
 \sbl_begin_fig{covalent-structure-internal-coordinates.png, Covalent structure and coordinates: Cartesian

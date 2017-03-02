@@ -356,6 +356,31 @@ SBL::CSB::T_Molecular_potential_energy_torsion_angle_in_linear_structure_term
 where \sbl_eql{a\,b\,c\,d} are coefficients and \sbl_eql{\phi} is a
 torsion angle estimated from the four given particles.
 
+\subsection energy-ff-improper Bonded terms: the case of improper dihedral angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-}
+
+
+\tored{Tom: check and add the formula for the penalty}
+
+Improper dihedral angles are defined in \sbl_ref_package{Molecular_coordinates}.
+Such angles do not correspond to a physical interaction between the four atoms involved;
+instead, they are used to enforce planarity constraints e.g. in cycles.
+
+The difficulty with such angles is the lack of a standard. To see why,
+recall that for a given central atom sharing bonds to three neighbors,
+there are three different improper angles--see
+\sbl_ref_package{Molecular_coordinates}. To make the exploitation of
+improper angles canonical, we proceed as follows, the rationale being
+to enforce geometric planarity:
+
+\li The three angles are computed and are sorted by increasing value.
+
+\li The first one for which the spring  constants are defined is retained
+to evaluate the penalty.
+
+
+
+
 \subsection energy-ff-rep-nonbond Non bonded terms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
