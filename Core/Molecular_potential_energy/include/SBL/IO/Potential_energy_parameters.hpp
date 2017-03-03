@@ -152,6 +152,12 @@ namespace SBL
       //! name rk_theta/2 in Wales code
       static Ternary_parameters_map s_bond_angle_force_constant;
       
+      //! For Urey Bradley potential energy calculations
+      static Binary_parameters_map s_equilibrium_Urey_Bradley;
+
+      //! For Urey Bradley potential energy calculations
+      static Binary_parameters_map s_Urey_Bradley_force_constant;
+      
       //! For torsion angle potential energy calculations
       static Quinternary_torsion_parameters_map s_equilibrium_torsion_angle;
       
@@ -200,6 +206,10 @@ namespace SBL
       static inline void set_equilibrium_bond_angle(const std::string& p1, const std::string& p2, const std::string& p3, const FT& v);
       
       static inline void set_bond_angle_force_constant(const std::string& p1, const std::string& p2, const std::string& p3, const FT& v);
+      
+      static inline void set_equilibrium_Urey_Bradley(const std::string& p1, const std::string& p2, const FT& v);
+      
+      static inline void set_Urey_Bradley_force_constant(const std::string& p1, const std::string& p2, const FT& v);
             
       static inline void set_equilibrium_torsion_angle(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v);
       
@@ -262,6 +272,8 @@ namespace SBL
       
     private:  
 
+      static inline bool has_key(xmlNode* node, const std::string& key);
+
       static inline std::string get_value(xmlNode* node, const std::string& key);
 
       static inline std::string get_value(xmlNode* node, const std::string& key, std::string);
@@ -306,6 +318,8 @@ namespace SBL
       
       static inline void parse_force_field_harmonic_bond_force(xmlNode* a_node);
       
+      static inline void parse_force_field_Urey_Bradley_force(xmlNode* a_node);
+      
       static inline void parse_force_field_harmonic_angle_force(xmlNode* a_node);
       
       static inline void parse_force_field_periodic_torsion_force(xmlNode* a_node);
@@ -332,6 +346,13 @@ namespace SBL
       
       //name rk_theta/2 in Wales code
       static inline FT  get_bond_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
+      
+      //For bond angle potential energy calculations
+      static inline FT  get_equilibrium_Urey_Bradley(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
+            
+      //name rk_theta/2 in Wales code
+      static inline FT  get_Urey_Bradley_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
+      
       //For torsion angle potential energy calculations
       static inline const std::map<unsigned, FT>* get_equilibrium_torsion_angles(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
       
@@ -408,6 +429,14 @@ namespace SBL
     template <class CovalentStructure, class GetParticleName, class FT>
     typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Ternary_parameters_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_bond_angle_force_constant;
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Binary_parameters_map
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_equilibrium_Urey_Bradley;
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Binary_parameters_map
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_Urey_Bradley_force_constant;
     
     template <class CovalentStructure, class GetParticleName, class FT>
     typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Quinternary_torsion_parameters_map
@@ -542,6 +571,30 @@ namespace SBL
 	find2 = find1->second.insert(std::make_pair(p2, Unary_parameters_map())).first;
 
       find2->second[p3] = v;
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_equilibrium_Urey_Bradley(const std::string& p1, const std::string& p2, const FT& v)
+    {
+      typename Ternary_parameters_map::iterator find1 = Self::s_equilibrium_Urey_Bradley.find(p1);
+
+      if(find1 == Self::s_equilibrium_Urey_Bradley.end())
+	find1 = Self::s_equilibrium_Urey_Bradley.insert(std::make_pair(p1, Binary_parameters_map())).first;
+
+      find1->second[p2] = v;
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_Urey_Bradley_force_constant(const std::string& p1, const std::string& p2, const FT& v)
+    {
+      typename Ternary_parameters_map::iterator find1 = Self::s_Urey_Bradley_force_constant.find(p1);
+
+      if(find1 == Self::s_Urey_Bradley_force_constant.end())
+	find1 = Self::s_Urey_Bradley_force_constant.insert(std::make_pair(p1, Binary_parameters_map())).first;
+
+      find1->second[p2] = v;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -790,6 +843,8 @@ namespace SBL
 		Self::parse_force_field_residues(cur_node);
 	      else if(name.compare("HarmonicBondForce") == 0)
 		Self::parse_force_field_harmonic_bond_force(cur_node);
+	      else if(name.compare("UreyBradleyForce") == 0)
+	      Self::parse_force_field_Urey_Bradley_force(cur_node);
 	      else if(name.compare("HarmonicAngleForce") == 0)
 		Self::parse_force_field_harmonic_angle_force(cur_node);
 	      else if(name.compare("PeriodicTorsionForce") == 0)
@@ -800,6 +855,15 @@ namespace SBL
 
 	}
       
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    bool
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    has_key(xmlNode* node, const std::string& key)
+    {
+      xmlChar* val = xmlGetProp(node, (const xmlChar*)key.c_str());
+      return val != NULL;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1012,6 +1076,40 @@ namespace SBL
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_Urey_Bradley_force(xmlNode* a_node)
+    {
+      xmlNode *cur_node = NULL;
+      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+	{
+	  if (cur_node->type == XML_ELEMENT_NODE)
+	    {
+	      std::string node_name((const char*)cur_node->name);
+	      if(node_name.compare("Angle") == 0)
+		{
+		  std::string p1 = Self::get_value(cur_node, "class1", std::string());
+		  if(p1.compare("") == 0)
+		    p1 = "*";
+		  
+		  std::string p2 = Self::get_value(cur_node, "class2", std::string());
+		  if(p2.compare("") == 0)
+		    p2 = "*";
+		  
+		  if(p2 < p1)
+		    std::swap(p1, p2);
+
+		  FT k = Self::get_value(cur_node, "k", FT());
+		  FT b0 = Self::get_value(cur_node, "b0", FT());
+		  
+		  Self::set_equilibrium_Urey_Bradley(p1, p2, b0);
+		  Self::set_Urey_Bradley_force_constant(p1, p2, k);
+
+		}
+	    }
+	}
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_harmonic_angle_force(xmlNode* a_node)
     {
       xmlNode *cur_node = NULL;
@@ -1044,6 +1142,7 @@ namespace SBL
 		  
 		  Self::set_equilibrium_bond_angle(p1, p2, p3, angle);
 		  Self::set_bond_angle_force_constant(p1, p2, p3, k);
+
 		}
 	    }
 	}
@@ -1076,12 +1175,7 @@ namespace SBL
 		  std::string p4 = Self::get_value(cur_node, "class4", std::string());
 		  if(p4.compare("") == 0)
 		    p4 = "*";
-
-		  // if(node_name.compare("Proper") == 0 && p4 < p1)
-		  //   {
-		  //     std::swap(p1, p4);
-		  //     std::swap(p2, p3);
-		  //   }
+		  
 		  int n = 1;
 		  std::ostringstream oss;
 		  oss << "periodicity" << n;
@@ -1512,6 +1606,30 @@ namespace SBL
       FT val = Self::find_parameter(C, p, q, r, Self::s_bond_angle_force_constant);
       if(val == 0)
 	return Self::find_parameter(C, r, q, p, Self::s_bond_angle_force_constant);
+      else
+	return val;
+    }
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_equilibrium_Urey_Bradley(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
+    {
+      FT val = Self::find_parameter(C, p, q, Self::s_equilibrium_Urey_Bradley);
+      if(val == 0)
+	return Self::find_parameter(C, q, p, Self::s_equilibrium_Urey_Bradley);
+      else
+	return val;
+    }
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_Urey_Bradley_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
+    {
+      FT val = Self::find_parameter(C, p, q, Self::s_Urey_Bradley_force_constant);
+      if(val == 0)
+	return Self::find_parameter(C, q, p, Self::s_Urey_Bradley_force_constant);
       else
 	return val;
     }

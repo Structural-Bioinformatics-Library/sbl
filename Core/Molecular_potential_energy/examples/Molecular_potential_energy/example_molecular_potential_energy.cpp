@@ -47,27 +47,27 @@ int main(int argc, char *argv[])
   //! [Computing potential energy]
   Bonded_contributions bc_funct;
   Non_bonded_contributions nbc_funct;
+  Urey_Bradley_contribution ub_funct;
   if(argc > 5)
     Non_bonded_visitor::set_threshold(atof(argv[5]));
   
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
       Non_bonded_visitor::set_geometry(conformation_loader.get_geometric_model_ensemble()[i]);
+      FT bcub = ub_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
       FT bcb =  bc_funct.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       FT bca =  bc_funct.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       FT bct =  bc_funct.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       FT bci =  bc_funct.get_improper_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       FT nbc = nbc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
       std::cout << std::setprecision(20);
-      std::cout << bcb
-      		<< " + "
-      		<< bca
-      		<< " + "
-      		<< bct
-      		<< " + "
-      		<< bci
-      		<< " + " << nbc
-      		<< " = " << (bcb + bca + bct + bci + nbc) << " kCal/mole" << std::endl;
+      std::cout << "bonds        : " << bcb << std::endl;
+      std::cout << "angles       : " << bca << std::endl;
+      std::cout << "urey-bradley : " << bcub << std::endl;
+      std::cout << "propers      : " << bct << std::endl;
+      std::cout << "impropers    : " << bci << std::endl;
+      std::cout << "non-bonded   : " << nbc << std::endl;
+      std::cout << "Total        : " << (bcb + bca + bcub + bct + bci + nbc) << " kCal/mole" << std::endl;
     }
   //! [Computing potential energy]
 

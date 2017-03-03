@@ -96,6 +96,8 @@ namespace SBL
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_bond_angle_term_harmonic;
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    class T_Molecular_potential_energy_bond_angle_term_Urey_Bradley;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_torsion_angle_term_harmonic;
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_torsion_angle_term_periodic;
@@ -588,6 +590,47 @@ namespace SBL
       inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const;
       
     };//end class T_Molecular_potential_energy_bond_angle_term_harmonic
+
+
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_bond_angle_term_Urey_Bradley,
+       
+       Defines the Urey-Bradley term associated to a bond angle.,
+
+       \details For some angles\, in addition to the standard bond
+       stretching and angle bending\, this harmonic term account for
+       the distance between the first and last particles of an angle.
+
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+
+       }
+    */  
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    class T_Molecular_potential_energy_bond_angle_term_Urey_Bradley
+    {
+      
+    public:
+      
+      typedef T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<ConformationType, CovalentStructure,
+							   PotentialEnergyParameters> Self;
+
+      typedef ConformationType                               Conformation;
+
+      typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
+
+      typedef typename ConformationType::FT             FT;
+      
+      typedef typename CovalentStructure::Bond_angle_rep Bond_angle_rep;
+
+    public:
+
+      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const;
+      
+    };//end class T_Molecular_potential_energy_bond_angle_term_Urey_Bradley
 
     /**
        \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_torsion_angle_term_harmonic,
@@ -1259,6 +1302,24 @@ namespace SBL
 	(S,
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
+	 S.get_particle_rep(angle, 2));
+      
+      return e;
+    }
+    
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    typename T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const
+    {
+      FT d = (Internal_coordinates().get_distance(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2))*PotentialEnergyParameters::get_metric_scale_factor() -
+	      PotentialEnergyParameters::get_equilibrium_Urey_Bradley
+	      (S,
+	       S.get_particle_rep(angle, 0),
+	       S.get_particle_rep(angle, 2)));
+      
+      FT e = d*d*PotentialEnergyParameters::get_Urey_Bradley_force_constant
+	(S,
+	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 2));
       
       return e;
