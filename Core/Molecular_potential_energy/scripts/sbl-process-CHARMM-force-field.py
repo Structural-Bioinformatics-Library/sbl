@@ -185,14 +185,15 @@ class CharmmForceFieldParser:
     def print_Urey_Bradley_force(self, fp):
         
         fp.write(" <UreyBradleyForce>\n")
-        for pair in self.params.urey_bradley_types:
-            pair_type = self.params.urey_bradley_types[pair]
+        for angle in self.params.urey_bradley_types:
+            angle_type = self.params.urey_bradley_types[angle]
             classes = []
-            for i in range(2):
-                classes.append(pair[i])
+            for i in range(3):
+                classes.append(angle[i])
                 if classes[-1] in "X":
                     classes[-1] = ""
-            fp.write("   <Pair class1=\"%s\" class2=\"%s\" b0=\"%s\" k=\"%s\"/>\n" % (classes[0], classes[1], pair_type.req, pair_type.k))
+            print(angle)
+            fp.write("   <Angle class1=\"%s\" class2=\"%s\" class3=\"%s\" b0=\"%s\" k=\"%s\"/>\n" % (classes[0], classes[1], classes[2], angle_type.req, angle_type.k))
         fp.write(" </UreyBradleyForce>\n")
                 
     def print_periodic_torsion_force(self, fp):

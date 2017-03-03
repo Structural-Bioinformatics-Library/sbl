@@ -1311,15 +1311,24 @@ namespace SBL
     typename T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
     T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const
     {
+      // std::cout << S.get_graph()[S.get_particle_rep(angle, 0)] << " "  << S.get_graph()[S.get_particle_rep(angle, 1)] << " "  << S.get_graph()[S.get_particle_rep(angle, 2)] << std::endl;
       FT d = (Internal_coordinates().get_distance(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2))*PotentialEnergyParameters::get_metric_scale_factor() -
 	      PotentialEnergyParameters::get_equilibrium_Urey_Bradley
 	      (S,
 	       S.get_particle_rep(angle, 0),
+	       S.get_particle_rep(angle, 1),
 	       S.get_particle_rep(angle, 2)));
+      
+      // std::cout << PotentialEnergyParameters::get_Urey_Bradley_force_constant
+      // 	(S,
+      // 	 S.get_particle_rep(angle, 0),
+      // 	 S.get_particle_rep(angle, 1),
+      // 	 S.get_particle_rep(angle, 2)) << std::endl;
       
       FT e = d*d*PotentialEnergyParameters::get_Urey_Bradley_force_constant
 	(S,
 	 S.get_particle_rep(angle, 0),
+	 S.get_particle_rep(angle, 1),
 	 S.get_particle_rep(angle, 2));
       
       return e;
