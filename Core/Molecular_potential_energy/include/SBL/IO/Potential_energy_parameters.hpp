@@ -107,6 +107,40 @@ namespace SBL
       
       typedef std::map<std::string, Quaternary_torsion_parameters_map>Quinternary_torsion_parameters_map;
       
+      typedef std::map<FT, std::map<FT, FT> >                         CMap_coefficients_map;
+      
+      typedef std::map<std::string, CMap_coefficients_map>            CMap_coefficients_map_1;
+      
+      typedef std::map<std::string, CMap_coefficients_map_1>          CMap_coefficients_map_2;
+      
+      typedef std::map<std::string, CMap_coefficients_map_2>          CMap_coefficients_map_3;
+      
+      typedef std::map<std::string, CMap_coefficients_map_3>          CMap_coefficients_map_4;
+      
+      typedef std::map<std::string, CMap_coefficients_map_4>          CMap_coefficients_map_5;
+      
+      typedef std::map<std::string, CMap_coefficients_map_5>          CMap_coefficients_map_6;
+      
+      typedef std::map<std::string, CMap_coefficients_map_6>          CMap_coefficients_map_7;
+      
+      typedef std::map<std::string, CMap_coefficients_map_7>          CMap_coefficients_map_8;
+      
+      typedef std::map<std::string, unsigned>                         CMap_resolution_map_1;
+      
+      typedef std::map<std::string, CMap_resolution_map_1>            CMap_resolution_map_2;
+      
+      typedef std::map<std::string, CMap_resolution_map_2>            CMap_resolution_map_3;
+      
+      typedef std::map<std::string, CMap_resolution_map_3>            CMap_resolution_map_4;
+      
+      typedef std::map<std::string, CMap_resolution_map_4>            CMap_resolution_map_5;
+      
+      typedef std::map<std::string, CMap_resolution_map_5>            CMap_resolution_map_6;
+      
+      typedef std::map<std::string, CMap_resolution_map_6>            CMap_resolution_map_7;
+      
+      typedef std::map<std::string, CMap_resolution_map_7>            CMap_resolution_map_8;
+      
       typedef SBL::CADS::T_Directed_acyclic_graph_with_layers<std::string> Wildcards_DAG;
       
       //! \name Attributes
@@ -167,6 +201,12 @@ namespace SBL
       //! For torsion angle potential energy calculations
       static Quinternary_torsion_parameters_map s_equilibrium_improper_angle;
       
+      //! For cmap correction calculations
+      static CMap_coefficients_map_8 s_cmap_coefficients;
+      
+      //! For cmap correction calculations
+      static CMap_resolution_map_8 s_cmap_resolutions;
+      
       //! For torsion angle potential energy calculations
       static Quinternary_torsion_parameters_map s_improper_angle_force_constant;
       
@@ -219,6 +259,10 @@ namespace SBL
       static inline void set_equilibrium_improper_angle(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v);
       
       static inline void set_improper_angle_force_constant(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, unsigned n, const FT& v);
+      
+      static inline void set_cmap_resolution(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, const std::string& p5, const std::string& p6, const std::string& p7, const std::string& p8, unsigned resolution);
+      
+      static inline void set_cmap_coefficients(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, const std::string& p5, const std::string& p6, const std::string& p7, const std::string& p8, const std::map<FT, std::map<FT, FT> >& coefficients);
       
       static inline void set_dihedral_coefficient(unsigned ss_rep, unsigned num_coeff, const FT& v);
       
@@ -324,6 +368,8 @@ namespace SBL
       
       static inline void parse_force_field_periodic_torsion_force(xmlNode* a_node);
       
+      static inline void parse_force_field_cmap_force(xmlNode* a_node);
+      
       static inline void parse_force_field_non_bonded_force(xmlNode* a_node);
       
       //! @}
@@ -364,6 +410,11 @@ namespace SBL
       
       //name rk_theta/2 in Wales code
       static inline FT get_improper_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
+      
+      static inline unsigned get_cmap_resolution(const Covalent_structure& C, const Particle_rep& p1, const Particle_rep& p2, const Particle_rep& p3, const Particle_rep& p4, const Particle_rep& q1, const Particle_rep& q2, const Particle_rep& q3, const Particle_rep& q4);
+      
+      static inline const CMap_coefficients_map* get_cmap_coefficients(const Covalent_structure& C, const Particle_rep& p1, const Particle_rep& p2, const Particle_rep& p3, const Particle_rep& p4, const Particle_rep& q1, const Particle_rep& q2, const Particle_rep& q3, const Particle_rep& q4);
+      
       
       //Defines the four coefficients for each secondary structure
       //element.
@@ -453,6 +504,14 @@ namespace SBL
     template <class CovalentStructure, class GetParticleName, class FT>
     typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Quinternary_torsion_parameters_map
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_improper_angle_force_constant;
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::CMap_coefficients_map_8
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_cmap_coefficients;
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::CMap_resolution_map_8
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_cmap_resolutions;
             
     template <class CovalentStructure, class GetParticleName, class FT>
     typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::Binary_coefficients_parameters_map
@@ -715,6 +774,89 @@ namespace SBL
       find4->second[n] = v;
     }
 
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_cmap_resolution(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, const std::string& p5, const std::string& p6, const std::string& p7, const std::string& p8, unsigned resolution)
+    {
+      typename CMap_resolution_map_8::iterator find1 = Self::s_cmap_resolutions.find(p1);
+
+      if(find1 == Self::s_cmap_resolutions.end())
+	find1 = Self::s_cmap_resolutions.insert(std::make_pair(p1, CMap_resolution_map_7())).first;
+      
+      typename CMap_resolution_map_7::iterator find2 = find1->second.find(p2);
+
+      if(find2 == find1->second.end())
+	find2 = find1->second.insert(std::make_pair(p2, CMap_resolution_map_6())).first;
+      
+      typename CMap_resolution_map_6::iterator find3 = find2->second.find(p3);
+
+      if(find3 == find2->second.end())
+	find3 = find2->second.insert(std::make_pair(p3, CMap_resolution_map_5())).first;
+      
+      typename CMap_resolution_map_5::iterator find4 = find3->second.find(p4);
+
+      if(find4 == find3->second.end())
+	find4 = find3->second.insert(std::make_pair(p4, CMap_resolution_map_4())).first;
+      
+      typename CMap_resolution_map_4::iterator find5 = find4->second.find(p5);
+
+      if(find5 == find4->second.end())
+	find5 = find4->second.insert(std::make_pair(p5, CMap_resolution_map_3())).first;
+      
+      typename CMap_resolution_map_3::iterator find6 = find5->second.find(p6);
+
+      if(find6 == find5->second.end())
+	find6 = find5->second.insert(std::make_pair(p6, CMap_resolution_map_2())).first;
+      
+      typename CMap_resolution_map_2::iterator find7 = find6->second.find(p7);
+
+      if(find7 == find6->second.end())
+	find7 = find6->second.insert(std::make_pair(p7, CMap_resolution_map_1())).first;
+
+      find7->second[p8] = resolution;
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::set_cmap_coefficients(const std::string& p1, const std::string& p2, const std::string& p3, const std::string& p4, const std::string& p5, const std::string& p6, const std::string& p7, const std::string& p8, const std::map<FT, std::map<FT, FT> >& coefficients)
+    {
+      typename CMap_coefficients_map_8::iterator find1 = Self::s_cmap_coefficients.find(p1);
+
+      if(find1 == Self::s_cmap_coefficients.end())
+	find1 = Self::s_cmap_coefficients.insert(std::make_pair(p1, CMap_coefficients_map_7())).first;
+      
+      typename CMap_coefficients_map_7::iterator find2 = find1->second.find(p2);
+
+      if(find2 == find1->second.end())
+	find2 = find1->second.insert(std::make_pair(p2, CMap_coefficients_map_6())).first;
+      
+      typename CMap_coefficients_map_6::iterator find3 = find2->second.find(p3);
+
+      if(find3 == find2->second.end())
+	find3 = find2->second.insert(std::make_pair(p3, CMap_coefficients_map_5())).first;
+      
+      typename CMap_coefficients_map_5::iterator find4 = find3->second.find(p4);
+
+      if(find4 == find3->second.end())
+	find4 = find3->second.insert(std::make_pair(p4, CMap_coefficients_map_4())).first;
+      
+      typename CMap_coefficients_map_4::iterator find5 = find4->second.find(p5);
+
+      if(find5 == find4->second.end())
+	find5 = find4->second.insert(std::make_pair(p5, CMap_coefficients_map_3())).first;
+      
+      typename CMap_coefficients_map_3::iterator find6 = find5->second.find(p6);
+
+      if(find6 == find5->second.end())
+	find6 = find5->second.insert(std::make_pair(p6, CMap_coefficients_map_2())).first;
+      
+      typename CMap_coefficients_map_2::iterator find7 = find6->second.find(p7);
+
+      if(find7 == find6->second.end())
+	find7 = find6->second.insert(std::make_pair(p7, CMap_coefficients_map_1())).first;
+
+      find7->second[p8] = coefficients;
+    }
 
     template <class CovalentStructure, class GetParticleName, class FT>
     void
@@ -859,6 +1001,8 @@ namespace SBL
 		Self::parse_force_field_harmonic_angle_force(cur_node);
 	      else if(name.compare("PeriodicTorsionForce") == 0)
 		Self::parse_force_field_periodic_torsion_force(cur_node);
+	      else if(name.compare("CMapForce") == 0)
+		Self::parse_force_field_cmap_force(cur_node);
 	      else if(name.compare("NonbondedForce") == 0)
 		Self::parse_force_field_non_bonded_force(cur_node);
 	    }
@@ -1236,6 +1380,74 @@ namespace SBL
 		      val = xmlGetProp(cur_node, (const xmlChar*)oss2.str().c_str());
 		    }
 		  while(val != NULL);
+		}
+	    }
+	}
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::parse_force_field_cmap_force(xmlNode* a_node)
+    {
+      xmlNode *cur_node = NULL;
+      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+	{
+	  if (cur_node->type == XML_ELEMENT_NODE)
+	    {
+	      std::string node_name((const char*)cur_node->name);
+	      if(node_name.compare("Dihedrals") == 0)
+		{
+		  std::string p1 = Self::get_value(cur_node, "class1", std::string());
+		  if(p1.compare("") == 0)
+		    p1 = "*";
+		  
+		  std::string p2 = Self::get_value(cur_node, "class2", std::string());
+		  if(p2.compare("") == 0)
+		    p2 = "*";
+		  
+		  std::string p3 = Self::get_value(cur_node, "class3", std::string());
+		  if(p3.compare("") == 0)
+		    p3 = "*";
+		  
+		  std::string p4 = Self::get_value(cur_node, "class4", std::string());
+		  if(p4.compare("") == 0)
+		    p4 = "*";
+		  
+		  std::string p5 = Self::get_value(cur_node, "class5", std::string());
+		  if(p5.compare("") == 0)
+		    p5 = "*";
+		  
+		  std::string p6 = Self::get_value(cur_node, "class6", std::string());
+		  if(p6.compare("") == 0)
+		    p6 = "*";
+		  
+		  std::string p7 = Self::get_value(cur_node, "class7", std::string());
+		  if(p7.compare("") == 0)
+		    p7 = "*";
+		  
+		  std::string p8 = Self::get_value(cur_node, "class8", std::string());
+		  if(p8.compare("") == 0)
+		    p8 = "*";
+		  
+		  unsigned resolution = Self::get_value(cur_node, "resolution", int());
+
+		  std::map<FT, std::map<FT, FT> > grid;
+		  for(FT i = 0; i < resolution; i+= 1)
+		    {
+		      FT angle_i = i/resolution*2*CGAL_PI - CGAL_PI;
+		      grid.insert(std::make_pair(angle_i, std::map<FT, FT>()));
+		      for(unsigned j = 0; j < resolution; j++)
+			{
+			  FT angle_j = j/resolution*2*CGAL_PI - CGAL_PI;			  
+			  std::ostringstream oss_grid;
+			  oss_grid << "grid" << (i+1) << "-" << (j+1);
+			  grid[angle_i][angle_j] = Self::get_value(cur_node, oss_grid.str(), FT());
+			}
+		    }
+
+		  Self::set_cmap_resolution(p1, p2, p3, p4, p5, p6, p7, p8, resolution);
+		  Self::set_cmap_coefficients(p1, p2, p3, p4, p5, p6, p7, p8, grid); 
+		  
 		}
 	    }
 	}
@@ -1702,6 +1914,200 @@ namespace SBL
 	return 0;
       else
 	return params->begin()->second;
+    }
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    unsigned
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_cmap_resolution(const Covalent_structure& C, const Particle_rep& p1, const Particle_rep& p2, const Particle_rep& p3, const Particle_rep& p4, const Particle_rep& q1, const Particle_rep& q2, const Particle_rep& q3, const Particle_rep& q4)
+    {
+      std::vector<std::string> names(8, "");
+      
+      std::string name = GetParticleName()(C, p1);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return 1;
+      unsigned i = Self::s_name_to_index[name];
+      names[0] = Self::s_index_to_type[i];
+
+      
+      name = GetParticleName()(C, p2);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return 1;
+      i = Self::s_name_to_index[name];
+      names[1] = Self::s_index_to_type[i];
+
+      
+      name = GetParticleName()(C, p3);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return 1;
+      i = Self::s_name_to_index[name];
+      names[2] = Self::s_index_to_type[i];
+
+      
+      name = GetParticleName()(C, p4);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return 1;
+      i = Self::s_name_to_index[name];
+      names[3] = Self::s_index_to_type[i];
+
+      
+      name = GetParticleName()(C, q1);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return 1;
+      i = Self::s_name_to_index[name];
+      names[4] = Self::s_index_to_type[i];
+
+      
+      name = GetParticleName()(C, q2);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return 1;
+      i = Self::s_name_to_index[name];
+      names[5] = Self::s_index_to_type[i];
+
+      
+      name = GetParticleName()(C, q3);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return 1;
+      i = Self::s_name_to_index[name];
+      names[6] = Self::s_index_to_type[i];
+      
+      name = GetParticleName()(C, q4);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return 1;
+      i = Self::s_name_to_index[name];
+      names[7] = Self::s_index_to_type[i];
+
+      
+      typename CMap_resolution_map_8::iterator find1 = Self::s_cmap_resolutions.find(names[0]);
+      if(find1 == Self::s_cmap_resolutions.end())
+	return 1;
+      
+      typename CMap_resolution_map_7::iterator find2 = find1->second.find(names[1]);
+      if(find2 == find1->second.end())
+	return 1;
+      
+      typename CMap_resolution_map_6::iterator find3 = find2->second.find(names[2]);
+      if(find3 == find2->second.end())
+	return 1;
+      
+      typename CMap_resolution_map_5::iterator find4 = find3->second.find(names[3]);
+      if(find4 == find3->second.end())
+	return 1;
+      
+      typename CMap_resolution_map_4::iterator find5 = find4->second.find(names[4]);
+      if(find5 == find4->second.end())
+	return 1;
+      
+      typename CMap_resolution_map_3::iterator find6 = find5->second.find(names[5]);
+      if(find6 == find5->second.end())
+	return 1;
+      
+      typename CMap_resolution_map_2::iterator find7 = find6->second.find(names[6]);
+      if(find7 == find6->second.end())
+	return 1;
+      
+      typename CMap_resolution_map_1::iterator find8 = find7->second.find(names[7]);
+      if(find8 == find7->second.end())
+	return 1;
+
+      return find8->second;
+    }
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    const typename T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::CMap_coefficients_map*
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_cmap_coefficients(const Covalent_structure& C, const Particle_rep& p1, const Particle_rep& p2, const Particle_rep& p3, const Particle_rep& p4, const Particle_rep& q1, const Particle_rep& q2, const Particle_rep& q3, const Particle_rep& q4)
+    {
+      std::vector<std::string> names(8, "");
+      
+      std::string name = GetParticleName()(C, p1);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return NULL;
+      unsigned i = Self::s_name_to_index[name];
+      names[0] = Self::s_index_to_type[i];
+
+      
+      name = GetParticleName()(C, p2);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return NULL;
+      i = Self::s_name_to_index[name];
+      names[1] = Self::s_index_to_type[i];
+
+      
+      name = GetParticleName()(C, p3);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return NULL;
+      i = Self::s_name_to_index[name];
+      names[2] = Self::s_index_to_type[i];
+
+      
+      name = GetParticleName()(C, p4);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return NULL;
+      i = Self::s_name_to_index[name];
+      names[3] = Self::s_index_to_type[i];
+
+      
+      name = GetParticleName()(C, q1);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return NULL;
+      i = Self::s_name_to_index[name];
+      names[4] = Self::s_index_to_type[i];
+
+      
+      name = GetParticleName()(C, q2);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return NULL;
+      i = Self::s_name_to_index[name];
+      names[5] = Self::s_index_to_type[i];
+
+      
+      name = GetParticleName()(C, q3);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return NULL;
+      i = Self::s_name_to_index[name];
+      names[6] = Self::s_index_to_type[i];
+      
+      name = GetParticleName()(C, q4);
+      if(Self::s_name_to_index.find(name) == Self::s_name_to_index.end())
+	return NULL;
+      i = Self::s_name_to_index[name];
+      names[7] = Self::s_index_to_type[i];
+
+      
+      typename CMap_coefficients_map_8::iterator find1 = Self::s_cmap_coefficients.find(names[0]);
+      if(find1 == Self::s_cmap_coefficients.end())
+	return NULL;
+      
+      typename CMap_coefficients_map_7::iterator find2 = find1->second.find(names[1]);
+      if(find2 == find1->second.end())
+	return NULL;
+      
+      typename CMap_coefficients_map_6::iterator find3 = find2->second.find(names[2]);
+      if(find3 == find2->second.end())
+	return NULL;
+      
+      typename CMap_coefficients_map_5::iterator find4 = find3->second.find(names[3]);
+      if(find4 == find3->second.end())
+	return NULL;
+      
+      typename CMap_coefficients_map_4::iterator find5 = find4->second.find(names[4]);
+      if(find5 == find4->second.end())
+	return NULL;
+      
+      typename CMap_coefficients_map_3::iterator find6 = find5->second.find(names[5]);
+      if(find6 == find5->second.end())
+	return NULL;
+      
+      typename CMap_coefficients_map_2::iterator find7 = find6->second.find(names[6]);
+      if(find7 == find6->second.end())
+	return NULL;
+      
+      typename CMap_coefficients_map_1::iterator find8 = find7->second.find(names[7]);
+      if(find8 == find7->second.end())
+	return NULL;
+
+      return &find8->second;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>

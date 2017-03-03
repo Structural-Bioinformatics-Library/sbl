@@ -192,7 +192,6 @@ class CharmmForceFieldParser:
                 classes.append(angle[i])
                 if classes[-1] in "X":
                     classes[-1] = ""
-            print(angle)
             fp.write("   <Angle class1=\"%s\" class2=\"%s\" class3=\"%s\" b0=\"%s\" k=\"%s\"/>\n" % (classes[0], classes[1], classes[2], angle_type.req, angle_type.k))
         fp.write(" </UreyBradleyForce>\n")
                 
@@ -223,7 +222,29 @@ class CharmmForceFieldParser:
             fp.write("   <Improper class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" periodicity1=\"2\" phase1=\"%s\" k1=\"%f\"/>\n" % (classes[0], classes[1], classes[2], classes[3], improper_type.psi_eq, float(improper_type.psi_k)/2.))
             
         fp.write(" </PeriodicTorsionForce>\n")
-            
+                
+    def print_cmap_force(self, fp):
+        
+        fp.write(" <CMapForce>\n")
+        
+        #Here, and all others, classify the dihedrals and make one line for all periodicity values
+        for cmap in self.params.cmap_types:
+            cmap_type = self.params.cmap_types[cmap]
+            print(cmap, len(cmap_type.grid))
+            classes = []
+            for i in range(8):
+                classes.append(cmap[i])
+                if classes[-1] in "X":
+                    classes[-1] = ""
+            fp.write("   <Dihedrals class1=\"%s\" class2=\"%s\" class3=\"%s\" class4=\"%s\" class5=\"%s\" class6=\"%s\" class7=\"%s\" class8=\"%s\" resolution=\"%d\"" % (classes[0], classes[1], classes[2], classes[3], classes[4], classes[5], classes[6], classes[7], cmap_type.resolution))
+            for i in range(cmap_type.resolution):
+                for j in range(cmap_type.resolution):
+                    n = i + j*cmap_type.resolution
+                    fp.write(" grid%d-%d=\"%f\"" % (i+1, j+1, cmap_type.grid[n]))
+            fp.write("/>\n")
+
+        fp.write(" </CMapForce>\n")
+        
     def print_atom_non_bonded_force(self, fp, index, charge, sigma, epsilon):
         
         fp.write("  <Atom type=\"%s\" charge=\"%f\" sigma=\"%f\" epsilon=\"%f\"/>\n" % (index, charge, sigma, epsilon))
@@ -250,6 +271,7 @@ class CharmmForceFieldParser:
         self.print_harmonic_angle_force(fp)
         self.print_Urey_Bradley_force(fp)
         self.print_periodic_torsion_force(fp)
+        self.print_cmap_force(fp)        
         self.print_non_bonded_force(fp)
 
         

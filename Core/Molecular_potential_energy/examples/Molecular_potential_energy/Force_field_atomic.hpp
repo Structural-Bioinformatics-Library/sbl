@@ -36,6 +36,12 @@ typedef SBL::CSB::T_Molecular_potential_energy_bond_angle_term_Urey_Bradley
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
 <Bond_angles_visitor, Urey_Bradley_term>                                                               Urey_Bradley_contribution;
 
+typedef SBL::CSB::T_Phi_psi_dihedral_angles_visitor<Covalent_structure>                                CMap_visitor;
+typedef SBL::CSB::T_Molecular_potential_energy_cmap_term
+<Conformation, Covalent_structure, Potential_energy_parameters>                                        CMap_term;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution
+<CMap_visitor, CMap_term>                                                                              CMap_contribution;
+
 typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation>        Non_bonded_visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
 <Conformation, Covalent_structure, Potential_energy_parameters>                                        Lennard_Jones_term;

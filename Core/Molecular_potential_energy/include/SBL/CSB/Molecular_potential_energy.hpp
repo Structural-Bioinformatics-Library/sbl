@@ -87,6 +87,8 @@ namespace SBL
     template <class CovalentStructure>
     class T_Improper_angles_visitor;
     template <class CovalentStructure>
+    class T_Phi_psi_dihedral_angles_visitor;
+    template <class CovalentStructure>
     class T_Unbonded_particles_visitor;
     template <class CovalentStructure, class ConformationType>
     class T_Unbonded_particles_with_threshold_visitor;
@@ -105,6 +107,8 @@ namespace SBL
     class T_Molecular_potential_energy_torsion_angle_term_Fourier;
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    class T_Molecular_potential_energy_cmap_term;
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_Lennard_Jones_term;
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -132,6 +136,203 @@ namespace SBL
     class T_Molecular_potential_energy;
 #endif
 
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy, T_Phi_psi_dihedral_angles_visitor,      
+       Defines iterator over all successive pairs of dihedrals.,
+
+       \details Defines iterator over all successive pairs of dihedrals.
+
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+
+       }
+    */  
+    template <class CovalentStructure>
+    class T_Phi_psi_dihedral_angles_visitor
+    {
+      
+    public:
+      
+      typedef T_Phi_psi_dihedral_angles_visitor<CovalentStructure> Self;
+      
+      typedef CovalentStructure                               Covalent_structure;
+
+      class Iterator
+      {
+      public:
+	typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
+	typedef std::ptrdiff_t difference_type; //almost always ptrdif_t
+	typedef std::pair<Torsion_angle_rep, Torsion_angle_rep> value_type; //almost always T
+	typedef std::pair<Torsion_angle_rep, Torsion_angle_rep> reference; //almost always T& or const T&
+	typedef std::pair<Torsion_angle_rep, Torsion_angle_rep>* pointer; //almost always T* or const T*
+	typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
+	typedef typename CovalentStructure::Dihedral_angles_iterator Dihedral_angles_iterator;
+	typedef typename CovalentStructure::Incident_bonds_iterator Incident_bonds_iterator;
+
+      private:
+	
+	const CovalentStructure* m_C;
+	
+	Dihedral_angles_iterator m_torsion_it;
+	
+	Dihedral_angles_iterator m_tend_it;
+	
+	Incident_bonds_iterator m_next_it;
+	
+	Incident_bonds_iterator m_nend_it;
+
+      public:
+	
+	Iterator(const Iterator& it)
+	  : m_C(it.m_C),
+	    m_torsion_it(it.m_torsion_it),
+	    m_tend_it(it.m_tend_it),
+	    m_next_it(it.m_next_it),
+	    m_nend_it(it.m_nend_it)
+	{}
+	
+	Iterator(const CovalentStructure* C, const Dihedral_angles_iterator& torsion_it, const Dihedral_angles_iterator& tend_it)
+	  : m_C(C),
+	    m_torsion_it(torsion_it),
+	    m_tend_it(tend_it)
+	{
+	  if(this->m_torsion_it != this->m_tend_it)
+	    {
+	      do
+		{
+		  this->m_nend_it = this->m_C->incident_bonds_end(this->m_C->get_particle_rep(*this->m_torsion_it, 3));
+		  this->m_next_it = this->m_C->incident_bonds_begin(this->m_C->get_particle_rep(*this->m_torsion_it, 3));
+		  while(this->m_next_it != this->m_nend_it && !this->is_valid_next_bond())
+		    this->m_next_it++;
+
+		  if(this->m_next_it == this->m_nend_it)
+		    this->m_torsion_it++;
+		}
+	      while(this->m_torsion_it != this->m_tend_it && this->m_next_it == this->m_nend_it);
+	    }
+	}
+	
+      private:
+
+	void set_next_valid_torsion()
+	{
+	  if(this->m_torsion_it == this->m_tend_it)
+	    return;
+	  
+	  do
+	    {
+	      this->m_torsion_it++;
+	      if(this->m_torsion_it == this->m_tend_it)
+		continue;
+	      
+	      this->m_nend_it = this->m_C->incident_bonds_end(this->m_C->get_particle_rep(*this->m_torsion_it, 3));
+	      this->m_next_it = this->m_C->incident_bonds_begin(this->m_C->get_particle_rep(*this->m_torsion_it, 3));
+	      while(this->m_next_it != this->m_nend_it && !this->is_valid_next_bond())
+		this->m_next_it++;	      
+	    }
+	  while(this->m_torsion_it != this->m_tend_it && this->m_next_it == this->m_nend_it);
+	  
+	}
+
+	void set_next_valid_bond()
+	{
+	  if(this->m_next_it == this->m_nend_it)
+	    return;
+	  
+	  do
+	    {
+	      this->m_next_it++;
+	    }
+	  while(this->m_next_it != this->m_nend_it && !this->is_valid_next_bond());	  
+	}
+
+	bool is_valid_next_bond()
+	{
+	  return
+	    this->m_C->get_particle_rep(*this->m_next_it, 1) != this->m_C->get_particle_rep(*this->m_torsion_it, 1) &&
+	    this->m_C->get_particle_rep(*this->m_next_it, 1) != this->m_C->get_particle_rep(*this->m_torsion_it, 2);
+	}
+	
+      public:
+	
+	Iterator& operator=(const Iterator& it)
+	{
+	  this->m_C = it.m_C;
+	  this->m_torsion_it = it.m_torsion_it;
+	  this->m_tend_it = it.m_tend_it;
+	  this->m_next_it = it.m_next_it;
+	  this->m_nend_it = it.m_nend_it;
+	  return *this;
+	}
+
+	static Iterator make_begin(const CovalentStructure& C)
+	{
+	  return Iterator(&C, C.dihedral_angles_begin(), C.dihedral_angles_end());
+	}
+
+	static Iterator make_end(const CovalentStructure& C)
+	{
+	  return Iterator(&C, C.dihedral_angles_end(), C.dihedral_angles_end());
+	}
+	  
+	bool operator==(const Iterator& it)const
+	{
+	  return
+	    ((this->m_torsion_it == this->m_tend_it || this->m_next_it == this->m_nend_it) &&
+	     (it.m_torsion_it == it.m_tend_it || it.m_next_it == it.m_nend_it)) ||
+	    (this->m_torsion_it == it.m_torsion_it && this->m_next_it == it.m_next_it);
+	}
+	
+	bool operator!=(const Iterator& it)const
+	{
+	  return !((*this) == it);
+	}
+	
+	Iterator& operator++()
+	{
+	  //If already at the end, do nothing
+	  if(this->m_torsion_it == this->m_tend_it)
+	    return *this;
+
+	  this->set_next_valid_bond();
+	  
+	  //If not at the next end, do nothing more
+	  if(this->m_next_it != this->m_nend_it)
+	    return *this;
+
+	  this->set_next_valid_torsion();
+	  
+	  return *this;	   
+	}
+	
+	friend Iterator& operator++(Iterator& it, int)
+	{
+	  return ++it;
+	}
+	reference operator*() const
+	{
+	  typename CovalentStructure::Bond_rep
+	    b1 = this->m_C->get_bond_rep(this->m_C->get_particle_rep(*this->m_torsion_it, 1),
+					 this->m_C->get_particle_rep(*this->m_torsion_it, 2)).second;
+	  typename CovalentStructure::Bond_rep
+	    b2 = this->m_C->get_bond_rep(this->m_C->get_particle_rep(*this->m_torsion_it, 2),
+					 this->m_C->get_particle_rep(*this->m_torsion_it, 3)).second;
+	  typename CovalentStructure::Bond_rep
+	    b3 = *this->m_next_it;
+	  
+	  typename CovalentStructure::Torsion_angle_rep
+	    torsion = this->m_C->get_torsion_angle_rep(b1, b2, b3).second;
+	  
+	  return std::make_pair(*this->m_torsion_it, torsion);
+	}
+      };
+      
+    public:
+
+      static inline Iterator begin(const CovalentStructure& C);
+
+      static inline Iterator end(const CovalentStructure& C);
+      
+    };//end class T_Phi_psi_dihedral_angles_visitor
 
     /**
        \sbl_add_package_main_class{Molecular_potential_energy, T_Unbonded_particles_visitor,      
@@ -283,6 +484,7 @@ namespace SBL
       static inline Iterator end(const CovalentStructure& C);
       
     };//end class T_Unbonded_particles_visitor
+
 
     /**
        \sbl_add_package_main_class{Molecular_potential_energy, T_Unbonded_particles_with_threshold_visitor,      
@@ -784,6 +986,47 @@ namespace SBL
       
     };//end class T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans
 
+
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_cmap_term,
+       
+       Defines the CMap term associated to a pair of proper dihedral angles. ,
+
+       \details The cmap term is defined for all distinct pairs of
+       dihedral angles,\ even if in practice\, it is offenly computed
+       only for backbones dihedrals.
+
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+
+       \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+
+       }
+    */  
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    class T_Molecular_potential_energy_cmap_term
+    {
+      
+    public:
+      
+      typedef T_Molecular_potential_energy_cmap_term<ConformationType, CovalentStructure,
+								      PotentialEnergyParameters> Self;
+
+      typedef ConformationType                   Conformation;
+
+      typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
+      
+      typedef typename ConformationType::FT FT;
+      
+      typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
+      
+    public:
+
+      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Torsion_angle_rep, Torsion_angle_rep>& angles)const;
+      
+    };//end class T_Molecular_potential_energy_cmap_term
+    
     /**
        \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_Lennard_Jones_term,
        
@@ -1241,6 +1484,20 @@ namespace SBL
     }
     
     template <class CovalentStructure>
+    typename T_Phi_psi_dihedral_angles_visitor<CovalentStructure>::Iterator
+    T_Phi_psi_dihedral_angles_visitor<CovalentStructure>::begin(const CovalentStructure& C)
+    {
+      return Iterator::make_begin(C);
+    }
+    
+    template <class CovalentStructure>
+    typename T_Phi_psi_dihedral_angles_visitor<CovalentStructure>::Iterator
+    T_Phi_psi_dihedral_angles_visitor<CovalentStructure>::end(const CovalentStructure& C)
+    {
+      return Iterator::make_end(C);
+    }
+    
+    template <class CovalentStructure>
     typename T_Unbonded_particles_visitor<CovalentStructure>::Iterator
     T_Unbonded_particles_visitor<CovalentStructure>::begin(const CovalentStructure& C)
     {
@@ -1368,7 +1625,7 @@ namespace SBL
       //-- if trans configuration, the angle should be close to PI
       CGAL::Sign orientation = Internal_coordinates().get_cis_trans_orientation(C, S, angle);
       if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
-	phi = CGAL_PI - phi;
+	phi = CGAL::sign(phi)*(CGAL_PI - CGAL::abs(phi));
 
       const std::map<unsigned, FT>* phi0s = PotentialEnergyParameters::get_equilibrium_torsion_angles
 	(S,
@@ -1408,7 +1665,14 @@ namespace SBL
     typename T_Molecular_potential_energy_torsion_angle_term_Fourier<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
     T_Molecular_potential_energy_torsion_angle_term_Fourier<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {
-      FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
+      FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);   
+      //By convention :
+      //-- if cis configuration, the angle should be close to 0
+      //-- if trans configuration, the angle should be close to PI
+      CGAL::Sign orientation = Internal_coordinates().get_cis_trans_orientation(C, S, angle);
+      if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
+	phi = CGAL::sign(phi)*(CGAL_PI - CGAL::abs(phi));
+      
       FT cos1 = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(phi);
       FT cos2 = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(2*phi);
       FT cos3 = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(3*phi);
@@ -1425,7 +1689,15 @@ namespace SBL
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     typename T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
     T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
-    {
+    {   
+      FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
+      //By convention :
+      //-- if cis configuration, the angle should be close to PI
+      //-- if trans configuration, the angle should be close to 0
+      CGAL::Sign orientation = Internal_coordinates().get_cis_trans_orientation(C, S, angle);
+      if(orientation != CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
+	phi = CGAL::sign(phi)*(CGAL_PI - CGAL::abs(phi));
+      
       //Values obtained from Gromacs
       FT C0 = 9.28;
       FT C1 = 12.16;
@@ -1433,7 +1705,6 @@ namespace SBL
       FT C3 = -3.06;
       FT C4 = 26.24;
       FT C5 = -31.5;
-      FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
       FT cos0 = 1;
       FT cos1 = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(phi - CGAL_PI);
       FT cos2 = cos1*cos1;
@@ -1442,6 +1713,113 @@ namespace SBL
       FT cos5 = cos4*cos1;
       
       return C0*cos0 + C1*cos1 + C2*cos2 + C3*cos3 + C4*cos4 + C5*cos5; 
+    }
+    
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    typename T_Molecular_potential_energy_cmap_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    T_Molecular_potential_energy_cmap_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Torsion_angle_rep, Torsion_angle_rep>& angles)const
+    {
+      FT phi = Internal_coordinates().get_torsion_angle(C, S, angles.first);
+      //By convention :
+      //-- if cis configuration, the angle should be close to 0
+      //-- if trans configuration, the angle should be close to PI
+      CGAL::Sign orientation = Internal_coordinates().get_cis_trans_orientation(C, S, angles.first);
+      if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
+	phi = CGAL::sign(phi)*(CGAL_PI - CGAL::abs(phi));
+      FT psi = Internal_coordinates().get_torsion_angle(C, S, angles.second);
+      //By convention :
+      //-- if cis configuration, the angle should be close to 0
+      //-- if trans configuration, the angle should be close to PI
+      orientation = Internal_coordinates().get_cis_trans_orientation(C, S, angles.second);
+      if(orientation == CGAL::sign(2*CGAL::abs(psi) - CGAL_PI))
+	psi = CGAL::sign(psi)*(CGAL_PI - CGAL::abs(psi));
+
+      const typename PotentialEnergyParameters::CMap_coefficients_map* grid = PotentialEnergyParameters::get_cmap_coefficients(S,
+															       S.get_particle_rep(angles.first, 0),
+															       S.get_particle_rep(angles.first, 1),
+															       S.get_particle_rep(angles.first, 2),
+															       S.get_particle_rep(angles.first, 3),
+															       S.get_particle_rep(angles.second, 0),
+															       S.get_particle_rep(angles.second, 1),
+															       S.get_particle_rep(angles.second, 2),
+															       S.get_particle_rep(angles.second, 3));
+
+      if(grid == NULL)
+	return 0;
+
+
+      typename PotentialEnergyParameters::CMap_coefficients_map::const_iterator find_phi_L = grid->lower_bound(phi);
+      typename PotentialEnergyParameters::CMap_coefficients_map::mapped_type::const_iterator find_psi_L = find_phi_L->second.lower_bound(psi);
+      
+      FT phi_L = find_phi_L->first;
+      FT psi_L = find_psi_L->first;
+
+      //Builds the 16 coefficients for the bicubic spline interpolation
+      std::vector<std::vector<FT> > coeffs(4, std::vector<FT>(4, 0));
+
+      //Starts at the (i-1) cell from the left 
+      typename PotentialEnergyParameters::CMap_coefficients_map::const_iterator it_phi = find_phi_L;
+      if(it_phi == grid->begin())
+	it_phi = grid->end();
+      it_phi--;
+
+      
+      for(unsigned i = 0; i < 4; i++)
+	{
+	  
+	  //Starts at the (j-1) cell from the bottom
+	  typename PotentialEnergyParameters::CMap_coefficients_map::mapped_type::const_iterator it_psi = it_phi->second.lower_bound(psi);
+	  if(it_psi == it_phi->second.begin())
+	    it_psi = it_phi->second.end();
+	  it_psi--;
+	  
+	  for(unsigned j = 0; j < 4; j++)
+	    {
+	      coeffs[i][j] = it_psi->second;
+	      it_psi++;
+
+	      //If at the end, the grid is cyclic, so just back to the beginning
+	      if(it_psi == it_phi->second.end())
+		it_psi = it_phi->second.begin();
+	    }
+	  
+	  it_phi++;
+	  //If at the end, the grid is cyclic, so just back to the beginning
+	  if(it_phi == grid->end())
+	    it_phi = grid->begin();
+	}
+      
+      
+      unsigned resolution = PotentialEnergyParameters::get_cmap_resolution(S,
+									   S.get_particle_rep(angles.first, 0),
+									   S.get_particle_rep(angles.first, 1),
+									   S.get_particle_rep(angles.first, 2),
+									   S.get_particle_rep(angles.first, 3),
+									   S.get_particle_rep(angles.second, 0),
+									   S.get_particle_rep(angles.second, 1),
+									   S.get_particle_rep(angles.second, 2),
+									   S.get_particle_rep(angles.second, 3));
+
+      FT delta_phi = 2*CGAL_PI/resolution;
+      FT delta_psi = 2*CGAL_PI/resolution;
+      
+      std::vector<FT> e_phis(4, 1);
+      FT e_phi = (phi - phi_L)/delta_phi;
+      for(unsigned i = 1; i < 4; i++)
+	e_phis[i] = e_phis[i-1]*e_phi;
+      
+      std::vector<FT> e_psis(4, 1);
+      FT e_psi = (psi - psi_L)/delta_psi;
+      for(unsigned j = 1; j < 4; j++)
+	e_psis[j] = e_psis[j-1]*e_psi;
+
+      
+      FT e = 0;
+      for(unsigned i = 1; i < 4; i++)
+	for(unsigned j = 0; j < 4; j++)
+	  e += coeffs[i][j]*e_phis[i]*e_psis[j];
+	        
+      return e;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
