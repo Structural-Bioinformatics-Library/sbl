@@ -1292,7 +1292,13 @@ namespace SBL
     typename T_Molecular_potential_energy_torsion_angle_term_periodic<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
     T_Molecular_potential_energy_torsion_angle_term_periodic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {
-      FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
+      FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);      
+      //By convention :
+      //-- if cis configuration, the angle should be close to 0
+      //-- if trans configuration, the angle should be close to PI
+      CGAL::Sign orientation = this->get_cis_trans_orientation(C, S, b);
+      if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
+	phi = CGAL_PI - phi;
 
       const std::map<unsigned, FT>* phi0s = PotentialEnergyParameters::get_equilibrium_torsion_angles
 	(S,
@@ -1323,7 +1329,7 @@ namespace SBL
 	  FT k = jt->second;	  
 	  FT cos = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(pn*phi - phi0);
 	  e += k*(1 + cos);
-	}
+	}      
       
       return e;
     }

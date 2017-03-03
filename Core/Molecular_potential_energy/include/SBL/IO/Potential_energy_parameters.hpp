@@ -1550,41 +1550,6 @@ namespace SBL
 	return 0;
       else
 	return params->begin()->second;
-      
-      // std::string name_p = GetParticleName()(C, p);
-      // if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
-      // 	return 0;
-      // unsigned i = Self::s_name_to_index[name_p];
-      // std::string tp = Self::s_index_to_type[i];
-      // std::string name_q = GetParticleName()(C, q);
-      // if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
-      // 	return 0;
-      // unsigned j = Self::s_name_to_index[name_q];
-      // std::string tq = Self::s_index_to_type[j];
-      // std::string name_r = GetParticleName()(C, r);
-      // if(Self::s_name_to_index.find(name_r) == Self::s_name_to_index.end())
-      // 	return 0;
-      // unsigned k = Self::s_name_to_index[name_r];
-      // std::string tr = Self::s_index_to_type[k];
-      // std::string name_t = GetParticleName()(C, t);
-      // if(Self::s_name_to_index.find(name_t) == Self::s_name_to_index.end())
-      // 	return 0;
-      // unsigned l = Self::s_name_to_index[name_t];
-      // std::string tt = Self::s_index_to_type[l];
-
-      // typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_equilibrium_improper_angle.find(tp);
-      // if(find_p == Self::s_equilibrium_improper_angle.end())
-      // 	return 0;
-      // typename Quaternary_torsion_parameters_map::iterator find_q = find_p->second.find(tq);
-      // if(find_q == find_p->second.end())
-      // 	return 0;
-      // typename Ternary_torsion_parameters_map::iterator find_r = find_q->second.find(tr);
-      // if(find_r == find_q->second.end())
-      // 	return 0;
-      // typename Binary_torsion_parameters_map::iterator find_t = find_r->second.find(tt);
-      // if(find_t == find_r->second.end())
-      // 	return 0;
-      // return find_t->second.begin()->second;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1597,41 +1562,6 @@ namespace SBL
 	return 0;
       else
 	return params->begin()->second;
-      
-      // std::string name_p = GetParticleName()(C, p);
-      // if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
-      // 	return 0;
-      // unsigned i = Self::s_name_to_index[name_p];
-      // std::string tp = Self::s_index_to_type[i];
-      // std::string name_q = GetParticleName()(C, q);
-      // if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
-      // 	return 0;
-      // unsigned j = Self::s_name_to_index[name_q];
-      // std::string tq = Self::s_index_to_type[j];
-      // std::string name_r = GetParticleName()(C, r);
-      // if(Self::s_name_to_index.find(name_r) == Self::s_name_to_index.end())
-      // 	return 0;
-      // unsigned k = Self::s_name_to_index[name_r];
-      // std::string tr = Self::s_index_to_type[k];
-      // std::string name_t = GetParticleName()(C, t);
-      // if(Self::s_name_to_index.find(name_t) == Self::s_name_to_index.end())
-      // 	return 0;
-      // unsigned l = Self::s_name_to_index[name_t];
-      // std::string tt = Self::s_index_to_type[l];
-            
-      // typename Quinternary_torsion_parameters_map::iterator find_p = Self::s_improper_angle_force_constant.find(tp);
-      // if(find_p == Self::s_improper_angle_force_constant.end())
-      // 	return 0;
-      // typename Quaternary_torsion_parameters_map::iterator find_q = find_p->second.find(tq);
-      // if(find_q == find_p->second.end())
-      // 	return 0;
-      // typename Ternary_torsion_parameters_map::iterator find_r = find_q->second.find(tr);
-      // if(find_r == find_q->second.end())
-      // 	return 0;
-      // typename Binary_torsion_parameters_map::iterator find_t = find_r->second.find(tt);
-      // if(find_t == find_r->second.end())
-      // 	return 0;
-      // return find_t->second.begin()->second;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1647,22 +1577,15 @@ namespace SBL
     FT
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_Lennard_Jones_attractive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
-    {      
-      
+    {            
       std::string name_p = GetParticleName()(C, p);
       if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
 	return 0;
       unsigned i = Self::s_name_to_index[name_p];
-      std::string tp = Self::s_index_to_type[i];
       std::string name_q = GetParticleName()(C, q);
       if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
 	return 0;
       unsigned j = Self::s_name_to_index[name_q];
-      std::string tq = Self::s_index_to_type[j];
-
-      if(tq < tp)
-	std::swap(tp, tq);
-
       
       if(Self::s_Lennard_Jones_sigma_constants.find(i) != Self::s_Lennard_Jones_sigma_constants.end() &&
 	 Self::s_Lennard_Jones_sigma_constants[i] > 0 &&
@@ -1676,15 +1599,11 @@ namespace SBL
 	  return -4*v;
 	}
       
-      typename Binary_parameters_map::iterator find_p = Self::s_Lennard_Jones_attractive_constants.find(tp);
-      if(find_p == Self::s_Lennard_Jones_attractive_constants.end())
-	return 0;
-
-      typename Unary_parameters_map::iterator find_q = find_p->second.find(tq);      
-      if(find_q == find_p->second.end())
-	return 0;
-
-      return find_q->second;
+      FT val = Self::find_parameter(C, p, q, Self::s_Lennard_Jones_attractive_constants);
+      if(val == 0)
+	return Self::find_parameter(C, q, p, Self::s_Lennard_Jones_attractive_constants);
+      else
+	return val;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1696,15 +1615,10 @@ namespace SBL
       if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
 	return 0;
       unsigned i = Self::s_name_to_index[name_p];
-      std::string tp = Self::s_index_to_type[i];
       std::string name_q = GetParticleName()(C, q);
       if(Self::s_name_to_index.find(name_q) == Self::s_name_to_index.end())
 	return 0;
       unsigned j = Self::s_name_to_index[name_q];
-      std::string tq = Self::s_index_to_type[j];
-
-      if(tq < tp)
-	std::swap(tp, tq);
 
       if(Self::s_Lennard_Jones_sigma_constants.find(i) != Self::s_Lennard_Jones_sigma_constants.end() &&
 	 Self::s_Lennard_Jones_sigma_constants[i] > 0 &&
@@ -1717,16 +1631,12 @@ namespace SBL
 	  v = v*v*v;
 	  return 4*v*v;
 	}
-
-      typename Binary_parameters_map::iterator find_p = Self::s_Lennard_Jones_repulsive_constants.find(tp);
-      if(find_p == Self::s_Lennard_Jones_repulsive_constants.end())
-	return 0;
-
-      typename Unary_parameters_map::iterator find_q = find_p->second.find(tq);      
-      if(find_q == find_p->second.end())
-	return 0;
       
-      return find_q->second;
+      FT val = Self::find_parameter(C, p, q, Self::s_Lennard_Jones_repulsive_constants);
+      if(val == 0)
+	return Self::find_parameter(C, q, p, Self::s_Lennard_Jones_repulsive_constants);
+      else
+	return val;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>

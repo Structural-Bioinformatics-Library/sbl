@@ -195,6 +195,8 @@ namespace SBL
       inline FT get_signed_squared_cosine_of_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const;
 
       inline CGAL::Sign get_sign_of_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const;
+
+      inline CGAL::Sign get_cis_trans_orientation(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const;
       
       //Get the torsion angle designed by particles (i, i+1, i+2, i+3).
       inline FT get_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const;
@@ -475,6 +477,7 @@ namespace SBL
       FT angle = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(double_angle_cosine)/2;
       if(sign == CGAL::NEGATIVE)
 	angle = CGAL_PI - angle;
+      
       return angle;
     }
 
@@ -527,6 +530,32 @@ namespace SBL
 
     template <class ConformationType, class CovalentStructure>
     CGAL::Sign
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_cis_trans_orientation(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
+    {  
+      //Computes the sign of the scalar product between uxv and vxw :
+      //if positive, it is a cis isomer. If negative, it is trans
+      //isomer. If it is 0, it is an impossible conformation.
+
+      //I denote u(i, i+1), v(i+1, i+2) and w(i+2, i+3) for dihedrals.
+      Bond_rep u = b.template get<0>();
+      Bond_rep v = b.template get<1>();
+      Bond_rep w = b.template get<2>();
+
+      FT uv_x = this->get_dy(C, S, u)*this->get_dz(C, S, v) - this->get_dz(C, S, u)*this->get_dy(C, S, v);
+      FT uv_y = this->get_dz(C, S, u)*this->get_dx(C, S, v) - this->get_dx(C, S, u)*this->get_dz(C, S, v);
+      FT uv_z = this->get_dx(C, S, u)*this->get_dy(C, S, v) - this->get_dy(C, S, u)*this->get_dx(C, S, v);
+
+      FT vw_x = this->get_dy(C, S, v)*this->get_dz(C, S, w) - this->get_dz(C, S, v)*this->get_dy(C, S, w);
+      FT vw_y = this->get_dz(C, S, v)*this->get_dx(C, S, w) - this->get_dx(C, S, v)*this->get_dz(C, S, w);
+      FT vw_z = this->get_dx(C, S, v)*this->get_dy(C, S, w) - this->get_dy(C, S, v)*this->get_dx(C, S, w);
+
+      FT product = uv_x*vw_x + uv_y*vw_y + uv_z*vw_z;
+
+      return CGAL::sign(product);
+    }
+
+    template <class ConformationType, class CovalentStructure>
+    CGAL::Sign
     T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_sign_of_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
     {
       //ADAPTED FROM Wales; original text is:
@@ -556,7 +585,8 @@ namespace SBL
 	this->get_dy(C, S, w)*(-this->get_dx(C, S, v)*this->get_dz(C, S, u) + this->get_dx(C, S, u)*this->get_dz(C, S, v)) +   
 	this->get_dz(C, S, w)*(-this->get_dx(C, S, u)*this->get_dy(C, S, v) + this->get_dx(C, S, v)*this->get_dy(C, S, u));
 
-      return -CGAL::sign(dummy);
+
+            return -CGAL::sign(dummy);
     }
 
     template <class ConformationType, class CovalentStructure>
@@ -564,8 +594,10 @@ namespace SBL
     T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>:: get_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
     {
       FT angle = this->get_angle_from_signed_squared_cosine(this->get_signed_squared_cosine_of_torsion_angle(C, S, b));
-
-      return this->get_sign_of_torsion_angle(C, S, b) * angle;
+      
+      angle = this->get_sign_of_torsion_angle(C, S, b) * angle;
+      
+      return angle;
     }
 
   }//end namespace CSB
