@@ -248,8 +248,8 @@ namespace SBL
                       if(distance < this->s_threshold)
                         {
                           // std::cout << "SALT BRIDGE: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number()
-                                    // << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
-                                    // << std::endl;
+                          //           << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
+                          //           << std::endl;
                           this->record_salt_bridge(*it_one, *it_two, distance);
                         }
                     }
