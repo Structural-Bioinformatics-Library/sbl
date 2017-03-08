@@ -1,5 +1,4 @@
-if [ "$#" -eq 1 ]; then
-    echo "Generating MDP file"
+print_tmp_mdp () {
     echo "integrator               = md
 dt                       = 0.002
 nsteps                   = 0
@@ -20,31 +19,16 @@ vdwtype                  = Cut-off
 rvdw                     = 1.0
 DispCorr                 = EnerPres
 " > tmp.mdp
+}
+if [ "$#" -eq 1 ]; then
+    echo "Generating MDP file"
+    print_tmp_mdp
     export box_size=50
 else
     if [ "$#" -eq 2 ]; then
 	export box_size=$2
 	echo "Generating MDP file"
-	echo "integrator               = md
-dt                       = 0.002
-nsteps                   = 0
-nstlog                   = 5000
-nstenergy                = 1
-
-continuation             = yes
-constraints              = all-bonds
-constraint-algorithm     = lincs
-lincs_iter               = 2
-
-cutoff-scheme            = Verlet
-
-coulombtype              = PME
-rcoulomb                 = 1.0
-
-vdwtype                  = Cut-off
-rvdw                     = 1.0
-DispCorr                 = EnerPres
-" > tmp.mdp
+	print_tmp_mdp
     else
 	if [ "$#" -eq 3 ]; then
 	    cp $3 tmp.mdp
