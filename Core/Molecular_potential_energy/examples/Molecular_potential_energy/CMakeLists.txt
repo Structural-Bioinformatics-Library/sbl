@@ -8,7 +8,8 @@ if(SBL_FOUND)
   include(${SBL_USE_FILE})  
   
   create_sbl_program(example_molecular_potential_energy_BLN) 
-  create_sbl_program(example_molecular_potential_energy) 
+  create_sbl_program(example_molecular_potential_energy_charmm) 
+  create_sbl_program(example_molecular_potential_energy_amber) 
   create_sbl_program(example_molecular_potential_energy_Martini)
     
 endif()
