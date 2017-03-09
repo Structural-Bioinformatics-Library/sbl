@@ -11,6 +11,7 @@ int main(int argc, char *argv[])
   //! [Loading conformations]
   Conformations_loader conformation_loader;
   conformation_loader.set_loaded_hydrogen(true);
+  //conformation_loader.set_loaded_hydrogen(false);
   conformation_loader.add_input_pdb_file_name(argv[1]);
   conformation_loader.load(false, std::cout);
   //! [Loading conformations]
