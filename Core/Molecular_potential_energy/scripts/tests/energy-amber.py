@@ -26,7 +26,8 @@ fp.write("saveamberparm x x.top x.crd\n")
 fp.write("quit\n")
 fp.close()
 
-cmd = "tleap -s -f %s -f cmds.txt" % fname_leap
+cmd = "tleap -s -f %s -f cmds.txt > out.log 2> err.log" % fname_leap
+print(cmd)
 os.system(cmd)
     
 gas = AmberParm("x.top", "x.crd")
@@ -42,4 +43,4 @@ energies = pmd.openmm.utils.energy_decomposition(gas, sim.context)
 for comp in energies:
     print(comp, energies[comp], "kCal per mole")
 
-os.system("rm x.top x.crd cmds.txt")
+os.system("rm x.top x.crd cmds.txt out.log err.log")

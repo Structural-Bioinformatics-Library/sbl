@@ -1284,6 +1284,10 @@ namespace SBL
       FT d = (Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() -
 	      PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second));
       FT e = d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second)/2;
+
+      if(e > 0)
+	std::cout << S.get_graph()[p.first] << " " << S.get_graph()[p.second] << " " << Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() << " " << PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second) << " " << PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second)/2 << " " << e << std::endl;
+      
       return e;
     }
     
@@ -1311,20 +1315,13 @@ namespace SBL
     typename T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
     T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const
     {
-      // std::cout << S.get_graph()[S.get_particle_rep(angle, 0)] << " "  << S.get_graph()[S.get_particle_rep(angle, 1)] << " "  << S.get_graph()[S.get_particle_rep(angle, 2)] << std::endl;
       FT d = (Internal_coordinates().get_distance(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2))*PotentialEnergyParameters::get_metric_scale_factor() -
 	      PotentialEnergyParameters::get_equilibrium_Urey_Bradley
 	      (S,
 	       S.get_particle_rep(angle, 0),
 	       S.get_particle_rep(angle, 1),
 	       S.get_particle_rep(angle, 2)));
-      
-      // std::cout << PotentialEnergyParameters::get_Urey_Bradley_force_constant
-      // 	(S,
-      // 	 S.get_particle_rep(angle, 0),
-      // 	 S.get_particle_rep(angle, 1),
-      // 	 S.get_particle_rep(angle, 2)) << std::endl;
-      
+            
       FT e = d*d*PotentialEnergyParameters::get_Urey_Bradley_force_constant
 	(S,
 	 S.get_particle_rep(angle, 0),

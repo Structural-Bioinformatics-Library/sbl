@@ -124,6 +124,8 @@ namespace SBL
       //! Multiplicative factor for distance terms
       static FT s_metric_scale_factor;
 
+      static FT s_force_constant_scale_factor;
+      
       //! Tag for the unit for angles. If degree, convert them in radian
       static bool s_is_degree;
       
@@ -262,6 +264,9 @@ namespace SBL
       
       //! Set a multiplicative factor for changing the metric unit of the force field.
       static inline void set_metric_scale_factor(const FT& factor);
+      
+      //! Set a multiplicative factor for changing the force constant unit of the force field.
+      static inline void set_force_constant_scale_factor(const FT& factor);
 
       //! If true, angles are assumed to be expressed in degree rather than radian.
       static inline void set_is_degree(bool is_degree);
@@ -334,6 +339,9 @@ namespace SBL
             
       //Metric scale factor to apply to metric terms in energy functions.
       static inline const FT& get_metric_scale_factor(void);
+            
+      //Force constant scale factor to apply to constant multiplicative terms in energy functions.
+      static inline const FT& get_force_constant_scale_factor(void);
       
       //For bond length potential energy calculations
       static inline FT get_equilibrium_bond_length(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
@@ -393,6 +401,10 @@ namespace SBL
     template <class CovalentStructure, class GetParticleName, class FT>
     FT
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_metric_scale_factor = 1;
+      
+    template <class CovalentStructure, class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::s_force_constant_scale_factor = 1;
     
     template <class CovalentStructure, class GetParticleName, class FT>
     bool
@@ -507,6 +519,9 @@ namespace SBL
 	("ff-metric-scale",
 	 boost::program_options::value<FT>(&Self::s_metric_scale_factor), 
 	 "Metric scale factor applied to distances in energy calculation.")
+	("ff-constant-scale",
+	 boost::program_options::value<FT>(&Self::s_force_constant_scale_factor), 
+	 "Force constant scale factor applied to force constant in energy calculation.")
 	("ff-anlge-in-degree",
 	 boost::program_options::value<bool>(&Self::s_is_degree)->default_value(false)->implicit_value(true), 
 	 "Angle parameters specified in degree.");
@@ -977,6 +992,7 @@ namespace SBL
 	    }
 
 	}
+      
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1073,7 +1089,7 @@ namespace SBL
 		    std::swap(p1, p2);
 		  
 		  FT length = Self::get_value(cur_node, "length", FT());
-		  FT k = Self::get_value(cur_node, "k", FT());
+		  FT k = Self::get_value(cur_node, "k", FT())*Self::get_force_constant_scale_factor();
 
 		  Self::set_equilibrium_bond_length(p1, p2, length);
 		  Self::set_bond_length_force_constant(p1, p2, k);
@@ -1111,7 +1127,7 @@ namespace SBL
 		  if(p3 < p1)
 		    std::swap(p1, p3);
 
-		  FT k = Self::get_value(cur_node, "k", FT());
+		  FT k = Self::get_value(cur_node, "k", FT())*Self::get_force_constant_scale_factor();
 		  FT b0 = Self::get_value(cur_node, "b0", FT());
 		  
 		  Self::set_equilibrium_Urey_Bradley(p1, p2, p3, b0);
@@ -1571,6 +1587,14 @@ namespace SBL
     template <class CovalentStructure, class GetParticleName, class FT>
     void
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    set_force_constant_scale_factor(const FT& factor)
+    {
+      Self::s_force_constant_scale_factor = factor;
+    }
+    
+    template <class CovalentStructure, class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     set_is_degree(bool is_degree)
     {
       Self::s_is_degree = is_degree;
@@ -1582,6 +1606,14 @@ namespace SBL
     get_metric_scale_factor(void)
     {
       return Self::s_metric_scale_factor;
+    }
+
+    template <class CovalentStructure, class GetParticleName, class FT>
+    const FT&
+    T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
+    get_force_constant_scale_factor(void)
+    {
+      return Self::s_force_constant_scale_factor;
     }
 
     template <class CovalentStructure, class GetParticleName, class FT>
