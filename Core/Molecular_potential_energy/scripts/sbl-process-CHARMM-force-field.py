@@ -179,7 +179,7 @@ class CharmmForceFieldParser:
                 classes.append(angle[i])
                 if classes[-1] in "X":
                     classes[-1] = ""
-            fp.write("   <Angle class1=\"%s\" class2=\"%s\" class3=\"%s\" angle=\"%s\" k=\"%s\"/>\n" % (classes[0], classes[1], classes[2], angle_type.theteq, angle_type.k))
+            fp.write("   <Angle class1=\"%s\" class2=\"%s\" class3=\"%s\" angle=\"%s\" k=\"%s\"/>\n" % (classes[0], classes[1], classes[2], angle_type.theteq, 2*angle_type.k))
         fp.write(" </HarmonicAngleForce>\n")
         
     def print_Urey_Bradley_force(self, fp):

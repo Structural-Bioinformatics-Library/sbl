@@ -1168,19 +1168,11 @@ namespace SBL
 		  FT angle = Self::get_value(cur_node, "angle", FT());
 		  if(Self::s_is_degree)
 		    angle = angle/360.*2.*CGAL_PI;
-		  FT k = Self::get_value(cur_node, "k", FT());
+		  FT k = Self::get_value(cur_node, "k", FT())*Self::get_force_constant_scale_factor();
 		  
 		  Self::set_equilibrium_bond_angle(p1, p2, p3, angle);
 		  Self::set_bond_angle_force_constant(p1, p2, p3, k);
 
-		  if(Self::has_key(cur_node, "kub"))
-		    {
-		      FT kub = Self::get_value(cur_node, "kub", FT());
-		      FT S0 = Self::get_value(cur_node, "S0", FT());
-		  
-		      Self::set_equilibrium_Urey_Bradley(p1, p2, p3, S0);
-		      Self::set_Urey_Bradley_force_constant(p1, p2, p3, kub);
-		    }
 		}
 	    }
 	}
@@ -1230,7 +1222,7 @@ namespace SBL
 		      
 		      std::ostringstream oss_k;
 		      oss_k << "k" << n;
-		      FT k = Self::get_value(cur_node, oss_k.str(), FT());
+		      FT k = Self::get_value(cur_node, oss_k.str(), FT())*Self::get_force_constant_scale_factor();
 		  
 		      if(Self::s_is_degree)
 			phase = phase/360.*2.*CGAL_PI;
@@ -1458,7 +1450,7 @@ namespace SBL
 	return NULL;
       unsigned l = Self::s_name_to_index[name_t];
       std::string tt = Self::s_index_to_type[l];
-      
+
       std::vector<const typename QuinternaryMap::mapped_type::mapped_type::mapped_type::mapped_type*> params;
       
       std::vector<typename QuinternaryMap::iterator> params_1;

@@ -33,9 +33,6 @@ class Energy_computer_amber:
         self.pdb_txt = "pdb.txt"
         self.sbl_out = "sbl.txt"
         
-        self.old_params = "old_params.txt"
-        self.new_params = "new_params.txt"
-        
         self.compare_mode = None
         self.re_params = None
 
@@ -58,11 +55,11 @@ class Energy_computer_amber:
 
         self.compare_mode = compare_mode
         if compare_mode == "bond":
-            self.re_params = re.compile(r'^\s*(\w+\*?)\s*\-(\w+\*?)\s+(\-?\d+\.\d+)\s+(\d+\.\d+)\s+(.+)$')
+            self.re_params = re.compile(r'^\s*(\w+\*?)\s*\-(\w+\*?)\s+(\-?\d+\.\d*)\s+(\d+\.\d*)\s+(.*)$')
         elif compare_mode == "angle":
-            self.re_params = re.compile(r'^\s*(\w+\*?)\s*\-\s*(\w+\*?)\s*\-(\w+\*?)\s+(\-?\d+\.\d+)\s+(\d+\.\d+)\s+(.+)$')
+            self.re_params = re.compile(r'^\s*(\w+\*?)\s*\-\s*(\w+\*?)\s*\-(\w+\*?)\s+(\-?\d+\.\d*)\s+(\d+\.\d*)\s+(.*)$')
         elif compare_mode == "proper":
-            self.re_params = re.compile(r'^\s*(\w+\*?)\s*\-\s*(\w+\*?)\s*\-\s*(\w+\*?)\s*\-(\w+\*?)\s+(\d+)\s+(\-?\d+\.\d+)\s+(\d+\.\d+)\s+(\-?\d+\.)\s+(.+)$')
+            self.re_params = re.compile(r'^\s*(\w+\*?)\s*\-\s*(\w+\*?)\s*\-\s*(\w+\*?)\s*\-(\w+\*?)\s+(\d+)\s+(\-?\d+\.\d*)\s+(\d+\.\d*)\s+(\-?\d+\.\d*)\s+(.*)$')
 
         return None
 
@@ -90,7 +87,7 @@ class Energy_computer_amber:
         elif len(atoms) == 3:
             return "%s-%s-%s     0.0        0.00    %s\n" % (atoms[0], atoms[1], atoms[2], comments)
         elif len(atoms) == 4:
-            return "%s-%s-%s-%s    0    0.00          0.0            1.        %s\n" % (atoms[0], atoms[1], atoms[2], atoms[3], comments)
+            return "%s-%s-%s-%s    1    0.00          0.0            1.        %s\n" % (atoms[0], atoms[1], atoms[2], atoms[3], comments)
         else:
             return ""
         
@@ -152,15 +149,18 @@ class Energy_computer_amber:
 
     def __find_param_file__(self):
 
-        param_fname = None
+        param_fnames = []
         fp = open(self.fname_leap)
         for line in fp:
             rem_param_file = re.search("parm.+\s=\sloadamberparams\s([^\s]+)", line)
             if rem_param_file:
-                param_fname = rem_param_file.group(1)
+                param_fnames.append(os.path.join(SBL.get_env_or_die("AMBERHOME"), "dat/leap/parm",rem_param_file.group(1)))
+            rem_param_file = re.search("frcmod.+\s=\sloadamberparams\s([^\s]+)", line)
+            if rem_param_file:
+                param_fnames.append(os.path.join(SBL.get_env_or_die("AMBERHOME"), "dat/leap/parm",rem_param_file.group(1)))
             
         fp.close()
-        return os.path.join(SBL.get_env_or_die("AMBERHOME"), "dat/leap/parm", param_fname)
+        return param_fnames
     
     def __collect_params__(self, fname):
 
@@ -176,29 +176,28 @@ class Energy_computer_amber:
     def __make_new_params__(self, param_path, params, index):
 
         atoms_param = self.__get_atom_names__(params[index])
+        new_param = os.path.split(param_path)[1]
+        old_param = "old_" + new_param
         fp = open(param_path, 'r')
-        out = open(self.new_params, 'w')
+        out = open(new_param, 'w')
 
         i = 0
         for line in fp:
             if self.__is_param__(line):
-                if i == index:
-                    out.write(params[i])
+                comments = self.__get_comments__(line)
+                atoms = self.__get_atom_names__(line)
+                if atoms == atoms_param:
+                    out.write(line)
                 else:
-                    atoms = self.__get_atom_names__(line)
-                    if atoms == atoms_param:
-                        out.write(line)
-                    else:
-                        comments = self.__get_comments__(line)
-                        out.write(self.__get_zero_param_line__(atoms, comments))
+                    out.write(self.__get_zero_param_line__(atoms, comments))
                 i += 1
             else:
                 out.write(line)
 
         fp.close()
         out.close()
-        shutil.move(param_path, self.old_params)
-        shutil.move(self.new_params, param_path)
+        shutil.move(param_path, old_param)
+        shutil.copy(new_param, param_path)
 
     def run_openmm(self, fname_pdb):
 
@@ -268,27 +267,35 @@ class Energy_computer_amber:
 
         sum_val1 = 0
         sum_val2 = 0
-        params_path = self.__find_param_file__()
-        params = self.__collect_params__(params_path)
+        params_paths = self.__find_param_file__()
+        params = []
+        for i in range(len(params_paths)):
+            params.append(self.__collect_params__(params_paths[i]))
+            
         for i in range(len(params)):
-            self.__make_new_params__(params_path, params, i)
-            val1 = self.run_openmm(fname_pdb)
-            val2 = self.run_sbl(fname_pdb)
-            sum_val1 += val1
-            sum_val2 += val2
-            diff = abs(val1-val2)
-            if diff > self.epsilon:
-                atoms = self.__get_atom_names__(params[i])
-                atoms_str = ""
-                for i in range(len(atoms)):
-                    atoms_str += atoms[i] + " "
-                print(atoms_str)
-                print("OpenMM : %f" % val1)
-                print("SBL    : %f" % val2)
-                shutil.move(self.old_params, params_path)
-                #exit()
-            else:
-                shutil.move(self.old_params, params_path)
+            for j in range(len(params[i])):
+                self.__make_new_params__(params_paths[i], params[i], j)
+                if i == 0 and len(params) > 1:
+                    self.__make_new_params__(params_paths[1], params[i], j)
+                elif i == 1 and len(params) > 1:
+                    self.__make_new_params__(params_paths[0], params[i], j)
+                    
+                val1 = self.run_openmm(fname_pdb)
+                val2 = self.run_sbl(fname_pdb)
+                sum_val1 += val1
+                sum_val2 += val2
+                diff = abs(val1-val2)
+                if diff > self.epsilon:
+                    atoms = self.__get_atom_names__(params[i][j])
+                    atoms_str = ""
+                    for k in range(len(atoms)):
+                        atoms_str += atoms[k] + " "
+                    print(atoms_str)
+                    print("OpenMM : %f" % val1)
+                    print("SBL    : %f" % val2)
+                for k in range(len(params_paths)):
+                    old_param = "old_" + os.path.split(params_paths[k])[1]
+                    shutil.move(old_param, params_paths[k])
             
         print("TOTAL  :")
         print("OpenMM : %f" % sum_val1)
@@ -322,11 +329,11 @@ class Energy_computer_charmm:
 
         self.compare_mode = compare_mode
         if compare_mode == "bond":
-            self.re_params = re.compile(r'^\s*(\w+)\s+(\w+)\s+(\-?\d+\.\d+)\s+(\d+\.\d+)\s*')
+            self.re_params = re.compile(r'^\s*(\w+)\s+(\w+)\s+(\-?\d+\.\d*)\s+(\d+\.\d*)\s*')
         elif compare_mode == "angle":
-            self.re_params = re.compile(r'^\s*(\w+)\s+(\w+)\s+(\w+)\s+(\-?\d+\.\d+)\s+(\d+\.\d+)\s*')
+            self.re_params = re.compile(r'^\s*(\w+)\s+(\w+)\s+(\w+)\s+(\-?\d+\.\d*)\s+(\d+\.\d*)\s*')
         elif compare_mode == "proper":
-            self.re_params = re.compile(r'^\s*(\w+)\s+(\w+)\s+(\w+)\s+(\w+)\s+(\-?\d+\.\d+)\s+(\d+)\s+(\d+\.\d+)\s*')
+            self.re_params = re.compile(r'^\s*(\w+)\s+(\w+)\s+(\w+)\s+(\w+)\s+(\-?\d+\.\d*)\s+(\d+)\s+(\d+\.\d*)\s*')
         
 
     def __is_param__(self, line):

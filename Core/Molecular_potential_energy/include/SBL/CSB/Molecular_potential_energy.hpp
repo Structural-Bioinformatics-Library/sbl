@@ -1284,9 +1284,6 @@ namespace SBL
       FT d = (Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() -
 	      PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second));
       FT e = d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second)/2;
-
-      if(e > 0)
-	std::cout << S.get_graph()[p.first] << " " << S.get_graph()[p.second] << " " << Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() << " " << PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second) << " " << PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second)/2 << " " << e << std::endl;
       
       return e;
     }
@@ -1306,8 +1303,8 @@ namespace SBL
 	(S,
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
-	 S.get_particle_rep(angle, 2));
-      
+	 S.get_particle_rep(angle, 2))/2;
+
       return e;
     }
     
@@ -1396,7 +1393,7 @@ namespace SBL
 	  FT k = jt->second;	  
 	  FT cos = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(pn*phi - phi0);
 	  e += k*(1 + cos);
-	}      
+	}
       
       return e;
     }
