@@ -45,15 +45,13 @@ int main(int argc, char *argv[])
       FT bcb =  bc_funct.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       FT bca =  bc_funct.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       FT bct =  bc_funct.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
-      FT bci =  bc_funct.get_improper_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       FT nbc = nbc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
       std::cout << std::setprecision(20);
       std::cout << "bonds        : " << bcb << std::endl;
       std::cout << "angles       : " << bca << std::endl;
       std::cout << "propers      : " << bct << std::endl;
-      std::cout << "impropers    : " << bci << std::endl;
       std::cout << "non-bonded   : " << nbc << std::endl;
-      std::cout << "Total        : " << (bcb + bca + bct + bci + nbc) << " kCal/mole" << std::endl;
+      std::cout << "Total        : " << (bcb + bca + bct + nbc) << " kCal/mole" << std::endl;
     }
   //! [Computing potential energy]
 
