@@ -385,8 +385,8 @@ namespace SBL
       static inline FT  get_Lennard_Jones_epsilon_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);  
       
       static inline FT  get_electrostatic_charge(const Covalent_structure& C, const Particle_rep& p);   
-      
-      static inline FT  get_electrostatic_epsilon_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);      
+       
+      static inline FT  get_dielectric_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);      
       
       //! @}
       
@@ -1268,9 +1268,10 @@ namespace SBL
 	      if(node_name.compare("Atom") == 0)
 		{
 		  int index = Self::get_value(cur_node, "type", int());
-		  FT charge = Self::get_value(cur_node, "charge", FT());
+		  FT charge = Self::get_value(cur_node, "charge", FT())*18.222615;
 		  FT sigma = Self::get_value(cur_node, "sigma", FT());
-		  FT epsilon = Self::get_value(cur_node, "epsilon", FT());
+		  FT epsilon = Self::get_value(cur_node, "epsilon", FT())*Self::get_force_constant_scale_factor();
+
 		  Self::set_electrostatic_charge(index, charge);
 		  Self::set_Lennard_Jones_epsilon_constant(index, epsilon);
 		  Self::set_Lennard_Jones_sigma_constant(index, sigma);
@@ -1808,6 +1809,14 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
     get_Lennard_Jones_epsilon_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
+      //If particles are part of a dihedral angle, then we apply the
+      //1-4 scale factor
+      bool are_1_4 = false;
+      for(auto it = C.incident_bonds_begin(p); it != C.incident_bonds_end(p) && !are_1_4; it++)
+	for(auto jt = C.incident_bonds_begin(q); jt != C.incident_bonds_end(q) && !are_1_4; jt++)
+	  are_1_4 = C.get_bond_rep(C.get_particles(*it).second, C.get_particles(*jt).second).first;
+	    
+      
       std::string name_p = GetParticleName()(C, p);
       unsigned i1 = Self::s_name_to_index[name_p];
       if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
@@ -1819,11 +1828,17 @@ namespace SBL
       if(Self::s_Lennard_Jones_epsilon_constants.find(i1) != Self::s_Lennard_Jones_epsilon_constants.end() &&
 	 Self::s_Lennard_Jones_epsilon_constants.find(i2) != Self::s_Lennard_Jones_epsilon_constants.end())
 	{
-	  return CGAL::sqrt(Self::s_Lennard_Jones_epsilon_constants[i1]*Self::s_Lennard_Jones_epsilon_constants[i2]);
+	  FT eps = CGAL::sqrt(Self::s_Lennard_Jones_epsilon_constants[i1]*Self::s_Lennard_Jones_epsilon_constants[i2]);
+	  if(are_1_4)
+	    eps *= Self::s_fudge_LJ_constant;
+	  return eps;
 	}
       else
 	{
-	  return Self::s_fudge_LJ_constant;
+	  FT eps = 1;
+	  if(are_1_4)
+	    eps *= Self::s_fudge_LJ_constant;
+	  return eps;
 	}
     }
       
@@ -1842,9 +1857,20 @@ namespace SBL
     template <class CovalentStructure, class GetParticleName, class FT>
     FT
     T_Potential_energy_parameters<CovalentStructure, GetParticleName, FT>::
-    get_electrostatic_epsilon_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
+    get_dielectric_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
-      return Self::s_fudge_QQ_constant;
+      //If particles are part of a dihedral angle, then we apply the
+      //1-4 scale factor
+      bool are_1_4 = false;
+      for(auto it = C.incident_bonds_begin(p); it != C.incident_bonds_end(p) && !are_1_4; it++)
+	for(auto jt = C.incident_bonds_begin(q); jt != C.incident_bonds_end(q) && !are_1_4; jt++)
+	  are_1_4 = C.get_bond_rep(C.get_particles(*it).second, C.get_particles(*jt).second).first;
+      
+      FT eps = 1./Self::get_metric_scale_factor();//*Self::get_force_constant_scale_factor();
+      if(are_1_4)
+       	// eps /= Self::s_fudge_QQ_constant;
+       	eps *= 1.2;
+      return eps;
     }
 
   }//end namespace IO

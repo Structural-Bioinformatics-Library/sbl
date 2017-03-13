@@ -60,6 +60,8 @@ class Energy_computer_amber:
             self.re_params = re.compile(r'^\s*(\w+\*?)\s*\-\s*(\w+\*?)\s*\-(\w+\*?)\s+(\-?\d+\.\d*)\s+(\d+\.\d*)\s+(.*)$')
         elif compare_mode == "proper":
             self.re_params = re.compile(r'^\s*(\w+\*?)\s*\-\s*(\w+\*?)\s*\-\s*(\w+\*?)\s*\-(\w+\*?)\s+(\d+)\s+(\-?\d+\.\d*)\s+(\d+\.\d*)\s+(\-?\d+\.\d*)\s+(.*)$')
+        elif compare_mode == "lj":
+            self.re_params = re.compile(r'^\s*(\w+)\s+(\-?\d+\.\d*)\s+(\-?\d+\.\d*)\s+(.*)$')
 
         return None
 
@@ -77,12 +79,16 @@ class Energy_computer_amber:
                 return rem_params.group(6)
             elif self.compare_mode == "proper":
                 return rem_params.group(9)
+            elif self.compare_mode == "lj":
+                return rem_params.group(4)
 
         return None
 
     def __get_zero_param_line__(self, atoms, comments):
 
-        if len(atoms) == 2:
+        if len(atoms) == 1:
+            return "%s  0.000    0.0000   %s\n" % (atoms[0], comments)
+        elif len(atoms) == 2:
             return "%s-%s  0.000    0.0000      %s\n" % (atoms[0], atoms[1], comments)
         elif len(atoms) == 3:
             return "%s-%s-%s     0.0        0.00    %s\n" % (atoms[0], atoms[1], atoms[2], comments)
@@ -96,24 +102,24 @@ class Energy_computer_amber:
         rem_params = self.re_params.search(line)
         if rem_params:
             a1 = rem_params.group(1)
-            a2 = rem_params.group(2)
             if len(a1) == 1:
                 a1+= " "
+            if self.compare_mode == "lj":
+                return [a1]
+            a2 = rem_params.group(2)
             if len(a2) == 1:
                 a2+= " "
-            if self.compare_mode != "bond":
-                a3 = rem_params.group(3)
-                if len(a3) == 1:
-                    a3+= " "
-                if self.compare_mode != "angle":
-                    a4 = rem_params.group(4)
-                    if len(a4) == 1:
-                        a4+= " "
-                    return (a1, a2, a3, a4)
-                else:
-                    return (a1, a2, a3)
-            else:
+            if self.compare_mode == "bond":
                 return (a1, a2)
+            a3 = rem_params.group(3)
+            if len(a3) == 1:
+                a3+= " "
+            if self.compare_mode == "angle":
+                return (a1, a2, a3)
+            a4 = rem_params.group(4)
+            if len(a4) == 1:
+                a4+= " "
+            return (a1, a2, a3, a4)
         else:
             return None
             
@@ -197,7 +203,7 @@ class Energy_computer_amber:
         fp.close()
         out.close()
         shutil.move(param_path, old_param)
-        shutil.copy(new_param, param_path)
+        shutil.move(new_param, param_path)
 
     def run_openmm(self, fname_pdb):
 
@@ -223,6 +229,9 @@ class Energy_computer_amber:
         os.remove("leap.log")
                         
         energies = pmd.openmm.utils.energy_decomposition(gas, sim.context)
+        if self.compare_mode == "all":
+            for name in energies:
+                print(name, energies[name])
 
         if self.compare_mode == "bond":
             return energies["bond"]
@@ -230,6 +239,8 @@ class Energy_computer_amber:
             return energies["angle"]
         elif self.compare_mode == "proper":
             return energies["dihedral"]
+        elif self.compare_mode == "lj" or  self.compare_mode == "q":
+            return energies["nonbonded"]
         else:
             return 0
         
@@ -246,6 +257,8 @@ class Energy_computer_amber:
             rem_energy = re_energy.search(line)
             if rem_energy:
                 energies[rem_energy.group(1)] = float(rem_energy.group(2))
+                if self.compare_mode == "all":
+                    print(rem_energy.group(1), energies[rem_energy.group(1)])
         fp.close()
 
         os.remove(self.pdb_txt)
@@ -258,6 +271,8 @@ class Energy_computer_amber:
             return energies["angles"]
         elif self.compare_mode == "proper":
             return energies["propers"]
+        elif self.compare_mode == "lj" or  self.compare_mode == "q":
+            return energies["non-bonded"]
         else:
             return 0
     
@@ -265,6 +280,13 @@ class Energy_computer_amber:
 
         self.__set_compare_mode__(compare_mode)
 
+        if compare_mode == "all" :
+            print("OpenMM")
+            self.run_openmm(fname_pdb)
+            print("SBL")
+            self.run_sbl(fname_pdb)
+            return None
+        
         sum_val1 = 0
         sum_val2 = 0
         params_paths = self.__find_param_file__()
@@ -293,9 +315,13 @@ class Energy_computer_amber:
                     print(atoms_str)
                     print("OpenMM : %f" % val1)
                     print("SBL    : %f" % val2)
-                for k in range(len(params_paths)):
-                    old_param = "old_" + os.path.split(params_paths[k])[1]
-                    shutil.move(old_param, params_paths[k])
+                    for k in range(len(params_paths)):
+                        old_param = "old_" + os.path.split(params_paths[k])[1]
+                        shutil.move(old_param, params_paths[k])
+                else:
+                    for k in range(len(params_paths)):
+                        old_param = "old_" + os.path.split(params_paths[k])[1]
+                        shutil.move(old_param, params_paths[k])
             
         print("TOTAL  :")
         print("OpenMM : %f" % sum_val1)
@@ -342,7 +368,9 @@ class Energy_computer_charmm:
 
     def __get_zero_param_line__(self, atoms):
 
-        if len(atoms) == 2:
+        if len(atoms) == 1:
+            return "%s 0  0\n" % (atoms[0])
+        elif len(atoms) == 2:
             return "%s %s  0  0\n" % (atoms[0], atoms[1])
         elif len(atoms) == 3:
             return "%s %s %s 0 0\n" % (atoms[0], atoms[1], atoms[2])
@@ -356,18 +384,16 @@ class Energy_computer_charmm:
         rem_params = self.re_params.search(line)
         if rem_params:
             a1 = rem_params.group(1)
+            if self.compare_mode == "lj":
+                return [a1]
             a2 = rem_params.group(2)
-            if self.compare_mode != "bond":
-                a3 = rem_params.group(3)
-                if self.compare_mode != "angle":
-                    a4 = rem_params.group(4)
-                    return (a1, a2, a3, a4)
-                else:
-                    return (a1, a2, a3)
-            else:
+            if self.compare_mode == "bond":
                 return (a1, a2)
-        else:
-            return None
+            a3 = rem_params.group(3)
+            if self.compare_mode == "angle":
+                return (a1, a2, a3)
+            a4 = rem_params.group(4)
+            return (a1, a2, a3, a4)
         
     def __make_charmm_xml__(self, fname_params):
 
@@ -443,18 +469,23 @@ class Energy_computer_charmm:
                          
         energies = pmd.openmm.utils.energy_decomposition(gas, sim.context)
 
+        if self.compare_mode == "all":
+            for name in energies:
+                print(name, energies[name])
+                
         if self.compare_mode == "bond":
             return energies["bond"]
         elif self.compare_mode == "angle":
             return energies["angle"]
         elif self.compare_mode == "proper":
             return energies["dihedral"]
+        elif self.compare_mode == "lj" or  self.compare_mode == "q":
+            return energies["nonbonded"]
         else:
             return 0
 
 
     def run_sbl(self, fname_params, fname_pdb):
-
         self.__make_charmm_xml__(fname_params)
         self.__make_pdb_txt__(fname_pdb)
         os.system("%s %s %s %s > %s" % (self.sbl_exe, self.pdb_txt, self.charmm_xml, fname_pdb, self.sbl_out))
@@ -466,10 +497,12 @@ class Energy_computer_charmm:
             rem_energy = re_energy.search(line)
             if rem_energy:
                 energies[rem_energy.group(1)] = float(rem_energy.group(2))
+                if self.compare_mode == "all":
+                    print(rem_energy.group(1), energies[rem_energy.group(1)])
         fp.close()
 
         os.remove(self.pdb_txt)
-        os.remove(self.charmm_xml)
+        #os.remove(self.charmm_xml)
         os.remove(self.sbl_out)
 
         if self.compare_mode == "bond":
@@ -478,12 +511,22 @@ class Energy_computer_charmm:
             return energies["angles"]
         elif self.compare_mode == "proper":
             return energies["propers"]
+        elif self.compare_mode == "lj" or  self.compare_mode == "q":
+            return energies["non-bonded"]
         else:
             return 0
     
     def compare(self, fname_pdb, compare_mode):
-
+        
         self.__set_compare_mode__(compare_mode)
+
+        if compare_mode == "all" :
+            print("OpenMM")
+            self.run_openmm(self.fname_prm, fname_pdb)
+            print("SBL")
+            self.run_sbl(self.fname_prm, fname_pdb)
+            return None
+            
         
         sum_val1 = 0
         sum_val2 = 0
@@ -517,7 +560,7 @@ if __name__ == '__main__':
     parser = OptionParser()
 
     parser.add_option("--ff", dest="forcefield", default="charmm", help="Force field to work with (amber or charmm)")
-    parser.add_option("--compare", dest="compare", default="bond", help="Running mode (bond, angle, proper)")
+    parser.add_option("--compare", dest="compare", default="bond", help="Running mode (all, bond, angle, proper, lj, q)")
     parser.add_option("--pdb", dest="fname_pdb", help="Input PDB file")
     parser.add_option("--leap", dest="fname_leap", help="Input Leap file (Amber)")
     parser.add_option("--rtf", dest="fname_rtf", help="Input RTF file (CHARMM)")

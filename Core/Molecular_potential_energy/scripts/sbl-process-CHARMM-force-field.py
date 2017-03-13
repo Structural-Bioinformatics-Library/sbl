@@ -2,6 +2,7 @@
 
 from parmed.charmm import CharmmParameterSet
 from parmed.charmm import CharmmPsfFile
+from parmed.openmm import OpenMMParameterSet
 
 import re  #regular expressions 
 import sys #misc system
@@ -230,7 +231,8 @@ class CharmmForceFieldParser:
         
     def print_non_bonded_force(self, fp):
         
-        fp.write(" <NonbondedForce coulomb14scale=\"%s\" lj14scale=\"%s\">\n" % ("1", "1"))
+        fp.write(" <NonbondedForce coulomb14scale=\"%f\" lj14scale=\"%f\">\n" % (0.8333, 1.))
+        #fp.write(" <NonbondedForce coulomb14scale=\"%f\" lj14scale=\"%f\">\n" % (self.params.default_scee, self.params.default_scnb))
         for atom in self.params.atom_types:
             atom_type = self.params.atom_types[atom]
             #Patch : the division of sigma is coming from a factor 2
@@ -241,6 +243,10 @@ class CharmmForceFieldParser:
                 
     def print_ffxml(self, fname):
 
+        """
+        OpenMMParameterSet(self.params).write(fname)
+        
+        """
         fp = open(fname, 'w')
         fp.write("<ForceField>\n")
 

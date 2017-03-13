@@ -191,6 +191,23 @@ namespace SBL
 	    m_end_it(end_it)
 	{}
 	
+      private:
+
+	bool are_bonded(void)const
+	{
+	  if(this->m_C->get_bond_rep(*this->m_outer_it, *this->m_inner_it).first)
+	    return true;
+
+	  for(auto it = this->m_C->incident_bonds_begin(*this->m_outer_it); it != this->m_C->incident_bonds_end(*this->m_outer_it); it++)
+	    {
+	      Particle_rep p = this->m_C->get_particles(*it).second;
+	      if(this->m_C->get_bond_rep(*this->m_inner_it, p).first)
+		return true;
+	    }
+
+	  return false;
+	}
+	
       public:
 	
 	Iterator& operator=(const Iterator& it)
@@ -236,32 +253,31 @@ namespace SBL
 	    {
 	      this->m_inner_it++;
 	    }
-	  while(this->m_inner_it != this->m_end_it &&
-		this->m_C->get_bond_rep(*this->m_outer_it, *this->m_inner_it).first);
+	  while(this->m_inner_it != this->m_end_it && this->are_bonded());
 	  
 	  //If not at the inner end, do nothing more
 	  if(this->m_inner_it != this->m_end_it)
 	    return *this;
 
 	  //Otherwise, increment the outer iterator
-	  this->m_outer_it++;
-	  this->m_inner_it = this->m_outer_it;
-	  
-	  //If at the end, do nothing more
-	  if(this->m_outer_it == this->m_end_it)
-	    return *this;
-
-	  //Iterate over inner iterator until unbonded particles are found
 	  do
 	    {
-	      this->m_inner_it++;
-	    }
-	  while(this->m_inner_it != this->m_end_it &&
-		this->m_C->get_bond_rep(*this->m_outer_it, *this->m_inner_it).first);
+	      this->m_outer_it++;
+	      this->m_inner_it = this->m_outer_it;
+	  
+	      //If at the end, do nothing more
+	      if(this->m_outer_it == this->m_end_it)
+		return *this;
 
-	  //If at the end, set the outer iterator to the end.
-	  if(this->m_inner_it == this->m_end_it)
-	    this->m_outer_it = this->m_end_it;
+	      //Iterate over inner iterator until unbonded particles are found
+	      do
+		{
+		  this->m_inner_it++;
+		}
+	      while(this->m_inner_it != this->m_end_it && this->are_bonded());
+
+	    }
+	  while(this->m_inner_it == this->m_end_it);
 
 	  return *this;	   
 	}
@@ -1442,12 +1458,15 @@ namespace SBL
     typename T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
     T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
     {	
-      FT distance6 = Internal_coordinates().get_squared_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor()*PotentialEnergyParameters::get_metric_scale_factor();
-      distance6 *= distance6*distance6;
-      return
-	PotentialEnergyParameters::get_Lennard_Jones_epsilon_constant(S, p.first, p.second)*
+      FT distance2 = Internal_coordinates().get_squared_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor()*PotentialEnergyParameters::get_metric_scale_factor();
+      FT distance6 = distance2*distance2*distance2;
+
+      FT e = PotentialEnergyParameters::get_Lennard_Jones_epsilon_constant(S, p.first, p.second)*
 	(PotentialEnergyParameters::get_Lennard_Jones_repulsive_constant(S, p.first, p.second)/distance6 +
 	 PotentialEnergyParameters::get_Lennard_Jones_attractive_constant(S, p.first, p.second))/distance6;
+
+      return e;
+
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -1457,9 +1476,11 @@ namespace SBL
       FT rij = Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor();
       FT qi  = PotentialEnergyParameters::get_electrostatic_charge(S, p.first);
       FT qj  = PotentialEnergyParameters::get_electrostatic_charge(S, p.second);
-      FT eps0  = PotentialEnergyParameters::get_electrostatic_epsilon_constant(S, p.first, p.second);
+      FT eps0  = PotentialEnergyParameters::get_dielectric_constant(S, p.first, p.second);
 
-      return qi*qj/(4*CGAL_PI*eps0*rij);
+      FT e = qi*qj/(eps0*rij);
+
+      return e;
     }
     
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
