@@ -54,11 +54,16 @@ int main(int argc, char *argv[])
   Potential_energy_non_bonded calculator_non_bonded;
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
-      double b = calculator_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
+      double b1 = calculator_bonded.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
+      double b2 = calculator_bonded.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
+      double b3 = calculator_bonded.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       double nb = calculator_non_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
-      std::cout << b;
-      std::cout << " " << nb << " ";
-      std::cout << (b + nb);
+      std::cout << b1;
+      std::cout << " " << b2 << " ";
+      std::cout << " " << b3 << " ";
+      std::cout << " = " << (b1  + b2 + b3) << " ";
+      std::cout << " + " << nb << " = ";
+      std::cout << (b1 + b2 + b3 + nb);
       std::cout << std::endl;
     }
 

@@ -191,24 +191,12 @@ namespace SBL
 	    m_end_it(end_it)
 	{}
 	
-      private:
-
-	bool are_bonded(void)const
-	{
-	  if(this->m_C->get_bond_rep(*this->m_outer_it, *this->m_inner_it).first)
-	    return true;
-
-	  for(auto it = this->m_C->incident_bonds_begin(*this->m_outer_it); it != this->m_C->incident_bonds_end(*this->m_outer_it); it++)
-	    {
-	      Particle_rep p = this->m_C->get_particles(*it).second;
-	      if(this->m_C->get_bond_rep(*this->m_inner_it, p).first)
-		return true;
-	    }
-
-	  return false;
-	}
-	
       public:
+
+	bool are_bonded(typename CovalentStructure::Particle_rep p, typename CovalentStructure::Particle_rep q)const
+	{
+	  return this->m_C->get_bond_rep(p, q).first;
+	}
 	
 	Iterator& operator=(const Iterator& it)
 	{
@@ -253,7 +241,7 @@ namespace SBL
 	    {
 	      this->m_inner_it++;
 	    }
-	  while(this->m_inner_it != this->m_end_it && this->are_bonded());
+	  while(this->m_inner_it != this->m_end_it && this->are_bonded(*this->m_inner_it, *this->m_outer_it));
 	  
 	  //If not at the inner end, do nothing more
 	  if(this->m_inner_it != this->m_end_it)
@@ -274,7 +262,7 @@ namespace SBL
 		{
 		  this->m_inner_it++;
 		}
-	      while(this->m_inner_it != this->m_end_it && this->are_bonded());
+	      while(this->m_inner_it != this->m_end_it && this->are_bonded(*this->m_inner_it, *this->m_outer_it));
 
 	    }
 	  while(this->m_inner_it == this->m_end_it);
@@ -338,6 +326,8 @@ namespace SBL
       private:
 	
 	static FT s_threshold;
+	
+	static bool s_ignore_angle_bonds;
 
 	static const Conformation* s_C;
 	
@@ -348,6 +338,11 @@ namespace SBL
 	static void set_threshold(const FT& threshold)
 	{
 	  s_threshold = threshold;
+	}
+	
+	static void ignore_angle_bonds(bool b)
+	{
+	  s_ignore_angle_bonds = b;
 	}
 
 	static void set_geometry(const Conformation& C)
@@ -369,9 +364,27 @@ namespace SBL
 	  : m_S(other.m_S)
 	{
 	}
+
+	bool are_bonded(typename CovalentStructure::Particle_rep p, typename CovalentStructure::Particle_rep q)const
+	{
+	  if(s_ignore_angle_bonds)
+	    return false;
+	  
+	  for(auto it = this->m_S->incident_bonds_begin(p); it != this->m_S->incident_bonds_end(p); it++)
+	    {
+	      typename CovalentStructure::Particle_rep r = this->m_S->get_particles(*it).second;
+	      if(this->m_S->get_bond_rep(q, r).first)
+		return true;
+	    }
+
+	  return false;
+	}
 	
 	inline bool operator()(const std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep>& p)const
 	{
+	  if(are_bonded(p.first, p.second))
+	    return false;
+	  
 	  if(s_threshold <= 0)
 	    return true;
 	  
@@ -391,6 +404,16 @@ namespace SBL
       static inline void set_threshold(const FT& threshold)
       {
 	Is_under_threshold::set_threshold(threshold);
+      }
+
+      static inline void ignore_bonds_1(bool b)
+      {
+	Is_under_threshold::ignore_bonds_1(b);
+      }
+
+      static inline void ignore_bonds_2(bool b)
+      {
+	Is_under_threshold::ignore_bonds_2(b);
       }
 
       static inline void set_geometry(const Conformation& C)
@@ -1273,7 +1296,11 @@ namespace SBL
     template <class CovalentStructure, class ConformationType>
     typename ConformationType::FT
     T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_threshold = 0;
-
+    
+    template <class CovalentStructure, class ConformationType>
+    bool
+    T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_ignore_angle_bonds = false;
+    
     template <class CovalentStructure, class ConformationType>
     const ConformationType*
     T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_C = NULL;

@@ -346,31 +346,29 @@ namespace SBL
       //For bond length potential energy calculations
       static inline FT get_equilibrium_bond_length(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
       
-      //name rk_r/2 in Wales code
+      //name rk_r in Wales code
       static inline FT  get_bond_length_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
       
       //For bond angle potential energy calculations
       static inline FT  get_equilibrium_bond_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
       
-      //name rk_theta/2 in Wales code
+      //name rk_theta in Wales code
       static inline FT  get_bond_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
       
       //For bond angle potential energy calculations
       static inline FT  get_equilibrium_Urey_Bradley(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
             
-      //name rk_theta/2 in Wales code
+      //
       static inline FT  get_Urey_Bradley_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
       
       //For torsion angle potential energy calculations
       static inline const std::map<unsigned, FT>* get_equilibrium_torsion_angles(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
       
-      //name rk_theta/2 in Wales code
       static inline const std::map<unsigned, FT>* get_torsion_angle_force_constants(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
       
       //For improper angle potential energy calculations
       static inline FT get_equilibrium_improper_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
       
-      //name rk_theta/2 in Wales code
       static inline FT get_improper_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
       
       //Defines the four coefficients for each secondary structure
@@ -1766,9 +1764,8 @@ namespace SBL
       
       FT val = Self::find_parameter(C, p, q, Self::s_Lennard_Jones_attractive_constants);
       if(val == 0)
-	return Self::find_parameter(C, q, p, Self::s_Lennard_Jones_attractive_constants);
-      else
-	return val;
+	val = Self::find_parameter(C, q, p, Self::s_Lennard_Jones_attractive_constants);
+      return val;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1799,9 +1796,8 @@ namespace SBL
       
       FT val = Self::find_parameter(C, p, q, Self::s_Lennard_Jones_repulsive_constants);
       if(val == 0)
-	return Self::find_parameter(C, q, p, Self::s_Lennard_Jones_repulsive_constants);
-      else
-	return val;
+	val = Self::find_parameter(C, q, p, Self::s_Lennard_Jones_attractive_constants);
+      return val;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>

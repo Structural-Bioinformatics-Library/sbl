@@ -502,7 +502,7 @@ class Energy_computer_charmm:
         fp.close()
 
         os.remove(self.pdb_txt)
-        #os.remove(self.charmm_xml)
+        os.remove(self.charmm_xml)
         os.remove(self.sbl_out)
 
         if self.compare_mode == "bond":
