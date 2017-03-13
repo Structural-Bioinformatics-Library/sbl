@@ -1252,7 +1252,6 @@ namespace SBL
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_residues(char chain_id, InputIterator begin, InputIterator end, CovalentStructure& S)const
     {
-
       InputIterator it = begin;
       InputIterator jt = end; jt--;
       Particle_rep c = this->make_first_residue(chain_id, *it, S);

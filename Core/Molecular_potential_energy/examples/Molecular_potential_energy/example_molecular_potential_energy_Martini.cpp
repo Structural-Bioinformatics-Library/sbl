@@ -66,12 +66,14 @@ int main(int argc, char *argv[])
   structure_loader_full.load(false);
   Conformation_builder::set_atom_names(structure_loader_full.get_covalent_structure(0));
 
+  //TODO : Le mapping est particulier pour Martini !! A REVOIR
+  
   //Then loads the covalent structure for Martini model.
   Covalent_structure_loader structure_loader;
   structure_loader.set_coarse_level(3);//Martini coarse grain mode
   structure_loader.load(true, std::cout);
   Covalent_structure S = structure_loader.get_covalent_structure(0);
-  
+
   //Loads a conformation file.
   Conformations_loader conformation_loader;
   conformation_loader.add_input_pdb_file_name(argv[1]);
@@ -83,9 +85,7 @@ int main(int argc, char *argv[])
   parameters.set_file_name(argv[2]);
   //Usually angles in FF parameters arespecified in degree
   parameters.set_is_degree(true);
-  //Usually PDB are in Angstrom, while force fields are in 
-  if(argc > 4)
-    parameters.set_metric_scale_factor(atof(argv[4]));
+  parameters.set_metric_scale_factor(1);
   parameters.load(true);
   
   // Potential_energy_bonded calculator_bonded;
