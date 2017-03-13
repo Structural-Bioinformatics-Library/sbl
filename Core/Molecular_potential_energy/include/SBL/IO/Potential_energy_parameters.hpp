@@ -1765,7 +1765,7 @@ namespace SBL
       FT val = Self::find_parameter(C, p, q, Self::s_Lennard_Jones_attractive_constants);
       if(val == 0)
 	val = Self::find_parameter(C, q, p, Self::s_Lennard_Jones_attractive_constants);
-      return val;
+      return 4*val;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
@@ -1797,7 +1797,7 @@ namespace SBL
       FT val = Self::find_parameter(C, p, q, Self::s_Lennard_Jones_repulsive_constants);
       if(val == 0)
 	val = Self::find_parameter(C, q, p, Self::s_Lennard_Jones_attractive_constants);
-      return val;
+      return 4*val;
     }
       
     template <class CovalentStructure, class GetParticleName, class FT>
