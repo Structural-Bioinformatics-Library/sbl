@@ -330,7 +330,7 @@ NB: when this option is used, selected samples are filtered out from
 stable manifolds whose union is computed to define the connected
 components of sublevel sets. Results are stored in files prefixed with
 subleveltset_cluster, not to be confused with files prefixed with
-stable_manifold_cluster
+stable_manifold_cluster (see below).
 
 \li <em>--keep-largest-ccs</em> : keeps in the displayed disconnectivity
 forest only the k largest connected components.
@@ -349,7 +349,7 @@ points are then used by other programs reading plain text files of
 points.
 
 <p> NB: when this option is used, stable manifolds, aka clusters, are
-stored in output files prefixed with stable_manifold_cluster
+stored in output files prefixed with stable_manifold_cluster.
 
 
 \sbl_begin{remark}
