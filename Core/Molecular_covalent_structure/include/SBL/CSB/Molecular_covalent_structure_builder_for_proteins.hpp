@@ -201,7 +201,7 @@ namespace SBL
       //! map from chain ids to a collection of residues, them selves
       //! represented by pairs of id / name.
       inline void operator()(const Structure& structure, CovalentStructure& S)const;
-
+      
     };//end class T_Molecular_covalent_structure_builder_for_proteins
           
     template <class CovalentStructure>
