@@ -30,6 +30,8 @@ typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure,
 typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
 <Conformation, Covalent_structure, Potential_energy_parameters>                                        Bonded_contributions;
 
+typedef Bonded_contributions::Molar_energy                                                             Molar_energy;
+
 typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation>        Non_bonded_visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
 <Conformation, Covalent_structure, Potential_energy_parameters>                                        Lennard_Jones_term;

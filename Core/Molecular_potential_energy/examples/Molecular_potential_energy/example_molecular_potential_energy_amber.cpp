@@ -42,10 +42,10 @@ int main(int argc, char *argv[])
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
       Non_bonded_visitor::set_geometry(conformation_loader.get_geometric_model_ensemble()[i]);
-      FT bcb =  bc_funct.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
-      FT bca =  bc_funct.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
-      FT bct =  bc_funct.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
-      FT nbc = nbc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy bcb =  bc_funct.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy bca =  bc_funct.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy bct =  bc_funct.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy nbc = nbc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
       std::cout << std::setprecision(20);
       std::cout << "bonds        : " << bcb << std::endl;
       std::cout << "angles       : " << bca << std::endl;

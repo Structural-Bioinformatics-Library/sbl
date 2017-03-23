@@ -1,0 +1,32 @@
+/**
+\sbl_new_Models_package{F. Cazals and T. Dreyfus, UnitSystemTraits, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{UnitSystemTraits}
+
+\sbl_add_logo_legend{UnitSystemTraits}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\section sec-UnitSystemTraits-introduction  Introduction: bla bla
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-UnitSystemTraits-user Using existing SBL models in existing Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-UnitSystemTraits-developer Using existing SBL models for new Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-UnitSystemTraits-contributor Developing new SBL models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-UnitSystemTraits-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_end_package_user_manual{UnitSystemTraits}
+*/
