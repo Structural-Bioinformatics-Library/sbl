@@ -42,34 +42,8 @@
 */
 
 
-#ifndef _BOOST_UNITS_QUANTITY_HPP_
-#define _BOOST_UNITS_QUANTITY_HPP_
-#include <boost/units/quantity.hpp>
-#endif
-
-#ifndef _BOOST_UNITS_SYSTEMS_SI_HPP_
-#define _BOOST_UNITS_SYSTEMS_SI_HPP_
-#include <boost/units/systems/si.hpp>
-#endif
-
-#ifndef _BOOST_UNITS_SYSTEMS_CGS_HPP_
-#define _BOOST_UNITS_SYSTEMS_CGS_HPP_
-#include <boost/units/systems/cgs.hpp>
-#endif
-
-#ifndef _BOOST_UNITS_PHYSICAL_DIMENSIONS_HPP_
-#define _BOOST_UNITS_PHYSICAL_DIMENSIONS_HPP_
-#include <boost/units/physical_dimensions.hpp>
-#endif
-
-#ifndef _BOOST_UNITS_IO_HPP_
-#define _BOOST_UNITS_IO_HPP_
-#include <boost/units/io.hpp>
-#endif
-
-#ifndef _BOOST_UNITS_POW_HPP_
-#define _BOOST_UNITS_POW_HPP_
-#include <boost/units/pow.hpp>
+#ifndef _SBL_MODELS_UNIT_SYSTEM_TRAITS_BASE_UNITS_HPP_
+#include <SBL/Models/Unit_system_traits_base_units.hpp>
 #endif
 
 namespace SBL {
@@ -89,64 +63,11 @@ namespace SBL {
     class T_Unit_system_traits_AKMA
     {
 
-      //Base units
-            
-    public:
-
-      struct Length_base_unit :
-	boost::units::base_unit<Length_base_unit, boost::units::length_dimension, 1>
-      {
-	static std::string name(){return "angstrom";}
-	static std::string symbol(){return "A";}
-      };
-
-      struct Mass_base_unit :
-	boost::units::base_unit<Mass_base_unit, boost::units::mass_dimension, 2>
-      {
-	static std::string name(){return "dalton";}
-	static std::string symbol(){return "dalton";}
-      };
-      
-      struct Time_base_unit :
-	boost::units::base_unit<Time_base_unit, boost::units::time_dimension, 3>
-      {
-	static std::string name(){return "AKMA time";}
-	static std::string symbol(){return "AKMA time";}
-      };
-      
-      struct Temperature_base_unit :
-	boost::units::base_unit<Temperature_base_unit, boost::units::temperature_dimension, 4>
-      {
-	static std::string name(){return "kelvin";}
-	static std::string symbol(){return "K";}
-      };
-      
-      struct Angle_base_unit :
-	boost::units::base_unit<Angle_base_unit, boost::units::plane_angle_dimension, 5>
-      {
-	static std::string name(){return "radian";}
-	static std::string symbol(){return "rad";}
-      };
-      
-      struct Amount_base_unit :
-	boost::units::base_unit<Amount_base_unit, boost::units::amount_dimension, 6>
-      {
-	static std::string name(){return "mole";}
-	static std::string symbol(){return "mol";}
-      };
-      
-      struct Charge_base_unit :
-	boost::units::base_unit<Charge_base_unit, boost::units::electric_charge_dimension, 7>
-      {
-	static std::string name(){return "coulomb";}
-	static std::string symbol(){return "C";}
-      };
-
       //Unit system
             
     public:
       
-      typedef typename boost::units::make_system<Length_base_unit, Mass_base_unit, Time_base_unit, Temperature_base_unit, Angle_base_unit, Amount_base_unit, Charge_base_unit>::type    System;
+      typedef typename boost::units::make_system<Angstrom_base_unit, Dalton_base_unit, AKMA_time_base_unit, Kelvin_base_unit, Radian_base_unit, Mole_base_unit, Coulomb_base_unit>::type    System;
       
 
       //Units
@@ -154,6 +75,8 @@ namespace SBL {
     public:
       
       typedef boost::units::unit<boost::units::length_dimension, System>          Length_unit;
+
+      typedef typename boost::units::make_scaled_unit<Length_unit, boost::units::scale<10, boost::units::static_rational<-1> > >::type Nanometer_unit;
       
       typedef boost::units::unit<boost::units::mass_dimension, System>            Mass_unit;
       
@@ -182,6 +105,7 @@ namespace SBL {
 	out << "kCal/mol";
 	return out;
       }
+      
       //Quantities
             
     public:
@@ -210,9 +134,13 @@ namespace SBL {
 
       static Length_unit        angstrom;
       static Length_unit        angstroms;
+      static Nanometer_unit     nanometer;
+      static Nanometer_unit     nanometers;
       static Mass_unit          dalton;
       static Mass_unit          daltons;
       static Time_unit          T;
+      // static Time_unit          picosecond;
+      // static Time_unit          picoseconds;
       static Temperature_unit   kelvin;
       static Temperature_unit   kelvins;
       static Angle_unit         radian;
@@ -223,6 +151,8 @@ namespace SBL {
       static Charge_unit        coulombs;
       static Energy_unit        kilocalorie;
       static Energy_unit        kilocalories;
+      // static Energy_unit        kilojoule;
+      // static Energy_unit        kilojoules;
       
     };//end class T_Unit_system_traits_AKMA
 
@@ -231,6 +161,12 @@ namespace SBL {
 
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Length_unit T_Unit_system_traits_AKMA<FT>::angstroms;
+
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Nanometer_unit T_Unit_system_traits_AKMA<FT>::nanometer;
+
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Nanometer_unit T_Unit_system_traits_AKMA<FT>::nanometers;
       
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Mass_unit T_Unit_system_traits_AKMA<FT>::dalton;
@@ -240,6 +176,12 @@ namespace SBL {
       
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Time_unit T_Unit_system_traits_AKMA<FT>::T;
+      
+    // template <class FT>
+    // typename T_Unit_system_traits_AKMA<FT>::Time_unit T_Unit_system_traits_AKMA<FT>::picosecond = 20.455*T_Unit_system_traits_AKMA<FT>::T;
+      
+    // template <class FT>
+    // typename T_Unit_system_traits_AKMA<FT>::Time_unit T_Unit_system_traits_AKMA<FT>::picoseconds = 20.455*T_Unit_system_traits_AKMA<FT>::T;
       
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Temperature_unit T_Unit_system_traits_AKMA<FT>::kelvin;
@@ -270,20 +212,21 @@ namespace SBL {
       
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Energy_unit T_Unit_system_traits_AKMA<FT>::kilocalories;
+      
+    // template <class FT>
+    // typename T_Unit_system_traits_AKMA<FT>::Energy_unit T_Unit_system_traits_AKMA<FT>::kilojoule = 0.2390057361377*T_Unit_system_traits_AKMA<FT>::kilocalorie;
+      
+    // template <class FT>
+    // typename T_Unit_system_traits_AKMA<FT>::Energy_unit T_Unit_system_traits_AKMA<FT>::kilojoule = 0.2390057361377*T_Unit_system_traits_AKMA<FT>::kilocalories;
     
   } // namespace Models
 
 } // namespace SBL
 
 //Conversions have to be done outside of any scope. Also, template
-//cannot be used, so that it is defined only for double
+//cannot be used, so that it is defined only for double. This limits
+//for now the inclusion of these models to one per program.
       
-BOOST_UNITS_DEFINE_CONVERSION_FACTOR(typename SBL::Models::T_Unit_system_traits_AKMA<>::Length_base_unit, boost::units::si::length, double, 1.e-10);
-BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::T_Unit_system_traits_AKMA<>::Mass_base_unit, boost::units::si::mass, double, 1.660530000002e-27);
-BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::T_Unit_system_traits_AKMA<>::Time_base_unit, boost::units::si::time, double, 4.8887e-14);
-BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::T_Unit_system_traits_AKMA<>::Temperature_base_unit, boost::units::si::temperature, double, 1.);BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::T_Unit_system_traits_AKMA<>::Angle_base_unit, boost::units::si::plane_angle, double, 1.);
-BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::T_Unit_system_traits_AKMA<>::Amount_base_unit, boost::units::si::amount, double, 1.);
-BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::T_Unit_system_traits_AKMA<>::Charge_base_unit, boost::units::si::electric_charge, double, 1.);
 BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::T_Unit_system_traits_AKMA<>::Energy_unit, boost::units::si::energy, double, 4184.);
 
 #endif
