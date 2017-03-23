@@ -54,7 +54,7 @@ namespace SBL {
     template <class FT> class T_Unit_system_traits_AKMA;
     
     /**
-       \sbl_add_package_main_class{UnitSystem, T_Unit_system_traits_AKMA,
+       \sbl_add_package_main_class{UnitSystemTraits, T_Unit_system_traits_AKMA,
        Traits class defining the types used in the AKMA unit system,
        Traits class defining the types used in the AKMA unit system.
        }

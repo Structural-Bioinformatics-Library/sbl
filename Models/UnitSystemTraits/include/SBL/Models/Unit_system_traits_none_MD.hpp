@@ -49,7 +49,7 @@ namespace SBL {
     template <class FT> class T_Unit_system_traits_none_MD;
     
     /**
-       \sbl_add_package_main_class{UnitSystem, T_Unit_system_traits_none_MD,
+       \sbl_add_package_main_class{UnitSystemTraits, T_Unit_system_traits_none_MD,
        Traits class defining dimensionless types for MD,
        Traits class defining dimensionless types for MD.
        }
