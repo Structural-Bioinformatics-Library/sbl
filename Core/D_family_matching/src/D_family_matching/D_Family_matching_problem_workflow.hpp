@@ -83,8 +83,13 @@
 #include <fstream>
 #include <iostream>
 
-#include "Solution_computers.hpp"
-#include "D_Family_matching_module.hpp"
+#ifndef _SBL_CADS_SOLUTION_COMPUTERS_HPP_
+#include <SBL/CADS/Solution_computers.hpp>
+#endif
+
+#ifndef _SBL_MODULES_D_FAMILY_MATCHING_MODULE_HPP_
+#include <SBL/Modules/D_Family_matching_module.hpp>
+#endif
 
 //List of classes
 template <class Traits> 
@@ -108,8 +113,8 @@ private:
   // typedef T_MST_Solution_computer<typename Traits::Graph>                       MST_Solution_computer;
 
   // typedef T_D_Family_matching_module<Traits, T_MST_Solution_computer>   D_Family_matching_module;
-  
-  typedef T_D_Family_matching_module<Traits, T_Random_solution_computer>   D_Family_matching_module;
+
+  typedef SBL::Modules::T_D_Family_matching_module<Traits, SBL::CADS::T_Random_solution_computer>   D_Family_matching_module;
 
   //! \name Attributes
   //! @{

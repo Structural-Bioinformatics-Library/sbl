@@ -23,8 +23,8 @@
 //                 Romain Tetley <romain.tetley@inria.fr>
 //                
 //  
-#ifndef _ALGORITHMS_HPP_
-#define _ALGORITHMS_HPP_
+#ifndef _SBL_CADS_ALGORITHMS_HPP_
+#define _SBL_CADS_ALGORITHMS_HPP_
 
 
 /**
@@ -47,7 +47,9 @@
 
  */
 
-#include "Graph_superstructures.hpp"
+#ifndef _SBL_CADS_GRAPH_SUPERSTRUCTURES_
+#include <SBL/CADS/Graph_superstructures.hpp>
+#endif
 
 namespace SBL
 {

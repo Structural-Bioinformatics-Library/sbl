@@ -23,8 +23,8 @@
 //                 Romain Tetley <romain.tetley@inria.fr>
 //                
 //  
-#ifndef _SPANNING_TREE_GENERATORS_HPP_
-#define _SPANNING_TREE_GENERATORS_HPP_
+#ifndef _SBL_CADS_SPANNING_TREE_GENERATORS_HPP_
+#define _SBL_CADS_SPANNING_TREE_GENERATORS_HPP_
 
 
 /**
@@ -70,9 +70,13 @@
 #include <boost/graph/random_spanning_tree.hpp>
 #include <boost/property_map/property_map.hpp>
 
+#ifndef _SBL_GT_BETTI_NUMBERS_1_HPP_
 #include <SBL/GT/Betti_numbers_1.hpp>
+#endif
 
-#include "Sub_graph.hpp"
+#ifndef _SBL_CADS_GRAPH_SUPERSTRUCTURES_HPP_
+#include <SBL/CADS/Graph_superstructures.hpp>
+#endif
 
 namespace SBL
 {

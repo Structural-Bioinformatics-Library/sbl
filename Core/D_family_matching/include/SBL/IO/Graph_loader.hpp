@@ -22,7 +22,29 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //         
-  
+
+
+#ifndef _SBL_IO_GRAPH_LOADER_HPP_
+#define _SBL_IO_GRAPH_LOADER_HPP_
+
+
+/**
+   \file Graph_loader.hpp
+
+   \brief A loader for graphs. Loads the so called weighted graph of intersections for two clusterings.
+
+   \author Frederic Cazals, Tom Dreyfus and Romain Tetley
+
+   <b>Namespace</b>: IO\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :
+
+*/
+
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #include <boost/archive/xml_oarchive.hpp>
@@ -57,190 +79,197 @@
 #include <fstream>     
 
 
-template <class Graph>
-class T_Graph_loader;
-
-template <class Graph>
-class T_Graph_loader : public SBL::IO::Loader_base
+namespace SBL
 {
+  namespace IO
+  {
 
-public:
-  
-  typedef T_Graph_loader<Graph>     Self;
+    template <class Graph>
+    class T_Graph_loader;
 
-  typedef SBL::IO::Loader_base        Base;
-  
-  //! \name Attributes
-  //! @{
-
-
-private:
-
-  // The loaded clusterings will be stored here
-  Graph                   m_graph;
-
-  static std::string      s_filename;
-
-public:
-
-  T_Graph_loader(void);
-
-  T_Graph_loader(const Self& other);
-  
-  //! @}
-  //! \name Mandatory Requirements
-  //! @{
-  
-public:
-  
-  //! \copydoc SBL::IO::Loader_base::add_options
-  inline boost::program_options::options_description add_options(void)const;
-  
-  //! \copydoc SBL::IO::Loader_base::load
-  inline bool load(unsigned verbose, std::ostream& out);
-
-  //! \copydoc SBL::IO::Loader_base::check_options
-  inline bool check_options(std::string& message)const;
-  
-  //! \copydoc SBL::IO::Loader_base::get_output_prefix
-  inline std::string get_output_prefix(void)const;
-  
-  //! \copydoc SBL::IO::Loader_base::get_name
-  inline std::string get_name(void)const;
-
-  inline bool build();
-
-  inline Graph* get_graph(){return &this->m_graph; };
-
-  //! Print high level statistics on the loaded files.
-  inline void statistics(std::ostream& out);
-
-  
-};
-// end T_Graph_loader
-
-
-template <class Graph>
-std::string T_Graph_loader<Graph>::s_filename;
-
-template <class Graph>
-T_Graph_loader<Graph>::
-T_Graph_loader(void)
-  : Base()
-{
-};
-
-template <class Graph>
-T_Graph_loader<Graph>::
-T_Graph_loader(const Self& other)
-  : Base(other)
-{
-};
-
-template <class Graph>
-boost::program_options::options_description
-T_Graph_loader<Graph>::
-add_options(void)const
-{
-  boost::program_options::options_description options("Graph loader");
-  options.add_options()
-    ("filename,f",
-     boost::program_options::value<std::string>(&this->s_filename)->default_value(""),
-     "Graph file name (dot file).")
-    ;
-
-  return options;
-};
-
-template <class Graph>
-std::string
-T_Graph_loader<Graph>::
-get_output_prefix(void)const
-{
-  std::ostringstream prefix_oss;
-  prefix_oss << "_f_" << this->s_filename;
-  return prefix_oss.str();
-}
-
-template <class Graph>
-std::string
-T_Graph_loader<Graph>::
-get_name(void)const
-{
-  return "T_Graph_loader";
-};
-
-template <class Graph>
-bool
-T_Graph_loader<Graph>::
-check_options(std::string& message)const
-{
-
-  if(Self::s_filename.compare("") == 0)
+    template <class Graph>
+    class T_Graph_loader : public SBL::IO::Loader_base
     {
-      message = "You must specify a file containing the graph...";
-      return false;
+
+    public:
+  
+      typedef T_Graph_loader<Graph>     Self;
+
+      typedef SBL::IO::Loader_base        Base;
+  
+      //! \name Attributes
+      //! @{
+
+
+    private:
+
+      // The loaded clusterings will be stored here
+      Graph                   m_graph;
+
+      static std::string      s_filename;
+
+    public:
+
+      T_Graph_loader(void);
+
+      T_Graph_loader(const Self& other);
+  
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+  
+    public:
+  
+      //! \copydoc SBL::IO::Loader_base::add_options
+      inline boost::program_options::options_description add_options(void)const;
+  
+      //! \copydoc SBL::IO::Loader_base::load
+      inline bool load(unsigned verbose, std::ostream& out);
+
+      //! \copydoc SBL::IO::Loader_base::check_options
+      inline bool check_options(std::string& message)const;
+  
+      //! \copydoc SBL::IO::Loader_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
+  
+      //! \copydoc SBL::IO::Loader_base::get_name
+      inline std::string get_name(void)const;
+
+      inline bool build();
+
+      inline Graph* get_graph(){return &this->m_graph; };
+
+      //! Print high level statistics on the loaded files.
+      inline void statistics(std::ostream& out);
+
+  
+    };
+    // end T_Graph_loader
+
+
+    template <class Graph>
+    std::string T_Graph_loader<Graph>::s_filename;
+
+    template <class Graph>
+    T_Graph_loader<Graph>::
+    T_Graph_loader(void)
+      : Base()
+    {
+    };
+
+    template <class Graph>
+    T_Graph_loader<Graph>::
+    T_Graph_loader(const Self& other)
+      : Base(other)
+    {
+    };
+
+    template <class Graph>
+    boost::program_options::options_description
+    T_Graph_loader<Graph>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Graph loader");
+      options.add_options()
+        ("filename,f",
+         boost::program_options::value<std::string>(&this->s_filename)->default_value(""),
+         "Graph file name (dot file).")
+        ;
+
+      return options;
+    };
+
+    template <class Graph>
+    std::string
+    T_Graph_loader<Graph>::
+    get_output_prefix(void)const
+    {
+      std::ostringstream prefix_oss;
+      prefix_oss << "_f_" << this->s_filename;
+      return prefix_oss.str();
     }
-  return true;
-};
 
-template <class Graph>
-bool
-T_Graph_loader<Graph>::
-load(unsigned verbose, std::ostream &out)
-{
-  std::string message;
-  if(!this->check_options(message))
+    template <class Graph>
+    std::string
+    T_Graph_loader<Graph>::
+    get_name(void)const
     {
-      std::cerr << message << std::endl;
-      return false;
+      return "T_Graph_loader";
     };
 
-  bool ok = this->build();
-  if(!ok)
+    template <class Graph>
+    bool
+    T_Graph_loader<Graph>::
+    check_options(std::string& message)const
     {
-      std::cerr << "Problem while parsing input file..." << std::endl;
-      return false;
+
+      if(Self::s_filename.compare("") == 0)
+        {
+          message = "You must specify a file containing the graph...";
+          return false;
+        }
+      return true;
     };
 
-  if(verbose)
-    this->statistics(out);
-  return true;
-  
-};
+    template <class Graph>
+    bool
+    T_Graph_loader<Graph>::
+    load(unsigned verbose, std::ostream &out)
+    {
+      std::string message;
+      if(!this->check_options(message))
+        {
+          std::cerr << message << std::endl;
+          return false;
+        };
 
-template <class Graph>
-bool
-T_Graph_loader<Graph>::
-build()
-{
-  Graph proxy;
-  std::ifstream input_file;
-  input_file.open(this->s_filename.c_str());
-  
-  boost::dynamic_properties dp(boost::ignore_other_properties);
-  
-  typename boost::property_map<Graph, boost::edge_weight_t>::type weight =
-    boost::get(boost::edge_weight, proxy);
-  dp.property("weight", weight);
+      bool ok = this->build();
+      if(!ok)
+        {
+          std::cerr << "Problem while parsing input file..." << std::endl;
+          return false;
+        };
 
-  bool status = boost::read_graphviz(input_file, proxy, dp);
+      if(verbose)
+        this->statistics(out);
+      return true;
+  
+    };
 
-  this->m_graph = proxy;
-  typename boost::graph_traits <Graph>::vertex_iterator vi, vend;
-  boost::tie(vi, vend) = boost::vertices(this->m_graph);
-  for(; vi != vend; vi++)
-    this->m_graph[*vi].meta_index = -1;
+    template <class Graph>
+    bool
+    T_Graph_loader<Graph>::
+    build()
+    {
+      Graph proxy;
+      std::ifstream input_file;
+      input_file.open(this->s_filename.c_str());
+  
+      boost::dynamic_properties dp(boost::ignore_other_properties);
+  
+      typename boost::property_map<Graph, boost::edge_weight_t>::type weight =
+        boost::get(boost::edge_weight, proxy);
+      dp.property("weight", weight);
+
+      bool status = boost::read_graphviz(input_file, proxy, dp);
+
+      this->m_graph = proxy;
+      typename boost::graph_traits <Graph>::vertex_iterator vi, vend;
+      boost::tie(vi, vend) = boost::vertices(this->m_graph);
+      for(; vi != vend; vi++)
+        this->m_graph[*vi].meta_index = -1;
 	
-  return status;
-};
+      return status;
+    };
 
 
-template <class Graph>
-void
-T_Graph_loader<Graph>::
-statistics(std::ostream& out)
-{
-};
-
+    template <class Graph>
+    void
+    T_Graph_loader<Graph>::
+    statistics(std::ostream& out)
+    {
+    };
+    
+  }//end namespace IO
+}//end namespace SBL
 #endif

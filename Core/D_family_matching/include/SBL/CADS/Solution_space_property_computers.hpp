@@ -23,8 +23,8 @@
 //                 Romain Tetley <romain.tetley@inria.fr>
 //                
 //  
-#ifndef _SOLUTION_SPACE_PROPERTY_COMPUTERS_HPP_
-#define _SOLUTION_SPACE_PROPERTY_COMPUTERS_HPP_
+#ifndef _SBL_CADS_SOLUTION_SPACE_PROPERTY_COMPUTERS_HPP_
+#define _SBL_CADS_SOLUTION_SPACE_PROPERTY_COMPUTERS_HPP_
 
 /**
    \file Solution_space_property_computers.hpp
@@ -96,7 +96,7 @@ namespace SBL
       D_Solution(){this->score = -1; };
 
       //! Initialization from given parameters
-      D_Solution(unsigned K, unsigned D, int score, std::vector<unsigned> meta_cluster_sizes) : m_K(K), m_D(D), m_score(score), m_meta_cluster_sizes(meta_cluster_sizes) {};
+      D_Solution(unsigned K, unsigned D, int score, std::vector<unsigned> meta_cluster_sizes) : K(K), D(D), score(score), meta_cluster_sizes(meta_cluster_sizes) {};
 
       //! @}
       //! \name Operator
@@ -226,7 +226,7 @@ namespace SBL
 	void update_solution(unsigned K, unsigned D, int score, std::vector<unsigned> sizes)
 	{
 	  D_Solution new_solution(K, D, score, sizes);
-	  if(new_solution.m_score > this->best_solution.m_score)
+	  if(new_solution.score > this->best_solution.score)
 	    {
 	      if(!this->other_solutions.empty()) this->other_solutions.push_back(this->best_solution);
 	      this->best_solution = new_solution;
@@ -271,18 +271,18 @@ namespace SBL
 
 	//We want to compare the score of the p greatest elements
 	unsigned s_index = s.other_solutions.size() - this->s_p + 1;
-	s.add_divergence((s.best_solution.m_score - s.other_solutions[s_index].m_score));
+	s.add_divergence((s.best_solution.score - s.other_solutions[s_index].score));
     
 	if(s.other_solutions.size() > s_num_iter - 1)
 	  {
 	    std::cout << "Solution has not converged after" << s_num_iter
 		      << " iterations. Current divergence: "
-		      << (s.best_solution.m_score - s.other_solutions[s_index].m_score)
+		      << (s.best_solution.score - s.other_solutions[s_index].score)
 		      << std::endl;
 	    return true;
 	  }
        
-	return ((s.best_solution.m_score - s.other_solutions[s_index].m_score) <= this->s_epsilon);
+	return ((s.best_solution.score - s.other_solutions[s_index].score) <= this->s_epsilon);
       }
 
       //! @}

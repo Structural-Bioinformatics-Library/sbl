@@ -23,8 +23,8 @@
 //                 Romain Tetley <romain.tetley@inria.fr>
 //                
 //                
-#ifndef _SPANNING_TREE_SOLVER_HPP_
-#define _SPANNING_TREE_SOLVER_HPP_
+#ifndef _SBL_CADS_SPANNING_TREE_SOLVER_HPP_
+#define _SBL_CADS_SPANNING_TREE_SOLVER_HPP_
 
 
 /**
@@ -250,9 +250,9 @@ namespace SBL
       // this->m_spanning_tree_generator.change_seed(1480437409);
   
       while(!this->m_stop_condition(solutions)) this->find_solution(D, solutions);
-      std::ofstream out("sub_graph_solution.dot");
-      this->m_final_result.print_sub_graph(out);
-      out.close();
+      //std::ofstream out("sub_graph_solution.dot");
+      //this->m_final_result.print_sub_graph(out);
+      //out.close();
       return this->m_best_score;
     };
 

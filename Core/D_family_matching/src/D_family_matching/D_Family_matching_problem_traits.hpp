@@ -66,7 +66,9 @@
 #include <algorithm>    // std::max
 #endif
 
-#include "Clustering_loader.hpp"
+#ifndef _SBL_IO_CLUSTERING_LOADER_WITH_GRAPH_HPP_
+#include <SBL/IO/Clustering_loader_with_graph.hpp>
+#endif
 
 //List of classes
 struct D_Family_matching_problem_traits;
@@ -243,7 +245,7 @@ struct D_Family_matching_problem_traits
   };
   //end Diameter_computer
   
-  typedef T_Clustering_loader<Graph, Clustering> Graph_loader;
+  typedef SBL::IO::T_Clustering_loader<Graph, Clustering> Graph_loader;
   
 };//end Traits class 
 

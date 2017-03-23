@@ -23,9 +23,8 @@
 //                 Romain Tetley <romain.tetley@inria.fr>
 //                
 //
-#ifndef _SUB_GRAPH_HPP
-#define _SUB_GRAPH_HPP
-
+#ifndef _SBL_CADS_SUPERSTRUCTURES_HPP_
+#define _SBL_CADS_SUPERSTRUCTURES_HPP_
 
 /**
    \file Graph_superstructures.hpp
@@ -366,7 +365,7 @@ namespace SBL
 	  {
 	    Sub_graph_vertex sv = boost::add_vertex(this->m_sub_graph);
 	    m_sub_graph[sv].parent_vertex = v;
-	    m_sub_graph[sv].rank = (*this->m_graph)[v].part;
+	    //m_sub_graph[sv].rank = (*this->m_graph)[v].part;
 	    this->m_map.insert(std::make_pair(v, sv));
 	  }
       };
