@@ -72,12 +72,6 @@
 #include <boost/units/pow.hpp>
 #endif
 
-#ifndef _BOOST_UNITS_BASE_UNITS_METRIC_ANGSTROM_HPP_
-#define _BOOST_UNITS_BASE_UNITS_METRIC_ANGSTROM_HPP_
-#include <boost/units/base_units/metric/angstrom.hpp>
-#endif
-
-
 namespace SBL {
 
   namespace Models {
