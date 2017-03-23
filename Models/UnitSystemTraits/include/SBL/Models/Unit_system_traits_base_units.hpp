@@ -128,15 +128,22 @@ namespace SBL {
       static std::string symbol(){return "rad";}
     };
       
+    struct Degree_base_unit :
+      boost::units::base_unit<Degree_base_unit, boost::units::plane_angle_dimension, 8>
+    {
+      static std::string name(){return "degree";}
+      static std::string symbol(){return "°";}
+    };
+      
     struct Mole_base_unit :
-      boost::units::base_unit<Mole_base_unit, boost::units::amount_dimension, 8>
+      boost::units::base_unit<Mole_base_unit, boost::units::amount_dimension, 9>
     {
       static std::string name(){return "mole";}
       static std::string symbol(){return "mol";}
     };
       
     struct Coulomb_base_unit :
-      boost::units::base_unit<Coulomb_base_unit, boost::units::electric_charge_dimension, 9>
+      boost::units::base_unit<Coulomb_base_unit, boost::units::electric_charge_dimension, 10>
     {
       static std::string name(){return "coulomb";}
       static std::string symbol(){return "C";}
@@ -155,6 +162,7 @@ BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::AKMA_time_base_unit, boost::un
 BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::Picosecond_base_unit, boost::units::si::time, double, 1.e-12);
 BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::Kelvin_base_unit, boost::units::si::temperature, double, 1.);
 BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::Radian_base_unit, boost::units::si::plane_angle, double, 1.);
+BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::Degree_base_unit, boost::units::si::plane_angle, double, 3.141592653589793/360.);
 BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::Mole_base_unit, boost::units::si::amount, double, 1.);
 BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::Coulomb_base_unit, boost::units::si::electric_charge, double, 1.);
 

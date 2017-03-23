@@ -75,8 +75,6 @@ namespace SBL {
     public:
       
       typedef boost::units::unit<boost::units::length_dimension, System>          Length_unit;
-
-      typedef typename boost::units::make_scaled_unit<Length_unit, boost::units::scale<10, boost::units::static_rational<-1> > >::type Nanometer_unit;
       
       typedef boost::units::unit<boost::units::mass_dimension, System>            Mass_unit;
       
@@ -134,25 +132,27 @@ namespace SBL {
 
       static Length_unit        angstrom;
       static Length_unit        angstroms;
-      static Nanometer_unit     nanometer;
-      static Nanometer_unit     nanometers;
+      static Length_quantity    nanometer;
+      static Length_quantity    nanometers;
       static Mass_unit          dalton;
       static Mass_unit          daltons;
       static Time_unit          T;
-      // static Time_unit          picosecond;
-      // static Time_unit          picoseconds;
+      static Time_quantity      picosecond;
+      static Time_quantity      picoseconds;
       static Temperature_unit   kelvin;
       static Temperature_unit   kelvins;
       static Angle_unit         radian;
       static Angle_unit         radians;
+      static Angle_quantity     degree;
+      static Angle_quantity     degrees;
       static Amount_unit        mole;
       static Amount_unit        moles;
       static Charge_unit        coulomb;
       static Charge_unit        coulombs;
       static Energy_unit        kilocalorie;
       static Energy_unit        kilocalories;
-      // static Energy_unit        kilojoule;
-      // static Energy_unit        kilojoules;
+      static Energy_quantity    kilojoule;
+      static Energy_quantity    kilojoules;
       
     };//end class T_Unit_system_traits_AKMA
 
@@ -163,10 +163,10 @@ namespace SBL {
     typename T_Unit_system_traits_AKMA<FT>::Length_unit T_Unit_system_traits_AKMA<FT>::angstroms;
 
     template <class FT>
-    typename T_Unit_system_traits_AKMA<FT>::Nanometer_unit T_Unit_system_traits_AKMA<FT>::nanometer;
+    typename T_Unit_system_traits_AKMA<FT>::Length_quantity T_Unit_system_traits_AKMA<FT>::nanometer = 10.*T_Unit_system_traits_AKMA<FT>::angstrom;
 
     template <class FT>
-    typename T_Unit_system_traits_AKMA<FT>::Nanometer_unit T_Unit_system_traits_AKMA<FT>::nanometers;
+    typename T_Unit_system_traits_AKMA<FT>::Length_quantity T_Unit_system_traits_AKMA<FT>::nanometers = 10.*T_Unit_system_traits_AKMA<FT>::angstroms;
       
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Mass_unit T_Unit_system_traits_AKMA<FT>::dalton;
@@ -177,11 +177,11 @@ namespace SBL {
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Time_unit T_Unit_system_traits_AKMA<FT>::T;
       
-    // template <class FT>
-    // typename T_Unit_system_traits_AKMA<FT>::Time_unit T_Unit_system_traits_AKMA<FT>::picosecond = 20.455*T_Unit_system_traits_AKMA<FT>::T;
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Time_quantity T_Unit_system_traits_AKMA<FT>::picosecond = 20.455*T_Unit_system_traits_AKMA<FT>::T;
       
-    // template <class FT>
-    // typename T_Unit_system_traits_AKMA<FT>::Time_unit T_Unit_system_traits_AKMA<FT>::picoseconds = 20.455*T_Unit_system_traits_AKMA<FT>::T;
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Time_quantity T_Unit_system_traits_AKMA<FT>::picoseconds = 20.455*T_Unit_system_traits_AKMA<FT>::T;
       
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Temperature_unit T_Unit_system_traits_AKMA<FT>::kelvin;
@@ -194,6 +194,12 @@ namespace SBL {
       
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Angle_unit T_Unit_system_traits_AKMA<FT>::radians;
+      
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Angle_quantity T_Unit_system_traits_AKMA<FT>::degree = 3.141592653589793/360.*T_Unit_system_traits_AKMA<FT>::radians;
+      
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Angle_quantity T_Unit_system_traits_AKMA<FT>::degrees = 3.141592653589793/360.*T_Unit_system_traits_AKMA<FT>::radians;
       
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Amount_unit T_Unit_system_traits_AKMA<FT>::mole;
@@ -213,11 +219,11 @@ namespace SBL {
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Energy_unit T_Unit_system_traits_AKMA<FT>::kilocalories;
       
-    // template <class FT>
-    // typename T_Unit_system_traits_AKMA<FT>::Energy_unit T_Unit_system_traits_AKMA<FT>::kilojoule = 0.2390057361377*T_Unit_system_traits_AKMA<FT>::kilocalorie;
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Energy_quantity T_Unit_system_traits_AKMA<FT>::kilojoule = 0.2390057361377*T_Unit_system_traits_AKMA<FT>::kilocalorie;
       
-    // template <class FT>
-    // typename T_Unit_system_traits_AKMA<FT>::Energy_unit T_Unit_system_traits_AKMA<FT>::kilojoule = 0.2390057361377*T_Unit_system_traits_AKMA<FT>::kilocalories;
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Energy_quantity T_Unit_system_traits_AKMA<FT>::kilojoules = 0.2390057361377*T_Unit_system_traits_AKMA<FT>::kilocalories;
     
   } // namespace Models
 
@@ -229,4 +235,17 @@ namespace SBL {
       
 BOOST_UNITS_DEFINE_CONVERSION_FACTOR(SBL::Models::T_Unit_system_traits_AKMA<>::Energy_unit, boost::units::si::energy, double, 4184.);
 
+namespace std
+{
+  std::ostream& operator<<(std::ostream& out, const SBL::Models::T_Unit_system_traits_AKMA<>::Energy_unit& u)
+  {
+    out << "kCal";
+    return out;
+  }
+  std::ostream& operator<<(std::ostream& out, const SBL::Models::T_Unit_system_traits_AKMA<>::Molar_energy_unit& u)
+  {
+    out << "kCal/mol";
+    return out;
+  }
+}
 #endif
