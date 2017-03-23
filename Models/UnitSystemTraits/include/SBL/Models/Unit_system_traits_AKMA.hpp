@@ -153,6 +153,11 @@ namespace SBL {
       static Energy_unit        kilocalories;
       static Energy_quantity    kilojoule;
       static Energy_quantity    kilojoules;
+
+    public:
+
+      template <class Quantity>
+      static const FT& value(const Quantity& q){return q.value();}
       
     };//end class T_Unit_system_traits_AKMA
 
