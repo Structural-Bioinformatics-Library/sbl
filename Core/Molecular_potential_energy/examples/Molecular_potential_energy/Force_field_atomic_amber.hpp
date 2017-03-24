@@ -1,5 +1,8 @@
 #include <SBL/Models/Geometric_conformation_traits.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
+#include <SBL/Models/Unit_system_traits_AKMA.hpp>
+#include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
 
 #include <SBL/CSB/Particle_info_for_force_field.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
@@ -23,7 +26,11 @@ typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_s
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
 
 //Potential Energy definition
+typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT> UST_base;
+//typedef SBL::Models::T_Unit_system_traits_AKMA<FT> UST_base;
+typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
 typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure,
+					       Unit_system_traits,
 					       SBL::IO::T_Get_particle_name_default<Covalent_structure>,
 					       FT> Potential_energy_parameters;
 
