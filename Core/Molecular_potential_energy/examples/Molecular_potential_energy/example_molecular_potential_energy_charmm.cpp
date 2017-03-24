@@ -19,8 +19,9 @@ int main(int argc, char *argv[])
   //! [Loading force field parameters]
   Potential_energy_parameters parameters;
   parameters.set_file_name(argv[2]);
-  parameters.set_metric_scale_factor(1);//CHARMM metric scale in Angstrom
+  parameters.set_is_nanometer(false);//CHARMM metric scale in Angstrom
   parameters.set_is_degree(true);//CHARMM angles in degree
+  parameters.set_is_kilojoule(false);//CHARMM constants are for calories
   parameters.load(true);
   //! [Loading force field parameters]
       
@@ -55,7 +56,8 @@ int main(int argc, char *argv[])
       std::cout << "propers      : " << bct << std::endl;
       std::cout << "impropers    : " << bci << std::endl;
       // std::cout << "non-bonded   : " << nbc << std::endl;
-      // std::cout << "Total        : " << (bcb + bca + bcub + bct + bci + nbc) << " kCal/mole" << std::endl;
+      std::cout << "Total        : " << (bcb + bca + bcub + bct + bci // + nbc
+					 ) << std::endl;
     }
   //! [Computing potential energy]
 

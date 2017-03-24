@@ -51,7 +51,7 @@ int main(int argc, char *argv[])
       std::cout << "angles       : " << bca << std::endl;
       std::cout << "propers      : " << bct << std::endl;
       std::cout << "non-bonded   : " << nbc << std::endl;
-      std::cout << "Total        : " << (bcb + bca + bct + nbc) << " kCal/mole" << std::endl;
+      std::cout << "Total        : " << (bcb + bca + bct + nbc) << std::endl;
     }
   //! [Computing potential energy]
 

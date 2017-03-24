@@ -579,6 +579,8 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
+
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
       typedef typename ConformationType::FT FT;
@@ -618,6 +620,7 @@ namespace SBL
 							   PotentialEnergyParameters> Self;
 
       typedef ConformationType                               Conformation;
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
@@ -660,6 +663,7 @@ namespace SBL
 							   PotentialEnergyParameters> Self;
 
       typedef ConformationType                               Conformation;
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
@@ -700,6 +704,7 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
       typedef typename ConformationType::FT FT;
@@ -739,6 +744,7 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
       typedef typename ConformationType::FT FT;
@@ -778,6 +784,7 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
       typedef typename ConformationType::FT FT;
@@ -817,6 +824,7 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
       typedef typename ConformationType::FT FT;
@@ -856,6 +864,7 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
       typedef typename ConformationType::FT FT;
@@ -895,6 +904,7 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
       typedef typename ConformationType::FT FT;
@@ -938,7 +948,7 @@ namespace SBL
       typedef typename Visitor::Covalent_structure                     Covalent_structure;
 
       typedef typename Term::FT                                        FT;
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
+      typedef typename Term::Potential_energy_parameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
            
     public:
 
@@ -959,7 +969,7 @@ namespace SBL
       typedef typename Visitor::Covalent_structure                     Covalent_structure;
 
       typedef typename Term::FT                                        FT;
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
+      typedef typename Term::Potential_energy_parameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
            
     public:
 
@@ -980,7 +990,7 @@ namespace SBL
       typedef typename Visitor::Covalent_structure                     Covalent_structure;
 
       typedef typename Term::FT                                        FT;
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
+      typedef typename Term::Potential_energy_parameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
            
     public:
 
@@ -1036,6 +1046,7 @@ namespace SBL
 
       typedef ConformationType                                                              Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef CovalentStructure                                                             Covalent_structure;
 
       typedef T_Molecular_potential_energy_contribution<T_Bonded_particles_visitor<CovalentStructure>,
@@ -1104,10 +1115,9 @@ namespace SBL
 
       typedef typename Contribution::FT                                             FT;
            
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
-      inline Molar_energy_quantity operator()(const Conformation& C, const Covalent_structure& S)const;
+      inline auto operator()(const Conformation& C, const Covalent_structure& S)const;
 	
     };//end class T_Molecular_potential_energy
     
@@ -1125,10 +1135,9 @@ namespace SBL
 
       typedef typename Contribution::FT                   FT;
            
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
-      inline Molar_energy_quantity operator()(const Conformation& C, const Covalent_structure& S)const;
+      inline auto operator()(const Conformation& C, const Covalent_structure& S)const;
 	
     };//end class T_Molecular_potential_energy
 #endif
@@ -1424,7 +1433,7 @@ namespace SBL
       if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
 	phi = CGAL_PI - phi;
 
-      const std::map<unsigned, typename PotentialEnergyParameters::Angle>* phi0s = PotentialEnergyParameters::get_equilibrium_torsion_angles
+      const std::map<unsigned, typename PotentialEnergyParameters::Unit_system_traits::Angle_quantity>* phi0s = PotentialEnergyParameters::get_equilibrium_torsion_angles
 	(S,
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
@@ -1441,11 +1450,11 @@ namespace SBL
       if(ks == NULL || phi0s == NULL)
 	return 0;
       
-      Molar_energy_quantity e = 0*Molar_energy_quantity();
+      Molar_energy_quantity e = 0.*PotentialEnergyParameters::Unit_system_traits::kilojoules/PotentialEnergyParameters::Unit_system_traits::moles;
       
       assert(ks->size() == phi0s->size());
       typename std::map<unsigned, Molar_energy_quantity>::const_iterator jt = ks->begin();
-      for(typename std::map<unsigned, typename PotentialEnergyParameters::Angle>::const_iterator it = phi0s->begin();  it != phi0s->end(); it++,jt++)
+      for(typename std::map<unsigned, typename PotentialEnergyParameters::Unit_system_traits::Angle_quantity>::const_iterator it = phi0s->begin();  it != phi0s->end(); it++,jt++)
 	{
 	  assert(it->first == jt->first);
 	  FT pn = it->first;	  
@@ -1518,7 +1527,7 @@ namespace SBL
     typename T_Molecular_potential_energy_electrostatic_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_electrostatic_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
     {
-      auto rij = Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor()*PotentialEnergyParameters::Unit_system_traits::angstroms;
+      auto rij = Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::Unit_system_traits::angstroms;
       auto qi  = PotentialEnergyParameters::get_electrostatic_charge(S, p.first);
       auto qj  = PotentialEnergyParameters::get_electrostatic_charge(S, p.second);
       auto eps0  = PotentialEnergyParameters::get_dielectric_constant(S, p.first, p.second);
@@ -1530,13 +1539,13 @@ namespace SBL
     
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
     template <class Contribution, typename... Contributions>
-    typename T_Molecular_potential_energy<Contribution, Contributions...>::Molar_energy_quantity
+    auto
     T_Molecular_potential_energy<Contribution, Contributions...>::operator()(const Conformation& C, const Covalent_structure& S)const
     {
       return T_Molecular_potential_energy<Contribution>()(C, S) + T_Molecular_potential_energy<Contributions...>()(C, S);
     }
     template <class Contribution>
-    typename T_Molecular_potential_energy<Contribution>::Molar_energy_quantity
+    auto
     T_Molecular_potential_energy<Contribution>::operator()(const Conformation& C, const Covalent_structure& S)const
     {
       return Contribution()(C, S);

@@ -26,8 +26,8 @@ typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_s
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
 
 //Potential Energy definition
-typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT> UST_base;
-//typedef SBL::Models::T_Unit_system_traits_AKMA<FT> UST_base;
+//typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT> UST_base;
+typedef SBL::Models::T_Unit_system_traits_AKMA<FT> UST_base;
 typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
 typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure,
 					       Unit_system_traits,
@@ -37,7 +37,7 @@ typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure,
 typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
 <Conformation, Covalent_structure, Potential_energy_parameters>                                        Bonded_contributions;
 
-typedef Bonded_contributions::Molar_energy                                                             Molar_energy;
+typedef Unit_system_traits::Molar_energy_quantity                                                             Molar_energy;
 
 typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation>        Non_bonded_visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
