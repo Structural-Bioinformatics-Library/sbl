@@ -59,13 +59,15 @@ namespace SBL {
        Traits class defining the types used in the AKMA unit system.
        }
     */
-    template <class FT = double>
+    template <class NT = double>
     class T_Unit_system_traits_AKMA
     {
 
       //Unit system
             
     public:
+
+      typedef NT FT;
       
       typedef typename boost::units::make_system<Angstrom_base_unit, Dalton_base_unit, AKMA_time_base_unit, Kelvin_base_unit, Radian_base_unit, Mole_base_unit, Coulomb_base_unit>::type    System;
       
@@ -201,10 +203,10 @@ namespace SBL {
     typename T_Unit_system_traits_AKMA<FT>::Angle_unit T_Unit_system_traits_AKMA<FT>::radians;
       
     template <class FT>
-    typename T_Unit_system_traits_AKMA<FT>::Angle_quantity T_Unit_system_traits_AKMA<FT>::degree = 3.141592653589793/360.*T_Unit_system_traits_AKMA<FT>::radians;
+    typename T_Unit_system_traits_AKMA<FT>::Angle_quantity T_Unit_system_traits_AKMA<FT>::degree = 3.141592653589793/180.*T_Unit_system_traits_AKMA<FT>::radians;
       
     template <class FT>
-    typename T_Unit_system_traits_AKMA<FT>::Angle_quantity T_Unit_system_traits_AKMA<FT>::degrees = 3.141592653589793/360.*T_Unit_system_traits_AKMA<FT>::radians;
+    typename T_Unit_system_traits_AKMA<FT>::Angle_quantity T_Unit_system_traits_AKMA<FT>::degrees = 3.141592653589793/180.*T_Unit_system_traits_AKMA<FT>::radians;
       
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Amount_unit T_Unit_system_traits_AKMA<FT>::mole;

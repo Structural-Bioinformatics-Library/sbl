@@ -36,6 +36,8 @@
 //several indices, so to several atom names. We need a map from atom
 //name to index, then from to index to atom type.
 
+//TODO : Charge is not actually in COULOMB but in Q ELECTRON : there is a factor 18.22615 to apply
+
 namespace SBL
 {
   namespace IO
@@ -79,19 +81,15 @@ namespace SBL
 
       typedef CovalentStructure                                        Covalent_structure;
 
+      typedef UnitSystemTraits                                         Unit_system_traits;
+
       typedef typename CovalentStructure::Particle_rep                 Particle_rep;
-      
-      typedef boost::units::quantity<SBL::CSB::dielectric_constant_unit, FT>  Dielectric_constant;
       
       typedef std::map<unsigned, std::string>              Index_to_type_map;
       
       typedef std::map<std::string, unsigned>              Name_to_index_map;
 
       ////////////////////////////////////////////////////////////////
-      
-      typedef boost::units::quantity<SBL::CSB::angstrom_6_unit, FT>     Length_6;
-      
-      typedef boost::units::quantity<SBL::CSB::angstrom_12_unit, FT>    Length_12;
       
       typedef std::map<std::string, typename UnitSystemTraits::Length_quantity>                Unary_length_map;
       
@@ -101,19 +99,17 @@ namespace SBL
       
       typedef std::map<unsigned, typename UnitSystemTraits::Length_quantity>                   Unary_length_nonbonded_map;
       
-      typedef std::map<std::string, Length_6>              Unary_attractive_map;
+      typedef std::map<std::string, typename UnitSystemTraits::LJ_6_quantity>              Unary_attractive_map;
       
       typedef std::map<std::string, Unary_attractive_map>  Binary_attractive_map;
       
-      typedef std::map<std::string, Length_12>              Unary_repulsive_map;
+      typedef std::map<std::string, typename UnitSystemTraits::LJ_12_quantity>              Unary_repulsive_map;
       
       typedef std::map<std::string, Unary_repulsive_map>  Binary_repulsive_map;
       
       ////////////////////////////////////////////////////////////////
-
-      typedef boost::units::quantity<SBL::CSB::bond_energy_constant_unit, FT>    Length_energy_constant;
       
-      typedef std::map<std::string, Length_energy_constant>                      Unary_length_energy_constant_map;
+      typedef std::map<std::string, typename UnitSystemTraits::Bond_force_constant_quantity>                      Unary_length_energy_constant_map;
       
       typedef std::map<std::string, Unary_length_energy_constant_map>            Binary_length_energy_constant_map;
       
@@ -139,15 +135,13 @@ namespace SBL
       
       ////////////////////////////////////////////////////////////////
       
-      typedef boost::units::quantity<SBL::CSB::angle_energy_constant_unit, FT> Angle_energy_constant;
-      
-      typedef std::map<std::string, Angle_energy_constant>                      Unary_angle_energy_map;
+      typedef std::map<std::string, typename UnitSystemTraits::Angle_force_constant_quantity>                      Unary_angle_energy_map;
       
       typedef std::map<std::string, Unary_angle_energy_map>            Binary_angle_energy_map;
       
       typedef std::map<std::string, Binary_angle_energy_map>           Ternary_angle_energy_map;
       
-      typedef std::map<unsigned, Angle_energy_constant>                          Unary_torsion_angle_energy_map;
+      typedef std::map<unsigned, typename UnitSystemTraits::Angle_force_constant_quantity>                          Unary_torsion_angle_energy_map;
       
       typedef std::map<std::string, Unary_torsion_angle_energy_map>     Binary_torsion_angle_energy_map;
       
@@ -196,9 +190,9 @@ namespace SBL
       //Parameters
 
       //! Multiplicative factor for distance terms
-      static FT s_metric_scale_factor;
+      static bool s_is_nanometer;
 
-      static FT s_force_constant_scale_factor;
+      static bool s_is_kilojoule;
       
       //! Tag for the unit for angles. If degree, convert them in radian
       static bool s_is_degree;
@@ -270,11 +264,16 @@ namespace SBL
       
       //! fudge screening factor constant
       static FT s_fudge_QQ_constant;
-      
-      //! sixth root of 2 constant
-      static FT s_2_6_constant;
 
       static Wildcards_DAG s_dag;
+
+      static inline auto get_input_length_unit(void);
+
+      static inline auto get_input_molar_energy_unit(void);
+
+      static inline auto get_input_angle_unit(void);
+
+      static inline auto get_input_charge_unit(void);
       
       static inline void set_equilibrium_bond_length(const std::string& p1, const std::string& p2, const FT& v);
       
@@ -338,10 +337,10 @@ namespace SBL
       static inline void set_file_name(const std::string& file_name);
       
       //! Set a multiplicative factor for changing the metric unit of the force field.
-      static inline void set_metric_scale_factor(const FT& factor);
+      static inline void set_is_nanometer(bool is_nanometer);
       
       //! Set a multiplicative factor for changing the force constant unit of the force field.
-      static inline void set_force_constant_scale_factor(const FT& factor);
+      static inline void set_is_kilojoule(bool is_kilojoule);
 
       //! If true, angles are assumed to be expressed in degree rather than radian.
       static inline void set_is_degree(bool is_degree);
@@ -412,29 +411,23 @@ namespace SBL
       
     public:
             
-      //Metric scale factor to apply to metric terms in energy functions.
-      static inline const FT& get_metric_scale_factor(void);
-            
-      //Force constant scale factor to apply to constant multiplicative terms in energy functions.
-      static inline const FT& get_force_constant_scale_factor(void);
-      
       //For bond length potential energy calculations
       static inline typename UnitSystemTraits::Length_quantity get_equilibrium_bond_length(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
       
       //name rk_r in Wales code
-      static inline Length_energy_constant get_bond_length_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
+      static inline typename UnitSystemTraits::Bond_force_constant_quantity get_bond_length_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
       
       //For bond angle potential energy calculations
       static inline typename UnitSystemTraits::Angle_quantity get_equilibrium_bond_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
       
       //name rk_theta in Wales code
-      static inline Angle_energy_constant  get_bond_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
+      static inline typename UnitSystemTraits::Angle_force_constant_quantity  get_bond_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
       
       //For bond angle potential energy calculations
       static inline typename UnitSystemTraits::Length_quantity get_equilibrium_Urey_Bradley(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
             
       //
-      static inline Length_energy_constant get_Urey_Bradley_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
+      static inline typename UnitSystemTraits::Bond_force_constant_quantity get_Urey_Bradley_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
       
       //For torsion angle potential energy calculations
       static inline const std::map<unsigned, typename UnitSystemTraits::Angle_quantity>* get_equilibrium_torsion_angles(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
@@ -444,22 +437,22 @@ namespace SBL
       //For improper angle potential energy calculations
       static inline typename UnitSystemTraits::Angle_quantity get_equilibrium_improper_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
       
-      static inline Angle_energy_constant get_improper_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
+      static inline typename UnitSystemTraits::Angle_force_constant_quantity get_improper_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
       
       //Defines the four coefficients for each secondary structure
       //element.
-      static inline typename UnitSystemTraits::Molar_energy_unit  get_dihedral_coefficient(const Covalent_structure& C, const Particle_rep& p, unsigned i);
+      static inline typename UnitSystemTraits::Molar_energy_unit get_dihedral_coefficient(const Covalent_structure& C, const Particle_rep& p, unsigned i);
       
       //For vdW potential energy calculations
-      static inline Length_6  get_Lennard_Jones_attractive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
+      static inline typename UnitSystemTraits::LJ_6_quantity  get_Lennard_Jones_attractive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
       
-      static inline Length_12  get_Lennard_Jones_repulsive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);  
+      static inline typename UnitSystemTraits::LJ_12_quantity  get_Lennard_Jones_repulsive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);  
       
       static inline typename UnitSystemTraits::Molar_energy_quantity get_Lennard_Jones_epsilon_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);  
       
       static inline typename UnitSystemTraits::Charge_quantity  get_electrostatic_charge(const Covalent_structure& C, const Particle_rep& p);   
        
-      static inline Dielectric_constant  get_dielectric_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);      
+      static inline typename UnitSystemTraits::Dielectric_constant_quantity get_dielectric_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);      
       
       //! @}
       
@@ -472,12 +465,12 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_file_name = "";
       
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
-    FT
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_metric_scale_factor = 1;
+    bool
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_is_nanometer = false;
       
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
-    FT
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_force_constant_scale_factor = 1;
+    bool
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_is_kilojoule = false;
     
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     bool
@@ -570,11 +563,7 @@ namespace SBL
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     FT
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_fudge_QQ_constant = 1;
-    
-    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
-    FT
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_2_6_constant = CGAL::sqrt(2.)*CGAL::sqrt(2.)*CGAL::sqrt(2.);
-    
+        
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     typename T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::Wildcards_DAG
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_dag;
@@ -589,19 +578,56 @@ namespace SBL
 	("ff-parameters-filename",
 	 boost::program_options::value<std::string>(&Self::s_file_name), 
 	 "Force Fields parameters file name.")
-	("ff-metric-scale",
-	 boost::program_options::value<FT>(&Self::s_metric_scale_factor), 
-	 "Metric scale factor applied to distances in energy calculation.")
-	("ff-constant-scale",
-	 boost::program_options::value<FT>(&Self::s_force_constant_scale_factor), 
-	 "Force constant scale factor applied to force constant in energy calculation.")
-	("ff-anlge-in-degree",
+	("ff-length-in-nanometer",
+	 boost::program_options::value<bool>(&Self::s_is_nanometer)->default_value(false)->implicit_value(true), 
+	 "Change metric from angstrom to nanometer.")
+	("ff-energy-in-kilojoule",
+	 boost::program_options::value<bool>(&Self::s_is_kilojoule)->default_value(false)->implicit_value(true), 
+	 "Change energy unit from kilocalorie to kilojoule.")
+	("ff-angle-in-degree",
 	 boost::program_options::value<bool>(&Self::s_is_degree)->default_value(false)->implicit_value(true), 
 	 "Angle parameters specified in degree.");
 
       return options;
     }
 
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    auto
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::get_input_length_unit(void)
+    {
+      if(Self::s_is_nanometer)
+	return UnitSystemTraits::nanometers;
+      else
+	return UnitSystemTraits::angstroms;
+    }
+
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    auto
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::get_input_molar_energy_unit(void)
+    {
+      if(Self::s_is_kilojoule)
+	return UnitSystemTraits::kilojoules/UnitSystemTraits::moles;
+      else
+	return UnitSystemTraits::kilocalories/UnitSystemTraits::moles;
+    }
+
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    auto
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::get_input_angle_unit(void)
+    {
+      if(Self::s_is_degree)
+	return UnitSystemTraits::degrees;
+      else
+	return UnitSystemTraits::radians;
+    }
+
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    auto
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::get_input_charge_unit(void)
+    {
+      return 18.222615*UnitSystemTraits::coulombs;
+    }
+    
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::set_equilibrium_bond_length(const std::string& p1, const std::string& p2, const FT& v)
@@ -612,7 +638,7 @@ namespace SBL
       if(find1 == Self::s_equilibrium_bond_length.end())
 	find1 = Self::s_equilibrium_bond_length.insert(std::make_pair(p1, Unary_length_map())).first;
 
-      find1->second[p2] = v*SBL::CSB::angstroms;
+      find1->second[p2] = v*Self::get_input_length_unit();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -624,7 +650,7 @@ namespace SBL
       if(find1 == Self::s_bond_length_force_constant.end())
 	find1 = Self::s_bond_length_force_constant.insert(std::make_pair(p1, Unary_length_energy_constant_map())).first;
 
-      find1->second[p2] = v*SBL::CSB::joules_per_mole/SBL::CSB::meters/SBL::CSB::meters;
+      find1->second[p2] = v*Self::get_input_molar_energy_unit()/Self::get_input_length_unit()/Self::get_input_length_unit();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -641,7 +667,7 @@ namespace SBL
       if(find2 == find1->second.end())
 	find2 = find1->second.insert(std::make_pair(p2, Unary_angle_map())).first;
 
-      find2->second[p3] = v*SBL::CSB::radians;
+      find2->second[p3] = v*Self::get_input_angle_unit();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -658,7 +684,7 @@ namespace SBL
       if(find2 == find1->second.end())
 	find2 = find1->second.insert(std::make_pair(p2, Unary_angle_energy_map())).first;
 
-      find2->second[p3] = v*Angle_energy_constant();
+      find2->second[p3] = v*Self::get_input_angle_unit();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -675,7 +701,7 @@ namespace SBL
       if(find2 == find1->second.end())
 	find2 = find1->second.insert(std::make_pair(p2, Unary_length_map())).first;
 
-      find2->second[p3] = v*SBL::CSB::angstroms;
+      find2->second[p3] = v*Self::get_input_length_unit();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -692,7 +718,7 @@ namespace SBL
       if(find2 == find1->second.end())
 	find2 = find1->second.insert(std::make_pair(p2, Unary_length_energy_constant_map())).first;
 
-      find2->second[p3] = v*SBL::CSB::joules_per_mole/SBL::CSB::meters/SBL::CSB::meters;
+      find2->second[p3] = v*Self::get_input_molar_energy_unit()/Self::get_input_length_unit()/Self::get_input_length_unit();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -719,7 +745,7 @@ namespace SBL
       if(find4 == find3->second.end())
 	find4 = find3->second.insert(std::make_pair(p4, Unary_torsion_angle_map())).first;
 
-      find4->second[n] = v*SBL::CSB::radians;
+      find4->second[n] = v*Self::get_input_angle_unit();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -746,7 +772,7 @@ namespace SBL
       if(find4 == find3->second.end())
 	find4 = find3->second.insert(std::make_pair(p4, Unary_torsion_energy_map())).first;
 
-      find4->second[n] = v*SBL::CSB::joules_per_mole;
+      find4->second[n] = v*Self::get_input_molar_energy_unit()/Self::get_input_degree_unit()/Self::get_input_degree_unit();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -773,7 +799,7 @@ namespace SBL
       if(find4 == find3->second.end())
 	find4 = find3->second.insert(std::make_pair(p4, Unary_torsion_angle_map())).first;
 
-      find4->second[n] = v*SBL::CSB::radians;
+      find4->second[n] = v*Self::get_input_degree_unit();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -800,7 +826,7 @@ namespace SBL
       if(find4 == find3->second.end())
 	find4 = find3->second.insert(std::make_pair(p4, Unary_torsion_angle_energy_map())).first;
 
-      find4->second[n] = v*SBL::CSB::joules_per_mole/SBL::CSB::radians/SBL::CSB::radians;
+      find4->second[n] = v*Self::get_input_molar_energy_unit()/Self::get_input_degree_unit()/Self::get_input_degree_unit();
     }
 
 
@@ -821,7 +847,8 @@ namespace SBL
 
       if(find1 == Self::s_Lennard_Jones_attractive_constants.end())
 	find1 = Self::s_Lennard_Jones_attractive_constants.insert(std::make_pair(p1, Unary_attractive_map())).first;
-      find1->second[p2] = v*SBL::CSB::angstrom_6;
+      auto u2 = Self::get_input_length_unit()*Self::get_input_length_unit();
+      find1->second[p2] = v*u2*u2*u2;
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -833,21 +860,23 @@ namespace SBL
       if(find1 == Self::s_Lennard_Jones_repulsive_constants.end())
 	find1 = Self::s_Lennard_Jones_repulsive_constants.insert(std::make_pair(p1, Unary_repulsive_map())).first;
 
-      find1->second[p2] = v*SBL::CSB::angstrom_12;
+      auto u2 = Self::get_input_length_unit()*Self::get_input_length_unit();
+      auto u6 = u2*u2*u2;
+      find1->second[p2] = v*u6*u6;
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::set_Lennard_Jones_epsilon_constant(unsigned index, const FT& v)
     {
-      Self::s_Lennard_Jones_epsilon_constants[index] = v*SBL::CSB::joules_per_mole;
+      Self::s_Lennard_Jones_epsilon_constants[index] = v*Self::get_input_molar_energy_unit();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::set_Lennard_Jones_sigma_constant(unsigned index, const FT& v)
     {
-      Self::s_Lennard_Jones_sigma_constants[index] = v*SBL::CSB::angstroms;
+      Self::s_Lennard_Jones_sigma_constants[index] = v*Self::get_input_length_unit();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -861,7 +890,7 @@ namespace SBL
     void
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::set_electrostatic_charge(unsigned index, const FT& v)
     {
-      Self::s_electrostatic_charges[index] = v*SBL::CSB::coulombs;
+      Self::s_electrostatic_charges[index] = v*Self::get_input_charge_unit();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -1161,7 +1190,7 @@ namespace SBL
 		    std::swap(p1, p2);
 		  
 		  FT length = Self::get_value(cur_node, "length", FT());
-		  FT k = Self::get_value(cur_node, "k", FT())*Self::get_force_constant_scale_factor();
+		  FT k = Self::get_value(cur_node, "k", FT());
 
 		  Self::set_equilibrium_bond_length(p1, p2, length);
 		  Self::set_bond_length_force_constant(p1, p2, k);
@@ -1199,7 +1228,7 @@ namespace SBL
 		  if(p3 < p1)
 		    std::swap(p1, p3);
 
-		  FT k = Self::get_value(cur_node, "k", FT())*Self::get_force_constant_scale_factor();
+		  FT k = Self::get_value(cur_node, "k", FT());
 		  FT b0 = Self::get_value(cur_node, "b0", FT());
 		  
 		  Self::set_equilibrium_Urey_Bradley(p1, p2, p3, b0);
@@ -1238,9 +1267,7 @@ namespace SBL
 		    std::swap(p1, p3);
 
 		  FT angle = Self::get_value(cur_node, "angle", FT());
-		  if(Self::s_is_degree)
-		    angle = angle/360.*2.*CGAL_PI;
-		  FT k = Self::get_value(cur_node, "k", FT())*Self::get_force_constant_scale_factor();
+		  FT k = Self::get_value(cur_node, "k", FT());
 		  
 		  Self::set_equilibrium_bond_angle(p1, p2, p3, angle);
 		  Self::set_bond_angle_force_constant(p1, p2, p3, k);
@@ -1294,11 +1321,8 @@ namespace SBL
 		      
 		      std::ostringstream oss_k;
 		      oss_k << "k" << n;
-		      FT k = Self::get_value(cur_node, oss_k.str(), FT())*Self::get_force_constant_scale_factor();
+		      FT k = Self::get_value(cur_node, oss_k.str(), FT());
 		  
-		      if(Self::s_is_degree)
-			phase = phase/360.*2.*CGAL_PI;
-		      
 		      if(node_name.compare("Proper") == 0)
 			{
 			  Self::set_equilibrium_torsion_angle(p1, p2, p3, p4, periodicity, phase);
@@ -1340,9 +1364,9 @@ namespace SBL
 	      if(node_name.compare("Atom") == 0)
 		{
 		  int index = Self::get_value(cur_node, "type", int());
-		  FT charge = Self::get_value(cur_node, "charge", FT())*18.222615;
+		  FT charge = Self::get_value(cur_node, "charge", FT());//*18.222615
 		  FT sigma = Self::get_value(cur_node, "sigma", FT());
-		  FT epsilon = Self::get_value(cur_node, "epsilon", FT())*Self::get_force_constant_scale_factor();
+		  FT epsilon = Self::get_value(cur_node, "epsilon", FT());
 
 		  Self::set_electrostatic_charge(index, charge);
 		  Self::set_Lennard_Jones_epsilon_constant(index, epsilon);
@@ -1644,17 +1668,17 @@ namespace SBL
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
-    set_metric_scale_factor(const FT& factor)
+    set_is_nanometer(bool is_nanometer)
     {
-      Self::s_metric_scale_factor = factor;
+      Self::s_is_nanometer = is_nanometer;
     }
     
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
-    set_force_constant_scale_factor(const FT& factor)
+    set_is_kilojoule(bool is_kilojoule)
     {
-      Self::s_force_constant_scale_factor = factor;
+      Self::s_is_kilojoule = is_kilojoule;
     }
     
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -1663,22 +1687,6 @@ namespace SBL
     set_is_degree(bool is_degree)
     {
       Self::s_is_degree = is_degree;
-    }
-
-    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
-    const FT&
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
-    get_metric_scale_factor(void)
-    {
-      return Self::s_metric_scale_factor;
-    }
-
-    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
-    const FT&
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
-    get_force_constant_scale_factor(void)
-    {
-      return Self::s_force_constant_scale_factor;
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -1694,13 +1702,13 @@ namespace SBL
     }
       
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
-    typename T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::Length_energy_constant
+    typename UnitSystemTraits::Bond_force_constant_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
     get_bond_length_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
-      Length_energy_constant val = Self::find_parameter<Length_energy_constant>(C, p, q, Self::s_bond_length_force_constant);
+      typename UnitSystemTraits::Bond_force_constant_quantity val = Self::find_parameter<typename UnitSystemTraits::Bond_force_constant_quantity>(C, p, q, Self::s_bond_length_force_constant);
       if(val.value() == 0)
-	return Self::find_parameter<Length_energy_constant>(C, q, p, Self::s_bond_length_force_constant);
+	return Self::find_parameter<typename UnitSystemTraits::Bond_force_constant_quantity>(C, q, p, Self::s_bond_length_force_constant);
       else
 	return val;
     }
@@ -1718,13 +1726,13 @@ namespace SBL
     }
       
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
-    typename T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::Angle_energy_constant
+    typename UnitSystemTraits::Angle_force_constant_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
     get_bond_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)
     {
-      Angle_energy_constant val = Self::find_parameter<Angle_energy_constant>(C, p, q, r, Self::s_bond_angle_force_constant);
+      typename UnitSystemTraits::Angle_force_constant_quantity val = Self::find_parameter<typename UnitSystemTraits::Angle_force_constant_quantity>(C, p, q, r, Self::s_bond_angle_force_constant);
       if(val.value() == 0)
-	return Self::find_parameter<Angle_energy_constant>(C, r, q, p, Self::s_bond_angle_force_constant);
+	return Self::find_parameter<typename UnitSystemTraits::Angle_force_constant_quantity>(C, r, q, p, Self::s_bond_angle_force_constant);
       else
 	return val;
     }
@@ -1742,13 +1750,13 @@ namespace SBL
     }
       
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
-    typename T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::Length_energy_constant
+    typename UnitSystemTraits::Bond_force_constant_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
     get_Urey_Bradley_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)
     {
-      Length_energy_constant val = Self::find_parameter<Length_energy_constant>(C, p, q, r, Self::s_Urey_Bradley_force_constant);
+      typename UnitSystemTraits::Bond_force_constant_quantity val = Self::find_parameter<typename UnitSystemTraits::Bond_force_constant_quantity>(C, p, q, r, Self::s_Urey_Bradley_force_constant);
       if(val.value() == 0)
-	return Self::find_parameter<Length_energy_constant>(C, r, q, p, Self::s_Urey_Bradley_force_constant);
+	return Self::find_parameter<typename UnitSystemTraits::Bond_force_constant_quantity>(C, r, q, p, Self::s_Urey_Bradley_force_constant);
       else
 	return val;
     }
@@ -1790,11 +1798,11 @@ namespace SBL
     }
       
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
-    typename T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::Angle_energy_constant
+    typename UnitSystemTraits::Angle_force_constant_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
     get_improper_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
     {
-      const std::map<unsigned, Angle_energy_constant>* params = Self::find_parameter(C, p, q, r, t, s_improper_angle_force_constant);
+      const std::map<unsigned, typename UnitSystemTraits::Angle_force_constant_quantity>* params = Self::find_parameter(C, p, q, r, t, s_improper_angle_force_constant);
       if(params == NULL)
 	return 0;
       else
@@ -1811,7 +1819,7 @@ namespace SBL
     }
       
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
-    typename T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::Length_6
+    typename UnitSystemTraits::LJ_6_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
     get_Lennard_Jones_attractive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {            
@@ -1835,14 +1843,14 @@ namespace SBL
 	  return -4.*v2*v2*v2;
 	}
       
-      Length_6 val = Self::find_parameter<Length_6>(C, p, q, Self::s_Lennard_Jones_attractive_constants);
+      typename UnitSystemTraits::LJ_6_quantity val = Self::find_parameter<typename UnitSystemTraits::LJ_6_quantity>(C, p, q, Self::s_Lennard_Jones_attractive_constants);
       if(val.value() == 0)
-	val = Self::find_parameter<Length_6>(C, q, p, Self::s_Lennard_Jones_attractive_constants);
+	val = Self::find_parameter<typename UnitSystemTraits::LJ_6_quantity>(C, q, p, Self::s_Lennard_Jones_attractive_constants);
       return 4.*val;
     }
       
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
-    typename T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::Length_12
+    typename UnitSystemTraits::LJ_12_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
     get_Lennard_Jones_repulsive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
@@ -1863,14 +1871,14 @@ namespace SBL
 	  //The repulsive term is set to 4*sigma^12
 	  typename UnitSystemTraits::Length_quantity v = 0.5*(Self::s_Lennard_Jones_sigma_constants[i] + Self::s_Lennard_Jones_sigma_constants[j]);
 	  auto v2 = v*v;
-	  Length_6 v6 = v2*v2*v2;
-	  Length_12 v12 = 4.*v6*v6;
+	  typename UnitSystemTraits::LJ_6_quantity v6 = v2*v2*v2;
+	  typename UnitSystemTraits::LJ_12_quantity v12 = 4.*v6*v6;
 	  return v12;
 	}
       
-      Length_12 val = Self::find_parameter<Length_12>(C, p, q, Self::s_Lennard_Jones_repulsive_constants);
+      typename UnitSystemTraits::LJ_12_quantity val = Self::find_parameter<typename UnitSystemTraits::LJ_12_quantity>(C, p, q, Self::s_Lennard_Jones_repulsive_constants);
       if(val.value() == 0)
-	val = Self::find_parameter<Length_12>(C, q, p, Self::s_Lennard_Jones_repulsive_constants);
+	val = Self::find_parameter<typename UnitSystemTraits::LJ_12_quantity>(C, q, p, Self::s_Lennard_Jones_repulsive_constants);
       return 4.*val;
     }
       
@@ -1898,14 +1906,14 @@ namespace SBL
       if(Self::s_Lennard_Jones_epsilon_constants.find(i1) != Self::s_Lennard_Jones_epsilon_constants.end() &&
 	 Self::s_Lennard_Jones_epsilon_constants.find(i2) != Self::s_Lennard_Jones_epsilon_constants.end())
 	{
-	  typename UnitSystemTraits::Molar_energy_quantity eps = CGAL::sqrt(Self::s_Lennard_Jones_epsilon_constants[i1].value()*Self::s_Lennard_Jones_epsilon_constants[i2].value())*SBL::CSB::joules_per_mole;
+	  typename UnitSystemTraits::Molar_energy_quantity eps = CGAL::sqrt(Self::s_Lennard_Jones_epsilon_constants[i1].value()*Self::s_Lennard_Jones_epsilon_constants[i2].value())*Self::get_input_molar_energy_unit();
 	  if(are_1_4)
 	    eps *= Self::s_fudge_LJ_constant;
 	  return eps;
 	}
       else
 	{
-	  typename UnitSystemTraits::Molar_energy_quantity eps = 1*SBL::CSB::joules_per_mole;
+	  typename UnitSystemTraits::Molar_energy_quantity eps = 1*Self::get_input_molar_energy_unit();
 	  if(are_1_4)
 	    eps *= Self::s_fudge_LJ_constant;
 	  return eps;
@@ -1919,13 +1927,13 @@ namespace SBL
     {
       std::string name_p = GetParticleName()(C, p);
       if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
-	return 0*SBL::CSB::coulombs;
+	return 0*Self::get_input_charge_unit();
       unsigned index = Self::s_name_to_index[name_p];
       return Self::s_electrostatic_charges[index];
     }
       
     template <class CovalentStructure, class UnitSystemTraits, class GetParticleName, class FT>
-    typename T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::Dielectric_constant
+    typename UnitSystemTraits::Dielectric_constant_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits, GetParticleName, FT>::
     get_dielectric_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
@@ -1936,7 +1944,7 @@ namespace SBL
 	for(auto jt = C.incident_bonds_begin(q); jt != C.incident_bonds_end(q) && !are_1_4; jt++)
 	  are_1_4 = C.get_bond_rep(C.get_particles(*it).second, C.get_particles(*jt).second).first;
       
-      Dielectric_constant eps = 1./Self::get_metric_scale_factor()*SBL::CSB::coulombs*SBL::CSB::coulombs/SBL::CSB::angstroms/SBL::CSB::joules_per_mole;
+      auto eps = 1./Self::get_input_charge_unit()*Self::get_input_charge_unit()/Self::get_input_length_unit()/Self::get_input_molar_energy_unit();
       if(are_1_4)
        	// eps /= Self::s_fudge_QQ_constant;
        	eps *= 1.2;

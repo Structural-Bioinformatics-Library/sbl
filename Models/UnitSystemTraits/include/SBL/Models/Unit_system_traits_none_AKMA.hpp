@@ -54,13 +54,15 @@ namespace SBL {
        Traits class defining dimensionless types for AKMA.
        }
     */
-    template <class FT = double>
+    template <class NT = double>
     class T_Unit_system_traits_none_AKMA
     {
       
       //Units
             
     public:
+
+      typedef NT          FT;
       
       typedef FT          Length_unit;
       
@@ -177,10 +179,10 @@ namespace SBL {
     typename T_Unit_system_traits_none_AKMA<FT>::Angle_unit T_Unit_system_traits_none_AKMA<FT>::radians = 1;
       
     template <class FT>
-    typename T_Unit_system_traits_none_AKMA<FT>::Angle_quantity T_Unit_system_traits_none_AKMA<FT>::degree = 3.141592653589793/360.*T_Unit_system_traits_none_AKMA<FT>::radians;
+    typename T_Unit_system_traits_none_AKMA<FT>::Angle_quantity T_Unit_system_traits_none_AKMA<FT>::degree = 3.141592653589793/180.*T_Unit_system_traits_none_AKMA<FT>::radians;
       
     template <class FT>
-    typename T_Unit_system_traits_none_AKMA<FT>::Angle_quantity T_Unit_system_traits_none_AKMA<FT>::degrees = 3.141592653589793/360.*T_Unit_system_traits_none_AKMA<FT>::radians;
+    typename T_Unit_system_traits_none_AKMA<FT>::Angle_quantity T_Unit_system_traits_none_AKMA<FT>::degrees = 3.141592653589793/180.*T_Unit_system_traits_none_AKMA<FT>::radians;
       
     template <class FT>
     typename T_Unit_system_traits_none_AKMA<FT>::Amount_unit T_Unit_system_traits_none_AKMA<FT>::mole = 1;
