@@ -21,6 +21,7 @@ int main(int argc, char *argv[])
   parameters.set_is_nanometer(true);//Amber metric scale in nanometer
   parameters.set_is_degree(false);//Amber angles in radian
   parameters.set_is_kilojoule(true);//Amber constants are for joule, not calories
+  parameters.set_is_coulomb(true);
   // parameters.set_force_constant_scale_factor(0.239005736138);//Amber constants are for joule, not calories
   parameters.load(true);
   //! [Loading force field parameters]

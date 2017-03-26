@@ -101,9 +101,13 @@ namespace SBL
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
 
+      typedef PotentialEnergyParameters Potential_energy_parameters;
+
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
+
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
+      inline Molar_energy_quantity operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
       
     };//end class T_Molecular_potential_energy_torsion_angle_in_linear_structure_term
 
@@ -136,18 +140,18 @@ namespace SBL
     //Implementation    
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    typename T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_torsion_angle_in_linear_structure_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {
-      FT a = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 0);
-      FT b = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 1);
-      FT c = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 2);
-      FT d = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 3);
+      Molar_energy_quantity a = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 0);
+      Molar_energy_quantity b = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 1);
+      Molar_energy_quantity c = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 2);
+      Molar_energy_quantity d = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 3);
 
       FT cosine2 = Internal_coordinates().get_signed_squared_cosine_of_torsion_angle(C, S, angle);
       FT cosine  = CGAL::sqrt(CGAL::abs(cosine2))*CGAL::sign(cosine2);
       FT sine    = CGAL::sqrt(CGAL::abs(1 - cosine2))*CGAL::sign(cosine2);
-      return a*(1 + cosine) + b*(1 - cosine) + c*(1 + cosine*(4*CGAL::abs(cosine2) - 3) + d/CGAL::sqrt(2.)*(cosine + sine));
+      return (1. + cosine)*a + (1. - cosine)*b + (1. + cosine*(4.*CGAL::abs(cosine2) - 3.))*c + 1./CGAL::sqrt(2.)*(cosine + sine)*d;
     }
 
   }//end namespace CSB

@@ -1,58 +1,7 @@
 #include <iostream>
 
-#include <SBL/Models/Geometric_conformation_traits.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include "Force_field_coarse_Martini.hpp"
 
-#include <SBL/CSB/Particle_info_for_force_field.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
-
-#include <SBL/CSB/Molecular_potential_energy.hpp>
-#include <SBL/IO/Potential_energy_parameters.hpp>
-
-#include "Conformation_builder_for_Martini.hpp"
-
-//Covalent Structure definition
-typedef SBL::CSB::Particle_info_for_force_field                                                                 Particle_info;
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                 Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
-typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
-
-//Conformation definition
-typedef SBL::Models::T_Geometric_conformation_traits<>                               Conformation_traits;
-typedef Conformation_traits::Conformation                                            Conformation;
-typedef T_Conformation_builder_for_Martini<Conformation, Covalent_structure>         Conformation_builder;
-typedef SBL::Models::T_Conformations_file_loader<Conformation, Conformation_builder> Conformations_loader;
-
-//Potential Energy definition
-typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>                   Potential_energy_parameters;
-
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<SBL::CSB::T_Bonded_particles_visitor<Covalent_structure>,
- SBL::CSB::T_Molecular_potential_energy_bond_length_term_harmonic
- <Conformation, Covalent_structure, Potential_energy_parameters>
- >                                                                                   Bond_length_contribution;
-
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<SBL::CSB::T_Bond_angles_visitor<Covalent_structure>,
- SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic
- <Conformation, Covalent_structure, Potential_energy_parameters>
- >                                                                                   Bond_angle_contribution;
-
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<SBL::CSB::T_Dihedral_angles_visitor<Covalent_structure>,
- SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_periodic
- <Conformation, Covalent_structure, Potential_energy_parameters>
- >                                                                                   Dihedral_angle_contribution;
-
-typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure>                   Non_bonded_visitor;
-typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-<Conformation, Covalent_structure, Potential_energy_parameters>                      Lennard_Jones_term;
-typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
-<Conformation, Covalent_structure, Potential_energy_parameters>                      Electrostatic_term;
-
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                         Potential_energy_non_bonded;
 
 int main(int argc, char *argv[])
 {
@@ -83,9 +32,10 @@ int main(int argc, char *argv[])
   //Loads force field parameters.
   Potential_energy_parameters parameters;
   parameters.set_file_name(argv[2]);
-  //Usually angles in FF parameters arespecified in degree
+  //Usually angles in FF parameters are specified in degree
   parameters.set_is_degree(true);
-  parameters.set_metric_scale_factor(1);
+  parameters.set_is_nanometer(false);
+  parameters.set_is_kilojoule(false);
   parameters.load(true);
   
   // Potential_energy_bonded calculator_bonded;
@@ -95,15 +45,16 @@ int main(int argc, char *argv[])
   Potential_energy_non_bonded calculator_non_bonded;
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
-      double bl = blc(conformation_loader.get_geometric_model_ensemble()[i], S);
-      double ba = bac(conformation_loader.get_geometric_model_ensemble()[i], S);
-      double ta = tac(conformation_loader.get_geometric_model_ensemble()[i], S);
-      //double nb = calculator_non_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
-      std::cout << bl << " + " << ba << " + " << ta;
-      //std::cout << " + " << nb;
-      std::cout << " = " << (bl + ba + ta);
-      //std::cout << " + " << nb << " = " << (bl + ba + ta + nb);
-      std::cout << std::endl;
+      Molar_energy bl = blc(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy ba = bac(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy ta = tac(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy nb = calculator_non_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
+      std::cout << std::setprecision(20);
+      std::cout << "bonds        : " << bl << std::endl;
+      std::cout << "angles       : " << ba << std::endl;
+      std::cout << "propers      : " << ta << std::endl;
+      std::cout << "non-bonded   : " << nb << std::endl;
+      std::cout << "Total        : " << (bl + ba + ta + nb) << std::endl;
     }
 
   return 0;

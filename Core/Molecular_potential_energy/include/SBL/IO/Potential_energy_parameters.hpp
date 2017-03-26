@@ -195,6 +195,9 @@ namespace SBL
       //! Tag for the unit for angles. If degree, convert them in radian
       static bool s_is_degree;
       
+      //! Tag for the unit for electric charge. If coulomb, convert them in q electron
+      static bool s_is_coulomb;
+      
       //! Number of secondary structure element types
       static unsigned s_nb_sse_types;
       
@@ -256,12 +259,14 @@ namespace SBL
       
       //! fudge Lennard Jones constant
       static FT s_fudge_LJ_constant;
+      static FT s_fudge_LJ14_constant;
       
       //! electrostatic charges (default is 0 for all)
       static Unary_charge_map s_electrostatic_charges;
       
       //! fudge screening factor constant
       static FT s_fudge_QQ_constant;
+      static FT s_fudge_QQ14_constant;
 
       static Wildcards_DAG s_dag;
 
@@ -305,10 +310,14 @@ namespace SBL
       static inline void set_Lennard_Jones_sigma_constant(unsigned index, const FT& v);
 
       static inline void set_fudge_LJ_constant(const FT& v);
+      
+      static inline void set_fudge_LJ14_constant(const FT& v);
 
       static inline void set_electrostatic_charge(unsigned index, const FT& v);
 
       static inline void set_fudge_QQ_constant(const FT& v);
+      
+      static inline void set_fudge_QQ14_constant(const FT& v);
 
       //! @}
       //! \name Mandatory Requirements
@@ -342,6 +351,9 @@ namespace SBL
 
       //! If true, angles are assumed to be expressed in degree rather than radian.
       static inline void set_is_degree(bool is_degree);
+
+      //! If true, electric charge are assumed to be expressed in coulombs rather than q-electron.
+      static inline void set_is_coulomb(bool is_coulomb);
       
       //! @}
       //! \name XML Parser
@@ -439,7 +451,7 @@ namespace SBL
       
       //Defines the four coefficients for each secondary structure
       //element.
-      static inline typename UnitSystemTraits::Molar_energy_unit get_dihedral_coefficient(const Covalent_structure& C, const Particle_rep& p, unsigned i);
+      static inline typename UnitSystemTraits::Molar_energy_quantity get_dihedral_coefficient(const Covalent_structure& C, const Particle_rep& p, unsigned i);
       
       //For vdW potential energy calculations
       static inline typename UnitSystemTraits::LJ_6_quantity  get_Lennard_Jones_attractive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q);
@@ -473,6 +485,10 @@ namespace SBL
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     bool
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_is_degree = false; 
+    
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    bool
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_is_coulomb = false; 
     
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     unsigned
@@ -553,6 +569,10 @@ namespace SBL
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     FT
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_fudge_LJ_constant = 1;
+    
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_fudge_LJ14_constant = 1;
       
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     typename T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::Unary_charge_map
@@ -561,6 +581,10 @@ namespace SBL
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     FT
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_fudge_QQ_constant = 1;
+    
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_fudge_QQ14_constant = 1;
         
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     typename T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::Wildcards_DAG
@@ -578,14 +602,17 @@ namespace SBL
 	 "Force Fields parameters file name.")
 	("ff-length-in-nanometer",
 	 boost::program_options::value<bool>(&Self::s_is_nanometer)->default_value(false)->implicit_value(true), 
-	 "Change metric from angstrom to nanometer.")
+	 "Metric parameters specified in nanometer.")
 	("ff-energy-in-kilojoule",
 	 boost::program_options::value<bool>(&Self::s_is_kilojoule)->default_value(false)->implicit_value(true), 
-	 "Change energy unit from kilocalorie to kilojoule.")
+	 "Energy parameters specified in kilojoule.")
 	("ff-angle-in-degree",
-	 boost::program_options::value<bool>(&Self::s_is_degree)->default_value(false)->implicit_value(true), 
-	 "Angle parameters specified in degree.");
-
+	 boost::program_options::value<bool>(&Self::s_is_degree)->default_value(false)->implicit_value(true),
+	 "Angle parameters specified in degree.") 
+	("ff-charge-in-coulomb",
+	 boost::program_options::value<bool>(&Self::s_is_coulomb)->default_value(false)->implicit_value(true), 
+	 "Electric charge parameters specified in coulomb.");
+	 
       return options;
     }
 
@@ -623,7 +650,10 @@ namespace SBL
     typename UnitSystemTraits::Charge_quantity 
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::get_input_charge_unit(void)
     {
-      return 1.*UnitSystemTraits::coulombs;
+      if(Self::s_is_coulomb)
+	return 1.*UnitSystemTraits::coulombs;
+      else
+	return 1.*UnitSystemTraits::q_electron;
     }
     
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -888,6 +918,13 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::set_fudge_LJ14_constant(const FT& v)
+    {
+      Self::s_fudge_LJ14_constant = v;
+    }
+
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    void
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::set_electrostatic_charge(unsigned index, const FT& v)
     {
       Self::s_electrostatic_charges[index] = v*Self::get_input_charge_unit();
@@ -898,6 +935,13 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::set_fudge_QQ_constant(const FT& v)
     {
       Self::s_fudge_QQ_constant = v;
+    }
+
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::set_fudge_QQ14_constant(const FT& v)
+    {
+      Self::s_fudge_QQ14_constant = v;
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -1350,10 +1394,26 @@ namespace SBL
     void
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_non_bonded_force(xmlNode* a_node)
     {
-      FT coulomb = Self::get_value(a_node, "coulomb14scale", FT());
-      FT lj = Self::get_value(a_node, "lj14scale", FT());
-      Self::set_fudge_LJ_constant(lj);
-      Self::set_fudge_QQ_constant(coulomb);
+      if(Self::has_key(a_node, "coulombscale"))
+	{
+	  FT coulomb = Self::get_value(a_node, "coulombscale", FT());
+	  Self::set_fudge_QQ_constant(coulomb);
+	}
+      if(Self::has_key(a_node, "coulomb14scale"))
+	{
+	  FT coulomb14 = Self::get_value(a_node, "coulomb14scale", FT());
+	  Self::set_fudge_QQ14_constant(coulomb14);
+	}
+      if(Self::has_key(a_node, "ljscale"))
+	{
+	  FT lj = Self::get_value(a_node, "ljscale", FT());
+	  Self::set_fudge_LJ_constant(lj);
+	}
+      if(Self::has_key(a_node, "lj14scale"))
+	{
+	  FT lj14 = Self::get_value(a_node, "lj14scale", FT());
+	  Self::set_fudge_LJ14_constant(lj14);
+	}
 
       xmlNode *cur_node = NULL;
       for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
@@ -1688,6 +1748,14 @@ namespace SBL
     {
       Self::s_is_degree = is_degree;
     }
+    
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
+    set_is_coulomb(bool is_coulomb)
+    {
+      Self::s_is_coulomb = is_coulomb;
+    }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     typename UnitSystemTraits::Length_quantity
@@ -1810,7 +1878,7 @@ namespace SBL
     }
       
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
-    typename UnitSystemTraits::Molar_energy_unit
+    typename UnitSystemTraits::Molar_energy_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
     get_dihedral_coefficient(const Covalent_structure& C, const Particle_rep& p, unsigned i)
     {
@@ -1846,7 +1914,7 @@ namespace SBL
       typename UnitSystemTraits::LJ_6_quantity val = Self::find_parameter<typename UnitSystemTraits::LJ_6_quantity>(C, p, q, Self::s_Lennard_Jones_attractive_constants);
       if(UnitSystemTraits::value(val) == 0)
 	val = Self::find_parameter<typename UnitSystemTraits::LJ_6_quantity>(C, q, p, Self::s_Lennard_Jones_attractive_constants);
-      return 4.*val;
+      return val;
     }
       
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -1879,7 +1947,7 @@ namespace SBL
       typename UnitSystemTraits::LJ_12_quantity val = Self::find_parameter<typename UnitSystemTraits::LJ_12_quantity>(C, p, q, Self::s_Lennard_Jones_repulsive_constants);
       if(UnitSystemTraits::value(val) == 0)
 	val = Self::find_parameter<typename UnitSystemTraits::LJ_12_quantity>(C, q, p, Self::s_Lennard_Jones_repulsive_constants);
-      return 4.*val;
+      return val;
     }
       
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -1908,6 +1976,8 @@ namespace SBL
 	{
 	  typename UnitSystemTraits::Molar_energy_quantity eps = CGAL::sqrt(UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i1])*UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i2]))*Self::get_input_molar_energy_unit();
 	  if(are_1_4)
+	    eps *= Self::s_fudge_LJ14_constant;
+	  else
 	    eps *= Self::s_fudge_LJ_constant;
 	  return eps;
 	}
@@ -1915,6 +1985,8 @@ namespace SBL
 	{
 	  typename UnitSystemTraits::Molar_energy_quantity eps = 1.*Self::get_input_molar_energy_unit();
 	  if(are_1_4)
+	    eps *= Self::s_fudge_LJ14_constant;
+	  else
 	    eps *= Self::s_fudge_LJ_constant;
 	  return eps;
 	}
@@ -1946,8 +2018,10 @@ namespace SBL
       
       auto eps = 1.*Self::get_input_charge_unit()*Self::get_input_charge_unit()/Self::get_input_length_unit()/Self::get_input_molar_energy_unit();
       if(are_1_4)
-       	// eps /= Self::s_fudge_QQ_constant;
+       	// eps /= Self::s_fudge_QQ14_constant;
        	eps *= 1.2;
+      else
+        eps *= Self::s_fudge_QQ_constant;
       return eps;
     }
 

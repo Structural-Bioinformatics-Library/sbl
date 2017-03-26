@@ -22,6 +22,7 @@ int main(int argc, char *argv[])
   parameters.set_is_nanometer(false);//CHARMM metric scale in Angstrom
   parameters.set_is_degree(true);//CHARMM angles in degree
   parameters.set_is_kilojoule(false);//CHARMM constants are for calories
+  parameters.set_is_coulomb(true);
   parameters.load(true);
   //! [Loading force field parameters]
       
