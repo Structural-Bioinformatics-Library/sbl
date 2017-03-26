@@ -92,7 +92,7 @@
    <Atom position="69" type="1"/>
   </SecondaryStructure>
   <HarmonicBondForce>
-  <Bond class1="" class2="" length="1" k="462.4"/>
+  <Bond class1="" class2="" length="1" k="231.2"/>
  </HarmonicBondForce>
  <HarmonicAngleForce>
   <Angle class1="" class2="" class3="" angle="1.8326" k="20"/>
