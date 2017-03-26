@@ -69,7 +69,7 @@ namespace SBL {
 
       typedef NT FT;
       
-      typedef typename boost::units::make_system<Angstrom_base_unit, Dalton_base_unit, AKMA_time_base_unit, Kelvin_base_unit, Radian_base_unit, Mole_base_unit, Coulomb_base_unit>::type    System;
+      typedef typename boost::units::make_system<Angstrom_base_unit, Dalton_base_unit, AKMA_time_base_unit, Kelvin_base_unit, Radian_base_unit, Mole_base_unit, Q_electron_base_unit>::type    System;
       
 
       //Units
@@ -149,8 +149,9 @@ namespace SBL {
       static Angle_quantity     degrees;
       static Amount_unit        mole;
       static Amount_unit        moles;
-      static Charge_unit        coulomb;
-      static Charge_unit        coulombs;
+      static Charge_unit        q_electron;
+      static Charge_quantity    coulomb;
+      static Charge_quantity    coulombs;
       static Energy_unit        kilocalorie;
       static Energy_unit        kilocalories;
       static Energy_quantity    kilojoule;
@@ -215,10 +216,13 @@ namespace SBL {
     typename T_Unit_system_traits_AKMA<FT>::Amount_unit T_Unit_system_traits_AKMA<FT>::moles;
       
     template <class FT>
-    typename T_Unit_system_traits_AKMA<FT>::Charge_unit T_Unit_system_traits_AKMA<FT>::coulomb;
+    typename T_Unit_system_traits_AKMA<FT>::Charge_unit T_Unit_system_traits_AKMA<FT>::q_electron;
       
     template <class FT>
-    typename T_Unit_system_traits_AKMA<FT>::Charge_unit T_Unit_system_traits_AKMA<FT>::coulombs;
+    typename T_Unit_system_traits_AKMA<FT>::Charge_quantity T_Unit_system_traits_AKMA<FT>::coulomb = 18.22615*T_Unit_system_traits_AKMA<FT>::q_electron;
+      
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Charge_quantity T_Unit_system_traits_AKMA<FT>::coulombs = 18.22615*T_Unit_system_traits_AKMA<FT>::q_electron;
       
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Energy_unit T_Unit_system_traits_AKMA<FT>::kilocalorie;

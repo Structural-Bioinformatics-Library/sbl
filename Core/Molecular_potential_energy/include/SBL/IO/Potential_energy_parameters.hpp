@@ -36,8 +36,6 @@
 //several indices, so to several atom names. We need a map from atom
 //name to index, then from to index to atom type.
 
-//TODO : Charge is not actually in COULOMB but in Q ELECTRON : there is a factor 18.22615 to apply
-
 namespace SBL
 {
   namespace IO
@@ -625,7 +623,7 @@ namespace SBL
     typename UnitSystemTraits::Charge_quantity 
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::get_input_charge_unit(void)
     {
-      return 18.222615*UnitSystemTraits::coulombs;
+      return 1.*UnitSystemTraits::coulombs;
     }
     
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -684,7 +682,8 @@ namespace SBL
       if(find2 == find1->second.end())
 	find2 = find1->second.insert(std::make_pair(p2, Unary_angle_energy_map())).first;
 
-      find2->second[p3] = v*Self::get_input_molar_energy_unit()/Self::get_input_angle_unit()/Self::get_input_angle_unit();
+      // find2->second[p3] = v*Self::get_input_molar_energy_unit()/Self::get_input_angle_unit()/Self::get_input_angle_unit();
+      find2->second[p3] = v*Self::get_input_molar_energy_unit()/UnitSystemTraits::radians/UnitSystemTraits::radians;
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
@@ -826,7 +825,8 @@ namespace SBL
       if(find4 == find3->second.end())
 	find4 = find3->second.insert(std::make_pair(p4, Unary_torsion_angle_energy_map())).first;
 
-      find4->second[n] = v*Self::get_input_molar_energy_unit()/Self::get_input_angle_unit()/Self::get_input_angle_unit();
+      // find4->second[n] = v*Self::get_input_molar_energy_unit()/Self::get_input_angle_unit()/Self::get_input_angle_unit();
+      find4->second[n] = v*Self::get_input_molar_energy_unit()/UnitSystemTraits::radians/UnitSystemTraits::radians;
     }
 
 

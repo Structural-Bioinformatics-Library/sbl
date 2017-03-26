@@ -125,8 +125,9 @@ namespace SBL {
       static Angle_quantity     degrees;
       static Amount_unit        mole;
       static Amount_unit        moles;
-      static Charge_unit        coulomb;
-      static Charge_unit        coulombs;
+      static Charge_unit        q_electron;
+      static Charge_quantity    coulomb;
+      static Charge_quantity    coulombs;
       static Energy_unit        kilojoule;
       static Energy_unit        kilojoules;
       static Energy_quantity    kilocalorie;
@@ -179,10 +180,10 @@ namespace SBL {
     typename T_Unit_system_traits_none_MD<FT>::Angle_unit T_Unit_system_traits_none_MD<FT>::radians = 1;
       
     template <class FT>
-    typename T_Unit_system_traits_none_MD<FT>::Angle_quantity T_Unit_system_traits_none_MD<FT>::degree = 3.141592653589793/180.*T_Unit_system_traits_none_MD<FT>::radians;
+    typename T_Unit_system_traits_none_MD<FT>::Angle_quantity T_Unit_system_traits_none_MD<FT>::degree = 180./3.141592653589793*T_Unit_system_traits_none_MD<FT>::radians;
       
     template <class FT>
-    typename T_Unit_system_traits_none_MD<FT>::Angle_quantity T_Unit_system_traits_none_MD<FT>::degrees = 3.141592653589793/180.*T_Unit_system_traits_none_MD<FT>::radians;
+    typename T_Unit_system_traits_none_MD<FT>::Angle_quantity T_Unit_system_traits_none_MD<FT>::degrees = 180./3.141592653589793*T_Unit_system_traits_none_MD<FT>::radians;
       
     template <class FT>
     typename T_Unit_system_traits_none_MD<FT>::Amount_unit T_Unit_system_traits_none_MD<FT>::mole = 1;
@@ -191,10 +192,13 @@ namespace SBL {
     typename T_Unit_system_traits_none_MD<FT>::Amount_unit T_Unit_system_traits_none_MD<FT>::moles = 1;
       
     template <class FT>
-    typename T_Unit_system_traits_none_MD<FT>::Charge_unit T_Unit_system_traits_none_MD<FT>::coulomb = 1;
+    typename T_Unit_system_traits_none_MD<FT>::Charge_unit T_Unit_system_traits_none_MD<FT>::q_electron;
       
     template <class FT>
-    typename T_Unit_system_traits_none_MD<FT>::Charge_unit T_Unit_system_traits_none_MD<FT>::coulombs = 1;
+    typename T_Unit_system_traits_none_MD<FT>::Charge_quantity T_Unit_system_traits_none_MD<FT>::coulomb = 18.22615*T_Unit_system_traits_none_MD<FT>::q_electron;
+      
+    template <class FT>
+    typename T_Unit_system_traits_none_MD<FT>::Charge_quantity T_Unit_system_traits_none_MD<FT>::coulombs = 18.22615*T_Unit_system_traits_none_MD<FT>::q_electron;
       
     template <class FT>
     typename T_Unit_system_traits_none_MD<FT>::Energy_unit T_Unit_system_traits_none_MD<FT>::kilojoule = 1;
