@@ -3,6 +3,8 @@
 
 #include <SBL/Models/Conformation_with_covalent_structure_traits.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
+#include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
+#include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
 #include <SBL/IO/Potential_energy_parameters.hpp>
 #include <boost/random.hpp>
 #include <boost/generator_iterator.hpp>
@@ -20,8 +22,11 @@ public:
   typedef Particle_traits_base::Geometric_kernel                K;
   
   typedef SBL::CSB::T_Molecular_covalent_structure<>            Covalent_structure;
+  
+  typedef SBL::Models::T_Unit_system_traits_none_AKMA<K::FT> UST_base;
+  typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
 
-  typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>         Potential_energy_parameters;
+  typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure, Unit_system_traits>         Potential_energy_parameters;
 
   class Covalent_structure_builder
   {
