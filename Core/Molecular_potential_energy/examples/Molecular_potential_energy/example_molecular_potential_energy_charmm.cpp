@@ -11,9 +11,9 @@ int main(int argc, char *argv[])
   //! [Loading conformations]
   Conformations_loader conformation_loader;
   conformation_loader.set_loaded_hydrogen(true);
-  //conformation_loader.set_loaded_hydrogen(false);
+  conformation_loader.set_loaded_water(true);
   conformation_loader.add_input_pdb_file_name(argv[1]);
-  conformation_loader.load(false, std::cout);
+  conformation_loader.load(true, std::cout);
   //! [Loading conformations]
   
   //! [Loading force field parameters]
@@ -29,8 +29,9 @@ int main(int argc, char *argv[])
   //! [Creating the covalent structure]
   Covalent_structure_loader structure_loader;
   structure_loader.add_input_file_name(argv[3]);
+  structure_loader.set_loaded_water(true);
   structure_loader.set_coarse_level(0);
-  structure_loader.load(false, std::cout);
+  structure_loader.load(true, std::cout);
   Covalent_structure S = structure_loader.get_covalent_structure(0);
   //! [Creating the covalent structure]
   

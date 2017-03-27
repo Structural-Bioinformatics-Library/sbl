@@ -201,6 +201,10 @@ namespace SBL
       //! map from chain ids to a collection of residues, them selves
       //! represented by pairs of id / name.
       inline void operator()(const Structure& structure, CovalentStructure& S)const;
+
+      //! Adds a water molecule to the covalent structure and returns
+      //! the oxygen / HOH particle.
+      inline Particle_rep add_water(char chain_id, int res_id, CovalentStructure& S)const;
       
     };//end class T_Molecular_covalent_structure_builder_for_proteins
           
@@ -1282,6 +1286,22 @@ namespace SBL
 	  //make the residues
 	  this->make_residues(it->first, it->second.begin(), it->second.end(), S);
 	}
+    }
+    
+    template <class CovalentStructure>
+    typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
+    add_water(char chain_id, int res_id, CovalentStructure& S)const
+    {
+      Particle_rep o = S.add_particle(this->m_info_builder(chain_id, res_id, "HOH", "O"));
+      if(this->m_coarse_level < 1)
+	{
+	  Particle_rep h1 = S.add_particle(this->m_info_builder(chain_id, res_id, "HOH", "H"));
+	  Particle_rep h2 = S.add_particle(this->m_info_builder(chain_id, res_id, "HOH", "H"));
+	  S.add_bond(o, h1);
+	  S.add_bond(o, h2);
+	}
+      return o;
     }
     
   }//end namespace CSB
