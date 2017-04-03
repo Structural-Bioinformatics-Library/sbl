@@ -309,10 +309,10 @@ SBL::CSB::T_Molecular_potential_energy_bond_angle_term_Urey_Bradley
 . For three bonded particles, the formula is :
 
 \sbl_begin{equation}
-\f$ k(\b_0 - r_{1,3})^2 \f$
+\f$ k(b_0 - r_{1,3})^2 \f$
 \sbl_end{equation}
 
-where \sbl_eql{k} is a force constant, \sbl_eql{\b_0} is an
+where \sbl_eql{k} is a force constant, \sbl_eql{b_0} is an
 equilibrium distance constant, and \sbl_eql{r_{1,3}} is the distance
 between the first and third particles of the valence angle formed by
 the three bonded particles.
