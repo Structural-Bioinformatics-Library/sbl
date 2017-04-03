@@ -113,7 +113,7 @@ They can be identified as explained in \cite baker1996generation .
 
 \sbl_begin_fig{dihedral-angle-types-v2.png, Proper and improper dihedral angles, fig-coord-dihedrals, 300}
 (<b>A</b>) Proper dihedral angles (dihedral angles for short) are defined
-from  four successive particles. The angle \sql_eql{\Phi_{ijkl}} is the one in between the two
+from  four successive particles. The angle \sbl_eql{\Phi_{ijkl}} is the one in between the two
 planes \sbl_eql{(p_i, p_j, p_k)} and \sbl_eql{(p_j, p_k, p_l)}
 (<b>B</b>) Improper dihedral angles (improper angles for short) are
 defined from one central particle with three bonded particles.

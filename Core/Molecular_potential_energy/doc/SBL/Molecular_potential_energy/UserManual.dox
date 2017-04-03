@@ -72,7 +72,6 @@ using on automatic differentiation tools, will be provided elsewhere.
 \subsection energy-terminology-potential Potential energy
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
 To describe the potential energy of a macro-molecular system,  we shall 
 use the following terminology:
 
@@ -288,8 +287,12 @@ particles.
 \subsection energy-ff-rep-angle  Valence angle terms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-There is a unique class provided for computing the harmonic bond angle
-term that is
+\sbl_begin{blue}
+
+Two classes are provided for computing the harmonic bond angle term
+ :
+
+<b>  2. Harmonic valence angle term :</b>
 SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic . For
 three bonded particles, the formula is :
 
@@ -300,6 +303,21 @@ three bonded particles, the formula is :
 where \sbl_eql{k} is a force constant, \sbl_eql{\theta_0} is an
 equilibrium angle constant, and \sbl_eql{\theta} is the valence angle
 formed by the three bonded particles.
+
+<b>  2. Urey Bradley term :</b>
+SBL::CSB::T_Molecular_potential_energy_bond_angle_term_Urey_Bradley
+. For three bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$ k(\b_0 - r_{1,3})^2 \f$
+\sbl_end{equation}
+
+where \sbl_eql{k} is a force constant, \sbl_eql{\b_0} is an
+equilibrium distance constant, and \sbl_eql{r_{1,3}} is the distance
+between the first and third particles of the valence angle formed by
+the three bonded particles.
+\sbl_end{blue}
+
 
 \subsection energy-ff-rep-torsion Torsion angle terms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-}
@@ -361,6 +379,7 @@ torsion angle estimated from the four given particles.
 
 
 \tored{Tom: check and add the formula for the penalty}
+\toblue{It is harmonic formula but we should not consider them for now.}
 
 Improper dihedral angles are defined in \sbl_ref_package{Molecular_coordinates}.
 Such angles do not correspond to a physical interaction between the four atoms involved;
@@ -377,9 +396,6 @@ to enforce geometric planarity:
 
 \li The first one for which the spring  constants are defined is retained
 to evaluate the penalty.
-
-
-
 
 \subsection energy-ff-rep-nonbond Non bonded terms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -419,8 +435,20 @@ particles.
 \subsection energy-mols-sol Molecules and solvent
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{add a comment on molecules and the solvent. or move this as first subsection after all?}
+\sbl_begin{blue} Solvent and molecules can be added to a covalent
+structure when loading it, see the package
+\sbl_ref_package{Molecular_covalent_structure}. This can be done in two ways :
 
+\li when executing a program computing the potential energy of a
+molecule, additional molecules and solvent have to be defined in the
+file describing the input covalent structure.
+
+\li when coding a program computing the potential energy, additional
+molecules and solvent can be directly added to the covalent structure
+representation of the input molecule -- see the package
+\sbl_ref_package{Molecular_covalent_structure} for manually adding
+particles to a covalent structure.
+\sbl_end{blue}
 
 \section energy-examples Examples: instantiating classical force fields
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -448,10 +476,10 @@ each loaded conformation.
 
 The FFXML format (for Force Field XML format) is a simplified and
 hierarchical format for representing a given force field. It can be
-manually written for simple force fields as in section \ref energy-instantiations-bln ,
-or it can be automatically created using
-the \OpenMM library. For each case, the procedure for creating such an
-XML file is described in its own section.
+manually written for simple force fields as in section \ref
+energy-instantiations-bln , or it can be automatically created using
+the \OpenMM library or the \SBL scripts. For each case, the procedure
+for creating such an XML file is described in its own section.
 
 The global architecture of a FFXML file is as follows :
 
@@ -535,9 +563,10 @@ this force filed are
 The ffxml file of the charmm36 force field is given here : <a
 href="../demos/data/charmm36.xml">CHARMM Force Field</a>.  It has been
 automatically created from the \SBL script
-<em>sbl-process-CHARMM-force-field.py</em>. This script takes as input CHARMM
-files describing atoms and topology of the amino acids, and the bonded
-and non bonded parameters.
+<em>sbl-process-CHARMM-force-field.py</em>. This script takes as input
+\wwwwCHARMM files describing atoms and topology of the amino acids,
+and the bonded and non bonded parameters. It uses the \wwwParmed
+library
 
 Note that the example of section \ref energy-instantiations-amber
 works also for this type of force field since the data structures are
