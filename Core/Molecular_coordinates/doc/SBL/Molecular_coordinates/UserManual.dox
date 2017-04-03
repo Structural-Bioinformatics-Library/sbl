@@ -400,7 +400,9 @@ matrices from eigen
 \subsection mol-coords-dic-impl Implementation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-To be added.
+\sbl_begin{underdev}
+Delocalized internal coordinates are not yet implemented.
+\sbl_end{underdev}
 
 \sbl_begin{comment}
 Later: rep is using matrices

@@ -292,7 +292,7 @@ particles.
 Two classes are provided for computing the harmonic bond angle term
  :
 
-<b>  2. Harmonic valence angle term :</b>
+<b>  1. Harmonic valence angle term :</b>
 SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic . For
 three bonded particles, the formula is :
 
@@ -439,15 +439,17 @@ particles.
 structure when loading it, see the package
 \sbl_ref_package{Molecular_covalent_structure}. This can be done in two ways :
 
-\li when executing a program computing the potential energy of a
+<ul>
+<li> when executing a program computing the potential energy of a
 molecule, additional molecules and solvent have to be defined in the
-file describing the input covalent structure.
+file describing the input covalent structure.</li>
 
-\li when coding a program computing the potential energy, additional
+<li> when coding a program computing the potential energy, additional
 molecules and solvent can be directly added to the covalent structure
 representation of the input molecule -- see the package
 \sbl_ref_package{Molecular_covalent_structure} for manually adding
-particles to a covalent structure.
+particles to a covalent structure.</li>
+</ul>
 \sbl_end{blue}
 
 \section energy-examples Examples: instantiating classical force fields
@@ -564,9 +566,10 @@ The ffxml file of the charmm36 force field is given here : <a
 href="../demos/data/charmm36.xml">CHARMM Force Field</a>.  It has been
 automatically created from the \SBL script
 <em>sbl-process-CHARMM-force-field.py</em>. This script takes as input
-\wwwwCHARMM files describing atoms and topology of the amino acids,
-and the bonded and non bonded parameters. It uses the \wwwParmed
-library
+\wwwCHARMM files describing atoms and topology of the amino acids,
+and the bonded and non bonded parameters. \sbl_begin{blue} It uses the
+\wwwParmed library for loading and storing the CHARMM parameters.
+\sbl_end{blue}
 
 Note that the example of section \ref energy-instantiations-amber
 works also for this type of force field since the data structures are

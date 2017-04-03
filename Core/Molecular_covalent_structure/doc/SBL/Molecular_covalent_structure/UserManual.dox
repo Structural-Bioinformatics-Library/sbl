@@ -227,7 +227,7 @@ chain itself, each chain being represented by a list of pairs (residue
 name, residue id). The graph of the covalent structure can be
 constructed at different scales : (0) with all atoms from all
 residues, (1) with only the heavy atoms, (2) with only the carbon
-alpha of each residue, or (3) with pseudo-atoms from the \Martini
+alpha of each residue, or (3) with pseudo-atoms from the \wwwMartini
 coarse grain model. The scale factor is determined at the construction
 of the builder and is 0 by default. The only template parameter
 \sbl_tparam{Covalentstructure} is the covalent structure type.
@@ -250,10 +250,12 @@ loads an input PDB , uses a builder to build a covalent structure, and
 maps the vertices of the covalent structure to the loaded atoms by
 order of their atomic sequence identifier.  \sbl_begin{blue} Notes
 that all atoms in the polypeptdic chains and all water molecules (if
-specified) are loaded, but not the hetero-atoms. It is also possible
-to compute the set of di-sulfure bonds for adding them into the built
-covalent structure. \sbl_end{blue} In addition, it is possible to set
-the coarse level used by the builder to create the covalent
+specified) are loaded, but not the hetero-atoms. When water molecules
+are added, they are built as independent connected components in the
+covalent structure graph. It is also possible to compute the set of
+di-sulfure bonds for adding them into the built covalent
+structure. \sbl_end{blue} In addition, it is possible to set the
+coarse level used by the builder to create the covalent
 structure. This class has four template parameters, all having a
 default type :
 
