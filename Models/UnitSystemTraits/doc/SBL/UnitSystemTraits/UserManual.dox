@@ -11,23 +11,33 @@
 
 \tableofcontents
 
-This package provides models for representing a unit system
+This package provides models for representing a unit system.  It is in
+particular meant to ensure the compile time coherence of the
+dimensions of the manipulated quantities.
+
 
 \section sec-UnitSystemTraits-introduction  Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-When dealing with multiple bio-physical data from different sources,
-these data may be expressed in different unit systems. For example,
-when computing the potential energy of a protein, PDB files describe
-the positions of atoms in Angstroms while force fields may express
-distances in nanometers.
+<p> The <a
+HREF="https://en.wikipedia.org/wiki/International_System_of_Units#Base_units">
+International System of Units</a> is a coherent system of units based
+on seven base units--represented on the package logo. This kind of
+system ensures the coherence of calculations relying on different data
+types.
 
-This package provides models for representing unit systems with easy
-conversions from units to others through the <a
+<p> For example, in biomolecular modeling, computing the potential
+energy of a protein uses input files describing atomic positions
+expressed in Angstroms, while force fields may express distances in
+nanometers.
+
+<p> To foster the coherence of such calculations, this package
+provides models to represent unit systems with easy inter-conversions
+based on the <a
 href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
 Units Library</a>
 
-The main unit systems used in bio-phsysics are summed up in the
+<p> The main unit systems used in bio-phsysics are summarized in the
 following table (see also <a
 href="https://parmed.github.io/ParmEd/html/dimensional_analysis.html">Parmed
 documentation</a> for an overview of these unit systems) :
@@ -98,8 +108,14 @@ documentation</a> for an overview of these unit systems) :
 \section sec-UnitSystemTraits-user Using existing SBL models in existing Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{do we have web pointers for akma and md?}
+
 The \SBL provides two models corresponding to the two unit systems
-that are used in molecular dynamics : AKMA and MD. When one of these
+classically used in molecular dynamics : AKMA and MD. 
+
+\tored{I do not get this sentence: is one forced to convert?}
+
+When one of these
 unit systems is used rather than the other one, this means that all
 quantities will be converted in the corresponding unit system. When
 printing a quantity with a particular composed unit, the composed unit
@@ -112,13 +128,20 @@ atom positions have been declared in Angstrom.
 \section sec-UnitSystemTraits-developer Using existing SBL models for new Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The two main classes to be used are :
+
+
+The primary goal of this package is to ensure compile time coherence
+of calculations involving units. To this end, the following two classes are offered:
 
 \li SBL::Models::T_Unit_system_traits_AKMA for AKMA,
 
 \li SBL::Models::T_Unit_system_traits_MD for MD.
 
-\subsection sec-UnitSystemTraits-developer-concept Concept
+However, for the cases where the code developed is to be compiled with
+libraries which do not support XXX checking, the package also provides
+dimensionless versions of AKMA and MD, see below.
+
+\subsection sec-UnitSystemTraits-developer-concept Concept / Model???
 
 These classes define two categories of items :
 
@@ -133,9 +156,9 @@ of a given unit.
 In addition, these classes define the static method value() that
 returns the dimensionless value of a given quantity.
 
-\subsection sec-UnitSystemTraits-developer-others Other models
+\subsection sec-UnitSystemTraits-developer-others Other models / Concepts???
 
-These quantities and units are derived from the <a
+\tored{These quantities???}  and units are derived from the <a
 href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
 Units Library</a> : while they ensure the compile time coherence of
 the dimensions of the manipulated quantities, they are not handled by
@@ -153,7 +176,7 @@ example, one can check the coherence of dimensions of examples within
 \sbl_ref_package{Molecular_potential_energy} using
 SBL::Models::T_Unit_system_traits_AKMA, but the energy minimization
 through the package \sbl_ref_package{Real_value_function_minimizer}
-requires the Ipopt library that does not handle the <a
+requires the Ipopt library which  does not handle the <a
 href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
 Units Library</a>.
 
