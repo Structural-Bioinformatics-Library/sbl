@@ -25,15 +25,15 @@ vertices of the graph are the particles namely atoms or pseudo-atoms
 for coarse grain models; the edges of the graph are the covalent bonds
 connecting the particles.
 
-\tored{Note that the graph may not be connected, which corresponds
-to several molecules.}
+Note that the graph may not be connected, which corresponds to several
+molecules.
 
 See also \ref end-user-tuto-data-biomolecules for a discussion of topology
 issues with respect to molecular data formats.
 
 The topological representation of a molecule allows one to:</li>
 <ul>
-<li> \tored{iterate on molecules,}</li>
+<li> iterate on molecules,</li>
 <li> iterate on particles, bonds, bond angles and torsion angles,</li>
 <li> report tuples (pairs, triples, quadruples) used to compute
 potential energies,</li>
@@ -95,30 +95,31 @@ Three important data structures are provided by this package :
 
 \subsection covalent-impl-info ParticleInfo concept
 
-This concept is used to identify a particle in the covalent
-structure.
+\sbl_begin{blue}
+This concept is used to represent a particle in the covalent structure
+and to attach information to this particle. It requires in particular
+to be :
 
-\tored{below: display is unclear: provide???}
+\li comparable, so that each instance of ParticleInfo uniquely
+identifies a particle;
 
-In this package, the purpose of this concept is
-two-fold :
+\li streamable, so that each particle in the covalent structure has an
+associated name (this is used e.g. when printing the covalent
+structure as a graph using \Graphviz).
 
-\li identifying the particles by their name. The name
-is user defined and may be arbitrary.
-However, when this package is used in conjunction
-with the twin..
-
-\tored{explain the link betwee this name and (i) the PDB name
-(ii) the name in some force field (iii) any other user defined name}
+It can be represented by a simple string representing the name of the
+particle. When used for proteins, the name is built from the chain
+identifier, the residue sequence number, and the atom name. In this
+way, it is possible to find any particles in the covalent structure
+from its biochemical information.
 
 In the twin package \sbl_ref_package{Molecular_potential_energy}, the
-concept is used to identify the particles and retrieving their
-associated force field parameters. Therefore, a model
-\sbl_tparam{ParticleInfo} has to be compliant with the naming
-convention used with the force field parameters.
-
-
-
+concept is used to store biochemical information of a particle such as
+its chain identifier, its residue name and sequence number, and its
+atom name. This allowes to retrieve its associated force field
+parameters. Therefore, the comparable and streamable data structure
+SBL::CSB::Particle_info_for_force_field is used. 
+\sbl_end{blue}
 
 \subsection covalent-impl-covstruct Representing covalent structures: main data structure
 
@@ -259,17 +260,19 @@ maps the vertices of the covalent structure to the loaded atoms by
 order of their atomic sequence identifier.  
 
 
-\tored{list the options from the pdb loader, and link it}
-
-
-\sbl_begin{blue} Notes
-that all atoms in the polypeptdic chains and all water molecules (if
-specified) are loaded, but not the hetero-atoms. When water molecules
-are added, they are built as independent connected components in the
-covalent structure graph. It is also possible to compute the set of
-di-sulfure bonds for adding them into the built covalent
-structure. 
-\sbl_end{blue} 
+\sbl_begin{blue} Note that water molecules and hetero atoms are not
+loaded by default. To change this behaviour, one can use the methods
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_loaded_water
+and
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_loaded_hetatoms. When
+water molecules and hetero atoms are added, they are built as
+independent connected components in the covalent structure graph. It
+is also possible to compute the set of di-sulfure bonds for adding
+them into the built covalent structure (this feature is available by
+default but can be turned off using the method
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds)
+.
+\sbl_end{blue}
 
 In addition, it is possible to set the coarse level used by the
 builder to create the covalent structure. This class has four template

@@ -157,6 +157,8 @@ namespace SBL
       static std::vector<std::string>                    s_pdb_file_names;
 
       static bool                                        s_is_loaded_water;
+
+      static bool                                        s_is_loaded_hetatoms;
       
       static unsigned                                    s_coarse_level;
       
@@ -195,6 +197,9 @@ namespace SBL
       
       //! Set the loaded water tag.
       static inline void set_loaded_water(bool with_water);
+      
+      //! Set the loaded hetatoms tag.
+      static inline void set_loaded_hetatoms(bool with_hetatoms);
       
       //! Set the without disulfide bonds tag.
       static inline void set_without_disulfide_bonds(bool without_ss);
@@ -298,6 +303,9 @@ namespace SBL
     bool T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::s_is_loaded_water = false;
     
     template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    bool T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::s_is_loaded_hetatoms = false;
+    
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     bool T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::s_without_disulfide_bonds = false;
     
     template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
@@ -310,9 +318,12 @@ namespace SBL
 	("cs-pdb-files",
 	 boost::program_options::value<std::vector<std::string> >(&Self::s_pdb_file_names),
 	 "PDB files from which covalent structures are deduced.")
-	("coarse-level",
+	("cs-load-water",
 	 boost::program_options::value<bool>(&Self::s_is_loaded_water)->default_value(false)->implicit_value(true),
 	 "loads water molecules")
+	("cs-load-hetatoms",
+	 boost::program_options::value<bool>(&Self::s_is_loaded_hetatoms)->default_value(false)->implicit_value(true),
+	 "loads hetero atoms")
 	("coarse-level",
 	 boost::program_options::value<unsigned>(&Self::s_coarse_level)->default_value(0),
 	 "coarse level (0 : none, 1 : heavy atoms, 2 : residues)")
@@ -348,6 +359,14 @@ namespace SBL
     set_loaded_water(bool with_water)
     {
       Self::s_is_loaded_water = with_water;
+    }
+
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_loaded_hetatoms(bool with_hetatoms)
+    {
+      Self::s_is_loaded_hetatoms = with_hetatoms;
     }
 
     template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
