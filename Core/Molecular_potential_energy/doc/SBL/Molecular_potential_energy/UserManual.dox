@@ -510,6 +510,57 @@ FFXML</a>.
 \subsection energy-ff-script Generating parameter files for force fields
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\sbl_begin{blue} In order to generate the FFXML files, it is necessary
+to convert the various existing formats with different scripts. For
+example, \wwwAmber and \wwwCHARMM have different representations of
+the force fields. In addition, depending on the molecule to study
+(sugar, peptide, protein, ...), and in which conditions they are
+presented (e.g, with or without solvant) , the parameters to load will
+be different.
+
+To do so, we first resort on existing scripts if any, or define our
+own scripts otherwise.
+
+<p><b>BLN.</b></p> The number of parameters being very small, and
+uniquely identified, we do not provide any script for generating the
+corresponding FFXML. We rather provide the corresponding FFXML file :
+<a href="../demos/data/bln69.xml">BLN69 Force Field</a>
+
+<p><b>\wwwAmber.</b></p> The \OpenMM library provides a Python script
+<em>processAmberForceField.py</em> for generating FFXML files from
+\wwwAmber files. Generating a FFXML file for amino acids is simply
+done with the following command :
+
+\verbatim
+processAmberForceField.py amber16/dat/leap/lib/all_amino03.lib amber16/dat/leap/lib/all_aminoct03.lib amber16/dat/leap/lib/all_aminont03.lib amber16/dat/leap/parm/parm10.dat > amber16.ffxml
+\endverbatim
+
+The three first files describe the topology of the different amino
+acids of a peptidic chain, in the middle, at the C-terminus and at the
+N-terminus. The last file describes all the bonded / non-bonded
+parameters.
+
+<p><b>\wwwCHARMM.</b></p> The \SBL provides a Python script
+<em>sbl-process-CHARMM-force-field.py</em> based on the \wwwParmed
+library. As for \wwwAmber, it loads \wwwCHARMM parameter files and
+generates a FFXML file based on the input parameters :
+
+\verbatim
+sbl-process-CHARMM-force-field.py toppar/top_all36_prot.rtf toppar/par_all36_prot.prm
+\endverbatim
+
+The first file describes the topology of the different amino acids of
+a peptidic chain (at any position). The last file describes all the
+bonded / non-bonded parameters.
+
+<p><b>Martini.</b></p>
+
+The FFXML files represent a set of
+force fields parameters from adapted to a particular type of molecule
+(sugar, peptide, protein, etc.).
+
+Each force field has its own representation
+\sbl_end{blue}
 
 \tored{fc: we need more information on the scripts
 such as <em>processAmberForceField.py</em>
