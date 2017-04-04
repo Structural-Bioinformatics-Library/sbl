@@ -95,7 +95,6 @@ Three important data structures are provided by this package :
 
 \subsection covalent-impl-info ParticleInfo concept
 
-\sbl_begin{red}
 This concept is used to represent a particle in the covalent structure
 and to attach information to it. The properties required for the
 class used are twofold:
@@ -119,7 +118,6 @@ its chain identifier, its residue name and sequence number, and its
 atom name. This allows  retrieving its associated force field
 parameters. Therefore, the comparable and streamable data structure
 SBL::CSB::Particle_info_for_force_field is used. 
-\sbl_end{red}
 
 
 \subsection covalent-impl-covstruct Representing covalent structures: main data structure

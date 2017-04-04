@@ -376,8 +376,6 @@ torsion angle estimated from the four given particles.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-}
 
 
-\tored{Tom: check and add the formula for the penalty}
-\toblue{It is harmonic formula but we should not consider them for now.}
 
 Improper dihedral angles are defined in \sbl_ref_package{Molecular_coordinates}.
 Such angles do not correspond to a physical interaction between the four atoms involved;
@@ -394,6 +392,15 @@ to enforce geometric planarity:
 
 \li The first one for which the spring  constants are defined is retained
 to evaluate the penalty.
+
+
+\tored{Tom: complete here}
+
+Due to the lack of a standard, we proceed as follows:
+
+\li Function xxx allows the user  to specify the improper angles for the system studied.
+
+\li Internally, only these specified angles are processed with the harmonic penalty.
 
 \subsection energy-ff-rep-nonbond Non bonded terms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -450,8 +457,6 @@ adding particles to a covalent structure.</li> </ul>
 
 \section energy-force-field-format Format to represent force fields
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\tored{Tom: I split this section to make it more visible}
 
 We use the FFXML format to represent force fields.
 
