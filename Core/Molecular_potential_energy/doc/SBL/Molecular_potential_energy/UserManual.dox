@@ -287,10 +287,8 @@ particles.
 \subsection energy-ff-rep-angle  Valence angle terms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\sbl_begin{blue}
 
-Two classes are provided for computing the harmonic bond angle term
- :
+Two classes are provided to  compute  the harmonic bond angle term :
 
 <b>  1. Harmonic valence angle term :</b>
 SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic . For
@@ -300,8 +298,8 @@ three bonded particles, the formula is :
 \f$ k(\theta - \theta_0)^2 \f$
 \sbl_end{equation}
 
-where \sbl_eql{k} is a force constant, \sbl_eql{\theta_0} is an
-equilibrium angle constant, and \sbl_eql{\theta} is the valence angle
+with \sbl_eql{k} the force constant, \sbl_eql{\theta_0} the
+equilibrium angle constant, and \sbl_eql{\theta}  the valence angle
 formed by the three bonded particles.
 
 <b>  2. Urey Bradley term :</b>
@@ -312,11 +310,11 @@ SBL::CSB::T_Molecular_potential_energy_bond_angle_term_Urey_Bradley
 \f$ k(b_0 - r_{1,3})^2 \f$
 \sbl_end{equation}
 
-where \sbl_eql{k} is a force constant, \sbl_eql{b_0} is an
-equilibrium distance constant, and \sbl_eql{r_{1,3}} is the distance
+with  \sbl_eql{k} the force constant, \sbl_eql{b_0} the
+equilibrium distance constant, and \sbl_eql{r_{1,3}} the distance
 between the first and third particles of the valence angle formed by
 the three bonded particles.
-\sbl_end{blue}
+
 
 
 \subsection energy-ff-rep-torsion Torsion angle terms
@@ -435,22 +433,21 @@ particles.
 \subsection energy-mols-sol Molecules and solvent
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\sbl_begin{blue} Solvent and molecules can be added to a covalent
-structure when loading it, see the package
-\sbl_ref_package{Molecular_covalent_structure}. This can be done in two ways :
+Non protein molecules as well as atoms (ions) can be added into the
+covalent structure defined in the package
+\sbl_ref_package{Molecular_covalent_structure}.  This can be done in
+two ways:
 
 <ul>
-<li> when executing a program computing the potential energy of a
-molecule, additional molecules and solvent have to be defined in the
-file describing the input covalent structure.</li>
 
-<li> when coding a program computing the potential energy, additional
-molecules and solvent can be directly added to the covalent structure
-representation of the input molecule -- see the package
-\sbl_ref_package{Molecular_covalent_structure} for manually adding
-particles to a covalent structure.</li>
-</ul>
-\sbl_end{blue}
+<li> at the application level, by listing the molecules in the file
+describing the molecular system of interest. </li>
+
+<li> at the coding level, by directly adding the molecules of interest
+into the data structure representing the system of interest -- see the
+package \sbl_ref_package{Molecular_covalent_structure} for manually
+adding particles to a covalent structure.</li> </ul>
+
 
 \section energy-examples Examples: instantiating classical force fields
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
