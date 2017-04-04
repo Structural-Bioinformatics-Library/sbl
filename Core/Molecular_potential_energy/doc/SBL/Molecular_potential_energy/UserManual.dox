@@ -540,7 +540,7 @@ acids of a peptidic chain, in the middle, at the C-terminus and at the
 N-terminus. The last file describes all the bonded / non-bonded
 parameters.
 
-<p><b>\wwwCHARMM.</b></p> The \SBL provides a Python script
+<p><b>\wwwCHARMM.</b></p> The \SBL provides the Python script
 <em>sbl-process-CHARMM-force-field.py</em> based on the \wwwParmed
 library. As for \wwwAmber, it loads \wwwCHARMM parameter files and
 generates a FFXML file based on the input parameters :
@@ -553,16 +553,17 @@ The first file describes the topology of the different amino acids of
 a peptidic chain (at any position). The last file describes all the
 bonded / non-bonded parameters.
 
-<p><b>\wwwMartini.</b></p> 
+<p><b>\wwwMartini.</b></p> The Martini force field is provided in the
+\Gromacs format. The \SBL provides the Python script
+<em>sbl-process-Martini-force-field.py</em> for processing Martini
+force fields in such a format. It takes as input a itp file defining
+the topology and the bonded / non-bonded parameters :
 
+\verbatim
+sbl-process-Martini-force-field.py martini_v2.2P_aminoacids.itp
+\endverbatim
 
 \sbl_end{blue}
-
-\tored{fc: we need more information on the scripts
-such as <em>processAmberForceField.py</em>
-: input, output, what they do. indeed,
-there are so many different force fields that bla bla}
-
 
 \subsection energy-instantiations-amber amber
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -584,11 +585,6 @@ electrostatic contribution.
 
 The ffxml file of the ff14sb force field is given here : <a
 href="../demos/data/amber-ff14sb.xml">ff14sb Amber Force Field</a>.
-It has been automatically created from the \OpenMM developer script
-<em>processAmberForceField.py</em>. This script takes as input Amber
-files describing atoms and topology of the amino acids, and the bonded
-and non bonded parameters.
-
 
 The following example instantiates the \wwwAmber potential energy using
 the included file <a
@@ -610,12 +606,7 @@ this force filed are
 \li \sbl_eql{S_u = (85,152,209,13,33,1); 493} unique parameters.
 
 The ffxml file of the charmm36 force field is given here : <a
-href="../demos/data/charmm36.xml">CHARMM Force Field</a>.  It has been
-automatically created from the \SBL script
-<em>sbl-process-CHARMM-force-field.py</em>. This script takes as input
-\wwwCHARMM files describing atoms and topology of the amino acids,
-and the bonded and non bonded parameters. \sbl_begin{blue} It uses the
-\wwwParmed library for loading and storing the CHARMM parameters.
+href="../demos/data/charmm36.xml">CHARMM Force Field</a>.
 \sbl_end{blue}
 
 Note that the example of section \ref energy-instantiations-amber
@@ -639,7 +630,7 @@ href="../demos/data/martini.xml">Martini Force Field</a>. In order to
 use the \wwwMartini force field in the \SBL, two steps are required:
 
 \li converting the \Gromacs itp files of the \wwwMartini force fields
-(this is done using the \SBL script sbl-process-Martini-force-field.py)
+(this is done using the \SBL script <em>sbl-process-Martini-force-field.py</em>)
 
 \li generating the coarse grain models to be used with these force fields .
 
