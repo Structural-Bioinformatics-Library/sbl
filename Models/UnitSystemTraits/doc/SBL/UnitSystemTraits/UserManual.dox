@@ -1,5 +1,5 @@
 /**
-\sbl_new_Models_package{F. Cazals and T. Dreyfus, UnitSystemTraits, Here you should put an abstract of your package}
+\sbl_new_Models_package{UnitSystemTraits, F. Cazals and T. Dreyfus, Concept defining types and constants for physical unit systems}
 */
 
 /**
@@ -11,22 +11,220 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+This package provides models for representing a unit system
 
-\section sec-UnitSystemTraits-introduction  Introduction: bla bla
+\section sec-UnitSystemTraits-introduction  Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+When dealing with multiple bio-physical data from different sources,
+these data may be expressed in different unit systems. For example,
+when computing the potential energy of a protein, PDB files describe
+the positions of atoms in Angstroms while force fields may express
+distances in nanometers.
+
+This package provides models for representing unit systems with easy
+conversions from units to others through the <a
+href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
+Units Library</a>
+
+The main unit systems used in bio-phsysics are summed up in the
+following table (see also <a
+href="https://parmed.github.io/ParmEd/html/dimensional_analysis.html">Parmed
+documentation</a> for an overview of these unit systems) :
+
+<table>
+<tr>
+<th>Unit system</th>
+<th>Length unit</th>
+<th>Mass unit</th>
+<th>Time unit</th>
+<th>Charge unit</th>
+<th>Temperature unit</th>
+<th>Amount unit</th>
+<th>Energy unit</th>
+</tr>
+<tr>
+<td>SI</td>
+<td>meters</td>
+<td>kilograms</td>
+<td>second</td>
+<td>Ampere</td>
+<td>kelvin</td>
+<td>mole</td>
+<td>joule</td>
+</tr>
+<tr>
+<td>CGS</td>
+<td>centimeters</td>
+<td>gram</td>
+<td>second</td>
+<td>Ampere</td>
+<td>kelvin</td>
+<td>mole</td>
+<td>1e-7 joule</td>
+</tr>
+<tr>
+<td>MD</td>
+<td>nanometers</td>
+<td>gram</td>
+<td>second</td>
+<td>q electron</td>
+<td>kelvin</td>
+<td>mole</td>
+<td>kilojoule</td>
+</tr>
+<tr>
+<td>Planck</td>
+<td>Planck length</td>
+<td>Planck mass</td>
+<td>Planck time</td>
+<td>Planck charge</td>
+<td>Planck temperature</td>
+<td>item</td>
+<td>Planck energy</td>
+</tr>
+<tr>
+<td>AKMA</td>
+<td>angstroms</td>
+<td>daltons</td>
+<td>AKMA time</td>
+<td>q electron</td>
+<td>kelvin</td>
+<td>mole</td>
+<td>kilocalorie</td>
+</tr>
+</table>
 
 \section sec-UnitSystemTraits-user Using existing SBL models in existing Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+The \SBL provides two models corresponding to the two unit systems
+that are used in molecular dynamics : AKMA and MD. When one of these
+unit systems is used rather than the other one, this means that all
+quantities will be converted in the corresponding unit system. When
+printing a quantity with a particular composed unit, the composed unit
+of the quantity will be attached to its value.
+
+For example, if the distance between two atoms expressed in MD is
+printed, the expression <em>1 nm</em> is printed, even if the input
+atom positions have been declared in Angstrom.
+
 \section sec-UnitSystemTraits-developer Using existing SBL models for new Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The two main classes to be used are :
+
+\li SBL::Models::T_Unit_system_traits_AKMA for AKMA,
+
+\li SBL::Models::T_Unit_system_traits_MD for MD.
+
+\subsection sec-UnitSystemTraits-developer-concept Concept
+
+These classes define two categories of items :
+
+\li the quantity and unit types : types for composing quantities and
+units (see <a
+href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
+Units Library</a>)
+
+\li the quantity constants : static constants representing 1 quantity
+of a given unit.
+
+In addition, these classes define the static method value() that
+returns the dimensionless value of a given quantity.
+
+\subsection sec-UnitSystemTraits-developer-others Other models
+
+These quantities and units are derived from the <a
+href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
+Units Library</a> : while they ensure the compile time coherence of
+the dimensions of the manipulated quantities, they are not handled by
+all third party libraries. For this reason, this package provided
+dimensionless versions of AKMA and MD :
+
+\li SBL::Models::T_Unit_system_traits_none_AKMA for AKMA,
+
+\li SBL::Models::T_Unit_system_traits_none_MD for MD.
+
+The main difference is that units and quantities are represented by a
+simple number type (double for example). This means also that there is
+no compile time check for the coherence of the dimensions. For
+example, one can check the coherence of dimensions of examples within
+\sbl_ref_package{Molecular_potential_energy} using
+SBL::Models::T_Unit_system_traits_AKMA, but the energy minimization
+through the package \sbl_ref_package{Real_value_function_minimizer}
+requires the Ipopt library that does not handle the <a
+href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
+Units Library</a>.
+
+Finally, the class
+SBL::Models::T_Unit_system_traits_for_potential_energy\<\sbl_tparam{UnitSystemTraitsBase}\>
+specializes the parameter \sbl_tparam{UnitSystemTraitsBase} and
+defines supplemental units and quantities used in the package
+\sbl_ref_package{Molecular_potential_energy}
 
 \section sec-UnitSystemTraits-contributor Developing new SBL models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-UnitSystemTraits-examples Examples
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+A model of UnitSystemTraits has to define the following types :
+
+\verbatim
+Length_unit
+Mass_unit
+Time_unit
+Temperature_unit
+Angle_unit
+Amount_unit
+Charge_unit
+Energy_unit
+Molar_energy_unit
+
+Length_quantity
+Mass_quantity
+Time_quantity
+Temperature_quantity
+Angle_quantity
+Amount_quantity
+Charge_quantity
+Energy_quantity
+Molar_energy_quantity
+\endverbatim
+
+It also has to define the following static constants :
+
+\verbatim
+angstrom;
+angstroms;
+nanometer;
+nanometers;
+dalton;
+daltons;
+T;
+picosecond;
+picoseconds;
+kelvin;
+kelvins;
+radian;
+radians;
+degree;
+degrees;
+mole;
+moles;
+q_electron;
+coulomb;
+coulombs;
+kilocalorie;
+kilocalories;
+kilojoule;
+kilojoules;
+\endverbatim
+
+Note that these constants can be either of a unit type either of a
+quantity type indifferenty.
+
+Finally, a model of UnitSystemTraits has to define the static method
+<em>value(const Quantity& q)</em> that returns the dimensionless value
+of the input quantity.
 
 \sbl_end_package_user_manual{UnitSystemTraits}
 */
