@@ -134,7 +134,7 @@ h3 {
 .underdev:before {
 	font-weight: bold;
 	text-decoration: underline;
-	content: "Under dev.";
+	content: "Under development";
 }
 
 

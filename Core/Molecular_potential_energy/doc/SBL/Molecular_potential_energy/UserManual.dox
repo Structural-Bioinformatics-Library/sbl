@@ -553,13 +553,9 @@ The first file describes the topology of the different amino acids of
 a peptidic chain (at any position). The last file describes all the
 bonded / non-bonded parameters.
 
-<p><b>Martini.</b></p>
+<p><b>\wwwMartini.</b></p> 
 
-The FFXML files represent a set of
-force fields parameters from adapted to a particular type of molecule
-(sugar, peptide, protein, etc.).
 
-Each force field has its own representation
 \sbl_end{blue}
 
 \tored{fc: we need more information on the scripts
