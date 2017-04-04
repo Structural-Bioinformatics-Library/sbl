@@ -103,12 +103,13 @@ structure.
 In this package, the purpose of this concept is
 two-fold :
 
-\li identifying particles when adding supplemental information on the
-covalent structure (e.g di-sulfide bonds)
+\li identifying the particles by their name. The name
+is user defined and may be arbitrary.
+However, when this package is used in conjunction
+with the twin..
 
-\li displaying the name of particles while displaying the
-covalent structure.
-
+\tored{explain the link betwee this name and (i) the PDB name
+(ii) the name in some force field (iii) any other user defined name}
 
 In the twin package \sbl_ref_package{Molecular_potential_energy}, the
 concept is used to identify the particles and retrieving their
@@ -255,16 +256,24 @@ The class SBL::IO::T_Molecular_covalent_structure_loader_from_PDB is a
 loader as defined in the \sbl_ref_package{Module_base} package : it
 loads an input PDB , uses a builder to build a covalent structure, and
 maps the vertices of the covalent structure to the loaded atoms by
-order of their atomic sequence identifier.  \sbl_begin{blue} Notes
+order of their atomic sequence identifier.  
+
+
+\tored{list the options from the pdb loader, and link it}
+
+
+\sbl_begin{blue} Notes
 that all atoms in the polypeptdic chains and all water molecules (if
 specified) are loaded, but not the hetero-atoms. When water molecules
 are added, they are built as independent connected components in the
 covalent structure graph. It is also possible to compute the set of
 di-sulfure bonds for adding them into the built covalent
-structure. \sbl_end{blue} In addition, it is possible to set the
-coarse level used by the builder to create the covalent
-structure. This class has four template parameters, all having a
-default type :
+structure. 
+\sbl_end{blue} 
+
+In addition, it is possible to set the coarse level used by the
+builder to create the covalent structure. This class has four template
+parameters, all having a default type :
 
 <ul>
 
