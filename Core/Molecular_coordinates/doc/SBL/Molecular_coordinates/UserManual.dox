@@ -204,13 +204,10 @@ vectors to the two planes defined by particles \sbl_eql{x_1\dots x_3} and partic
 \f$
 \sbl_end{equation}
 
-\sbl_begin{blue}
-Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2} is
-important for determining the value of \sbl_eql{\Phi}. The sign of
-\sbl_eql{\Phi} is determined by the dot product of \sbl_eql{n_1} and
-\sbl_eql{n_2}.
+Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
+determine the sign of the dot product between \sbl_eql{n_1} and
+\sbl_eql{n_2}, whence the value of \sbl_eql{\Phi}.
 
-\sbl_end{blue}
 
 <b><p>From internal coordinates to Cartesian coordinates.</b></p>
 
