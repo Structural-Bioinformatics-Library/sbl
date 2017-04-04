@@ -95,31 +95,32 @@ Three important data structures are provided by this package :
 
 \subsection covalent-impl-info ParticleInfo concept
 
-\sbl_begin{blue}
+\sbl_begin{red}
 This concept is used to represent a particle in the covalent structure
-and to attach information to this particle. It requires in particular
-to be :
+and to attach information to it. The properties required for the
+class used are twofold:
 
-\li comparable, so that each instance of ParticleInfo uniquely
+\li comparable: this ensures that each instance of ParticleInfo uniquely
 identifies a particle;
 
-\li streamable, so that each particle in the covalent structure has an
-associated name (this is used e.g. when printing the covalent
-structure as a graph using \Graphviz).
+\li streamable: this ensures that each particle in the covalent
+structure has an associated name, which is e.g. used when printing the
+covalent structure as a graph using \Graphviz.
 
-It can be represented by a simple string representing the name of the
-particle. When used for proteins, the name is built from the chain
-identifier, the residue sequence number, and the atom name. In this
-way, it is possible to find any particles in the covalent structure
-from its biochemical information.
+The concept can be represented by a simple string representing the
+name of the particle. When used for proteins, the name is built from
+the chain identifier, the residue sequence number, and the atom
+name. In doing so, it is possible to find particles in the
+covalent structure from  biochemical information.
 
 In the twin package \sbl_ref_package{Molecular_potential_energy}, the
-concept is used to store biochemical information of a particle such as
+concept is used to store biochemical information of a particle, including
 its chain identifier, its residue name and sequence number, and its
-atom name. This allowes to retrieve its associated force field
+atom name. This allows  retrieving its associated force field
 parameters. Therefore, the comparable and streamable data structure
 SBL::CSB::Particle_info_for_force_field is used. 
-\sbl_end{blue}
+\sbl_end{red}
+
 
 \subsection covalent-impl-covstruct Representing covalent structures: main data structure
 
@@ -249,7 +250,7 @@ MOL file is directly done in the loader
 SBL::CSB::T_Molecular_covalent_structure_loader_from_MOL .
 
 
-\subsection covalent-impl-struct-loader Loading covalent structures
+\subsection covalent-impl-struct-loader-atmomic Loading atomic resolution covalent structures
 
 <p> <b>Loader from PDB files. </b>
 
@@ -260,21 +261,42 @@ maps the vertices of the covalent structure to the loaded atoms by
 order of their atomic sequence identifier.  
 
 
-\sbl_begin{blue} Note that water molecules and hetero atoms are not
+The following comments are in order:
+
+\li Water molecules and hetero atoms are not
 loaded by default. To change this behaviour, one can use the methods
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_loaded_water
 and
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_loaded_hetatoms. When
 water molecules and hetero atoms are added, they are built as
-independent connected components in the covalent structure graph. It
-is also possible to compute the set of di-sulfure bonds for adding
-them into the built covalent structure (this feature is available by
-default but can be turned off using the method
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds)
-.
-\sbl_end{blue}
+independent connected components in the covalent structure graph. 
 
-In addition, it is possible to set the coarse level used by the
+\li It is also possible to compute the set of disulfide  bonds for adding
+them into the built covalent structure, see the package 
+\sbl_ref_package{Pointwise_interactions}.
+This feature is available by
+default but can be turned off using the method
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds
+.
+
+
+<p> <b> Loader from MOL files. </b>
+
+The class SBL::IO::T_Molecular_covalent_structure_loader_from_MOL is a
+loader as defined in the \sbl_ref_package{Module_base} package : it
+simply loads an input MOL file, and directly builds the covalent
+structure from the loaded data and maps the vertices to the laoded
+particles. It has a unique template parameter
+\sbl_tparam{MolecularCovalentStructure}, that is the representation of
+the covalent structure, by default
+SBL::CSB::T_Molecular_covalent_structure <> (see package
+\sbl_ref_package{Molecular_covalent_structure})
+  
+
+
+\subsection covalent-impl-struct-loader-CG Loading coarse grain covalent structures
+
+It is possible to set the coarse level used by the
 builder to create the covalent structure. This class has four template
 parameters, all having a default type :
 
@@ -299,18 +321,7 @@ library,</li>
 
 </ul>
 
-<p> <b> Loader from MOL files. </b>
 
-The class SBL::IO::T_Molecular_covalent_structure_loader_from_MOL is a
-loader as defined in the \sbl_ref_package{Module_base} package : it
-simply loads an input MOL file, and directly builds the covalent
-structure from the loaded data and maps the vertices to the laoded
-particles. It has a unique template parameter
-\sbl_tparam{MolecularCovalentStructure}, that is the representation of
-the covalent structure, by default
-SBL::CSB::T_Molecular_covalent_structure <> (see package
-\sbl_ref_package{Molecular_covalent_structure})
-  
 \section covalent-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
