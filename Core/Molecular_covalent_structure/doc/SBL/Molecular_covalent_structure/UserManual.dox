@@ -25,12 +25,15 @@ vertices of the graph are the particles namely atoms or pseudo-atoms
 for coarse grain models; the edges of the graph are the covalent bonds
 connecting the particles.
 
+\tored{Note that the graph may not be connected, which corresponds
+to several molecules.}
 
 See also \ref end-user-tuto-data-biomolecules for a discussion of topology
 issues with respect to molecular data formats.
 
 The topological representation of a molecule allows one to:</li>
 <ul>
+<li> \tored{iterate on molecules,}</li>
 <li> iterate on particles, bonds, bond angles and torsion angles,</li>
 <li> report tuples (pairs, triples, quadruples) used to compute
 potential energies,</li>
@@ -95,7 +98,9 @@ Three important data structures are provided by this package :
 This concept is used to identify a particle in the covalent
 structure.
 
-\sbl_begin{blue} In this package, the purpose of this concept is
+\tored{below: display is unclear: provide???}
+
+In this package, the purpose of this concept is
 two-fold :
 
 \li identifying particles when adding supplemental information on the
@@ -104,13 +109,15 @@ covalent structure (e.g di-sulfide bonds)
 \li displaying the name of particles while displaying the
 covalent structure.
 
-\sbl_end{blue}
 
-In the package \sbl_ref_package{Molecular_potential_energy}, it is
-used to identify the particles and retrieving their associated force
-field parameters. Therefore, a model \sbl_tparam{ParticleInfo} has to
-be compliant with the naming convention used with the force field
-parameters.
+In the twin package \sbl_ref_package{Molecular_potential_energy}, the
+concept is used to identify the particles and retrieving their
+associated force field parameters. Therefore, a model
+\sbl_tparam{ParticleInfo} has to be compliant with the naming
+convention used with the force field parameters.
+
+
+
 
 \subsection covalent-impl-covstruct Representing covalent structures: main data structure
 
