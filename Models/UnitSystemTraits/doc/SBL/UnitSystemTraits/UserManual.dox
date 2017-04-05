@@ -135,8 +135,8 @@ Units Library</a> offers a full mechanism for representing existing
 and custom unit systems in C++. There are five important notions :
 
 \li a <em> dimension </em> is the representation of a physical
-dimension (e.g length, mass, time, etc.) and is the base of
-dimensional analysis;
+dimension (e.g length, mass, time, etc.) and is the base for the
+dimensional analysis of the library;
 
 \li a <em> base unit </em> is a combination of one or more dimensions;
 
@@ -167,7 +167,8 @@ nanometer, etc.).
 \sbl_begin{remark} The type of the constants depend on the unit system
 : if the constant refers to a base unit of the system, then it is a
 unit type; it is a quantity type otherwise. Constants of both types
-can be used indifferently.\sbl_end{remark}
+can be used indifferently since they can be freely converted / cast to
+the corresponding quantity type.\sbl_end{remark}
 
 \subsection sec-UnitSystemTraits-main-models Main models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -203,8 +204,9 @@ UnitSystemTraits::Length_quantity y2 = 0*UnitSystemTraits::angstroms;
 UnitSystemTraits::Length_quantity d = (x2 - x1)*(x2 - x1) + (y2 - y1)*(y2 - y1);
 \endverbatim
 
-Note that the type \sbl_ref_package{UnitSystemTraits} can be replaceed
-by any model of the concept, even if the Angstrom is not a base unit.
+Note that the type \sbl_ref_package{UnitSystemTraits} can be replaced
+by any model of the concept, even if the Angstrom is not a base unit
+of the unit system.
 
 However, there are two limitations of this approach when using a third
 party library :
