@@ -19,6 +19,10 @@ dimensions of the manipulated quantities.
 \section sec-UnitSystemTraits-introduction  Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-UnitSystemTraits-user-overview Overview
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
 <p> The <a
 HREF="https://en.wikipedia.org/wiki/International_System_of_Units#Base_units">
 International System of Units</a> is a coherent system of units based
@@ -105,8 +109,11 @@ documentation</a> for an overview of these unit systems) :
 </tr>
 </table>
 
-\section sec-UnitSystemTraits-user Using existing SBL models in existing Applications
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\subsection sec-UnitSystemTraits-user-models-provided Models provided within the SBL
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{this was a full section: it is better in the intro}
+
 
 The \SBL provides two models corresponding to the two unit systems
 classically used in molecular dynamics : AKMA and MD. 
@@ -117,21 +124,22 @@ For example, if the distance between two atoms expressed in MD is
 printed, the expression <em>1 nm</em> is printed, even if the
 atomic coordinates are specified in  Angstrom.
 
-\section sec-UnitSystemTraits-developer Using existing SBL models for new Applications
+\section sec-UnitSystemTraits-developer Mechanism and existing  SBL models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 We first introduce the <a
 href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
-Units Library</a> and how it is used in this package. Then we describe
+Units Library</a> and discuss its usage in this package. Then we describe
 the different models provided in this package.
 
 \sbl_begin{blue}
 \subsection sec-UnitSystemTraits-term Boost units
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The <a
 href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
-Units Library</a> offers a full mechanism for representing existing
+Units Library</a> offers a full mechanism to  represent existing
 and custom unit systems in C++. There are five important notions :
 
 \li a <em> dimension </em> is the representation of a physical
@@ -140,9 +148,9 @@ dimensional analysis of the library;
 
 \li a <em> base unit </em> is a combination of one or more dimensions;
 
-\li a <em> unit system </em> is a free ensemble of base units (by
-free, we mean that any combinations of base units cannot be used for
-representing another base unit);
+\li a <em> unit system </em> is a free ensemble of base units; by
+free, we mean that any combination of base units cannot be used to
+represent another base unit;
 
 \li a <em> unit </em> is a combination of one or more dimensions in a
 given unit system;
@@ -150,28 +158,29 @@ given unit system;
 \li a <em> quantity </em> is a value in a specified ensemble
 (integers, real values, etc.) associated to a specified unit.
 
-This framework allows to define the traits class for the unit system
-that contains :
+This framework allows  defining  the traits class for the unit system
+which  contains :
 
-\li the type for the unit system (System),
+\li the type for the unit system (System), \tored{type or typeS???}
 
 \li the types for the important units (e.g Length_unit, Mass_unit,
-Time_unit, etc.),
+Time_unit, etc.), \tored{important: new concept... cannot we use  base?}
 
 \li the types for the important quantities (e.g Length_quantity,
-Mass_quantity, Time_quantity, etc.).
+Mass_quantity, Time_quantity, etc.). \tored{again: important ... required???}
 
 \li the important constants used in biophysics (e.g 1 angstrom, 1
-nanometer, etc.).
+nanometer, etc.). \tored{important again}
 
-\sbl_begin{remark} The type of the constants depend on the unit system
-: if the constant refers to a base unit of the system, then it is a
-unit type; it is a quantity type otherwise. Constants of both types
+\sbl_begin{remark} The type of \tored {a constant depends} on the unit system
+: if a  constant refers to a base unit of the system, then it is a
+unit type; otherwise, t is a quantity type.  Constants of both types
 can be used indifferently since they can be freely converted / cast to
 the corresponding quantity type.\sbl_end{remark}
 
 \subsection sec-UnitSystemTraits-main-models Main models
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 The primary goal of this package is to ensure compile time coherence
 of calculations involving units. To this end, the following two classes are offered:
@@ -206,7 +215,7 @@ UnitSystemTraits::Length_quantity d = (x2 - x1)*(x2 - x1) + (y2 - y1)*(y2 - y1);
 
 Note that the type \sbl_ref_package{UnitSystemTraits} can be replaced
 by any model of the concept, even if the Angstrom is not a base unit
-of the unit system.
+of the unit system. \tored{comprends pas: d'ou viendrait the ::angstroms???}
 
 However, there are two limitations of this approach when using a third
 party library :
@@ -218,6 +227,9 @@ cannot be used as a replacement of the number type;
 arithmetic operations are possible with quantities (+, -, /, *) :
 hence, if the library is using special functions (sqrt, cos, sin,
 etc.), it will not work.
+
+
+\tored{but then: how do we manage for torsion angles etc???}
 
 \subsection sec-UnitSystemTraits-developer-dimless Dimensionless models
 
