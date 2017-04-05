@@ -388,17 +388,19 @@ there are three different improper angles--see
 improper angles canonical, we proceed as follows, the rationale being
 to enforce geometric planarity:
 
+\sbl_begin{comment}
 \li The three angles are computed and are sorted by increasing value.
 
 \li The first one for which the spring  constants are defined is retained
 to evaluate the penalty.
 
-
-\tored{Tom: complete here}
-
 Due to the lack of a standard, we proceed as follows:
+\sbl_end{comment}
 
-\li Function xxx allows the user  to specify the improper angles for the system studied.
+
+\li Function
+SBL::CSB::T_Molecular_covalent_structure::add_improper_constraint
+allows the user to specify the improper angles for the system studied.
 
 \li Internally, only these specified angles are processed with the harmonic penalty.
 
@@ -612,13 +614,13 @@ the included file <a
 href="../examples/Molecular_potential_energy/Force_field_atomic.hpp">Force_field_atomic.hpp</a>
 (see section \ref energy-ff-types for the specifications) :
 
-\include example_molecular_potential_energy.cpp
+\include example_molecular_potential_energy_amber.cpp
 
 
 \subsection energy-instantiations-charmm CHARMM
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p> \wwwCHARMM refers to a suite of force fields, see \wwwCHARMM. We
+<p>\wwwCHARMM refers to a suite of force fields, see \wwwCHARMM. We
 consider here the charmm36 force field for proteins. The 6-tuples of
 this force filed are 
 
@@ -628,7 +630,6 @@ this force filed are
 
 The ffxml file of the charmm36 force field is given here : <a
 href="../demos/data/charmm36.xml">CHARMM Force Field</a>.
-\sbl_end{blue}
 
 Note that the example of section \ref energy-instantiations-amber
 works also for this type of force field since the data structures are

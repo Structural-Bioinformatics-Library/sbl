@@ -99,12 +99,16 @@ This concept is used to represent a particle in the covalent structure
 and to attach information to it. The properties required for the
 class used are twofold:
 
-\li comparable: this ensures that each instance of ParticleInfo uniquely
-identifies a particle;
+<ul>
 
-\li streamable: this ensures that each particle in the covalent
+<li> comparable: this ensures that each instance of ParticleInfo uniquely
+identifies a particle;</li>
+
+<li> streamable: this ensures that each particle in the covalent
 structure has an associated name, which is e.g. used when printing the
-covalent structure as a graph using \Graphviz.
+covalent structure as a graph using \Graphviz .</li>
+
+</ul>
 
 The concept can be represented by a simple string representing the
 name of the particle. When used for proteins, the name is built from
@@ -201,16 +205,20 @@ more classical <em>dot</em> command in this case.
 
 Building a covalent structure requires three pieces of information:
 
-\li Attributes for vertices (type of vertices).
+<ul>
 
-\li Attributes for edges (type of covalent bonds).
+<li> Attributes for vertices (type of vertices).</li>
 
-\li The topology itself. For example, when building the subgraph
+<li> Attributes for edges (type of covalent bonds).</li>
+
+<li> The topology itself. For example, when building the subgraph
 associated with an amino-acid, the topology of this amino-acid is
 required.  this information can be implicit as in the case of
 amnino-acids and polypeptide chains, or can be explicit i.e. provided
 in the input file. This accounts for the two types of builders
-provided thereafter.
+provided thereafter.</li>
+
+</ul>
 
 \sbl_begin{remark}
 In the context of potential energy calculations -- see
@@ -261,20 +269,24 @@ order of their atomic sequence identifier.
 
 The following comments are in order:
 
-\li Water molecules and hetero atoms are not
+<ul>
+
+<li> Water molecules and hetero atoms are not
 loaded by default. To change this behaviour, one can use the methods
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_loaded_water
 and
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_loaded_hetatoms. When
 water molecules and hetero atoms are added, they are built as
-independent connected components in the covalent structure graph. 
+independent connected components in the covalent structure graph. </li>
 
-\li It is also possible to compute the set of disulfide  bonds for adding
+<li> It is also possible to compute the set of disulfide  bonds for adding
 them into the built covalent structure, see the package 
 \sbl_ref_package{Pointwise_interactions}.
 This feature is available by
 default but can be turned off using the method
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds . </li>
+
+</ul>
 .
 
 
@@ -302,14 +314,14 @@ parameters, all having a default type :
 
 <li>\sbl_tparam{MolecularCovalentStructure} : representation of the
 covalent structure, by default
-SBL::CSB::T_Molecular_covalent_structure <> (the parameter
+SBL::CSB::T_Molecular_covalent_structure \<\> (the parameter
 \sbl_tparam{ParticleInfo} is by default a simple string, see package
 \sbl_ref_package{Molecular_covalent_structure})</li>
 
 <li>\sbl_tparam{MolecularCovalentStructureBuilder} : builder of the
 covalent structure, by default
 SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
-<\sbl_tparam{MolecularCovalentStructure}>,</li>
+\<\sbl_tparam{MolecularCovalentStructure}\>,</li>
 
 <li>\sbl_tparam{ESBTLMolecularSystem} : representation of the loaded
 molecule from the input PDB file, using default traits from the \ESBTL
