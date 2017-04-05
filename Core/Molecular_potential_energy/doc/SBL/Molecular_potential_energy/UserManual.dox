@@ -224,6 +224,7 @@ the BLN69 protein model.
 \subsection pe-units Potential energy: units
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\tored{mention / reference the Units package}
 
 The following units are used consistently:
 
