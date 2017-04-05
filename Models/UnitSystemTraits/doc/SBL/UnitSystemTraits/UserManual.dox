@@ -117,21 +117,60 @@ For example, if the distance between two atoms expressed in MD is
 printed, the expression <em>1 nm</em> is printed, even if the
 atomic coordinates are specified in  Angstrom.
 
-
-\tored{explain the mechanism boost units, and tell us where it is used}
-
-Roughly, the mechanisms involving units work as follows:
-
-\li types together with operations between these types are defined
-
-\li algorithms need to be templated by these types
-
-
-
-
 \section sec-UnitSystemTraits-developer Using existing SBL models for new Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+We first introduce the <a
+href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
+Units Library</a> and how it is used in this package. Then we describe
+the different models provided in this package.
+
+\sbl_begin{blue}
+\subsection sec-UnitSystemTraits-term Boost units
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The <a
+href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
+Units Library</a> offers a full mechanism for representing existing
+and custom unit systems in C++. There are five important notions :
+
+\li a <em> dimension </em> is the representation of a physical
+dimension (e.g length, mass, time, etc.) and is the base of
+dimensional analysis;
+
+\li a <em> base unit </em> is a combination of one or more dimensions;
+
+\li a <em> unit system </em> is a free ensemble of base units (by
+free, we mean that any combinations of base units cannot be used for
+representing another base unit);
+
+\li a <em> unit </em> is a combination of one or more dimensions in a
+given unit system;
+
+\li a <em> quantity </em> is a value in a specified ensemble
+(integers, real values, etc.) associated to a specified unit.
+
+This framework allows to define the traits class for the unit system
+that contains :
+
+\li the type for the unit system (System),
+
+\li the types for the important units (e.g Length_unit, Mass_unit,
+Time_unit, etc.),
+
+\li the types for the important quantities (e.g Length_quantity,
+Mass_quantity, Time_quantity, etc.).
+
+\li the important constants used in biophysics (e.g 1 angstrom, 1
+nanometer, etc.).
+
+\sbl_begin{remark} The type of the constants depend on the unit system
+: if the constant refers to a base unit of the system, then it is a
+unit type; it is a quantity type otherwise. Constants of both types
+can be used indifferently.\sbl_end{remark}
+
+\subsection sec-UnitSystemTraits-main-models Main models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The primary goal of this package is to ensure compile time coherence
 of calculations involving units. To this end, the following two classes are offered:
@@ -140,32 +179,49 @@ of calculations involving units. To this end, the following two classes are offe
 
 \li SBL::Models::T_Unit_system_traits_MD for MD.
 
-However, for the cases where the code developed is to be compiled with
-libraries which do not support XXX checking, the package also provides
-dimensionless versions of AKMA and MD, see below.
+The simplest way to use these models is to replace number types by the
+quantities these models define. For example, a classical dimensionless
+calculation of the Euclidean squared distance between two 2D points is
+done as follows :
 
-\subsection sec-UnitSystemTraits-developer-concept Concept / Model???
+\verbatim
+double x1 = 0;
+double y1 = 0;
+double x2 = 1;
+double y2 = 0;
+double d = (x2 - x1)*(x2 - x1) + (y2 - y1)*(y2 - y1);
+\endverbatim
 
-These classes define two categories of items :
+If we know that the coordinates are in angstroms, we can replace the
+double type by the Length_quantity type :
 
-\li the quantity and unit types : types for composing quantities and
-units (see <a
-href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
-Units Library</a>)
+\verbatim
+UnitSystemTraits::Length_quantity x1 = 0*UnitSystemTraits::angstroms;
+UnitSystemTraits::Length_quantity y1 = 0*UnitSystemTraits::angstroms;
+UnitSystemTraits::Length_quantity x2 = 1*UnitSystemTraits::angstroms;
+UnitSystemTraits::Length_quantity y2 = 0*UnitSystemTraits::angstroms;
+UnitSystemTraits::Length_quantity d = (x2 - x1)*(x2 - x1) + (y2 - y1)*(y2 - y1);
+\endverbatim
 
-\li the quantity constants : static constants representing 1 quantity
-of a given unit.
+Note that the type \sbl_ref_package{UnitSystemTraits} can be replaceed
+by any model of the concept, even if the Angstrom is not a base unit.
 
-In addition, these classes define the static method value() that
-returns the dimensionless value of a given quantity.
+However, there are two limitations of this approach when using a third
+party library :
 
-\subsection sec-UnitSystemTraits-developer-others Other models / Concepts???
+\li if the library is not generic w.r.t the number type, quantities
+cannot be used as a replacement of the number type;
 
-\tored{These quantities???}  and units are derived from the <a
-href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
-Units Library</a> : while they ensure the compile time coherence of
-the dimensions of the manipulated quantities, they are not handled by
-all third party libraries. For this reason, this package provided
+\li even if the library is generic w.r.t the number type, only basic
+arithmetic operations are possible with quantities (+, -, /, *) :
+hence, if the library is using special functions (sqrt, cos, sin,
+etc.), it will not work.
+
+\subsection sec-UnitSystemTraits-developer-dimless Dimensionless models
+
+To overcome these difficulties, one can use the static method value()
+of the concept \sbl_ref_package{UnitSystemTraits} that returns the
+dimensionless value of the quantity. This package also provides
 dimensionless versions of AKMA and MD :
 
 \li SBL::Models::T_Unit_system_traits_none_AKMA for AKMA,
@@ -179,9 +235,10 @@ example, one can check the coherence of dimensions of examples within
 \sbl_ref_package{Molecular_potential_energy} using
 SBL::Models::T_Unit_system_traits_AKMA, but the energy minimization
 through the package \sbl_ref_package{Real_value_function_minimizer}
-requires the Ipopt library which  does not handle the <a
-href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
-Units Library</a>.
+requires the Ipopt library which is not generic w.r.t the number type .
+\sbl_end{blue}
+
+\subsection sec-UnitSystemTraits-developer-others Other models
 
 Finally, the class
 SBL::Models::T_Unit_system_traits_for_potential_energy\<\sbl_tparam{UnitSystemTraitsBase}\>
