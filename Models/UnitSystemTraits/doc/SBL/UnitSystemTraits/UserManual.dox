@@ -130,7 +130,6 @@ href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
 Units Library</a> and discuss its usage in this package. Then we describe
 the different models provided in this package.
 
-\sbl_begin{blue}
 \subsection sec-UnitSystemTraits-term Boost units
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -203,16 +202,17 @@ If we know that the coordinates are in angstroms, we can replace the
 double type by the Length_quantity type :
 
 \verbatim
-UnitSystemTraits::Length_quantity x1 = 0*UnitSystemTraits::angstroms;
-UnitSystemTraits::Length_quantity y1 = 0*UnitSystemTraits::angstroms;
-UnitSystemTraits::Length_quantity x2 = 1*UnitSystemTraits::angstroms;
-UnitSystemTraits::Length_quantity y2 = 0*UnitSystemTraits::angstroms;
+UnitSystemTraits::Length_quantity x1 = 0*UnitSystemTraits::angstrom;
+UnitSystemTraits::Length_quantity y1 = 0*UnitSystemTraits::angstrom;
+UnitSystemTraits::Length_quantity x2 = 1*UnitSystemTraits::angstrom;
+UnitSystemTraits::Length_quantity y2 = 0*UnitSystemTraits::angstrom;
 UnitSystemTraits::Length_quantity d = (x2 - x1)*(x2 - x1) + (y2 - y1)*(y2 - y1);
 \endverbatim
 
 Note that the type \sbl_ref_package{UnitSystemTraits} can be replaced
 by any model of the concept, even if the Angstrom is not a base unit
-of the unit system. \tored{comprends pas: d'ou viendrait the ::angstroms???}
+of the unit system : the unit constant <em>angstrom</em> is defined in
+all models of \sbl_ref_package{UnitSystemTraits}
 
 However, there are two limitations of this approach when using a third
 party library :
@@ -230,8 +230,6 @@ of the concept \sbl_ref_package{UnitSystemTraits} that returns the
 dimensionless value of the quantity. This package also provides
 dimensionless versions of AKMA and MD, see below.
 
-\tored{but then: how do we manage for torsion angles etc???}
-
 \subsection sec-UnitSystemTraits-developer-dimless Dimensionless models
 
 The dimensionless versions of AKMA and MD are :
@@ -248,7 +246,6 @@ example, one can check the coherence of dimensions of examples within
 SBL::Models::T_Unit_system_traits_AKMA, but the energy minimization
 through the package \sbl_ref_package{Real_value_function_minimizer}
 requires the Ipopt library which is not generic w.r.t the number type .
-\sbl_end{blue}
 
 \subsection sec-UnitSystemTraits-developer-others Other models
 
