@@ -154,7 +154,7 @@ given unit system;
 \li a <em> quantity </em> is a value in a specified ensemble
 (integers, real values, etc.) associated to a specified unit.
 
-This framework allows  defining  the traits class for the unit system
+This framework allows  defining  the traits class for the unit system,
 which  contains :
 
 \li the type for the unit system (System),
@@ -168,7 +168,7 @@ Length_quantity, Mass_quantity, Time_quantity, etc.).
 \li the unit constants used in the \SBL (e.g 1 angstrom, 1 nanometer,
 1 second, etc.).
 
-\sbl_begin{remark} The type of \tored {a constant depends} on the unit system
+\sbl_begin{remark} The type of a constant depends on the unit system
 : if a  constant refers to a base unit of the system, then it is a
 unit type; otherwise, t is a quantity type.  Constants of both types
 can be used indifferently since they can be freely converted / cast to
