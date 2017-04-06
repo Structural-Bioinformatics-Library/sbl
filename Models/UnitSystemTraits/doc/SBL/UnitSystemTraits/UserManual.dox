@@ -112,9 +112,6 @@ documentation</a> for an overview of these unit systems) :
 \subsection sec-UnitSystemTraits-user-models-provided Models provided within the SBL
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{this was a full section: it is better in the intro}
-
-
 The \SBL provides two models corresponding to the two unit systems
 classically used in molecular dynamics : AKMA and MD. 
 
@@ -161,16 +158,16 @@ given unit system;
 This framework allows  defining  the traits class for the unit system
 which  contains :
 
-\li the type for the unit system (System), \tored{type or typeS???}
+\li the type for the unit system (System),
 
-\li the types for the important units (e.g Length_unit, Mass_unit,
-Time_unit, etc.), \tored{important: new concept... cannot we use  base?}
+\li the types for the units used in the \SBL (e.g Length_unit, Mass_unit,
+Time_unit, etc.),
 
-\li the types for the important quantities (e.g Length_quantity,
-Mass_quantity, Time_quantity, etc.). \tored{again: important ... required???}
+\li the types for the quantities used in the \SBL (e.g
+Length_quantity, Mass_quantity, Time_quantity, etc.).
 
-\li the important constants used in biophysics (e.g 1 angstrom, 1
-nanometer, etc.). \tored{important again}
+\li the unit constants used in the \SBL (e.g 1 angstrom, 1 nanometer,
+1 second, etc.).
 
 \sbl_begin{remark} The type of \tored {a constant depends} on the unit system
 : if a  constant refers to a base unit of the system, then it is a
@@ -228,15 +225,16 @@ arithmetic operations are possible with quantities (+, -, /, *) :
 hence, if the library is using special functions (sqrt, cos, sin,
 etc.), it will not work.
 
+To overcome these difficulties, one can use the static method value()
+of the concept \sbl_ref_package{UnitSystemTraits} that returns the
+dimensionless value of the quantity. This package also provides
+dimensionless versions of AKMA and MD, see below.
 
 \tored{but then: how do we manage for torsion angles etc???}
 
 \subsection sec-UnitSystemTraits-developer-dimless Dimensionless models
 
-To overcome these difficulties, one can use the static method value()
-of the concept \sbl_ref_package{UnitSystemTraits} that returns the
-dimensionless value of the quantity. This package also provides
-dimensionless versions of AKMA and MD :
+The dimensionless versions of AKMA and MD are :
 
 \li SBL::Models::T_Unit_system_traits_none_AKMA for AKMA,
 
