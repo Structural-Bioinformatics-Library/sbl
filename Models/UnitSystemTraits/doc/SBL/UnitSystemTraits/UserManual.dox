@@ -11,7 +11,8 @@
 
 \tableofcontents
 
-This package provides models for representing a unit system.  It is in
+The UnitSystemTraits package provides two things, namely a concept to
+represent unit system, together with accompanying models.  It is in
 particular meant to ensure the compile time coherence of the
 dimensions of the manipulated quantities.
 
@@ -167,6 +168,12 @@ Length_quantity, Mass_quantity, Time_quantity, etc.).
 
 \li the unit constants used in the \SBL (e.g 1 angstrom, 1 nanometer,
 1 second, etc.).
+
+
+\sbl_begin{remark}
+The previous enumeration does not mention base units. Those
+types are internal and defined bla bla
+\sbl_end{remark}
 
 \sbl_begin{remark} The type of a constant depends on the unit system
 : if a  constant refers to a base unit of the system, then it is a
