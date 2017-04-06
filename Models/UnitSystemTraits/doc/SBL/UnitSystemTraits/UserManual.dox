@@ -172,7 +172,7 @@ Length_quantity, Mass_quantity, Time_quantity, etc.).
 
 \sbl_begin{remark}
 The previous enumeration does not mention base units. Those
-types are internal and defined bla bla
+types are internal and defined in the file SBL/Models/Unit_system_traits_base_units.hpp
 \sbl_end{remark}
 
 \sbl_begin{remark} The type of a constant depends on the unit system
