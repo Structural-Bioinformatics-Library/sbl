@@ -61,6 +61,11 @@
 #include <boost/graph/adjacency_list.hpp>
 #endif
 
+#ifndef _BOOST_GRAPH_CONNECTED_COMPONENTS_HPP__
+#define _BOOST_GRAPH_CONNECTED_COMPONENTS_HPP_
+#include <boost/graph/connected_components.hpp>
+#endif
+
 #ifndef _BOOST_GRAPH_SUBGRAPH_HPP_
 #define _BOOST_GRAPH_SUBGRAPH_HPP_
 #include <boost/graph/subgraph.hpp>
@@ -293,6 +298,19 @@ namespace SBL
 
       //! Iterate over the torsion angles (u, v, w, t) so that (u, v), (u, w) and (u, t) are bonds.
       inline Improper_angles_iterator improper_angles_end(bool with_model = true)const;
+      
+      //! @}
+      //! \name Subgraphs
+      //! @{
+
+    public:
+
+      //! Compute the connected components of this graph and returns one vertex for each connected component.
+      template <class OutputIterator>
+      inline OutputIterator get_molecules(OutputIterator out)const;
+
+      //! Build a new covalent structure corresponding the molecule containing the input particle.
+      inline Self get_molecule_containing(Particle_rep p)const;
       
       //! @}
       //! \name Print
@@ -1384,6 +1402,53 @@ namespace SBL
       return Improper_angles_iterator(Is_valid(this, with_model), Improper_angles_iterator_base::make_end(*this, with_model), Improper_angles_iterator_base::make_end(*this, with_model));
     }
 
+    template <class ParticleInfo>
+    template <class OutputIterator>
+    OutputIterator
+    T_Molecular_covalent_structure<ParticleInfo>:: get_molecules(OutputIterator out)const
+    {
+      std::vector<int> ccs(boost::num_vertices(this->m_graph));
+      int n = boost::connected_components(this->m_graph, &ccs[0]);
+      std::set<int> indices;
+      for(unsigned i = 0; i < ccs.size(); i++)
+	if(indices.find(ccs[i]) == indices.end())
+	  {
+	    indices.insert(ccs[i]);
+	    *out = i;
+	  }
+
+      return out;
+    }
+
+    template <class ParticleInfo>
+    T_Molecular_covalent_structure<ParticleInfo>
+    T_Molecular_covalent_structure<ParticleInfo>::get_molecule_containing(Particle_rep p)const
+    {
+      std::vector<int> ccs(boost::num_vertices(this->m_graph));
+      int n = boost::connected_components(this->m_graph, &ccs[0]);
+      int index = ccs[p];
+
+      Self S;
+      std::vector<Particle_rep> this_to_mol_map(boost::num_vertices(this->m_graph));
+      for(unsigned i = 0; i < ccs.size(); i++)
+	if(ccs[i] == index)
+	  {
+	    this_to_mol_map[i] = S.add_particle(this->m_graph[Particle_rep(i)]);
+	    if(this->has_model(i))
+	      S.set_particle_position(this_to_mol_map[i], this->get_model_position(i));
+	    else
+	      S.set_particle_position(this_to_mol_map[i], -1);
+	  }
+      
+      for(Bonds_iterator it = this->bonds_begin(false); it != this->bonds_end(false); it++)
+	{
+	  std::pair<Particle_rep, Particle_rep> e = this->get_particles(*it);
+	  if(ccs[e.first] == index)
+	    S.add_bond(this_to_mol_map[e.first], this_to_mol_map[e.second], this->m_graph[*it]);
+	}
+
+      return S;
+    }
 
     template <class ParticleInfo>
     std::ostream&
