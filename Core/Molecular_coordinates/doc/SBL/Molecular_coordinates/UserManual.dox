@@ -208,6 +208,16 @@ Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
 determine the sign of the dot product between \sbl_eql{n_1} and
 \sbl_eql{n_2}, whence the value of \sbl_eql{\Phi}.
 
+\sbl_begin{blue}
+
+The two possible orientations of \sbl_eql{\Phi} correspond to the
+cis-trans isomerism : in the <em>trans</em> configuration (the most
+typical), the dihedral angle is expected to be \sbl_eql{\pi}, while in
+the <em>cis</em> configuration (the most rare), it is expected to be
+\sbl_eql{0}. 
+
+\sbl_end{blue}
+
 
 <b><p>From internal coordinates to Cartesian coordinates.</b></p>
 
@@ -338,7 +348,19 @@ for computing the primitive internal coordinates of :
 
 \li a proper dihedral angle : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_dihedral_angle .
 
-It provides also methods to fill arrays (or other compliant data
+\sbl_begin{blue}
+
+To know how proper dihedral angles are oriented (cis-trans isomerism),
+the method
+SBL::CSB::T_Molecular_primitive_internal_coordinates::get_cis_trans_orientation
+returns a sign that is negative if the input dihedral angle is in
+<em>trans</em> configuration and positive in <em>cis</em>
+configuration.
+
+\sbl_end{blue}
+
+The class SBL::CSB::T_Molecular_primitive_internal_coordinates
+provides also methods to fill arrays (or other compliant data
 structures) with all primitive internal coordinates for :
 
 \li bonds : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_distances ,
