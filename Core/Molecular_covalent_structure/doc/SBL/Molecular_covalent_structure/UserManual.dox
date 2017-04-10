@@ -205,8 +205,9 @@ builds a new covalent structure with only the particles of the
 molecule containing the input particle. Note that this method copies
 all the stored information on the particles and bonds of the target
 molecule.
-
 \sbl_end{blue}
+
+\tored{above:copies???????scary...}
 
 <p><b>Displaying the covalent structure.</b></p>
 
