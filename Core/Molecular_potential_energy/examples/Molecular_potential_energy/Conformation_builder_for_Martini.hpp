@@ -62,7 +62,9 @@ private:
     while(pos < s_atom_names.size() && s_atom_names[pos].first.compare(res_name) == 0)
       {
 	std::vector<FT> coords(3, 0);
-	coords[0] = C[3*pos];coords[1] = C[1+3*pos];coords[2] = C[2+3*pos];
+	coords[0] = C[3*pos];
+	coords[1] = C[1+3*pos];
+	coords[2] = C[2+3*pos];
 	*out = std::make_pair(s_atom_names[pos].second, coords);
 	pos++;
       }

@@ -73,6 +73,14 @@
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #endif
 
+#ifndef _SBL_MODELS_ATOM_WITH_HIERARCHICAL_INFO_TRAITS_HPP_
+#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+#endif
+
+#ifndef _SBL_CSB_DISULFIDE_BONDS_FINDER_HPP_
+#include <SBL/CSB/Disulfide_bonds_finder.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -133,6 +141,12 @@ namespace SBL
       typedef typename MolecularCovalentStructure::Particle_info      Particle_info;
       
       typedef SBL::CSB::T_Particle_info_builder<Particle_info>        Info_builder;
+      
+      typedef SBL::Models::T_Atom_with_hierarchical_info_traits
+      <ESBTL::CGAL::EPIC_kernel_with_atom,
+       ESBTL::Default_system_items>                                   Particle_traits;
+      
+      typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>     Disulfide_bonds_finder;
 
       //! \name Attributes
       //! @{
@@ -142,12 +156,22 @@ namespace SBL
       //! File names for pdb, one per conformations ensemble.
       static std::vector<std::string>                    s_pdb_file_names;
 
+      static bool                                        s_is_loaded_water;
+
+      static bool                                        s_is_loaded_hetatoms;
+      
       static unsigned                                    s_coarse_level;
+      
+      static bool                                        s_without_disulfide_bonds;
       
       //! Collection of loaded structures.
       std::vector<MolecularCovalentStructure>            m_structures;
       
       std::vector<unsigned>                              m_number_of_loaded_atoms;
+      
+      std::vector<unsigned>                              m_number_of_ss_bonds;
+      
+      std::vector<unsigned>                              m_tot_number_of_ss_bonds;
 
       Info_builder                                       m_info_builder;
       
@@ -170,6 +194,15 @@ namespace SBL
 
       //! Set the coarse level.
       static inline void set_coarse_level(unsigned coarse_level);
+      
+      //! Set the loaded water tag.
+      static inline void set_loaded_water(bool with_water);
+      
+      //! Set the loaded hetatoms tag.
+      static inline void set_loaded_hetatoms(bool with_hetatoms);
+      
+      //! Set the without disulfide bonds tag.
+      static inline void set_without_disulfide_bonds(bool without_ss);
 
       //! @}
       //! \name Access
@@ -206,7 +239,9 @@ namespace SBL
     
     private:
 
-      inline void make_covalent_structure_conformation_mapping(const typename ESBTLMolecularSystem::Model& model, MolecularCovalentStructure& structure)const;
+      inline int make_covalent_structure_conformation_mapping(const typename ESBTLMolecularSystem::Model& model, MolecularCovalentStructure& structure);
+
+      inline void add_water(const typename ESBTLMolecularSystem::Model& model, MolecularCovalentStructure& structure, const MolecularCovalentStructureBuilder& builder, int index);
       
       inline std::string get_output_prefix_from_pdb(const std::string& file_name)const;
 
@@ -263,7 +298,16 @@ namespace SBL
 
     template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     unsigned T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::s_coarse_level = 0;
-
+    
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    bool T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::s_is_loaded_water = false;
+    
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    bool T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::s_is_loaded_hetatoms = false;
+    
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    bool T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::s_without_disulfide_bonds = false;
+    
     template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     boost::program_options::options_description
     T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
@@ -274,9 +318,18 @@ namespace SBL
 	("cs-pdb-files",
 	 boost::program_options::value<std::vector<std::string> >(&Self::s_pdb_file_names),
 	 "PDB files from which covalent structures are deduced.")
+	("cs-load-water",
+	 boost::program_options::value<bool>(&Self::s_is_loaded_water)->default_value(false)->implicit_value(true),
+	 "loads water molecules")
+	("cs-load-hetatoms",
+	 boost::program_options::value<bool>(&Self::s_is_loaded_hetatoms)->default_value(false)->implicit_value(true),
+	 "loads hetero atoms")
 	("coarse-level",
 	 boost::program_options::value<unsigned>(&Self::s_coarse_level)->default_value(0),
-	 "coarse level (0 : none, 1 : heavy atoms, 2 : residues)");
+	 "coarse level (0 : none, 1 : heavy atoms, 2 : residues)")
+	("no-ss-bonds",
+	 boost::program_options::value<bool>(&Self::s_without_disulfide_bonds)->default_value(false)->implicit_value(true),
+	 "does not perform disulfide bonds calculations");
 
       return options;
     }
@@ -297,6 +350,31 @@ namespace SBL
     set_coarse_level(unsigned coarse_level)
     {
       Self::s_coarse_level = coarse_level;
+    }
+      
+
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_loaded_water(bool with_water)
+    {
+      Self::s_is_loaded_water = with_water;
+    }
+
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_loaded_hetatoms(bool with_hetatoms)
+    {
+      Self::s_is_loaded_hetatoms = with_hetatoms;
+    }
+
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_without_disulfide_bonds(bool without_ss)
+    {
+      Self::s_without_disulfide_bonds = without_ss;
     }
 
     template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
@@ -326,9 +404,9 @@ namespace SBL
     }
 
     template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    void
+    int
     T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    make_covalent_structure_conformation_mapping(const typename ESBTLMolecularSystem::Model& model, MolecularCovalentStructure& structure)const
+    make_covalent_structure_conformation_mapping(const typename ESBTLMolecularSystem::Model& model, MolecularCovalentStructure& structure)
     {
       //First initializes all mapping to -1:
       for(unsigned i = 0; i < structure.get_number_of_particles(); i++)
@@ -352,7 +430,48 @@ namespace SBL
 	  if(p.first)
 	    structure.set_particle_position(p.second, i);
 	}
+
+      if(Self::s_without_disulfide_bonds)
+	return i;
       
+      //Finally add disulfide bonds
+      Disulfide_bonds_finder finder;
+      finder.add_residues(model.residues_begin(), model.residues_end());
+      finder.find_disulfide_bonds();
+      this->m_tot_number_of_ss_bonds.push_back(finder.get_disulfide_bonds().size());
+      this->m_number_of_ss_bonds.push_back(0);
+      
+      for(unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++)
+	{
+	  const  typename Disulfide_bonds_finder::Disulfide_bond& bond = finder.get_disulfide_bonds()[i];
+	  Particle_info info1 = this->m_info_builder(bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.resname, "SG");
+	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p1 = structure.find_particle(info1);
+	  Particle_info info2 = this->m_info_builder(bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.resname, "SG");
+	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p2 = structure.find_particle(info2);
+	  if(p1.first && p2.first)
+	    {
+	      structure.add_bond(p1.second, p2.second);
+	      this->m_number_of_ss_bonds.back()++;
+	    }
+	}
+
+      return i;
+    }
+
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    add_water(const typename ESBTLMolecularSystem::Model& model, MolecularCovalentStructure& structure, const MolecularCovalentStructureBuilder& builder, int index)
+    {
+      for(typename ESBTLMolecularSystem::Model::Residues_const_iterator it = model.residues_begin(); it != model.residues_end(); it++)
+	{
+	  if(it->residue_name().compare("HOH") == 0)
+	    {
+	      typename MolecularCovalentStructure::Particle_rep o = builder.add_water(it->chain().chain_identifier(), it->residue_sequence_number(), structure);
+	      structure.set_particle_position(o, index);
+	      index++;
+	    }
+	}
       
     }
     
@@ -436,7 +555,7 @@ namespace SBL
     load_covalent_structure_from_pdb(const std::string& pdb_file_name)
     {
       std::vector<ESBTLMolecularSystem> systems;
-      PDB_line_selector_one_system selector(Is_loaded_atom(false, true, false, ""));
+      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, true, false, ""));
       All_atom_system_builder system_builder(systems, selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name, No_occupancy_policy(), ' ');
@@ -457,7 +576,9 @@ namespace SBL
 	  MolecularCovalentStructureBuilder builder(Self::s_coarse_level);
 	  builder(S, this->m_structures.back());
 
-	  this->make_covalent_structure_conformation_mapping(systems[0].get_model(1), this->m_structures.back());
+	  int index = this->make_covalent_structure_conformation_mapping(systems[0].get_model(1), this->m_structures.back());
+
+	  this->add_water(systems[0].get_model(1), this->m_structures.back(), builder, index);
 	}
       return reading_ok;
     }
@@ -504,6 +625,11 @@ namespace SBL
       	  out << "-- -- Number of modeled particles: " << this->get_covalent_structure(i).get_number_of_modeled_particles() << std::endl;
       	  out << "-- -- Number of bonds: " << this->get_covalent_structure(i).get_number_of_bonds() << std::endl;
       	  out << "-- -- Number of modeled bonds: " << this->get_covalent_structure(i).get_number_of_modeled_bonds() << std::endl;
+	  if(!Self::s_without_disulfide_bonds)
+	    {
+	      out << "-- -- Number of built disulfide bonds: " << this-> m_number_of_ss_bonds[i] << " / " << this->m_tot_number_of_ss_bonds[i] << std::endl;
+
+	    }
 	}
 
     }

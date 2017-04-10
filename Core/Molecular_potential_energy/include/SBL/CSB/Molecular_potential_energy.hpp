@@ -393,6 +393,11 @@ namespace SBL
 	{}
 	
       public:
+
+	bool are_bonded(typename CovalentStructure::Particle_rep p, typename CovalentStructure::Particle_rep q)const
+	{
+	  return this->m_C->get_bond_rep(p, q).first;
+	}
 	
 	Iterator& operator=(const Iterator& it)
 	{
@@ -437,32 +442,31 @@ namespace SBL
 	    {
 	      this->m_inner_it++;
 	    }
-	  while(this->m_inner_it != this->m_end_it &&
-		this->m_C->get_bond_rep(*this->m_outer_it, *this->m_inner_it).first);
+	  while(this->m_inner_it != this->m_end_it && this->are_bonded(*this->m_inner_it, *this->m_outer_it));
 	  
 	  //If not at the inner end, do nothing more
 	  if(this->m_inner_it != this->m_end_it)
 	    return *this;
 
 	  //Otherwise, increment the outer iterator
-	  this->m_outer_it++;
-	  this->m_inner_it = this->m_outer_it;
-	  
-	  //If at the end, do nothing more
-	  if(this->m_outer_it == this->m_end_it)
-	    return *this;
-
-	  //Iterate over inner iterator until unbonded particles are found
 	  do
 	    {
-	      this->m_inner_it++;
-	    }
-	  while(this->m_inner_it != this->m_end_it &&
-		this->m_C->get_bond_rep(*this->m_outer_it, *this->m_inner_it).first);
+	      this->m_outer_it++;
+	      this->m_inner_it = this->m_outer_it;
+	  
+	      //If at the end, do nothing more
+	      if(this->m_outer_it == this->m_end_it)
+		return *this;
 
-	  //If at the end, set the outer iterator to the end.
-	  if(this->m_inner_it == this->m_end_it)
-	    this->m_outer_it = this->m_end_it;
+	      //Iterate over inner iterator until unbonded particles are found
+	      do
+		{
+		  this->m_inner_it++;
+		}
+	      while(this->m_inner_it != this->m_end_it && this->are_bonded(*this->m_inner_it, *this->m_outer_it));
+
+	    }
+	  while(this->m_inner_it == this->m_end_it);
 
 	  return *this;	   
 	}
@@ -524,6 +528,8 @@ namespace SBL
       private:
 	
 	static FT s_threshold;
+	
+	static bool s_ignore_angle_bonds;
 
 	static const Conformation* s_C;
 	
@@ -534,6 +540,11 @@ namespace SBL
 	static void set_threshold(const FT& threshold)
 	{
 	  s_threshold = threshold;
+	}
+	
+	static void ignore_angle_bonds(bool b)
+	{
+	  s_ignore_angle_bonds = b;
 	}
 
 	static void set_geometry(const Conformation& C)
@@ -555,9 +566,27 @@ namespace SBL
 	  : m_S(other.m_S)
 	{
 	}
+
+	bool are_bonded(typename CovalentStructure::Particle_rep p, typename CovalentStructure::Particle_rep q)const
+	{
+	  if(s_ignore_angle_bonds)
+	    return false;
+	  
+	  for(auto it = this->m_S->incident_bonds_begin(p); it != this->m_S->incident_bonds_end(p); it++)
+	    {
+	      typename CovalentStructure::Particle_rep r = this->m_S->get_particles(*it).second;
+	      if(this->m_S->get_bond_rep(q, r).first)
+		return true;
+	    }
+
+	  return false;
+	}
 	
 	inline bool operator()(const std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep>& p)const
 	{
+	  if(are_bonded(p.first, p.second))
+	    return false;
+	  
 	  if(s_threshold <= 0)
 	    return true;
 	  
@@ -577,6 +606,16 @@ namespace SBL
       static inline void set_threshold(const FT& threshold)
       {
 	Is_under_threshold::set_threshold(threshold);
+      }
+
+      static inline void ignore_bonds_1(bool b)
+      {
+	Is_under_threshold::ignore_bonds_1(b);
+      }
+
+      static inline void ignore_bonds_2(bool b)
+      {
+	Is_under_threshold::ignore_bonds_2(b);
       }
 
       static inline void set_geometry(const Conformation& C)
@@ -742,15 +781,18 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
+
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Bond_rep Bond_rep;
 
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Bond_rep& bond)const;
+      inline Molar_energy_quantity operator()(const ConformationType& C, const CovalentStructure& S, const Bond_rep& bond)const;
       
     };//end class T_Molecular_potential_energy_bond_length_term_harmonic
 
@@ -780,6 +822,7 @@ namespace SBL
 							   PotentialEnergyParameters> Self;
 
       typedef ConformationType                               Conformation;
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
@@ -787,9 +830,10 @@ namespace SBL
       
       typedef typename CovalentStructure::Bond_angle_rep Bond_angle_rep;
 
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const;
+      inline Molar_energy_quantity operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const;
       
     };//end class T_Molecular_potential_energy_bond_angle_term_harmonic
 
@@ -821,6 +865,7 @@ namespace SBL
 							   PotentialEnergyParameters> Self;
 
       typedef ConformationType                               Conformation;
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
@@ -828,9 +873,10 @@ namespace SBL
       
       typedef typename CovalentStructure::Bond_angle_rep Bond_angle_rep;
 
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const;
+      inline Molar_energy_quantity operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const;
       
     };//end class T_Molecular_potential_energy_bond_angle_term_Urey_Bradley
 
@@ -860,15 +906,17 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
 
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
+      inline Molar_energy_quantity operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
       
     };//end class T_Molecular_potential_energy_torsion_angle_term_harmonic
 
@@ -898,15 +946,17 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
 
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
+      inline Molar_energy_quantity operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
       
     };//end class T_Molecular_potential_energy_torsion_angle_term_periodic
 
@@ -936,15 +986,17 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
 
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
+      inline Molar_energy_quantity operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
       
     };//end class T_Molecular_potential_energy_torsion_angle_term_Fourier
 
@@ -974,15 +1026,17 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
 
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
+      inline Molar_energy_quantity operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
       
     };//end class T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans
 
@@ -1020,10 +1074,11 @@ namespace SBL
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
       
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Torsion_angle_rep, Torsion_angle_rep>& angles)const;
+      inline Molar_energy_quantity operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Torsion_angle_rep, Torsion_angle_rep>& angles)const;
       
     };//end class T_Molecular_potential_energy_cmap_term
     
@@ -1053,15 +1108,17 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Particle_rep Particle_rep;
 
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const;
+      inline Molar_energy_quantity operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const;
       
     };//end class T_Molecular_potential_energy_Lennard_Jones_term
 
@@ -1091,15 +1148,17 @@ namespace SBL
 
       typedef ConformationType                   Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Particle_rep Particle_rep;
 
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const;
+      inline Molar_energy_quantity operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const;
       
     };//end class T_Molecular_potential_energy_electrostatic_term
 
@@ -1133,10 +1192,11 @@ namespace SBL
       typedef typename Visitor::Covalent_structure                     Covalent_structure;
 
       typedef typename Term::FT                                        FT;
+      typedef typename Term::Potential_energy_parameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
            
     public:
 
-      inline FT operator()(const Conformation& C, const Covalent_structure& S)const;
+      inline Molar_energy_quantity operator()(const Conformation& C, const Covalent_structure& S)const;
 	
     };//end class T_Molecular_potential_energy_contribution
     
@@ -1153,10 +1213,11 @@ namespace SBL
       typedef typename Visitor::Covalent_structure                     Covalent_structure;
 
       typedef typename Term::FT                                        FT;
+      typedef typename Term::Potential_energy_parameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
            
     public:
 
-      inline FT operator()(const Conformation& C, const Covalent_structure& S)const;
+      inline Molar_energy_quantity operator()(const Conformation& C, const Covalent_structure& S)const;
 	
     };//end class T_Molecular_potential_energy_contribution
 #else
@@ -1173,10 +1234,11 @@ namespace SBL
       typedef typename Visitor::Covalent_structure                     Covalent_structure;
 
       typedef typename Term::FT                                        FT;
+      typedef typename Term::Potential_energy_parameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
            
     public:
 
-      inline FT operator()(const Conformation& C, const Covalent_structure& S)const;
+      inline Molar_energy_quantity operator()(const Conformation& C, const Covalent_structure& S)const;
 	
     };//end class T_Molecular_potential_energy_contribution
 
@@ -1228,6 +1290,7 @@ namespace SBL
 
       typedef ConformationType                                                              Conformation;
 
+      typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef CovalentStructure                                                             Covalent_structure;
 
       typedef T_Molecular_potential_energy_contribution<T_Bonded_particles_visitor<CovalentStructure>,
@@ -1241,7 +1304,8 @@ namespace SBL
 
       typedef T_Molecular_potential_energy_contribution<T_Improper_angles_visitor<CovalentStructure>,
 							EnergyImproperAnglesTerm>                        Improper_angles_contribution;
-                                  
+                     
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;             
     private:
 
       Bond_lengths_contribution m_bond_lengths_contribution;
@@ -1254,15 +1318,15 @@ namespace SBL
            
     public:
 
-      inline FT operator()(const Conformation& C, const Covalent_structure& S)const;
+      inline Molar_energy_quantity operator()(const Conformation& C, const Covalent_structure& S)const;
 
-      inline FT get_bond_lengths_contribution(const Conformation& C, const Covalent_structure& S)const;
+      inline Molar_energy_quantity get_bond_lengths_contribution(const Conformation& C, const Covalent_structure& S)const;
 
-      inline FT get_bond_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
+      inline Molar_energy_quantity get_bond_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
 
-      inline FT get_dihedral_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
+      inline Molar_energy_quantity get_dihedral_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
 
-      inline FT get_improper_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
+      inline Molar_energy_quantity get_improper_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
 	
     };//end class T_Molecular_potential_energy_bonded_contribution
     
@@ -1297,7 +1361,7 @@ namespace SBL
            
     public:
 
-      inline FT operator()(const Conformation& C, const Covalent_structure& S)const;
+      inline auto operator()(const Conformation& C, const Covalent_structure& S)const;
 	
     };//end class T_Molecular_potential_energy
     
@@ -1317,7 +1381,7 @@ namespace SBL
            
     public:
 
-      inline FT operator()(const Conformation& C, const Covalent_structure& S)const;
+      inline auto operator()(const Conformation& C, const Covalent_structure& S)const;
 	
     };//end class T_Molecular_potential_energy
 #endif
@@ -1326,16 +1390,16 @@ namespace SBL
 
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
     template <class Visitor, class Term, typename... Terms>
-    typename T_Molecular_potential_energy_contribution<Visitor, Term, Terms...>::FT
+    typename T_Molecular_potential_energy_contribution<Visitor, Term, Terms...>::Molar_energy_quantity
     T_Molecular_potential_energy_contribution<Visitor, Term, Terms...>::operator()(const Conformation& C, const Covalent_structure& S)const
     {
       return T_Molecular_potential_energy_contribution<Visitor, Term>()(C, S) + T_Molecular_potential_energy_contribution<Visitor, Terms...>()(C, S);
     }
     template <class Visitor, class Term>
-    typename T_Molecular_potential_energy_contribution<Visitor, Term>::FT
+    typename T_Molecular_potential_energy_contribution<Visitor, Term>::Molar_energy_quantity
     T_Molecular_potential_energy_contribution<Visitor, Term>::operator()(const Conformation& C, const Covalent_structure& S)const
     {
-      FT energy = 0;
+      Molar_energy_quantity energy = 0;
       Term term;
       for(typename Visitor::Iterator it = Visitor::begin(S); it != Visitor::end(S); it++)
 	{
@@ -1346,10 +1410,10 @@ namespace SBL
     }
 #else
     template <class Visitor, class Term>
-    typename T_Molecular_potential_energy_contribution<Visitor, Term>::FT
+    typename T_Molecular_potential_energy_contribution<Visitor, Term>::Molar_energy_quantity
     T_Molecular_potential_energy_contribution<Visitor, Term>::operator()(const Conformation& C, const Covalent_structure& S)const
     {
-      FT energy = 0;
+      Molar_energy_quantity energy = 0;
       Term term;
       for(typename Visitor::Iterator it = Visitor::begin(S); it != Visitor::end(S); it++)
 	energy += term(C, S, *it);
@@ -1365,7 +1429,7 @@ namespace SBL
 	      class EnergyBondAnglesTerm,
 	      class EnergyDihedralAnglesTerm,
 	      class EnergyImproperAnglesTerm>
-    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::FT
+    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::Molar_energy_quantity
     T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::operator()(const Conformation& C, const Covalent_structure& S)const
     {
       return
@@ -1382,7 +1446,7 @@ namespace SBL
 	      class EnergyBondAnglesTerm,
 	      class EnergyDihedralAnglesTerm,
 	      class EnergyImproperAnglesTerm>
-    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::FT
+    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::Molar_energy_quantity
     T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::get_bond_lengths_contribution(const Conformation& C, const Covalent_structure& S)const
     {
       return this->m_bond_lengths_contribution(C, S);
@@ -1395,7 +1459,7 @@ namespace SBL
 	      class EnergyBondAnglesTerm,
 	      class EnergyDihedralAnglesTerm,
 	      class EnergyImproperAnglesTerm>
-    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::FT
+    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::Molar_energy_quantity
     T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::get_bond_angles_contribution(const Conformation& C, const Covalent_structure& S)const
     {
       return this->m_bond_angles_contribution(C, S);
@@ -1408,7 +1472,7 @@ namespace SBL
 	      class EnergyBondAnglesTerm,
 	      class EnergyDihedralAnglesTerm,
 	      class EnergyImproperAnglesTerm>
-    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::FT
+    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::Molar_energy_quantity
     T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::get_dihedral_angles_contribution(const Conformation& C, const Covalent_structure& S)const
     {
       return this->m_dihedral_angles_contribution(C, S);
@@ -1421,7 +1485,7 @@ namespace SBL
 	      class EnergyBondAnglesTerm,
 	      class EnergyDihedralAnglesTerm,
 	      class EnergyImproperAnglesTerm>
-    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::FT
+    typename T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::Molar_energy_quantity
     T_Molecular_potential_energy_bonded_contribution<ConformationType, CovalentStructure, PotentialEnergyParameters, EnergyBondedLengthsTerm, EnergyBondAnglesTerm, EnergyDihedralAnglesTerm, EnergyImproperAnglesTerm>::get_improper_angles_contribution(const Conformation& C, const Covalent_structure& S)const
     {
       return this->m_improper_angles_contribution(C, S);
@@ -1514,7 +1578,11 @@ namespace SBL
     template <class CovalentStructure, class ConformationType>
     typename ConformationType::FT
     T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_threshold = 0;
-
+    
+    template <class CovalentStructure, class ConformationType>
+    bool
+    T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_ignore_angle_bonds = false;
+    
     template <class CovalentStructure, class ConformationType>
     const ConformationType*
     T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_C = NULL;
@@ -1534,28 +1602,29 @@ namespace SBL
     }
         
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_bond_length_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    typename T_Molecular_potential_energy_bond_length_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_bond_length_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_rep& bond)const
     {
       std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep> p = S.get_particles(bond);
-      FT d = (Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor() -
-	      PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second));
-      FT e = d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second)/2;
+      auto d = (Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::Unit_system_traits::angstroms -
+		PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second));
+      Molar_energy_quantity e = 0.5*d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second);
+      
       return e;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_bond_angle_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    typename T_Molecular_potential_energy_bond_angle_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_bond_angle_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const
     {
-      FT d = Internal_coordinates().get_bond_angle(C, S, angle) -
+      auto d = Internal_coordinates().get_bond_angle(C, S, angle)*PotentialEnergyParameters::Unit_system_traits::radians -
 	PotentialEnergyParameters::get_equilibrium_bond_angle
 	(S,
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
 	 S.get_particle_rep(angle, 2));
 
-      FT e = d*d*PotentialEnergyParameters::get_bond_angle_force_constant
+      Molar_energy_quantity e = 0.5*d*d*PotentialEnergyParameters::get_bond_angle_force_constant
 	(S,
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
@@ -1565,24 +1634,17 @@ namespace SBL
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    typename T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const
     {
-      // std::cout << S.get_graph()[S.get_particle_rep(angle, 0)] << " "  << S.get_graph()[S.get_particle_rep(angle, 1)] << " "  << S.get_graph()[S.get_particle_rep(angle, 2)] << std::endl;
-      FT d = (Internal_coordinates().get_distance(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2))*PotentialEnergyParameters::get_metric_scale_factor() -
+      auto d = (Internal_coordinates().get_distance(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2))*PotentialEnergyParameters::Unit_system_traits::angstroms -
 	      PotentialEnergyParameters::get_equilibrium_Urey_Bradley
 	      (S,
 	       S.get_particle_rep(angle, 0),
 	       S.get_particle_rep(angle, 1),
 	       S.get_particle_rep(angle, 2)));
-      
-      // std::cout << PotentialEnergyParameters::get_Urey_Bradley_force_constant
-      // 	(S,
-      // 	 S.get_particle_rep(angle, 0),
-      // 	 S.get_particle_rep(angle, 1),
-      // 	 S.get_particle_rep(angle, 2)) << std::endl;
-      
-      FT e = d*d*PotentialEnergyParameters::get_Urey_Bradley_force_constant
+
+      Molar_energy_quantity e = d*d*PotentialEnergyParameters::get_Urey_Bradley_force_constant
 	(S,
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
@@ -1592,34 +1654,36 @@ namespace SBL
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_torsion_angle_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    typename T_Molecular_potential_energy_torsion_angle_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_torsion_angle_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {
-      FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
+      auto phi = Internal_coordinates().get_torsion_angle(C, S, angle)*PotentialEnergyParameters::Unit_system_traits::radians;
       
-      FT phi0 = PotentialEnergyParameters::get_equilibrium_improper_angle
+      auto phi0 = PotentialEnergyParameters::get_equilibrium_improper_angle
 	(S,
 	 S.get_particle_rep(angle, 0),
     	 S.get_particle_rep(angle, 1),
      	 S.get_particle_rep(angle, 2),
      	 S.get_particle_rep(angle, 3));
-      FT k = PotentialEnergyParameters::get_improper_angle_force_constant
+      auto k = PotentialEnergyParameters::get_improper_angle_force_constant
 	(S,
 	 S.get_particle_rep(angle, 0),
     	 S.get_particle_rep(angle, 1),
      	 S.get_particle_rep(angle, 2),
      	 S.get_particle_rep(angle, 3));
       
-      FT energy = (phi - phi0);
-      energy *= energy;
-      return k*energy/2;
+      auto diff = (phi - phi0);
+      auto diff2 = diff*diff;
+      Molar_energy_quantity energy = 0.5*k*diff2;
+      return energy;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_torsion_angle_term_periodic<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    typename T_Molecular_potential_energy_torsion_angle_term_periodic<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_torsion_angle_term_periodic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {
-      FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);      
+      FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
+      
       //By convention :
       //-- if cis configuration, the angle should be close to 0
       //-- if trans configuration, the angle should be close to PI
@@ -1627,14 +1691,14 @@ namespace SBL
       if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
 	phi = CGAL::sign(phi)*(CGAL_PI - CGAL::abs(phi));
 
-      const std::map<unsigned, FT>* phi0s = PotentialEnergyParameters::get_equilibrium_torsion_angles
+      const std::map<unsigned, typename PotentialEnergyParameters::Unit_system_traits::Angle_quantity>* phi0s = PotentialEnergyParameters::get_equilibrium_torsion_angles
 	(S,
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
 	 S.get_particle_rep(angle, 2),
 	 S.get_particle_rep(angle, 3));
 
-      const std::map<unsigned, FT>* ks = PotentialEnergyParameters::get_torsion_angle_force_constants
+      const std::map<unsigned, Molar_energy_quantity>* ks = PotentialEnergyParameters::get_torsion_angle_force_constants
 	(S,
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
@@ -1644,25 +1708,25 @@ namespace SBL
       if(ks == NULL || phi0s == NULL)
 	return 0;
       
-      FT e = 0;
+      Molar_energy_quantity e = 0.*PotentialEnergyParameters::Unit_system_traits::kilojoules/PotentialEnergyParameters::Unit_system_traits::moles;
       
       assert(ks->size() == phi0s->size());
-      typename std::map<unsigned, FT>::const_iterator jt = ks->begin();
-      for(typename std::map<unsigned, FT>::const_iterator it = phi0s->begin();  it != phi0s->end(); it++,jt++)
+      typename std::map<unsigned, Molar_energy_quantity>::const_iterator jt = ks->begin();
+      for(typename std::map<unsigned, typename PotentialEnergyParameters::Unit_system_traits::Angle_quantity>::const_iterator it = phi0s->begin();  it != phi0s->end(); it++,jt++)
 	{
 	  assert(it->first == jt->first);
 	  FT pn = it->first;	  
-	  FT phi0 = it->second;
-	  FT k = jt->second;	  
-	  FT cos = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(pn*phi - phi0);
-	  e += k*(1 + cos);
-	}      
+	  auto phi0 = it->second;
+	  auto k = jt->second;	  
+	  FT cos = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(pn*phi - PotentialEnergyParameters::Unit_system_traits::value(phi0));
+	  e += (1 + cos)*k;
+	}
       
       return e;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_torsion_angle_term_Fourier<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    typename T_Molecular_potential_energy_torsion_angle_term_Fourier<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_torsion_angle_term_Fourier<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {
       FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);   
@@ -1678,16 +1742,16 @@ namespace SBL
       FT cos3 = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(3*phi);
       FT cos4 = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(4*phi);
       
-      FT a = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 0);
-      FT b = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 1);
-      FT c = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 2);
-      FT d = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 3);
+      auto a = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 0);
+      auto b = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 1);
+      auto c = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 2);
+      auto d = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 3);
 
-      return a*(1 + cos1) + b*(1 - cos2) + c*(1 + cos3) + d*(1 - cos4);
+      return (a*(1 + cos1) + b*(1 - cos2) + c*(1 + cos3) + d*(1 - cos4));
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    typename T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {   
       FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
@@ -1699,12 +1763,14 @@ namespace SBL
 	phi = CGAL::sign(phi)*(CGAL_PI - CGAL::abs(phi));
       
       //Values obtained from Gromacs
-      FT C0 = 9.28;
-      FT C1 = 12.16;
-      FT C2 = -13.12;
-      FT C3 = -3.06;
-      FT C4 = 26.24;
-      FT C5 = -31.5;
+      auto u = PotentialEnergyParameters::Unit_system_traits::kilojoules/PotentialEnergyParameters::Unit_system_traits::moles;
+      auto C0 = 9.28*u;
+      auto C1 = 12.16*u;
+      auto C2 = -13.12*u;
+      auto C3 = -3.06*u;
+      auto C4 = 26.24*u;
+      auto C5 = -31.5*u;
+      // FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
       FT cos0 = 1;
       FT cos1 = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(phi - CGAL_PI);
       FT cos2 = cos1*cos1;
@@ -1712,11 +1778,11 @@ namespace SBL
       FT cos4 = cos2*cos2;
       FT cos5 = cos4*cos1;
       
-      return C0*cos0 + C1*cos1 + C2*cos2 + C3*cos3 + C4*cos4 + C5*cos5; 
+      return (C0*cos0 + C1*cos1 + C2*cos2 + C3*cos3 + C4*cos4 + C5*cos5);
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_cmap_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    typename T_Molecular_potential_energy_cmap_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_cmap_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Torsion_angle_rep, Torsion_angle_rep>& angles)const
     {
       FT phi = Internal_coordinates().get_torsion_angle(C, S, angles.first);
@@ -1814,47 +1880,52 @@ namespace SBL
 	e_psis[j] = e_psis[j-1]*e_psi;
 
       
-      FT e = 0;
+      Molar_energy_quantity e = 0.*PotentialEnergyParameters::Unit_system_traits::kilojoules/PotentialEnergyParameters::Unit_system_traits::moles;
       for(unsigned i = 1; i < 4; i++)
 	for(unsigned j = 0; j < 4; j++)
-	  e += coeffs[i][j]*e_phis[i]*e_psis[j];
+	  e += coeffs[i][j]*e_phis[i]*e_psis[j]*PotentialEnergyParameters::Unit_system_traits::kilojoules/PotentialEnergyParameters::Unit_system_traits::moles;
 	        
       return e;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    typename T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
     {	
-      FT distance6 = Internal_coordinates().get_squared_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor()*PotentialEnergyParameters::get_metric_scale_factor();
-      distance6 *= distance6*distance6;
-      return
-	PotentialEnergyParameters::get_Lennard_Jones_epsilon_constant(S, p.first, p.second)*
+      auto distance2 = Internal_coordinates().get_squared_distance(C, S, p.first, p.second)*PotentialEnergyParameters::Unit_system_traits::angstroms*PotentialEnergyParameters::Unit_system_traits::angstroms;
+      auto distance6 = distance2*distance2*distance2;
+
+      Molar_energy_quantity e = PotentialEnergyParameters::get_Lennard_Jones_epsilon_constant(S, p.first, p.second)*
 	(PotentialEnergyParameters::get_Lennard_Jones_repulsive_constant(S, p.first, p.second)/distance6 +
 	 PotentialEnergyParameters::get_Lennard_Jones_attractive_constant(S, p.first, p.second))/distance6;
+
+      return e;
+
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    typename T_Molecular_potential_energy_electrostatic_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT
+    typename T_Molecular_potential_energy_electrostatic_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_electrostatic_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
     {
-      FT rij = Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::get_metric_scale_factor();
-      FT qi  = PotentialEnergyParameters::get_electrostatic_charge(S, p.first);
-      FT qj  = PotentialEnergyParameters::get_electrostatic_charge(S, p.second);
-      FT eps0  = PotentialEnergyParameters::get_electrostatic_epsilon_constant(S, p.first, p.second);
+      auto rij = Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::Unit_system_traits::angstroms;
+      auto qi  = PotentialEnergyParameters::get_electrostatic_charge(S, p.first);
+      auto qj  = PotentialEnergyParameters::get_electrostatic_charge(S, p.second);
+      auto eps0  = PotentialEnergyParameters::get_dielectric_constant(S, p.first, p.second);
 
-      return qi*qj/(4*CGAL_PI*eps0*rij);
+      Molar_energy_quantity e = qi*qj/(eps0*rij);
+
+      return e;
     }
     
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
     template <class Contribution, typename... Contributions>
-    typename T_Molecular_potential_energy<Contribution, Contributions...>::FT
+    auto
     T_Molecular_potential_energy<Contribution, Contributions...>::operator()(const Conformation& C, const Covalent_structure& S)const
     {
       return T_Molecular_potential_energy<Contribution>()(C, S) + T_Molecular_potential_energy<Contributions...>()(C, S);
     }
     template <class Contribution>
-    typename T_Molecular_potential_energy<Contribution>::FT
+    auto
     T_Molecular_potential_energy<Contribution>::operator()(const Conformation& C, const Covalent_structure& S)const
     {
       return Contribution()(C, S);

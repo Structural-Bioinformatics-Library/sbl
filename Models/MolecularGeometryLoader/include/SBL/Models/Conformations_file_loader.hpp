@@ -253,6 +253,8 @@ namespace SBL
       //! Check that water molecules are loaded.
       inline bool is_loaded_water(void)const;
 
+      inline void set_loaded_water(bool b);
+
       //! Check that hydrogen are loaded.
       inline bool is_loaded_hydrogen(void)const;
 
@@ -501,6 +503,14 @@ namespace SBL
     is_loaded_water(void)const
     {
       return Self::s_load_water;
+    }
+
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_loaded_water(bool b)
+    {
+      Self::s_load_water = b;
     }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>

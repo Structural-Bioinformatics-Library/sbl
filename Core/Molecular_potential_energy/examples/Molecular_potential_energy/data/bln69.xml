@@ -10,13 +10,13 @@
   <Type name="2" class="T" coeff1="0.0" coeff2="0.0" coeff3="0.2" coeff4="0.0"/>
  </SecondaryStructureTypes>
  <Residues>
-  <Residue name="ASX">
+  <Residue name="B">
    <Atom name="B" type="0"/>
   </Residue>
-  <Residue name="LEU">
+  <Residue name="L">
    <Atom name="L" type="1"/>
   </Residue>
-  <Residue name="ASN">
+  <Residue name="N">
    <Atom name="N" type="2"/>
   </Residue>
  </Residues>
@@ -95,9 +95,9 @@
   <Bond class1="" class2="" length="1" k="231.2"/>
  </HarmonicBondForce>
  <HarmonicAngleForce>
-  <Angle class1="" class2="" class3="" angle="1.8326" k="10"/>
+  <Angle class1="" class2="" class3="" angle="1.8326" k="20"/>
  </HarmonicAngleForce>
- <NonbondedForce coulomb14scale="1" lj14scale="4">
+ <NonbondedForce coulomb14scale="1" lj14scale="4" coulombscale="1" ljscale="4">
   <Pair type1="0" type2="0" attractive="-1" repulsive="1" />
   <Pair type1="0" type2="1" attractive="0.66666666" repulsive="0.66666666" />
   <Pair type1="0" type2="2" attractive="0" repulsive="1" />

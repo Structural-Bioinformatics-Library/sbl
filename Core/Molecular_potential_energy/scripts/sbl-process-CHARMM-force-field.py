@@ -2,6 +2,7 @@
 
 from parmed.charmm import CharmmParameterSet
 from parmed.charmm import CharmmPsfFile
+from parmed.openmm import OpenMMParameterSet
 
 import re  #regular expressions 
 import sys #misc system
@@ -74,50 +75,33 @@ class CharmmForceFieldParser:
             self.print_atom_type(fp, element, name, atom._idx, atom.mass)
         fp.write(" </AtomTypes>\n")
         
-    def print_residue_atom(self, fp, res, atom):
+    def print_residue_atom(self, fp, res, atom_name, atom_type):
 
         #Uniquely identify an atom in a residue by adding to him the
         #residue name and its index
-        element = self.get_element(atom.name)
+        element = self.get_element(atom_name)
 
         #Patch : HN is the atom name attached to the N terminal, while
         #it is simply called H in other nomenclatures. We stick to H
         #rather than HN. 
-        name = atom.name
+        name = atom_name
         if name in "HN" and "HN" in name:
             name = "H"
         
-        fp.write("   <Atom name=\"%s\" type=\"%d\"/>\n" % (name, self.name_to_index[atom.type]))
+        fp.write("   <Atom name=\"%s\" type=\"%d\"/>\n" % (name, self.name_to_index[atom_type]))
         
     def print_residue_bond(self, fp, index_1, index_2):
         
         fp.write("   <Bond from=\"%d\" to=\"%d\"/>\n" % (index_1, index_2))
-        
-    def print_N_terminus(self, fp):
-        
-        fp.write("  <Residue name=\"NTER\">\n")
-        fp.write("   <Atom name=\"N\" type=\"%d\"/>\n" % self.name_to_index["NH3"])
-        fp.write("   <Atom name=\"H1\" type=\"%d\"/>\n" % self.name_to_index["HC"])
-        fp.write("   <Atom name=\"H2\" type=\"%d\"/>\n" % self.name_to_index["HC"])
-        fp.write("   <Atom name=\"H3\" type=\"%d\"/>\n" % self.name_to_index["HC"])
-        fp.write("   <Bond from=\"0\" to=\"1\"/>\n")
-        fp.write("   <Bond from=\"0\" to=\"2\"/>\n")
-        fp.write("   <Bond from=\"0\" to=\"3\"/>\n")
-        fp.write("  </Residue>\n")
-        
-    def print_C_terminus(self, fp):
-        
-        fp.write("  <Residue name=\"CTER\">\n")
-        fp.write("   <Atom name=\"C\" type=\"%d\"/>\n" % self.name_to_index["CC"])
-        fp.write("   <Atom name=\"O\" type=\"%d\"/>\n" % self.name_to_index["OC"])
-        fp.write("   <Atom name=\"OXT\" type=\"%d\"/>\n" % self.name_to_index["OC"])
-        fp.write("   <Bond from=\"0\" to=\"1\"/>\n")
-        fp.write("   <Bond from=\"0\" to=\"2\"/>\n")
-        fp.write("  </Residue>\n")
-        
-    def print_residue(self, fp, res, residue, atoms, bonds):
-        
-        fp.write("  <Residue name=\"%s\">\n" % res)
+                
+    def print_residue(self, fp, res, residue, atoms, bonds, is_nter = False, is_cter = False):
+
+        if is_nter:
+            fp.write("  <Residue name=\"N%s\">\n" % res)
+        elif is_cter:
+            fp.write("  <Residue name=\"C%s\">\n" % res)
+        else:
+            fp.write("  <Residue name=\"%s\">\n" % res)
         n_index = 0
         max_index = 0
         for atom in sorted(atoms.keys()):
@@ -125,7 +109,25 @@ class CharmmForceFieldParser:
                 n_index = atoms[atom].idx
             if max_index < atoms[atom].idx:
                 max_index = atoms[atom].idx
-            self.print_residue_atom(fp, res, atoms[atom])
+            if is_nter:
+                if atoms[atom].name in "N":
+                    self.print_residue_atom(fp, "N" + res, "N", "NH3")
+                elif atoms[atom].name in "HN":
+                    self.print_residue_atom(fp, "N" + res, "H1", "HC")
+                    self.print_residue_atom(fp, "N" + res, "H2", "HC")
+                    self.print_residue_atom(fp, "N" + res, "H3", "HC")
+                else:
+                    self.print_residue_atom(fp, res, atoms[atom].name, atoms[atom].type)
+            elif is_cter:
+                if atoms[atom].name in "C":
+                    self.print_residue_atom(fp, "C" + res, "C", "CC")
+                elif atoms[atom].name in "O":
+                    self.print_residue_atom(fp, "C" + res, "O", "OC")
+                    self.print_residue_atom(fp, "C" + res, "OXT", "OC")
+                else:
+                    self.print_residue_atom(fp, res, atoms[atom].name, atoms[atom].type)
+            else:
+                self.print_residue_atom(fp, res, atoms[atom].name, atoms[atom].type)
                     
         for bond in bonds:
             self.print_residue_bond(fp, bond.atom1.idx, bond.atom2.idx)
@@ -149,9 +151,8 @@ class CharmmForceFieldParser:
             for atom in residue.atoms:
                 atoms[atom.idx] = atom
             self.print_residue(fp, residue.name, residue, atoms, bonds)
-
-        self.print_N_terminus(fp)
-        self.print_C_terminus(fp)
+            self.print_residue(fp, residue.name, residue, atoms, bonds, True, False)
+            self.print_residue(fp, residue.name, residue, atoms, bonds, False, True)
         
         fp.write(" </Residues>\n")
         
@@ -179,7 +180,7 @@ class CharmmForceFieldParser:
                 classes.append(angle[i])
                 if classes[-1] in "X":
                     classes[-1] = ""
-            fp.write("   <Angle class1=\"%s\" class2=\"%s\" class3=\"%s\" angle=\"%s\" k=\"%s\"/>\n" % (classes[0], classes[1], classes[2], angle_type.theteq, angle_type.k))
+            fp.write("   <Angle class1=\"%s\" class2=\"%s\" class3=\"%s\" angle=\"%s\" k=\"%s\"/>\n" % (classes[0], classes[1], classes[2], angle_type.theteq, 2*angle_type.k))
         fp.write(" </HarmonicAngleForce>\n")
         
     def print_Urey_Bradley_force(self, fp):
@@ -251,7 +252,8 @@ class CharmmForceFieldParser:
         
     def print_non_bonded_force(self, fp):
         
-        fp.write(" <NonbondedForce coulomb14scale=\"%s\" lj14scale=\"%s\">\n" % ("1", "1"))
+        fp.write(" <NonbondedForce coulomb14scale=\"%f\" lj14scale=\"%f\">\n" % (0.8333, 1.))
+        #fp.write(" <NonbondedForce coulomb14scale=\"%f\" lj14scale=\"%f\">\n" % (self.params.default_scee, self.params.default_scnb))
         for atom in self.params.atom_types:
             atom_type = self.params.atom_types[atom]
             #Patch : the division of sigma is coming from a factor 2
@@ -262,6 +264,10 @@ class CharmmForceFieldParser:
                 
     def print_ffxml(self, fname):
 
+        """
+        OpenMMParameterSet(self.params).write(fname)
+        
+        """
         fp = open(fname, 'w')
         fp.write("<ForceField>\n")
 

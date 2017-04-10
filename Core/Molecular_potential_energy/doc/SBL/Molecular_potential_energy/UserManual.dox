@@ -72,7 +72,6 @@ using on automatic differentiation tools, will be provided elsewhere.
 \subsection energy-terminology-potential Potential energy
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
 To describe the potential energy of a macro-molecular system,  we shall 
 use the following terminology:
 
@@ -225,6 +224,7 @@ the BLN69 protein model.
 \subsection pe-units Potential energy: units
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\tored{mention / reference the Units package}
 
 The following units are used consistently:
 
@@ -288,8 +288,10 @@ particles.
 \subsection energy-ff-rep-angle  Valence angle terms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-There is a unique class provided for computing the harmonic bond angle
-term that is
+
+Two classes are provided to  compute  the harmonic bond angle term :
+
+<b>  1. Harmonic valence angle term :</b>
 SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic . For
 three bonded particles, the formula is :
 
@@ -297,9 +299,24 @@ three bonded particles, the formula is :
 \f$ k(\theta - \theta_0)^2 \f$
 \sbl_end{equation}
 
-where \sbl_eql{k} is a force constant, \sbl_eql{\theta_0} is an
-equilibrium angle constant, and \sbl_eql{\theta} is the valence angle
+with \sbl_eql{k} the force constant, \sbl_eql{\theta_0} the
+equilibrium angle constant, and \sbl_eql{\theta}  the valence angle
 formed by the three bonded particles.
+
+<b>  2. Urey Bradley term :</b>
+SBL::CSB::T_Molecular_potential_energy_bond_angle_term_Urey_Bradley
+. For three bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$ k(b_0 - r_{1,3})^2 \f$
+\sbl_end{equation}
+
+with  \sbl_eql{k} the force constant, \sbl_eql{b_0} the
+equilibrium distance constant, and \sbl_eql{r_{1,3}} the distance
+between the first and third particles of the valence angle formed by
+the three bonded particles.
+
+
 
 \subsection energy-ff-rep-torsion Torsion angle terms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-}
@@ -360,7 +377,6 @@ torsion angle estimated from the four given particles.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-}
 
 
-\tored{Tom: check and add the formula for the penalty}
 
 Improper dihedral angles are defined in \sbl_ref_package{Molecular_coordinates}.
 Such angles do not correspond to a physical interaction between the four atoms involved;
@@ -373,13 +389,21 @@ there are three different improper angles--see
 improper angles canonical, we proceed as follows, the rationale being
 to enforce geometric planarity:
 
+\sbl_begin{comment}
 \li The three angles are computed and are sorted by increasing value.
 
 \li The first one for which the spring  constants are defined is retained
 to evaluate the penalty.
 
+Due to the lack of a standard, we proceed as follows:
+\sbl_end{comment}
 
 
+\li Function
+SBL::CSB::T_Molecular_covalent_structure::add_improper_constraint
+allows the user to specify the improper angles for the system studied.
+
+\li Internally, only these specified angles are processed with the harmonic penalty.
 
 \subsection energy-ff-rep-nonbond Non bonded terms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -419,39 +443,46 @@ particles.
 \subsection energy-mols-sol Molecules and solvent
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{add a comment on molecules and the solvent. or move this as first subsection after all?}
+Non protein molecules as well as atoms (ions) can be added into the
+covalent structure defined in the package
+\sbl_ref_package{Molecular_covalent_structure}.  This can be done in
+two ways:
 
+<ul>
 
-\section energy-examples Examples: instantiating classical force fields
+<li> at the application level, by listing the molecules in the file
+describing the molecular system of interest. </li>
+
+<li> at the coding level, by directly adding the molecules of interest
+into the data structure representing the system of interest -- see the
+package \sbl_ref_package{Molecular_covalent_structure} for manually
+adding particles to a covalent structure.</li> </ul>
+
+\section energy-force-field-format Format to represent force fields
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection energy-instantiations-overview Overview
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+We use the FFXML format to represent force fields.
 
-The following examples computes the potential energy with different
-force fields, following the same pattern :
+In order to generate the FFXML files, it is necessary
+to convert the various existing formats with different scripts. For
+example, \wwwAmber and \wwwCHARMM have different representations of
+the force fields. In addition, depending on the molecule to study
+(sugar, peptide, protein, ...), and in which conditions they are
+presented (e.g, with or without solvant) , the parameters to load will
+be different.
 
-\li Step 1: loading a list of conformations described in a text file listing
-PDB files;
-
-\li Step 2: loading the force field parameters;
-
-\li Step 3: creating the covalent structure of the input conformations based
-on an input PDB file;
-
-\li Step 4: computing the different contributions to the potential energy for
-each loaded conformation.
-
+To do so, we first resort on existing scripts if any, or define our
+own scripts otherwise.
 
 \subsection energy-instantiations-ffxml ffxml Format
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The FFXML format (for Force Field XML format) is a simplified and
 hierarchical format for representing a given force field. It can be
-manually written for simple force fields as in section \ref energy-instantiations-bln ,
-or it can be automatically created using
-the \OpenMM library. For each case, the procedure for creating such an
-XML file is described in its own section.
+manually written for simple force fields as in section \ref
+energy-instantiations-bln , or it can be automatically created using
+the \OpenMM library or the \SBL scripts. For each case, the procedure
+for creating such an XML file is described in its own section.
 
 The global architecture of a FFXML file is as follows :
 
@@ -477,17 +508,88 @@ disappear. For example, an \wwwAmber force field is represented here in
 the FFXML format : <a href="../demos/data/amber-ff14sb.xml">Amber in
 FFXML</a>.
 
-\subsection energy-ff-script Generating parameter files for force fields
+
+
+\subsection energy-ff-script-amber Generating parameter files for force fields: Amber
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\tored{fc: we need more information on the scripts
-such as <em>processAmberForceField.py</em>
-: input, output, what they do. indeed,
-there are so many different force fields that bla bla}
+The \OpenMM library provides a Python script
+<em>processAmberForceField.py</em> for generating FFXML files from
+\wwwAmber files. Generating a FFXML file for amino acids is simply
+done with the following command :
+
+\verbatim
+processAmberForceField.py amber16/dat/leap/lib/all_amino03.lib amber16/dat/leap/lib/all_aminoct03.lib amber16/dat/leap/lib/all_aminont03.lib amber16/dat/leap/parm/parm10.dat > amber16.ffxml
+\endverbatim
+
+The first three  files describe the topology of the different amino
+acids of a peptidic chain, in the middle, at the C-terminus and at the
+N-terminus. The last file describes all the bonded / non-bonded
+parameters.
+
+\subsection energy-ff-script-charmm Generating parameter files for force fields: CHARMM
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\subsection energy-instantiations-amber amber
+The \SBL provides the Python script
+<em>sbl-process-CHARMM-force-field.py</em> based on the \wwwParmed
+library. As for \wwwAmber, it loads \wwwCHARMM parameter files and
+generates a FFXML file based on the input parameters :
+
+\verbatim
+sbl-process-CHARMM-force-field.py toppar/top_all36_prot.rtf toppar/par_all36_prot.prm
+\endverbatim
+
+The first file describes the topology of the different amino acids of
+a peptidic chain (at any position). The last file describes all the
+bonded / non-bonded parameters.
+
+\subsection energy-ff-script-martini Generating parameter files for force fields: Martini
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+The Martini force field is provided in the
+\Gromacs format. The \SBL provides the Python script
+<em>sbl-process-Martini-force-field.py</em> for processing Martini
+force fields in such a format. It takes as input a itp file defining
+the topology and the bonded / non-bonded parameters :
+
+\verbatim
+sbl-process-Martini-force-field.py martini_v2.2P_aminoacids.itp
+\endverbatim
+
+\subsection energy-ff-script-bln Generating parameter files for force fields: BLN69
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+The number of parameters being very small, and uniquely identified, we
+do not provide any script for generating the corresponding FFXML. We
+rather provide the corresponding FFXML file : <a
+href="../demos/data/bln69.xml">BLN69 Force Field</a>
+
+
+\section energy-examples Examples: instantiating classical force fields
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection energy-instantiations-overview Overview
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The following examples computes the potential energy with different
+force fields, following the same pattern :
+
+\li Step 1: loading a list of conformations described in a text file listing
+PDB files;
+
+\li Step 2: loading the force field parameters;
+
+\li Step 3: creating the covalent structure of the input conformations based
+on an input PDB file;
+
+\li Step 4: computing the different contributions to the potential energy for
+each loaded conformation.
+
+\subsection energy-instantiations-amber Amber
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \wwwAmber refers to a suite of force fields, see <a
@@ -507,24 +609,19 @@ electrostatic contribution.
 
 The ffxml file of the ff14sb force field is given here : <a
 href="../demos/data/amber-ff14sb.xml">ff14sb Amber Force Field</a>.
-It has been automatically created from the \OpenMM developer script
-<em>processAmberForceField.py</em>. This script takes as input Amber
-files describing atoms and topology of the amino acids, and the bonded
-and non bonded parameters.
-
 
 The following example instantiates the \wwwAmber potential energy using
 the included file <a
 href="../examples/Molecular_potential_energy/Force_field_atomic.hpp">Force_field_atomic.hpp</a>
 (see section \ref energy-ff-types for the specifications) :
 
-\include example_molecular_potential_energy.cpp
+\include example_molecular_potential_energy_amber.cpp
 
 
-\subsection energy-instantiations-charmm charmm
+\subsection energy-instantiations-charmm CHARMM
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p> \wwwCHARMM refers to a suite of force fields, see \wwwCHARMM. We
+<p>\wwwCHARMM refers to a suite of force fields, see \wwwCHARMM. We
 consider here the charmm36 force field for proteins. The 6-tuples of
 this force filed are 
 
@@ -533,11 +630,7 @@ this force filed are
 \li \sbl_eql{S_u = (85,152,209,13,33,1); 493} unique parameters.
 
 The ffxml file of the charmm36 force field is given here : <a
-href="../demos/data/charmm36.xml">CHARMM Force Field</a>.  It has been
-automatically created from the \SBL script
-<em>sbl-process-CHARMM-force-field.py</em>. This script takes as input CHARMM
-files describing atoms and topology of the amino acids, and the bonded
-and non bonded parameters.
+href="../demos/data/charmm36.xml">CHARMM Force Field</a>.
 
 Note that the example of section \ref energy-instantiations-amber
 works also for this type of force field since the data structures are
@@ -560,7 +653,7 @@ href="../demos/data/martini.xml">Martini Force Field</a>. In order to
 use the \wwwMartini force field in the \SBL, two steps are required:
 
 \li converting the \Gromacs itp files of the \wwwMartini force fields
-(this is done using the \SBL script sbl-process-Martini-force-field.py)
+(this is done using the \SBL script <em>sbl-process-Martini-force-field.py</em>)
 
 \li generating the coarse grain models to be used with these force fields .
 

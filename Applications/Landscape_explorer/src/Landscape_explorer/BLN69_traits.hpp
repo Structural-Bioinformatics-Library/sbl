@@ -3,6 +3,8 @@
 
 #include <SBL/Models/Conformation_with_covalent_structure_traits.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
+#include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
+#include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
 #include <SBL/IO/Potential_energy_parameters.hpp>
 #include <boost/random.hpp>
 #include <boost/generator_iterator.hpp>
@@ -20,8 +22,11 @@ public:
   typedef Particle_traits_base::Geometric_kernel                K;
   
   typedef SBL::CSB::T_Molecular_covalent_structure<>            Covalent_structure;
+  
+  typedef SBL::Models::T_Unit_system_traits_none_AKMA<K::FT> UST_base;
+  typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
 
-  typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>         Potential_energy_parameters;
+  typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure, Unit_system_traits>         Potential_energy_parameters;
 
   class Covalent_structure_builder
   {
@@ -31,11 +36,11 @@ public:
       for(int i = 0; i < 69; i++)
 	{ 
 	  if(i < 9 || i == 13 || i == 15 || i == 17 || i == 19 || (i > 22 && i < 32) || i == 36 || i == 38 || i == 40 || i == 42 || (i > 45 && i < 55) || i == 59 || i == 61 || i == 63 || i == 65 || i == 67)
-	    S.add_particle("B-ASX");
+	    S.add_particle("B-B");
 	  if(i == 12 || i == 14 || i == 16 || i == 18 || i == 35 || i == 37 || i == 39 || i == 41 || i == 58 || i == 60 || i == 62 || i == 64 || i == 66 || i == 68)
-	    S.add_particle("L-LEU");
+	    S.add_particle("L-L");
 	  if(i == 9 || i == 10 || i == 11 || i == 20 || i == 21 || i == 22 || i == 32 || i == 33 || i == 34 || i == 43 || i == 44 || i == 45 || i == 55 || i == 56 || i == 57)
-	    S.add_particle("N-ASN");
+	    S.add_particle("N-N");
 	  if(i > 0)
 	    S.add_bond(i-1, i);
 	}

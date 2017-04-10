@@ -113,7 +113,7 @@ They can be identified as explained in \cite baker1996generation .
 
 \sbl_begin_fig{dihedral-angle-types-v2.png, Proper and improper dihedral angles, fig-coord-dihedrals, 300}
 (<b>A</b>) Proper dihedral angles (dihedral angles for short) are defined
-from  four successive particles. The angle \sql_eql{\Phi_{ijkl}} is the one in between the two
+from  four successive particles. The angle \sbl_eql{\Phi_{ijkl}} is the one in between the two
 planes \sbl_eql{(p_i, p_j, p_k)} and \sbl_eql{(p_j, p_k, p_l)}
 (<b>B</b>) Improper dihedral angles (improper angles for short) are
 defined from one central particle with three bonded particles.
@@ -204,13 +204,10 @@ vectors to the two planes defined by particles \sbl_eql{x_1\dots x_3} and partic
 \f$
 \sbl_end{equation}
 
-\sbl_begin{blue}
-Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2} is
-important for determining the value of \sbl_eql{\Phi}. The sign of
-\sbl_eql{\Phi} is determined by the dot product of \sbl_eql{n_1} and
-\sbl_eql{n_2}.
+Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
+determine the sign of the dot product between \sbl_eql{n_1} and
+\sbl_eql{n_2}, whence the value of \sbl_eql{\Phi}.
 
-\sbl_end{blue}
 
 <b><p>From internal coordinates to Cartesian coordinates.</b></p>
 
@@ -400,7 +397,9 @@ matrices from eigen
 \subsection mol-coords-dic-impl Implementation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-To be added.
+\sbl_begin{underdev}
+Delocalized internal coordinates are not yet implemented.
+\sbl_end{underdev}
 
 \sbl_begin{comment}
 Later: rep is using matrices

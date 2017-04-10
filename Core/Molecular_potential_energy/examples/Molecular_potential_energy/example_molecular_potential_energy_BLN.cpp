@@ -1,35 +1,6 @@
 #include <iostream>
 
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include "Covalent_structure_builder_for_BLN69.hpp"
-
-
-#include <SBL/Models/Geometric_conformation_traits.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
-
-#include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
-#include <SBL/IO/Potential_energy_parameters.hpp>
-
-//Conformation definition
-typedef SBL::Models::T_Geometric_conformation_traits<>         Conformation_traits;
-typedef Conformation_traits::Conformation                      Conformation;
-typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
-
-//Covalent Structure definition
-typedef SBL::CSB::T_Molecular_covalent_structure<>                 Covalent_structure;
-typedef T_Covalent_structure_builder_for_BLN69<Covalent_structure> Covalent_structure_builder;
-
-//Potential energy
-typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>                      Potential_energy_parameters;
-typedef SBL::CSB::T_Molecular_potential_energy_linear_structure_bonded_contribution
-<Conformation, Covalent_structure, Potential_energy_parameters>                         Potential_energy_bonded;
-
-typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure>                      Non_bonded_visitor;
-typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-<Conformation, Covalent_structure, Potential_energy_parameters>                         Lennard_Jones_term;
-
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term>                                                Potential_energy_non_bonded;
+#include "Force_field_coarse_BLN.hpp"
 
 int main(int argc, char *argv[])
 {
@@ -48,17 +19,24 @@ int main(int argc, char *argv[])
   //Loads BLN parameters.
   Potential_energy_parameters parameters;
   parameters.set_file_name(argv[2]);
+  parameters.set_is_degree(false);
+  parameters.set_is_nanometer(false);
+  parameters.set_is_kilojoule(false);
   parameters.load(true);
   
   Potential_energy_bonded calculator_bonded;
   Potential_energy_non_bonded calculator_non_bonded;
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
-      double b = calculator_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
-      double nb = calculator_non_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
-      std::cout << b;
-      std::cout << " " << nb << " ";
-      std::cout << (b + nb);
+      Molar_energy b1 = calculator_bonded.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy b2 = calculator_bonded.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy b3 = calculator_bonded.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy nb = calculator_non_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
+      std::cout << "bonds        : " << b1 << std::endl;
+      std::cout << "angles       : " << b2 << std::endl;
+      std::cout << "dihedrals    : " << b3 << std::endl;
+      std::cout << "non-bonded   : " << nb << std::endl;
+      std::cout << "Total        : " << (b1 + b2 + b3 + nb) << std::endl;
       std::cout << std::endl;
     }
 

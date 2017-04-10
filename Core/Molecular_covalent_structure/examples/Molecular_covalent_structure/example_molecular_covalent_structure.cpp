@@ -24,6 +24,7 @@ int main(int argc, char *argv[])
   loader.add_input_file_name(argv[1]);
   if(argc > 2)
     loader.set_coarse_level(atoi(argv[2]));
+  loader.set_loaded_water(true);
   loader.load(true, std::cout);
 
   Covalent_structure S = loader.get_covalent_structure(0);
