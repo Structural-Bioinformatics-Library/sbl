@@ -192,41 +192,30 @@ are mapped. To switch between the modes, each iteration method has
 as argument an optional boolean tag (by default, it iterates over
 mapped particles).
 
-\sbl_begin{blue}
+Consider a set of particles associated with one or several connected
+components of the covalent structure. The subgraph induced by these
+particles is returned by
+SBL::CSB::T_Molecular_covalent_structure::get_sub_structure . The type
+of this graph is SBL::CSB::T_Molecular_covalent_structure . Note that
+stored information are not duplicated : modifying the sub-structure
+modifies also the parent covalent structure, and modifying the parent
+covalent structure modifies the sub-structure.
 
-It is also possible to iterate over a sub-structure in the covalent
-structure by creating a new covalent structure reduced to an input
-ensemble of particles using
-SBL::CSB::T_Molecular_covalent_structure::get_sub_structure . This
-method returns a new covalent structure object that is a sub-structure
-of the original one. Note that stored information are not duplicated :
-modifying the sub-structure modifies also the parent covalent
-structure, and modifying the parent covalent structure modifies the
-sub-structure.
-
-When the covalent structure contains several molecules (i.e several
-connected components), it is possible to create sub-structures for
-each molecule by :
+As an application, one can iterate on the individual molecules of a
+molecular system, as these correspond to the connected components of
+the covalent structure. To do so, one proceeds as follows :
 
 <ul>
 
-<li> (i) finding the molecules using the method
-SBL::CSB::T_Molecular_covalent_structure::get_molecules that fills a
+<li> (i) find the molecules using the method
+SBL::CSB::T_Molecular_covalent_structure::get_molecules which fills a
 container of particles, with one particle for each molecule;</li>
 
-<li> (ii) for each molecule, collecting all its particles using the
-method
-SBL::CSB::T_Molecular_covalent_structure::get_particles_in_molecule
-that fills a container of all of the particles in the same molecule as
-the input particle;</li>
-
-<li> (iii) creating a new sub-structure with those particles using the
-previously described method
-SBL::CSB::T_Molecular_covalent_structure::get_sub_structure;</li>
+<li> (ii) for each found particle, create the subgraph containing that
+particle using the method
+SBL::CSB::T_Molecular_covalent_structure::get_molecule;</li>
 
 </ul>
-
-\sbl_end{blue}
 
 <p><b>Displaying the covalent structure.</b></p>
 

@@ -117,6 +117,13 @@ namespace SBL
 
       typedef typename Covalent_structure::Incident_bonds_iterator                                         Incident_bonds_iterator;
 
+      enum Isomerism_type
+	{
+	  ISOMERISM_CIS = 1,
+	  ISOMERISM_TRANS = -1,
+	  ISOMERISM_UNDEF = 0
+	}
+      
       //! @}
       //! \name Constructors
       //! @{
@@ -196,7 +203,7 @@ namespace SBL
 
       inline CGAL::Sign get_sign_of_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const;
 
-      inline CGAL::Sign get_cis_trans_orientation(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const;
+      inline Isomerism_type get_cis_trans_orientation(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const;
       
       //Get the torsion angle designed by particles (i, i+1, i+2, i+3).
       inline FT get_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const;
@@ -529,7 +536,7 @@ namespace SBL
     }
 
     template <class ConformationType, class CovalentStructure>
-    CGAL::Sign
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::Isomerism_type
     T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_cis_trans_orientation(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
     {  
       //Computes the sign of the scalar product between uxv and vxw :

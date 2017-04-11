@@ -10,7 +10,7 @@ int main(int argc, char *argv[])
 
   //First loads the full covalent structure for computing the Martini coarse grain model.
   Covalent_structure_loader structure_loader_full;
-  structure_loader_full.add_input_file_name(argv[3]);
+  structure_loader_full.add_input_file_name(argv[1]);
   structure_loader_full.set_coarse_level(0);//Full structure
   structure_loader_full.load(false);
   Conformation_builder::set_atom_names(structure_loader_full.get_covalent_structure(0));
@@ -25,13 +25,13 @@ int main(int argc, char *argv[])
 
   //Loads a conformation file.
   Conformations_loader conformation_loader;
-  conformation_loader.add_input_pdb_file_name(argv[1]);
+  conformation_loader.add_input_pdb_file_name(argv[2]);
   conformation_loader.set_loaded_hydrogen(true);
   conformation_loader.load(true, std::cout);
   
   //Loads force field parameters.
   Potential_energy_parameters parameters;
-  parameters.set_file_name(argv[2]);
+  parameters.set_file_name(argv[3]);
   //Usually angles in FF parameters are specified in degree
   parameters.set_is_degree(true);
   parameters.set_is_nanometer(false);

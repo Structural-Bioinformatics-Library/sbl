@@ -7,17 +7,26 @@ int main(int argc, char *argv[])
 {
   if(argc < 4)
     return -1;
+      
+  //! [Creating the covalent structure]
+  Covalent_structure_loader structure_loader;
+  structure_loader.add_input_file_name(argv[1]);
+  structure_loader.set_coarse_level(0);
+  structure_loader.load(false, std::cout);
+  Covalent_structure S = structure_loader.get_covalent_structure(0);
+  //! [Creating the covalent structure]
+  
   
   //! [Loading conformations]
   Conformations_loader conformation_loader;
   conformation_loader.set_loaded_hydrogen(true);
-  conformation_loader.add_input_pdb_file_name(argv[1]);
+  conformation_loader.add_input_pdb_file_name(argv[2]);
   conformation_loader.load(false, std::cout);
   //! [Loading conformations]
   
   //! [Loading force field parameters]
   Potential_energy_parameters parameters;
-  parameters.set_file_name(argv[2]);
+  parameters.set_file_name(argv[3]);
   parameters.set_is_nanometer(true);//Amber metric scale in nanometer
   parameters.set_is_degree(false);//Amber angles in radian
   parameters.set_is_kilojoule(true);//Amber constants are for joule, not calories
@@ -25,15 +34,6 @@ int main(int argc, char *argv[])
   // parameters.set_force_constant_scale_factor(0.239005736138);//Amber constants are for joule, not calories
   parameters.load(true);
   //! [Loading force field parameters]
-      
-  //! [Creating the covalent structure]
-  Covalent_structure_loader structure_loader;
-  structure_loader.add_input_file_name(argv[3]);
-  structure_loader.set_coarse_level(0);
-  structure_loader.load(false, std::cout);
-  Covalent_structure S = structure_loader.get_covalent_structure(0);
-  //! [Creating the covalent structure]
-  
   //! [Computing potential energy]
   Bonded_contributions bc_funct;
   Non_bonded_contributions nbc_funct;

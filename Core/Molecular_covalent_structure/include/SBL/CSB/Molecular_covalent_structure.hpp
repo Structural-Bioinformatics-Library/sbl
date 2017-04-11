@@ -316,6 +316,9 @@ namespace SBL
       //! Builds a new covalent structure containing only the particles in the input range; note that no new copy of the information is created, and modifying the underlying graph of one covalent structure affects the other one.
       template <class InputIterator>
       inline Self get_sub_structure(InputIterator begin, InputIterator end);
+
+      //! Builds a new covalent structure containing only the particles of the molecule containing p;
+      inline Self get_molecule(Particle_rep p);
       
       //! @}
       //! \name Print
@@ -1461,6 +1464,15 @@ namespace SBL
 	}
 
       return S;
+    }
+
+    template <class ParticleInfo>
+    T_Molecular_covalent_structure<ParticleInfo>
+    T_Molecular_covalent_structure<ParticleInfo>::get_molecule(Particle_rep p)
+    {
+      std::vector<Particle_rep> particles;
+      this->get_particles_in_molecule(p, std::back_inserter(particles));
+      return this->get_sub_structure(particles.begin(), particles.end());
     }
 
     template <class ParticleInfo>

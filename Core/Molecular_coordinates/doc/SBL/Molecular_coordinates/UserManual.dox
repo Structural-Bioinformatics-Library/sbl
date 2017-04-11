@@ -344,16 +344,13 @@ for computing the primitive internal coordinates of :
 
 \li a proper dihedral angle : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_dihedral_angle .
 
-\sbl_begin{blue}
-
-To know how proper dihedral angles are oriented (cis-trans isomerism),
-the method
+\sbl_begin{remark}
+Consider the case of dihedral angles involving a double bond. Its
+cis-trans configuration is determined using the method
 SBL::CSB::T_Molecular_primitive_internal_coordinates::get_cis_trans_orientation
-returns a sign that is negative if the input dihedral angle is in
-<em>trans</em> configuration and positive in <em>cis</em>
-configuration.
-
-\sbl_end{blue}
+returning an enum value (ISOMERISM_CIS, ISOMERISM_TRANS or
+ISOMERISM_UNDEF).
+\sbl_end{remark}
 
 The class SBL::CSB::T_Molecular_primitive_internal_coordinates
 provides also methods to fill arrays (or other compliant data
