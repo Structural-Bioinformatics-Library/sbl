@@ -792,7 +792,6 @@ conformation, one picks a random conformation at a predefined distance
 \eql{\delta} from the current sample.
 
 
-
 \subsubsection sec-CA-example-landscapes-bln Model protein used: BLN69
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 

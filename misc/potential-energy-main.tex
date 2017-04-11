@@ -1,0 +1,197 @@
+
+\fc{Let us use U for the potential energy}
+
+\section{Introduction}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Pre-requisites}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+This package defines functors for computing the potential energy of a
+protein, dealing with different possible representations of the
+protein.
+
+
+\begin{itemize}
+\item  the potential energy $V$.
+
+\item the derivatives of $V$; in particular, first order derivatives code the
+forces.
+\end{itemize}
+
+
+A typical expression for $V$ is presented by Eq. (\ref{fig:eq-ff}), 
+and has two components:
+%%
+\begin{itemize}
+\item Bonded contribution, which consists of three terms: bond /
+  valence / torsion terms. These terms are best described in terms of
+  internal coordinates.
+
+\item Non bonded contribution, which typically consists of vdw +
+  electrostatic terms.
+\end{itemize}
+
+
+\begin{figure}
+\begin{equation}
+  U_{\text{total}} = \sum_{\text{bonds}} K_r(r - r_{eq})^2 + \sum_{\text{angles}}
+  K_\theta(\theta - \theta_{eq})^2 + \sum_{\text{dihedrals}}
+  \frac{V_n}{2}\left[1 + \cos(n\phi - \gamma)\right] + \sum_{i \leq
+    j}\left[\frac{A_{ij}}{R_{ij}^{12}} - \frac{B_{ij}}{R_{ij}^6} +
+    \frac{q_iq_j}{\epsilon R_{ij}}\right]
+\end{equation}
+\caption{{\bf Typical force field.}
+Note that covalent terms are expressed with internal coordinates;
+non-covalent terms are expressed in terms of pairwise distances}
+\label{fig:eq-ff} 
+\end{figure}
+
+
+\section{Generic force field representation}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Potential energy}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+In the sequel, we take for granted the enumeration of internal coordinates, as explained 
+in section \ref{sec:enum-IC}.
+
+Three important types of data structure are defined in this package :
+
+\begin{itemize}
+
+\item {\em Visitor} : a visitor is a class defining an iterator over a
+  collection of entities, entities being pair of particles, bonds or
+  angles. Visitor provided by the SBL are templated by the type {\em
+    CovalentStructure} representing the type of the covalent
+  structure. It defines the type {\em Iterator} representing the
+  iterator itself, and the static methods {\em
+    begin(CovalentStructure)} and {\em end(CovalentStructure)} for
+  starting/ending the iteration over the target entities.
+  
+  \begin{itemize}
+  \item Example : iterating over all bonds is
+    done using the class 
+    T\_Bonded\_particles\_visitor$<${\em CovalentStructure}$>$.
+  \item Example : iterating over all unbounded pairs of particles is
+    done using the class 
+    T\_Unbonded\_particles\_visitor$<${\em CovalentStructure}$>$.
+  \end{itemize}
+  
+\item {\em Expression} : an expression is a functor computing one
+  expression of the sum of a term of $V$ for a specific entity (bond,
+  angle or pair of particles). Expressions provided by the SBL are
+  templated by the type {\em CovalentStructure} representing the type
+  of the covalent structure, the type {\em ConformationType}
+  representing the geometric model (see package ConformationTraits).,
+  and the type {\em PotentialEnergyParameters} defining all the force
+  fields parameters that are used by the term (see package
+  PotentialEnergyParameters).
+
+  \begin{itemize}
+  \item Example : computing the expression of one bond length is
+    done using the functor
+    T\_Molecular\_potential\_energy\_bond\_length\_expression$<${\em
+      ConformationType, CovalentStructure,
+      PotentialEnergyParameters}$>$. This functor takes as input a
+    conformation, a covalent structure and a bond representation in
+    the covalent structure {\em CovalentStructure::Bond\_rep}.
+  \item Example : computing the expression of one bond angle length is
+    done using the functor
+    T\_Molecular\_potential\_energy\_bond\_angle\_expression$<${\em
+      ConformationType, CovalentStructure,
+      PotentialEnergyParameters}$>$. This functor takes as input a
+    conformation, a covalent structure and a bond angle representation
+    in the covalent structure {\em
+      CovalentStructure::Bond\_angle\_rep}.
+  \end{itemize}
+  
+\item {\em Term} : a term is a functor computing the contribution of
+  $V$ related to an expression, over all the entities used by this
+  expression. There is a base generic term class
+  SBL::CSB::T\_Molecular\_potential\_energy\_term for
+  instantiating any term from a unique expression and a unique
+  visitor. The template parameters are the type {\em Visitor} and the
+  type {\em Expression}.
+  
+\end{itemize}
+
+Instantiating a potential energy function consists then in defining
+different terms, and to sum them. For example, the class
+SBL::CSB::T\_Molecular\_potential\_energy\_bonded\_term instantiates
+the three terms related to the bond distances, bond angles and torsion
+angles, and sum them up. It is possible to instantiate in addition the
+Lennard Jones term from the classes
+SBL::CSB::T\_Molecular\_potential\_energy\_Lennard\_Jones\_expression
+and SBL::CSB::T\_Unbounded\_particles\_visitor for computing a basic
+potential energy without electrostatic term. Adding the electrostatic
+contribution is done in the same way by using the class
+SBL::CSB::T\_Molecular\_potential\_energy\_electrostatic\_expression
+
+\begin{itemize}
+\item Example : computing the term for all bond lengths is done by
+  defining the visitor T\_Bonded\_particles\_visitor$<${\em
+    CovalentStructure}$>$ and the term
+  T\_Molecular\_potential\_energy\_bond\_length\_expression$<${\em
+    ConformationType, CovalentStructure,
+    PotentialEnergyParameters}$>$. Then, the functor
+  T\_Molecular\_potential\_energy\_term$<${\em Visitor, Expression}$>$
+  with the appropriate types defines the term for all bonded
+  particles.
+\begin{verbatim}
+typedef T_Bonded_particles_visitor<Covalent_structure> Visitor;
+typedef T_Molecular_potential_energy_bond_length_expression<Conformation, 
+                                                            Covalent_structure, 
+                                                            Parameters> Expression; 
+typedef T_Molecular_potential_energy_term<Visitor, Expression> Term;
+Conformation C;
+Covalent_structure S;
+Term term;
+double e = term(C, S);
+\end{verbatim}
+\item Example : computing the Lennard-Jones term is done
+  by defining the visitor T\_Unbonded\_particles\_visitor$<${\em
+    CovalentStructure}$>$ and the expression
+  T\_Molecular\_potential\_energy\_Lennard\_Jones\_expression$<${\em
+    ConformationType, CovalentStructure,
+    PotentialEnergyParameters}$>$. Then, the functor
+  T\_Molecular\_potential\_energy\_term$<${\em Visitor,
+    Expression}$>$ with the appropriate types defines the Lennard-Jones term.
+\begin{verbatim}
+typedef T_Unbonded_particles_visitor<Covalent_structure> Visitor;
+typedef T_Molecular_potential_energy_Lennard_Jones_expression<Conformation, 
+                                                              Covalent_structure, 
+                                                              Parameters> Expression; 
+typedef T_Molecular_potential_energy_contribution<Visitor, Expression> Term;
+Conformation C;
+Covalent_structure S;
+Term term;
+double e = term(C, S);
+\end{verbatim}
+\end{itemize}
+
+
+\section{Instantiations}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{charmm}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\subsection{amber}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\subsection{martini}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+\subsection{BLN69}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\begin{itemize}
+  \item example\_molecular\_potential\_energy loads conformations of
+    BLN69 from a points file, builds manually the linear covalent
+    structure of BLN69, and then computes the potential energy of each
+    conformation with the given covalent structure.
+\end{itemize}
+

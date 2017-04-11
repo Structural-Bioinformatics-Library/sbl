@@ -29,22 +29,20 @@ namespace SBL
     //This is for BLN, just as example. Later, we will need to replace
 
     //List of classes    
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     struct T_Potential_energy_parameters_BLN;
     
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT = double>
     class T_Potential_energy_parameters_BLN : public SBL::IO::Loader_base
     {
 
     public:
 
-      typedef T_Potential_energy_parameters_BLN<CovalentStructure>     Self;
+      typedef T_Potential_energy_parameters_BLN<CovalentStructure, FT>     Self;
 
       typedef SBL::IO::Loader_base                                     Base;
 
       typedef CovalentStructure                                        Covalent_structure;
-
-      typedef typename CovalentStructure::FT                           FT;
 
       typedef typename CovalentStructure::Particle_rep                 Particle_rep;
 
@@ -210,77 +208,77 @@ namespace SBL
 
     //Implementation
       
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     std::string
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_file_name = "";
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_file_name = "";
       
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     unsigned
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_nb_residue_types = 0; 
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_nb_residue_types = 0; 
     
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     unsigned
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_nb_sse_types = 0;
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_nb_sse_types = 0;
         
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     std::vector<unsigned>
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_sequence;
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_sequence;
             
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     std::vector<unsigned>
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_secondary_structure;
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_secondary_structure;
                   
-    template <class CovalentStructure>
-    std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> >
-      T_Potential_energy_parameters_BLN<CovalentStructure>::s_equilibrium_bond_length;
+    template <class CovalentStructure, class FT>
+    std::vector< std::vector< FT> >
+      T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_equilibrium_bond_length;
     
-    template <class CovalentStructure>
-    std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> >
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_bond_length_force_constant;
+    template <class CovalentStructure, class FT>
+    std::vector< std::vector< FT> >
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_bond_length_force_constant;
     
-    template <class CovalentStructure>
-    std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> >
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_bond_length_funct;
+    template <class CovalentStructure, class FT>
+    std::vector< std::vector< FT> >
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_bond_length_funct;
       
-    template <class CovalentStructure>
-    std::vector< std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> > >
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_equilibrium_bond_angle;
+    template <class CovalentStructure, class FT>
+    std::vector< std::vector< std::vector< FT> > >
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_equilibrium_bond_angle;
 
-    template <class CovalentStructure>
-    std::vector< std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> > >
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_bond_angle_force_constant;
+    template <class CovalentStructure, class FT>
+    std::vector< std::vector< std::vector< FT> > >
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_bond_angle_force_constant;
 
-    template <class CovalentStructure>
-    std::vector< std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> > >
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_bond_angle_funct;
+    template <class CovalentStructure, class FT>
+    std::vector< std::vector< std::vector< FT> > >
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_bond_angle_funct;
     
-    template <class CovalentStructure>
-    std::vector< std::vector< std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> > > >
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_equilibrium_torsion_angle;
+    template <class CovalentStructure, class FT>
+    std::vector< std::vector< std::vector< std::vector< FT> > > >
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_equilibrium_torsion_angle;
 
-    template <class CovalentStructure>
-    std::vector< std::vector< std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> > > >
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_torsion_angle_force_constant;
+    template <class CovalentStructure, class FT>
+    std::vector< std::vector< std::vector< std::vector< FT> > > >
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_torsion_angle_force_constant;
     
-    template <class CovalentStructure>
-    std::vector< std::vector< std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> > > >
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_torsion_angle_funct;
+    template <class CovalentStructure, class FT>
+    std::vector< std::vector< std::vector< std::vector< FT> > > >
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_torsion_angle_funct;
     
-    template <class CovalentStructure>
-    std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> >
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_dihedral_coefficients;
+    template <class CovalentStructure, class FT>
+    std::vector< std::vector< FT> >
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_dihedral_coefficients;
 
-    template <class CovalentStructure>
-    std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> >
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_Lennard_Jones_attractive_constants;
+    template <class CovalentStructure, class FT>
+    std::vector< std::vector< FT> >
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_Lennard_Jones_attractive_constants;
     
-    template <class CovalentStructure>
-    std::vector< std::vector< typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT> >
-    T_Potential_energy_parameters_BLN<CovalentStructure>::s_Lennard_Jones_repulsive_constants;
+    template <class CovalentStructure, class FT>
+    std::vector< std::vector< FT> >
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::s_Lennard_Jones_repulsive_constants;
     
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     boost::program_options::options_description
-    T_Potential_energy_parameters_BLN<CovalentStructure>::add_options(void)const
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::add_options(void)const
     {
 
       boost::program_options::options_description options("BLN Force Fields Parameters loader");
@@ -292,9 +290,9 @@ namespace SBL
       return options;
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::set_equilibrium_bond_length(unsigned i, unsigned j, const FT& v)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::set_equilibrium_bond_length(unsigned i, unsigned j, const FT& v)
     {
       if(Self::s_equilibrium_bond_length.empty())
 	Self::s_equilibrium_bond_length.resize(Self::s_nb_residue_types,
@@ -304,9 +302,9 @@ namespace SBL
       Self::s_equilibrium_bond_length[j][i] = v;
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::set_bond_length_force_constant(unsigned i, unsigned j, const FT& v)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::set_bond_length_force_constant(unsigned i, unsigned j, const FT& v)
     {
       if(Self::s_bond_length_force_constant.empty())
 	Self::s_bond_length_force_constant.resize(Self::s_nb_residue_types,
@@ -317,9 +315,9 @@ namespace SBL
       Self::s_bond_length_force_constant[j][i] = v;
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::set_bond_length_funct(unsigned i, unsigned j, const FT& v)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::set_bond_length_funct(unsigned i, unsigned j, const FT& v)
     {
       if(Self::s_bond_length_funct.empty())
 	Self::s_bond_length_funct.resize(Self::s_nb_residue_types,
@@ -330,9 +328,9 @@ namespace SBL
 
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::set_equilibrium_bond_angle(unsigned i, unsigned j, unsigned k, const FT& v)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::set_equilibrium_bond_angle(unsigned i, unsigned j, unsigned k, const FT& v)
     {
       if(Self::s_equilibrium_bond_angle.empty())
 	Self::s_equilibrium_bond_angle.resize(Self::s_nb_residue_types, std::vector< std::vector<FT> >(Self::s_nb_residue_types, std::vector<FT>(Self::s_nb_residue_types, 0)));
@@ -346,9 +344,9 @@ namespace SBL
       Self::s_equilibrium_bond_angle[k][j][i] = v;
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::set_bond_angle_force_constant(unsigned i, unsigned j, unsigned k, const FT& v)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::set_bond_angle_force_constant(unsigned i, unsigned j, unsigned k, const FT& v)
     {
       if( Self::s_bond_angle_force_constant.empty())
 	Self::s_bond_angle_force_constant.resize(Self::s_nb_residue_types, std::vector< std::vector<FT> >(Self::s_nb_residue_types, std::vector<FT>(Self::s_nb_residue_types, 0)));
@@ -361,9 +359,9 @@ namespace SBL
       Self::s_bond_angle_force_constant[k][j][i] = v;
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::set_bond_angle_funct(unsigned i, unsigned j, unsigned k, const FT& v)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::set_bond_angle_funct(unsigned i, unsigned j, unsigned k, const FT& v)
     {
       if(Self::s_bond_angle_funct.empty())
 	Self::s_bond_angle_funct.resize(Self::s_nb_residue_types, std::vector< std::vector<FT> >(Self::s_nb_residue_types, std::vector<FT>(Self::s_nb_residue_types, 0)));
@@ -376,9 +374,9 @@ namespace SBL
       Self::s_bond_angle_funct[k][j][i] = v;
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::set_equilibrium_torsion_angle(unsigned i, unsigned j, unsigned k, unsigned l, const FT& v)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::set_equilibrium_torsion_angle(unsigned i, unsigned j, unsigned k, unsigned l, const FT& v)
     {
       if(Self::s_equilibrium_torsion_angle.empty())
 	Self::s_equilibrium_torsion_angle.resize(Self::s_nb_residue_types, std::vector< std::vector<std::vector<FT> > >(Self::s_nb_residue_types, std::vector<std::vector<FT> >(Self::s_nb_residue_types, std::vector<FT>(Self::s_nb_residue_types, 0))));
@@ -409,9 +407,9 @@ namespace SBL
       Self::s_equilibrium_torsion_angle[l][k][j][i] = v;
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::set_torsion_angle_force_constant(unsigned i, unsigned j, unsigned k, unsigned l, const FT& v)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::set_torsion_angle_force_constant(unsigned i, unsigned j, unsigned k, unsigned l, const FT& v)
     {
       if(Self::s_torsion_angle_force_constant.empty())
 	Self::s_torsion_angle_force_constant.resize(Self::s_nb_residue_types, std::vector< std::vector<std::vector<FT> > >(Self::s_nb_residue_types, std::vector<std::vector<FT> >(Self::s_nb_residue_types, std::vector<FT>(Self::s_nb_residue_types, 0))));
@@ -442,9 +440,9 @@ namespace SBL
       Self::s_torsion_angle_force_constant[l][k][j][i] = v;
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::set_torsion_angle_funct(unsigned i, unsigned j, unsigned k, unsigned l, const FT& v)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::set_torsion_angle_funct(unsigned i, unsigned j, unsigned k, unsigned l, const FT& v)
     {
       if(Self::s_torsion_angle_funct.empty())
 	Self::s_torsion_angle_funct.resize(Self::s_nb_residue_types, std::vector< std::vector<std::vector<FT> > >(Self::s_nb_residue_types, std::vector<std::vector<FT> >(Self::s_nb_residue_types, std::vector<FT>(Self::s_nb_residue_types, 0))));
@@ -475,9 +473,9 @@ namespace SBL
       Self::s_torsion_angle_funct[l][k][j][i] = v;
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::set_dihedral_coefficient(unsigned i, unsigned j, const FT& v)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::set_dihedral_coefficient(unsigned i, unsigned j, const FT& v)
     {
       if(Self::s_dihedral_coefficients.empty())
 	Self::s_dihedral_coefficients.resize(Self::s_nb_sse_types, std::vector<FT>(4, 0));
@@ -485,9 +483,9 @@ namespace SBL
       Self::s_dihedral_coefficients[i][j] = v;
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::set_Lennard_Jones_attractive_constant(unsigned i, unsigned j, const FT& v)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::set_Lennard_Jones_attractive_constant(unsigned i, unsigned j, const FT& v)
     {
       if(Self::s_Lennard_Jones_attractive_constants.empty())
 	Self::s_Lennard_Jones_attractive_constants.resize(Self::s_nb_residue_types,
@@ -497,9 +495,9 @@ namespace SBL
       Self::s_Lennard_Jones_attractive_constants[j][i] = v;
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::set_Lennard_Jones_repulsive_constant(unsigned i, unsigned j, const FT& v)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::set_Lennard_Jones_repulsive_constant(unsigned i, unsigned j, const FT& v)
     {
       if(Self::s_Lennard_Jones_repulsive_constants.empty())
 	Self::s_Lennard_Jones_repulsive_constants.resize(Self::s_nb_residue_types,
@@ -509,9 +507,9 @@ namespace SBL
       Self::s_Lennard_Jones_repulsive_constants[j][i] = v;
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     bool
-    T_Potential_energy_parameters_BLN<CovalentStructure>::load(unsigned verbose, std::ostream& out)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::load(unsigned verbose, std::ostream& out)
     {
       std::ifstream in(Self::s_file_name.c_str());
 
@@ -637,12 +635,13 @@ namespace SBL
 	}//end while
 
       in.close();
+      return true;
     }
 
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     bool
-    T_Potential_energy_parameters_BLN<CovalentStructure>::check_options(std::string& message)const
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::check_options(std::string& message)const
     {
       std::ostringstream oss;
       oss << "Error: ";
@@ -668,9 +667,9 @@ namespace SBL
 
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     std::string
-    T_Potential_energy_parameters_BLN<CovalentStructure>::get_output_prefix(void)const
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::get_output_prefix(void)const
     {
       boost::filesystem::path path(Self::s_file_name);
       std::ostringstream prefix_oss;
@@ -678,25 +677,25 @@ namespace SBL
       return prefix_oss.str();
     }
 
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     std::string
-    T_Potential_energy_parameters_BLN<CovalentStructure>::get_name(void)const
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::get_name(void)const
     {
       return "SBL::Models::T_Potential_energy_parameters_BLN";
     }
     
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     set_file_name(const std::string& file_name)
     {
       Self::s_file_name = file_name;
     }
 
     
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     void
-    T_Potential_energy_parameters_BLN<CovalentStructure>:: make_default(void)
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>:: make_default(void)
     {
       Self::s_nb_residue_types = 3;
       //0 : B, 1 : L, 2 : N
@@ -926,9 +925,9 @@ namespace SBL
       
     }
     
-    template <class CovalentStructure>
+    template <class CovalentStructure, class FT>
     std::string
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_residue_name(const Covalent_structure& C, const Particle_rep& p)
     {
       switch(Self::s_sequence[p])
@@ -941,98 +940,98 @@ namespace SBL
       return "";
     }
 
-    template <class CovalentStructure>
-    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    template <class CovalentStructure, class FT>
+    const FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_equilibrium_bond_length(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
       return Self::s_equilibrium_bond_length[Self::s_sequence[p] ][Self::s_sequence[q] ];
     }
       
-    template <class CovalentStructure>
-    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    template <class CovalentStructure, class FT>
+    const FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_bond_length_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
       return Self::s_bond_length_force_constant[Self::s_sequence[p] ][Self::s_sequence[q] ];
     }
       
-    template <class CovalentStructure>
-    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    template <class CovalentStructure, class FT>
+    const FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_bond_length_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
       return Self::s_bond_length_funct[Self::s_sequence[p] ][Self::s_sequence[q] ];
     }
       
-    template <class CovalentStructure>
-    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    template <class CovalentStructure, class FT>
+    const FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_equilibrium_bond_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)
     {
       return Self::s_equilibrium_bond_angle[Self::s_sequence[p] ][Self::s_sequence[q] ][Self::s_sequence[r] ];
     }
       
-    template <class CovalentStructure>
-    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    template <class CovalentStructure, class FT>
+    const FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_bond_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)
     {
       return Self::s_bond_angle_force_constant[Self::s_sequence[p] ][Self::s_sequence[q] ][Self::s_sequence[r] ];
     }
       
-    template <class CovalentStructure>
-    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    template <class CovalentStructure, class FT>
+    const FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_bond_angle_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)
     {
       return Self::s_bond_angle_funct[Self::s_sequence[p] ][Self::s_sequence[q] ][Self::s_sequence[r] ];
     }
       
-    template <class CovalentStructure>
-    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    template <class CovalentStructure, class FT>
+    const FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_equilibrium_torsion_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
     {
       return Self::s_equilibrium_torsion_angle[Self::s_sequence[p] ][Self::s_sequence[q] ][Self::s_sequence[r] ][Self::s_sequence[t] ];
     }
       
-    template <class CovalentStructure>
-    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    template <class CovalentStructure, class FT>
+    const FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_torsion_angle_force_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
     {
       return Self::s_torsion_angle_force_constant[Self::s_sequence[p] ][Self::s_sequence[q] ][Self::s_sequence[r] ][Self::s_sequence[t] ];
     }
       
-    template <class CovalentStructure>
-    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    template <class CovalentStructure, class FT>
+    const FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_torsion_angle_funct(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t)
     {
       return Self::s_torsion_angle_funct[Self::s_sequence[p] ][Self::s_sequence[q] ][Self::s_sequence[r] ][Self::s_sequence[t] ];
     }
       
-    template <class CovalentStructure>
-    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    template <class CovalentStructure, class FT>
+    const FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_dihedral_coefficient(const Covalent_structure& C, const Particle_rep& p, unsigned i)
     {
       assert(i < 4);
       return Self::s_dihedral_coefficients[Self::s_secondary_structure[p] ][i];
     }
       
-    template <class CovalentStructure>
-    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    template <class CovalentStructure, class FT>
+    const FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_Lennard_Jones_attractive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
       return Self::s_Lennard_Jones_attractive_constants[Self::s_sequence[p]][Self::s_sequence[q]];
     }
       
-    template <class CovalentStructure>
-    const typename T_Potential_energy_parameters_BLN<CovalentStructure>::FT&
-    T_Potential_energy_parameters_BLN<CovalentStructure>::
+    template <class CovalentStructure, class FT>
+    const FT&
+    T_Potential_energy_parameters_BLN<CovalentStructure, FT>::
     get_Lennard_Jones_repulsive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
       return Self::s_Lennard_Jones_repulsive_constants[Self::s_sequence[p]][Self::s_sequence[q]];

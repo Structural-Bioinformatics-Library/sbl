@@ -1,0 +1,262 @@
+
+\newcommand{\numat}{\ensuremath{n_{\text{at}}}}
+\newcommand{\numcc}{\ensuremath{n_{\text{cc}}}}
+\newcommand{\numic}{\ensuremath{n_{\text{ic}}}}
+\newcommand{\numdof}{\ensuremath{n_{\text{dof}}}}
+
+\section{Introduction}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\paragraph{Describing a molecule: topology, geometry, biochemistry.}
+
+The description of a molecule encompasses several aspects:
+
+\begin{itemize}
+\item topology: the covalent structure i.e. the chemical bonds shared
+  by the particles -- atoms or pseudo-atoms for coarse grain
+  models. The topological representation of a molecule allows one to:
+\begin{itemize}
+\item iterate on particles, bonds, bond angles and torsion angles,
+\item report tuples (pairs, triples, quadruples) used to compute
+potential energies,
+\end{itemize}
+The topology is handled by the class SBL::CSB::T\_Molecular\_covalent\_structure 
+
+\item geometry: the conformation i.e. the embedding in three
+  dimensions of the molecular graph. The geometric representation of a
+  molecule allows one to convert back and forth between Cartesian and
+  internal coordinate representations, and to compute partial
+  derivatives of potential energies wrt coordinates when performing
+  energy minimization. The default representation is in
+ cartesian coordinates with the class
+  SBL::Models::T\_Geometric\_cartesian\_conformation\_traits::Conformation
+  .  These coordinates can be converted into internal coordinates as explained
+in the chapter {\em Molecular coordiantes}.
+
+\item biochemistry: the properties qualifying the particles, from
+  which potential energies are computed. It is handled by the concept
+  {\em ParticleInfo} that could be any type or class depending on the
+  usage.
+\end{itemize}
+
+Amongst these three aspect, this package solely handles the
+topological ones.
+
+\paragraph{File formats.}
+Practically, the following file formats are used:
+\begin{itemize}
+\item the PDB format: the reference format for biomolecules whose
+  structure has been resolved and are deposited in the Protein Data
+  Bank ( \url{http://www.rcsb.org} ).
+
+\tored
+\item For molecules other than peptides and proteins,  we use the MOL format,
+-- see  section \ref{sec:beyond-proteins}.
+and \url{https://en.wikipedia.org/wiki/Chemical_table_file}.
+\toblack
+\end{itemize}
+
+
+\section{Implementation}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Three important data structures are provided by this package :
+
+\begin{itemize}
+\item
+  SBL::CSB::T\_Molecular\_covalent\_structure : representation of the
+  covalent structure itself,
+\item
+  SBL::CSB::T\_Molecular\_covalent\_structure\_builder : creation of a
+  covalent structure,
+\item
+  SBL::IO::T\_Molecular\_covalent\_structure\_loader : load of a
+  covalent structure from a PDB file,
+\end{itemize}
+
+\subsection{ParticleInfo}
+
+\fc{we need to say something about particles : which default models do we provide?
+at the very least, we should cover the info associated with protein atom types}
+
+\subsection{SBL::CSB::T\_Molecular\_covalent\_structure}
+
+Basically, this class is a wrapper for a boost graph with accessors,
+modifiers and iterators over the graph. More precisely, it uses the
+boost subgraph data structure for giving the possibility of clustering
+the covalent structure, e.g by polypeptidic chains or by
+residues. There is a unique template parameter {\em ParticleInfo}
+representing the information attached to a particle, that is a simple
+string by default. An object of type ParticleInfo should be ordered,
+streamable and default constructible. Four main functionnality are
+available.
+
+\paragraph{Building the covalent structure.}
+%%
+Adding a particle to the covalent structure is done using the method
+SBL::CSB::T\_Molecular\_covalent\_structure::add\_particle : this
+method takes a particle info representing that particle.
+%%
+
+Adding a bond is done using the method
+SBL::CSB::T\_Molecular\_covalent\_structure::add\_bond : this method
+takes two vertices of the graph, and adds, if possible, an edge
+between the two vertices. It also takes optionnaly a bond type (simple
+by default, or double) for representing the covalence of the bond.
+
+\paragraph{Establishing a correspondence with an embedded geometry specified by cartesian coordinates.}
+%%
+It is possible to map a geometric model over the covalent structure by
+simply mapping the vertices of the graph to the geometric
+representation of the particles. In the SBL, a geometric model is
+represented by a conformation that is a D-dimensional point made of
+the cartesian coordinates of the particles of a molecule.
+%%
+By default, the ith inserted vertex is mapped to the ith particle in
+the conformation.
+%%
+Given a particular conformation, it is then possible to access x, y
+and z coordinates of that particle from the covalent structure from
+the methods SBL::CSB::T\_Molecular\_covalent\_structure::get\_x,
+SBL::CSB::T\_Molecular\_covalent\_structure::get\_y and
+SBL::CSB::T\_Molecular\_covalent\_structure::get\_z. Note that a
+vertex requires to be mapped to a position in order to access x, y and
+z coordinates.
+
+
+\paragraph{Iterating over the covalent structure.}
+%%
+It is possible to iterate over the particles, bonds, bond angles and
+torsion angles of the covalent structures. There are two modes of
+iteration : over all the entities, or over all the entities that are
+mapped with a geometric model. For example, if ones want to compute
+internal coordinates, it is only possible to do so from particles that
+are mapped. To switch between the modes, each method for iterating has
+as argument a boolean tag.
+
+
+\paragraph{Displaying the covalent structure.}
+%%
+The covalent structure can be bumped in a file using Graphviz through
+the method SBL::CSB::T\_Molecular\_covalent\_structure::print .  For
+large systems (e.g. large proteins), the high number of particles, the
+Graphviz software may take a time to create the output. Also note that
+the {\em neato} command from Graphviz has a better rendering than the
+more classical {\em dot} command in this case.
+
+  
+\subsection{SBL::CSB::T\_Molecular\_covalent\_structure\_builder}
+%%
+
+This class is a functor building the covalent structure from an
+arbitrary data structure
+SBL::CSB::T\_Molecular\_covalent\_structure\_builder::Structure
+defining the polypeptidic chains and their residues. More precisely, a
+protein is represented by a mapping from a chain identifier to the
+chain itself, each chain being represented by a list of pairs (residue
+name, residue id). The graph of the covalent structure can be
+constructed at different scales : (0) with all atoms from all
+residues, (1) with only the heavy atoms, or (2) with only the carbon
+alpha of each residue. The scale factor is determined at the
+construction of the builder and is 0 by default. The only template
+parameter {\em Covalentstructure} is the covalent structure type.
+  
+\subsection{SBL::IO::T\_Molecular\_covalent\_structure\_loader}
+
+This class is a loader as defined in the Module\_base package : it
+loads an input \tored PDB or MDL file\toblack, uses a builder for
+building a covalent structure, and maps the vertices of the covalent
+structure to the loaded atoms by order of their atomic sequence
+identifier. For PDB files, notes that all atoms in the polypeptdic
+chains are loaded, but not the hetero-atoms nor the water
+molecules. In addition, it is possible to set the coarse level used by
+the builder for creating the covalent structure. This class has four
+template parameters, all having a default type :
+
+\begin{itemize}
+\item
+  {\em MolecularCovalentStructure} : it is a representeation of the
+  covalent structure, by default
+  SBL::CSB::T\_Molecular\_covalent\_structure<>
+\item
+  {\em MolecularCovalentStructureBuilder} : it is the builder of the
+  covalent structure, by default
+  SBL::CSB::T\_Molecular\_covalent\_structure\_builder<MolecularCovalentStructure>,
+\item
+  {\em ESBTLMolecularSystem} : it is the representation of the loaded
+  molecule from the input PDB file, using default traits from the
+  ESBTL library,
+\item
+  {\em PDBLineFormat} : it is the parser of the PDB file from the
+  ESBTL library, using default traits.
+\end{itemize}
+  
+
+\section{Beyond proteins}
+\label{sec:beyond-proteins}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\fc{Since I wrote html, I leave it as is here}
+
+\begin{verbatim}
+There is a vast array of molecular formats, and a reference conversion
+tool is <a HREF="http://openbabel.org/wiki/Main_Page"> Open babel</a>.
+
+The focus of the SBL being on biomolecules rather than chemicals, the
+<a HREF="https://en.wikipedia.org/wiki/Chemical_table_file"> MOL
+format </a> is used despite a number of <a
+HREF="http://molmatinf.com/whynotmolsdf.html"> shortcomings</a>.
+
+A precise specification of MDL can be found <a
+HREF="http://infochim.u-strasbg.fr/recherche/Download/Fragmentor/MDL_SDF.pdf">
+here</a>.
+
+
+<p><bf> Creating molecules with the pymol builder.</bf>
+A very convenient strategy to create molecules consists in using the
+builder from Pymol.
+
+<p><bf> Creating molecules using JSME and Jmol.</bf>
+Another simple strategy to create 3D molecular models of simple molecules
+operates in two steps. (One can for example follow the following <a
+HREF="https://www.youtube.com/watch?v=HVpfDNoPe-s"> tutorial</a>.)
+
+<ul> <li> First, the <a HREF="http://peter-ertl.com/jsme/"> JSME
+editor</a> can be used to design the topology of the molecule.  A 3D
+model can then be exported in MDL file format (mouse right click).
+</li>
+
+<li> Second, the model can be copy-pasted and then edited into a 3D
+molecular viewer / editor such as <a
+HREF="http://wiki.jmol.org/index.php/Main_Page"> Jmol</a>.  Within
+jmol, hydrogen atoms can be added and the structure minimized, and
+finally exported into the MOL format.
+
+Note also that the File > Get Mol functionality of jmol allows one to
+pull molecules, as retrieved by the <a
+HREF="https://pubchem.ncbi.nlm.nih.gov/search/search.cgi"> PubChem
+structure search engine</a> or as resolved by the <a
+HREF="https://cactus.nci.nih.gov/chemical/structure"> NCI/NIH chemical
+structure resolver</a>. As an example, one may download
+aspirine or caffeine !
+
+NB: to install jmol under fedora: dnf install jmol.noarch jmol-doc.noarch 
+\end{verbatim}
+
+
+\section{Examples}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+See the files in the examples folder :
+
+\begin{itemize}
+  \item example\_molecular\_covalent\_structure loads a PDB file,
+    builds the corresponding covalent structure with an input coarse
+    level, and prints the output covalent structure in a dot file.
+  \item example\_molecular\_internal\_coordinates loads a PDB file and
+    a list of PDB files, builds the covalent structure from the first
+    PDB file, and the conformations from the second list, and computes
+    all the internal coordinates.
+\end{itemize}
+
+

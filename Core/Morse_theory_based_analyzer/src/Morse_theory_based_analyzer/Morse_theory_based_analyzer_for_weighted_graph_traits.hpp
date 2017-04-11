@@ -90,14 +90,18 @@ struct T_Morse_theory_based_analyzer_for_weighted_graph_traits
   // public:
     
   //   typedef NT                                                       FT;
+
+  //   typedef Vertex                                                   value_type;
+  //   //typedef typename SBL::IO::T_Index_wrapper<Vertex> value_type;
     
   //   inline const FT& operator()(Edge e, const Graph& G)const
   //   {
-  //     return std::max(G[boost::source(e, G)], G[boost::target(e, G)]);
+  //     return boost::get(boost::edge_weight, G, e);
   //   }
     
-  //   inline const FT& operator()(Vertex v, const Graph& G)const
+  //   inline const FT& operator()(const value_type& v, const Graph& G)const
   //   {
+  //     // return G[v.index()];
   //     return G[v];
   //   }
     
