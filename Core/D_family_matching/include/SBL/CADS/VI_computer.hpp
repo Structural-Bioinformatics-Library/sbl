@@ -109,8 +109,8 @@ namespace SBL
           it != C.end();
           it++)
         {
-          P_cluster = (it->size() / dat_set_size);
-          associated_entropy -= P_cluster * std::log(P_cluster)  
+          double P_cluster = (it->size() / data_set_size);
+          associated_entropy -= P_cluster * std::log(P_cluster); 
         }
         
       return associated_entropy;
@@ -121,8 +121,8 @@ namespace SBL
     T_VI_computer<Clustering>::
     compute_mutual_information(const Clustering& C1, const Clustering& C2) const
     {
-      double data_set_size;
-      double mutual_information;
+      double data_set_size = 0;
+      double mutual_information = 0;
 
       // Both clusterings are on the same data set
       for(typename Clustering::const_iterator it = C1.begin();
@@ -138,11 +138,11 @@ namespace SBL
               jt != C2.end();
               jt++)
             {
-              P_both_clusters = this->compute_intersection_size(*it, *jt) / data_set_size;
-              P_cluster_1 = it->size() / data_set_size;
-              P_cluster_2 = jt->size() / data_set_size;
-
-              mutual_information += P_both_clusters * std::log(P_both_clusters / (P_cluster_1 * P_cluster_2));
+              double P_both_clusters = this->compute_intersection_size(*it, *jt) / data_set_size;
+              double P_cluster_1 = it->size() / data_set_size;
+              double P_cluster_2 = jt->size() / data_set_size;
+              if(P_both_clusters == 0) continue;
+              mutual_information += (P_both_clusters * std::log(P_both_clusters / (P_cluster_1 * P_cluster_2)));
             }
         }
 
@@ -152,9 +152,9 @@ namespace SBL
     template <class Clustering>
     double
     T_VI_computer<Clustering>::
-    compute_intersection_size(const Cluster& c1, const Cluster& c2)
+    compute_intersection_size(const Cluster& c1, const Cluster& c2) const
     {
-      double intersection_size;
+      double intersection_size = 0;
       for(typename Cluster::const_iterator it = c1.begin();
           it != c1.end();
           it++)
