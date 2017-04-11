@@ -177,7 +177,7 @@ Given an embedded vertex,  it is then possible to access x, y
 and z coordinates from the covalent structure from
 the methods SBL::CSB::T_Molecular_covalent_structure::get_x,
 SBL::CSB::T_Molecular_covalent_structure::get_y and
-SBL::CSB::T_Molecular_covalent_structure::get_z. 
+SBL::CSB::T_Molecular_covalent_structure::get_z . 
 
 
 
@@ -323,7 +323,6 @@ default but can be turned off using the method
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds . </li>
 
 </ul>
-.
 
 
 <p> <b> Loader from MOL files. </b>
