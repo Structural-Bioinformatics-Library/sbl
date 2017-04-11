@@ -305,12 +305,17 @@ namespace SBL
 
     public:
 
-      //! Compute the connected components of this graph and returns one vertex for each connected component.
+      //! Computes the connected components of this graph and returns one vertex for each connected component.
       template <class OutputIterator>
       inline OutputIterator get_molecules(OutputIterator out)const;
 
-      //! Build a new covalent structure corresponding the molecule containing the input particle.
-      inline Self get_molecule_containing(Particle_rep p)const;
+      //! Returns the ensemble of particles in the same molecule (i.e connected component) as p.
+      template <class OutputIterator>
+      inline OutputIterator get_particles_in_molecule(Particle_rep p, OutputIterator out)const;
+
+      //! Builds a new covalent structure containing only the particles in the input range; note that no new copy of the information is created, and modifying the underlying graph of one covalent structure affects the other one.
+      template <class InputIterator>
+      inline Self get_sub_structure(InputIterator begin, InputIterator end);
       
       //! @}
       //! \name Print
@@ -1421,30 +1426,38 @@ namespace SBL
     }
 
     template <class ParticleInfo>
-    T_Molecular_covalent_structure<ParticleInfo>
-    T_Molecular_covalent_structure<ParticleInfo>::get_molecule_containing(Particle_rep p)const
+    template <class OutputIterator>
+    OutputIterator
+    T_Molecular_covalent_structure<ParticleInfo>::get_particles_in_molecule(Particle_rep p, OutputIterator out)const
     {
       std::vector<int> ccs(boost::num_vertices(this->m_graph));
       int n = boost::connected_components(this->m_graph, &ccs[0]);
       int index = ccs[p];
 
-      Self S;
-      std::vector<Particle_rep> this_to_mol_map(boost::num_vertices(this->m_graph));
       for(unsigned i = 0; i < ccs.size(); i++)
 	if(ccs[i] == index)
-	  {
-	    this_to_mol_map[i] = S.add_particle(this->m_graph[Particle_rep(i)]);
-	    if(this->has_model(i))
-	      S.set_particle_position(this_to_mol_map[i], this->get_model_position(i));
-	    else
-	      S.set_particle_position(this_to_mol_map[i], -1);
-	  }
-      
-      for(Bonds_iterator it = this->bonds_begin(false); it != this->bonds_end(false); it++)
+	  *out = i;
+
+      return out;
+    }
+
+    template <class ParticleInfo>
+    template <class InputIterator>
+    T_Molecular_covalent_structure<ParticleInfo>
+    T_Molecular_covalent_structure<ParticleInfo>::get_sub_structure(InputIterator begin, InputIterator end)
+    {
+      Self S;
+      S.m_graph = this->m_graph.create_subgraph();
+      std::vector<Particle_rep> this_to_mol_map(std::distance(begin, end));
+      for(InputIterator it = begin; it != end; it++)
 	{
-	  std::pair<Particle_rep, Particle_rep> e = this->get_particles(*it);
-	  if(ccs[e.first] == index)
-	    S.add_bond(this_to_mol_map[e.first], this_to_mol_map[e.second], this->m_graph[*it]);
+	  this_to_mol_map[*it] = boost::add_vertex(*it, S.m_graph);
+	  S.m_info_map.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
+	  S.m_vertex_to_conformation_pos.push_back(this_to_mol_map[*it]);
+	  if(this->has_model(*it))
+	    S.set_particle_position(this_to_mol_map[*it], this->get_model_position(*it));
+	  else
+	    S.set_particle_position(this_to_mol_map[*it], -1);
 	}
 
       return S;

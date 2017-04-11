@@ -1047,7 +1047,7 @@ namespace SBL
        Defines the CMap term associated to a pair of proper dihedral angles. ,
 
        \details The cmap term is defined for all distinct pairs of
-       dihedral angles,\ even if in practice\, it is offenly computed
+       dihedral angles\, even if in practice\, it is offenly computed
        only for backbones dihedrals.
 
        \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}

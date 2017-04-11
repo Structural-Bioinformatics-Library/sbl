@@ -208,17 +208,12 @@ Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
 determine the sign of the dot product between \sbl_eql{n_1} and
 \sbl_eql{n_2}, whence the value of \sbl_eql{\Phi}.
 
-\sbl_begin{red}
-
 The two possible orientations of \sbl_eql{\Phi} can be illustrated
 with 
 <a HREF="https://en.wikipedia.org/wiki/Cis%E2%80%93trans_isomerism"> cis-trans isomerism</a>: in the <em>trans</em> configuration, the
 dihedral angle is expected to be \sbl_eql{\pi}, while in the
 <em>cis</em> configuration, it is expected to be
 \sbl_eql{0}.
-
-\sbl_end{red}
-
 
 <b><p>From internal coordinates to Cartesian coordinates.</b></p>
 

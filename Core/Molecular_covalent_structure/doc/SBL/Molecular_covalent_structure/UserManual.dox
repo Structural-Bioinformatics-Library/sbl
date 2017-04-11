@@ -194,20 +194,35 @@ mapped particles).
 
 \sbl_begin{blue}
 
-It is also possible to iterate over the different molecules grouped in
-the covalent structure, i.e its connected components. More precisely,
-one can uses the method
-SBL::CSB::T_Molecular_covalent_structure::get_molecules to fill a
-container of particles, with one particle for each molecule. Then, the
-method
-SBL::CSB::T_Molecular_covalent_structure::get_molecule_containing
-builds a new covalent structure with only the particles of the
-molecule containing the input particle. Note that this method copies
-all the stored information on the particles and bonds of the target
-molecule.
-\sbl_end{blue}
+It is also possible to iterate over a sub-structure in the covalent
+structure by creating a new covalent structure reduced to an input
+ensemble of particles using
+SBL::CSB::T_Molecular_covalent_structure::get_sub_structure . This
+method returns a new covalent structure object that is a sub-structure
+of the original one. Note that stored information are not duplicated :
+modifying the sub-structure modifies also the parent covalent
+structure, and modifying the parent covalent structure modifies the
+sub-structure.
 
-\tored{above:copies???????scary...}
+When the covalent structure contains several molecules (i.e several
+connected components), it is possible to create sub-structures for
+each molecule by :
+
+\li (i) finding the molecules using the method
+SBL::CSB::T_Molecular_covalent_structure::get_molecules that fills a
+container of particles, with one particle for each molecule;
+
+\li (ii) for each molecule, collecting all its particles using the
+method
+SBL::CSB::T_Molecular_covalent_structure::get_particles_in_molecule
+that fills a container of all of the particles in the same molecule as
+the input particle;
+
+\li (iii) creating a new sub-structure with those particles using the
+previously described method
+SBL::CSB::T_Molecular_covalent_structure::get_sub_structure;
+
+\sbl_end{blue}
 
 <p><b>Displaying the covalent structure.</b></p>
 
