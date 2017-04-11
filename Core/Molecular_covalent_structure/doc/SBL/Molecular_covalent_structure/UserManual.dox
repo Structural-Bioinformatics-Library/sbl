@@ -208,19 +208,23 @@ When the covalent structure contains several molecules (i.e several
 connected components), it is possible to create sub-structures for
 each molecule by :
 
-\li (i) finding the molecules using the method
-SBL::CSB::T_Molecular_covalent_structure::get_molecules that fills a
-container of particles, with one particle for each molecule;
+<ul>
 
-\li (ii) for each molecule, collecting all its particles using the
+<li> (i) finding the molecules using the method
+SBL::CSB::T_Molecular_covalent_structure::get_molecules that fills a
+container of particles, with one particle for each molecule;</li>
+
+<li> (ii) for each molecule, collecting all its particles using the
 method
 SBL::CSB::T_Molecular_covalent_structure::get_particles_in_molecule
 that fills a container of all of the particles in the same molecule as
-the input particle;
+the input particle;</li>
 
-\li (iii) creating a new sub-structure with those particles using the
+<li> (iii) creating a new sub-structure with those particles using the
 previously described method
-SBL::CSB::T_Molecular_covalent_structure::get_sub_structure;
+SBL::CSB::T_Molecular_covalent_structure::get_sub_structure;</li>
+
+</ul>
 
 \sbl_end{blue}
 
