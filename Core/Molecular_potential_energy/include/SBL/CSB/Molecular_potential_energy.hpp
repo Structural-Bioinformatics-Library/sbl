@@ -1687,7 +1687,7 @@ namespace SBL
       //By convention :
       //-- if cis configuration, the angle should be close to 0
       //-- if trans configuration, the angle should be close to PI
-      CGAL::Sign orientation = Internal_coordinates().get_cis_trans_orientation(C, S, angle);
+      typename Internal_coordinates::Isomerism_type orientation = Internal_coordinates().get_cis_trans_orientation(C, S, angle);
       if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
 	phi = CGAL::sign(phi)*(CGAL_PI - CGAL::abs(phi));
 

@@ -117,12 +117,19 @@ namespace SBL
 
       typedef typename Covalent_structure::Incident_bonds_iterator                                         Incident_bonds_iterator;
 
-      enum Isomerism_type
-	{
-	  ISOMERISM_CIS = 1,
-	  ISOMERISM_TRANS = -1,
-	  ISOMERISM_UNDEF = 0
-	}
+      typedef CGAL::Sign                                                                                   Isomerism_type;
+      
+      //! @}
+      //! \name Attributes
+      //! @{
+
+    public:
+      
+      static Isomerism_type ISOMERISM_CIS;// CGAL::POSITIVE
+      
+      static Isomerism_type ISOMERISM_TRANS;// CGAL::NEGATIVE
+      
+      static Isomerism_type ISOMERISM_UNDEF;// CGAL::ZERO
       
       //! @}
       //! \name Constructors
@@ -249,7 +256,19 @@ namespace SBL
     };//end class T_Molecular_primitive_internal_coordinates
 
     //Implementation
-
+      
+    template <class ConformationType, class CovalentStructure>
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::Isomerism_type
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::ISOMERISM_CIS = CGAL::POSITIVE;
+    
+    template <class ConformationType, class CovalentStructure>
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::Isomerism_type
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::ISOMERISM_TRANS = CGAL::NEGATIVE;
+    
+    template <class ConformationType, class CovalentStructure>
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::Isomerism_type
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::ISOMERISM_UNDEF = CGAL::ZERO;
+      
     template <class ConformationType, class CovalentStructure>
     T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::T_Molecular_primitive_internal_coordinates(void)
     {
