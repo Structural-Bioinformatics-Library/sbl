@@ -1230,7 +1230,7 @@ namespace SBL
 		  int index = Self::get_value(cur_node, "name", int());
 		  std::string name = Self::get_value(cur_node, "class", std::string());
 		  std::string element = Self::get_value(cur_node, "element", std::string());
-		  FT mass = Self::get_value(cur_node, "mass", FT());
+		  //FT mass = Self::get_value(cur_node, "mass", FT());
 
 		  Self::s_index_to_type.insert(std::make_pair(index, name));
 

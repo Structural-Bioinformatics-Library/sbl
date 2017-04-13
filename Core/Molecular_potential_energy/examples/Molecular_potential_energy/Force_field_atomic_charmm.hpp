@@ -1,5 +1,5 @@
 #include <SBL/Models/Geometric_conformation_traits.hpp>
-//#include <SBL/Models/Geometric_conformation_vector_traits.hpp>
+#include <SBL/Models/Geometric_conformation_vector_traits.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
