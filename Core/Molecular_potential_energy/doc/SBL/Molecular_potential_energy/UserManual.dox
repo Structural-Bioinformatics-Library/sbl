@@ -508,6 +508,28 @@ disappear. For example, an \wwwAmber force field is represented here in
 the FFXML format : <a href="../demos/data/amber-ff14sb.xml">Amber in
 FFXML</a>.
 
+\sbl_begin{remark}
+<b>Number types in force field specifications.</b> Numerical values
+used in force fields are typically floating point numbers, but may
+also be rational numbers. For example, in the <a
+href="../demos/data/bln69.xml">BLN69 Force Field</a>, one finds a
+value of <em>2/3</em> for Lennard-Jones terms.
+This calls for three comments :
+<ul>
+<li> reading a rational value is possible since our loader uses <a
+href="http://doc.cgal.org/latest/Number_types/classCGAL_1_1Gmpq.html">CGAL
+rational number type</a>;</li>
+
+<li>the previous rational value is converted to a floating-point
+representation since calculations whose result \sbl_eql{\not\in\mathbb
+Q} are used in energy calculations;</li>
+
+<li>despite this conversion, using rational values avoids using an
+arbitrary number of digits in the file, so that the final precision is
+solely machine / number type dependent.</li>
+</ul>
+\sbl_end{remark}
+
 
 
 \subsection energy-ff-script-amber Generating parameter files for force fields: Amber

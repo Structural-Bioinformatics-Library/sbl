@@ -25,16 +25,19 @@
 #include <libxml/tree.h>
 #endif
 
-//Problems : names given in the atomic description are not the correct
-//ones. However, they give a mapping to the correct names in residues
-//through their index.
-
-//Problems : some atom names are same as the elements. Example : N, O,
-//C on the backbone
-
-//Indices are mapped with atom names. Atom types are associated to
-//several indices, so to several atom names. We need a map from atom
-//name to index, then from to index to atom type.
+//Used for reading rational numbers from file
+#ifndef _CGAL_GMPQ_H_
+#define _CGAL_GMPQ_H_
+#include <CGAL/Gmpq.h>
+#endif
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream>
+#endif
+#ifndef _STL_SSTREAM_
+#define _STL_SSTREAM_
+#include <sstream>
+#endif
 
 namespace SBL
 {
@@ -414,6 +417,8 @@ namespace SBL
       static inline int get_value(xmlNode* node, const std::string& key, int);
 
       static inline FT get_value(xmlNode* node, const std::string& key, FT);
+
+      static inline FT get_rational_value(xmlNode* node, const std::string& key, FT);
       
       template <class Unit, class UnaryMap>
       static inline
@@ -1212,6 +1217,17 @@ namespace SBL
     {
       return atof(Self::get_value(node, key).c_str());
     }
+
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    FT
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
+    get_rational_value(xmlNode* node, const std::string& key, FT)
+    {
+      std::istringstream iss(Self::get_value(node, key));
+      CGAL::Gmpq q;
+      iss >> q;
+      return CGAL::to_double(q);
+    }
     
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
@@ -1230,7 +1246,7 @@ namespace SBL
 		  int index = Self::get_value(cur_node, "name", int());
 		  std::string name = Self::get_value(cur_node, "class", std::string());
 		  std::string element = Self::get_value(cur_node, "element", std::string());
-		  //FT mass = Self::get_value(cur_node, "mass", FT());
+		  //FT mass = Self::get_rational_value(cur_node, "mass", FT());
 
 		  Self::s_index_to_type.insert(std::make_pair(index, name));
 
@@ -1298,10 +1314,10 @@ namespace SBL
 		{
 		  int index = Self::get_value(cur_node, "name", 0);
 		  std::string name = Self::get_value(cur_node, "class");
-		  FT a = Self::get_value(cur_node, "coeff1", FT());
-		  FT b = Self::get_value(cur_node, "coeff2", FT());
-		  FT c = Self::get_value(cur_node, "coeff3", FT());
-		  FT d = Self::get_value(cur_node, "coeff4", FT());
+		  FT a = Self::get_rational_value(cur_node, "coeff1", FT());
+		  FT b = Self::get_rational_value(cur_node, "coeff2", FT());
+		  FT c = Self::get_rational_value(cur_node, "coeff3", FT());
+		  FT d = Self::get_rational_value(cur_node, "coeff4", FT());
 		  Self::set_dihedral_coefficient(index, 0, a);
 		  Self::set_dihedral_coefficient(index, 1, b);
 		  Self::set_dihedral_coefficient(index, 2, c);
@@ -1377,8 +1393,8 @@ namespace SBL
 		  if(p2 < p1)
 		    std::swap(p1, p2);
 		  
-		  FT length = Self::get_value(cur_node, "length", FT());
-		  FT k = Self::get_value(cur_node, "k", FT());
+		  FT length = Self::get_rational_value(cur_node, "length", FT());
+		  FT k = Self::get_rational_value(cur_node, "k", FT());
 
 		  Self::set_equilibrium_bond_length(p1, p2, length);
 		  Self::set_bond_length_force_constant(p1, p2, k);
@@ -1416,8 +1432,8 @@ namespace SBL
 		  if(p3 < p1)
 		    std::swap(p1, p3);
 
-		  FT k = Self::get_value(cur_node, "k", FT());
-		  FT b0 = Self::get_value(cur_node, "b0", FT());
+		  FT k = Self::get_rational_value(cur_node, "k", FT());
+		  FT b0 = Self::get_rational_value(cur_node, "b0", FT());
 		  
 		  Self::set_equilibrium_Urey_Bradley(p1, p2, p3, b0);
 		  Self::set_Urey_Bradley_force_constant(p1, p2, p3, k);
@@ -1454,8 +1470,8 @@ namespace SBL
 		  if(p3 < p1)
 		    std::swap(p1, p3);
 
-		  FT angle = Self::get_value(cur_node, "angle", FT());
-		  FT k = Self::get_value(cur_node, "k", FT());
+		  FT angle = Self::get_rational_value(cur_node, "angle", FT());
+		  FT k = Self::get_rational_value(cur_node, "k", FT());
 		  
 		  Self::set_equilibrium_bond_angle(p1, p2, p3, angle);
 		  Self::set_bond_angle_force_constant(p1, p2, p3, k);
@@ -1505,11 +1521,11 @@ namespace SBL
 		      
 		      std::ostringstream oss_phase;
 		      oss_phase << "phase" << n;
-		      FT phase = Self::get_value(cur_node, oss_phase.str(), FT());
+		      FT phase = Self::get_rational_value(cur_node, oss_phase.str(), FT());
 		      
 		      std::ostringstream oss_k;
 		      oss_k << "k" << n;
-		      FT k = Self::get_value(cur_node, oss_k.str(), FT());
+		      FT k = Self::get_rational_value(cur_node, oss_k.str(), FT());
 		  
 		      if(node_name.compare("Proper") == 0)
 			{
@@ -1589,7 +1605,7 @@ namespace SBL
 			  FT angle_j = j/resolution*2*CGAL_PI - CGAL_PI;			  
 			  std::ostringstream oss_grid;
 			  oss_grid << "grid" << (i+1) << "-" << (j+1);
-			  grid[angle_i][angle_j] = Self::get_value(cur_node, oss_grid.str(), FT());
+			  grid[angle_i][angle_j] = Self::get_rational_value(cur_node, oss_grid.str(), FT());
 			}
 		    }
 
@@ -1608,22 +1624,22 @@ namespace SBL
     {
       if(Self::has_key(a_node, "coulombscale"))
 	{
-	  FT coulomb = Self::get_value(a_node, "coulombscale", FT());
+	  FT coulomb = Self::get_rational_value(a_node, "coulombscale", FT());
 	  Self::set_fudge_QQ_constant(coulomb);
 	}
       if(Self::has_key(a_node, "coulomb14scale"))
 	{
-	  FT coulomb14 = Self::get_value(a_node, "coulomb14scale", FT());
+	  FT coulomb14 = Self::get_rational_value(a_node, "coulomb14scale", FT());
 	  Self::set_fudge_QQ14_constant(coulomb14);
 	}
       if(Self::has_key(a_node, "ljscale"))
 	{
-	  FT lj = Self::get_value(a_node, "ljscale", FT());
+	  FT lj = Self::get_rational_value(a_node, "ljscale", FT());
 	  Self::set_fudge_LJ_constant(lj);
 	}
       if(Self::has_key(a_node, "lj14scale"))
 	{
-	  FT lj14 = Self::get_value(a_node, "lj14scale", FT());
+	  FT lj14 = Self::get_rational_value(a_node, "lj14scale", FT());
 	  Self::set_fudge_LJ14_constant(lj14);
 	}
 
@@ -1636,9 +1652,9 @@ namespace SBL
 	      if(node_name.compare("Atom") == 0)
 		{
 		  int index = Self::get_value(cur_node, "type", int());
-		  FT charge = Self::get_value(cur_node, "charge", FT());//*18.222615
-		  FT sigma = Self::get_value(cur_node, "sigma", FT());
-		  FT epsilon = Self::get_value(cur_node, "epsilon", FT());
+		  FT charge = Self::get_rational_value(cur_node, "charge", FT());//*18.222615
+		  FT sigma = Self::get_rational_value(cur_node, "sigma", FT());
+		  FT epsilon = Self::get_rational_value(cur_node, "epsilon", FT());
 
 		  Self::set_electrostatic_charge(index, charge);
 		  Self::set_Lennard_Jones_epsilon_constant(index, epsilon);
@@ -1654,8 +1670,8 @@ namespace SBL
 		  std::string p2 = Self::s_index_to_type[index_2];
 		  if(p2.compare("") == 0)
 		    p2 = "*";
-		  FT att = Self::get_value(cur_node, "attractive", FT());
-		  FT rep = Self::get_value(cur_node, "repulsive", FT());
+		  FT att = Self::get_rational_value(cur_node, "attractive", FT());
+		  FT rep = Self::get_rational_value(cur_node, "repulsive", FT());
 		  Self::set_Lennard_Jones_attractive_constant(p1, p2, att);
 		  Self::set_Lennard_Jones_repulsive_constant(p1, p2, rep);
 		}
