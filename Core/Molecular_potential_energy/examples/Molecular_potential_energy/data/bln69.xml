@@ -99,9 +99,9 @@
  </HarmonicAngleForce>
  <NonbondedForce coulomb14scale="1" lj14scale="4" coulombscale="1" ljscale="4">
   <Pair type1="0" type2="0" attractive="-1" repulsive="1" />
-  <Pair type1="0" type2="1" attractive="0.66666666" repulsive="0.66666666" />
+  <Pair type1="0" type2="1" attractive="2/3" repulsive="2/3" />
   <Pair type1="0" type2="2" attractive="0" repulsive="1" />
-  <Pair type1="1" type2="1" attractive="0.66666666" repulsive="0.66666666" />
+  <Pair type1="1" type2="1" attractive="2/3" repulsive="2/3" />
   <Pair type1="1" type2="2" attractive="0" repulsive="1" />
   <Pair type1="2" type2="2" attractive="0" repulsive="1" />
  </NonbondedForce>
