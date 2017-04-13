@@ -114,7 +114,7 @@ private:
 
   // typedef T_D_Family_matching_module<Traits, T_MST_Solution_computer>   D_Family_matching_module;
 
-  typedef SBL::Modules::T_D_Family_matching_module<Traits, SBL::CADS::T_Random_solution_computer>   D_Family_matching_module;
+  typedef SBL::Modules::T_D_Family_matching_module<Traits, SBL::CADS::T_MST_Solution_computer>   D_Family_matching_module;
 
   //! \name Attributes
   //! @{
