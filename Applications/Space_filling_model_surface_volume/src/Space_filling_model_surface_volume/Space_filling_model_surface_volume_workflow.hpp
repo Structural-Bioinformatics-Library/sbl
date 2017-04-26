@@ -278,6 +278,7 @@ build(void)
   Workflow_vertex volume = this->m_workflow.template register_module<Surface_volume_module>("Surface / Volume");
   this->m_workflow.make_module_flow(boundary, volume, &set_boundary_for_volume, "boundary");
   
+  this->m_workflow.set_end_module(this->m_alpha_complex_vertex);
   this->m_workflow.set_end_module(boundary);
   this->m_workflow.set_end_module(sampler);
   this->m_workflow.set_end_module(volume);
