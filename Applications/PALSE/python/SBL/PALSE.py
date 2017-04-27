@@ -376,17 +376,35 @@ class PALSE_xml_DB:
 
 		print "XML: "+str(len(self.database))+" / "+str(xml_counter)+" files were loaded\n"
 		
-
+        ##Sorts the input databases using the input regex to find an
+        ##expression in the input filenames to be compared and return
+        ##a list with the sorted indices of the databases
         def make_sorted_database(self, regex, type = str):
                 re_key = re.compile(regex)
-                sorted_database = {}
+                sorted_indices = {}
                 for i in range(len(self.filenames)):
                         filename = self.filenames[i]
                         dataset = self.database[i]
                         rem_key = re_key.search(filename)
                         if rem_key:
-                                sorted_database[type(rem_key.group(1))] = dataset
-                return sorted_database
+                                sorted_indices[type(rem_key.group(1))] = i
+
+                indices = []
+                for k in sorted(set(sorted_indices.keys())):
+                        indices.append(sorted_indices[k])
+                return indices
+		
+        ##Sorts effectively these databases using the method
+        ##make_sorted_database.
+        def sort_databases(self, regex, type = str):
+                indices = self.make_sorted_database(regex, type)
+                new_database = []
+                new_filenames = []
+                for k in indices:
+                        new_database.append(self.database[k])
+                        new_filenames.append(self.filenames[k])
+                self.database = new_database
+                self.filenames = new_filenames
                 
         ##Add all namespaces specific to xml files from PDB.
 	def add_pdb_namespaces(self):
