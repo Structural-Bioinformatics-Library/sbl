@@ -376,6 +376,18 @@ class PALSE_xml_DB:
 
 		print "XML: "+str(len(self.database))+" / "+str(xml_counter)+" files were loaded\n"
 		
+
+        def make_sorted_database(self, regex, type = str):
+                re_key = re.compile(regex)
+                sorted_database = {}
+                for i in range(len(self.filenames)):
+                        filename = self.filenames[i]
+                        dataset = self.database[i]
+                        rem_key = re_key.search(filename)
+                        if rem_key:
+                                sorted_database[type(rem_key.group(1))] = dataset
+                return sorted_database
+                
         ##Add all namespaces specific to xml files from PDB.
 	def add_pdb_namespaces(self):
 		self.add_namespace("PDBx", "http://pdbml.pdb.org/schema/pdbx-v40.xsd")
