@@ -405,6 +405,37 @@ class PALSE_xml_DB:
                         new_filenames.append(self.filenames[k])
                 self.database = new_database
                 self.filenames = new_filenames
+		
+        ##Sorts input databases by looking for each of them its
+        ##corresponding options.xml file, and sorting following the
+        ##value of the described option
+        def sort_databases_from_options(self, varname, type = str, options_suffix = "__options.xml"):
+                options = {}
+                i = 0
+                for f in self.filenames:
+                        basename = f[::-1].split("__", 1)[1][::-1]
+                        opt_filename = basename + options_suffix
+                        if not os.path.isfile(opt_filename):
+                                exit("This options file does not exist : %s" % opt_filename)
+                        fp = open(opt_filename)
+                        for line in fp:
+                                rem_opt = re.search(r"<%s>(.*)</%s>" % (varname, varname), line)
+                                if rem_opt:
+                                        if type(rem_opt.group(1)) in options.keys():
+                                                exit("This option is not uniquely defined and the same value is found in different option files ! (%s, %s)" % (varname, rem_opt.group(1)))
+                                                
+                                        options[type(rem_opt.group(1))] = i
+                                        break
+                        fp.close()
+                        i += 1
+
+                new_database = []
+                new_filenames = []
+                for k in sorted(set(options.keys())):
+                        new_database.append(self.database[options[k]])
+                        new_filenames.append(self.filenames[options[k]])
+                self.database = new_database
+                self.filenames = new_filenames
                 
         ##Add all namespaces specific to xml files from PDB.
 	def add_pdb_namespaces(self):

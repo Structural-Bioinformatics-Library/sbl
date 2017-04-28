@@ -10,3 +10,4 @@ volumes = database.get_all_data_values_from_database("restrictions/item/total_vo
 volumes = PALSE_DS_manipulator.convert_listoflists_to_list(volumes)
 print(sum(volumes)/float(len(volumes)))
 
+database.sort_databases_from_options("radius-water", float)
