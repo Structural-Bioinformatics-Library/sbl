@@ -61,9 +61,9 @@ struct Residue_stats
   template <class Archive>
   void serialize(Archive& ar, const unsigned int& i)
   {
-    ar & boost::serialization::make_nvp("res_id", resid);
-    ar & boost::serialization::make_nvp("res_name", name);
-    ar & boost::serialization::make_nvp("chain_id", chain_id);
+    ar & boost::serialization::make_nvp("residue_sequence_number", resid);
+    ar & boost::serialization::make_nvp("residue_name", name);
+    ar & boost::serialization::make_nvp("chain_identifier", chain_id);
     ar & boost::serialization::make_nvp("volume", volume);
     ar & boost::serialization::make_nvp("area", area);
   }
