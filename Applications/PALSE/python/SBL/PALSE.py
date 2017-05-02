@@ -711,6 +711,29 @@ class PALSE_xml_DB:
         ## @}
         ## \name Filtering Elements
         ## @{
+        
+	def get_all_data_values_from_database_compare_to(self, xpath_query, type, data_value, comp):
+		filtered_values = []
+		LL = self.get_all_data_values_from_database(xpath_query, type)
+                for L in LL:
+                        filtered_values.append([])
+                        for l in L:
+                                if comp(l, data_value):
+                                        filtered_values[-1].append(l)
+
+                return filtered_values
+        
+	def get_all_data_values_from_database_equal_to(self, xpath_query, type, data_value):
+		def comp(x, y): return x == y
+		return self.get_all_data_values_from_database_compare_to(xpath_query, type, data_value, comp)
+        
+	def get_all_data_values_from_database_lower_than(self, xpath_query, type, data_value):
+		def comp(x, y): return x < y
+		return self.get_all_data_values_from_database_compare_to(xpath_query, type, data_value, comp)
+        
+	def get_all_data_values_from_database_greater_than(self, xpath_query, type, data_value):
+		def comp(x, y): return x > y
+		return self.get_all_data_values_from_database_compare_to(xpath_query, type, data_value, comp)
 	
         ## \brief Filter the input elements and create a list of filtered elements. 
         ## \details For each element in the input list, if
