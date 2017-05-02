@@ -249,6 +249,44 @@ XML files, the method <em>convert_listoflists_to_list</em> returns a
 unique concatenated list from an input list of lists.
 \sbl_end{remark}
 
+\subsection sec-palse-using-average-sorted Python Script : Average Volume Per Increasing Radius
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+When analyzing the results of a run, the analysis may be driven by the
+variation of a given parameter. For example, the volume of a molecule
+can be computed for different atomic radii set, in particular with
+different Van der Waals radii. In this case, one wants to sort the
+different analysis from \sbl_ref_package{PALSE} by increasing (or
+decreasing) Van der Waals radius. When XML files correspond to
+archives from different runs of the same \SBL executable, this is
+achieved in two steps :
+
+<ul>
+
+<li>adding the option <em>--report-options</em> to the run of the \SBL
+executable, allowing to report an XML file listing all the options
+used for the calculations;</li>
+
+<li>sorting the database of loaded XML files w.r.t a given option
+using the method PALSE_xml_DB::sort_databases;</li>
+
+</ul>
+
+This is done with the following python script:
+
+\include atoms_volume_sorted.py
+
+\sbl_begin{remark} The sort is done over strings by default. To change
+this behaviour, the second positional argument (or the type argument)
+can be set to any comparable type. \sbl_end{remark}
+
+\sbl_begin{remark} the XML archives containing all the options of a
+run of a \SBL executable always terminate by "__options.xml". However,
+if for any reason the files listing the options are terminated
+differently, the third positional argument (or the options_suffix
+argument) can be set to any file suffix.\sbl_end{remark}
+
+
 \subsection sec-palse-using-average-per-prop Python Script : Average Volume per Atom Property
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 

@@ -286,6 +286,8 @@ classified by particle.
 
 <tr><td>\sbl_embedded_xml{../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
 
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__residues_volume.xml, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__residues_volume.xml"> Surface-Volumes per Residue XML file </a></td> <td> Description of volumes and surface areas per residue in the input PDB file </td></tr>
+
 </table>
 <b> Output files for the runs described in section \ref sec-vorlume-using-pdb-input .</b>
 </center>

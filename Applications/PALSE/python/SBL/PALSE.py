@@ -376,40 +376,10 @@ class PALSE_xml_DB:
 
 		print "XML: "+str(len(self.database))+" / "+str(xml_counter)+" files were loaded\n"
 		
-        ##Sorts the input databases using the input regex to find an
-        ##expression in the input filenames to be compared and return
-        ##a list with the sorted indices of the databases
-        def make_sorted_database(self, regex, type = str):
-                re_key = re.compile(regex)
-                sorted_indices = {}
-                for i in range(len(self.filenames)):
-                        filename = self.filenames[i]
-                        dataset = self.database[i]
-                        rem_key = re_key.search(filename)
-                        if rem_key:
-                                sorted_indices[type(rem_key.group(1))] = i
-
-                indices = []
-                for k in sorted(set(sorted_indices.keys())):
-                        indices.append(sorted_indices[k])
-                return indices
-		
-        ##Sorts effectively these databases using the method
-        ##make_sorted_database.
-        def sort_databases(self, regex, type = str):
-                indices = self.make_sorted_database(regex, type)
-                new_database = []
-                new_filenames = []
-                for k in indices:
-                        new_database.append(self.database[k])
-                        new_filenames.append(self.filenames[k])
-                self.database = new_database
-                self.filenames = new_filenames
-		
         ##Sorts input databases by looking for each of them its
         ##corresponding options.xml file, and sorting following the
         ##value of the described option
-        def sort_databases_from_options(self, varname, type = str, options_suffix = "__options.xml"):
+        def sort_databases(self, varname, type = str, options_suffix = "__options.xml"):
                 options = {}
                 i = 0
                 for f in self.filenames:
@@ -436,7 +406,8 @@ class PALSE_xml_DB:
                         new_filenames.append(self.filenames[options[k]])
                 self.database = new_database
                 self.filenames = new_filenames
-                
+                return sorted(set(options.keys()))
+        
         ##Add all namespaces specific to xml files from PDB.
 	def add_pdb_namespaces(self):
 		self.add_namespace("PDBx", "http://pdbml.pdb.org/schema/pdbx-v40.xsd")
