@@ -294,8 +294,7 @@ differently, the third positional argument (or the options_suffix
 argument) can be set to any file suffix.\sbl_end{remark}
 
 
-\subsection sec-palse-using-average-specific Python Script : Average
-area of specific residue type
+\subsection sec-palse-using-average-specific Python Script : Average area of specific residue type
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 It is also possible to analyze specific elements amongst the data,
