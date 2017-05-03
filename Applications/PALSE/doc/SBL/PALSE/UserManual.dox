@@ -294,6 +294,40 @@ differently, the third positional argument (or the options_suffix
 argument) can be set to any file suffix.\sbl_end{remark}
 
 
+\subsection sec-palse-using-average-sorted Python Script : Average
+area of specific residue type
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+It is also possible to analyze specific elements amongst the data,
+such as the volume of a specific residue type. To do so, three steps
+are required :
+
+<ul>
+
+<li><em>gathering all elements</em> in the database at the desired level; for
+example, if analysis over residues is desired, one has to gather all
+elements corresponding to residues; this is done through the method
+PALSE_xml_DB::get_all_elements_from_database that returns one list of
+elements for each dataset in the database;</li>
+
+<li><em>filtering elements</em> matching a given requirement; for
+example, one want to keep only elements corresponding to residues of
+type "GLY", or only in the chain "A"; this is done through the method
+PALSE_xml_DB::filter_elements_by_data_values_equal_to that returns a
+filtered sublist of elements from the input list of elements;</li>
+
+<li><em>accessing desired values</em> frtom the filtered elements; for
+example, for each filtered residue, one want to print its identifiers,
+volume and area; this is done through the method
+PALSE_xml_DB::get_all_data_values_from_elements that returns a list of
+values matching the input XPath query for each element in the input
+list of elements;</li>
+
+The following script shows how to print the average area for all
+non-buried glycines using the three methods:
+
+\include residue_gly_area.py
+
 \subsection sec-palse-using-average-per-prop Python Script : Average Volume per Atom Property
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
