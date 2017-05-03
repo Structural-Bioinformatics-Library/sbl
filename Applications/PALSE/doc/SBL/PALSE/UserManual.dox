@@ -249,6 +249,13 @@ XML files, the method <em>convert_listoflists_to_list</em> returns a
 unique concatenated list from an input list of lists.
 \sbl_end{remark}
 
+\sbl_begin{remark} 
+In the example above, the files involved in the database do not obey 
+any specific ordering. As explained below, the function
+database.sort_databases can be used to sort these files
+based on a regular expression acting on their names.
+\sbl_end{remark}
+
 \subsection sec-palse-using-average-sorted Python Script : Average Volume Per Increasing Radius
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 

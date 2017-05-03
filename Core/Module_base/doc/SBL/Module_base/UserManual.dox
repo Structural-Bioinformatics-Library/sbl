@@ -164,8 +164,7 @@ execution of all modules in the workflow, rather than after each
 module execution.</li>
 
 <li> <em>--report-options</em> : reports a XML archive listing all the
-options used for the current calculations.</li>
-
+options used for the current calculation.</li>
 </ul>
 
 
