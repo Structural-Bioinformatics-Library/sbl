@@ -519,7 +519,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_internal_class{Union_of_balls_boundary_3,
+       \sbl_add_package_main_class{Union_of_balls_boundary_3,
      
        \class T_Union_of_balls_boundary_3_data_structure
      
