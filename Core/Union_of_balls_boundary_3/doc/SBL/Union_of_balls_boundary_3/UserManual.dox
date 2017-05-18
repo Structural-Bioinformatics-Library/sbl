@@ -90,7 +90,7 @@ the  \eql{\alpha}-complex \cite ae-tsm-96, and goes through six steps:
 <ol>
 
 <li> <b>building the vertices</b>: this is done by visiting the
-triangles in the \eql{alpha}-complex. When the triangle is interior,
+triangles in the \eql{\alpha}-complex. When the triangle is interior,
 none of the two intersection points of the three 3D balls represented
 by the triangle are at the boundary. When regular, there is exactly
 one intersection point at the boundary, and when singular, there are
@@ -98,7 +98,7 @@ exactly two intersection points. Hence, we can totally determine the
 set of vertices.</li>
 
 <li><b>building the half-edges</b>: this is done by visiting the edges
-in the \eql{alpha}-complex. When the edge is interior, there is no
+in the \eql{\alpha}-complex. When the edge is interior, there is no
 intersection arc on the boundary. When singular, the intersection arc
 is a full circle and we just add a pair of opposite half-edges. When
 regular, there are possibly multiple intersection arcs, and we need to
@@ -118,7 +118,7 @@ Union-Find algorithm over the vertices bounding the half-edges in the
 same group allows to link those half-edges.</li>
  
 <li><b>building the faces</b>: this is done by visiting the vertices
-in the \eql{alpha}-complex. An interior vertex has no associated
+in the \eql{\alpha}-complex. An interior vertex has no associated
 spherical cap on the boundary. A singular vertex corresponds to a full
 sphere, represented by a unique face with no bounding half-edge. When
 regular, we need to know how many not connected spherical caps are
@@ -154,7 +154,7 @@ correspond to cavities' boundary connected components.</li>
 
 The boundary is represented by the class
 SBL::GT::T_Union_of_balls_boundary_3_data_structure\<\sbl_tparam{WeightedAlphaComplex3},
-\sbl_tparam{IS_CCW}, \sbl_ref_package{HalfedgeDSBase}\>. This data
+\sbl_tparam{IS_CCW}, \sbl_tparam{HalfedgeDSBase}\>. This data
 structure needs a builder providing an algorithm to build it, either
 from a family of 3D balls, either directly from an input
 \eql{\alpha}-complex. The underlying data structure is an <a
@@ -230,7 +230,7 @@ Spherical Kernel user manual</a></li>
 
 
 The algorithm described in section \ref
-sec-union-balls-boundary-algorithm is implemented in the builder class
+sec-union-balls-boundary-algo is implemented in the builder class
 
 SBL::GT::T_Union_of_balls_boundary_3_builder\<\sbl_tparam{UnionOfBallsBoundaryDS},
 \sbl_tparam{ExactNT}\>. It takes as input a range of 3D balls, or an
