@@ -90,6 +90,16 @@
 #include <boost/date_time/posix_time/posix_time.hpp>
 #endif
 
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
 #ifndef _CGAL_TIMER_H_
 #define _CGAL_TIMER_H_
 #include <CGAL/Timer.h>
@@ -366,6 +376,8 @@ namespace SBL
       bool                                                              m_is_colored_log;
 
       bool                                                              m_report_at_end;
+
+      bool                                                              m_report_options;
 
       //! @}
       //! \name Constructors
@@ -924,7 +936,8 @@ namespace SBL
 	m_uid_prefix(""),
 	m_output_directory("."),
 	m_is_colored_log(false),
-	m_report_at_end(false)
+	m_report_at_end(false),
+	m_report_options(false)
 
     {
       this->make_start_vertex();
@@ -1372,7 +1385,10 @@ namespace SBL
 	//  "Printed indices start from 1 rather than 0.")
 	("report-at-end,r",
 	 boost::program_options::bool_switch(&this->m_report_at_end)->default_value(false), 
-	 "Make all reports at the end rather than at each step.");
+	 "Make all reports at the end rather than at each step.")
+	("report-options",
+	 boost::program_options::bool_switch(&this->m_report_options)->default_value(false), 
+	 "Creates a XML file listing the value of all options used for this run.");
       
     }
 
@@ -2032,6 +2048,24 @@ namespace SBL
 	    this->log() << " " << argv[i];
 	  this->log() << std::endl << std::endl;
 	}
+      
+      if(this->m_report_options)
+	{
+	  std::ofstream out((this->get_output_prefix() + "_options.xml").c_str());
+	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+	  for(typename boost::program_options::variables_map::const_iterator it = vm.begin(); it != vm.end(); it++)
+	    {
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<bool>());}catch(std::exception e){}
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<int>());}catch(std::exception e){}
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<unsigned>());}catch(std::exception e){}
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<double>());}catch(std::exception e){}
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<std::string>());}catch(std::exception e){}
+	    }
+
+	  delete xml;
+	  out.close();
+	}
+      
     }
     
     template <class Dummy>

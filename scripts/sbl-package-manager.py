@@ -429,11 +429,11 @@ class SBL_package_creator:
         f.write("\\section sec-%s-algos   Algorithms and Methods\n" % self.package_name)
         f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
-        f.write("\\sbl_section sec-%s-code  Programmer's Workflow\n" % self.package_name)
-        f.write("\\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+        f.write("\\section sec-%s-code  Programmer's Workflow\n" % self.package_name)
+        f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
-        f.write("\\sbl_section sec-%s-depend  External dependencies\n" % self.package_name)
-        f.write("\\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+        f.write("\\section sec-%s-depend  External dependencies\n" % self.package_name)
+        f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
     def write_user_manual_models_sections(self, f):
 
@@ -495,7 +495,7 @@ class SBL_package_creator:
                 print "Not an existing group !"
                 exit(1)
         else:
-            f.write("\\sbl_new_%s_package{%s, Here you should put an abstract of your package}\n" % (typeP, self.package_name))
+            f.write("\\sbl_new_%s_package{%s, %s, Here you should put an abstract of your package}\n" % (typeP, self.authors, self.package_name))
             
         f.write("*/\n\n")
 

@@ -326,6 +326,12 @@ the saddles with a persistence below the input threshold.
 \li <em>--sublevelset-threshold</em> : computes the sub-level sets by
 applying the input threshold.
 
+NB: when this option is used, selected samples are filtered out from
+stable manifolds whose union is computed to define the connected
+components of sublevel sets. Results are stored in files prefixed with
+subleveltset_cluster, not to be confused with files prefixed with
+stable_manifold_cluster (see below).
+
 \li <em>--keep-largest-ccs</em> : keeps in the displayed disconnectivity
 forest only the k largest connected components.
 
@@ -342,10 +348,20 @@ XML archive file. This feature helps in particular when partitioned
 points are then used by other programs reading plain text files of
 points.
 
+<p> NB: when this option is used, stable manifolds, aka clusters, are
+stored in output files prefixed with stable_manifold_cluster.
+
+
+\sbl_begin{remark}
 When the MSW chain complex has already been computed, it is stored in
 a XML archive file. It is possible to directly load this XML archive
 using the option <em>--MSW-filename</em> : this is useful when
 previous steps for computing the MSW chain complex are time-consuming.
+\sbl_end{remark}
+
+
+
+
 
 <p><b>Specialized modules.</b></p>
 
@@ -424,10 +440,12 @@ computes the MSW chain complex from which the analysis are made.
 
 This example shows how to use the module
 SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module
-for analyzing an input WG. Note that the input WG does not define
-weights over the vertices, but the algorithm requires such
-weights. Hence, it is the functor Get_weight that defines the weight
-of a vertex as the minimal weight among its incident edges.
+for analyzing an input WG, that is an edge weighted graph. Note that the
+input WG does not define weights over the vertices, but the algorithm
+requires such weights. Hence, it is the functor Get_weight that
+defines the weight of a vertex as the minimal weight among its
+incident edges.
+
 
 \include example_Morse_theory_based_analyzer_WG.cpp
 

@@ -8,7 +8,9 @@ find_package(SBL)
 if (SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
-  create_sbl_application(sbl-bif-chainsW-atomic)
-  create_sbl_application(sbl-bif-domainsW-atomic)
+  if(NOT SBL_MISSING_DEPENDENCIES)
+    create_sbl_application(sbl-bif-chainsW-atomic)
+    create_sbl_application(sbl-bif-domainsW-atomic)
+  endif()
 
 endif()

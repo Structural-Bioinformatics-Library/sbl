@@ -25,6 +25,8 @@
 #include "Landscape_explorer_workflow.hpp"
 #include "Landscape_explorer_traits.hpp"
 
+BLN69_traits::Covalent_structure* BLN69_traits::Energy_evaluator::s_S = new BLN69_traits::Covalent_structure();
+
 typedef BLN69_traits::K                                           K;
 typedef K::FT                                                     FT;
 typedef BLN69_traits::Conformation                                Sample_type;
@@ -82,8 +84,9 @@ typedef T_Landscape_explorer_workflow<Traits>                             Workfl
 
 int main(int argc, char *argv[])
 {
-  BLN69_traits::Potential_energy_parameters::make_default();
+  BLN69_traits::Covalent_structure_builder()(*BLN69_traits::Energy_evaluator::s_S);
   Workflow workflow("sbl-landexp-TRRT-BLN", "This explorer is designed for BLN69 using TRRT with quench algorithm with the lRMSD.");
+  workflow.m_workflow.add_loader<BLN69_traits::Potential_energy_parameters>("Force Field Parameters");
   workflow.start(argc, argv);
   return 0;
 }
