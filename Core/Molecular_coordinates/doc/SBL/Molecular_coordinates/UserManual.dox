@@ -175,7 +175,7 @@ Internal coordinates are defined as follows:
 
 
 <b>Bond length.</b> 
-The bond length between two particles \sbl_eql{x_i} and \sbl_eql{x_j}
+The bond length between two particles \sbl_eql{p_i} and \sbl_eql{p_j}
 satisfies:
 
 \anchor eq-bond-length
@@ -185,18 +185,18 @@ satisfies:
 \f$
 \sbl_end{equation}
 
-<b>Valence angle.</b> The valence angle at particle \sbl_eql{x_j} is defined by:
+<b>Valence angle.</b> The valence angle at particle \sbl_eql{p_j} is defined by:
 \anchor eq-valence-angle
 \sbl_begin{equation}
 \f$
-\theta = \arccos{ \frac{ \dotp{x_jx_i}{x_jx_k} } { \vvnormt{x_jx_i}\vvnormt{x_jx_k} } }.
+\theta = \arccos{ \frac{ \dotp{p_jp_i}{p_jp_k} } { \vvnormt{p_jp_i}\vvnormt{p_jp_k} } }.
 \f$
 \sbl_end{equation}
 
 
 <b>Dihedral angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
-vectors to the two planes defined by particles \sbl_eql{x_1\dots x_3} and particles
-\sbl_eql{x_2\dots x_4}, the dihedral angle is defined by:
+vectors to the two planes defined by particles \sbl_eql{p_1\dots p_3} and particles
+\sbl_eql{p_2\dots p_4}, the dihedral angle is defined by:
 \anchor eq-torsion-angle  
 \sbl_begin{equation}
 \f$
