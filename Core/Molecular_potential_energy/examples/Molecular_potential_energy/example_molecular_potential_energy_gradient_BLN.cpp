@@ -3,7 +3,7 @@
 #include "Force_field_coarse_gradient_BLN.hpp"
 #include "BLN69_potential_energy_gradient.hpp"
 
-typedef SBL::CSB::T_Molecular_potential_energy_gradient<Covalent_structure, Potential_energy_parameters> Gradient;
+typedef SBL::CSB::T_Molecular_potential_energy_gradient_2<Covalent_structure, Potential_energy_parameters> Gradient;
 
 int main(int argc, char *argv[])
 {
@@ -32,18 +32,46 @@ int main(int argc, char *argv[])
   Torsion_angle_gradient_contribution tg;
   Lennard_Jones_gradient_contribution ljg;
   std::ofstream out("gradient.txt");
+  std::ofstream outa("gradient_b.txt");
+  std::ofstream outb("gradient_a.txt");
+  std::ofstream outc("gradient_t.txt");
+  std::ofstream outd("gradient_lj.txt");
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
       std::vector<FT> C;
+      std::vector<FT> Ca;
+      std::vector<FT> Cb;
+      std::vector<FT> Cc;
+      std::vector<FT> Cd;
       bg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       ag(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       tg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       ljg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
+      bg(conformation_loader.get_geometric_model_ensemble()[i], S, Ca);
+      ag(conformation_loader.get_geometric_model_ensemble()[i], S, Cb);
+      tg(conformation_loader.get_geometric_model_ensemble()[i], S, Cc);
+      ljg(conformation_loader.get_geometric_model_ensemble()[i], S, Cd);
       out << C.size();
       for(std::size_t i = 0; i < C.size(); i++) out << " " << C[i];
       out << std::endl;
+      outa << Ca.size();
+      for(std::size_t i = 0; i < Ca.size(); i++) outa << " " << Ca[i];
+      outa << std::endl;
+      outb << Cb.size();
+      for(std::size_t i = 0; i < Cb.size(); i++) outb << " " << Cb[i];
+      outb << std::endl;
+      outc << Cc.size();
+      for(std::size_t i = 0; i < Cc.size(); i++) outc << " " << Cc[i];
+      outc << std::endl;
+      outd << Cd.size();
+      for(std::size_t i = 0; i < Cd.size(); i++) outd << " " << Cd[i];
+      outd << std::endl;
     }
   out.close();
+  outa.close();
+  outb.close();
+  outc.close();
+  outd.close();
 
   Gradient g;
   std::ofstream out2("gradient2.txt");

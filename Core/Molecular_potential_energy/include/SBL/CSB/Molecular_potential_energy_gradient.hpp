@@ -110,9 +110,8 @@ namespace SBL
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
     template <class Visitor, class Term, typename... Terms>
     class T_Molecular_potential_energy_gradient_contribution;
-#else    
-    template <class Visitor, class Term>
-    class T_Molecular_potential_energy_gradient_contribution;
+    template <class Contribution, typename... Contributions>
+    class T_Molecular_potential_energy_gradient;
 #endif
 
     /**
@@ -699,6 +698,59 @@ namespace SBL
 
 #endif
     
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_gradient,
+       
+       Sum of the contributions of an energy gradient term to the potential energy gradient function.,
+
+       \details Sum of the contributions of an energy gradient term to
+       the potential energy gradient function.
+
+
+       }
+    */  
+#ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
+    template <class Contribution, typename... Contributions>
+    class T_Molecular_potential_energy_gradient
+    {
+      
+    public:
+
+      typedef T_Molecular_potential_energy_gradient<Contribution, Contributions...> Self;
+
+      typedef typename Contribution::Conformation Conformation;
+
+      typedef typename Contribution::FT           FT;
+
+      typedef typename Contribution::Covalent_structure Covalent_structure;
+           
+    public:
+
+      inline void operator()(const Conformation& C, const Covalent_structure& S, std::vector<FT>& gradient)const;
+	
+    };//end class T_Molecular_potential_energy_contribution
+    
+    template <class Contribution>
+    class T_Molecular_potential_energy_gradient<Contribution>
+    {
+      
+    public:
+
+      typedef T_Molecular_potential_energy_gradient<Contribution> Self;
+      
+      typedef typename Contribution::Conformation Conformation;
+
+      typedef typename Contribution::FT           FT;
+
+      typedef typename Contribution::Covalent_structure Covalent_structure;
+           
+    public:
+
+      inline void operator()(const Conformation& C, const Covalent_structure& S, std::vector<FT>& gradient)const;
+	
+    };//end class T_Molecular_potential_energy_gradient
+#endif
+    
     template <class ConformationType, class CovalentStructure>
     std::vector<typename T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure>::FT>
     T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure>::operator()(const ConformationType& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
@@ -1123,6 +1175,28 @@ namespace SBL
     }
 #endif
     
+
+#ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
+    template <class Contribution, typename... Contributions>
+    void
+    T_Molecular_potential_energy_gradient<Contribution, Contributions...>::operator()(const Conformation& C, const Covalent_structure& S, std::vector<FT>& gradient)const
+    {
+      T_Molecular_potential_energy_gradient<Contribution>()(C, S, gradient);
+      T_Molecular_potential_energy_gradient<Contributions...>()(C, S, gradient);
+    }
+    template <class Contribution>
+    void
+    T_Molecular_potential_energy_gradient<Contribution>::operator()(const Conformation& C, const Covalent_structure& S, std::vector<FT>& gradient)const
+    {
+      Contribution c;
+      if(gradient.empty())
+	{
+	  gradient.resize(3*std::distance(S.particles_begin(), S.particles_end()), 0);
+	  gradient.reserve(3*std::distance(S.particles_begin(), S.particles_end()));
+	}
+      c(C, S, gradient);
+    }
+#endif
 
   }//end namespace CSB
 
