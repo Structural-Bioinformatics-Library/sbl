@@ -1,0 +1,1 @@
+zsh: no such file or directory: ./sbl-rigid-blocks.exe
