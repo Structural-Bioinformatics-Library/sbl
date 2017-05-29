@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{R. Tetley and F. Cazals, Rigid_blocks, Here you should put an abstract of your package}
+\sbl_new_CSB_package{Rigid_blocks, R. Tetley and F. Cazals,  A package providing methods to locate rigid blocks shared by two structures}
 */
 
 /**
@@ -10,6 +10,161 @@
 \sbl_add_authors{R. Tetley and F. Cazals}
 
 \tableofcontents
+
+
+\tored{Romain: make a nice logo with a common part shared by 2 proteins}
+
+\section sec-Rigid_blocks-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Structural alignment methods, see e.g.  \sbl_ref_package{Apurva} aims
+at identifying conserved structural motifs between structures.
+
+Global structural alignment methods typically fail to exploit local
+properties, i.e.  locally conserved distances. Phrased differently, a
+large \eql{\lrmsd} between two structures possibly obliterates regions
+of smaller size and with a much better
+
+
+In this package, we provide a method identified locally conserved
+structural motifs. Details can be found in \cite cazals2017bootstrap .
+
+\section sec-Rigid_blocks-prereqs Prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-motifs-two Motifs for two structures
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{definition}
+Consider two structures  \eql{S_A} and \eql{S_B}, and assume that
+a structural alignment between them has been computed.
+Given the two sets of a.a. identified by this alignment, i.e.  
+\eql{M_A \subset S_A}  and \eql{M_B \subset S_B}, we define the 
+<em> least RMSD ratio</em> as follows:
+\anchor eq-lrmsdRM
+\sbl_begin{equation}
+\lrmsdRM{M_A}{M_B} =  \lrmsd{M_A}{M_B}/\lrmsd{S_A}{S_B}}
+\sbl_end{equation}
+The sets \eql{M_A} and \eql{M_B} are called <em>  structural motifs</em> provided
+that \eql{|M_A| = |M_B| \geq s_0} and \eql{\lrmsdRM{M_A}{M_B} \leq r_0}, for
+appropriate thresholds \eql{s_0} and \eql{r_0}.
+\sbl_end{definition}
+
+\sbl_begin{remark}
+Note that for a given structure, a structural motif is not necessarily connected--it may e.g.
+span several domain in the structures.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+As  typical  values, one may use \eql{s_0 = 20} and \eql{r_0 = 0.7}.
+\sbl_end{remark}
+
+\subsection sec-motifs-assessment Structural motifs versus random motifs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We assess the statistical significance of our motifs using random
+motifs, defined as a random connected regions in a structure.
+In a nutshell, a random motif is defined as a random connected component 
+within a structure. 
+
+For example, for a protein, this random connected component is defined
+from the \eql{\alpha}-complex of the corresponding space-filling
+model.
+
+
+When comparing two structures, we generate a predefined number of
+random motifs for each structure.  A motif is characterized by its
+ratio \eql{\lrmsd/\#\text{amino acids}}--the smaller the better.
+
+The comparison of two sets of motifs (ours and the random ones)
+therefore reduces to a two-sample test. We use the Wilcoxon
+Mann-Whitney U test, which comes with a simple effect size, namely the
+Hodges-Lehmann estimate \eql{\Delta} for the population shift.
+
+Note that in comparing our motifs against the random ones, we expect a
+small p-value and a negative effect size -- as the smaller the ratio
+\eql{\lrmsd/\#\text{amino acids}} the better.
+
+When the null hypothesis is not rejected,  all motifs for the pair of
+interest are  discarded. 
+
+
+
+\section sec-Rigid_blocks-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+We aim at identifying <em>structural motifs</em> conserved within pairs
+monomers.
+
+The rationale is as follows: 
+
+\li (i) a motif identifies two sets of
+a.a. of the same size, one on each chain 
+
+\li (ii) the structural matching
+defined by this pair should be more rigid than that defined by a
+global alignment between the two chains. NB: the rigidity measures
+used are the least RMSD of coordinates (\eql{\lrmsd}), and the distance0
+RMSD of internal distances (\eql{\drmsd}).
+
+Consider two polypeptide chains \eql{A} and \eql{B} of length \eql{n_A} and \eql{n_B}
+respectively. Given a structural alignment of length 
+\eql{N \leq\min(n_A,n_B)} we identify motifs as follows 
+(see Fig. \ref  fig-rigid-blocks-steps for an illustration
+and  \cite cazals2017bootstrap):
+
+<p><b> Step 1: computing \eql{\Calpha} ranks.</b> 
+Using the alignment, we assign to each
+  \eql{\Calpha} carbon an integer in the range \eql{1,\dots,\binom{N}{2}},
+  called its {\em rank}.  Intuitively, the smaller the rank, the more
+  conserved the distances from the \eql{\Calpha} to other \eql{\Calpha} of the
+  same chain.
+
+<p><b> Step 2: Building filtrations of space filling models.</b>
+  For each chain, we process the a.a. by increasing rank so as to
+  build a sequence of graphs coding the connectivity of the a.a.
+  Intuitively, these graphs capture the spatial coherence of the ranks
+  of residues in the chain, as encoded in their connected components.
+
+<p><b> Step 3: computing persistence diagrams.</b> 
+For each chain, we build the so-called {\em
+  persistence diagrams} (PD) of the connected components associated
+  with the sequence of graphs. These diagrams are denoted \eql{\persDiagA} and
+  \eql{\persDiagB}, and in each of them, a point corresponds to a connected
+  collection of residues.
+
+<p><b>Step 4: Identifying motifs from connected components associated with the persistence diagrams.</b> 
+We identify relevant pairs \eql{(a,b)} of
+  points, with \eql{a\in \persDiagA} (resp. \eql{b\in \persDiagB}). We compute a
+  structural alignment for the a.a. associated with these points: the
+  result of this alignment defines a {\em motif} on each
+  structure. Motifs can be filtered based on their length, and on the
+  following \lrmsd ratio:
+\anchor eq-lrmsdratio
+\sbl_begin{equation}
+\lRMSDRatio  
+\sbl_end{equation}
+
+The sequences associated with the two motifs are also aligned,
+Needleman-Wunsch and Smith-Waterman algorithms.
+
+<p><b>  Step 5: Filtering motifs.</b> 
+Structural motifs which are statistically significant are retained.
+
+\sbl_begin_fig{method-rigid-blocks-steps.png, Rigid blocks: steps, fig-rigid-blocks-steps, 300}
+
+
+
+
+
+\section sec-Rigid_blocks-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Rigid_blocks-advanced Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
 
 Here, you should provide the User Manual of your package.
 
