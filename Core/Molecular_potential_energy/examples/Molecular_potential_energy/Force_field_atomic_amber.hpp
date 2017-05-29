@@ -9,6 +9,7 @@
 #include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy.hpp>
+#include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 #include <SBL/IO/Potential_energy_parameters.hpp>
 #include <CGAL/Interval_nt.h>
 
@@ -56,3 +57,9 @@ typedef SBL::CSB::T_Molecular_potential_energy_contribution
 
 //typedef SBL::CSB::T_Molecular_potential_energy_contribution
 //<Non_bonded_visitor, Lennard_Jones_term>                                                               Non_bonded_contributions;
+
+
+
+
+
+
