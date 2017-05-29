@@ -105,6 +105,14 @@ namespace SBL
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_electrostatic_gradient;
 
+#ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
+    template <class Visitor, class Term, typename... Terms>
+    class T_Molecular_potential_energy_gradient_contribution;
+#else    
+    template <class Visitor, class Term>
+    class T_Molecular_potential_energy_gradient_contribution;
+#endif
+
     /**
        \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_covalent_structure_bond_length_gradient,
        
@@ -239,10 +247,9 @@ namespace SBL
       
       typedef typename CovalentStructure::Bond_rep Bond_rep;
 
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Bond_rep& bond)const;
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Bond_rep& bond, std::vector<FT>& gradient)const;
       
     };//end class T_Molecular_potential_energy_bond_length_gradient_harmonic
 
@@ -280,10 +287,9 @@ namespace SBL
       
       typedef typename CovalentStructure::Bond_angle_rep Bond_angle_rep;
 
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const;
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle, std::vector<FT>& gradient)const;
       
     };//end class T_Molecular_potential_energy_bond_angle_gradient_harmonic
 
@@ -323,10 +329,9 @@ namespace SBL
       
       typedef typename CovalentStructure::Bond_angle_rep Bond_angle_rep;
 
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const;
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle, std::vector<FT>& gradient)const;
       
     };//end class T_Molecular_potential_energy_bond_angle_gradient_Urey_Bradley
 
@@ -362,11 +367,10 @@ namespace SBL
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
 
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<FT>& gradient)const;
       
     };//end class T_Molecular_potential_energy_torsion_angle_gradient_harmonic
 
@@ -402,11 +406,12 @@ namespace SBL
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
+
       typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
 
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<FT>& gradient)const;
       
     };//end class T_Molecular_potential_energy_torsion_angle_gradient_periodic
 
@@ -442,11 +447,10 @@ namespace SBL
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
 
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<FT>& gradient)const;
       
     };//end class T_Molecular_potential_energy_torsion_angle_gradient_Fourier
 
@@ -482,11 +486,10 @@ namespace SBL
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
 
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<FT>& gradient)const;
       
     };//end class T_Molecular_potential_energy_torsion_angle_gradient_Ryckaert_Bellemans
 
@@ -524,10 +527,9 @@ namespace SBL
       
       typedef typename CovalentStructure::Particle_rep Particle_rep;
 
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const;
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p, std::vector<FT>& gradient)const;
       
     };//end class T_Molecular_potential_energy_Lennard_Jones_gradient
 
@@ -563,14 +565,91 @@ namespace SBL
       typedef typename ConformationType::FT FT;
       
       typedef typename CovalentStructure::Particle_rep Particle_rep;
-
-      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
-      inline FT operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const;
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p, std::vector<FT>& gradient)const;
       
     };//end class T_Molecular_potential_energy_electrostatic_gradient
         
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_gradient_contribution,
+       
+       Contribution of an energy gradient term to the potential energy gradient function.,
+
+       \details It uses the Visitor for iterating over all interesting
+       tuples of particles for computing the term given by Term.
+
+       \tparam Visitor : model of a class defining the Iterator type\, the begin() and end() static methods for iterating over all interesting tuples of particles
+
+       \tparam Term model of functor taking a tuple of particles as input and returning their contribution to the energy function for the given term.
+
+       \tparam Terms With C++11\, it is possible to add different terms using the same visitor through the variadic template feature.
+
+       }
+    */  
+#ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
+    template <class Visitor, class Term, typename... Terms>
+    class T_Molecular_potential_energy_gradient_contribution
+    {
+      
+    public:
+
+      typedef T_Molecular_potential_energy_gradient_contribution<Visitor, Term, Terms...> Self;
+
+      typedef typename Term::Conformation                              Conformation;
+
+      typedef typename Visitor::Covalent_structure                     Covalent_structure;
+
+      typedef typename Term::FT                                        FT;
+           
+    public:
+
+      inline void operator()(const Conformation& C, const Covalent_structure& S, std::vector<FT>& gradient)const;
+	
+    };//end class T_Molecular_potential_energy_contribution
+    
+    template <class Visitor, class Term>
+    class T_Molecular_potential_energy_gradient_contribution<Visitor, Term>
+    {
+      
+    public:
+
+      typedef T_Molecular_potential_energy_gradient_contribution<Visitor, Term> Self;
+
+      typedef typename Term::Conformation                              Conformation;
+
+      typedef typename Visitor::Covalent_structure                     Covalent_structure;
+
+      typedef typename Term::FT                                        FT;
+           
+    public:
+
+      inline void operator()(const Conformation& C, const Covalent_structure& S, std::vector<FT>& gradient)const;
+	
+    };//end class T_Molecular_potential_energy_contribution
+#else
+    template <class Visitor, class Term>
+    class T_Molecular_potential_energy_gradient_contribution
+    {
+      
+    public:
+
+      typedef T_Molecular_potential_energy_gradient_contribution<Visitor, Term> Self;
+
+      typedef typename Term::Conformation                              Conformation;
+
+      typedef typename Visitor::Covalent_structure                     Covalent_structure;
+
+      typedef typename Term::FT                                        FT;
+           
+    public:
+
+      inline void operator()(const Conformation& C, const Covalent_structure& S, std::vector<FT>& gradient)const;
+	
+    };//end class T_Molecular_potential_energy_contribution
+
+#endif
+    
     template <class ConformationType, class CovalentStructure>
     std::vector<typename T_Molecular_potential_energy_bond_length_gradient<ConformationType, CovalentStructure>::FT>
     T_Molecular_potential_energy_bond_length_gradient<ConformationType, CovalentStructure>::operator()(const ConformationType& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
@@ -654,30 +733,30 @@ namespace SBL
     }
         
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    std::vector<typename T_Molecular_potential_energy_bond_length_gradient_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT>
-    T_Molecular_potential_energy_bond_length_gradient_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_rep& bond)const
+    void
+    T_Molecular_potential_energy_bond_length_gradient_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_rep& bond, std::vector<FT>& gradient)const
     {
       std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep> p = S.get_particles(bond);
       T_Molecular_potential_energy_bond_length_gradient<ConformationType, CovalentStructure> bond_length;
-      std::vector<FT> gradient = bond_length(C, S, p.first, p.second);
+      std::vector<FT> g = bond_length(C, S, p.first, p.second);
       FT d = Internal_coordinates().get_distance(C, S, p.first, p.second);
       FT k = PotentialEnergyParameters::Unit_system_traits::value(PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second));
       FT d0 = PotentialEnergyParameters::Unit_system_traits::value(PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second));
-      gradient[0] *= k*(d-d0);
-      gradient[1] *= k*(d-d0);
-      gradient[2] *= k*(d-d0);
-      gradient[3] *= k*(d-d0);
-      gradient[4] *= k*(d-d0);
-      gradient[5] *= k*(d-d0);            
-      return gradient;
+      
+      gradient[3*S.get_model_position(p.first )+0] += g[0]*k*(d-d0);
+      gradient[3*S.get_model_position(p.first )+1] += g[1]*k*(d-d0);
+      gradient[3*S.get_model_position(p.first )+2] += g[2]*k*(d-d0);
+      gradient[3*S.get_model_position(p.second)+0] += g[3]*k*(d-d0);
+      gradient[3*S.get_model_position(p.second)+1] += g[4]*k*(d-d0);
+      gradient[3*S.get_model_position(p.second)+2] += g[5]*k*(d-d0);   
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    std::vector<typename T_Molecular_potential_energy_bond_angle_gradient_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT>
-    T_Molecular_potential_energy_bond_angle_gradient_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const
+    void
+    T_Molecular_potential_energy_bond_angle_gradient_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle, std::vector<FT>& gradient)const
     {
       T_Molecular_potential_energy_bond_angle_gradient<ConformationType, CovalentStructure> bond_angle;
-      std::vector<FT> gradient = bond_angle(C, S, angle);
+      std::vector<FT> g = bond_angle(C, S, angle);
       FT theta = Internal_coordinates().get_bond_angle(C, S, angle);
       FT k = PotentialEnergyParameters::Unit_system_traits::value(PotentialEnergyParameters::get_equilibrium_bond_angle
 								  (S,
@@ -690,24 +769,17 @@ namespace SBL
 	 S.get_particle_rep(angle, 1),
 	 S.get_particle_rep(angle, 2));
       
-      gradient[0] *= k*(theta - theta0);
-      gradient[1] *= k*(theta - theta0);
-      gradient[2] *= k*(theta - theta0);
-      gradient[3] *= k*(theta - theta0);
-      gradient[4] *= k*(theta - theta0);
-      gradient[5] *= k*(theta - theta0);
-      gradient[6] *= k*(theta - theta0);
-      gradient[7] *= k*(theta - theta0);
-      gradient[8] *= k*(theta - theta0);            
-      return gradient;
+      for(std::size_t i = 0; i < 3; i++)
+	for(std::size_t j = 0; j < 3; j++)
+	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*k*(theta - theta0);
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    std::vector<typename T_Molecular_potential_energy_bond_angle_gradient_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT>
-    T_Molecular_potential_energy_bond_angle_gradient_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const
+    void
+    T_Molecular_potential_energy_bond_angle_gradient_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle, std::vector<FT>& gradient)const
     {
       T_Molecular_potential_energy_bond_length_gradient<ConformationType, CovalentStructure> bond_length;
-      std::vector<FT> gradient = bond_length(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2));
+      std::vector<FT> g = bond_length(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2));
       FT d = Internal_coordinates().get_distance(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2));
       FT k = PotentialEnergyParameters::Unit_system_traits::value(PotentialEnergyParameters::get_Urey_Bradley_force_constant
 								  (S,
@@ -720,21 +792,20 @@ namespace SBL
 	 S.get_particle_rep(angle, 1),
 	 S.get_particle_rep(angle, 2));
       
-      gradient[0] *= 2*k*(d - d0);
-      gradient[1] *= 2*k*(d - d0);
-      gradient[2] *= 2*k*(d - d0);
-      gradient[3] *= 2*k*(d - d0);
-      gradient[4] *= 2*k*(d - d0);
-      gradient[5] *= 2*k*(d - d0);
-      return gradient;
+      gradient[3*S.get_model_position(S.get_particle_rep(angle, 0))+0] += g[0]*2*k*(d - d0);
+      gradient[3*S.get_model_position(S.get_particle_rep(angle, 0))+1] += g[1]*2*k*(d - d0);
+      gradient[3*S.get_model_position(S.get_particle_rep(angle, 0))+2] += g[2]*2*k*(d - d0);
+      gradient[3*S.get_model_position(S.get_particle_rep(angle, 2))+0] += g[3]*2*k*(d - d0);
+      gradient[3*S.get_model_position(S.get_particle_rep(angle, 2))+1] += g[4]*2*k*(d - d0);
+      gradient[3*S.get_model_position(S.get_particle_rep(angle, 2))+2] += g[5]*2*k*(d - d0);
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    std::vector<typename T_Molecular_potential_energy_torsion_angle_gradient_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT>
-    T_Molecular_potential_energy_torsion_angle_gradient_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
+    void
+    T_Molecular_potential_energy_torsion_angle_gradient_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<FT>& gradient)const
     {
       T_Molecular_potential_energy_torsion_angle_gradient<ConformationType, CovalentStructure> torsion_angle;
-      std::vector<FT> gradient = torsion_angle(C, S, angle);
+      std::vector<FT> g = torsion_angle(C, S, angle);
       FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
       FT k = PotentialEnergyParameters::Unit_system_traits::value(PotentialEnergyParameters::get_improper_angle_force_constant
 								  (S,
@@ -748,28 +819,18 @@ namespace SBL
 								      S.get_particle_rep(angle, 1),
 								      S.get_particle_rep(angle, 2),
 								      S.get_particle_rep(angle, 3)));
-      
-      gradient[0] *= k*(phi - phi0);
-      gradient[1] *= k*(phi - phi0);
-      gradient[2] *= k*(phi - phi0);
-      gradient[3] *= k*(phi - phi0);
-      gradient[4] *= k*(phi - phi0);
-      gradient[5] *= k*(phi - phi0);
-      gradient[6] *= k*(phi - phi0);
-      gradient[7] *= k*(phi - phi0);
-      gradient[8] *= k*(phi - phi0);  
-      gradient[9] *= k*(phi - phi0);  
-      gradient[10] *= k*(phi - phi0);  
-      gradient[11] *= k*(phi - phi0);            
-      return gradient;
+
+      for(std::size_t i = 0; i < 4; i++)
+	for(std::size_t j = 0; j < 3; j++)
+	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*k*(phi - phi0);     
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    std::vector<typename T_Molecular_potential_energy_torsion_angle_gradient_periodic<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT>
-    T_Molecular_potential_energy_torsion_angle_gradient_periodic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
+    void
+    T_Molecular_potential_energy_torsion_angle_gradient_periodic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<FT>& gradient)const
     {
       T_Molecular_potential_energy_torsion_angle_gradient<ConformationType, CovalentStructure> torsion_angle;
-      std::vector<FT> gradient = torsion_angle(C, S, angle);
+      std::vector<FT> g = torsion_angle(C, S, angle);
       FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
       //By convention :
       //-- if cis configuration, the angle should be close to 0
@@ -807,19 +868,17 @@ namespace SBL
 	  val -= k*pn*(SBL::GT::Trigonometric_interval_kernel::Get_sinus()(pn*phi - PotentialEnergyParameters::Unit_system_traits::value(phi0)));
 	}
 
-      for(unsigned i = 0; i < 12; i++)
-	gradient[i] *= val;
-      
-      return gradient;
-
+      for(std::size_t i = 0; i < 4; i++)
+	for(std::size_t j = 0; j < 3; j++)
+	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    std::vector<typename T_Molecular_potential_energy_torsion_angle_gradient_Fourier<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT>
-    T_Molecular_potential_energy_torsion_angle_gradient_Fourier<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
+    void
+    T_Molecular_potential_energy_torsion_angle_gradient_Fourier<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<FT>& gradient)const
     {
       T_Molecular_potential_energy_torsion_angle_gradient<ConformationType, CovalentStructure> torsion_angle;
-      std::vector<FT> gradient = torsion_angle(C, S, angle);
+      std::vector<FT> g = torsion_angle(C, S, angle);
       FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
       //By convention :
       //-- if cis configuration, the angle should be close to 0
@@ -841,18 +900,17 @@ namespace SBL
 
       FT val = a*sin1 - b*sin2 + c*sin3 - d*sin4;
       
-      for(unsigned i = 0; i < 12; i++)
-	gradient[i] *= val;
-      
-      return gradient;
+      for(std::size_t i = 0; i < 4; i++)
+	for(std::size_t j = 0; j < 3; j++)
+	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    std::vector<typename T_Molecular_potential_energy_torsion_angle_gradient_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT>
-    T_Molecular_potential_energy_torsion_angle_gradient_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
+    void
+    T_Molecular_potential_energy_torsion_angle_gradient_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<FT>& gradient)const
     {   
       T_Molecular_potential_energy_torsion_angle_gradient<ConformationType, CovalentStructure> torsion_angle;
-      std::vector<FT> gradient = torsion_angle(C, S, angle);
+      std::vector<FT> g = torsion_angle(C, S, angle);
       FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
       //By convention :
       //-- if cis configuration, the angle should be close to 0
@@ -879,23 +937,15 @@ namespace SBL
 
       FT val = (C1*sin1 + C2*sin2 + C3*sin3 + C4*sin4 + C5*sin5);
       
-      for(unsigned i = 0; i < 12; i++)
-	gradient[i] *= val;
       
-      return gradient;
+      for(std::size_t i = 0; i < 4; i++)
+	for(std::size_t j = 0; j < 3; j++)
+	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    std::vector<typename T_Molecular_potential_energy_cmap_gradient<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT>
-    T_Molecular_potential_energy_cmap_gradient<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Torsion_angle_rep, Torsion_angle_rep>& angles)const
-    {
-      std::vector<FT> gradient(12, 0);
-      return gradient;
-    }
-    
-    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    std::vector<typename T_Molecular_potential_energy_Lennard_Jones_gradient<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT>
-    T_Molecular_potential_energy_Lennard_Jones_gradient<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
+    void
+    T_Molecular_potential_energy_Lennard_Jones_gradient<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p, std::vector<FT>& gradient)const
     {	
       T_Molecular_potential_energy_bond_length_gradient<ConformationType, CovalentStructure> bond_length;
       std::vector<FT> gradient = bond_length(C, S, p.first, p.second);
@@ -909,20 +959,19 @@ namespace SBL
       FT att = PotentialEnergyParameters::Unit_system_traits::value(PotentialEnergyParameters::get_Lennard_Jones_attractive_constant(S, p.first, p.second));
 
       FT val = 6*eps*(att + rep/d6)/d7 - 6*eps*rep/d13;
-      gradient[0] *= val;
-      gradient[1] *= val;
-      gradient[2] *= val;
-      gradient[3] *= val;
-      gradient[4] *= val;
-      gradient[5] *= val;
       
-      return gradient;
+      gradient[3*S.get_model_position(p.first )+0] += g[0]*val;
+      gradient[3*S.get_model_position(p.first )+1] += g[1]*val;
+      gradient[3*S.get_model_position(p.first )+2] += g[2]*val;
+      gradient[3*S.get_model_position(p.second)+0] += g[3]*val;
+      gradient[3*S.get_model_position(p.second)+1] += g[4]*val;
+      gradient[3*S.get_model_position(p.second)+2] += g[5]*val;
 
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    std::vector<typename T_Molecular_potential_energy_electrostatic_gradient<ConformationType, CovalentStructure, PotentialEnergyParameters>::FT>
-    T_Molecular_potential_energy_electrostatic_gradient<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
+    void
+    T_Molecular_potential_energy_electrostatic_gradient<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p, std::vector<FT>& gradient)const
     {
       T_Molecular_potential_energy_bond_length_gradient<ConformationType, CovalentStructure> bond_length;
       std::vector<FT> gradient = bond_length(C, S, p.first, p.second);
@@ -932,15 +981,52 @@ namespace SBL
       FT eps0  = PotentialEnergyParameters::Unit_system_traits::value(PotentialEnergyParameters::get_dielectric_constant(S, p.first, p.second));
 
       FT val = -qi*qj/(eps0*rij*rij);
-      gradient[0] *= val;
-      gradient[1] *= val;
-      gradient[2] *= val;
-      gradient[3] *= val;
-      gradient[4] *= val;
-      gradient[5] *= val;
       
-      return gradient;
+      gradient[3*S.get_model_position(p.first )+0] += g[0]*val;
+      gradient[3*S.get_model_position(p.first )+1] += g[1]*val;
+      gradient[3*S.get_model_position(p.first )+2] += g[2]*val;
+      gradient[3*S.get_model_position(p.second)+0] += g[3]*val;
+      gradient[3*S.get_model_position(p.second)+1] += g[4]*val;
+      gradient[3*S.get_model_position(p.second)+2] += g[5]*val;
     }
+
+#ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
+    template <class Visitor, class Term, typename... Terms>
+    void
+    T_Molecular_potential_energy_gradient_contribution<Visitor, Term, Terms...>::operator()(const Conformation& C, const Covalent_structure& S, std::vector<FT>& gradient)const
+    {
+      T_Molecular_potential_energy_gradient_contribution<Visitor, Term>()(C, S, gradient);
+      T_Molecular_potential_energy_gradient_contribution<Visitor, Terms...>()(C, S, gradient);
+    }
+    template <class Visitor, class Term>
+    void
+    T_Molecular_potential_energy_gradient_contribution<Visitor, Term>::operator()(const Conformation& C, const Covalent_structure& S, std::vector<FT>& gradient)const
+    {
+      Term term;
+      if(gradient.empty())
+	{
+	  gradient.resize(std::distance(S.particles_begin(), S.particles_end()));
+	  gradient.reserve(std::distance(S.particles_begin(), S.particles_end()), 0);
+	}
+      for(typename Visitor::Iterator it = Visitor::begin(S); it != Visitor::end(S); it++)
+	  term(C, S, *it, gradient);
+    }
+#else
+    template <class Visitor, class Term>
+    void
+    T_Molecular_potential_energy_gradient_contribution<Visitor, Term>::operator()(const Conformation& C, const Covalent_structure& S, std::vector<FT>& gradient)const
+    {
+      if(gradient.empty())
+	{
+	  gradient.resize(std::distance(S.particles_begin(), S.particles_end()));
+	  gradient.reserve(std::distance(S.particles_begin(), S.particles_end()), 0);
+	}
+      Term term;
+      for(typename Visitor::Iterator it = Visitor::begin(S); it != Visitor::end(S); it++)
+	term(C, S, *it, gradient);
+    }
+#endif
+    
 
   }//end namespace CSB
 
