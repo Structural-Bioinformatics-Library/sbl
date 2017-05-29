@@ -763,12 +763,12 @@ namespace SBL
 	}
       
       std::vector<FT> gradient(6, 1./d);
-      gradient[0] = S.get_x(C, p) - S.get_x(C, q);
-      gradient[1] = S.get_y(C, p) - S.get_y(C, q);
-      gradient[2] = S.get_z(C, p) - S.get_z(C, q);
-      gradient[3] = S.get_x(C, q) - S.get_x(C, p);
-      gradient[4] = S.get_y(C, q) - S.get_y(C, p);
-      gradient[5] = S.get_z(C, q) - S.get_z(C, p);            
+      gradient[0] *= S.get_x(C, p) - S.get_x(C, q);
+      gradient[1] *= S.get_y(C, p) - S.get_y(C, q);
+      gradient[2] *= S.get_z(C, p) - S.get_z(C, q);
+      gradient[3] *= S.get_x(C, q) - S.get_x(C, p);
+      gradient[4] *= S.get_y(C, q) - S.get_y(C, p);
+      gradient[5] *= S.get_z(C, q) - S.get_z(C, p);            
       return gradient;
     }
         
@@ -788,24 +788,24 @@ namespace SBL
       FT xk = S.get_x(C, r);
       FT yk = S.get_y(C, r);
       FT zk = S.get_z(C, r);
-      FT div = CGAL::sqrt(-std::pow((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk), 2)/((std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))) + 1);
       std::vector<FT> gradient;
+      FT div = CGAL::sqrt(-std::pow((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk), 2)/((std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))) + 1);
       if(div == 0)
 	{
 	  gradient.resize(9, 0);
 	  gradient.reserve(9);
 	  return gradient;
 	}
-      
-      gradient.push_back(-((-xi + xj)*((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk))/(std::pow(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2), 1.5)*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))) + (-xj + xk)/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))))/div);
-      gradient.push_back(-((-yi + yj)*((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk))/(std::pow(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2), 1.5)*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))) + (-yj + yk)/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))))/div);
-      gradient.push_back(-((-zi + zj)*((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk))/(std::pow(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2), 1.5)*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))) + (-zj + zk)/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))))/div);
-      gradient.push_back(-((xi - xj)*((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk))/(std::pow(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2), 1.5)*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))) + (-xj + xk)*((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk))/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*std::pow(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2), 1.5)) + (-xi + 2*xj - xk)/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))))/div);
-      gradient.push_back(-((yi - yj)*((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk))/(std::pow(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2), 1.5)*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))) + (-yj + yk)*((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk))/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*std::pow(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2), 1.5)) + (-yi + 2*yj - yk)/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))))/div);
-      gradient.push_back(-((zi - zj)*((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk))/(std::pow(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2), 1.5)*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))) + (-zj + zk)*((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk))/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*std::pow(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2), 1.5)) + (-zi + 2*zj - zk)/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))))/div);
-      gradient.push_back(-((xi - xj)/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))) + (xj - xk)*((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk))/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*std::pow(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2), 1.5)))/div);
-      gradient.push_back(-((yi - yj)/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))) + (yj - yk)*((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk))/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*std::pow(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2), 1.5)))/div);
-      gradient.push_back(-((zi - zj)/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*CGAL::sqrt(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2))) + (zj - zk)*((-xi + xj)*(xj - xk) + (-yi + yj)*(yj - yk) + (-zi + zj)*(zj - zk))/(CGAL::sqrt(std::pow(-xi + xj, 2) + std::pow(-yi + yj, 2) + std::pow(-zi + zj, 2))*std::pow(std::pow(xj - xk, 2) + std::pow(yj - yk, 2) + std::pow(zj - zk, 2), 1.5)))/div);
+      gradient.push_back(-((-xi + xj)*((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk))/(std::pow(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2), 1.5)*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))) + (-xj + xk)/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))))/div);
+      gradient.push_back(-((-yi + yj)*((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk))/(std::pow(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2), 1.5)*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))) + (-yj + yk)/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))))/div);
+      gradient.push_back(-((-zi + zj)*((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk))/(std::pow(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2), 1.5)*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))) + (-zj + zk)/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))))/div);
+      gradient.push_back(-((xi - xj)*((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk))/(std::pow(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2), 1.5)*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))) + (-xj + xk)*((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk))/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*std::pow(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2), 1.5)) + (-xi + 2*xj - xk)/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))))/div);
+      gradient.push_back(-((yi - yj)*((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk))/(std::pow(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2), 1.5)*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))) + (-yj + yk)*((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk))/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*std::pow(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2), 1.5)) + (-yi + 2*yj - yk)/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))))/div);
+      gradient.push_back(-((zi - zj)*((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk))/(std::pow(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2), 1.5)*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))) + (-zj + zk)*((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk))/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*std::pow(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2), 1.5)) + (-zi + 2*zj - zk)/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))))/div);
+      gradient.push_back(-((xi - xj)/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))) + (xj - xk)*((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk))/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*std::pow(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2), 1.5)))/div);
+      gradient.push_back(-((yi - yj)/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))) + (yj - yk)*((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk))/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*std::pow(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2), 1.5)))/div);
+      gradient.push_back(-((zi - zj)/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*CGAL::sqrt(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2))) + (zj - zk)*((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk))/(CGAL::sqrt(std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2))*std::pow(std::pow(-xj + xk, 2) + std::pow(-yj + yk, 2) + std::pow(-zj + zk, 2), 1.5)))/div);
+
       
       return gradient;
     }
@@ -852,7 +852,6 @@ namespace SBL
       gradient.push_back(-((-(-2*xj + 2*xk)*((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk))/2 - (2*zj - 2*zk)*((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk))/2)*(((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj))*((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk)) + (-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj))*(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk)) + ((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj))*((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk)))/(CGAL::sqrt(std::pow((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj), 2) + std::pow(-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj), 2) + std::pow((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj), 2))*std::pow(std::pow((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk), 2) + std::pow(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk), 2) + std::pow((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk), 2), 1.5)) + ((-xj + xk)*((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj)) + (zj - zk)*((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj)))/(CGAL::sqrt(std::pow((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj), 2) + std::pow(-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj), 2) + std::pow((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj), 2))*CGAL::sqrt(std::pow((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk), 2) + std::pow(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk), 2) + std::pow((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk), 2))))/div);
       gradient.push_back(-(((xj - xk)*(-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj)) + (-yj + yk)*((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj)))/(CGAL::sqrt(std::pow((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj), 2) + std::pow(-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj), 2) + std::pow((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj), 2))*CGAL::sqrt(std::pow((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk), 2) + std::pow(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk), 2) + std::pow((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk), 2))) + (-(2*xj - 2*xk)*(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk))/2 - (-2*yj + 2*yk)*((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk))/2)*(((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj))*((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk)) + (-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj))*(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk)) + ((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj))*((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk)))/(CGAL::sqrt(std::pow((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj), 2) + std::pow(-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj), 2) + std::pow((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj), 2))*std::pow(std::pow((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk), 2) + std::pow(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk), 2) + std::pow((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk), 2), 1.5)))/div);
       return gradient;
-
     }
         
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -881,7 +880,7 @@ namespace SBL
       T_Molecular_covalent_structure_bond_angle_gradient<ConformationType, CovalentStructure> bond_angle;
       std::vector<FT> g = bond_angle(C, S, angle);
       FT theta = Internal_coordinates().get_bond_angle(C, S, angle);
-      FT k = PotentialEnergyParameters::Unit_system_traits::value(PotentialEnergyParameters::get_equilibrium_bond_angle
+      FT k = PotentialEnergyParameters::Unit_system_traits::value(PotentialEnergyParameters::get_bond_angle_force_constant
 								  (S,
 								   S.get_particle_rep(angle, 0),
 								   S.get_particle_rep(angle, 1),
@@ -1083,7 +1082,7 @@ namespace SBL
       FT cosine  = CGAL::sqrt(abscos2)*CGAL::sign(cosine2);
       FT sine    = CGAL::sqrt(1 - abscos2)*CGAL::sign(cosine2);
 
-      FT val = -a*sine + b*sine + c*(-(4*abscos2 - 3)*sine - 8*sine*abscos2) + d*(-sine + cosine)/CGAL::sqrt(2.);
+      FT val = -(-a*sine + b*sine + c*(-(4*abscos2 - 3)*sine - 8*sine*abscos2) + d*(-sine + cosine)/CGAL::sqrt(2.));
       
       for(std::size_t i = 0; i < 4; i++)
 	for(std::size_t j = 0; j < 3; j++)
@@ -1106,7 +1105,7 @@ namespace SBL
       FT rep = PotentialEnergyParameters::Unit_system_traits::value(PotentialEnergyParameters::get_Lennard_Jones_repulsive_constant(S, p.first, p.second));
       FT att = PotentialEnergyParameters::Unit_system_traits::value(PotentialEnergyParameters::get_Lennard_Jones_attractive_constant(S, p.first, p.second));
 
-      FT val = 6*eps*(att + rep/d6)/d7 - 6*eps*rep/d13;
+      FT val = - 6*eps*(att + 2*rep/d6)/d7;
       
       gradient[3*S.get_model_position(p.first )+0] += g[0]*val;
       gradient[3*S.get_model_position(p.first )+1] += g[1]*val;

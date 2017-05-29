@@ -52,8 +52,8 @@ def orth(u, v):
     return (u[1]*v[2] - u[2]*v[1], u[2]*v[0] - u[0]*v[2], u[0]*v[1] - u[1]*v[0])
 
 def bond_angle(p, q, r):
-    u = vec(p, q)
-    v = vec(r, q)
+    u = vec(q, p)
+    v = vec(q, r)
     return sympy.acos(product(u, v)/(norm(u)*norm(v)))
 
 def torsion_angle(p, q, r, s):
@@ -95,9 +95,9 @@ def print_gradient(fc, var):
                 nb_brackets += 1
         
         if exp[end+3] == '2':
-            exp = exp.replace(exp[begin:end+4], "CGAL::pow(" + exp[begin+1:end] + ", 2)")
+            exp = exp.replace(exp[begin:end+4], "std::pow(" + exp[begin+1:end] + ", 2)")
         else:
-            exp = exp.replace(exp[begin:end+8], "CGAL::pow(" + exp[begin+1:end] + ", 1.5)")
+            exp = exp.replace(exp[begin:end+8], "std::pow(" + exp[begin+1:end] + ", 1.5)")
 
     print(exp)
 
@@ -162,6 +162,6 @@ def print_torsion_angle_gradient():
 #print(sympy.diff(k*(1 + sympy.cos(n*u-u0)), u))
 #print(sympy.diff(k*(xi/(u*u*u*u*u*u) + xj)/(u*u*u*u*u*u), u))
 #print(sympy.diff(xi*xj/(k*u), u))
-print(sympy.diff((1. + sympy.cos(u))*a + (1. - sympy.cos(u))*b + (1. + sympy.cos(u)*(4.*sympy.cos(u)*sympy.cos(u) - 3.))*c + 1./sympy.sqrt(x)*(sympy.cos(u) + sympy.sin(u))*d, u))
+#print(sympy.diff((1. + sympy.cos(u))*a + (1. - sympy.cos(u))*b + (1. + sympy.cos(u)*(4.*sympy.cos(u)*sympy.cos(u) - 3.))*c + 1./sympy.sqrt(x)*(sympy.cos(u) + sympy.sin(u))*d, u))
 #print_bond_angle_gradient()
-#print_torsion_angle_gradient()
+print_torsion_angle_gradient()
