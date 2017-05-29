@@ -12,7 +12,6 @@
 \tableofcontents
 
 
-\tored{Romain: make a nice logo with a common part shared by 2 proteins}
 
 \section sec-Rigid_blocks-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -166,7 +165,7 @@ Structural motifs which are statistically significant are retained.
 
 
 
-Here, you should provide the User Manual of your package.
+
 
 \sbl_end_package_user_manual{Rigid_blocks}
 */
