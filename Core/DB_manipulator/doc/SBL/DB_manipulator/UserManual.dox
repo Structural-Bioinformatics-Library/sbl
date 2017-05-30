@@ -1,0 +1,17 @@
+/**
+\sbl_new_CSB_package{R. Tetley and F. Cazals, DB_manipulator, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{DB_manipulator}
+
+\sbl_add_logo_legend{DB_manipulator}
+
+\sbl_add_authors{R. Tetley and F. Cazals}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\sbl_end_package_user_manual{DB_manipulator}
+*/
