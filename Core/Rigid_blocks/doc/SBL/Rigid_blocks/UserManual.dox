@@ -128,19 +128,21 @@ and  \cite cazals2017bootstrap):
 <p><b> Step 1: computing \eql{\Calpha} ranks.</b> 
 Using the alignment, we assign to each
   \eql{\Calpha} carbon an integer in the range \eql{1,\dots,\binom{N}{2}},
-  called its {\em rank}.  Intuitively, the smaller the rank, the more
+  called its <em>  rank</em>.  Intuitively, the smaller the rank, the more
   conserved the distances from the \eql{\Calpha} to other \eql{\Calpha} of the
   same chain.
 
 <p><b> Step 2: Building filtrations of space filling models.</b>
   For each chain, we process the a.a. by increasing rank so as to
   build a sequence of graphs coding the connectivity of the a.a.
+Each such graph is the 1-skeleton of the \eql{\alpha}-complex of the 
+corresponding space filling model, see the package \sbl_ref_package{Alpha_complex_of_molecular_model} .
   Intuitively, these graphs capture the spatial coherence of the ranks
   of residues in the chain, as encoded in their connected components.
 
 <p><b> Step 3: computing persistence diagrams.</b> 
-For each chain, we build the so-called {\em
-  persistence diagrams} (PD) of the connected components associated
+For each chain, we build the so-called 
+  <em>persistence diagrams</em> (PD) of the connected components associated
   with the sequence of graphs. These diagrams are denoted \eql{\persDiagA} and
   \eql{\persDiagB}, and in each of them, a point corresponds to a connected
   collection of residues.
@@ -150,8 +152,9 @@ For each chain, we build the so-called {\em
 <p><b>Step 4: Identifying structural motifs from connected components associated with the persistence diagrams.</b> 
 We identify relevant pairs \eql{(a,b)} of
   points, with \eql{a\in \persDiagA} (resp. \eql{b\in \persDiagB}). We compute a
-  structural alignment for the a.a. associated with these points: the
-  result of this alignment defines a {\em structural motif} on each
+  structural alignment, using \sbl_ref_package{Apurva}, 
+ for the a.a. associated with these points: the
+  result of this alignment defines a <em>structural motif</em> on each
   structure. Motifs can be filtered based on their length, and on the
   following \lrmsd ratio:
 \anchor eq-lrmsdratio
@@ -159,7 +162,9 @@ We identify relevant pairs \eql{(a,b)} of
 \lRMSDRatio  
 \sbl_end{equation}
 
-\tored{Romain: still valid?}
+\tored{Tom, above: the macro lRMSDRatio is not working}
+
+\tored{Romain, below: still valid?}
 
 The sequences associated with the two motifs are also aligned,
 Needleman-Wunsch and Smith-Waterman algorithms.
@@ -167,7 +172,8 @@ Needleman-Wunsch and Smith-Waterman algorithms.
 <p><b>  Step 5: Filtering structural motifs.</b> 
 Structural motifs which are statistically significant are retained.
 
-\sbl_begin_fig{method-rigid-blocks-steps.png, Rigid blocks: steps, fig-rigid-blocks-steps, 300}
+\sbl_begin_fig{method-rigid-blocks-steps.png, 
+Rigid blocks: main  steps--see  \cite cazals2017bootstrap for details., fig-rigid-blocks-steps, 300}
 
 
 
