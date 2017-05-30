@@ -171,21 +171,12 @@ Needleman-Wunsch and Smith-Waterman algorithms.
 <p><b>  Step 5: Filtering structural motifs.</b> 
 Structural motifs which are statistically significant are retained.
 
-\sbl_begin_fig{method-rigid-blocks-steps.png, 
-Rigid blocks: main  steps--see  \cite cazals2017bootstrap for details., fig-rigid-blocks-steps, 300}
-
-
-
-
+\sbl_begin_fig{method-rigid-blocks-steps.png, Rigid blocks: main  steps--see  \cite cazals2017bootstrap for details., fig-rigid-blocks-steps, 300}
 
 \section sec-Rigid_blocks-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The implementation is straight-forward: each step described in the previous section is computed in a module, which are all linked together in the following workflow.
-
-\sbl_comment{
-\sbl_begin_fig{Rigid_blocks_workflow.pdf, The workflow, fig-workflow, 300}
-}
 
 \subsection sec-Rigid_blocks-impl-main Main classes
 
@@ -200,8 +191,7 @@ In the second mode, it simply computes an alignment and a \lRMSD. This is necess
 
 From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}.
 
-
-\tored{Romain, proceed as for CSB / Buried surface area: see \sbl_ref_package{Buried_surface_area} }
+\sbl_begin_fig{Rigid_blocks_workflow.pdf, Rigid blocks: programmer's workflow, fig-workflow, 300}
 
 \section sec-Rigid_blocks-exples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -209,6 +199,47 @@ From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map
 \include sbl-rigid-blocks.cpp
 
 \tored{Romain, proceed as for CSB / Buried surface area: see \sbl_ref_package{Buried_surface_area} }
+
+\section sec-Rigid_blocks-usage Using Rigid_blocks
+
+\subsection Input: Specifications and File Types
+
+The main input of sbl-rigid-blocks.exe is a pair of proteic structures. We use the PDB file format. A basic calculation is launched as follows:
+
+\verbatim
+> sbl-rigid-blocks.exe -f data/1URZ.pdb --load-chains A -f data/1SVB.pdb --load-chains A --no-water -p 3 -v -l 
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-rigid-blocks.exe}
+\sbl_program_option_string{-f, PDB file}
+\sbl_program_option_string{--load-chains, which chain to load}
+\sbl_program_option{--no-water, remove the water molecules}
+\sbl_program_option{-p, choose the occupancy selection strategy}
+\sbl_end{options}
+
+Note that a default radius of \sbl_eql{1.4 \AA} is added to all atoms
+to define the \sbl_ref{def-SAS-model} of the input molecule.
+
+
+\anchor table-ballcovor-input-balls-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/1URZ.pdb"> PDB file </a></td> <td> A PDB file (TBEV post-fusion glycoprotein) </td></tr>
+
+<tr><td><a HREF="../demos/data/1SVB.pdb"> PDB file </a></td> <td> A PDB file (TBEV pre-fusion glycoprotein) </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-ballcovor-using-balls-input .</b>
+</center>
+
+
+\subsection Output: Specifications and File Types
+
+TABLE WILL BE ADDED SOON
 
 
 
