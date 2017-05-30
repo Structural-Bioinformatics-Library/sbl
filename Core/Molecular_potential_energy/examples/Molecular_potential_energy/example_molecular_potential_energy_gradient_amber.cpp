@@ -42,19 +42,47 @@ int main(int argc, char *argv[])
   Electrostatic_gradient_contribution eg;
 
   std::ofstream out("gradient.txt");
+  std::ofstream out0("gradient0.txt");
+  std::ofstream out1("gradient1.txt");
+  std::ofstream out2("gradient2.txt");
+  std::ofstream out3("gradient3.txt");
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
-      std::vector<FT> C;
+      std::vector<Molar_energy_gradient_quantity> C;
+      std::vector<Molar_energy_gradient_quantity> C0;
+      std::vector<Molar_energy_gradient_quantity> C1;
+      std::vector<Molar_energy_gradient_quantity> C2;
+      std::vector<Molar_energy_gradient_quantity> C3;
       bg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       ag(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       tg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       ljg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       eg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
+      bg(conformation_loader.get_geometric_model_ensemble()[i], S, C0);
+      ag(conformation_loader.get_geometric_model_ensemble()[i], S, C1);
+      tg(conformation_loader.get_geometric_model_ensemble()[i], S, C2);
+      ljg(conformation_loader.get_geometric_model_ensemble()[i], S, C3);
+      eg(conformation_loader.get_geometric_model_ensemble()[i], S, C3);
       out << C.size();
-      for(std::size_t i = 0; i < C.size(); i++) out << " " << C[i];
+      for(std::size_t i = 0; i < C.size(); i++) out << " " << Unit_system_traits::value(C[i]);
       out << std::endl;
+      out0 << C0.size();
+      for(std::size_t i = 0; i < C0.size(); i++) out0 << " " << Unit_system_traits::value(C0[i]);
+      out0 << std::endl;
+      out1 << C1.size();
+      for(std::size_t i = 0; i < C1.size(); i++) out1 << " " << Unit_system_traits::value(C1[i]);
+      out2 << std::endl;
+      out2 << C2.size();
+      for(std::size_t i = 0; i < C2.size(); i++) out2 << " " << Unit_system_traits::value(C2[i]);
+      out2 << std::endl;
+      out3 << C3.size();
+      for(std::size_t i = 0; i < C3.size(); i++) out3 << " " << Unit_system_traits::value(C3[i]);
+      out3 << std::endl;
     }
-  out.close();
+  out0.close();
+  out1.close();
+  out2.close();
+  out3.close();
   //! [Computing potential energy]
 
   return 0;

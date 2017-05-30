@@ -31,13 +31,13 @@ int main(int argc, char *argv[])
   std::ofstream out("gradient.txt");
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
-      std::vector<FT> C;
+      std::vector<Molar_energy_gradient_quantity> C;
       bg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       ag(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       tg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       ljg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       out << C.size();
-      for(std::size_t i = 0; i < C.size(); i++) out << " " << C[i];
+      for(std::size_t i = 0; i < C.size(); i++) out << " " << Unit_system_traits::value(C[i]);
       out << std::endl;
     }
   out.close();

@@ -58,3 +58,6 @@ typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Bonds_visit
 typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Bond_angles_visitor, Bond_angle_gradient_term> Bond_angle_gradient_contribution;
 typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Proper_angles_visitor, Torsion_angle_gradient_term> Torsion_angle_gradient_contribution;
 typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Non_bonded_visitor, Lennard_Jones_gradient_term> Lennard_Jones_gradient_contribution;
+
+
+typedef Lennard_Jones_gradient_contribution::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
