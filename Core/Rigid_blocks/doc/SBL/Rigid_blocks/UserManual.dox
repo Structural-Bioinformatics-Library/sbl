@@ -178,14 +178,35 @@ Rigid blocks: main  steps--see  \cite cazals2017bootstrap for details., fig-rigi
 
 
 
-\section sec-Rigid_blocks-exples Implementation and functionalities
+\section sec-Rigid_blocks-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The implementation is straight-forward: each step described in the previous section is computed in a module, which are all linked together in the following workflow.
+
+\sbl_comment{
+\sbl_begin_fig{Rigid_blocks_workflow.pdf, The workflow, fig-workflow, 300}
+}
+
+\subsection sec-Rigid_blocks-impl-main Main classes
+
+The package \sbl_ref_package{Rigid_blocks} is centered around to main new modules:
+
+\li SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}> inherits from SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}>.
+This module has two run modes. In the first mode, it computes a structural alignment between the two input structures and the \Calpha ranks of their residues.
+This corresponds to the pre-processing step and step 1.
+In the second mode, it simply computes an alignment and a \lRMSD. This is necessary for step 4.
+
+\li SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> corresponds to step 2. It builds the filtrations of space filling models for the two input structures. These are called the incremental residue contact maps and correspond to the history of residue contacts (when any two spheres modeling the atoms of each residue interesect) upon filtering the residues by their \Calpha rank. This is modeled as a weighted graph.
+
+From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}.
+
 
 \tored{Romain, proceed as for CSB / Buried surface area: see \sbl_ref_package{Buried_surface_area} }
 
-\section sec-Rigid_blocks-advanced Examples
+\section sec-Rigid_blocks-exples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\include sbl-rigid-blocks.cpp
 
 \tored{Romain, proceed as for CSB / Buried surface area: see \sbl_ref_package{Buried_surface_area} }
 
