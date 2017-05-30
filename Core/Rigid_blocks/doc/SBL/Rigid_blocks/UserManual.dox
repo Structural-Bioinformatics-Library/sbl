@@ -23,10 +23,10 @@ motifs between structures.
 Global structural alignment methods typically fail to exploit local
 properties, i.e.  locally conserved distances. Phrased differently, a
 large \eql{\lrmsd} between two structures possibly obliterates regions
-of smaller size and with a much better
+of smaller size and with a much better structural conservation.
 
 This package provides a method identifying locally conserved
-structural motifs shared by two polypeptide chains whose structure is
+<em>structural motifs</em> shared by two polypeptide chains whose structure is
 known. Details can be found in \cite cazals2017bootstrap .
 
 For the sake of conciseness, we use structure and polypeptide chain
@@ -147,7 +147,6 @@ For each chain, we build the so-called
   \eql{\persDiagB}, and in each of them, a point corresponds to a connected
   collection of residues.
 
-\tored{FC, clarify: is a SM the pair or one side only?}
 
 <p><b>Step 4: Identifying structural motifs from connected components associated with the persistence diagrams.</b> 
 We identify relevant pairs \eql{(a,b)} of
