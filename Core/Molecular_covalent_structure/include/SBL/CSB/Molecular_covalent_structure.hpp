@@ -1416,7 +1416,8 @@ namespace SBL
     T_Molecular_covalent_structure<ParticleInfo>:: get_molecules(OutputIterator out)const
     {
       std::vector<int> ccs(boost::num_vertices(this->m_graph));
-      int n = boost::connected_components(this->m_graph, &ccs[0]);
+      //int n = boost::connected_components(this->m_graph, &ccs[0]);
+      boost::connected_components(this->m_graph, &ccs[0]);
       std::set<int> indices;
       for(unsigned i = 0; i < ccs.size(); i++)
 	if(indices.find(ccs[i]) == indices.end())
@@ -1434,7 +1435,8 @@ namespace SBL
     T_Molecular_covalent_structure<ParticleInfo>::get_particles_in_molecule(Particle_rep p, OutputIterator out)const
     {
       std::vector<int> ccs(boost::num_vertices(this->m_graph));
-      int n = boost::connected_components(this->m_graph, &ccs[0]);
+      // int n = boost::connected_components(this->m_graph, &ccs[0]);
+      boost::connected_components(this->m_graph, &ccs[0]);
       int index = ccs[p];
 
       for(unsigned i = 0; i < ccs.size(); i++)

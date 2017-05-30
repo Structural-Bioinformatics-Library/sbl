@@ -99,6 +99,11 @@ namespace SBL
 
       template <class OutputIterator>
       inline Score_type operator()(const StructureType& struct_1, const StructureType& struct_2, OutputIterator out);
+
+      inline static void add_options(boost::program_options::options_description& options)
+      {
+	Apurva::add_options(options);
+      }
       
       //! @}
 
