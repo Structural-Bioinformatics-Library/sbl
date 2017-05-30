@@ -154,9 +154,9 @@ public:
   static void add_options(boost::program_options::options_description& options)
     {
       options.add_options()
-	("apurva-iter-limit-param", boost::program_options::value<int>(&s_iter_limit_param)->default_value(4000), "iter limit param"),
-	("apurva-n-limit-param", boost::program_options::value<int>(&s_n_limit_param)->default_value(10000000), "n limit param"),
-	("apurva-t-limit", boost::program_options::value<float>(&s_t_limit)->default_value(3600.), "time limit"),
+	("apurva-iter-limit-param", boost::program_options::value<int>(&s_iter_limit_param)->default_value(4000), "iter limit param")
+	("apurva-n-limit-param", boost::program_options::value<int>(&s_n_limit_param)->default_value(10000000), "n limit param")
+	("apurva-t-limit", boost::program_options::value<float>(&s_t_limit)->default_value(3600.), "time limit")
 	("apurva-dthr", boost::program_options::value<double>(&s_dthr)->default_value(7.5), "dthr");
     }
 
