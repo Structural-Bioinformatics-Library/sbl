@@ -1,0 +1,32 @@
+/**
+\sbl_new_CSB_package{Sequence_annotators,  R. Tetley and F. Cazals,  A package providing methods to annotate protein sequences}
+*/
+
+/**
+\sbl_start_package_user_manual{Sequence_annotators}
+
+\sbl_add_logo_legend{Sequence_annotators}
+
+\sbl_add_authors{R. Tetley and F. Cazals}
+
+\tableofcontents
+
+
+\tored{Rename package as Protein_sequence_annotator}
+
+\section sec-Sequence_annotators-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\li les champs a utiliser:  http://www.uniprot.org/help/sequence_annotation
+
+\li   example de Feature s(FT) : chercher "Feature key" dans:
+http://www.uniprot.org/uniprot/P62756#section_features
+
+
+\section sec-Sequence_annotators-phobius Annotations for Phobius
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+\sbl_end_package_user_manual{Sequence_annotators}
+*/
