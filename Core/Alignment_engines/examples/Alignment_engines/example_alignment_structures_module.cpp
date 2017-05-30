@@ -50,7 +50,6 @@ int main(int argc, char *argv[])
 
   //Runs the alignment and dump statistics.
   Alignment_structures_module alignment_module;
-  alignment_module.add_options();
   alignment_module.get_first_structure() = new Module_traits::Structure
     (loader.get_geometric_model(0).residues_begin(),
      loader.get_geometric_model(0).residues_end());
