@@ -1,8 +1,7 @@
-/**
-\sbl_new_CSB_package{R. Tetley and F. Cazals, DB_manipulator, Here you should put an abstract of your package}
-*/
 
-/**
+\sbl_new_CSB_package{DB_manipulator,  R. Tetley and F. Cazals,  A package providing methods to ease the access to various protein related databases}
+
+
 \sbl_start_package_user_manual{DB_manipulator}
 
 \sbl_add_logo_legend{DB_manipulator}
@@ -11,7 +10,14 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+\section sec-DB_manipulator-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\section sec-DB_manipulator-uniprot Uniprot
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-DB_manipulator-ncbi NCBI taxonomy
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_end_package_user_manual{DB_manipulator}
-*/
