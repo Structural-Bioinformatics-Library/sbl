@@ -181,10 +181,13 @@ Rigid blocks: main  steps--see  \cite cazals2017bootstrap for details., fig-rigi
 \section sec-Rigid_blocks-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{Romain, proceed as for CSB / Buried surface area: see \sbl_ref_package{Buried_surface_area} }
+
 \section sec-Rigid_blocks-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
+\tored{Romain, proceed as for CSB / Buried surface area: see \sbl_ref_package{Buried_surface_area} }
 
 
 
