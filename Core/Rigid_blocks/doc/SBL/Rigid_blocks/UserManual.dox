@@ -180,6 +180,12 @@ The implementation is straight-forward: each step described in the previous sect
 
 \subsection sec-Rigid_blocks-impl-main Main classes
 
+The package \sbl_ref_package{Rigid_blocks} uses a novel data structure, the so-called residue contact history map.
+This was implemented in the class:
+\li SBL::CSB::T_Incremental_residue_contact_map<\sbl_tparam{Structure}, \sbl_tparam{AlphaComplex}>. Given an input structure, it builds a weighted graph which we call the residue contact history map. This graph corresponds to the history of contacts between residues upon inserting them in a given order. The order is associated with a filtration function, in our case the \Calpha ranks. The first template parameter is the representation of a proteic structure. It should contain residues which provide access to their \Calpha ranks as well as to their usual information. The second parameter is an alpha complex. Practically, we use the class defined in \sbl_ref_package{Alpha_complex_of_a_molecular_model}.
+
+\subsection sec-Rigid_blocks-impl-mod Modules
+
 The package \sbl_ref_package{Rigid_blocks} is centered around to main new modules:
 
 \li SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}> inherits from SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}>.
@@ -187,7 +193,7 @@ This module has two run modes. In the first mode, it computes a structural align
 This corresponds to the pre-processing step and step 1.
 In the second mode, it simply computes an alignment and a \lRMSD. This is necessary for step 4.
 
-\li SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> corresponds to step 2. It builds the filtrations of space filling models for the two input structures. These are called the incremental residue contact maps and correspond to the history of residue contacts (when any two spheres modeling the atoms of each residue interesect) upon filtering the residues by their \Calpha rank. This is modeled as a weighted graph.
+\li SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> is the module associated with the previously defined class. It is used for step 2 of the computation. 
 
 From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}.
 
