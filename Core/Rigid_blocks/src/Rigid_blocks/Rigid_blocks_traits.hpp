@@ -28,11 +28,11 @@
 #define _RIGID_BLOCKS_TRAITS_HPP_
 
 /**
-\file Rigid_blocks_traits.hpp
+   \file Rigid_blocks_traits.hpp
 
    \brief  Traits class for instantiating the workflow T_Rigid_blocks_workflow.
 
- */
+*/
 
 //Requirements for modules
 
@@ -71,32 +71,45 @@
 #include <SBL/CSB/Alignment_engine_structures_apurva.hpp>
 #endif
 
-
 #ifndef SBL_CSB_DISULFIDE_BONDS_FINDER_HPP_
 #define SBL_CSB_DISULFIDE_BONDS_FINDER_HPP_
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #endif
 
-#include <SBL/IO/ESBTL_residue_view.hpp>
+#ifndef SBL_CSB_INCREMENTAL_RESIDUE_CONTACT_MAP_HPP_
+#define SBL_CSB_INCREMENTAL_RESIDUE_CONTACT_MAP_HPP_
+#include <SBL/CSB/Incremental_residue_contact_map.hpp>
+#endif
 
+#ifndef SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
+#define SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
+#include <SBL/IO/ESBTL_residue_view.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
+#define _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
 #include <boost/serialization/base_object.hpp>
+#endif
 
 #ifndef _BOOST_SERIALIZATION_VECTOR_HPP_
 #define _BOOST_SERIALIZATION_VECTOR_HPP_
 #include <boost/serialization/vector.hpp>
 #endif
 
-
-#include "residue_to_one_letter_code.hpp"
-
 #ifndef _STL_ALGORITHM_
 #define _STL_ALGORITHM_
 #include <algorithm>    // std::max
 #endif
 
+#include "residue_to_one_letter_code.hpp"
+
+#include "Structure.hpp"
+
 //List of classes
 template <class FileLoader, class AnnotationsLoader, class ParticleTraitsBase, class AnnotationsType>
 struct T_Rigid_blocks_traits;
+
+
 
 /**
    \addPackageComponent{Rigid_blocks, T_Rigid_blocks_traits ,
@@ -120,14 +133,13 @@ struct T_Rigid_blocks_traits;
 
    \tparam AnnotationLoaders It follows the concept \refPackage{ParticleAnnotator}.
 
- }
+   }
 */
 template <class FileLoader, class AnnotationsLoader, class ParticleTraitsBase, class AnnotationsType>
 struct T_Rigid_blocks_traits
 {
 
   typedef double                                                                FT;
-
 
   //------------------------ Template parameter definitions ----------------------------------//
   
@@ -158,18 +170,6 @@ struct T_Rigid_blocks_traits
   //!XRT: ADD DOC
   typedef typename Molecular_system::Model                                      Molecular_model;
 
-  // //XRT: ADD DOC
-  // typedef typename File_loader::ESBTL_molecular_system                          Molecular_system;    
-
-  // //! Secondary structure element type.
-  // typedef typename Molecular_system::Secondary_structure_element                SSE;
-  
-  // //!XRT: ADD DOC
-  // typedef typename Molecular_system::Model                                      Molecular_model;
-
-  
-
-
   //--------------------------Particle definitions -------------------------------------------//
 
   
@@ -198,221 +198,12 @@ struct T_Rigid_blocks_traits
   //! We use this to remove disulfide bonds from the analysis
   typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>                   Disulfide_bonds_finder;
   
+  typedef T_Alignment_residue<Residue>                                          Alignment_residue;
 
-  // --------------------------- Alignment residue (for Apurva) -------------------------------//
-  
-  class Alignment_residue
-  {
-    
-  public:
-    
-    typedef char Residue_name;
-    
-  private:
-    
-    Residue* m_res;
-    double   m_x;
-    double   m_y;
-    double   m_z;
-    int      m_calpha_rank;
-//   double m_score; //XRT: PROBABLY DEPRECATED
-//   int m_block; //XRT: PROBABLY DEPRECATED
-
-  public:
-    
-    inline Alignment_residue(const Alignment_residue& other)
-      : m_res(other.m_res),
-	m_x(other.m_x),
-	m_y(other.m_y),
-	m_z(other.m_z),
-	m_calpha_rank(other.m_calpha_rank)
-    {
-    }
-    
-    inline Alignment_residue()
-      : m_res(NULL),
-	m_x(0),
-	m_y(0),
-	m_z(0),
-	m_calpha_rank(-1)
-    {
-    }
-    
-    inline Alignment_residue(Residue& res)
-      : m_res(&res),
-	m_x(0),
-	m_y(0),
-	m_z(0),
-	m_calpha_rank(-1)
-    {
-      this->set_coordinates(this->m_res->atoms_begin(), this->m_res->atoms_end());
-    }
-    
-  private:
-    
-    template <class InputIterator>
-    inline void set_coordinates(InputIterator begin, InputIterator end)
-    {
-      for(InputIterator it = begin; it != end; it++)
-	if((*it).atom_name().compare("CA") == 0)
-	  {
-	    this->m_x = (*it).x();
-	    this->m_y = (*it).y();
-	    this->m_z = (*it).z();
-	    break;
-	  }
-    }
-    
-  public:
-    
-    inline Residue* residue(void){return this->m_res;}
-    inline const Residue* residue(void)const{return this->m_res;}
-    inline Residue_name get_name(void)const{return residue_to_one_letter_code(*this->m_res);}
-    inline double x(void)const{return this->m_x;}
-    inline double y(void)const{return this->m_y;}
-    inline double z(void)const{return this->m_z;}
-    inline void set_calpha_rank(int new_rank){m_calpha_rank = new_rank; };
-    inline int get_calpha_rank() const { return m_calpha_rank; };
-    // inline void switch_block(){m_block = 1 - m_block; };
-    // inline int get_block() const { return m_block; };
-    // inline void set_score(double new_score){m_score = new_score; };
-    // inline double get_score() const {return m_score; };
-
-    
-    typename Residue::Atoms_iterator atoms_begin(){return this->m_res->atoms_begin(); };
-
-    
-    typename Residue::Atoms_iterator atoms_end(){return this->m_res->atoms_end(); };
-
-
-    template <class Viewer>
-    inline static void Molecular_view(Viewer& viewer, Alignment_residue& other)
-    {
-      SBL::IO::Molecular_view<Viewer, Residue>(viewer, *other.residue());
-    }
-
-    template <class Archive>
-    inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-    {
-      typename Residue::Atoms_iterator a_it;
-
-      for(a_it = m_res->atoms_begin(); a_it != m_res->atoms_end(); a_it++)
-	ar & boost::serialization::make_nvp("atom", *a_it);
-    }
-    
-  };
-
-  //------------------------ Structure (for Apurva) ------------------------------------------//
-
-  class Structure : public std::vector<Alignment_residue>
-  {
-    
-  public:
-
-    typedef std::vector<Alignment_residue>               Base;
-    
-    typedef Alignment_residue                            Alignment_unit;
-    typedef typename Alignment_residue::Residue_name     Alignment_unit_name;
-    typedef int                                          Alignment_unit_rep;
-
-    inline Structure(){};
-    
-    template <class InputIterator>
-    inline Structure(InputIterator begin, InputIterator end)
-    {
-      for(InputIterator it = begin; it != end; it++)
-        if(has_CA(it->atoms_begin(), it->atoms_end()) )
-          Base::push_back(*it);
-	
-    }
-
-    template <class InputIterator>
-    inline bool has_CA(InputIterator begin, InputIterator end)
-    {
-      for(InputIterator it = begin; it != end; it++)
-        if(it->atom_name().compare("CA") == 0)
-          return true;
-      return false;
-    }
-    
-    template <class InputIterator>
-    inline void initialize(InputIterator begin, InputIterator end)
-    {
-      for(InputIterator it = begin; it != end; it++)
-        {
-          if(has_CA(it->atoms_begin(), it->atoms_end()) )
-            Base::push_back(*it);
-        }
-    }
-
-    
-    template <class Archive>
-    void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-    {
-      boost::serialization::serialize(ar, boost::serialization::base_object<Base>(*this), version);
-      // ar & boost::serialization::base_object<Base>(*this, version);
-    }
-  };
-
-  //---------------------- Structure access (for Apurva) -------------------------------------//
-
-  
-//Specialization of the structure to access in Apurva:
-//-- the residue sequence number
-//-- the sse starts and ends residue sequence
-
-// template <class Structure>
-// class T_Specialized_structure_accessor
-// {
-  
-// public:
-
-//   typedef typename Structure::Alignment_unit_rep      Residue_rep;
-//   typedef typename Structure::Alignment_unit_rep      Residue_index;
-//   typedef typename Residue::Chain::Model::System      System;
-
-// private:
-  
-//   const Structure* m_structure;
-  
-// public:
-  
-//   inline T_Specialized_structure_accessor(const Structure& structure): m_structure(&structure) {}
-  
-//   template <class OutputIterator>
-//   inline OutputIterator sse_resid_starts(OutputIterator out)const
-//   {
-//     const System& s = this->m_structure->front().residue().chain().model().system();
-//     for(typename System::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
-//       *out = (*it).initial_residue_sequence_number();
-//     for(typename System::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
-//       for(typename System::Sheet_const_iterator jt = s.sheet_begin(*it); jt != s.sheet_end(*it); jt++)
-// 	*out = (*jt).initial_residue_sequence_number();
-//     return out;
-//   }
-  
-//   template <class OutputIterator>  
-//   inline OutputIterator sse_resid_ends(OutputIterator out)const
-//   {
-//     const System& s = this->m_structure->front().residue().chain().model().system();
-//     for(typename System::Helices_const_iterator it = s.helices_begin(); it != s.helices_end(); it++)
-//       *out = (*it).terminal_residue_sequence_number();
-//     for(typename System::Sheet_identifiers_iterator it = s.sheet_identifiers_begin(); it != s.sheet_identifiers_end(); it++)
-//       for(typename System::Sheet_const_iterator jt = s.sheet_begin(*it); jt != s.sheet_end(*it); jt++)
-// 	*out = (*jt).terminal_residue_sequence_number();
-//     return out;
-//   }
-  
-//   inline Residue_index index(Residue_rep rep)const{return (*this->m_structure)[rep].residue().residue_sequence_number();}
-// };
-
-
-//   typedef T_Specialized_structure_accessor<Structure>              Specialized_structure_accessor;
+  typedef T_Structure<Residue>                                                  Structure;
 
   //The alignment engine! Builds structural alignments using Apurva
-  typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>  Alignment_engine;
-
-
+  typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>             Alignment_engine;
   
   //--------------------- Alpha complex (for ICM) --------------------------------------------//
   
@@ -421,18 +212,18 @@ struct T_Rigid_blocks_traits
   typedef typename Alpha_complex::Geom_traits                                   Gt;
   typedef typename Gt::Bare_point                                               Point_3;
 
-  // //XRT: Probably deprecated or useless
-  // typedef typename Alpha_complex::Vertex_handle                                 Particle_handle;
-
-  // Vertex property for the graph used to represent the Morse Smale chain complex
-  typedef boost::property<boost::vertex_name_t, double, Alignment_residue>               Vertex_property;
-
-  //! Graph used to represent the Morse Smale chain complex
-  typedef boost::adjacency_list<boost::vecS, 
-				boost::vecS, 
-				boost::undirectedS, 
-				Vertex_property>                                Graph;
+  typedef typename SBL::CSB::T_Incremental_residue_contact_map<Structure, Alpha_complex> Incremental_residue_contact_map;
   
+  typedef typename Incremental_residue_contact_map::Contact_history_map         Graph; 
+  // // Vertex property for the graph used to represent the contact history map
+  // typedef boost::property<boost::vertex_name_t, double, Alignment_residue>      Vertex_property;
+
+  // //! Graph used to represent the contact history map
+  // typedef boost::adjacency_list<boost::vecS, 
+  //                               boost::vecS, 
+  //                               boost::undirectedS, 
+  //                               Vertex_property>                                Graph;
+
 
   //! Get_weight functor used for the Morse theory based analyzer
   class Get_weight
@@ -495,7 +286,7 @@ struct T_Rigid_blocks_traits
       out << "(" << *it;
       it++;
       for(; it != S.indices.end(); it++)
-	out << ", " << *it;
+        out << ", " << *it;
       out << ")";
       return out;
     }
@@ -503,9 +294,9 @@ struct T_Rigid_blocks_traits
     void push_back_indices(list<unsigned> added_indices)
     {
       for(typename std::list<unsigned>::iterator it = added_indices.begin();
-	  it != added_indices.end();
-	  it++)
-	indices.push_back(*it);
+          it != added_indices.end();
+          it++)
+        indices.push_back(*it);
     }
     
   };
@@ -516,7 +307,7 @@ struct T_Rigid_blocks_traits
     bool operator()(const Residue_set& S_1, const Residue_set& S_2)const
     {
       return std::includes(S_2.residues.begin(), S_2.residues.end(), 
-			   S_1.residues.begin(), S_1.residues.end());
+                           S_1.residues.begin(), S_1.residues.end());
     }
   };
   
@@ -526,5 +317,10 @@ struct T_Rigid_blocks_traits
   
 };//end Traits class 
 
+
+// template <class  FileLoader, class AnnotationsLoader, class ParticleTraitsBase, class AnnotationsType>
+// bool
+// struct T_Rigid_blocks_traits<FileLoader, AnnotationsLoader, ParticleTraitsBase, AnnotationsType>::
+// Alignment_residue::s_use_score = false;
 
 #endif

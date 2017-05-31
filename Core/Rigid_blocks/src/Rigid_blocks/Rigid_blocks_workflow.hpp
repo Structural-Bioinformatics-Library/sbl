@@ -275,7 +275,23 @@ private:
   //! The structure to store useful information accessible for any module
   Shelf                                       m_shelf;
 
-  
+  //! Additional program options directly from the workflow
+  boost::program_options::options_description* m_options;
+
+  //! The threshold option for comparing persistence diagram points
+  static unsigned                             s_threshold;
+
+  //! The minimum size of a motif
+  static unsigned                             s_min_size;
+
+  //! The maximum accepted size difference between two comparable blocks
+  static unsigned                             s_size_diff;
+
+  //! The maximum accepted lRMSD threhsold
+  static double                               s_lrmsd_threshold;
+
+  //! The option to filter disulfide bonds out
+  static bool                                 s_disul_filter;
 
   //! @}
   // \name Constructor
@@ -304,6 +320,10 @@ public:
   //! \endcond
 
 private :
+
+
+
+  inline void add_workflow_options();
 
   //! @}
   //! \name Workflow functions
@@ -406,6 +426,27 @@ typename T_Rigid_blocks_workflow<Traits>::Annotations_loader*
 T_Rigid_blocks_workflow<Traits>::s_annotations_loader;
 
 template <class Traits>
+unsigned                  
+T_Rigid_blocks_workflow<Traits>::s_threshold = 20;
+
+template <class Traits>
+bool
+T_Rigid_blocks_workflow<Traits>::s_disul_filter = false;
+
+template <class Traits>
+unsigned
+T_Rigid_blocks_workflow<Traits>::s_min_size = 10;
+
+template <class Traits>
+unsigned
+T_Rigid_blocks_workflow<Traits>::s_size_diff = 10;
+
+template <class Traits>
+double
+T_Rigid_blocks_workflow<Traits>::s_lrmsd_threshold = 0.8;
+
+
+template <class Traits>
 class T_Rigid_blocks_workflow<Traits>::
   Set_blocks_for_PSAM
 {
@@ -486,11 +527,41 @@ T_Rigid_blocks_workflow(const std::string& application_name, const std::string& 
 
 //! \cond INTERNAL_PUBLIC_METHODS
 
+
+template <class Traits>
+void
+T_Rigid_blocks_workflow<Traits>::
+add_workflow_options()
+{
+  this->m_options = new boost::program_options::options_description("Motif options"); 
+  this->m_options->add_options()
+    ("dist-threshold",
+     boost::program_options::value<unsigned>(&this->s_threshold)->default_value(20),
+     "The maximum distance between two comparable points in the persistence diagrams. ")
+    ("motif-size",
+     boost::program_options::value<unsigned>(&this->s_min_size)->default_value(10),
+     "The minimum size of a motif"
+     )
+    ("size-diff",
+     boost::program_options::value<unsigned>(&this->s_size_diff)->default_value(10),
+     "The maximum size difference between two comparable blocks"
+     )
+    ("lrmsd-threshold",
+     boost::program_options::value<double>(&this->s_lrmsd_threshold)->default_value(0.8),
+     "The maximum accepted lRMSD threshold for a motif.")
+    ("filter-disulfides",
+     boost::program_options::bool_switch(&this->s_disul_filter)->default_value(false),
+     "Filter the disulfides out. ");
+  this->m_workflow.add_options(this->m_options, false);
+
+}
+
 template <class Traits>
 void
 T_Rigid_blocks_workflow<Traits>::
 start(int argc, char *argv[])
 {
+  this->add_workflow_options();
   this->m_workflow.parse_command_line(argc, argv);
   this->m_workflow.load();
   this->initialize();
@@ -527,8 +598,8 @@ report_persistent_motifs()
         double lRMSD =  psams.get_module(i)->get_alignment_lRMSD();
         unsigned alignment_size = psams.get_module(i)->get_size();
         std::cout << (lRMSD / ref_lRMSD) << " " << alignment_size << std::endl; 
-        if((lRMSD / ref_lRMSD) <= 0.8 && alignment_size >= 10) // If these conditions are met, we consider this motif interesting
-          { //XRT: ADD OPTIONS
+        if((lRMSD / ref_lRMSD) <= s_lrmsd_threshold && alignment_size >= s_min_size) // If these conditions are met, we consider this motif interesting
+          { 
             Residue_set r1, r2;
             r1 = psams.get_module(i)->get_first_chain_motif_as_residue_set();
             r2 = psams.get_module(i)->get_second_chain_motif_as_residue_set();
@@ -590,7 +661,7 @@ T_Rigid_blocks_workflow<Traits>::
 initialize_contact_map_one(Pairwise_structural_alignment_module* alignment_module, 
 			   Residue_contact_map_module* contact_map_module)
 {
-  contact_map_module->get_particles() = alignment_module->get_aligned_structure_1();
+  contact_map_module->get_structure() = alignment_module->get_aligned_structure_1();
   contact_map_module->set_file_name(s_file_loader->get_input_file_name(0));
 }
 
@@ -600,7 +671,7 @@ T_Rigid_blocks_workflow<Traits>::
 initialize_contact_map_two(Pairwise_structural_alignment_module* alignment_module, 
 			   Residue_contact_map_module* contact_map_module)
 {
-  contact_map_module->get_particles() = alignment_module->get_aligned_structure_2();
+  contact_map_module->get_structure() = alignment_module->get_aligned_structure_2();
   contact_map_module->set_file_name(s_file_loader->get_input_file_name(1));
 }
 
@@ -614,74 +685,6 @@ initialize_MSW(Residue_contact_map_module* contact_map_module,
   morse_smale_module->get_Morse_function() = new typename MTB_analyzer_module::Morse_function();
 }
 
-// THIS WAS IMPLEMENTED AS A FAILED TEST.... KEPT HERE FOR REFERENCE
-// template <class Traits>
-// void 
-// T_Rigid_blocks_workflow<Traits>::
-//  set_particles_for_psam(Ref_PSAM_and_MTB_analyzer_modules* morse_smale_modules, 
-// 			PSAM_module_collection* psam_modules)
-// {
-//   std::vector<Individual_PSAM_input> inputs;
-//   MTB_analyzer_module* MSW_one = morse_smale_modules->get_conjunction_2()->get_conjunction_1();
-//   MTB_analyzer_module* MSW_two = morse_smale_modules->get_conjunction_2()->get_conjunction_2();
-//   Pairwise_structural_alignment_module* ref_alignment = morse_smale_modules->get_conjunction_1();
-//   double ref_lrmsd = ref_alignment->get_alignment_lRMSD();
-//   Graph* g_one = MSW_one->get_weighted_graph();
-//   Graph* g_two = MSW_two->get_weighted_graph();
-//   std::set<double> processed_dates; 
-
-//   //explore the first persistence diagram and instantiate comparisons
-//   explore_persistence_diagram(MSW_one, MSW_two, g_one, g_two, inputs, ref_lrmsd, processed_dates);
-
-//   //explore the second persistence diagram and instantiate comparisons
-//   explore_persistence_diagram(MSW_two, MSW_one, g_one, g_two, inputs, ref_lrmsd, processed_dates);
-  
-//   //set the inputs of the pairwise structural alignment modules (if there are any)
-//   if(!inputs.empty())
-//     psam_modules->set_individual_inputs(inputs.begin(), inputs.end());
-// }
-
-// template <class Traits>
-// void 
-// T_Rigid_blocks_workflow<Traits>::
-// explore_persistence_diagram(MTB_analyzer_module* MSW_one,
-// 			    MTB_analyzer_module* MSW_two,
-// 			    Graph* g_one,
-// 			    Graph* g_two,
-// 			    std::vector<Individual_PSAM_input>& inputs,
-// 			    double ref_lrmsd,
-// 			    std::set<double>& processed_dates)
-// {
-//   PD_iterator it = MSW_one->get_Morse_theory_based_analyzer().get_persistence_diagram().begin();
-  
-//   for(;it != MSW_one->get_Morse_theory_based_analyzer().get_persistence_diagram().end(); it++)
-//     {
-//       double birth = MSW_one->get_Morse_theory_based_analyzer().get_Morse_function_value(it->first);
-//       double death = MSW_one->get_Morse_theory_based_analyzer().get_Morse_function_value(it->second);
-
-//       //Not persistent enough
-//       if(death - birth < 10) continue;
-
-//       //Since we go through two PDs, it is possible that one date has already been processed
-//       if(processed_dates.find(death) != processed_dates.end()) continue;
-      
-//       std::vector<Connected_component> v_one, v_two;
-     
-//       //Get all the connected components before the merge event
-//       MSW_one->get_Morse_theory_based_analyzer().
-// 	get_sublevelsets_connected_components(death, std::back_inserter(v_one));
-//       MSW_two->get_Morse_theory_based_analyzer().
-// 	get_sublevelsets_connected_components(death, std::back_inserter(v_two));
-
-//       //Initiate interesting comparisons
-//       compare_sublevelsets(death, v_one, v_two, g_one, g_two, inputs, ref_lrmsd);
-
-//       processed_dates.insert(death);
-//     }
-// };
-
-
-//XRT: THIS NEEDS TO BE RE-IMPLEMENTED CORRECLTY.... 
 template <class Traits>
 void 
 T_Rigid_blocks_workflow<Traits>::
@@ -713,7 +716,7 @@ T_Rigid_blocks_workflow<Traits>::
 	  //If the points are within threshold distance of one another, instantiate the modules
 	  if((death_one - birth_one > 1) && (death_two - birth_two > 1) &&
 	     ((birth_one - birth_two) * (birth_one - birth_two) +
-	      (death_one - death_two) * (death_one - death_two) <= 20*20)) //XRT: ADD THRESHOLD OPTION
+	      (death_one - death_two) * (death_one - death_two) <= s_threshold * s_threshold)) 
 	    {
 	      std::vector<Connected_component> v_one, v_two;
 
@@ -751,8 +754,8 @@ compare_sublevelsets(std::pair<unsigned, unsigned> persistence_one,
   // For the moment we compare components of similar sizes
   for(cc_it_one = sublevelsets_one.begin(); cc_it_one != sublevelsets_one.end(); cc_it_one++)
     for(cc_it_two = sublevelsets_two.begin(); cc_it_two != sublevelsets_two.end(); cc_it_two++)
-      if(cc_it_one->size() >= 10 && cc_it_two->size() >= 10
-	 && std::abs(static_cast<int>(cc_it_one->size()) - static_cast<int>(cc_it_two->size())) < 10)
+      if(cc_it_one->size() >= s_min_size && cc_it_two->size() >= s_min_size
+	 && std::abs(static_cast<int>(cc_it_one->size()) - static_cast<int>(cc_it_two->size())) < s_size_diff)
 	{
 	  
 	  Structure pc_one, pc_two;
@@ -792,23 +795,20 @@ void
 T_Rigid_blocks_workflow<Traits>::
 load_particles(Structure& pc, InputIterator begin, InputIterator end)
 {
-  Disulfide_bonds_finder dbf;
-  Is_disulfide_bond predicate;
-  typename Disulfide_bonds_finder::Disulfide_bonds::const_iterator it;
-  dbf.add_residues(begin, end);
-  dbf.find_disulfide_bonds();
-  for(it = dbf.get_disulfide_bonds().begin();
-      it != dbf.get_disulfide_bonds().end();
-      it++)
+  if(!s_disul_filter)
+    pc.initialize(begin, end);
+  else
     {
-      std::cout << "DB: " << it->cys_one.resid << " " << it->cys_two.resid << std::endl;
-      predicate.add_residue(it->cys_one.resid);
-      predicate.add_residue(it->cys_two.resid);
+      Disulfide_bonds_finder dbf;
+      Is_disulfide_bond predicate;
+      typename Disulfide_bonds_finder::Disulfide_bonds::const_iterator it;
+      dbf.add_residues(begin, end);
+      dbf.find_disulfide_bonds();
+      
+      No_disulfide_bonds_iterator ndb_it_begin(predicate, begin, end);
+      No_disulfide_bonds_iterator ndb_it_end(predicate, end, end);
+      pc.initialize(ndb_it_begin, ndb_it_end);
     }
-
-  No_disulfide_bonds_iterator ndb_it_begin(predicate, begin, end);
-  No_disulfide_bonds_iterator ndb_it_end(predicate, end, end);
-  pc.initialize(ndb_it_begin, ndb_it_end);
 }
 
 template <class Traits>
@@ -858,16 +858,16 @@ initialize(void)
 		 this->s_file_loader->get_geometric_model(1).residues_begin(),
 		 this->s_file_loader->get_geometric_model(1).residues_end());
 
-  //Annotate the particles
-  boost::filesystem::path p1(s_file_loader->get_input_file_name(0));
-  p1.replace_extension("dom");
-  boost::filesystem::path p2(s_file_loader->get_input_file_name(1));
-  p2.replace_extension("dom");
-  s_annotations_loader->get_second_annotator().add_path(p1.string());
-  s_annotations_loader->get_second_annotator().add_path(p2.string());
+  // //Annotate the particles
+  // boost::filesystem::path p1(s_file_loader->get_input_file_name(0));
+  // p1.replace_extension("dom");
+  // boost::filesystem::path p2(s_file_loader->get_input_file_name(1));
+  // p2.replace_extension("dom");
+  // s_annotations_loader->get_second_annotator().add_path(p1.string());
+  // s_annotations_loader->get_second_annotator().add_path(p2.string());
   
-  //I have to reload because the file name was added only at this point... (above)
-  s_annotations_loader->load(this->m_workflow.verbose(), this->m_workflow.log());
+  // //I have to reload because the file name was added only at this point... (above)
+  // s_annotations_loader->load(this->m_workflow.verbose(), this->m_workflow.log());
 
   s_annotations_loader->get_second_annotator().set_current_molecule(0);
   this->annotate_particles(this->m_chain_one.begin(), this->m_chain_one.end());
@@ -901,7 +901,7 @@ build(void)
   this->s_annotations_loader = this->m_workflow.template add_loader<Annotations_loader>("Annotations Loader");
   this->s_file_loader = this->m_workflow.template add_loader<File_loader>("Molecule File Loader");
   this->m_alignment = this->m_workflow.template register_module<Pairwise_structural_alignment_module>("Alignment");
-  this->m_psams = this->m_workflow. template register_module<PSAM_module_collection>("PSAM");
+  this->m_psams = this->m_workflow. template register_module<PSAM_module_collection>("Alignment");
 
   // Module declaration
   Workflow_vertex contact_map_one = this->m_workflow.template register_module<Residue_contact_map_module>("Residue contact history map");
