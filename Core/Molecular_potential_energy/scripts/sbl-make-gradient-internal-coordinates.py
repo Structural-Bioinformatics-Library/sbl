@@ -6,7 +6,7 @@ import re  #regular expressions
 import sys #misc system
 import os
 
-#declares all the symbols that will be used
+#Declares all the symbols that will be used
 a = Symbol('a')
 b = Symbol('b')
 c = Symbol('c')
@@ -32,39 +32,49 @@ u0  = Symbol('u0')
 k  = Symbol('k')
 n  = Symbol('n')
 
+#Creates a 3D point
 def point(x, y, z):
     return (x, y, z)
+
+#Creates the symbolic points
 pi = point(xi, yi, zi)
 pj = point(xj, yj, zj)
 pk = point(xk, yk, zk)
 pl = point(xl, yl, zl)
 
+#Computes the vector from p to q
 def vec(p, q):
-    return (q[0]-p[0], q[1]-p[1], q[2]-p[2])
+    return (p[0]-q[0], p[1]-q[1], p[2]-q[2])
 
+#Computes the dot product of p
 def product(p, q):
     return p[0]*q[0] + p[1]*q[1] + p[2]*q[2]
 
+#Computes the norm of p
 def norm(p):
     return sympy.sqrt(product(p, p))
 
+#Computes the cross product of u and v
 def orth(u, v):
     return (u[1]*v[2] - u[2]*v[1], u[2]*v[0] - u[0]*v[2], u[0]*v[1] - u[1]*v[0])
 
+#Computes the bond angle between the two vectors defined by (q,q) and (q,r)
 def bond_angle(p, q, r):
     u = vec(q, p)
     v = vec(q, r)
     return sympy.acos(product(u, v)/(norm(u)*norm(v)))
 
+#Computes the torsion angle between the two planes defined by (p,q,r) and (q,r,s)
 def torsion_angle(p, q, r, s):
     u = orth(vec(p, q), vec(q, r))
     v = orth(vec(q, r), vec(r, s))
     return sympy.acos(product(u, v)/(norm(u)*norm(v)))
 
-def print_gradient(fc, var):
+#Computes the gradient of the input function and prints out the C++ code of the ith component pointed by the input variable var
+def print_gradient(fc, var, index):
     d = sympy.diff(fc, var)
 
-    exp = "gradient.push_back(" + ("%s" % d).replace("sqrt", "CGAL::sqrt").replace("3/2", "1.5") + ");"
+    exp = "gradient[%d] = " % index + ("%s" % d).replace("sqrt", "CGAL::sqrt").replace("3/2", "1.5") + ";\n"
 
     power_index = 0
     while power_index >= 0:
@@ -101,6 +111,7 @@ def print_gradient(fc, var):
 
     print(exp)
 
+#Prints out the necessary C++ code for computing the bond angle gradient.
 def print_bond_angle_gradient():
     print("typename CovalentStructure::Particle_rep p = S.get_particle_rep(angle, 0);")
     print("typename CovalentStructure::Particle_rep q = S.get_particle_rep(angle, 1);")
@@ -114,18 +125,19 @@ def print_bond_angle_gradient():
     print("FT xk = S.get_x(C, r);")
     print("FT yk = S.get_y(C, r);")
     print("FT zk = S.get_z(C, r);")
-    print("std::vector<FT> gradient;")
-    print_gradient(bond_angle(pi, pj, pk), xi)
-    print_gradient(bond_angle(pi, pj, pk), yi)
-    print_gradient(bond_angle(pi, pj, pk), zi)
-    print_gradient(bond_angle(pi, pj, pk), xj)
-    print_gradient(bond_angle(pi, pj, pk), yj)
-    print_gradient(bond_angle(pi, pj, pk), zj)
-    print_gradient(bond_angle(pi, pj, pk), xk)
-    print_gradient(bond_angle(pi, pj, pk), yk)
-    print_gradient(bond_angle(pi, pj, pk), zk)
+    print("std::vector<FT> gradient(9, 0);")
+    print_gradient(bond_angle(pi, pj, pk), xi, 0)
+    print_gradient(bond_angle(pi, pj, pk), yi, 1)
+    print_gradient(bond_angle(pi, pj, pk), zi, 2)
+    print_gradient(bond_angle(pi, pj, pk), xj, 3)
+    print_gradient(bond_angle(pi, pj, pk), yj, 4)
+    print_gradient(bond_angle(pi, pj, pk), zj, 5)
+    print_gradient(bond_angle(pi, pj, pk), xk, 6)
+    print_gradient(bond_angle(pi, pj, pk), yk, 7)
+    print_gradient(bond_angle(pi, pj, pk), zk, 8)
     print("return gradient;")
 
+#Prints out the necessary C++ code for computing the torsion angle gradient.
 def print_torsion_angle_gradient():
     print("typename CovalentStructure::Particle_rep p = S.get_particle_rep(angle, 0);")
     print("typename CovalentStructure::Particle_rep q = S.get_particle_rep(angle, 1);")
@@ -143,20 +155,22 @@ def print_torsion_angle_gradient():
     print("FT xl = S.get_x(C, s);")
     print("FT yl = S.get_y(C, s);")
     print("FT zl = S.get_z(C, s);")
-    print("std::vector<FT> gradient;")
-    print_gradient(torsion_angle(pi, pj, pk, pl), xi)
-    print_gradient(torsion_angle(pi, pj, pk, pl), yi)
-    print_gradient(torsion_angle(pi, pj, pk, pl), zi)
-    print_gradient(torsion_angle(pi, pj, pk, pl), xj)
-    print_gradient(torsion_angle(pi, pj, pk, pl), yj)
-    print_gradient(torsion_angle(pi, pj, pk, pl), zj)
-    print_gradient(torsion_angle(pi, pj, pk, pl), xk)
-    print_gradient(torsion_angle(pi, pj, pk, pl), yk)
-    print_gradient(torsion_angle(pi, pj, pk, pl), zk)
-    print_gradient(torsion_angle(pi, pj, pk, pl), xl)
-    print_gradient(torsion_angle(pi, pj, pk, pl), yl)
-    print_gradient(torsion_angle(pi, pj, pk, pl), zl)
+    print("std::vector<FT> gradient(12, 0);")
+    print_gradient(torsion_angle(pi, pj, pk, pl), xi, 0)
+    print_gradient(torsion_angle(pi, pj, pk, pl), yi, 1)
+    print_gradient(torsion_angle(pi, pj, pk, pl), zi, 2)
+    print_gradient(torsion_angle(pi, pj, pk, pl), xj, 3)
+    print_gradient(torsion_angle(pi, pj, pk, pl), yj, 4)
+    print_gradient(torsion_angle(pi, pj, pk, pl), zj, 5)
+    print_gradient(torsion_angle(pi, pj, pk, pl), xk, 6)
+    print_gradient(torsion_angle(pi, pj, pk, pl), yk, 7)
+    print_gradient(torsion_angle(pi, pj, pk, pl), zk, 8)
+    print_gradient(torsion_angle(pi, pj, pk, pl), xl, 9)
+    print_gradient(torsion_angle(pi, pj, pk, pl), yl, 10)
+    print_gradient(torsion_angle(pi, pj, pk, pl), zl, 11)
     print("return gradient;")
+
+
     
 #print(sympy.diff(k*(u-u0)*(u-u0)/2, u))
 #print(sympy.diff(k*(1 + sympy.cos(n*u-u0)), u))

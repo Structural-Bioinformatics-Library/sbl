@@ -48,7 +48,7 @@ typedef SBL::CSB::T_Molecular_potential_energy_bond_length_gradient_harmonic
 <Conformation, Covalent_structure, Potential_energy_parameters>                                        Bond_length_gradient_term;
 typedef SBL::CSB::T_Molecular_potential_energy_bond_angle_gradient_harmonic
 <Conformation, Covalent_structure, Potential_energy_parameters>                                        Bond_angle_gradient_term;
-typedef SBL::CSB::T_Molecular_potential_energy_torsion_angle_gradient_harmonic
+typedef SBL::CSB::T_Molecular_potential_energy_torsion_angle_gradient_periodic
 <Conformation, Covalent_structure, Potential_energy_parameters>                                        Torsion_angle_gradient_term;
 
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_gradient

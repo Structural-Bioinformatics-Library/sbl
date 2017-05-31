@@ -31,7 +31,6 @@ int main(int argc, char *argv[])
   parameters.set_is_degree(false);//Amber angles in radian
   parameters.set_is_kilojoule(true);//Amber constants are for joule, not calories
   parameters.set_is_coulomb(true);
-  // parameters.set_force_constant_scale_factor(0.239005736138);//Amber constants are for joule, not calories
   parameters.load(true);
   //! [Loading force field parameters]
   //! [Computing potential energy]
@@ -79,6 +78,7 @@ int main(int argc, char *argv[])
       for(std::size_t i = 0; i < C3.size(); i++) out3 << " " << Unit_system_traits::value(C3[i]);
       out3 << std::endl;
     }
+  out.close();
   out0.close();
   out1.close();
   out2.close();
