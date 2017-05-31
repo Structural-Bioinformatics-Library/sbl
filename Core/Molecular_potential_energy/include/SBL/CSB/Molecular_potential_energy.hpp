@@ -395,7 +395,7 @@ namespace SBL
       public:
 
 	bool are_bonded(typename CovalentStructure::Particle_rep p, typename CovalentStructure::Particle_rep q)const
-	{
+	{	  
 	  return this->m_C->get_bond_rep(p, q).first;
 	}
 	
@@ -569,14 +569,19 @@ namespace SBL
 
 	bool are_bonded(typename CovalentStructure::Particle_rep p, typename CovalentStructure::Particle_rep q)const
 	{
-	  if(s_ignore_angle_bonds)
+	  if(this->m_S->get_bond_rep(p, q).first)
+	    return true;
+
+	  if(!s_ignore_angle_bonds)
 	    return false;
-	  
+
 	  for(auto it = this->m_S->incident_bonds_begin(p); it != this->m_S->incident_bonds_end(p); it++)
 	    {
 	      typename CovalentStructure::Particle_rep r = this->m_S->get_particles(*it).second;
 	      if(this->m_S->get_bond_rep(q, r).first)
-		return true;
+		{
+		  return true;
+		}
 	    }
 
 	  return false;

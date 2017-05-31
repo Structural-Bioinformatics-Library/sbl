@@ -340,7 +340,7 @@ formed by the four bonded particles.
 four bonded particles, the formula is :
 
 \sbl_begin{equation}
-\f$\sum_{n}(k(1 + \cos{n\phi - \phi_0}))\f$
+\f$\sum_{n}(k(1 + \cos(n\phi - \phi_0)))\f$
 \sbl_end{equation}
 
 where \sbl_eql{n} is the periodicity of the term, \sbl_eql{k} is a

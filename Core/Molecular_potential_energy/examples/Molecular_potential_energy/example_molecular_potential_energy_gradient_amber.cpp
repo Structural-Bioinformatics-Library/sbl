@@ -39,7 +39,8 @@ int main(int argc, char *argv[])
   Torsion_angle_gradient_contribution tg;
   Lennard_Jones_gradient_contribution ljg;
   Electrostatic_gradient_contribution eg;
-
+  Non_bonded_visitor::Is_under_threshold::ignore_angle_bonds(true);
+  
   std::ofstream out("gradient.txt");
   std::ofstream out0("gradient0.txt");
   std::ofstream out1("gradient1.txt");

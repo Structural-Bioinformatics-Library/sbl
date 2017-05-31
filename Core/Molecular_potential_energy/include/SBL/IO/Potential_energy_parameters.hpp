@@ -2382,9 +2382,9 @@ namespace SBL
       bool are_1_4 = false;
       for(auto it = C.incident_bonds_begin(p); it != C.incident_bonds_end(p) && !are_1_4; it++)
 	for(auto jt = C.incident_bonds_begin(q); jt != C.incident_bonds_end(q) && !are_1_4; jt++)
-	  are_1_4 = C.get_bond_rep(C.get_particles(*it).second, C.get_particles(*jt).second).first;
-	    
-      
+	  if(C.get_particles(*it).second != q && C.get_particles(*jt).second != p)
+	    are_1_4 = C.get_bond_rep(C.get_particles(*it).second, C.get_particles(*jt).second).first;
+      	          
       std::string name_p = GetParticleName()(C, p);
       unsigned i1 = Self::s_name_to_index[name_p];
       if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
@@ -2440,8 +2440,7 @@ namespace SBL
       
       auto eps = 1.*Self::get_input_charge_unit()*Self::get_input_charge_unit()/Self::get_input_length_unit()/Self::get_input_molar_energy_unit();
       if(are_1_4)
-       	// eps /= Self::s_fudge_QQ14_constant;
-       	eps *= 1.2;
+	eps /= Self::s_fudge_QQ14_constant;
       else
         eps *= Self::s_fudge_QQ_constant;
       return eps;

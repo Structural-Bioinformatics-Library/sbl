@@ -37,6 +37,7 @@ int main(int argc, char *argv[])
   //! [Computing potential energy]
   Bonded_contributions bc_funct;
   Non_bonded_contributions nbc_funct;
+  Non_bonded_visitor::Is_under_threshold::ignore_angle_bonds(true);
   if(argc > 4)
     Non_bonded_visitor::set_threshold(atof(argv[4]));
   

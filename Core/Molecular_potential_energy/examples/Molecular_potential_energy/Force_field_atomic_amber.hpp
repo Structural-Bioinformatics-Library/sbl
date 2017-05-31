@@ -52,11 +52,14 @@ typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
 typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
 <Conformation, Covalent_structure, Potential_energy_parameters>                                      Electrostatic_term;
 
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                         Non_bonded_contributions;
+// typedef SBL::CSB::T_Molecular_potential_energy_contribution
+// <Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                         Non_bonded_contributions;
 
-//typedef SBL::CSB::T_Molecular_potential_energy_contribution
-//<Non_bonded_visitor, Lennard_Jones_term>                                                               Non_bonded_contributions;
+// typedef SBL::CSB::T_Molecular_potential_energy_contribution
+// <Non_bonded_visitor, Electrostatic_term>                                         Non_bonded_contributions;
+
+typedef SBL::CSB::T_Molecular_potential_energy_contribution
+<Non_bonded_visitor, Lennard_Jones_term>                                                               Non_bonded_contributions;
 
 
 

@@ -44,7 +44,7 @@ pl = point(xl, yl, zl)
 
 #Computes the vector from p to q
 def vec(p, q):
-    return (p[0]-q[0], p[1]-q[1], p[2]-q[2])
+    return (q[0]-p[0], q[1]-p[1], q[2]-p[2])
 
 #Computes the dot product of p
 def product(p, q):
@@ -125,7 +125,8 @@ def print_bond_angle_gradient():
     print("FT xk = S.get_x(C, r);")
     print("FT yk = S.get_y(C, r);")
     print("FT zk = S.get_z(C, r);")
-    print("std::vector<FT> gradient(9, 0);")
+    print("FT* gradient = new FT[9];")
+    print("for(int i = 0; i < 9; i++) gradient[i] = 0;")
     print_gradient(bond_angle(pi, pj, pk), xi, 0)
     print_gradient(bond_angle(pi, pj, pk), yi, 1)
     print_gradient(bond_angle(pi, pj, pk), zi, 2)
@@ -155,7 +156,8 @@ def print_torsion_angle_gradient():
     print("FT xl = S.get_x(C, s);")
     print("FT yl = S.get_y(C, s);")
     print("FT zl = S.get_z(C, s);")
-    print("std::vector<FT> gradient(12, 0);")
+    print("FT* gradient = new FT[12];")
+    print("for(int i = 0; i < 12; i++) gradient[i] = 0;")
     print_gradient(torsion_angle(pi, pj, pk, pl), xi, 0)
     print_gradient(torsion_angle(pi, pj, pk, pl), yi, 1)
     print_gradient(torsion_angle(pi, pj, pk, pl), zi, 2)

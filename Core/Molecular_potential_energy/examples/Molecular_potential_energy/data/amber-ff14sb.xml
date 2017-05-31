@@ -4632,7 +4632,7 @@
   <Improper class1="C" class2="" class3="O2" class4="O2" periodicity1="2" phase1="3.14159265359" k1="43.932"/>
   <Improper class1="C" class2="" class3="" class4="O" periodicity1="2" phase1="3.14159265359" k1="43.932"/>
  </PeriodicTorsionForce>
- <NonbondedForce coulomb14scale="0.833333" lj14scale="0.5">
+ <NonbondedForce coulomb14scale="5/6" lj14scale="0.5">
   <Atom type="0" charge="-0.4157" sigma="0.324999852378" epsilon="0.71128"/>
   <Atom type="1" charge="0.2719" sigma="0.106907846177" epsilon="0.0656888"/>
   <Atom type="2" charge="0.0337" sigma="0.339966950842" epsilon="0.4577296"/>
