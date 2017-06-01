@@ -17,12 +17,53 @@ When working with protein data bases such as \uniprot, it is useful to link a gi
 For queries that yield several thousands of hits, this can be a daunting task. A key difficulty is to use non ambiguous information, avoiding redundancies and determining species. Taxonomy information from \uniprot fails both features. For example, different common names (say the Belterra virus and the Icoaraci virus) are used for the same species (both Rift valley fever phleboviruses). 
 
 Fortunately, \uniprot hits usually contain a NCBI identifier which links to the NCBI Taxonomy database.
-This package provides users with a script to build Sqlite databases from the provided dumps, as well as python wrappers to query the created databases.  
+This package provides users with a script to build Sqlite databases from the provided dumps, as well as python wrappers to query the created databases and incorporate these queries in scripts.  
+
+\section sec-DB_manipulator-scripts Script
+
+We provide a script to build the data bases locally. 
+
+\subsection sec-DB_manipulator-scripts-pre-requisites Pre-requisites
+
+The script assumes the user has downloaded the dump of the database they wish to create.
+
+\li \uniprot: download the .xml dump (http://www.uniprot.org/downloads)
+
+\li NCBI Taxonomy: provides a custom dump (ftp://ftp.ncbi.nlm.nih.gov/pub/taxonomy/). Download the taxdump.tar.gz archive.
+
+\subsection sec-DB_manipulator-script-usage Usage
+
+The script provides three options. The creation of all databases is launched as follows:
+
+\verbatim
+> sbl-database-creator.py -d Database -n NCBI_dmp -u Uniprot_dmp
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-rigid-blocks.exe}
+\sbl_program_option_string{-d, Directory to store the Sqlite databases}
+\sbl_program_option_string{-n, Location of the unpacked NCBI dump}
+\sbl_program_option_string{-u, Location of the .xml Uniprot dump}
+\sbl_end{options}
 
 \section sec-DB_manipulator-uniprot Uniprot
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+The class Uniprot_wrapper is provided in the DB_manipulators.py package.
+Initializing a Uniprot_wrapper object with the path to sqlite database opens a connection to the data base, which is closed when the destructor is called.
+From this wrapper, a user can access the fasta sequence as well as the NCBI identifier of a protein from its \uniprot accession code. 
+
 \section sec-DB_manipulator-ncbi NCBI taxonomy
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The class NCBI_wrapper is provided in the DB_manipulators.py package.
+Initializing a NCBI_wrapper object with the path to sqlite database opens a connection to the data base, which is closed when the destructor is called.
+From this wrapper, a user can access the taxonomic information of a protein through an NCBI taxid. Note that the NCBI Taxonomy database is a built as a tree, so each entry has a parent field which is also an NCBI taxid.
+
+\section sec-DB_manipulator-exple Example
+
+In the following example, we parse a file containing a list of \uniprot accesion codes. For each code, we display its taxonomic rank, and its name.
+
+\include find_taxonomic_information.py
 
 \sbl_end_package_user_manual{DB_manipulator}
