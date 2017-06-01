@@ -282,6 +282,7 @@ struct T_Rigid_blocks_traits
     
     friend std::ostream& operator<<(std::ostream& out, const Residue_set& S)
     {
+      std::cout << S.indices.size() << std::endl;
       typename list<unsigned>::const_iterator it = S.indices.begin();
       out << "(" << *it;
       it++;
@@ -316,11 +317,5 @@ struct T_Rigid_blocks_traits
   typedef SBL::CADS::T_Directed_acyclic_graph_with_layers<Residue_set>            DAG;
   
 };//end Traits class 
-
-
-// template <class  FileLoader, class AnnotationsLoader, class ParticleTraitsBase, class AnnotationsType>
-// bool
-// struct T_Rigid_blocks_traits<FileLoader, AnnotationsLoader, ParticleTraitsBase, AnnotationsType>::
-// Alignment_residue::s_use_score = false;
 
 #endif

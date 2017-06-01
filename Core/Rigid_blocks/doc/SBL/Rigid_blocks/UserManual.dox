@@ -36,6 +36,19 @@ interchangeably.
 \section sec-Rigid_blocks-prereqs Prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+Step 1: 
+\li \Calpha distance plot
+\li Score plot
+\li Resid difference plot
+
+Step 3:
+\li Persistence diagram
+
+Step 4:
+\li Structural motifs
+\li Pymol scripts
+\li Hasse diagram of motifs
+
 \subsection sec-motifs-two Motifs for two structures
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 

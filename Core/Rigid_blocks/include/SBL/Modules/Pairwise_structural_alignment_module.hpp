@@ -128,15 +128,15 @@ namespace SBL
 
       //-------------------------------------- Base requirements ---------------------------------//
 
-      typedef ModuleTraits                                              Module_traits;
+      typedef ModuleTraits                                               Module_traits;
   
-      typedef SBL::Modules::T_Alignment_structures_module<Module_traits>                 Base;
+      typedef SBL::Modules::T_Alignment_structures_module<Module_traits> Base;
 
-      typedef T_Pairwise_structural_alignment_module<Module_traits>       Self;
+      typedef T_Pairwise_structural_alignment_module<Module_traits>      Self;
 
-      typedef typename Base::Alignment_engine                             Alignment_engine;
+      typedef typename Base::Alignment_engine                            Alignment_engine;
   
-      typedef typename Alignment_engine::Distance_difference_matrix       DDM;
+      typedef typename Alignment_engine::Distance_difference_matrix      DDM;
 
       typedef typename Alignment_engine::Aligned_pair                    Aligned_pair;
 
@@ -162,14 +162,14 @@ namespace SBL
       //! Here both particles belong to the same chain. 
       //! The score is the distance difference associated with these two particles and their
       //! partners in the second protein.
-      typedef std::pair<double, Aligned_pair>                                                   DDM_triplet;
+      typedef std::pair<double, Aligned_pair>                            DDM_triplet;
 
       //! \brief A comparator to compare DDM triplets, used for sorting the DDM triplets.
-      typedef T_DDM_Comparator<DDM_triplet>                                                     DDM_comparator;
+      typedef T_DDM_Comparator<DDM_triplet>                              DDM_comparator;
 
       //! \brief An ordering of the particles with respect to their score (distance difference).
       //! \details Note that some particles may have the same score.
-      typedef std::vector<DDM_triplet>                                                          DDM_triplet_container;
+      typedef std::vector<DDM_triplet>                                   DDM_triplet_container;
 
       //! \brief The run type for the module.
       //! \details CALPHA type dictates that the module should run the initial alignment and compute calpha ranks.
@@ -182,105 +182,133 @@ namespace SBL
 
   
       //! \brief The type for a point in 3 dimensions.
-      typedef typename ModuleTraits::Point_3                                                    Point_3;
+      typedef typename ModuleTraits::Point_3                             Point_3;
   
     private:
-
   
       //! Set this module to run as an initial alignment, or as part of a collection
-      run_type                                                   m_run_type;
+      run_type                                                           m_run_type;
 
       //! File names for the structures (for PyMol scripting purposes)
-      string                                                     m_file_name_one;
-      string                                                     m_file_name_two;
+      string                                                             m_file_name_one;
+      string                                                             m_file_name_two;
 
       //! The names of the loaded chains (for PyMol scripting purposes)
-      string                                                     m_chain_one;
-      string                                                     m_chain_two;
+      string                                                             m_chain_one;
+      string                                                             m_chain_two;
 
       //! To keep track of the number of motifs identified
-      static int                                                 s_number_of_motifs;
+      static int                                                         s_number_of_motifs;
 
       //! Viewer type (pymol, vmd or none)
-      static std::string                                         s_viewer;
+      static std::string                                                 s_viewer;
 
       //! The index of the identified motif (only for collection run type)
-      int                                                        m_motif_index;
+      int                                                                m_motif_index;
   
       //! Redundancy index 
-      unsigned                                                   m_N_r;
+      unsigned                                                           m_N_r;
 
       //! The persistence values for the compared blocks
-      //XRT: KEPT HERE IN CASE WE WANT TO REVIVE THE USE SCORE OPTION
-      // std::pair<double, double>                                  m_persistence_one;
-      // std::pair<double, double>                                  m_persistence_two;
-      std::pair<unsigned, unsigned>                              m_persistence_one;
-      std::pair<unsigned, unsigned>                              m_persistence_two;
+      std::pair<double, double>                                         m_persistence_one;
+      std::pair<double, double>                                         m_persistence_two;
 
       //! lRMSD of the reference alignment.
-      double                                                     m_ref_lRMSD;
+      double                                                            m_ref_lRMSD;
 
-      double                                                     m_lRMSD;
+      double                                                            m_lRMSD;
 
-      double                                                     m_dRMSD;
+      double                                                            m_lRMSD_ratio;
 
-      unsigned                                                   m_alignment_size;
+      double                                                            m_dRMSD;
+
+      unsigned                                                          m_alignment_size;
 
       //! The score ordering of a particle collection
-      DDM_triplet_container                                      m_score_ordering;
+      DDM_triplet_container                                             m_score_ordering;
 
       //! The so called score plot
-      std::vector<double>                                        m_score_plot; 
+      std::vector<double>                                               m_score_plot; 
 
       //! The so called resid difference plots
-      std::vector<double>                                        m_resid_difference_plot_one;
-      std::vector<double>                                        m_resid_difference_plot_two;
+      std::vector<double>                                               m_resid_difference_plot_one;
+      std::vector<double>                                               m_resid_difference_plot_two;
 
       //! The so called C alpha distance plots
-      std::vector<double>                                        m_C_alpha_distance_plot_one;
-      std::vector<double>                                        m_C_alpha_distance_plot_two;
+      std::vector<double>                                               m_C_alpha_distance_plot_one;
+      std::vector<double>                                               m_C_alpha_distance_plot_two;
 
       //! A map of each residue towards a given secondary structure (if it belongs to such a structure).
-      std::vector<double>                                        m_sse_plot;
+      std::vector<double>                                               m_sse_plot;
 
 
       //! The number of connected components in the current motif for each chain
-      unsigned                                                   m_num_cc_one;
-      unsigned                                                   m_num_cc_two;
+      unsigned                                                          m_num_cc_one;
+      unsigned                                                          m_num_cc_two;
 
 
       //! The aligned residues for the output
-      Structure*                                                 m_aligned_residues_1;
-      Structure*                                                 m_aligned_residues_2;
-  
+      Structure*                                                        m_aligned_residues_1;
+      Structure*                                                        m_aligned_residues_2;
 
-      //XRT: MAYBE REVIVE THIS LATER (SEE WITH TOM)
-      //----------------------- APURVA PARAMETERS (FOR TRIAL) --------------------------//
+      //! The maximum accepted lRMSD threhsold
+      static double                                                     s_lRMSD_threshold;
 
-      // static double                                                     s_dthr;
+      //! The minimum size of a motif
+      static unsigned                                                   s_size_threshold;
 
-      // static int                                                        s_sse_only;
-
-      // static int                                                        s_h_filter;
-
-      // static int                                                        s_sse_filter;
-
-      // static int                                                        s_iter_limit;
-
-      // static int                                                        s_n_limit;
-
-      // static float                                                      s_t_limit;
-
-
-
+ 
     public:
   
       inline T_Pairwise_structural_alignment_module(void);
   
       inline T_Pairwise_structural_alignment_module(const Self& other);
-
+  
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+  
+    public:
+  
       //! \copydoc SBL::Modules::Module_base::run
       inline void run(unsigned verbose, std::ostream& out);
+  
+      // //! \copydoc SBL::Modules::Module_base::is_runnable
+      // inline bool is_runnable(void)const;
+  
+      // //! \copydoc SBL::Modules::Module_base::statistics
+      // inline void statistics(std::ostream& out);
+  
+      // //! \copydoc SBL::Modules::Module_base::clone
+      // inline Self* clone(void)const;
+  
+      // //! \copydoc SBL::Modules::Module_base::get_name
+      // inline std::string get_name(void)const;
+  
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+  
+    public:
+  
+      //! \copydoc SBL::Modules::Module_base::get_options(void)const
+      inline const boost::program_options::options_description* get_options(void)const;
+  
+      //! \copydoc SBL::Modules::Module_base::get_options(void)
+      inline boost::program_options::options_description*& get_options(void);
+
+  
+      //! \copydoc SBL::Modules::Module_base::add_options
+      inline boost::program_options::options_description add_options() const;
+  
+      //! \copydoc SBL::Modules::Module_base::check_options
+      inline bool check_options(std::string& message)const;
+  
+      // //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      // inline std::string get_output_prefix(void)const;
+  
+      //! \copydoc SBL::Modules::Module_base::report
+      inline void report(const std::string& prefix);
   
       //! @}
       //! \name Printers
@@ -299,9 +327,6 @@ namespace SBL
       template <class Archive>
       inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version);
 
-      inline void report(const std::string& prefix);
-
-
       //! @}
       //! \name Accessors
       //! @{
@@ -314,13 +339,13 @@ namespace SBL
       inline Structure*& get_aligned_structure_2(){return this->m_aligned_residues_2; };
 
       //! Return the least RMSD
-      inline double get_alignment_lRMSD(){return this->m_lRMSD; };
+      inline double get_alignment_lRMSD() const {return this->m_lRMSD; };
 
       //! Return the distance RMSD
-      inline double get_distance_RMSD(){return m_dRMSD; };
+      inline double get_distance_RMSD() const {return m_dRMSD; };
 
       //! Return the alignment size
-      inline unsigned get_size(){return this->get_alignment().size(); };
+      inline unsigned get_size() const {return this->get_alignment().size(); };
 
       //! Return the first motif as a residue set (as defined in the traits class). 
       // Necessary to build the Hasse diagram
@@ -330,6 +355,11 @@ namespace SBL
       // Necessary to build the Hasse diagram
       inline Residue_set get_second_chain_motif_as_residue_set(void);
 
+      inline double get_lrmsd_ratio(void){return this->m_lRMSD_ratio; };
+
+      inline bool is_structural_motif(void) const {return Self::get_size() > Self::s_size_threshold && Self::m_lRMSD_ratio < Self::s_lRMSD_threshold; };
+
+      static inline unsigned get_size_threshold(void) {return Self::s_size_threshold; };
 
       //! @}
       //! \name Modifiers
@@ -337,9 +367,9 @@ namespace SBL
 
 
       //! Set the persistence values for the blocks
-      void set_persistence_one(std::pair<unsigned, unsigned> persistence){ this->m_persistence_one = persistence; };
+      void set_persistence_one(std::pair<double, double> persistence){ this->m_persistence_one = persistence; };
   
-      void set_persistence_two(std::pair<unsigned, unsigned> persistence){ this->m_persistence_two = persistence; };
+      void set_persistence_two(std::pair<double, double> persistence){ this->m_persistence_two = persistence; };
   
 
       //! Set the reference lRMSD (used to determine if a motif is interesting)
@@ -459,48 +489,17 @@ namespace SBL
 
     //-------------------------------- Static initializations ----------------------------------//
 
-    // template <class ModuleTraits>
-    // std::string T_Pairwise_structural_alignment_module<ModuleTraits>::Base::s_molecular_viewer_name = "none";
-
-    // template <class ModuleTraits>
-    // typename T_Pairwise_structural_alignment_module<ModuleTraits>::Sequence_length_type
-    // T_Pairwise_structural_alignment_module<ModuleTraits>::Base::s_length_type = T_Pairwise_structural_alignment_module<ModuleTraits>::Alignment_engine::ALIGNMENT_SEQUENCE_LENGTH;
-
-    //XRT:: OBSOLETE
-    // template <class ModuleTraits>
-    // string T_Pairwise_structural_alignment_module<ModuleTraits>::s_align_filename = "NA";
-
-    // template <class ModuleTraits>
-    // string T_Pairwise_structural_alignment_module<ModuleTraits>::s_ddm_filename = "NA";
-
     template <class ModuleTraits>
     string T_Pairwise_structural_alignment_module<ModuleTraits>::s_viewer = "pymol";
 
     template <class ModuleTraits>
     int T_Pairwise_structural_alignment_module<ModuleTraits>::s_number_of_motifs = 0;
 
-    // XRT: MAYBE REVIVE THIS LATER (SEE WITH TOM)
-    // template <class ModuleTraits>
-    // double T_Pairwise_structural_alignment_module<ModuleTraits>::s_dthr = 7.5;
+    template <class ModuleTraits>
+    unsigned T_Pairwise_structural_alignment_module<ModuleTraits>::s_size_threshold = 10;
 
-    // template <class ModuleTraits>
-    // int T_Pairwise_structural_alignment_module<ModuleTraits>::s_sse_only = 0;
-
-    // template <class ModuleTraits>
-    // int T_Pairwise_structural_alignment_module<ModuleTraits>::s_h_filter = 0;
-
-    // template <class ModuleTraits>
-    // int T_Pairwise_structural_alignment_module<ModuleTraits>::s_sse_filter = 0;
-
-    // template <class ModuleTraits>
-    // int T_Pairwise_structural_alignment_module<ModuleTraits>::s_iter_limit = 4000;
-
-    // template <class ModuleTraits>
-    // int T_Pairwise_structural_alignment_module<ModuleTraits>::s_n_limit = 10000000;
-
-    // template <class ModuleTraits>
-    // float T_Pairwise_structural_alignment_module<ModuleTraits>::s_t_limit = 3600.;
-
+    template <class ModuleTraits>
+    double T_Pairwise_structural_alignment_module<ModuleTraits>::s_lRMSD_threshold = 0.8;
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -522,6 +521,48 @@ namespace SBL
       m_aligned_residues_2 = new Structure();
 
     }
+
+    template <class ModuleTraits>
+    const boost::program_options::options_description*
+    T_Pairwise_structural_alignment_module<ModuleTraits>::
+    get_options(void)const
+    {
+      return Base::get_options();
+    };
+
+    template <class ModuleTraits>
+    boost::program_options::options_description*&
+    T_Pairwise_structural_alignment_module<ModuleTraits>::
+    get_options(void)
+    {
+      return Base::get_options();
+    };
+    
+    template <class ModuleTraits>
+    boost::program_options::options_description
+    T_Pairwise_structural_alignment_module<ModuleTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Pairwise structural alignment");
+      options.add_options()
+        ("motif-size",
+         boost::program_options::value<unsigned>(&this->s_size_threshold)->default_value(10),
+         "The minimum size of a motif"
+         )
+        ("lrmsd-threshold",
+         boost::program_options::value<double>(&this->s_lRMSD_threshold)->default_value(0.8),
+         "The maximum accepted lRMSD threshold for a motif.");
+      
+      return options;
+    };
+    
+    template <class ModuleTraits>
+    bool
+    T_Pairwise_structural_alignment_module<ModuleTraits>::
+    check_options(std::string& message)const
+    {
+      return Base::check_options(message);
+    };
 
 
     template <class ModuleTraits>
@@ -589,7 +630,6 @@ namespace SBL
     T_Pairwise_structural_alignment_module<ModuleTraits>::
     run_for_lrmsd()
     {
-  
       // Make sure the residues are in the correct order
       std::sort(this->get_first_structure()->begin(), this->get_first_structure()->end(), compare_with_resid);
       std::sort(this->get_second_structure()->begin(), this->get_second_structure()->end(), compare_with_resid);
@@ -597,23 +637,21 @@ namespace SBL
       if(this->get_alignment_engine() != NULL)
         delete this->get_alignment_engine();  
       this->get_alignment_engine() = new Alignment_engine(*this->get_first_structure(), *this->get_second_structure(), this->get_aligner_algorithm());
-
-  
   
       this->get_alignment_engine()->align();
 
       //Update the aligned residues
       this->update_aligned_structure_1();
       this->update_aligned_structure_2();
-  
+      
       //Record the statistics
       this->m_alignment_size = this->get_alignment().size(); 
       this->m_lRMSD = this->get_alignment_engine()->get_lRMSD();
       this->m_dRMSD = this->get_alignment_engine()->get_dRMSD();
-  
+      this->m_lRMSD_ratio = this->m_lRMSD / this->m_ref_lRMSD; 
     };
-
-    //DEBUG
+    
+    //   //DEBUG
     template <class ModuleTraits>
     void
     T_Pairwise_structural_alignment_module<ModuleTraits>::
@@ -635,7 +673,7 @@ namespace SBL
       out << std::endl;
       out.close();
     };
-
+  
 
     template<class ModuleTraits>
     void 
@@ -711,18 +749,18 @@ namespace SBL
       const Alignment_type& alignment = this->get_alignment();
   
       if(processed_atoms.find(i) == processed_atoms.end()) { 
-        (*this->get_first_structure())[alignment[i].first].set_calpha_rank(calpha_rank); 
-        // (*this->get_first_structure())[alignment[i].first].set_score(score); 
-        (*this->get_second_structure())[alignment[i].second].set_calpha_rank(calpha_rank); 
-        //(*this->get_second_structure())[alignment[i].second].set_score(score);
+        (*this->get_first_structure())[alignment[i].first].set_rank(calpha_rank); 
+        (*this->get_first_structure())[alignment[i].first].set_score(score); 
+        (*this->get_second_structure())[alignment[i].second].set_rank(calpha_rank); 
+        (*this->get_second_structure())[alignment[i].second].set_score(score);
         increment_calpha = true;
       }
   
       if(processed_atoms.find(j) == processed_atoms.end()) { 
-        (*this->get_first_structure())[alignment[j].first].set_calpha_rank(calpha_rank); 
-        //(*this->get_first_structure())[alignment[j].first].set_score(score); 
-        (*this->get_second_structure())[alignment[j].second].set_calpha_rank(calpha_rank); 
-        //(*this->get_second_structure())[alignment[j].second].set_score(score);
+        (*this->get_first_structure())[alignment[j].first].set_rank(calpha_rank); 
+        (*this->get_first_structure())[alignment[j].first].set_score(score); 
+        (*this->get_second_structure())[alignment[j].second].set_rank(calpha_rank); 
+        (*this->get_second_structure())[alignment[j].second].set_score(score);
         increment_calpha = true;
       }
   
@@ -786,7 +824,7 @@ namespace SBL
       typename Alignment_type::iterator it = alignment.begin();
       for(; it != alignment.end(); it++)
         residues.insert(it->first);
-      Residue_set result(m_motif_index, residues);
+      Residue_set result(this->m_motif_index, residues);
       return result;
     };
 
@@ -801,7 +839,7 @@ namespace SBL
       typename Alignment_type::iterator it = alignment.begin();
       for(; it != alignment.end(); it++)
         residues.insert(it->second);
-      Residue_set result(m_motif_index, residues);
+      Residue_set result(this->m_motif_index, residues);
       return result;
     };
   
@@ -958,8 +996,6 @@ namespace SBL
   
     };
 
-
-
     template<class ModuleTraits>
     template <class Archive>
     void 
@@ -967,23 +1003,19 @@ namespace SBL
     serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
       std::list<string> domains_one, domains_two;
-      //  std::list<Alignment_residue> residues_one, residues_two;
       create_domains_list(domains_one, *this->get_first_structure());
       create_domains_list(domains_two, *this->get_second_structure());
-
-      // std::copy(m_aligned_residues_1->begin(), m_aligned_residues_1->end(), std::back_inserter(residues_one));
-      // std::copy(m_aligned_residues_2->begin(), m_aligned_residues_2->end(), std::back_inserter(residues_two));
   
       ar & boost::serialization::make_nvp("motif_index", this->m_motif_index);
       ar & boost::serialization::make_nvp("first_motif_persistence", this->m_persistence_one);
-      ar & boost::serialization::make_nvp("first_motif_atoms", m_aligned_residues_1);
+      ar & boost::serialization::make_nvp("first_motif_atoms", this->m_aligned_residues_1);
       ar & boost::serialization::make_nvp("first_motif_domains", domains_one);
       //ar & boost::serialization::make_nvp("first_motif_number_cc", m_num_cc_one);
       ar & boost::serialization::make_nvp("second_motif_persistence", this->m_persistence_two);
-      ar & boost::serialization::make_nvp("second_motif_atoms", m_aligned_residues_2);
+      ar & boost::serialization::make_nvp("second_motif_atoms", this->m_aligned_residues_2);
       ar & boost::serialization::make_nvp("second_motif_domains", domains_two);
       //ar & boost::serialization::make_nvp("second_motif_number_cc", m_num_cc_two);
-      ar & boost::serialization::make_nvp("alignment_size", m_alignment_size);
+      ar & boost::serialization::make_nvp("alignment_size", this->m_alignment_size);
       ar & boost::serialization::make_nvp("lrmsd", this->m_lRMSD);
       ar & boost::serialization::make_nvp("drmsd", this->m_dRMSD);
     };
@@ -1032,7 +1064,7 @@ namespace SBL
         }
       else
         {
-          if((m_lRMSD / m_ref_lRMSD) < 0.7 && m_alignment_size >= 10) //XRT: ADD OPTIONS
+          if(this->is_structural_motif()) 
             {
               this->s_number_of_motifs++;
               std::stringstream pymol_filename;
@@ -1042,7 +1074,6 @@ namespace SBL
             }   
         }
     };
-
 
     template<class ModuleTraits>
     void 

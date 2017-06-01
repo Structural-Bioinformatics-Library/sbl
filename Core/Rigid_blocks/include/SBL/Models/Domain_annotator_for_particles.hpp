@@ -26,22 +26,22 @@
 #define _SBL_MODELS_DOMAIN_ANNOTATOR_FOR_PARTICLES_HPP_
 
 /** \file Domain_annotator_for_particles.hpp
-   \brief Model of ParticleAnnotator for attributing a domain to atoms.
-   \author Romain TETLEY
-   \details 
-   <b>Namespace</b>: None\n
+    \brief Model of ParticleAnnotator for attributing a domain to atoms.
+    \author Romain TETLEY
+    \details 
+    <b>Namespace</b>: None\n
 
-   <b>Dependency level</b>: 0\n
+    <b>Dependency level</b>: 0\n
 
-   <b>Dependency list</b>: None\n
+    <b>Dependency list</b>: None\n
  
-   <b>External Dependency list</b> :  
+    <b>External Dependency list</b> :  
 
-   \li ESBTL
+    \li ESBTL
 
-   \li CGAL
+    \li CGAL
 
-   \li boost/serialization
+    \li boost/serialization
 */
 
 #ifndef _SBL_IO_LOADER_BASE_HPP_
@@ -119,9 +119,9 @@ namespace SBL
     public:
 
       inline T_Domain_annotator_for_particles(void)
-	: Base()
+        : Base()
       {
-	m_current_molecule = 0;
+        m_current_molecule = 0;
       }
 
       inline ~T_Domain_annotator_for_particles(void)
@@ -130,106 +130,107 @@ namespace SBL
 
       inline bool set_options(boost::program_options::options_description& options)const
       {
-	options.add_options()
-	  ("domain",boost::program_options::value<std::vector<std::string> >(&Self::s_domain_file_names),"Domain information file name");
-	return true;
+        options.add_options()
+          ("domain",boost::program_options::value<std::vector<std::string> >(&Self::s_domain_file_names),"Domain information file name");
+        return true;
       }
 
       inline boost::program_options::options_description add_options(void)const
       {
-	boost::program_options::options_description options("Domain Annotator");
-	this->set_options(options);
-	return options;
+        boost::program_options::options_description options("Domain Annotator");
+        this->set_options(options);
+        return options;
       }
 
       inline bool check_options(std::string& message)const
       {
-	if (Self::s_domain_file_names.size() == 0)
-	  return true;
-	for(unsigned i = 0; i < Self::s_domain_file_names.size(); i++)
-	  {
-	    std::ifstream in(Self::s_domain_file_names[i].c_str());
-	    if(!in.is_open())
-	      {
-		message = "Error: cannot open domain file: " + Self::s_domain_file_names[i];
-		return false;
-	      }
-	    else
-	      in.close();
-	  }
-	return true;
+        if (Self::s_domain_file_names.size() == 0)
+          return true;
+        for(unsigned i = 0; i < Self::s_domain_file_names.size(); i++)
+          {
+            std::ifstream in(Self::s_domain_file_names[i].c_str());
+            if(!in.is_open())
+              {
+                message = "Error: cannot open domain file: " + Self::s_domain_file_names[i];
+                return false;
+              }
+            else
+              in.close();
+          }
+        return true;
       }
 
       inline std::string get_output_prefix(void)const
       {
-	boost::filesystem::path path(Self::s_domain_file_names[m_current_molecule]);
-	std::ostringstream prefix_oss;
-	prefix_oss << "_domain_"  << path.stem().string() << "_";
-	return prefix_oss.str();
+        boost::filesystem::path path(Self::s_domain_file_names[m_current_molecule]);
+        std::ostringstream prefix_oss;
+        prefix_oss << "_domain_"  << path.stem().string() << "_";
+        return prefix_oss.str();
       }
       
       inline bool load(unsigned verbose, std::ostream& out)
       {
-	if(Self::s_domain_file_names.size() == 0)
-	  {
-	    return true;
-	  }
+        if(Self::s_domain_file_names.size() == 0)
+          {
+            return true;
+          }
 	
-	for(unsigned i = 0; i < s_domain_file_names.size(); i++)
-	  {
-	    std::ifstream d_file(s_domain_file_names[i].c_str());
-	    int number_of_ranges;
-      std::string domain_name;
-	    int range_begin, range_end;
-	    int counter;
-	    Ranges_container new_domain_map;
-	    while(!d_file.eof())
-	      {
-		d_file >> domain_name;
-		d_file >> number_of_ranges;
-		for(counter = 0; counter < number_of_ranges; counter++)
-		  {
-		    d_file >> range_begin;
-		    d_file >> range_end;
-		    new_domain_map.push_back(boost::make_tuple(domain_name, range_begin, range_end));
-		  }
-	      }
-	    m_domain_maps.push_back(new_domain_map);
-	    d_file.close();
-	  }
+        for(unsigned i = 0; i < s_domain_file_names.size(); i++)
+          {
+            std::ifstream d_file(s_domain_file_names[i].c_str());
+            int number_of_ranges;
+            std::string domain_name;
+            int range_begin, range_end;
+            int counter;
+            Ranges_container new_domain_map;
+            while(!d_file.eof())
+              {
+                d_file >> domain_name;
+                d_file >> number_of_ranges;
+                for(counter = 0; counter < number_of_ranges; counter++)
+                  {
+                    d_file >> range_begin;
+                    d_file >> range_end;
+                    new_domain_map.push_back(boost::make_tuple(domain_name, range_begin, range_end));
+                  }
+              }
+            m_domain_maps.push_back(new_domain_map);
+            d_file.close();
+          }
 
-	return true;
+        return true;
       }
       
       inline void set_current_molecule(unsigned i)
       { 
-	m_current_molecule = i;
+        m_current_molecule = i;
       }
       
       inline void add_path(std::string added_path)
-      { 
-	s_domain_file_names.push_back(added_path);
+      {
+        if (s_domain_file_names.size() < 2)
+          s_domain_file_names.push_back(added_path);
       }
 
       inline std::string get_name(void)const
       { 
-	return "SBL::Models::T_Domain_annotator_for_particles";
+        return "SBL::Models::T_Domain_annotator_for_particles";
       }
 
       inline std::string operator[](unsigned residue_sequence_number)const
       {
-	if(m_domain_maps.size() == 0)
-	  return "NA";
-	for(typename Ranges_container::const_iterator it = m_domain_maps[m_current_molecule].begin(); it != m_domain_maps[m_current_molecule].end(); it++)
-	  if(residue_sequence_number >= boost::get<1>(*it) && residue_sequence_number <= boost::get<2>(*it))
-	    return boost::get<0>(*it);
-	return "NA";
+        if(m_domain_maps.size() == 0)
+          return "NA";
+        for(typename Ranges_container::const_iterator it = m_domain_maps[m_current_molecule].begin(); it != m_domain_maps[m_current_molecule].end(); it++)
+          if(residue_sequence_number >= boost::get<1>(*it) && residue_sequence_number <= boost::get<2>(*it))
+            return boost::get<0>(*it);
+        return "NA";
       }
 
       template <class Particle>
       void operator()(Particle& p)const
       {
-	p.get_annotations().domain = (*this)[p.residue_sequence_number()];
+        p.get_annotations().domain = (*this)[p.residue_sequence_number()];
       }
 
     };

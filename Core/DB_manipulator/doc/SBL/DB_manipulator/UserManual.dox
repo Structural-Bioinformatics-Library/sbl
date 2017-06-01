@@ -13,6 +13,11 @@
 \section sec-DB_manipulator-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+When working with protein data bases such as \uniprot, it is useful to link a given protein to its corresponding species in a taxonomic tree.
+For queries that yield several thousands of hits, this can be a daunting task. A key difficulty is to use non ambiguous information, avoiding redundancies and determining species. Taxonomy information from \uniprot fails both features. For example, different common names (say the Belterra virus and the Icoaraci virus) are used for the same species (both Rift valley fever phleboviruses). 
+
+Fortunately, \uniprot hits usually contain a NCBI identifier which links to the NCBI Taxonomy database.
+This package provides users with a script to build Sqlite databases from the provided dumps, as well as python wrappers to query the created databases.  
 
 \section sec-DB_manipulator-uniprot Uniprot
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

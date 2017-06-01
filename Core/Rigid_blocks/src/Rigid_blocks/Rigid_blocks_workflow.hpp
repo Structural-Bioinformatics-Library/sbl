@@ -233,9 +233,8 @@ public:
     string file_name_two;
     string chain_one;
     string chain_two;
-    double date;
-    std::pair<unsigned, unsigned> persistence_one;
-    std::pair<unsigned, unsigned> persistence_two;    
+    std::pair<double, double> persistence_one;
+    std::pair<double, double> persistence_two;    
   };
 
 
@@ -244,54 +243,46 @@ private:
   //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex                                   Workflow_vertex;
 
-
-
   //! \name Attributes
   //! @{
 
 private:
 
   //! Instance of the workflow representing this generic application.
-  SBL::Modules::Module_based_workflow         m_workflow;
+  SBL::Modules::Module_based_workflow          m_workflow;
 
   //! File loader. Kept static for access to generic information all accross the workflow
-  static File_loader*                         s_file_loader;
+  static File_loader*                          s_file_loader;
 
   //! Annotations loader. Kept static for access to generic information all accross the workflow
-  static Annotations_loader*                  s_annotations_loader;
+  static Annotations_loader*                   s_annotations_loader;
 
   //! Alignment module. To compute the intial alignment and DDM.
-  Workflow_vertex                             m_alignment;
+  Workflow_vertex                              m_alignment;
 
   //! Alignment module collection. To compute the final results
-  Workflow_vertex                             m_psams; 
+  Workflow_vertex                              m_psams; 
 
   //! The first structure to be compared.
-  Structure                                   m_chain_one;
+  Structure                                    m_chain_one;
 
   //! The second structure to be compared.
-  Structure                                   m_chain_two;
+  Structure                                    m_chain_two;
 
   //! The structure to store useful information accessible for any module
-  Shelf                                       m_shelf;
+  Shelf                                        m_shelf;
 
   //! Additional program options directly from the workflow
   boost::program_options::options_description* m_options;
 
   //! The threshold option for comparing persistence diagram points
-  static unsigned                             s_threshold;
-
-  //! The minimum size of a motif
-  static unsigned                             s_min_size;
+  static unsigned                              s_threshold;
 
   //! The maximum accepted size difference between two comparable blocks
-  static unsigned                             s_size_diff;
-
-  //! The maximum accepted lRMSD threhsold
-  static double                               s_lrmsd_threshold;
+  static unsigned                              s_size_diff;
 
   //! The option to filter disulfide bonds out
-  static bool                                 s_disul_filter;
+  static bool                                  s_disul_filter;
 
   //! @}
   // \name Constructor
@@ -321,39 +312,35 @@ public:
 
 private :
 
-
-
   inline void add_workflow_options();
 
   //! @}
   //! \name Workflow functions
   //! @{
 
-
   //! Sets the loaded annotations of the input particles of the alpha-complex.
   static inline void initialize_contact_map_one(Pairwise_structural_alignment_module* alignment_module, 
-						Residue_contact_map_module* contact_map_module);
+                                                Residue_contact_map_module* contact_map_module);
 
   static inline void initialize_contact_map_two(Pairwise_structural_alignment_module* alignment_module, 
-						Residue_contact_map_module* contact_map_module);
+                                                Residue_contact_map_module* contact_map_module);
 
   //! Initialize the Morse Theory based analyzer
   static inline void initialize_MSW(Residue_contact_map_module* contact_map_module,
-				    MTB_analyzer_module* morse_smale_module);
-
+                                    MTB_analyzer_module* morse_smale_module);
+  
   //! Set the input for the final pairwise structural alignment
   static inline void set_particles_for_psam(Ref_PSAM_and_MTB_analyzer_modules* morse_smale_modules, 
-					    PSAM_module_collection* psam_modules);
+                                            PSAM_module_collection* psam_modules);
 
   //! Explore the persistence diagrams
   static inline void explore_persistence_diagram(MTB_analyzer_module* MSW_one,
-						 MTB_analyzer_module* MSW_two,
-						 Graph* g_one,
-						 Graph* g_two,
-						 std::vector<Individual_PSAM_input>& inputs,
-						 double ref_lrmsd,
-						 std::set<double>& processed_dates);
-
+                                                 MTB_analyzer_module* MSW_two,
+                                                 Graph* g_one,
+                                                 Graph* g_two,
+                                                 std::vector<Individual_PSAM_input>& inputs,
+                                                 double ref_lrmsd,
+                                                 std::set<double>& processed_dates);
 
   //! Compare sublevelsets and initialize PSAMs accordingly
   static inline void compare_sublevelsets(std::pair<unsigned, unsigned> persistence_one,
@@ -367,13 +354,13 @@ private :
 
   //! Fill the given particle container from particles contained in the input weighted graph vertices
   static inline void fill_particles_container_from_graph(Graph* g, 
-							 std::vector<Graph_vertex>& vertices, 
-							 Structure& pc);
+                                                         std::vector<Graph_vertex>& vertices, 
+                                                         Structure& pc);
 
   //! From a given set of connected components, generate the power set.
   static inline void instantiate_power_set_from_connected_components(std::vector<Connected_component> connected_components,
-								     Graph* g,
-								     std::vector<Structure>& power_set);
+                                                                     Graph* g,
+                                                                     std::vector<Structure>& power_set);
 
   //! @}
   //! \name Initialization functions
@@ -435,15 +422,7 @@ T_Rigid_blocks_workflow<Traits>::s_disul_filter = false;
 
 template <class Traits>
 unsigned
-T_Rigid_blocks_workflow<Traits>::s_min_size = 10;
-
-template <class Traits>
-unsigned
 T_Rigid_blocks_workflow<Traits>::s_size_diff = 10;
-
-template <class Traits>
-double
-T_Rigid_blocks_workflow<Traits>::s_lrmsd_threshold = 0.8;
 
 
 template <class Traits>
@@ -538,17 +517,10 @@ add_workflow_options()
     ("dist-threshold",
      boost::program_options::value<unsigned>(&this->s_threshold)->default_value(20),
      "The maximum distance between two comparable points in the persistence diagrams. ")
-    ("motif-size",
-     boost::program_options::value<unsigned>(&this->s_min_size)->default_value(10),
-     "The minimum size of a motif"
-     )
     ("size-diff",
      boost::program_options::value<unsigned>(&this->s_size_diff)->default_value(10),
      "The maximum size difference between two comparable blocks"
      )
-    ("lrmsd-threshold",
-     boost::program_options::value<double>(&this->s_lrmsd_threshold)->default_value(0.8),
-     "The maximum accepted lRMSD threshold for a motif.")
     ("filter-disulfides",
      boost::program_options::bool_switch(&this->s_disul_filter)->default_value(false),
      "Filter the disulfides out. ");
@@ -595,10 +567,8 @@ report_persistent_motifs()
     
     for(unsigned i = 0; i < psams.get_number_of_modules(); i++)
       {
-        double lRMSD =  psams.get_module(i)->get_alignment_lRMSD();
-        unsigned alignment_size = psams.get_module(i)->get_size();
-        std::cout << (lRMSD / ref_lRMSD) << " " << alignment_size << std::endl; 
-        if((lRMSD / ref_lRMSD) <= s_lrmsd_threshold && alignment_size >= s_min_size) // If these conditions are met, we consider this motif interesting
+  
+        if(psams.get_module(i)->is_structural_motif()) // If these conditions are met, we consider this motif interesting
           { 
             Residue_set r1, r2;
             r1 = psams.get_module(i)->get_first_chain_motif_as_residue_set();
@@ -750,29 +720,30 @@ compare_sublevelsets(std::pair<unsigned, unsigned> persistence_one,
 {
   
   typename std::vector<Connected_component>::iterator cc_it_one, cc_it_two;
-  
+
   // For the moment we compare components of similar sizes
+  unsigned min_size = Pairwise_structural_alignment_module::get_size_threshold();
   for(cc_it_one = sublevelsets_one.begin(); cc_it_one != sublevelsets_one.end(); cc_it_one++)
     for(cc_it_two = sublevelsets_two.begin(); cc_it_two != sublevelsets_two.end(); cc_it_two++)
-      if(cc_it_one->size() >= s_min_size && cc_it_two->size() >= s_min_size
-	 && std::abs(static_cast<int>(cc_it_one->size()) - static_cast<int>(cc_it_two->size())) < s_size_diff)
-	{
-	  
-	  Structure pc_one, pc_two;
-	  fill_particles_container_from_graph(g_one, *cc_it_one, pc_one);
-	  fill_particles_container_from_graph(g_two, *cc_it_two, pc_two); 
-	  inputs.push_back(Individual_PSAM_input());
-	  inputs.back().particles_one = pc_one; 
-	  inputs.back().particles_two = pc_two;
-	  inputs.back().run_type = Pairwise_structural_alignment_module::LRMSD;
-	  inputs.back().lrmsd = ref_lrmsd;
-	  inputs.back().file_name_one = s_file_loader->get_input_file_name(0);
-	  inputs.back().file_name_two = s_file_loader->get_input_file_name(1);
-	  inputs.back().chain_one = s_file_loader->get_loaded_chains(0);
-	  inputs.back().chain_two = s_file_loader->get_loaded_chains(1);
-	  inputs.back().persistence_one = persistence_one;
-	  inputs.back().persistence_two = persistence_two;
-	}
+      if(cc_it_one->size() >= min_size && cc_it_two->size() >= min_size
+         && std::abs(static_cast<int>(cc_it_one->size()) - static_cast<int>(cc_it_two->size())) < s_size_diff)
+        {
+          
+          Structure pc_one, pc_two;
+          fill_particles_container_from_graph(g_one, *cc_it_one, pc_one);
+          fill_particles_container_from_graph(g_two, *cc_it_two, pc_two); 
+          inputs.push_back(Individual_PSAM_input());
+          inputs.back().particles_one = pc_one; 
+          inputs.back().particles_two = pc_two;
+          inputs.back().run_type = Pairwise_structural_alignment_module::LRMSD;
+          inputs.back().lrmsd = ref_lrmsd;
+          inputs.back().file_name_one = s_file_loader->get_input_file_name(0);
+          inputs.back().file_name_two = s_file_loader->get_input_file_name(1);
+          inputs.back().chain_one = s_file_loader->get_loaded_chains(0);
+          inputs.back().chain_two = s_file_loader->get_loaded_chains(1);
+          inputs.back().persistence_one = persistence_one;
+          inputs.back().persistence_two = persistence_two;
+        }
 }
 
 
