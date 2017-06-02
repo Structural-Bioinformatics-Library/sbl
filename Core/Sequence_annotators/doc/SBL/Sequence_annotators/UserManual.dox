@@ -1,5 +1,8 @@
+/**
 \sbl_new_CSB_package{Sequence_annotators,  R. Tetley and F. Cazals,  A package providing methods to annotate protein sequences}
+*/
 
+/**
 \sbl_start_package_user_manual{Sequence_annotators}
 
 \sbl_add_logo_legend{Sequence_annotators}
@@ -21,17 +24,17 @@ We provide a set of two python modules: one which defines annotated sequences an
 
 \sbl_begin{definition}
 An annotation on a protein sequence is a triplet composed of a feature key, a residue sequence number range (or list) and a description.
+\sbl_end{definition}
 \li The feature key defines the type of feature 
 \li The range locates the feature on the sequence
 \li The description (optional) gives additional information on the feature 
-\sbl_end{definition}
 
 As an example, the EFF1 protein (http://www.uniprot.org/uniprot/G5ECA1) contains:
 \li A Transmembrane region (feature key)
 \li Between residues 556 and 576 (residue range)
 \li Which is Helical (optional description)
 
-\uniprot provides a list of standard features: http://www.uniprot.org/help/sequence_annotation
+\Uniprot provides a list of standard features: http://www.uniprot.org/help/sequence_annotation
 
 \section sec-Sequence_annotators-code Python modules
 
@@ -74,3 +77,5 @@ We then use the class II filter to assess wether the given sequence is a viable 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_end_package_user_manual{Sequence_annotators}
+*/
+
