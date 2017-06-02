@@ -68,13 +68,13 @@ is a  combined transmembrane topology and signal peptide prediction method
 In this  module, we provide a standard annotator which uses the
 \phobius executable to annotate a sequence.
 
-\tored{rephrase}
+An annotator has a single function, annotate, which takes an annotated
+sequence object in argument, and produces annotations by exploiting its fasta sequence
 
-The annotator as a single function, annotate, which takes an annotated
-sequence in argument, runs the phobius executable on its fasta
-sequence and parses the results.
+For example, the phobius annotator, when given an annotated sequence object, will write its fasta sequence to a file, run the phobius exectuable, and parse the results.
+These results will be used to annotate the sequence. 
 
-\tored{give the piece of code}
+\include Phobius_annotator.py
 
 \sbl_begin{remark} Users can design their own annotator by creating a
 functor object which has a member function annotate which fills the
@@ -91,11 +91,13 @@ A sequence filter object is a functor containing the filter member
 function, which takes an annotated sequence as argument and returns
 true if the given sequence follows the defined restrictions.
 
+For example, the Transmembrane filter will simply look for a "Transmembrane" feature in the annotated sequence.
+
+\include Transmembrane_filter.py
+
 \sbl_begin{remark}
 Users can define their own filters. 
 \sbl_end{remark}
-
-\tored{give the piece of code}
 
 \subsection sec-Sequence_annotators-expl Example
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

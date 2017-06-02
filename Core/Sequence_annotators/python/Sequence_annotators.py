@@ -56,7 +56,7 @@ class Phobius_annotator:
 
     __standard_descriptions__ = {"CYTOPLASMIC" : "Cyto", "NON CYTOPLASMIC" : "Non-cyto", "N-REGION" : "N", "H-REGION" : "H", "C-REGION" : "C", "" : ""}
 
-    def run_phobius(self, annotated_sequence):
+    def annotate(self, annotated_sequence):
 
         phobius_cmd = "phobius.pl tmp.fasta &> tmp.phobius"
         rm_cmd = "rm tmp.fasta tmp.phobius"
