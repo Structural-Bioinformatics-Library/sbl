@@ -989,7 +989,8 @@ namespace SBL
     typename T_Molecular_covalent_structure_torsion_angle_gradient<ConformationType, CovalentStructure>::FT*
     T_Molecular_covalent_structure_torsion_angle_gradient<ConformationType, CovalentStructure>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {
-
+      CGAL::Sign sign = Internal_coordinates().get_sign_of_torsion_angle(C, S, angle);
+      
       typename CovalentStructure::Particle_rep p = S.get_particle_rep(angle, 0);
       typename CovalentStructure::Particle_rep q = S.get_particle_rep(angle, 1);
       typename CovalentStructure::Particle_rep r = S.get_particle_rep(angle, 2);
@@ -1010,7 +1011,7 @@ namespace SBL
       for(std::size_t i = 0; i < 12; i++)
 	gradient[i] = 0;
 
-      FT div = CGAL::sqrt(-std::pow(((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj))*((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk)) + (-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj))*(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk)) + ((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj))*((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk)), 2)/((std::pow((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj), 2) + std::pow(-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj), 2) + std::pow((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj), 2))*(std::pow((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk), 2) + std::pow(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk), 2) + std::pow((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk), 2))) + 1);
+      FT div = sign*CGAL::sqrt(-std::pow(((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj))*((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk)) + (-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj))*(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk)) + ((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj))*((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk)), 2)/((std::pow((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj), 2) + std::pow(-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj), 2) + std::pow((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj), 2))*(std::pow((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk), 2) + std::pow(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk), 2) + std::pow((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk), 2))) + 1);
       if(div == 0)
 	{
 	  return gradient;
