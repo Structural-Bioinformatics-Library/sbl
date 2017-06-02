@@ -1,4 +1,4 @@
-#include <SBL/Models/Geometric_conformation_traits.hpp>
+#include <SBL/Models/Geometric_conformation_vector_traits.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
@@ -20,7 +20,7 @@ typedef SBL::CSB::T_Molecular_covalent_structure<>                 Covalent_stru
 typedef T_Covalent_structure_builder_for_BLN69<Covalent_structure> Covalent_structure_builder;
 
 //Conformation definition
-typedef SBL::Models::T_Geometric_conformation_traits<FT>       Conformation_traits;
+typedef SBL::Models::T_Geometric_conformation_vector_traits<FT>       Conformation_traits;
 typedef Conformation_traits::Conformation                      Conformation;
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 
