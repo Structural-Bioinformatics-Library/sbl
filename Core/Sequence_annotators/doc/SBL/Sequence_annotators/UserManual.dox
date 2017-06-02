@@ -16,14 +16,25 @@
 \section sec-Sequence_annotators-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-When processing large amounts of protein sequences, having indicators on certain sites of interest, such as transmembrane parts or binding sites can be interesting. As an example, one could want to find proteins wich contain a transmembrane region that is at least 30 amino-acids long. 
-Such is the purpose of sequence annotations, allowing users to search for certain characteristics in annotated sequence.
-We provide a set of two python modules: one which defines annotated sequences and profides some standard annotators and one to filter a set of protein sequences using properties on these annotations. 
+When processing large amounts of protein sequences, having indicators
+on certain sites of interest, such as transmembrane parts or binding
+sites can be interesting. As an example, one could want to find
+proteins wich contain a transmembrane region that is at least 30
+amino-acids long.  Such is the purpose of sequence annotations,
+allowing users to search for certain characteristics in annotated
+sequence.  We provide a set of two python modules: one which defines
+annotated sequences and profides some standard annotators and one to
+filter a set of protein sequences using properties on these
+annotations.
 
 \section sec-Sequence_annotators-pre Pre-requisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{fc: types of the fields}
 
 \sbl_begin{definition}
-An annotation on a protein sequence is a triplet composed of a feature key, a residue sequence number range (or list) and a description.
+An annotation on a protein sequence is a triplet composed of a feature
+key, a residue sequence number range (or list) and a description.
 \sbl_end{definition}
 \li The feature key defines the type of feature 
 \li The range locates the feature on the sequence
@@ -37,40 +48,55 @@ As an example, the EFF1 protein (http://www.uniprot.org/uniprot/G5ECA1) contains
 \Uniprot provides a list of standard features: http://www.uniprot.org/help/sequence_annotation
 
 \section sec-Sequence_annotators-code Python modules
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Sequence_annotators-annotations Sequence annotations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The python module Sequence_annotators provides the Annotated_sequence class.
 Such an object should be initialized with a name as well as a fasta sequence.
 An annotator should then be used to add sequence annotations.
 
 \subsection sec-Sequence_annotators-phobius Annotations using Phobius
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In the same module, we provide a standard annotator which uses the Phobius executable (add ref) to annotate a sequence.
+In the same module, we provide a standard annotator which uses the
+Phobius executable (add ref) to annotate a sequence.
 
-Phobius is a tool which allows to detect topological regions (ectodomain, transmembrane, etc...) by using Hidden Markov profiles.
+Phobius is a tool which allows to detect topological regions
+(ectodomain, transmembrane, etc...) by using Hidden Markov profiles.
 
-The annotator as a single function, annotate, which takes an annotated sequence in argument, runs the phobius executable on its fasta sequence and parses the results.
+The annotator as a single function, annotate, which takes an annotated
+sequence in argument, runs the phobius executable on its fasta
+sequence and parses the results.
 
-\sbl_begin{remark}
-Users can design their own annotator by creating a functor object which has a member function annotate which fills the features field of the annotated sequence. 
-\sbl_end{remark}
+\sbl_begin{remark} Users can design their own annotator by creating a
+functor object which has a member function annotate which fills the
+features field of the annotated sequence.  \sbl_end{remark}
 
 \subsection sec-Sequence_annotators-filters Sequence filters
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Through the Sequence_filters module, we provide a set of filters which allow to filter a set of annotated sequences by using criterions on their annotations.
+Through the Sequence_filters module, we provide a set of filters which
+allow to filter a set of annotated sequences by using criterions on
+their annotations.
 
-A sequence filter object is a functor containing the filter member function, which takes an annotated sequence as argument and returns true if the given sequence follows the defined restrictions.
+A sequence filter object is a functor containing the filter member
+function, which takes an annotated sequence as argument and returns
+true if the given sequence follows the defined restrictions.
 
 \sbl_begin{remark}
 Users can define their own filters. 
 \sbl_end{remark}
 
 \subsection sec-Sequence_annotators-expl Example
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In this example, we parse a fasta file and annotated each listed fasta sequence using the Phobius annotator.
+In this example, we parse a fasta file and annotated each listed fasta
+sequence using the Phobius annotator.
 
-We then use the class II filter to assess wether the given sequence is a viable class II fusion protein candidate. 
+We then use the class II filter to assess wether the given sequence is
+a viable class II fusion protein candidate.
 
 \include class_II_fasta_analyzer.py
 
