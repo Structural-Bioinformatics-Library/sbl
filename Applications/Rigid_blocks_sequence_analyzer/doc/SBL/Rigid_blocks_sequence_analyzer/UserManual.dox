@@ -1,0 +1,197 @@
+/**
+\sbl_new_Integrated_package{Rigid_blocks_sequence_analyzer, R. Tetley and F. Cazals,
+A package to build biased HMMs by exploiting the results of Rigid blocks.}
+*/
+
+/**
+\sbl_start_package_user_manual{Rigid_blocks_sequence_analyzer}
+
+\sbl_add_logo_legend{Rigid_blocks_sequence_analyzer}
+
+\sbl_add_authors{R. Tetley and F. Cazals}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\section sec-Rigid_blocks_sequence_analyzer-goals  Goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In this package, we consider the problem of protein function prediction from
+structural and sequence information. Exploiting results from the
+\sbl_ref_package{Rigid_blocks} package on an input protein set, we build hybrid multiple sequence
+alignments. These hybrid alignments are then used to
+build hidden Markov models which are biased towards structurally conserved
+areas of the input proteins. These models allow us to query databases such as \uniprot in search of
+proteins which share the same function as the input set.
+
+\section sec-Rigid_blocks_sequence_analyzer-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Rigid_blocks_sequence_analyzer-structural-motifs Structural
+motifs
+
+Recall the definition of a structural motif (from
+\sbl_ref_package{Rigid_blocks}):
+
+
+\sbl_begin{definition}
+Consider two structures  \eql{S_A} and \eql{S_B}, and assume that
+a structural alignment between them has been computed.
+Given the two sets of a.a. identified by this alignment, i.e.  
+\eql{M_A \subset S_A}  and \eql{M_B \subset S_B}, we define the 
+<em> least RMSD ratio</em> as follows:
+\anchor eq-lrmsdRM
+\sbl_begin{equation}
+\lrmsdRM{M_A}{M_B} =  \lrmsd{M_A}{M_B}/\lrmsd{S_A}{S_B}}
+\sbl_end{equation}
+The sets \eql{M_A} and \eql{M_B} are called <em>  structural motifs</em> provided
+that \eql{|M_A| = |M_B| \geq s_0} and \eql{\lrmsdRM{M_A}{M_B} \leq r_0}, for
+appropriate thresholds \eql{s_0} and \eql{r_0}.
+\sbl_end{definition}
+
+Given a set \eql{\mathcal{S}} of \eql{N} structures, this package requires that the user
+has already run all \eql{\dbinom{N}{2}} pairwise comparisons on the \eql{N}
+structures.
+
+Suppose the previous step yields \eql{n} motifs. 
+To each structural motif \eql{i}, we asspociate its \lrmsd ratio \eql{r_i}.
+
+We collect the set of all \lrmsd ratios sorted in increasing order:
+\sbl_begin{equation}
+\eql{\mathcal{R}_{\mathcal{S}} \equiv \{r_1, \dots, r_{k-1}, r_k, r_{k+1},\dots, r_n\}}  
+\sbl_end{equation}
+
+\subsection sec-Rigid_blocks_sequence_analyzer-pcs Parameterized consensus sequences
+\tored{Romain says: I'm not sure on how to add macros 
+for Doxygen (notably for
+PCS)}
+
+\sbl_begin{definition}
+Consider a structure \eql{i \in S} together with a \lrmsd ratio \eql{r \in
+\mathcal{R}}. The parameterized consensus sequence \eql{PCS_{\leq r}^{i}} with
+the structure is defined as the sequence
+of this structure, into which every amino-acid position not involved
+in any motif with \lrmsd ratio less then \eql{r} is replaced by a gap.
+The set of all parameterized consensus sequences is denoted \eql{PCS}.
+\sbl_end{definition}
+
+\subsection sec-Rigid_blocks_sequence_analyzer-hybrid-msa Hybrid Multiple Sequence alignments and hidden Markov models
+
+From the previously defined \eql{PCS}, we compute hybrid multiple sequence
+alignments.
+To do so, for a given ratio \eql{r} and \eql{\forall i \in \mathcal{S}}, we
+build \eql{PCS_{\leq r}^i}. We then instantiate the multiple sequence alignment
+with the previously built \eql{PCS} as well as the full sequence of each structure. 
+
+The multiple sequence alignment is performed using the Clustal Omega algorithm
+(add ref).
+
+From the hybrid multiple sequence alignment, we build hidden Markov models which
+we can use to query databases (notably the \uniprot DB). We use the HMMER
+implementation (add ref). 
+
+\subsection sec-Rigid_blocks_sequence_analyzer-postprocessing Post-processing
+
+Querying \uniprot with a HMM yields a list of accession codes.
+
+We perform two main post-processing steps per accession code:
+
+\li Using \sbl_ref_package{DB_manipulators} we recover its
+FASTA sequence as well as its taxonomic information (from the NCBI Taxonomy data
+base).
+
+\li We use Phobius (add ref) to annotate the sequence
+(\sbl_ref_package{Sequence_annotators}).
+
+We are now able to filter the results through a selection of criterions.
+
+\section sec-Rigid_blocks_sequence_analyzer-using  Using Rigid_blocks_sequence_analyzer
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We provide an executable which bundles all the previous steps together. 
+
+\subsection sec-Rigid_blocks_sequence_analyzer-using-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{I will add the files corresponding to the computation of a Hybrid HMM
+involving the HAP2 proteins}
+
+The main input of sbl-hybrid-hmm.py is a folder containing the results of
+\sbl_ref_package{Rigid_blocks}. The results of each pairwise comparison are
+bundled in a .xml file. The file for each of these comparisons should be
+contained in an independent folder with the standard name
+sbl-rigid-blocks-fStructure1-fStructure2 (as per the
+\sbl_ref_package{Batch_manager} default nomenclature).
+Additionally, the full fasta sequences of each structure should be provided in a
+fasta file. 
+A computation is launched as follows:
+
+\verbatim
+> sbl-hybrid-hmm.py -r data/rigid_blocks_results -f data/sequences.fasta -d D2 -t 0.7 -o output_dir 
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-hybrid-hmm.py}
+\sbl_program_option_string{-r, Rigid blocks results directory}
+\sbl_program_option_string{-f, Fasta file containing the full sequence of all partners}
+\sbl_program_option_string{-d, (Optionnal) The user can further decompose the sequence
+per domain}
+\sbl_program_option_float{-t, The lRMSD threshold for the PCS}
+\sbl_program_option_string{-o, The directory in which the output should be dumped}
+\sbl_end{options}
+
+\anchor table-hybrid-hmm-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a
+HREF="../demos/data/sbl-rigid-blocks-fHAP2-fHAP2-A/sbl-rigid-blocks__persistent_motifs.xml">
+XML file </a></td> <td> An .xml file containing the results of a rigid blocks run </td></tr>
+
+<tr><td><a HREF="../demos/data/sequences.fasta"> FASTA file </a></td> <td> A
+fasta file containing all the sequences in fasta format </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>
+</center>
+
+\subsection sec-Rigid_blocks_sequence_analyzer-using-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-hybrid-hmm-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a
+HREF="../demos/output_dir/results.txt">
+txt file </a></td> <td> An .txt dump containing the list of accession codes
+obtained upon querying UniprotKB with the HMM. </td></tr>
+
+<tr><td><a HREF="../demos/output_dir/filtered_results.txt"> txt file </a></td> <td> A
+.txt dump containing the list of FILTERED accession codes upon querying
+UniprotKB with the HMM. </td></tr>
+
+</table>
+<b> Output files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>
+</center>
+
+
+\section sec-Rigid_blocks_sequence_analyzer-plugins  Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Rigid_blocks_sequence_analyzer-algos   Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Rigid_blocks_sequence_analyzer-code  Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Rigid_blocks_sequence_analyzer-depend  External dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_end_package_user_manual{Rigid_blocks_sequence_analyzer}
+*/
