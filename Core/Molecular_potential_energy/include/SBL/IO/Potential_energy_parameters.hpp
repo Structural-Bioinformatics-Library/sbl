@@ -2364,6 +2364,7 @@ namespace SBL
 	  typename UnitSystemTraits::LJ_6_quantity v6 = v2*v2*v2;
 	  typename UnitSystemTraits::LJ_12_quantity v12 = 4.*v6*v6;
 	  return v12;
+	  
 	}
       
       typename UnitSystemTraits::LJ_12_quantity val = Self::find_parameter<typename UnitSystemTraits::LJ_12_quantity>(C, p, q, Self::s_Lennard_Jones_repulsive_constants);
@@ -2405,11 +2406,7 @@ namespace SBL
 	}
       else
 	{
-	  typename UnitSystemTraits::Molar_energy_quantity eps = 1.*Self::get_input_molar_energy_unit();
-	  if(are_1_4)
-	    eps *= Self::s_fudge_LJ14_constant;
-	  else
-	    eps *= Self::s_fudge_LJ_constant;
+	  typename UnitSystemTraits::Molar_energy_quantity eps = 0.*Self::get_input_molar_energy_unit();
 	  return eps;
 	}
     }

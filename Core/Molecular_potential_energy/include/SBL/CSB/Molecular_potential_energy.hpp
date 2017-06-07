@@ -1904,6 +1904,7 @@ namespace SBL
 	(PotentialEnergyParameters::get_Lennard_Jones_repulsive_constant(S, p.first, p.second)/distance6 +
 	 PotentialEnergyParameters::get_Lennard_Jones_attractive_constant(S, p.first, p.second))/distance6;
 
+      std::cout << "LJ : " << S.get_graph()[p.first] << " " << S.get_graph()[p.second] << " " << e << std::endl;
       return e;
 
     }
@@ -1919,6 +1920,7 @@ namespace SBL
 
       Molar_energy_quantity e = qi*qj/(eps0*rij);
 
+      std::cout << "QQ : " << S.get_graph()[p.first] << " " << S.get_graph()[p.second] << " " << e << std::endl;
       return e;
     }
     
