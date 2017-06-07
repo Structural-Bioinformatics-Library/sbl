@@ -17,6 +17,12 @@
 {\text{lRMSD}(#1,#2)\xspace}
 }
 
+%% Rigid blocks with romain
+\newcommand{\lrmsdRM}[2]{r_{\lrmsd}(#1,#2)}
+\newcommand{\lRMSDRatio}{\frac{lRMSD(\text{motif})}{lRMSD(\text{global alignment})}}
+\newcommand{\persDiagA}{\text{PD}_A} % persistence diagram for A
+\newcommand{\persDiagB}{\text{PD}_B} % persistence diagram for B
+
 \NewDocumentCommand\dCalC{gg}{%
 \IfNoValueTF{#2}
 {d_{\calC}}
@@ -285,8 +291,8 @@
 
 % \newcommand{\ratioVCC}{V^{\text{c.c.}}}
 % \newcommand{\ratioECC}{E^{\text{c.c.}}}
-\newcommand{\ratioVCC}{r_V^{\text{c.c.}}}
-\newcommand{\ratioECC}{r_E^{\text{c.c.}}}
+\newcommand{\ratioVCC}{\ensuremath{r_V^{\text{c.c.}}}}
+\newcommand{\ratioECC}{\ensuremath{r_E^{\text{c.c.}}}}
 
 % run time in seconds
 \newcommand{\runTimeS}{t_s}

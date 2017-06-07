@@ -1,0 +1,104 @@
+/**
+\sbl_new_CSB_package{DB_manipulator,  R. Tetley and F. Cazals,  A package providing methods to ease the access to various protein related databases}
+*/
+
+/**
+
+\sbl_start_package_user_manual{DB_manipulator}
+
+\sbl_add_logo_legend{DB_manipulator}
+
+\sbl_add_authors{R. Tetley and F. Cazals}
+
+\tableofcontents
+
+\section sec-DB_manipulator-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+When working with protein data bases such as \latex{\uniprot}, it is useful to
+link a given protein to its corresponding species in a taxonomic tree.
+For queries that yield several thousands of hits, this can be a
+daunting task. A key difficulty is to use non ambiguous information,
+avoiding redundancies and determining species. Taxonomy information
+from \latex{\uniprot} fails both features. For example, different common names
+(say the Belterra virus and the Icoaraci virus) are used for the same
+species (both Rift valley fever phleboviruses).
+
+Fortunately, \latex{\uniprot} hits usually contain a NCBI identifier which
+links to the \latex{\ncbitaxo} database.  This package provides
+users with  a script to
+
+\li  build an <a HREF="https://www.sqlite.org/"> Sqlite</a> database for \latex{\uniprot},
+
+\li build an <a HREF="https://www.sqlite.org/"> Sqlite</a>  database for \latex{\ncbitaxo},
+
+\li query the created databases and incorporate these queries into
+scripts.
+
+
+\section sec-DB_manipulator-scripts Script
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We provide a script to build the data bases locally. 
+
+\subsection sec-DB_manipulator-scripts-pre-requisites Pre-requisites
+
+The script assumes the user has downloaded the dump of the database they wish to create.
+
+\li \latex{\uniprot}: download the .xml dump (http://www.uniprot.org/downloads)
+
+\li \latex{\ncbitaxo}: provides a custom dump
+(ftp://ftp.ncbi.nlm.nih.gov/pub/taxonomy/). Download the
+taxdump.tar.gz archive.
+
+\subsection sec-DB_manipulator-script-usage Usage
+
+The script provides three options. The creation of all databases is launched as follows:
+
+\verbatim
+> sbl-database-creator.py -d Database -n NCBI_dmp -u Uniprot_dmp
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-rigid-blocks.exe}
+\sbl_program_option_string{-d, Directory to store the Sqlite databases}
+\sbl_program_option_string{-n, Location of the unpacked NCBI dump}
+\sbl_program_option_string{-u, Location of the .xml Uniprot dump}
+\sbl_end{options}
+
+\section sec-DB_manipulator-uniprot Uniprot
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{fc: how come we do not get a link?}
+
+The class Uniprot_wrapper is provided in the DB_manipulators.py
+package.  Initializing a Uniprot_wrapper object with the path to
+<a HREF="https://www.sqlite.org/"> Sqlite</a>
+ database opens a connection to the data base, which is closed
+when the destructor is called.  From this wrapper, a user can access
+the fasta sequence as well as the NCBI identifier of a protein from
+its \latex{\uniprot} accession code.
+
+\section sec-DB_manipulator-ncbi NCBI taxonomy
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The class NCBI_wrapper is provided in the DB_manipulators.py package.
+Initializing a NCBI_wrapper object with the path to sqlite database
+opens a connection to the data base, which is closed when the
+destructor is called.  From this wrapper, a user can access the
+taxonomic information of a protein through an NCBI taxid. Note that
+the NCBI Taxonomy database is a built as a tree, so each entry has a
+parent field which is also an NCBI taxid.
+
+\section sec-DB_manipulator-exple Example
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+In the following example, we parse a file containing a list of
+\latex{\uniprot} accesion codes. For each code, we display its taxonomic rank,
+and its name.
+
+\include find_taxonomic_information.py
+
+\sbl_end_package_user_manual{DB_manipulator}
+*/

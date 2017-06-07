@@ -1,0 +1,266 @@
+/**
+\sbl_new_CSB_package{Rigid_blocks, R. Tetley and F. Cazals,  A package providing methods to locate rigid blocks shared by two structures}
+*/
+
+/**
+\sbl_start_package_user_manual{Rigid_blocks}
+
+\sbl_add_logo_legend{Rigid_blocks}
+
+\sbl_add_authors{R. Tetley and F. Cazals}
+
+\tableofcontents
+
+
+
+\section sec-Rigid_blocks-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Structural alignment methods for polypeptide chains, see e.g.
+\sbl_ref_package{Apurva}, aim at identifying conserved structural
+motifs between structures.
+
+Global structural alignment methods typically fail to exploit local
+properties, i.e.  locally conserved distances. Phrased differently, a
+large \eql{\lrmsd} between two structures possibly obliterates regions
+of smaller size and with a much better structural conservation.
+
+This package provides a method identifying locally conserved
+<em>structural motifs</em> shared by two polypeptide chains whose structure is
+known. Details can be found in \cite cazals2017bootstrap .
+
+For the sake of conciseness, we use structure and polypeptide chain
+interchangeably; likewise, structural motif and motif are used
+interchangeably.
+
+\section sec-Rigid_blocks-prereqs Prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Step 1: 
+\li \Calpha distance plot
+\li Score plot
+\li Resid difference plot
+
+Step 3:
+\li Persistence diagram
+
+Step 4:
+\li Structural motifs
+\li Pymol scripts
+\li Hasse diagram of motifs
+
+\subsection sec-motifs-two Motifs for two structures
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{Tom: could you please check why the macro lrmsdRM does not work below?}
+
+\sbl_begin{definition}
+Consider two structures  \eql{S_A} and \eql{S_B}, and assume that
+a structural alignment between them has been computed.
+Given the two sets of a.a. identified by this alignment, i.e.  
+\eql{M_A \subset S_A}  and \eql{M_B \subset S_B}, we define the 
+<em> least RMSD ratio</em> as follows:
+\anchor eq-lrmsdRM
+\sbl_begin{equation}
+\lrmsdRM{M_A}{M_B} =  \lrmsd{M_A}{M_B}/\lrmsd{S_A}{S_B}}
+\sbl_end{equation}
+The sets \eql{M_A} and \eql{M_B} are called <em>  structural motifs</em> provided
+that \eql{|M_A| = |M_B| \geq s_0} and \eql{\lrmsdRM{M_A}{M_B} \leq r_0}, for
+appropriate thresholds \eql{s_0} and \eql{r_0}.
+\sbl_end{definition}
+
+\sbl_begin{remark}
+Note that for a given structure, a structural motif is not necessarily connected--it may e.g.
+span several domain in the structures.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+As  typical  values, one may use \eql{s_0 = 20} and \eql{r_0 = 0.7}.
+\sbl_end{remark}
+
+\subsection sec-motifs-assessment Structural motifs versus random motifs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We assess the statistical significance of our structural motifs using random
+motifs, defined as a random connected regions in a structure.
+In a nutshell, a random motif is defined as a random connected component 
+within a structure. 
+
+For example, for a protein, this random connected component is defined
+from the \eql{\alpha}-complex of the corresponding space-filling
+model.
+
+
+When comparing two structures, we generate a predefined number of
+random motifs for each structure.  A motif (structural or random) is characterized by its
+ratio \eql{\lrmsd/\#\text{amino acids}}--the smaller the better.
+
+The comparison of two sets of motifs (structural and random)
+therefore reduces to a two-sample test. We use the Wilcoxon
+Mann-Whitney U test, which comes with a simple effect size, namely the
+Hodges-Lehmann estimate \eql{\Delta} for the population shift.
+
+Note that in comparing our structural motifs against the random ones, we expect a
+small p-value and a negative effect size -- as the smaller the ratio
+\eql{\lrmsd/\#\text{amino acids}} the better.
+
+When the null hypothesis is not rejected,  structural motifs for the pair of
+interest are  discarded. 
+
+
+
+\section sec-Rigid_blocks-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+We aim at identifying <em>structural motifs</em> structurally
+conserved between two structures. The rationale is as follows:
+
+\li (i) a structural motif identifies two sets of a.a. of the same size, one on
+each chain.
+
+\li (ii) the structural matching defined by this pair should be more
+rigid than that defined by a global alignment between the two
+chains. NB: the rigidity measures used are the least RMSD of
+coordinates (\eql{\lrmsd}), and the distance0 RMSD of internal
+distances (\eql{\drmsd}).
+
+\li (iii) For the reasons just presented, the method proposed in this
+package is a bootstrap method: starting from some (loose) global
+structural alignment, it identifies structural motifs with enhanced
+structural conservation.
+
+
+<p> 
+Consider two polypeptide chains \eql{A} and \eql{B} of length \eql{n_A} and \eql{n_B}
+respectively. Given a structural alignment of length 
+\eql{N \leq\min(n_A,n_B)} we identify structural motifs as follows 
+(see Fig. \ref  fig-rigid-blocks-steps for an illustration
+and  \cite cazals2017bootstrap):
+
+<p><b> Step 1: computing \eql{\Calpha} ranks.</b> 
+Using the alignment, we assign to each
+  \eql{\Calpha} carbon an integer in the range \eql{1,\dots,\binom{N}{2}},
+  called its <em>  rank</em>.  Intuitively, the smaller the rank, the more
+  conserved the distances from the \eql{\Calpha} to other \eql{\Calpha} of the
+  same chain.
+
+<p><b> Step 2: Building filtrations of space filling models.</b>
+  For each chain, we process the a.a. by increasing rank so as to
+  build a sequence of graphs coding the connectivity of the a.a.
+Each such graph is the 1-skeleton of the \eql{\alpha}-complex of the 
+corresponding space filling model, see the package \sbl_ref_package{Alpha_complex_of_molecular_model} .
+  Intuitively, these graphs capture the spatial coherence of the ranks
+  of residues in the chain, as encoded in their connected components.
+
+<p><b> Step 3: computing persistence diagrams.</b> 
+For each chain, we build the so-called 
+  <em>persistence diagrams</em> (PD) of the connected components associated
+  with the sequence of graphs. These diagrams are denoted \eql{\persDiagA} and
+  \eql{\persDiagB}, and in each of them, a point corresponds to a connected
+  collection of residues.
+
+
+<p><b>Step 4: Identifying structural motifs from connected components associated with the persistence diagrams.</b> 
+We identify relevant pairs \eql{(a,b)} of
+  points, with \eql{a\in \persDiagA} (resp. \eql{b\in \persDiagB}). We compute a
+  structural alignment, using \sbl_ref_package{Apurva}, 
+ for the a.a. associated with these points: the
+  result of this alignment defines a <em>structural motif</em> on each
+  structure. Motifs can be filtered based on their length, and on the
+  following \lrmsd ratio:
+\anchor eq-lrmsdratio
+\sbl_begin{equation}
+\lRMSDRatio  
+\sbl_end{equation}
+
+\tored{Tom, above: the macro lRMSDRatio is not working}
+
+\tored{Romain, below: still valid?}
+
+The sequences associated with the two motifs are also aligned,
+Needleman-Wunsch and Smith-Waterman algorithms.
+
+<p><b>  Step 5: Filtering structural motifs.</b> 
+Structural motifs which are statistically significant are retained.
+
+\sbl_begin_fig{method-rigid-blocks-steps.png, Rigid blocks: main  steps--see  \cite cazals2017bootstrap for details., fig-rigid-blocks-steps, 300}
+
+\section sec-Rigid_blocks-impl Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The implementation is straight-forward: each step described in the previous section is computed in a module, which are all linked together in the following workflow.
+
+\subsection sec-Rigid_blocks-impl-main Main classes
+
+The package \sbl_ref_package{Rigid_blocks} uses a novel data structure, the so-called residue contact history map.
+This was implemented in the class:
+\li SBL::CSB::T_Incremental_residue_contact_map<\sbl_tparam{Structure}, \sbl_tparam{AlphaComplex}>. Given an input structure, it builds a weighted graph which we call the residue contact history map. This graph corresponds to the history of contacts between residues upon inserting them in a given order. The order is associated with a filtration function, in our case the \Calpha ranks. The first template parameter is the representation of a proteic structure. It should contain residues which provide access to their \Calpha ranks as well as to their usual information. The second parameter is an alpha complex. Practically, we use the class defined in \sbl_ref_package{Alpha_complex_of_a_molecular_model}.
+
+\subsection sec-Rigid_blocks-impl-mod Modules
+
+The package \sbl_ref_package{Rigid_blocks} is centered around to main new modules:
+
+\li SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}> inherits from SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}>.
+This module has two run modes. In the first mode, it computes a structural alignment between the two input structures and the \Calpha ranks of their residues.
+This corresponds to the pre-processing step and step 1.
+In the second mode, it simply computes an alignment and a \lRMSD. This is necessary for step 4.
+
+\li SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> is the module associated with the previously defined class. It is used for step 2 of the computation. 
+
+From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}.
+
+\sbl_begin_fig{Rigid_blocks_workflow.pdf, Rigid blocks: programmer's workflow, fig-workflow, 300}
+
+\section sec-Rigid_blocks-exples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\include sbl-rigid-blocks.cpp
+
+\tored{Romain, proceed as for CSB / Buried surface area: see \sbl_ref_package{Buried_surface_area} }
+
+\section sec-Rigid_blocks-usage Using Rigid_blocks
+
+\subsection Input: Specifications and File Types
+
+The main input of sbl-rigid-blocks.exe is a pair of proteic structures. We use the PDB file format. A basic calculation is launched as follows:
+
+\verbatim
+> sbl-rigid-blocks.exe -f data/1URZ.pdb --load-chains A -f data/1SVB.pdb --load-chains A --no-water -p 3 -v -l 
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-rigid-blocks.exe}
+\sbl_program_option_string{-f, PDB file}
+\sbl_program_option_string{--load-chains, which chain to load}
+\sbl_program_option{--no-water, remove the water molecules}
+\sbl_program_option{-p, choose the occupancy selection strategy}
+\sbl_end{options}
+
+Note that a default radius of \sbl_eql{1.4 \AA} is added to all atoms
+to define the \sbl_ref{def-SAS-model} of the input molecule.
+
+
+\anchor table-ballcovor-input-balls-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/1URZ.pdb"> PDB file </a></td> <td> A PDB file (TBEV post-fusion glycoprotein) </td></tr>
+
+<tr><td><a HREF="../demos/data/1SVB.pdb"> PDB file </a></td> <td> A PDB file (TBEV pre-fusion glycoprotein) </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-ballcovor-using-balls-input .</b>
+</center>
+
+
+\subsection Output: Specifications and File Types
+
+TABLE WILL BE ADDED SOON
+
+
+
+\sbl_end_package_user_manual{Rigid_blocks}
+*/

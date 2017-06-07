@@ -377,6 +377,11 @@ namespace SBL
 
       bool                                                              m_report_at_end;
 
+      //XRT: ADDED THESE FIELDS TO ADD OPTIONS FROM WORKFLOW
+      std::vector<boost::program_options::options_description*>          m_pre_module_optional_descriptions;
+
+      std::vector<boost::program_options::options_description*>          m_post_module_optional_descriptions;
+
       bool                                                              m_report_options;
 
       //! @}
@@ -413,6 +418,9 @@ namespace SBL
     public:
 
       inline bool check_options(std::string& message)const;
+
+      //XRT: ADDED FUNCTION
+      inline void add_options(boost::program_options::options_description* options, bool pre_module);
 
       inline std::string get_output_prefix(void)const;
 
@@ -1192,6 +1200,17 @@ namespace SBL
       return true;
     }
 
+    //XRT: THIS FUNCTION WAS ADDED TO ADD OPTIONS DIRECTLY FROM THE WORKFLOW
+    template <class Dummy>
+    void 
+    T_Module_based_workflow<Dummy>::add_options(boost::program_options::options_description* options, bool pre_module)
+    {
+      if(pre_module)
+        Self::m_pre_module_optional_descriptions.push_back(options);
+      else
+        Self::m_post_module_optional_descriptions.push_back(options);
+    }
+
     template <class Dummy>
     std::string 
     T_Module_based_workflow<Dummy>::get_output_prefix(void)const
@@ -1406,6 +1425,12 @@ namespace SBL
 	    Self::get_options()->add(options);
 	}
 
+      //XRT: ADD THE PRE MODULE OPTIONS
+      for(typename std::vector<boost::program_options::options_description*>::iterator
+          it = Self::m_pre_module_optional_descriptions.begin();
+          it != Self::m_pre_module_optional_descriptions.end(); it++)
+        Self::get_options()->add(**it);
+      
       for(typename Workflow_graph_traits::vertex_iterator
 	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
 	if(this->m_graph[*it].module != NULL)
@@ -1415,6 +1440,12 @@ namespace SBL
 	      Self::get_options()->add(options);
 	  }
 
+      //XRT: ADD THE POST MODULE OPTIONS
+      for(typename std::vector<boost::program_options::options_description*>::iterator
+            it = Self::m_post_module_optional_descriptions.begin();
+          it != Self::m_post_module_optional_descriptions.end(); it++)
+        Self::get_options()->add(**it);
+      
     }
 
     template <class Dummy>
