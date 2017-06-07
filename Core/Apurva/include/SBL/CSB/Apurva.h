@@ -423,6 +423,7 @@ private:
 		for(size_t col(0); col<res_alignment.size(); ++col){
 			row = res_alignment[col];
 			if(row != -1){
+			  std::cerr << row << " " << col << std::endl;
 				align.push_back(make_pair(row, col));
 			}}
 	};
@@ -619,6 +620,21 @@ public:
 	int work(const Particle_container& one, const Particle_container& two, std::vector< std::pair<unsigned, unsigned> >& align, double& score, bool verbose = true){
 		int status(0);
 
+		
+		//DEBUG
+		std::ofstream out_one("particles_one.txt");
+		std::ofstream out_two("particles_two.txt");
+		for(typename Particle_container::const_iterator it = one.begin(); it != one.end(); it++) 
+		  out_one << it->residue()->residue_sequence_number() << std::endl;
+		for(typename Particle_container::const_iterator it = two.begin(); it != two.end(); it++) 
+		  out_two << it->residue()->residue_sequence_number() << std::endl;
+		out_one.close();
+		out_two.close();
+
+		
+
+
+		
 		//Start time counter
 		long tic_per_sec = sysconf(_SC_CLK_TCK);
 		struct tms start, end;
