@@ -156,6 +156,15 @@ namespace SBL {
       static Energy_unit        kilocalories;
       static Energy_quantity    kilojoule;
       static Energy_quantity    kilojoules;
+      
+      static Length_unit        length_unit;
+      static Mass_unit          mass_unit;
+      static Time_unit          time_unit;
+      static Energy_unit        energy_unit;
+      static Charge_unit        charge_unit;
+      static Amount_unit        amount_unit;
+      static Angle_unit         angle_unit;
+      static Temperature_unit   temp_unit;
 
     public:
 
@@ -235,6 +244,30 @@ namespace SBL {
       
     template <class FT>
     typename T_Unit_system_traits_AKMA<FT>::Energy_quantity T_Unit_system_traits_AKMA<FT>::kilojoules = 0.2390057361377*T_Unit_system_traits_AKMA<FT>::kilocalories;
+      
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Energy_unit T_Unit_system_traits_AKMA<FT>::energy_unit = T_Unit_system_traits_AKMA<FT>::kilocalories;
+      
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Length_unit T_Unit_system_traits_AKMA<FT>::length_unit = T_Unit_system_traits_AKMA<FT>::angstroms;
+      
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Mass_unit   T_Unit_system_traits_AKMA<FT>::mass_unit = T_Unit_system_traits_AKMA<FT>::daltons;
+      
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Time_unit   T_Unit_system_traits_AKMA<FT>::time_unit = T_Unit_system_traits_AKMA<FT>::T;
+      
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Charge_unit T_Unit_system_traits_AKMA<FT>::charge_unit = T_Unit_system_traits_AKMA<FT>::q_electron;
+      
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Amount_unit T_Unit_system_traits_AKMA<FT>::amount_unit = T_Unit_system_traits_AKMA<FT>::moles;
+      
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Angle_unit  T_Unit_system_traits_AKMA<FT>::angle_unit = T_Unit_system_traits_AKMA<FT>::radians;
+      
+    template <class FT>
+    typename T_Unit_system_traits_AKMA<FT>::Temperature_unit   T_Unit_system_traits_AKMA<FT>::temp_unit = T_Unit_system_traits_AKMA<FT>::kelvins;
     
   } // namespace Models
 

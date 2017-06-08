@@ -2397,7 +2397,7 @@ namespace SBL
       if(Self::s_Lennard_Jones_epsilon_constants.find(i1) != Self::s_Lennard_Jones_epsilon_constants.end() &&
 	 Self::s_Lennard_Jones_epsilon_constants.find(i2) != Self::s_Lennard_Jones_epsilon_constants.end())
 	{
-	  typename UnitSystemTraits::Molar_energy_quantity eps = CGAL::sqrt(UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i1])*UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i2]))*typename UnitSystemTraits::Molar_energy_unit();
+	  typename UnitSystemTraits::Molar_energy_quantity eps = CGAL::sqrt(UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i1])*UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i2]))*UnitSystemTraits::energy_unit/UnitSystemTraits::amount_unit;
 	  if(are_1_4)
 	    eps *= Self::s_fudge_LJ14_constant;
 	  else
@@ -2436,7 +2436,7 @@ namespace SBL
 	  are_1_4 = C.get_bond_rep(C.get_particles(*it).second, C.get_particles(*jt).second).first;
       
       // auto eps = 1.*Self::get_input_charge_unit()*Self::get_input_charge_unit()/Self::get_input_length_unit()/Self::get_input_molar_energy_unit();
-      auto eps = 1.*typename UnitSystemTraits::Charge_unit()*typename UnitSystemTraits::Charge_unit()/typename UnitSystemTraits::Length_unit()/typename UnitSystemTraits::Molar_energy_unit();
+      auto eps = 1.*UnitSystemTraits::charge_unit*UnitSystemTraits::charge_unit/UnitSystemTraits::length_unit/UnitSystemTraits::energy_unit*UnitSystemTraits::amount_unit;
       if(are_1_4)
 	eps /= Self::s_fudge_QQ14_constant;
       else
