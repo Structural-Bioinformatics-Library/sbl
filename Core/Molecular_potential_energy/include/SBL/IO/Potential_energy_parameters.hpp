@@ -2397,7 +2397,7 @@ namespace SBL
       if(Self::s_Lennard_Jones_epsilon_constants.find(i1) != Self::s_Lennard_Jones_epsilon_constants.end() &&
 	 Self::s_Lennard_Jones_epsilon_constants.find(i2) != Self::s_Lennard_Jones_epsilon_constants.end())
 	{
-	  typename UnitSystemTraits::Molar_energy_quantity eps = CGAL::sqrt(UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i1])*UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i2]))*Self::get_input_molar_energy_unit();
+	  typename UnitSystemTraits::Molar_energy_quantity eps = CGAL::sqrt(UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i1])*UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i2]))*typename UnitSystemTraits::Molar_energy_unit();
 	  if(are_1_4)
 	    eps *= Self::s_fudge_LJ14_constant;
 	  else

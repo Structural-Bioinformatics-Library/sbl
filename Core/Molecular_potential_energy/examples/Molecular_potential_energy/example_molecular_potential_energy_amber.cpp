@@ -36,7 +36,8 @@ int main(int argc, char *argv[])
   //! [Loading force field parameters]
   //! [Computing potential energy]
   Bonded_contributions bc_funct;
-  Non_bonded_contributions nbc_funct;
+  LJ_contributions lj_funct;
+  QQ_contributions qq_funct;
   Non_bonded_visitor::Is_under_threshold::ignore_angle_bonds(true);
   if(argc > 4)
     Non_bonded_visitor::set_threshold(atof(argv[4]));
@@ -47,13 +48,16 @@ int main(int argc, char *argv[])
       Molar_energy bcb =  bc_funct.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       Molar_energy bca =  bc_funct.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
       Molar_energy bct =  bc_funct.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
-      Molar_energy nbc = nbc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy lj = lj_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy qq = qq_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
       std::cout << std::setprecision(20);
       std::cout << "bonds        : " << bcb << std::endl;
       std::cout << "angles       : " << bca << std::endl;
       std::cout << "propers      : " << bct << std::endl;
-      std::cout << "non-bonded   : " << nbc << std::endl;
-      std::cout << "Total        : " << (bcb + bca + bct + nbc) << std::endl;
+      std::cout << "lj           : " << lj << std::endl;
+      std::cout << "qq           : " << qq << std::endl;
+      std::cout << "non-bonded   : " << (lj+qq) << std::endl;
+      std::cout << "Total        : " << (bcb + bca + bct + lj + qq) << std::endl;
     }
   //! [Computing potential energy]
 
