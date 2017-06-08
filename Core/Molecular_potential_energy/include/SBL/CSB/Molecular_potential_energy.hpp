@@ -1904,7 +1904,6 @@ namespace SBL
 	(PotentialEnergyParameters::get_Lennard_Jones_repulsive_constant(S, p.first, p.second)/distance6 +
 	 PotentialEnergyParameters::get_Lennard_Jones_attractive_constant(S, p.first, p.second))/distance6;
 
-      std::cout << "LJ : " << S.get_graph()[p.first] << " " << S.get_graph()[p.second] << " " << e << std::endl;
       return e;
 
     }
@@ -1918,9 +1917,8 @@ namespace SBL
       auto qj  = PotentialEnergyParameters::get_electrostatic_charge(S, p.second);
       auto eps0  = PotentialEnergyParameters::get_dielectric_constant(S, p.first, p.second);
 
-      Molar_energy_quantity e = qi*qj/(eps0*4.*CGAL_PI*rij);
+      Molar_energy_quantity e = qi*qj/(eps0*rij);
 
-      std::cout << "QQ : " << S.get_graph()[p.first] << " " << S.get_graph()[p.second] << " " << e << std::endl;
       return e;
     }
     

@@ -2435,7 +2435,8 @@ namespace SBL
 	for(auto jt = C.incident_bonds_begin(q); jt != C.incident_bonds_end(q) && !are_1_4; jt++)
 	  are_1_4 = C.get_bond_rep(C.get_particles(*it).second, C.get_particles(*jt).second).first;
       
-      auto eps = 1.*Self::get_input_charge_unit()*Self::get_input_charge_unit()/Self::get_input_length_unit()/Self::get_input_molar_energy_unit();
+      // auto eps = 1.*Self::get_input_charge_unit()*Self::get_input_charge_unit()/Self::get_input_length_unit()/Self::get_input_molar_energy_unit();
+      auto eps = 1.*typename UnitSystemTraits::Charge_unit()*typename UnitSystemTraits::Charge_unit()/typename UnitSystemTraits::Length_unit()/typename UnitSystemTraits::Molar_energy_unit();
       if(are_1_4)
 	eps /= Self::s_fudge_QQ14_constant;
       else
