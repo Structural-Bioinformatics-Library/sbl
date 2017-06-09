@@ -147,7 +147,7 @@ namespace SBL
 	v.m_coordinates.reserve(this->dimension());
 	v.m_coordinates.resize(this->dimension(), 0);
 	for(std::size_t i = 0; i < this->dimension(); i++)
-	  v[i] = Self::operator()(i) - other[i];
+	  v[i] = Self::operator[](i) - other[i];
 	return v;
       }
 
@@ -158,7 +158,7 @@ namespace SBL
 	v.m_coordinates.reserve(this->dimension());
 	v.m_coordinates.resize(this->dimension(), 0);
 	for(std::size_t i = 0; i < this->dimension(); i++)
-	  v[i] = Self::operator()(i) + other[i];
+	  v[i] = Self::operator[](i) + other[i];
 	return v;
       }
 
@@ -170,7 +170,7 @@ namespace SBL
 	v.m_coordinates.reserve(this->dimension());
 	v.m_coordinates.resize(this->dimension(), 0);
 	for(std::size_t i = 0; i < this->dimension(); i++)
-	  v[i] = Self::operator()(i)/b;
+	  v[i] = Self::operator[](i)/b;
 	return v;
       }
 
