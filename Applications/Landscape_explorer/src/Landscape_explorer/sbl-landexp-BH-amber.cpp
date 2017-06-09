@@ -21,12 +21,6 @@
 
 //TODO :
 
-//2) we need to set covalent structures before intializing samples,
-//since the selector requires to compute energy and gradient to be
-//initialized
-
-//3) make a better random generator
-
 //4) change conformations so that it is enough flexible to be used
 //with any kind of structure
 

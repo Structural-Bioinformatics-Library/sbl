@@ -1260,7 +1260,8 @@ namespace SBL
       InputIterator jt = end; jt--;
       if(it == jt)
 	{
-	  std::pair<Particle_rep, Particle_rep> p = this->make_residue(chain_id, *it, S);
+	  // std::pair<Particle_rep, Particle_rep> p =
+	    this->make_residue(chain_id, *it, S);
 	  return;
 	}
       Particle_rep c = this->make_first_residue(chain_id, *it, S);

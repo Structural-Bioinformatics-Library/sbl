@@ -1186,7 +1186,6 @@ namespace SBL
       auto d2 = d*d;
       auto d6 = d2*d2*d2;
       auto d7 = d6*d;
-      auto d13 = d6*d7;
       auto eps = PotentialEnergyParameters::get_Lennard_Jones_epsilon_constant(S, p.first, p.second);
       auto rep = PotentialEnergyParameters::get_Lennard_Jones_repulsive_constant(S, p.first, p.second);
       auto att = PotentialEnergyParameters::get_Lennard_Jones_attractive_constant(S, p.first, p.second);
