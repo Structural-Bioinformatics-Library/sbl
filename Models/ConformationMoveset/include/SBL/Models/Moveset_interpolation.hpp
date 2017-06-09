@@ -107,8 +107,8 @@ namespace SBL
 
 	FT distance = this->m_distance(C, *this->m_ref);
 	assert(distance > 0);
-	typename CGAL::Cartesian_d<FT>::Vector_d v = (this->m_ref->get_point() - C.get_point())/ (distance / delta);
-	typename CGAL::Cartesian_d<FT>::Point_d  interpolated = C.get_point() + v;
+	ConformationType v = (*this->m_ref - C)/ (distance / delta);
+	ConformationType interpolated = C + v;
 
 	return new ConformationType(interpolated.dimension(), interpolated.cartesian_begin(), interpolated.cartesian_end());
       }

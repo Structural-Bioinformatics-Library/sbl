@@ -25,6 +25,8 @@ namespace SBL
       
       typedef ConformationBase                                                            Base;
 
+      typedef typename Base::FT FT;
+
       typedef CovalentStructure                                                           Covalent_structure;
       
     private:
@@ -56,6 +58,22 @@ namespace SBL
       {
 	in >> (ConformationBase&)other;
 	return in;
+      }
+
+      Self operator-(const Self& other)const
+      {
+	return Self((ConformationBase)*this - (ConformationBase)other);
+      }
+
+      Self operator+(const Self& other)const
+      {
+	return Self((ConformationBase)*this + (ConformationBase)other);
+      }
+
+
+      Self operator/(const FT& b)const
+      {
+	return Self((ConformationBase)*this/b);
       }
 
     };//end class T_Conformation_with_covalent_structure

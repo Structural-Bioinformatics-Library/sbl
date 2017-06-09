@@ -25,6 +25,8 @@ namespace SBL
 
       typedef T_Conformation_with_height<ConformationBase, typename HeightFunctor::FT> Base;
 
+      typedef typename Base::FT FT;
+
     private:
 
       HeightFunctor m_height_functor;
@@ -50,6 +52,22 @@ namespace SBL
       inline void set_height(const typename Base::Height_type& height)
       {
 	this->set_height();
+      }
+
+      Self operator-(const Self& other)const
+      {
+	return Self((ConformationBase)*this - (ConformationBase)other);
+      }
+
+      Self operator+(const Self& other)const
+      {
+	return Self((ConformationBase)*this + (ConformationBase)other);
+      }
+
+
+      Self operator/(const FT& b)const
+      {
+	return Self((ConformationBase)*this/b);
       }
 
     };//end class T_Conformation_with_implicit_height

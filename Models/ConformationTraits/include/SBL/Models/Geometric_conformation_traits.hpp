@@ -89,6 +89,29 @@ namespace SBL
 	return this->m_index != other.m_index;
       }
 
+      Self operator-(const Self& other)const
+      {
+	assert(this->dimension() == other.dimension());
+	typename CGAL::Cartesian_d<FT>::Vector_d v = ((Base)*this - (Base)other);
+	return Self(v.dimension(), v.cartesian_begin(), v.cartesian_end());
+      }
+
+      Self operator+(const Self& other)const
+      {
+	assert(this->dimension() == other.dimension());
+	typename CGAL::Cartesian_d<FT>::Vector_d v = ((Base)*this - CGAL::ORIGIN) + ((Base)other - CGAL::ORIGIN);
+	return Self(v.dimension(), v.cartesian_begin(), v.cartesian_end());
+      }
+
+
+      Self operator/(const FT& b)const
+      {
+	assert(this->dimension() == other.dimension());
+	typename CGAL::Cartesian_d<FT>::Vector_d v = ((Base)*this - CGAL::ORIGIN)/b;
+	return Self(v.dimension(), v.cartesian_begin(), v.cartesian_end());
+      }
+
+
     };//end class T_Conformation_as_point_d
 
     template <class NumberType = double>

@@ -140,6 +140,40 @@ namespace SBL
 	return this->m_index != other.m_index;
       }
 
+      Self operator-(const Self& other)const
+      {
+	assert(this->dimension() == other.dimension());
+	Self v;
+	v.m_coordinates.reserve(this->dimension());
+	v.m_coordinates.resize(this->dimension(), 0);
+	for(std::size_t i = 0; i < this->dimension(); i++)
+	  v[i] = Self::operator()(i) - other[i];
+	return v;
+      }
+
+      Self operator+(const Self& other)const
+      {
+	assert(this->dimension() == other.dimension());
+	Self v;
+	v.m_coordinates.reserve(this->dimension());
+	v.m_coordinates.resize(this->dimension(), 0);
+	for(std::size_t i = 0; i < this->dimension(); i++)
+	  v[i] = Self::operator()(i) + other[i];
+	return v;
+      }
+
+
+      Self operator/(const FT& b)const
+      {
+	assert(b != 0);
+	Self v;
+	v.m_coordinates.reserve(this->dimension());
+	v.m_coordinates.resize(this->dimension(), 0);
+	for(std::size_t i = 0; i < this->dimension(); i++)
+	  v[i] = Self::operator()(i)/b;
+	return v;
+      }
+
     };//end class T_Conformation_as_vector
 
     template <class NumberType = double>
