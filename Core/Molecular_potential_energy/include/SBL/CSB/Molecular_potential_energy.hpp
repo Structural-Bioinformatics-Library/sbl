@@ -442,7 +442,7 @@ namespace SBL
 	    {
 	      this->m_inner_it++;
 	    }
-	  while(this->m_inner_it != this->m_end_it && this->are_bonded(*this->m_inner_it, *this->m_outer_it));
+	  while(this->m_inner_it != this->m_end_it && this->m_C->are_1_2(*this->m_inner_it, *this->m_outer_it));
 	  
 	  //If not at the inner end, do nothing more
 	  if(this->m_inner_it != this->m_end_it)
@@ -463,7 +463,7 @@ namespace SBL
 		{
 		  this->m_inner_it++;
 		}
-	      while(this->m_inner_it != this->m_end_it && this->are_bonded(*this->m_inner_it, *this->m_outer_it));
+	      while(this->m_inner_it != this->m_end_it && this->m_C->are_1_2(*this->m_inner_it, *this->m_outer_it));
 
 	    }
 	  while(this->m_inner_it == this->m_end_it);
@@ -569,22 +569,11 @@ namespace SBL
 
 	bool are_bonded(typename CovalentStructure::Particle_rep p, typename CovalentStructure::Particle_rep q)const
 	{
-	  if(this->m_S->get_bond_rep(p, q).first)
-	    return true;
-
-	  if(!s_ignore_angle_bonds)
-	    return false;
-
-	  for(auto it = this->m_S->incident_bonds_begin(p); it != this->m_S->incident_bonds_end(p); it++)
-	    {
-	      typename CovalentStructure::Particle_rep r = this->m_S->get_particles(*it).second;
-	      if(this->m_S->get_bond_rep(q, r).first)
-		{
-		  return true;
-		}
-	    }
-
-	  return false;
+	  //If p and q are bonded, returns true. Otherwise, return
+	  //true iff we have to ignore bond angles and p and q are in
+	  //1-3 positions.
+	  return this->m_S->are_1_2(p, q) ||
+	    (s_ignore_angle_bonds && this->m_S->are_1_3(p, q));
 	}
 	
 	inline bool operator()(const std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep>& p)const

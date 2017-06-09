@@ -202,6 +202,22 @@ namespace SBL
 
       
       //! @}
+      //! \name Predicates
+      //! @{
+
+    public:
+
+      //! check that p and q share a bond
+      inline bool are_1_2(Particle_rep p, Particle_rep q)const;
+
+      //! check that p and q share an incident particle
+      inline bool are_1_3(Particle_rep p, Particle_rep q)const;
+
+      //! check that there are incident bonds to p and q that share a
+      //! common incident bond
+      inline bool are_1_4(Particle_rep p, Particle_rep q)const;
+      
+      //! @}
       //! \name Accessors
       //! @{
 
@@ -1085,6 +1101,42 @@ namespace SBL
       }
     };//end class Improper_angles_iterator_base
 
+    template <class ParticleInfo>
+    bool
+    T_Molecular_covalent_structure<ParticleInfo>::
+    are_1_2(Particle_rep p, Particle_rep q)const
+    {
+      return this->get_bond_rep(p, q).first;
+    }
+
+    template <class ParticleInfo>
+    bool
+    T_Molecular_covalent_structure<ParticleInfo>::
+    are_1_3(Particle_rep p, Particle_rep q)const
+    {
+      for(Incident_bonds_iterator it = this->incident_bonds_begin(p); it != this->incident_bonds_end(p); it++)
+	if(this->are_1_2(q, this->get_particles(*it).second))
+	  return true;
+      return false;
+    }
+
+    template <class ParticleInfo>
+    bool
+    T_Molecular_covalent_structure<ParticleInfo>::
+    are_1_4(Particle_rep p, Particle_rep q)const
+    {
+      for(Incident_bonds_iterator it = this->incident_bonds_begin(p);
+	  it != this->incident_bonds_end(p); it++)
+	for(Incident_bonds_iterator jt = this->incident_bonds_begin(q);
+	    jt != this->incident_bonds_end(q); jt++)
+	  if(this->get_particles(*it).second != q &&
+	     this->get_particles(*jt).second != p &&
+	     this->are_1_2(this->get_particles(*it).second,
+			   this->get_particles(*jt).second))
+	    return true;
+      return false;
+    }
+    
     template <class ParticleInfo>
     const typename T_Molecular_covalent_structure<ParticleInfo>::Covalent_structure_graph&
     T_Molecular_covalent_structure<ParticleInfo>::
