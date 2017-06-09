@@ -642,6 +642,9 @@ namespace SBL
       inline void parse_command_line(int argc, char *argv[]);
 
       //! Load the data using the loaders.
+      inline void load(std::size_t i);
+
+      //! Load the data using the loaders.
       inline void load(void);
 
       //! Runs the application by pushing into the stack the Start vertex.
@@ -2069,23 +2072,28 @@ namespace SBL
     }
     
     template <class Dummy>
+    void T_Module_based_workflow<Dummy>::load(std::size_t i)
+    {
+      if(this->verbose() > 1)
+	{
+	  if(this->m_is_colored_log)
+	    this->log() << "\x1b[31;1m";
+	  this->log() << boost::get<1>(this->m_loaders[i]);
+	  if(this->m_is_colored_log)
+	    this->log() << "\x1b[0m";
+	  this->log() << std::endl;
+	}
+      this->run_loader(this->get_loader(i), this->verbose(), this->log());
+    }
+
+    
+    template <class Dummy>
     void T_Module_based_workflow<Dummy>::load(void)
     {
 
       //First, load the data
-      for(unsigned i = 0; i < this->get_number_of_loaders(); i++)
-	{
-	  if(this->verbose() > 1)
-	    {
-	      if(this->m_is_colored_log)
-		this->log() << "\x1b[31;1m";
-	      this->log() << boost::get<1>(this->m_loaders[i]);
-	      if(this->m_is_colored_log)
-		this->log() << "\x1b[0m";
-	      this->log() << std::endl;
-	    }
-	  this->run_loader(this->get_loader(i), this->verbose(), this->log());
-	}
+      for(std::size_t i = 0; i < this->get_number_of_loaders(); i++)
+	this->load(i);
 
     }
 

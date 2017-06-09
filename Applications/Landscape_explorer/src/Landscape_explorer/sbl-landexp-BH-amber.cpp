@@ -21,14 +21,14 @@
 
 //TODO :
 
-//1) make the random generator, a stupid one first
+//2) we need to set covalent structures before intializing samples,
+//since the selector requires to compute energy and gradient to be
+//initialized
 
-//2) find how to init covalent structures
+//3) make a better random generator
 
-//3) change conformations so that it is enough flexible to be used
+//4) change conformations so that it is enough flexible to be used
 //with any kind of structure
-
-//4) make a better random generator
 
 typedef Amber_traits::K                                           K;
 typedef K::FT                                                     FT;
@@ -38,8 +38,8 @@ typedef Amber_traits::Conformation                                Sample_type;
 typedef Amber_traits::Energy_evaluator                            Energy_evaluator;
 typedef Amber_traits::Gradient_evaluator                          Gradient_evaluator;
 
-Amber_traits::Covalent_structure* Energy_evaluator::s_S = new Amber_traits::Covalent_structure();
-Amber_traits::Covalent_structure* Gradient_evaluator::s_S = new Amber_traits::Covalent_structure();
+Amber_traits::Covalent_structure* Energy_evaluator::s_S = NULL;
+Amber_traits::Covalent_structure* Gradient_evaluator::s_S = NULL;
 //This covalent structure has to be initialized properly.
 
 typedef SBL::Models::T_Conformation_with_implicit_height_traits
@@ -83,11 +83,26 @@ typedef T_Landscape_explorer_workflow<Traits>                   Workflow;
 
 int main(int argc, char *argv[])
 {
-  //Amber_traits::Covalent_structure_builder()(*Energy_evaluator::s_S);
-  //Amber_traits::Covalent_structure_builder()(*Gradient_evaluator::s_S);
-  //Amber_traits::Covalent_structure_builder()(*Gradient_evaluator::s_S);
   Workflow workflow("sbl-landexp-BH-amber", "This explorer is designed for Amber force field using basins hopping algorithm, with the lRMSD.");
   workflow.m_workflow.add_loader<Amber_traits::Potential_energy_parameters>("Force Field Parameters");
-  workflow.start(argc, argv);
+  Amber_traits::Covalent_structure_loader* loader = workflow.m_workflow.add_loader<Amber_traits::Covalent_structure_loader>("Covalent Structure");
+  workflow.m_workflow.parse_command_line(argc, argv);
+
+  //First load covalent structures, since they are used in other
+  //loaders for computing initial energy (in the selector in
+  //particular)
+
+  //To do so, get the index of the covalent structure loader (the last
+  //one), load it, then load all other ones.
+  workflow.m_workflow.load(workflow.m_workflow.get_number_of_loaders() - 1);
+  Energy_evaluator::s_S = &loader->get_covalent_structure(0);
+  Gradient_evaluator::s_S = &loader->get_covalent_structure(0);
+  Sample_random_generator::s_S = &loader->get_covalent_structure(0);
+
+  for(std::size_t i = 0; i+1 < workflow.m_workflow.get_number_of_loaders(); i++)
+    workflow.m_workflow.load(i);
+  
+  workflow.initialize();
+  workflow.m_workflow.start(); 
   return 0;
 }

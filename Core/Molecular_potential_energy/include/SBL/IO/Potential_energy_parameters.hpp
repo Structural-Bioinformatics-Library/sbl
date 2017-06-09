@@ -1879,7 +1879,7 @@ namespace SBL
 	    }
 	}
 
-      assert(params.size() <= 1);
+      //assert(params.size() <= 1);
       if(params.empty())
 	return NULL;
       else

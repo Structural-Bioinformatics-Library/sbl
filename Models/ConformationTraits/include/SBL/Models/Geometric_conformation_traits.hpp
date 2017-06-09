@@ -106,7 +106,7 @@ namespace SBL
 
       Self operator/(const FT& b)const
       {
-	assert(this->dimension() == other.dimension());
+	assert(b != 0);
 	typename CGAL::Cartesian_d<FT>::Vector_d v = ((Base)*this - CGAL::ORIGIN)/b;
 	return Self(v.dimension(), v.cartesian_begin(), v.cartesian_end());
       }
