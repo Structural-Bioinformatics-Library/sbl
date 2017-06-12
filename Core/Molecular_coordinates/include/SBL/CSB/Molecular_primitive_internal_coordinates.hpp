@@ -61,6 +61,10 @@
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -95,7 +99,10 @@ namespace SBL
 
       typedef CovalentStructure                                                                            Covalent_structure;
 
-      typedef typename Conformation::FT                                                                    FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
 
       typedef typename Covalent_structure::Particle_rep                                                    Particle_rep;
 

@@ -77,6 +77,10 @@
 #include <limits>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -174,6 +178,8 @@ namespace SBL
 
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
       
+      typedef SBL::Models::T_Conformation_traits<EL_sample_type>           Conformation_traits;
+            
       typedef typename ModuleTraits::Is_lower_sample                   Is_lower_sample;
 
       typedef std::set<EL_sample_type*, Is_lower_sample>               EL_sample_set;
@@ -399,7 +405,7 @@ namespace SBL
 		  this->m_is_first_print = false;
 		}
 	      out << "\33[2K\r#" << this->m_explorer->get_number_of_samples();
-	      out << " | E: " << this->m_explorer->get_sample(this->m_explorer->get_last_sample())->get_height();
+	      out << " | E: " << Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_explorer->get_last_sample()));
 	      out << " | T: " << this->m_parameters->get_temperature(this->m_explorer)
 		  << " | D: " << this->m_parameters->get_displace_delta(this->m_explorer)
 		  << " | " << oss.str()
@@ -409,7 +415,7 @@ namespace SBL
 	    {
 	      out << "#samples: " << this->m_explorer->get_number_of_samples();
 	      if(this->m_explorer->get_number_of_samples() > 0)
-		out << ", last energy: " << this->m_explorer->get_sample(this->m_explorer->get_last_sample())->get_height();
+		out << ", last energy: " << Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_explorer->get_last_sample()));
 	      out << ", temperature: " << this->m_parameters->get_temperature(this->m_explorer)
 		  << ", displace delta: " << this->m_parameters->get_displace_delta(this->m_explorer)
 		  << ", " << oss.str()

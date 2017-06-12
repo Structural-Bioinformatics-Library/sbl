@@ -1,7 +1,8 @@
 #ifndef _BLN69_TRAITS_HPP_
 #define _BLN69_TRAITS_HPP_
 
-#include <SBL/Models/Conformation_with_covalent_structure_traits.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/Models/Conformation_traits_with_covalent_structure.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
@@ -9,7 +10,7 @@
 #include <boost/random.hpp>
 #include <boost/generator_iterator.hpp>
 
-#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
+#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
@@ -47,11 +48,10 @@ public:
     }
   };//end class Covalent_structure_builder
   
-  typedef SBL::Models::T_Conformation_with_covalent_structure_traits<Covalent_structure> Conformation_traits;
-
+  typedef std::vector<K::FT> Conformation_base;
+  typedef SBL::Models::T_Conformation_with_covalent_structure<Conformation_base, Covalent_structure> Conformation; 
+  typedef SBL::Models::T_Conformation_traits<Conformation> Conformation_traits;
   
-  typedef Conformation_traits::Conformation Conformation;
-
   class Internal_coordinates_to_cartesian
   {
   public:
@@ -186,8 +186,10 @@ public:
 
       std::vector<K::FT> coords;
       this->ic2cart(ic, coords);
-
-      return ELSampleType(coords.size(), coords.begin(), coords.end());
+      
+      ELSampleType C;
+      SBL::Models::T_Conformation_traits<ELSampleType>::build(coords.size(), coords.begin(), coords.end(), C);
+      return C;
     }
     
   private:
@@ -223,7 +225,7 @@ public:
     template <class ConformationWithCovalentStructure>
     inline FT operator()(const ConformationWithCovalentStructure& C)const
     {
-      return bonded(C, C.get_covalent_structure()) + non_bonded(C, C.get_covalent_structure());
+      return bonded(C, SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::get_covalent_structure(C)) + non_bonded(C, SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::get_covalent_structure(C));
     }
       
     //For the minimizer, the input is a const array of double. We make a
@@ -233,8 +235,9 @@ public:
       std::vector<FT> coords;
       for(unsigned i = 0; i < 207; i++)
 	coords.push_back(C[i]);
-      Conformation s(coords.size(), coords.begin(), coords.end());
-      s.set_covalent_structure(*s_S);
+      Conformation s;
+      Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
+      Conformation_traits::set_covalent_structure(s, *s_S);
       return Energy_evaluator::operator()(s);
     }
     

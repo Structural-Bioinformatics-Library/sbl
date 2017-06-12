@@ -32,9 +32,10 @@ typedef BLN69_traits::Conformation                                Sample_type;
 
 typedef SBL::CSB::T_Molecular_potential_energy_gradient<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Gradient_evaluator;
 
-typedef SBL::Models::T_Conformation_with_implicit_height_traits
-<BLN69_traits::Energy_evaluator, BLN69_traits::Conformation_traits>             EL_sample_traits;
-typedef EL_sample_traits::Conformation                            EL_sample_type;
+typedef SBL::Models::T_Conformation_with_implicit_height
+<BLN69_traits::Conformation, BLN69_traits::Energy_evaluator> EL_sample_type;
+typedef SBL::Models::T_Conformation_traits
+<EL_sample_type>                                             EL_sample_traits;
 
 //typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;
 typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;

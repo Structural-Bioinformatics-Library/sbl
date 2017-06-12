@@ -67,6 +67,10 @@
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 #ifndef _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
 #define _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
 #include <boost/iterator/filter_iterator.hpp>
@@ -516,7 +520,9 @@ namespace SBL
       
       typedef ConformationType                                                   Conformation;
       
-      typedef typename ConformationType::FT                                      FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
 
       typedef T_Unbonded_particles_visitor<CovalentStructure>                    Visitor_base;
 
@@ -779,7 +785,9 @@ namespace SBL
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
-      typedef typename ConformationType::FT FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Bond_rep Bond_rep;
 
@@ -820,7 +828,9 @@ namespace SBL
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
-      typedef typename ConformationType::FT             FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Bond_angle_rep Bond_angle_rep;
 
@@ -863,7 +873,9 @@ namespace SBL
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
-      typedef typename ConformationType::FT             FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Bond_angle_rep Bond_angle_rep;
 
@@ -902,8 +914,10 @@ namespace SBL
 
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
+
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
       
-      typedef typename ConformationType::FT FT;
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
       typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
@@ -943,7 +957,9 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef typename ConformationType::FT FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
       typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
@@ -983,7 +999,9 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef typename ConformationType::FT FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
       typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
@@ -1023,7 +1041,9 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef typename ConformationType::FT FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
       typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
@@ -1065,7 +1085,9 @@ namespace SBL
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef typename ConformationType::FT FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
       typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
@@ -1104,8 +1126,10 @@ namespace SBL
 
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
-
-      typedef typename ConformationType::FT FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Particle_rep Particle_rep;
 
@@ -1144,8 +1168,10 @@ namespace SBL
 
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
-
-      typedef typename ConformationType::FT FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Particle_rep Particle_rep;
 
@@ -1570,7 +1596,7 @@ namespace SBL
     }
     
     template <class CovalentStructure, class ConformationType>
-    typename ConformationType::FT
+    typename SBL::Models::T_Conformation_traits<ConformationType>::FT
     T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_threshold = 0;
     
     template <class CovalentStructure, class ConformationType>

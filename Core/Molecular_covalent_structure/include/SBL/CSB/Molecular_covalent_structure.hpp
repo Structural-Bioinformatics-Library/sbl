@@ -91,6 +91,10 @@
 #include <boost/graph/graphviz.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -258,13 +262,13 @@ namespace SBL
       inline int get_model_position(Particle_rep p)const;
 
       template <class Conformation>
-      inline typename Conformation::FT get_x(const Conformation& C, Particle_rep p)const;
+      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_x(const Conformation& C, Particle_rep p)const;
 
       template <class Conformation>
-      inline typename Conformation::FT get_y(const Conformation& C, Particle_rep p)const;
+      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_y(const Conformation& C, Particle_rep p)const;
 
       template <class Conformation>
-      inline typename Conformation::FT get_z(const Conformation& C, Particle_rep p)const;
+      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_z(const Conformation& C, Particle_rep p)const;
       
       //! @}
       //! \name Modifiers
@@ -1321,29 +1325,29 @@ namespace SBL
       
     template <class ParticleInfo>
     template <class Conformation>
-    typename Conformation::FT
+    typename SBL::Models::T_Conformation_traits<Conformation>::FT
     T_Molecular_covalent_structure<ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const
     {
       assert(this->has_model(p));
-      return C[3*this->get_model_position(p)];
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p));
     }
 
     template <class ParticleInfo>
     template <class Conformation>
-    typename Conformation::FT
+    typename SBL::Models::T_Conformation_traits<Conformation>::FT
     T_Molecular_covalent_structure<ParticleInfo>::get_y(const Conformation& C, Particle_rep p)const
     {
       assert(this->has_model(p));
-      return C[3*this->get_model_position(p) + 1];
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+1);
     }
 
     template <class ParticleInfo>
     template <class Conformation>
-    typename Conformation::FT
+    typename SBL::Models::T_Conformation_traits<Conformation>::FT
     T_Molecular_covalent_structure<ParticleInfo>::get_z(const Conformation& C, Particle_rep p)const
     {
       assert(this->has_model(p));
-      return C[3*this->get_model_position(p) + 2];
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+2);
     }
     
     template <class ParticleInfo>

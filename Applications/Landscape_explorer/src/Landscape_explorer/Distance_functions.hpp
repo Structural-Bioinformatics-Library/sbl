@@ -52,6 +52,9 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
 
 //List of classes
 template <class ELSampleType, class NumberType> class T_Euclidean_distance;
@@ -77,9 +80,14 @@ class T_Euclidean_distance
 public:
   typedef NumberType          FT;
   typedef ELSampleType*       Point;
+  typedef SBL::Models::T_Conformation_traits<ELSampleType> Conformation_traits;
+  
   FT operator()(const ELSampleType* p, const ELSampleType* q)const
   {
-    return CGAL::sqrt((p->get_point() - q->get_point()).squared_length());
+    FT d = 0;
+    for(std::size_t i = 0; i < Conformation_traits::dimension(*p); i++)
+      d += (Conformation_traits::at(*p, i) - Conformation_traits::at(*p, i))*(Conformation_traits::at(*p, i) - Conformation_traits::at(*p, i));
+    return CGAL::sqrt(d);
   }
 };
 

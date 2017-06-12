@@ -28,12 +28,12 @@ typedef Polynomial_function_traits::Get_height                    Get_height;
 
 typedef Polynomial_function_traits::Get_gradient                  Get_gradient;
 
-typedef SBL::Models::T_Conformation_with_implicit_height_traits
-<Get_height>                                                      EL_sample_traits;
+typedef std::vector<FT> Conformation;
+typedef SBL::Models::T_Conformation_with_implicit_height
+<Conformation, Get_height>                                       EL_sample_type;
+typedef SBL::Models::T_Conformation_traits<EL_sample_type>       EL_sample_traits;
 
-typedef EL_sample_traits::Conformation                            EL_sample_type;
-
-typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
+typedef T_Euclidean_distance<EL_sample_type, FT>                 Distance;
 
 //Quench a 2D point
 typedef SBL::CSB::T_Real_value_function_minimizer
