@@ -520,15 +520,15 @@ namespace SBL
 	    if(transitions != NULL && !transitions->empty())
 	      {
 		EL_sample_rep sample = (*transitions)[i];
-		if(G[mtv_map[edges[i].first]].get_height() < sample.get_height() &&
-		   G[mtv_map[edges[i].second]].get_height() < sample.get_height())
+		if(SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].first]]) < SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(sample) &&
+		   SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].second]]) < SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(sample))
 		  Transition_graph_traits::add_transition_state(mtv_map[edges[i].first], mtv_map[edges[i].second], sample, G);
 		else
 		  {
 		    std::cerr << "Warning: found transition lower than incident minima !" << std::endl;
-		    std::cerr << "min " << edges[i].first  << ": " << G[mtv_map[edges[i].first]].get_height() << std::endl;
-		    std::cerr << "min " << edges[i].second << ": " << G[mtv_map[edges[i].second]].get_height() << std::endl;
-		    std::cerr << "ts :" << sample.get_height() << std::endl;
+		    std::cerr << "min " << edges[i].first  << ": " << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].first]]) << std::endl;
+		    std::cerr << "min " << edges[i].second << ": " << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].second]]) << std::endl;
+		    std::cerr << "ts :" << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(sample) << std::endl;
 		  }
 	      }
 	  }

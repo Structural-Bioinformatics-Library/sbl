@@ -40,6 +40,10 @@
 #include "Exploration_algorithm_basins_hopping.hpp"
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 //List of classes
 template <class SampleSelectorBH, class SampleSelectorHybridizer>
 class T_Sample_selector_hybrid_for_BH;
@@ -74,7 +78,9 @@ public:
     {
       SELECTOR_MAIN,
       SELECTOR_HYBRID
-    };           
+    };
+  
+  typedef SBL::Models::T_Conformation_traits<typename SampleSelectorBH::EL_sample_type>                                     Conformation_traits;         
   
 private:
   
@@ -231,11 +237,10 @@ private:
 	{
 	  typename SampleSelectorBH::EL_sample_type* s = new typename SampleSelectorBH::EL_sample_type();
 	  in >> *s;
-	  if(s->dimension() == 0)
+	  if(Conformation_traits::dimension(*s) == 0)
 	    delete s;
 	  else
 	    {
-	      s->set_height();
 	      explorer.insert(parameters, s);
 	    }
 	}

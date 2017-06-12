@@ -6,7 +6,6 @@
 
 //BLN69 Model
 #include "BLN69_traits.hpp"
-#include "BLN69_potential_energy_gradient.hpp"
 
 //Geometry
 #include <CGAL/Cartesian_d.h>
@@ -24,13 +23,11 @@
 
 
 BLN69_traits::Covalent_structure* BLN69_traits::Energy_evaluator::s_S = new BLN69_traits::Covalent_structure();
+BLN69_traits::Covalent_structure* BLN69_traits::Gradient_evaluator::s_S = new BLN69_traits::Covalent_structure();
 
 typedef BLN69_traits::K                                           K;
 typedef K::FT                                                     FT;
 typedef BLN69_traits::Conformation                                Sample_type;
-
-
-typedef SBL::CSB::T_Molecular_potential_energy_gradient<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Gradient_evaluator;
 
 typedef SBL::Models::T_Conformation_with_implicit_height
 <BLN69_traits::Conformation, BLN69_traits::Energy_evaluator> EL_sample_type;
@@ -44,28 +41,10 @@ typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 typedef SBL::CSB::T_Real_value_function_minimizer
 <EL_sample_type,
  BLN69_traits::Energy_evaluator,
- Gradient_evaluator>                                   Quencher;
+ BLN69_traits::Gradient_evaluator>                                   Quencher;
 
 //Generation of a random conformation of BLN69
 typedef BLN69_traits::T_BLN69_random_generator<EL_sample_type> Sample_random_generator;
-// {
-// public:
-//   inline EL_sample_type operator()(void)const
-//   {
-//     BLN_toolbox bln_toolbox;
-//     // cartesian coords
-//     double q[BLN_DIMENSION];
-//     // internal coords
-//     double myga_ic[BLN_DIMENSION];
-      
-//     bln_toolbox.get_randombln(myga_ic, q);
-//     std::vector<FT> coords;
-//     for(unsigned i = 0; i < BLN_DIMENSION; i++ ) { 
-//       coords.push_back(q[i]);
-//     }
-//     return EL_sample_type(coords.size(), coords.begin(), coords.end());
-//   }
-// };
 
 //Base parameters used for exploring
 typedef T_Exploration_parameters_default<FT, Distance>             Exploration_parameters_base;
@@ -93,6 +72,8 @@ typedef T_Landscape_explorer_workflow<Traits>                             Workfl
 int main(int argc, char *argv[])
 {
   BLN69_traits::Covalent_structure_builder()(*BLN69_traits::Energy_evaluator::s_S);
+  BLN69_traits::Gradient_evaluator::s_S = BLN69_traits::Energy_evaluator::s_S;
+  
   Workflow workflow("sbl-landexp-BH-BLN", "This explorer is designed for BLN69 using basins hopping algorithm, with the lRMSD.");
   workflow.m_workflow.add_loader<BLN69_traits::Potential_energy_parameters>("Force Field Parameters");
   workflow.start(argc, argv);

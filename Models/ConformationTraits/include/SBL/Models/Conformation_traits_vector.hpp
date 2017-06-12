@@ -155,7 +155,7 @@ namespace boost
       	{
       	  std::list<double> coords;
       	  ar & boost::serialization::make_nvp("coordinates", coords);
-      	  p = SBL::Models::T_Conformation_traits<std::vector<FT> >::build(coords.size(), coords.begin(), coords.end());
+	  SBL::Models::T_Conformation_traits<std::vector<FT> >::build(coords.size(), coords.begin(), coords.end(), p);
       	}
     }
 

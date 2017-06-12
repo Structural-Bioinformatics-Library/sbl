@@ -193,6 +193,7 @@ namespace SBL
 	  default : assert(false);
 	  }
 #endif
+	return ' ';
       }
       inline char to_seqan_sequence_unit(char name)const
       {

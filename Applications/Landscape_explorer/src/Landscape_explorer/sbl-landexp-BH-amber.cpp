@@ -6,7 +6,6 @@
 
 //Amber force field types
 #include "Amber_traits.hpp"
-#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
 
 //Explorer
 #include <SBL/CSB/Real_value_function_minimizer.hpp>
@@ -36,9 +35,10 @@ Amber_traits::Covalent_structure* Energy_evaluator::s_S = NULL;
 Amber_traits::Covalent_structure* Gradient_evaluator::s_S = NULL;
 //This covalent structure has to be initialized properly.
 
-typedef SBL::Models::T_Conformation_with_implicit_height_traits
-<Energy_evaluator, Amber_traits::Conformation_traits>             EL_sample_traits;
-typedef EL_sample_traits::Conformation                            EL_sample_type;
+typedef SBL::Models::T_Conformation_with_implicit_height
+<Sample_type, Energy_evaluator>             EL_sample_type;
+typedef SBL::Models::T_Conformation_traits
+<EL_sample_type>             EL_sample_traits;
 
 typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;
 //typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;

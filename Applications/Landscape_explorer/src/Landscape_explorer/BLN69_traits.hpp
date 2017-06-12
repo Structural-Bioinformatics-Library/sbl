@@ -14,6 +14,7 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
+#include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 
 class BLN69_traits
 {
@@ -197,11 +198,16 @@ public:
   };//end class T_BLN69_random_generator
 
 
+  //Visitors
+  typedef SBL::CSB::T_Bonded_particles_visitor<Covalent_structure> Bonds_visitor;
+  typedef SBL::CSB::T_Bond_angles_visitor<Covalent_structure>      Bond_angles_visitor;
+  typedef SBL::CSB::T_Dihedral_angles_visitor<Covalent_structure>  Proper_angles_visitor;
+  typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor
+  <Covalent_structure, Conformation>                               Non_bonded_visitor;
+
   typedef SBL::CSB::T_Molecular_potential_energy_linear_structure_bonded_contribution
   <Conformation, Covalent_structure, Potential_energy_parameters>                          Bonded_contribution;
-  
-  typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure>        Non_bonded_visitor;
-  
+    
   typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
   <Conformation, Covalent_structure, Potential_energy_parameters>                          Lennard_Jones_term;
 
@@ -243,6 +249,75 @@ public:
     
   };//end class Energy_evaluator
 
+
+  //Gradient Terms
+  typedef SBL::CSB::T_Molecular_potential_energy_bond_length_gradient_harmonic
+  <Conformation, Covalent_structure, Potential_energy_parameters>  Bond_length_gradient_term;
+  typedef SBL::CSB::T_Molecular_potential_energy_bond_angle_gradient_harmonic
+  <Conformation, Covalent_structure, Potential_energy_parameters>  Bond_angle_gradient_term;
+  typedef SBL::CSB::T_Molecular_potential_energy_torsion_angle_gradient_periodic
+  <Conformation, Covalent_structure, Potential_energy_parameters>  Torsion_angle_gradient_term;
+  typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_gradient
+  <Conformation, Covalent_structure, Potential_energy_parameters>  Lennard_Jones_gradient_term;
+  typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_gradient
+  <Conformation, Covalent_structure, Potential_energy_parameters>  Electrostatic_gradient_term;
+
+
+  //Gradient Contributions
+  typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution
+  <Bonds_visitor, Bond_length_gradient_term>                       Bond_length_gradient_contribution;
+  typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution
+  <Bond_angles_visitor, Bond_angle_gradient_term>                  Bond_angle_gradient_contribution;
+  typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution
+  <Proper_angles_visitor, Torsion_angle_gradient_term>             Torsion_angle_gradient_contribution;
+  typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution
+  <Non_bonded_visitor, Lennard_Jones_gradient_term>                Lennard_Jones_gradient_contribution;
+  typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution
+  <Non_bonded_visitor, Electrostatic_gradient_term>                Electrostatic_gradient_contribution;
+
+
+  //Gradient Function
+  typedef SBL::CSB::T_Molecular_potential_energy_gradient
+  <Bond_length_gradient_contribution,
+   Bond_angle_gradient_contribution,
+   Torsion_angle_gradient_contribution,
+   Lennard_Jones_gradient_contribution,
+   Electrostatic_gradient_contribution>                            Molecular_potential_energy_gradient;
+
+  
+  class Gradient_evaluator
+  {
+  public:
+
+    typedef Gradient_evaluator Self;
+        
+    Molecular_potential_energy_gradient gradient;
+    static Covalent_structure*          s_S;
+
+    template <class ConformationWithCovalentStructure>
+    inline void operator()(const ConformationWithCovalentStructure& C, K::FT* G)const
+    {
+      std::vector<K::FT> coords;
+      gradient(C, *s_S, coords);
+      for(std::size_t i = 0; i < coords.size(); i++)
+	    G[i] = coords[i];
+    }
+      
+    //For the minimizer, the input is a const array of double. We make a
+    //sample and compute the energy from the sample.
+    inline void operator()(K::FT* const C, K::FT* G)const
+    {
+      std::vector<K::FT> coords;
+      for(unsigned i = 0; i < s_S->get_number_of_modeled_particles()*3; i++)
+	coords.push_back(C[i]);
+      Conformation s;
+      Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
+      Conformation_traits::set_covalent_structure(s, *s_S);
+      Gradient_evaluator::operator()(s, G);
+    }
+    
+  };//end class Gradient_evaluator
+  
 };//end class BLN69_traits
 
 #endif

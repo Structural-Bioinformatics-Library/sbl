@@ -296,7 +296,8 @@ public:
       std::vector<typename K::FT> coords;
       for(unsigned i = 0; i < s_S->get_number_of_modeled_particles()*3; i++)
 	coords.push_back(C[i]);
-      Conformation s = SBL::Models::T_Conformation_traits<Conformation>::build(coords.size(), coords.begin(), coords.end());
+      Conformation s;
+      SBL::Models::T_Conformation_traits<Conformation>::build(coords.size(), coords.begin(), coords.end(), s);
       Gradient_evaluator::operator()(s, G);
     }
     

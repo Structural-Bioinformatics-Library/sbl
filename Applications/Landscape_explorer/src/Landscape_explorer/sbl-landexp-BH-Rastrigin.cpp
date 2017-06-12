@@ -9,8 +9,8 @@
 #include <CGAL/Cartesian.h>
 
 //Explorer
-#include <SBL/Models/Geometric_conformation_traits.hpp>
-#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/CSB/Real_value_function_minimizer.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_parameters.hpp"
@@ -58,7 +58,9 @@ public:
     for(unsigned i = 0; i < Polynomial_function_traits::dimension; i++ ) { 
       coords.push_back(dice());
     }
-    return EL_sample_type(coords.size(), coords.begin(), coords.end());
+    EL_sample_type c;
+    EL_sample_traits::build(coords.size(), coords.begin(), coords.end(), c);
+    return c;
   }
 };
 

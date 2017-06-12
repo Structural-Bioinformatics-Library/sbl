@@ -267,7 +267,8 @@ namespace SBL
       std::vector<FT> coordinates;
       for(std::size_t i = 0; i < Conformation_traits::dimension(q); i++)
 	coordinates.push_back(-Conformation_traits::at(q, i));
-      Conformation q_mirror = Conformation_traits::build(coordinates.size(), coordinates.begin(), coordinates.end());
+      Conformation q_mirror;
+      Conformation_traits::build(coordinates.size(), coordinates.begin(), coordinates.end(), q_mirror);
 
       FT d_mirror = Base::operator()(p, q_mirror);
 

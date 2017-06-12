@@ -95,7 +95,7 @@ namespace SBL
 	C.has_height = true;
       }
 
-      const HeightType& get_height(Conformation& C)const
+      static const HeightType& get_height(Conformation& C)
       {
 	assert(C.has_height);
 	return C.height;

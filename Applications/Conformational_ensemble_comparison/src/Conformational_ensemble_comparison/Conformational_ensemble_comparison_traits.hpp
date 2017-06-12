@@ -44,6 +44,8 @@
 #include <boost/graph/adjacency_list.hpp>
 #endif
 
+#include<SBL/Models/Conformation_traits_vector.hpp>
+
 //List of classes
 template <class GeometricKernel, class DistanceFunctor>
 class T_Conformational_ensemble_comparison_traits;

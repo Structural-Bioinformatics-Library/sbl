@@ -112,12 +112,11 @@ class T_Lrmsd_distance
 public:
   typedef NumberType          FT;
   typedef ELSampleType*      Point;
-  typedef typename CGAL::Cartesian_d<FT>::Point_d Point_d;
-  typedef SBL::CSB::T_Least_RMSD_cartesian<Point_d> Lrmsd;
+  typedef SBL::CSB::T_Least_RMSD_cartesian<ELSampleType> Lrmsd;
 
   FT operator()(const ELSampleType* p, const ELSampleType* q)const
   {
-    return Lrmsd()(p->get_point(), q->get_point());
+    return Lrmsd()(*p, *q);
   }
 };
 
