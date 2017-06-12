@@ -178,6 +178,6 @@ def print_torsion_angle_gradient():
 #print(sympy.diff(k*(1 + sympy.cos(n*u-u0)), u))
 #print(sympy.diff(k*(xi/(u*u*u*u*u*u) + xj)/(u*u*u*u*u*u), u))
 #print(sympy.diff(xi*xj/(k*u), u))
-#print(sympy.diff((1. + sympy.cos(u))*a + (1. - sympy.cos(u))*b + (1. + sympy.cos(u)*(4.*sympy.cos(u)*sympy.cos(u) - 3.))*c + 1./sympy.sqrt(x)*(sympy.cos(u) + sympy.sin(u))*d, u))
+print(sympy.diff((1. + sympy.cos(u))*a + (1. - sympy.cos(u))*b + (1. + sympy.cos(u)*(4.*sympy.cos(u)*sympy.cos(u) - 3.))*c + 1./sympy.sqrt(2)*(sympy.cos(u) + sympy.sin(u))*d, u))
 #print_bond_angle_gradient()
-print_torsion_angle_gradient()
+#print_torsion_angle_gradient()

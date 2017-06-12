@@ -1196,10 +1196,9 @@ namespace SBL
       FT cosine2 = Internal_coordinates().get_signed_squared_cosine_of_torsion_angle(C, S, angle);
       FT abscos2 = CGAL::abs(cosine2);
       FT cosine  = CGAL::sqrt(abscos2)*CGAL::sign(cosine2);
-      FT sine    = CGAL::sqrt(1 - abscos2)*CGAL::sign(cosine2);
+      FT sine    = CGAL::sqrt(1 - abscos2);
 
-      auto val = -(-a*sine + b*sine + c*(-(4*abscos2 - 3)*sine - 8*sine*abscos2) + d*(-sine + cosine)/CGAL::sqrt(2.));
-      
+      auto val = -a*sine + b*sine + c*(-(4*abscos2 - 3)*sine - 8*sine*abscos2) + 0.5*CGAL::sqrt(2.)*d*(-sine + cosine);
       for(std::size_t i = 0; i < 4; i++)
 	for(std::size_t j = 0; j < 3; j++)
 	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val/Unit_system_traits::angstroms;

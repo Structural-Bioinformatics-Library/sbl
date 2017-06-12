@@ -2398,7 +2398,11 @@ namespace SBL
 	}
       else
 	{
-	  typename UnitSystemTraits::Molar_energy_quantity eps = 0.*Self::get_input_molar_energy_unit();
+	  typename UnitSystemTraits::Molar_energy_quantity eps = 1.*Self::get_input_molar_energy_unit();
+	  if(C.are_1_4(p, q))
+	    eps *= Self::s_fudge_LJ14_constant;
+	  else
+	    eps *= Self::s_fudge_LJ_constant;
 	  return eps;
 	}
     }

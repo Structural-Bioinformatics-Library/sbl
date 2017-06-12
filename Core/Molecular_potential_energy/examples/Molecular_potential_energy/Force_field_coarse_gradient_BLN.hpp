@@ -36,7 +36,8 @@ typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure, Unit_system_t
 typedef SBL::CSB::T_Bonded_particles_visitor<Covalent_structure>   Bonds_visitor;
 typedef SBL::CSB::T_Bond_angles_visitor<Covalent_structure>        Bond_angles_visitor;
 typedef SBL::CSB::T_Dihedral_angles_visitor<Covalent_structure>    Proper_angles_visitor;
-typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure> Non_bonded_visitor;
+//typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure> Non_bonded_visitor;
+typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation> Non_bonded_visitor;
 
 //Terms
 
