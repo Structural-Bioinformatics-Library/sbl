@@ -1612,8 +1612,8 @@ namespace SBL
     {
       std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep> p = S.get_particles(bond);
       auto d = (Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::Unit_system_traits::angstroms -
-		PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second));
-      Molar_energy_quantity e = 0.5*d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second);
+                PotentialEnergyParameters::get_equilibrium_bond_length(S, bond));
+      Molar_energy_quantity e = 0.5*d*d*PotentialEnergyParameters::get_bond_length_force_constant(S, bond);
       
       return e;
     }
@@ -1623,17 +1623,9 @@ namespace SBL
     T_Molecular_potential_energy_bond_angle_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const
     {
       auto d = Internal_coordinates().get_bond_angle(C, S, angle)*PotentialEnergyParameters::Unit_system_traits::radians -
-	PotentialEnergyParameters::get_equilibrium_bond_angle
-	(S,
-	 S.get_particle_rep(angle, 0),
-	 S.get_particle_rep(angle, 1),
-	 S.get_particle_rep(angle, 2));
+	PotentialEnergyParameters::get_equilibrium_bond_angle(S,angle);
 
-      Molar_energy_quantity e = 0.5*d*d*PotentialEnergyParameters::get_bond_angle_force_constant
-	(S,
-	 S.get_particle_rep(angle, 0),
-	 S.get_particle_rep(angle, 1),
-	 S.get_particle_rep(angle, 2));
+      Molar_energy_quantity e = 0.5*d*d*PotentialEnergyParameters::get_bond_angle_force_constant(S,angle);
       
       return e;
     }
@@ -1642,18 +1634,10 @@ namespace SBL
     typename T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const
     {
-      auto d = (Internal_coordinates().get_distance(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2))*PotentialEnergyParameters::Unit_system_traits::angstroms -
-	      PotentialEnergyParameters::get_equilibrium_Urey_Bradley
-	      (S,
-	       S.get_particle_rep(angle, 0),
-	       S.get_particle_rep(angle, 1),
-	       S.get_particle_rep(angle, 2)));
+      auto d = ( Internal_coordinates().get_distance(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2))*PotentialEnergyParameters::Unit_system_traits::angstroms -
+              PotentialEnergyParameters::get_equilibrium_Urey_Bradley(S,angle) );
 
-      Molar_energy_quantity e = d*d*PotentialEnergyParameters::get_Urey_Bradley_force_constant
-	(S,
-	 S.get_particle_rep(angle, 0),
-	 S.get_particle_rep(angle, 1),
-	 S.get_particle_rep(angle, 2));
+      Molar_energy_quantity e = d*d*PotentialEnergyParameters::get_Urey_Bradley_force_constant(S,angle);
       
       return e;
     }
@@ -1664,18 +1648,8 @@ namespace SBL
     {
       auto phi = Internal_coordinates().get_torsion_angle(C, S, angle)*PotentialEnergyParameters::Unit_system_traits::radians;
       
-      auto phi0 = PotentialEnergyParameters::get_equilibrium_improper_angle
-	(S,
-	 S.get_particle_rep(angle, 0),
-    	 S.get_particle_rep(angle, 1),
-     	 S.get_particle_rep(angle, 2),
-     	 S.get_particle_rep(angle, 3));
-      auto k = PotentialEnergyParameters::get_improper_angle_force_constant
-	(S,
-	 S.get_particle_rep(angle, 0),
-    	 S.get_particle_rep(angle, 1),
-     	 S.get_particle_rep(angle, 2),
-     	 S.get_particle_rep(angle, 3));
+      auto phi0 = PotentialEnergyParameters::get_equilibrium_improper_angle(S,angle);
+      auto k = PotentialEnergyParameters::get_improper_angle_force_constant(S,angle);
       
       auto diff = (phi - phi0);
       auto diff2 = diff*diff;
@@ -1696,19 +1670,9 @@ namespace SBL
       if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
 	phi = CGAL::sign(phi)*(CGAL_PI - CGAL::abs(phi));
 
-      const std::map<unsigned, typename PotentialEnergyParameters::Unit_system_traits::Angle_quantity>* phi0s = PotentialEnergyParameters::get_equilibrium_torsion_angles
-	(S,
-	 S.get_particle_rep(angle, 0),
-	 S.get_particle_rep(angle, 1),
-	 S.get_particle_rep(angle, 2),
-	 S.get_particle_rep(angle, 3));
+      /*const std::map<unsigned, typename PotentialEnergyParameters::Unit_system_traits::Angle_quantity>* phi0s = PotentialEnergyParameters::get_equilibrium_torsion_angles(S,angle);
 
-      const std::map<unsigned, Molar_energy_quantity>* ks = PotentialEnergyParameters::get_torsion_angle_force_constants
-	(S,
-	 S.get_particle_rep(angle, 0),
-	 S.get_particle_rep(angle, 1),
-	 S.get_particle_rep(angle, 2),
-	 S.get_particle_rep(angle, 3));
+      const std::map<unsigned, Molar_energy_quantity>* ks = PotentialEnergyParameters::get_torsion_angle_force_constants(S,angle);
             
       if(ks == NULL || phi0s == NULL)
 	return 0;
@@ -1725,7 +1689,19 @@ namespace SBL
 	  auto k = jt->second;	  
 	  FT cos = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(pn*phi - PotentialEnergyParameters::Unit_system_traits::value(phi0));
 	  e += (1 + cos)*k;
-	}
+        }*/
+
+      Molar_energy_quantity e = 0.*PotentialEnergyParameters::Unit_system_traits::kilojoules/PotentialEnergyParameters::Unit_system_traits::moles;
+
+      for(unsigned i = 0; i < PotentialEnergyParameters::get_torsion_angle_number_of_periods(S,angle);i++){
+
+          auto params = PotentialEnergyParameters::get_torsion_angle_parameters(S,angle,i);
+          FT pn = std::get<0>(params);
+          auto phi0 = std::get<1>(params);
+          auto k = std::get<2>(params);
+          FT cos = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(pn*phi - PotentialEnergyParameters::Unit_system_traits::value(phi0));
+          e += (1 + cos)*k;
+      }
       
       return e;
     }

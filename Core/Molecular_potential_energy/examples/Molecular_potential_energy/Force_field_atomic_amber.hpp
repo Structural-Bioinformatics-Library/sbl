@@ -13,6 +13,9 @@
 #include <SBL/IO/Potential_energy_parameters.hpp>
 #include <CGAL/Interval_nt.h>
 
+#include <SBL/IO/potential_energy_parameters_optimal.hpp>
+#include <SBL/CSB/molecular_covalent_structure_optimal.hpp>
+
 //Conformation definition
 typedef double                                                 FT;
 //typedef CGAL::Interval_nt<>                                    FT;
@@ -60,6 +63,14 @@ typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
 <Non_bonded_visitor, Lennard_Jones_term>                                                               Non_bonded_contributions;
+
+
+
+
+//Optimals structurs
+typedef SBL::IO::T_Potential_energy_parameters_optimal<Unit_system_traits> Potential_energy_parameters_opti;
+typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
+<Conformation, SBL::CSB::T_Molecular_covalent_structure_optimal, Potential_energy_parameters_opti>                                        Bonded_contributions_opti;
 
 
 

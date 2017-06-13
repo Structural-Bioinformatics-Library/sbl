@@ -11,7 +11,7 @@ if(SBL_FOUND)
   create_sbl_program(example_molecular_potential_energy_charmm) 
   create_sbl_program(example_molecular_potential_energy_amber) 
   create_sbl_program(example_molecular_potential_energy_Martini)
-  create_sbl_program(example_molecular_potential_energy_numerical_gradient_BLN)
+  #create_sbl_program(example_molecular_potential_energy_numerical_gradient_BLN)
   create_sbl_program(example_molecular_potential_energy_gradient_BLN)
   create_sbl_program(example_molecular_potential_energy_gradient_amber) 
     

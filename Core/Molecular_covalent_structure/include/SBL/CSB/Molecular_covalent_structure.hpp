@@ -220,6 +220,10 @@ namespace SBL
       inline unsigned get_number_of_modeled_bonds(void)const;
 
       inline std::pair<Particle_rep, Particle_rep> get_particles(Bond_rep b)const;
+
+      inline Bond_rep get_bond(Bond_angle_rep b,unsigned i)const;
+
+      inline Bond_rep get_bond(Torsion_angle_rep b,unsigned i)const;
       
       inline Particle_rep get_particle_rep(Bond_rep b, unsigned i)const;
       
@@ -1148,6 +1152,24 @@ namespace SBL
       return std::make_pair(boost::source(b, this->m_graph), boost::target(b, this->m_graph));
     }
       
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Bond_rep
+    T_Molecular_covalent_structure<ParticleInfo>::get_bond(T_Molecular_covalent_structure<ParticleInfo>::Bond_angle_rep b,unsigned i)const{
+
+        assert(i < 2);
+        if (i == 0) return b.template get<0>();
+        else return b.template get<1>();
+    }
+
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Bond_rep
+    T_Molecular_covalent_structure<ParticleInfo>::get_bond(T_Molecular_covalent_structure<ParticleInfo>::Torsion_angle_rep b,unsigned i)const{
+
+        assert(i < 3);
+        if (i == 0) return b.template get<0>();
+        else if(i == 1)return b.template get<1>();
+        else if(i == 2)return b.template get<2>();
+    }
       
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep
