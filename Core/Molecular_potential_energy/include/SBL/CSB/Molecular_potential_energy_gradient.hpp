@@ -833,7 +833,17 @@ namespace SBL
 	
     };//end class T_Molecular_potential_energy_gradient
 #endif
-    
+        
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_numerical_gradient,
+       
+       Computes numerically the gradient of a potential energy function.,
+
+       \details Given an epsilon value eps, it computes the value
+       (f(x+eps)- f(x))/eps for each coordinate x, providing a naive
+       numerical approximation of the gradient of f.
+       }
+    */  
     template <class MolecularPotentialEnergy, class PotentialEnergyParameters>
     class T_Molecular_potential_energy_numerical_gradient
     {
