@@ -11,6 +11,38 @@ from DB_manipulators import *
 from SBL import Sequence_annotators
 from Sequence_annotators import *
 
+# ALL TAX RANKS FROM NCBI, MAYBE CHANGE DESIGN
+# no rank
+# species
+# family
+# genus
+# subspecies
+# varietas
+# species group
+# subfamily
+# subgenus
+# order
+# suborder
+# subtribe
+# superfamily
+# tribe
+# species subgroup
+# class
+# subclass
+# forma
+# infraorder
+# superorder
+# phylum
+# infraclass
+# parvorder
+# superphylum
+# subphylum
+# superkingdom
+# kingdom
+# subkingdom
+# superclass
+
+
 class Hit_info:
 
     def __init__(self, accession, superkingdom, kingdom, phylum, tax_class, order, family, genus, species, annotated_sequence):
@@ -18,7 +50,7 @@ class Hit_info:
         self.taxonomy = {"superkingdom" : superkingdom, "kingdom" : kingdom, "phylum" : phylum, "class" : tax_class, "order" : order, "family" : family, "genus" : genus, "species" : species}
         self.annotated_sequence = annotated_sequence
 
-class DB_statistics:
+class Hits_manager:
     
     def __init__(self, accession_codes):
 

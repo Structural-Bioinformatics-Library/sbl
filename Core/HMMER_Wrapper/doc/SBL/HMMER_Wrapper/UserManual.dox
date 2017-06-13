@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{R. Tetley and F. Cazals, HMMER_Wrapper, A python wrapper for HMMER}
+\sbl_new_CSB_package{HMMER_Wrapper, R. Tetley and F. Cazals, A python wrapper for HMMER}
 */
 
 /**
@@ -44,6 +44,12 @@ Below is a simple example in which a HMM is instantiated from sequences containe
 
 \include hmm_wrapper_ex.py
 
+
+\section sec-HMMER_Wrapper-dependencies Dependencies
+
+In order to run, the user needs to have the following programs installed:
+\li <a HREF="http://hmmer.org/"> HMMER </a>
+\li <a HREF="http://www.clustal.org/omega/"> Clustal Omega </a>
 
 \sbl_end_package_user_manual{HMMER_Wrapper}
 */

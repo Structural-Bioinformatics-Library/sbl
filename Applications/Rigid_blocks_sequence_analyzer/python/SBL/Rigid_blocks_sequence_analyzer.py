@@ -1,24 +1,16 @@
-
-#! /usr/bin/python
-
-# Aligning interesting blocks found by the RigidBlocks algo
-# align_blocks.py -r results_dir -i block_index -d .
-
 import re  #regular expressions
 import string 
 import sys #misc system
 import os
-from optparse import OptionParser
-from SBL import PALSE
-from PALSE import *
 import numpy
 import itertools
-from hmmer import *
-from db_statistics import *
-
+from SBL import PALSE
+from PALSE import *
+from SBL import DB_hit_manager
+from DB_hit_manager import *
+from SBL import HMMER_Wrapper
+from HMMER_Wrapper import *
 #from progressbar import ProgressBar
-
-
 
 #map taken from the internet
 to_one_letter_code= {
@@ -57,14 +49,6 @@ to_one_letter_code= {
      'UNK':'X', 'NAG' : 'X', 'FUC':'X', 'FUL':'X', 'BMA':'X'
 }
 
-
-## Accessing environment variable
-##--------------------------------------------------------------------------------
-def getenv_or_die(name):
-    if not(name in os.environ.keys()):
-        sys.exit(("The env. %s must be defined. exiting." % name))
-    else:
-        return os.environ.get(name)    
 
 
 #A class to record the structural information computed by the Rigid blocks package
@@ -130,7 +114,14 @@ class Sequence_analyzer:
         self.__partner_names__ = set()
         self.__parse_fasta_file__(fasta_file_path)
         self.__get_data__()
-        self.__uniprot_fasta_dir__ = getenv_or_die("UNIPROT_FASTA_DIR")
+        self.__uniprot_fasta_dir__ = self.__getenv_or_die__("UNIPROT_FASTA_DIR")
+
+    def __getenv_or_die__(self, name):
+        if not(name in os.environ.keys()):
+            sys.exit(("The env. %s must be defined. exiting." % name))
+        else:
+            return os.environ.get(name)    
+
 
     def __parse_fasta_file__(fasta_file_path):
         fasta_file = open(fasta_file_path)
@@ -231,35 +222,5 @@ class Sequence_analyzer:
 
         self.__dump_results__(all_hits, "%s/all_hits.txt" % self.__output_directory__)
         self.__dump_results__(chordata_class_II_hits, "%s/filtered_hits.txt" % self.__output_directory__)
-
-parser = OptionParser()
-
-# fetch the results in the given directory
-parser.add_option("-r", "--results", dest="res_directory", type="string", help="Input the directory containing the rigid blocks results, must also contain a spec_file directory")
-parser.add_option("-f", "--fasta", dest="fasta_file", type="string", help="Input a file containing the fasta sequences of all the structures which will be analyzed")
-parser.add_option("-d", "--domain", dest="domain", type="string", help="Input the domain you which to scan (D1, D2, D3, ALL)")
-parser.add_option("-t", "--threshold", dest="threshold", type="float", help="Input the threshold to start the analysis from.")
-parser.add_option("-o", "--output", dest="output_directory", type="string", help="Input the directory to output the HMM files. (Optional)")
-
-(options, args) = parser.parse_args()
-
-if (not options.res_directory):
-    sys.exit("You must provide a valid results directory.")
-elif (not options.threshold):
-    sys.exit("You must provide a valid threshold.")
-elif(not options.fasta_file):
-    sys.exit("You must provide a fasta file.")
-elif(not options.output_directory):
-    seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file)
-    if(options.domain):
-        seq_ana.run(options.threshold, options.domain)
-    else:
-        seq_ana.run(options.threshold)
-else:
-    seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file, options.output_directory)
-    if(options.domain):
-        seq_ana.run(options.threshold, options.domain)
-    else:
-        seq_ana.run(options.threshold)
     
 
