@@ -107,23 +107,23 @@ namespace SBL
 
 }//end namespace SBL
 
-namespace std 
+namespace std
 {
-  
-  template <class ConformationBase, class HeightType>
-  std::ostream& operator<<(std::ostream& out, const SBL::Models::T_Conformation_with_height<ConformationBase, HeightType>& C)
+
+  template <class ConformationBase, class FT>
+  std::ostream& operator<<(std::ostream& out, const SBL::Models::T_Conformation_with_height<ConformationBase, FT>& C)
   {
     out << C.conformation;
     return out;
   }
 
-  template <class ConformationBase, class HeightType>
-  std::istream& operator>>(std::istream& in, SBL::Models::T_Conformation_with_height<ConformationBase, HeightType>& C)
+  template <class ConformationBase, class FT>
+  std::istream& operator>>(std::istream& in, SBL::Models::T_Conformation_with_height<ConformationBase, FT>& C)
   {
     in >> C.conformation;
     return in;
   }
-}
+}   
 
 namespace boost 
 {

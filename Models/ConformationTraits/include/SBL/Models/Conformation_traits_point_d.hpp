@@ -92,7 +92,7 @@ namespace SBL
 						       T_Conformation_traits<ConformationType>::begin(C),
 						       T_Conformation_traits<ConformationType>::end(C),
 						       c);
-      }
+      } 
 
     };//end class T_Conformation_traits
     
