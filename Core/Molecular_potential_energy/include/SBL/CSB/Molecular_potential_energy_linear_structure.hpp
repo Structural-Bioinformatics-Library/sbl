@@ -152,7 +152,7 @@ namespace SBL
 
       FT cosine2 = Internal_coordinates().get_signed_squared_cosine_of_torsion_angle(C, S, angle);
       FT cosine  = CGAL::sqrt(CGAL::abs(cosine2))*CGAL::sign(cosine2);
-      FT sine    = CGAL::sqrt(1 - CGAL::abs(cosine2))*CGAL::sign(cosine2);
+      FT sine    = CGAL::sqrt(1 - CGAL::abs(cosine2));
       return (1. + cosine)*a + (1. - cosine)*b + (1. + cosine*(4.*CGAL::abs(cosine2) - 3.))*c + 1./CGAL::sqrt(2.)*(cosine + sine)*d;
     }
 
