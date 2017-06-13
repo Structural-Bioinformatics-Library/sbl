@@ -83,5 +83,11 @@ threshold are printed.
 \include hmm_wrapper_ex.py
 
 
+\section sec-HMMER_Wrapper-dependencies Dependencies
+
+In order to run, the user needs to have the following programs installed:
+\li <a HREF="http://hmmer.org/"> HMMER </a>
+\li <a HREF="http://www.clustal.org/omega/"> Clustal Omega </a>
+
 \sbl_end_package_user_manual{HMMER_Wrapper}
 */
