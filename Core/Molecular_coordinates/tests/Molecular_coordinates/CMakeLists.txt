@@ -6,6 +6,7 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
   create_sbl_program(test_molecular_primitive_internal_coordinates)
+  create_sbl_program(test_molecular_cartesian_coordinates)
 
 #  file(GLOB TEST_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data" "${CMAKE_CURRENT_SOURCE_DIR}/data/*")
 #  foreach(f ${TEST_DATA_SET})

@@ -1963,7 +1963,7 @@ namespace SBL
 	    }
 	}
 
-      assert(params.size() <= 1);
+      //assert(params.size() <= 1);
       if(params.empty())
 	return NULL;
       else
@@ -2448,6 +2448,7 @@ namespace SBL
 	  typename UnitSystemTraits::LJ_6_quantity v6 = v2*v2*v2;
 	  typename UnitSystemTraits::LJ_12_quantity v12 = 4.*v6*v6;
 	  return v12;
+	  
 	}
       
       typename UnitSystemTraits::LJ_12_quantity val = Self::find_parameter<typename UnitSystemTraits::LJ_12_quantity>(C, p, q, Self::s_Lennard_Jones_repulsive_constants);
@@ -2460,15 +2461,7 @@ namespace SBL
     typename UnitSystemTraits::Molar_energy_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
     get_Lennard_Jones_epsilon_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
-    {
-      //If particles are part of a dihedral angle, then we apply the
-      //1-4 scale factor
-      bool are_1_4 = false;
-      for(auto it = C.incident_bonds_begin(p); it != C.incident_bonds_end(p) && !are_1_4; it++)
-	for(auto jt = C.incident_bonds_begin(q); jt != C.incident_bonds_end(q) && !are_1_4; jt++)
-	  if(C.get_particles(*it).second != q && C.get_particles(*jt).second != p)
-	    are_1_4 = C.get_bond_rep(C.get_particles(*it).second, C.get_particles(*jt).second).first;
-      	          
+    {      	          
       std::string name_p = GetParticleName()(C, p);
       unsigned i1 = Self::s_name_to_index[name_p];
       if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
@@ -2480,8 +2473,8 @@ namespace SBL
       if(Self::s_Lennard_Jones_epsilon_constants.find(i1) != Self::s_Lennard_Jones_epsilon_constants.end() &&
 	 Self::s_Lennard_Jones_epsilon_constants.find(i2) != Self::s_Lennard_Jones_epsilon_constants.end())
 	{
-	  typename UnitSystemTraits::Molar_energy_quantity eps = CGAL::sqrt(UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i1])*UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i2]))*Self::get_input_molar_energy_unit();
-	  if(are_1_4)
+	  typename UnitSystemTraits::Molar_energy_quantity eps = CGAL::sqrt(UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i1])*UnitSystemTraits::value(Self::s_Lennard_Jones_epsilon_constants[i2]))*UnitSystemTraits::energy_unit/UnitSystemTraits::amount_unit;
+	  if(C.are_1_4(p, q))
 	    eps *= Self::s_fudge_LJ14_constant;
 	  else
 	    eps *= Self::s_fudge_LJ_constant;
@@ -2490,7 +2483,7 @@ namespace SBL
       else
 	{
 	  typename UnitSystemTraits::Molar_energy_quantity eps = 1.*Self::get_input_molar_energy_unit();
-	  if(are_1_4)
+	  if(C.are_1_4(p, q))
 	    eps *= Self::s_fudge_LJ14_constant;
 	  else
 	    eps *= Self::s_fudge_LJ_constant;
@@ -2514,16 +2507,9 @@ namespace SBL
     typename UnitSystemTraits::Dielectric_constant_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits, GetParticleName, FT>::
     get_dielectric_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
-    {
-      //If particles are part of a dihedral angle, then we apply the
-      //1-4 scale factor
-      bool are_1_4 = false;
-      for(auto it = C.incident_bonds_begin(p); it != C.incident_bonds_end(p) && !are_1_4; it++)
-	for(auto jt = C.incident_bonds_begin(q); jt != C.incident_bonds_end(q) && !are_1_4; jt++)
-	  are_1_4 = C.get_bond_rep(C.get_particles(*it).second, C.get_particles(*jt).second).first;
-      
-      auto eps = 1.*Self::get_input_charge_unit()*Self::get_input_charge_unit()/Self::get_input_length_unit()/Self::get_input_molar_energy_unit();
-      if(are_1_4)
+    {      
+      auto eps = 1.*UnitSystemTraits::charge_unit*UnitSystemTraits::charge_unit/UnitSystemTraits::length_unit/UnitSystemTraits::energy_unit*UnitSystemTraits::amount_unit;
+      if(C.are_1_4(p, q))
 	eps /= Self::s_fudge_QQ14_constant;
       else
         eps *= Self::s_fudge_QQ_constant;

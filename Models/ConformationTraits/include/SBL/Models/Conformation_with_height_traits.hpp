@@ -62,6 +62,22 @@ namespace SBL
 
       inline void set_height(const HeightType& height);
 
+      Self operator-(const Self& other)const
+      {
+	return Self((ConformationBase)*this - (ConformationBase)other);
+      }
+
+      Self operator+(const Self& other)const
+      {
+	return Self((ConformationBase)*this + (ConformationBase)other);
+      }
+
+
+      Self operator/(const FT& b)const
+      {
+	return Self((ConformationBase)*this/b);
+      }
+
     };//end class T_Conformation_with_height
 
     template <class ConformationTraitsBase = SBL::Models::T_Geometric_conformation_traits<>, class HeightType = typename ConformationTraitsBase::FT>

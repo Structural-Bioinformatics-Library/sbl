@@ -43,12 +43,14 @@
 
 //cf https://www.researchgate.net/profile/Siewert_Marrink/publication/30496649_The_MARTINI_coarse-grained_force_field_Extension_to_proteins/links/00b4952ef59dd40935000000.pdf for the construction of the Martini coarse grain model
 
+#include <SBL/Models/Conformation_traits.hpp>
+
 template <class ConformationType, class CovalentStructure>
 class T_Conformation_builder_for_Martini
 {
 public:
 
-  typedef typename ConformationType::FT                    FT;
+  typedef typename SBL::Models::T_Conformation_traits<ConformationType>::FT                    FT;
   
   static std::vector<std::pair<std::string, std::string> > s_atom_names;
   
@@ -228,9 +230,10 @@ public:
   
   
   template <class InputIterator>
-  inline ConformationType operator()(int dimension, InputIterator begin, InputIterator end)
+  inline ConformationType operator()(std::size_t dimension, InputIterator begin, InputIterator end)
   {
-    ConformationType C(dimension, begin, end);
+    ConformationType C;
+    SBL::Models::T_Conformation_traits<ConformationType>::build(dimension, begin, end, C);
     std::vector<FT> out;
     //From here, based on the atoms and their residue, build the pseudo atoms in Martini model
     std::string res_name = s_atom_names[0].first;
@@ -245,8 +248,9 @@ public:
 	
 	res_name = next_res_name;
       }
-    
-    return ConformationType(out.size(), out.begin(), out.end());
+    ConformationType c;
+    SBL::Models::T_Conformation_traits<ConformationType>::build(out.size(), out.begin(), out.end(), c);
+    return c;
   }
 
   static inline void set_atom_names(const CovalentStructure& S)

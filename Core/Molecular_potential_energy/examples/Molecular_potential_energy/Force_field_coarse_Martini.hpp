@@ -1,4 +1,4 @@
-#include <SBL/Models/Geometric_conformation_traits.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
@@ -23,8 +23,8 @@ typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_s
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
 
 //Conformation definition
-typedef SBL::Models::T_Geometric_conformation_traits<FT>       Conformation_traits;
-typedef Conformation_traits::Conformation                      Conformation;
+typedef std::vector<FT>                                        Conformation;
+typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
 typedef T_Conformation_builder_for_Martini<Conformation, Covalent_structure>         Conformation_builder;
 typedef SBL::Models::T_Conformations_file_loader<Conformation, Conformation_builder> Conformations_loader;
 

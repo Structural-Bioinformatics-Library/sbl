@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 2.6)
 
 set(CMAKE_CXX_FLAGS "-std=c++1y")
 find_package(SBL)
-set(SBL_USE_LIBS LibXml2 Ipopt CGAL Boost Eigen MPFR GMP)
+set(SBL_USE_LIBS LibXml2 Ipopt ESBTL CGAL Boost Eigen MPFR GMP)
 set(SBL_USE_OPT_LIBS Gromacs OpenMP)
 
 if (SBL_FOUND)
@@ -10,6 +10,7 @@ if (SBL_FOUND)
   include( ${SBL_USE_FILE} )
 
   if(NOT SBL_MISSING_DEPENDENCIES)
+    create_sbl_application(sbl-landexp-BH-amber)
     create_sbl_application(sbl-landexp-BH-BLN)
     create_sbl_application(sbl-landexp-TRRT-BLN)
     create_sbl_application(sbl-landexp-hybrid-BH-TRRT-BLN)

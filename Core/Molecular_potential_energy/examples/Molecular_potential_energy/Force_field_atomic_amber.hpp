@@ -1,4 +1,4 @@
-#include <SBL/Models/Geometric_conformation_traits.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
@@ -19,8 +19,8 @@
 //Conformation definition
 typedef double                                                 FT;
 //typedef CGAL::Interval_nt<>                                    FT;
-typedef SBL::Models::T_Geometric_conformation_traits<FT>       Conformation_traits;
-typedef Conformation_traits::Conformation                      Conformation;
+typedef std::vector<FT>                                        Conformation;
+typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 
 //Covalent Structure definition
@@ -55,14 +55,14 @@ typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
 typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
 <Conformation, Covalent_structure, Potential_energy_parameters>                                      Electrostatic_term;
 
-// typedef SBL::CSB::T_Molecular_potential_energy_contribution
-// <Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                         Non_bonded_contributions;
-
-// typedef SBL::CSB::T_Molecular_potential_energy_contribution
-// <Non_bonded_visitor, Electrostatic_term>                                         Non_bonded_contributions;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution
+<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                         Non_bonded_contributions;
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term>                                                               Non_bonded_contributions;
+<Non_bonded_visitor, Electrostatic_term>                                         QQ_contributions;
+
+typedef SBL::CSB::T_Molecular_potential_energy_contribution
+<Non_bonded_visitor, Lennard_Jones_term>                                                               LJ_contributions;
 
 
 

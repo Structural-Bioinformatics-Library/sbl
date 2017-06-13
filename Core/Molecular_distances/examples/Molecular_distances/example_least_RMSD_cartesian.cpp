@@ -4,10 +4,14 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
+#include <SBL/Models/Conformation_traits_point_d.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
+
 //Works with primitive types
 
 typedef CGAL::Cartesian_d<double>                      K;
-typedef K::Point_d                                     Conformation;
+//typedef K::Point_d                                     Conformation;
+typedef std::vector<K::FT>                             Conformation;
 typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation> LRMSD;
 
 int main(int argc, char *argv[])

@@ -23,6 +23,7 @@ int main(int argc, char *argv[])
   parameters.set_is_nanometer(false);
   parameters.set_is_kilojoule(false);
   parameters.load(true);
+  // Non_bonded_visitor::Is_under_threshold::ignore_angle_bonds(true);
 
   int num_p = 30;
   if(argc > 3)

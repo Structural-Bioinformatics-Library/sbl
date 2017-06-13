@@ -1,4 +1,4 @@
-#include <SBL/Models/Geometric_conformation_traits.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
@@ -19,8 +19,8 @@ typedef SBL::CSB::T_Molecular_covalent_structure<>                 Covalent_stru
 typedef T_Covalent_structure_builder_for_BLN69<Covalent_structure> Covalent_structure_builder;
 
 //Conformation definition
-typedef SBL::Models::T_Geometric_conformation_traits<FT>       Conformation_traits;
-typedef Conformation_traits::Conformation                      Conformation;
+typedef std::vector<FT>                                        Conformation;
+typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 
 //Potential Energy definition
@@ -36,7 +36,8 @@ typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure, Unit_system_t
 typedef SBL::CSB::T_Bonded_particles_visitor<Covalent_structure>   Bonds_visitor;
 typedef SBL::CSB::T_Bond_angles_visitor<Covalent_structure>        Bond_angles_visitor;
 typedef SBL::CSB::T_Dihedral_angles_visitor<Covalent_structure>    Proper_angles_visitor;
-typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure> Non_bonded_visitor;
+//typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure> Non_bonded_visitor;
+typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation> Non_bonded_visitor;
 
 //Terms
 

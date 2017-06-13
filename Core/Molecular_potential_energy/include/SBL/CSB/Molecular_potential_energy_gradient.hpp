@@ -72,6 +72,10 @@
 #include <boost/iterator/filter_iterator.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
   namespace CSB
@@ -136,8 +140,10 @@ namespace SBL
       <ConformationType, CovalentStructure>                        Self;
 
       typedef ConformationType                                     Conformation;
-
-      typedef typename ConformationType::FT                        FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Particle_rep             Particle_rep;
       
@@ -171,8 +177,10 @@ namespace SBL
       <ConformationType, CovalentStructure>                        Self;
 
       typedef ConformationType                                     Conformation;
-
-      typedef typename ConformationType::FT                        FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Bond_angle_rep           Bond_angle_rep;
 
@@ -206,8 +214,10 @@ namespace SBL
       <ConformationType, CovalentStructure>                        Self;
 
       typedef ConformationType                                     Conformation;
-
-      typedef typename ConformationType::FT                        FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep           Torsion_angle_rep;
 
@@ -249,24 +259,16 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
-
-      typedef typename ConformationType::FT FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Bond_rep Bond_rep;
       
       typedef typename PotentialEnergyParameters::Unit_system_traits Unit_system_traits;
-      
-      typedef typename boost::units::derived_dimension<
-	boost::units::length_base_dimension, 1,
-	boost::units::mass_base_dimension, 1,
-	boost::units::time_base_dimension, -2,
-	boost::units::amount_base_dimension, -1>::type                  Molar_energy_gradient_dimension;
-      
-      typedef boost::units::unit<
-	Molar_energy_gradient_dimension,
-	typename Unit_system_traits::System>                       Molar_energy_gradient_unit;
 
-      typedef boost::units::quantity<Molar_energy_gradient_unit, FT>      Molar_energy_gradient_quantity;
+      typedef typename Unit_system_traits::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
 
     public:
 
@@ -303,25 +305,16 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
-
-      typedef typename ConformationType::FT             FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Bond_angle_rep Bond_angle_rep;
       
       typedef typename PotentialEnergyParameters::Unit_system_traits Unit_system_traits;
       
-      
-      typedef typename boost::units::derived_dimension<
-	boost::units::length_base_dimension, 1,
-	boost::units::mass_base_dimension, 1,
-	boost::units::time_base_dimension, -2,
-	boost::units::amount_base_dimension, -1>::type                  Molar_energy_gradient_dimension;
-      
-      typedef boost::units::unit<
-	Molar_energy_gradient_dimension,
-	typename Unit_system_traits::System>                       Molar_energy_gradient_unit;
-
-      typedef boost::units::quantity<Molar_energy_gradient_unit, FT>      Molar_energy_gradient_quantity;
+      typedef typename Unit_system_traits::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
 
     public:
 
@@ -360,24 +353,16 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
-
-      typedef typename ConformationType::FT             FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Bond_angle_rep Bond_angle_rep;
       
       typedef typename PotentialEnergyParameters::Unit_system_traits Unit_system_traits;
       
-      typedef typename boost::units::derived_dimension<
-	boost::units::length_base_dimension, 1,
-	boost::units::mass_base_dimension, 1,
-	boost::units::time_base_dimension, -2,
-	boost::units::amount_base_dimension, -1>::type                  Molar_energy_gradient_dimension;
-      
-      typedef boost::units::unit<
-	Molar_energy_gradient_dimension,
-	typename Unit_system_traits::System>                       Molar_energy_gradient_unit;
-
-      typedef boost::units::quantity<Molar_energy_gradient_unit, FT>      Molar_energy_gradient_quantity;
+      typedef typename Unit_system_traits::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
 
     public:
 
@@ -414,22 +399,15 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef typename ConformationType::FT FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
       
       typedef typename PotentialEnergyParameters::Unit_system_traits Unit_system_traits;
-      typedef typename boost::units::derived_dimension<
-	boost::units::length_base_dimension, 1,
-	boost::units::mass_base_dimension, 1,
-	boost::units::time_base_dimension, -2,
-	boost::units::amount_base_dimension, -1>::type                  Molar_energy_gradient_dimension;
       
-      typedef boost::units::unit<
-	Molar_energy_gradient_dimension,
-	typename Unit_system_traits::System>                       Molar_energy_gradient_unit;
-
-      typedef boost::units::quantity<Molar_energy_gradient_unit, FT>      Molar_energy_gradient_quantity;
+      typedef typename Unit_system_traits::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
 
     public:
 
@@ -466,23 +444,15 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef typename ConformationType::FT FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
       
       typedef typename PotentialEnergyParameters::Unit_system_traits Unit_system_traits;
 
-      typedef typename boost::units::derived_dimension<
-	boost::units::length_base_dimension, 1,
-	boost::units::mass_base_dimension, 1,
-	boost::units::time_base_dimension, -2,
-	boost::units::amount_base_dimension, -1>::type                  Molar_energy_gradient_dimension;
-      
-      typedef boost::units::unit<
-	Molar_energy_gradient_dimension,
-	typename Unit_system_traits::System>                       Molar_energy_gradient_unit;
-
-      typedef boost::units::quantity<Molar_energy_gradient_unit, FT>      Molar_energy_gradient_quantity;
+      typedef typename Unit_system_traits::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
 
       typedef typename Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
 
@@ -521,23 +491,15 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef typename ConformationType::FT FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
       
       typedef typename PotentialEnergyParameters::Unit_system_traits Unit_system_traits;
 
-      typedef typename boost::units::derived_dimension<
-	boost::units::length_base_dimension, 1,
-	boost::units::mass_base_dimension, 1,
-	boost::units::time_base_dimension, -2,
-	boost::units::amount_base_dimension, -1>::type                  Molar_energy_gradient_dimension;
-      
-      typedef boost::units::unit<
-	Molar_energy_gradient_dimension,
-	typename Unit_system_traits::System>                       Molar_energy_gradient_unit;
-
-      typedef boost::units::quantity<Molar_energy_gradient_unit, FT>      Molar_energy_gradient_quantity;
+      typedef typename Unit_system_traits::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
 
     public:
 
@@ -574,22 +536,15 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef typename ConformationType::FT FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
       
       typedef typename PotentialEnergyParameters::Unit_system_traits Unit_system_traits;
-      typedef typename boost::units::derived_dimension<
-	boost::units::length_base_dimension, 1,
-	boost::units::mass_base_dimension, 1,
-	boost::units::time_base_dimension, -2,
-	boost::units::amount_base_dimension, -1>::type                  Molar_energy_gradient_dimension;
       
-      typedef boost::units::unit<
-	Molar_energy_gradient_dimension,
-	typename Unit_system_traits::System>                       Molar_energy_gradient_unit;
-
-      typedef boost::units::quantity<Molar_energy_gradient_unit, FT>      Molar_energy_gradient_quantity;
+      typedef typename Unit_system_traits::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
 
     public:
 
@@ -625,25 +580,18 @@ namespace SBL
       typedef ConformationType                   Conformation;
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
-
-      typedef typename ConformationType::FT FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
 
       typedef PotentialEnergyParameters Potential_energy_parameters;
       
       typedef typename PotentialEnergyParameters::Unit_system_traits Unit_system_traits;
-      typedef typename boost::units::derived_dimension<
-	boost::units::length_base_dimension, 1,
-	boost::units::mass_base_dimension, 1,
-	boost::units::time_base_dimension, -2,
-	boost::units::amount_base_dimension, -1>::type                  Molar_energy_gradient_dimension;
       
-      typedef boost::units::unit<
-	Molar_energy_gradient_dimension,
-	typename Unit_system_traits::System>                       Molar_energy_gradient_unit;
-
-      typedef boost::units::quantity<Molar_energy_gradient_unit, FT>      Molar_energy_gradient_quantity;
+      typedef typename Unit_system_traits::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
 
     public:
 
@@ -680,23 +628,16 @@ namespace SBL
 
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
-
-      typedef typename ConformationType::FT FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Particle_rep Particle_rep;
       
       typedef typename PotentialEnergyParameters::Unit_system_traits Unit_system_traits;
-      typedef typename boost::units::derived_dimension<
-	boost::units::length_base_dimension, 1,
-	boost::units::mass_base_dimension, 1,
-	boost::units::time_base_dimension, -2,
-	boost::units::amount_base_dimension, -1>::type                  Molar_energy_gradient_dimension;
       
-      typedef boost::units::unit<
-	Molar_energy_gradient_dimension,
-	typename Unit_system_traits::System>                       Molar_energy_gradient_unit;
-
-      typedef boost::units::quantity<Molar_energy_gradient_unit, FT>      Molar_energy_gradient_quantity;
+      typedef typename Unit_system_traits::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
 
     public:
 
@@ -732,24 +673,16 @@ namespace SBL
 
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
-
-      typedef typename ConformationType::FT FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Particle_rep Particle_rep;
       
       typedef typename PotentialEnergyParameters::Unit_system_traits Unit_system_traits;
 
-      typedef typename boost::units::derived_dimension<
-	boost::units::length_base_dimension, 1,
-	boost::units::mass_base_dimension, 1,
-	boost::units::time_base_dimension, -2,
-	boost::units::amount_base_dimension, -1>::type                  Molar_energy_gradient_dimension;
-      
-      typedef boost::units::unit<
-	Molar_energy_gradient_dimension,
-	typename Unit_system_traits::System>                       Molar_energy_gradient_unit;
-
-      typedef boost::units::quantity<Molar_energy_gradient_unit, FT>      Molar_energy_gradient_quantity;
+      typedef typename Unit_system_traits::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
       
     public:
 
@@ -788,8 +721,6 @@ namespace SBL
 
       typedef typename Term::Molar_energy_gradient_quantity            Molar_energy_gradient_quantity;
 
-      typedef typename Term::Molar_energy_gradient_unit                Molar_energy_gradient_unit;
-
       typedef typename Term::FT                                        FT;
            
     public:
@@ -812,9 +743,6 @@ namespace SBL
 
       typedef typename Term::FT                                        FT;
       typedef typename Term::Molar_energy_gradient_quantity            Molar_energy_gradient_quantity;
-
-      typedef typename Term::Molar_energy_gradient_unit                Molar_energy_gradient_unit;
-
            
     public:
 
@@ -836,9 +764,6 @@ namespace SBL
 
       typedef typename Term::FT                                        FT;
       typedef typename Term::Molar_energy_gradient_quantity            Molar_energy_gradient_quantity;
-
-      typedef typename Term::Molar_energy_gradient_unit                Molar_energy_gradient_unit;
-
            
     public:
 
@@ -875,9 +800,6 @@ namespace SBL
       typedef typename Contribution::Covalent_structure Covalent_structure;
       
       typedef typename Contribution::Molar_energy_gradient_quantity            Molar_energy_gradient_quantity;
-
-      typedef typename Contribution::Molar_energy_gradient_unit                Molar_energy_gradient_unit;
-
            
     public:
 
@@ -900,8 +822,6 @@ namespace SBL
       typedef typename Contribution::Covalent_structure Covalent_structure;
         
       typedef typename Contribution::Molar_energy_gradient_quantity            Molar_energy_gradient_quantity;
-   
-      typedef typename Contribution::Molar_energy_gradient_unit                Molar_energy_gradient_unit;
       
     public:
 
@@ -1276,10 +1196,9 @@ namespace SBL
       FT cosine2 = Internal_coordinates().get_signed_squared_cosine_of_torsion_angle(C, S, angle);
       FT abscos2 = CGAL::abs(cosine2);
       FT cosine  = CGAL::sqrt(abscos2)*CGAL::sign(cosine2);
-      FT sine    = CGAL::sqrt(1 - abscos2)*CGAL::sign(cosine2);
+      FT sine    = CGAL::sqrt(1 - abscos2);
 
-      auto val = -(-a*sine + b*sine + c*(-(4*abscos2 - 3)*sine - 8*sine*abscos2) + d*(-sine + cosine)/CGAL::sqrt(2.));
-      
+      auto val = -a*sine + b*sine + c*(-(4*abscos2 - 3)*sine - 8*sine*abscos2) + 0.5*CGAL::sqrt(2.)*d*(-sine + cosine);
       for(std::size_t i = 0; i < 4; i++)
 	for(std::size_t j = 0; j < 3; j++)
 	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val/Unit_system_traits::angstroms;
@@ -1296,7 +1215,6 @@ namespace SBL
       auto d2 = d*d;
       auto d6 = d2*d2*d2;
       auto d7 = d6*d;
-      auto d13 = d6*d7;
       auto eps = PotentialEnergyParameters::get_Lennard_Jones_epsilon_constant(S, p.first, p.second);
       auto rep = PotentialEnergyParameters::get_Lennard_Jones_repulsive_constant(S, p.first, p.second);
       auto att = PotentialEnergyParameters::get_Lennard_Jones_attractive_constant(S, p.first, p.second);
@@ -1348,7 +1266,7 @@ namespace SBL
       Term term;
       if(gradient.empty())
 	{
-	  gradient.resize(3*std::distance(S.particles_begin(), S.particles_end()), Molar_energy_gradient_unit()*0.);
+	  gradient.resize(3*std::distance(S.particles_begin(), S.particles_end()), Molar_energy_gradient_quantity()*0.);
 	  gradient.reserve(3*std::distance(S.particles_begin(), S.particles_end()));
 	}
       for(typename Visitor::Iterator it = Visitor::begin(S); it != Visitor::end(S); it++)
@@ -1361,7 +1279,7 @@ namespace SBL
     {
       if(gradient.empty())
 	{
-	  gradient.resize(3*std::distance(S.particles_begin(), S.particles_end()), 0.*Molar_energy_gradient_unit());
+	  gradient.resize(3*std::distance(S.particles_begin(), S.particles_end()), 0.*Molar_energy_gradient_quantity());
 	  gradient.reserve(3*std::distance(S.particles_begin(), S.particles_end()));
 	}
       Term term;
@@ -1386,7 +1304,7 @@ namespace SBL
       Contribution c;
       if(gradient.empty())
 	{
-	  gradient.resize(3*std::distance(S.particles_begin(), S.particles_end()), 0.*Molar_energy_gradient_unit());
+	  gradient.resize(3*std::distance(S.particles_begin(), S.particles_end()), 0.*Molar_energy_gradient_quantity());
 	  gradient.reserve(3*std::distance(S.particles_begin(), S.particles_end()));
 	}
       c(C, S, gradient);
