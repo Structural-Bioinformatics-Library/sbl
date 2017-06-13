@@ -75,33 +75,63 @@ From the hybrid multiple sequence alignment, we build hidden Markov models which
 we can use to query databases (notably the \uniprot DB). We use the HMMER
 implementation (add ref). 
 
+This step is performed by using the \sbl_ref_package{HMMER_Wrapper} package.
+
 \subsection sec-Rigid_blocks_sequence_analyzer-postprocessing Step 2: Post-processing
 
 Querying \uniprot with a HMM yields a list of accession codes.
 
-We perform two main post-processing steps per accession code:
+We use the \sbl_ref_package{DB_manipulator} package and its DB_hits_manager.py
+module to process the hits. 
 
-\li Using \sbl_ref_package{DB_manipulator} we recover its
-FASTA sequence as well as its taxonomic information (from the NCBI Taxonomy data
-base).
-
-\li We use Phobius (add ref) to annotate the sequence
-(\sbl_ref_package{Sequence_annotators}).
-
-We are now able to filter the results through a selection of criterions.
+We are now able to filter the results through a selection of taxonomic or
+sequence criterions.
 
 \section sec-Rigid_blocks_sequence_analyzer-using  Using Rigid_blocks_sequence_analyzer
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We provide an executable which bundles all the previous steps together. 
+We provide an executable for both of the previous steps.  
 
 \subsection sec-Rigid_blocks_sequence_analyzer-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{I will add the files corresponding to the computation of a Hybrid HMM
-involving the HAP2 proteins}
+\tored{I will add the files corresponding to a full run on a set of three viruses.}
 
-The main input of sbl-hybrid-hmm.py is a folder containing the results of
+The main input of sbl-FunChaT-step-one.py is a folder containing the pdb files
+for each of the scrutinized structures.
+
+Note that the executable makes use of the \sbl_ref_package{Batch_manager}
+package. Default options are instantiated for \sbl_ref_package{Rigid_blocks} in
+the FunChaT-default.spec file.
+The user should take the time to fine tune these options. 
+
+A computation is launched as follows:
+
+\verbatim
+> sbl-FunChaT-step-one.py -p data/pdb -f -o data/rigid_block_results 
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-FunChaT-step-one.py}
+\sbl_program_option_string{-p, PDB files directory}
+\sbl_program_option_string{-o, Output directory}
+\sbl_end{options}
+
+\anchor table-hybrid-hmm-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a
+HREF="../demos/data/pdb/TBEV.pdb">
+PDB File </a></td> <td> An .pdb file containing one of the processed structures </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>
+</center>
+
+The main input of sbl-FunChaT-step-two.py is a folder containing the results of
 \sbl_ref_package{Rigid_blocks}. The results of each pairwise comparison are
 bundled in a .xml file. The file for each of these comparisons should be
 contained in an independent folder with the standard name
@@ -112,11 +142,11 @@ fasta file.
 A computation is launched as follows:
 
 \verbatim
-> sbl-hybrid-hmm.py -r data/rigid_blocks_results -f data/sequences.fasta -d D2 -t 0.7 -o output_dir 
+> sbl-FunChaT-step-two.py -r data/rigid_blocks_results -f data/sequences.fasta -d D2 -t 0.7 -o output_dir 
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{sbl-hybrid-hmm.py}
+\sbl_program_options_header{sbl-FunChaT-step-two.py}
 \sbl_program_option_string{-r, Rigid blocks results directory}
 \sbl_program_option_string{-f, Fasta file containing the full sequence of all partners}
 \sbl_program_option_string{-d, (Optionnal) The user can further decompose the sequence
@@ -132,7 +162,7 @@ per domain}
 <tr><td>File Name </td> <td> Description </td> </tr>
 
 <tr><td><a
-HREF="../demos/data/sbl-rigid-blocks-fHAP2-fHAP2-A/sbl-rigid-blocks__persistent_motifs.xml">
+HREF="../demos/data/sbl-rigid-blocks-fTBEV-fDFV-A/sbl-rigid-blocks__persistent_motifs.xml">
 XML file </a></td> <td> An .xml file containing the results of a rigid blocks run </td></tr>
 
 <tr><td><a HREF="../demos/data/sequences.fasta"> FASTA file </a></td> <td> A
