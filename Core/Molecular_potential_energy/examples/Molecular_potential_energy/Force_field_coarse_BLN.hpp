@@ -30,7 +30,7 @@ typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loa
 typedef SBL::Models::T_Unit_system_traits_AKMA<FT> UST_base;
 typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
 //Potential energy
-typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure, Unit_system_traits>                      Potential_energy_parameters;
+typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure, Unit_system_traits>  Potential_energy_parameters;
 typedef SBL::CSB::T_Molecular_potential_energy_linear_structure_bonded_contribution
 <Conformation, Covalent_structure, Potential_energy_parameters>                         Potential_energy_bonded;
 

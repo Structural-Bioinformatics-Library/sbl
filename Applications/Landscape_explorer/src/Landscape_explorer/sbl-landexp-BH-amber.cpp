@@ -90,8 +90,8 @@ int main(int argc, char *argv[])
   //one), load it, then load all other ones.
   workflow.m_workflow.load(workflow.m_workflow.get_number_of_loaders() - 1);
   Energy_evaluator::s_S = &loader->get_covalent_structure(0);
-  Gradient_evaluator::s_S = &loader->get_covalent_structure(0);
-  Sample_random_generator::s_S = &loader->get_covalent_structure(0);
+  Gradient_evaluator::s_S = Energy_evaluator::s_S;
+  Sample_random_generator::s_S = Energy_evaluator::s_S;
 
   for(std::size_t i = 0; i+1 < workflow.m_workflow.get_number_of_loaders(); i++)
     workflow.m_workflow.load(i);

@@ -113,7 +113,7 @@ namespace std
       {
 	out << C.size();
 	for(std::size_t i = 0; i < C.size(); i++)
-	  out << C[i];
+	  out << " " << C[i];
 	return out;
       }
 
