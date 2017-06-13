@@ -282,7 +282,6 @@ struct T_Rigid_blocks_traits
     
     friend std::ostream& operator<<(std::ostream& out, const Residue_set& S)
     {
-      std::cout << S.indices.size() << std::endl;
       typename list<unsigned>::const_iterator it = S.indices.begin();
       out << "(" << *it;
       it++;
