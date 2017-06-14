@@ -1010,8 +1010,10 @@ namespace SBL
       T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure> bond_length_gradient;
       FT* g = bond_length_gradient(C, S, p.first, p.second);
       auto d = Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::Unit_system_traits::angstroms;
-      auto k = PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second);
-      auto d0 = PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second);
+      /*auto k = PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second);
+      auto d0 = PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second);*/
+      auto k = PotentialEnergyParameters::get_bond_length_force_constant(S,bond);
+      auto d0 = PotentialEnergyParameters::get_equilibrium_bond_length(S, bond);
       
       gradient[3*S.get_model_position(p.first )+0] += g[0]*k*(d-d0);
       gradient[3*S.get_model_position(p.first )+1] += g[1]*k*(d-d0);
@@ -1028,16 +1030,18 @@ namespace SBL
       T_Molecular_covalent_structure_bond_angle_gradient<ConformationType, CovalentStructure> bond_angle_gradient;
       FT* g = bond_angle_gradient(C, S, angle);
       auto theta = Internal_coordinates().get_bond_angle(C, S, angle)*Unit_system_traits::radians;
-      auto k = PotentialEnergyParameters::get_bond_angle_force_constant
+      /*auto k = PotentialEnergyParameters::get_bond_angle_force_constant
 								  (S,
 								   S.get_particle_rep(angle, 0),
 								   S.get_particle_rep(angle, 1),
-								   S.get_particle_rep(angle, 2));
-      auto theta0 = PotentialEnergyParameters::get_equilibrium_bond_angle
+                                                                   S.get_particle_rep(angle, 2));*/
+      auto k = PotentialEnergyParameters::get_bond_angle_force_constant(S,angle);
+      /*auto theta0 = PotentialEnergyParameters::get_equilibrium_bond_angle
 	(S,
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
-	 S.get_particle_rep(angle, 2));
+         S.get_particle_rep(angle, 2));*/
+      auto theta0 = PotentialEnergyParameters::get_equilibrium_bond_angle(S,angle);
       
       for(std::size_t i = 0; i < 3; i++)
 	for(std::size_t j = 0; j < 3; j++)
@@ -1109,7 +1113,7 @@ namespace SBL
       if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
 	phi = CGAL::sign(phi)*(CGAL_PI - CGAL::abs(phi));
 
-      const std::map<unsigned, typename Unit_system_traits::Angle_quantity>* phi0s = PotentialEnergyParameters::get_equilibrium_torsion_angles
+      /*const std::map<unsigned, typename Unit_system_traits::Angle_quantity>* phi0s = PotentialEnergyParameters::get_equilibrium_torsion_angles
 	(S,
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
@@ -1121,12 +1125,12 @@ namespace SBL
 	 S.get_particle_rep(angle, 0),
 	 S.get_particle_rep(angle, 1),
 	 S.get_particle_rep(angle, 2),
-	 S.get_particle_rep(angle, 3));
-            
-      if(ks == NULL || phi0s == NULL)
-	return;
+         S.get_particle_rep(angle, 3));*/
+
+      /*if(ks == NULL || phi0s == NULL)
+        return;*/
       
-      assert(ks->size() == phi0s->size());
+      /*assert(ks->size() == phi0s->size());
       typename std::map<unsigned, Molar_energy_quantity>::const_iterator jt = ks->begin();
       Molar_energy_quantity val = 0;
       for(typename std::map<unsigned, typename Unit_system_traits::Angle_quantity>::const_iterator it = phi0s->begin();  it != phi0s->end(); it++,jt++)
@@ -1135,7 +1139,18 @@ namespace SBL
 	  auto phi0 = it->second;
 	  auto k = jt->second;
 	  val += -k*pn*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(pn*phi - Unit_system_traits::value(phi0));
-	}
+        }*/
+
+      Molar_energy_quantity val = 0;
+      for(unsigned i = 0; i < PotentialEnergyParameters::get_torsion_angle_number_of_periods(S,angle);i++){
+
+          auto params = PotentialEnergyParameters::get_torsion_angle_parameters(S,angle,i);
+          FT pn = std::get<0>(params);
+          auto phi0 = std::get<1>(params);
+          auto k = std::get<2>(params);
+          val += -k*pn*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(pn*phi - Unit_system_traits::value(phi0));
+      }
+
       
       if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
 	val *= -1;

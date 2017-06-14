@@ -40,12 +40,26 @@ int main(int argc, char *argv[])
   Lennard_Jones_gradient_contribution ljg;
   Electrostatic_gradient_contribution eg;
   Non_bonded_visitor::Is_under_threshold::ignore_angle_bonds(true);
+
+
+  //create optimal structures
+  auto res = SBL::IO::build_optimal_structures<Covalent_structure,Potential_energy_parameters>(S,parameters);
+  auto S_optimal = res.first;
+  Bond_length_gradient_contribution_optimal bg_optimal;
+  Bond_angle_gradient_contribution_optimal ag_optimal;
+  Torsion_angle_gradient_contribution_optimal tg_optimal;
+  Lennard_Jones_gradient_contribution_optimal ljg_optimal;
+  Electrostatic_gradient_contribution_optimal eg_optimal;
+  Non_bonded_visitor_optimal::Is_under_threshold::ignore_angle_bonds(true);
+
   
   std::ofstream out("gradient.txt");
   std::ofstream out0("gradient0.txt");
   std::ofstream out1("gradient1.txt");
   std::ofstream out2("gradient2.txt");
   std::ofstream out3("gradient3.txt");
+  std::ofstream out_opti("gradient_opti.txt");
+
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
       std::vector<Molar_energy_gradient_quantity> C;
@@ -58,6 +72,15 @@ int main(int argc, char *argv[])
       tg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       ljg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       eg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
+
+
+      std::vector<Molar_energy_gradient_quantity> C_optimal;
+      bg_optimal(conformation_loader.get_geometric_model_ensemble()[i], S_optimal, C_optimal);
+      ag_optimal(conformation_loader.get_geometric_model_ensemble()[i], S_optimal, C_optimal);
+      tg_optimal(conformation_loader.get_geometric_model_ensemble()[i], S_optimal, C_optimal);
+      ljg_optimal(conformation_loader.get_geometric_model_ensemble()[i], S_optimal, C_optimal);
+      eg_optimal(conformation_loader.get_geometric_model_ensemble()[i], S_optimal, C_optimal);
+
       bg(conformation_loader.get_geometric_model_ensemble()[i], S, C0);
       ag(conformation_loader.get_geometric_model_ensemble()[i], S, C1);
       tg(conformation_loader.get_geometric_model_ensemble()[i], S, C2);
@@ -78,12 +101,16 @@ int main(int argc, char *argv[])
       out3 << C3.size();
       for(std::size_t i = 0; i < C3.size(); i++) out3 << " " << Unit_system_traits::value(C3[i]);
       out3 << std::endl;
+      out_opti << C_optimal.size();
+      for(std::size_t i = 0; i < C_optimal.size(); i++) out_opti << " " << Unit_system_traits::value(C_optimal[i]);
+      out_opti << std::endl;
     }
   out.close();
   out0.close();
   out1.close();
   out2.close();
   out3.close();
+  out_opti.close();
   //! [Computing potential energy]
 
   return 0;
