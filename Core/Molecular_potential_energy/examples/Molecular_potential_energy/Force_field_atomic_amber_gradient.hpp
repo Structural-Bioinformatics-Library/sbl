@@ -13,6 +13,9 @@
 #include <SBL/IO/Potential_energy_parameters.hpp>
 #include <CGAL/Interval_nt.h>
 
+#include <SBL/IO/potential_energy_parameters_optimal.hpp>
+#include <SBL/CSB/molecular_covalent_structure_optimal.hpp>
+
 //Conformation definition
 typedef double                                                 FT;
 //typedef CGAL::Interval_nt<>                                    FT;
@@ -66,3 +69,40 @@ typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Non_bonded_
 typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Non_bonded_visitor, Electrostatic_gradient_term> Electrostatic_gradient_contribution;
 
 typedef Electrostatic_gradient_contribution::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
+
+
+
+
+
+//optimal structures:
+typedef SBL::CSB::T_Molecular_covalent_structure_optimal                    Covalent_structure_optimal;
+typedef SBL::IO::T_Potential_energy_parameters_optimal<Unit_system_traits>  Potential_energy_parameters_optimal;
+
+typedef SBL::CSB::T_Bonded_particles_visitor<Covalent_structure_optimal>   Bonds_visitor_optimal;
+typedef SBL::CSB::T_Bond_angles_visitor<Covalent_structure_optimal>        Bond_angles_visitor_optimal;
+typedef SBL::CSB::T_Dihedral_angles_visitor<Covalent_structure_optimal>    Proper_angles_visitor_optimal;
+typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure_optimal, Conformation>        Non_bonded_visitor_optimal;
+
+//Terms
+
+typedef SBL::CSB::T_Molecular_potential_energy_bond_length_gradient_harmonic
+<Conformation, Covalent_structure_optimal, Potential_energy_parameters_optimal>                                        Bond_length_gradient_term_optimal;
+typedef SBL::CSB::T_Molecular_potential_energy_bond_angle_gradient_harmonic
+<Conformation, Covalent_structure_optimal, Potential_energy_parameters_optimal>                                        Bond_angle_gradient_term_optimal;
+typedef SBL::CSB::T_Molecular_potential_energy_torsion_angle_gradient_periodic
+<Conformation, Covalent_structure_optimal, Potential_energy_parameters_optimal>                                        Torsion_angle_gradient_term_optimal;
+
+typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_gradient
+<Conformation, Covalent_structure_optimal, Potential_energy_parameters_optimal>                                        Lennard_Jones_gradient_term_optimal;
+typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_gradient
+<Conformation, Covalent_structure_optimal, Potential_energy_parameters_optimal>                                      Electrostatic_gradient_term_optimal;
+
+
+//Contributions
+
+typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Bonds_visitor_optimal, Bond_length_gradient_term_optimal> Bond_length_gradient_contribution_optimal;
+typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Bond_angles_visitor_optimal, Bond_angle_gradient_term_optimal> Bond_angle_gradient_contribution_optimal;
+typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Proper_angles_visitor_optimal, Torsion_angle_gradient_term_optimal> Torsion_angle_gradient_contribution_optimal;
+typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Non_bonded_visitor_optimal, Lennard_Jones_gradient_term_optimal> Lennard_Jones_gradient_contribution_optimal;
+typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Non_bonded_visitor_optimal, Electrostatic_gradient_term_optimal> Electrostatic_gradient_contribution_optimal;
+
