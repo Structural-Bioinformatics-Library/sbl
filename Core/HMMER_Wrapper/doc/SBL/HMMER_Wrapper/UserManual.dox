@@ -43,16 +43,30 @@ answered using dynamic programming. First, the Viterbi algorithm
 identifies the most plausible sequence of states which generated the
 target, together with the corresponding probability.  Second, the
 forward algorithm computes the probability that target was generated
-by the HMM.
+by the HMM. Phrased differently, the Viterbi algorithm identifies the
+optimal alignment \eql{\overline{\pi}} between the HMM and the target;
+instead, the forward algorithm performs a sum over all possible
+alignments \eql{\pi}, which correspond to sequences of states of the
+HMM of all lengths.
 
-Phrased differently, the Viterbi algorithm identifies the optimal
-alignment \eql{\overline{\pi}} between the HMM  and the target; instead,
-the forward algorithm performs a sum over all possible alignments
-\eql{\pi}, which correspond to sequences of states of the HMM of all
-lengths.
+\subsection sec-HMMER_Wrapper-hmm-queries HMM and database queries
 
-<p> These scores can be used to retrieve the sequences within a database 
-in best agreement with the model.
+The aforementioned scores can be used to retrieve the sequences within
+a database in best agreement with the model. Assessing the
+significance of a score is best done via a so-called e-value
+(expectation value, as opposed to p-value), which gives an estimate of
+the number of sequences that would get this score (or better) in a
+database of the same size containing only random sequences
+\cite pearson1998empirical
+\cite karplus2005calibrating \cite mitrophanov2006statistical.
+
+Intuitively, the p-value and the e-value are related by \eql{e-value =
+N\times p-value}, with \eql{N} the database size.
+
+The e-value calculation requires the distribution of scores for such
+random sequences, so that the exact formula depends on the alignment /
+scoring method and statistical properties thereof, see 
+\cite mitrophanov2006statistical and \cite hmmer .
 
 
 \section sec-HMMER_Wrapper-impl Implementation and functionalities
