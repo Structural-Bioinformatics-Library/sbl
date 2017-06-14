@@ -122,7 +122,6 @@ namespace SBL
 
     /**
        \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_covalent_structure_bond_length_gradient,
-       
        Defines the gradient associated to the bond length.,
 
        \details Defines the gradient associated to the bond length.
@@ -839,8 +838,8 @@ namespace SBL
        
        Computes numerically the gradient of a potential energy function.,
 
-       \details Given an epsilon value eps, it computes the value
-       (f(x+eps)- f(x))/eps for each coordinate x, providing a naive
+       \details Given an epsilon value eps\, it computes the value
+       (f(x+eps)- f(x))/eps for each coordinate x\, providing a naive
        numerical approximation of the gradient of f.
        }
     */  

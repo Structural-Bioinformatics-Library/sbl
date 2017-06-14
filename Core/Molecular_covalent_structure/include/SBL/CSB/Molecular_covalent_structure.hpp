@@ -241,16 +241,22 @@ namespace SBL
 
       inline std::pair<Particle_rep, Particle_rep> get_particles(Bond_rep b)const;
 
+      //! Get the (i+1)-th bond from a bond angle, with i = 0 or 1
       inline Bond_rep get_bond(Bond_angle_rep b,unsigned i)const;
 
+      //! Get the (i+1)-th bond from a torsion angle, with i = 0,1 or 2
       inline Bond_rep get_bond(Torsion_angle_rep b,unsigned i)const;
       
+      //! Get the (i+1)-th particle from a bond, with i = 0 or 1
       inline Particle_rep get_particle_rep(Bond_rep b, unsigned i)const;
       
+      //! Get the (i+1)-th particle from a bond angle, with i = 0,1 or 2
       inline Particle_rep get_particle_rep(Bond_angle_rep b, unsigned i)const;
       
+      //! Get the (i+1)-th particle from a torsion angle, with i = 0, 1, 2 or 3
       inline Particle_rep get_particle_rep(Torsion_angle_rep b, unsigned i)const;
       
+      //! Get the bond represented by the two input particles, if any.
       inline std::pair<bool, Bond_rep> get_bond_rep(Particle_rep p, Particle_rep q)const;
       
       inline Bond_rep get_mirror_bond_rep(Bond_rep u)const;
