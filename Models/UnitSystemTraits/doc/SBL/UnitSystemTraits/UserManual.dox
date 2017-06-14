@@ -179,7 +179,7 @@ unit type; otherwise, t is a quantity type.  Constants of both types
 can be used indifferently since they can be freely converted / cast to
 the corresponding quantity type.\sbl_end{remark}
 
-\tored{fc: too early; we have not seen the classes yet}
+\tored{fc: too early; we have not seen the classes yet; this is part of the concept}
 
 \sbl_begin{blue}
 \sbl_begin{remark} Each traits class also defines unnamed quantities
