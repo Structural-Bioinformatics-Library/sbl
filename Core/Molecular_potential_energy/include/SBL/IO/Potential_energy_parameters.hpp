@@ -1,6 +1,51 @@
+
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
+//
+
 #ifndef _SBL_IO_POTENTIAL_ENERGY_PARAMETERS_HPP_
 #define _SBL_IO_POTENTIAL_ENERGY_PARAMETERS_HPP_
 
+/**
+   \file Potential_energy_parameters.hpp
+   \brief Representation of force field parameters for potential energy calculations.
+   \author Frederic Cazals and Tom Dreyfus
+   \details
+   <b>Namespace</b>: CSB\n
+
+   <b>Dependency level</b>: 1\n
+ 
+   <b>Dependency list</b> : 
+
+
+   <b>External Dependency list</b> : 
+
+   \li CGAL
+
+   \li Boost
+*/
 
 #ifndef _SBL_IO_LOADER_BASE_HPP_
 #include <SBL/IO/Loader_base.hpp>
@@ -559,9 +604,12 @@ namespace SBL
           int j = 0;
           for(auto it1 = get_equilibrium_torsion_angles(C,b)->begin(); it1!= get_equilibrium_torsion_angles(C,b)->end(); it1++,it2++,j++){
               if(j == i){
-                  return {it1->first,it1->second,it2->second};
+                  return std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>{it1->first,it1->second,it2->second};
               }
           }
+	  
+	  assert(false);
+	  return std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>();
       }
 
       

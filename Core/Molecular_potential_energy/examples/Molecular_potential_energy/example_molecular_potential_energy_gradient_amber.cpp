@@ -43,7 +43,7 @@ int main(int argc, char *argv[])
 
 
   //create optimal structures
-  auto res = SBL::IO::build_optimal_structures<Covalent_structure,Potential_energy_parameters>(S,parameters);
+  auto res = SBL::IO::build_optimal_structures<Covalent_structure,Potential_energy_parameters, Particle_info_optimal>(S,parameters);
   auto S_optimal = res.first;
   Bond_length_gradient_contribution_optimal bg_optimal;
   Bond_angle_gradient_contribution_optimal ag_optimal;

@@ -13,8 +13,8 @@
 #include <SBL/IO/Potential_energy_parameters.hpp>
 #include <CGAL/Interval_nt.h>
 
-#include <SBL/IO/potential_energy_parameters_optimal.hpp>
-#include <SBL/CSB/molecular_covalent_structure_optimal.hpp>
+#include <SBL/IO/Potential_energy_parameters_optimal.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_optimal.hpp>
 
 //Conformation definition
 typedef double                                                 FT;
@@ -25,7 +25,9 @@ typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loa
 
 //Covalent Structure definition
 typedef SBL::CSB::Particle_info_for_force_field                                                                 Particle_info;
+typedef SBL::CSB::Particle_info_for_force_field_optimal                                                         Particle_info_optimal;
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                 Covalent_structure;
+typedef SBL::CSB::T_Molecular_covalent_structure_optimal<Particle_info_optimal>                                 Covalent_structure_optimal;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
 
@@ -75,8 +77,7 @@ typedef Electrostatic_gradient_contribution::Molar_energy_gradient_quantity Mola
 
 
 //optimal structures:
-typedef SBL::CSB::T_Molecular_covalent_structure_optimal                    Covalent_structure_optimal;
-typedef SBL::IO::T_Potential_energy_parameters_optimal<Unit_system_traits>  Potential_energy_parameters_optimal;
+typedef SBL::IO::T_Potential_energy_parameters_optimal<Covalent_structure_optimal, Unit_system_traits>  Potential_energy_parameters_optimal;
 
 typedef SBL::CSB::T_Bonded_particles_visitor<Covalent_structure_optimal>   Bonds_visitor_optimal;
 typedef SBL::CSB::T_Bond_angles_visitor<Covalent_structure_optimal>        Bond_angles_visitor_optimal;

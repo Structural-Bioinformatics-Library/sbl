@@ -1227,10 +1227,16 @@ namespace SBL
     typename T_Molecular_covalent_structure<ParticleInfo>::Bond_rep
     T_Molecular_covalent_structure<ParticleInfo>::get_bond(Torsion_angle_rep b,unsigned i)const{
 
-        assert(i < 3);
-        if (i == 0) return b.template get<0>();
-        else if(i == 1)return b.template get<1>();
-        else if(i == 2)return b.template get<2>();
+      Bond_rep bond;
+      switch(i)
+	{
+	case 0 : bond = b.template get<0>(); break;
+	case 1 : bond = b.template get<1>(); break;
+	case 2 : bond = b.template get<2>(); break;
+	default : assert(false);
+	}
+	
+      return bond;
     }
       
     template <class ParticleInfo>
