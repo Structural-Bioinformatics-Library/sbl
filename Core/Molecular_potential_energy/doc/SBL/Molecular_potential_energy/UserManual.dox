@@ -174,7 +174,7 @@ with
 
 <ul>
 <li>The number of parameters used to compute these six contributions is
-stored in a 6-tuple denoted  \sbl_eql{S_e = (B,A,PD,ID,LJ,E)}.</li>
+provided in a 6-tuple denoted  \sbl_eql{S_e = (B,A,PD,ID,LJ,E)}.</li>
 
 <li> We also report the same 6-tuple in which identical values are counted
 once only, denote \sbl_eql{S_u = (B,A,PD,ID,LJ,E)}.  Consider e.g. two
@@ -224,8 +224,6 @@ the BLN69 protein model.
 \subsection pe-units Potential energy: units
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{mention / reference the Units package}
-
 The following units are used consistently:
 
 \li <em>charge</em>: proton charge
@@ -235,6 +233,10 @@ The following units are used consistently:
 \li <em>force</em>: kJ/mol/nm
 \li <em>mass</em>: atomic mass units, i.e. daltons
 \li <em>time</em>: picoseconds
+
+
+Mechanisms to ensure the compile time coherence of expressions involving such units
+are provided in the package \sbl_ref_package{UnitSystemTraits} .
 
 
 \sbl_begin{remark}(Conversions) Amongst the previous units, two of
@@ -930,22 +932,25 @@ typedef SBL::CSB::T_Molecular_potential_energy_contribution
 \section potential-energy-gradient Gradient functors
 
 For each potential energy term, this package provides also an
-associated gradient term. Remind that potential energy terms are
+associated gradient term. Recall that potential energy terms are
 expressed with internal coordinates, while the input is expressed with
-cartesian coordinates. Therefore a potential energy term \eql{h} is
-the composition of two functions : the conversion from cartesian to
+cartesian coordinates. Therefore a potential energy term \eql{u} is
+the composition of two functions, namely  the conversion from cartesian to
 internal coordinates \eql{f}, and the actual potential energy
-calculation from internal coordinates \eql{g}:
+calculation from internal coordinates \eql{g}. Therefore, the multivariate
+chain rule yields:
 
-\eql{h' =  (g o f)' = f'*(g' o f)}
+\eql{u(x)' =  (g o f)'(x) = f'(x)* g'(f(x))}
 
 This package provides gradients for the functions \eql{f'} and \eql{g'
 o f}. The different formulae of the gradients are computed using the
-Python package sympy, and then injected in the C++ code.
+Python package for symbolic mathematics <a
+HREF="http://www.sympy.org/en/index.html"> sympy</a>, and then
+injected into the C++ code.
 
-A naive numerical gradient is also provided with the class
-SBL::CSB::T_Molecular_potential_energy_numerical_gradient, allowing to
-verify the accuracy of the provided computed gradients.
+A numerical estimate using finite differences is also provided with
+the class SBL::CSB::T_Molecular_potential_energy_numerical_gradient,
+allowing to verify the accuracy of the computed gradients.
 
 \sbl_end_package_user_manual{Molecular_potential_energy}
 */
