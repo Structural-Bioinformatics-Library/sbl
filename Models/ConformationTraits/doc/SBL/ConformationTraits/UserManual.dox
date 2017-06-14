@@ -11,7 +11,7 @@
 
 \tableofcontents
 
-\section def-loading-conformations Loading Conformations
+\section sec-ConformationTraits-introduction Introduction
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the \SBL, a molecule of N atoms may be considered following two
@@ -48,7 +48,7 @@ how to implement a new model of conformation.
 
 \tored{fc: where is the spec of the concept? Loading confs is critical, but very applied}
 
-\section def-loading-conformations Loading Conformations
+\section section-ConformationTraits-user Using existing models in existing Applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In dealing with flexible molecules, one faces the problem of loading
@@ -98,7 +98,7 @@ conformations. For this reason, the loader
 SBL::Models::T_Conformations_file_loader allows to load several
 ensembles of PDB files listed in different text files.}
 
-\section conformations-traits-models Conformation Models
+\section section-ConformationTraits-developer Using existing models for developing
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A model of a conformation can virtually be any type, provided that the
@@ -137,7 +137,7 @@ partially define the data structure
 SBL::Models::T_Conformation_with_covalent_structure and the traits
 class over this data structure.
 
-\section conformations-traits-concept Conformation Concept
+\section section-ConformationTraits-contributor Developing new models of ConformationTraits concept
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Note that in the cases above, the data structures are minimalistic and
