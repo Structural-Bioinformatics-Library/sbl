@@ -46,6 +46,8 @@ In the following, we first explain how conformations are loaded within
 that are provided in the \SBL and how to use them. Finally, we explain
 how to implement a new model of conformation.
 
+\tored{fc: where is the spec of the concept? Loading confs is critical, but very applied}
+
 \section def-loading-conformations Loading Conformations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -56,7 +58,7 @@ multiples conformations. The conformation of a molecule involving
 To represent conformations of such a molecule, we decouple the
 information information as follows:
 
-\li The coordinates. These are typically stored as a matrix.
+\li The coordinates. These are \tored{typically} stored as a matrix.
 
 \li The indices of the conformations. An index,
 in the range \sbl_eql{0..N-1}, uniquely identifies a conformation.

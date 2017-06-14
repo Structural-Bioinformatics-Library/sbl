@@ -12,7 +12,7 @@
 \tableofcontents
 
 The UnitSystemTraits package provides two things, namely a concept to
-represent unit system, together with accompanying models.  It is in
+represent a  units system, together with accompanying models.  It is in
 particular meant to ensure the compile time coherence of the
 dimensions of the manipulated quantities.
 
@@ -178,6 +178,8 @@ types are internal and defined in the file SBL/Models/Unit_system_traits_base_un
 unit type; otherwise, t is a quantity type.  Constants of both types
 can be used indifferently since they can be freely converted / cast to
 the corresponding quantity type.\sbl_end{remark}
+
+\tored{fc: too early; we have not seen the classes yet}
 
 \sbl_begin{blue}
 \sbl_begin{remark} Each traits class also defines unnamed quantities
