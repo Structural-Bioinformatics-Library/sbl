@@ -73,7 +73,20 @@ typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
 <Conformation, SBL::CSB::T_Molecular_covalent_structure_optimal, Potential_energy_parameters_opti>                                        Bonded_contributions_opti;
 
 
+typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<SBL::CSB::T_Molecular_covalent_structure_optimal, Conformation>        Non_bonded_visitor_opti;
+typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
+<Conformation, SBL::CSB::T_Molecular_covalent_structure_optimal, Potential_energy_parameters_opti>                                        Lennard_Jones_term_opti;
+typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
+<Conformation, SBL::CSB::T_Molecular_covalent_structure_optimal, Potential_energy_parameters_opti>                                      Electrostatic_term_opti;
 
+typedef SBL::CSB::T_Molecular_potential_energy_contribution
+<Non_bonded_visitor, Lennard_Jones_term_opti, Electrostatic_term_opti>                                         Non_bonded_contributions_opti;
+
+typedef SBL::CSB::T_Molecular_potential_energy_contribution
+<Non_bonded_visitor_opti, Electrostatic_term_opti>                                         QQ_contributions_opti;
+
+typedef SBL::CSB::T_Molecular_potential_energy_contribution
+<Non_bonded_visitor_opti, Lennard_Jones_term_opti>                                                               LJ_contributions_opti;
 
 
 

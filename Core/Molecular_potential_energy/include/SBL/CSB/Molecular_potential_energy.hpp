@@ -1895,6 +1895,10 @@ namespace SBL
 	(PotentialEnergyParameters::get_Lennard_Jones_repulsive_constant(S, p.first, p.second)/distance6 +
 	 PotentialEnergyParameters::get_Lennard_Jones_attractive_constant(S, p.first, p.second))/distance6;
 
+      if(PotentialEnergyParameters::Unit_system_traits::value(e) > 13){
+          std::cout << "BUG " << e << std::endl;
+      }
+
       return e;
 
     }

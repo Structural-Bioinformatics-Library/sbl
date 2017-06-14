@@ -3,6 +3,7 @@
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 
+#include <boost/iterator/counting_iterator.hpp>
 
 namespace SBL
 {
@@ -75,7 +76,7 @@ public:
     };
 
 
-    typedef std::vector<Particle_info_for_force_field_optimal>::const_iterator Particles_iterator;
+    typedef boost::iterators::counting_iterator<int>                           Particles_iterator;
     typedef std::vector<Bond_rep>::const_iterator                              Bonds_iterator;
     typedef std::vector<Bond_angle_rep>::const_iterator                        Bond_angles_iterator;
     //typedef std::vector<Bond_angle_rep>::const_iterator                        Improper_angles_iterator;
@@ -96,8 +97,9 @@ public:
     //these vectors stores whether 2 atoms are bounded or 14 for LJ14 and Coulomb14 non bounded stuff
     //note: std::vector<bool> is not a container! It's some special black magic which packs the bool as tight as possible in memory
     //so this should have a small memory footprint, hopefully not destroying the cache...
-    std::vector<bool> is_bonded;
-    std::vector<bool> is_14;
+    std::vector<bool> are_12;
+    std::vector<bool> are_13;
+    std::vector<bool> are_14;
 
     /*typedef boost::graph_traits<Covalent_structure_graph>                                               Covalent_structure_graph_traits;
 
@@ -172,12 +174,16 @@ public:
 
     //inline Covalent_structure_graph& get_graph(void);
 
-    inline bool is_pair_14(const Particle_rep& p,const Particle_rep& q) const{
-        return is_14[p * particles_vec.size() + q]; //TODO remove the .size by a precomputed constant?
+    inline bool are_1_4(const Particle_rep& p,const Particle_rep& q) const{
+        return are_14[p * particles_vec.size() + q]; //TODO remove the .size by a precomputed constant?
     }
 
-    inline bool is_pair_bonded(const Particle_rep& p,const Particle_rep& q)const{
-        return is_bonded[p * particles_vec.size() + q]; //TODO remove the .size by a precomputed constant?
+    inline bool are_1_3(const Particle_rep& p,const Particle_rep& q)const{
+        return are_13[p * particles_vec.size() + q]; //TODO remove the .size by a precomputed constant?
+    }
+
+    inline bool are_1_2(const Particle_rep& p,const Particle_rep& q)const{
+        return are_12[p * particles_vec.size() + q]; //TODO remove the .size by a precomputed constant?
     }
 
     inline unsigned get_number_of_particles(void)const;
@@ -219,13 +225,13 @@ public:
     inline int get_model_position(Particle_rep p)const;
 
     template <class Conformation>
-    inline typename Conformation::FT get_x(const Conformation& C, Particle_rep p)const;
+    inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_x(const Conformation& C, Particle_rep p)const;
 
     template <class Conformation>
-    inline typename Conformation::FT get_y(const Conformation& C, Particle_rep p)const;
+    inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_y(const Conformation& C, Particle_rep p)const;
 
     template <class Conformation>
-    inline typename Conformation::FT get_z(const Conformation& C, Particle_rep p)const;
+    inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_z(const Conformation& C, Particle_rep p)const;
 
     //! @}
     //! \name Modifiers
@@ -436,17 +442,17 @@ int T_Molecular_covalent_structure_optimal::get_model_position(T_Molecular_coval
 }
 
 template <class Conformation>
-typename Conformation::FT T_Molecular_covalent_structure_optimal::get_x(const Conformation& C, T_Molecular_covalent_structure_optimal::Particle_rep p)const{
+typename SBL::Models::T_Conformation_traits<Conformation>::FT T_Molecular_covalent_structure_optimal::get_x(const Conformation& C, T_Molecular_covalent_structure_optimal::Particle_rep p)const{
     return C[3*p];
 }
 
 template <class Conformation>
-typename Conformation::FT T_Molecular_covalent_structure_optimal::get_y(const Conformation& C, T_Molecular_covalent_structure_optimal::Particle_rep p)const{
+typename SBL::Models::T_Conformation_traits<Conformation>::FT T_Molecular_covalent_structure_optimal::get_y(const Conformation& C, T_Molecular_covalent_structure_optimal::Particle_rep p)const{
     return C[3*p + 1];
 }
 
 template <class Conformation>
-typename Conformation::FT T_Molecular_covalent_structure_optimal::get_z(const Conformation& C, T_Molecular_covalent_structure_optimal::Particle_rep p)const{
+typename SBL::Models::T_Conformation_traits<Conformation>::FT T_Molecular_covalent_structure_optimal::get_z(const Conformation& C, T_Molecular_covalent_structure_optimal::Particle_rep p)const{
     return C[3*p + 2];
 }
 
@@ -455,11 +461,11 @@ typename Conformation::FT T_Molecular_covalent_structure_optimal::get_z(const Co
 
 
 T_Molecular_covalent_structure_optimal::Particles_iterator T_Molecular_covalent_structure_optimal::particles_begin(bool with_model)const{
-    return particles_vec.begin();
+    return boost::iterators::counting_iterator<int>(0);//particles_vec.begin();
 }
 
 T_Molecular_covalent_structure_optimal::Particles_iterator T_Molecular_covalent_structure_optimal::particles_end(bool with_model)const{
-    return particles_vec.end();
+    return boost::iterators::counting_iterator<int>(particles_vec.size());//particles_vec.end();
 }
 
 T_Molecular_covalent_structure_optimal::Bonds_iterator T_Molecular_covalent_structure_optimal::bonds_begin(bool with_model)const{

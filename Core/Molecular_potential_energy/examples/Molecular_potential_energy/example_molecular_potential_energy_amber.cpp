@@ -42,6 +42,9 @@ int main(int argc, char *argv[])
     auto res = SBL::IO::build_optimal_structures<Covalent_structure,Potential_energy_parameters>(S,parameters);
     auto S_opti = res.first;
     Bonded_contributions_opti bc_funct_opti;
+    LJ_contributions_opti lj_funct_opti;
+    QQ_contributions_opti qq_funct_opti;
+    Non_bonded_visitor_opti::Is_under_threshold::ignore_angle_bonds(true);
     //Non_bonded_contributions nbc_funct_opti;
 
     //! [Loading force field parameters]
@@ -59,11 +62,12 @@ int main(int argc, char *argv[])
 
         auto start = std::chrono::steady_clock::now();
 
-        for(int j = 0; j < 10; j++){
+        for(int j = 0; j < 1000; j++){
             Molar_energy bcb =  bc_funct.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
             Molar_energy bca =  bc_funct.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
             Molar_energy bct =  bc_funct.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
-
+            Molar_energy lj = lj_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+            Molar_energy qq = qq_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
         }
         auto finish = std::chrono::steady_clock::now();
         double elapsed_seconds = std::chrono::duration_cast<std::chrono::duration<double> >(finish - start).count();
@@ -85,11 +89,12 @@ int main(int argc, char *argv[])
         //Non_bonded_visitor::set_geometry(conformation_loader.get_geometric_model_ensemble()[i]);
         auto start2 = std::chrono::steady_clock::now();
 
-        for(int j = 0; j < 10000; j++){
+        for(int j = 0; j < 1000; j++){
             Molar_energy bcb_opti =  bc_funct_opti.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S_opti);
             Molar_energy bca_opti =  bc_funct_opti.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S_opti);
             Molar_energy bct_opti =  bc_funct_opti.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S_opti);
-
+            Molar_energy lj_opti = lj_funct_opti(conformation_loader.get_geometric_model_ensemble()[i], S_opti);
+            Molar_energy qq_opti = qq_funct_opti(conformation_loader.get_geometric_model_ensemble()[i], S_opti);
         }
 
         auto finish2 = std::chrono::steady_clock::now();
@@ -98,11 +103,15 @@ int main(int argc, char *argv[])
         std::cout << "ratio " << elapsed_seconds / elapsed_seconds2;
         Molar_energy bca_opti =  bc_funct_opti.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S_opti);
         Molar_energy bct_opti =  bc_funct_opti.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S_opti);
+        Molar_energy lj_opti = lj_funct_opti(conformation_loader.get_geometric_model_ensemble()[i], S_opti);
+        Molar_energy qq_opti = qq_funct_opti(conformation_loader.get_geometric_model_ensemble()[i], S_opti);
         //Molar_energy nbc_opti = nbc_funct_opti(conformation_loader.get_geometric_model_ensemble()[i], S_opti);
         //std::cout << std::setprecision(20);
         //std::cout << "bonds        : " << bcb_opti << std::endl;
         std::cout << "angles       : " << bca_opti << std::endl;
         std::cout << "propers      : " << bct_opti << std::endl;
+        std::cout << "lj           : " << lj_opti << std::endl;
+        std::cout << "qq           : " << qq_opti << std::endl;
         //std::cout << "non-bonded   : " << nbc << std::endl;
         //std::cout << "Total        : " << (bcb + bca + bct + nbc) << std::endl;
 
