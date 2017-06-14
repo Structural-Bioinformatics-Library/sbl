@@ -943,5 +943,9 @@ This package provides gradients for the functions \eql{f'} and \eql{g'
 o f}. The different formulae of the gradients are computed using the
 Python package sympy, and then injected in the C++ code.
 
+A naive numerical gradient is also provided with the class
+SBL::CSB::T_Molecular_potential_energy_numerical_gradient, allowing to
+verify the accuracy of the provided computed gradients.
+
 \sbl_end_package_user_manual{Molecular_potential_energy}
 */

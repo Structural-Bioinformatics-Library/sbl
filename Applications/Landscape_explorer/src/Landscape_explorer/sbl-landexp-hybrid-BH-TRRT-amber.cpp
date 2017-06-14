@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-landexp-BH-BLN.exe, Landscape exploration of BLN69 using basins hopping algorithm\, with the lRMSD, Landscape_explorer}
+//! \sbl_add_program_to_Applications{sbl-landexp-hybrid-BH-TRRT-amber.exe, Landscape exploration of small peptides over Amber force fields using basins hopping / TRRT hybrid algorithm\, with the lRMSD, Landscape_explorer}
 
 //! Allows atomic moveset in the class T_Sample_extender_module and
 //! VMD output in the class T_Record_new_sample_module
@@ -7,9 +7,15 @@
 //Amber force field types
 #include "Amber_traits.hpp"
 
+#include <SBL/GT/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/GT/ANN_meta.hpp>
+
+
 //Explorer
 #include <SBL/CSB/Real_value_function_minimizer.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
+#include "Exploration_algorithm_basins_hopping_hybridized.hpp"
+#include "Exploration_algorithm_TRRT.hpp"
 #include "Exploration_parameters.hpp"
 #include "Distance_functions.hpp"
 
@@ -55,19 +61,34 @@ typedef Amber_traits::T_Conformation_random_generator<EL_sample_type>   Sample_r
 //Base parameters used for exploring
 typedef T_Exploration_parameters_default<FT, Distance>           Exploration_parameters_base;
 
-//Base selector for algorithm basins hopping
-typedef T_Sample_selector_for_BH
-<EL_sample_type, Sample_random_generator>                        Sample_selector;
+//Selector hybridizing basins hopping selections with TRRT selections
+typedef SBL::GT::T_ANN_metric_space_proximity_tree<Distance>            ANN_proximity_tree;
+typedef SBL::GT::T_ANN_meta
+<ANN_proximity_tree, Exploration_parameters_base::Is_lower_sample> Search_engine;
 
-typedef T_Sample_extender_for_BH<EL_sample_type, Quencher>       Sample_extender;
+typedef T_Sample_selector_for_BH
+<EL_sample_type, Sample_random_generator>                                Sample_selector_main;
+typedef T_Sample_selector_for_TRRT<EL_sample_type,
+				   Sample_random_generator,
+				   Search_engine>                         Sample_selector_hybridizer;
+typedef T_Sample_selector_hybrid_for_BH<Sample_selector_main,
+					Sample_selector_hybridizer>       Sample_selector;
+
+typedef T_Sample_extender_for_BH<EL_sample_type, Quencher>                Sample_extender;
 
 //Base data structure for algorithm basins hopping
 typedef T_Exploration_algorithm_basins_hopping<EL_sample_type,
 					       Sample_selector,
 					       Sample_extender>  Exploration_algorithm;
 
+//Advanced parameters used for exploring (requirement of a map from
+//sample types to sample reps for finding the nearest neighbor in the
+//explorer data structure)
+typedef T_Exploration_parameters_with_sample_map
+<Exploration_parameters_base,
+ EL_sample_type, Exploration_algorithm::EL_sample_rep>                    Exploration_parameters_with_sample_map;  
 typedef T_Exploration_parameters_with_reinit
-<Exploration_parameters_base>                                    Exploration_parameters;  
+<Exploration_parameters_with_sample_map>                                  Exploration_parameters;
 
 typedef T_Landscape_explorer_traits<Exploration_algorithm,
 				    Exploration_parameters,
@@ -77,7 +98,7 @@ typedef T_Landscape_explorer_workflow<Traits>                   Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-landexp-BH-amber", "This explorer is designed for Amber force field using basins hopping algorithm, with the lRMSD.");
+  Workflow workflow("sbl-landexp-hybrid-BH-TRRT-amber", "This explorer is designed for Amber force field using basins hopping / TRRT hybrid algorithm, with the lRMSD.");
   workflow.m_workflow.add_loader<Amber_traits::Potential_energy_parameters>("Force Field Parameters");
   Amber_traits::Covalent_structure_loader* loader = workflow.m_workflow.add_loader<Amber_traits::Covalent_structure_loader>("Covalent Structure");
   workflow.m_workflow.parse_command_line(argc, argv);
@@ -90,8 +111,8 @@ int main(int argc, char *argv[])
   //one), load it, then load all other ones.
   workflow.m_workflow.load(workflow.m_workflow.get_number_of_loaders() - 1);
   Energy_evaluator::s_S = &loader->get_covalent_structure(0);
-  Gradient_evaluator::s_S = &loader->get_covalent_structure(0);
-  Sample_random_generator::s_S = &loader->get_covalent_structure(0);
+  Gradient_evaluator::s_S = Energy_evaluator::s_S;
+  Sample_random_generator::s_S = Energy_evaluator::s_S;
 
   for(std::size_t i = 0; i+1 < workflow.m_workflow.get_number_of_loaders(); i++)
     workflow.m_workflow.load(i);

@@ -105,9 +105,9 @@ namespace SBL
 
 }//end namespace SBL
 
-namespace std 
+namespace std
 {
-  
+
   template <class ConformationBase, class CovalentStructure>
   std::ostream& operator<<(std::ostream& out, const SBL::Models::T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>& C)
   {
@@ -121,8 +121,7 @@ namespace std
     in >> C.conformation;
     return in;
   }
-}
-
+}   
 
 namespace boost 
 {

@@ -88,7 +88,7 @@ namespace SBL
 						       T_Conformation_traits<ConformationType>::end(C),
 						       c);
       }
-
+      
       static const Height_type& get_height(Conformation& C)
       {
 	if(!C.has_height)
@@ -105,23 +105,23 @@ namespace SBL
 
 }//end namespace SBL
 
-namespace std 
+namespace std
 {
-    template <class ConformationBase, class HeightType>
-    std::ostream& operator<<(std::ostream& out, const SBL::Models::T_Conformation_with_implicit_height<ConformationBase, HeightType>& C)
+
+  template <class ConformationBase, class HeightFunctor>
+  std::ostream& operator<<(std::ostream& out, const SBL::Models::T_Conformation_with_implicit_height<ConformationBase, HeightFunctor>& C)
   {
     out << C.conformation;
     return out;
   }
 
-  template <class ConformationBase, class HeightType>
-  std::istream& operator>>(std::istream& in, SBL::Models::T_Conformation_with_implicit_height<ConformationBase, HeightType>& C)
+  template <class ConformationBase, class HeightFunctor>
+  std::istream& operator>>(std::istream& in, SBL::Models::T_Conformation_with_implicit_height<ConformationBase, HeightFunctor>& C)
   {
     in >> C.conformation;
     return in;
   }
-}
-
+}   
 
 namespace boost 
 {

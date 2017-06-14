@@ -158,8 +158,6 @@ given unit system;
 This framework allows  defining  the traits class for the unit system,
 which  contains :
 
-\li the type for the unit system (System),
-
 \li the types for the units used in the \SBL (e.g Length_unit, Mass_unit,
 Time_unit, etc.),
 
@@ -180,6 +178,18 @@ types are internal and defined in the file SBL/Models/Unit_system_traits_base_un
 unit type; otherwise, t is a quantity type.  Constants of both types
 can be used indifferently since they can be freely converted / cast to
 the corresponding quantity type.\sbl_end{remark}
+
+\sbl_begin{blue}
+\sbl_begin{remark} Each traits class also defines unnamed quantities
+for each defined dimension that can be used indifferently for any
+system (e.g length_unit is a synonym of angstrom in AKMA system but is
+a synonym of nanometer in MD system). It allows to avoid implicit
+conversions when a quantity is system independent. For exemple, a
+molar energy value that has to be initialized to 1 whatever the
+underlying system cannot explicitly use AKMA or MD units, and will use
+these system-independent units.
+\sbl_end{remark}
+\sbl_end{blue}
 
 \subsection sec-UnitSystemTraits-main-models Main models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

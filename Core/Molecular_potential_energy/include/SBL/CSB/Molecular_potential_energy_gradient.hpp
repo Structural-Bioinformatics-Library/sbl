@@ -117,6 +117,8 @@ namespace SBL
     template <class Contribution, typename... Contributions>
     class T_Molecular_potential_energy_gradient;
 #endif
+    template <class MolecularPotentialEnergy, class PotentialEnergyParameters>
+    class T_Molecular_potential_energy_numerical_gradient;
 
     /**
        \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_covalent_structure_bond_length_gradient,
@@ -591,6 +593,8 @@ namespace SBL
       
       typedef typename PotentialEnergyParameters::Unit_system_traits Unit_system_traits;
       
+      typedef typename Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
+      
       typedef typename Unit_system_traits::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
 
     public:
@@ -829,6 +833,41 @@ namespace SBL
 	
     };//end class T_Molecular_potential_energy_gradient
 #endif
+        
+    /**
+       \sbl_add_package_main_class{Molecular_potential_energy,T_Molecular_potential_energy_numerical_gradient,
+       
+       Computes numerically the gradient of a potential energy function.,
+
+       \details Given an epsilon value eps, it computes the value
+       (f(x+eps)- f(x))/eps for each coordinate x, providing a naive
+       numerical approximation of the gradient of f.
+       }
+    */  
+    template <class MolecularPotentialEnergy, class PotentialEnergyParameters>
+    class T_Molecular_potential_energy_numerical_gradient
+    {
+      
+    public:
+
+      typedef T_Molecular_potential_energy_numerical_gradient<MolecularPotentialEnergy, PotentialEnergyParameters> Self;
+      
+      typedef typename MolecularPotentialEnergy::Conformation Conformation;
+
+      typedef typename MolecularPotentialEnergy::FT           FT;
+
+      typedef typename MolecularPotentialEnergy::Covalent_structure Covalent_structure;
+        
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
+      
+      typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
+      
+    public:
+
+      inline void operator()(const Conformation& C, const Covalent_structure& S, std::vector<Molar_energy_gradient_quantity>& gradient, const FT& epsilon = 0.00001)const;
+	
+    };//end class T_Molecular_potential_energy_numerical_gradient
+
     
     template <class ConformationType, class CovalentStructure>
     typename T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure>::FT*
@@ -1188,17 +1227,20 @@ namespace SBL
       T_Molecular_covalent_structure_torsion_angle_gradient<ConformationType, CovalentStructure> torsion_angle_gradient;
       FT* g = torsion_angle_gradient(C, S, angle);
       
-      auto a = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 0);
-      auto b = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 1);
-      auto c = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 2);
-      auto d = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 3);
+      Molar_energy_quantity a = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 0);
+      Molar_energy_quantity b = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 1);
+      Molar_energy_quantity c = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 2);
+      Molar_energy_quantity d = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 3);
 
-      FT cosine2 = Internal_coordinates().get_signed_squared_cosine_of_torsion_angle(C, S, angle);
-      FT abscos2 = CGAL::abs(cosine2);
-      FT cosine  = CGAL::sqrt(abscos2)*CGAL::sign(cosine2);
-      FT sine    = CGAL::sqrt(1 - abscos2);
-
-      auto val = -a*sine + b*sine + c*(-(4*abscos2 - 3)*sine - 8*sine*abscos2) + 0.5*CGAL::sqrt(2.)*d*(-sine + cosine);
+      FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
+      FT sine    = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(phi);
+      FT sine2    = sine*sine;
+      FT cosine2    = 1 - sine2;
+      FT cosine    = CGAL::sqrt(cosine2);
+      
+      //f = a(1 + cos) + b(1 - cos) + c(1 + cos(4cos**2 - 3) + d/sqrt(2)(cos +sin)
+      //f' = -a*sin + b*sin + 3c*sin - 12c*cos**2*sin + d/sqrt(2)(cos - sin)
+      Molar_energy_quantity val = sine*(-a + b + 3.*c) -12.*c*cosine2*sine + d/CGAL::sqrt(2.)*(-sine + cosine);
       for(std::size_t i = 0; i < 4; i++)
 	for(std::size_t j = 0; j < 3; j++)
 	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val/Unit_system_traits::angstroms;
@@ -1311,6 +1353,23 @@ namespace SBL
     }
 #endif
 
+    template <class MolecularPotentialEnergy, class PotentialEnergyParameters>
+    void
+    T_Molecular_potential_energy_numerical_gradient<MolecularPotentialEnergy, PotentialEnergyParameters>::operator()
+      (const Conformation& C, const Covalent_structure& S, std::vector<Molar_energy_gradient_quantity>& gradient, const FT& epsilon)const
+    {
+      MolecularPotentialEnergy energy;
+      std::size_t dim = SBL::Models::T_Conformation_traits<Conformation>::dimension(C);
+      gradient.reserve(dim);
+      gradient.resize(dim, 0.*Molar_energy_gradient_quantity());
+      Conformation Cx = C;
+	for(std::size_t i = 0; i < dim; i++)
+	  {
+	    SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) += epsilon;
+	    gradient[i] = (energy(Cx, S) - energy(C, S))/epsilon/PotentialEnergyParameters::Unit_system_traits::angstroms;
+	    SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) -= epsilon;
+	  }      
+    }
   }//end namespace CSB
 
 }//end namespace SBL
