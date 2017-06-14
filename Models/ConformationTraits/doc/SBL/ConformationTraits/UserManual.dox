@@ -41,24 +41,44 @@ structure. Technically, this feature is called <a
 href="https://en.wikipedia.org/wiki/Partial_template_specialization">
 Partial Template Specialization </a>.
 
-In the following, we first explain how conformations are loaded within
-\SBL programs. Next, we explain the different models of conformations
-that are provided in the \SBL and how to use them. Finally, we explain
-how to implement a new model of conformation.
-
-\tored{fc: where is the spec of the concept? Loading confs is critical, but very applied}
 
 \section section-ConformationTraits-user Using existing models in existing Applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In dealing with flexible molecules, one faces the problem of loading
-multiples conformations. The conformation of a molecule involving
-\sbl_eql{n} atoms can be described by \sbl_eql{d=3N} Cartesian coordinates.
+\subsection section-ConformationTraits-user-mol Molecular conformations
 
-To represent conformations of such a molecule, we decouple the
-information information as follows:
+\sbl_begin{blue} When using applications of the \SBL dealing with
+conformations, the most important notions are the way conformations
+are stored, and how to load them.
 
-\li The coordinates. These are \tored{typically} stored as a matrix.
+The conformation of a molecule involving \sbl_eql{n} particles can be
+described by \sbl_eql{d=3N} Cartesian coordinates. Those coordinates
+can be stored in a text file following the D-dimensional point format
+: the number of coordinates, called the <em>dimension</em>, is
+followed by all the cartesian coordinates. Note that the format does
+not depend on breaklines, tabulations or spaces, so that both
+following formats are valid :
+
+\verbatim
+6 0 0 0 1 1 1
+\endverbatim
+
+or
+
+\verbatim
+6
+  0 0 0
+  1 1 1
+\endverbatim
+
+allowing a compact format, and a more human readable format.
+
+Programs of the \SBL requiring molecular conformations are dealing
+with flexible molecules, posing the problem of loading multiples
+conformations. To represent conformations of such a molecule, we
+decouple the information information as follows:
+
+\li The coordinates. These are stored as a D-dimensional point.
 
 \li The indices of the conformations. An index,
 in the range \sbl_eql{0..N-1}, uniquely identifies a conformation.
@@ -78,8 +98,33 @@ container.
 \li It is useful for IO operations, in particular in the context of
 \BOOST_serialization{serialization}
 
-In particular, this allows a two level serialization of data structures:
+Thus, programs of \SBL dealing with an ensemble of conformations allow
+to load conformations in two ways :
 
+\li from a plain text file listing D-dimensional points,
+
+\li from a plain text file listing PDB file paths from which conformations are created,
+
+In the second case, it is possible to control which atoms are loaded
+(in particular : water molecules, hydrogens, hetero-atoms). It is also
+possible to save the loaded conformations from the PDB files into a
+D-dimensional point plain text file.
+
+\subsection section-ConformationTraits-user-geom Geometric conformations
+
+Usually, programs dealing with conformations can be used in contexts
+without any biological background. For example, the
+\sbl_ref_package{Landscape_explorer} can be used for exploring
+polynomial functions rather than the potential energy of a given
+molecule. In such a case, conformations can be used without any
+biological meaning and are simple D-dimensional points. Such programs
+usually offer a restricted set of options, in particular it is only
+possible to load conformations from a plain text file listing
+D-dimensional points.
+\sbl_end{blue}
+
+
+\sbl_begin{comment}
 \li Complete serialization: the DS is serialized, and so are the
 conformations (i.e. the coordinates are dumped into the archive). Cf
 the tree example above.
@@ -90,13 +135,16 @@ for each conformation -- instead of its full coordinates.
 See the package \sbl_ref_package{Multiple_archives_serialization} for more details.
 
 \toblue{While the loader SBL::Models::T_PDB_file_loader is designed
-for loading one or more PDB files, it can be more usefull to load
+for loading one or more PDB files, it can be more useful to load
 several ensembles of PDB files. For example, if one wants to compare
 two different ensembles of conformations encoded in PDB files, it is
 mandatory to separate these two ensembles when loading the
 conformations. For this reason, the loader
 SBL::Models::T_Conformations_file_loader allows to load several
 ensembles of PDB files listed in different text files.}
+
+
+\sbl_end{comment}
 
 \section section-ConformationTraits-developer Using existing models for developing
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
