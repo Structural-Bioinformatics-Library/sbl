@@ -110,11 +110,11 @@ documentation</a> for an overview of these unit systems) :
 </tr>
 </table>
 
-\subsection sec-UnitSystemTraits-user-models-provided Models provided within the SBL
+\subsection sec-UnitSystemTraits-user-models-provided Unit systems provided within the SBL
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The \SBL provides two models corresponding to the two unit systems
-classically used in molecular dynamics : AKMA and MD. 
+The \SBL provides the two unit systems classically used in molecular
+dynamics : AKMA and MD.
 
 When the data used do not comply with the units required
 for the calculations undertaken, a conversion is in order.
@@ -122,9 +122,8 @@ For example, if the distance between two atoms expressed in MD is
 printed, the expression <em>1 nm</em> is printed, even if the
 atomic coordinates are specified in  Angstrom.
 
-\section sec-UnitSystemTraits-developer Mechanism and existing  SBL models
+\section sec-UnitSystemTraits-developer Mechanism and existing models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
 
 We first introduce the <a
 href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
@@ -167,7 +166,6 @@ Length_quantity, Mass_quantity, Time_quantity, etc.).
 \li the unit constants used in the \SBL (e.g 1 angstrom, 1 nanometer,
 1 second, etc.).
 
-
 \sbl_begin{remark}
 The previous enumeration does not mention base units. Those
 types are internal and defined in the file SBL/Models/Unit_system_traits_base_units.hpp
@@ -178,20 +176,6 @@ types are internal and defined in the file SBL/Models/Unit_system_traits_base_un
 unit type; otherwise, t is a quantity type.  Constants of both types
 can be used indifferently since they can be freely converted / cast to
 the corresponding quantity type.\sbl_end{remark}
-
-\tored{fc: too early; we have not seen the classes yet; this is part of the concept}
-
-\sbl_begin{blue}
-\sbl_begin{remark} Each traits class also defines unnamed quantities
-for each defined dimension that can be used indifferently for any
-system (e.g length_unit is a synonym of angstrom in AKMA system but is
-a synonym of nanometer in MD system). It allows to avoid implicit
-conversions when a quantity is system independent. For exemple, a
-molar energy value that has to be initialized to 1 whatever the
-underlying system cannot explicitly use AKMA or MD units, and will use
-these system-independent units.
-\sbl_end{remark}
-\sbl_end{blue}
 
 \subsection sec-UnitSystemTraits-main-models Main models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -233,7 +217,23 @@ by any model of the concept, even if the Angstrom is not a base unit
 of the unit system : the unit constant <em>angstrom</em> is defined in
 all models of \sbl_ref_package{UnitSystemTraits}
 
-However, there are two limitations of this approach when using a third
+\sbl_begin{blue}
+Note also that it is possible to use nameless units when values are
+independent from the unit system to be used. For exemple, a molar
+energy value that has to be initialized to 1 whatever the underlying
+system cannot explicitly use AKMA or MD units, and will use these
+system-independent units :
+
+\verbatim
+UnitSystemTraits::Molar_energy_quantity E = 1*UnitSystemTraits::energy_unit/UnitSystemTraits::amount_unit;
+\endverbatim
+
+The value of E will be always 1, whatever the underlaying unit system is.
+\sbl_end{blue}
+
+\subsection sec-UnitSystemTraits-developer-dimless Dimensionless models
+
+There are two limitations of this approach when using a third
 party library :
 
 \li if the library is not generic w.r.t the number type, quantities
@@ -247,11 +247,7 @@ etc.), it will not work.
 To overcome these difficulties, one can use the static method value()
 of the concept \sbl_ref_package{UnitSystemTraits} that returns the
 dimensionless value of the quantity. This package also provides
-dimensionless versions of AKMA and MD, see below.
-
-\subsection sec-UnitSystemTraits-developer-dimless Dimensionless models
-
-The dimensionless versions of AKMA and MD are :
+dimensionless versions of AKMA and MD :
 
 \li SBL::Models::T_Unit_system_traits_none_AKMA for AKMA,
 
@@ -304,26 +300,41 @@ Molar_energy_quantity
 It also has to define the following static constants :
 
 \verbatim
+length_unit;
 angstrom;
 angstroms;
 nanometer;
 nanometers;
+
+mass_unit;
 dalton;
 daltons;
+
+time_unit;
 T;
 picosecond;
 picoseconds;
+
+temperature_unit;
 kelvin;
 kelvins;
+
+angle_unit;
 radian;
 radians;
 degree;
 degrees;
+
+amount_unit;
 mole;
 moles;
+
+charge_unit;
 q_electron;
 coulomb;
 coulombs;
+
+energy_unit;
 kilocalorie;
 kilocalories;
 kilojoule;
