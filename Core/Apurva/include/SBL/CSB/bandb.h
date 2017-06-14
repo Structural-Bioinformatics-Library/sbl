@@ -283,15 +283,17 @@ public:
             *                                     *
             **************************************/
 
-	    //DEBUG
-	    unsigned call = 1;
-	    std::ofstream out ("parameters.xml");
-	    Archive ar(out);
 
-	    //DEBUG
-	    my_param.set_call(call);
-	    ar & boost::serialization::make_nvp("lr_sgd_call", my_param);
-	    call++;
+            //XRT: KEEPING THIS IN CASE... 
+	    /* //DEBUG */
+	    /* unsigned call = 1; */
+	    /* std::ofstream out ("parameters.xml"); */
+	    /* Archive ar(out); */
+
+	    /* //DEBUG */
+	    /* my_param.set_call(call); */
+	    /* ar & boost::serialization::make_nvp("lr_sgd_call", my_param); */
+	    /* call++; */
 
             root.lr_sgd_solve(my_param);
 
@@ -387,10 +389,11 @@ public:
                 problem * current_problem(problem_list.front());
                 problem_list.pop_front();
 
-		//DEBUG
-		my_param.set_call(call);
-		ar & boost::serialization::make_nvp("lr_sgd_call", my_param);
-		call++;
+                //XRT: KEPT HERE JUST IN CASE... 
+		/* //DEBUG */
+		/* my_param.set_call(call); */
+		/* ar & boost::serialization::make_nvp("lr_sgd_call", my_param); */
+		/* call++; */
 		
                 current_problem->lr_sgd_solve(my_param);
 

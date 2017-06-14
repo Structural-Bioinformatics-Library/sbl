@@ -43,21 +43,18 @@ all \eql{\dbinom{N}{2}} pairwise comparisons on the \eql{N} structures with the
 \tored{Romain says: I'm not sure on how to add macros 
 for Doxygen (notably for PCS)}
 
-Suppose the previous step yields \eql{n} motifs. 
-To each structural motif \eql{i}, we asspociate its \lrmsd ratio \eql{r_i}.
+Suppose the previous step yields a set \eql{\mathcal{M}} of \eql{n} motifs. 
+To each structural motif \eql{m}, we asspociate its \eql{\lrmsd} ratio \eql{m}.
+We build \eql{\mathcal{R}}, the set of all \eql{\lrmsd} ratios. 
 
-We collect the set of all \lrmsd ratios sorted in increasing order:
-\sbl_begin{equation}
-\eql{\mathcal{R}_{\mathcal{S}} \equiv \{r_1, \dots, r_{k-1}, r_k, r_{k+1},\dots, r_n\}}  
-\sbl_end{equation}
 
 \sbl_begin{definition}
 Consider a structure \eql{i \in S} together with a \lrmsd ratio \eql{r \in
-\mathcal{R}}. The parameterized consensus sequence \eql{PCS_{\leq r}^{i}} with
+\mathcal{R}}. The parameterized consensus sequence \eql{\pconsSeq{i}{r}} with
 the structure is defined as the sequence
 of this structure, into which every amino-acid position not involved
 in any motif with \lrmsd ratio less then \eql{r} is replaced by a gap.
-The set of all parameterized consensus sequences is denoted \eql{PCS}.
+The set of all parameterized consensus sequences is denoted \eql{\pconsSeq}.
 \sbl_end{definition}
 
 \subsection sec-Rigid_blocks_sequence_analyzer-hybrid-msa Step 2: Hybrid Multiple Sequence alignments and hidden Markov models
@@ -202,6 +199,8 @@ UniprotKB with the HMM. </td></tr>
 
 \section sec-Rigid_blocks_sequence_analyzer-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_begin_fig{method-pipeline.png, FunChaT: programmer's workflow, fig-workflow, 1200}
 
 \section sec-Rigid_blocks_sequence_analyzer-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

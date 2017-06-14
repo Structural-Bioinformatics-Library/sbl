@@ -11,6 +11,8 @@ parser = OptionParser()
 parser.add_option("-p", "--pdb", dest="pdb", type="string", help="Input the directory containing the PDB files for the structures you wish to process")
 parser.add_option("-d", "--output-dir", dest="output_dir", type ="string", help="Input an output directory (by default, the results are stored in the current directory)" )
 
+(options, args) = parser.parse_args()
+
 if not options.pdb:
     sys.exit("You must provide a valid PDB directory.")
 else:

@@ -83,8 +83,8 @@ class parameters
         float theta;
 
   //DEBUG
-
-  unsigned call_number;
+  //XRT: KEPT HERE IN CASE
+  /* unsigned call_number; */
 
         /**
         * Default Constructor, usualy for root problem
@@ -119,12 +119,14 @@ class parameters
 
 
   //DEBUG
-  void set_call(unsigned call) {this->call_number = call;};
+  //KEPT HERE IN CASE
+  /* void set_call(unsigned call) {this->call_number = call;}; */
 
   template <class Archive>
   void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
-    ar & boost::serialization::make_nvp("call", this->call_number);
+    // KEPT HERE IN CASE
+    /* ar & boost::serialization::make_nvp("call", this->call_number); */
     ar & boost::serialization::make_nvp("max_iteration", this->max_iteration);
     ar & boost::serialization::make_nvp("max_node", this->max_node);
     ar & boost::serialization::make_nvp("time_limit", this->time_limit);
