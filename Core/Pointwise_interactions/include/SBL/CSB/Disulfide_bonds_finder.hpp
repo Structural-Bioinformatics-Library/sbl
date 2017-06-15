@@ -30,6 +30,7 @@
 #include <CGAL/centroid.h>
 #include <boost/program_options/options_description.hpp>
 #include <boost/serialization/vector.hpp>
+#include <boost/iterator/filter_iterator.hpp>
 #include <string>
 
 /**
@@ -72,7 +73,6 @@ namespace SBL
       typedef typename Particle_traits::Molecular_system             Molecular_system;
 
       typedef typename Molecular_system::Residue                     Residue;
-
 
       typedef typename Residue::Atom                                 Atom;
 
@@ -213,9 +213,10 @@ namespace SBL
                       // The SS Bond is about 2.05 Angstroms
                       if(distance < 2.1)
                         {
-                          // std::cout << "SS BOND: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number()
-                          //           << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
-                          //           << std::endl;
+                          std::cout << "SS BOND: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number()
+                                    << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
+                                    << " distance: " << distance
+                                    << std::endl;
                           this->record_disulfide_bond(*it_one, *it_two, distance);
                         }
                     }
@@ -266,8 +267,9 @@ namespace SBL
         {
           if(begin->atom_name().compare("SG") == 0)
             return Point_3(begin->x(), begin->y(), begin->z());
-        }
+        } 
 
+      //XRT: THERE IS A BUG WHEN OCCUPANCY POLICY IS SET TO NONE AND SULFUR ATOMS HAVE OCCUPANCY < 1, WILL FIX IT LATER
       assert(false);
       return Point_3(0, 0, 0);
     }

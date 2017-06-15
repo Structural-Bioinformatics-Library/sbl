@@ -23,6 +23,13 @@
 \newcommand{\persDiagA}{\text{PD}_A} % persistence diagram for A
 \newcommand{\persDiagB}{\text{PD}_B} % persistence diagram for B
 
+%% Parameterized consensus sequences (with romain)
+\NewDocumentCommand\pconsSeq{gg}{%
+  \IfNoValueTF{#1}
+  {PCS}
+  {PCS_{\leq #2}^{#1}}
+}
+
 \NewDocumentCommand\dCalC{gg}{%
 \IfNoValueTF{#2}
 {d_{\calC}}
@@ -313,4 +320,6 @@
 %% Persistence paper with David Wales
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\ebarrier}{\ensuremath{\Delta E_{\,\rm KS}}\xspace}
+
+
 
