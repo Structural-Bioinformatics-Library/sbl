@@ -17,13 +17,14 @@ Here, you should provide the User Manual of your package.
 \section sec-Rigid_blocks_sequence_analyzer-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In this package, we consider the problem of protein function prediction from
-structural and sequence information. Exploiting results from the
-\sbl_ref_package{Rigid_blocks} package on an input protein set, we build hybrid multiple sequence
-alignments. These hybrid alignments are then used to
-build hidden Markov models which are biased towards structurally conserved
-areas of the input proteins. These models allow us to query databases such as \uniprot in search of
-proteins which share the same function as the input set.
+In this package, we consider the problem of protein function
+prediction from structural and sequence information. Exploiting
+results from the \sbl_ref_package{Rigid_blocks} package on an input
+protein set, we build hybrid multiple sequence alignments. These
+hybrid alignments are then used to build hidden Markov models which
+are biased towards structurally conserved areas of the input
+proteins. These models allow us to query databases such as \uniprot in
+search of proteins which share the same function as the input set.
 
 \section sec-Rigid_blocks_sequence_analyzer-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -34,8 +35,9 @@ The program works in two distinct steps.
 
 Recall the definition of a structural motif (see \sbl_ref_package{Rigid_blocks}).
 
-Given a set \eql{\mathcal{S}} of \eql{N} structures, this package requires that the user runs
-all \eql{\dbinom{N}{2}} pairwise comparisons on the \eql{N} structures with the
+Given a set \eql{\mathcal{S}} of \eql{N} structures, this package
+requires that the user runs all \eql{\dbinom{N}{2}} pairwise
+comparisons on the \eql{N} structures with the
 \sbl_ref_package{Rigid_blocks} package.
 
 
