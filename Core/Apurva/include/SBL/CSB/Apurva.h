@@ -427,10 +427,9 @@ private:
     int row;
 		for(size_t col(0); col<res_alignment.size(); ++col){
 			row = res_alignment[col];
-			if(row != -1){
-			  std::cerr << row << " " << col << std::endl;
+			if(row != -1)
 				align.push_back(make_pair(row, col));
-			}}
+    }
 	};
 
 	int alignment_length(){
