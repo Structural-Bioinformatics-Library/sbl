@@ -83,7 +83,7 @@ class parameters
         float theta;
 
   //DEBUG
-        //XRT: KEPT HERE IN CASE
+  //XRT: KEPT HERE IN CASE
   /* unsigned call_number; */
 
         /**
@@ -119,7 +119,7 @@ class parameters
 
 
   //DEBUG
-        //KEPT HERE IN CASE
+  //KEPT HERE IN CASE
   /* void set_call(unsigned call) {this->call_number = call;}; */
 
   template <class Archive>
