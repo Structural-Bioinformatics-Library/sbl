@@ -100,6 +100,8 @@ namespace SBL
       static double                                                                 s_LJ14_scale;
       static double                                                                 s_Coulomb_scale;
 
+      static bool                                                                   s_ignore_1_3_interactions;
+
 
       //non bonded Coulomb
       static std::vector<typename UnitSystemTraits::Charge_quantity>                s_electrostatic_charges;
@@ -167,18 +169,19 @@ namespace SBL
 
       //For vdW potential energy calculations
       static inline typename UnitSystemTraits::LJ_6_quantity  get_Lennard_Jones_attractive_constant(const CovalentStructure& C, const Particle_rep& p, const Particle_rep& q){
-        auto p_info = C.get_particle_info(p);
-        auto q_info = C.get_particle_info(q);
-        typename UnitSystemTraits::Length_quantity v = 0.5 * ( s_sigma_constants[p_info.non_bonded_parameters_index] + s_sigma_constants[q_info.non_bonded_parameters_index] );
+      if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
+	return 0;
+      
+        typename UnitSystemTraits::Length_quantity v = 0.5 * ( s_sigma_constants[C.get_non_bonded_parameters_index(p)] + s_sigma_constants[C.get_non_bonded_parameters_index(q)] );
         auto v2 = v*v;
         return -4.*v2*v2*v2;
 
       }
 
       static inline typename UnitSystemTraits::LJ_12_quantity  get_Lennard_Jones_repulsive_constant(const CovalentStructure& C, const Particle_rep& p, const Particle_rep& q){
-        auto p_info = C.get_particle_info(p);
-        auto q_info = C.get_particle_info(q);
-        typename UnitSystemTraits::Length_quantity v = 0.5 * ( s_sigma_constants[p_info.non_bonded_parameters_index] + s_sigma_constants[q_info.non_bonded_parameters_index] );
+      if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
+	return 0;
+        typename UnitSystemTraits::Length_quantity v = 0.5 * ( s_sigma_constants[C.get_non_bonded_parameters_index(p)] + s_sigma_constants[C.get_non_bonded_parameters_index(q)] );
         auto v2 = v*v;
         typename UnitSystemTraits::LJ_6_quantity v6 = v2*v2*v2;
         typename UnitSystemTraits::LJ_12_quantity v12 = 4.*v6*v6;
@@ -186,29 +189,23 @@ namespace SBL
       }
 
       static inline typename UnitSystemTraits::Molar_energy_quantity get_Lennard_Jones_epsilon_constant(const CovalentStructure& C, const Particle_rep& p, const Particle_rep& q){
-
-        //if atomes are bounded, return 0
-        /*if(C.is_pair_bonded(p,q)){
-	  return 0 * UnitSystemTraits::Molar_energy_quantity;
-	  }
-	  else{*/
-	auto p_info = C.get_particle_info(p);
-	auto q_info = C.get_particle_info(q);
-	auto eps = boost::units::sqrt(s_Lennard_Jones_epsilon_constants[p_info.non_bonded_parameters_index] * s_Lennard_Jones_epsilon_constants[q_info.non_bonded_parameters_index]);
+      if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
+	return 0;
+	auto eps = boost::units::sqrt(s_Lennard_Jones_epsilon_constants[C.get_non_bonded_parameters_index(p)] * s_Lennard_Jones_epsilon_constants[C.get_non_bonded_parameters_index(q)]);
 
 	if(C.are_1_4(p,q)){
 	  eps *= s_LJ14_scale;
 	}
 	return eps;
-        //}
       }
 
       static inline typename UnitSystemTraits::Charge_quantity  get_electrostatic_charge(const CovalentStructure& C, const Particle_rep& p){
-        auto p_info = C.get_particle_info(p);
-        return s_electrostatic_charges[p_info.non_bonded_parameters_index];
+        return s_electrostatic_charges[C.get_non_bonded_parameters_index(p)];
       }
 
       static inline typename UnitSystemTraits::Dielectric_constant_quantity get_dielectric_constant(const CovalentStructure& C, const Particle_rep& p, const Particle_rep& q){
+      if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
+	return 0;
         auto eps = 1.*UnitSystemTraits::charge_unit*UnitSystemTraits::charge_unit/UnitSystemTraits::length_unit/UnitSystemTraits::energy_unit*UnitSystemTraits::amount_unit;
         if(C.are_1_4(p, q))
           eps /= Self::s_Coulomb_scale;
@@ -254,23 +251,27 @@ namespace SBL
     double                                                                 T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_LJ14_scale = 0;
 
     template <class CovalentStructure, class UnitSystemTraits>
-    double                                                                 T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_Coulomb_scale = 0;
+    double                                                                 T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_Coulomb_scale = 0;     
+    template <class CovalentStructure, class UnitSystemTraits>
+    bool
+    T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_ignore_1_3_interactions = false;
 
     //non bonded Coulomb
     template <class CovalentStructure, class UnitSystemTraits>
     std::vector<typename UnitSystemTraits::Charge_quantity>                T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_electrostatic_charges;
 
-
-    template <class CovalentStructure,class EnergyParameters, class ParticleInfoOptimal>
-    std::pair<SBL::CSB::T_Molecular_covalent_structure_optimal<ParticleInfoOptimal>, T_Potential_energy_parameters_optimal<SBL::CSB::T_Molecular_covalent_structure_optimal<ParticleInfoOptimal>, typename EnergyParameters::Unit_system_traits> >
+    template <class CovalentStructure,class EnergyParameters>
+    std::pair<SBL::CSB::T_Molecular_covalent_structure_optimal<typename CovalentStructure::Particle_info>,
+	      T_Potential_energy_parameters_optimal<SBL::CSB::T_Molecular_covalent_structure_optimal<typename CovalentStructure::Particle_info>,
+						    typename EnergyParameters::Unit_system_traits> >
       build_optimal_structures(CovalentStructure C, EnergyParameters Ep){
 
-      SBL::CSB::T_Molecular_covalent_structure_optimal<ParticleInfoOptimal> C_opti;
-      T_Potential_energy_parameters_optimal<SBL::CSB::T_Molecular_covalent_structure_optimal<ParticleInfoOptimal>, typename EnergyParameters::Unit_system_traits> Ep_opti;
+      SBL::CSB::T_Molecular_covalent_structure_optimal<typename CovalentStructure::Particle_info> C_opti;
+      T_Potential_energy_parameters_optimal<SBL::CSB::T_Molecular_covalent_structure_optimal<typename CovalentStructure::Particle_info>, typename EnergyParameters::Unit_system_traits> Ep_opti;
 
       Ep_opti.s_LJ14_scale = Ep.s_fudge_LJ14_constant;
       Ep_opti.s_Coulomb_scale = Ep.s_fudge_QQ14_constant;
-
+      Ep_opti.s_ignore_1_3_interactions = Ep.s_ignore_1_3_interactions;
 
       //particles
       std::map<unsigned,unsigned> particle_parameters_map;
@@ -279,8 +280,7 @@ namespace SBL
 
       for(auto it = C.particles_begin(); it != C.particles_end(); it++){
 
-	ParticleInfoOptimal info;
-        info.non_bonded_parameters_index = -1;
+	
         //auto LJ6 = Ep.get_Lennard_Jones_attractive_constant(C,*it);
 
         std::ostringstream oss;
@@ -295,9 +295,8 @@ namespace SBL
 	  //Ep_opti.s_dielectric_constants.push_back(Ep.s_dielectric_constants[i1]);
 	  particle_parameters_map[i1] = Ep_opti.s_sigma_constants.size() -1;
         }
-        info.non_bonded_parameters_index = particle_parameters_map[i1];
-
-        C_opti.get_particles()[C.get_model_position(*it)] = (info);
+	C_opti.set_non_bonded_parameters_index(C.get_model_position(*it), particle_parameters_map[i1]);
+	C_opti.get_particles()[C.get_model_position(*it)] = C.get_graph()[*it];
       }
 
       //fill 1_4,1_3 and 1_2 arrays
@@ -322,7 +321,7 @@ namespace SBL
       for(auto it_b = C.bonds_begin(); it_b != C.bonds_end(); it_b++){
 
         auto b = *it_b;
-	typename SBL::CSB::T_Molecular_covalent_structure_optimal<ParticleInfoOptimal>::Bond_rep bond_rep;
+	typename SBL::CSB::T_Molecular_covalent_structure_optimal<typename CovalentStructure::Particle_info>::Bond_rep bond_rep;
         bond_rep.atom_1 = C.get_model_position(C.get_particle_rep(b,0));
         bond_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
 
@@ -359,7 +358,7 @@ namespace SBL
 
       for(auto it_b = C.bond_angles_begin(); it_b != C.bond_angles_end(); it_b++){
         auto b = *it_b;
-        typename SBL::CSB::T_Molecular_covalent_structure_optimal<ParticleInfoOptimal>::Bond_angle_rep bond_rep;
+        typename SBL::CSB::T_Molecular_covalent_structure_optimal<typename CovalentStructure::Particle_info>::Bond_angle_rep bond_rep;
         bond_rep.atom_1 = C.get_model_position(C.get_particle_rep(b,0));
         bond_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
         bond_rep.atom_3 = C.get_model_position(C.get_particle_rep(b,2));
@@ -402,7 +401,7 @@ namespace SBL
 
       for(auto it_b = C.dihedral_angles_begin(); it_b != C.dihedral_angles_end(); it_b++){
         auto b = *it_b;
-	typename SBL::CSB::T_Molecular_covalent_structure_optimal<ParticleInfoOptimal>::Torsion_angle_rep torsion_rep;
+	typename SBL::CSB::T_Molecular_covalent_structure_optimal<typename CovalentStructure::Particle_info>::Torsion_angle_rep torsion_rep;
         torsion_rep.atom_1 = C.get_model_position(C.get_particle_rep(b,0));
         torsion_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
         torsion_rep.atom_3 = C.get_model_position(C.get_particle_rep(b,2));

@@ -19,20 +19,8 @@ namespace SBL
 
     struct Particle_info_for_force_field_optimal
     {
-      //int particle_type_index;//this index is defined in the force field!
-      //! Sequence number of the residue containing the particle
-      //int         res_id;
 
       unsigned int non_bonded_parameters_index;
-
-      //! Residue name (3 letters code)
-      //std::string res_name;
-
-      //! Atom name (not the element)
-      //std::string atom_name;
-
-      //! Chain identifier containing the particle
-      //char        chain_id;
 
     };//end class Particle_info_for_force_field
 

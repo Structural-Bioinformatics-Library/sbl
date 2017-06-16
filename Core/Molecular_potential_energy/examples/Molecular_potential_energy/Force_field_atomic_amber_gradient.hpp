@@ -25,9 +25,8 @@ typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loa
 
 //Covalent Structure definition
 typedef SBL::CSB::Particle_info_for_force_field                                                                 Particle_info;
-typedef SBL::CSB::Particle_info_for_force_field_optimal                                                         Particle_info_optimal;
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                 Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_optimal<Particle_info_optimal>                                 Covalent_structure_optimal;
+typedef SBL::CSB::T_Molecular_covalent_structure_optimal<Particle_info>                                 Covalent_structure_optimal;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
 

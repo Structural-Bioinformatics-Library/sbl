@@ -59,31 +59,7 @@ namespace SBL
 {
 
   namespace CSB
-  {
-
-
-    struct Particle_info_for_force_field_optimal
-    {
-      //int particle_type_index;//this index is defined in the force field!
-      //! Sequence number of the residue containing the particle
-      //int         res_id;
-
-      unsigned int non_bonded_parameters_index;
-
-      //! Residue name (3 letters code)
-      //std::string res_name;
-
-      //! Atom name (not the element)
-      //std::string atom_name;
-
-      //! Chain identifier containing the particle
-      //char        chain_id;
-
-    };//end class Particle_info_for_force_field
-
-
-
-    
+  {    
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_optimal,
        Optimized representation of the covalent structure of a molecular conformation.,
@@ -156,6 +132,7 @@ namespace SBL
 
     private:
       std::vector<Particle_info>      m_particles_vec;
+      std::vector<unsigned>           m_non_bonded_parameters_index_vec;
       std::vector<Bond_rep>           m_bonds_rep_vec;
       std::vector<Bond_angle_rep>     m_bond_angle_rep_vec;
       std::vector<Bond_angle_rep>     m_improper_angle_vec;
@@ -178,6 +155,16 @@ namespace SBL
     public:
 
       inline std::vector<Particle_info>& get_particles(){return this->m_particles_vec;}
+      inline unsigned get_non_bonded_parameters_index(Particle_rep p)const{return this->m_non_bonded_parameters_index_vec[p];} 
+      inline void set_non_bonded_parameters_index(Particle_rep p, unsigned i)
+      {
+	if(this->m_non_bonded_parameters_index_vec.size() < this->m_particles_vec.size())
+	  {
+	    this->m_non_bonded_parameters_index_vec.resize(this->m_particles_vec.size(), -1);
+	    this->m_non_bonded_parameters_index_vec.reserve(this->m_particles_vec.size());
+	  }
+	this->m_non_bonded_parameters_index_vec[p] = i;
+      }      
       inline std::vector<Bond_rep>& get_bonds(){return this->m_bonds_rep_vec;}
       inline std::vector<Bond_angle_rep>& get_bond_angles(){return this->m_bond_angle_rep_vec;}
       inline std::vector<Torsion_angle_rep>& get_proper_angles(){return this->m_dihedral_angle_rep_vec;}

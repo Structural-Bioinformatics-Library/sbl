@@ -280,6 +280,8 @@ namespace SBL
       
       //! Tag for the unit for electric charge. If coulomb, convert them in q electron
       static bool s_is_coulomb;
+	
+      static bool s_ignore_1_3_interactions;
       
       //! Number of secondary structure element types
       static unsigned s_nb_sse_types;
@@ -447,6 +449,11 @@ namespace SBL
 
       //! If true, electric charge are assumed to be expressed in coulombs rather than q-electron.
       static inline void set_is_coulomb(bool is_coulomb);
+
+      //! When using a non-bonded visitor with a threshold, one can ignore 1_3 interactions here.
+      static inline void set_ignore_1_3_interactions(bool ignore_angles);
+
+      static inline bool ignore_1_3_interactions(void);
       
       //! @}
       //! \name XML Parser
@@ -679,6 +686,10 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_is_coulomb = false; 
     
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    bool
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_ignore_1_3_interactions = false; 
+    
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     unsigned
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::s_nb_sse_types = 0;
         
@@ -807,7 +818,13 @@ namespace SBL
 	 "Angle parameters specified in degree.") 
 	("ff-charge-in-coulomb",
 	 boost::program_options::value<bool>(&Self::s_is_coulomb)->default_value(false)->implicit_value(true), 
-	 "Electric charge parameters specified in coulomb.");
+	 "Electric charge parameters specified in coulomb.")
+	("ff-charge-in-coulomb",
+	 boost::program_options::value<bool>(&Self::s_is_coulomb)->default_value(false)->implicit_value(true), 
+	 "Electric charge parameters specified in coulomb.")
+	("ff-nonbonded-ignore_angles",
+	 boost::program_options::value<bool>(&Self::s_ignore_1_3_interactions)->default_value(false)->implicit_value(true), 
+	 "Ignore 1-3 interactions when visiting pairs of particles.");
 	 
       return options;
     }
@@ -2116,7 +2133,25 @@ namespace SBL
     {
       Self::s_is_coulomb = is_coulomb;
     }
-
+    
+    
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    void
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
+    set_ignore_1_3_interactions(bool ignore_angles)
+    {
+      Self::s_ignore_1_3_interactions = ignore_angles;
+    }
+    
+    
+    template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
+    bool
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
+    ignore_1_3_interactions(void)
+    {
+      return Self::s_ignore_1_3_interactions;
+    }
+    
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     typename UnitSystemTraits::Length_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
@@ -2445,6 +2480,9 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
     get_Lennard_Jones_attractive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {            
+      if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
+	return 0;
+      
       std::string name_p = GetParticleName()(C, p);
       if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
 	return 0;
@@ -2476,6 +2514,9 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
     get_Lennard_Jones_repulsive_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {
+      if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
+	return 0;
+      
       std::string name_p = GetParticleName()(C, p);
       if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
 	return 0;
@@ -2509,7 +2550,10 @@ namespace SBL
     typename UnitSystemTraits::Molar_energy_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
     get_Lennard_Jones_epsilon_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
-    {      	          
+    {
+      if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
+	return 0;
+	 
       std::string name_p = GetParticleName()(C, p);
       unsigned i1 = Self::s_name_to_index[name_p];
       if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
@@ -2543,7 +2587,7 @@ namespace SBL
     typename UnitSystemTraits::Charge_quantity
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
     get_electrostatic_charge(const Covalent_structure& C, const Particle_rep& p)
-    {
+    {      
       std::string name_p = GetParticleName()(C, p);
       if(Self::s_name_to_index.find(name_p) == Self::s_name_to_index.end())
 	return 0.*Self::get_input_charge_unit();
@@ -2556,6 +2600,9 @@ namespace SBL
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits, GetParticleName, FT>::
     get_dielectric_constant(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q)
     {      
+      if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
+	return 0;
+      
       auto eps = 1.*UnitSystemTraits::charge_unit*UnitSystemTraits::charge_unit/UnitSystemTraits::length_unit/UnitSystemTraits::energy_unit*UnitSystemTraits::amount_unit;
       if(C.are_1_4(p, q))
 	eps /= Self::s_fudge_QQ14_constant;

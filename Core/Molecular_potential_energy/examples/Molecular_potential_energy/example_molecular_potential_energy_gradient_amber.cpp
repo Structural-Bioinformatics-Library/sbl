@@ -31,6 +31,7 @@ int main(int argc, char *argv[])
   parameters.set_is_degree(false);//Amber angles in radian
   parameters.set_is_kilojoule(true);//Amber constants are for joule, not calories
   parameters.set_is_coulomb(true);
+  parameters.set_ignore_1_3_interactions(true);
   parameters.load(true);
   //! [Loading force field parameters]
   //! [Computing potential energy]
@@ -39,19 +40,16 @@ int main(int argc, char *argv[])
   Torsion_angle_gradient_contribution tg;
   Lennard_Jones_gradient_contribution ljg;
   Electrostatic_gradient_contribution eg;
-  Non_bonded_visitor::Is_under_threshold::ignore_angle_bonds(true);
 
 
   //create optimal structures
-  auto res = SBL::IO::build_optimal_structures<Covalent_structure,Potential_energy_parameters, Particle_info_optimal>(S,parameters);
+  auto res = SBL::IO::build_optimal_structures<Covalent_structure,Potential_energy_parameters>(S,parameters);
   auto S_optimal = res.first;
   Bond_length_gradient_contribution_optimal bg_optimal;
   Bond_angle_gradient_contribution_optimal ag_optimal;
   Torsion_angle_gradient_contribution_optimal tg_optimal;
   Lennard_Jones_gradient_contribution_optimal ljg_optimal;
   Electrostatic_gradient_contribution_optimal eg_optimal;
-  Non_bonded_visitor_optimal::Is_under_threshold::ignore_angle_bonds(true);
-
   
   std::ofstream out("gradient.txt");
   std::ofstream out0("gradient0.txt");

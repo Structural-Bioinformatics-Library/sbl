@@ -534,8 +534,6 @@ namespace SBL
       private:
 	
 	static FT s_threshold;
-	
-	static bool s_ignore_angle_bonds;
 
 	static const Conformation* s_C;
 	
@@ -546,11 +544,6 @@ namespace SBL
 	static void set_threshold(const FT& threshold)
 	{
 	  s_threshold = threshold;
-	}
-	
-	static void ignore_angle_bonds(bool b)
-	{
-	  s_ignore_angle_bonds = b;
 	}
 
 	static void set_geometry(const Conformation& C)
@@ -578,8 +571,7 @@ namespace SBL
 	  //If p and q are bonded, returns true. Otherwise, return
 	  //true iff we have to ignore bond angles and p and q are in
 	  //1-3 positions.
-	  return this->m_S->are_1_2(p, q) ||
-	    (s_ignore_angle_bonds && this->m_S->are_1_3(p, q));
+	  return this->m_S->are_1_2(p, q);
 	}
 	
 	inline bool operator()(const std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep>& p)const
@@ -606,16 +598,6 @@ namespace SBL
       static inline void set_threshold(const FT& threshold)
       {
 	Is_under_threshold::set_threshold(threshold);
-      }
-
-      static inline void ignore_bonds_1(bool b)
-      {
-	Is_under_threshold::ignore_bonds_1(b);
-      }
-
-      static inline void ignore_bonds_2(bool b)
-      {
-	Is_under_threshold::ignore_bonds_2(b);
       }
 
       static inline void set_geometry(const Conformation& C)
@@ -1600,10 +1582,6 @@ namespace SBL
     T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_threshold = 0;
     
     template <class CovalentStructure, class ConformationType>
-    bool
-    T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_ignore_angle_bonds = false;
-    
-    template <class CovalentStructure, class ConformationType>
     const ConformationType*
     T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_C = NULL;
 
@@ -1895,10 +1873,6 @@ namespace SBL
 	(PotentialEnergyParameters::get_Lennard_Jones_repulsive_constant(S, p.first, p.second)/distance6 +
 	 PotentialEnergyParameters::get_Lennard_Jones_attractive_constant(S, p.first, p.second))/distance6;
 
-      if(PotentialEnergyParameters::Unit_system_traits::value(e) > 13){
-          std::cout << "BUG " << e << std::endl;
-      }
-
       return e;
 
     }
@@ -1912,8 +1886,9 @@ namespace SBL
       auto qj  = PotentialEnergyParameters::get_electrostatic_charge(S, p.second);
       auto eps0  = PotentialEnergyParameters::get_dielectric_constant(S, p.first, p.second);
 
+      if(PotentialEnergyParameters::Unit_system_traits::value(eps0) == 0)
+	return 0.*Molar_energy_quantity();
       Molar_energy_quantity e = qi*qj/(eps0*rij);
-
       return e;
     }
     
