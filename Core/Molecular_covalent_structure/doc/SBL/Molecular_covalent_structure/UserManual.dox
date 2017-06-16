@@ -85,9 +85,14 @@ when a force constant is considered null for a given bond or angle
 type.
 
 
-For these reasons, a default covalent data structure and an optimized one
-are respectively presented in sections \ref covalent-impl-default and 
-\ref covalent-impl-optimized .
+For these reasons, two covalent data structures are provided:
+
+\li a DS with a rich representation (a graph), 
+yet slow access. See section 
+ 
+\li a DS with  a simpler representation, yet providing more efficient accesses.
+See section \ref covalent-impl-optimized .
+
 
 
 \subsection covalent-intro-format File formats
@@ -393,7 +398,7 @@ library,</li>
 \section covalent-impl-optimized Implementation: covalent structure with optimized access
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
+\tored{tell us which functionalities are missing}
 
 The class
 SBL::CSB::T_Molecular_covalent_structure_optimal\<\sbl_tparam{ParticleInfo}\>

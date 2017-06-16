@@ -894,20 +894,21 @@ typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structu
 \section potential-energy-parameters Potential energy parameters
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_begin{blue}
 
-All the parameters used for computing the potential energy function
+\tored{what is the precise goal of this section??? why should one read it? is it advanced???}
+
+All the parameters used to compute the potential energy function
 are gathered in the class
 SBL::IO::T_Potential_energy_parameters\<\sbl_tparam{CovalentStructure},
 \sbl_tparam{UnitSystemTraits}\> : these parameters corespond to the
-force field parameters, but also the units used for representing the
+force field parameters, and to the units used to  represent  the
 constants in the force field parameters. The parameter
 \sbl_tparam{CovalentStructure} is a covalent structure as defined in
 the package \sbl_ref_package{Molecular_covalent_structure}, and the
 parameter \sbl_tparam{UnitSystemTraits} defines the unit system to be
 used, as defined in the package \sbl_ref_package{UnitSystemTraits}.
 
-This class provides also a loader for the ffxml files, and gives a
+<p> This class also provides a loader for the ffxml files, and gives a
 naive acces to the corresponding parameters. Instantiating this class
 can be done simply like this :
 
@@ -927,7 +928,8 @@ typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure_base, UST>    
 \section potential-energy-optimized Optimized data structures
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_begin{blue}
+\tored{put a subsection here}
+
 
 The way parameters are built and the access to the covalent structure
 data structure can be time consuming, in particular in the context of
@@ -969,8 +971,8 @@ typedef Structure_parameters_traits::Potential_energy_parameters                
 typedef Structure_parameters_traits::Build_structure_parameters                    Build_structure_parameters;
 \endverbatim
 
-In order to minimalize the code to change when using the non-optimal,
-or the optimal data structures, the class
+In order to minimalize the code changes to switch from one representation
+to the other, the class
 SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default is also provided :
 
 \li the type Covalent_structure is the base covalent structure class
@@ -988,7 +990,8 @@ typedef Structure_parameters_traits::Potential_energy_parameters                
 typedef Structure_parameters_traits::Build_structure_parameters                    Build_structure_parameters;
 \endverbatim
 
-\sbl_end{blue}
+
+\tored{are you sure this subsection comes here? this seems very basic: bonded vs non bonded}
 
 \subsection energy-ff-types-energy Defining the potential energy
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
