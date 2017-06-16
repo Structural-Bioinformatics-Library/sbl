@@ -884,21 +884,116 @@ builder for filling the desired covalent structure object.
 \verbatim
 #include <SBL/CSB/Particle_info_for_force_field.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PD.Bhpp>
-typedef SBL::CSB::Particle_info_for_force_field                                                                 Particle_info;
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>						        Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
-typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
+#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
+typedef SBL::CSB::Particle_info_for_force_field                                                                      Particle_info;
+typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>						             Covalent_structure_base;
+typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure_base>                       Covalent_structure_builder;
+typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure_base, Covalent_structure_builder> Covalent_structure_loader;
 \endverbatim
+
+\section potential-energy-parameters Potential energy parameters
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_begin{blue}
+
+All the parameters used for computing the potential energy function
+are gathered in the class
+SBL::IO::T_Potential_energy_parameters\<\sbl_tparam{CovalentStructure},
+\sbl_tparam{UnitSystemTraits}\> : these parameters corespond to the
+force field parameters, but also the units used for representing the
+constants in the force field parameters. The parameter
+\sbl_tparam{CovalentStructure} is a covalent structure as defined in
+the package \sbl_ref_package{Molecular_covalent_structure}, and the
+parameter \sbl_tparam{UnitSystemTraits} defines the unit system to be
+used, as defined in the package \sbl_ref_package{UnitSystemTraits}.
+
+This class provides also a loader for the ffxml files, and gives a
+naive acces to the corresponding parameters. Instantiating this class
+can be done simply like this :
+
+\verbatim
+#include <SBL/IO/Potential_energy_parameters.hpp>
+#include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
+#include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
+#include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
+
+typedef SBL::Models::T_Unit_system_traits_none_AKMA<double>                        UST_base;
+typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base>           UST;
+typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure_base, UST>       Potential_energy_parameters_loader;
+\endverbatim
+
+\sbl_end{blue}
+
+\section potential-energy-optimized Optimized data structures
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_begin{blue}
+
+The way parameters are built and the access to the covalent structure
+data structure can be time consuming, in particular in the context of
+computing potential energy and its gradient. To circumvent this
+difficulty, it is possible to use optimized data structures, with less
+functionality but more efficient access :
+
+\li SBL::CSB::T_Molecular_covalent_structure_optimal, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+
+\li SBL::CSB::T_Potential_energy_parameters_optimal, representing the optimized version of the parameters class.
+
+Once the base covalent structure and the base parameters have been
+loaded, it is possible to build a new covalent structure object and a
+new parameters object with constant time access to each parameter, and
+with the possibility to visit only entities (particles bonds or
+angles) having a non-zero contribution to the potential energy.
+
+In order to do so, the class
+SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal\<\sbl_tparam{CovalentStructureBase},
+\sbl_tparam{PotentialEnergyParametersBase}\> provides three important
+types :
+
+\li Covalent_structure, that represents the optimized version of the covalent structure class
+
+\li Potential_energy_parameters, that represents the optimized version of the parameters class
+
+\li Builder_structure_parameters, that is a functor taking the base
+covalent structure and the base parameters class, and returns the pair
+of corresponding optimized data structures.
+
+In this way, the following code allows to simply define the optimal versions :
+
+\verbatim
+#include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
+typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal
+<Covalent_structure_base, Potential_energy_parameters_loader>                      Structure_parameters_traits;
+typedef Structure_parameters_traits::Covalent_structure                            Covalent_structure;
+typedef Structure_parameters_traits::Potential_energy_parameters                   Potential_energy_parameters;
+typedef Structure_parameters_traits::Build_structure_parameters                    Build_structure_parameters;
+\endverbatim
+
+In order to minimalize the code to change when using the non-optimal,
+or the optimal data structures, the class
+SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default is also provided :
+
+\li the type Covalent_structure is the base covalent structure class
+
+\li the type Potential_energy_parameters is the base parameters class
+
+\li the type Builder_structure_parameters simply returns the two input objects.
+
+\verbatim
+#include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
+typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default
+<Covalent_structure_base, Potential_energy_parameters_loader>                      Structure_parameters_traits;
+typedef Structure_parameters_traits::Covalent_structure                            Covalent_structure;
+typedef Structure_parameters_traits::Potential_energy_parameters                   Potential_energy_parameters;
+typedef Structure_parameters_traits::Build_structure_parameters                    Build_structure_parameters;
+\endverbatim
+
+\sbl_end{blue}
 
 \subsection energy-ff-types-energy Defining the potential energy
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Three important types have to be defined :
-
-\li the representation of the force field parameters : it provides an
-easy way to load the parameters from a ffxml file, and gives access to
-the parameters;
+Two important types have to be defined :
 
 \li the bonded contribution of the potential energy : computes the
 sum of all bonded contributions, corresponding to the
@@ -913,8 +1008,6 @@ to the 5th and 6th terms  in the 6-tuple above.
 
 \verbatim
 #include <SBL/CSB/Molecular_potential_energy.hpp>
-#include <SBL/IO/Potential_energy_parameters.hpp>
-typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>                                     Potential_energy_parameters;
 
 typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
 <Conformation, Covalent_structure, Potential_energy_parameters>                                        Bonded_contributions;
