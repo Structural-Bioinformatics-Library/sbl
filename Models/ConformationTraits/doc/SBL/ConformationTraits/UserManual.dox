@@ -42,7 +42,7 @@ href="https://en.wikipedia.org/wiki/Partial_template_specialization">
 Partial Template Specialization </a>.
 
 
-\section section-ConformationTraits-user Using existing models in existing Applications
+\section section-ConformationTraits-user Using existing models in existing Applications : I/O
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsection section-ConformationTraits-user-mol Molecular conformations
@@ -144,7 +144,7 @@ SBL::Models::T_Conformations_file_loader allows to load several
 ensembles of PDB files listed in different text files.
 \sbl_end{comment}
 
-\section section-ConformationTraits-developer Using existing models for developing
+\section section-ConformationTraits-developer Using existing models to develop novel applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A model of a conformation can virtually be any type, provided that the

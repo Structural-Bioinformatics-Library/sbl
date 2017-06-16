@@ -20,10 +20,6 @@ dimensions of the manipulated quantities.
 \section sec-UnitSystemTraits-introduction  Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-UnitSystemTraits-user-overview Overview
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
 <p> The <a
 HREF="https://en.wikipedia.org/wiki/International_System_of_Units#Base_units">
 International System of Units</a> is a coherent system of units based
@@ -42,7 +38,9 @@ based on the <a
 href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
 Units Library</a>
 
-<p> The main unit systems used in bio-phsysics are summarized in the
+\section sec-UnitSystemTraits-user Using existing models in existing Applications : I/O
+
+The main unit systems used in bio-physics are summarized in the
 following table (see also <a
 href="https://parmed.github.io/ParmEd/html/dimensional_analysis.html">Parmed
 documentation</a> for an overview of these unit systems) :
@@ -110,9 +108,6 @@ documentation</a> for an overview of these unit systems) :
 </tr>
 </table>
 
-\subsection sec-UnitSystemTraits-user-models-provided Unit systems provided within the SBL
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
 The \SBL provides the two unit systems classically used in molecular
 dynamics : AKMA and MD.
 
@@ -122,7 +117,7 @@ For example, if the distance between two atoms expressed in MD is
 printed, the expression <em>1 nm</em> is printed, even if the
 atomic coordinates are specified in  Angstrom.
 
-\section sec-UnitSystemTraits-developer Mechanism and existing models
+\section sec-UnitSystemTraits-developer Using existing models to develop novel applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We first introduce the <a
@@ -130,7 +125,7 @@ href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
 Units Library</a> and discuss its usage in this package. Then we describe
 the different models provided in this package.
 
-\subsection sec-UnitSystemTraits-term Boost units
+\subsection sec-UnitSystemTraits-developer-pre Pre-requisites : Boost units
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The <a

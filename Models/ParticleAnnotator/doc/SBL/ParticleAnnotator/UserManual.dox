@@ -66,7 +66,7 @@ at the post-processing stage and is optional.
 \sbl_end{example}
 
 
-\section sec-ParticleAnnotator-user Using existing models in existing Applications
+\section sec-ParticleAnnotator-user Using existing models in existing Applications : I/O
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection subsec-particle-annotator-compulsory Compulsory Annotations
@@ -225,7 +225,7 @@ value taken
 different optional annotations to add to the atoms.
 
 
-\section sec-ParticleAnnotator-developer Using existing models for developing
+\section sec-ParticleAnnotator-developer Using existing models to develop novel applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, we show how to use and compose existing

@@ -111,7 +111,7 @@ molecules (W).
    \sbl_end{remark}
    }
 
-\section sec-MolecularSystemLabelsTraits-user Using existing models in existing Applications
+\section sec-MolecularSystemLabelsTraits-user Using existing models in existing Applications : I/O
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 From the user standpoint, using  programs  resorting to
@@ -216,7 +216,7 @@ specifying if necessary the template they are following (keyword
 
 \include "../demos/data/1a2y-imgt-cdrs.txt"
 
-\section sec-MolecularSystemLabelsTraits-developer Using existing models for developing
+\section sec-MolecularSystemLabelsTraits-developer Using existing models to develop novel applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, the existing models of
