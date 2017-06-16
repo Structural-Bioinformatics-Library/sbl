@@ -47,17 +47,18 @@ Partial Template Specialization </a>.
 
 \subsection section-ConformationTraits-user-mol Molecular conformations
 
-\sbl_begin{blue} When using applications of the \SBL dealing with
-conformations, the most important notions are the way conformations
-are stored, and how to load them.
+When using applications of the \SBL dealing with conformations, a
+critical matter is the way conformations are stored, and how to load
+them.
 
 The conformation of a molecule involving \sbl_eql{n} particles can be
 described by \sbl_eql{d=3N} Cartesian coordinates. Those coordinates
 can be stored in a text file following the D-dimensional point format
 : the number of coordinates, called the <em>dimension</em>, is
 followed by all the cartesian coordinates. Note that the format does
-not depend on breaklines, tabulations or spaces, so that both
-following formats are valid :
+not depend on line breaks, tabulations or spaces, so that both
+following formats are valid -- the latter being more user friendly /
+readable:
 
 \verbatim
 6 0 0 0 1 1 1
@@ -71,11 +72,11 @@ or
   1 1 1
 \endverbatim
 
-allowing a compact format, and a more human readable format.
+
 
 Programs of the \SBL requiring molecular conformations are dealing
 with flexible molecules, posing the problem of loading multiples
-conformations. To represent conformations of such a molecule, we
+conformations. To represent such conformations, we 
 decouple the information information as follows:
 
 \li The coordinates. These are stored as a D-dimensional point.
@@ -103,25 +104,26 @@ to load conformations in two ways :
 
 \li from a plain text file listing D-dimensional points,
 
-\li from a plain text file listing PDB file paths from which conformations are created,
+\li from a plain text file listing PDB file paths from which conformations are created.
+
+\tored{fc: how do you control? reference the loader?}
 
 In the second case, it is possible to control which atoms are loaded
 (in particular : water molecules, hydrogens, hetero-atoms). It is also
 possible to save the loaded conformations from the PDB files into a
 D-dimensional point plain text file.
 
-\subsection section-ConformationTraits-user-geom Geometric conformations
+\subsection section-ConformationTraits-user-geom Geometric conformations outside the molecular realm
 
-Usually, programs dealing with conformations can be used in contexts
-without any biological background. For example, the
-\sbl_ref_package{Landscape_explorer} can be used for exploring
-polynomial functions rather than the potential energy of a given
-molecule. In such a case, conformations can be used without any
-biological meaning and are simple D-dimensional points. Such programs
+The conformations used may not have any molecular semantic.  For
+example, the \sbl_ref_package{Landscape_explorer} can be used to
+explore polynomial functions rather than the potential energy of a
+given molecule. In such a case, conformations can be used without any
+biological meaning, and a natural choice is to represent a conformation with
+a D-dimensional points. Such programs
 usually offer a restricted set of options, in particular it is only
 possible to load conformations from a plain text file listing
-D-dimensional points.
-\sbl_end{blue}
+D-dimensional points.  
 
 
 \sbl_begin{comment}
@@ -158,22 +160,25 @@ STL vectors. Two important models are implemented :
 
 <ul>
 <li> STL vectors, in the file
-<em>SBL/Models/Conformation_traits_vector.hpp</em>, for a simple yet
-performant representation</li>
+<em>SBL/Models/Conformation_traits_vector.hpp</em>, for a simple
+representation</li>
 
 <li> <a href="http://doc.cgal.org/latest/Kernel_d/classCGAL_1_1Point__d.html">CGAL Point_d</a>, in the file
 <em>SBL/Models/Conformation_traits_point_d.hpp</em>, for a more
-complete data structure allowing geometrical manipulations.</li>
+complete data structure allowing geometric manipulations -- e.g. manipulations
+involving point, vectors, etc.</li>
 </ul>
 
 In some circumstances, a more complete data structure is required :
 
 <ul>
-<li> when the conformation is elevated with a height, this height needs
+
+<li> when the conformation is elevated with a height -- which may e.g. represent
+a potential energy, this height needs
 to be attached to the conformation; the
 files<em>SBL/Models/Conformation_traits_with_height.hpp</em> and
 <em>SBL/Models/Conformation_traits_with_implicit_height.hpp</em>
-partially define the data structures
+partially defines the data structures
 SBL::Models::T_Conformation_with_height and
 SBL::Models::T_Conformation_with_implicit_height and traits class over
 these data structures.</li>

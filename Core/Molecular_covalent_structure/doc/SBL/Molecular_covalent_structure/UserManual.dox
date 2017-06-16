@@ -64,7 +64,33 @@ The topology is handled by the class SBL::CSB::T_Molecular_covalent_structure
 Amongst these three aspects, this package solely handles the
 topological ones.
 
-\subsection covalent-intro-format File formats.
+
+\subsection covalent-ds-default-optimized Covalent data structures: default and optimized
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+When the covalent structure is used to compute the potential energy
+and the gradient of the energy of a large number of conformations, it
+becomes necessary to optimize its traversal -- and the calculation of
+internal coordinates. The base data structure uses a graph for
+representing it, so that it is easy to visit particles and
+bonds. However, the following comments are in order:
+
+\li visiting bond angles and torsion angles require some calculations,
+since they are not stored within the graph data structure;
+
+\li supplemental filters from the parameters used for computing the
+energy may reduce the number of particles, bonds or angles to visit :
+this is particularly the case when 1-3 interactions are ignored, or
+when a force constant is considered null for a given bond or angle
+type.
+
+
+For these reasons, a default covalent data structure and an optimized one
+are respectively presented in sections \ref covalent-impl-default and 
+\ref covalent-impl-optimized .
+
+
+\subsection covalent-intro-format File formats
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Practically, the following file formats are used:
@@ -79,8 +105,10 @@ and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.<
 
 </ul>
 
-\section covalent-impl Implementation
+\section covalent-impl-default Implementation: default covalent structure -- with graph representation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{Three: is this correct? check since I created a new section for the optimized DS}
 
 Three important data structures are provided by this package :
 
@@ -361,28 +389,11 @@ library,</li>
 
 </ul>
 
-\sbl_begin{blue}
 
-\subsection covalent-impl-struct-optimized Using sata structure with optimized accesses
+\section covalent-impl-optimized Implementation: covalent structure with optimized access
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_begin{blue}
 
-When the covalent structure is used for computing the potential energy
-and the gradient of the energy of a large number of conformations, it
-becomes necessary to optimize the way the covalent structure is
-visited. The base data structure uses a graph for representing it, so
-that it is easy to visit particles and bonds. However, to comments are
-necessary :
-
-\li visiting bond angles and torsion angles require some calculations,
-since they are not stored within the graph data structure;
-
-\li supplemental filters from the parameters used for computing the
-energy may reduce the number of particles, bonds or angles to visit :
-this is particularly the case when 1-3 interactions are ignored, or
-when a force constant is considered null for a given bond or angle
-type.
 
 The class
 SBL::CSB::T_Molecular_covalent_structure_optimal\<\sbl_tparam{ParticleInfo}\>
@@ -395,7 +406,7 @@ In order to use this class, once has to first build a covalent
 structure with the class SBL::CSB::T_Molecular_covalent_structure,
 then use the class
 SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal
-for building the optimized version of the covalent structure data
+to build the optimized version of the covalent structure data
 structure. See the package
 \sbl_ref_package{Molecular_potential_energy} for examples and more
 details.
@@ -405,7 +416,6 @@ structure : in particular, the graph is not anymore avaialble, so that
 graph algorithms cannot be used anymore with the optimized data
 structure.
 
-\sbl_end{blue}
 
 
 \section covalent-examples Examples

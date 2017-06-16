@@ -212,7 +212,6 @@ by any model of the concept, even if the Angstrom is not a base unit
 of the unit system : the unit constant <em>angstrom</em> is defined in
 all models of \sbl_ref_package{UnitSystemTraits}
 
-\sbl_begin{blue}
 Note also that it is possible to use nameless units when values are
 independent from the unit system to be used. For exemple, a molar
 energy value that has to be initialized to 1 whatever the underlying
@@ -223,8 +222,8 @@ system-independent units :
 UnitSystemTraits::Molar_energy_quantity E = 1*UnitSystemTraits::energy_unit/UnitSystemTraits::amount_unit;
 \endverbatim
 
-The value of E will be always 1, whatever the underlaying unit system is.
-\sbl_end{blue}
+The value of E will be always 1, whatever the underlaying unit system.
+
 
 \subsection sec-UnitSystemTraits-developer-dimless Dimensionless models
 
@@ -265,7 +264,7 @@ specializes the parameter \sbl_tparam{UnitSystemTraitsBase} and
 defines supplemental units and quantities used in the package
 \sbl_ref_package{Molecular_potential_energy}
 
-\section sec-UnitSystemTraits-contributor Developing new SBL models
+\section sec-UnitSystemTraits-contributor Developing new SBL models for the UnitSystemTraits concept
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 A model of UnitSystemTraits has to define the following types :
