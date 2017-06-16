@@ -1,4 +1,9 @@
 
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% distances, lRMSD and stuff
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 % least RMSD
 \NewDocumentCommand\rmsd{gg}{%
 \IfNoValueTF{#2}
@@ -23,18 +28,17 @@
 \newcommand{\persDiagA}{\text{PD}_A} % persistence diagram for A
 \newcommand{\persDiagB}{\text{PD}_B} % persistence diagram for B
 
-%% Parameterized consensus sequences (with romain)
-\NewDocumentCommand\pconsSeq{gg}{%
-  \IfNoValueTF{#1}
-  {PCS}
-  {PCS_{\leq #2}^{#1}}
-}
-
 \NewDocumentCommand\dCalC{gg}{%
 \IfNoValueTF{#2}
 {d_{\calC}}
 {d_{\calC}(#1,#2)}
 }
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Macros for generalization of T-RRT / samplers
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 \NewDocumentCommand\extendConf{g}{
 \IfNoValueTF{#1}
 {\codec{ExtendConformation}}
@@ -108,7 +112,7 @@
 
 
 
-%% landscapes, sampling, etc
+%% various samplers
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% the Metropolis Hastings family
@@ -151,7 +155,9 @@
 \newcommand{\algoCMAES}{\codecx{CMA-ES}}
 
 
-% papers: EMD and landscape-analysis
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  EMD and landscape-analysis
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 \newcommand{\epl}{\text{EPL}}
 \newcommand{\eplPath}{\text{EPL}_{path}}
@@ -322,4 +328,39 @@
 \newcommand{\ebarrier}{\ensuremath{\Delta E_{\,\rm KS}}\xspace}
 
 
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  Rigid blocks (Romain)
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\NewDocumentCommand\pconsSeq{gg}{%
+  \IfNoValueTF{#1}
+  {PCS}
+  {PCS_{\leq #2}^{(#1; D)}}
+}
+
+\NewDocumentCommand\consSeq{g}{%
+\IfNoValueTF{#1}{CS}
+{CS^{(#1; D)}}
+}
+
+\NewDocumentCommand\consSS{g}{%
+\IfNoValueTF{#1}
+{CSS}
+{CSS^{(#1, D)}}
+}
+
+\NewDocumentCommand\pconsSS{ggg}{%
+\IfNoValueTF{#1}
+{PCSS}
+{PCSS_{\leq #2, \geq #3}^{(#1; D)}
+}}
+
+
+
+\newcommand{\msaSeq}{\ensuremath{\text{MSA}^\text{Seq.}}\xspace}
+\newcommand{\msaMot}{\ensuremath{\text{MSA}^\text{Mot.}}\xspace}
+\newcommand{\msaHyb}{\ensuremath{\text{MSA}^\text{Hyb.}}\xspace}
+
+\newcommand{\hmmSeq}{\ensuremath{\text{HMM}^\text{Seq.}}\xspace}
+\newcommand{\hmmMot}{\ensuremath{\text{HMM}^\text{Mot.}}\xspace}
+\newcommand{\hmmHyb}{\ensuremath{\text{HMM}^\text{Hyb.}}\xspace}

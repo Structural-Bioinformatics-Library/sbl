@@ -28,8 +28,8 @@ function, we wish to
 ideally find proteins with the same function.
 
 These questions are especially challenging when the sequences
-associated with the structures provided have low (say < 20%) sequence
-identity. Our solution to this problem uses the identification of
+associated with the structures provided have low sequence identity --
+say < 20%.  Our solution to this problem uses the identification of
 structurally conserved motifs \cite cazals2017bootstrap :
 
 \li (Step 1) The first step collects statistically significant <em> structural
@@ -61,9 +61,9 @@ In the following, we detail the three steps just sketched.
 
 \subsection sec-Rigid_blocks_sequence_analyzer-structural-motifs Step 1: Structural motifs
 
-Recall the definition of a structural motif (see \sbl_ref_package{Rigid_blocks}).
+Structural motif are defined in the package \sbl_ref_package{Rigid_blocks}.
 
-Given a set \eql{\mathcal{S}} of \eql{N} structures, this package
+Given a set \eql{\calS} of \eql{N} structures, this package
 requires that the user runs all \eql{\dbinom{N}{2}} pairwise
 comparisons on the \eql{N} structures with the
 \sbl_ref_package{Rigid_blocks} package.
@@ -73,14 +73,14 @@ comparisons on the \eql{N} structures with the
 \tored{Romain says: I'm not sure on how to add macros 
 for Doxygen (notably for PCS)}
 
-Suppose the previous step yields a set \eql{\mathcal{M}} of \eql{n} motifs. 
+Suppose the previous step yields a set \eql{\calM} of \eql{n} motifs. 
 To each structural motif \eql{m}, we asspociate its \eql{\lrmsd} ratio \eql{m}.
-We build \eql{\mathcal{R}}, the set of all \eql{\lrmsd} ratios. 
+We build \eql{\calR}, the set of all \eql{\lrmsd} ratios. 
 
 
 \sbl_begin{definition}
 Consider a structure \eql{i \in S} together with a \lrmsd ratio \eql{r \in
-\mathcal{R}}. The parameterized consensus sequence \eql{\pconsSeq{i}{r}} with
+\calR}. The parameterized consensus sequence \eql{\pconsSeq{i}{r}} with
 the structure is defined as the sequence
 of this structure, into which every amino-acid position not involved
 in any motif with \lrmsd ratio less then \eql{r} is replaced by a gap.
@@ -91,7 +91,7 @@ The set of all parameterized consensus sequences is denoted \eql{\pconsSeq}.
 
 From the previously defined \eql{PCS}, we compute hybrid multiple sequence
 alignments.
-To do so, for a given ratio \eql{r} and \eql{\forall i \in \mathcal{S}}, we
+To do so, for a given ratio \eql{r} and \eql{\forall i \in \calS}, we
 build \eql{PCS_{\leq r}^i}. We then instantiate the multiple sequence alignment
 with the previously built \eql{PCS} as well as the full sequence of each structure. 
 
