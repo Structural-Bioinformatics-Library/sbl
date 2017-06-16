@@ -16,17 +16,6 @@ namespace SBL
   namespace CSB
   {
 
-
-    struct Particle_info_for_force_field_optimal
-    {
-
-      unsigned int non_bonded_parameters_index;
-
-    };//end class Particle_info_for_force_field
-
-
-
-
     class T_Molecular_covalent_structure_optimal
     {
 

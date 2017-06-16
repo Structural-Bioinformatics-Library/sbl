@@ -13,49 +13,8 @@
 #include <SBL/IO/Potential_energy_parameters.hpp>
 #include <CGAL/Interval_nt.h>
 
-#include <SBL/IO/Potential_energy_parameters_optimal.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_optimal.hpp>
-
-template<class CovalentStructure, class Parameters>
-class T_Structure_parameters_traits_default
-{
-public:
-  //Using complete yet non optimized data structures
-  typedef CovalentStructure          Covalent_structure;
-  typedef Parameters                 Potential_energy_parameters;
-  class Build_structure_parameters
-  {
-  public:
-    std::pair<Covalent_structure, Potential_energy_parameters>
-    operator()(CovalentStructure& S, Parameters& P)
-    {
-      return std::make_pair(S, P);
-    }
-  };
-
-};
-
-template<class CovalentStructure, class Parameters>
-class T_Structure_parameters_traits_optimized
-{
-public:
-  typedef SBL::CSB::T_Molecular_covalent_structure_optimal
-  <typename CovalentStructure::Particle_info>               Covalent_structure;
-  typedef SBL::IO::T_Potential_energy_parameters_optimal
-  <Covalent_structure,
-   typename Parameters::Unit_system_traits>                 Potential_energy_parameters;
-
-  class Build_structure_parameters
-  {
-  public:
-    std::pair<Covalent_structure, Potential_energy_parameters>
-    operator()(CovalentStructure& S, Parameters& P)
-    {
-      return SBL::IO::build_optimal_structures(S, P);
-    }
-  };
-
-};
+#include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
+#include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
 
 //Conformation definition
 typedef double                                                 FT;
@@ -88,12 +47,12 @@ typedef SBL::IO::T_Potential_energy_parameters
  Unit_system_traits,
  SBL::IO::T_Get_particle_name_default<Covalent_structure_base>, FT>                                    Potential_energy_parameters_loader;
 
-typedef T_Structure_parameters_traits_default<Covalent_structure_base, Potential_energy_parameters_loader> Structure_parameters;
-//typedef T_Structure_parameters_traits_optimized<Covalent_structure_base, Potential_energy_parameters_loader> Structure_parameters;
+//typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default<Covalent_structure_base, Potential_energy_parameters_loader> Structure_parameters_traits;
+typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal<Covalent_structure_base, Potential_energy_parameters_loader> Structure_parameters_traits;
 
-typedef Structure_parameters::Covalent_structure          Covalent_structure;
-typedef Structure_parameters::Potential_energy_parameters Potential_energy_parameters;
-typedef Structure_parameters::Build_structure_parameters  Build_structure_parameters;
+typedef Structure_parameters_traits::Covalent_structure          Covalent_structure;
+typedef Structure_parameters_traits::Potential_energy_parameters Potential_energy_parameters;
+typedef Structure_parameters_traits::Build_structure_parameters  Build_structure_parameters;
 
 typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
 <Conformation, Covalent_structure, Potential_energy_parameters>                                   Bonded_contributions;

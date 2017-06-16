@@ -70,11 +70,30 @@ typedef T_Landscape_explorer_traits<Exploration_algorithm,
 typedef T_Landscape_explorer_workflow<Traits>                             Workflow;
 
 int main(int argc, char *argv[])
-{
-  BLN69_traits::Covalent_structure_builder()(*BLN69_traits::Energy_evaluator::s_S);
-  BLN69_traits::Gradient_evaluator::s_S = BLN69_traits::Energy_evaluator::s_S;
+{  
   Workflow workflow("sbl-landexp-BH-BLN", "This explorer is designed for BLN69 using basins hopping algorithm, with the lRMSD.");
-  workflow.m_workflow.add_loader<BLN69_traits::Potential_energy_parameters>("Force Field Parameters");
-  workflow.start(argc, argv);
+  
+  BLN69_traits::Potential_energy_parameters_loader* params_loader = workflow.m_workflow.add_loader<BLN69_traits::Potential_energy_parameters_loader>("Force Field Parameters");
+  
+  workflow.m_workflow.parse_command_line(argc, argv);
+  
+
+  //To do so, get the index of the params loader (the last one), load it, then
+  //load all other ones.
+  workflow.m_workflow.load(workflow.m_workflow.get_number_of_loaders() - 1);
+
+  BLN69_traits::Covalent_structure_base S;
+  BLN69_traits::Covalent_structure_builder()(S);
+  BLN69_traits::Covalent_structure S_optim;
+  S_optim = BLN69_traits::Build_structure_parameters()(S, *params_loader).first;
+  BLN69_traits::Energy_evaluator::s_S = &S_optim;
+  BLN69_traits::Gradient_evaluator::s_S = &S_optim;
+
+  
+  for(std::size_t i = 0; i+1 < workflow.m_workflow.get_number_of_loaders(); i++)
+    workflow.m_workflow.load(i);
+  
+  workflow.initialize();
+  workflow.m_workflow.start();
   return 0;
 }

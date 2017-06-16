@@ -2,9 +2,6 @@
 #include "Force_field_atomic_amber.hpp"
 #include <chrono>
 
-
-//#include <SBL/IO/potential_energy_parameters_optimal.hpp>
-
 int main(int argc, char *argv[])
 {
     if(argc < 4)
@@ -35,20 +32,20 @@ int main(int argc, char *argv[])
     parameters_loader.set_ignore_1_3_interactions(true);
     parameters_loader.load(true);
     
+    if(argc > 4)
+        Non_bonded_visitor::set_threshold(atof(argv[4]));
+
+    Covalent_structure S = Build_structure_parameters()(structure_loader.get_covalent_structure(0), parameters_loader).first;
+    
     //! [Loading force field parameters]
     //! [Computing potential energy]
     Bonded_contributions bc_funct;
     LJ_contributions lj_funct;
     QQ_contributions qq_funct;
-    if(argc > 4)
-        Non_bonded_visitor::set_threshold(atof(argv[4]));
-
-    Covalent_structure S = Build_structure_parameters()(structure_loader.get_covalent_structure(0), parameters_loader).first;
       
     unsigned nb_repeat = 1000;
     for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
-        Non_bonded_visitor::set_geometry(conformation_loader.get_geometric_model_ensemble()[i]);
 
         auto start = std::chrono::steady_clock::now();
 
@@ -58,12 +55,6 @@ int main(int argc, char *argv[])
             Molar_energy bct =  bc_funct.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
             Molar_energy lj = lj_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
             Molar_energy qq = qq_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
-	    // std::cout << (bcb) << std::endl;
-	    // std::cout << (bca) << std::endl;
-	    // std::cout << (bct) << std::endl;
-	    // std::cout << (lj) << std::endl;
-	    // std::cout << (qq) << std::endl;
-	    // std::cout << (bcb + bca + bct + lj + qq) << std::endl;
         }
         auto finish = std::chrono::steady_clock::now();
         double elapsed_seconds = std::chrono::duration_cast<std::chrono::duration<double> >(finish - start).count();

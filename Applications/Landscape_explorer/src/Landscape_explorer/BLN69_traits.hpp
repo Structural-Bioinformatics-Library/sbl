@@ -16,6 +16,9 @@
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 
+#include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
+#include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
+
 class BLN69_traits
 {
 public:
@@ -23,18 +26,18 @@ public:
   typedef SBL::Models::T_Geometric_particle_traits<>                       Particle_traits_base;
   typedef Particle_traits_base::Geometric_kernel                           K;
   
-  typedef SBL::CSB::T_Molecular_covalent_structure<>                       Covalent_structure;
+  typedef SBL::CSB::T_Molecular_covalent_structure<>                       Covalent_structure_base;
   
   typedef SBL::Models::T_Unit_system_traits_none_AKMA<K::FT>               UST_base;
   typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
 
   typedef SBL::IO::T_Potential_energy_parameters
-  <Covalent_structure, Unit_system_traits>                                 Potential_energy_parameters;
+  <Covalent_structure_base, Unit_system_traits>                                 Potential_energy_parameters_loader;
 
   class Covalent_structure_builder
   {
   public:
-    inline void operator()(Covalent_structure& S)
+    inline void operator()(Covalent_structure_base& S)
     {
       for(int i = 0; i < 69; i++)
 	{
@@ -49,6 +52,15 @@ public:
 	}
     }
   };//end class Covalent_structure_builder
+  
+  //typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default
+  //<Covalent_structure_base, Potential_energy_parameters_loader>                          Structure_parameters_traits;
+  typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal
+  <Covalent_structure_base, Potential_energy_parameters_loader>                          Structure_parameters_traits; 
+
+  typedef Structure_parameters_traits::Covalent_structure          Covalent_structure;
+  typedef Structure_parameters_traits::Potential_energy_parameters Potential_energy_parameters;
+  typedef Structure_parameters_traits::Build_structure_parameters  Build_structure_parameters;
   
   typedef std::vector<K::FT>                                    Conformation_base;
   typedef SBL::Models::T_Conformation_with_covalent_structure
