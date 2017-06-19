@@ -1447,10 +1447,17 @@ class BM_Batch:
 
                 return self.output_directory_prefix + "/" + self.output_directory
 
+        ##\brief Sets a prefix for the output directory where the runs of the batch are run.
+        ##\details Useful if the user wishes that the batch directories are created in a different
+        ##directory than the current one. 
         def set_output_directory_prefix(self, prefix):
 
                 self.output_directory_prefix = prefix
 
+        ##\brief Sets the output directory, where the runs of the batch are run.
+        ##\details As a result, all the outputs from the executable should be written
+        ##in the specified directory. Use set_output_directory_prefix for running batches in different
+        ##directories but from a different root than the current directory. 
         def set_output_directory(self, output_directory):
 
                 self.output_directory = output_directory
