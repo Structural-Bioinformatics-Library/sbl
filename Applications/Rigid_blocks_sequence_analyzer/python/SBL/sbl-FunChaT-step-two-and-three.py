@@ -12,24 +12,34 @@ parser.add_option("-f", "--fasta", dest="fasta_file", type="string", help="Input
 parser.add_option("-d", "--domain", dest="domain", type="string", help="Input the domain you which to scan (D1, D2, D3, ALL)")
 parser.add_option("-t", "--threshold", dest="threshold", type="float", help="Input the threshold to start the analysis from.")
 parser.add_option("-o", "--output", dest="output_directory", type="string", help="Input the directory to output the HMM files. (Optional)")
+parser.add_option("--no-step-3", dest="step_three", action="store_false", default=True, help="Do not perform the post-processing step. " )
+parser.add_option("--hmm_res_file", dest="hmm_res_file", type="string", help="Parse the results of an already processed HMM and perform the post-processing step." )
 
 (options, args) = parser.parse_args()
 
-if (not options.res_directory):
+if options.hmm_res_file:
+    seq_ana = Sequence_analyzer()
+    seq_ana.run_step_three(options.hmm_res_file)
+elif (not options.res_directory):
     sys.exit("You must provide a valid results directory.")
 elif (not options.threshold):
     sys.exit("You must provide a valid threshold.")
 elif(not options.fasta_file):
     sys.exit("You must provide a fasta file.")
 elif(not options.output_directory):
+
     seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file)
+
     if(options.domain):
-        seq_ana.run(options.threshold, options.domain)
+        seq_ana.run_step_two(options.threshold, options.step_three, options.domain)
     else:
-        seq_ana.run(options.threshold)
+        seq_ana.run_step_two(options.threshold, options.step_three)
+
 else:
+
     seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file, options.output_directory)
+
     if(options.domain):
-        seq_ana.run(options.threshold, options.domain)
+        seq_ana.run(options.threshold, options.step_three, options.domain)
     else:
-        seq_ana.run(options.threshold)
+        seq_ana.run(options.threshold, options.step_three)
