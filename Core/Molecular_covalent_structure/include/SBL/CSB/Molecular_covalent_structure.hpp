@@ -1299,14 +1299,14 @@ namespace SBL
     typename T_Molecular_covalent_structure<ParticleInfo>::Improper_angles_iterator
     T_Molecular_covalent_structure<ParticleInfo>::improper_angles_begin(bool with_model)const
     {
-      return Improper_angles_iterator(Is_valid(this, with_model), Improper_angles_iterator_base::make_begin(*this, with_model), Improper_angles_iterator_base::make_end(*this, with_model));
+      return Improper_angles_iterator(Is_valid(this, with_model), this->m_improper_constraints.begin(), this->m_improper_constraints.end());
     }
 
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure<ParticleInfo>::Improper_angles_iterator
     T_Molecular_covalent_structure<ParticleInfo>::improper_angles_end(bool with_model)const
     {
-      return Improper_angles_iterator(Is_valid(this, with_model), Improper_angles_iterator_base::make_end(*this, with_model), Improper_angles_iterator_base::make_end(*this, with_model));
+      return Improper_angles_iterator(Is_valid(this, with_model), this->m_improper_constraints.end(), this->m_improper_constraints.end());
     }
 
     template <class ParticleInfo>

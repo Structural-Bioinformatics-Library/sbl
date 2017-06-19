@@ -1616,7 +1616,7 @@ namespace SBL
       
       auto phi0 = PotentialEnergyParameters::get_equilibrium_improper_angle(S,angle);
       auto k = PotentialEnergyParameters::get_improper_angle_force_constant(S,angle);
-      
+
       auto diff = (phi - phi0);
       auto diff2 = diff*diff;
       Molar_energy_quantity energy = 0.5*k*diff2;

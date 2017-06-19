@@ -84,6 +84,9 @@ namespace SBL
       
       static std::vector<unsigned> s_secondary_structure;
       static std::vector<typename UnitSystemTraits::Molar_energy_quantity> s_dihedral_coefficients;
+      
+      static std::vector<typename UnitSystemTraits::LJ_6_quantity>         s_Lennard_Jones_attractive_constants;
+      static std::vector<typename UnitSystemTraits::LJ_12_quantity>         s_Lennard_Jones_repulsive_constants;
 
       //TODO: Urey Bradley
 
@@ -92,6 +95,7 @@ namespace SBL
       //static std::vector<typename UnitSystemTraits::Molar_energy_quantity>          s_torsion_angle_force_constants;
       //static std::vector<unsigned int>                                              s_torsion_angle_periods;
       static std::vector<std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>> s_torsion_angle_parameters;
+      static std::vector<std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>> s_improper_angle_parameters;
 
       //TODO impropers constants
 
@@ -155,6 +159,10 @@ namespace SBL
         return s_torsion_angle_parameters[b.parameter_index + i];
       }
 
+      static inline std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity> get_improper_angle_parameters(const CovalentStructure& C, const typename CovalentStructure::Torsion_angle_rep& b){
+        return s_torsion_angle_parameters[b.parameter_index];
+      }
+
       //For improper angle potential energy calculations
       /*static inline typename UnitSystemTraits::Angle_quantity get_equilibrium_improper_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
 
@@ -170,19 +178,34 @@ namespace SBL
       //static inline typename UnitSystemTraits::Molar_energy_quantity get_dihedral_coefficient(const CovalentStructure& C, const Particle_rep& p, unsigned i);
 
       //For vdW potential energy calculations
-      static inline typename UnitSystemTraits::LJ_6_quantity  get_Lennard_Jones_attractive_constant(const CovalentStructure& C, const Particle_rep& p, const Particle_rep& q){
+      static inline typename UnitSystemTraits::LJ_6_quantity  get_Lennard_Jones_attractive_constant(const CovalentStructure& C, Particle_rep p, Particle_rep q){
       if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
 	return 0;
-      
-        typename UnitSystemTraits::Length_quantity v = 0.5 * ( s_sigma_constants[C.get_non_bonded_parameters_index(p)] + s_sigma_constants[C.get_non_bonded_parameters_index(q)] );
-        auto v2 = v*v;
-        return -4.*v2*v2*v2;
 
+      if(q < p)
+	std::swap(p, q);
+
+      auto val = Self::s_Lennard_Jones_attractive_constants[p*C.get_number_of_modeled_particles() + q];
+      if(UnitSystemTraits::value(val) != 0)
+	return val;
+      
+      
+      typename UnitSystemTraits::Length_quantity v = 0.5 * ( s_sigma_constants[C.get_non_bonded_parameters_index(p)] + s_sigma_constants[C.get_non_bonded_parameters_index(q)] );
+      auto v2 = v*v;
+      return -4.*v2*v2*v2;
       }
 
-      static inline typename UnitSystemTraits::LJ_12_quantity  get_Lennard_Jones_repulsive_constant(const CovalentStructure& C, const Particle_rep& p, const Particle_rep& q){
+      static inline typename UnitSystemTraits::LJ_12_quantity  get_Lennard_Jones_repulsive_constant(const CovalentStructure& C, Particle_rep p, Particle_rep q){
       if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
 	return 0;
+
+      if(q < p)
+	std::swap(p, q);
+
+      auto val = Self::s_Lennard_Jones_repulsive_constants[p*C.get_number_of_modeled_particles() + q];
+      if(UnitSystemTraits::value(val) != 0)
+	return val;
+      
         typename UnitSystemTraits::Length_quantity v = 0.5 * ( s_sigma_constants[C.get_non_bonded_parameters_index(p)] + s_sigma_constants[C.get_non_bonded_parameters_index(q)] );
         auto v2 = v*v;
         typename UnitSystemTraits::LJ_6_quantity v6 = v2*v2*v2;
@@ -250,6 +273,8 @@ namespace SBL
     //torsion angles constants
     template <class CovalentStructure, class UnitSystemTraits>
     std::vector<std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>> T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_torsion_angle_parameters;
+    template <class CovalentStructure, class UnitSystemTraits>
+    std::vector<std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>> T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_improper_angle_parameters;
 
 
     //TODO impropers constants
@@ -257,7 +282,10 @@ namespace SBL
     //non bonded LJ constants
     template <class CovalentStructure, class UnitSystemTraits>
     std::vector<typename UnitSystemTraits::Length_quantity>                T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_sigma_constants;
-    //static std::vector<typename UnitSystemTraits::LJ_12_quantity>                 s_LJ_12_constants;
+    template <class CovalentStructure, class UnitSystemTraits>
+    std::vector<typename UnitSystemTraits::LJ_6_quantity>                T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_Lennard_Jones_attractive_constants;
+    template <class CovalentStructure, class UnitSystemTraits>
+    std::vector<typename UnitSystemTraits::LJ_12_quantity>               T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_Lennard_Jones_repulsive_constants;
     template <class CovalentStructure, class UnitSystemTraits>
     std::vector<typename UnitSystemTraits::Molar_energy_quantity>          T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_Lennard_Jones_epsilon_constants;
 

@@ -161,6 +161,17 @@ namespace SBL
 	    C_opti.get_bonds().push_back(bond_rep);
 	  }
 
+	  //incident bonds:
+	  C_opti.get_incident_bonds().reserve(C.get_number_of_modeled_particles());
+	  C_opti.get_incident_bonds().resize(C.get_number_of_modeled_particles());
+	  for(auto it_b = C_opti.bonds_begin(); it_b != C_opti.bonds_end(); it_b++){
+	    auto b = *it_b;
+	    C_opti.get_incident_bonds()[b.atom_1].push_back(b);
+	    auto other_b = b;
+	    std::swap(other_b.atom_1, other_b.atom_2);
+	    C_opti.get_incident_bonds()[other_b.atom_1].push_back(other_b);
+	  }
+
 
 	  //bonds angles
 	  std::map<std::tuple<unsigned,unsigned,unsigned>,unsigned> bond_angle_parameters_map;
@@ -259,6 +270,53 @@ namespace SBL
 	    torsion_rep.number_of_periods = Ep.get_torsion_angle_number_of_periods(C,b);
 
 	    C_opti.get_proper_angles().push_back(torsion_rep);
+	    
+	  }
+
+	  //improper angles
+	  std::map<std::tuple<unsigned,unsigned,unsigned,unsigned>,unsigned> improper_angle_parameters_map;
+
+	  for(auto it_b = C.improper_angles_begin(); it_b != C.improper_angles_end(); it_b++){
+	    auto b = *it_b;
+	    typename Covalent_structure::Torsion_angle_rep torsion_rep;
+	    torsion_rep.atom_1 = C.get_model_position(C.get_particle_rep(b,0));
+	    torsion_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
+	    torsion_rep.atom_3 = C.get_model_position(C.get_particle_rep(b,2));
+	    torsion_rep.atom_4 = C.get_model_position(C.get_particle_rep(b,3));
+
+	    std::ostringstream oss1;
+	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
+	    std::string name_p1 = oss1.str();
+	    unsigned i1 = Ep.s_name_to_index[name_p1];
+
+	    std::ostringstream oss2;
+	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
+	    std::string name_p2 = oss2.str();
+	    unsigned i2 = Ep.s_name_to_index[name_p2];
+
+	    std::ostringstream oss3;
+	    oss3 << C.get_graph()[C.get_particle_rep(b,2)];
+	    std::string name_p3 = oss3.str();
+	    unsigned i3 = Ep.s_name_to_index[name_p3];
+
+	    std::ostringstream oss4;
+	    oss4 << C.get_graph()[C.get_particle_rep(b,3)];
+	    std::string name_p4 = oss4.str();
+	    unsigned i4 = Ep.s_name_to_index[name_p4];
+
+
+
+	    std::tuple<unsigned,unsigned,unsigned,unsigned> t_rep = std::tuple<unsigned,unsigned,unsigned,unsigned>{i1,i2,i3,i4};
+
+	    if(improper_angle_parameters_map.find(t_rep) == improper_angle_parameters_map.end()){
+	      improper_angle_parameters_map[t_rep] = Ep_opti.s_improper_angle_parameters.size();
+	      Ep_opti.s_improper_angle_parameters.push_back(Ep.get_improper_angle_parameters(C,b));
+	    }
+
+	    torsion_rep.parameter_index = improper_angle_parameters_map[t_rep];
+	    torsion_rep.number_of_periods = 1;
+
+	    C_opti.get_improper_angles().push_back(torsion_rep);
 	  }
 
 
@@ -269,7 +327,47 @@ namespace SBL
 	  for(std::size_t i = 0; i < Ep.s_dihedral_coefficients.size(); i++)
 	    for(std::size_t j = 0; j < 4; j++)
 	      Ep_opti.s_dihedral_coefficients[4*i + j] = Ep.s_dihedral_coefficients[i][j];
-	    
+
+	  //Get connected components, i.e molecules.
+	  std::vector<typename CovalentStructureBase::Particle_rep> mols;
+	  C.get_molecules(std::back_inserter(mols));
+	  C_opti.get_molecule_vec().resize(C.get_number_of_modeled_particles(), 0);
+	  C_opti.get_molecule_vec().reserve(C.get_number_of_modeled_particles());
+	  for(std::size_t i = 0; i < mols.size(); i++)
+	    {
+	      C_opti.get_molecules_vec().push_back(C.get_model_position(mols[i]));
+	      std::vector<typename CovalentStructureBase::Particle_rep> mol;
+	      C.get_particles_in_molecule(mols[i], std::back_inserter(mol));
+	      for(std::size_t j = 0; j < mol.size(); j++)
+		C_opti.get_molecule_vec()[C.get_model_position(mol[j])] = C_opti.get_molecules_vec().back();
+	    }
+	  
+
+	  
+
+	  std::size_t n = C.get_number_of_modeled_particles();
+	  Ep_opti.s_Lennard_Jones_attractive_constants.reserve(n*n);
+	  Ep_opti.s_Lennard_Jones_attractive_constants.resize(n*n, 0);
+	  Ep_opti.s_Lennard_Jones_repulsive_constants.reserve(n*n);
+	  Ep_opti.s_Lennard_Jones_repulsive_constants.resize(n*n, 0);
+	  //Make this map iff the original maps are full:
+	  if(Ep.s_Lennard_Jones_attractive_constants.size() != 0 ||
+	     Ep.s_Lennard_Jones_repulsive_constants.size() != 0)
+	    {
+	      for(auto it = C.particles_begin(); it != C.particles_end(); it++)
+		{
+		  auto jt = it; jt++;
+		  for(; jt != C.particles_end(); jt++)
+		    {
+		      std::size_t p = C.get_model_position(*it);
+		      std::size_t q = C.get_model_position(*jt);
+		      Ep_opti.s_Lennard_Jones_attractive_constants[p*n + q] = Ep.get_Lennard_Jones_attractive_constant(C, *it, *jt);
+		      Ep_opti.s_Lennard_Jones_attractive_constants[q*n + n] = Ep_opti.s_Lennard_Jones_attractive_constants[p*n + q];
+		      Ep_opti.s_Lennard_Jones_repulsive_constants[p*n + q] = Ep.get_Lennard_Jones_repulsive_constant(C, *it, *jt);
+		      Ep_opti.s_Lennard_Jones_repulsive_constants[q*n + n] = Ep_opti.s_Lennard_Jones_repulsive_constants[p*n + q];
+		    }
+		}
+	    }  
 	  
 	  return std::make_pair(C_opti,Ep_opti);
 

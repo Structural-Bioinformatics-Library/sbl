@@ -108,7 +108,6 @@ namespace SBL
         Particle_rep atom_1;
         Particle_rep atom_2;
         Particle_rep atom_3;
-        Bond_type    bon_type;
         unsigned int parameter_index;
       };
 
@@ -123,19 +122,20 @@ namespace SBL
       };
 
       typedef boost::iterators::counting_iterator<int>                           Particles_iterator;
-      typedef typename std::vector<Bond_rep>::const_iterator                              Bonds_iterator;
-      typedef typename std::vector<Bond_angle_rep>::const_iterator                        Bond_angles_iterator;
-      typedef typename std::vector<Torsion_angle_rep>::const_iterator                     Dihedral_angles_iterator;
+      typedef typename std::vector<Bond_rep>::const_iterator                     Bonds_iterator;
+      typedef typename std::vector<Bond_angle_rep>::const_iterator               Bond_angles_iterator;
+      typedef typename std::vector<Torsion_angle_rep>::const_iterator            Dihedral_angles_iterator;
+      typedef typename std::vector<Torsion_angle_rep>::const_iterator            Improper_angles_iterator;
 
-      typedef void                                                               Improper_angles_iterator;
-      typedef void                                                               Incident_bonds_iterator;
+      typedef typename std::vector<Bond_rep>::const_iterator                     Incident_bonds_iterator;
 
     private:
       std::vector<Particle_info>      m_particles_vec;
       std::vector<unsigned>           m_non_bonded_parameters_index_vec;
       std::vector<Bond_rep>           m_bonds_rep_vec;
+      std::vector<std::vector<Bond_rep> > m_incident_bonds_rep_vec;
       std::vector<Bond_angle_rep>     m_bond_angle_rep_vec;
-      std::vector<Bond_angle_rep>     m_improper_angle_vec;
+      std::vector<Torsion_angle_rep>  m_improper_angle_rep_vec;
       std::vector<Torsion_angle_rep>  m_dihedral_angle_rep_vec;
 
 
@@ -147,6 +147,9 @@ namespace SBL
       std::vector<bool> m_are_12;
       std::vector<bool> m_are_13;
       std::vector<bool> m_are_14;
+
+      std::vector<unsigned> m_molecules;
+      std::vector<unsigned> m_molecule;
 
       //! @}
       //! \name Accessors
@@ -166,8 +169,27 @@ namespace SBL
 	this->m_non_bonded_parameters_index_vec[p] = i;
       }      
       inline std::vector<Bond_rep>& get_bonds(){return this->m_bonds_rep_vec;}
+      inline std::vector<std::vector<Bond_rep> >& get_incident_bonds(){return this->m_incident_bonds_rep_vec;}
       inline std::vector<Bond_angle_rep>& get_bond_angles(){return this->m_bond_angle_rep_vec;}
       inline std::vector<Torsion_angle_rep>& get_proper_angles(){return this->m_dihedral_angle_rep_vec;}
+      inline std::vector<Torsion_angle_rep>& get_improper_angles(){return this->m_improper_angle_rep_vec;}
+
+      inline std::vector<unsigned>& get_molecules_vec(void){return this->m_molecules;}
+      template <class OutputIterator>
+      inline OutputIterator get_molecules(OutputIterator out){return std::copy(this->m_molecules.begin(), this->m_molecules.end(), out);}
+      inline std::vector<unsigned>& get_molecule_vec(void){return this->m_molecule;}
+      template <class OutputIterator>
+      inline OutputIterator get_particles_in_molecule(std::size_t p, OutputIterator out)
+      {
+	for(std::size_t i = 0; i < this->m_molecule.size(); i++)
+	  if(this->m_molecule[i] == p)
+	    *out = i;
+	return out;
+      }
+
+      
+
+      
       inline std::vector<bool>& get_are_12(){return this->m_are_12;}
       inline std::vector<bool>& get_are_13(){return this->m_are_13;}
       inline std::vector<bool>& get_are_14(){return this->m_are_14;}
@@ -262,9 +284,9 @@ namespace SBL
 
       inline Bonds_iterator bonds_end(bool with_model = true)const;
 
-      /*inline Incident_bonds_iterator incident_bonds_begin(Particle_rep p, bool with_model = true)const;
+      inline Incident_bonds_iterator incident_bonds_begin(Particle_rep p, bool with_model = true)const;
 
-	inline Incident_bonds_iterator incident_bonds_end(Particle_rep p, bool with_model = true)const;*/
+	inline Incident_bonds_iterator incident_bonds_end(Particle_rep p, bool with_model = true)const;
 
       //! Iterate over the bond angles (u, v, w) so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
       inline Bond_angles_iterator bond_angles_begin(bool with_model = true)const;
@@ -281,10 +303,10 @@ namespace SBL
       inline Dihedral_angles_iterator dihedral_angles_end(bool with_model = true)const;
 
       //! Iterate over the torsion angles (u, v, w, t) so that (u, v), (u, w) and (u, t) are bonds.
-      /*inline Improper_angles_iterator improper_angles_begin(bool with_model = true)const;
+      inline Improper_angles_iterator improper_angles_begin(bool with_model = true)const;
 
       //! Iterate over the torsion angles (u, v, w, t) so that (u, v), (u, w) and (u, t) are bonds.
-      inline Improper_angles_iterator improper_angles_end(bool with_model = true)const;*/
+      inline Improper_angles_iterator improper_angles_end(bool with_model = true)const;
 
       //! @}
       //! \name Subgraphs
@@ -498,11 +520,17 @@ namespace SBL
       return this->m_bonds_rep_vec.end();
     }
 
-    /*T_Molecular_covalent_structure_optimal<ParticleInfo>::Incident_bonds_iterator T_Molecular_covalent_structure_optimal<ParticleInfo>::incident_bonds_begin(Particle_rep p, bool with_model = true)const{
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Incident_bonds_iterator
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::incident_bonds_begin(Particle_rep p, bool with_model)const{
+      return this->m_incident_bonds_rep_vec[p].begin();
+    }
 
-      }
-
-      T_Molecular_covalent_structure_optimal<ParticleInfo>::Incident_bonds_iterator T_Molecular_covalent_structure_optimal<ParticleInfo>::incident_bonds_end(Particle_rep p, bool with_model = true)const;*/
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Incident_bonds_iterator
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::incident_bonds_end(Particle_rep p, bool with_model)const{
+      return this->m_incident_bonds_rep_vec[p].end();
+    }
 
     //! Iterate over the bond angles (u, v, w) so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
     template <class ParticleInfo>
@@ -533,10 +561,20 @@ namespace SBL
     }
 
     //! Iterate over the torsion angles (u, v, w, t) so that (u, v), (u, w) and (u, t) are bonds.
-    /*T_Molecular_covalent_structure_optimal<ParticleInfo>::Improper_angles_iterator T_Molecular_covalent_structure_optimal<ParticleInfo>::improper_angles_begin(bool with_model = true)const;
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Improper_angles_iterator
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::improper_angles_begin(bool with_model)const
+    {
+      return this->m_improper_angle_rep_vec.end();
+    }
 
     //! Iterate over the torsion angles (u, v, w, t) so that (u, v), (u, w) and (u, t) are bonds.
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::Improper_angles_iterator T_Molecular_covalent_structure_optimal<ParticleInfo>::improper_angles_end(bool with_model = true)const;*/
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Improper_angles_iterator
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::improper_angles_end(bool with_model)const
+    {
+      return this->m_improper_angle_rep_vec.end();
+    }
 
   }
   

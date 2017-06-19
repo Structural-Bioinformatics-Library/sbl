@@ -619,6 +619,13 @@ namespace SBL
 	  return std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>();
       }
 
+      static inline std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity> get_improper_angle_parameters(const Covalent_structure& C, const typename Covalent_structure::Torsion_angle_rep& b){
+
+          auto a = get_equilibrium_improper_angle(C,b);
+          auto k = get_improper_angle_force_constant(C,b);
+	  return std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>{1, a, k};
+      }
+
       
       //For improper angle potential energy calculations
       static inline typename UnitSystemTraits::Angle_quantity get_equilibrium_improper_angle(const Covalent_structure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r, const Particle_rep& t);
