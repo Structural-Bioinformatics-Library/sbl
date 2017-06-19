@@ -17,38 +17,68 @@ Here, you should provide the User Manual of your package.
 \section sec-Rigid_blocks_sequence_analyzer-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In this package, we consider the problem of protein function prediction from
-structural and sequence information. Exploiting results from the
-\sbl_ref_package{Rigid_blocks} package on an input protein set, we build hybrid multiple sequence
-alignments. These hybrid alignments are then used to
-build hidden Markov models which are biased towards structurally conserved
-areas of the input proteins. These models allow us to query databases such as \uniprot in search of
-proteins which share the same function as the input set.
+In this package, we consider the problem of protein function
+annotation and prediction from structural and sequence information. In
+a nutshell: given a set of protein structures involved in the same
+function, we wish to
+
+\li extract sub-sequences accounting for this function,
+
+\li use these sequences to query a database se of sequences, to
+ideally find proteins with the same function.
+
+These questions are especially challenging when the sequences
+associated with the structures provided have low sequence identity --
+say < 20%.  Our solution to this problem uses the identification of
+structurally conserved motifs \cite cazals2017bootstrap :
+
+\li (Step 1) The first step collects statistically significant <em> structural
+  motifs</em> defined from pairwise structural alignments.  A motif
+harbors a \eql{\lrmsd} significantly smaller than that associated with a
+structural alignment between its two defining structures.
+
+See also the package \sbl_ref_package{Rigid_blocks}.
+
+\li (Step 2) The second step uses the sub-sequences associated to motifs, together
+with the whole protein sequences,  to build  multiple sequence
+alignments (MSA).  Note that combining sub-sequences and whole
+sequences is meant to bias the MSA towards the important regions,
+while yet retaining information on linkers connecting these regions.
+The MSA are then used to build profile HMM.
+
+See also the package  \sbl_ref_package{HMMER_Wrapper}.
+
+\li (Step 3) Finally, the HMM are used to query \latex{\uniprot}. The obtained
+hits are filtered, so as to retain the sequences with properties
+related to the function studied.
+
+See also the pacakge \sbl_ref_package{DB_manipulator} .
 
 \section sec-Rigid_blocks_sequence_analyzer-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The program works in two distinct steps. 
+In the following, we detail the three steps just sketched.
 
 \subsection sec-Rigid_blocks_sequence_analyzer-structural-motifs Step 1: Structural motifs
 
-Recall the definition of a structural motif (see \sbl_ref_package{Rigid_blocks}).
+Structural motif are defined in the package \sbl_ref_package{Rigid_blocks}.
 
-Given a set \eql{\mathcal{S}} of \eql{N} structures, this package requires that the user runs
-all \eql{\dbinom{N}{2}} pairwise comparisons on the \eql{N} structures with the
+Given a set \eql{\calS} of \eql{N} structures, this package
+requires that the user runs all \eql{\dbinom{N}{2}} pairwise
+comparisons on the \eql{N} structures with the
 \sbl_ref_package{Rigid_blocks} package.
 
 
 \subsection sec-Rigid_blocks_sequence_analyzer-pcs Step 2: Parameterized consensus sequences
 
-Suppose the previous step yields a set \eql{\mathcal{M}} of \eql{n} motifs. 
+Suppose the previous step yields a set \eql{\calM} of \eql{n} motifs. 
 To each structural motif \eql{m}, we asspociate its \eql{\lrmsd} ratio \eql{m}.
-We build \eql{\mathcal{R}}, the set of all \eql{\lrmsd} ratios. 
+We build \eql{\calR}, the set of all \eql{\lrmsd} ratios. 
 
 
 \sbl_begin{definition}
 Consider a structure \eql{i \in S} together with a \lrmsd ratio \eql{r \in
-\mathcal{R}}. The parameterized consensus sequence \eql{\pconsSeq{i}{r}} with
+\calR}. The parameterized consensus sequence \eql{\pconsSeq{i}{r}} with
 the structure is defined as the sequence
 of this structure, into which every amino-acid position not involved
 in any motif with \lrmsd ratio less then \eql{r} is replaced by a gap.
@@ -59,7 +89,7 @@ The set of all parameterized consensus sequences is denoted \eql{\pconsSeq}.
 
 From the previously defined \eql{PCS}, we compute hybrid multiple sequence
 alignments.
-To do so, for a given ratio \eql{r} and \eql{\forall i \in \mathcal{S}}, we
+To do so, for a given ratio \eql{r} and \eql{\forall i \in \calS}, we
 build \eql{PCS_{\leq r}^i}. We then instantiate the multiple sequence alignment
 with the previously built \eql{PCS} as well as the full sequence of each structure. 
 

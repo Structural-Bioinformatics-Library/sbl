@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Molecular_covalent_structure, F. Cazals and T. Dreyfus, Representation of the topology of a molecule}
+\sbl_new_CSB_package{Molecular_covalent_structure, F. Cazals and A. Chevallier and T. Dreyfus, Representation of the topology of a molecule}
 */
 
 /**
@@ -78,8 +78,18 @@ and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.<
 </ul>
 
 
-\section covalent-impl Implementation
+\section covalent-impl Implementation: basic data structure
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+The first implementation provided uses internally a graph data structure
+to code particles and bonds, which comes with the following pros and cons:
+
+\li (pro) The graph comes with topological operations
+
+\li (cons) Access to the data members (internal coordinates in particular)
+are not optimized.
+
 
 Three important data structures are provided by this package :
 
@@ -354,6 +364,20 @@ library,</li>
 <li> \sbl_tparam{PDBLineFormat} : it is the parser of the PDB file from the \ESBTL library, using default traits.</li>
 
 </ul>
+
+
+\section covalent-impl-optimized Implementation: optimized data structure
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We also provide an optimized data structures using internally vectors.
+Its pros and cons are opposite to those of the basic data structure:
+
+
+\li (pro) Faster access to coordinates
+
+\li (cons) No graph data structure and the associated operations.
+
+\tored{Augustin / Tom: comment the differences wrt the previous section}
 
 
 \section covalent-examples Examples
