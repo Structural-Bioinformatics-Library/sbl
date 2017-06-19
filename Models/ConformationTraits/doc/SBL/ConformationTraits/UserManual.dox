@@ -106,12 +106,13 @@ to load conformations in two ways :
 
 \li from a plain text file listing PDB file paths from which conformations are created.
 
-\tored{fc: how do you control? reference the loader?}
-
 In the second case, it is possible to control which atoms are loaded
-(in particular : water molecules, hydrogens, hetero-atoms). It is also
-possible to save the loaded conformations from the PDB files into a
-D-dimensional point plain text file.
+\toblue{by switching tags using command-line options (in particular :
+<em>--water</em> for water molecules\, <em> hydrogens</em> for
+hydrogens\, <em>hetatoms</em> for hetero-atoms).} It is also possible
+to save the loaded conformations from the PDB files into a
+D-dimensional point plain text file \toblue{through the option
+<em>--save-ensembles</em>}.
 
 \subsection section-ConformationTraits-user-geom Geometric conformations outside the molecular realm
 

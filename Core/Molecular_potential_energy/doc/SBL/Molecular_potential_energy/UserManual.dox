@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Molecular_potential_energy, F. Cazals and T. Dreyfus, Computation of the potential energy of a molecule}
+\sbl_new_CSB_package{Molecular_potential_energy, F. Cazals and A. Chevallier and T. Dreyfus, Computation of the potential energy of a molecule}
 */
 
 /**
@@ -715,7 +715,7 @@ The following example instantiates the BLN69 potential energy :
 This section introduces  the different types defining the potential energy,
 used in the examples above.
 
-\subsection energy-ff-types-potential Potential energy
+\subsection energy-ff-types-potential Simple potential energy definition
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the sequel, we take for granted the enumeration of primitive internal
@@ -847,7 +847,7 @@ Contribution contrib;
 double e = contrib(C, S);
 \endverbatim
 
-\subsection energy-ff-types-conformations Defining conformation related types
+\subsection energy-ff-types-conformations Conformation related types definitions
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We need to define the types to represent a conformation, and to load
@@ -861,7 +861,7 @@ typedef Conformation_traits::Conformation                      Conformation;
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 \endverbatim
 
-\subsection energy-ff-types-cov Defining covalent structure related types
+\subsection energy-ff-types-cov Covalent structure related types definitions
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Four types have to be defined :
@@ -891,11 +891,8 @@ typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_s
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure_base, Covalent_structure_builder> Covalent_structure_loader;
 \endverbatim
 
-\section potential-energy-parameters Potential energy parameters
+\subsection potential-energy-parameters Potential energy parameters
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-\tored{what is the precise goal of this section??? why should one read it? is it advanced???}
 
 All the parameters used to compute the potential energy function
 are gathered in the class
@@ -925,11 +922,8 @@ typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure_base, UST>    
 
 \sbl_end{blue}
 
-\section potential-energy-optimized Optimized data structures
+\subsection potential-energy-optimized Optimized data structures
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\tored{put a subsection here}
-
 
 The way parameters are built and the access to the covalent structure
 data structure can be time consuming, in particular in the context of
@@ -990,10 +984,7 @@ typedef Structure_parameters_traits::Potential_energy_parameters                
 typedef Structure_parameters_traits::Build_structure_parameters                    Build_structure_parameters;
 \endverbatim
 
-
-\tored{are you sure this subsection comes here? this seems very basic: bonded vs non bonded}
-
-\subsection energy-ff-types-energy Defining the potential energy
+\subsection energy-ff-types-energy Potential energy : composed terms;
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Two important types have to be defined :

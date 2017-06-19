@@ -113,8 +113,6 @@ and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.<
 \section covalent-impl-default Implementation: default covalent structure -- with graph representation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{Three: is this correct? check since I created a new section for the optimized DS}
-
 Three important data structures are provided by this package :
 
 <ul>
@@ -398,8 +396,6 @@ library,</li>
 \section covalent-impl-optimized Implementation: covalent structure with optimized access
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{tell us which functionalities are missing}
-
 The class
 SBL::CSB::T_Molecular_covalent_structure_optimal\<\sbl_tparam{ParticleInfo}\>
 is an optimized version of the covalent structure data structure. In
@@ -416,11 +412,12 @@ structure. See the package
 \sbl_ref_package{Molecular_potential_energy} for examples and more
 details.
 
-Note that some functionalities are unavailable with the optimized data
-structure : in particular, the graph is not anymore avaialble, so that
-graph algorithms cannot be used anymore with the optimized data
-structure.
-
+\sbl_begin{blue} Note that all functionalities depending on the graph
+that are not used in the potential energy calculations are unavailable
+with the optimized data structure : in particular, it is not anymore
+possible to use the graph data structure itself, to dynamically change
+the graph (adding particles or bonds), nor to print the covalent
+structure in the <em>.dot</em> format.  \sbl_end{blue}
 
 
 \section covalent-examples Examples
