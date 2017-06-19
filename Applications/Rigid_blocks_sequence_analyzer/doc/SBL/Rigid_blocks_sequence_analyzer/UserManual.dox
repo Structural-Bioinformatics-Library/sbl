@@ -40,8 +40,6 @@ all \eql{\dbinom{N}{2}} pairwise comparisons on the \eql{N} structures with the
 
 
 \subsection sec-Rigid_blocks_sequence_analyzer-pcs Step 2: Parameterized consensus sequences
-\tored{Romain says: I'm not sure on how to add macros 
-for Doxygen (notably for PCS)}
 
 Suppose the previous step yields a set \eql{\mathcal{M}} of \eql{n} motifs. 
 To each structural motif \eql{m}, we asspociate its \eql{\lrmsd} ratio \eql{m}.

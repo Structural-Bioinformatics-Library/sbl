@@ -276,7 +276,7 @@ private:
   boost::program_options::options_description* m_options;
 
   //! The threshold option for comparing persistence diagram points
-  static unsigned                              s_threshold;
+  static double                                s_threshold;
 
   //! The maximum accepted size difference between two comparable blocks
   static unsigned                              s_size_diff;
@@ -413,7 +413,7 @@ typename T_Rigid_blocks_workflow<Traits>::Annotations_loader*
 T_Rigid_blocks_workflow<Traits>::s_annotations_loader;
 
 template <class Traits>
-unsigned                  
+double                  
 T_Rigid_blocks_workflow<Traits>::s_threshold = 20;
 
 template <class Traits>
@@ -515,7 +515,7 @@ add_workflow_options()
   this->m_options = new boost::program_options::options_description("Motif options"); 
   this->m_options->add_options()
     ("dist-threshold",
-     boost::program_options::value<unsigned>(&this->s_threshold)->default_value(20),
+     boost::program_options::value<double>(&this->s_threshold)->default_value(20),
      "The maximum distance between two comparable points in the persistence diagrams. ")
     ("size-diff",
      boost::program_options::value<unsigned>(&this->s_size_diff)->default_value(10),
