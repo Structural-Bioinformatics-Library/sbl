@@ -105,7 +105,7 @@ class Sequence_analyzer:
     __name_line_re__ = re.compile(">([\w\.]+)")
     __fasta_line_re__ = re.compile("^[A-Za-z]+")
 
-    def __init__(self, res_directory, fasta_file_path, output_directory = ""):
+    def __init__(self, res_directory = "", fasta_file_path = "", output_directory = ""):
         self.__structures__ = dict()
         self.__fasta__ = dict()
         self.__hmms__ = dict()
@@ -123,7 +123,7 @@ class Sequence_analyzer:
             return os.environ.get(name)    
 
 
-    def __parse_fasta_file__(fasta_file_path):
+    def __parse_fasta_file__(self, fasta_file_path):
         fasta_file = open(fasta_file_path)
         name = ""
         for line in fasta_file:
@@ -196,8 +196,13 @@ class Sequence_analyzer:
         dump_file = open(dump_filename, "w")
         for hit in results:
             dump_file.write("%s\n" % hit.accession)
+            
+    def __parse_pre_processed_hmms__(self, hmm_filename):
+        hmm = HMM()
+        hmm.parse(hmm_filename)
+        return hmm
 
-    def run(self, threshold, domain="ALL"): 
+    def run_step_two(self, threshold, post_processing=True, domain="ALL"): 
 
         #first get the involved partners
         sequences = dict()
@@ -213,14 +218,26 @@ class Sequence_analyzer:
         hmm = HMM("%s" % (signature), sequences, self.__uniprot_fasta_dir__, self.__output_directory__)
         hmm.run()
 
+        if post_processing:
+            self.__post_processing__(hmm)
+
+    def run_step_three(self, hmm_filename):
+        hmm = self.__parse_pre_processed_hmms__(hmm_filename)
+        self.__post_processing__(hmm)
+
+    def __post_processing__(self, hmm):
+
         accession_codes = hmm.get_results()
         hits_manager = DB_statistics(accesion_codes)
         chordata_cIIf = hf.Chordata_Class_II_hit_filter()
-
+        
         all_hits = hits_manager.get_hits()
         chordata_class_II_hits = hits_manager.get_filtered_hits(chordata_cIIf)
 
-        self.__dump_results__(all_hits, "%s/all_hits.txt" % self.__output_directory__)
-        self.__dump_results__(chordata_class_II_hits, "%s/filtered_hits.txt" % self.__output_directory__)
-    
+        if self.__output_directory__:
+            self.__dump_results__(all_hits, "%s/sbl-FunChaT-all_hits.txt" % self.__output_directory__)
+            self.__dump_results__(chordata_class_II_hits, "%s/sbl-FunChaT-filtered_hits.txt" % self.__output_directory__)
+        else:
+            self.__dump_results__(all_hits, "sbl-FunChaT-all_hits.txt")
+            self.__dump_results__(chordata_class_II_hits, "sbl-FunChaT-filtered_hits.txt")
 
