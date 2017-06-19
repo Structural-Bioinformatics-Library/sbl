@@ -46,12 +46,12 @@ int main(int argc, char *argv[])
   Electrostatic_gradient_contribution eg;
 
   unsigned nb_repeat = 1000;
-  for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
+  for(std::size_t i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {      
 
       Non_bonded_visitor::set_geometry(conformation_loader.get_geometric_model_ensemble()[i]);
       auto start = std::chrono::steady_clock::now();
-      for(int j = 0; j < nb_repeat; j++){
+      for(std::size_t j = 0; j < nb_repeat; j++){
             std::vector<Molar_energy_gradient_quantity> C;
 	    bg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
 	    ag(conformation_loader.get_geometric_model_ensemble()[i], S, C);
@@ -63,6 +63,18 @@ int main(int argc, char *argv[])
       auto finish = std::chrono::steady_clock::now();
       double elapsed_seconds = std::chrono::duration_cast<std::chrono::duration<double> >(finish - start).count();
       std::cout << "time: " << elapsed_seconds/nb_repeat << "s" << std::endl;
+
+      std::ofstream out("gradient.txt");
+      std::vector<Molar_energy_gradient_quantity> C;
+      bg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
+      ag(conformation_loader.get_geometric_model_ensemble()[i], S, C);
+      tg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
+      ljg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
+      eg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
+      out << C.size();
+      for(std::size_t j = 0; j < C.size(); j++)
+	out << " " << Unit_system_traits::value(C[j]);
+      out.close();
     }
   //! [Computing gradient of potential energy]
 

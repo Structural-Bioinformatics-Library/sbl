@@ -1290,15 +1290,27 @@ namespace SBL
     void
     T_Molecular_potential_energy_electrostatic_gradient<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p, std::vector<Molar_energy_gradient_quantity>& gradient)const
     {
-      T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure> bond_length_gradient;
-      FT* g = bond_length_gradient(C, S, p.first, p.second);
+      auto eps0  = PotentialEnergyParameters::get_dielectric_constant(S, p.first, p.second);
+
+      if(PotentialEnergyParameters::Unit_system_traits::value(eps0) == 0)
+	{
+	  gradient[3*S.get_model_position(p.first )+0] += 0.*Molar_energy_gradient_quantity();
+	  gradient[3*S.get_model_position(p.first )+1] += 0.*Molar_energy_gradient_quantity();
+	  gradient[3*S.get_model_position(p.first )+2] += 0.*Molar_energy_gradient_quantity();
+	  gradient[3*S.get_model_position(p.second)+0] += 0.*Molar_energy_gradient_quantity();
+	  gradient[3*S.get_model_position(p.second)+1] += 0.*Molar_energy_gradient_quantity();
+	  gradient[3*S.get_model_position(p.second)+2] += 0.*Molar_energy_gradient_quantity();
+	  return;
+	}
+      
       auto rij = Internal_coordinates().get_distance(C, S, p.first, p.second)*Unit_system_traits::angstroms;
       auto qi  = PotentialEnergyParameters::get_electrostatic_charge(S, p.first);
       auto qj  = PotentialEnergyParameters::get_electrostatic_charge(S, p.second);
-      auto eps0  = PotentialEnergyParameters::get_dielectric_constant(S, p.first, p.second);
-
       auto val = -qi*qj/(eps0*rij*rij);
       
+      T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure> bond_length_gradient;
+      
+      FT* g = bond_length_gradient(C, S, p.first, p.second);
       gradient[3*S.get_model_position(p.first )+0] += g[0]*val;
       gradient[3*S.get_model_position(p.first )+1] += g[1]*val;
       gradient[3*S.get_model_position(p.first )+2] += g[2]*val;
