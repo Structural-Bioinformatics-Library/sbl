@@ -6,6 +6,12 @@ if(NOT WIN32 AND NOT WIN34)
   pkg_search_module(Eigen eigen3)
 endif()
 
+find_package(Eigen3)
+
+if(Eigen3_FOUND)
+     set(Eigen_FOUND ON)
+endif()
+
 if(NOT Eigen_FOUND)
 
   if(EXISTS $ENV{EIGEN_DIR})
