@@ -112,7 +112,8 @@ int main(int argc, char *argv[])
   workflow.m_workflow.load(workflow.m_workflow.get_number_of_loaders() - 1);
   workflow.m_workflow.load(workflow.m_workflow.get_number_of_loaders() - 2);
   Amber_traits::Covalent_structure* S_optim = new Amber_traits::Covalent_structure();
-  Amber_traits::Build_structure_parameters()(&cs_loader->get_covalent_structure(0), *S_optim);
+  Amber_traits::Build_structure_parameters builder;
+  builder(cs_loader->get_covalent_structure(0), *S_optim);
   Energy_evaluator::s_S = S_optim;
   Gradient_evaluator::s_S = S_optim;
   Sample_random_generator::s_S = S_optim;
