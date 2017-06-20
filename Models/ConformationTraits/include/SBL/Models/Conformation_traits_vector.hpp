@@ -124,8 +124,14 @@ namespace std
     in >> dim;
     C.reserve(dim);
     C.resize(dim);
-    for(std::size_t i = 0; i < dim; i++)
-      in >> C[i];
+    std::size_t i = 0;
+    while(i < dim && !in.eof())
+      {
+	in >> C[i];
+	i++;
+      }
+    if(i < dim)
+      C.clear();
     return in;
   }
 

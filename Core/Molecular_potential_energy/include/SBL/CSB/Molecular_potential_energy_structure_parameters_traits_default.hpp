@@ -61,10 +61,9 @@ namespace SBL
       class Build_structure_parameters
       {
       public:
-	std::pair<Covalent_structure, Potential_energy_parameters>
-	operator()(CovalentStructure& S, Parameters& P)
+	void
+	operator()(CovalentStructure& S, Covalent_structure& S_opti)
 	{
-	  return std::make_pair(S, P);
 	}
       };
 

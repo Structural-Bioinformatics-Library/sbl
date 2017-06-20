@@ -95,7 +95,7 @@ namespace SBL
       //static std::vector<typename UnitSystemTraits::Molar_energy_quantity>          s_torsion_angle_force_constants;
       //static std::vector<unsigned int>                                              s_torsion_angle_periods;
       static std::vector<std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>> s_torsion_angle_parameters;
-      static std::vector<std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>> s_improper_angle_parameters;
+      static std::vector<std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Angle_force_constant_quantity> > s_improper_angle_parameters;
 
       //TODO impropers constants
 
@@ -103,8 +103,10 @@ namespace SBL
       static std::vector<typename UnitSystemTraits::Length_quantity>                  s_sigma_constants;
       //static std::vector<typename UnitSystemTraits::LJ_12_quantity>                 s_LJ_12_constants;
       static std::vector<typename UnitSystemTraits::Molar_energy_quantity>          s_Lennard_Jones_epsilon_constants;
-      static double                                                                 s_LJ14_scale;
+      static double                                                                 s_LJ_scale;
       static double                                                                 s_Coulomb_scale;
+      static double                                                                 s_LJ14_scale;
+      static double                                                                 s_Coulomb14_scale;
 
       static bool                                                                   s_ignore_1_3_interactions;
 
@@ -159,7 +161,7 @@ namespace SBL
         return s_torsion_angle_parameters[b.parameter_index + i];
       }
 
-      static inline std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity> get_improper_angle_parameters(const CovalentStructure& C, const typename CovalentStructure::Torsion_angle_rep& b){
+      static inline std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Angle_force_constant_quantity> get_improper_angle_parameters(const CovalentStructure& C, const typename CovalentStructure::Torsion_angle_rep& b){
         return s_torsion_angle_parameters[b.parameter_index];
       }
 
@@ -181,13 +183,12 @@ namespace SBL
       static inline typename UnitSystemTraits::LJ_6_quantity  get_Lennard_Jones_attractive_constant(const CovalentStructure& C, Particle_rep p, Particle_rep q){
       if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
 	return 0;
-
-      if(q < p)
-	std::swap(p, q);
-
-      auto val = Self::s_Lennard_Jones_attractive_constants[p*C.get_number_of_modeled_particles() + q];
-      if(UnitSystemTraits::value(val) != 0)
-	return val;
+      
+      if(!Self::s_Lennard_Jones_attractive_constants.empty())
+	{
+	  auto val = Self::s_Lennard_Jones_attractive_constants[p*C.get_number_of_modeled_particles() + q];
+	  return val;
+	}
       
       
       typename UnitSystemTraits::Length_quantity v = 0.5 * ( s_sigma_constants[C.get_non_bonded_parameters_index(p)] + s_sigma_constants[C.get_non_bonded_parameters_index(q)] );
@@ -196,31 +197,36 @@ namespace SBL
       }
 
       static inline typename UnitSystemTraits::LJ_12_quantity  get_Lennard_Jones_repulsive_constant(const CovalentStructure& C, Particle_rep p, Particle_rep q){
-      if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
-	return 0;
+	if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
+	  return 0;
 
-      if(q < p)
-	std::swap(p, q);
-
-      auto val = Self::s_Lennard_Jones_repulsive_constants[p*C.get_number_of_modeled_particles() + q];
-      if(UnitSystemTraits::value(val) != 0)
-	return val;
+	if(!Self::s_Lennard_Jones_repulsive_constants.empty())
+	  {
+	    auto val = Self::s_Lennard_Jones_repulsive_constants[p*C.get_number_of_modeled_particles() + q];
+	    return val;
+	  }
       
-        typename UnitSystemTraits::Length_quantity v = 0.5 * ( s_sigma_constants[C.get_non_bonded_parameters_index(p)] + s_sigma_constants[C.get_non_bonded_parameters_index(q)] );
-        auto v2 = v*v;
-        typename UnitSystemTraits::LJ_6_quantity v6 = v2*v2*v2;
-        typename UnitSystemTraits::LJ_12_quantity v12 = 4.*v6*v6;
-        return v12;
+	typename UnitSystemTraits::Length_quantity v = 0.5 * ( s_sigma_constants[C.get_non_bonded_parameters_index(p)] + s_sigma_constants[C.get_non_bonded_parameters_index(q)] );
+	auto v2 = v*v;
+	typename UnitSystemTraits::LJ_6_quantity v6 = v2*v2*v2;
+	typename UnitSystemTraits::LJ_12_quantity v12 = 4.*v6*v6;
+	return v12;
       }
 
       static inline typename UnitSystemTraits::Molar_energy_quantity get_Lennard_Jones_epsilon_constant(const CovalentStructure& C, const Particle_rep& p, const Particle_rep& q){
       if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
 	return 0;
-      auto eps = CGAL::sqrt(UnitSystemTraits::value(s_Lennard_Jones_epsilon_constants[C.get_non_bonded_parameters_index(p)]) * UnitSystemTraits::value(s_Lennard_Jones_epsilon_constants[C.get_non_bonded_parameters_index(q)]))*UnitSystemTraits::energy_unit/UnitSystemTraits::amount_unit;
+      
+      auto eps = 1*UnitSystemTraits::energy_unit/UnitSystemTraits::amount_unit;
+
+      if(!s_Lennard_Jones_epsilon_constants.empty())
+	eps = CGAL::sqrt(UnitSystemTraits::value(s_Lennard_Jones_epsilon_constants[C.get_non_bonded_parameters_index(p)]) * UnitSystemTraits::value(s_Lennard_Jones_epsilon_constants[C.get_non_bonded_parameters_index(q)]))*UnitSystemTraits::energy_unit/UnitSystemTraits::amount_unit;
 
 	if(C.are_1_4(p,q)){
 	  eps *= s_LJ14_scale;
 	}
+	else
+	  eps *= s_LJ_scale;
 	return eps;
       }
 
@@ -233,6 +239,8 @@ namespace SBL
 	return 0;
         auto eps = 1.*UnitSystemTraits::charge_unit*UnitSystemTraits::charge_unit/UnitSystemTraits::length_unit/UnitSystemTraits::energy_unit*UnitSystemTraits::amount_unit;
         if(C.are_1_4(p, q))
+          eps /= Self::s_Coulomb14_scale;
+	else
           eps /= Self::s_Coulomb_scale;
         return eps;
       }
@@ -274,7 +282,7 @@ namespace SBL
     template <class CovalentStructure, class UnitSystemTraits>
     std::vector<std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>> T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_torsion_angle_parameters;
     template <class CovalentStructure, class UnitSystemTraits>
-    std::vector<std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>> T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_improper_angle_parameters;
+    std::vector<std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Angle_force_constant_quantity> > T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_improper_angle_parameters;
 
 
     //TODO impropers constants
@@ -290,10 +298,16 @@ namespace SBL
     std::vector<typename UnitSystemTraits::Molar_energy_quantity>          T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_Lennard_Jones_epsilon_constants;
 
     template <class CovalentStructure, class UnitSystemTraits>
-    double                                                                 T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_LJ14_scale = 0;
+    double                                                                 T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_LJ_scale = 1;
 
     template <class CovalentStructure, class UnitSystemTraits>
-    double                                                                 T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_Coulomb_scale = 0;     
+    double                                                                 T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_Coulomb_scale = 1;     
+
+    template <class CovalentStructure, class UnitSystemTraits>
+    double                                                                 T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_LJ14_scale = 1;
+
+    template <class CovalentStructure, class UnitSystemTraits>
+    double                                                                 T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_Coulomb14_scale = 1;     
     template <class CovalentStructure, class UnitSystemTraits>
     bool
     T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_ignore_1_3_interactions = false;

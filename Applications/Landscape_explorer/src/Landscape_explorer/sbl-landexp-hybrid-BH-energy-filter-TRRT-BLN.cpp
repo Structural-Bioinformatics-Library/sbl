@@ -95,7 +95,7 @@ typedef T_Landscape_explorer_workflow<Traits>                             Workfl
 int main(int argc, char *argv[])
 {
   Workflow workflow("sbl-landexp-hybrid-BH-energy-filter-TRRT-BLN", "This explorer is designed for BLN69 using hybrid algorithm with basins hopping and TRRT algorithm, with the lRMSD, and additional filters on energy.");
-  BLN69_traits::Potential_energy_parameters_loader* params_loader = workflow.m_workflow.add_loader<BLN69_traits::Potential_energy_parameters_loader>("Force Field Parameters");
+  workflow.m_workflow.add_loader<BLN69_traits::Potential_energy_parameters_loader>("Force Field Parameters");
   
   workflow.m_workflow.parse_command_line(argc, argv);
   
@@ -104,18 +104,20 @@ int main(int argc, char *argv[])
   //load all other ones.
   workflow.m_workflow.load(workflow.m_workflow.get_number_of_loaders() - 1);
 
-  BLN69_traits::Covalent_structure_base S;
-  BLN69_traits::Covalent_structure_builder()(S);
-  BLN69_traits::Covalent_structure S_optim;
-  S_optim = BLN69_traits::Build_structure_parameters()(S, *params_loader).first;
-  BLN69_traits::Energy_evaluator::s_S = &S_optim;
-  BLN69_traits::Gradient_evaluator::s_S = &S_optim;
-
+  BLN69_traits::Covalent_structure_base* S = new BLN69_traits::Covalent_structure_base();
+  BLN69_traits::Covalent_structure_builder()(*S);
+  BLN69_traits::Covalent_structure* S_optim = new BLN69_traits::Covalent_structure();
+  BLN69_traits::Build_structure_parameters()(*S, *S_optim);
+  BLN69_traits::Energy_evaluator::s_S = S_optim;
+  BLN69_traits::Gradient_evaluator::s_S = S_optim;
   
   for(std::size_t i = 0; i+1 < workflow.m_workflow.get_number_of_loaders(); i++)
     workflow.m_workflow.load(i);
   
   workflow.initialize();
   workflow.m_workflow.start();
+
+  delete S;
+  delete S_optim;
   return 0;
 }

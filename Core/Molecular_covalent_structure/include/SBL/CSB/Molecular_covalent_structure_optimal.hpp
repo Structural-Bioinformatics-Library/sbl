@@ -55,6 +55,11 @@
 #include <boost/iterator/counting_iterator.hpp>
 #endif
 
+#ifndef _STL_UNORDERED_MAP_
+#define _STL_UNORDERED_MAP_
+#include <unordered_map>
+#endif
+
 namespace SBL
 {
 
@@ -127,17 +132,19 @@ namespace SBL
       typedef typename std::vector<Torsion_angle_rep>::const_iterator            Dihedral_angles_iterator;
       typedef typename std::vector<Torsion_angle_rep>::const_iterator            Improper_angles_iterator;
 
-      typedef typename std::vector<Bond_rep>::const_iterator                     Incident_bonds_iterator;
+      typedef typename std::list<Bond_rep>::const_iterator                     Incident_bonds_iterator;
 
     private:
       std::vector<Particle_info>      m_particles_vec;
       std::vector<unsigned>           m_non_bonded_parameters_index_vec;
       std::vector<Bond_rep>           m_bonds_rep_vec;
-      std::vector<std::vector<Bond_rep> > m_incident_bonds_rep_vec;
+      std::vector<std::list<Bond_rep> > m_incident_bonds_rep_vec;
       std::vector<Bond_angle_rep>     m_bond_angle_rep_vec;
       std::vector<Torsion_angle_rep>  m_improper_angle_rep_vec;
       std::vector<Torsion_angle_rep>  m_dihedral_angle_rep_vec;
 
+      std::unordered_map<std::size_t, Bond_rep> m_particles_to_bond;
+      std::unordered_map<std::size_t, Bond_angle_rep> m_bonds_to_bond_angle;
 
       //TODO:imprper
 
@@ -169,11 +176,14 @@ namespace SBL
 	this->m_non_bonded_parameters_index_vec[p] = i;
       }      
       inline std::vector<Bond_rep>& get_bonds(){return this->m_bonds_rep_vec;}
-      inline std::vector<std::vector<Bond_rep> >& get_incident_bonds(){return this->m_incident_bonds_rep_vec;}
+      inline std::vector<std::list<Bond_rep> >& get_incident_bonds(){return this->m_incident_bonds_rep_vec;}
       inline std::vector<Bond_angle_rep>& get_bond_angles(){return this->m_bond_angle_rep_vec;}
       inline std::vector<Torsion_angle_rep>& get_proper_angles(){return this->m_dihedral_angle_rep_vec;}
       inline std::vector<Torsion_angle_rep>& get_improper_angles(){return this->m_improper_angle_rep_vec;}
 
+      inline std::unordered_map<std::size_t, Bond_rep>& get_particles_to_bond_map(){return this->m_particles_to_bond;}
+      inline std::unordered_map<std::size_t, Bond_angle_rep>& get_bonds_to_bond_angle_map(){return this->m_bonds_to_bond_angle;}
+      
       inline std::vector<unsigned>& get_molecules_vec(void){return this->m_molecules;}
       template <class OutputIterator>
       inline OutputIterator get_molecules(OutputIterator out){return std::copy(this->m_molecules.begin(), this->m_molecules.end(), out);}
@@ -234,12 +244,13 @@ namespace SBL
 
       inline Particle_rep get_particle_rep(Torsion_angle_rep b, unsigned i)const;
 
-      /*inline std::pair<bool, Bond_rep> get_bond_rep(Particle_rep p, Particle_rep q)const;
+      inline std::pair<bool, Bond_rep> get_bond_rep(Particle_rep p, Particle_rep q)const;
 
 	inline Bond_rep get_mirror_bond_rep(Bond_rep u)const;
 
 	inline std::pair<bool, Bond_angle_rep> get_bond_angle_rep(Bond_rep b_1, Bond_rep b_2)const;
 
+      /*
 	inline std::pair<bool, Torsion_angle_rep> get_torsion_angle_rep(Bond_rep b_1, Bond_rep b_2, Bond_rep b_3)const;
 
 	inline std::pair<bool, Particle_rep> find_particle(const ParticleInfo& info)const;
@@ -451,17 +462,45 @@ namespace SBL
       return p;
     }
 
-    /*std::pair<bool, T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep>
-      T_Molecular_covalent_structure_optimal<ParticleInfo>::get_bond_rep(Particle_rep p, Particle_rep q)const{
+    template <class ParticleInfo>
+    std::pair<bool, typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep>
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::get_bond_rep(Particle_rep p, Particle_rep q)const{
+      std::size_t n = p*get_number_of_modeled_particles() + q;
+      typename std::unordered_map<std::size_t, Bond_rep>::const_iterator
+	find = this->m_particles_to_bond.find(n);
+      return std::make_pair(find != this->m_particles_to_bond.end(), find->second);
+    }
 
-      }
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::get_mirror_bond_rep(T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep u)const
+    {
+      Bond_rep v = u;
+      v.atom_1 = u.atom_2;
+      v.atom_2 = u.atom_1;
+      return v;
+    }
 
-      T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep
-      T_Molecular_covalent_structure_optimal<ParticleInfo>::get_mirror_bond_rep(T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep u)const;
+    template <class ParticleInfo>
+    std::pair<bool, typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_angle_rep>
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::get_bond_angle_rep(T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep b_1, T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep b_2)const
+    {
+      if(b_1.atom_2 != b_2.atom_1 || b_1.atom_1 != b_2.atom_2)
+	return std::make_pair(false, Bond_angle_rep());
 
-      std::pair<bool, T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_angle_rep>
-      T_Molecular_covalent_structure_optimal<ParticleInfo>::get_bond_angle_rep(T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep b_1, T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep b_2)const;
+      if(b_1.atom_1 == b_2.atom_2)
+	std::swap(b_1, b_2);
+	  
+      std::size_t n =
+	b_1.atom_1*get_number_of_modeled_particles()*get_number_of_modeled_particles() +
+	b_2.atom_1*get_number_of_modeled_particles() +
+	b_2.atom_2;
+      typename std::unordered_map<std::size_t, Bond_angle_rep>::const_iterator
+	find = this->m_bonds_to_bond_angle.find(n);
+      return std::make_pair(find != this->m_bonds_to_bond_angle.end(), find->second);
+    }
 
+    /*
       std::pair<bool, T_Molecular_covalent_structure_optimal<ParticleInfo>::Torsion_angle_rep>
       T_Molecular_covalent_structure_optimal<ParticleInfo>::get_torsion_angle_rep(T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep b_1, T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep b_2, T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep b_3)const;
 

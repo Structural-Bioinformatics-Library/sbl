@@ -44,6 +44,9 @@
 #include <SBL/Models/Conformation_traits.hpp>
 #endif
 
+#include <iostream>
+#include <fstream>
+
 //List of classes
 template <class SampleSelectorBH, class SampleSelectorHybridizer>
 class T_Sample_selector_hybrid_for_BH;
@@ -232,19 +235,20 @@ private:
   template <class ExplorationAlgorithm, class ExplorationParameters>
   void load_init_point(ExplorationAlgorithm& explorer, ExplorationParameters& parameters)const
     {
-      std::ifstream in(Self::s_init_filename.c_str());
-      while(!in.eof())
-	{
-	  typename SampleSelectorBH::EL_sample_type* s = new typename SampleSelectorBH::EL_sample_type();
-	  in >> *s;
-	  if(Conformation_traits::dimension(*s) == 0)
-	    delete s;
-	  else
-	    {
-	      explorer.insert(parameters, s);
-	    }
-	}
+      std::string filename = Self::s_init_filename;
+      const char* f = filename.c_str();
+      std::cout << filename << std::endl;
+      std::ifstream in(filename.c_str());
+      assert(in.is_open());
+      typename SampleSelectorBH::EL_sample_type* s = new typename SampleSelectorBH::EL_sample_type();
+      in >> *s;
       in.close();
+      if(Conformation_traits::dimension(*s) == 0)
+	delete s;
+      else
+	{
+	  explorer.insert(parameters, s);
+	}
     }
 };
 

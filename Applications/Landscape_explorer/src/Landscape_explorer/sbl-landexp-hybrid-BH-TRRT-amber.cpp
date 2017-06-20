@@ -99,7 +99,7 @@ typedef T_Landscape_explorer_workflow<Traits>                   Workflow;
 int main(int argc, char *argv[])
 {
   Workflow workflow("sbl-landexp-hybrid-BH-TRRT-amber", "This explorer is designed for Amber force field using basins hopping / TRRT hybrid algorithm, with the lRMSD.");
-  Amber_traits::Potential_energy_parameters_loader* params_loader = workflow.m_workflow.add_loader<Amber_traits::Potential_energy_parameters_loader>("Force Field Parameters");
+  workflow.m_workflow.add_loader<Amber_traits::Potential_energy_parameters_loader>("Force Field Parameters");
   Amber_traits::Covalent_structure_loader* cs_loader = workflow.m_workflow.add_loader<Amber_traits::Covalent_structure_loader>("Covalent Structure");
   workflow.m_workflow.parse_command_line(argc, argv);
 
@@ -111,16 +111,19 @@ int main(int argc, char *argv[])
   //one), load it, then load all other ones.
   workflow.m_workflow.load(workflow.m_workflow.get_number_of_loaders() - 1);
   workflow.m_workflow.load(workflow.m_workflow.get_number_of_loaders() - 2);
-  Amber_traits::Covalent_structure S_optim;
-  S_optim = Amber_traits::Build_structure_parameters()(cs_loader->get_covalent_structure(0), *params_loader).first;
-  Energy_evaluator::s_S = &S_optim;
-  Gradient_evaluator::s_S = &S_optim;
-  Sample_random_generator::s_S = &S_optim;
+  Amber_traits::Covalent_structure* S_optim = new Amber_traits::Covalent_structure();
+  Amber_traits::Build_structure_parameters()(&cs_loader->get_covalent_structure(0), *S_optim);
+  Energy_evaluator::s_S = S_optim;
+  Gradient_evaluator::s_S = S_optim;
+  Sample_random_generator::s_S = S_optim;
 
   for(std::size_t i = 0; i+2 < workflow.m_workflow.get_number_of_loaders(); i++)
     workflow.m_workflow.load(i);
   
   workflow.initialize();
-  workflow.m_workflow.start(); 
+  workflow.m_workflow.start();
+
+  delete S_optim;
+  
   return 0;
 }

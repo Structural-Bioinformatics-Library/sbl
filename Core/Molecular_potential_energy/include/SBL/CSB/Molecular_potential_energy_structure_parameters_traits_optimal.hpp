@@ -71,16 +71,14 @@ namespace SBL
       class Build_structure_parameters
       {
       public:
-	std::pair<Covalent_structure, Potential_energy_parameters>
-	operator()(CovalentStructureBase& C, PotentialEnergyParametersBase& Ep)
+	void
+	operator()(CovalentStructureBase& C, Covalent_structure& C_opti)
 	{
-
-	  Covalent_structure C_opti;
-	  Potential_energy_parameters Ep_opti;
-
-	  Ep_opti.s_LJ14_scale = Ep.s_fudge_LJ14_constant;
-	  Ep_opti.s_Coulomb_scale = Ep.s_fudge_QQ14_constant;
-	  Ep_opti.s_ignore_1_3_interactions = Ep.s_ignore_1_3_interactions;
+	  Potential_energy_parameters::s_LJ_scale = PotentialEnergyParametersBase::s_fudge_LJ_constant;
+	  Potential_energy_parameters::s_LJ14_scale = PotentialEnergyParametersBase::s_fudge_LJ14_constant;
+	  Potential_energy_parameters::s_Coulomb_scale = PotentialEnergyParametersBase::s_fudge_QQ_constant;
+	  Potential_energy_parameters::s_Coulomb14_scale = PotentialEnergyParametersBase::s_fudge_QQ14_constant;
+	  Potential_energy_parameters::s_ignore_1_3_interactions = PotentialEnergyParametersBase::s_ignore_1_3_interactions;
 
 	  //particles
 	  std::map<unsigned,unsigned> particle_parameters_map;
@@ -90,21 +88,35 @@ namespace SBL
 	  for(auto it = C.particles_begin(); it != C.particles_end(); it++){
 
 	
-	    //auto LJ6 = Ep.get_Lennard_Jones_attractive_constant(C,*it);
+	    //auto LJ6 = PotentialEnergyParametersBase::get_Lennard_Jones_attractive_constant(C,*it);
 
 	    std::ostringstream oss;
 	    oss << C.get_graph()[*it];
 	    std::string name_p = oss.str();
-	    unsigned i1 = Ep.s_name_to_index[name_p];
+	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p];
+	    int index = -1;
 	    if(particle_parameters_map.find(i1) == particle_parameters_map.end()){
+	      if(!PotentialEnergyParametersBase::s_Lennard_Jones_sigma_constants.empty())
+		{
+		  index = Potential_energy_parameters::s_sigma_constants.size();
+		  Potential_energy_parameters::s_sigma_constants.push_back(PotentialEnergyParametersBase::s_Lennard_Jones_sigma_constants[i1]);
+		}
+	      
+	      if(!PotentialEnergyParametersBase::s_Lennard_Jones_epsilon_constants.empty())
+		{
+		  index = Potential_energy_parameters::s_Lennard_Jones_epsilon_constants.size();
+		  Potential_energy_parameters::s_Lennard_Jones_epsilon_constants.push_back(PotentialEnergyParametersBase::s_Lennard_Jones_epsilon_constants[i1]);
+		}
+	      
+	      if(!PotentialEnergyParametersBase::s_electrostatic_charges.empty())
+		{
+		  index = Potential_energy_parameters::s_electrostatic_charges.size();
+		  Potential_energy_parameters::s_electrostatic_charges.push_back(PotentialEnergyParametersBase::s_electrostatic_charges[i1]);
+		}
 
-	      Ep_opti.s_sigma_constants.push_back(Ep.s_Lennard_Jones_sigma_constants[i1]);
-	      Ep_opti.s_Lennard_Jones_epsilon_constants.push_back(Ep.s_Lennard_Jones_epsilon_constants[i1]);
-	      Ep_opti.s_electrostatic_charges.push_back(Ep.s_electrostatic_charges[i1]);
-	      //Ep_opti.s_dielectric_constants.push_back(Ep.s_dielectric_constants[i1]);
-	      particle_parameters_map[i1] = Ep_opti.s_sigma_constants.size() -1;
+	      particle_parameters_map[i1] = index;
 	    }
-	    C_opti.set_non_bonded_parameters_index(C.get_model_position(*it), particle_parameters_map[i1]);
+	    C_opti.set_non_bonded_parameters_index(C.get_model_position(*it), particle_parameters_map[i1]);	      
 	    C_opti.get_particles()[C.get_model_position(*it)] = C.get_graph()[*it];
 	  }
 
@@ -113,14 +125,16 @@ namespace SBL
 	  C_opti.get_are_13().resize(C_opti.get_particles().size()*C_opti.get_particles().size());
 	  C_opti.get_are_14().resize(C_opti.get_particles().size()*C_opti.get_particles().size());
 	  for(auto it = C.particles_begin(); it != C.particles_end(); it++){
-	    for(auto it2 = C.particles_begin(); it2 != C.particles_end(); it2++){
-	      int i1 = C.get_model_position(*it);
-	      int i2 = C.get_model_position(*it2);
-	      int pos = i1 * C_opti.get_particles().size() + i2;
-	      C_opti.get_are_12()[pos] = C.are_1_2(*it,*it2);
-	      C_opti.get_are_13()[pos] = C.are_1_3(*it,*it2);
-	      C_opti.get_are_14()[pos] = C.are_1_4(*it,*it2);
-	    }
+	    for(auto it2 = it; it2 != C.particles_end(); it2++)
+	      if(it != it2)
+		{
+		  int i1 = C.get_model_position(*it);
+		  int i2 = C.get_model_position(*it2);
+		  int pos = i1 * C_opti.get_particles().size() + i2;
+		  C_opti.get_are_12()[pos] = C.are_1_2(*it,*it2);
+		  C_opti.get_are_13()[pos] = C.are_1_3(*it,*it2);
+		  C_opti.get_are_14()[pos] = C.are_1_4(*it,*it2);
+		}
 	  }
 
 
@@ -137,12 +151,12 @@ namespace SBL
 	    std::ostringstream oss1;
 	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
 	    std::string name_p1 = oss1.str();
-	    unsigned i1 = Ep.s_name_to_index[name_p1];
+	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p1];
 
 	    std::ostringstream oss2;
 	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
 	    std::string name_p2 = oss2.str();
-	    unsigned i2 = Ep.s_name_to_index[name_p2];
+	    unsigned i2 = PotentialEnergyParametersBase::s_name_to_index[name_p2];
 
 	    std::pair<unsigned,unsigned> b_rep = {i1,i2};
 	    std::pair<unsigned,unsigned> b_rep_ = {i2,i1};
@@ -150,15 +164,17 @@ namespace SBL
 	    if(bond_parameters_map.find(b_rep) == bond_parameters_map.end()){
 
 	      //parameters do not exist yet
-	      Ep_opti.s_equilibrium_bond_lengths.push_back(Ep.get_equilibrium_bond_length(C,b));
-	      Ep_opti.s_bond_length_force_constants.push_back(Ep.get_bond_length_force_constant(C,b));
-	      bond_parameters_map[b_rep] = Ep_opti.s_equilibrium_bond_lengths.size()-1;
-	      bond_parameters_map[b_rep_] = Ep_opti.s_equilibrium_bond_lengths.size()-1;
+	      Potential_energy_parameters::s_equilibrium_bond_lengths.push_back(PotentialEnergyParametersBase::get_equilibrium_bond_length(C,b));
+	      Potential_energy_parameters::s_bond_length_force_constants.push_back(PotentialEnergyParametersBase::get_bond_length_force_constant(C,b));
+	      bond_parameters_map[b_rep] = Potential_energy_parameters::s_equilibrium_bond_lengths.size()-1;
+	      bond_parameters_map[b_rep_] = Potential_energy_parameters::s_equilibrium_bond_lengths.size()-1;
 	    }
 
 	    bond_rep.parameter_index = bond_parameters_map[b_rep];
 
 	    C_opti.get_bonds().push_back(bond_rep);
+	    C_opti.get_particles_to_bond_map().insert(std::make_pair(i1*C.get_number_of_modeled_particles() + i2, bond_rep));
+	    C_opti.get_particles_to_bond_map().insert(std::make_pair(i2*C.get_number_of_modeled_particles() + i1, bond_rep));
 	  }
 
 	  //incident bonds:
@@ -186,17 +202,17 @@ namespace SBL
 	    std::ostringstream oss1;
 	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
 	    std::string name_p1 = oss1.str();
-	    unsigned i1 = Ep.s_name_to_index[name_p1];
+	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p1];
 
 	    std::ostringstream oss2;
 	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
 	    std::string name_p2 = oss2.str();
-	    unsigned i2 = Ep.s_name_to_index[name_p2];
+	    unsigned i2 = PotentialEnergyParametersBase::s_name_to_index[name_p2];
 
 	    std::ostringstream oss3;
 	    oss3 << C.get_graph()[C.get_particle_rep(b,2)];
 	    std::string name_p3 = oss3.str();
-	    unsigned i3 = Ep.s_name_to_index[name_p3];
+	    unsigned i3 = PotentialEnergyParametersBase::s_name_to_index[name_p3];
 
 	    //std::pair<unsigned,unsigned> b_rep = {i1,i2};
 	    //std::pair<unsigned,unsigned> b_rep_ = {i2,i1};
@@ -206,14 +222,16 @@ namespace SBL
 	    if(bond_angle_parameters_map.find(b_rep) == bond_angle_parameters_map.end()){
 
 	      //parameters do not exist yet
-	      Ep_opti.s_equilibrium_bond_angles.push_back(Ep.get_equilibrium_bond_angle(C,b));
-	      Ep_opti.s_bond_angle_force_constants.push_back(Ep.get_bond_angle_force_constant(C,b));
-	      bond_angle_parameters_map[b_rep] = Ep_opti.s_equilibrium_bond_angles.size()-1;
+	      Potential_energy_parameters::s_equilibrium_bond_angles.push_back(PotentialEnergyParametersBase::get_equilibrium_bond_angle(C,b));
+	      Potential_energy_parameters::s_bond_angle_force_constants.push_back(PotentialEnergyParametersBase::get_bond_angle_force_constant(C,b));
+	      bond_angle_parameters_map[b_rep] = Potential_energy_parameters::s_equilibrium_bond_angles.size()-1;
 	    }
 
 	    bond_rep.parameter_index = bond_angle_parameters_map[b_rep];
 
 	    C_opti.get_bond_angles().push_back(bond_rep);
+	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(i1*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + i2*C.get_number_of_modeled_particles() + i3, bond_rep));
+	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(i3*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + i2*C.get_number_of_modeled_particles() + i1, bond_rep));
 	  }
 
 	  //torsion angles
@@ -230,22 +248,22 @@ namespace SBL
 	    std::ostringstream oss1;
 	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
 	    std::string name_p1 = oss1.str();
-	    unsigned i1 = Ep.s_name_to_index[name_p1];
+	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p1];
 
 	    std::ostringstream oss2;
 	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
 	    std::string name_p2 = oss2.str();
-	    unsigned i2 = Ep.s_name_to_index[name_p2];
+	    unsigned i2 = PotentialEnergyParametersBase::s_name_to_index[name_p2];
 
 	    std::ostringstream oss3;
 	    oss3 << C.get_graph()[C.get_particle_rep(b,2)];
 	    std::string name_p3 = oss3.str();
-	    unsigned i3 = Ep.s_name_to_index[name_p3];
+	    unsigned i3 = PotentialEnergyParametersBase::s_name_to_index[name_p3];
 
 	    std::ostringstream oss4;
 	    oss4 << C.get_graph()[C.get_particle_rep(b,3)];
 	    std::string name_p4 = oss4.str();
-	    unsigned i4 = Ep.s_name_to_index[name_p4];
+	    unsigned i4 = PotentialEnergyParametersBase::s_name_to_index[name_p4];
 
 
 	    //std::pair<unsigned,unsigned> b_rep = {i1,i2};
@@ -255,19 +273,19 @@ namespace SBL
 
 	    if(torsion_angle_parameters_map.find(t_rep) == torsion_angle_parameters_map.end()){
 
-	      torsion_angle_parameters_map[t_rep] = Ep_opti.s_torsion_angle_parameters.size();
-	      for(unsigned i = 0 ; i < Ep.get_torsion_angle_number_of_periods(C,b); i++){
-		Ep_opti.s_torsion_angle_parameters.push_back(Ep.get_torsion_angle_parameters(C,b,i));
+	      torsion_angle_parameters_map[t_rep] = Potential_energy_parameters::s_torsion_angle_parameters.size();
+	      for(unsigned i = 0 ; i < PotentialEnergyParametersBase::get_torsion_angle_number_of_periods(C,b); i++){
+		Potential_energy_parameters::s_torsion_angle_parameters.push_back(PotentialEnergyParametersBase::get_torsion_angle_parameters(C,b,i));
 	      }
 	      //parameters do not exist yet
-	      //Ep_opti.s_equilibrium_bond_angles.push_back(Ep.get_equilibrium_bond_angle(C,b));
-	      //Ep_opti.s_bond_angle_force_constants.push_back(Ep.get_bond_angle_force_constant(C,b));
-	      //bond_angle_parameters_map[b_rep] = Ep_opti.s_equilibrium_bond_angles.size()-1;
+	      //Potential_energy_parameters::s_equilibrium_bond_angles.push_back(PotentialEnergyParametersBase::get_equilibrium_bond_angle(C,b));
+	      //Potential_energy_parameters::s_bond_angle_force_constants.push_back(PotentialEnergyParametersBase::get_bond_angle_force_constant(C,b));
+	      //bond_angle_parameters_map[b_rep] = Potential_energy_parameters::s_equilibrium_bond_angles.size()-1;
 
 	    }
 
 	    torsion_rep.parameter_index = torsion_angle_parameters_map[t_rep];
-	    torsion_rep.number_of_periods = Ep.get_torsion_angle_number_of_periods(C,b);
+	    torsion_rep.number_of_periods = PotentialEnergyParametersBase::get_torsion_angle_number_of_periods(C,b);
 
 	    C_opti.get_proper_angles().push_back(torsion_rep);
 	    
@@ -287,30 +305,30 @@ namespace SBL
 	    std::ostringstream oss1;
 	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
 	    std::string name_p1 = oss1.str();
-	    unsigned i1 = Ep.s_name_to_index[name_p1];
+	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p1];
 
 	    std::ostringstream oss2;
 	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
 	    std::string name_p2 = oss2.str();
-	    unsigned i2 = Ep.s_name_to_index[name_p2];
+	    unsigned i2 = PotentialEnergyParametersBase::s_name_to_index[name_p2];
 
 	    std::ostringstream oss3;
 	    oss3 << C.get_graph()[C.get_particle_rep(b,2)];
 	    std::string name_p3 = oss3.str();
-	    unsigned i3 = Ep.s_name_to_index[name_p3];
+	    unsigned i3 = PotentialEnergyParametersBase::s_name_to_index[name_p3];
 
 	    std::ostringstream oss4;
 	    oss4 << C.get_graph()[C.get_particle_rep(b,3)];
 	    std::string name_p4 = oss4.str();
-	    unsigned i4 = Ep.s_name_to_index[name_p4];
+	    unsigned i4 = PotentialEnergyParametersBase::s_name_to_index[name_p4];
 
 
 
 	    std::tuple<unsigned,unsigned,unsigned,unsigned> t_rep = std::tuple<unsigned,unsigned,unsigned,unsigned>{i1,i2,i3,i4};
 
 	    if(improper_angle_parameters_map.find(t_rep) == improper_angle_parameters_map.end()){
-	      improper_angle_parameters_map[t_rep] = Ep_opti.s_improper_angle_parameters.size();
-	      Ep_opti.s_improper_angle_parameters.push_back(Ep.get_improper_angle_parameters(C,b));
+	      improper_angle_parameters_map[t_rep] = Potential_energy_parameters::s_improper_angle_parameters.size();
+	      Potential_energy_parameters::s_improper_angle_parameters.push_back(PotentialEnergyParametersBase::get_improper_angle_parameters(C,b));
 	    }
 
 	    torsion_rep.parameter_index = improper_angle_parameters_map[t_rep];
@@ -321,12 +339,12 @@ namespace SBL
 
 
 	  //Secondary structure in linear structure (BLN case)	  
-	  Ep_opti.s_secondary_structure = Ep.s_secondary_structure;
-	  Ep_opti.s_dihedral_coefficients.reserve(4*Ep.s_dihedral_coefficients.size());
-	  Ep_opti.s_dihedral_coefficients.resize(4*Ep.s_dihedral_coefficients.size(), 0);
-	  for(std::size_t i = 0; i < Ep.s_dihedral_coefficients.size(); i++)
+	  Potential_energy_parameters::s_secondary_structure = PotentialEnergyParametersBase::s_secondary_structure;
+	  Potential_energy_parameters::s_dihedral_coefficients.reserve(4*PotentialEnergyParametersBase::s_dihedral_coefficients.size());
+	  Potential_energy_parameters::s_dihedral_coefficients.resize(4*PotentialEnergyParametersBase::s_dihedral_coefficients.size(), 0);
+	  for(std::size_t i = 0; i < PotentialEnergyParametersBase::s_dihedral_coefficients.size(); i++)
 	    for(std::size_t j = 0; j < 4; j++)
-	      Ep_opti.s_dihedral_coefficients[4*i + j] = Ep.s_dihedral_coefficients[i][j];
+	      Potential_energy_parameters::s_dihedral_coefficients[4*i + j] = PotentialEnergyParametersBase::s_dihedral_coefficients[i][j];
 
 	  //Get connected components, i.e molecules.
 	  std::vector<typename CovalentStructureBase::Particle_rep> mols;
@@ -344,16 +362,16 @@ namespace SBL
 	  
 
 	  
-
-	  std::size_t n = C.get_number_of_modeled_particles();
-	  Ep_opti.s_Lennard_Jones_attractive_constants.reserve(n*n);
-	  Ep_opti.s_Lennard_Jones_attractive_constants.resize(n*n, 0);
-	  Ep_opti.s_Lennard_Jones_repulsive_constants.reserve(n*n);
-	  Ep_opti.s_Lennard_Jones_repulsive_constants.resize(n*n, 0);
+	  
 	  //Make this map iff the original maps are full:
-	  if(Ep.s_Lennard_Jones_attractive_constants.size() != 0 ||
-	     Ep.s_Lennard_Jones_repulsive_constants.size() != 0)
+	  if(PotentialEnergyParametersBase::s_Lennard_Jones_attractive_constants.size() != 0 ||
+	     PotentialEnergyParametersBase::s_Lennard_Jones_repulsive_constants.size() != 0)
 	    {
+	      std::size_t n = C.get_number_of_modeled_particles();
+	      Potential_energy_parameters::s_Lennard_Jones_attractive_constants.reserve(n*n);
+	      Potential_energy_parameters::s_Lennard_Jones_attractive_constants.resize(n*n, 0);
+	      Potential_energy_parameters::s_Lennard_Jones_repulsive_constants.reserve(n*n);
+	      Potential_energy_parameters::s_Lennard_Jones_repulsive_constants.resize(n*n, 0);
 	      for(auto it = C.particles_begin(); it != C.particles_end(); it++)
 		{
 		  auto jt = it; jt++;
@@ -361,18 +379,20 @@ namespace SBL
 		    {
 		      std::size_t p = C.get_model_position(*it);
 		      std::size_t q = C.get_model_position(*jt);
-		      Ep_opti.s_Lennard_Jones_attractive_constants[p*n + q] = Ep.get_Lennard_Jones_attractive_constant(C, *it, *jt);
-		      Ep_opti.s_Lennard_Jones_attractive_constants[q*n + n] = Ep_opti.s_Lennard_Jones_attractive_constants[p*n + q];
-		      Ep_opti.s_Lennard_Jones_repulsive_constants[p*n + q] = Ep.get_Lennard_Jones_repulsive_constant(C, *it, *jt);
-		      Ep_opti.s_Lennard_Jones_repulsive_constants[q*n + n] = Ep_opti.s_Lennard_Jones_repulsive_constants[p*n + q];
+		      Potential_energy_parameters::s_Lennard_Jones_attractive_constants[p*n + q] = PotentialEnergyParametersBase::get_Lennard_Jones_attractive_constant(C, *it, *jt);
+		      Potential_energy_parameters::s_Lennard_Jones_attractive_constants[q*n + n] = Potential_energy_parameters::s_Lennard_Jones_attractive_constants[p*n + q];
+		      Potential_energy_parameters::s_Lennard_Jones_repulsive_constants[p*n + q] = PotentialEnergyParametersBase::get_Lennard_Jones_repulsive_constant(C, *it, *jt);
+		      Potential_energy_parameters::s_Lennard_Jones_repulsive_constants[q*n + n] = Potential_energy_parameters::s_Lennard_Jones_repulsive_constants[p*n + q];
 		    }
 		}
-	    }  
-	  
-	  return std::make_pair(C_opti,Ep_opti);
+	    }
 
+	  
 	}
+
+	
       };
+      
 
     };
 

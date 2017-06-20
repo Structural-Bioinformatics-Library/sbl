@@ -598,14 +598,17 @@ namespace SBL
           return get_torsion_angle_force_constants(C,p,q,r,t);
       }
 
-      static inline unsigned int get_torsion_angle_number_of_periods(const Covalent_structure& C, const typename Covalent_structure::Torsion_angle_rep& b){
+      static inline unsigned get_torsion_angle_number_of_periods(const Covalent_structure& C, const typename Covalent_structure::Torsion_angle_rep& b){
+	if(get_equilibrium_torsion_angles(C,b) == NULL)
+	  return 0;
+	else
           return get_equilibrium_torsion_angles(C,b)->size();
       }
 
       static inline std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity> get_torsion_angle_parameters(const Covalent_structure& C, const typename Covalent_structure::Torsion_angle_rep& b,unsigned i){
 
-          auto map1 = get_equilibrium_torsion_angles(C,b);
-          auto map2 = get_torsion_angle_force_constants(C,b);
+          // auto map1 = get_equilibrium_torsion_angles(C,b);
+          // auto map2 = get_torsion_angle_force_constants(C,b);
           //auto it1 = get_equilibrium_torsion_angles(C,b)->begin();
           auto it2 = get_torsion_angle_force_constants(C,b)->begin();
           int j = 0;
@@ -619,11 +622,11 @@ namespace SBL
 	  return std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>();
       }
 
-      static inline std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity> get_improper_angle_parameters(const Covalent_structure& C, const typename Covalent_structure::Torsion_angle_rep& b){
+      static inline std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Angle_force_constant_quantity> get_improper_angle_parameters(const Covalent_structure& C, const typename Covalent_structure::Torsion_angle_rep& b){
 
           auto a = get_equilibrium_improper_angle(C,b);
           auto k = get_improper_angle_force_constant(C,b);
-	  return std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>{1, a, k};
+	  return std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Angle_force_constant_quantity>{1, a, k};
       }
 
       
@@ -823,9 +826,6 @@ namespace SBL
 	("ff-angle-in-degree",
 	 boost::program_options::value<bool>(&Self::s_is_degree)->default_value(false)->implicit_value(true),
 	 "Angle parameters specified in degree.") 
-	("ff-charge-in-coulomb",
-	 boost::program_options::value<bool>(&Self::s_is_coulomb)->default_value(false)->implicit_value(true), 
-	 "Electric charge parameters specified in coulomb.")
 	("ff-charge-in-coulomb",
 	 boost::program_options::value<bool>(&Self::s_is_coulomb)->default_value(false)->implicit_value(true), 
 	 "Electric charge parameters specified in coulomb.")

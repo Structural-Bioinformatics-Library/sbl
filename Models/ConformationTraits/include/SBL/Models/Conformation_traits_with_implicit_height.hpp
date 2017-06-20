@@ -18,8 +18,8 @@ namespace SBL
     struct T_Conformation_with_implicit_height
     {
       ConformationBase   conformation;
-      typename HeightFunctor::FT height;
-      bool               has_height;
+      typename HeightFunctor::FT height = 0;
+      bool               has_height = false;
       HeightFunctor      height_functor;
     };
 
