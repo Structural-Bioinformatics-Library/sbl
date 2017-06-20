@@ -69,12 +69,13 @@ comparisons on the \eql{N} structures with the
 \sbl_ref_package{Rigid_blocks} package.
 
 
-\subsection sec-Rigid_blocks_sequence_analyzer-pcs Step 2: Parameterized consensus sequences
+\subsection sec-Rigid_blocks_sequence_analyzer-step2 Step 2: Multiple sequence alignments, profile HMM
+
+\subsubsection sec-Rigid_blocks_sequence_analyzer-pcs Parameterized Consensus sequences
 
 Suppose the previous step yields a set \eql{\calM} of \eql{n} motifs. 
 To each structural motif \eql{m}, we asspociate its \eql{\lrmsd} ratio \eql{m}.
 We build \eql{\calR}, the set of all \eql{\lrmsd} ratios. 
-
 
 \sbl_begin{definition}
 Consider a structure \eql{i \in S} together with a \lrmsd ratio \eql{r \in
@@ -85,7 +86,7 @@ in any motif with \lrmsd ratio less then \eql{r} is replaced by a gap.
 The set of all parameterized consensus sequences is denoted \eql{\pconsSeq}.
 \sbl_end{definition}
 
-\subsection sec-Rigid_blocks_sequence_analyzer-hybrid-msa Step 2: Hybrid Multiple Sequence alignments and hidden Markov models
+\subsubsection sec-Rigid_blocks_sequence_analyzer-hybrid-msa Hybrid Multiple Sequence alignments and hidden Markov models
 
 From the previously defined \eql{PCS}, we compute hybrid multiple sequence
 alignments.
@@ -102,20 +103,24 @@ implementation (add ref).
 
 This step is performed by using the \sbl_ref_package{HMMER_Wrapper} package.
 
-\subsection sec-Rigid_blocks_sequence_analyzer-postprocessing Step 2: Post-processing
+\subsection sec-Rigid_blocks_sequence_analyzer-postprocessing Step 3: Database queries and filtering
 
-Querying \uniprot with a HMM yields a list of accession codes.
+Querying \uniprot with a HMM yields a list of accession codes. 
 
-We use the \sbl_ref_package{DB_manipulator} package and its DB_hits_manager.py
-module to process the hits. 
+For a given hit, We use the \sbl_ref_package{DB_manipulator} package and its DB_hits_manager.py
+module to recover the taxonomic information from the NCBI Taxonomy database and its fasta sequence.
+Each hit can be filtered by an e-value which assesses its significance.
+
+We annotate the sequence through the \sbl_ref_package{Sequence_annotators} package.
 
 We are now able to filter the results through a selection of taxonomic or
-sequence criterions.
+sequence criterions (see \sbl_ref_package{Sequence_annotators} for more details).
 
 \section sec-Rigid_blocks_sequence_analyzer-using  Using Rigid_blocks_sequence_analyzer
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We provide an executable for both of the previous steps.  
+We provide two executables. The first one corresponds to the first step (described above).
+The second one packages both steps two and three. 
 
 \subsection sec-Rigid_blocks_sequence_analyzer-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -167,7 +172,7 @@ fasta file.
 A computation is launched as follows:
 
 \verbatim
-> sbl-FunChaT-step-two.py -r data/rigid_blocks_results -f data/sequences.fasta -d D2 -t 0.7 -o output_dir 
+> sbl-FunChaT-step-two-and-three.py -r data/rigid_blocks_results -f data/sequences.fasta -d D2 -t 0.7 -o hmm_results 
 \endverbatim
 
 \sbl_begin{options}
