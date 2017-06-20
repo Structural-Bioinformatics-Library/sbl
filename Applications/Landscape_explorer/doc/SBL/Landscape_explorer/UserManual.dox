@@ -59,14 +59,14 @@ of a multivariate real-valued function void of biophysical
 meaning. The  ability to handle such diverse cases owes to a generic
 framework. We illustrate it by providing explorer in three settings:
 
-\sbl_begin{blue}
+
 <ul>
 <li> For a protein model known as BLN69, defined
  over a configuration space of dimension 3x69=207,
 see section \ref sec-CA-example-landscapes-bln,
 </li>
 
-<li> For small peptides such as pentalanine using \wwwAmber force field, defined
+<li> For small peptides such as pentalanine using the \wwwAmber force field, defined
  over a configuration space of variable dimension (3x53=159 for pentalanine),
 </li> 
 
@@ -75,7 +75,7 @@ Rastrigin function and the trigonometric terrain presented in section
 \ref sec-CA-example-landscapes.
 </li>
 </ul>
-\sbl_end{blue}
+
 
 Needless to stress that these are simple examples, and that
 instantiations of our exploration algorithms are easily derived by
