@@ -999,16 +999,14 @@ namespace SBL
     {
       if(m_run_type == CALPHA)
         {
+          Base::report(prefix);
           this->print_alignment(prefix + "_alignment.txt");
-          // Base::report(prefix);
-          // print_plot_in_file(prefix + "_score.txt", m_score_plot);
-          // print_plot_in_file(prefix + "_CA_distance_one.txt", m_C_alpha_distance_plot_one);
-          // print_plot_in_file(prefix + "_CA_distance_two.txt", m_C_alpha_distance_plot_two);
-          // print_plot_in_file(prefix + "_resid_diff_one.txt", m_resid_difference_plot_one);
-          // print_plot_in_file(prefix + "_resid_diff_two.txt", m_resid_difference_plot_two);
-          // print_plot_in_file(prefix + "_sse_info.txt", m_sse_plot);
-          // if(s_align_filename.compare("NA") == 0)
-          //   print_alignment(prefix + "_alignment.txt");
+          this->print_plot_in_file(prefix + "_score.txt", m_score_plot);
+          this->print_plot_in_file(prefix + "_CA_distance_one.txt", m_C_alpha_distance_plot_one);
+          this->print_plot_in_file(prefix + "_CA_distance_two.txt", m_C_alpha_distance_plot_two);
+          this->print_plot_in_file(prefix + "_resid_diff_one.txt", m_resid_difference_plot_one);
+          this->print_plot_in_file(prefix + "_resid_diff_two.txt", m_resid_difference_plot_two);
+          //this->print_plot_in_file(prefix + "_sse_info.txt", m_sse_plot);
         }
       else
         {
@@ -1021,6 +1019,21 @@ namespace SBL
               write_pymol_script(pymol_filename.str());
             }   
         }
+    };
+
+    template<class ModuleTraits>
+    void
+    T_Pairwise_structural_alignment_module<ModuleTraits>::
+    print_plot_in_file(const string& filename, vector<double> plot)
+    {
+      ofstream out;
+      std::vector<double>::iterator it;
+
+      out.open(filename.c_str());
+      for(it = plot.begin(); it != plot.end(); it++)
+        out << *it << endl;
+      out.close();
+  
     };
 
     template<class ModuleTraits>

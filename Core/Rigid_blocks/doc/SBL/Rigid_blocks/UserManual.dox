@@ -22,7 +22,7 @@ motifs between structures.
 
 Global structural alignment methods typically fail to exploit local
 properties, i.e.  locally conserved distances. Phrased differently, a
-large \eql{\lrmsd} between two structures possibly obliterates regions
+large \sbl_eql{\lrmsd} between two structures possibly obliterates regions
 of smaller size and with a much better structural conservation.
 
 This package provides a method identifying locally conserved
@@ -36,37 +36,91 @@ interchangeably.
 \section sec-Rigid_blocks-prereqs Prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Step 1: 
-\li \Calpha distance plot
-\li Score plot
-\li Resid difference plot
+\subsection sec-Rigid_blocks-step-one Step 1: Computing \sbl_eql{\Calpha} ranks
 
-Step 3:
-\li Persistence diagram
+Consider a structural alignment method, applied to two polypeptide
+chains \sbl_eql{A} and \sbl_eql{B} of length \sbl_eql{n_A} and \sbl_eql{n_B}. Denote \sbl_eql{N} the length of
+the alignment, with \sbl_eql{N \leq \min(n_A, n_B)}.
 
-Step 4:
-\li Structural motifs
-\li Pymol scripts
-\li Hasse diagram of motifs
+The alignment consists of pairs of a.a. mapped with one another, and
+can be computed using various methods \cite wohlers2012csa, in
+particular PAUL \cite wohlers2009paul and CMO \cite cmo-revisited-11.
 
-\subsection sec-motifs-two Motifs for two structures
+Denoting \sbl_eql{\distaij} the distance between the \sbl_eql{\Calpha} carbons of
+indices i and j on chain A, and likewise on chain B, an
+assessment of the matching is provided by the distance difference
+matrix (DDM), a \sbl_eql{N \times N} symmetric matrix whose 
+entries, also called scores, are given by:
+\sbl_begin{equation} 
+\scoreij  = \fabs{\distaij - \distbij}, 
+i =  1, \dots, N, j=1,\dots, N.
+\sbl_end{equation}
+
+We use these scores to define the \sbl_eql{\Calpha} rank of each
+a.a. involved in the alignment.
+
+\sbl_begin{definition}
+Consider the sequence of  \sbl_eql{\binom{N}{2}} scores sorted by
+increasing value.
+The rank of a \sbl_eql{\Calpha} is the smallest index \sbl_eql{\in 1,\dots,\binom{N}{2}}
+of the score involving this \sbl_eql{\Calpha$}.
+\sbl_end{definition}
+
+\subsubsection sec-Rigid_blocks-step-two Step 2: Building filtrations of space filling models
+
+We use the solvent accessible model (SAM, as defined in \ref def-molecular-structure) as a space filling model for both structures.
+
+Upon inserting residues (in both structures) in the order of their \sbl_eql{\Calpha} ranks, we create nested sets of residues which inevitably merge into a unique connected component.
+
+Of interest to us is the evolution of these connected components.
+
+More precisely, consider chain \sbl_eql{A} -- we proceed mutatis mutandis for
+chain \sbl_eql{B}.  Using the ordering of a.a. defined by \sbl_eql{\Calpha} ranks, let \sbl_eql{\calA_i} be the set of a.a. whose rank is at most \sbl_eql{i}, that is \sbl_eql{\calA_i = \cup_{j=1,\dots,i}\aaAi{i}}.
+
+We denote the SAM of this collection of balls by \sbl_eql{\SAMAi{i}}.  
+Because the whole polypeptide chain defines a connected domain, each
+c.c. but the one created by \sbl_eql{\aaAi{1}} is characterized by two dates,
+namely its birth date and it death date. The collection of all these
+points defines a 2D diagram called the  persistence diagram \cite edelsbrunner2010computational. Note that all point lie above the diagonal \sbl_eql{y=x}.
+
+The \sbl_eql{\alpha}-complex of these residue sets is a convenient way to survey the connected components of their corresponding 3D models (see \sbl_ref_package{Alpha_complex_of_molecular_model}).
+
+To compute the persistence diagram of each chain, we use the \sbl_ref_package{Morse_theory_based_analyzer} package. 
+
+\subsection sec-Rigid_blocks-step-three Step 3: Structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \tored{Tom: could you please check why the macro lrmsdRM does not work below?}
 
+As previously stated, for each structure we compute a persistence diagram.
+
+Two points located in the same region of their respective PD have
+comparable birth and death dates. We identify such pairs of points.
+Denote \sbl_eql{a \in \persDiagA} and \sbl_eql{b\in \persDiagB} two such points.
+We say that \sbl_eql{a} and \sbl_eql{b} are comparable if the
+Euclidean distance between the two points (computed by using their
+respective birth and death dates as coordinates) is below a given
+threshold \sbl_eql{\tau_{PD}}. 
+
+\sbl_begin{remark}
+By defauld, \sbl_eql{\tau_{PD}} is set to 20.
+\sbl_end{remakr}
+
+When two points are comparable, we instantiate comparisons from their associated connected components (or sublevel sets) and try to identify structural motifs. 
+
 \sbl_begin{definition}
-Consider two structures  \eql{S_A} and \eql{S_B}, and assume that
+Consider two structures  \sbl_eql{S_A} and \sbl_eql{S_B}, and assume that
 a structural alignment between them has been computed.
 Given the two sets of a.a. identified by this alignment, i.e.  
-\eql{M_A \subset S_A}  and \eql{M_B \subset S_B}, we define the 
+\sbl_eql{M_A \subset S_A}  and \sbl_eql{M_B \subset S_B}, we define the 
 <em> least RMSD ratio</em> as follows:
 \anchor eq-lrmsdRM
 \sbl_begin{equation}
 \lrmsdRM{M_A}{M_B} =  \lrmsd{M_A}{M_B}/\lrmsd{S_A}{S_B}}
 \sbl_end{equation}
-The sets \eql{M_A} and \eql{M_B} are called <em>  structural motifs</em> provided
-that \eql{|M_A| = |M_B| \geq s_0} and \eql{\lrmsdRM{M_A}{M_B} \leq r_0}, for
-appropriate thresholds \eql{s_0} and \eql{r_0}.
+The sets \sbl_eql{M_A} and \sbl_eql{M_B} are called <em>  structural motifs</em> provided
+that \sbl_eql{|M_A| = |M_B| \geq s_0} and \sbl_eql{\lrmsdRM{M_A}{M_B} \leq r_0}, for
+appropriate thresholds \sbl_eql{s_0} and \sbl_eql{r_0}.
 \sbl_end{definition}
 
 \sbl_begin{remark}
@@ -75,7 +129,7 @@ span several domain in the structures.
 \sbl_end{remark}
 
 \sbl_begin{remark}
-As  typical  values, one may use \eql{s_0 = 20} and \eql{r_0 = 0.7}.
+As  typical  values, one may use \sbl_eql{s_0 = 20} and \sbl_eql{r_0 = 0.7}.
 \sbl_end{remark}
 
 \subsection sec-motifs-assessment Structural motifs versus random motifs
@@ -87,22 +141,22 @@ In a nutshell, a random motif is defined as a random connected component
 within a structure. 
 
 For example, for a protein, this random connected component is defined
-from the \eql{\alpha}-complex of the corresponding space-filling
+from the \sbl_eql{\alpha}-complex of the corresponding space-filling
 model.
 
 
 When comparing two structures, we generate a predefined number of
 random motifs for each structure.  A motif (structural or random) is characterized by its
-ratio \eql{\lrmsd/\#\text{amino acids}}--the smaller the better.
+ratio \sbl_eql{\lrmsd/\#\text{amino acids}}--the smaller the better.
 
 The comparison of two sets of motifs (structural and random)
 therefore reduces to a two-sample test. We use the Wilcoxon
 Mann-Whitney U test, which comes with a simple effect size, namely the
-Hodges-Lehmann estimate \eql{\Delta} for the population shift.
+Hodges-Lehmann estimate \sbl_eql{\Delta} for the population shift.
 
 Note that in comparing our structural motifs against the random ones, we expect a
 small p-value and a negative effect size -- as the smaller the ratio
-\eql{\lrmsd/\#\text{amino acids}} the better.
+\sbl_eql{\lrmsd/\#\text{amino acids}} the better.
 
 When the null hypothesis is not rejected,  structural motifs for the pair of
 interest are  discarded. 
@@ -122,8 +176,8 @@ each chain.
 \li (ii) the structural matching defined by this pair should be more
 rigid than that defined by a global alignment between the two
 chains. NB: the rigidity measures used are the least RMSD of
-coordinates (\eql{\lrmsd}), and the distance0 RMSD of internal
-distances (\eql{\drmsd}).
+coordinates (\sbl_eql{\lrmsd}), and the distance0 RMSD of internal
+distances (\sbl_eql{\drmsd}).
 
 \li (iii) For the reasons just presented, the method proposed in this
 package is a bootstrap method: starting from some (loose) global
@@ -132,38 +186,38 @@ structural conservation.
 
 
 <p> 
-Consider two polypeptide chains \eql{A} and \eql{B} of length \eql{n_A} and \eql{n_B}
+Consider two polypeptide chains \sbl_eql{A} and \sbl_eql{B} of length \sbl_eql{n_A} and \sbl_eql{n_B}
 respectively. Given a structural alignment of length 
-\eql{N \leq\min(n_A,n_B)} we identify structural motifs as follows 
+\sbl_eql{N \leq\min(n_A,n_B)} we identify structural motifs as follows 
 (see Fig. \ref  fig-rigid-blocks-steps for an illustration
 and  \cite cazals2017bootstrap):
 
-<p><b> Step 1: computing \eql{\Calpha} ranks.</b> 
+<p><b> Step 1: computing \sbl_eql{\Calpha} ranks.</b> 
 Using the alignment, we assign to each
-  \eql{\Calpha} carbon an integer in the range \eql{1,\dots,\binom{N}{2}},
+  \sbl_eql{\Calpha} carbon an integer in the range \sbl_eql{1,\dots,\binom{N}{2}},
   called its <em>  rank</em>.  Intuitively, the smaller the rank, the more
-  conserved the distances from the \eql{\Calpha} to other \eql{\Calpha} of the
+  conserved the distances from the \sbl_eql{\Calpha} to other \sbl_eql{\Calpha} of the
   same chain.
 
 <p><b> Step 2: Building filtrations of space filling models.</b>
   For each chain, we process the a.a. by increasing rank so as to
   build a sequence of graphs coding the connectivity of the a.a.
-Each such graph is the 1-skeleton of the \eql{\alpha}-complex of the 
+Each such graph is the 1-skeleton of the \sbl_eql{\alpha}-complex of the 
 corresponding space filling model, see the package \sbl_ref_package{Alpha_complex_of_molecular_model} .
   Intuitively, these graphs capture the spatial coherence of the ranks
   of residues in the chain, as encoded in their connected components.
 
-<p><b> Step 3: computing persistence diagrams.</b> 
+<p><b> Computing persistence diagrams.</b> 
 For each chain, we build the so-called 
   <em>persistence diagrams</em> (PD) of the connected components associated
-  with the sequence of graphs. These diagrams are denoted \eql{\persDiagA} and
-  \eql{\persDiagB}, and in each of them, a point corresponds to a connected
+  with the sequence of graphs. These diagrams are denoted \sbl_eql{\persDiagA} and
+  \sbl_eql{\persDiagB}, and in each of them, a point corresponds to a connected
   collection of residues.
 
 
-<p><b>Step 4: Identifying structural motifs from connected components associated with the persistence diagrams.</b> 
-We identify relevant pairs \eql{(a,b)} of
-  points, with \eql{a\in \persDiagA} (resp. \eql{b\in \persDiagB}). We compute a
+<p><b>Step 3: Identifying structural motifs from connected components associated with the persistence diagrams.</b> 
+We identify relevant pairs \sbl_eql{(a,b)} of
+  points, with \sbl_eql{a\in \persDiagA} (resp. \sbl_eql{b\in \persDiagB}). We compute a
   structural alignment, using \sbl_ref_package{Apurva}, 
  for the a.a. associated with these points: the
   result of this alignment defines a <em>structural motif</em> on each
@@ -177,9 +231,6 @@ We identify relevant pairs \eql{(a,b)} of
 \tored{Tom, above: the macro lRMSDRatio is not working}
 
 \tored{Romain, below: still valid?}
-
-The sequences associated with the two motifs are also aligned,
-Needleman-Wunsch and Smith-Waterman algorithms.
 
 <p><b>  Step 5: Filtering structural motifs.</b> 
 Structural motifs which are statistically significant are retained.
