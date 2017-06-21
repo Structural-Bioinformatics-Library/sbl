@@ -380,9 +380,9 @@ namespace SBL
 		      std::size_t p = C.get_model_position(*it);
 		      std::size_t q = C.get_model_position(*jt);
 		      Potential_energy_parameters::s_Lennard_Jones_attractive_constants[p*n + q] = PotentialEnergyParametersBase::get_Lennard_Jones_attractive_constant(C, *it, *jt);
-		      Potential_energy_parameters::s_Lennard_Jones_attractive_constants[q*n + n] = Potential_energy_parameters::s_Lennard_Jones_attractive_constants[p*n + q];
+		      Potential_energy_parameters::s_Lennard_Jones_attractive_constants[q*n + p] = Potential_energy_parameters::s_Lennard_Jones_attractive_constants[p*n + q];
 		      Potential_energy_parameters::s_Lennard_Jones_repulsive_constants[p*n + q] = PotentialEnergyParametersBase::get_Lennard_Jones_repulsive_constant(C, *it, *jt);
-		      Potential_energy_parameters::s_Lennard_Jones_repulsive_constants[q*n + n] = Potential_energy_parameters::s_Lennard_Jones_repulsive_constants[p*n + q];
+		      Potential_energy_parameters::s_Lennard_Jones_repulsive_constants[q*n + p] = Potential_energy_parameters::s_Lennard_Jones_repulsive_constants[p*n + q];
 		    }
 		}
 	    }

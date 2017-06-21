@@ -379,6 +379,10 @@ namespace SBL
 
       bool                                                              m_report_options;
 
+      bool                                                              m_is_module_uid_prefix;
+      
+      int                                                              m_module_uid_prefix;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -940,7 +944,9 @@ namespace SBL
 	m_output_directory("."),
 	m_is_colored_log(false),
 	m_report_at_end(false),
-	m_report_options(false)
+	m_report_options(false),
+	m_is_module_uid_prefix(false),
+	m_module_uid_prefix(1)
 
     {
       this->make_start_vertex();
@@ -1032,7 +1038,16 @@ namespace SBL
 		  out << "\x1b[0m" << "\x1b[0m";
 		out << "..."  << std::endl << std::endl;
 	      }
-	    this->get_module(u).report(this->get_output_prefix());
+	    
+	    std::string prefix = this->get_output_prefix();
+	    if(this->m_is_module_uid_prefix)
+	      {
+		std::ostringstream oss;
+		oss << "_" << this->m_module_uid_prefix << "_";
+		prefix += oss.str();
+		this->m_module_uid_prefix++;
+	      }
+	    this->get_module(u).report(prefix);
 	  }
     }
 
@@ -1103,7 +1118,15 @@ namespace SBL
 		    out << "\x1b[0m" << "\x1b[0m";
 		  out << "..."  << std::endl << std::endl;
 		}
-	      this->get_module(*it).report(this->get_output_prefix());
+	      std::string prefix = this->get_output_prefix();
+	      if(this->m_is_module_uid_prefix)
+		{
+		  std::ostringstream oss;
+		  oss << "_" << this->m_module_uid_prefix << "_";
+		  prefix += oss.str();
+		  this->m_module_uid_prefix++;
+		}
+	      this->get_module(*it).report(prefix);
 	    }
 	}
     }
@@ -1230,6 +1253,7 @@ namespace SBL
 	}
       if(this->m_is_uid_prefix)
 	prefix += "_" + this->m_uid_prefix + "_";
+      
       return prefix;
     }
 
@@ -1383,6 +1407,9 @@ namespace SBL
 	("uid,u",
 	 boost::program_options::bool_switch(&this->m_is_uid_prefix)->default_value(false), 
 	 "Add a unique identifier to file prefixes based on local time.")
+	("module-uid",
+	 boost::program_options::bool_switch(&this->m_is_module_uid_prefix)->default_value(false), 
+	 "Add a unique identifier to file prefixes for each reported module.")
 	// ("indices-from-1,i",
 	//  boost::program_options::bool_switch(&SBL::IO::T_Index_wrapper<>::is_starting_at_1())->default_value(false), 
 	//  "Printed indices start from 1 rather than 0.")

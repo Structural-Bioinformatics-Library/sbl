@@ -236,8 +236,6 @@ private:
   void load_init_point(ExplorationAlgorithm& explorer, ExplorationParameters& parameters)const
     {
       std::string filename = Self::s_init_filename;
-      const char* f = filename.c_str();
-      std::cout << filename << std::endl;
       std::ifstream in(filename.c_str());
       assert(in.is_open());
       typename SampleSelectorBH::EL_sample_type* s = new typename SampleSelectorBH::EL_sample_type();

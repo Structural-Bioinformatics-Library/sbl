@@ -28,7 +28,12 @@ if(CGAL_FOUND)
   endif()
 
   include_directories("${CGAL_INSTALL_PREFIX}/include")
-  link_directories("${CGAL_INSTALL_PREFIX}/lib")
+  if(EXISTS "${CGAL_INSTALL_PREFIX}/lib")
+    link_directories("${CGAL_INSTALL_PREFIX}/lib")
+  endif()
+  if(EXISTS "${CGAL_INSTALL_PREFIX}/lib64")
+    link_directories("${CGAL_INSTALL_PREFIX}/lib64")
+  endif()
   message(STATUS "CGAL library found: ${CGAL_INSTALL_PREFIX}")
 
   if(BUILD_STATIC_SBL)

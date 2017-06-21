@@ -8,9 +8,10 @@ endif()
 
 find_package(Eigen3)
 
-if(Eigen3_FOUND)
-     set(Eigen_FOUND ON)
-endif()
+
+#if(Eigen3_FOUND)
+#     set(Eigen_FOUND ON)
+#endif()
 
 if(NOT Eigen_FOUND)
 
