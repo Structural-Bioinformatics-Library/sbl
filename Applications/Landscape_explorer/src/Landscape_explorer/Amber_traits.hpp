@@ -49,7 +49,6 @@ public:
    SBL::IO::T_Get_particle_name_default<Covalent_structure_base>, FT>   Potential_energy_parameters_loader;
   
   //typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default
-  //<Covalent_structure_base, Potential_energy_parameters_loader>                          Structure_parameters_traits;
   typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal
   <Covalent_structure_base, Potential_energy_parameters_loader>                          Structure_parameters_traits;
 

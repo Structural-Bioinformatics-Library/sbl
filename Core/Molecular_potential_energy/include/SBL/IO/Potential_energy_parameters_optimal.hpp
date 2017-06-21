@@ -217,11 +217,12 @@ namespace SBL
       if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
 	return 0;
       
-      auto eps = 1*UnitSystemTraits::energy_unit/UnitSystemTraits::amount_unit;
+      typename UnitSystemTraits::Molar_energy_quantity eps = 1.*UnitSystemTraits::energy_unit/UnitSystemTraits::amount_unit;
 
       if(!s_Lennard_Jones_epsilon_constants.empty())
-	eps = CGAL::sqrt(UnitSystemTraits::value(s_Lennard_Jones_epsilon_constants[C.get_non_bonded_parameters_index(p)]) * UnitSystemTraits::value(s_Lennard_Jones_epsilon_constants[C.get_non_bonded_parameters_index(q)]))*UnitSystemTraits::energy_unit/UnitSystemTraits::amount_unit;
-
+	{
+	  eps *= CGAL::sqrt(UnitSystemTraits::value(s_Lennard_Jones_epsilon_constants[C.get_non_bonded_parameters_index(q)])*UnitSystemTraits::value(s_Lennard_Jones_epsilon_constants[C.get_non_bonded_parameters_index(p)]));
+	}
 	if(C.are_1_4(p,q)){
 	  eps *= s_LJ14_scale;
 	}

@@ -138,6 +138,7 @@ namespace SBL
       std::vector<Particle_info>      m_particles_vec;
       std::vector<unsigned>           m_non_bonded_parameters_index_vec;
       std::vector<Bond_rep>           m_bonds_rep_vec;
+      //-> transform to vector of vector -> transform to vector ideally
       std::vector<std::list<Bond_rep> > m_incident_bonds_rep_vec;
       std::vector<Bond_angle_rep>     m_bond_angle_rep_vec;
       std::vector<Torsion_angle_rep>  m_improper_angle_rep_vec;

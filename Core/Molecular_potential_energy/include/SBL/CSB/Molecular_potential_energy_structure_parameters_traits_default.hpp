@@ -64,6 +64,7 @@ namespace SBL
 	void
 	operator()(CovalentStructure& S, Covalent_structure& S_opti)
 	{
+	  S_opti = S;
 	}
       };
 
