@@ -185,6 +185,7 @@ Needleman-Wunsch and Smith-Waterman algorithms.
 Structural motifs which are statistically significant are retained.
 
 \sbl_begin_fig{method-rigid-blocks-steps.png, Rigid blocks: main  steps--see  \cite cazals2017bootstrap for details., fig-rigid-blocks-steps, 300}
+\sbl_end_fig
 
 \section sec-Rigid_blocks-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -211,6 +212,7 @@ In the second mode, it simply computes an alignment and a \lRMSD. This is necess
 From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}.
 
 \sbl_begin_fig{Rigid_blocks_workflow.pdf, Rigid blocks: programmer's workflow, fig-workflow, 300}
+\sbl_end_fig
 
 \section sec-Rigid_blocks-exples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -256,11 +258,50 @@ to define the \sbl_ref{def-SAS-model} of the input molecule.
 </center>
 
 
+
 \subsection Output: Specifications and File Types
 
-TABLE WILL BE ADDED SOON
+The output provides statistics for all the structural motifs that were found along with a PyMol script that can be used to visualize them.
 
+\sbl_begin_fig{Results_blocks.png, Rigid blocks: Two main blocks found by the executable. Images generated using the outputted pymol scripts, fig-rigid-blocks-results, 300}
+\sbl_end_fig
 
+\anchor table-rigid-blocks-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/results/sbl_rigid_blocks__log.txt"> .txt file </a></td> <td> Run log. </td></tr>
+
+<tr><td><a HREF="../demos/results/sbl_rigid_blocks__alignment.txt"> .txt file </a></td> <td> The initial alignment (for re-running purposes). </td></tr>
+
+<tr><td><a HREF="../demos/results/sbl_rigid_blocks__persistent_motifs.xml"> .xml file </a></td> <td> XML Archive of all the found rigid motifs. </td></tr>
+
+</table>
+<b> Output files for the run described in section \ref sec-ballcovor-using-balls-input .</b>
+</center>
+
+\subsubsection Using the PyMol script
+
+To further investigate each structural motif, the executable outputs PyMol scripts.
+In order to run the script corresponding to, say motif 8, in the previous run, the user should follow these steps:
+
+\li Open PyMol
+
+\li Load each of the structures. In PyMol:
+\verbatim
+load data/1URZ.pdb
+load data/1SVB.pdb
+\endverbatim
+
+\li Run the script corresponding to said motif. In PyMol:
+\verbatim
+run results/sbl-rigid-blocks__block_8_script.py
+\endverbatim
+
+\sbl_begin_fig{Pymol_screenshot.png, A screenshot of the PyMol window after running one of the outputted pymol scripts, fig-rigid-blocks-pymol, 300}
+\sbl_end_fig
 
 \sbl_end_package_user_manual{Rigid_blocks}
 */

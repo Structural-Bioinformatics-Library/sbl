@@ -224,7 +224,7 @@ namespace SBL
 
       double                                                            m_seq_identity_percentage;
 
-      double                                                            m_seq_similiraty_percentage; 
+      double                                                            m_seq_similarity_percentage; 
 
       unsigned                                                          m_alignment_size;
 
@@ -786,11 +786,10 @@ namespace SBL
     get_first_chain_motif_as_residue_set()
     {
       std::set<unsigned> residues;
-      Alignment_type alignment = this->get_alignment();
   
-      typename Alignment_type::iterator it = alignment.begin();
-      for(; it != alignment.end(); it++)
-        residues.insert(it->first);
+      typename Structure::iterator it = this->m_aligned_residues_1->begin();
+      for(; it != this->m_aligned_residues_1->end(); it++)
+        residues.insert(it->residue_sequence_number());
       Residue_set result(this->m_motif_index, residues);
       return result;
     };
@@ -801,11 +800,10 @@ namespace SBL
     get_second_chain_motif_as_residue_set()
     {
       std::set<unsigned> residues;
-      Alignment_type alignment = this->get_alignment();
 
-      typename Alignment_type::iterator it = alignment.begin();
-      for(; it != alignment.end(); it++)
-        residues.insert(it->second);
+      typename Structure::iterator it = this->m_aligned_residues_2->begin();
+      for(; it != this->m_aligned_residues_2->end(); it++)
+        residues.insert(it->residue_sequence_number());
       Residue_set result(this->m_motif_index, residues);
       return result;
     };
