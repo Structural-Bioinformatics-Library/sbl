@@ -222,6 +222,10 @@ namespace SBL
 
       double                                                            m_dRMSD;
 
+      double                                                            m_seq_identity_percentage;
+
+      double                                                            m_seq_similiraty_percentage; 
+
       unsigned                                                          m_alignment_size;
 
       //! The score ordering of a particle collection
@@ -592,6 +596,8 @@ namespace SBL
       //Record the statistics
       this->m_lRMSD = this->get_alignment_engine()->get_lRMSD();
       this->m_dRMSD = this->get_alignment_engine()->get_dRMSD();
+      this->m_seq_identity_percentage = this->get_alignment_engine()->get_identity_percentage();
+      this->m_seq_similarity_percentage = this->get_alignment_engine()->get_similarity_percentage();
 
       //Build the score ordering
       build_score_ordering();
@@ -636,7 +642,10 @@ namespace SBL
       this->m_alignment_size = this->get_alignment().size(); 
       this->m_lRMSD = this->get_alignment_engine()->get_lRMSD();
       this->m_dRMSD = this->get_alignment_engine()->get_dRMSD();
-      this->m_lRMSD_ratio = this->m_lRMSD / this->m_ref_lRMSD; 
+      this->m_lRMSD_ratio = this->m_lRMSD / this->m_ref_lRMSD;
+      this->m_seq_identity_percentage = this->get_alignment_engine()->get_identity_percentage();
+      this->m_seq_similarity_percentage = this->get_alignment_engine()->get_similarity_percentage();
+
     };
 
     template<class ModuleTraits>
@@ -958,9 +967,9 @@ namespace SBL
       ar & boost::serialization::make_nvp("alignment_size", this->m_alignment_size);
       ar & boost::serialization::make_nvp("lrmsd", this->m_lRMSD);
       ar & boost::serialization::make_nvp("drmsd", this->m_dRMSD);
+      ar & boost::serialization::make_nvp("seq_similarity", this->m_seq_similarity_percentage);
+      ar & boost::serialization::make_nvp("seq_identity", this->m_seq_identity_percentage);
     };
-
-
 
     template<class ModuleTraits>
     void 
