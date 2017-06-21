@@ -152,7 +152,7 @@ namespace SBL
       
     public:
 
-      inline FT* operator()(const ConformationType& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const;
+      inline std::array<FT,6> operator()(const ConformationType& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const;
 
     };//end class T_Molecular_covalent_structure_bond_length_gradient
 
@@ -189,7 +189,7 @@ namespace SBL
 
     public:
 
-      inline FT* operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const;
+      inline std::array<FT,9> operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const;
 
     };//end class T_Molecular_covalent_structure_bond_angle_gradient
 
@@ -226,7 +226,7 @@ namespace SBL
 
     public:
 
-      inline FT* operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
+      inline std::array<FT,12> operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const;
 
     };//end class T_Molecular_covalent_structure_torsion_angle_gradient
 
@@ -869,34 +869,36 @@ namespace SBL
 
     
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure>::FT*
+    std::array<typename T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure>::FT,6>
     T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure>::operator()(const ConformationType& C, const CovalentStructure& S, Particle_rep p, Particle_rep q)const
     {
       FT d = Internal_coordinates().get_distance(C, S, p, q);
-      FT* gradient = new FT[6];
-      for(std::size_t i = 0; i < 6; i++)
-	gradient[i] = 0;
+      std::array<FT,6> gradient;
+
       if(d == 0)
 	{
+          for(std::size_t i = 0; i < 6; i++)
+            gradient[i] = 0;
+
 	  return gradient;
 	}
       
       for(std::size_t i = 0; i < 6; i++)
 	gradient[i] = 1./d;
       
-      gradient[0] *= S.get_x(C, p) - S.get_x(C, q);
-      gradient[1] *= S.get_y(C, p) - S.get_y(C, q);
-      gradient[2] *= S.get_z(C, p) - S.get_z(C, q);
-      gradient[3] *= S.get_x(C, q) - S.get_x(C, p);
-      gradient[4] *= S.get_y(C, q) - S.get_y(C, p);
-      gradient[5] *= S.get_z(C, q) - S.get_z(C, p);
+      gradient[0] = (S.get_x(C, p) - S.get_x(C, q))/d;
+      gradient[1] = (S.get_y(C, p) - S.get_y(C, q))/d;
+      gradient[2] = (S.get_z(C, p) - S.get_z(C, q))/d;
+      gradient[3] = (S.get_x(C, q) - S.get_x(C, p))/d;
+      gradient[4] = (S.get_y(C, q) - S.get_y(C, p))/d;
+      gradient[5] = (S.get_z(C, q) - S.get_z(C, p))/d;
 
       //No unit
       return gradient;
     }
         
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_covalent_structure_bond_angle_gradient<ConformationType, CovalentStructure>::FT*
+    std::array<typename T_Molecular_covalent_structure_bond_angle_gradient<ConformationType, CovalentStructure>::FT,9>
     T_Molecular_covalent_structure_bond_angle_gradient<ConformationType, CovalentStructure>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle)const
     {
       typename CovalentStructure::Particle_rep p = S.get_particle_rep(angle, 0);
@@ -911,9 +913,8 @@ namespace SBL
       FT xk = S.get_x(C, r);
       FT yk = S.get_y(C, r);
       FT zk = S.get_z(C, r);
-      FT* gradient = new FT[9];
-      for(std::size_t i = 0; i < 9; i++)
-	gradient[i] = 0;
+      std::array<FT,9> gradient;
+
 
       FT snij = std::pow(xi - xj, 2) + std::pow(yi - yj, 2) + std::pow(zi - zj, 2);
       FT nij = CGAL::sqrt(snij);
@@ -922,6 +923,8 @@ namespace SBL
       FT div = CGAL::sqrt(-std::pow((xi - xj)*(-xj + xk) + (yi - yj)*(-yj + yk) + (zi - zj)*(-zj + zk), 2)/(snij*snjk) + 1);
       if(div == 0)
 	{
+          for(std::size_t i = 0; i < 9; i++)
+            gradient[i] = 0;
 	  return gradient;
 	}
       
@@ -948,7 +951,7 @@ namespace SBL
         
         
     template <class ConformationType, class CovalentStructure>
-    typename T_Molecular_covalent_structure_torsion_angle_gradient<ConformationType, CovalentStructure>::FT*
+    std::array<typename T_Molecular_covalent_structure_torsion_angle_gradient<ConformationType, CovalentStructure>::FT,12>
     T_Molecular_covalent_structure_torsion_angle_gradient<ConformationType, CovalentStructure>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle)const
     {
       CGAL::Sign sign = Internal_coordinates().get_sign_of_torsion_angle(C, S, angle);
@@ -969,9 +972,7 @@ namespace SBL
       FT xl = S.get_x(C, s);
       FT yl = S.get_y(C, s);
       FT zl = S.get_z(C, s);
-      FT* gradient = new FT[12];
-      for(std::size_t i = 0; i < 12; i++)
-	gradient[i] = 0;
+      std::array<FT,12> gradient;
 
       FT sval1 =
 	std::pow((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk), 2) +
@@ -988,6 +989,8 @@ namespace SBL
       FT div = sign*CGAL::sqrt(-std::pow(((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj))*((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk)) + (-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj))*(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk)) + ((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj))*((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk)), 2)/(sval2*sval1) + 1);
       if(div == 0)
 	{
+          for(std::size_t i = 0; i < 12; i++)
+            gradient[i] = 0;
 	  return gradient;
 	}
       
@@ -1025,7 +1028,7 @@ namespace SBL
     {
       std::pair<typename CovalentStructure::Particle_rep, typename CovalentStructure::Particle_rep> p = S.get_particles(bond);
       T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure> bond_length_gradient;
-      FT* g = bond_length_gradient(C, S, p.first, p.second);
+      std::array<FT,6> g = bond_length_gradient(C, S, p.first, p.second);
       auto d = Internal_coordinates().get_distance(C, S, p.first, p.second)*PotentialEnergyParameters::Unit_system_traits::angstroms;
       /*auto k = PotentialEnergyParameters::get_bond_length_force_constant(S, p.first, p.second);
       auto d0 = PotentialEnergyParameters::get_equilibrium_bond_length(S, p.first, p.second);*/
@@ -1045,7 +1048,7 @@ namespace SBL
     T_Molecular_potential_energy_bond_angle_gradient_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle, std::vector<Molar_energy_gradient_quantity>& gradient)const
     {
       T_Molecular_covalent_structure_bond_angle_gradient<ConformationType, CovalentStructure> bond_angle_gradient;
-      FT* g = bond_angle_gradient(C, S, angle);
+      std::array<FT,9> g = bond_angle_gradient(C, S, angle);
       auto theta = Internal_coordinates().get_bond_angle(C, S, angle)*Unit_system_traits::radians;
       /*auto k = PotentialEnergyParameters::get_bond_angle_force_constant
 								  (S,
@@ -1070,7 +1073,7 @@ namespace SBL
     T_Molecular_potential_energy_bond_angle_gradient_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle, std::vector<Molar_energy_gradient_quantity>& gradient)const
     {
       T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure> bond_length_gradient;
-      FT* g = bond_length_gradient(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2));
+      std::array<FT,6> g = bond_length_gradient(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2));
       auto d = Internal_coordinates().get_distance(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2))*Unit_system_traits::angstroms;
       auto k = PotentialEnergyParameters::get_Urey_Bradley_force_constant
 	(S,
@@ -1096,7 +1099,7 @@ namespace SBL
     T_Molecular_potential_energy_torsion_angle_gradient_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<Molar_energy_gradient_quantity>& gradient)const
     {
       T_Molecular_covalent_structure_torsion_angle_gradient<ConformationType, CovalentStructure> torsion_angle_gradient;
-      FT* g = torsion_angle_gradient(C, S, angle);
+      std::array<FT,12> g = torsion_angle_gradient(C, S, angle);
       auto phi = Internal_coordinates().get_torsion_angle(C, S, angle)*Unit_system_traits::radians;
       auto k = PotentialEnergyParameters::get_improper_angle_force_constant
 	(S,
@@ -1121,7 +1124,7 @@ namespace SBL
     T_Molecular_potential_energy_torsion_angle_gradient_periodic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<Molar_energy_gradient_quantity>& gradient)const
     {
       T_Molecular_covalent_structure_torsion_angle_gradient<ConformationType, CovalentStructure> torsion_angle_gradient;
-      FT* g = torsion_angle_gradient(C, S, angle);
+      std::array<FT,12> g = torsion_angle_gradient(C, S, angle);
       FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);
       //By convention :
       //-- if cis configuration, the angle should be close to 0
@@ -1182,7 +1185,7 @@ namespace SBL
     T_Molecular_potential_energy_torsion_angle_gradient_Fourier<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<Molar_energy_gradient_quantity>& gradient)const
     {
       T_Molecular_covalent_structure_torsion_angle_gradient<ConformationType, CovalentStructure> torsion_angle_gradient;
-      FT* g = torsion_angle_gradient(C, S, angle);
+      std::array<FT,12> g = torsion_angle_gradient(C, S, angle);
       auto phi = Internal_coordinates().get_torsion_angle(C, S, angle)*Unit_system_traits::radians;
       //By convention :
       //-- if cis configuration, the angle should be close to 0
@@ -1216,7 +1219,7 @@ namespace SBL
     T_Molecular_potential_energy_torsion_angle_gradient_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<Molar_energy_gradient_quantity>& gradient)const
     {   
       T_Molecular_covalent_structure_torsion_angle_gradient<ConformationType, CovalentStructure> torsion_angle_gradient;
-      FT* g = torsion_angle_gradient(C, S, angle);
+      std::array<FT,12> g = torsion_angle_gradient(C, S, angle);
       auto phi = Internal_coordinates().get_torsion_angle(C, S, angle)*Unit_system_traits::radians;
       //By convention :
       //-- if cis configuration, the angle should be close to 0
@@ -1256,7 +1259,7 @@ namespace SBL
     T_Molecular_potential_energy_torsion_angle_gradient_in_linear_structure<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<Molar_energy_gradient_quantity>& gradient)const
     {
       T_Molecular_covalent_structure_torsion_angle_gradient<ConformationType, CovalentStructure> torsion_angle_gradient;
-      FT* g = torsion_angle_gradient(C, S, angle);
+      std::array<FT,12> g = torsion_angle_gradient(C, S, angle);
       
       Molar_energy_quantity a = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 0);
       Molar_energy_quantity b = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 1);
@@ -1283,7 +1286,7 @@ namespace SBL
     T_Molecular_potential_energy_Lennard_Jones_gradient<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p, std::vector<Molar_energy_gradient_quantity>& gradient)const
     {	
       T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure> bond_length_gradient;
-      FT* g = bond_length_gradient(C, S, p.first, p.second);
+      std::array<FT,6> g = bond_length_gradient(C, S, p.first, p.second);
       auto d = Internal_coordinates().get_distance(C, S, p.first, p.second)*Unit_system_traits::angstroms;
       auto d2 = d*d;
       auto d6 = d2*d2*d2;
@@ -1327,7 +1330,7 @@ namespace SBL
       
       T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure> bond_length_gradient;
       
-      FT* g = bond_length_gradient(C, S, p.first, p.second);
+      std::array<FT,6> g = bond_length_gradient(C, S, p.first, p.second);
       gradient[3*S.get_model_position(p.first )+0] += g[0]*val;
       gradient[3*S.get_model_position(p.first )+1] += g[1]*val;
       gradient[3*S.get_model_position(p.first )+2] += g[2]*val;
