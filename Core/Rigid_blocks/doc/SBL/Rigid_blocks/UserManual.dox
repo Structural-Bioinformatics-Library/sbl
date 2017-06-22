@@ -36,7 +36,7 @@ interchangeably.
 \section sec-Rigid_blocks-prereqs Prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Rigid_blocks-step-one Step 1: Computing \sbl_eql{\Calpha} ranks
+\subsection sec-Rigid_blocks-step-one Step 1: Computing Calpha ranks
 
 Consider a structural alignment method, applied to two polypeptide
 chains \sbl_eql{A} and \sbl_eql{B} of length \sbl_eql{n_A} and \sbl_eql{n_B}. Denote \sbl_eql{N} the length of
@@ -87,7 +87,7 @@ The \sbl_eql{\alpha}-complex of these residue sets is a convenient way to survey
 
 To compute the persistence diagram of each chain, we use the \sbl_ref_package{Morse_theory_based_analyzer} package. 
 
-\subsection sec-Rigid_blocks-step-three Step 3: Structural motifs
+\subsection sec-Rigid_blocks-step-three Step 3: Identifying structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \tored{Tom: could you please check why the macro lrmsdRM does not work below?}
@@ -132,7 +132,7 @@ span several domain in the structures.
 As  typical  values, one may use \sbl_eql{s_0 = 20} and \sbl_eql{r_0 = 0.7}.
 \sbl_end{remark}
 
-\subsection sec-motifs-assessment Structural motifs versus random motifs
+\subsection sec-motifs-assessment Performing a statistical assessment of structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We assess the statistical significance of our structural motifs using random
