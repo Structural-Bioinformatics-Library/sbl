@@ -17,6 +17,7 @@ parser = OptionParser()
 
 parser.add_option("-p", "--pdb", dest="pdb", type="string", help="Input the directory containing the PDB files for the structures you wish to process")
 parser.add_option("-o", "--output-dir", dest="output_dir", type ="string", help="Input an output directory (by default, the results are stored in the current directory)" )
+parser.add_option("--parallel", dest="parallel", action="store_true", default=False, help="Generate scripts for parallel launch.")
 (options, args) = parser.parse_args()
 
 if not options.pdb:
@@ -33,12 +34,16 @@ else:
     if options.output_dir:
         batch.set_output_directory_prefix(options.output_dir)
 
+
+
+    if options.parallel:
+        batch.make_scripts()
+
+    else:
     #Split the batch such that each batch is invariant with the NFO options.
     batches = batch.split_per_IFO()
-
     # Parallel(n_jobs=3)(delayed(run_batch) for batch in batches)
-
     for b in batches:
         #Run.
-        #b.run()
+        b.run()
         b.make_scripts()
