@@ -5,12 +5,18 @@ import os
 from optparse import OptionParser
 from SBL import Batch_manager
 from Batch_manager import *
+from joblib import Parallel, delayed
+
+
+
+#function used for the parallel for
+def run_batch(batch):
+    batch.run()
 
 parser = OptionParser()
 
 parser.add_option("-p", "--pdb", dest="pdb", type="string", help="Input the directory containing the PDB files for the structures you wish to process")
 parser.add_option("-o", "--output-dir", dest="output_dir", type ="string", help="Input an output directory (by default, the results are stored in the current directory)" )
-
 (options, args) = parser.parse_args()
 
 if not options.pdb:
@@ -29,6 +35,9 @@ else:
 
     #Split the batch such that each batch is invariant with the NFO options.
     batches = batch.split_per_IFO()
-    for b in batches:
-        #Run.
-        b.run()
+
+    Parallel(n_jobs=3)(delayed(run_batch) for batch in batches)
+
+    # for b in batches:
+    #     #Run.
+    #     b.run()
