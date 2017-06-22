@@ -65,7 +65,7 @@ The rank of a \sbl_eql{\Calpha} is the smallest index \sbl_eql{\in 1,\dots,\bino
 of the score involving this \sbl_eql{\Calpha}.
 \sbl_end{definition}
 
-\subsection sec-Rigid_blocks-step-two Step 2: Building filtrations of space filling models
+\subsection sec-Rigid_blocks-step-two Step 2: Building space filling diagrams
 
 We use the solvent accessible model (SAM, as defined in \ref def-molecular-structure) as a space filling model for both structures.
 
@@ -88,8 +88,6 @@ To compute the persistence diagram of each chain, we use the \sbl_ref_package{Mo
 
 \subsection sec-Rigid_blocks-step-three Step 3: Identifying structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\tored{Tom: could you please check why the macro lrmsdRM does not work below?}
 
 As previously stated, for each structure we compute a persistence diagram.
 
@@ -131,7 +129,7 @@ span several domain in the structures.
 As  typical  values, one may use \sbl_eql{s_0 = 20} and \sbl_eql{r_0 = 0.7}.
 \sbl_end{remark}
 
-\subsection sec-motifs-assessment Performing a statistical assessment of structural motifs
+\subsection sec-motifs-assessment Step 4: Filtering structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We assess the statistical significance of our structural motifs using random
@@ -175,7 +173,7 @@ each chain.
 \li (ii) the structural matching defined by this pair should be more
 rigid than that defined by a global alignment between the two
 chains. NB: the rigidity measures used are the least RMSD of
-coordinates (\sbl_eql{\lrmsd}), and the distance0 RMSD of internal
+coordinates (\sbl_eql{\lrmsd}), and the distance RMSD of internal
 distances (\sbl_eql{\drmsd}).
 
 \li (iii) For the reasons just presented, the method proposed in this
@@ -188,8 +186,8 @@ structural conservation.
 Consider two polypeptide chains \sbl_eql{A} and \sbl_eql{B} of length \sbl_eql{n_A} and \sbl_eql{n_B}
 respectively. Given a structural alignment of length 
 \sbl_eql{N \leq\min(n_A,n_B)} we identify structural motifs as follows 
-(see Fig. \ref  fig-rigid-blocks-steps for an illustration
-and  \cite cazals2017bootstrap):
+(see Fig. \ref  fig-rigid-blocks-steps for an illustration,
+and  \cite cazals2017bootstrap for the details):
 
 <p><b> Step 1: computing \sbl_eql{\Calpha} ranks.</b> 
 Using the alignment, we assign to each
@@ -198,23 +196,25 @@ Using the alignment, we assign to each
   conserved the distances from the \sbl_eql{\Calpha} to other \sbl_eql{\Calpha} of the
   same chain.
 
-<p><b> Step 2: Building filtrations of space filling models.</b>
-  For each chain, we process the a.a. by increasing rank so as to
-  build a sequence of graphs coding the connectivity of the a.a.
-Each such graph is the 1-skeleton of the \sbl_eql{\alpha}-complex of the 
-corresponding space filling model, see the package \sbl_ref_package{Alpha_complex_of_molecular_model} .
-  Intuitively, these graphs capture the spatial coherence of the ranks
-  of residues in the chain, as encoded in their connected components.
+<p><b> Step 2: Building space filling diagrams.</b> For each chain, we
+  process the a.a. by increasing rank so as to build a sequence of
+  graphs coding the connectivity of the a.a.  Each such graph encodes
+  contacts between amino-acids, and is derived from the 1-skeleton of
+  the \sbl_eql{\alpha}-complex of the corresponding space filling
+  model, see the package
+  \sbl_ref_package{Alpha_complex_of_molecular_model} .  Intuitively,
+  these graphs capture the spatial coherence of the ranks of residues
+  in the chain, as encoded in their connected components.
 
-<p><b> Computing persistence diagrams.</b> 
-For each chain, we build the so-called 
-  <em>persistence diagrams</em> (PD) of the connected components associated
-  with the sequence of graphs. These diagrams are denoted \sbl_eql{\persDiagA} and
-  \sbl_eql{\persDiagB}, and in each of them, a point corresponds to a connected
-  collection of residues.
+<p> For each chain, we build the so-called <em>persistence
+diagrams</em> (PD) of the connected components associated with the
+sequence of graphs compute in step 2. These diagrams are denoted
+\sbl_eql{\persDiagA} and \sbl_eql{\persDiagB}, and in each of them, a
+point corresponds to a connected collection of residues.
 
 
-<p><b>Step 3: Identifying structural motifs from connected components associated with the persistence diagrams.</b> 
+<p><b>Step 3: Identifying structural motifs.</b> 
+We identify motifs from  connected components associated with the persistence diagrams.
 We identify relevant pairs \sbl_eql{(a,b)} of
   points, with \sbl_eql{a\in \persDiagA} (resp. \sbl_eql{b\in \persDiagB}). We compute a
   structural alignment, using \sbl_ref_package{Apurva}, 
@@ -227,11 +227,8 @@ We identify relevant pairs \sbl_eql{(a,b)} of
 \sbl_eql{\lRMSDRatio}  
 \sbl_end{equation}
 
-\tored{Tom, above: the macro lRMSDRatio is not working}
 
-\tored{Romain, below: still valid?}
-
-<p><b>  Step 5: Filtering structural motifs.</b> 
+<p><b>  Step 4: Filtering structural motifs -- statistical assessment of motifs</b> 
 Structural motifs which are statistically significant are retained.
 
 \sbl_begin_fig{method-rigid-blocks-steps.png, Rigid blocks: main  steps--see  \cite cazals2017bootstrap for details., fig-rigid-blocks-steps, 300}
@@ -275,7 +272,9 @@ From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map
 
 \subsection Input: Specifications and File Types
 
-The main input of sbl-rigid-blocks.exe is a pair of proteic structures. We use the PDB file format. A basic calculation is launched as follows:
+The main input of sbl-rigid-blocks.exe is a pair of proteic
+structures. We use the PDB file format. A basic calculation is
+launched as follows:
 
 \verbatim
 > sbl-rigid-blocks.exe -f data/1URZ.pdb --load-chains A -f data/1SVB.pdb --load-chains A --no-water -p 3 -v -l 
