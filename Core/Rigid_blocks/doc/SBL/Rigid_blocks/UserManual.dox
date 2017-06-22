@@ -66,7 +66,7 @@ The rank of a \sbl_eql{\Calpha} is the smallest index \sbl_eql{\in 1,\dots,\bino
 of the score involving this \sbl_eql{\Calpha$}.
 \sbl_end{definition}
 
-\subsubsection sec-Rigid_blocks-step-two Step 2: Building filtrations of space filling models
+\subsection sec-Rigid_blocks-step-two Step 2: Building filtrations of space filling models
 
 We use the solvent accessible model (SAM, as defined in \ref def-molecular-structure) as a space filling model for both structures.
 
