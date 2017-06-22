@@ -36,7 +36,7 @@ interchangeably.
 \section sec-Rigid_blocks-prereqs Prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Rigid_blocks-step-one Step 1: Computing \sbl_eql{\Calpha} ranks
+\subsection sec-Rigid_blocks-step-one Step 1: Computing Calpha ranks
 
 Consider a structural alignment method, applied to two polypeptide
 chains \sbl_eql{A} and \sbl_eql{B} of length \sbl_eql{n_A} and \sbl_eql{n_B}. Denote \sbl_eql{N} the length of
@@ -52,18 +52,17 @@ assessment of the matching is provided by the distance difference
 matrix (DDM), a \sbl_eql{N \times N} symmetric matrix whose 
 entries, also called scores, are given by:
 \sbl_begin{equation} 
-\scoreij  = \fabs{\distaij - \distbij}, 
-i =  1, \dots, N, j=1,\dots, N.
+\sbl_eql{\scoreij  = \fabs{\distaij - \distbij}, i =  1, \dots, N, j=1,\dots, N}.
 \sbl_end{equation}
 
 We use these scores to define the \sbl_eql{\Calpha} rank of each
 a.a. involved in the alignment.
 
 \sbl_begin{definition}
-Consider the sequence of  \sbl_eql{\binom{N}{2}} scores sorted by
+Consider the sequence of \sbl_eql{\binom{N}{2}} scores sorted by
 increasing value.
 The rank of a \sbl_eql{\Calpha} is the smallest index \sbl_eql{\in 1,\dots,\binom{N}{2}}
-of the score involving this \sbl_eql{\Calpha$}.
+of the score involving this \sbl_eql{\Calpha}.
 \sbl_end{definition}
 
 \subsection sec-Rigid_blocks-step-two Step 2: Building filtrations of space filling models
@@ -116,7 +115,7 @@ Given the two sets of a.a. identified by this alignment, i.e.
 <em> least RMSD ratio</em> as follows:
 \anchor eq-lrmsdRM
 \sbl_begin{equation}
-\lrmsdRM{M_A}{M_B} =  \lrmsd{M_A}{M_B}/\lrmsd{S_A}{S_B}}
+\sbl_eql{\lrmsdRM{M_A}{M_B} =  \lrmsd{M_A}{M_B}/\lrmsd{S_A}{S_B}}
 \sbl_end{equation}
 The sets \sbl_eql{M_A} and \sbl_eql{M_B} are called <em>  structural motifs</em> provided
 that \sbl_eql{|M_A| = |M_B| \geq s_0} and \sbl_eql{\lrmsdRM{M_A}{M_B} \leq r_0}, for
@@ -225,7 +224,7 @@ We identify relevant pairs \sbl_eql{(a,b)} of
   following \lrmsd ratio:
 \anchor eq-lrmsdratio
 \sbl_begin{equation}
-\lRMSDRatio  
+\sbl_eql{\lRMSDRatio}  
 \sbl_end{equation}
 
 \tored{Tom, above: the macro lRMSDRatio is not working}
