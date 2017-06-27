@@ -64,7 +64,13 @@
 #include <CGAL/Cartesian.h>
 #endif 
 
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
 #ifndef _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
+#define _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
 #include <boost/serialization/split_free.hpp>
 #endif
 
