@@ -14,8 +14,9 @@ namespace SBL
     struct T_Conformation_with_height
     {
       ConformationBase   conformation;
-      HeightType         height = 0;
-      bool               has_height = false;
+      HeightType         height;
+      bool               has_height;
+      T_Conformation_with_height() : conformation(), height(0), has_height(false) {}
     };
 
     template <class ConformationBase, class HeightType>

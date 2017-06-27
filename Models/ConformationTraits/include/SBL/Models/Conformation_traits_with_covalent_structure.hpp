@@ -19,7 +19,8 @@ namespace SBL
     struct T_Conformation_with_covalent_structure
     {
       ConformationBase   conformation;
-      CovalentStructure* covalent_structure = NULL;
+      CovalentStructure* covalent_structure;
+      T_Conformation_with_covalent_structure() : conformation(), covalent_structure(NULL) {}
     };
 
     template <class ConformationBase, class CovalentStructure>
