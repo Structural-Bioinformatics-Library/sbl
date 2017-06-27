@@ -21,6 +21,8 @@ typedef SBL::CSB::T_Squared_RMSD_internal_distance<Conformation, Internal_distan
 
 int main(int argc, char *argv[])
 {
+  //Read 3D points from an input file
+  if(argc < 3) return -1;
   
   Conformation p, q;
   std::ifstream in_p(argv[1]);
