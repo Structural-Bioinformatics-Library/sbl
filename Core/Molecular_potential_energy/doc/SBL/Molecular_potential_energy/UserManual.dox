@@ -920,8 +920,6 @@ typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base>        
 typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure_base, UST>       Potential_energy_parameters_loader;
 \endverbatim
 
-\sbl_end{blue}
-
 \subsection potential-energy-optimized Optimized data structures
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 

@@ -242,7 +242,7 @@ namespace SBL
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as the class SBL::IO::T_Potential_energy_parameters
 
        }
     */  
@@ -289,7 +289,7 @@ namespace SBL
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as the class SBL::IO::T_Potential_energy_parameters
 
        }
     */  
@@ -337,7 +337,7 @@ namespace SBL
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as the class SBL::IO::T_Potential_energy_parameters
 
        }
     */  
@@ -382,7 +382,7 @@ namespace SBL
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as the class SBL::IO::T_Potential_energy_parameters
 
        }
     */  
@@ -427,7 +427,7 @@ namespace SBL
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as the class SBL::IO::T_Potential_energy_parameters
 
        }
     */  
@@ -474,7 +474,7 @@ namespace SBL
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as the class SBL::IO::T_Potential_energy_parameters
 
        }
     */  
@@ -519,7 +519,7 @@ namespace SBL
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as the class SBL::IO::T_Potential_energy_parameters
 
        }
     */  
@@ -565,7 +565,7 @@ namespace SBL
 
        \tparam CovalentStructure Type of the input covalent structure as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as the class SBL::IO::T_Potential_energy_parameters
 
        }
     */  
@@ -614,7 +614,7 @@ namespace SBL
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as the class SBL::IO::T_Potential_energy_parameters
 
        }
     */  
@@ -659,7 +659,7 @@ namespace SBL
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package sbl_ref_package{PotentialEnergyParameters}
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as the class SBL::IO::T_Potential_energy_parameters
 
        }
     */  

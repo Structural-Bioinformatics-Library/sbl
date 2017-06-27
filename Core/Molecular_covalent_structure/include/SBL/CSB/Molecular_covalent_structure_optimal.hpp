@@ -474,7 +474,7 @@ namespace SBL
 
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::get_mirror_bond_rep(T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep u)const
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::get_mirror_bond_rep(Bond_rep u)const
     {
       Bond_rep v = u;
       v.atom_1 = u.atom_2;
@@ -484,7 +484,7 @@ namespace SBL
 
     template <class ParticleInfo>
     std::pair<bool, typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_angle_rep>
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::get_bond_angle_rep(T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep b_1, T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep b_2)const
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::get_bond_angle_rep(Bond_rep b_1, Bond_rep b_2)const
     {
       if(b_1.atom_2 != b_2.atom_1 || b_1.atom_1 != b_2.atom_2)
 	return std::make_pair(false, Bond_angle_rep());
