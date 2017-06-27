@@ -50,7 +50,7 @@ namespace SBL
 
     public:
 
-      typedef T_Conformation_traits<NT>                       Self;
+      typedef T_Conformation_traits<std::vector<NT> >                       Self;
 
       typedef NT                                              FT;
 

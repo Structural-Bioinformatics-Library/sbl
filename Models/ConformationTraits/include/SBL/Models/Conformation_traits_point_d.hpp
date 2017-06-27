@@ -50,7 +50,7 @@ namespace SBL
 
     public:
 
-      typedef T_Conformation_traits<Kernel>                   Self;
+      typedef T_Conformation_traits<CGAL::Point_d<Kernel> >                   Self;
 
       typedef typename Kernel::FT                             FT;
 
