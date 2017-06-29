@@ -31,6 +31,7 @@ int main(int argc, char *argv[])
   parameters.set_is_degree(false);//Amber angles in radian
   parameters.set_is_kilojoule(true);//Amber constants are for joule, not calories
   parameters.set_is_coulomb(true);
+  parameters.set_ignore_1_3_interactions(true);
   parameters.load(true);
   //! [Loading force field parameters]
   //! [Computing potential energy]
@@ -39,7 +40,6 @@ int main(int argc, char *argv[])
   Torsion_angle_gradient_contribution tg;
   Lennard_Jones_gradient_contribution ljg;
   Electrostatic_gradient_contribution eg;
-  Non_bonded_visitor::Is_under_threshold::ignore_angle_bonds(true);
   
   std::ofstream out("gradient.txt");
   std::ofstream out0("gradient0.txt");

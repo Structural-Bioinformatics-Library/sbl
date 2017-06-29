@@ -33,12 +33,12 @@ int main(int argc, char *argv[])
   parameters.set_is_coulomb(true);
   // parameters.set_force_constant_scale_factor(0.239005736138);//Amber constants are for joule, not calories
   parameters.load(true);
+  parameters.set_ignore_1_3_interactions(true);
   //! [Loading force field parameters]
   //! [Computing potential energy]
   Bonded_contributions bc_funct;
   LJ_contributions lj_funct;
   QQ_contributions qq_funct;
-  Non_bonded_visitor::Is_under_threshold::ignore_angle_bonds(true);
   if(argc > 4)
     Non_bonded_visitor::set_threshold(atof(argv[4]));
   
