@@ -22,7 +22,14 @@ if(Boost_FOUND AND Threads_FOUND)
 
   #In 1.59, no more BOOST_PFTO
   if(${Boost_MAJOR_VERSION} EQUAL "1" AND ${Boost_MINOR_VERSION} GREATER "58")
-    add_definitions(-DBOOST_PFTO=)
+    add_definitions(-DBOOST_PFTO=)    
+  endif()
+  #In 1.56, the windup method of the serilization library returns a
+  #bool instead of void.
+  if(${Boost_MAJOR_VERSION} EQUAL "1" AND ${Boost_MINOR_VERSION} GREATER "55")
+    add_definitions(-DBOOST_SERIALIZATION_WINDUP_BOOL=1)
+  else()
+    add_definitions(-DBOOST_SERIALIZATION_WINDUP_BOOL=0)    
   endif()
 
 else()
