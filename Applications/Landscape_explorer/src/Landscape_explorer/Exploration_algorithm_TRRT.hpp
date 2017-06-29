@@ -406,7 +406,7 @@ private:
   {
     std::ifstream in(Self::s_init_filename.c_str());
     bool is_corrupted = false;
-    int dim = 0;
+    std::size_t dim = 0;
     // while(!in.eof() && !is_corrupted)
     //   {
 	EL_sample_type* s = new EL_sample_type();
