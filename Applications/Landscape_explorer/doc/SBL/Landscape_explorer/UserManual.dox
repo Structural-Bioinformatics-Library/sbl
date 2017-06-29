@@ -486,7 +486,7 @@ the negative gradient of the energy, yielding a local minimum \eql{m_{i+1}}.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \verbatim
-> sbl-landexp-BH-Rastrigin.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --moveset-mode global --adaptive-displace-delta 5 --temperature-tuning-mode probability --nb-samples 100 --directory results
+> sbl-landexp-BH-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --moveset-mode global --adaptive-displace-delta 5 --temperature-tuning-mode probability --nb-samples 100 --directory results
 \endverbatim
 
 \sbl_begin{options}
@@ -645,7 +645,7 @@ variation of the present conformational ensemble, as in
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \verbatim
-> sbl-landexp-TRRT-Rastrigin.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --moveset-mode global --nb-samples 100 --directory results
+> sbl-landexp-TRRT-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --moveset-mode global --nb-samples 100 --directory results
 \endverbatim
 
 \sbl_begin{options}
@@ -781,19 +781,19 @@ the metric used for nearest neighbor queries is the RMSD.</li>
 We illustrate \sbl_latex{\algoHY} using the four landscapes mentioned in Introduction:
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --nb-main-selector 10 --moveset-mode global --nb-samples 100 --directory results
+> sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --nb-main-selector 10 --moveset-mode global --nb-samples 100 --directory results
 \endverbatim
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --nb-main-selector 100 --moveset-mode global --nb-samples 1000 --directory results
+> sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe -v1 -r -o -l --init-sample data/origin-2D.txt --nb-main-selector 100 --moveset-mode global --nb-samples 1000 --directory results
 \endverbatim
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-BLN.exe --verbose 1 --output-prefix --log  --init-sample data/bln69_global_minimum.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results
+> sbl-landexp-hybrid-BH-TRRT-BLN.exe -v1 -r -o -l --init-sample data/bln69_global_minimum.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results --ff-parameters-filename data/bln69.xml
 \endverbatim
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-amber.exe --verbose1 --output-prefix --log  --init-sample data/ala5.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results --cs-pdb-files data/ala5.pdb --ff-parameters-filename data/amber.xml --ff-length-in-nanometer --ff-energy-in-kilojoule --ff-charge-in-coulomb
+> sbl-landexp-hybrid-BH-TRRT-amber.exe -v1 -r -o -l --init-sample data/ala5.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results --cs-pdb-files data/ala5.pdb --ff-parameters-filename data/amber.xml --ff-length-in-nanometer --ff-energy-in-kilojoule --ff-charge-in-coulomb
 \endverbatim
 
 \sbl_begin{options}
