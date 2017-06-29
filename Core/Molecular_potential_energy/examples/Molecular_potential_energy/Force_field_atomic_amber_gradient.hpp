@@ -82,14 +82,12 @@ typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_gradient
 
 //Contributions
 
+
+typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
+<Conformation, Covalent_structure, Potential_energy_parameters>                                   Bonded_contributions;
+
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
 <Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                     Non_bonded_contributions;
-
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Electrostatic_term>                                                         QQ_contributions;
-
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term>                                                         LJ_contributions;
 
 typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Bonds_visitor, Bond_length_gradient_term> Bond_length_gradient_contribution;
 typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Bond_angles_visitor, Bond_angle_gradient_term> Bond_angle_gradient_contribution;
@@ -99,8 +97,7 @@ typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution<Non_bonded_
 
 typedef Electrostatic_gradient_contribution::Molar_energy_gradient_quantity Molar_energy_gradient_quantity;
 
-typedef SBL::CSB::T_Molecular_potential_energy<Non_bonded_contributions,
-					       QQ_contributions,
-					       LJ_contributions> Molecular_potential_energy;
+typedef SBL::CSB::T_Molecular_potential_energy<Bonded_contributions,
+					       Non_bonded_contributions> Molecular_potential_energy;
 typedef SBL::CSB::T_Molecular_potential_energy_numerical_gradient
 <Molecular_potential_energy, Potential_energy_parameters>                               Molecular_potential_energy_numerical_gradient;

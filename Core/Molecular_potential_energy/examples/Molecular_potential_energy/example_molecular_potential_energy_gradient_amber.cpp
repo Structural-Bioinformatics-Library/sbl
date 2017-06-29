@@ -45,8 +45,10 @@ int main(int argc, char *argv[])
   Torsion_angle_gradient_contribution tg;
   Lennard_Jones_gradient_contribution ljg;
   Electrostatic_gradient_contribution eg;
-
+  Molecular_potential_energy energy;
+  
   unsigned nb_repeat = 1000;
+  std::ofstream out("gradient.txt");
   for(std::size_t i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {      
 
@@ -65,7 +67,6 @@ int main(int argc, char *argv[])
       double elapsed_seconds = std::chrono::duration_cast<std::chrono::duration<double> >(finish - start).count();
       std::cout << "time: " << elapsed_seconds/nb_repeat << "s" << std::endl;
 
-      std::ofstream out("gradient.txt");
       std::vector<Molar_energy_gradient_quantity> C;
       bg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       ag(conformation_loader.get_geometric_model_ensemble()[i], S, C);
@@ -75,8 +76,9 @@ int main(int argc, char *argv[])
       out << C.size();
       for(std::size_t j = 0; j < C.size(); j++)
 	out << " " << Unit_system_traits::value(C[j]);
-      out.close();
+      std::cout << energy(conformation_loader.get_geometric_model_ensemble()[i], S) << std::endl;
     }
+  out.close();
   //! [Computing gradient of potential energy]
 
   return 0;
