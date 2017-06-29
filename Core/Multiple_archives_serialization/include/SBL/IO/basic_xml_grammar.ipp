@@ -452,7 +452,7 @@ void basic_xml_grammar<CharType>::init(IStream & is){
         );
 }
 
-#ifdef BOOST_SERIALIZATION_WINDUP_BOOL
+#if BOOST_SERIALIZATION_WINDUP_BOOL
 template<class CharType>
 bool basic_xml_grammar<CharType>::windup(IStream & is) {
     return my_parse(is, ETag);
