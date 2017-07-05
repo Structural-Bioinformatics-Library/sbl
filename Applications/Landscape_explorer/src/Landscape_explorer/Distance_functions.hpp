@@ -86,7 +86,7 @@ public:
   {
     FT d = 0;
     for(std::size_t i = 0; i < Conformation_traits::dimension(*p); i++)
-      d += (Conformation_traits::at(*p, i) - Conformation_traits::at(*q, i))*(Conformation_traits::at(*q, i) - Conformation_traits::at(*q, i));
+      d += (Conformation_traits::at(*p, i) - Conformation_traits::at(*q, i))*(Conformation_traits::at(*p, i) - Conformation_traits::at(*q, i));
     return CGAL::sqrt(d);
   }
 };
