@@ -13,6 +13,7 @@
 
 //Explorer
 #include <SBL/CSB/Real_value_function_minimizer.hpp>
+#include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_algorithm_basins_hopping_hybridized.hpp"
 #include "Exploration_algorithm_TRRT.hpp"
@@ -50,7 +51,8 @@ typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;
 //typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 
 //Quench a conformation of Amber
-typedef SBL::CSB::T_Real_value_function_minimizer
+//typedef SBL::CSB::T_Real_value_function_minimizer
+typedef SBL::CSB::T_Real_value_function_minimizer_LBFGS
 <EL_sample_type,
  Energy_evaluator,
  Gradient_evaluator>                                             Quencher;

@@ -234,10 +234,21 @@ public:
     Non_bonded_contribution    non_bonded;
     static Covalent_structure* s_S;
 
+    inline FT operator()(const Conformation& C)const
+    {
+      return bonded(C, *s_S) + non_bonded(C, *s_S);
+    }
+
     template <class ConformationWithCovalentStructure>
     inline FT operator()(const ConformationWithCovalentStructure& C)const
     {
-      return bonded(C, *s_S) + non_bonded(C, *s_S);
+      Conformation s;
+      Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
+				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
+				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
+				 s);
+      Conformation_traits::set_covalent_structure(s, *s_S);
+      return Energy_evaluator::operator()(s);
     }
       
     //For the minimizer, the input is a const array of double. We make a
@@ -295,6 +306,26 @@ public:
     Molecular_potential_energy_gradient gradient;
     static Covalent_structure*          s_S;
 
+    inline void operator()(const Conformation& C, Conformation& G)const
+    {
+      std::vector<K::FT> coords;
+      gradient(C, *s_S, coords);
+      Conformation_traits::build(coords.size(), coords.begin(), coords.end(), G);
+    }
+    
+    template <class ConformationWithCovalentStructure>
+    inline void operator()(const ConformationWithCovalentStructure& C, ConformationWithCovalentStructure& G)const
+    {
+      Conformation s;
+      Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
+				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
+				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
+				 s);
+      std::vector<K::FT> coords;
+      gradient(s, *s_S, coords);
+      SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
+    }
+      
     template <class ConformationWithCovalentStructure>
     inline void operator()(const ConformationWithCovalentStructure& C, K::FT* G)const
     {
