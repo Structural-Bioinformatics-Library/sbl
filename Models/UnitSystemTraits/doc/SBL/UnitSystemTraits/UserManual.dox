@@ -252,9 +252,10 @@ simple number type (double for example). This means also that there is
 no compile time check for the coherence of the dimensions. For
 example, one can check the coherence of dimensions of examples within
 \sbl_ref_package{Molecular_potential_energy} using
-SBL::Models::T_Unit_system_traits_AKMA, but the energy minimization
-through the package \sbl_ref_package{Real_value_function_minimizer}
-requires the Ipopt library which is not generic w.r.t the number type .
+SBL::Models::T_Unit_system_traits_AKMA . However, 
+the  energy minimization
+provided in the  package \sbl_ref_package{Real_value_function_minimizer}
+may use libraries which are not generic w.r.t the number type .
 
 \subsection sec-UnitSystemTraits-developer-others Other models
 
