@@ -18,9 +18,9 @@
     \li boost/serialization
 */
 
-#ifndef _EIGEN_CORE_
-#define _EIGEN_CORE
-#include <Eigen/Core>
+#ifndef _EIGEN3_EIGEN_CORE_
+#define _EIGEN3_EIGEN_CORE
+#include <eigen3/Eigen/Core>
 #endif
 
 #ifndef _LBFGS_H_
