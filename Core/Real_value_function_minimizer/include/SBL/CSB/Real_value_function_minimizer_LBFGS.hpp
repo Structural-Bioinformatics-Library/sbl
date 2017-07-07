@@ -33,6 +33,11 @@
 #include <cassert>
 #endif
 
+#ifndef _STL_VECTOR_
+#define _STL_VECTOR_
+#include <vector>
+#endif
+
 #ifndef _BOOST_MATH_CONSTANTS_CONSTANTS_HPP_
 #define _BOOST_MATH_CONSTANTS_CONSTANTS_HPP_
 #include <boost/math/constants/constants.hpp>
@@ -71,7 +76,7 @@ namespace SBL
 
     public:
 
-      typedef T_Real_value_function_minimizer<PointType, RealValueFunction, GradientFunction> Self;
+      typedef T_Real_value_function_minimizer_LBFGS<PointType, RealValueFunction, GradientFunction> Self;
 
       typedef PointType                                                                       Point;
       

@@ -4,6 +4,7 @@
 #include <map>
 #include <iostream>
 #include <fstream>
+#include <chrono>
 
 
 typedef std::vector<double> Point;
@@ -45,6 +46,15 @@ int main(int argv, char** argc){
   std::pair<bool, Point*> res = quencher(p);
   if(res.first)
     std::cout << *res.second << std::endl;
+
+  unsigned nb_repeat = 1000;
+  auto start = std::chrono::steady_clock::now();
+  for(std::size_t j = 0; j < nb_repeat; j++){
+    std::pair<bool, Point*> res = quencher(p);
+  }
+  auto finish = std::chrono::steady_clock::now();
+  double elapsed_seconds = std::chrono::duration_cast<std::chrono::duration<double> >(finish - start).count();
+  std::cout << "average time: " << elapsed_seconds/nb_repeat << "s" << std::endl;
 
   delete p;
   return 0;
