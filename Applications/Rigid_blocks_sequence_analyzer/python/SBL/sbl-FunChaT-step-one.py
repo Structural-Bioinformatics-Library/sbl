@@ -40,10 +40,10 @@ else:
         batch.make_scripts()
 
     else:
-    #Split the batch such that each batch is invariant with the NFO options.
-    batches = batch.split_per_IFO()
-    # Parallel(n_jobs=3)(delayed(run_batch) for batch in batches)
-    for b in batches:
-        #Run.
-        b.run()
-        b.make_scripts()
+        #Split the batch such that each batch is invariant with the NFO options.
+        batches = batch.split_per_IFO()
+        # Parallel(n_jobs=3)(delayed(run_batch) for batch in batches)
+        for b in batches:
+            #Run.
+            b.run()
+            b.make_scripts()
