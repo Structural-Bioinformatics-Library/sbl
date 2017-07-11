@@ -10,6 +10,7 @@ from SBL import DB_hit_manager
 from DB_hit_manager import *
 from SBL import HMMER_Wrapper
 from HMMER_Wrapper import *
+from hit_filters import *
 #from progressbar import ProgressBar
 
 #map taken from the internet
@@ -55,10 +56,12 @@ to_one_letter_code= {
 #Each residue is assigned a domain and a lrmsd threshold
 class Structure_map:
 
-    def __init__(self, name):
+    def __init__(self, name, fasta=""):
         self.structure_name = name
+        self.__fasta__ = fasta
         self.__motif_residues__ = dict()
-
+        
+        
     def add_residue(self, resid, resname, domain, r_threshold):
 
         if resid in self.__motif_residues__:
@@ -76,7 +79,7 @@ class Structure_map:
                 recorded_resids.append(resid)
         return sorted(recorded_resids)
 
-    def __create_formatted_string__(self, threshold, domain):        
+    def create_formatted_string(self, threshold, domain):        
 
         partner_string = ""
         resids = self.__get_resids_below_threshold__(threshold, domain)
@@ -84,7 +87,7 @@ class Structure_map:
         if not resids:
             return ""
 
-        full_chain = range(1, len(fasta)) #(min(resids), max(resids) + 1)
+        full_chain = range(1, len(self.__fasta__)) 
 
         for resid in full_chain:
             if resid in resids:
@@ -94,15 +97,15 @@ class Structure_map:
                 partner_string += "-"
         return partner_string
 
-    def create_hmm_alignment_string(self, threshold, domain):
-        return self.__create_formatted_string__(threshold, domain)
+    # def create_hmm_alignment_string(self, threshold, domain):
+    #     return self.__create_formatted_string__(threshold, domain)
 
 
 class Sequence_analyzer:
 
     __dir_line_re__ = re.compile(".*sbl-rigid-blocks-pdb-f(\w+(-\w+)?)-f(\w+(-\w+)?)$")
     __hmm_re__ = re.compile("([A-Z0-9]+)_([A-Z0-9]+)\.res")
-    __name_line_re__ = re.compile(">([\w\.]+)")
+    __name_line_re__ = re.compile(">([\w\.-]+)")
     __fasta_line_re__ = re.compile("^[A-Za-z]+")
 
     def __init__(self, res_directory = "", fasta_file_path = "", output_directory = ""):
@@ -115,7 +118,7 @@ class Sequence_analyzer:
         self.__parse_fasta_file__(fasta_file_path)
         self.__get_data__()
         self.__uniprot_fasta_dir__ = self.__getenv_or_die__("UNIPROT_FASTA_DIR")
-
+        
     def __getenv_or_die__(self, name):
         if not(name in os.environ.keys()):
             sys.exit(("The env. %s must be defined. exiting." % name))
@@ -129,7 +132,7 @@ class Sequence_analyzer:
         for line in fasta_file:
             name_line = self.__name_line_re__.search(line)
             fasta_line = self.__fasta_line_re__.search(line)
-            
+
             if name_line:
                 name = name_line.group(1)
                 
@@ -144,6 +147,7 @@ class Sequence_analyzer:
                     exit(0)
 
                 self.__partner_names__.add(name)
+                self.__structures__[name] = Structure_map(name, line)
                 self.__fasta__[name] = line
                 name = ""
 
@@ -189,8 +193,7 @@ class Sequence_analyzer:
             residues_two = data_base.get_all_elements_from_root("second_motif_atoms/item/atom[atom_name='CA']", pm) #("second_motif_atoms/item", pm)
             self.__add_residues_to_structure__(data_base, residues_one, struct_one, ratio)
             self.__add_residues_to_structure__(data_base, residues_two, struct_two, ratio)
-            self.__lrmsd_thresholds__.append(ratio)
-
+            
     def __dump_results__(self, results, dump_filename):
 
         dump_file = open(dump_filename, "w")
@@ -208,7 +211,7 @@ class Sequence_analyzer:
         sequences = dict()
         involved_partners = []
         for partner in self.__structures__:
-            partner_string =  self.__structures__[partner].create_formatted_string(residues)
+            partner_string =  self.__structures__[partner].create_formatted_string(threshold, domain)
             if not partner_string: continue
             sequences[partner] = self.__fasta__[partner]
             sequences["%s_motifs"] = partner_string
@@ -227,9 +230,9 @@ class Sequence_analyzer:
 
     def __post_processing__(self, hmm):
 
-        accession_codes = hmm.get_results()
-        hits_manager = DB_statistics(accesion_codes)
-        chordata_cIIf = hf.Chordata_Class_II_hit_filter()
+        accession_codes = hmm.get_results(10)
+        hits_manager = Hits_manager(accession_codes)
+        chordata_cIIf = Chordata_Class_II_hit_filter()
         
         all_hits = hits_manager.get_hits()
         chordata_class_II_hits = hits_manager.get_filtered_hits(chordata_cIIf)
