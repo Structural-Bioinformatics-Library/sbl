@@ -5,13 +5,13 @@ import os
 from optparse import OptionParser
 from SBL import Batch_manager
 from Batch_manager import *
-#from joblib import Parallel, delayed
-
+from joblib import Parallel, delayed
+ 
 
 
 #function used for the parallel for
-# def run_batch(batch):
-#     batch.run()
+def run_batch(batch):
+    batch.run()
 
 parser = OptionParser()
 
@@ -42,8 +42,8 @@ else:
     else:
     #Split the batch such that each batch is invariant with the NFO options.
     batches = batch.split_per_IFO()
-    # Parallel(n_jobs=3)(delayed(run_batch) for batch in batches)
-    for b in batches:
-        #Run.
-        b.run()
-        b.make_scripts()
+    Parallel(n_jobs=3)(delayed(run_batch)(batch) for batch in batches)
+    # for b in batches:
+    #     #Run.
+    #     b.run()
+    #     b.make_scripts()
