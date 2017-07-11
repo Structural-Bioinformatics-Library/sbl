@@ -130,7 +130,7 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator make_uniform_displace(const FT& delta, const ConformationType& C, OutputIterator out)
       {
-	for(int i = 0; i < Conformation_traits::dimension(C)/3; i++)
+	for(std::size_t i = 0; i < Conformation_traits::dimension(C)/3; i++)
 	  {
 	    FT alpha = 2*CGAL_PI*this->m_dice_uniform();
 	    FT r  = 2*this->m_dice_uniform() - 1;
