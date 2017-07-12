@@ -5,8 +5,8 @@ import os
 from optparse import OptionParser
 from SBL import Batch_manager
 from Batch_manager import *
-from joblib import Parallel, delayed
- 
+# from joblib import Parallel, delayed
+import mpi4py.MPI 
 
 
 #function used for the parallel for
@@ -38,7 +38,7 @@ else:
 
     # if options.parallel:
     #     batch.make_scripts()
-
+    
     # else:
     #     #Split the batch such that each batch is invariant with the NFO options.
     #     batches = batch.split_per_IFO()
@@ -46,10 +46,24 @@ else:
     #     for b in batches:
     #         #Run.
     #         b.run()
-            
+
+
     #Split the batch such that each batch is invariant with the NFO options.
     batches = batch.split_per_IFO()
-    Parallel(n_jobs=3)(delayed(run_batch)(batch) for batch in batches)
+
+    ##XRT: WITH joblib
+    # Parallel(n_jobs=3)(delayed(run_batch)(batch) for batch in batches)
+
+    ##XRT: WITH mpi4py
+
+    rank = mpi4py.MPI.COMM_WORLD.Get_rank()
+    size = mpi4py.MPI.COMM_WORLD.Get_size()
+
+    for i, batch in enumerate(batches):
+        if i % size != rank: continue
+        print "Job %d being done by proc %d of %d" % (i, rank, size)
+        run_batch(batch)
+
     # for b in batches:
     #     #Run.
     #     b.run()
