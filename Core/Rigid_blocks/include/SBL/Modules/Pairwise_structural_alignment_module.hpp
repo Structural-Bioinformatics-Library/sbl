@@ -351,6 +351,12 @@ namespace SBL
       //! Return the alignment size
       inline unsigned get_size() const {return this->get_alignment().size(); };
 
+      //! Return the sequence similarity percentage
+      inline double get_similarity_percentage() const {return this->m_seq_similarity_percentage; }
+
+      //! Return the sequence identity percentage
+      inline double get_identity_percentage() const {return this->m_seq_identity_percentage; }
+
       //! Return the first motif as a residue set (as defined in the traits class). 
       // Necessary to build the Hasse diagram
       inline Residue_set get_first_chain_motif_as_residue_set(void);

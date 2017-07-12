@@ -562,9 +562,13 @@ report_persistent_motifs()
     PSAM_module_collection& psams = (PSAM_module_collection&) this->m_workflow.get_module(m_psams);
     Pairwise_structural_alignment_module& ref_alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
     double ref_lRMSD = ref_alignment.get_alignment_lRMSD();
+    double ref_sim = ref_alignment.get_similarity_percentage();
+    double ref_id = ref_alignment.get_identity_percentage();
 
     ar & boost::serialization::make_nvp("reference_lrmsd", ref_lRMSD);
-    
+    ar & boost::serialization::make_nvp("reference_similarity", ref_sim);
+    ar & boost::serialization::make_nvp("reference_identity", ref_id);
+
     for(unsigned i = 0; i < psams.get_number_of_modules(); i++)
       {
   
@@ -829,16 +833,19 @@ initialize(void)
 		 this->s_file_loader->get_geometric_model(1).residues_begin(),
 		 this->s_file_loader->get_geometric_model(1).residues_end());
 
-  // //Annotate the particles
-  // boost::filesystem::path p1(s_file_loader->get_input_file_name(0));
-  // p1.replace_extension("dom");
-  // boost::filesystem::path p2(s_file_loader->get_input_file_name(1));
-  // p2.replace_extension("dom");
-  // s_annotations_loader->get_second_annotator().add_path(p1.string());
-  // s_annotations_loader->get_second_annotator().add_path(p2.string());
+  //Annotate the particles
+  boost::filesystem::path p1(s_file_loader->get_input_file_name(0));
+  p1.replace_extension("dom");
+  boost::filesystem::path p2(s_file_loader->get_input_file_name(1));
+  p2.replace_extension("dom");
+  if(boost::filesystem::exists(p1.string()))
+    s_annotations_loader->get_second_annotator().add_path(p1.string());
+  if(boost::filesystem::exists(p2.string()))
+    s_annotations_loader->get_second_annotator().add_path(p2.string());
   
-  // //I have to reload because the file name was added only at this point... (above)
-  // s_annotations_loader->load(this->m_workflow.verbose(), this->m_workflow.log());
+  //I have to reload because the file name was added only at this point... (above)
+  if(boost::filesystem::exists(p1.string()) && boost::filesystem::exists(p2.string()))
+    s_annotations_loader->load(this->m_workflow.verbose(), this->m_workflow.log());
 
   s_annotations_loader->get_second_annotator().set_current_molecule(0);
   this->annotate_particles(this->m_chain_one.begin(), this->m_chain_one.end());
