@@ -17,5 +17,7 @@ if (SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
   create_sbl_application(sbl-rigid-blocks)
+  create_sbl_application(sbl-random-blocks)
+
 
 endif()
