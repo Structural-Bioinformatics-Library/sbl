@@ -175,7 +175,7 @@ namespace SBL
       //! \details CALPHA type dictates that the module should run the initial alignment and compute calpha ranks.
       //! LRMSD dictates that the module should only compute the alignment and return the lRMSD (used for the module
       //! collection).
-      enum run_type {CALPHA, LRMSD};
+      enum run_type {CALPHA, LRMSD, RANDOM};
 
       //! \brief A specialized accessor for information on the structure (such as resids or indices)
       // typedef typename Module_traits::Specialized_structure_accessor                            Structure_accessor;
@@ -509,6 +509,7 @@ namespace SBL
     {
       m_aligned_residues_1 = new Structure();
       m_aligned_residues_2 = new Structure();
+      m_run_type = CALPHA;
     }
 
     template <class ModuleTraits>
@@ -518,7 +519,7 @@ namespace SBL
     {
       m_aligned_residues_1 = new Structure();
       m_aligned_residues_2 = new Structure();
-
+      m_run_type = CALPHA;
     }
 
     template <class ModuleTraits>
@@ -1013,6 +1014,11 @@ namespace SBL
           this->print_plot_in_file(prefix + "_resid_diff_one.txt", m_resid_difference_plot_one);
           this->print_plot_in_file(prefix + "_resid_diff_two.txt", m_resid_difference_plot_two);
           //this->print_plot_in_file(prefix + "_sse_info.txt", m_sse_plot);
+        }
+      else if(m_run_type == RANDOM)
+        {
+          this->s_number_of_motifs++;
+          this->m_motif_index = this->s_number_of_motifs;
         }
       else
         {
