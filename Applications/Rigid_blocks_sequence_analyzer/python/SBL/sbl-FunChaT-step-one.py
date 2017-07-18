@@ -5,8 +5,8 @@ import os
 from optparse import OptionParser
 from SBL import Batch_manager
 from Batch_manager import *
-# from joblib import Parallel, delayed
-import mpi4py.MPI 
+from joblib import Parallel, delayed
+# import mpi4py.MPI 
 
 
 #function used for the parallel for
@@ -30,6 +30,7 @@ else:
     batch.load_dataset(options.pdb, ".*\.pdb$", False)
     #Load the run specification from a file.
     batch.load_run_specification("FunChaT-default.spec")
+    # batch.load_run_specification("Random-blocks.spec")
     
     if options.output_dir:
         batch.set_output_directory_prefix(options.output_dir)
@@ -52,17 +53,17 @@ else:
     batches = batch.split_per_IFO()
 
     ##XRT: WITH joblib
-    # Parallel(n_jobs=3)(delayed(run_batch)(batch) for batch in batches)
+    Parallel(n_jobs=12)(delayed(run_batch)(batch) for batch in batches)
 
     ##XRT: WITH mpi4py
 
-    rank = mpi4py.MPI.COMM_WORLD.Get_rank()
-    size = mpi4py.MPI.COMM_WORLD.Get_size()
+    # rank = mpi4py.MPI.COMM_WORLD.Get_rank()
+    # size = mpi4py.MPI.COMM_WORLD.Get_size()
 
-    for i, batch in enumerate(batches):
-        if i % size != rank: continue
-        print "Job %d being done by proc %d of %d" % (i, rank, size)
-        run_batch(batch)
+    # for i, batch in enumerate(batches):
+    #     if i % size != rank: continue
+    #     print "Job %d being done by proc %d of %d" % (i, rank, size)
+    #     run_batch(batch)
 
     # for b in batches:
     #     #Run.

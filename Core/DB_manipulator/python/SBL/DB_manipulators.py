@@ -9,8 +9,8 @@ class Uniprot_wrapper:
         self.__db_path__ = db_path
         self.__conn__ = sqlite3.connect(self.__db_path__)
 
-    def __del__(self):
-        self.__conn__.close()
+    # def __del__(self):
+    #     self.__conn__.close()
 
     def get_fasta_sequence(self, accession_code):
         cursor = self.__conn__.cursor()

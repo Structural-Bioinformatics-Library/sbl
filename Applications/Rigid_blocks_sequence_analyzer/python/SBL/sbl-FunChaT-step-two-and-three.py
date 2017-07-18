@@ -40,6 +40,6 @@ else:
     seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file, options.output_directory)
 
     if(options.domain):
-        seq_ana.run(options.threshold, options.step_three, options.domain)
+        seq_ana.run_step_two(options.threshold, options.step_three, options.domain)
     else:
-        seq_ana.run(options.threshold, options.step_three)
+        seq_ana.run_step_two(options.threshold, options.step_three)

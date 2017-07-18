@@ -411,11 +411,15 @@ namespace SBL
       boost::random::mt19937 rng(std::time(0));
       for(unsigned i = this->s_lower_bound; i <= this->s_upper_bound; i += 5)
         {
-          Structure block;
-
-          this->create_random_block(i, block , rng);
-
-          this->m_random_blocks.push_back(block);
+	  //perform 10 repetitions each time
+	  for(unsigned j = 0; j < 10; j++)
+	    {
+	      Structure block;
+	      
+	      this->create_random_block(i, block , rng);
+	      
+	      this->m_random_blocks.push_back(block);
+	    }
         }
     };
 

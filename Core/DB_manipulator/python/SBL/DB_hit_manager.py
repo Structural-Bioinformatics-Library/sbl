@@ -56,8 +56,8 @@ class Hits_manager:
 
         uniprot_dir = self.__getenv_or_die__("UNIPROT_DIR")
         ncbi_dir = self.__getenv_or_die__("NCBI_DIR")
-        self.__uniprot__ = Uniprot_wrapper(uniprot_dir)
-        self.__ncbi__ = NCBI_wrapper(ncbi_dir)
+        self.__uniprot__ = Uniprot_wrapper("%s/uniprot.db" % uniprot_dir)
+        self.__ncbi__ = NCBI_wrapper("%s/ncbi.db" % ncbi_dir)
         self.__annotator__ = Phobius_annotator()
         self.__hits__ = []
         self.__initialize_hits__(accession_codes)
@@ -74,8 +74,8 @@ class Hits_manager:
     def __initialize_hits__(self, accession_codes):
 
         for accession in accession_codes:
-            taxid = self.__uniprot__.get_taxid_from_prot(accession)
-            fasta = self.__uniprot__.get_fasta_from_prot(accession)
+            taxid = self.__uniprot__.get_ncbi_taxid(accession)
+            fasta = self.__uniprot__.get_fasta_sequence(accession)
             if not taxid:
                 continue
 
@@ -99,8 +99,8 @@ class Hits_manager:
             annotated_seq = Annotated_sequence("%s_%s" % (species, accession), fasta)
             self.__annotator__.annotate(annotated_seq)
 
-            hit = Hit_info(accession, superkingdom, kingdom, phylum, tax_class, order, family, genus, species, fasta)
-            self.hits.append(hit)
+            hit = Hit_info(accession, superkingdom, kingdom, phylum, tax_class, order, family, genus, species, annotated_seq)
+            self.__hits__.append(hit)
 
     def __get_rank_name__(self, rank, taxid):
 
@@ -131,7 +131,7 @@ class Hits_manager:
     def get_rank_representatives(self, rank):
 
         ranks = set()
-        for hit in self.hits:
+        for hit in self.__hits__:
             ranks.add(hit.taxonomy[rank])
         return ranks
 

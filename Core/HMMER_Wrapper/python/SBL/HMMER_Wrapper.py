@@ -25,7 +25,7 @@ class HMM:
 
         # WE NOW USE CLUSTAL OMEGA
         # clustal_command = "clustalw2 tmp_%s.fasta  &> /dev/null" % (self.__signature__)
-        clustal_command = "clustalo -i tmp_%s.fasta &> /dev.null" % (self.__signature__)
+        clustal_command = "clustalo -i tmp_%s.fasta -o tmp_%s.aln &> /dev/null" % (self.__signature__, self.__signature__)
         hmm_command = "hmmbuild tmp_%s.hmm tmp_%s.aln &> /dev/null"  % (self.__signature__, self.__signature__)
 
         #STORAGE COMMANDS
@@ -83,7 +83,7 @@ class HMM:
     def __clean_up__(self):
 
         rm_cmd = "rm tmp_%s.*" % self.__signature__
-        os.popen(rm_cmd).popen()
+        os.popen(rm_cmd).read()
 
     def get_results(self, threshold):
 
