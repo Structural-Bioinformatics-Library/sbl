@@ -7,7 +7,7 @@ class HMM:
 
     __result_line_re__ = re.compile("(\d+(\.\d+)?(e(-|\+)\d+)?)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+(\.\d+)?(e(-|\+)\d+)?)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d)\s+tr\|(\w+)\|\w+")
 
-    def __init__(self, signature, sequences, db_path, output_path = ""):
+    def __init__(self, signature = "", sequences = dict(), db_path = "", output_path = ""):
 
         self.__signature__ = signature
         self.__sequences__ = sequences
@@ -18,8 +18,15 @@ class HMM:
     def run(self):
         self.__build_hmm__()
         self.__query_db__()
-        self.__parse_hmm_results__()
+        res_file = open("tmp_%s.res" % self.__signature__)
+        self.__parse_hmm_results__(res_file)
+        res_file.close()
         self.__clean_up__()
+
+    def parse(self, hmm_results_file_name):
+        res_file = open(hmm_results_file_name)
+        self.__parse_hmm_results__(res_file)
+        res_file.close()
 
     def __build_hmm__(self):
 
@@ -64,9 +71,7 @@ class HMM:
         if self.__output_path__:
             os.popen(res_cp_cmd).read()
             
-    def __parse_hmm_results__(self):
-        
-        res_file = open("tmp_%s.res" % self.__signature__)
+    def __parse_hmm_results__(self, res_file):
         
         for line in res_file:
             
@@ -77,8 +82,6 @@ class HMM:
                 accession = result_line.group(15)
                 if accession not in self.__results__:
                     self.__results__[accession] = (full_seq_e, best_1_domain_e)
-
-        res_file.close()
 
     def __clean_up__(self):
 
