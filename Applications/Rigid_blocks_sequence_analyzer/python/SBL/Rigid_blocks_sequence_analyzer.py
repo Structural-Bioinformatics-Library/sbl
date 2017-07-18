@@ -225,11 +225,11 @@ class Sequence_analyzer:
         hmm.run()
 
         if post_processing:
-            self.__post_processing__(hmm, bootstrap_iterations)
+            self.__post_processing__(hmm, sequences, bootstrap_iterations)
 
     def run_step_three(self, hmm_filename):
         hmm = self.__parse_pre_processed_hmms__(hmm_filename)
-        self.__post_processing__(hmm)
+        self.__post_processing__(hmm, [], 0)
 
     def __bootstrap__(self, hmm, sequences, bootstrap_iterations):
 
