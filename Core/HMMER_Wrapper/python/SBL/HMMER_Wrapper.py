@@ -9,7 +9,7 @@ class HMM:
 
     def __init__(self, signature = "", sequences = dict(), db_path = "", output_path = ""):
 
-        self.__signature__ = signature
+        self.signature = signature
         self.__sequences__ = sequences
         self.__db_path__ = db_path
         self.__output_path__ = output_path
@@ -18,7 +18,7 @@ class HMM:
     def run(self):
         self.__build_hmm__()
         self.__query_db__()
-        res_file = open("tmp_%s.res" % self.__signature__)
+        res_file = open("tmp_%s.res" % self.signature)
         self.__parse_hmm_results__(res_file)
         res_file.close()
         self.__clean_up__()
@@ -31,17 +31,17 @@ class HMM:
     def __build_hmm__(self):
 
         # WE NOW USE CLUSTAL OMEGA
-        # clustal_command = "clustalw2 tmp_%s.fasta  &> /dev/null" % (self.__signature__)
-        clustal_command = "clustalo -i tmp_%s.fasta -o tmp_%s.aln &> /dev/null" % (self.__signature__, self.__signature__)
-        hmm_command = "hmmbuild tmp_%s.hmm tmp_%s.aln &> /dev/null"  % (self.__signature__, self.__signature__)
+        # clustal_command = "clustalw2 tmp_%s.fasta  &> /dev/null" % (self.signature)
+        clustal_command = "clustalo -i tmp_%s.fasta -o tmp_%s.aln &> /dev/null" % (self.signature, self.signature)
+        hmm_command = "hmmbuild tmp_%s.hmm tmp_%s.aln &> /dev/null"  % (self.signature, self.signature)
 
         #STORAGE COMMANDS
-        aln_cp_command = "cp tmp_%s.aln %s/%s.aln" % (self.__signature__, self.__output_path__, self.__signature__)
-        hmm_cp_command = "cp tmp_%s.hmm %s/%s.hmm" % (self.__signature__, self.__output_path__, self.__signature__)
-        fasta_cp_command = "cp tmp_%s.fasta %s/%s.fasta" % (self.__signature__, self.__output_path__, self.__signature__)
+        aln_cp_command = "cp tmp_%s.aln %s/%s.aln" % (self.signature, self.__output_path__, self.signature)
+        hmm_cp_command = "cp tmp_%s.hmm %s/%s.hmm" % (self.signature, self.__output_path__, self.signature)
+        fasta_cp_command = "cp tmp_%s.fasta %s/%s.fasta" % (self.signature, self.__output_path__, self.signature)
 
         #write the fasta file
-        align_file = open("tmp_%s.fasta" % (self.__signature__), "w")
+        align_file = open("tmp_%s.fasta" % (self.signature), "w")
         for partner in self.__sequences__:
             align_file.write(">%s\n%s\n" % (partner, self.__sequences__[partner]))
         align_file.close()
@@ -59,8 +59,8 @@ class HMM:
 
     def __query_db__(self):
 
-        hmmsearch_cmd = "hmmsearch -E 10 --domE 10 --incE 10 --incdomE 10 -o tmp_%s.res --cpu 4 tmp_%s.hmm %s/uniprot_trembl.fasta" % (self.__signature__, self.__signature__, self.__db_path__)
-        res_cp_cmd = "cp tmp_%s.res %s/%s.res" % (self.__signature__, self.__output_path__, self.__signature__)
+        hmmsearch_cmd = "hmmsearch -E 10 --domE 10 --incE 10 --incdomE 10 -o tmp_%s.res --cpu 4 tmp_%s.hmm %s/uniprot_trembl.fasta" % (self.signature, self.signature, self.__db_path__)
+        res_cp_cmd = "cp tmp_%s.res %s/%s.res" % (self.signature, self.__output_path__, self.signature)
 
         #query the data base
         print "Launching HMMSEARCH"
@@ -85,7 +85,7 @@ class HMM:
 
     def __clean_up__(self):
 
-        rm_cmd = "rm tmp_%s.*" % self.__signature__
+        rm_cmd = "rm tmp_%s.*" % self.signature
         os.popen(rm_cmd).read()
 
     def get_results(self, threshold):

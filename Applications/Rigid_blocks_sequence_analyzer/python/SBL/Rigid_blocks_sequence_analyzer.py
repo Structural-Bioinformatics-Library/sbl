@@ -11,6 +11,7 @@ from DB_hit_manager import *
 from SBL import HMMER_Wrapper
 from HMMER_Wrapper import *
 from hit_filters import *
+from Sequence_filters import *
 #from progressbar import ProgressBar
 
 #map taken from the internet
@@ -118,7 +119,9 @@ class Sequence_analyzer:
         self.__parse_fasta_file__(fasta_file_path)
         self.__get_data__()
         self.__uniprot_fasta_dir__ = self.__getenv_or_die__("UNIPROT_FASTA_DIR")
-        
+        self.__all_hits__ = set()
+        self.__ccII_hits__ = set()
+
     def __getenv_or_die__(self, name):
         if not(name in os.environ.keys()):
             sys.exit(("The env. %s must be defined. exiting." % name))
@@ -205,7 +208,7 @@ class Sequence_analyzer:
         hmm.parse(hmm_filename)
         return hmm
 
-    def run_step_two(self, threshold, post_processing=True, domain="ALL"): 
+    def run_step_two(self, threshold, post_processing=True, domain="ALL", bootstrap_iterations=0): 
 
         #first get the involved partners
         sequences = dict()
@@ -222,25 +225,60 @@ class Sequence_analyzer:
         hmm.run()
 
         if post_processing:
-            self.__post_processing__(hmm)
+            self.__post_processing__(hmm, bootstrap_iterations)
 
     def run_step_three(self, hmm_filename):
         hmm = self.__parse_pre_processed_hmms__(hmm_filename)
         self.__post_processing__(hmm)
 
-    def __post_processing__(self, hmm):
+    def __bootstrap__(self, hmm, sequences, bootstrap_iterations):
 
-        accession_codes = hmm.get_results(10)
+        cIIf = Class_II_filter()
+        accession_codes = hmm.get_results(0.01)
+        hits_manager = Hits_manager(accession_codes)
+        class_II_hits = hits_manager.get_filtered_hits(cIIf)
+
+        for i in range(0, bootstrap_iterations):
+
+            for hit in class_II_hits:
+                name = hit.accession
+                if name not in sequences:
+                    seq = hit.annotated_sequence
+                    sequences[name] = seq.fasta_seq
+            bootstrap_hmm = HMM("%s_bootstrap_%s" % (hmm.signature, i+1), sequences, self.__uniprot_fasta_dir__, self.__output_directory__)
+            bootstrap_hmm.run()
+            accession_codes = bootstrap_hmm.get_results(0.01)
+            hits_manager = Hits_manager(accession_codes)
+            class_II_hits = hits_manager.get_filtered_hits(cIIf)
+            self.__save_hits__(self, bootstrap_hmm.get_results(10))
+
+
+    def __save_hits__(self, accession_codes):
+
         hits_manager = Hits_manager(accession_codes)
         chordata_cIIf = Chordata_Class_II_hit_filter()
         
         all_hits = hits_manager.get_hits()
         chordata_class_II_hits = hits_manager.get_filtered_hits(chordata_cIIf)
 
-        if self.__output_directory__:
-            self.__dump_results__(all_hits, "%s/sbl-FunChaT-all_hits.txt" % self.__output_directory__)
-            self.__dump_results__(chordata_class_II_hits, "%s/sbl-FunChaT-filtered_hits.txt" % self.__output_directory__)
-        else:
-            self.__dump_results__(all_hits, "sbl-FunChaT-all_hits.txt")
-            self.__dump_results__(chordata_class_II_hits, "sbl-FunChaT-filtered_hits.txt")
+        for hit in all_hits:
+            self.__all_hits__.add(hit)
 
+        for hit in chordata_class_II_hits:
+            self.__ccII_hits__.add(hit)
+
+
+    def __post_processing__(self, hmm, sequences, bootstrap_iterations):
+
+        if bootstrap_iterations:
+            self.__bootstrap__(hmm, sequences, bootstrap_iterations)
+
+        else: 
+            __save_hits__(hmm.get_results(10))
+
+        if self.__output_directory__:
+            self.__dump_results__(self.__all_hits__, "%s/sbl-FunChaT-all_hits.txt" % self.__output_directory__)
+            self.__dump_results__(self.__ccII_hits__, "%s/sbl-FunChaT-filtered_hits.txt" % self.__output_directory__)
+        else:
+            self.__dump_results__(self.__all_hits__, "sbl-FunChaT-all_hits.txt")
+            self.__dump_results__(self.__ccII_hits__, "sbl-FunChaT-filtered_hits.txt")

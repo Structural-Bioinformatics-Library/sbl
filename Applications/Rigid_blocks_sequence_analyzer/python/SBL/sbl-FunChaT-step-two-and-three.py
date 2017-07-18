@@ -14,6 +14,7 @@ parser.add_option("-t", "--threshold", dest="threshold", type="float", help="Inp
 parser.add_option("-o", "--output", dest="output_directory", type="string", help="Input the directory to output the HMM files. (Optional)")
 parser.add_option("--no-step-3", dest="step_three", action="store_false", default=True, help="Do not perform the post-processing step. " )
 parser.add_option("--hmm_res_file", dest="hmm_res_file", type="string", help="Parse the results of an already processed HMM and perform the post-processing step." )
+parser.add_option("--bootstrap", dest="bootstrap_iterations", type="int", default=0, help="Number of bootstrap iterations to perform")
 
 (options, args) = parser.parse_args()
 
@@ -31,15 +32,15 @@ elif(not options.output_directory):
     seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file)
 
     if(options.domain):
-        seq_ana.run_step_two(options.threshold, options.step_three, options.domain)
+        seq_ana.run_step_two(options.threshold, options.step_three, options.domain, options.bootstrap_iterations)
     else:
-        seq_ana.run_step_two(options.threshold, options.step_three)
+        seq_ana.run_step_two(options.threshold, options.step_three, bootstrap_iterations=options.bootstrap_iterations)
 
 else:
 
     seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file, options.output_directory)
 
     if(options.domain):
-        seq_ana.run_step_two(options.threshold, options.step_three, options.domain)
+        seq_ana.run_step_two(options.threshold, options.step_three, options.domain, options.bootstrap_iterations)
     else:
-        seq_ana.run_step_two(options.threshold, options.step_three)
+        seq_ana.run_step_two(options.threshold, options.step_three, bootstrap_iterations=options.bootstrap_iterations)
