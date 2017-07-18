@@ -274,7 +274,7 @@ class Sequence_analyzer:
             self.__bootstrap__(hmm, sequences, bootstrap_iterations)
 
         else: 
-            __save_hits__(hmm.get_results(10))
+            self.__save_hits__(hmm.get_results(10))
 
         if self.__output_directory__:
             self.__dump_results__(self.__all_hits__, "%s/sbl-FunChaT-all_hits.txt" % self.__output_directory__)
