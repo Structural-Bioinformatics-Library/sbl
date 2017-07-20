@@ -111,6 +111,8 @@ public:
     typedef K::FT            FT;
         
     Molecular_potential_energy energy;
+    
+    //! Covalent structure common to all conformations for which the gradient is computed.
     static Covalent_structure* s_SE;
 
     inline FT operator()(const Conformation& C)const
@@ -188,6 +190,7 @@ public:
     typedef Gradient_evaluator Self;
         
     Molecular_potential_energy_gradient gradient;
+    //! Covalent structure common to all conformations for which energy is computed.
     static Covalent_structure*          s_SG;
 
     inline void operator()(const Conformation& C, Conformation& G)const
