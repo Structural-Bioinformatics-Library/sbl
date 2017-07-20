@@ -120,6 +120,7 @@ class Sequence_analyzer:
         self.__uniprot_fasta_dir__ = self.__getenv_or_die__("UNIPROT_FASTA_DIR")
         self.__all_hits__ = set()
         self.__ccII_hits__ = set()
+        self.__cII_hits__ = set()
 
     def __getenv_or_die__(self, name):
         if not(name in os.environ.keys()):
@@ -256,15 +257,20 @@ class Sequence_analyzer:
 
         hits_manager = Hits_manager(accession_codes)
         chordata_cIIf = Chordata_Class_II_hit_filter()
+        cIIf = Class_II_hit_filter()
         
         all_hits = hits_manager.get_hits()
         chordata_class_II_hits = hits_manager.get_filtered_hits(chordata_cIIf)
+        class_II_hits = hits_manager.get_filtered_hits(cIIf) 
 
         for hit in all_hits:
             self.__all_hits__.add(hit)
 
         for hit in chordata_class_II_hits:
             self.__ccII_hits__.add(hit)
+
+        for hit in class_II_hits:
+            self.__cII_hits__.add(hit)
 
 
     def __post_processing__(self, hmm, sequences, bootstrap_iterations):
@@ -277,7 +283,9 @@ class Sequence_analyzer:
 
         if self.__output_directory__:
             self.__dump_results__(self.__all_hits__, "%s/sbl-FunChaT-all_hits.txt" % self.__output_directory__)
-            self.__dump_results__(self.__ccII_hits__, "%s/sbl-FunChaT-filtered_hits.txt" % self.__output_directory__)
+            self.__dump_results__(self.__ccII_hits__, "%s/sbl-FunChaT-filtered_hits_chordata_cII.txt" % self.__output_directory__)
+            self.__dump_results__(self.__cII_hits__, "%s/sbl-FunChaT-filtered_hits_cII.txt" % self.__output_directory__)
         else:
             self.__dump_results__(self.__all_hits__, "sbl-FunChaT-all_hits.txt")
-            self.__dump_results__(self.__ccII_hits__, "sbl-FunChaT-filtered_hits.txt")
+            self.__dump_results__(self.__ccII_hits__, "sbl-FunChaT-filtered_hits_chordata_cII.txt")
+            self.__dump_results__(self.__cII_hits__, "sbl-FunChaT-filtered_hits_cII.txt")
