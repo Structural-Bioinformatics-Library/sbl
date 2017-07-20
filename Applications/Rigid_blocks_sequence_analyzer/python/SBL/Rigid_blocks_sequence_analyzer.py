@@ -217,7 +217,7 @@ class Sequence_analyzer:
             partner_string =  self.__structures__[partner].create_formatted_string(threshold, domain)
             if not partner_string: continue
             sequences[partner] = self.__fasta__[partner]
-            sequences["%s_motifs"] = partner_string
+            sequences["%s_motifs" % partner] = partner_string
             involved_partners.append(partner)
 
         signature = "_".join(involved_partners)
