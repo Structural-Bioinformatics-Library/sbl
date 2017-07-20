@@ -38,9 +38,13 @@ typedef Amber_traits::Conformation                                Sample_type;
 typedef Amber_traits::Energy_evaluator                            Energy_evaluator;
 typedef Amber_traits::Gradient_evaluator                          Gradient_evaluator;
 
+//!\cond INTERNAL_PUBLIC_METHODS
 Amber_traits::Covalent_structure* Energy_evaluator::s_SE = NULL;
 Amber_traits::Covalent_structure* Gradient_evaluator::s_SG = NULL;
+//!\endcond
+
 //This covalent structure has to be initialized properly.
+
 
 typedef SBL::Models::T_Conformation_with_implicit_height
 <Sample_type, Energy_evaluator>             EL_sample_type;
