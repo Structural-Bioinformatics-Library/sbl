@@ -11,7 +11,6 @@ from DB_hit_manager import *
 from SBL import HMMER_Wrapper
 from HMMER_Wrapper import *
 from hit_filters import *
-from Sequence_filters import *
 #from progressbar import ProgressBar
 
 #map taken from the internet
@@ -233,7 +232,7 @@ class Sequence_analyzer:
 
     def __bootstrap__(self, hmm, sequences, bootstrap_iterations):
 
-        cIIf = Class_II_filter()
+        cIIf = Class_II_hit_filter()
         accession_codes = hmm.get_results(0.01)
         hits_manager = Hits_manager(accession_codes)
         class_II_hits = hits_manager.get_filtered_hits(cIIf)
