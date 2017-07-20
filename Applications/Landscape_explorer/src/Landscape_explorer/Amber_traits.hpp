@@ -111,11 +111,11 @@ public:
     typedef K::FT            FT;
         
     Molecular_potential_energy energy;
-    static Covalent_structure* s_S;
+    static Covalent_structure* s_SE;
 
     inline FT operator()(const Conformation& C)const
     {
-      return energy(C, *s_S);
+      return energy(C, *s_SE);
     }
 
     template <class ConformationWithCovalentStructure>
@@ -126,7 +126,7 @@ public:
 				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
 				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
 				 s);
-      Conformation_traits::set_covalent_structure(s, *s_S);
+      Conformation_traits::set_covalent_structure(s, *s_SE);
       return Energy_evaluator::operator()(s);
     }
       
@@ -135,11 +135,11 @@ public:
     inline FT operator()(double* const C)const
     {
       std::vector<FT> coords;
-      for(unsigned i = 0; i < s_S->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_SE->get_number_of_modeled_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
-      Conformation_traits::set_covalent_structure(s, *s_S);
+      Conformation_traits::set_covalent_structure(s, *s_SE);
       return Energy_evaluator::operator()(s);
     }
     
@@ -188,12 +188,12 @@ public:
     typedef Gradient_evaluator Self;
         
     Molecular_potential_energy_gradient gradient;
-    static Covalent_structure*          s_S;
+    static Covalent_structure*          s_SG;
 
     inline void operator()(const Conformation& C, Conformation& G)const
     {
       std::vector<K::FT> coords;
-      gradient(C, *s_S, coords);
+      gradient(C, *s_SG, coords);
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), G);
     }
     
@@ -206,7 +206,7 @@ public:
 				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
 				 s);
       std::vector<K::FT> coords;
-      gradient(s, *s_S, coords);
+      gradient(s, *s_SG, coords);
       SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
     }
 
@@ -214,7 +214,7 @@ public:
     inline void operator()(const ConformationWithCovalentStructure& C, FT* G)const
     {
       std::vector<FT> coords;
-      gradient(C, *s_S, coords);
+      gradient(C, *s_SG, coords);
       for(std::size_t i = 0; i < coords.size(); i++)
 	    G[i] = coords[i];
     }
@@ -224,11 +224,11 @@ public:
     inline void operator()(FT* const C, FT* G)const
     {
       std::vector<FT> coords;
-      for(unsigned i = 0; i < s_S->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_SG->get_number_of_modeled_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
-      Conformation_traits::set_covalent_structure(s, *s_S);
+      Conformation_traits::set_covalent_structure(s, *s_SG);
       Gradient_evaluator::operator()(s, G);
     }
     

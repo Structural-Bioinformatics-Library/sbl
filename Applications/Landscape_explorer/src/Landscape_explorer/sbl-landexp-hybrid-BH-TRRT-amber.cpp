@@ -38,8 +38,8 @@ typedef Amber_traits::Conformation                                Sample_type;
 typedef Amber_traits::Energy_evaluator                            Energy_evaluator;
 typedef Amber_traits::Gradient_evaluator                          Gradient_evaluator;
 
-Amber_traits::Covalent_structure* Energy_evaluator::s_S = NULL;
-Amber_traits::Covalent_structure* Gradient_evaluator::s_S = NULL;
+Amber_traits::Covalent_structure* Energy_evaluator::s_SE = NULL;
+Amber_traits::Covalent_structure* Gradient_evaluator::s_SG = NULL;
 //This covalent structure has to be initialized properly.
 
 typedef SBL::Models::T_Conformation_with_implicit_height
@@ -116,8 +116,8 @@ int main(int argc, char *argv[])
   Amber_traits::Covalent_structure* S_optim = new Amber_traits::Covalent_structure();
   Amber_traits::Build_structure_parameters builder;
   builder(cs_loader->get_covalent_structure(0), *S_optim);
-  Energy_evaluator::s_S = S_optim;
-  Gradient_evaluator::s_S = S_optim;
+  Energy_evaluator::s_SE = S_optim;
+  Gradient_evaluator::s_SG = S_optim;
   Sample_random_generator::s_S = S_optim;
 
   for(std::size_t i = 0; i+2 < workflow.m_workflow.get_number_of_loaders(); i++)
