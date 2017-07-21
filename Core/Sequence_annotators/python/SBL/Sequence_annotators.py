@@ -58,15 +58,19 @@ class Phobius_annotator:
 
     def annotate(self, annotated_sequence):
 
-        phobius_cmd = "phobius.pl tmp.fasta &> tmp.phobius"
-        rm_cmd = "rm tmp.fasta tmp.phobius"
-        tmp_fasta = open("tmp.fasta", "w")
+        random_index = random.randint(1, 100)
+        unique_id = "%s%s" % (annotated_sequence, random_index)
 
+        phobius_cmd = "phobius.pl tmp_%s.fasta &> tmp_%s.phobius" % (unique_id, unique_id) 
+        rm_cmd = "rm tmp_%s.fasta tmp_%s.phobius" % (unique_id, unique_id)
+
+        tmp_fasta = open("tmp_%s.fasta" % unique_id, "w")
         tmp_fasta.write(">%s\n%s\n" % (annotated_sequence.name, annotated_sequence.fasta_seq))
         tmp_fasta.close()
+
         os.popen(phobius_cmd).read()
 
-        phobius_file = open("tmp.phobius")
+        phobius_file = open("tmp_%s.phobius" % unique_id)
 
         for line in phobius_file:
             result = self.__result_line_re__.search(line)
