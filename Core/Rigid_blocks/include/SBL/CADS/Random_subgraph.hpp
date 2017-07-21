@@ -117,6 +117,7 @@ namespace SBL
         if(n == 0 || n > boost::num_vertices(G))
           n = boost::num_vertices(G);
 
+        this->m_rng();
         Distribution distribution(0, boost::num_vertices(G)-1);
         Dice dice(this->m_rng, distribution);
     

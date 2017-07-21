@@ -9,7 +9,8 @@ set(SBL_USE_OPT_LIBS MPFI)
 
 #for boost::xml_oarchive
 set(GRAPH_BOOST_FLAG "-lboost_iostreams")
-set( CMAKE_EXE_LINKER_FLAGS  "${CMAKE_EXE_LINKER_FLAGS} ${GRAPH_BOOST_FLAG}" )
+set(RANDOM_DEVICE_BOOST_FLAG "-lboost_random")
+set( CMAKE_EXE_LINKER_FLAGS  "${CMAKE_EXE_LINKER_FLAGS} ${GRAPH_BOOST_FLAG} ${RANDOM_DEVICE_BOOST_FLAG}")
  
 find_package(SBL)
 

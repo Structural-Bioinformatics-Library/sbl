@@ -58,6 +58,11 @@
 #include <boost/random.hpp>
 #endif
 
+#ifndef _BOOST_RANDOM_RANDOM_DEVICE_HPP_
+#define _BOOST_RANDOM_RANDOM_DEVICE_HPP_
+#include <boost/random/random_device.hpp>
+#endif
+
 #ifndef _SBL_CADS_RANDOM_SUB_GRAPH_
 #define _SBL_CADS_RANDOM_SUB_GRAPH_
 #include <SBL/CADS/Random_subgraph.hpp>
@@ -261,7 +266,7 @@ namespace SBL
 
       inline void create_random_blocks(void);
 
-      inline void create_random_block(unsigned cc_size, Structure& pc, boost::random::mt19937& rng);
+      inline void create_random_block(unsigned cc_size, Structure& pc, Random_subgraph_computer& rsc);
 
   
     };//end class T_Random_residue_contact_map_module
@@ -408,30 +413,32 @@ namespace SBL
     T_Random_residue_contact_map_module<ModuleTraits>::
     create_random_blocks()
     {
-      boost::random::mt19937 rng(std::time(0));
+      boost::random::random_device dev;
+      boost::random::mt19937 rng(dev);
+      Random_subgraph_computer rsc(rng);
+
       for(unsigned i = this->s_lower_bound; i <= this->s_upper_bound; i += 5)
         {
-	  //perform 10 repetitions each time
-	  for(unsigned j = 0; j < 10; j++)
-	    {
-	      Structure block;
-	      
-	      this->create_random_block(i, block , rng);
-	      
-	      this->m_random_blocks.push_back(block);
-	    }
+          //perform 10 repetitions each time
+          for(unsigned j = 0; j < 10; j++)
+            {
+              Structure block;
+              
+              this->create_random_block(i, block , rsc);
+              
+              this->m_random_blocks.push_back(block);
+            }
         }
     };
 
     template <class ModuleTraits>
     void
     T_Random_residue_contact_map_module<ModuleTraits>::
-    create_random_block(unsigned cc_size, Structure& pc, boost::random::mt19937& rng) 
+    create_random_block(unsigned cc_size, Structure& pc, Random_subgraph_computer& rsc) 
     {
       Connected_component cc;
 
       //Build the random subgraph
-      Random_subgraph_computer rsc(rng);
       rsc(this->m_contact_map.get_residue_contact_map(), std::back_inserter(cc), cc_size);
 
       //Get the particles from the subgraph
