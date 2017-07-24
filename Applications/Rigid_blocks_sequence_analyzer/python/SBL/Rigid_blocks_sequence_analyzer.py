@@ -56,11 +56,11 @@ to_one_letter_code= {
 #Each residue is assigned a domain and a lrmsd threshold
 class Structure_map:
 
-    def __init__(self, name, fasta=""):
+    def __init__(self, name, fasta_range, fasta=""):
         self.structure_name = name
         self.__fasta__ = fasta
         self.__motif_residues__ = dict()
-        
+        self.__range__ = fasta_range
         
     def add_residue(self, resid, resname, domain, r_threshold):
 
@@ -87,7 +87,7 @@ class Structure_map:
         if not resids:
             return ""
 
-        full_chain = range(1, len(self.__fasta__)) 
+        full_chain = range(fasta_range[0], fasta_range[1]) 
 
         for resid in full_chain:
             if resid in resids:
@@ -105,7 +105,7 @@ class Sequence_analyzer:
 
     __dir_line_re__ = re.compile(".*sbl-rigid-blocks-pdb-f(\w+(-\w+)?)-f(\w+(-\w+)?)$")
     __hmm_re__ = re.compile("([A-Z0-9]+)_([A-Z0-9]+)\.res")
-    __name_line_re__ = re.compile(">([\w\.-]+)")
+    __name_line_re__ = re.compile(">([\w\.-]+\s(-?\d+)\s(\d+))")
     __fasta_line_re__ = re.compile("^[A-Za-z]+")
 
     def __init__(self, res_directory = "", fasta_file_path = "", output_directory = ""):
@@ -138,7 +138,8 @@ class Sequence_analyzer:
 
             if name_line:
                 name = name_line.group(1)
-                
+                self.__ranges__[name] = [int(name_line.group(2)), int(name_line.group(3))]
+
             if fasta_line:
 
                 if not name:
@@ -150,7 +151,7 @@ class Sequence_analyzer:
                     exit(0)
 
                 self.__partner_names__.add(name)
-                self.__structures__[name] = Structure_map(name, line)
+                self.__structures__[name] = Structure_map(name, self.__ranges__[name], line)
                 self.__fasta__[name] = line
                 name = ""
 
