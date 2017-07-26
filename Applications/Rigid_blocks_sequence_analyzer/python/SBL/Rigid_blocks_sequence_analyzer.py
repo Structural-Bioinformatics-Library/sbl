@@ -87,7 +87,7 @@ class Structure_map:
         if not resids:
             return ""
 
-        full_chain = range(fasta_range[0], fasta_range[1]) 
+        full_chain = range(self.__range__[0], self.__range__[1]) 
 
         for resid in full_chain:
             if resid in resids:
@@ -105,13 +105,14 @@ class Sequence_analyzer:
 
     __dir_line_re__ = re.compile(".*sbl-rigid-blocks-pdb-f(\w+(-\w+)?)-f(\w+(-\w+)?)$")
     __hmm_re__ = re.compile("([A-Z0-9]+)_([A-Z0-9]+)\.res")
-    __name_line_re__ = re.compile(">([\w\.-]+\s(-?\d+)\s(\d+))")
+    __name_line_re__ = re.compile(">([\w\.-]+)\s+(-?\d+)\s+(\d+)")
     __fasta_line_re__ = re.compile("^[A-Za-z]+")
 
     def __init__(self, res_directory = "", fasta_file_path = "", output_directory = ""):
         self.__structures__ = dict()
         self.__fasta__ = dict()
         self.__hmms__ = dict()
+        self.__ranges__ = dict()
         self.__output_directory__ = output_directory
         self.__res_directory__ = res_directory
         self.__partner_names__ = set()
@@ -121,7 +122,7 @@ class Sequence_analyzer:
         self.__all_hits__ = set()
         self.__ccII_hits__ = set()
         self.__cII_hits__ = set()
-
+        
     def __getenv_or_die__(self, name):
         if not(name in os.environ.keys()):
             sys.exit(("The env. %s must be defined. exiting." % name))
@@ -138,6 +139,7 @@ class Sequence_analyzer:
 
             if name_line:
                 name = name_line.group(1)
+                print name
                 self.__ranges__[name] = [int(name_line.group(2)), int(name_line.group(3))]
 
             if fasta_line:
@@ -251,7 +253,7 @@ class Sequence_analyzer:
             accession_codes = bootstrap_hmm.get_results(0.01)
             hits_manager = Hits_manager(accession_codes)
             class_II_hits = hits_manager.get_filtered_hits(cIIf)
-            self.__save_hits__(self, bootstrap_hmm.get_results(10))
+            self.__save_hits__(bootstrap_hmm.get_results(10))
 
 
     def __save_hits__(self, accession_codes):

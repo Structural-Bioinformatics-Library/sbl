@@ -32,7 +32,7 @@ class HMM:
 
         # WE NOW USE CLUSTAL OMEGA
         # clustal_command = "clustalw2 tmp_%s.fasta  &> /dev/null" % (self.signature)
-        clustal_command = "clustalo -i tmp_%s.fasta -o tmp_%s.aln &> /dev/null" % (self.signature, self.signature)
+        clustal_command = "clustalo --threads 4 -i tmp_%s.fasta -o tmp_%s.aln &> /dev/null" % (self.signature, self.signature)
         hmm_command = "hmmbuild tmp_%s.hmm tmp_%s.aln &> /dev/null"  % (self.signature, self.signature)
 
         #STORAGE COMMANDS

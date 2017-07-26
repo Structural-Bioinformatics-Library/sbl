@@ -6,7 +6,7 @@ import re  #regular expressions
 import string 
 import sys #misc system
 import os
-
+import random
 
 class Feature:
 
@@ -58,8 +58,11 @@ class Phobius_annotator:
 
     def annotate(self, annotated_sequence):
 
-        random_index = random.randint(1, 100)
-        unique_id = "%s%s" % (annotated_sequence, random_index)
+        random.seed()
+        bound = len(annotated_sequence.fasta_seq) - 7
+        seq_index = random.randint(0, bound)
+        random_index = random.randint(0, 100)
+        unique_id = "%s%s" % (annotated_sequence.fasta_seq[seq_index:(seq_index+6)], random_index)
 
         phobius_cmd = "phobius.pl tmp_%s.fasta &> tmp_%s.phobius" % (unique_id, unique_id) 
         rm_cmd = "rm tmp_%s.fasta tmp_%s.phobius" % (unique_id, unique_id)
