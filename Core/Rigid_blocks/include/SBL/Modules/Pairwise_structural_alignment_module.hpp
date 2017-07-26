@@ -570,7 +570,6 @@ namespace SBL
     T_Pairwise_structural_alignment_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-
       if (m_run_type == CALPHA)
         run_for_calpha_ranks();
       else
@@ -590,11 +589,12 @@ namespace SBL
       std::sort(this->get_first_structure()->begin(), this->get_first_structure()->end(), compare_with_resid);
       std::sort(this->get_second_structure()->begin(), this->get_second_structure()->end(), compare_with_resid);
   
-  
       if(this->get_alignment_engine() != NULL)
         delete this->get_alignment_engine();
       this->get_alignment_engine() = new Alignment_engine(*this->get_first_structure(), *this->get_second_structure(), this->get_aligner_algorithm());
-  
+
+
+      this->get_alignment_engine()->set_blosum_62();
       //Align the structures
       this->get_alignment_engine()->align();
 
@@ -638,7 +638,9 @@ namespace SBL
       if(this->get_alignment_engine() != NULL)
         delete this->get_alignment_engine();  
       this->get_alignment_engine() = new Alignment_engine(*this->get_first_structure(), *this->get_second_structure(), this->get_aligner_algorithm());
-  
+
+      this->get_alignment_engine()->set_blosum_62();
+
       this->get_alignment_engine()->align();
 
       //Update the aligned residues
