@@ -103,28 +103,26 @@ namespace SBL
 
       typedef boost::variate_generator<RNG, Distribution>     Dice;
   
-      RNG m_rng;
-  
+      RNG          m_rng;
+      Distribution m_distribution;
+      Dice         m_dice;
+      
     public:
 
-      T_Random_subgraph() : m_rng(std::time(0)) {}
+      T_Random_subgraph(std::size_t nb_vertices) : m_rng(std::time(NULL)), m_distribution(0, nb_vertices), m_dice(m_rng, m_distribution) {}
       
-      T_Random_subgraph(RNG& rng) : m_rng(rng) {}
+      T_Random_subgraph(RNG& rng, std::size_t nb_vertices) : m_rng(rng), m_distribution(0, nb_vertices), m_dice(m_rng, m_distribution) {}
       
       template <class OutputIterator>
       OutputIterator operator()(const Graph& G, OutputIterator out, unsigned n = 0)
       {
         if(n == 0 || n > boost::num_vertices(G))
           n = boost::num_vertices(G);
-
-        this->m_rng();
-        Distribution distribution(0, boost::num_vertices(G)-1);
-        Dice dice(this->m_rng, distribution);
     
         std::set<Vertex> inserted;
         std::set<Vertex> reserve;
         {
-          Vertex u = dice();
+	  Vertex u = this->m_dice() % boost::num_vertices(G);
           *out = u;
           inserted.insert(u);
           std::copy(boost::adjacent_vertices(u, G).first,
@@ -132,10 +130,10 @@ namespace SBL
                     std::inserter(reserve, reserve.begin()));
         }
 
-        while(inserted.size() < n)
+        while(inserted.size() < n && reserve.size() > 0)
           {
             typename std::set<Vertex>::const_iterator it = reserve.begin();
-            int d = dice() % reserve.size();
+	    int d = this->m_dice() % reserve.size();
             std::advance(it, d);
 	
             for(Adjacent_vertices_iterator
@@ -146,7 +144,7 @@ namespace SBL
 
             *out = *it;
             inserted.insert(*it);
-            reserve.erase(it);
+            reserve.erase(*it);
           }
 
         return out;
