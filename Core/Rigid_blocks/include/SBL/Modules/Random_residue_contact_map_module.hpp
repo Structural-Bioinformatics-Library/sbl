@@ -415,7 +415,8 @@ namespace SBL
     {
       boost::random::random_device dev;
       boost::random::mt19937 rng(dev);
-      Random_subgraph_computer rsc(rng);
+      unsigned nb_vertices = boost::num_vertices(this->m_contact_map.get_residue_contact_map());
+      Random_subgraph_computer rsc(rng, nb_vertices);
 
       for(unsigned i = this->s_lower_bound; i <= this->s_upper_bound; i += 5)
         {
