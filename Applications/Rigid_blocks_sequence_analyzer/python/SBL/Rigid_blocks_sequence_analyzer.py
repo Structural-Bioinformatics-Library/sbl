@@ -236,6 +236,8 @@ class Sequence_analyzer:
 
     def __bootstrap__(self, hmm, sequences, bootstrap_iterations):
 
+        self.__save_hits__(hmm.get_results(10))
+
         cIIf = Class_II_hit_filter()
         accession_codes = hmm.get_results(0.01)
         hits_manager = Hits_manager(accession_codes)
@@ -253,10 +255,14 @@ class Sequence_analyzer:
             accession_codes = bootstrap_hmm.get_results(0.01)
             hits_manager = Hits_manager(accession_codes)
             class_II_hits = hits_manager.get_filtered_hits(cIIf)
-            self.__save_hits__(bootstrap_hmm.get_results(10))
+            self.__save_hits__(bootstrap_hmm.get_results(10), "bootstrap" % (i+1))
 
 
-    def __save_hits__(self, accession_codes):
+    def __save_hits__(self, accession_codes, suffix = ""):
+
+        self.__all_hits__ = set()
+        self.__ccII_hits__ = set()
+        self.__cII_hits__ = set()
 
         hits_manager = Hits_manager(accession_codes)
         chordata_cIIf = Chordata_Class_II_hit_filter()
@@ -275,20 +281,22 @@ class Sequence_analyzer:
         for hit in class_II_hits:
             self.__cII_hits__.add(hit)
 
+        
+        if self.__output_directory__:
+            self.__dump_results__(self.__all_hits__, "%s/sbl-FunChaT-all_hits%s.txt" % (self.__output_directory__, suffix))
+            self.__dump_results__(self.__ccII_hits__, "%s/sbl-FunChaT-filtered_hits_chordata_cII%s.txt" % (self.__output_directory__, suffix))
+            self.__dump_results__(self.__cII_hits__, "%s/sbl-FunChaT-filtered_hits_cII%s.txt" % (self.__output_directory__, suffix))
+        else:
+            self.__dump_results__(self.__all_hits__, "sbl-FunChaT-all_hits.txt%s" % suffix)
+            self.__dump_results__(self.__ccII_hits__, "sbl-FunChaT-filtered_hits_chordata_cII%s.txt" % suffix)
+            self.__dump_results__(self.__cII_hits__, "sbl-FunChaT-filtered_hits_cII.txt%s" % suffix)
+
 
     def __post_processing__(self, hmm, sequences, bootstrap_iterations):
 
         if bootstrap_iterations:
+            self.__save_hits__(hmm.get_results(10))
             self.__bootstrap__(hmm, sequences, bootstrap_iterations)
 
         else: 
             self.__save_hits__(hmm.get_results(10))
-
-        if self.__output_directory__:
-            self.__dump_results__(self.__all_hits__, "%s/sbl-FunChaT-all_hits.txt" % self.__output_directory__)
-            self.__dump_results__(self.__ccII_hits__, "%s/sbl-FunChaT-filtered_hits_chordata_cII.txt" % self.__output_directory__)
-            self.__dump_results__(self.__cII_hits__, "%s/sbl-FunChaT-filtered_hits_cII.txt" % self.__output_directory__)
-        else:
-            self.__dump_results__(self.__all_hits__, "sbl-FunChaT-all_hits.txt")
-            self.__dump_results__(self.__ccII_hits__, "sbl-FunChaT-filtered_hits_chordata_cII.txt")
-            self.__dump_results__(self.__cII_hits__, "sbl-FunChaT-filtered_hits_cII.txt")
