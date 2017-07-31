@@ -51,7 +51,7 @@ class Hit_info:
         self.annotated_sequence = annotated_sequence
 
     def is_equal(self, other_hit):
-        return self.taxonomy["species"] = other.taxonomy["species"]
+        return self.taxonomy["species"] == other.taxonomy["species"]
 
 class Hits_manager:
     
@@ -229,7 +229,7 @@ class Hits_manager_no_annotations:
 
         return len(species)
 
-    def compute_distance(self, other):
+    def compute_difference(self, other):
         my_species = self.get_rank_representatives("species")
         other_species = other.get_rank_representatives("species")
-        return my_species.symmetric_difference(others_species)
+        return len(my_species.symmetric_difference(other_species))

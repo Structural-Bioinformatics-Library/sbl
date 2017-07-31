@@ -29,8 +29,8 @@ else:
     #Load a dataset from a directory: take all the files, even in subdirectories.
     batch.load_dataset(options.pdb, ".*\.pdb$", False)
     #Load the run specification from a file.
-    # batch.load_run_specification("FunChaT-default.spec")
-    batch.load_run_specification("Random-blocks.spec")
+    batch.load_run_specification("FunChaT-default.spec")
+    # batch.load_run_specification("Random-blocks.spec")
     
     if options.output_dir:
         batch.set_output_directory_prefix(options.output_dir)
@@ -53,7 +53,7 @@ else:
     batches = batch.split_per_IFO()
 
     ##XRT: WITH joblib
-    Parallel(n_jobs=10)(delayed(run_batch)(batch) for batch in batches)
+    Parallel(n_jobs=11)(delayed(run_batch)(batch) for batch in batches)
 
     ##XRT: WITH mpi4py
 

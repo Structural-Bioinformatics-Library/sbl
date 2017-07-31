@@ -255,7 +255,7 @@ class Sequence_analyzer:
             accession_codes = bootstrap_hmm.get_results(0.01)
             hits_manager = Hits_manager(accession_codes)
             class_II_hits = hits_manager.get_filtered_hits(cIIf)
-            self.__save_hits__(bootstrap_hmm.get_results(10), "bootstrap" % (i+1))
+            self.__save_hits__(bootstrap_hmm.get_results(10), "_bootstrap_%s" % (i+1))
 
 
     def __save_hits__(self, accession_codes, suffix = ""):
