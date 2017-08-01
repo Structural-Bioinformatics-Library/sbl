@@ -15,6 +15,7 @@ parser.add_option("-o", "--output", dest="output_directory", type="string", help
 parser.add_option("--no-step-3", dest="step_three", action="store_false", default=True, help="Do not perform the post-processing step. " )
 parser.add_option("--hmm_res_file", dest="hmm_res_file", type="string", help="Parse the results of an already processed HMM and perform the post-processing step." )
 parser.add_option("--bootstrap", dest="bootstrap_iterations", type="int", default=0, help="Number of bootstrap iterations to perform")
+parser.add_option("--test", dest="test", action="store_true", default=False, help="Peform a computation with a plain HMM (no motifs) for comparison purposes. " )
 
 (options, args) = parser.parse_args()
 
@@ -36,6 +37,9 @@ elif(not options.output_directory):
     else:
         seq_ana.run_step_two(options.threshold, options.step_three, bootstrap_iterations=options.bootstrap_iterations)
 
+    if options.test:
+        seq_ana.run_plain_HMM(options.bootstrap_iterations)
+            
 else:
 
     seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file, options.output_directory)
@@ -44,3 +48,6 @@ else:
         seq_ana.run_step_two(options.threshold, options.step_three, options.domain, options.bootstrap_iterations)
     else:
         seq_ana.run_step_two(options.threshold, options.step_three, bootstrap_iterations=options.bootstrap_iterations)
+    
+    if options.test:
+        seq_ana.run_plain_HMM(options.bootstrap_iterations)

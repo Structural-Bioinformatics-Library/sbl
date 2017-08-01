@@ -211,6 +211,21 @@ class Sequence_analyzer:
         hmm.parse(hmm_filename)
         return hmm
 
+    def run_plain_HMM(self, bootstrap_iterations=0): 
+
+        #first get the involved partners
+        involved_partners = []
+        for partner in self.__fasta__:
+            sequences[partner] = self.__fasta__[partner]
+            involved_partners.append(partner)
+
+        signature = "_".join(involved_partners)
+        hmm = HMM("%s_plain_HMM" % (signature), sequences, self.__uniprot_fasta_dir__, self.__output_directory__)
+        hmm.run()
+
+        if post_processing:
+            self.__post_processing__(hmm, sequences, bootstrap_iterations, "plain_HMM_")
+
     def run_step_two(self, threshold, post_processing=True, domain="ALL", bootstrap_iterations=0): 
 
         #first get the involved partners
@@ -234,7 +249,7 @@ class Sequence_analyzer:
         hmm = self.__parse_pre_processed_hmms__(hmm_filename)
         self.__post_processing__(hmm, [], 0)
 
-    def __bootstrap__(self, hmm, sequences, bootstrap_iterations):
+    def __bootstrap__(self, hmm, sequences, bootstrap_iterations, added_suffix=""):
 
         self.__save_hits__(hmm.get_results(10))
 
@@ -255,7 +270,7 @@ class Sequence_analyzer:
             accession_codes = bootstrap_hmm.get_results(0.01)
             hits_manager = Hits_manager(accession_codes)
             class_II_hits = hits_manager.get_filtered_hits(cIIf)
-            self.__save_hits__(bootstrap_hmm.get_results(10), "_bootstrap_%s" % (i+1))
+            self.__save_hits__(bootstrap_hmm.get_results(10), "_%sbootstrap_%s" % (added_suffix, i+1))
 
 
     def __save_hits__(self, accession_codes, suffix = ""):
@@ -292,11 +307,11 @@ class Sequence_analyzer:
             self.__dump_results__(self.__cII_hits__, "sbl-FunChaT-filtered_hits_cII.txt%s" % suffix)
 
 
-    def __post_processing__(self, hmm, sequences, bootstrap_iterations):
+    def __post_processing__(self, hmm, sequences, bootstrap_iterations, added_suffix=""):
 
         if bootstrap_iterations:
             self.__save_hits__(hmm.get_results(10))
-            self.__bootstrap__(hmm, sequences, bootstrap_iterations)
+            self.__bootstrap__(hmm, sequences, bootstrap_iterations, added_suffix)
 
         else: 
             self.__save_hits__(hmm.get_results(10))
