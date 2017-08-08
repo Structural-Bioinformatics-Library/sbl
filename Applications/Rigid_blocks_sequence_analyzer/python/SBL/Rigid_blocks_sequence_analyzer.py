@@ -215,6 +215,7 @@ class Sequence_analyzer:
 
         #first get the involved partners
         involved_partners = []
+        sequences = dict()
         for partner in self.__fasta__:
             sequences[partner] = self.__fasta__[partner]
             involved_partners.append(partner)
@@ -223,8 +224,7 @@ class Sequence_analyzer:
         hmm = HMM("%s_plain_HMM" % (signature), sequences, self.__uniprot_fasta_dir__, self.__output_directory__)
         hmm.run()
 
-        if post_processing:
-            self.__post_processing__(hmm, sequences, bootstrap_iterations, "plain_HMM_")
+        self.__post_processing__(hmm, sequences, bootstrap_iterations, "_plain_HMM")
 
     def run_step_two(self, threshold, post_processing=True, domain="ALL", bootstrap_iterations=0): 
 
@@ -270,7 +270,7 @@ class Sequence_analyzer:
             accession_codes = bootstrap_hmm.get_results(0.01)
             hits_manager = Hits_manager(accession_codes)
             class_II_hits = hits_manager.get_filtered_hits(cIIf)
-            self.__save_hits__(bootstrap_hmm.get_results(10), "_%sbootstrap_%s" % (added_suffix, i+1))
+            self.__save_hits__(bootstrap_hmm.get_results(10), "%s_bootstrap_%s" % (added_suffix, i+1))
 
 
     def __save_hits__(self, accession_codes, suffix = ""):
@@ -309,9 +309,7 @@ class Sequence_analyzer:
 
     def __post_processing__(self, hmm, sequences, bootstrap_iterations, added_suffix=""):
 
+        self.__save_hits__(hmm.get_results(10), added_suffix)
+  
         if bootstrap_iterations:
-            self.__save_hits__(hmm.get_results(10))
             self.__bootstrap__(hmm, sequences, bootstrap_iterations, added_suffix)
-
-        else: 
-            self.__save_hits__(hmm.get_results(10))

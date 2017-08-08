@@ -32,22 +32,22 @@ elif(not options.output_directory):
 
     seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file)
 
+    if options.test:
+        seq_ana.run_plain_HMM(options.bootstrap_iterations)
+
     if(options.domain):
         seq_ana.run_step_two(options.threshold, options.step_three, options.domain, options.bootstrap_iterations)
     else:
         seq_ana.run_step_two(options.threshold, options.step_three, bootstrap_iterations=options.bootstrap_iterations)
-
-    if options.test:
-        seq_ana.run_plain_HMM(options.bootstrap_iterations)
             
 else:
-
+    
     seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file, options.output_directory)
+
+    if options.test:
+        seq_ana.run_plain_HMM(options.bootstrap_iterations)
 
     if(options.domain):
         seq_ana.run_step_two(options.threshold, options.step_three, options.domain, options.bootstrap_iterations)
     else:
         seq_ana.run_step_two(options.threshold, options.step_three, bootstrap_iterations=options.bootstrap_iterations)
-    
-    if options.test:
-        seq_ana.run_plain_HMM(options.bootstrap_iterations)
