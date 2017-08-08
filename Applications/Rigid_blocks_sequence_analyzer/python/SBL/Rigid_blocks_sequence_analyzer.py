@@ -254,23 +254,57 @@ class Sequence_analyzer:
         self.__save_hits__(hmm.get_results(10))
 
         cIIf = Class_II_hit_filter()
-        accession_codes = hmm.get_results(0.01)
+        accession_codes = hmm.get_results_with_e_value(0.01)
         hits_manager = Hits_manager(accession_codes)
         class_II_hits = hits_manager.get_filtered_hits(cIIf)
+
+        e_values = dict()
 
         for i in range(0, bootstrap_iterations):
 
             for hit in class_II_hits:
-                name = hit.accession
+                name = hit.taxonomy["species"]
+                accession = hit.accession
                 if name not in sequences:
                     seq = hit.annotated_sequence
                     sequences[name] = seq.fasta_seq
+                    e_values[name] = accession_codes[accession]
+                else if accession_codes[accesion] < e_values[name]:
+                    seq = hit.annotated_sequence
+                    sequences[name] = seq.fasta_seq
+                    e_values[name] = accession_codes[accession]
+
             bootstrap_hmm = HMM("%s_bootstrap_%s" % (hmm.signature, i+1), sequences, self.__uniprot_fasta_dir__, self.__output_directory__)
             bootstrap_hmm.run()
             accession_codes = bootstrap_hmm.get_results(0.01)
             hits_manager = Hits_manager(accession_codes)
             class_II_hits = hits_manager.get_filtered_hits(cIIf)
             self.__save_hits__(bootstrap_hmm.get_results(10), "%s_bootstrap_%s" % (added_suffix, i+1))
+
+
+    #XRT: OLD VERSION. KEPT HERE UNTIL TESTING
+    # def __bootstrap__(self, hmm, sequences, bootstrap_iterations, added_suffix=""):
+
+    #     self.__save_hits__(hmm.get_results(10))
+
+    #     cIIf = Class_II_hit_filter()
+    #     accession_codes = hmm.get_results(0.01)
+    #     hits_manager = Hits_manager(accession_codes)
+    #     class_II_hits = hits_manager.get_filtered_hits(cIIf)
+
+    #     for i in range(0, bootstrap_iterations):
+
+    #         for hit in class_II_hits:
+    #             name = hit.accession
+    #             if name not in sequences:
+    #                 seq = hit.annotated_sequence
+    #                 sequences[name] = seq.fasta_seq
+    #         bootstrap_hmm = HMM("%s_bootstrap_%s" % (hmm.signature, i+1), sequences, self.__uniprot_fasta_dir__, self.__output_directory__)
+    #         bootstrap_hmm.run()
+    #         accession_codes = bootstrap_hmm.get_results(0.01)
+    #         hits_manager = Hits_manager(accession_codes)
+    #         class_II_hits = hits_manager.get_filtered_hits(cIIf)
+    #         self.__save_hits__(bootstrap_hmm.get_results(10), "%s_bootstrap_%s" % (added_suffix, i+1))
 
 
     def __save_hits__(self, accession_codes, suffix = ""):

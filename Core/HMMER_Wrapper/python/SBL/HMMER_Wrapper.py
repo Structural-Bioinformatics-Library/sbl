@@ -97,3 +97,13 @@ class HMM:
                 accession_codes.append(accession)
 
         return accession_codes
+
+    def get_results_with_e_value(self, threshold): 
+
+        accession_codes = dict()
+        for accession in self.__results__:
+            full_seq, best_domain = self.__results__[accession]
+            if full_seq <= threshold:
+                accession_codes[accession] = full_seq
+
+        return accession_codes
