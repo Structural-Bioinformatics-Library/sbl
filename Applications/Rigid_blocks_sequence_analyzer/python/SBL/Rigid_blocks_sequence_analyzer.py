@@ -269,7 +269,7 @@ class Sequence_analyzer:
                     seq = hit.annotated_sequence
                     sequences[name] = seq.fasta_seq
                     e_values[name] = accession_codes[accession]
-                else if accession_codes[accesion] < e_values[name]:
+                elif accession_codes[accession] < e_values[name]:
                     seq = hit.annotated_sequence
                     sequences[name] = seq.fasta_seq
                     e_values[name] = accession_codes[accession]
