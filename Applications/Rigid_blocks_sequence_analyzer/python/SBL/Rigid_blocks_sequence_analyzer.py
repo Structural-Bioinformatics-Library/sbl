@@ -276,7 +276,7 @@ class Sequence_analyzer:
 
             bootstrap_hmm = HMM("%s_bootstrap_%s" % (hmm.signature, i+1), sequences, self.__uniprot_fasta_dir__, self.__output_directory__)
             bootstrap_hmm.run()
-            accession_codes = bootstrap_hmm.get_results(0.01)
+            accession_codes = bootstrap_hmm.get_results_with_e_value(0.01)
             hits_manager = Hits_manager(accession_codes)
             class_II_hits = hits_manager.get_filtered_hits(cIIf)
             self.__save_hits__(bootstrap_hmm.get_results(10), "%s_bootstrap_%s" % (added_suffix, i+1))
