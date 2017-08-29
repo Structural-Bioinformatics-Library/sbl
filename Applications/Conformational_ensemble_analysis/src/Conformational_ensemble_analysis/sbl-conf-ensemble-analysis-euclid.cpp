@@ -17,7 +17,11 @@ public:
   {
     FT d = 0;
     for(std::size_t i = 0; i < Conformation_traits::dimension(p); i++)
-      d += (Conformation_traits::at(p, i) - Conformation_traits::at(q, i))*(Conformation_traits::at(p, i) - Conformation_traits::at(q, i));
+      {
+	FT xp = Conformation_traits::at(p, i);
+	FT xq = Conformation_traits::at(q, i);
+	d += (xp - xq)*(xp - xq);
+      }
     return CGAL::sqrt(d);
   }
 };
