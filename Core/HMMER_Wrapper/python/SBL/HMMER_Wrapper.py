@@ -32,7 +32,11 @@ class HMM:
 
         # WE NOW USE CLUSTAL OMEGA
         # clustal_command = "clustalw2 tmp_%s.fasta  &> /dev/null" % (self.signature)
-        clustal_command = "clustalo --threads 4 -i tmp_%s.fasta -o tmp_%s.aln &> /dev/null" % (self.signature, self.signature)
+
+        #XRT: ADD OPTION FOR NUM CORES (AND REVERT)
+        clustal_command = "clustalo -i tmp_%s.fasta -o tmp_%s.aln &> /dev/null" % (self.signature, self.signature)
+        #RESTRICT TO 4 CORES
+        # clustal_command = "clustalo --threads 4 -i tmp_%s.fasta -o tmp_%s.aln &> /dev/null" % (self.signature, self.signature)
         hmm_command = "hmmbuild tmp_%s.hmm tmp_%s.aln &> /dev/null"  % (self.signature, self.signature)
 
         #STORAGE COMMANDS
@@ -59,7 +63,10 @@ class HMM:
 
     def __query_db__(self):
 
-        hmmsearch_cmd = "hmmsearch -E 10 --domE 10 --incE 10 --incdomE 10 -o tmp_%s.res --cpu 4 tmp_%s.hmm %s/uniprot_trembl.fasta" % (self.signature, self.signature, self.__db_path__)
+        #XRT: REVERT BACK TO 4 CORES AFTERWARDS.
+        hmmsearch_cmd = "hmmsearch -E 10 --domE 10 --incE 10 --incdomE 10 -o tmp_%s.res tmp_%s.hmm %s/uniprot_trembl.fasta" % (self.signature, self.signature, self.__db_path__)
+        # RESTRICTING TO 4 CORES. NEEDS AN OPTION TO DECODE HOW MANY CORES!!!
+        # hmmsearch_cmd = "hmmsearch -E 10 --domE 10 --incE 10 --incdomE 10 -o tmp_%s.res --cpu 4 tmp_%s.hmm %s/uniprot_trembl.fasta" % (self.signature, self.signature, self.__db_path__)
         res_cp_cmd = "cp tmp_%s.res %s/%s.res" % (self.signature, self.__output_path__, self.signature)
 
         #query the data base
