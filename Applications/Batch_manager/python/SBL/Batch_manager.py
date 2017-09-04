@@ -558,7 +558,7 @@ class BM_Dataset_association_rules:
 
                         if self.association_mode_list[i] in ('combinatorial'):
                                 if len(IFO_regexs) != 1:
-                                        print "Error at BM_Dataset_association_rules::build_input_files_tuples combinatorial rule, arity is given by the rule, only one IFO is expected" % len(IFO_regexs)
+                                        print "Error at BM_Dataset_association_rules::build_input_files_tuples combinatorial rule, arity is given by the rule, only one IFO is expected but have %d IFO" % len(IFO_regexs)
                                         exit(1)
                                 if len(IFO_regexs[0]) == 1:
                                         ar = int(self.arity[i])
