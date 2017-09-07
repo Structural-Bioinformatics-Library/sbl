@@ -1,27 +1,56 @@
 /**
 \page sbl-data-models Data Models
 
-\brief Data used within the \SBL.
+\brief We present various data types used within the \SBL.
 
 \details
 
 \tableofcontents
 
+
+\section data-SFM-PDB PDB models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section data-SFM Space Filling Models
 
-Models represented as union of balls are pivotal 
-for  applications from the
-<a HREF="http://sbl.inria.fr/applications/"> Space Filling Models</a> -- \ref sec-SFM .
-
-\subsection data-SFM-PDB PDB models
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The PDB format is widely used. The following systems are used in several places:
+The PDB format is widely used. The following molecular systems are used in several places, for
+testing / illustration purposes:
 
 \li <a href="http://sbl.inria.fr/data-models/ala5.pdb">Pentalanine</a>
 \li <a href="http://sbl.inria.fr/data-models/1vfb.pdb">1VFB (variable domain of IG - antigen complex)</a>
 \li <a href="http://sbl.inria.fr/data-models/1igt.pdb">1IGT (whole IG)</a>
+
+
+\section data-CA-force-fields Force fields and potential energies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The potential energy of a molecular system is defined from a force
+field. In the \SBL, all force fields are handled in a coherent way --
+see package \sbl_ref_package{Molecular_potential_energy} .
+
+
+<p> Force field parameters are specified in a XML file -- see the <a
+href="http://sbl.inria.fr/doc/Molecular_potential_energy-user-manual.html#energy-instantiations-ffxml">FFXML
+format</a> from the 
+<a HREF="https://simtk.org/projects/openmm"> OpenMM library</a>. 
+We provide XML files for the force fields used within the SBL :
+
+\li <a href="http://sbl.inria.fr/data-models/amber-ff14sb.xml">Amber ff14sb</a> (atomic)
+
+\li <a href="http://sbl.inria.fr/data-models/charmm36.xml">CHARMM 36</a> (atomic)
+
+\li <a href="http://sbl.inria.fr/data-models/martini.xml">Martini</a> (coarse grain)
+
+\li <a href="http://sbl.inria.fr/data-models/bln69.xml">BLN 69</a> (residue based)
+
+
+
+\section data-SFM Space Filling Models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Space filling models are defined from union of balls, see \sbl_ref{sbl-terminology} 
+and the corresponding applications
+<a HREF="http://sbl.inria.fr/applications/"> Space Filling Models</a> -- \ref sec-SFM .
+
+The following are used to define / illustrate such data.
 
 \subsection data-SFM-radii Radii for space filling models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -47,10 +76,20 @@ has been used for testing purposes:
 
 \li <a href="http://sbl.inria.fr/data-models/spheres.txt">718 3D balls</a>
 
+
 \section data-CA Conformational Analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection data-CA-example-landscapes Example Landscapes
+Conformational analysis focus on the space describing molecular conformations,
+and the associated energy landscapes  -- see \sbl_ref{sbl-terminology} .
+
+In the following, we provide landscapes defined by mathematical functions, and also data
+related to specific molecular systems. The interested user is also
+referred to the comprehensive 
+<a HREF="http://www-wales.ch.cam.ac.uk/CCD.html"> Cambridge Energy Landscape Database </a>
+
+
+\subsection data-CA-example-landscapes Example Landscapes defined from mathematical  functions
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This section briefly presents selected landscapes used to test our
@@ -118,9 +157,13 @@ conformation, one picks a random conformation at a predefined distance
 \eql{\delta} from the current sample.
 
 
+\subsection  data-CA-example-landscapes-molecules Specific molecular systems
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 \subsubsection  data-CA-example-landscapes-bln BLN69
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+<p> <b>Model.</b>
 To illustrate our sampling algorithms, we use a 69 residue BLN model
 protein \cite Brown2003 , whose landscape has been extensively sampled
 \cite wales2003energy, \cite oakley2011energy .
@@ -128,7 +171,7 @@ protein \cite Brown2003 , whose landscape has been extensively sampled
 The BLN model represents each protein residue as one of 3 types
 of beads, namely hydrophobic(B), hydrophilic(L) and neutral(N). 
 
-<b>Function value: potential energy.</b>
+<p> <b>Potential energy.</b>
 The potential energy of the BLN69 model is given by:
 
 \anchor eq-bln-potential
@@ -200,28 +243,8 @@ in red, hydrophylic (L) in blue, and neutral (N) in green.
 Note the formation of a hydrophobic core clubbing the hydrophobic
 \sbl_end_fig
 
-\subsection data-CA-force-fields Potential energy and force fields
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The potential energy of a molecular system is defined from a force
-field -- see package \sbl_ref_package{Molecular_potential_energy} .
-
-Force field parameters are specified in a XML file -- see the <a
-href="http://sbl.inria.fr/doc/Molecular_potential_energy-user-manual.html#energy-instantiations-ffxml">FFXML
-format</a> from the 
-<a HREF="https://simtk.org/projects/openmm"> OpenMM library</a>. 
-We provide XML files for the force fields used within the SBL :
-
-\li <a href="http://sbl.inria.fr/data-models/amber-ff14sb.xml">Amber ff14sb</a> (atomic level)
-
-\li <a href="http://sbl.inria.fr/data-models/charmm36.xml">CHARMM 36</a> (atomic level)
-
-\li <a href="http://sbl.inria.fr/data-models/martini.xml">Martini</a> (coarse grain level)
-
-\li <a href="http://sbl.inria.fr/data-models/bln69.xml">BLN 69</a> (residue level)
-
-\subsection data-CA-tg Transition Graph
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+<p><b> Transition graph connecting minima and saddles.</b>
 
 Conformations are central in applications from the <a
 HREF="http://sbl.inria.fr/applications/"> Conformational Analysis
@@ -232,6 +255,9 @@ is available <a
 href="http://sbl.inria.fr/data-models/Wales_transition_graph.zip">here</a>. They
 were originally generated by Wales using a Basin Hopping
 algorithm. The archive is composed of 5 files :
+
+
+\tored{change previx: Wales becomes BLN69; also cite \cite oakley2011energy
 
 \li <b>Wales_minima_conformations.txt</b> : the conformations of the minima in the <a href="http://sbl.inria.fr/doc/sbl-terminology.html#def-loading-d-points">Point_d format</a>;
 \li <b>Wales_minima_energies.txt</b> : the energy of each minimum, in the same order than the conformations;
