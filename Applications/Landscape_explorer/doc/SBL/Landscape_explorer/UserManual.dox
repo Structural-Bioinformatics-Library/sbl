@@ -63,7 +63,7 @@ framework. We illustrate it by providing explorer in three settings:
 <ul>
 <li> For a protein model known as BLN69, defined
  over a configuration space of dimension 3x69=207,
-see section \ref sec-CA-example-landscapes-bln,
+see section \ref data-CA-example-landscapes-bln,
 </li>
 
 <li> For small peptides such as pentalanine using the \wwwAmber force field, defined
@@ -72,7 +72,7 @@ see section \ref sec-CA-example-landscapes-bln,
 
 <li> For real valued function of several variables, namely the 2D
 Rastrigin function and the trigonometric terrain presented in section
-\ref sec-CA-example-landscapes.
+\ref data-CA-example-landscapes.
 </li>
 </ul>
 

@@ -60,7 +60,7 @@ these complex models and operations.
 <td>Others</td>
 <td align="center" title="Basic concepts and terms used throughout the library">\ref sbl-terminology "Terminology and Concepts"</td>
 <td align="center" title="References mentioned in all packages">\ref citelist "Bibliography"</td>
-<td align="center" title="Data used within the SBL"><a href="sbl.inria.fr/data-models/">Data Models</a></td>
+<td align="center" title="Data used within the SBL">\ref sbl-data-models </td>
 </tr>
 </table> 
 </center>

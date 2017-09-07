@@ -108,14 +108,8 @@ parameters for the non bonded terms (e.g for their charge).
 \sbl_end{example}
 
 
-\sbl_begin{example} BLNxx is a protein model involving three types of
-beads i.e. pseudo amino-acids (B, L, N), with xx referring to the
-number of such particles -- see \ref sec-CA-example-landscapes-bln
-. In that case, each particle represents one of the three model amino
-acids. Therefore, there are three classes, namely hydrophilic (L)
-hydrophobic (B) neutral (N), with a unique particle type for each
-class.
-\sbl_end{example}
+\sbl_begin{example} BLN69 is a protein model involving 69 beads i.e
+pseudo amino-acids of three types (B, L, N) -- see \ref data-CA-example-landscapes .\sbl_end{example}
 
 A typical expression for \eql{U} is presented by Eq. (\ref fig-eq-ff), 
 and has three components:
@@ -689,9 +683,9 @@ The following example instantiates the \wwwMartini potential energy :
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 BLN69 is a protein model based on three types of particles, each
-representing a pseudo amino-acid. There is a specific force field
-based on the coarse grain model of BLN69. The 6-tuples of
-this force filed are 
+representing a pseudo amino-acid -- see \ref data-CA-example-landscapes
+. There is a specific force field based on the coarse grain model of
+BLN69. The 6-tuples of this force filed are
 
 \li \sbl_eql{S_e = (1,1,3,0,6,0); 11} parameters.
 
@@ -702,7 +696,7 @@ angles. Note also that neither  dihedral nor
 electrostatic terms are present in this force field.
 
 See the <a href="../demos/data/bln69.xml">BLN69 Force Field</a>. See
-\ref sec-CA-example-landscapes-bln for more details about BLN69.
+\ref data-CA-example-landscapes for more details about BLN69.
 
 The following example instantiates the BLN69 potential energy :
 
