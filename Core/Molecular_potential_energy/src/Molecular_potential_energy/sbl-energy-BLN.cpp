@@ -1,3 +1,5 @@
+//! \sbl_add_program_to_Applications{sbl-energy-BLN.exe, Computes the potential energy of a list of conformations using the BLN force field, Molecular_potential_energy}
+
 #include <iostream>
 #include "Force_field_coarse_BLN.hpp"
 
