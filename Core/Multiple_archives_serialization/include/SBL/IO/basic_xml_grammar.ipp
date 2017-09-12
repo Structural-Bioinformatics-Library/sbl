@@ -452,10 +452,17 @@ void basic_xml_grammar<CharType>::init(IStream & is){
         );
 }
 
+#if BOOST_SERIALIZATION_WINDUP_BOOL
 template<class CharType>
 bool basic_xml_grammar<CharType>::windup(IStream & is) {
     return my_parse(is, ETag);
 }
+#else
+template<class CharType>
+void basic_xml_grammar<CharType>::windup(IStream & is) {
+    my_parse(is, ETag);
+}
+#endif
 
 } // namespace archive
 } // namespace boost

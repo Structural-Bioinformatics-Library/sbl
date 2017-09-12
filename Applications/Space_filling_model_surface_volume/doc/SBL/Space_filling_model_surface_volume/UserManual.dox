@@ -73,6 +73,12 @@ are represented by green curves.
 
 \sbl_end_fig
 
+\sbl_begin{remark}
+The software Vorlume used to be distributed as a
+stand-alone program.  It now embedded in the
+\sbl_ref_package{Space_filling_model_surface_volume} application of
+the \SBL .
+\sbl_end{remark}
 
 \section sec-using-vorlume Using Vorlume: Computing Surface Area and Volume of a Family of 3D Balls
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

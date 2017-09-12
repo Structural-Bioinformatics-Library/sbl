@@ -184,8 +184,8 @@ private:
   void load_init_point(ExplorationAlgorithm& explorer, ExplorationParameters& parameters)const
   {
     std::ifstream in(Self::s_init_filename.c_str());
-    while(!in.eof())
-      {
+    // while(!in.eof())
+    //   {
 	EL_sample_type* s = new EL_sample_type();
 	in >> *s;
 	if(in.eof() || s->dimension() == 0)
@@ -195,7 +195,7 @@ private:
 	    s->set_height();
 	    explorer.insert(parameters, s);
 	  }
-      }
+      // }
     in.close();
   }
 };

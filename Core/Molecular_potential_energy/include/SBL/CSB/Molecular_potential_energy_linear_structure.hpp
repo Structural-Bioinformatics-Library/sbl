@@ -80,7 +80,7 @@ namespace SBL
 
        \tparam CovalentStructure Type of the input covalent structure as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
-       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as the class SBL::IO::T_Potential_energy_parameters
 
        }
     */  
@@ -96,8 +96,10 @@ namespace SBL
       typedef ConformationType                   Conformation;
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
-
-      typedef typename ConformationType::FT FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
       
       typedef typename CovalentStructure::Torsion_angle_rep Torsion_angle_rep;
 
@@ -122,7 +124,7 @@ namespace SBL
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}.
 
-       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as defined in the package \sbl_ref_package{PotentialEnergyParameters}
+       \tparam PotentialEnergyParameters Class defining the parameters of the associated force field as the class SBL::IO::T_Potential_energy_parameters
 
        }
     */  
@@ -150,7 +152,7 @@ namespace SBL
 
       FT cosine2 = Internal_coordinates().get_signed_squared_cosine_of_torsion_angle(C, S, angle);
       FT cosine  = CGAL::sqrt(CGAL::abs(cosine2))*CGAL::sign(cosine2);
-      FT sine    = CGAL::sqrt(CGAL::abs(1 - cosine2))*CGAL::sign(cosine2);
+      FT sine    = CGAL::sqrt(1 - CGAL::abs(cosine2));
       return (1. + cosine)*a + (1. - cosine)*b + (1. + cosine*(4.*CGAL::abs(cosine2) - 3.))*c + 1./CGAL::sqrt(2.)*(cosine + sine)*d;
     }
 

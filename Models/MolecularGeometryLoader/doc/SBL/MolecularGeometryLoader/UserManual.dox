@@ -70,7 +70,7 @@ x_2 y_2 z_2 r_2
 ...
 \endverbatim
 
-\section sec-MolecularGeometryLoader-user Using existing SBL models in Existing Applications
+\section sec-MolecularGeometryLoader-user Using existing models in existing Applications : I/O
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 As exposed in section \ref sec-MolecularGeometryLoader-introduction,
@@ -119,7 +119,7 @@ multiple specification files. For more details about annotations, the
 reader is reffered to the package \sbl_ref_package{ParticleAnnotator}.
 \sbl_end{remark}
 
-\section sec-MolecularGeometryLoader-developer Using existing SBL Models to Develop New Applications
+\section sec-MolecularGeometryLoader-developer Using existing models to develop novel applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -185,7 +185,7 @@ possibility to save the loaded \ref sec-CA "Conformations" in a file as
 a simple list of dD points.
 
 
-\section sec-MolecularGeometryLoader-contributor Developing new SBL Models
+\section sec-MolecularGeometryLoader-contributor Developing new models of MolecularGeometryLoader concept
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 

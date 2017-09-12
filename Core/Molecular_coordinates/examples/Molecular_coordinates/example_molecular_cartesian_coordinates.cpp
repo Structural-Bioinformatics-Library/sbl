@@ -7,11 +7,11 @@
 #include <SBL/CSB/Molecular_cartesian_coordinates.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
-#include <SBL/Models/Geometric_conformation_traits.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 
 //Conformation definition
-typedef SBL::Models::T_Geometric_conformation_traits<>         Conformation_traits;
+typedef SBL::Models::T_Conformation_traits<std::vector<double> >         Conformation_traits;
 typedef Conformation_traits::Conformation                      Conformation;
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 

@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include <SBL/Models/Geometric_conformation_traits.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 
 #include <SBL/CSB/Particle_info_for_force_field.hpp>
@@ -11,8 +11,8 @@
 #include <SBL/IO/Potential_energy_parameters.hpp>
 
 //Conformation definition
-typedef SBL::Models::T_Geometric_conformation_traits<>         Conformation_traits;
-typedef Conformation_traits::Conformation                      Conformation;
+typedef std::vector<double>                                    Conformation;
+typedef SBL::Models::T_Conformation_traits_vector<Conformation>Conformation_traits;
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 
 //Covalent Structure definition

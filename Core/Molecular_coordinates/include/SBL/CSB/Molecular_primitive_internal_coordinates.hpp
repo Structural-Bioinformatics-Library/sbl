@@ -61,6 +61,10 @@
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -95,7 +99,10 @@ namespace SBL
 
       typedef CovalentStructure                                                                            Covalent_structure;
 
-      typedef typename Conformation::FT                                                                    FT;
+      
+      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      
+      typedef typename Conformation_traits::FT FT;
 
       typedef typename Covalent_structure::Particle_rep                                                    Particle_rep;
 
@@ -511,8 +518,8 @@ namespace SBL
     typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
     T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_bond_angle(const Conformation& C, const CovalentStructure& S, const Bond_angle_rep& b)const
     {
-      Bond_rep u = b.template get<0>();
-      Bond_rep v = b.template get<1>();
+      Bond_rep u = S.get_bond(b,0);//b.template get<0>();
+      Bond_rep v = S.get_bond(b,1);//b.template get<1>();
       
       FT dot_product_uu = this->get_dot_product(C, S, u, u);
       FT dot_product_vv = this->get_dot_product(C, S, v, v);
@@ -534,9 +541,9 @@ namespace SBL
     T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
     {  
       //I denote u(i, i+1), v(i+1, i+2) and w(i+2, i+3) for dihedrals and u(i, i+1), v(i, i+2) and w(i, i+3) for impropers.
-      Bond_rep u = b.template get<0>();
-      Bond_rep v = b.template get<1>();
-      Bond_rep w = b.template get<2>();
+      Bond_rep u = S.get_bond(b,0);//b.template get<0>();
+      Bond_rep v = S.get_bond(b,1);//b.template get<1>();
+      Bond_rep w = S.get_bond(b,2);//b.template get<2>();
 
       FT x_normal_uv = this->get_x_cross_product(C, S, u, v);
       FT y_normal_uv = this->get_y_cross_product(C, S, u, v);
@@ -563,9 +570,9 @@ namespace SBL
       //isomer. If it is 0, it is an impossible conformation.
 
       //I denote u(i, i+1), v(i+1, i+2) and w(i+2, i+3) for dihedrals.
-      Bond_rep u = b.template get<0>();
-      Bond_rep v = b.template get<1>();
-      Bond_rep w = b.template get<2>();
+      Bond_rep u = S.get_bond(b,0);//b.template get<0>();
+      Bond_rep v = S.get_bond(b,1);//b.template get<1>();
+      Bond_rep w = S.get_bond(b,2);//b.template get<2>();
 
       FT uv_x = this->get_dy(C, S, u)*this->get_dz(C, S, v) - this->get_dz(C, S, u)*this->get_dy(C, S, v);
       FT uv_y = this->get_dz(C, S, u)*this->get_dx(C, S, v) - this->get_dx(C, S, u)*this->get_dz(C, S, v);
@@ -603,9 +610,9 @@ namespace SBL
       //correctly.
 
       //I denote u(i, i+1), v(i+1, i+2) and w(i+2, i+3) for dihedrals and u(i, i+1), v(i, i+2) and w(i, i+3) for impropers.
-      Bond_rep u = b.template get<0>();
-      Bond_rep v = b.template get<1>();
-      Bond_rep w = b.template get<2>();
+      Bond_rep u = S.get_bond(b,0);//b.template get<0>();
+      Bond_rep v = S.get_bond(b,1);//b.template get<1>();
+      Bond_rep w = S.get_bond(b,2);//b.template get<2>();
       FT dummy =
 	this->get_dx(C, S, w)*(-this->get_dy(C, S, u)*this->get_dz(C, S, v) + this->get_dy(C, S, v)*this->get_dz(C, S, u)) +  
 	this->get_dy(C, S, w)*(-this->get_dx(C, S, v)*this->get_dz(C, S, u) + this->get_dx(C, S, u)*this->get_dz(C, S, v)) +   

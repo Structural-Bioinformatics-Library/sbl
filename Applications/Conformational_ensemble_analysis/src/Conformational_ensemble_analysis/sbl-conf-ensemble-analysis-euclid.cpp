@@ -1,23 +1,28 @@
 //! \sbl_add_program_to_Applications{sbl-conf-ensemble-analysis-euclid.exe, Make analysis over a conformation ensemble embedded in a metric space\, and elevated by adensity function , Conformational_ensemble_analysis}
 
-#include<SBL/Models/Geometric_conformation_traits.hpp>
-
 #include "Conformational_ensemble_density_functions.hpp"
 #include "Conformational_ensemble_analysis_traits.hpp"
 #include "Conformational_ensemble_analysis_workflow.hpp"
 
+typedef std::vector<double> Conformation;
+typedef SBL::Models::T_Conformation_traits<Conformation>              Conformation_traits;
+typedef CGAL::Cartesian_d<double> K;
 
-typedef SBL::Models::T_Geometric_conformation_traits<>              Conformation_traits;
-typedef Conformation_traits::Conformation                           Sample;
-typedef Conformation_traits::Geometric_kernel                       K;
 class Distance
 {
 public:
   typedef K::FT FT;
-  typedef Sample Point;
+  typedef Conformation Point;
   inline FT operator()(const Point& p, const Point& q)const
   {
-    return CGAL::sqrt((p - q).squared_length());
+    FT d = 0;
+    for(std::size_t i = 0; i < Conformation_traits::dimension(p); i++)
+      {
+	FT xp = Conformation_traits::at(p, i);
+	FT xq = Conformation_traits::at(q, i);
+	d += (xp - xq)*(xp - xq);
+      }
+    return CGAL::sqrt(d);
   }
 };
 // template <class Graph>

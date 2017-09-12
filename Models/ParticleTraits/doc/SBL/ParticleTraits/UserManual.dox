@@ -60,7 +60,7 @@ and \ref sec-ParticleTraits-models-pseudo),
 
 
 
-\section sec-ParticleTraits-user Using existing SBL models in Existing Applications
+\section sec-ParticleTraits-user Using existing models in existing Applications : I/O
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-ParticleTraits-guidelines Guidelines
@@ -123,7 +123,7 @@ the information contained in the input PDB file. For \latex{\vorlumeET},
 the output files will be minimalist since only geometric information
 is contained in the input plain text file.
 
-\section sec-ParticleTraits-developer Using existing SBL Models to Develop New Applications
+\section sec-ParticleTraits-developer Using existing models to develop novel applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-ParticleTraits-models-geom Geometric Representation
@@ -315,7 +315,7 @@ SBL::Models::T_Geometric_particle_traits as shown:
 
 \snippet "sbl-vorlume-txt.cpp" models-definition
 
-\section sec-ParticleTraits-contributor Developing new SBL Models
+\section sec-ParticleTraits-contributor Developing new models of ParticleTraits concept
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
   The C++ concept \sbl_ref_package{ParticleTraits} has five requirements:

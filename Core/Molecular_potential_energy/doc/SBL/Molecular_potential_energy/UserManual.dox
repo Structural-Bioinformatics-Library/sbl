@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Molecular_potential_energy}
 
-\sbl_add_authors{F. Cazals and T. Dreyfus}
+\sbl_add_authors{F. Cazals and A. Chevallier and T. Dreyfus}
 
 \tableofcontents
 
@@ -108,14 +108,8 @@ parameters for the non bonded terms (e.g for their charge).
 \sbl_end{example}
 
 
-\sbl_begin{example} BLNxx is a protein model involving three types of
-beads i.e. pseudo amino-acids (B, L, N), with xx referring to the
-number of such particles -- see \ref sec-CA-example-landscapes-bln
-. In that case, each particle represents one of the three model amino
-acids. Therefore, there are three classes, namely hydrophilic (L)
-hydrophobic (B) neutral (N), with a unique particle type for each
-class.
-\sbl_end{example}
+\sbl_begin{example} BLN69 is a protein model involving 69 beads i.e
+pseudo amino-acids of three types (B, L, N) -- see \ref data-CA-example-landscapes .\sbl_end{example}
 
 A typical expression for \eql{U} is presented by Eq. (\ref fig-eq-ff), 
 and has three components:
@@ -174,7 +168,7 @@ with
 
 <ul>
 <li>The number of parameters used to compute these six contributions is
-stored in a 6-tuple denoted  \sbl_eql{S_e = (B,A,PD,ID,LJ,E)}.</li>
+provided in a 6-tuple denoted  \sbl_eql{S_e = (B,A,PD,ID,LJ,E)}.</li>
 
 <li> We also report the same 6-tuple in which identical values are counted
 once only, denote \sbl_eql{S_u = (B,A,PD,ID,LJ,E)}.  Consider e.g. two
@@ -224,8 +218,6 @@ the BLN69 protein model.
 \subsection pe-units Potential energy: units
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{mention / reference the Units package}
-
 The following units are used consistently:
 
 \li <em>charge</em>: proton charge
@@ -235,6 +227,10 @@ The following units are used consistently:
 \li <em>force</em>: kJ/mol/nm
 \li <em>mass</em>: atomic mass units, i.e. daltons
 \li <em>time</em>: picoseconds
+
+
+Mechanisms to ensure the compile time coherence of expressions involving such units
+are provided in the package \sbl_ref_package{UnitSystemTraits} .
 
 
 \sbl_begin{remark}(Conversions) Amongst the previous units, two of
@@ -340,7 +336,7 @@ formed by the four bonded particles.
 four bonded particles, the formula is :
 
 \sbl_begin{equation}
-\f$\sum_{n}(k(1 + \cos{n\phi - \phi_0}))\f$
+\f$\sum_{n}(k(1 + \cos(n\phi - \phi_0)))\f$
 \sbl_end{equation}
 
 where \sbl_eql{n} is the periodicity of the term, \sbl_eql{k} is a
@@ -687,9 +683,9 @@ The following example instantiates the \wwwMartini potential energy :
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 BLN69 is a protein model based on three types of particles, each
-representing a pseudo amino-acid. There is a specific force field
-based on the coarse grain model of BLN69. The 6-tuples of
-this force filed are 
+representing a pseudo amino-acid -- see \ref data-CA-example-landscapes
+. There is a specific force field based on the coarse grain model of
+BLN69. The 6-tuples of this force filed are
 
 \li \sbl_eql{S_e = (1,1,3,0,6,0); 11} parameters.
 
@@ -700,7 +696,7 @@ angles. Note also that neither  dihedral nor
 electrostatic terms are present in this force field.
 
 See the <a href="../demos/data/bln69.xml">BLN69 Force Field</a>. See
-\ref sec-CA-example-landscapes-bln for more details about BLN69.
+\ref data-CA-example-landscapes for more details about BLN69.
 
 The following example instantiates the BLN69 potential energy :
 
@@ -713,7 +709,7 @@ The following example instantiates the BLN69 potential energy :
 This section introduces  the different types defining the potential energy,
 used in the examples above.
 
-\subsection energy-ff-types-potential Potential energy
+\subsection energy-ff-types-potential Simple potential energy definition
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the sequel, we take for granted the enumeration of primitive internal
@@ -845,7 +841,7 @@ Contribution contrib;
 double e = contrib(C, S);
 \endverbatim
 
-\subsection energy-ff-types-conformations Defining conformation related types
+\subsection energy-ff-types-conformations Conformation related types definitions
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We need to define the types to represent a conformation, and to load
@@ -859,7 +855,7 @@ typedef Conformation_traits::Conformation                      Conformation;
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 \endverbatim
 
-\subsection energy-ff-types-cov Defining covalent structure related types
+\subsection energy-ff-types-cov Covalent structure related types definitions
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Four types have to be defined :
@@ -882,21 +878,108 @@ builder for filling the desired covalent structure object.
 \verbatim
 #include <SBL/CSB/Particle_info_for_force_field.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PD.Bhpp>
-typedef SBL::CSB::Particle_info_for_force_field                                                                 Particle_info;
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>						        Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
-typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
+#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
+typedef SBL::CSB::Particle_info_for_force_field                                                                      Particle_info;
+typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>						             Covalent_structure_base;
+typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure_base>                       Covalent_structure_builder;
+typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure_base, Covalent_structure_builder> Covalent_structure_loader;
 \endverbatim
 
-\subsection energy-ff-types-energy Defining the potential energy
+\subsection potential-energy-parameters Potential energy parameters
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Three important types have to be defined :
+All the parameters used to compute the potential energy function
+are gathered in the class
+SBL::IO::T_Potential_energy_parameters\<\sbl_tparam{CovalentStructure},
+\sbl_tparam{UnitSystemTraits}\> : these parameters corespond to the
+force field parameters, and to the units used to  represent  the
+constants in the force field parameters. The parameter
+\sbl_tparam{CovalentStructure} is a covalent structure as defined in
+the package \sbl_ref_package{Molecular_covalent_structure}, and the
+parameter \sbl_tparam{UnitSystemTraits} defines the unit system to be
+used, as defined in the package \sbl_ref_package{UnitSystemTraits}.
 
-\li the representation of the force field parameters : it provides an
-easy way to load the parameters from a ffxml file, and gives access to
-the parameters;
+<p> This class also provides a loader for the ffxml files, and gives a
+naive acces to the corresponding parameters. Instantiating this class
+can be done simply like this :
+
+\verbatim
+#include <SBL/IO/Potential_energy_parameters.hpp>
+#include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
+#include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
+#include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
+
+typedef SBL::Models::T_Unit_system_traits_none_AKMA<double>                        UST_base;
+typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base>           UST;
+typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure_base, UST>       Potential_energy_parameters_loader;
+\endverbatim
+
+\subsection potential-energy-optimized Optimized data structures
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The way parameters are built and the access to the covalent structure
+data structure can be time consuming, in particular in the context of
+computing potential energy and its gradient. To circumvent this
+difficulty, it is possible to use optimized data structures, with less
+functionality but more efficient access :
+
+\li SBL::CSB::T_Molecular_covalent_structure_optimal, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
+
+\li SBL::CSB::T_Potential_energy_parameters_optimal, representing the optimized version of the parameters class.
+
+Once the base covalent structure and the base parameters have been
+loaded, it is possible to build a new covalent structure object and a
+new parameters object with constant time access to each parameter, and
+with the possibility to visit only entities (particles bonds or
+angles) having a non-zero contribution to the potential energy.
+
+In order to do so, the class
+SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal\<\sbl_tparam{CovalentStructureBase},
+\sbl_tparam{PotentialEnergyParametersBase}\> provides three important
+types :
+
+\li Covalent_structure, that represents the optimized version of the covalent structure class
+
+\li Potential_energy_parameters, that represents the optimized version of the parameters class
+
+\li Builder_structure_parameters, that is a functor taking the base
+covalent structure and the base parameters class, and returns the pair
+of corresponding optimized data structures.
+
+In this way, the following code allows to simply define the optimal versions :
+
+\verbatim
+#include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
+typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal
+<Covalent_structure_base, Potential_energy_parameters_loader>                      Structure_parameters_traits;
+typedef Structure_parameters_traits::Covalent_structure                            Covalent_structure;
+typedef Structure_parameters_traits::Potential_energy_parameters                   Potential_energy_parameters;
+typedef Structure_parameters_traits::Build_structure_parameters                    Build_structure_parameters;
+\endverbatim
+
+In order to minimalize the code changes to switch from one representation
+to the other, the class
+SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default is also provided :
+
+\li the type Covalent_structure is the base covalent structure class
+
+\li the type Potential_energy_parameters is the base parameters class
+
+\li the type Builder_structure_parameters simply returns the two input objects.
+
+\verbatim
+#include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
+typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default
+<Covalent_structure_base, Potential_energy_parameters_loader>                      Structure_parameters_traits;
+typedef Structure_parameters_traits::Covalent_structure                            Covalent_structure;
+typedef Structure_parameters_traits::Potential_energy_parameters                   Potential_energy_parameters;
+typedef Structure_parameters_traits::Build_structure_parameters                    Build_structure_parameters;
+\endverbatim
+
+\subsection energy-ff-types-energy Potential energy : composed terms;
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Two important types have to be defined :
 
 \li the bonded contribution of the potential energy : computes the
 sum of all bonded contributions, corresponding to the
@@ -911,8 +994,6 @@ to the 5th and 6th terms  in the 6-tuple above.
 
 \verbatim
 #include <SBL/CSB/Molecular_potential_energy.hpp>
-#include <SBL/IO/Potential_energy_parameters.hpp>
-typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>                                     Potential_energy_parameters;
 
 typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
 <Conformation, Covalent_structure, Potential_energy_parameters>                                        Bonded_contributions;
@@ -926,6 +1007,29 @@ typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
 <Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                           Non_bonded_contributions;
 \endverbatim
+
+\section potential-energy-gradient Gradient functors
+
+For each potential energy term, this package provides also an
+associated gradient term. Recall that potential energy terms are
+expressed with internal coordinates, while the input is expressed with
+cartesian coordinates. Therefore a potential energy term \eql{u} is
+the composition of two functions, namely  the conversion from cartesian to
+internal coordinates \eql{f}, and the actual potential energy
+calculation from internal coordinates \eql{g}. Therefore, the multivariate
+chain rule yields:
+
+\eql{u(x)' =  (g o f)'(x) = f'(x)* g'(f(x))}
+
+This package provides gradients for the functions \eql{f'} and \eql{g'
+o f}. The different formulae of the gradients are computed using the
+Python package for symbolic mathematics <a
+HREF="http://www.sympy.org/en/index.html"> sympy</a>, and then
+injected into the C++ code.
+
+A numerical estimate using finite differences is also provided with
+the class SBL::CSB::T_Molecular_potential_energy_numerical_gradient,
+allowing to verify the accuracy of the computed gradients.
 
 \sbl_end_package_user_manual{Molecular_potential_energy}
 */

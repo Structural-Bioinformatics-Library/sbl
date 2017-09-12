@@ -64,6 +64,10 @@
 #include <CGAL/utility.h>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -87,7 +91,8 @@ namespace SBL
 
       typedef T_Moveset_global<ConformationType> Self;
 
-      typedef typename ConformationType::FT      FT;
+      typedef SBL::Models::T_Conformation_traits<ConformationType>                                     Conformation_traits;
+      typedef typename Conformation_traits::FT                                                     FT;
 
       typedef boost::mt19937                     RNG_type;
       
@@ -112,7 +117,9 @@ namespace SBL
       {
 	std::vector<FT> coordinates;
 	this->make_uniform_displace_on_sphere(delta, C, std::back_inserter(coordinates));
-	return new ConformationType(coordinates.size(), coordinates.begin(), coordinates.end());
+	ConformationType* c = new ConformationType();
+	Conformation_traits::build(coordinates.size(), coordinates.begin(), coordinates.end(), *c);
+	return c;
       }
 
     private:
@@ -121,17 +128,17 @@ namespace SBL
       inline OutputIterator make_uniform_displace_on_sphere(const FT& delta, const ConformationType& C, OutputIterator out)
       {
 	std::vector<FT> displaces;
-	for(int i = 0; i < C.dimension(); i++)
+	for(std::size_t i = 0; i < Conformation_traits::dimension(C); i++)
 	  displaces.push_back(this->m_dice_normal());
 
 	FT squared_norm = 0;
-	for(int i = 0; i < C.dimension(); i++)
+	for(std::size_t i = 0; i < Conformation_traits::dimension(C); i++)
 	  squared_norm += displaces[i]*displaces[i];
       
 	FT norm = CGAL::sqrt(squared_norm);
 
-	for(int i = 0; i < C.dimension(); i++)
-	  *out = C[i] + delta * displaces[i]/norm;
+	for(std::size_t i = 0; i < Conformation_traits::dimension(C); i++)
+	  *out = Conformation_traits::at(C,i) + delta * displaces[i]/norm;
 	
 	return out;
       }

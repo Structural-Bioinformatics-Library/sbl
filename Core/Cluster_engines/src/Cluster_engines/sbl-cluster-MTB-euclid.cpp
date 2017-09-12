@@ -6,6 +6,7 @@
 #include <SBL/GT/ANN_meta.hpp>
 #include <CGAL/Cartesian_d.h>
 #include <SBL/GT/Cluster_engine_Morse_theory_based.hpp>
+#include <SBL/Models/Conformation_traits_point_d.hpp>
 
 struct Traits
 {  

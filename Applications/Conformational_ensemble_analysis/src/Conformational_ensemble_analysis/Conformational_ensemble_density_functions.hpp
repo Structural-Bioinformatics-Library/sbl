@@ -40,6 +40,14 @@
 #include <boost/graph/adjacency_list.hpp>
 #endif
 
+#ifndef _CGAL_CARTESIAN_D_H_
+#define _CGAL_CARTESIAN_D_H_
+#include <CGAL/Cartesian_d.h>
+#endif
+
+#include<SBL/Models/Conformation_traits.hpp>
+
+
 //List of classes
 template <class Graph, class NT, bool IsReversedMorseFunction> class T_Morse_function_for_elevated_NNG;
 template <class Graph, class NT, bool IsReversedMorseFunction> class T_Morse_function_for_NNG_density_from_neighbors;
@@ -204,7 +212,7 @@ public:
   {
     assert(graph != NULL);
 
-    FT dimension = (*graph)[u].dimension();
+    FT dimension = SBL::Models::T_Conformation_traits<typename boost::vertex_bundle_type<Graph>::type>::dimension((*graph)[u]);
     FT dimension_sum = 0;
     for(FT i = 1; i <= boost::out_degree(u, *graph); i++)
       dimension_sum += std::pow(i, ((FT)2)/dimension);

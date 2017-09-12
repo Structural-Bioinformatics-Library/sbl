@@ -66,6 +66,10 @@
 #include <boost/serialization/nvp.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -173,7 +177,8 @@ namespace SBL
       
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
 
-      typedef typename EL_sample_type::FT                              FT;
+  typedef SBL::Models::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
+  typedef typename Conformation_traits::FT                                                     FT;
       
 #ifdef IS_SAMPLE_MOLECULE
       typedef SBL::Models::T_Moveset_atomic<EL_sample_type>            Moveset_atomic;
@@ -292,7 +297,9 @@ namespace SBL
     {
     public:
       typedef EL_sample_type            Point;
-      typedef typename Point::FT        FT;
+
+      typedef SBL::Models::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
+      typedef typename Conformation_traits::FT                                                     FT;
       inline FT operator()(const Point& p, const Point& q)const
       {
 	return Distance()(&p, &q);
@@ -382,7 +389,7 @@ namespace SBL
     T_Sample_extender_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      out << "Height of extended sample: " << this->m_extended_sample->get_height() << std::endl;
+      out << "Height of extended sample: " << Conformation_traits::get_height(*this->m_extended_sample) << std::endl;
       out << "Displace delta: " << this->m_parameters->get_displace_delta(*this->m_explorer) << std::endl;
     }
 

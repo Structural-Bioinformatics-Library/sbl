@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Molecular_covalent_structure}
 
-\sbl_add_authors{F. Cazals and T. Dreyfus}
+\sbl_add_authors{F. Cazals and A. Chevallier and T. Dreyfus}
 
 \tableofcontents
 
@@ -15,6 +15,7 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection covalent-intro-description Describing a molecule: topology, geometry, biochemistry
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The description of a molecule encompasses several aspects:
 
@@ -63,7 +64,39 @@ The topology is handled by the class SBL::CSB::T_Molecular_covalent_structure
 Amongst these three aspects, this package solely handles the
 topological ones.
 
-\subsection covalent-intro-format File formats.
+
+\subsection covalent-ds-default-optimized Covalent data structures: default and optimized
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+When the covalent structure is used to compute the potential energy
+and the gradient of the energy of a large number of conformations, it
+becomes necessary to optimize its traversal -- and the calculation of
+internal coordinates. The base data structure uses a graph for
+representing it, so that it is easy to visit particles and
+bonds. However, the following comments are in order:
+
+\li visiting bond angles and torsion angles require some calculations,
+since they are not stored within the graph data structure;
+
+\li supplemental filters from the parameters used for computing the
+energy may reduce the number of particles, bonds or angles to visit :
+this is particularly the case when 1-3 interactions are ignored, or
+when a force constant is considered null for a given bond or angle
+type.
+
+
+For these reasons, two covalent data structures are provided:
+
+\li a data structure with a rich representation (a graph), 
+yet slow access. See section \ref covalent-impl-default .
+
+\li a data structure with a simpler representation, yet providing more
+efficient access.  See section \ref covalent-impl-optimized .
+
+
+
+\subsection covalent-intro-format File formats
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Practically, the following file formats are used:
 <ul>
@@ -76,9 +109,7 @@ Practically, the following file formats are used:
 and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.</li>
 
 </ul>
-
-
-\section covalent-impl Implementation: basic data structure
+\section covalent-impl-default Implementation: default covalent structure -- with graph representation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -104,6 +135,7 @@ Three important data structures are provided by this package :
 </ul>
 
 \subsection covalent-impl-info ParticleInfo concept
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This concept is used to represent a particle in the covalent structure
 and to attach information to it. The properties required for the
@@ -135,6 +167,7 @@ SBL::CSB::Particle_info_for_force_field is used.
 
 
 \subsection covalent-impl-covstruct Representing covalent structures: main data structure
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Basically, the class SBL::CSB::T_Molecular_covalent_structure is a wrapper for a boost graph with accessors,
 modifiers and iterators over the graph. More precisely, it uses the
@@ -237,6 +270,7 @@ the <em>neato</em> command from \Graphviz has a better rendering than the
 more classical <em>dot</em> command in this case.
   
 \subsection covalent-impl-struct-builder Building covalent structures
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Building a covalent structure requires three pieces of information:
 
@@ -292,6 +326,7 @@ SBL::CSB::T_Molecular_covalent_structure_loader_from_MOL .
 
 
 \subsection covalent-impl-struct-loader-atmomic Loading atomic resolution covalent structures
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 <p> <b>Loader from PDB files. </b>
 
@@ -339,6 +374,7 @@ SBL::CSB::T_Molecular_covalent_structure <> (see package
 
 
 \subsection covalent-impl-struct-loader-CG Loading coarse grain covalent structures
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 It is possible to set the coarse level used by the
 builder to create the covalent structure. This class has four template
@@ -365,19 +401,33 @@ library,</li>
 
 </ul>
 
-
-\section covalent-impl-optimized Implementation: optimized data structure
+\section covalent-impl-optimized Implementation: covalent structure with optimized access
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We also provide an optimized data structures using internally vectors.
-Its pros and cons are opposite to those of the basic data structure:
+The class
+SBL::CSB::T_Molecular_covalent_structure_optimal\<\sbl_tparam{ParticleInfo}\>
+is an optimized version of the covalent structure data structure. In
+particular, all entities (particles, bonds and angles) that are used
+in the computation of the energy are stored in a vector, ensuring a
+constant time access each time.
+
+In order to use this class, once has to first build a covalent
+structure with the class SBL::CSB::T_Molecular_covalent_structure,
+then use the class
+SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal
+to build the optimized version of the covalent structure data
+structure. See the package
+\sbl_ref_package{Molecular_potential_energy} for examples and more
+details.
 
 
-\li (pro) Faster access to coordinates
-
-\li (cons) No graph data structure and the associated operations.
-
-\tored{Augustin / Tom: comment the differences wrt the previous section}
+\sbl_begin{remark} The functionalities depending on the graph
+structure which are not used in the potential energy calculation are
+unavailable with the optimized data structure. This includes using the
+graph data structure itself, dynamically changing the graph (adding
+particles or bonds), and printing the covalent structure in the
+<em>.dot</em> format.
+\sbl_end{remark}
 
 
 \section covalent-examples Examples

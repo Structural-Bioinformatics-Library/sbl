@@ -91,6 +91,10 @@
 #include <boost/graph/graphviz.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -179,7 +183,7 @@ namespace SBL
 
       typedef boost::filter_iterator<Is_valid, Dihedral_angles_iterator_base>                             Dihedral_angles_iterator;
 
-      class Improper_angles_iterator_base;
+      typedef typename std::vector<Torsion_angle_rep>::const_iterator                                     Improper_angles_iterator_base;
 
       typedef boost::filter_iterator<Is_valid, Improper_angles_iterator_base>                             Improper_angles_iterator;
 
@@ -198,8 +202,26 @@ namespace SBL
 
       std::vector<int>                     m_vertex_to_conformation_pos;
 
+      std::vector<Torsion_angle_rep>       m_improper_constraints;
+      
       Info_map                             m_info_map;
 
+      
+      //! @}
+      //! \name Predicates
+      //! @{
+
+    public:
+
+      //! check that p and q share a bond
+      inline bool are_1_2(Particle_rep p, Particle_rep q)const;
+
+      //! check that p and q share an incident particle
+      inline bool are_1_3(Particle_rep p, Particle_rep q)const;
+
+      //! check that there are incident bonds to p and q that share a
+      //! common incident bond
+      inline bool are_1_4(Particle_rep p, Particle_rep q)const;
       
       //! @}
       //! \name Accessors
@@ -220,13 +242,23 @@ namespace SBL
       inline unsigned get_number_of_modeled_bonds(void)const;
 
       inline std::pair<Particle_rep, Particle_rep> get_particles(Bond_rep b)const;
+
+      //! Get the (i+1)-th bond from a bond angle, with i = 0 or 1
+      inline Bond_rep get_bond(Bond_angle_rep b,unsigned i)const;
+
+      //! Get the (i+1)-th bond from a torsion angle, with i = 0,1 or 2
+      inline Bond_rep get_bond(Torsion_angle_rep b,unsigned i)const;
       
+      //! Get the (i+1)-th particle from a bond, with i = 0 or 1
       inline Particle_rep get_particle_rep(Bond_rep b, unsigned i)const;
       
+      //! Get the (i+1)-th particle from a bond angle, with i = 0,1 or 2
       inline Particle_rep get_particle_rep(Bond_angle_rep b, unsigned i)const;
       
+      //! Get the (i+1)-th particle from a torsion angle, with i = 0, 1, 2 or 3
       inline Particle_rep get_particle_rep(Torsion_angle_rep b, unsigned i)const;
       
+      //! Get the bond represented by the two input particles, if any.
       inline std::pair<bool, Bond_rep> get_bond_rep(Particle_rep p, Particle_rep q)const;
       
       inline Bond_rep get_mirror_bond_rep(Bond_rep u)const;
@@ -242,13 +274,13 @@ namespace SBL
       inline int get_model_position(Particle_rep p)const;
 
       template <class Conformation>
-      inline typename Conformation::FT get_x(const Conformation& C, Particle_rep p)const;
+      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_x(const Conformation& C, Particle_rep p)const;
 
       template <class Conformation>
-      inline typename Conformation::FT get_y(const Conformation& C, Particle_rep p)const;
+      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_y(const Conformation& C, Particle_rep p)const;
 
       template <class Conformation>
-      inline typename Conformation::FT get_z(const Conformation& C, Particle_rep p)const;
+      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_z(const Conformation& C, Particle_rep p)const;
       
       //! @}
       //! \name Modifiers
@@ -260,6 +292,8 @@ namespace SBL
       inline Particle_rep add_particle(const ParticleInfo& info);
 
       inline std::pair<Bond_rep, bool> add_bond(Particle_rep p, Particle_rep q, Bond_type bond_type = SIMPLE_BOND);
+      
+      inline std::pair<bool, Torsion_angle_rep> add_improper_constraint(Particle_rep p, Particle_rep q, Particle_rep r, Particle_rep s);
 	
       inline void set_particle_position(Particle_rep p, int position);
 
@@ -878,213 +912,41 @@ namespace SBL
     };//end class Dihedral_angles_iterator_base
 
     template <class ParticleInfo>
-    class T_Molecular_covalent_structure<ParticleInfo>::Improper_angles_iterator_base
+    bool
+    T_Molecular_covalent_structure<ParticleInfo>::
+    are_1_2(Particle_rep p, Particle_rep q)const
     {
-    public:
-      typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
-      typedef Torsion_angle_rep         value_type; //almost always T
-      typedef Torsion_angle_rep         reference; //almost always T& or const T&
-      typedef Torsion_angle_rep*        pointer; //almost always T* or const T*
-      typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
+      return this->get_bond_rep(p, q).first;
+    }
 
-    private:
-	
-      const Self* m_C;
-	
-      Particles_iterator m_particle_it;
-	
-      Incident_bonds_iterator m_bond1_it;
-	
-      Incident_bonds_iterator m_bond2_it;
-	
-      Incident_bonds_iterator m_bond3_it;
-	
-      Incident_bonds_iterator m_ebond_it;
-	
-      Particles_iterator m_end_it;
+    template <class ParticleInfo>
+    bool
+    T_Molecular_covalent_structure<ParticleInfo>::
+    are_1_3(Particle_rep p, Particle_rep q)const
+    {
+      for(Incident_bonds_iterator it = this->incident_bonds_begin(p); it != this->incident_bonds_end(p); it++)
+	if(this->are_1_2(q, this->get_particles(*it).second))
+	  return true;
+      return false;
+    }
 
-      bool           m_with_model;
-	
-    public:
-	
-      Improper_angles_iterator_base(const Improper_angles_iterator_base& it, bool with_model)
-	: m_C(it.m_C),
-	  m_particle_it(it.m_particle_it),
-	  m_bond1_it(it.m_bond1_it),
-	  m_bond2_it(it.m_bond2_it),
-	  m_bond3_it(it.m_bond3_it),
-	  m_ebond_it(it.m_ebond_it),
-	  m_end_it(it.m_end_it),
-	  m_with_model(with_model)
-      {}
-	
-      Improper_angles_iterator_base(const Self* C, const Particles_iterator& particle_it, const Particles_iterator& end_it, bool with_model)
-	: m_C(C),
-	  m_particle_it(particle_it),
-	  m_end_it(end_it),
-	  m_with_model(with_model)
-      {}
-	
-      Improper_angles_iterator_base& operator=(const Improper_angles_iterator_base& it)
-      {
-	this->m_C = it.m_C;
-	this->m_particle_it = it.m_particle_it;
-	this->m_bond1_it = it.m_bond1_it;
-	this->m_bond2_it = it.m_bond2_it;
-	this->m_bond3_it = it.m_bond3_it;
-	this->m_ebond_it = it.m_ebond_it;
-	this->m_end_it = it.m_end_it;
-	this->m_with_model = it.m_with_model;
-	return *this;
-      }
-
-    private:
-
-      void set_next_central_particle()
-      {
-	while(this->m_particle_it != this->m_end_it &&
-	      std::distance(this->m_C->incident_bonds_begin(*this->m_particle_it, this->m_with_model),
-			    this->m_C->incident_bonds_end(*this->m_particle_it, this->m_with_model)) < 3)
-	  this->m_particle_it++;
-	
-	if(this->m_particle_it != this->m_end_it)
-	  {	
-	    this->m_bond1_it = this->m_C->incident_bonds_begin(*this->m_particle_it, this->m_with_model);
-	    this->m_bond2_it = this->m_bond1_it; this->m_bond2_it++;
-	    this->m_bond3_it = this->m_bond2_it; this->m_bond3_it++;
-	    this->m_ebond_it = this->m_C->incident_bonds_end(*this->m_particle_it, this->m_with_model);
-	  }
-      }
-
-
-      void set_next_first_bond()
-      {
-
-	//iterate until :
-	// -- a second valid bond is bound
-	// -- there is no more candidate bond
-	
-	//At each increment, second and third bonds are reinit. Then,
-	//we look for the next third valid bond. If it is found, we
-	//know that the second bond is valid, and it is
-	//fine. Otherwise, we look for the next second valid bond
-	//(that is fixing also the third valid bond)
-	do
-	  {
-	    this->m_bond1_it++;
-	    this->m_bond2_it = this->m_C->incident_bonds_begin(*this->m_particle_it, this->m_with_model);
-	    this->m_bond3_it = this->m_C->incident_bonds_begin(*this->m_particle_it, this->m_with_model);
-	    this->set_next_third_bond();
-	    if(this->m_bond3_it == this->m_ebond_it)
-	      this->set_next_second_bond();
-	  }
-	while(this->m_bond1_it != this->m_ebond_it &&
-	      this->m_bond2_it == this->m_ebond_it);
-      }
-
-      void set_next_second_bond()
-      {
-
-	//iterate until :
-	// -- a bond different from the first one with a valid third bond is found
-	// -- there is no more candidate bond
-	
-	//To found valid bonds, the third bond is reinit : it cannot
-	//be equal to the second bond that has just been incremented,
-	//so we just test if it equals the first bond. If so, we look
-	//for the next valid third bond.
-	do
-	  {
-	    this->m_bond2_it++;
-	    this->m_bond3_it = this->m_C->incident_bonds_begin(*this->m_particle_it, this->m_with_model);
-	    if(this->m_bond3_it == this->m_bond1_it)
-	      this->set_next_third_bond();
-	  }
-	while(this->m_bond2_it != this->m_ebond_it &&
-	      (this->m_bond2_it == this->m_bond1_it ||
-	       this->m_bond3_it == this->m_ebond_it));
-      }
-
-      void set_next_third_bond()
-      {
-	//iterate until :
-	//-- a bond different from the two first is found.
-	//-- there is no more candidate bond
-	do
-	  {
-	    this->m_bond3_it++;
-	  }
-	while(this->m_bond3_it != this->m_ebond_it && (this->m_bond3_it == this->m_bond1_it || this->m_bond3_it == this->m_bond2_it));
-      }
-      
-    public:
-
-      static Improper_angles_iterator_base make_begin(const Self& C, bool with_model)
-      {
-	Improper_angles_iterator_base it(&C, C.particles_begin(with_model), C.particles_end(with_model), with_model);
-	it.set_next_central_particle();	  
-	return it;
-      }
-
-      static Improper_angles_iterator_base make_end(const Self& C, bool with_model)
-      {
-	return Improper_angles_iterator_base(&C, C.particles_end(with_model), C.particles_end(with_model), with_model);
-      }
-	  
-      bool operator==(const Improper_angles_iterator_base& it)const
-      {
-	return (this->m_particle_it == this->m_end_it && it.m_particle_it == it.m_end_it) || (this->m_particle_it == it.m_particle_it && this->m_bond1_it == it.m_bond1_it && this->m_bond2_it == it.m_bond2_it && this->m_bond3_it == it.m_bond3_it);
-      }
-	
-      bool operator!=(const Improper_angles_iterator_base& it)const
-      {
-	return !(*this == it);
-      }
-	
-      Improper_angles_iterator_base& operator++()
-      {
-	//If already at the end, do nothing
-	if(this->m_particle_it == this->m_end_it)
-	  return *this;
-	  
-	//Otherwise, increments the third bond :
-	this->set_next_third_bond();
-
-	//If not at the end, returns this;
-	if(this->m_bond3_it != this->m_ebond_it)
-	  return *this;
-	
-	//Otherwise, increments the second bond and restarts the third bond :
-	this->set_next_second_bond();
-
-	//If not at the end, returns this;
-	if(this->m_bond2_it != this->m_ebond_it)
-	  return *this;
-	
-	//Otherwise, increments the first bond and restarts the second bond :
-	this->set_next_first_bond();
-
-	//If not at the end, returns this;
-	if(this->m_bond1_it != this->m_ebond_it)
-	  return *this;
-	
-	//Otherwise increments the central particle :
-	this->m_particle_it++;
-	this->set_next_central_particle();
-
-	return *this;	   
-      }
-	
-      friend Improper_angles_iterator_base& operator++(Improper_angles_iterator_base& it, int)
-      {
-	return ++it;
-      }
-      reference operator*() const
-      {
-	return Torsion_angle_rep(*this->m_bond1_it, *this->m_bond2_it, *this->m_bond3_it);
-      }
-    };//end class Improper_angles_iterator_base
-
+    template <class ParticleInfo>
+    bool
+    T_Molecular_covalent_structure<ParticleInfo>::
+    are_1_4(Particle_rep p, Particle_rep q)const
+    {
+      for(Incident_bonds_iterator it = this->incident_bonds_begin(p);
+	  it != this->incident_bonds_end(p); it++)
+	for(Incident_bonds_iterator jt = this->incident_bonds_begin(q);
+	    jt != this->incident_bonds_end(q); jt++)
+	  if(this->get_particles(*it).second != q &&
+	     this->get_particles(*jt).second != p &&
+	     this->are_1_2(this->get_particles(*it).second,
+			   this->get_particles(*jt).second))
+	    return true;
+      return false;
+    }
+    
     template <class ParticleInfo>
     const typename T_Molecular_covalent_structure<ParticleInfo>::Covalent_structure_graph&
     T_Molecular_covalent_structure<ParticleInfo>::
@@ -1148,6 +1010,30 @@ namespace SBL
       return std::make_pair(boost::source(b, this->m_graph), boost::target(b, this->m_graph));
     }
       
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Bond_rep
+    T_Molecular_covalent_structure<ParticleInfo>::get_bond(Bond_angle_rep b,unsigned i)const{
+
+        assert(i < 2);
+        if (i == 0) return b.template get<0>();
+        else return b.template get<1>();
+    }
+
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Bond_rep
+    T_Molecular_covalent_structure<ParticleInfo>::get_bond(Torsion_angle_rep b,unsigned i)const{
+
+      Bond_rep bond;
+      switch(i)
+	{
+	case 0 : bond = b.template get<0>(); break;
+	case 1 : bond = b.template get<1>(); break;
+	case 2 : bond = b.template get<2>(); break;
+	default : assert(false);
+	}
+	
+      return bond;
+    }
       
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep
@@ -1269,29 +1155,29 @@ namespace SBL
       
     template <class ParticleInfo>
     template <class Conformation>
-    typename Conformation::FT
+    typename SBL::Models::T_Conformation_traits<Conformation>::FT
     T_Molecular_covalent_structure<ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const
     {
       assert(this->has_model(p));
-      return C[3*this->get_model_position(p)];
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p));
     }
 
     template <class ParticleInfo>
     template <class Conformation>
-    typename Conformation::FT
+    typename SBL::Models::T_Conformation_traits<Conformation>::FT
     T_Molecular_covalent_structure<ParticleInfo>::get_y(const Conformation& C, Particle_rep p)const
     {
       assert(this->has_model(p));
-      return C[3*this->get_model_position(p) + 1];
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+1);
     }
 
     template <class ParticleInfo>
     template <class Conformation>
-    typename Conformation::FT
+    typename SBL::Models::T_Conformation_traits<Conformation>::FT
     T_Molecular_covalent_structure<ParticleInfo>::get_z(const Conformation& C, Particle_rep p)const
     {
       assert(this->has_model(p));
-      return C[3*this->get_model_position(p) + 2];
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+2);
     }
     
     template <class ParticleInfo>
@@ -1316,6 +1202,19 @@ namespace SBL
       if(b.second)
 	this->m_graph[b.first] = bond_type;
       return b;
+    }
+    
+    template <class ParticleInfo>
+    std::pair<bool, typename T_Molecular_covalent_structure<ParticleInfo>::Torsion_angle_rep>
+    T_Molecular_covalent_structure<ParticleInfo>::
+    add_improper_constraint(Particle_rep p, Particle_rep q, Particle_rep r, Particle_rep s)
+    {
+      std::pair<bool, Bond_rep> pq = this->get_bond_rep(p, q);
+      std::pair<bool, Bond_rep> pr = this->get_bond_rep(p, r);
+      std::pair<bool, Bond_rep> ps = this->get_bond_rep(p, s);
+
+      return std::make_pair(pq.first && pr.first && ps.first,
+			    Torsion_angle_rep(pq.second, pr.second, ps.second));
     }
 
     template <class ParticleInfo>
@@ -1400,14 +1299,14 @@ namespace SBL
     typename T_Molecular_covalent_structure<ParticleInfo>::Improper_angles_iterator
     T_Molecular_covalent_structure<ParticleInfo>::improper_angles_begin(bool with_model)const
     {
-      return Improper_angles_iterator(Is_valid(this, with_model), Improper_angles_iterator_base::make_begin(*this, with_model), Improper_angles_iterator_base::make_end(*this, with_model));
+      return Improper_angles_iterator(Is_valid(this, with_model), this->m_improper_constraints.begin(), this->m_improper_constraints.end());
     }
 
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure<ParticleInfo>::Improper_angles_iterator
     T_Molecular_covalent_structure<ParticleInfo>::improper_angles_end(bool with_model)const
     {
-      return Improper_angles_iterator(Is_valid(this, with_model), Improper_angles_iterator_base::make_end(*this, with_model), Improper_angles_iterator_base::make_end(*this, with_model));
+      return Improper_angles_iterator(Is_valid(this, with_model), this->m_improper_constraints.end(), this->m_improper_constraints.end());
     }
 
     template <class ParticleInfo>

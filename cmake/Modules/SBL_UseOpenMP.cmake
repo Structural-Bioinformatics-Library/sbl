@@ -1,10 +1,11 @@
 find_package(OpenMP)
 
-if(OPENMP_FOUND)
+if(OpenMP_FOUND OR OPENMP_FOUND)
   message(STATUS "OpenMP Found")
   set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
   set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
   add_definitions(-DSBL_OPENMP)
+  set (OpenMP_FOUND ON)
 else()
   set(SBL_WITH_OpenMP OFF)
 endif()

@@ -132,6 +132,15 @@ namespace SBL {
       static Energy_unit        kilojoules;
       static Energy_quantity    kilocalorie;
       static Energy_quantity    kilocalories;
+      
+      static Length_unit        length_unit;
+      static Mass_unit          mass_unit;
+      static Time_unit          time_unit;
+      static Energy_unit        energy_unit;
+      static Charge_unit        charge_unit;
+      static Amount_unit        amount_unit;
+      static Angle_unit         angle_unit;
+      static Temperature_unit   temp_unit;
 
     public:
 
@@ -211,6 +220,30 @@ namespace SBL {
       
     template <class FT>
     typename T_Unit_system_traits_none_MD<FT>::Energy_quantity T_Unit_system_traits_none_MD<FT>::kilocalories = 4.184*T_Unit_system_traits_none_MD<FT>::kilojoules;
+      
+    template <class FT>
+    typename T_Unit_system_traits_none_MD<FT>::Energy_unit T_Unit_system_traits_none_MD<FT>::energy_unit = T_Unit_system_traits_none_MD<FT>::kilocalories;
+      
+    template <class FT>
+    typename T_Unit_system_traits_none_MD<FT>::Length_unit T_Unit_system_traits_none_MD<FT>::length_unit = T_Unit_system_traits_none_MD<FT>::nanometers;
+      
+    template <class FT>
+    typename T_Unit_system_traits_none_MD<FT>::Mass_unit   T_Unit_system_traits_none_MD<FT>::mass_unit = T_Unit_system_traits_none_MD<FT>::daltons;
+      
+    template <class FT>
+    typename T_Unit_system_traits_none_MD<FT>::Time_unit   T_Unit_system_traits_none_MD<FT>::time_unit = T_Unit_system_traits_none_MD<FT>::picoseconds;
+      
+    template <class FT>
+    typename T_Unit_system_traits_none_MD<FT>::Charge_unit T_Unit_system_traits_none_MD<FT>::charge_unit = T_Unit_system_traits_none_MD<FT>::q_electron;
+      
+    template <class FT>
+    typename T_Unit_system_traits_none_MD<FT>::Amount_unit T_Unit_system_traits_none_MD<FT>::amount_unit = T_Unit_system_traits_none_MD<FT>::moles;
+      
+    template <class FT>
+    typename T_Unit_system_traits_none_MD<FT>::Angle_unit  T_Unit_system_traits_none_MD<FT>::angle_unit = T_Unit_system_traits_none_MD<FT>::radians;
+      
+    template <class FT>
+    typename T_Unit_system_traits_none_MD<FT>::Temperature_unit   T_Unit_system_traits_none_MD<FT>::temp_unit = T_Unit_system_traits_none_MD<FT>::kelvins;
     
   } // namespace Models
 
