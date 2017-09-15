@@ -60,7 +60,10 @@ struct T_Morse_theory_based_analyzer_for_vertex_weighted_graph_traits
     inline const FT& operator()(const value_type& v, const Graph& G)const
     {
       //return G[v.index()];
-      return G[v];
+      if(IsReversedMorseFunction)
+	return -G[v];
+      else
+	return G[v];
     }
     
   };
