@@ -317,11 +317,11 @@ namespace SBL
       }
 
       //! Adds a double number in the output stream;
-      friend inline Self& operator<<(Self& viewer, std::ostream& os)
+      /*      friend inline Self& operator<<(Self& viewer, std::ostream& os)
       {
 	viewer.m_out << os;
 	return viewer;
-      }
+	}*/
 
       //! @}
 

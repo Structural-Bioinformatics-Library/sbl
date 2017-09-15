@@ -122,7 +122,7 @@ namespace SBL
       inline Base* get_annotator(const std::string& name)
       {
 	Base* annotator = NULL;
-	if(Base::get_loader_instance_name().c_str().compare(name) == 0)
+	if(Base::get_loader_instance_name().compare(name) == 0)
 	  return this;
 	else
 	  {
