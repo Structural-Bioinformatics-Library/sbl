@@ -180,10 +180,11 @@ be the current element in a path:
   children of any children of the contextual element
  (Nb: one descends two  levels.);
 
+
+<p> The following are absolute searches i.e. start the search at the root:
+
 \li \sbl_eql{/tag} refers to elements named \sbl_eql{tag} that are
   children of the root element;
-
-<p> The following are absolute searches:
 
 \li \sbl_eql{tag\_1//tag\_2} refers to elements named
   \sbl_eql{tag\_2} that are descendants of elements named
