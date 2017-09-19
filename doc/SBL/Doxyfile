@@ -273,6 +273,8 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "palse=\sbl_ref_package{PALSE}" \
                          "sbl_program_options_header{1}= The main options of the program \1 are:<br/>" \
                          "sbl_program_option_header{1}= The main option of the program \1 is:<br/>" \
+                         "sbl_module_options_header{1}= The main options of the module \1 are:<br/>" \
+                         "sbl_module_option_header{1}= The main option of the module \1 is:<br/>" \
                          "sbl_program_option{2}=<b><tt>\1</tt></b>: \2<br/>" \
                          "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em></b>: \2<br/>" \
                          "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int(=\2)</em></b>: \3<br/>" \
