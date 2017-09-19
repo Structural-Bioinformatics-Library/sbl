@@ -158,7 +158,6 @@ href="http://www.w3.org/TR/xpath">XPath documentation page</a>. Recall
 that an XML document is represented as a rooted ordered tree: a XPath
 query always specifies a path to one or more of its Element(s).
 
-\sbl_begin{red}
 An XPath is specified with sequences of tags such as
 \sbl_eql{tag\_1/tag\_2} to select elements with the name
 \sbl_eql{tag\_2} that are children of elements with the name
@@ -204,8 +203,6 @@ For example, \sbl_eql{.//tag[@att]} gets all elements named
 \sbl_eql{tag} that are descendants of the current element, and that
 have an attribute \sbl_eql{att}
 \sbl_end{example}
-
-\sbl_end{red}
 
 
 \palse assumes that a given (computer) experiment yields one file
