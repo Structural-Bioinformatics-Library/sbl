@@ -32,6 +32,10 @@ This package is designed to handle a large variety of spatial search
 algorithms, with the ability to switch from one implementation to
 another one depending on the context / the needs.
 
+The focus has been place on data structures working in general metric
+spaces, as opposed e.g. to kd-trees, in order to accommodate general
+molecular distance measures.
+
 
 \section sec-spatial-search-prereqs Pre-requisites
 
@@ -65,10 +69,13 @@ exact NN, as the NN may be located on the side of the partition not visited. Nev
 this flow can be partially fixed, as explained below.
 
 
+<p> As a final general comment, it is worth mentioning  that  high dimensional spaces
+are prone to measure concentration phenomea 
+\cite francois2007concentration
 
-
-
-
+a phenomenom especially important for molecular structures \cite tribello2012using 
+Because of this phenomenom, exact nearest neighbors are often irrelevant, which
+in turns justifies the use of approximate schemes.
 
 
 \section sec-spatial-search-algorithms Algorithms
@@ -79,7 +86,7 @@ this flow can be partially fixed, as explained below.
 
   \li the LAESA algorithm \cite moreno2003modification , 
 
-  \li the proximity forest algorithm , 
+  \li the proximity forest algorithm from \cite yianilos1993data and \cite o2013you .
 
   For each algorithm, we describe the algorithm, the time complexity
   for building the points database, and the time complexity for
@@ -150,18 +157,13 @@ with the defeatist style.
 which conditions the binary partitioning at  each level.
 
 
-<p><b>Proximity forest.</b> When used for defeatist style searches, 
-the intrinsic difficulty mentioned in section \ref toto
-can be reduced by working with several proximity trees, yielding a proximity forest. 
+The sketch of the randomized construction is as follows:
 
+\tored{I do not follows: points are stored in leaves only???}
 
-In a first step, each proximity tree is searched ad yields an  approximate nearest neighbor;
-in a second step, the best candidate is retained.
+\li Points from the dataset are stored in leaves\dots
 
-
-Given a database of points, a proximity tree is first randomly
-constructed. To do so, the points of the database are randomly
-inserted in the tree. The first point to be inserted is designated as
+\li The first point to be inserted is designated as
 a pivot at the root of the tree. A bucket is associated to each node :
 a bucket can contain up to \sbl_eql{b} points, including the
 pivot. Adding a point \sbl_eql{x} to the tree is done as follows,
@@ -179,9 +181,34 @@ select the threshold as the median; then split the bucket into : the
 left node receives half of the closest points,and the right node
 receives the other half;
 
-Building a proximity tree from \sbl_eql{N} points is done in
-\sbl_eql{O(Nlog(N))}. Searching a point in the proximity forest is
-done in \sbl_eql{O(Dlog(N))}
+
+
+<ol>
+<li> Construction cost for  \sbl_eql{N} points: \sbl_eql{O(Nlog(N))}. 
+</li>
+
+<li> Defeatist style search:  \sbl_eql{O(Dlog(N))}
+</li>
+
+<li> Exact search: linear in the worst case -- since all nodes may be visited.
+</li>
+</ol>
+
+
+
+<p><b>Proximity forest.</b> When used for defeatist style searches, 
+the intrinsic difficulty mentioned in section \ref toto
+can be reduced by working with several proximity trees, yielding a proximity forest. 
+
+
+In a first step, each proximity tree is searched ad yields an  approximate nearest neighbor;
+in a second step, the best candidate is retained.
+
+
+
+
+
+
 
 \section sec-spatial-search-impl Implementation
 
