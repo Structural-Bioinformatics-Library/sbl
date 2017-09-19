@@ -166,16 +166,24 @@ An XPath is specified with sequences of tags such as
 elements in the XML document (see the <a
 href="http://docs.python.org/2/library/xml.etree.elementtree.html">python
 documentation page</a> and <a href="http://www.w3.org/TR/xpath">XPath
-documentation page</a> for a full specification) :
+documentation page</a> for a full specification). 
+
+
+<p> To define relative searches, let the <em>contextual element</em>
+be the current element in a path:
+
 
 \li \sbl_eql{./tag} refers to elements named \sbl_eql{tag} that are
-  children of the contextual element;
+  children of the contextual element (Nb: one descends one level.)
 
-\li \sbl_eql{* /tag} refers to elements named \sbl_eql{tag} that are
-  children of any children of the contextual element;
+\li \sbl_eql{./* /tag} refers to elements named \sbl_eql{tag} that are
+  children of any children of the contextual element
+ (Nb: one descends two  levels.);
 
 \li \sbl_eql{/tag} refers to elements named \sbl_eql{tag} that are
   children of the root element;
+
+<p> The following are absolute searches:
 
 \li \sbl_eql{tag\_1//tag\_2} refers to elements named
   \sbl_eql{tag\_2} that are descendants of elements named
