@@ -177,6 +177,11 @@ documentation page</a>)
   denominating the subset of the Elements previously described, but
   the attribute \sbl_eql{att} having as value \sbl_eql{val}.
 
+\sbl_begin{red} XPath query language is not limited to sequence of
+tags and an exhaustive list of syntaxes for location paths can be
+found on the <a href="https://www.w3.org/TR/xpath/#location-paths">official website</a>.\sbl_end{red}
+
+
 \palse assumes that a given (computer) experiment yields one file
 storing the results. To make these data perennial and foster their
 availability, \palse uses XML, since this language is a standard one,
