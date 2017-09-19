@@ -126,25 +126,38 @@ computation takes time since it reduces largely the number of times
 the distance is computed. Note also that the accuracy of this
 algorithm largely depends on how the pivots are selected.
 
-\subsection sec-spatial-search-algorithms-prox Proximity forest
 
+
+\subsection sec-spatial-search-algorithms-prox Proximity tree and forest
+
+<p><b>Proximity tree.</b>
 In short, a <em>metric tree</em> is a binary tree splitting the 
 dataset as follows \cite yianilos1993data and \cite o2013you :
 
-\li pick a pivot in the dataset and estimate the median distance \eql{\my} from 
+\li pick a pivot in the dataset and estimate the median distance \eql{\mu} from 
 point of the dataset to this pivot
 
 \li build a binary tree assigning samples whose distance is smaller
 (resp. larger) than \eql{\mu} to the left (resp. right) subtree.
 
 
+The following points are of prime importance  \cite yianilos1993data
+
+\li A proximity tree can subject to exact or approximate searches, the latter
+with the defeatist style.
+
+\li A proximity tree is best built  using randomization, in particular to choose the pivot
+which conditions the binary partitioning at  each level.
 
 
-The proximity forest is a randomized algorithm based on several
-instances of randomized trees for searching the nearest neighbor. Each
-proximity tree is an algorithm search an approximate nearest neighbor
-: the forest then select the nearest neighbor amongst the selected
-candidates.
+<p><b>Proximity forest.</b> When used for defeatist style searches, 
+the intrinsic difficulty mentioned in section \ref toto
+can be reduced by working with several proximity trees, yielding a proximity forest. 
+
+
+In a first step, each proximity tree is searched ad yields an  approximate nearest neighbor;
+in a second step, the best candidate is retained.
+
 
 Given a database of points, a proximity tree is first randomly
 constructed. To do so, the points of the database are randomly
