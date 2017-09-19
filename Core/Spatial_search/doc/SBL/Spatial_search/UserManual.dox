@@ -12,27 +12,70 @@
 
 \section sec-spatial-search-intro Introduction
 
-Spatial search engines are data structures for locating points amongst
-a family of points. In the \SBL, such engines are particularly used
+
+Spatial search engines are data structures used to  locate points amongst
+a dataset  of points. In the \SBL, such engines are particularly used
 for querying the existence of a molecular conformation amongst a
 database of conformations, or for building a nearest neighbor
-graph. In this case, the conformational space have three dimensions
-per atom of the corresponding molecule. When the molecule is a
-protein, the conformational space may have a large number of
-dimensions. Hence, we need spatial search engines that are efficient,
-meaning that they perform fast calculations and return exact or nearly
-approximated results.
+graph connecting conformations. 
+
+\tored{cite package on mol confs to know how a conformation is represented}
+
+In general, a molecular conformation is represented by a point in a d-dimensional
+space, with d equal to 3 times the number of atoms.
+
+Hence, we need spatial search engines must be efficient to handle 
+large collection of points in high dimensional spaces. 
+
 
 This package is designed to handle a large variety of spatial search
-algorithms, exact or approximated, so that it is easy to use any of
-the implemented spatial search engine. This allows in particular to
-find the best alternative in a given context.
+algorithms, with the ability to switch from one implementation to
+another one depending on the context / the needs.
+
+
+\section sec-spatial-search-prereqs Pre-requisites
+
+
+A huge litterature exists for such data structures and algorithms, see
+\cite samet2006foundations, \cite sariel2011geometric or \cite
+nearest2005indyk .
+
+The following concepts are of prime importance:
+
+\li Exact or approximate queries -- i.e. the exact nearest neighbors
+are returned, or only approximations thereof.
+
+\li Static or dynamic searches: the dataset to be searched is fixed or
+evolves over time.
+
+\li Euclidean versus metric spaces: the space accommodating the points
+has the structure of a Euclidean space, or only that of a metric
+space. Note that in the former case, hyper-planes can be used to split
+the ambient space. In the latter, only the triangle inequality can be
+used to speed up searches.
+
+
+<p> One option to design exact or approximate searches based upon  spatial data structure which
+either split the ambient space of the dataset are the notions of <em> exact search</em> 
+and of  <em> defeatist style  </em> search, see \cite dasgupta2013randomized .
+
+<p> In short,  in a defeatist style search, one travels down a binary partition and collect
+the best candidate neighbor(s) at each level. This strategy is doomed to fail to report
+exact NN, as the NN may be located on the side of the partition not visited. Nevertheless,
+this flow can be partially fixed, as explained below.
+
+
+
+
+
+
+
 
 \section sec-spatial-search-algorithms Algorithms
 
   We provide three particular algorithms :
 
-  \li a naive algorithm, 
+  \li a naive algorithm performing a linear scan on the database,
 
   \li the LAESA algorithm \cite moreno2003modification , 
 
@@ -85,8 +128,17 @@ algorithm largely depends on how the pivots are selected.
 
 \subsection sec-spatial-search-algorithms-prox Proximity forest
 
-\td{A refaire... Il me faudrait la référence du papier sur les
-proximity forest aussi pour mieux expliquer}
+In short, a <em>metric tree</em> is a binary tree splitting the 
+dataset as follows \cite yianilos1993data and \cite o2013you :
+
+\li pick a pivot in the dataset and estimate the median distance \eql{\my} from 
+point of the dataset to this pivot
+
+\li build a binary tree assigning samples whose distance is smaller
+(resp. larger) than \eql{\mu} to the left (resp. right) subtree.
+
+
+
 
 The proximity forest is a randomized algorithm based on several
 instances of randomized trees for searching the nearest neighbor. Each
