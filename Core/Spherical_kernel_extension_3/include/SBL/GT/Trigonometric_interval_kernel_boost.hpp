@@ -122,6 +122,8 @@ namespace SBL
 
       class Get_arc_cosinus;
 
+      class Get_cosine;
+
       class Get_sinus;
 
     };//end class Trigonometric_interval_kernel;
@@ -208,6 +210,31 @@ namespace SBL
       }
 
     };//end class Get_arc_cosinus
+
+    class Trigonometric_interval_kernel::Get_cosine
+    {
+
+      //Functors
+    
+    public:
+
+      inline double operator()(double angle)const
+      {           
+	return std::cos(angle);
+      }
+
+      template <bool PROTECTED>
+      inline CGAL::Interval_nt<PROTECTED> operator()(const CGAL::Interval_nt<PROTECTED>& angle)const
+      {           
+	CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
+	boost::numeric::interval<double, boost::numeric::interval_lib::policies<boost::numeric::interval_lib::save_state<full_rounding>,
+										boost::numeric::interval_lib::checking_strict<double> > >
+	  v(angle.inf(), angle.sup());
+	v = boost::numeric::cos(v);
+	return CGAL::Interval_nt<PROTECTED>(boost::numeric::lower(v), boost::numeric::upper(v));
+      }
+
+    };//end class Get_cosine
 
     class Trigonometric_interval_kernel::Get_sinus
     {

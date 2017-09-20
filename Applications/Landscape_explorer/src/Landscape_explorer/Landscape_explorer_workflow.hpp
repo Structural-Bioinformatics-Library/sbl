@@ -144,9 +144,11 @@ private:
   //! \name Attributes
   //! @{
 
-private:
+public:
 
   SBL::Modules::Module_based_workflow         m_workflow;
+
+private:
   
   Exploration_algorithm                       m_explorer;
 

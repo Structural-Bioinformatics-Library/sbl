@@ -13,9 +13,11 @@ if (SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
 
-  create_sbl_application(sbl-ballcovor-txt)
-  create_sbl_application(sbl-ballcovor-pdb-U)
-  create_sbl_application(sbl-ballcovor-pdb-A)
-  create_sbl_application(sbl-ballcovor-pdb-C)
+  if(NOT SBL_MISSING_DEPENDENCIES)
+    create_sbl_application(sbl-ballcovor-txt)
+    create_sbl_application(sbl-ballcovor-pdb-U)
+    create_sbl_application(sbl-ballcovor-pdb-A)
+    create_sbl_application(sbl-ballcovor-pdb-C)
+  endif()
 
 endif()

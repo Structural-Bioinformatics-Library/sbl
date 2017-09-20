@@ -11,17 +11,17 @@ namespace SBL
   {
 
     //List of classes
-    template <class ConformationBase, class CovalentStructure, class CovalentStructureBuilder> class T_Conformation_with_covalent_structure;
-    template <class CovalentStructure, class CovalentStructureBuilder, class ConformationTraitsBase> class T_Conformation_with_covalent_structure_traits;
+    template <class ConformationBase, class CovalentStructure> class T_Conformation_with_covalent_structure;
+    template <class CovalentStructure, class ConformationTraitsBase> class T_Conformation_with_covalent_structure_traits;
 
-    template <class ConformationBase, class CovalentStructure, class CovalentStructureBuilder>
+    template <class ConformationBase, class CovalentStructure>
     class T_Conformation_with_covalent_structure : public ConformationBase
     {
 
 
     public:
 
-      typedef T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure, CovalentStructureBuilder> Self; 
+      typedef T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure> Self; 
       
       typedef ConformationBase                                                            Base;
 
@@ -29,7 +29,7 @@ namespace SBL
       
     private:
 
-      Covalent_structure m_structure;
+      const Covalent_structure* m_structure;
 
     public:
 
@@ -39,73 +39,72 @@ namespace SBL
 
       template <class InputIterator>
       inline T_Conformation_with_covalent_structure(unsigned dim, InputIterator begin, InputIterator end);
-
+      
     public:
+
+      void set_covalent_structure(const Covalent_structure& structure)
+      {
+	this->m_structure = &structure;
+      }
 
       const Covalent_structure& get_covalent_structure(void)const
       {
-	return this->m_structure;
-      }
-
-      Covalent_structure& get_covalent_structure(void)
-      {
-	return this->m_structure;
+	return *this->m_structure;
       }
 
       friend std::istream& operator>>(std::istream& in, Self& other)
       {
 	in >> (ConformationBase&)other;
-	CovalentStructureBuilder()(other);
 	return in;
       }
 
     };//end class T_Conformation_with_covalent_structure
 
     template <class CovalentStructure,
-	      class CovalentStructureBuilder,
 	      class ConformationTraitsBase = SBL::Models::T_Geometric_conformation_traits<> >
     class T_Conformation_with_covalent_structure_traits
     {
 
     public:
 
-      typedef T_Conformation_with_covalent_structure_traits<CovalentStructure, CovalentStructureBuilder, ConformationTraitsBase> Self;
+      typedef T_Conformation_with_covalent_structure_traits<CovalentStructure, ConformationTraitsBase> Self;
 
       typedef CovalentStructure                                                                        Covalent_structure;
-
+      
       typedef typename ConformationTraitsBase::Geometric_kernel::FT                                         FT;
 
       typedef typename ConformationTraitsBase::Geometric_kernel                                     Geometric_kernel;
 
       typedef T_Conformation_with_covalent_structure<typename ConformationTraitsBase::Conformation,
-						     CovalentStructure,
-						     CovalentStructureBuilder>                                 Conformation;
+						     CovalentStructure>                             Conformation;
 
     };//end class T_Conformation_with_covalent_structure_traits
 
     //Implementation
 
-    template <class ConformationBase, class CovalentStructure, class CovalentStructureBuilder>
-    T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure, CovalentStructureBuilder>::
+    template <class ConformationBase, class CovalentStructure>
+    T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>::
     T_Conformation_with_covalent_structure(void)
-      : Base()
+      : Base(),
+	m_structure(NULL)
     {
     }
 
-    template <class ConformationBase, class CovalentStructure, class CovalentStructureBuilder>
-    T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure, CovalentStructureBuilder>::
+    template <class ConformationBase, class CovalentStructure>
+    T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>::
     T_Conformation_with_covalent_structure(const Base& other)
-      : Base(other)
+      : Base(other),
+	m_structure(NULL)
     {
     }
 
-    template <class ConformationBase, class CovalentStructure, class CovalentStructureBuilder>
+    template <class ConformationBase, class CovalentStructure>
     template <class InputIterator>
-    T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure, CovalentStructureBuilder>::
+    T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>::
     T_Conformation_with_covalent_structure(unsigned dim, InputIterator begin, InputIterator end)
-      : Base(dim, begin, end)
+      : Base(dim, begin, end),
+	m_structure(NULL)
     {
-      CovalentStructureBuilder()(*this);
     }
 
   }//end namespace Models
@@ -117,8 +116,8 @@ namespace boost
 
   namespace serialization
   {
-    template<class Archive, class ConformationBase, class CovalentStructure, class CovalentStructureBuilder>
-    inline void serialize(Archive& ar,  SBL::Models::T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure, CovalentStructureBuilder>& p, typename boost::serialization::version_type flags)
+    template<class Archive, class ConformationBase, class CovalentStructure>
+    inline void serialize(Archive& ar,  SBL::Models::T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>& p, typename boost::serialization::version_type flags)
     {
       boost::serialization::serialize(ar, boost::serialization::base_object<ConformationBase>(p), flags);
     }

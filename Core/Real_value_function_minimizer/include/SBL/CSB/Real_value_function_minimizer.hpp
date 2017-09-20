@@ -99,6 +99,7 @@ namespace SBL
     public:
 
       /** constructor initializing the init point */
+      
       inline T_Minimizer_parameters_without_constraint(const Point* point);
 
       inline Point* get_minimum(void);

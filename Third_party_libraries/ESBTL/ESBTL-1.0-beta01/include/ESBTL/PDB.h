@@ -63,7 +63,7 @@
 namespace ESBTL{
   namespace PDB{
   /** Enumeration of the type of a line read in a PDB file.*/
-    enum Record_type{ATOM=0,HETATM,MODEL,ENDMDL,TER,END,ANISOU,CONECT,MASTER,HELIX,SHEET,UNKNOWN};
+    enum Record_type{ATOM=0,HETATM,MODEL,ENDMDL,TER,END,ANISOU,CONECT,MASTER,HELIX,SHEET,SSBOND,UNKNOWN};
   
   /** \cond */
   template<class T>
@@ -147,6 +147,14 @@ namespace ESBTL{
     static const bool sheet_terminal_chain_identifier = false;
     static const bool sheet_terminal_residue_sequence_number = false;
     static const bool sheet_terminal_residue_insertion_code = false;
+
+    static const bool ssbond_index = false;
+    static const bool ssbond_first_residue_name = false;
+    static const bool ssbond_first_residue_chain = false;
+    static const bool ssbond_first_residue_id = false;
+    static const bool ssbond_second_residue_name = false;
+    static const bool ssbond_second_residue_chain = false;
+    static const bool ssbond_second_residue_id = false;
   };
  
   /** 
@@ -177,6 +185,7 @@ namespace ESBTL{
       if (strncmp(line.c_str(),"MASTER",6)==0)  type=PDB::MASTER;
       if (strncmp(line.c_str(),"HELIX",5)==0)  type=PDB::HELIX;
       if (strncmp(line.c_str(),"SHEET",5)==0)  type=PDB::SHEET;
+      if (strncmp(line.c_str(),"SSBOND",6)==0)  type=PDB::SSBOND;
     }
     
     /** Indicates whether the line read is a coordinate line of an hetero-atom.*/
@@ -275,8 +284,14 @@ namespace ESBTL{
     RECOVER_FIELD(sheet_terminal_residue_sequence_number,int,33,36,-1)
     RECOVER_FIELD(sheet_terminal_residue_insertion_code,char,37,37,' ')
 
-
-
+  //SSBOND fields
+  RECOVER_FIELD(ssbond_index,int,7,9,-1);
+  RECOVER_FIELD(ssbond_first_residue_name,std::string,11,13,"CYS");
+  RECOVER_FIELD(ssbond_first_residue_chain,char,15,15,' ');
+  RECOVER_FIELD(ssbond_first_residue_id,int,17,20,-1);
+  RECOVER_FIELD(ssbond_second_residue_name,std::string,25,27,"CYS");
+  RECOVER_FIELD(ssbond_second_residue_chain,char,29,29,' ');
+  RECOVER_FIELD(ssbond_second_residue_id,int,31,34,-1);
     
     PDB::Record_type record_type() const{
       return type;
@@ -433,6 +448,24 @@ namespace ESBTL{
   char get_sheet_previous_strand_residue_insertion_code(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_previous_strand_residue_insertion_code(p.second) ;}
 
 
+  //Access SSBOND properties
+  template <class Mandatory_fields>
+    int get_ssbond_index(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_ssbond_index(p.second) ;}
+  template <class Mandatory_fields>
+    std::string get_ssbond_first_residue_name(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_ssbond_first_residue_name(p.second) ;}
+  template <class Mandatory_fields>
+    char get_ssbond_first_residue_chain(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_ssbond_first_residue_chain(p.second) ;}
+  template <class Mandatory_fields>
+    int get_ssbond_first_residue_id(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_ssbond_first_residue_id(p.second) ;}
+  template <class Mandatory_fields>
+    std::string get_ssbond_second_residue_name(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_ssbond_second_residue_name(p.second) ;}
+  template <class Mandatory_fields>
+    char get_ssbond_second_residue_chain(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_ssbond_second_residue_chain(p.second) ;}
+  template <class Mandatory_fields>
+    int get_ssbond_second_residue_id(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_ssbond_second_residue_id(p.second) ;}
+  
+
+  
 } //namespace ESBTL
 
 #endif //ESBTL_PDB_H

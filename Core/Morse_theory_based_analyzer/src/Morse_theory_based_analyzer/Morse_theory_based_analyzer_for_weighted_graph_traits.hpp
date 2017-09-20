@@ -43,36 +43,36 @@ struct T_Morse_theory_based_analyzer_for_weighted_graph_traits
 
   //! Example with a weight over the vertices and edges.
 
-  class Get_weight
-  {
+  // class Get_weight
+  // {
     
-    //Types
+  //   //Types
     
-    typedef boost::graph_traits<Graph>                               Graph_traits;
+  //   typedef boost::graph_traits<Graph>                               Graph_traits;
     
-    typedef typename Graph_traits::vertex_descriptor                 Vertex;
+  //   typedef typename Graph_traits::vertex_descriptor                 Vertex;
     
-    typedef typename Graph_traits::edge_descriptor                   Edge;
+  //   typedef typename Graph_traits::edge_descriptor                   Edge;
     
-  public:
+  // public:
     
-    typedef NT                                                       FT;
+  //   typedef NT                                                       FT;
 
-    typedef Vertex                                                   value_type;
-    //typedef typename SBL::IO::T_Index_wrapper<Vertex> value_type;
+  //   typedef Vertex                                                   value_type;
+  //   //typedef typename SBL::IO::T_Index_wrapper<Vertex> value_type;
     
-    inline const FT& operator()(Edge e, const Graph& G)const
-    {
-      return boost::get(boost::edge_weight, G, e);
-    }
+  //   inline const FT& operator()(Edge e, const Graph& G)const
+  //   {
+  //     return boost::get(boost::edge_weight, G, e);
+  //   }
     
-    inline const FT& operator()(const value_type& v, const Graph& G)const
-    {
-      // return G[v.index()];
-      return G[v];
-    }
+  //   inline const FT& operator()(const value_type& v, const Graph& G)const
+  //   {
+  //     // return G[v.index()];
+  //     return G[v];
+  //   }
     
-  };
+  // };
 
   //! Example with a weight over the vertices only !
 
@@ -90,14 +90,18 @@ struct T_Morse_theory_based_analyzer_for_weighted_graph_traits
   // public:
     
   //   typedef NT                                                       FT;
+
+  //   typedef Vertex                                                   value_type;
+  //   //typedef typename SBL::IO::T_Index_wrapper<Vertex> value_type;
     
   //   inline const FT& operator()(Edge e, const Graph& G)const
   //   {
-  //     return std::max(G[boost::source(e, G)], G[boost::target(e, G)]);
+  //     return boost::get(boost::edge_weight, G, e);
   //   }
     
-  //   inline const FT& operator()(Vertex v, const Graph& G)const
+  //   inline const FT& operator()(const value_type& v, const Graph& G)const
   //   {
+  //     // return G[v.index()];
   //     return G[v];
   //   }
     
@@ -105,40 +109,40 @@ struct T_Morse_theory_based_analyzer_for_weighted_graph_traits
 
   //! Example with a weight over the edges only !  
 
-  // class Get_weight
-  // {
+  class Get_weight
+  {
     
-  //   //Types
+    //Types
     
-  //   typedef boost::graph_traits<Graph>                               Graph_traits;
+    typedef boost::graph_traits<Graph>                               Graph_traits;
     
-  //   typedef typename Graph_traits::vertex_descriptor                 Vertex;
+    typedef typename Graph_traits::vertex_descriptor                 Vertex;
     
-  //   typedef typename Graph_traits::edge_descriptor                   Edge;
+    typedef typename Graph_traits::edge_descriptor                   Edge;
     
-  // public:
+  public:
 
-  //   typedef Vertex                                                   value_type;
+    typedef Vertex                                                   value_type;
     
-  //   typedef NT                                                       FT;
+    typedef NT                                                       FT;
     
-  //   inline const FT& operator()(Edge e, const Graph& G)const
-  //   {
-  //     return boost::get(boost::edge_weight, G, e);
-  //   }
+    inline const FT& operator()(Edge e, const Graph& G)const
+    {
+      return boost::get(boost::edge_weight, G, e);
+    }
     
-  //   //! Does not work for isolated vertices.
-  //   inline FT operator()(Vertex u, const Graph& G)const
-  //   {
-  //     assert(boost::out_degree(u, G) > 0);
-  //     FT min_height = 0;
-  //     for(typename Graph_traits::out_edge_iterator it = boost::out_edges(u, G).first; it != boost::out_edges(u, G).second; it++)
-  // 	if(it == boost::out_edges(u, G).first || Get_weight::operator()(*it, G) < min_height)
-  // 	  min_height = Get_weight::operator()(*it, G);
-  //     return min_height;
-  //   }
+    //! Does not work for isolated vertices.
+    inline FT operator()(Vertex u, const Graph& G)const
+    {
+      assert(boost::out_degree(u, G) > 0);
+      FT min_height = 0;
+      for(typename Graph_traits::out_edge_iterator it = boost::out_edges(u, G).first; it != boost::out_edges(u, G).second; it++)
+  	if(it == boost::out_edges(u, G).first || Get_weight::operator()(*it, G) < min_height)
+  	  min_height = Get_weight::operator()(*it, G);
+      return min_height;
+    }
     
-  // };
+  };
   
 };//end Morse_theory_based_analyzer_for_NNG_traits
 
