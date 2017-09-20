@@ -10,7 +10,9 @@
 
 \tableofcontents
 
+
 \section sec-spatial-search-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 Spatial search engines are data structures used to  locate points amongst
@@ -19,10 +21,8 @@ for querying the existence of a molecular conformation amongst a
 database of conformations, or for building a nearest neighbor
 graph connecting conformations. 
 
-\tored{cite package on mol confs to know how a conformation is represented}
-
 In general, a molecular conformation is represented by a point in a d-dimensional
-space, with d equal to 3 times the number of atoms.
+space, with d equal to 3 times the number of atoms, see \sbl_ref sec-ca-conformations .
 
 Hence, we need spatial search engines must be efficient to handle 
 large collection of points in high dimensional spaces. 
@@ -38,6 +38,7 @@ molecular distance measures.
 
 
 \section sec-spatial-search-prereqs Pre-requisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 A huge litterature exists for such data structures and algorithms, see
@@ -46,15 +47,19 @@ nearest2005indyk .
 
 The following concepts are of prime importance:
 
-\li Exact or approximate queries -- i.e. the exact nearest neighbors
-are returned, or only approximations thereof.
+\li Exact or approximate queries: the exact nearest neighbor(s)
+is (are) returned, or only approximations thereof.
 
 \li Static or dynamic searches: the dataset to be searched is fixed or
 evolves over time.
 
+\li KNN versus range mode: in the KNN mode, the (approximate) k-nearest neighbors
+of a query point are returned; in the range mode, point located within a distance range
+are returned.
+
 \li Euclidean versus metric spaces: the space accommodating the points
 has the structure of a Euclidean space, or only that of a metric
-space. Note that in the former case, hyper-planes can be used to split
+space. In the former case, hyper-planes can be used to split
 the ambient space. In the latter, only the triangle inequality can be
 used to speed up searches.
 
@@ -71,16 +76,18 @@ this flow can be partially fixed, as explained below.
 
 <p> As a final general comment, it is worth mentioning  that  high dimensional spaces
 are prone to measure concentration phenomea 
-\cite francois2007concentration
+\cite francois2007concentration , which basically stipulate that all distances from  a given point
+tend to concentrate (Gaussian distribution) around a value. For molecular structures, one may 
+consult  \cite tribello2012using .
 
-a phenomenom especially important for molecular structures \cite tribello2012using 
-Because of this phenomenom, exact nearest neighbors are often irrelevant, which
-in turns justifies the use of approximate schemes.
+<p> Because of this phenomenom, exact nearest neighbors are often
+irrelevant, which in turns justifies the use of approximate schemes.
 
 
 \section sec-spatial-search-algorithms Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-  We provide three particular algorithms :
+We provide three particular algorithms :
 
   \li a naive algorithm performing a linear scan on the database,
 
@@ -178,12 +185,12 @@ otherwise;
 then the bucket has \sbl_eql{b} points, select a pivot amongst the
 points of the bucket, computes all the distances to the pivot, and
 select the threshold as the median; then split the bucket into : the
-left node receives half of the closest points,and the right node
-receives the other half;
+left node receives half of the closest points, and the right node
+receives the other half.
 
 
-
-<ol>
+The complexities are as follows:
+<ul>
 <li> Construction cost for  \sbl_eql{N} points: \sbl_eql{O(Nlog(N))}. 
 </li>
 
@@ -192,7 +199,7 @@ receives the other half;
 
 <li> Exact search: linear in the worst case -- since all nodes may be visited.
 </li>
-</ol>
+</ul>
 
 
 
@@ -211,6 +218,7 @@ in a second step, the best candidate is retained.
 
 
 \section sec-spatial-search-impl Implementation
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-spatial-search-impl-general Engine concept
 
@@ -256,6 +264,7 @@ OutputIterator operator()(const Point& p, bool self_allowed, OutputIterator out)
 
 The different models of the concept implemented in the \SBL are :
     
+\tored{rename naive as linear_scan}
 
 \li SBL::GT::T_NN_naive\<\sbl_tparam{DistanceFunction}\> : the naive
 algorithm for spatial search engine; the parameter
@@ -274,10 +283,11 @@ false).
 
 \subsection sec-spatial-search-impl-wrapper FLANN Wrapper
 
-There is an additional model of spatial search engine that is a
-wrapper of the FLANN library. The FLANN library is a collection of
-spatial search engines and is very helpful for comparing different
-algorithms. It is implemented with the class
+The FLANN library is a collection of spatial search engines and is
+very helpful for comparing different algorithms \cite muja2009fast .
+
+We provide an additional search engine model to wrap the FLANN
+library.  This model is implemented with the class
 SBL::GT::T_ANN_FLANN_wrapper\<\sbl_tparam{DistanceFunction},
 \sbl_tparam{GetPoint}, \sbl_tparam{IndexParams},
 \sbl_tparam{SearchParams}\>.
@@ -340,6 +350,7 @@ proximity forest data structure. An exact spatial search engine is also used and
 \sbl_program_option_bool{exact-search, false, Uses the naive search rather than the ANN.}
 
 \section sec-spatial-search-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-spatial-search-examples-naive Naive
 
