@@ -263,7 +263,7 @@ serialize_solution()
   { //To make sure the archive closes
     
   boost::archive::xml_oarchive ar(out);
-  ar & boost::serialization::make_nvp("k_family_matching", kd_matching);
+  ar & boost::serialization::make_nvp("d_family_matching", kd_matching);
   
   } //To make sure the archive closes
 
