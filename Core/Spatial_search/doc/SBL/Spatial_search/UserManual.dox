@@ -22,9 +22,9 @@ database of conformations, or for building a nearest neighbor
 graph connecting conformations. 
 
 In general, a molecular conformation is represented by a point in a d-dimensional
-space, with d equal to 3 times the number of atoms, see \sbl_ref sec-ca-conformations .
+space, with d equal to 3 times the number of atoms, see \ref sec-ca-conformations .
 
-Hence, we need spatial search engines must be efficient to handle 
+Hence, spatial search engines must be efficient to handle 
 large collection of points in high dimensional spaces. 
 
 
@@ -40,11 +40,8 @@ molecular distance measures.
 \section sec-spatial-search-prereqs Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{new section}
-
 A huge litterature exists for such data structures and algorithms, see
-\cite samet2006foundations, \cite sariel2011geometric or \cite
-nearest2005indyk .
+\cite samet2006foundations, \cite sariel2011geometric or \cite nearest2005indyk .
 
 The following concepts are of prime importance:
 
@@ -130,7 +127,7 @@ We provide three particular algorithms :
 Hence, the lower bound \sbl_eql{g(x, q)} can be generalized for any
 pivots by taking the maximum :
 
-\sbl_eqlc{\sbl_eql{g(x, q)} = \max_{p}\mid d(x, p) - d(p, q)\mid}
+\sbl_eqlc{g(x, q) = \max_{p}\mid d(x, p) - d(p, q)\mid}
 
 This lower bound is used to find a nearest neighbor candidate
 \sbl_eql{x} that minimizes \sbl_eql{g(x, q)}. The time
@@ -139,7 +136,9 @@ complexity is then in \sbl_eql{O(DP + N)}.
 Note that this algorithm is particularly useful when the distance
 computation takes time since it reduces largely the number of times
 the distance is computed. Note also that the accuracy of this
-algorithm largely depends on how the pivots are selected.
+algorithm largely depends on how the pivots are selected.The base
+strategy consists on selecting a first point as pivot, then selecting
+the next pivot as far as possible from all previously selected pivots.
 
 
 
@@ -169,7 +168,11 @@ The sketch of the randomized construction is as follows:
 
 \tored{I do not follows: points are stored in leaves only???}
 
-\li Points from the dataset are stored in leaves\dots
+\toblue{Yes : a node is a leaf until the bucket is full. Once the
+bucket is full, a pivot is computed and points are put half/ half in
+the two newly created sons.}
+
+\li Points from the dataset are stored in leaves...
 
 \li The first point to be inserted is designated as
 a pivot at the root of the tree. A bucket is associated to each node :
@@ -265,9 +268,7 @@ OutputIterator operator()(const Point& p, bool self_allowed, OutputIterator out)
 
 The different models of the concept implemented in the \SBL are :
     
-\tored{rename naive as linear_scan}
-
-\li SBL::GT::T_NN_naive\<\sbl_tparam{DistanceFunction}\> : the naive
+\li SBL::GT::T_NN_linear_scan\<\sbl_tparam{DistanceFunction}\> : the naive
 algorithm for spatial search engine; the parameter
 \sbl_tparam{DistanceFunction} is the distance functor that takes as
 input two points and returns their distance.
@@ -371,7 +372,7 @@ This example shows how to use the naive search using a custom Point
 type. It creates a grid of 2D points and builds the database, then
 query the nearest neighbors of the point (50,50).
 
-\include "Spatial_search/example_NN_naive.cpp"
+\include "Spatial_search/example_NN_linear_scan.cpp"
 
 
 \subsection sec-spatial-search-examples-laesa LAESA
