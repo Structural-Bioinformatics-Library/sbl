@@ -40,6 +40,7 @@ molecular distance measures.
 \section sec-spatial-search-prereqs Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{new section}
 
 A huge litterature exists for such data structures and algorithms, see
 \cite samet2006foundations, \cite sariel2011geometric or \cite
@@ -142,7 +143,7 @@ algorithm largely depends on how the pivots are selected.
 
 
 
-\subsection sec-spatial-search-algorithms-prox Proximity tree and forest
+\subsection sec-spatial-search-algorithms-prox Proximity trees and forests
 
 <p><b>Proximity tree.</b>
 In short, a <em>metric tree</em> is a binary tree splitting the 
@@ -277,9 +278,21 @@ parameter \sbl_tparam{ExcludedPivots} is a boolean tag indicating if
 pivots should be excluded from nearest neighbor candidates (default is
 false).
 
-\li SBL::GT::T_ANN_metric_space_proximity_tree\<\sbl_tparam{DistanceFunction}, \sbl_tparam{SplitterFunction}\> : representation of a single tree of the proximity forest; the parameter \sbl_tparam{SplitterFunction} is the functor selecting the next node (left or right son) in the search (default is the classical splitter of a proximity tree, see SBL::GT::T_ANN_splitter_default\<\sbl_tparam{DistanceFunction}\>). 
+\li
+SBL::GT::T_ANN_metric_space_proximity_tree\<\sbl_tparam{DistanceFunction},
+\sbl_tparam{SplitterFunction}\> : representation of a single tree of
+the proximity forest; the parameter \sbl_tparam{SplitterFunction} is
+the functor selecting the next node (left or right son) in the search
+(default is the classical splitter of a proximity tree, see
+SBL::GT::T_ANN_splitter_default\<\sbl_tparam{DistanceFunction}\>).
 
-\li SBL::GT::T_ANN_meta\<\sbl_tparam{RandomizedANN}, \sbl_tparam{IsLowerPoint}\> : representation of a collection of randomized algorithms,such as proximity trees; the parameter \sbl_tparam{RandomizedANN} is a randomized spatial search engine, such as a proximity tree, and the parameter \sbl_tparam{IsLowerPoint} is the less comparator for points (it uses the natural comparator if it exists by default).
+\li SBL::GT::T_ANN_meta\<\sbl_tparam{RandomizedANN},
+\sbl_tparam{IsLowerPoint}\> : representation of a collection of
+randomized algorithms,such as proximity trees; the parameter
+\sbl_tparam{RandomizedANN} is a randomized spatial search engine, such
+as a proximity tree, and the parameter \sbl_tparam{IsLowerPoint} is
+the less comparator for points (it uses the natural comparator if it
+exists by default).
 
 \subsection sec-spatial-search-impl-wrapper FLANN Wrapper
 
