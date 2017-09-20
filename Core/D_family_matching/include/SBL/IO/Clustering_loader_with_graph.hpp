@@ -105,6 +105,8 @@ namespace SBL
 
       static std::vector<std::string >      s_filenames;
 
+      static unsigned                       s_intersection_threshold; 
+
     public:
 
       T_Clustering_loader(void);
@@ -160,6 +162,9 @@ namespace SBL
     std::vector<std::string> T_Clustering_loader<Graph, Clustering>::s_filenames;
 
     template <class Graph, class Clustering>
+    unsigned T_Clustering_loader<Graph, Clustering>::s_intersection_threshold = 0;
+
+    template <class Graph, class Clustering>
     T_Clustering_loader<Graph, Clustering>::
     T_Clustering_loader(void)
       : Base()
@@ -183,6 +188,9 @@ namespace SBL
         ("filenames,f",
          boost::program_options::value<std::vector<std::string> >(&this->s_filenames),
          "Clustering file name.")
+        ("intersection-threshold",
+         boost::program_options::value<unsigned>(&this->s_intersection_threshold)->default_value(0),
+         "Intersection threshold.")
         ;
 
       return options;
@@ -420,7 +428,7 @@ namespace SBL
               if(!boost::edge(*u_it, *v_it, m_graph).second)
                 {
                   unsigned weight = this->get_weight(m_graph[*u_it].cluster, m_graph[*v_it].cluster);
-                  if(weight > 0)
+                  if(weight > this->s_intersection_threshold)
                     {
                       // Edge_weight_property w = weight;
                       boost::add_edge(*u_it, *v_it, weight, m_graph);

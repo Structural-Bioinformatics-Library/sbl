@@ -181,7 +181,9 @@ namespace SBL
       inline void print_graph(std::ofstream& out);
 
       inline Graph*& get_graph();
-  
+
+      inline void write_meta_cluster_mapping(std::ofstream& out, unsigned clustering_index); 
+
     private:
 
       inline void update_d_solutions(unsigned D, unsigned score);
@@ -237,20 +239,11 @@ namespace SBL
     T_D_Family_matching_module<ModuleTraits, TSolutionComputer>::
     run(unsigned verbose, std::ostream& out)
     {
-  
-      std::ofstream gout("graph.dot");
-      this->print_graph(gout);
-      gout.close();
-      // exit(0);
-  
+ 
       this->compute_graph_statistics();
 
       std::cout << "Starting search" << std::endl;
       this->find_D_family_matching();
-
-      std::ofstream g_out("graph_solution.dot");
-      this->print_graph(g_out);
-      g_out.close();
     }
 
     template <class ModuleTraits, template<class G = typename ModuleTraits::Graph> class TSolutionComputer>
@@ -349,8 +342,6 @@ namespace SBL
     {
       ar & boost::serialization::make_nvp("graph_diameter", this->m_graph_diameter);
       ar & boost::serialization::make_nvp("num_connected_components", this->m_num_connected_components);
-      // ar & boost::serialization::make_nvp("solution_diameter", this->s_D);
-      // ar & boost::serialization::make_nvp("solution_score", this->m_solution_score);
       ar & boost::serialization::make_nvp("solution", this->m_d_solutions);
     }
 
@@ -364,7 +355,24 @@ namespace SBL
       Edge_weight_writer eww(*this->m_graph);
       boost::write_graphviz(out, *this->m_graph, vpw, eww);   
     }
-        
+
+    template <class ModuleTraits, template<class G = typename ModuleTraits::Graph> class TSolutionComputer>
+    void
+    T_D_Family_matching_module<ModuleTraits, TSolutionComputer>::
+    write_meta_cluster_mapping(std::ofstream& out, unsigned clustering_index)
+    {
+      typename boost::graph_traits <Graph>::vertex_iterator vi, vend;
+          
+      for (boost::tie(vi, vend) = boost::vertices(*this->m_graph); vi != vend; ++vi)
+        {
+          if((*this->m_graph)[*vi].part != clustering_index) continue;
+ 
+          int meta_index = (*this->m_graph)[*vi].meta_index;
+          unsigned cluster_index = (*this->m_graph)[*vi].cluster_index;
+          out << cluster_index << "\t" << meta_index << std::endl;
+        }
+    }
+
   }//end namespace Modules
 }//end namespace SBL
 #endif

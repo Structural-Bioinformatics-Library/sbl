@@ -91,6 +91,10 @@
 #include <SBL/Modules/D_Family_matching_module.hpp>
 #endif
 
+#ifndef _SBL_MODULES_RST_MST_D_FAMILY_MATCHING_MODULE_HPP_
+#include <SBL/Modules/RST_MST_D_Family_matching_module.hpp>
+#endif
+
 //List of classes
 template <class Traits> 
 class T_D_Family_matching_problem_workflow;
@@ -114,7 +118,9 @@ private:
 
   // typedef T_D_Family_matching_module<Traits, T_MST_Solution_computer>   D_Family_matching_module;
 
-  typedef SBL::Modules::T_D_Family_matching_module<Traits, SBL::CADS::T_Random_solution_computer>   D_Family_matching_module;
+  // typedef SBL::Modules::T_D_Family_matching_module<Traits, SBL::CADS::T_RST_solution_computer>   D_Family_matching_module;
+
+  typedef SBL::Modules::T_RST_MST_D_Family_matching_module<Traits>   D_Family_matching_module;
 
   //! \name Attributes
   //! @{
@@ -244,7 +250,14 @@ serialize_solution()
   //Print solution graph
   std::ofstream gout(this->make_prefixed_filename("graph.dot").c_str());
   kd_matching.print_graph(gout);
-  
+
+  //Print meta clusters
+  std::ofstream mout1(this->make_prefixed_filename("clust1_meta_clusters.txt").c_str());
+  kd_matching.write_meta_cluster_mapping(mout1, 1);
+
+  std::ofstream mout2(this->make_prefixed_filename("clust2_meta_clusters.txt").c_str());
+  kd_matching.write_meta_cluster_mapping(mout2, 2);
+
   //Serialize
   std::ofstream out(this->make_prefixed_filename("k_family_matching.xml").c_str());
   { //To make sure the archive closes
@@ -256,6 +269,8 @@ serialize_solution()
 
   out.close();
   gout.close();
+  mout1.close();
+  mout2.close();
 }
 
 
