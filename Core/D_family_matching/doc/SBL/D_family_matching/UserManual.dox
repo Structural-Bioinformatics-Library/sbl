@@ -1,7 +1,6 @@
 /**
-\sbl_new_CADS_package{D_family_matching, Here you should put an abstract of your package}
+\sbl_new_CADS_package{D_family_matching, R. Tetley and F. Cazals and D. Mazauric, Computing  matchings between clusters of clusters with diameter constraints.}
 */
-
 /**
 \sbl_start_package_user_manual{D_family_matching}
 
@@ -11,7 +10,95 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+
+NB: short user manual in the spirit of \sbl_ref_package{Cluster_engines}      
+
+
+\section sec-D_family_matching-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\li bla bla : FC will do it
+
+\li illustration: pick the current fig 1 of the paper, of the former fig 2 (which is now
+commented out)
+
+\section sec-D_family_matching-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-DFM-blabla Terminology and pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Define:
+
+\li clustering
+\li intersection graph
+
+...intersection graph G constructed from F and F 0 . A node of G
+represents a cluster, an edge between two nodes means that the
+intersection between the two corresponding clusters is not empty, and
+the weight of an edge is the number of items (elements) shared by the
+two clusters (that necessarily belong to different clusterings).
+
+\subsection sec-DFM-pb-statement Problem statement
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{definition}
+bla bla
+\sbl_end{definition}
+
+The D-family-matching problem consists in computing disjoint
+subsets of nodes (clusters of clusters, or meta-clusters) such that 
+\li  every such subset induces a sub-graph of G of diameter at most a given constant \eql{D\geq 1}, 
+\li (ii) the number of items, for which the two clusters that contain
+it (in F and in F 0) are in a same meta-cluster, is maximum. This
+parameter corresponds to the score of a solution.
+
+
+\subsection sec-DFM-blabla Problem hardness
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+state the main results on complexity
+
+
+\subsection sec-DFM-algos Algorithms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+sketch the algos which were implemented: just define input, output,
+parameters, guarantees if any
+
+
+
+
+\section sec-D_family_matching-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-DFM-design Design
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\li list classes and functionalities
+
+
+\subsection sec-DFM-design Design
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\li list main classes
+
+\subsection sec-DFM-functionalities Functionalities
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\li list main functionalities
+
+
+
+\section sec-D_family_matching-advanced Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\li as for the user of \sbl_ref_package{Cluster_engines}      
+
+\li make sure to add one nice illustration: suggestion, current Fig 5 (the new one of the paper)
 
 \sbl_end_package_user_manual{D_family_matching}
 */
