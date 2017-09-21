@@ -1041,6 +1041,10 @@ namespace SBL
     T_NN_metric_tree<DistanceFunction, SplitterFunction>::
     k_nearest_neighbors_in_bucket(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const
     {
+      //Discussion with FC to know how to deal with K nearest neighbors
+      assert(false);
+      return std::make_pair(out, 0);
+      
       assert(!this->is_split_bucket());
       if(this->get_bucket_size() <= k)
 	{
