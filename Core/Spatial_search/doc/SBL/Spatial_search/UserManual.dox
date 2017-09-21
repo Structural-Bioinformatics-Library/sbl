@@ -144,64 +144,53 @@ the next pivot as far as possible from all previously selected pivots.
 
 \subsection sec-spatial-search-algorithms-prox Proximity trees and forests
 
-<p><b>Proximity tree.</b>
-In short, a <em>metric tree</em> is a binary tree splitting the 
+<p><b>Proximity tree: data structure and construction.</b>
+In short, a <em>metric tree</em> is a binary tree recursively splitting the 
 dataset as follows \cite yianilos1993data and \cite o2013you :
 
 \li pick a pivot in the dataset and estimate the median distance \eql{\mu} from 
-point of the dataset to this pivot
+points of the dataset to this pivot.
 
 \li build a binary tree assigning samples whose distance is smaller
 (resp. larger) than \eql{\mu} to the left (resp. right) subtree.
 
 
-The following points are of prime importance  \cite yianilos1993data
+<p> The data structure supporting this construction is as follows:
 
-\li A proximity tree can subject to exact or approximate searches, the latter
-with the defeatist style.
-
-\li A proximity tree is best built  using randomization, in particular to choose the pivot
-which conditions the binary partitioning at  each level.
-
-
-The data structure is as follows:
-
-\li Points from the dataset are stored as pivots within internal of
+\li Points from the dataset are stored as pivots within internal nodes of
 the tree, or within leaves.  
 
 \li Each leaf is equipped with a bucket that
 can contain up to \sbl_eql{b} points, including the pivot.
 
-The construction iteratively  goes as follows. Denote P the point set 
-processed:
+The following points are of prime importance  \cite yianilos1993data
 
-\li a point from P is selected (at random) as pivot v, and the median
-\eql{\mu} distance to the remaining points from P is estimated.
+\li A proximity tree can subject to exact or approximate searches.
+Approximate searches use the defeatist style.  Exact searches use a
+pruning strategy forcing the algorithm to visit one or two subtrees
+only when such visit(s) stand a chance to improve the \eql{k} nearest
+neighbors reported.
 
-\li Point from \eql{P\backslash v} are ascribed to the left and right
-subtrees, depending on their distance to the pivot, with respect to
-\eql{\mu}.
+\li A proximity tree is best built using randomization, in particular
+to choose the pivot which conditions the binary partitioning at each
+level.
 
+<p> An incremental construction is also provided, for the cases where
+the samples are not provided at once.  Assuming that a metric tree is
+provided, the insertion of a new sample \eql{x} goes as follows:
 
-
-\li The first point to be inserted is designated as
-a pivot at the root of the tree.  Adding a point \sbl_eql{x} to the tree is done as follows,
-starting at the root :
 
 \li if the current node is not a leaf, compute the distance between
 \sbl_eql{x} and the current pivot \sbl_eql{p} : if the distance is
-larger than a threshold, go to the right leaf; go to the left leaf
-otherwise;
+larger (resp. smaller) than the value \eql{\mu}, descend into the left
+(resp. right) subtree.
 
-\li if the current node is a leaf , add \sbl_eql{x} to the bucket; if
-then the bucket has \sbl_eql{b} points, select a pivot amongst the
-points of the bucket, computes all the distances to the pivot, and
-select the threshold as the median; then split the bucket into : the
-left node receives half of the closest points, and the right node
-receives the other half.
+\li if the current node is a leaf , add \sbl_eql{x} to the bucket.
+If  the bucket has \sbl_eql{> b} points, split it 
+with the  construction  sketched above.
 
 
-The complexities are as follows:
+<p> The complexities are as follows:
 <ul>
 <li> Construction cost for  \sbl_eql{N} points: \sbl_eql{O(Nlog(N))}. 
 </li>
