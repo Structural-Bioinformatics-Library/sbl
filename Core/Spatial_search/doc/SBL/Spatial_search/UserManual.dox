@@ -164,20 +164,28 @@ with the defeatist style.
 which conditions the binary partitioning at  each level.
 
 
-The sketch of the randomized construction is as follows:
+The data structure is as follows:
 
-\tored{I do not follows: points are stored in leaves only???}
+\li Points from the dataset are stored as pivots within internal of
+the tree, or within leaves.  
 
-\toblue{Yes : a node is a leaf until the bucket is full. Once the
-bucket is full, a pivot is computed and points are put half/ half in
-the two newly created sons.}
+\li Each leaf is equipped with a bucket that
+can contain up to \sbl_eql{b} points, including the pivot.
 
-\li Points from the dataset are stored in leaves...
+The construction iteratively  goes as follows. Denote P the point set 
+processed:
+
+\li a point from P is selected (at random) as pivot v, and the median
+\eql{\mu} distance to the remaining points from P is estimated.
+
+\li Point from \eql{P\backslash v} are ascribed to the left and right
+subtrees, depending on their distance to the pivot, with respect to
+\eql{\mu}.
+
+
 
 \li The first point to be inserted is designated as
-a pivot at the root of the tree. A bucket is associated to each node :
-a bucket can contain up to \sbl_eql{b} points, including the
-pivot. Adding a point \sbl_eql{x} to the tree is done as follows,
+a pivot at the root of the tree.  Adding a point \sbl_eql{x} to the tree is done as follows,
 starting at the root :
 
 \li if the current node is not a leaf, compute the distance between
