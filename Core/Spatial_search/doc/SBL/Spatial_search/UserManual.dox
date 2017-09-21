@@ -277,7 +277,7 @@ input two points and returns their distance.
 \sbl_tparam{SplitterFunction}\> : an implementation of an exact metric
 tree; the parameter \sbl_tparam{SplitterFunction} is the functor
 deciding how points are splitted when building the tree, see
-SBL::GT::T_NN_splitter_default\<\sbl_tparam{DistanceFunction}\>).
+SBL::GT::T_Splitter_default\<\sbl_tparam{DistanceFunction}\>).
 
 \li SBL::GT::T_ANN_metric_space_LAESA<\sbl_tparam{DistanceFunction},
 \sbl_tparam{ExcludedPivots}\> : the LAESA algorithm; the additional
@@ -292,7 +292,7 @@ the proximity forest; the parameter \sbl_tparam{SplitterFunction} has
 the same function as previously described, but is also used for
 selecting in which subtree (left or right) the tree should be visited
 when making a query, see
-SBL::GT::T_ANN_splitter_default\<\sbl_tparam{DistanceFunction}\>).
+SBL::GT::T_Splitter_default\<\sbl_tparam{DistanceFunction}\>).
 
 \li SBL::GT::T_ANN_meta\<\sbl_tparam{RandomizedANN},
 \sbl_tparam{IsLowerPoint}\> : representation of a collection of

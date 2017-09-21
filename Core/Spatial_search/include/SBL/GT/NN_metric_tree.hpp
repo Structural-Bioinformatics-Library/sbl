@@ -81,25 +81,25 @@ namespace SBL
   {
 
     //List of classes
-    template<class DistanceFunction> class T_NN_splitter_default;
+    template<class DistanceFunction, template <class D, class S> typename TNNEngine> class T_Splitter_default;
     template<class DistanceFunction, class SplitterFunction> class T_NN_metric_tree;
 
 
     /**
-       \sbl_add_package_main_class{Spatial_search, T_NN_splitter_default,
+       \sbl_add_package_main_class{Spatial_search, T_Splitter_default,
        Nearest neighbor engine designed for metric spaces.,
 
        \details
        ...
        }
     */
-    template<class DistanceFunction>
-    class T_NN_splitter_default
+    template<class DistanceFunction, template <class D, class S> typename TNNEngine = T_NN_metric_tree>
+    class T_Splitter_default
     {
 
     public:
 
-      typedef T_NN_splitter_default<DistanceFunction>  Self;
+      typedef T_Splitter_default<DistanceFunction, TNNEngine>  Self;
 
       enum Side
 	{ 
@@ -114,8 +114,7 @@ namespace SBL
 
       typedef typename DistanceFunction::FT             FT;
 
-      typedef T_NN_metric_tree<DistanceFunction,
-						Self>                NN_metric_tree;
+      typedef TNNEngine<DistanceFunction, Self>         NN_metric_tree;
 
       struct Is_less_number
       {
@@ -141,9 +140,9 @@ namespace SBL
 
     public:
 
-      inline T_NN_splitter_default(const NN_metric_tree* pt);
+      inline T_Splitter_default(const NN_metric_tree* pt);
 
-      inline ~T_NN_splitter_default(void);
+      inline ~T_Splitter_default(void);
 
       //Methods
 
@@ -161,7 +160,7 @@ namespace SBL
       inline Side operator()(const Point& p)const;
 
 
-    };//end class T_NN_splitter_default
+    };//end class T_Splitter_default
 
     /**
        \sbl_add_package_main_class{Spatial_search, T_NN_metric_tree,
@@ -169,7 +168,7 @@ namespace SBL
        \details ...
        }
     */
-    template<class DistanceFunction, class SplitterFunction = T_NN_splitter_default<DistanceFunction> >
+    template<class DistanceFunction, class SplitterFunction = T_Splitter_default<DistanceFunction> >
     class T_NN_metric_tree
     {
       //for nearest neighbor, do I keep all nodes in a leaf, or I take the nearest one ?
@@ -400,42 +399,42 @@ namespace SBL
 
     //Implementation
 
-    template<class DistanceFunction>
-    T_NN_splitter_default<DistanceFunction>::
-    T_NN_splitter_default(const NN_metric_tree* pt) 
+    template<class DistanceFunction, template <class D, class S> typename TNNEngine>
+    T_Splitter_default<DistanceFunction, TNNEngine>::
+    T_Splitter_default(const NN_metric_tree* pt) 
       : m_pt(pt),
 	m_median(0)
     {
     }
 
-    template<class DistanceFunction>
-    T_NN_splitter_default<DistanceFunction>::
-    ~T_NN_splitter_default(void) 
+    template<class DistanceFunction, template <class D, class S> typename TNNEngine>
+    T_Splitter_default<DistanceFunction, TNNEngine>::
+    ~T_Splitter_default(void) 
     {
       this->m_pt = NULL;
     }
 
-    template<class DistanceFunction>
+    template<class DistanceFunction, template <class D, class S> typename TNNEngine>
     int
-    T_NN_splitter_default<DistanceFunction>::
+    T_Splitter_default<DistanceFunction, TNNEngine>::
     get_pivot(void)const
     {
       return this->m_pivot;
     }
 
-    template<class DistanceFunction>
+    template<class DistanceFunction, template <class D, class S> typename TNNEngine>
     void
-    T_NN_splitter_default<DistanceFunction>::
+    T_Splitter_default<DistanceFunction, TNNEngine>::
     set_random_seed(unsigned i)
     {
       std::srand(i);
     }
 
     //For the incremental version, no need to shuffle since only sets of size tau  are provided
-    template<class DistanceFunction>
+    template<class DistanceFunction, template <class D, class S> typename TNNEngine>
     template <class InputIterator>
     void
-    T_NN_splitter_default<DistanceFunction>::
+    T_Splitter_default<DistanceFunction, TNNEngine>::
     build(InputIterator begin, InputIterator end) 
     {
       assert(this->m_pt != NULL);
@@ -458,9 +457,9 @@ namespace SBL
 	     CGAL::Uncertain<bool>(this->m_median > 0));
     }
 
-    template<class DistanceFunction>
-    typename T_NN_splitter_default<DistanceFunction>::Side
-    T_NN_splitter_default<DistanceFunction>::
+    template<class DistanceFunction, template <class D, class S> typename TNNEngine>
+    typename T_Splitter_default<DistanceFunction, TNNEngine>::Side
+    T_Splitter_default<DistanceFunction, TNNEngine>::
     operator()(const Point& p) const
     {
       assert(CGAL::Uncertain<bool>(this->m_median > 0).is_certain() &&
