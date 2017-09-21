@@ -1087,9 +1087,10 @@ namespace SBL
       FT max_left = this->m_left_son->get_distance_upper_bound() +  Self::s_range;
       FT min_right = this->m_right_son->get_distance_lower_bound() -  Self::s_range;
       FT max_right = this->m_right_son->get_distance_upper_bound() +  Self::s_range;
-      if(l >= min_left && l <= max_left)
+      if(!this->m_left_son->is_split_bucket() || (l >= min_left && l <= max_left))
 	pair = this->m_left_son->k_nearest_neighbors(pair.second, p, self_allowed, pair.first);
-      if(l >= min_right && l <= max_right)
+      
+      if(!this->m_right_son->is_split_bucket() || (l >= min_right && l <= max_right))
 	pair = this->m_right_son->k_nearest_neighbors(pair.second, p, self_allowed, pair.first);
       
       return pair;
@@ -1122,10 +1123,10 @@ namespace SBL
 	  FT min_right = this->m_right_son->get_distance_lower_bound() -  Self::s_range;
 	  FT max_right = this->m_right_son->get_distance_upper_bound() +  Self::s_range;
 
-	  if(l >= min_left && l <= max_left)
+	  if(!this->m_left_son->is_split_bucket() || (l >= min_left && l <= max_left))
 	    out = this->m_left_son->range_nearest_neighbors(p, self_allowed, out);
 	  
-	  if(l >= min_right && l <= max_right)
+	  if(!this->m_right_son->is_split_bucket() || (l >= min_right && l <= max_right))
 	    out = this->m_right_son->range_nearest_neighbors(p, self_allowed, out);
 	}
       else
