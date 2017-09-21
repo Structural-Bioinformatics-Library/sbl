@@ -29,46 +29,130 @@ commented out)
 \subsection sec-DFM-blabla Terminology and pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Define:
+\sbl_begin{definition}
+Consider a dataset \eql{P} consisting of \eql{n} observations (data points or points for short).
+A <em>clustering</em> is a partition of the input dataset into disjoint
+subsets called <em>clusters</em>.
+\sbl_end{definition}
 
-\li clustering
-\li intersection graph
+\sbl_begin{definition}
+A  <em>partial clustering</em> is a collection of clusters whose union
+is strictly contained in the input dataset (e.g. some outliers have been removed).
+\sbl_end{definition}
 
+\sbl_begin{definition}
+Consider a dataset \eql{P} and two partial clusterings \eql{F = \\{F_{1},
+\ldots, F_{r} \\}} and \eql{F' = \\{F'_{1}, \ldots, F'_{r'} \\}} of \eql{P}.
+The <em>edge-weighted intersection graph</em> \eql{G = (U, U', E, w)} is then
+constructed as follows.
+The set \eql{U = \\{u_{1}, \dots, u_{r}\\}} corresponds to the clustering \eql{F}.
+To each vertex \eql{u_{i}}, we associate the set \eql{F_{i} \in F}.
+The set \eql{U' = \\{u'_{1}, \dots, u'_{r'}\\}} corresponds to the clustering \eql{F'}.
+To each vertex \eql{u'_{i}}, we associate the set \eql{F'_{i} \in F}.
+The set of edges of \eql{G} is
+\eql{E = \\{\\{u_{i},u'_{j}\\} \mid F_{i} \cap F'_{j} \neq \emptyset, 1 \leq i \leq r, 1 \leq j \leq r'\\}}.
+The weight of any edge \eql{e = \\{u_{i}, u'_{j}\\} \in E} is
+\eql{w_{e} = |F_{i} \cap F'_{j}|}.
+\sbl_end{definition}
+
+\sbl_comment{
 ...intersection graph G constructed from F and F 0 . A node of G
 represents a cluster, an edge between two nodes means that the
 intersection between the two corresponding clusters is not empty, and
 the weight of an edge is the number of items (elements) shared by the
 two clusters (that necessarily belong to different clusterings).
+}
 
 \subsection sec-DFM-pb-statement Problem statement
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \sbl_begin{definition}
-bla bla
+Let \eql{D \in \mathbb{N}^{+}}.
+Let \eql{G = (V,E,w)} be an intersection graph.
+A \eql{D-\FM} for \eql{G} is a family \eql{\mathcal{S} = \\{S_{1}, \ldots,
+S_{k}\\}, k \geq 1}, such that, for every \eql{i,j \in \\{1, \ldots, k\\}},
+if \eql{i \neq j}, then:
+\eql{S_{i} \subseteq V,
+S_{i} \neq \emptyset,
+S_{i} \cap S_{j} = \emptyset}
+ and the graph \eql{G[S_{i}]} induced by the set of nodes \eql{S_{i}} has diameter at most \eql{D}.
 \sbl_end{definition}
 
+
+The score \eql{\optimal(\mathcal{S})} of a \eql{D}-family-matching \eql{\mathcal{S}} is
+\eql{\optimal(\mathcal{S}) = \sum\limits_{i=1}^{k}~ \sum\limits_{e \in E(G[S_{i}])} w_{e}}.
+
+\sbl_begin{definition}
+Let \eql{\mathcal{S}_{D}(G)} be the set of all
+\eql{D-\FM~} for \eql{G}.
+Let \eql{D \in \mathbb{N}^{+}}.
+Given an intersection graph \eql{G}, the \eql{D-\FM~problem} consists in
+computing \eql{\optimalD{D}(G) = \max_{\mathcal{S} \in \mathcal{S}_{D}(G)} \optimal(\mathcal{S})}.
+\sbl_end{definition}
+
+\sbl_comment{
 The D-family-matching problem consists in computing disjoint
 subsets of nodes (clusters of clusters, or meta-clusters) such that 
 \li  every such subset induces a sub-graph of G of diameter at most a given constant \eql{D\geq 1}, 
 \li (ii) the number of items, for which the two clusters that contain
 it (in F and in F 0) are in a same meta-cluster, is maximum. This
 parameter corresponds to the score of a solution.
+}
 
-
-\subsection sec-DFM-blabla Problem hardness
+\subsection sec-DF-complexity Problem hardness
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-state the main results on complexity
+The decision version of the \eql{D-\FM} problem is NP-complete for:
+\li bipartite graphs of maximum degree \eql{3}
+\li bipartite graphs of maximum degree \eql{4} even if the maximum weight is
+constant.
 
+The \eql{2-\FM} problem is NP-complete for bipartite graphs of
+maximum degree \eql{3} and with unary weights.
+
+There exist polynomial time algorithms for certain classes of graphs:
+\li For a tree \eql{T}, the \eql{D-\FM} problem can be solved in
+\eql{O(D^2\Delta^2n)} time (where \eql{\Delta} is the maximum degree of \eql{T}
+and \eql{n} the number of nodes). 
+\li For a path \eql{P},  the \eql{D-\FM} problem can be solved in
+\eql{O(Dn)} time.  
+\li For a cycle \eql{C} (or any graph of maximum degree 2),  the \eql{D-\FM} problem can be solved in
+\eql{O(D^2n)} time.  
 
 \subsection sec-DFM-algos Algorithms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-sketch the algos which were implemented: just define input, output,
-parameters, guarantees if any
+The implemented algorithms follows the generic design presented in ADDREF.
 
+\anchor alg-gen
 
+\f{algorithm}{
+\begin{algorithmic}[1]
+\REQUIRE{An intersection graph $G = (V,E,w)$, an integer $D \geq 1$,
+  a property $\Pi$, a spanning tree generator $\mathcal{R}$, and an
+  algorithm~$\mathcal{A}$.}
+\STATE $\mathcal{M} := \emptyset$, $t := 0$
+\WHILE{$\neg~\Pi(\mathcal{M})$}
+\STATE $t : = t + 1$;  Compute the spanning tree $T^{t} := \mathcal{R}(G,t)$
+\STATE Compute $\mathcal{S}^{t}$ by using
+Algorithm~$\mathcal{A}(G,T^{t},D)$;  $\mathcal{M} := \mathcal{M} \cup \mathcal{S}^{t}$
+\ENDWHILE
+\RETURN $\mathcal{S} \in \mathcal{M}$ of maximum score
 
+\end{algorithmic}
+\caption{Generic algorithm for the $D$-\FM~problem.}
+\f}
+
+We implemented a version of the previous algorithm called \eql{\stsGD} (for
+Spanning Tree Solver):
+\li the spanning tree generator $\mathcal{R}$ returns a <em> maximum
+  spaning tree</em>, or a <em> random spanning tree </em>;
+\li the property \eql{\Pi(\mathcal{M})} returns true once we have computed a solution on the maximum
+spanning tree, as well as a solution on \eql{n_i}  distinct random spanning trees (for a
+given \eql{n_i}
+\li \eql{\mathcal{A}} is the polynomial time algorithm on trees described in ADDREF
+with an additional step: edges for which both extremities belong to the same meta-cluster (and
+previously unaccounted for) are added to the said meta-cluster.
 
 \section sec-D_family_matching-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -76,29 +160,81 @@ parameters, guarantees if any
 \subsection sec-DFM-design Design
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-\li list classes and functionalities
-
-
-\subsection sec-DFM-design Design
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\li list main classes
+The package is centered around the generic the algorithm discussed above.
+\li The class SBL::CADS::T_Spanning_tree_solver\<\sbl_tparam{Graph},
+\sbl_tparam{StopCondition}, \sbl_tparam{SpanningTreeGenerator},
+\sbl_tparam{Algorithm}\> implements the algorithm in the most generic manner
+possible.
+\li The classes SBL::CADS::Maximum_spanning_tree_property and
+SBL::CADS::Random_spanning_tree_property provide ways to store solutions as well
+as compute stop conditions for the main algorithm.
+\li The classes
+SBL::CADS::T_Maximum_spanning_tree_computer\<\sbl_tparam{Graph}\> and
+SBL::CADS::T_Random_spanning_tree_computer\<\sbl_tparam{Graph}\> allow the
+generation of spanning trees (maximum or random) on an input graph.
+\li The class SBL::CADS::T_Tree_solver\<\sbl_tparam{Graph}\> contains the
+polynomial time algorithm to compute a solution on a tree. 
+\li Two pre-instantiated versions of the SBL::CADS::T_Spanning_tree_solver are
+provide: SBL::CADS::T_MST_Solution_computer\<\sbl_tparam{Graph}\> computes a
+unique solution on a maximum spanning tree,
+SBL::CADS::T_RST_Solution_computer\<\sbl_tparam{Graph}\> computes a user inputed
+number of solutions on random spanning trees and returns the best one.
+\li We provide two module classes:
+SBL::CADS::T_MST_RST_D_Family_matching_module\<\sbl_tparam{ModuleTraits}\> is
+the \eql{\stsGD} algorithm packaged in a module,
+SBL::CADS::T_D_Family_matching_module\<\sbl_tparam{Graph},
+\sbl_tparam{TSolutionComputer}\> lets the user decide which solution computer to
+use (can be a custom one or any of the ones provided). 
 
 \subsection sec-DFM-functionalities Functionalities
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li list main functionalities
+\li Generic input: two text files giving for each point the index of its clusters
+(as outputed by \sbl_ref_package{Cluster_engines}
 
+\li Generic output: for each clustering, a .txt file mapping each original
+cluster to its meta-cluster, a .dot file containing the intersection graph as
+well as the solution highlighted in red, a .xml file containing various
+statistics on all the computed solutions (number of meta-clusters, score, size,
+etc...)
 
+\sbl_begin{remark}
+Visualization: we also provide scripts for displaying the meta-clusters on the
+original point clouds. 
+\sbl_end{remark}
 
-\section sec-D_family_matching-advanced Examples
+\section sec-DFM-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 \li as for the user of \sbl_ref_package{Cluster_engines}      
 
-\li make sure to add one nice illustration: suggestion, current Fig 5 (the new one of the paper)
+
+\section sec-DFM-application Applications
+
+This package provides an executable to compute the meta-clusters from two input
+clusterings. It is a direct implementation of the \eql{stsGD} algorithm.
+
+
+<b>Example 1:</b> Computing the \eql{D-\FM} from two clusterings obtained by
+using the \eql{\kmeanspp} algorithm (provided in
+\sbl_ref_package{Cluster_engines}). Then, visualizing the corresponding clusters
+and meta-clusters:
+
+
+\verbatim
+sbl-cluster-k-means-euclid.exe --k-means-k 5 --points-file points-N1000-d20.txt --k-means-selector=plusplus -o
+
+sbl-clusters-display.py -f points-N1000-d20.txt -c
+sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -C sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__centers.txt
+
+sbl-cluster-k-means-euclid.exe --k-means-k 20 --points-file points-N1000-d20.txt --k-means-selector=plusplus - o
+
+sbl-clusters-display.py -f points-N1000-d20.txt -c sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt -C sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__centers.txt
+
+sbl-d-family-matching.exe -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt --diameter-constraint 4 --num-iterations 10000
+\endverbatim
+
 
 \sbl_end_package_user_manual{D_family_matching}
 */
