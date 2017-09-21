@@ -25,7 +25,7 @@ public:
 class Distance
 {
 public:
-  typedef int     FT;
+  typedef double     FT;
   typedef Point_type Point;
 
   FT operator()(const Point& p, const Point& q)const
@@ -43,8 +43,8 @@ int main( int argc, char **argv ){
   NN query;
 
   std::list<Point_type> points;
-  for(int i = 0; i < 100; i++)
-    for(int j = 0; j < 100; j++)
+  for(int i = 0; i < 1000; i++)
+    for(int j = 0; j < 1000; j++)
       points.push_back(Point_type(i, j));
 
   query.insert(points.begin(), points.end());

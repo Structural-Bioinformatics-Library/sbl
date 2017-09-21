@@ -156,7 +156,7 @@ namespace SBL
       //build the splitter and return the interval of distances
       //between the points in the splitter and the pivot.
       template <class InputIterator>
-      inline std::pair<FT, FT> build(InputIterator begin, InputIterator end);
+      inline void build(InputIterator begin, InputIterator end);
 
       inline Side operator()(const Point& p)const;
 
@@ -375,14 +375,11 @@ namespace SBL
 
     private:
 
-      template <class OutputIterator>
-      inline std::pair<OutputIterator, unsigned> k_nearest_neighbors_in_bucket(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const;
+      inline void k_nearest_neighbors_in_bucket(unsigned k, const Point& p, bool self_allowed, std::multimap<FT, int>& nns)const;
 
-      template <class OutputIterator>
-      inline std::pair<OutputIterator, unsigned> k_nearest_neighbors_in_sons(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const;
+      inline void k_nearest_neighbors_in_sons(unsigned k, const Point& p, bool self_allowed, std::multimap<FT, int>& nns)const;
 
-      template <class OutputIterator>
-      inline std::pair<OutputIterator, unsigned> k_nearest_neighbors(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const;
+      inline void k_nearest_neighbors(unsigned k, const Point& p, bool self_allowed, std::multimap<FT, int>& nns)const;
 
       template <class OutputIterator>
       inline OutputIterator range_nearest_neighbors(const Point& p, bool self_allowed, OutputIterator out)const;
@@ -437,7 +434,7 @@ namespace SBL
     //For the incremental version, no need to shuffle since only sets of size tau  are provided
     template<class DistanceFunction>
     template <class InputIterator>
-    std::pair<typename T_NN_splitter_default<DistanceFunction>::FT, typename T_NN_splitter_default<DistanceFunction>::FT>
+    void
     T_NN_splitter_default<DistanceFunction>::
     build(InputIterator begin, InputIterator end) 
     {
@@ -459,13 +456,6 @@ namespace SBL
       assert(*distances.begin() != *distances.rbegin());;
       assert(CGAL::Uncertain<bool>(this->m_median > 0).is_certain() &&
 	     CGAL::Uncertain<bool>(this->m_median > 0));
-
-      //The smallest distance is 0, the distance from the pivot to the
-      //pivot : we do not consider this distance, if possible.
-      if(distances.size() > 1)
-	return std::make_pair(distances[1], distances.back());
-      else
-	return std::make_pair(distances.front(), distances.back());
     }
 
     template<class DistanceFunction>
@@ -643,7 +633,7 @@ namespace SBL
     insert_in_sons(unsigned i)
     {
       assert(this->is_split_bucket());
-      FT d = this->get_distance(i, this->m_splitter.get_pivot());
+      FT d = this->get_distance(this->get_point(i), this->get_point(this->m_splitter.get_pivot()));
       if(d < this->m_lower_bound)
 	this->m_lower_bound = d;
       if(d > this->m_upper_bound)
@@ -667,7 +657,7 @@ namespace SBL
       Point_container right;
       for(InputIterator it = begin; it != end; it++)
 	{
-	  FT d = this->get_distance(*it, this->m_splitter.get_pivot());
+	  FT d = this->get_distance(this->get_point(*it), this->get_point(this->m_splitter.get_pivot()));
 	  if(d < this->m_lower_bound)
 	    this->m_lower_bound = d;
 	  if(d > this->m_upper_bound)
@@ -697,19 +687,31 @@ namespace SBL
       while(next != end)
 	{
 	  next++;
+	  FT d = this->get_distance(this->get_point(*it), this->get_point(this->m_splitter.get_pivot()));
 	  switch(this->m_splitter((*this->m_database)[*it]))
 	    {
-	    case Splitter::LEFT  : this->move_to_left_son(it); break;
-	    case Splitter::RIGHT : this->move_to_right_son(it); break;
+	    case Splitter::LEFT  :
+	      {
+		this->move_to_left_son(it);
+		if(this->m_left_son->m_lower_bound < 0 || (d < this->m_left_son->m_lower_bound && 0 < d))
+		  this->m_left_son->m_lower_bound = d;
+		if(this->m_left_son->m_upper_bound < 0 || (d > this->m_left_son->m_upper_bound))
+		  this->m_left_son->m_upper_bound = d;
+		break;
+	      }
+	    case Splitter::RIGHT :
+	      {
+		this->move_to_right_son(it);
+		if(this->m_right_son->m_lower_bound < 0 || (d < this->m_right_son->m_lower_bound && 0 < d))
+		  this->m_right_son->m_lower_bound = d;
+		if(this->m_right_son->m_upper_bound < 0 || (d > this->m_right_son->m_upper_bound))
+		  this->m_right_son->m_upper_bound = d;
+		break;
+	      }
 	    default              : assert(false);
 	    }
-	  FT d = this->get_distance(*it, this->m_splitter.get_pivot());
-	  if(d < this->m_lower_bound)
-	    this->m_lower_bound = d;
-	  if(d > this->m_upper_bound)
-	    this->m_upper_bound = d;
 	  it = next;
-	}
+	}      
       assert(this->m_left_son->get_bucket_size() + this->m_right_son->get_bucket_size() == n);
       assert(!this->m_left_son->m_bucket.empty());
       assert(!this->m_right_son->m_bucket.empty());
@@ -732,9 +734,7 @@ namespace SBL
       this->m_left_son->m_is_maximal_right_leaf = false;
       this->m_is_maximal_right_leaf = false;
       
-      std::pair<FT, FT> interval = this->m_splitter.build(this->m_bucket.begin(), this->m_bucket.end());
-      this->m_lower_bound = interval.first;
-      this->m_upper_bound = interval.second;
+      this->m_splitter.build(this->m_bucket.begin(), this->m_bucket.end());
 
       this->split_bucket(this->m_bucket.begin(), this->m_bucket.end());
     }
@@ -1036,80 +1036,82 @@ namespace SBL
     } 
   
     template<class DistanceFunction, class SplitterFunction>
-    template <class OutputIterator>
-    std::pair<OutputIterator, unsigned>
+    void
     T_NN_metric_tree<DistanceFunction, SplitterFunction>::
-    k_nearest_neighbors_in_bucket(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const
-    {
-      //Discussion with FC to know how to deal with K nearest neighbors
-      assert(false);
-      return std::make_pair(out, 0);
-      
+    k_nearest_neighbors_in_bucket(unsigned k, const Point& p, bool self_allowed, std::multimap<FT, int>& nns)const
+    {      
       assert(!this->is_split_bucket());
-      if(this->get_bucket_size() <= k)
-	{
-	  std::pair<OutputIterator, unsigned> val(out, k - this->get_bucket_size());
-	  for(typename Point_container::const_iterator it = this->m_bucket.begin(); it != this->m_bucket.end(); it++)
-	    *val.first = (*this->m_database)[*it];
-	  return val;
-	}
-
+      
       Priority_queue pq;
       for(typename Point_container::const_iterator 
 	    it = this->m_bucket.begin(); it != this->m_bucket.end(); it++)
-	pq.push(std::make_pair(*it, this->get_distance((*this->m_database)[*it], p)));
-
-      unsigned i = 0;
-      while(i < k)
 	{
-	  if(!self_allowed && pq.top().second == 0)
+	  FT d = this->get_distance((*this->m_database)[*it], p);
+	  if(nns.size() < k)
+	    nns.insert(std::make_pair(d, *it));
+	  else if(d < nns.rbegin()->first)
 	    {
-	      pq.pop();
-	      continue;
+	      nns.insert(std::make_pair(d, *it));
+	      nns.erase(std::prev(nns.end()));
 	    }
-	  *out = (*this->m_database)[pq.top().first];
-	  out++;
-	  pq.pop();
-	  i++;
 	}
-
-      return std::make_pair(out, 0);
     }
   
     template<class DistanceFunction, class SplitterFunction>
-    template <class OutputIterator>
-    std::pair<OutputIterator, unsigned>
+    void
     T_NN_metric_tree<DistanceFunction, SplitterFunction>::
-    k_nearest_neighbors_in_sons(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const
+    k_nearest_neighbors_in_sons(unsigned k, const Point& p, bool self_allowed, std::multimap<FT, int>& nns)const
     {
       assert(this->is_split_bucket());
 
-      std::pair<OutputIterator, unsigned> pair(out, k);
+      FT tau = -1;
+      if(nns.size() > 0)
+	tau = nns.rbegin()->first;
+
+
       FT l = this->get_distance(p,  (*this->m_database)[this->m_splitter.get_pivot()]);
+      
+      if(nns.size() < k)
+	{
+	  nns.insert(std::make_pair(l, this->m_splitter.get_pivot()));
+	  tau = l;
+	}
+      else if(l < tau)
+	{
+	  nns.insert(std::make_pair(l, this->m_splitter.get_pivot()));
+	  nns.erase(std::prev(nns.end()));
+	  tau = l;
+	}
 	  
-      FT min_left = this->m_left_son->get_distance_lower_bound() -  Self::s_range;
-      FT max_left = this->m_left_son->get_distance_upper_bound() +  Self::s_range;
-      FT min_right = this->m_right_son->get_distance_lower_bound() -  Self::s_range;
-      FT max_right = this->m_right_son->get_distance_upper_bound() +  Self::s_range;
+      FT min_left = this->m_left_son->get_distance_lower_bound();
+      if(min_left < tau)
+	min_left = 0;
+      else
+	min_left -= tau;
+      FT max_left = this->m_left_son->get_distance_upper_bound() +  tau;
+      FT min_right = this->m_right_son->get_distance_lower_bound();
+      if(min_right < tau)
+	min_right = 0;
+      else
+	min_right -= tau;
+      FT max_right = this->m_right_son->get_distance_upper_bound() + tau;
       if(!this->m_left_son->is_split_bucket() || (l >= min_left && l <= max_left))
-	pair = this->m_left_son->k_nearest_neighbors(pair.second, p, self_allowed, pair.first);
+	this->m_left_son->k_nearest_neighbors(k, p, self_allowed, nns);
       
       if(!this->m_right_son->is_split_bucket() || (l >= min_right && l <= max_right))
-	pair = this->m_right_son->k_nearest_neighbors(pair.second, p, self_allowed, pair.first);
+	this->m_right_son->k_nearest_neighbors(k, p, self_allowed, nns);
       
-      return pair;
     }
   
     template<class DistanceFunction, class SplitterFunction>
-    template <class OutputIterator>
-    std::pair<OutputIterator, unsigned>
+    void
     T_NN_metric_tree<DistanceFunction, SplitterFunction>::
-    k_nearest_neighbors(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const
+    k_nearest_neighbors(unsigned k, const Point& p, bool self_allowed, std::multimap<FT, int>& nns)const
     {
       if(!this->is_split_bucket())
-	return this->k_nearest_neighbors_in_bucket(k, p, self_allowed, out);
+	this->k_nearest_neighbors_in_bucket(k, p, self_allowed, nns);
       else
-	return this->k_nearest_neighbors_in_sons(k, p, self_allowed, out);
+	this->k_nearest_neighbors_in_sons(k, p, self_allowed, nns);
     }
 
     template<class DistanceFunction, class SplitterFunction>
@@ -1122,9 +1124,17 @@ namespace SBL
 	{
 	  FT l = this->get_distance(p,  (*this->m_database)[this->m_splitter.get_pivot()]);
 	  
-	  FT min_left = this->m_left_son->get_distance_lower_bound() -  Self::s_range;
+	  FT min_left = this->m_left_son->get_distance_lower_bound();
+	  if(min_left < Self::s_range)
+	    min_left = 0;
+	  else
+	    min_left -= Self::s_range;
 	  FT max_left = this->m_left_son->get_distance_upper_bound() +  Self::s_range;
-	  FT min_right = this->m_right_son->get_distance_lower_bound() -  Self::s_range;
+	  FT min_right = this->m_right_son->get_distance_lower_bound();
+	  if(min_right < Self::s_range)
+	    min_right = 0;
+	  else
+	    min_right -= Self::s_range;
 	  FT max_right = this->m_right_son->get_distance_upper_bound() +  Self::s_range;
 
 	  if(!this->m_left_son->is_split_bucket() || (l >= min_left && l <= max_left))
@@ -1160,10 +1170,13 @@ namespace SBL
     void
     T_NN_metric_tree<DistanceFunction, SplitterFunction>::
     get_nearest_neighbor_rec(const Point& p, bool self_allowed, int& nn)const
-    {
+    {  
       FT tau = -1;
-      if(nn > 0)
+      if(nn >= 0)
 	tau = this->get_distance(p,  (*this->m_database)[nn]);
+
+      if(tau == 0)
+	return;
       
       if(this->is_split_bucket())
 	{
@@ -1176,25 +1189,41 @@ namespace SBL
 		  nn = this->m_splitter.get_pivot();
 		  tau = l;
 		}
+	    }	  
+
+	  bool visit_left = !this->m_left_son->is_split_bucket();
+	  if(!visit_left)
+	    {
+	      FT min_left = this->m_left_son->get_distance_lower_bound();
+	      if(min_left < tau)
+		min_left = 0;
+	      else
+		min_left -= tau;
+	      FT max_left = this->m_left_son->get_distance_upper_bound() + tau;
+	      visit_left = (l >= min_left && l <= max_left);
 	    }
 
-	  //Be careful: sons that are not splitted have no interval :
-	  //the following calculation has no meaning and we have to
-	  //visit the sons.
-	  FT min_left = this->m_left_son->get_distance_lower_bound() - tau;
-	  FT max_left = this->m_left_son->get_distance_upper_bound() + tau;
-	  FT min_right = this->m_right_son->get_distance_lower_bound() - tau;
-	  FT max_right = this->m_right_son->get_distance_upper_bound() + tau;
-
-	  if(!this->m_left_son->is_split_bucket() || (l >= min_left && l <= max_left))
+	  bool visit_right = !this->m_right_son->is_split_bucket();
+	  if(!visit_right)
+	    {
+	      FT min_right = this->m_right_son->get_distance_lower_bound();
+	      if(min_right < tau)
+		min_right = 0;
+	      else
+		min_right -= tau;
+	      FT max_right = this->m_right_son->get_distance_upper_bound() + tau;
+	      visit_right = (l >= min_right && l <= max_right);
+	    }
+	    
+	  if(visit_left)
 	    {
 	      this->m_left_son->get_nearest_neighbor_rec(p, self_allowed, nn);
 	    }
-	  
-	  if(!this->m_right_son->is_split_bucket() || (l >= min_right && l <= max_right))
+	  if(visit_right)
 	    {
 	      this->m_right_son->get_nearest_neighbor_rec(p, self_allowed, nn);
 	    }
+	      
 	}
       else
 	{
@@ -1219,9 +1248,7 @@ namespace SBL
 	    }
 
 	  if(min < tau)
-	    {
-	      nn = *min_it;
-	    }
+	    nn = *min_it;
 	}
     }
     
@@ -1256,7 +1283,13 @@ namespace SBL
     {
       switch(Self::s_query_type)
 	{
-	case ANN_BY_K    : out = this->k_nearest_neighbors(Self::get_number_of_neighbors(), p, self_allowed, out).first; break;
+	case ANN_BY_K    :
+	  {
+	    std::multimap<FT, int> nns;
+	    this->k_nearest_neighbors(Self::get_number_of_neighbors(), p, self_allowed, nns);
+	    for(typename std::multimap<FT, int>::const_iterator it = nns.begin(); it != nns.end(); it++) *out = this->get_point(it->second);
+	    break;
+	  }
 	case ANN_BY_RANGE: out = this->range_nearest_neighbors(p, self_allowed, out); break;
 	}
       return out;
@@ -1267,3 +1300,15 @@ namespace SBL
 }//end namespace SBL
 
 #endif
+
+
+/*
+            (100)
+
+        (46)     (54)
+
+      (19)(27) (17)(37)
+
+                 (17)(20)
+
+ */
