@@ -205,7 +205,7 @@ with the  construction  sketched above.
 
 
 <p><b>Proximity forest.</b> When used for defeatist style searches, 
-the intrinsic difficulty mentioned in section \ref toto
+the intrinsic difficulty mentioned in section \ref sec-spatial-search-prereqs
 can be reduced by working with several proximity trees, yielding a proximity forest. 
 
 
