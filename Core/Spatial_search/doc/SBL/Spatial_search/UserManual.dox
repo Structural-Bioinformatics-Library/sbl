@@ -272,6 +272,12 @@ The different models of the concept implemented in the \SBL are :
 algorithm for spatial search engine; the parameter
 \sbl_tparam{DistanceFunction} is the distance functor that takes as
 input two points and returns their distance.
+    
+\li SBL::GT::T_NN_metric_tree\<\sbl_tparam{DistanceFunction},
+\sbl_tparam{SplitterFunction}\> : an implementation of an exact metric
+tree; the parameter \sbl_tparam{SplitterFunction} is the functor
+deciding how points are splitted when building the tree, see
+SBL::GT::T_NN_splitter_default\<\sbl_tparam{DistanceFunction}\>).
 
 \li SBL::GT::T_ANN_metric_space_LAESA<\sbl_tparam{DistanceFunction},
 \sbl_tparam{ExcludedPivots}\> : the LAESA algorithm; the additional
@@ -282,9 +288,10 @@ false).
 \li
 SBL::GT::T_ANN_metric_space_proximity_tree\<\sbl_tparam{DistanceFunction},
 \sbl_tparam{SplitterFunction}\> : representation of a single tree of
-the proximity forest; the parameter \sbl_tparam{SplitterFunction} is
-the functor selecting the next node (left or right son) in the search
-(default is the classical splitter of a proximity tree, see
+the proximity forest; the parameter \sbl_tparam{SplitterFunction} has
+the same function as previously described, but is also used for
+selecting in which subtree (left or right) the tree should be visited
+when making a query, see
 SBL::GT::T_ANN_splitter_default\<\sbl_tparam{DistanceFunction}\>).
 
 \li SBL::GT::T_ANN_meta\<\sbl_tparam{RandomizedANN},
@@ -358,7 +365,7 @@ Finally, this package provides a \SBL module
 
 The parameter \sbl_tparam{ApproximatedSpatialSearchEngine} is one of
 the approximated spatial search engine and is set by default to the
-proximity forest data structure. An exact spatial search engine is also used and is set to the naive algorithm.
+proximity forest data structure. An exact spatial search engine is also used and is set to the exact metric tree algorithm.
 
 \sbl_module_option_header{T_Spatial_search_module}
 \sbl_program_option_bool{exact-search, false, Uses the naive search rather than the ANN.}
