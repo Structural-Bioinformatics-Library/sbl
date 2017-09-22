@@ -271,7 +271,7 @@ sbl-clusters-display.py -c meta-clusters.txt -f points-N1000-d20.txt
 <center>(B)</center>
 </td>
 </tr>
-w<tr>
+<tr>
 <td>
 <IMG align="MIDDLE" src="../fig/k5d20.png" height="350"/>
 </td>
