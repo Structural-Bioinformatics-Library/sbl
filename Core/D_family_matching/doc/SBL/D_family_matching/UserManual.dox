@@ -17,11 +17,43 @@ NB: short user manual in the spirit of \sbl_ref_package{Cluster_engines}
 \section sec-D_family_matching-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+While clustering is ubiquitous in data science, with selected methods
+provided in the package \sbl_ref_package{Cluster_engines} , picking a
+particular clustering algorithm and tuning its parameters is in
+general a non trivial task.
 
-\li bla bla : FC will do it
+In order to alleviate this task, this package provides methods to
+compare two clusterings, by computing a <em>mapping</em> between the
+clusters of these clusterings.  In doing so, groups of clusters called
+<em>meta-clusters</em>are formed within each clustering, and a 1-to-1
+correspondence between these meta-clusters is provided.  (We note in
+passing that our mapping goes beyond a 1-to-1 matching between the
+clusters \cite larsen1999fast, \cite dongen2000performance .)
 
-\li illustration: pick the current fig 1 of the paper, of the former fig 2 (which is now
-commented out)
+The following comments are in order:
+
+\li It has been noticed  \cite strehl2002cluster that <em> In fact, the
+right number of clusters in a dataset often depends on the scale
+at which the dataset is inspected.</em> In this package, we provide
+algorithms which are parameterized by a scale parameter \eql{D},
+namely the maximum diameter of the subgraph connecting clusters to
+define meta-clusters.
+
+
+\li Various cluster comparison measures have been proposed, and we
+refer the reader to \cite cazals2017comparing for a thorough review of
+these.  The main drawback of these methods are that (i) they typically
+return a number qualifying the coherence between the clusterings,
+without any mapping the clusters with one another, and (ii) they do not
+accommodate  any scale parameter.
+
+<p> In the sequel, we formalize the clustering comparison problem in a
+manner answering the two needs just discussed, and document the
+classes provided. For comparison purposes, 
+this package  also  provides an implementation of the 
+variation of information (VI) 
+ \cite meila2002comparing , a metric based on information theoretical concepts.
+
 
 \section sec-D_family_matching-algos Algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
