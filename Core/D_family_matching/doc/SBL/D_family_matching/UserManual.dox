@@ -259,6 +259,7 @@ original point clouds.
 
 
 \section sec-DFM-application Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This package provides an executable to compute the meta-clusters from two input
 clusterings. It is a direct implementation of the \eql{stsGD} algorithm.
