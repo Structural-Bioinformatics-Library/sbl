@@ -84,16 +84,16 @@ namespace SBL
   {
 
     template <class Graph>
-    class T_Maximum_spanning_tree_computer;
+    class T_Maximum_spanning_tree_generator;
 
     template <class Graph>
-    class T_Random_spanning_tree_computer;
+    class T_Random_spanning_tree_generator;
 
 
              
     /**
        \sbl_add_package_internal_class{D_family_matching, 
-       \class T_Maximum_spanning_tree_computer
+       \class T_Maximum_spanning_tree_generator
        \brief Generates a Maximum spanning tree over a given graph (using boost::graph). 
        \tparam Graph Representation of the intersection graph.
        }
@@ -101,12 +101,12 @@ namespace SBL
 
     
     template <class Graph>
-    class T_Maximum_spanning_tree_computer
+    class T_Maximum_spanning_tree_generator
     {
 
     public:
 
-      typedef T_Maximum_spanning_tree_computer<Graph>                           Self;
+      typedef T_Maximum_spanning_tree_generator<Graph>                           Self;
 
       typedef T_Sub_graph<Graph>                                                Sub_graph;
 
@@ -139,9 +139,9 @@ namespace SBL
   
     public:
   
-      T_Maximum_spanning_tree_computer(Graph g) : m_graph(&g) {}
+      T_Maximum_spanning_tree_generator(Graph g) : m_graph(&g) {}
 
-      T_Maximum_spanning_tree_computer(Graph* g) : m_graph(g) {}
+      T_Maximum_spanning_tree_generator(Graph* g) : m_graph(g) {}
             
       //! @}
       //! \name Functor
@@ -354,7 +354,7 @@ namespace SBL
       
       //! @}
       
-    }; //end class T_Maximum_spanning_tree_computer
+    }; //end class T_Maximum_spanning_tree_generator
     
     
     /**
@@ -366,12 +366,12 @@ namespace SBL
     */   
     
     template <class Graph>
-    class T_Random_spanning_tree_computer
+    class T_Random_spanning_tree_generator
     {
 
     public:
 
-      typedef T_Random_spanning_tree_computer<Graph>                            Self;
+      typedef T_Random_spanning_tree_generator<Graph>                            Self;
 
       typedef T_Sub_graph<Graph>                                                Sub_graph;
 
@@ -399,8 +399,8 @@ namespace SBL
   
     public:
   
-      T_Random_spanning_tree_computer(Graph g) : m_graph(&g) { }
-      T_Random_spanning_tree_computer(Graph* g) : m_graph(g) { }
+      T_Random_spanning_tree_generator(Graph g) : m_graph(&g) { }
+      T_Random_spanning_tree_generator(Graph* g) : m_graph(g) { }
 
       template <class Tree>
       void operator()(std::vector<Graph_vertex> connected_component, Tree& t)
@@ -582,7 +582,7 @@ namespace SBL
     };
     
     template <class Graph>
-    boost::mt19937 T_Random_spanning_tree_computer<Graph>::s_gen(time(NULL));
+    boost::mt19937 T_Random_spanning_tree_generator<Graph>::s_gen(time(NULL));
     
   }//end namespace CADS
 }//end namespace SBL
