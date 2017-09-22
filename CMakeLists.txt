@@ -176,7 +176,7 @@ endif()
   
 if(SBL_DOWNLOAD_PROGRAMS_LINUX)
   
-  set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-bp-linux-64.tgz" "sbl-compatch-linux-64.tgz" "sbl-conf-ensemble-analysis-linux-64.tgz" "sbl-conf-ensemble-comparison-linux-64.tgz" "sbl-tg-builder-linux-64.tgz" "sbl-energy-landscape-analysis-linux-64.tgz" "sbl-energy-landscape-comparison-linux-64.tgz" "sbl-landexp-linux-64.tgz sbl-apurva-linux-64.tgz sbl-cluster-linux-64.tgz sbl-emd-linux-64.tgz sbl-lrmsd-linux-64.tgz sbl-Morse-theory-based-analyzer-linux-64.tgz sbl-align-point-clouds-3.tgz")
+  set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-bp-linux-64.tgz" "sbl-compatch-linux-64.tgz" "sbl-conf-ensemble-analysis-linux-64.tgz" "sbl-conf-ensemble-comparison-linux-64.tgz" "sbl-tg-builder-linux-64.tgz" "sbl-energy-landscape-analysis-linux-64.tgz" "sbl-energy-landscape-comparison-linux-64.tgz" "sbl-landexp-linux-64.tgz sbl-apurva-linux-64.tgz sbl-cluster-linux-64.tgz sbl-emd-linux-64.tgz sbl-lrmsd-linux-64.tgz sbl-Morse-theory-based-analyzer-linux-64.tgz sbl-align-point-clouds-3.tgz" "sbl-d-family-matching-linux-64.tgz" )
   
 elseif(SBL_DOWNLOAD_PROGRAMS_MACOS)
   
