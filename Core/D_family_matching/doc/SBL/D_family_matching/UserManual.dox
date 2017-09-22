@@ -156,7 +156,7 @@ and \eql{n} the number of nodes).
 \subsection sec-DFM-algos Algorithms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The implemented algorithms follows the generic design presented in ADDREF.
+The implemented algorithms follows the generic design presented in  \cite cazals2017comparing .
 
 \anchor alg-gen
 
@@ -185,7 +185,7 @@ Spanning Tree Solver):
 spanning tree, as well as a solution on \eql{n_i}  distinct random spanning trees (for a
 given \eql{n_i}) or if the \eql{p} first distinct solutions have a score contained in an interval
 of size \eql{\epsilon}.
-\li \eql{\mathcal{A}} is the polynomial time algorithm on trees described in ADDREF
+\li \eql{\mathcal{A}} is the polynomial time algorithm on trees described in  \cite cazals2017comparing
 with an additional step: edges for which both extremities belong to the same meta-cluster (and
 previously unaccounted for) are added to the said meta-cluster.
 
@@ -240,9 +240,6 @@ original point clouds.
 
 \section sec-DFM-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-\li as for the user of \sbl_ref_package{Cluster_engines}      
 
 
 \section sec-DFM-application Applications
