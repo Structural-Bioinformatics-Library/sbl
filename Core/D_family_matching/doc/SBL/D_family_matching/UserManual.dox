@@ -185,9 +185,9 @@ unique solution on a maximum spanning tree,
 SBL::CADS::T_RST_Solution_computer\<\sbl_tparam{Graph}\> computes a user inputed
 number of solutions on random spanning trees and returns the best one.
 \li We provide two module classes:
-SBL::CADS::T_MST_RST_D_Family_matching_module\<\sbl_tparam{ModuleTraits}\> is
+SBL::Modules::T_RST_MST_D_Family_matching_module\<\sbl_tparam{ModuleTraits}\> is
 the \eql{\stsGD} algorithm packaged in a module,
-SBL::CADS::T_D_Family_matching_module\<\sbl_tparam{Graph},
+SBL::Modules::T_D_Family_matching_module\<\sbl_tparam{Graph},
 \sbl_tparam{TSolutionComputer}\> lets the user decide which solution computer to
 use (can be a custom one or any of the ones provided). 
 
