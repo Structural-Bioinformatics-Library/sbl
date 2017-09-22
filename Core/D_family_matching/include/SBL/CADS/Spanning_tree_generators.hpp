@@ -246,116 +246,116 @@ namespace SBL
       template <class Tree>
       void get_kruskal_spanning_tree(Sub_graph_type& cc, Tree& t)
       {
-	Sub_graph mst(this->m_graph);
-	std::vector<Sub_graph_edge> mst_edges;
+        Sub_graph mst(this->m_graph);
+        std::vector<Sub_graph_edge> mst_edges;
     
-	//compute the spanning tree
-	boost::kruskal_minimum_spanning_tree(cc, std::back_inserter(mst_edges));
+        //compute the spanning tree
+        boost::kruskal_minimum_spanning_tree(cc, std::back_inserter(mst_edges));
     
-	for(typename std::vector<Sub_graph_edge>::iterator it = mst_edges.begin();
-	    it != mst_edges.end();
-	    it++)
-	  {
-	    Graph_vertex u = cc[boost::source(*it, cc)].parent_vertex;
-	    Graph_vertex v = cc[boost::target(*it, cc)].parent_vertex;
-	    mst.add_vertex(u);
-	    mst.add_vertex(v);
-	    mst.add_edge(u, v);
-	  }
-
-	this->create_rooted_spanning_tree(mst, t);
+        for(typename std::vector<Sub_graph_edge>::iterator it = mst_edges.begin();
+            it != mst_edges.end();
+            it++)
+          {
+            Graph_vertex u = cc[boost::source(*it, cc)].parent_vertex;
+            Graph_vertex v = cc[boost::target(*it, cc)].parent_vertex;
+            mst.add_vertex(u);
+            mst.add_vertex(v);
+            mst.add_edge(u, v);
+          }
+        
+        this->create_rooted_spanning_tree(mst, t);
       }
-  
+      
       template <class Tree>
       void create_rooted_spanning_tree(Sub_graph& spanning_tree, Tree& t)
       {
-	t.root = this->get_viable_root_candidate(spanning_tree);
+        t.root = this->get_viable_root_candidate(spanning_tree);
     
-	std::queue<Graph_vertex> tree_vertices;
-	tree_vertices.push(t.root);
+        std::queue<Graph_vertex> tree_vertices;
+        tree_vertices.push(t.root);
     
-	while(!tree_vertices.empty())
-	  {
-	    Graph_vertex current = tree_vertices.front();
-	    std::vector<Graph_vertex> adjacent_vertices;
-	    spanning_tree.get_adjacent_vertices(current, std::back_inserter(adjacent_vertices));
-	
-	    for(typename std::vector<Graph_vertex>::iterator it = adjacent_vertices.begin();
-		it != adjacent_vertices.end();
-		it++)
-	      {
-		// We only process the adj vertices which are children
-		if(t[current].father == *it) continue;
-	    
-		// Instantiate the relationships between vertices
-		(t[current].children).push_back(*it);
-		t[*it].father = current;
-	    
-		// We push the vertex to the queue
-		tree_vertices.push(*it);
-	      }
-	
-	    tree_vertices.pop();
-	  } 
+        while(!tree_vertices.empty())
+          {
+            Graph_vertex current = tree_vertices.front();
+            std::vector<Graph_vertex> adjacent_vertices;
+            spanning_tree.get_adjacent_vertices(current, std::back_inserter(adjacent_vertices));
+            
+            for(typename std::vector<Graph_vertex>::iterator it = adjacent_vertices.begin();
+                it != adjacent_vertices.end();
+                it++)
+              {
+                // We only process the adj vertices which are children
+                if(t[current].father == *it) continue;
+                
+                // Instantiate the relationships between vertices
+                (t[current].children).push_back(*it);
+                t[*it].father = current;
+                
+                // We push the vertex to the queue
+                tree_vertices.push(*it);
+              }
+            
+            tree_vertices.pop();
+          } 
       }
 
       Graph_vertex get_viable_root_candidate(Sub_graph& spanning_tree)
       {
-	//Written like this to be explicit (I could save going through the full list twice here)
-	unsigned delta = spanning_tree.get_max_degree(); 
+        //Written like this to be explicit (I could save going through the full list twice here)
+        unsigned delta = spanning_tree.get_max_degree(); 
     
-	std::vector<Graph_vertex> vertices;
-	spanning_tree.get_vertices(std::back_inserter(vertices));
-    
-	typename std::vector<Graph_vertex>::iterator it = vertices.begin();
-	Graph_vertex root = *it;
-	it++;
-    
-	for(; it != vertices.end(); it++)
-	  if (spanning_tree.get_degree(*it) < delta)  {root = *it; break; }
-    
-	return root;
+        std::vector<Graph_vertex> vertices;
+        spanning_tree.get_vertices(std::back_inserter(vertices));
+        
+        typename std::vector<Graph_vertex>::iterator it = vertices.begin();
+        Graph_vertex root = *it;
+        it++;
+        
+        for(; it != vertices.end(); it++)
+          if (spanning_tree.get_degree(*it) < delta)  {root = *it; break; }
+        
+        return root;
       }
 
       Sub_graph_vertex get_viable_root_candidate(const Sub_graph_type& cc)
       {
-	//Written like this to be explicit (I could save going through the full list twice here)
-	unsigned delta = this->compute_max_degree(cc); 
-
-	typename boost::graph_traits <Sub_graph_type>::vertex_iterator vi, vend;
-	boost::tie(vi, vend) = boost::vertices(cc);
-    
-	Graph_vertex root = *vi;
-	vi++;
-    
-	for(; vi != vend; vi++)
-	  if (boost::out_degree(*vi, cc) < delta)  {root = *vi; break; }
-    
-	return root;
+        //Written like this to be explicit (I could save going through the full list twice here)
+        unsigned delta = this->compute_max_degree(cc); 
+        
+        typename boost::graph_traits <Sub_graph_type>::vertex_iterator vi, vend;
+        boost::tie(vi, vend) = boost::vertices(cc);
+        
+        Graph_vertex root = *vi;
+        vi++;
+        
+        for(; vi != vend; vi++)
+          if (boost::out_degree(*vi, cc) < delta)  {root = *vi; break; }
+        
+        return root;
       }
-
+      
       unsigned compute_max_degree(const Sub_graph_type& cc)
       {
-	unsigned max_degree = 0;
-	typename boost::graph_traits <Sub_graph_type>::vertex_iterator vi, vend;
-	boost::tie(vi, vend) = boost::vertices(cc);
-    
-	for(; vi != vend; vi++)
-	  if(boost::out_degree(*vi, cc) > max_degree) max_degree = boost::out_degree(*vi, cc);
-	return max_degree;
+        unsigned max_degree = 0;
+        typename boost::graph_traits <Sub_graph_type>::vertex_iterator vi, vend;
+        boost::tie(vi, vend) = boost::vertices(cc);
+        
+        for(; vi != vend; vi++)
+          if(boost::out_degree(*vi, cc) > max_degree) max_degree = boost::out_degree(*vi, cc);
+        return max_degree;
       }
-
+      
       bool has_cycle(Sub_graph_type& cc)
       {
-	Betti_numbers_1 betti;
-	typename Betti_numbers_1::result_type res = betti(cc); 
-	return boost::get<1>(res) > 0;
+        Betti_numbers_1 betti;
+        typename Betti_numbers_1::result_type res = betti(cc); 
+        return boost::get<1>(res) > 0;
       }
       
       //! @}
-
+      
     }; //end class T_Maximum_spanning_tree_computer
-
+    
     
     /**
        \sbl_add_package_internal_class{D_family_matching, 
@@ -405,177 +405,185 @@ namespace SBL
       template <class Tree>
       void operator()(std::vector<Graph_vertex> connected_component, Tree& t)
       {
-	//The temporary sub graph (used as a buffer for the mst)
-	Sub_graph_type cc;
+        //The temporary sub graph (used as a buffer for the mst)
+        Sub_graph_type cc;
+        
+        //Initialize the sub graph and the tree
+        this->initialize_sub_graph_and_tree(connected_component, cc, t);
 
-	//Initialize the sub graph and the tree
-	this->initialize_sub_graph_and_tree(connected_component, cc, t);
-
-	//We check if the sub graph is already a tree
-	bool cycle = this->has_cycle(cc);
-	if(!this->has_cycle(cc)) get_tree(cc, t);
-	//Otherwise we return a minimum spanning tree
-	else get_random_spanning_tree(cc, t);
-    
+        //We check if the sub graph is already a tree
+        bool cycle = this->has_cycle(cc);
+        if(!this->has_cycle(cc)) get_tree(cc, t);
+        //Otherwise we return a minimum spanning tree
+        else get_random_spanning_tree(cc, t); 
       }
 
       boost::program_options::options_description add_options(void)const
       {
-	boost::program_options::options_description options;
-	return options;
+        boost::program_options::options_description options;
+        return options;
       };
-
+      
       void change_seed(unsigned seed)
       {
-	this->s_gen.seed(seed);
+        this->s_gen.seed(seed);
       };
-  
+      
     private:
-
+      
       template <class Tree>
       void initialize_sub_graph_and_tree(std::vector<Graph_vertex>& connected_component,  Sub_graph_type& cc, Tree& t)
       {
-	//Edge_weight_map ewm =  boost::get(boost::edge_weight, *m_graph);
-    
-	//Instantiate the connected component as a sub graph (and prepare the Tree)
-	for(typename std::vector<Graph_vertex>::iterator it = connected_component.begin();
-	    it != connected_component.end();
-	    it++)
-	  {
-	    Sub_graph_vertex sv = boost::add_vertex(cc);
-	    cc[sv].parent_vertex = *it;
-	    t.insert(*it);
-	  }
-    
-	typename boost::graph_traits <Sub_graph_type>::vertex_iterator vi_one, vi_two, vbegin, vend;
-	boost::tie(vbegin, vend) = boost::vertices(cc);
-	for(vi_one = vbegin; vi_one != vend; vi_one++)
-	  for(vi_two = vbegin; vi_two != vend; vi_two++)
-	    if(boost::edge(cc[*vi_one].parent_vertex, cc[*vi_two].parent_vertex, *this->m_graph).second)
-	      {
-		if(!boost::edge(*vi_one, *vi_two, cc).second)
-		  boost::add_edge(*vi_one, *vi_two, cc);
-	      }
+        //Edge_weight_map ewm =  boost::get(boost::edge_weight, *m_graph);
+        
+        //Instantiate the connected component as a sub graph (and prepare the Tree)
+        for(typename std::vector<Graph_vertex>::iterator it = connected_component.begin();
+            it != connected_component.end();
+            it++)
+          {
+            Sub_graph_vertex sv = boost::add_vertex(cc);
+            cc[sv].parent_vertex = *it;
+            t.insert(*it);
+          }
+        
+        typename boost::graph_traits <Sub_graph_type>::vertex_iterator vi_one, vi_two, vbegin, vend;
+        boost::tie(vbegin, vend) = boost::vertices(cc);
+        for(vi_one = vbegin; vi_one != vend; vi_one++)
+          for(vi_two = vbegin; vi_two != vend; vi_two++)
+            if(boost::edge(cc[*vi_one].parent_vertex, cc[*vi_two].parent_vertex, *this->m_graph).second)
+              {
+                if(!boost::edge(*vi_one, *vi_two, cc).second)
+                  boost::add_edge(*vi_one, *vi_two, cc);
+              }
       }
 
       template <class Tree>
       void get_tree(const Sub_graph_type& cc, Tree& t)
       {
-	Sub_graph_vertex root = get_viable_root_candidate(cc);
-	t.root = cc[root].parent_vertex;
+        Sub_graph_vertex root = get_viable_root_candidate(cc);
+        t.root = cc[root].parent_vertex;
     
-	std::queue<Graph_vertex> tree_vertices;
-	tree_vertices.push(t.root);
-    
-	while(!tree_vertices.empty())
-	  {
-	    Graph_vertex current = tree_vertices.front();
-	
-	    typename boost::graph_traits<Graph>::adjacency_iterator vi, vend;
-	    boost::tie(vi, vend) = boost::adjacent_vertices(current, *this->m_graph);
-	    for(; vi != vend; vi++)
-	      {
-		// We only process the adj vertices which are children
-		if(t[current].father == *vi) continue;
-	    
-		// Instantiate the relationships between vertices
-		(t[current].children).push_back(*vi);
-		t[*vi].father = current;
-	    
-		// We push the vertex to the queue
-		tree_vertices.push(*vi);
-	      }
-	
-	    tree_vertices.pop();
-	  } 
+        std::queue<Graph_vertex> tree_vertices;
+        tree_vertices.push(t.root);
+        
+        while(!tree_vertices.empty())
+          {
+            Graph_vertex current = tree_vertices.front();
+            
+            typename boost::graph_traits<Graph>::adjacency_iterator vi, vend;
+            boost::tie(vi, vend) = boost::adjacent_vertices(current, *this->m_graph);
+            for(; vi != vend; vi++)
+              {
+                // We only process the adj vertices which are children
+                if(t[current].father == *vi) continue;
+                
+                // Instantiate the relationships between vertices
+                (t[current].children).push_back(*vi);
+                t[*vi].father = current;
+                
+                // We push the vertex to the queue
+                tree_vertices.push(*vi);
+              }
+            
+            tree_vertices.pop();
+          } 
       }
- 
+      
       template <class Tree>
       void get_random_spanning_tree(const Sub_graph_type& cc, Tree& t)
       {
-	Sub_graph_vertex root = get_viable_root_candidate(cc);
-	t.root = cc[root].parent_vertex;
-    
-	//The algo needs an boost read/write property map
-	std::map<Sub_graph_vertex, Sub_graph_vertex> mst_map;
-	boost::associative_property_map<std::map<Sub_graph_vertex, Sub_graph_vertex> > mst_pred_map(mst_map); 
-
-	//compute the spanning tree
-	//this->s_gen();
-	//create the edge weight map
-	// Edge_weight_map ewm =  boost::get(boost::edge_weight, *m_graph);
-    
-	typename boost::static_property_map<double> wm(1);
-	Vertex_index_map vm = boost::get(boost::vertex_index, *this->m_graph);
-	typename boost::two_bit_color_map<Vertex_index_map> cm(boost::num_vertices(*this->m_graph),
-							       vm);
-    
-	boost::random_spanning_tree(cc, this->s_gen, root, mst_pred_map, wm, cm);   
-    
-	this->create_rooted_spanning_tree(mst_map, cc, t);
+        Sub_graph_vertex root = get_viable_root_candidate(cc);
+        t.root = cc[root].parent_vertex;
+        
+        //The algo needs an boost read/write property map
+        std::map<Sub_graph_vertex, Sub_graph_vertex> mst_map;
+        boost::associative_property_map<std::map<Sub_graph_vertex, Sub_graph_vertex> > mst_pred_map(mst_map); 
+        
+        //compute the spanning tree
+        //this->s_gen();
+        //create the edge weight map
+        // Edge_weight_map ewm =  boost::get(boost::edge_weight, *m_graph);
+        
+        typename boost::static_property_map<double> wm(1);
+        Vertex_index_map vm = boost::get(boost::vertex_index, *this->m_graph);
+        typename boost::two_bit_color_map<Vertex_index_map> cm(boost::num_vertices(*this->m_graph),
+                                                               vm);
+        
+        boost::random_spanning_tree(cc, this->s_gen, root, mst_pred_map, wm, cm);   
+        
+        this->create_rooted_spanning_tree(mst_map, cc, t);
       };
-
-  
+      
+      
       template <class Tree>
       void create_rooted_spanning_tree(std::map<Sub_graph_vertex, Sub_graph_vertex>& mst_map, const Sub_graph_type& cc, Tree& t)
       {
-	for(typename std::map<Sub_graph_vertex, Sub_graph_vertex>::iterator it = mst_map.begin();
-	    it != mst_map.end();
-	    it++)
-	  {
-	    Graph_vertex father = cc[(it->second)].parent_vertex;
-	    Graph_vertex child = cc[(it->first)].parent_vertex;
-	    if(child == t.root) continue;
-	
-	    // Instantiate the relationships between vertices
-	    (t[father].children).push_back(child);
-	    t[child].father = father;
-	  }
+        for(typename std::map<Sub_graph_vertex, Sub_graph_vertex>::iterator it = mst_map.begin();
+            it != mst_map.end();
+            it++)
+          {
+            Graph_vertex father = cc[(it->second)].parent_vertex;
+            Graph_vertex child = cc[(it->first)].parent_vertex;
+            if(child == t.root) continue;
+            
+            // Instantiate the relationships between vertices
+            (t[father].children).push_back(child);
+            t[child].father = father;
+          }
       }
-
+      
       Sub_graph_vertex get_viable_root_candidate(const Sub_graph_type& cc)
       {
-	//Written like this to be explicit (I could save going through the full list twice here)
-	unsigned delta = this->compute_max_degree(cc); 
-
-	boost::uniform_smallint<unsigned> uniform(0, boost::num_vertices(cc) - 1);
-	boost::variate_generator< boost::mt19937, boost::uniform_smallint<unsigned> > random_root_generator(this->s_gen, uniform);
-    
-	Sub_graph_vertex root = random_root_generator();
-
-	if(boost::num_vertices(cc) < 3) return root;
+        //Written like this to be explicit (I could save going through the full list twice here)
+        unsigned delta = this->compute_max_degree(cc); 
         
-	while(!(boost::out_degree(root, cc) < delta)) 
-	  root = random_root_generator();
+        boost::uniform_smallint<unsigned> uniform(0, boost::num_vertices(cc) - 1);
+        boost::variate_generator< boost::mt19937, boost::uniform_smallint<unsigned> > random_root_generator(this->s_gen, uniform);
+        
+        Sub_graph_vertex root = random_root_generator();
+        
+        if(boost::num_vertices(cc) < 3) return root;
 
-	return root;
+        std::set<Sub_graph_vertex> explored_roots; 
+        while(!(boost::out_degree(root, cc) < delta))
+          {
+            //if we have tried all vertices but are still unable to find a viable root candidate
+            //it means that all vertices have same degree, so anyone will do. 
+            if(explored_roots.size() == boost::num_vertices(cc))
+              break;
+
+            root = random_root_generator();
+            explored_roots.insert(root);
+          }
+
+        return root;
       }
-
+      
       unsigned compute_max_degree(const Sub_graph_type& cc)
       {
-	unsigned max_degree = 0;
-	typename boost::graph_traits <Sub_graph_type>::vertex_iterator vi, vend;
-	boost::tie(vi, vend) = boost::vertices(cc);
-    
-	for(; vi != vend; vi++)
-	  if(boost::out_degree(*vi, cc) > max_degree) max_degree = boost::out_degree(*vi, cc);
-	return max_degree;
+        unsigned max_degree = 0;
+        typename boost::graph_traits <Sub_graph_type>::vertex_iterator vi, vend;
+        boost::tie(vi, vend) = boost::vertices(cc);
+        
+        for(; vi != vend; vi++)
+          if(boost::out_degree(*vi, cc) > max_degree) max_degree = boost::out_degree(*vi, cc);
+        return max_degree;
       }
-
+      
       bool has_cycle(Sub_graph_type& cc)
       {
-	if(boost::num_vertices(cc) < 4) return false;
-	Betti_numbers_1 betti;
-	typename Betti_numbers_1::result_type res = betti(cc);
-	return boost::get<1>(res) > 0;
+        if(boost::num_vertices(cc) < 4) return false;
+        Betti_numbers_1 betti;
+        typename Betti_numbers_1::result_type res = betti(cc);
+        return boost::get<1>(res) > 0;
       };
-
-  
+      
+      
     };
-
+    
     template <class Graph>
     boost::mt19937 T_Random_spanning_tree_computer<Graph>::s_gen(time(NULL));
-
+    
   }//end namespace CADS
 }//end namespace SBL
 #endif

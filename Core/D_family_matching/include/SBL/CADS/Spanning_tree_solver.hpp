@@ -181,12 +181,12 @@ namespace SBL
 
       T_Spanning_tree_solver(const Self& other)
       {
-	this->m_best_score = 0;
-	this->m_graph = other.m_graph;
-	this->m_res_map = other.m_res_map;
-	this->m_spanning_tree_generator = other.spanning_tree_generator;
-	this->m_stop_condition = other.m_stop_condition;
-	this->m_solver = other.m_solver;
+        this->m_best_score = 0;
+        this->m_graph = other.m_graph;
+        this->m_res_map = other.m_res_map;
+        this->m_spanning_tree_generator = other.spanning_tree_generator;
+        this->m_stop_condition = other.m_stop_condition;
+        this->m_solver = other.m_solver;
       };
   
       //! @}
@@ -194,7 +194,7 @@ namespace SBL
       //! @{
       
     public:
-
+      
       //! A functor to solve the D-Family-matching problem using the heuristic algorithm on the given intersection graph m_graph. Updates the graph if required.
       inline unsigned operator()(unsigned D, Solution_type& solutions);
       
@@ -215,7 +215,7 @@ namespace SBL
 
       //! Find a solution for D and append it to the solution space
       inline void find_solution(unsigned D, Solution_type& solution_space);
-
+      
       //! Get the connected component component_index as a vector of graph vertices.
       inline void get_component(const std::vector<unsigned>& components,
 				std::vector<Graph_vertex>& component,
@@ -278,28 +278,28 @@ namespace SBL
       std::vector<Sub_graph> component_results;
       std::vector<unsigned> components(num_vertices);
       unsigned num_components = boost::connected_components(*this->m_graph, &components[0]);
-
-  
+      
+      
       // solve each connected components individually
       for(unsigned i = 0; i < num_components; i++)
-	{
-	  Sub_graph result;
-	  std::vector<Graph_vertex> component;
-	  Tree t;
+        {
+          Sub_graph result;
+          std::vector<Graph_vertex> component;
+          Tree t;
+          
+          //Get the connected component and build a spanning tree
+          this->get_component(components, component, i);    
+          this->create_rooted_spanning_tree(component, t);
+          
+          //Solve the instance formed by the spanning tree
+          result = this->m_solver(t, D);
+          component_results.push_back(result);
+        }
       
-	  //Get the connected component and build a spanning tree
-	  this->get_component(components, component, i);    
-	  this->create_rooted_spanning_tree(component, t);
-
-	  //Solve the instance formed by the spanning tree
-	  result = this->m_solver(t, D);
-	  component_results.push_back(result);
-	}
-  
       //Update the graph and add the solution to the solution space
       this->update_graph_and_solution(component_results, solution_space, D);
     };
-
+    
     template <class Graph, class StopCondition, class SpanningTreeGenerator, class Algorithm>
     void
     T_Spanning_tree_solver<Graph, StopCondition, SpanningTreeGenerator, Algorithm>::
@@ -309,11 +309,11 @@ namespace SBL
       boost::tie(vi, vend) = boost::vertices(*this->m_graph);
 
       for(; vi != vend; vi++)
-	if(components[*vi] == component_index)
-	  component.push_back(*vi);
+        if(components[*vi] == component_index)
+          component.push_back(*vi);
     };
-
-
+    
+    
     template <class Graph, class StopCondition, class SpanningTreeGenerator, class Algorithm>
     void
     T_Spanning_tree_solver<Graph, StopCondition, SpanningTreeGenerator, Algorithm>::
@@ -323,70 +323,71 @@ namespace SBL
       unsigned K = 0;
       std::vector<unsigned> meta_cluster_sizes;
       Sub_graph solution_graph(this->m_graph);
-
-  
+      unsigned num_vertices = boost::num_vertices(*this->m_graph);
+      
       for(typename Results::const_iterator it = component_results.begin(); it != component_results.end(); it++)
-	{
-	  Sub_graph component = *it;
-      
-	  //update the score
-	  component.add_free_edges();
-	  score += component.compute_current_score();
-      
-	  //get the added meta clusters
-	  std::vector<std::vector<Graph_vertex> > meta_clusters;
-	  unsigned num_meta_clusters = component.get_connected_components(std::back_inserter(meta_clusters));
+        {
+          Sub_graph component = *it;
+          
+          //update the score
+          component.add_free_edges();
+          score += component.compute_current_score();
+          
+          //get the added meta clusters
+          std::vector<std::vector<Graph_vertex> > meta_clusters;
+          unsigned num_meta_clusters = component.get_connected_components(std::back_inserter(meta_clusters));
+          
+          //update the K value
+          K += num_meta_clusters;
+          
+          //other solution statistics
+          for(unsigned i = 0; i < num_meta_clusters; i++)
+              meta_cluster_sizes.push_back(meta_clusters[i].size());
 
-	  //update the K value
-	  K += num_meta_clusters;
-      
-	  //other solution statistics
-	  for(unsigned i = 0; i < num_meta_clusters; i++)
-	    meta_cluster_sizes.push_back(meta_clusters[i].size());
-
-	  this->merge_sub_graphs(solution_graph, component);
-	}
+          this->merge_sub_graphs(solution_graph, component);
+        }
 
       if(score > this->m_best_score)
-	{
-	  this->update_graph(component_results);
-	  this->m_best_score = score;
-	  this->m_final_result = solution_graph;
-	}
-
+        {
+          this->update_graph(component_results);
+          this->m_best_score = score;
+          this->m_final_result = solution_graph;
+        }
+      
       solution_space.update_solution(K, D, score, meta_cluster_sizes);
     };
-
-
+    
+    
     template <class Graph, class StopCondition, class SpanningTreeGenerator, class Algorithm>
     void
     T_Spanning_tree_solver<Graph, StopCondition, SpanningTreeGenerator, Algorithm>::
     update_graph(const Results& component_results)
     {
       unsigned meta_cluster_index = 1;
-  
+
       for(typename Results::const_iterator it = component_results.begin(); it != component_results.end(); it++)
-	{
-	  Sub_graph component = *it;
+        {
+          Sub_graph component = *it;
+
+          //get the added meta clusters
+          std::vector<std::vector<Graph_vertex> > meta_clusters;
+          unsigned num_meta_clusters = component.get_connected_components(std::back_inserter(meta_clusters));
+          
+          for(unsigned i = 0; i < num_meta_clusters; i++)
+            {
+              //update the graph
+              for(typename std::vector<Graph_vertex>::iterator v_it = meta_clusters[i].begin();
+                  v_it != meta_clusters[i].end();
+                  v_it++)
+                component[*v_it].meta_index = meta_cluster_index;
+                  
+              meta_cluster_index++;
+            }
+          
+        }
       
-	  //get the added meta clusters
-	  std::vector<std::vector<Graph_vertex> > meta_clusters;
-	  unsigned num_meta_clusters = component.get_connected_components(std::back_inserter(meta_clusters));
-
-	  for(unsigned i = 0; i < num_meta_clusters; i++)
-	    {
-	      //update the graph
-	      for(typename std::vector<Graph_vertex>::iterator it = meta_clusters[i].begin();
-		  it != meta_clusters[i].end();
-		  it++)
-		component[*it].meta_index = meta_cluster_index;
-
-	      meta_cluster_index++;
-	    }
-	}
-
     };
-
+    
     template <class Graph, class StopCondition, class SpanningTreeGenerator, class Algorithm>
     void
     T_Spanning_tree_solver<Graph, StopCondition, SpanningTreeGenerator, Algorithm>::
@@ -395,8 +396,8 @@ namespace SBL
       //Compute a spanning tree (just used the provided generator)
       this->m_spanning_tree_generator(connected_component, t);
     };
-
-
+    
+    
     template <class Graph, class StopCondition, class SpanningTreeGenerator, class Algorithm>
     void
     T_Spanning_tree_solver<Graph, StopCondition, SpanningTreeGenerator, Algorithm>::
@@ -404,16 +405,16 @@ namespace SBL
     {
       // We add all vertices and edges from g2 that aren't in g1
       // (everything is done within the sub graph class)
-
+      
       // get the edges
       std::vector<Edge> g2_edges;
       g2.get_edges(std::back_inserter(g2_edges));
-
+      
       // add the edges
       for(typename std::vector<Edge>::iterator it = g2_edges.begin();
-	  it != g2_edges.end();
-	  it++)
-	g1.add_edge(*it);
+          it != g2_edges.end();
+          it++)
+        g1.add_edge(*it);
     }
     
   }//end namespace CADS
