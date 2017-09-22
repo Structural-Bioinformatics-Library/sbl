@@ -90,6 +90,10 @@ Given an intersection graph \eql{G}, the \eql{D-\FM~problem} consists in
 computing \eql{\optimalD{D}(G) = \max_{\mathcal{S} \in \mathcal{S}_{D}(G)} \optimal(\mathcal{S})}.
 \sbl_end{definition}
 
+Intuitively, the D-family-matching problem involves computing disjoint subset of nodes
+(clusters of clusters, or meta-clusters) such that the inconsitencies are minimized
+(clusters which are in the same meta-cluster have a minimum number of divergent points). 
+
 \sbl_comment{
 The D-family-matching problem consists in computing disjoint
 subsets of nodes (clusters of clusters, or meta-clusters) such that 
@@ -149,7 +153,8 @@ Spanning Tree Solver):
   spaning tree</em>, or a <em> random spanning tree </em>;
 \li the property \eql{\Pi(\mathcal{M})} returns true once we have computed a solution on the maximum
 spanning tree, as well as a solution on \eql{n_i}  distinct random spanning trees (for a
-given \eql{n_i}
+given \eql{n_i}) or if the \eql{p} first distinct solutions have a score contained in an interval
+of size \eql{\epsilon}.
 \li \eql{\mathcal{A}} is the polynomial time algorithm on trees described in ADDREF
 with an additional step: edges for which both extremities belong to the same meta-cluster (and
 previously unaccounted for) are added to the said meta-cluster.
@@ -223,17 +228,84 @@ and meta-clusters:
 
 
 \verbatim
+#cluster the input data (contained in the .txt file) set into 5 cluster using k-means++
 sbl-cluster-k-means-euclid.exe --k-means-k 5 --points-file points-N1000-d20.txt --k-means-selector=plusplus -o
 
-sbl-clusters-display.py -f points-N1000-d20.txt -c
-sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -C sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__centers.txt
+#display the clusters
+sbl-clusters-display.py -f points-N1000-d20.txt -c sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -C sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__centers.txt
 
+#cluster the input data (contained in the .txt file) set into 20 cluster using k-means++
 sbl-cluster-k-means-euclid.exe --k-means-k 20 --points-file points-N1000-d20.txt --k-means-selector=plusplus - o
 
+#display the clusters
 sbl-clusters-display.py -f points-N1000-d20.txt -c sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt -C sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__centers.txt
 
+#compute the d-family-matching on the two previous clusterings with D=4 and 10000 iterations
 sbl-d-family-matching.exe -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt --diameter-constraint 4 --num-iterations 10000
+
+#create a clustering file from the meta-cluster mapping and the original cluster file
+sbl-map-meta-clusters.py -c sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -m sbl-d-family-matching__clust1-meta-clusters.txt -o meta-clusters.txt
+
+#display the meta-clusters
+sbl-clusters-display.py -c meta-clusters.txt -f points-N1000-d20.txt 
+
+#compute the d-family-matching but add a threshold on the intersection graph edge weights
+sbl-d-family-matching.exe -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt --diameter-constraint 4 --num-iterations 10000 --intersection-threshold 10
+
+#create a clustering file
+sbl-map-meta-clusters.py -c sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -m sbl-d-family-matching__clust1-meta-clusters.txt -o meta-clusters.txt
+
+#display the meta clusters
+sbl-clusters-display.py -c meta-clusters.txt -f points-N1000-d20.txt 
 \endverbatim
+
+
+\anchor fig-cluster-k-mean-example
+<center>
+<table  border="1" class="image">
+<tr>
+<td>
+<center>(A)</center>
+</td>
+<td>
+<center>(B)</center>
+</td>
+</tr>
+w<tr>
+<td>
+<IMG align="MIDDLE" src="../fig/k5d20.png" height="350"/>
+</td>
+<td>
+<IMG align="MIDDLE" src="../fig/k20d20.png" height="350"/>
+</td>
+</tr>
+<tr>
+<td>
+<center>(C)</center>
+</td>
+<td>
+<center>(D)</center>
+</td>
+</tr>
+<tr>
+<td>
+<IMG align="MIDDLE" src="../fig/no_pruning_meta_clusters.png" height="350"/>
+</td>
+<td>
+<IMG align="MIDDLE" src="../fig/pruning_meta_clusters.png" height="350"/>
+</td>
+</tr>
+<tr>
+<tr><td colspan=2 class="caption"> 
+(A) The result of \eql{\kmeanspp} with five clusters. 
+(B) The result of \eql{\kmeanspp} with twenty clusters.
+(C) The result of the \eql{\stsGD} algorithm after 10000 iterations. Note that the algorithm is sensitive to outliers, this results in returning a unique meta-cluster.
+(D) The result of the \eql{\stsGD} algorithm after 10000 iterations with an intersection threshold of 10. By using the --intersection-threshold option, we can specify a threshold for the edge weights under which the corresponding edges will not be added to the graph. This allows to correctly identify the "correct" meta-clusters for this example. 
+</td></tr>
+</table>
+</center>
+
+
 
 
 \sbl_end_package_user_manual{D_family_matching}
