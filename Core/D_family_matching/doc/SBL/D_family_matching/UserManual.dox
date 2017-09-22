@@ -192,7 +192,7 @@ Algorithm~$\mathcal{A}(G,T^{t},D)$;  $\mathcal{M} := \mathcal{M} \cup \mathcal{S
 
 We implemented a version of the previous algorithm called \eql{\stsGD} (for
 Spanning Tree Solver):
-\li the spanning tree generator $\mathcal{R}$ returns a <em> maximum
+\li the spanning tree generator \eql{\mathcal{R}} returns a <em> maximum
   spaning tree</em>, or a <em> random spanning tree </em>;
 \li the property \eql{\Pi(\mathcal{M})} returns true once we have computed a solution on the maximum
 spanning tree, as well as a solution on \eql{n_i}  distinct random spanning trees (for a
@@ -303,7 +303,7 @@ sbl-clusters-display.py -c meta-clusters.txt -f points-N1000-d20.txt
 \endverbatim
 
 
-\anchor fig-cluster-k-mean-example
+\anchor fig-cluster-k-mean-example-2
 <center>
 <table  border="1" class="image">
 <tr>
@@ -314,6 +314,7 @@ sbl-clusters-display.py -c meta-clusters.txt -f points-N1000-d20.txt
 <center>(B)</center>
 </td>
 </tr>
+
 <tr>
 <td>
 <IMG align="MIDDLE" src="../fig/k5d20.png" height="350"/>
@@ -322,6 +323,7 @@ sbl-clusters-display.py -c meta-clusters.txt -f points-N1000-d20.txt
 <IMG align="MIDDLE" src="../fig/k20d20.png" height="350"/>
 </td>
 </tr>
+
 <tr>
 <td>
 <center>(C)</center>
@@ -330,6 +332,7 @@ sbl-clusters-display.py -c meta-clusters.txt -f points-N1000-d20.txt
 <center>(D)</center>
 </td>
 </tr>
+
 <tr>
 <td>
 <IMG align="MIDDLE" src="../fig/no_pruning_meta_clusters.png" height="350"/>
@@ -338,8 +341,9 @@ sbl-clusters-display.py -c meta-clusters.txt -f points-N1000-d20.txt
 <IMG align="MIDDLE" src="../fig/pruning_meta_clusters.png" height="350"/>
 </td>
 </tr>
+
 <tr>
-<tr><td colspan=2 class="caption"> 
+<td colspan=2 class="caption"> 
 (A) The result of \eql{\kmeanspp} with five clusters. 
 (B) The result of \eql{\kmeanspp} with twenty clusters.
 (C) The result of the \eql{\stsGD} algorithm after 10000 iterations. Note that the algorithm is sensitive to outliers, this results in returning a unique meta-cluster.

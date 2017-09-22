@@ -28,7 +28,7 @@
 #define _D_FAMILY_MATCHING_PROBLEM_HPP_
 
 /**
-\file D_Family_matching_traits.hpp
+\file D_Family_matching_problem_traits.hpp
 
    \brief  Traits class for instantiating the workflow.
 

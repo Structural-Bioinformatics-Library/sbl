@@ -200,8 +200,6 @@ namespace SBL
     template <class ModuleTraits, template<class G = typename ModuleTraits::Graph> class TSolutionComputer>
     unsigned T_D_Family_matching_module<ModuleTraits, TSolutionComputer>::s_D = 1;
 
-    //! \cond INTERNAL_PUBLIC_METHODS
-
     template <class ModuleTraits, template<class G = typename ModuleTraits::Graph> class TSolutionComputer>
     T_D_Family_matching_module<ModuleTraits, TSolutionComputer>::
     T_D_Family_matching_module(void)
