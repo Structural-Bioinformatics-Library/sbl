@@ -44,7 +44,7 @@ if(BUILD_STATIC_SBL)
       message(STATUS "Building STATIC executables...")
       set(CMAKE_FIND_LIBRARY_SUFFIXES ".a")
       if(CMAKE_EXE_LINKER_FLAGS)
-        set(CMAKE_EXE_LINKER_FLAGS "-static ${CMAKE_EXE_LINKER_FLAGS}")
+	set(CMAKE_EXE_LINKER_FLAGS "-static ${CMAKE_EXE_LINKER_FLAGS}")
       else()
         set(CMAKE_EXE_LINKER_FLAGS "-static")
       endif()
@@ -52,6 +52,8 @@ if(BUILD_STATIC_SBL)
     endif()
   endif()
 endif()
+
+
 
 
 if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")

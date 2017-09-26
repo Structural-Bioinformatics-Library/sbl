@@ -8,6 +8,7 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
 
+  message(${SBL_COMMON_LIBS})
   create_sbl_program(example_earth_mover_distance) 
   create_sbl_program(example_earth_mover_distance_with_connectivity_constraints)
   create_sbl_program(example_earth_mover_distance_connectivity_constraints_checker) 
