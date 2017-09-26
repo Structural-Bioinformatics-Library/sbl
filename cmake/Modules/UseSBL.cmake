@@ -24,6 +24,14 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 message(STATUS "Building in ${CMAKE_BUILD_TYPE} mode...")
 
+include_directories("${PROJECT_BINARY_DIR}")
+
+include(${SBL_CMAKE_DIR}/SBL_UseLibraries.cmake)
+include(${SBL_CMAKE_DIR}/SBL_UseOptionalLibraries.cmake)
+include(${SBL_CMAKE_DIR}/SBL_UseCore.cmake)
+include(${SBL_CMAKE_DIR}/SBL_UseModels.cmake)
+include(${SBL_CMAKE_DIR}/SBL_CreateSBLProgram.cmake)
+
 if(BUILD_STATIC_SBL)
   message(STATUS "Building STATIC executables...")
   if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
@@ -36,23 +44,15 @@ if(BUILD_STATIC_SBL)
       message(STATUS "Building STATIC executables...")
       set(CMAKE_FIND_LIBRARY_SUFFIXES ".a")
       if(CMAKE_EXE_LINKER_FLAGS)
-	set(CMAKE_EXE_LINKER_FLAGS "-static ${CMAKE_EXE_LINKER_FLAGS}")
+        set(CMAKE_EXE_LINKER_FLAGS "-static ${CMAKE_EXE_LINKER_FLAGS}")
       else()
-	set(CMAKE_EXE_LINKER_FLAGS "-static")
+        set(CMAKE_EXE_LINKER_FLAGS "-static")
       endif()
       set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} pthread)
     endif()
   endif()
 endif()
 
-
-include_directories("${PROJECT_BINARY_DIR}")
-
-include(${SBL_CMAKE_DIR}/SBL_UseLibraries.cmake)
-include(${SBL_CMAKE_DIR}/SBL_UseOptionalLibraries.cmake)
-include(${SBL_CMAKE_DIR}/SBL_UseCore.cmake)
-include(${SBL_CMAKE_DIR}/SBL_UseModels.cmake)
-include(${SBL_CMAKE_DIR}/SBL_CreateSBLProgram.cmake)
 
 if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
 #Traits class defines types that are not used locally, so we desactive these warnings
