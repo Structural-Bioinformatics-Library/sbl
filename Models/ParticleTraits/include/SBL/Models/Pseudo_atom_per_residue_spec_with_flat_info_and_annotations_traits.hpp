@@ -140,7 +140,7 @@ namespace SBL
 	typedef typename GeometricKernel::FT              FT;
     
 #ifdef CGAL_VERSION_GEQ_4_10
-	typedef GeometricKernel::Weighted_point_3          Weighted_point;
+	typedef typename GeometricKernel::Weighted_point_3          Weighted_point;
 #else
 	typedef CGAL::Weighted_point<Point_3, FT>          Weighted_point;
 #endif
