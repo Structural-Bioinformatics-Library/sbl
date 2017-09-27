@@ -8,6 +8,6 @@ find_package(SBL)
 if ( SBL_FOUND )
   include(${SBL_USE_FILE})
   
-  create_sbl_program(rst_mst_example)  
+  create_sbl_program(example_rst_mst)  
 
 endif()

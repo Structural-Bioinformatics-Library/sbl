@@ -9,6 +9,6 @@ if ( SBL_FOUND )
   include(${SBL_USE_FILE})
   
   create_sbl_application(sbl-d-family-matching)  
-  create_sbl_application(sbl-VI)
+  create_sbl_application(sbl-d-family-matching-VI)
 
 endif()
