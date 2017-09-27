@@ -134,8 +134,15 @@ namespace SBL
       //! \copydoc SBL::IO::Loader_base::get_name
       inline std::string get_name(void)const;
 
+      //! Print high level statistics on the loaded files.
+      inline void statistics(std::ostream& out);
+
       inline Clustering& get_clustering(unsigned index) {return this->m_clusterings[index]; };
-  
+
+      inline Graph* get_graph(){return &this->m_graph; };
+
+      inline void add_file_name(const std::string& file_name);
+
       inline bool build();
 
       inline bool read_one_clustering_per_file();
@@ -145,15 +152,9 @@ namespace SBL
       inline bool read_two_clusterings_one_file();
   
       inline void build_graph(Clustering& clustering_one, Clustering& clustering_two);
-
   
       inline unsigned get_weight(const Cluster* struct_one, const Cluster* struct_two) const;
 
-      //! Print high level statistics on the loaded files.
-      inline void statistics(std::ostream& out);
-
-      inline Graph* get_graph(){return &this->m_graph; };
-    
     };
     // end T_Clustering_loader
 
@@ -177,6 +178,15 @@ namespace SBL
       : Base(other)
     {
     };
+
+    
+    template <class Graph, class Clustering>
+    void
+    T_Clustering_loader<Graph, Clustering>::
+    add_file_name(const std::string& file_name)
+    {
+      this->s_filenames.push_back(file_name);
+    }
 
     template <class Graph, class Clustering>
     boost::program_options::options_description
