@@ -260,7 +260,7 @@ original point clouds.
 This example loads two input clusterings and computes their 3-Family matching using random
 spanning trees or a minimum spanning tree.
 
-\include "D_family_matching/rst_mst_example.cpp"
+\include "D_family_matching/example_rst_mst.cpp"
 
 \section sec-DFM-application Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
