@@ -41,20 +41,20 @@ if(BUILD_STATIC_SBL)
       message(STATUS "Building as most as possible STATIC executables...")
       set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /bigobj")
     else()
-      message(STATUS "Building STATIC executables...")
       set(CMAKE_FIND_LIBRARY_SUFFIXES ".a")
       if(CMAKE_EXE_LINKER_FLAGS)
 	set(CMAKE_EXE_LINKER_FLAGS "-static ${CMAKE_EXE_LINKER_FLAGS}")
       else()
         set(CMAKE_EXE_LINKER_FLAGS "-static")
       endif()
-      set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} pthread)
     endif()
   endif()
 endif()
 
 
-
+if(NOT "${WIN32}" AND NOT "${WIN64}" AND NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+  set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} pthread)
+endif()
 
 if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
 #Traits class defines types that are not used locally, so we desactive these warnings
