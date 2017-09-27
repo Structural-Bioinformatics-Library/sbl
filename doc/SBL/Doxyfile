@@ -1789,6 +1789,7 @@ EXTRA_PACKAGES         = comment \
                          algorithmic \
                          amssymb \
                          amsmath \
+                         calligra \
                          xspace \
                          xparse \
                          nicefrac \

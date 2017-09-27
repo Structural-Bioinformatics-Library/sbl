@@ -25,7 +25,7 @@
 #ifndef _SBL_IO_GRAPH_LOADER_HPP_
 #define _SBL_IO_GRAPH_LOADER_HPP_
 
-/** \file src/Morse_theory_based_analyzer/Graph_loader.hpp
+/** \file src/Earth_mover_distance/Graph_loader.hpp
    \brief Loader for one or more txt files listing weights.
    \author Tom Dreyfus
    \details 

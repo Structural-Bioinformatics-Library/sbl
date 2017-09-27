@@ -1,0 +1,426 @@
+/**
+\sbl_new_CADS_package{D_family_matching, R. Tetley and F. Cazals and D. Mazauric, Computing  matchings between clusters of clusters with diameter constraints.}
+*/
+/**
+\sbl_start_package_user_manual{D_family_matching}
+
+\sbl_add_logo_legend{D_family_matching}
+
+\sbl_add_authors{R. Tetley and F. Cazals and D. Mazauric}
+
+\tableofcontents
+
+
+
+\section sec-D_family_matching-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+While clustering is ubiquitous in data science, with selected methods
+provided in the package \sbl_ref_package{Cluster_engines} , picking a
+particular clustering algorithm and tuning its parameters is in
+general a non trivial task.
+
+In order to alleviate this task, this package provides methods to
+compare two clusterings, by computing a <em>mapping</em> between the
+clusters of these clusterings.  In doing so, groups of clusters called
+<em>meta-clusters</em>are formed within each clustering, and a 1-to-1
+correspondence between these meta-clusters is provided.  (We note in
+passing that our mapping goes beyond a 1-to-1 matching between the
+clusters \cite larsen1999fast, \cite dongen2000performance .)
+
+The following comments are in order:
+
+\li It has been noticed  \cite strehl2002cluster that <em> In fact, the
+right number of clusters in a dataset often depends on the scale
+at which the dataset is inspected.</em> In this package, we provide
+algorithms which are parameterized by a scale parameter \eql{D},
+namely the maximum diameter of the subgraph connecting clusters to
+define meta-clusters.
+
+
+\li Various cluster comparison measures have been proposed, and we
+refer the reader to \cite cazals2017comparing for a thorough review of
+these.  The main drawback of these methods are that (i) they typically
+return a number qualifying the coherence between the clusterings,
+without any mapping the clusters with one another, and (ii) they do not
+accommodate  any scale parameter.
+
+<p> In the sequel, we formalize the clustering comparison problem in a
+manner answering the two needs just discussed, and document the
+classes provided. For comparison purposes, 
+this package  also  provides an implementation of the 
+variation of information (VI) 
+ \cite meila2002comparing , a metric based on information theoretical concepts.
+
+
+\section sec-D_family_matching-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-DFM-blabla Terminology and pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{definition}
+Consider a dataset \eql{P} consisting of \eql{n} observations (data points or points for short).
+A <em>clustering</em> is a partition of the input dataset into disjoint
+subsets called <em>clusters</em>.
+\sbl_end{definition}
+
+\sbl_begin{definition}
+A  <em>partial clustering</em> is a collection of clusters whose union
+is strictly contained in the input dataset (e.g. some outliers have been removed).
+\sbl_end{definition}
+
+\sbl_begin{definition}
+Consider a dataset \eql{P} and two partial clusterings \eql{F = \\{F_{1},
+\ldots, F_{r} \\}} and \eql{F' = \\{F'_{1}, \ldots, F'_{r'} \\}} of \eql{P}.
+The <em>edge-weighted intersection graph</em> \eql{G = (U, U', E, w)} is then
+constructed as follows.
+The set \eql{U = \\{u_{1}, \dots, u_{r}\\}} corresponds to the clustering \eql{F}.
+To each vertex \eql{u_{i}}, we associate the set \eql{F_{i} \in F}.
+The set \eql{U' = \\{u'_{1}, \dots, u'_{r'}\\}} corresponds to the clustering \eql{F'}.
+To each vertex \eql{u'_{i}}, we associate the set \eql{F'_{i} \in F}.
+The set of edges of \eql{G} is
+\eql{E = \\{\\{u_{i},u'_{j}\\} \mid F_{i} \cap F'_{j} \neq \emptyset, 1 \leq i \leq r, 1 \leq j \leq r'\\}}.
+The weight of any edge \eql{e = \\{u_{i}, u'_{j}\\} \in E} is
+\eql{w_{e} = |F_{i} \cap F'_{j}|}.
+\sbl_end{definition}
+
+\sbl_begin{definition}
+Consider two clusterings \eql{F = \\{F_{1},
+\ldots, F_{r} \\}} and \eql{F' = \\{F'_{1}, \ldots, F'_{r'} \\}} of an identical dataset \eql{P}.
+To a given cluster \eql{F_i} we associate \eql{\mathcal{P}(i) =\frac{t_i}{t}} where \eql{t_i = |F_i|}
+and \eql{t = |P|}.
+The <em> entropy </em> associated with clustering \eql{F} is defined as \eql{\mathcal{H} = -\sum\limits_{i=1}^r\mathcal{P}(i)\log{P(i)}}.
+Let \eql{F_i \in F} and \eql{F'_j \in F'}, define \eql{\mathcal{P}(i, j) = \frac{|F_i \cup F'_j|}{t}}.
+The <em> mutual information </em> between \eql{F} and \eql{F'} is defined as
+\eql{\mathcal{I}(F, F') = \sum\limits_{i=1}^r\sum\limits_{j=1}^{r'}\mathcal{P}(i, j)\log{\frac{\mathcal{P}(i, j)}{\mathcal{P}(i)\mathcal{P}(j)}}}.
+From this, we define the <em> variation of information </em> between \eql{F} and \eql{F'} as
+\eql{\mathcal{VI}(F, F') = \mathcal{H}(F) + \mathcal{H}(F') - 2\mathcal{I}(F, F')}. 
+\sbl_end{definition}
+
+\sbl_comment{
+...intersection graph G constructed from F and F 0 . A node of G
+represents a cluster, an edge between two nodes means that the
+intersection between the two corresponding clusters is not empty, and
+the weight of an edge is the number of items (elements) shared by the
+two clusters (that necessarily belong to different clusterings).
+}
+
+\subsection sec-DFM-pb-statement Problem statement
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{definition}
+Let \eql{D \in \mathbb{N}^{+}}.
+Let \eql{G = (V,E,w)} be an intersection graph.
+A \eql{D-\FM} for \eql{G} is a family \eql{\mathcal{S} = \\{S_{1}, \ldots,
+S_{k}\\}, k \geq 1}, such that, for every \eql{i,j \in \\{1, \ldots, k\\}},
+if \eql{i \neq j}, then:
+\eql{S_{i} \subseteq V,
+S_{i} \neq \emptyset,
+S_{i} \cap S_{j} = \emptyset}
+ and the graph \eql{G[S_{i}]} induced by the set of nodes \eql{S_{i}} has diameter at most \eql{D}.
+\sbl_end{definition}
+
+
+The score \eql{\optimal(\mathcal{S})} of a \eql{D}-family-matching \eql{\mathcal{S}} is
+\eql{\optimal(\mathcal{S}) = \sum\limits_{i=1}^{k}~ \sum\limits_{e \in E(G[S_{i}])} w_{e}}.
+
+\sbl_begin{definition}
+Let \eql{\mathcal{S}_{D}(G)} be the set of all
+\eql{D-\FM~} for \eql{G}.
+Let \eql{D \in \mathbb{N}^{+}}.
+Given an intersection graph \eql{G}, the \eql{D-\FM~problem} consists in
+computing \eql{\optimalD{D}(G) = \max_{\mathcal{S} \in \mathcal{S}_{D}(G)} \optimal(\mathcal{S})}.
+\sbl_end{definition}
+
+Intuitively, the D-family-matching problem involves computing disjoint subset of nodes
+(clusters of clusters, or meta-clusters) such that the inconsitencies are minimized
+(clusters which are in the same meta-cluster have a minimum number of divergent points). 
+
+\sbl_comment{
+The D-family-matching problem consists in computing disjoint
+subsets of nodes (clusters of clusters, or meta-clusters) such that 
+\li  every such subset induces a sub-graph of G of diameter at most a given constant \eql{D\geq 1}, 
+\li (ii) the number of items, for which the two clusters that contain
+it (in F and in F 0) are in a same meta-cluster, is maximum. This
+parameter corresponds to the score of a solution.
+}
+
+\subsection sec-DF-complexity Problem hardness
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The decision version of the \eql{D-\FM} problem is NP-complete for:
+\li bipartite graphs of maximum degree \eql{3}
+\li bipartite graphs of maximum degree \eql{4} even if the maximum weight is
+constant.
+
+The \eql{2-\FM} problem is NP-complete for bipartite graphs of
+maximum degree \eql{3} and with unary weights.
+
+There exist polynomial time algorithms for certain classes of graphs:
+\li For a tree \eql{T}, the \eql{D-\FM} problem can be solved in
+\eql{O(D^2\Delta^2n)} time (where \eql{\Delta} is the maximum degree of \eql{T}
+and \eql{n} the number of nodes). 
+\li For a path \eql{P},  the \eql{D-\FM} problem can be solved in
+\eql{O(Dn)} time.  
+\li For a cycle \eql{C} (or any graph of maximum degree 2),  the \eql{D-\FM} problem can be solved in
+\eql{O(D^2n)} time.  
+
+\subsection sec-DFM-algos Algorithms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The implemented algorithms follows the generic design presented in  \cite cazals2017comparing .
+
+\anchor alg-gen
+
+\f{algorithm}{
+\begin{algorithmic}[1]
+\REQUIRE{An intersection graph $G = (V,E,w)$, an integer $D \geq 1$,
+  a property $\Pi$, a spanning tree generator $\mathcal{R}$, and an
+  algorithm~$\mathcal{A}$.}
+\STATE $\mathcal{M} := \emptyset$, $t := 0$
+\WHILE{$\neg~\Pi(\mathcal{M})$}
+\STATE $t : = t + 1$;  Compute the spanning tree $T^{t} := \mathcal{R}(G,t)$
+\STATE Compute $\mathcal{S}^{t}$ by using
+Algorithm~$\mathcal{A}(G,T^{t},D)$;  $\mathcal{M} := \mathcal{M} \cup \mathcal{S}^{t}$
+\ENDWHILE
+\RETURN $\mathcal{S} \in \mathcal{M}$ of maximum score
+
+\end{algorithmic}
+\caption{Generic algorithm for the $D$-\FM~problem.}
+\f}
+
+We implemented a version of the previous algorithm called \eql{\stsGD} (for
+Spanning Tree Solver):
+\li the spanning tree generator \eql{\mathcal{R}} returns a <em> maximum
+  spaning tree</em>, or a <em> random spanning tree </em>;
+\li the property \eql{\Pi(\mathcal{M})} returns true once we have computed a solution on the maximum
+spanning tree, as well as a solution on \eql{n_i}  distinct random spanning trees (for a
+given \eql{n_i}) or if the \eql{p} first distinct solutions have a score contained in an interval
+of size \eql{\epsilon}.
+\li \eql{\mathcal{A}} is the polynomial time algorithm on trees described in  \cite cazals2017comparing
+with an additional step: edges for which both extremities belong to the same meta-cluster (and
+previously unaccounted for) are added to the said meta-cluster.
+
+\section sec-D_family_matching-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-DFM-design Design
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The package is centered around the generic the algorithm discussed above.
+\li The class SBL::CADS::T_Spanning_tree_solver\<\sbl_tparam{Graph},
+\sbl_tparam{StopCondition}, \sbl_tparam{SpanningTreeGenerator},
+\sbl_tparam{Algorithm}\> implements the algorithm in the most generic manner
+possible.
+\li The classes SBL::CADS::Maximum_spanning_tree_property and
+SBL::CADS::Random_spanning_tree_property provide ways to store solutions as well
+as compute stop conditions for the main algorithm.
+\li The classes
+SBL::CADS::T_Maximum_spanning_tree_generator\<\sbl_tparam{Graph}\> and
+SBL::CADS::T_Random_spanning_tree_generator\<\sbl_tparam{Graph}\> allow the
+generation of spanning trees (maximum or random) on an input graph.
+\li The class SBL::CADS::T_Tree_solver\<\sbl_tparam{Graph}\> contains the
+polynomial time algorithm to compute a solution on a tree. 
+\li Two pre-instantiated versions of the SBL::CADS::T_Spanning_tree_solver are
+provide: SBL::CADS::T_MST_Solution_computer\<\sbl_tparam{Graph}\> computes a
+unique solution on a maximum spanning tree,
+SBL::CADS::T_RST_Solution_computer\<\sbl_tparam{Graph}\> computes a user inputed
+number of solutions on random spanning trees and returns the best one.
+\li We provide two module classes:
+SBL::Modules::T_RST_MST_D_Family_matching_module\<\sbl_tparam{ModuleTraits}\> is
+the \eql{\stsGD} algorithm packaged in a module,
+SBL::Modules::T_D_Family_matching_module\<\sbl_tparam{Graph},
+\sbl_tparam{TSolutionComputer}\> lets the user decide which solution computer to
+use (can be a custom one or any of the ones provided). 
+\li The class SBL::CADS::T_VI_computer<\sbl_tparam{Clustering}> provides a functor
+for computing the so called variation of information. 
+
+
+\subsection sec-DFM-functionalities Functionalities
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\li Generic input: two text files giving for each point the index of its clusters
+(as outputed by \sbl_ref_package{Cluster_engines})
+
+\li D-family-matching output: for each clustering, a .txt file mapping each original
+cluster to its meta-cluster, a .dot file containing the intersection graph as
+well as the solution highlighted in red, a .xml file containing various
+statistics on all the computed solutions (number of meta-clusters, score, size,
+etc...)
+
+\sbl_begin{remark}
+Visualization: we also provide scripts for displaying the meta-clusters on the
+original point clouds. 
+\sbl_end{remark}
+
+\section sec-DFM-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This example loads two input clusterings and computes their 3-Family matching using random
+spanning trees or a minimum spanning tree.
+
+\include "D_family_matching/rst_mst_example.cpp"
+
+\section sec-DFM-application Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides an executable to compute the meta-clusters from two input
+clusterings. It is a direct implementation of the \eql{stsGD} algorithm.
+
+
+<b>Example 1:</b> Computing the \eql{D-\FM} from two clusterings obtained by
+using the \eql{\kmeanspp} algorithm (provided in
+\sbl_ref_package{Cluster_engines}). Then, visualizing the corresponding clusters
+and meta-clusters:
+
+
+\verbatim
+#cluster the input data (contained in the .txt file) set into 5 cluster using k-means++
+sbl-cluster-k-means-euclid.exe --k-means-k 5 --points-file points-N1000-d20.txt --k-means-selector=plusplus -o
+
+#display the clusters
+sbl-clusters-display.py -f points-N1000-d20.txt -c sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -C sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__centers.txt
+
+#cluster the input data (contained in the .txt file) set into 20 cluster using k-means++
+sbl-cluster-k-means-euclid.exe --k-means-k 20 --points-file points-N1000-d20.txt --k-means-selector=plusplus - o
+
+#display the clusters
+sbl-clusters-display.py -f points-N1000-d20.txt -c sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt -C sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__centers.txt
+
+#compute the d-family-matching on the two previous clusterings with D=4 and 10000 iterations
+sbl-d-family-matching.exe -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt --diameter-constraint 4 --num-iterations 10000
+
+#create a clustering file from the meta-cluster mapping and the original cluster file
+sbl-map-meta-clusters.py -c sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -m sbl-d-family-matching__clust1-meta-clusters.txt -o meta-clusters.txt
+
+#display the meta-clusters
+sbl-clusters-display.py -c meta-clusters.txt -f points-N1000-d20.txt 
+
+#compute the d-family-matching but add a threshold on the intersection graph edge weights
+sbl-d-family-matching.exe -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt --diameter-constraint 4 --num-iterations 10000 --intersection-threshold 10
+
+#create a clustering file
+sbl-map-meta-clusters.py -c sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -m sbl-d-family-matching__clust1-meta-clusters.txt -o meta-clusters.txt
+
+#display the meta clusters
+sbl-clusters-display.py -c meta-clusters.txt -f points-N1000-d20.txt 
+\endverbatim
+
+
+\anchor fig-cluster-k-mean-example-2
+<center>
+<table  border="1" class="image">
+<tr>
+<td>
+<center>(A)</center>
+</td>
+<td>
+<center>(B)</center>
+</td>
+</tr>
+
+<tr>
+<td>
+<IMG align="MIDDLE" src="../fig/k5d20.png" height="350"/>
+</td>
+<td>
+<IMG align="MIDDLE" src="../fig/k20d20.png" height="350"/>
+</td>
+</tr>
+
+<tr>
+<td>
+<center>(C)</center>
+</td>
+<td>
+<center>(D)</center>
+</td>
+</tr>
+
+<tr>
+<td>
+<IMG align="MIDDLE" src="../fig/no_pruning_meta_clusters.png" height="350"/>
+</td>
+<td>
+<IMG align="MIDDLE" src="../fig/pruning_meta_clusters.png" height="350"/>
+</td>
+</tr>
+
+<tr>
+<td colspan=2 class="caption"> 
+(A) The result of \eql{\kmeanspp} with five clusters. 
+(B) The result of \eql{\kmeanspp} with twenty clusters.
+(C) The result of the \eql{\stsGD} algorithm after 10000 iterations. Note that the algorithm is sensitive to outliers, this results in returning a unique meta-cluster.
+(D) The result of the \eql{\stsGD} algorithm after 10000 iterations with an intersection threshold of 10. By using the --intersection-threshold option, we can specify a threshold for the edge weights under which the corresponding edges will not be added to the graph. This allows to correctly identify the "correct" meta-clusters for this example. 
+</td></tr>
+</table>
+</center>
+
+
+<b>Example 2:</b> Computing the variation of information from two previous clusterings and comparing
+it to the \eql{D-\FM} score for various values of \eql{D}. We use normalized versions of \eql{\mathcal{VI}} and
+our score (\eql{s_{\mathcal{VI}} = \mathcal{VI} / \log{t}, s_{\Phi} = 1 - \Phi/t}):
+
+\verbatim
+#compute the variation of information:
+sbl-VI.exe -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt 
+
+#compute the d-family-matching on the two previous clusterings with D=1 and 10000 iterations
+sbl-d-family-matching.exe -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt --diameter-constraint 1 --num-iterations 10000
+
+#compute the d-family-matching on the two previous clusterings with D=2 and 10000 iterations
+sbl-d-family-matching.exe -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt --diameter-constraint 2 --num-iterations 10000
+
+#compute the d-family-matching on the two previous clusterings with D=3 and 10000 iterations
+sbl-d-family-matching.exe -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt --diameter-constraint 3 --num-iterations 10000
+
+#compute the d-family-matching on the two previous clusterings with D=4 and 10000 iterations
+sbl-d-family-matching.exe -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_5__clusters.txt -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mode_plusplus__iter_max_10__k_20__clusters.txt --diameter-constraint 4 --num-iterations 10000
+\endverbatim
+
+
+\anchor fig-cluster-vi-example
+<center>
+<table  border="1" class="image">
+<tr>
+<td>
+<center>\eql{s_{\mathcal{VI}}}</center>
+</td>
+<td>
+<center>\eql{s_{\Phi}, D=1}</center>
+</td>
+<td>
+<center>\eql{s_{\Phi}, D=2}</center>
+</td>
+<td>
+<center>\eql{s_{\Phi}, D=3}</center>
+</td>
+<td>
+<center>\eql{s_{\Phi}, D=4}</center>
+</td>
+</tr>
+<tr>
+<td>
+<center>0.45</center>
+</td>
+<td>
+<center>0.33</center>
+</td>
+<td>
+<center>0.08</center>
+</td>
+<td>
+<center>0.08</center>
+</td>
+<td>
+<center>0</center>
+</td>
+</tr>
+</table>
+</center>
+
+Our comparison scheme rapidly converges to 0 as most smaller clusters of the second clustering can be aggregated into one of bigger clusters of the first clustering when \eql{D \geq 2}. 
+
+\sbl_end_package_user_manual{D_family_matching}
+*/
