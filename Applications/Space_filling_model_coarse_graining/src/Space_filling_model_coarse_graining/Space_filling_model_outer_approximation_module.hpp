@@ -99,6 +99,22 @@
 #include <SBL/IO/Sphere_3_molecular_view.hpp>
 #endif
 
+#ifdef CGAL_VERSION_GEQ_4_10
+
+#ifndef _CGAL_WEIGHTED_POINT_3_H_
+#define _CGAL_WEIGHTED_POINT_3_H_
+#include <CGAL/Weighted_point_3.h>
+#endif
+
+#else
+
+#ifndef _CGAL_WEIGHTED_POINT_H_
+#define _CGAL_WEIGHTED_POINT_H_
+#include <CGAL/Weighted_point.h>
+#endif
+
+#endif
+
 namespace SBL
 {
 
@@ -184,8 +200,14 @@ namespace SBL
       //! \copydoc Outer_approximation_builder::Point_3
       typedef typename Outer_approximation_builder::Point_3                               Point_3;
 
+
+#ifdef CGAL_VERSION_GEQ_4_10
+      //! Representation of a ball used for viewing a ball in VMD.
+      typedef typename ModuleTraits::Particle_traits::Geometric_kernel::Weighted_point_3          Weighted_point;
+#else
       //! Representation of a ball used for viewing a ball in VMD.
       typedef CGAL::Weighted_point<Point_3, double>                                       Weighted_point;
+#endif
 
       //! @}
       //! \name Attributes

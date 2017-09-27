@@ -44,6 +44,22 @@
 #include <vector>
 #endif
 
+#ifdef CGAL_VERSION_GEQ_4_10
+
+#ifndef _CGAL_WEIGHTED_POINT_3_H_
+#define _CGAL_WEIGHTED_POINT_3_H_
+#include <CGAL/Weighted_point_3.h>
+#endif
+
+#else
+
+#ifndef _CGAL_WEIGHTED_POINT_H_
+#define _CGAL_WEIGHTED_POINT_H_
+#include <CGAL/Weighted_point.h>
+#endif
+
+#endif
+
 //List of classes
 template <class AlphaComplex3>  class T_Space_filling_model_coarse_graining_interpolated_cover; 
 
@@ -81,8 +97,13 @@ public:
 
 private:
 
+#ifdef CGAL_VERSION_GEQ_4_10
   //! Representation of a 3D weighted point in the alpha-complex.
-  typedef typename CGAL::Weighted_point<Point_3, FT>                              Weighted_point;
+      typedef typename K::Weighted_point_3          Weighted_point;
+#else
+  //! Representation of a 3D weighted point in the alpha-complex.
+      typedef CGAL::Weighted_point<Point_3, FT>                                       Weighted_point;
+#endif
 
   //! List of weighted points.
   typedef typename std::vector<Weighted_point>                                    Weighted_point_vector;

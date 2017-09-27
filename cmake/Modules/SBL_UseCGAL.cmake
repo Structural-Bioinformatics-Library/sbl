@@ -70,7 +70,11 @@ if(CGAL_FOUND)
       set(SBL_WITH_CGAL ON)
       
     endif()
-    
+
+    #From CGAL 4.10, a number of classes are deprecated
+    if(${CGAL_MAJOR_VERSION} GREATER_EQUAL "4" AND ${CGAL_MINOR_VERSION} GREATER_EQUAL "10")
+      add_definitions(-DCGAL_VERSION_GEQ_4_10)
+    endif()
   else()
     set(SBL_WITH_CGAL OFF)
   endif()
