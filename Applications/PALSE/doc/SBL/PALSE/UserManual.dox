@@ -154,28 +154,56 @@ Note that a tree $T$ is  recursively defined from Elements
 
 Given an XML document, the XPath language has been developed to
 address specific parts of this document -- see the <a
-href="http://www.w3.org/TR/xpath">XPath documentation
-page</a>. Recall that an XML document is represented as a
-rooted ordered tree: a XPath query always specifies a path to one or
-more of its Element(s). An XPath may be specified in three different ways
-(see the <a
+href="http://www.w3.org/TR/xpath">XPath documentation page</a>. Recall
+that an XML document is represented as a rooted ordered tree: a XPath
+query always specifies a path to one or more of its Element(s).
+
+An XPath is specified with sequences of tags such as
+\sbl_eql{tag\_1/tag\_2} to select elements with the name
+\sbl_eql{tag\_2} that are children of elements with the name
+\sbl_eql{tag\_1}. This sequence can be enriched to target specific
+elements in the XML document (see the <a
 href="http://docs.python.org/2/library/xml.etree.elementtree.html">python
-documentation page</a>)
+documentation page</a> and <a href="http://www.w3.org/TR/xpath">XPath
+documentation page</a> for a full specification). 
 
-\li (i) a sequence of tag-names only (e.g \sbl_eql{tag\_1/tag\_2}), denominating
-  all the Elements having as tag \sbl_eql{tag\_2} and that are children of
-  Elements with tag \sbl_eql{tag\_1}.
 
-\li (ii) or a sequence of tag-names, each possibly enriched by one
-  or more attribute names (e.g \sbl_eql{tag\_1/tag\_2[@att]}, or
-  \sbl_eql{tag\_1[@att]/tag\_2}), denominating the subset of the Elements
-  previously described, but having the attribute \sbl_eql{att}.
+<p> To define relative searches, let the <em>contextual element</em>
+be the current element in a path:
 
-\li (iii) or a sequence of tag-names, each possibly enriched by one
-  or more attribute names and possibly a value of these attributes
-  (e.g \sbl_eql{tag\_1/tag\_2[@att='val']}, or \sbl_eql{tag\_1[@att='val']/tag\_2}),
-  denominating the subset of the Elements previously described, but
-  the attribute \sbl_eql{att} having as value \sbl_eql{val}.
+
+\li \sbl_eql{./tag} refers to elements named \sbl_eql{tag} that are
+  children of the contextual element (Nb: one descends one level.)
+
+\li \sbl_eql{./* /tag} refers to elements named \sbl_eql{tag} that are
+  children of any children of the contextual element
+ (Nb: one descends two  levels.);
+
+
+<p> The following are absolute searches i.e. start the search at the root:
+
+\li \sbl_eql{/tag} refers to elements named \sbl_eql{tag} that are
+  children of the root element;
+
+\li \sbl_eql{tag\_1//tag\_2} refers to elements named
+  \sbl_eql{tag\_2} that are descendants of elements named
+  \sbl_eql{tag\_1};
+
+\li \sbl_eql{@att} refers to the attribute named \sbl_eql{att} of any
+element;
+
+\li \sbl_eql{tag[@att]} refers to all elements named \sbl_eql{tag}
+having an attribute named \sbl_eql{att};
+
+\li \sbl_eql{tag[@att='val']} refers to all elements named \sbl_eql{tag}
+having an attribute named \sbl_eql{att} with a value \sbl_eql{val} ;
+
+\sbl_begin{example}
+For example, \sbl_eql{.//tag[@att]} gets all elements named
+\sbl_eql{tag} that are descendants of the current element, and that
+have an attribute \sbl_eql{att}
+\sbl_end{example}
+
 
 \palse assumes that a given (computer) experiment yields one file
 storing the results. To make these data perennial and foster their

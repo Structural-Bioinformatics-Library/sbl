@@ -104,7 +104,7 @@ private:
 	char chain1, chain2;
 
 	/** the distance threshold used for defining contact between residues */
-	double dthr;
+	static double s_dthr;
 
 	/** display alignments ? */
 	int disp_level;
@@ -119,13 +119,13 @@ private:
 	int sse_filter_param;
 
 	/** branch and bound node limit */
-	int n_limit_param;
+	static int s_n_limit_param;
 
 	/* SGD iteration limit */
-	int iter_limit_param;
+	static int s_iter_limit_param;
 
 	/** Total timelimit */
-	float t_limit;
+	static float s_t_limit;
 
 	/** set the outup to vmd files */
 	int vmd;
@@ -139,20 +139,25 @@ private:
 
 public:
 
- T_Apurva(void) : dthr(7.5), 
-	  disp_level(1), 
+ T_Apurva(void) : disp_level(1), 
 	  sse_only(0), 
 	  h_filter_param(0), 
 	  sse_filter_param(0),
-	  n_limit_param(10000000), 
-	  iter_limit_param(4000),
-	  t_limit(3600.),
 	  vmd(0) 
   { };
 
 public:
+	
+  static void add_options(boost::program_options::options_description& options)
+    {
+      options.add_options()
+	("apurva-iter-limit-param", boost::program_options::value<int>(&s_iter_limit_param)->default_value(4000), "iter limit param")
+	("apurva-n-limit-param", boost::program_options::value<int>(&s_n_limit_param)->default_value(10000000), "n limit param")
+	("apurva-t-limit", boost::program_options::value<float>(&s_t_limit)->default_value(3600.), "time limit")
+	("apurva-dthr", boost::program_options::value<double>(&s_dthr)->default_value(7.5), "dthr");
+    }
 
-  void set_dthr(double new_threshold){ dthr = new_threshold; };
+  void set_dthr(double new_threshold){ s_dthr = new_threshold; };
 
   void set_sse_only(int sse){ sse_only = sse; };
 
@@ -160,11 +165,11 @@ public:
 
   void set_sse_filter_param(int sse_filter){ sse_filter_param = sse_filter; };
 
-  void set_n_limit_param(int n_limit){ n_limit_param = n_limit; };
+  void set_n_limit_param(int n_limit){ s_n_limit_param = n_limit; };
 
-  void set_iter_limit_param(int iter_limit){ iter_limit_param = iter_limit; };
+  void set_iter_limit_param(int iter_limit){ s_iter_limit_param = iter_limit; };
 
-  void set_t_limit(float t){ t_limit = t; };
+  void set_t_limit(float t){ s_t_limit = t; };
   
 
 private:
@@ -317,9 +322,9 @@ private:
 		int tic1(times(&start));
 
 		parameters p    = parameters();
-		p.max_iteration = iter_limit_param;
-		p.max_node      = n_limit_param;
-		p.time_limit    = t_limit;
+		p.max_iteration = s_iter_limit_param;
+		p.max_node      = s_n_limit_param;
+		p.time_limit    = s_t_limit;
 
 		//create problem
 		graph g(nb_row, row_map, nb_col, col_map, forbidden);
@@ -559,7 +564,7 @@ private:
 		    ("pdb2", boost::program_options::value<string>(&pdb_file2)->default_value(""), "Second PDB file")
 		    ("chain1", boost::program_options::value<char>(&chain1)->default_value('_'), "Chain Id for first PDB")
 		    ("chain2", boost::program_options::value<char>(&chain2)->default_value('_'), "Chain Id for second PDB")
-			("dthr", boost::program_options::value<double>(&dthr)->default_value(7.5), "Distance threshold for contacts");
+			("dthr", boost::program_options::value<double>(&s_dthr)->default_value(7.5), "Distance threshold for contacts");
 
 		boost::program_options::options_description cmapoptions("Using contact map files");
 		cmapoptions.add_options()
@@ -579,9 +584,9 @@ private:
 
 		boost::program_options::options_description adv("Advanced SGD options");
 		adv.add_options()
-		    ("banb-node-limit", boost::program_options::value<int>(&n_limit_param)->default_value(10000000), "Maximum number of BandB nodes")
-		    ("iterlimit", boost::program_options::value<int>(&iter_limit_param)->default_value(4000), "Iteration limit")
-		    ("timelimit", boost::program_options::value<float>(&t_limit)->default_value(3600.), "Time limit in second");
+		    ("banb-node-limit", boost::program_options::value<int>(&s_n_limit_param)->default_value(10000000), "Maximum number of BandB nodes")
+		    ("iterlimit", boost::program_options::value<int>(&s_iter_limit_param)->default_value(4000), "Iteration limit")
+		    ("timelimit", boost::program_options::value<float>(&s_t_limit)->default_value(3600.), "Time limit in second");
 
 		//desc.add(pdboptions).add(cmapoptions).add(outoptions).add(filteroptions).add(adv);
 		desc.add(pdboptions).add(cmapoptions).add(outoptions).add(adv);
@@ -625,7 +630,7 @@ public:
 		int tic1(times(&start));
 
 		//Loading first contact maps
-		status = CM1.load_particles(one, dthr);
+		status = CM1.load_particles(one, s_dthr);
 		if(status){	return 1;}
 		if(CM1.get_nb_aa() == 0 || CM1.get_nb_aa_contact() == 0){
 		  if(verbose)
@@ -634,7 +639,7 @@ public:
 		}
 
 		//Loading second contact maps
-		status = CM2.load_particles(two, dthr);
+		status = CM2.load_particles(two, s_dthr);
 		if(status){	return 1;}
 		if(CM2.get_nb_aa() == 0 || CM2.get_nb_aa_contact() == 0){
 		  if(verbose)
@@ -713,7 +718,7 @@ public:
 			if(status){	exit(0);}
 		}
 		else{
-			status = CM1.load_rcsb_pdb_file(pdb_file1, chain1, dthr);
+			status = CM1.load_rcsb_pdb_file(pdb_file1, chain1, s_dthr);
 
 			// std::ofstream out ("contact_map.txt");
 			// out << CM1.get_nb_aa() << std::endl;
@@ -761,7 +766,7 @@ public:
 			if(status){	exit(0);}
 		}
 		else{
-			status = CM2.load_rcsb_pdb_file(pdb_file2, chain2, dthr);
+			status = CM2.load_rcsb_pdb_file(pdb_file2, chain2, s_dthr);
 			if(status){	exit(0);}
 		}
 		if(CM2.get_nb_aa() == 0 || CM2.get_nb_aa_contact() == 0){
@@ -830,3 +835,15 @@ public:
 		return(status);
 	};
 };
+
+template<class ParticleContainer>
+double T_Apurva<ParticleContainer>::s_dthr = 7.5;
+
+template<class ParticleContainer>
+int T_Apurva<ParticleContainer>::s_iter_limit_param = 4000;
+
+template<class ParticleContainer>
+int T_Apurva<ParticleContainer>::s_n_limit_param = 10000000;
+
+template<class ParticleContainer>
+float T_Apurva<ParticleContainer>::s_t_limit = 3600.;

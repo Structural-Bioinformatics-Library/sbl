@@ -40,6 +40,11 @@
 #include "Exploration_algorithm_basins_hopping.hpp"
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
+
 //List of classes
 template <class ELSampleType, class SampleRandomGenerator, class IsLowerSample>
 class T_Sample_selector_for_BH_with_energy_filter;
@@ -79,7 +84,8 @@ public:
 
   typedef ELSampleType                                     EL_sample_type;
 
-  typedef typename EL_sample_type::FT                      FT;
+  typedef SBL::Models::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
+  typedef typename Conformation_traits::FT                                                     FT;
   
 private:
 
@@ -160,7 +166,8 @@ public:
 
   typedef ELSampleType                                     EL_sample_type;
 
-  typedef typename EL_sample_type::FT                      FT;
+  typedef SBL::Models::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
+  typedef typename Conformation_traits::FT                                                     FT;
   
 private:
 
@@ -234,7 +241,6 @@ public:
 	if(!q.first)
 	  continue;
 
-	q.second->set_height();
 	//Instead of checking identity with the selection, we look for any possible existing sample already recorded.
 	if(explorer.get_selector().is_existing(parameters, q.second))
 	  {

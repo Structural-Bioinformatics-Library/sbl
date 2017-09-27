@@ -56,6 +56,10 @@
 #include <limits>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 //TODO : Metropolis update from simulated annealing (always decrease
 //temperature at a fixed number of steps , accepted or rejected)
 
@@ -148,6 +152,8 @@ namespace SBL
       typedef typename ModuleTraits::FT                                FT;
 
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
+      
+      typedef SBL::Models::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
 
       typedef typename Exploration_algorithm::EL_sample_rep            EL_sample_rep;
       
@@ -380,12 +386,9 @@ namespace SBL
     T_Exploration_parameters_update_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      assert(this->m_extended_sample->has_height());
-      assert(this->m_explorer->get_sample(this->m_selected_sample)->has_height());
-
       if(!this->m_is_initialized_energies &&
 	 Self::s_temperature_tuning_mode == TEMPERATURE_TUNING_AND_ENERGY_RANGE)
-	this->update_energy_bounds(this->m_explorer->get_sample(this->m_selected_sample)->get_height());
+	this->update_energy_bounds(Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_selected_sample)));
       
       this->m_nb_tests++;
             
@@ -399,7 +402,7 @@ namespace SBL
 
       if(this->m_is_accepted &&
 	 Self::s_temperature_tuning_mode == TEMPERATURE_TUNING_AND_ENERGY_RANGE)
-	this->update_energy_bounds(this->m_extended_sample->get_height());
+	this->update_energy_bounds(Conformation_traits::get_height(*this->m_extended_sample));
     }
 
     template <class ModuleTraits>
@@ -496,8 +499,8 @@ namespace SBL
 		//From the begining, max and min can be the same: we do not consider the cost range (i.e cost_range is 1)
 		if(cost_range <= 0)
 		  cost_range = 1;
-		FT cost_var = (this->m_extended_sample->get_height() -
-			       this->m_explorer->get_sample(this->m_selected_sample)->get_height())/(0.1 * cost_range);
+		FT cost_var = (Conformation_traits::get_height(*this->m_extended_sample) -
+			       Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_selected_sample)))/(0.1 * cost_range);
 		factor = std::pow(2., cost_var);
 	      }
 	    else

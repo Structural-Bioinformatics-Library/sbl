@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 2.6)
 
 set(CMAKE_CXX_FLAGS "-std=c++1y")
-set(SBL_USE_LIBS LibXml2 ESBTL CGAL Ipopt Boost MPFR GMP)
-#set(SBL_USE_OPT_LIBS OpenMP)
+set(SBL_USE_LIBS LBFGS LibXml2 ESBTL CGAL Boost MPFR GMP)
+#set(SBL_USE_OPT_LIBS Ipopt OpenMP)
 find_package(SBL)
 
 if (SBL_FOUND)

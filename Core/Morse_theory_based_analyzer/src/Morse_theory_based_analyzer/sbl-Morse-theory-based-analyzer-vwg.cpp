@@ -3,7 +3,7 @@
 #include "Morse_theory_based_analyzer_for_vertex_weighted_graph_traits.hpp"
 #include "Morse_theory_based_analyzer_for_vertex_weighted_graph_workflow.hpp"
 
-typedef T_Morse_theory_based_analyzer_for_vertex_weighted_graph_traits<double, false>  Traits;
+typedef T_Morse_theory_based_analyzer_for_vertex_weighted_graph_traits<double, true>  Traits;
 typedef T_Morse_theory_based_analyzer_for_vertex_weighted_graph_workflow<Traits>       Workflow;
 
 int main(int argc, char *argv[])

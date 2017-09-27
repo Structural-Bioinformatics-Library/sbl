@@ -74,6 +74,10 @@
 #include <CGAL/utility.h>
 #endif
 
+#ifndef _SBL_GT_NN_METRIC_TREE_HPP_
+#include <SBL/GT/NN_metric_tree.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -81,83 +85,7 @@ namespace SBL
   {
 
     //List of classes
-    template<class DistanceFunction> class T_ANN_splitter_default;
     template<class DistanceFunction, class SplitterFunction> class T_ANN_metric_space_proximity_tree;
-
-
-    /**
-       \sbl_add_package_main_class{Spatial_search, T_ANN_splitter_default,
-       Nearest neighbor engine designed for metric spaces.,
-
-       \details
-       ...
-       }
-    */
-    template<class DistanceFunction>
-    class T_ANN_splitter_default
-    {
-
-    public:
-
-      typedef T_ANN_splitter_default<DistanceFunction>  Self;
-
-      enum Side
-	{ 
-	  LEFT = -1,
-	  EQUAL = 0,
-	  RIGHT = 1
-	};
-
-    private:
-
-      typedef typename DistanceFunction::Point          Point;
-
-      typedef typename DistanceFunction::FT             FT;
-
-      typedef T_ANN_metric_space_proximity_tree<DistanceFunction,
-						Self>                ANN_metric_space_proximity_tree;
-
-      struct Is_less_number
-      {
-
-	inline bool operator()(const FT& x, const FT& y)const
-	{
-	  return CGAL::Uncertain<bool>(x < y).is_certain() && CGAL::Uncertain<bool>(x < y);
-	}
-   
-      };//end struct Is_less_number
-
-      //Attributes
-
-    private:
-
-      const ANN_metric_space_proximity_tree* m_pt;
-
-      int                       m_pivot;
-
-      FT                        m_median;
-
-      //Constructor
-
-    public:
-
-      inline T_ANN_splitter_default(const ANN_metric_space_proximity_tree* pt);
-
-      inline ~T_ANN_splitter_default(void);
-
-      //Methods
-
-    public:
-
-      static inline void set_random_seed(unsigned i);
-
-      template <class InputIterator>
-      inline void build(InputIterator begin, InputIterator end);
-
-      inline Side operator()(const Point& p)const;
-
-
-    };//end class T_ANN_splitter_default
 
     /**
        \sbl_add_package_main_class{Spatial_search, T_ANN_metric_space_proximity_tree,
@@ -165,7 +93,7 @@ namespace SBL
        \details ...
        }
     */
-    template<class DistanceFunction, class SplitterFunction = T_ANN_splitter_default<DistanceFunction> >
+    template<class DistanceFunction, class SplitterFunction = T_Splitter_default<DistanceFunction, T_ANN_metric_space_proximity_tree> >
     class T_ANN_metric_space_proximity_tree
     {
       //for nearest neighbor, do I keep all nodes in a leaf, or I take the nearest one ?
@@ -388,90 +316,6 @@ namespace SBL
     };//end class T_ANN_metric_space_proximity_tree
 
     //Implementation
-
-    template<class DistanceFunction>
-    T_ANN_splitter_default<DistanceFunction>::
-    T_ANN_splitter_default(const ANN_metric_space_proximity_tree* pt) 
-      : m_pt(pt),
-	m_median(0)
-    {
-    }
-
-    template<class DistanceFunction>
-    T_ANN_splitter_default<DistanceFunction>::
-    ~T_ANN_splitter_default(void) 
-    {
-      this->m_pt = NULL;
-    }
-
-    template<class DistanceFunction>
-    void
-    T_ANN_splitter_default<DistanceFunction>::
-    set_random_seed(unsigned i)
-    {
-      std::srand(i);
-    }
-
-    //For the incremental version, no need to shuffle since only sets of size tau  are provided
-    template<class DistanceFunction>
-    template <class InputIterator>
-    void
-    T_ANN_splitter_default<DistanceFunction>::
-    build(InputIterator begin, InputIterator end) 
-    {
-      assert(this->m_pt != NULL);
-      unsigned index = std::rand() % ANN_metric_space_proximity_tree::get_bucket_maximal_size();
-      InputIterator it = begin;
-      std::advance(it, index);
-      this->m_pivot = *it;
-
-      std::vector<FT> distances;
-      unsigned i = 0;
-      for(InputIterator it = begin; it != end && i < ANN_metric_space_proximity_tree::get_bucket_maximal_size(); it++, i++)
-	distances.push_back(this->m_pt->get_distance(this->m_pt->get_point(this->m_pivot), this->m_pt->get_point(*it)));
-
-      std::sort(distances.begin(), distances.end(), Is_less_number());
-      this->m_median = distances[distances.size() / 2];
-
-      assert(*distances.begin() != *distances.rbegin());;
-      assert(CGAL::Uncertain<bool>(this->m_median > 0).is_certain() &&
-	     CGAL::Uncertain<bool>(this->m_median > 0));
-    }
-
-    // template<class DistanceFunction>
-    // template <class InputIterator>
-    // void
-    // T_ANN_splitter_default<DistanceFunction>::
-    // build(InputIterator begin, InputIterator end) 
-    // {
-    //   std::vector<Point> points;
-    //   std::copy(begin, end, std::back_inserter(points));
-    //   std::srand(time(NULL));
-    //   std::random_shuffle(points.begin(), points.end());
-    
-    //   this->m_pivot = points[0];
-    //   std::vector<FT> distances;
-    //   for(unsigned i = 0; i < ANN_metric_space_proximity_tree::get_bucket_maximal_size(); i++)
-    //     distances.push_back(this->m_pt->get_distance(this->m_pivot, points[i]));
-    //   std::sort(distances.begin(), distances.end());
-    //   this->m_median = distances[distances.size() / 2];
-    //   assert(*distances.begin() != *distances.rbegin());
-    // }
-
-    template<class DistanceFunction>
-    typename T_ANN_splitter_default<DistanceFunction>::Side
-    T_ANN_splitter_default<DistanceFunction>::
-    operator()(const Point& p) const
-    {
-      assert(CGAL::Uncertain<bool>(this->m_median > 0).is_certain() &&
-	     CGAL::Uncertain<bool>(this->m_median > 0));
-      FT distance = this->m_pt->get_distance(p, this->m_pt->get_point(this->m_pivot));
-      CGAL::Uncertain<bool> b(distance < this->m_median);
-      if(b.is_certain() && b)
-	return LEFT;
-      else
-	return RIGHT;
-    }
 
     template<class DistanceFunction, class SplitterFunction>
     typename T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::ANN_query_type

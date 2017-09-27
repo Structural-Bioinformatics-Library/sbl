@@ -61,6 +61,8 @@
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 #endif
 
+#include <SBL/Models/Conformation_traits.hpp>
+
 namespace SBL
 {
 
@@ -93,7 +95,8 @@ namespace SBL
 
       typedef CovalentStructure                                                                            Covalent_structure;
 
-      typedef typename ConformationType::FT                                                                FT;
+      typedef SBL::Models::T_Conformation_traits<ConformationType> Conformation_traits;
+      typedef typename Conformation_traits::FT                                                                FT;
 
       typedef typename Covalent_structure::Particle_rep                                                    Particle_rep;
 
@@ -208,7 +211,9 @@ namespace SBL
 	  this->set_coordinates(i, S, C, indices, particles, distances, bond_angles, dihedral_angles);
 	}
       
-      return ConformationType(C.size(), C.begin(), C.end());
+      ConformationType c;
+      Conformation_traits::build(C.size(), C.begin(), C.end(), c);
+      return c;
     }
 
     template <class ConformationType, class CovalentStructure>

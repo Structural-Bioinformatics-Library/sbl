@@ -58,6 +58,8 @@
 
 #include <boost/archive/xml_oarchive.hpp>
 
+#include <SBL/Models/Conformation_traits.hpp>
+
 namespace SBL
 {
   namespace Modules
@@ -263,11 +265,11 @@ namespace SBL
 	ar & boost::serialization::make_nvp("path_size", n);
 
 	std::list<std::pair<Vertex, double> > vertices;
-	vertices.push_back(std::make_pair(u, (*m_self->m_G)[u].get_height()));
+	vertices.push_back(std::make_pair(u, SBL::Models::T_Conformation_traits<typename boost::vertex_bundle_type<Transition_graph>::type>::get_height((*m_self->m_G)[u])));
 	for(unsigned j = 0; j < m_self->m_paths[m_i].size(); j++)
 	  {
 	    Vertex next =  boost::target(m_self->m_paths[m_i][j], *m_self->m_G);
-	    vertices.push_back(std::make_pair(u, (*m_self->m_G)[next].get_height()));
+	    vertices.push_back(std::make_pair(u, SBL::Models::T_Conformation_traits<typename boost::vertex_bundle_type<Transition_graph>::type>::get_height((*m_self->m_G)[next])));
 	  }
 
 	ar & boost::serialization::make_nvp("vertices_with_height", vertices);

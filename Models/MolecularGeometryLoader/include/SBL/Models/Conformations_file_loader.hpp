@@ -60,6 +60,8 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
+#include<SBL/Models/Conformation_traits.hpp>
+
 namespace SBL
 {
 
@@ -90,7 +92,9 @@ namespace SBL
       template <class InputIterator>
       inline ConformationType operator()(int dimension, InputIterator begin, InputIterator end)
       {
-	return ConformationType(dimension, begin, end);
+	ConformationType C;
+	SBL::Models::T_Conformation_traits<ConformationType>::build(dimension, begin, end, C);
+	return C;
       }
       
     };//end class T_Conformation_builder_cartesian_default
@@ -822,7 +826,9 @@ namespace SBL
 		continue;
 	      std::istringstream iss(line);
 	      iss >> p;
-	      this->m_ensembles.back().push_back(this->m_builders.back()(p.dimension(), p.cartesian_begin(), p.cartesian_end()));
+	      this->m_ensembles.back().push_back(this->m_builders.back()(SBL::Models::T_Conformation_traits<ConformationType>::dimension(p),
+									 SBL::Models::T_Conformation_traits<ConformationType>::begin(p),
+									 SBL::Models::T_Conformation_traits<ConformationType>::end(p)));
 	    }
 	  catch(std::exception e)
 	    {
@@ -862,7 +868,9 @@ namespace SBL
 		  coordinates.push_back(x[i][2]);
 		}
 	      Molecular_geometric_model p(coordinates.size(), coordinates.begin(), coordinates.end());
-	      this->m_ensembles.back().push_back(this->m_builders.back()(p.dimension(), p.cartesian_begin(), p.cartesian_end()));
+	      this->m_ensembles.back().push_back(this->m_builders.back()(SBL::Models::T_Conformation_traits<ConformationType>::dimension(p),
+									 SBL::Models::T_Conformation_traits<ConformationType>::begin(p),
+									 SBL::Models::T_Conformation_traits<ConformationType>::end(p)));
 	    }
 	  catch(std::exception e)
 	    {
@@ -948,7 +956,7 @@ namespace SBL
       for(unsigned i = 0; i < this->get_number_of_loaded_geometric_model_ensembles(); i++)
 	{
 	  out << "-- ensemble " << (i+1) << ":" << std::endl;
-      	  out << "-- -- Dimension: " << this->get_geometric_model_ensemble(i).front().dimension() << std::endl;
+      	  out << "-- -- Dimension: " << SBL::Models::T_Conformation_traits<ConformationType>::dimension(this->get_geometric_model_ensemble(i).front()) << std::endl;
       	  out << "-- -- Number of conformations: " << this->get_geometric_model_ensemble(i).size() << std::endl;
 	}
 

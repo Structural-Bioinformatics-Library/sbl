@@ -53,9 +53,11 @@
 #include <CGAL/Gmpq.h>
 #endif
 
+#ifndef CGAL_VERSION_GEQ_4_10
 #ifndef _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
 #define _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
+#endif
 #endif
 
 #ifndef _SBL_CADS_UNION_FIND_HPP_
@@ -177,9 +179,13 @@ namespace SBL
 
       typedef CGAL::Simple_cartesian<ExactNT>                               Exact_kernel;
 
+#ifdef CGAL_VERSION_GEQ_4_10
+      typedef Exact_kernel          Exact_geom_traits;
+#else
       typedef typename 
       CGAL::Regular_triangulation_euclidean_traits_3<Exact_kernel>          Exact_geom_traits;
-
+#endif
+      
       typedef typename Weighted_alpha_complex_3::Vertex_handle            AC_vertex_handle;
 
       typedef typename Weighted_alpha_complex_3::Cell_handle              AC_cell_handle;

@@ -2,6 +2,7 @@
 
 
 #include <CGAL/Cartesian_d.h>
+#include <SBL/Models/Conformation_traits_point_d.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 #include <SBL/CADS/Minimal_oriented_spanning_forest_Boruvka.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>

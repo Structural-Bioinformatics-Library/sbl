@@ -46,10 +46,20 @@
 
    \li CGAL
 */
+#ifdef CGAL_VERSION_GEQ_4_10
+
+#ifndef _CGAL_WEIGHTED_POINT_3_H_
+#define _CGAL_WEIGHTED_POINT_3_H_
+#include <CGAL/Weighted_point_3.h>
+#endif
+
+#else
 
 #ifndef _CGAL_WEIGHTED_POINT_H_
 #define _CGAL_WEIGHTED_POINT_H_
 #include <CGAL/Weighted_point.h>
+#endif
+
 #endif
 
 #ifndef _SBL_IO_MOLECULAR_VIEW_HPP_
@@ -64,6 +74,108 @@
 #include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
+#ifdef CGAL_VERSION_GEQ_4_10
+
+namespace SBL
+{
+
+  namespace IO
+  {
+
+    //! Views in VMD format a 3D sphere represented by the input 3D weighted point.
+    template <class Dummy, class Kernel>
+    class Molecular_view<T_VMD_viewer<Dummy>, CGAL::Weighted_point_3<Kernel> >
+    {
+
+    public:
+
+      inline Molecular_view(T_VMD_viewer<Dummy>& viewer, const CGAL::Weighted_point_3<Kernel>& p)
+      {
+	double x = CGAL::to_double(p.point().x());
+	double y = CGAL::to_double(p.point().y());
+	double z = CGAL::to_double(p.point().z());
+	double w = CGAL::sqrt(CGAL::to_double(p.weight()));
+	viewer << "graphics top sphere {" << x << " " << y << " " << z << "} radius " << w << " resolution " << viewer.get_vertex_resolution()
+	       << "\n";
+      }
+    };
+
+    //! Views in PyMOL format a 3D sphere represented by the input 3D weighted point.
+    template <class Dummy, class Kernel>
+    class Molecular_view<T_PyMOL_viewer<Dummy>, CGAL::Weighted_point_3<Kernel> >
+    {
+
+    public:
+
+      inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const CGAL::Weighted_point_3<Kernel>& p)
+      {
+	double x = CGAL::to_double(p.point().x());
+	double y = CGAL::to_double(p.point().y());
+	double z = CGAL::to_double(p.point().z());
+	double w = CGAL::sqrt(CGAL::to_double(p.weight()));
+	viewer << "if cgolist == None:\n";
+	viewer << "   cgolist = [COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << "]\n";
+	viewer << "cgolist.extend([SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
+      }
+    };
+
+    //! Views in VMD format a 3D segment represented by the two input 3D weighted points.
+    template <class Dummy, class Kernel>
+    class Molecular_view<T_VMD_viewer<Dummy>, std::pair<CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel> > >
+    {
+      
+    public:
+
+      inline Molecular_view(T_VMD_viewer<Dummy>& viewer, const std::pair<CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel> >& p)
+      {
+	Molecular_view<T_VMD_viewer<Dummy>, std::pair<typename Kernel::Point_3, typename Kernel::Point_3> >(viewer, std::make_pair(p.first.point(), p.second.point()));
+      }
+    };
+
+    //! Views in PyMOL format a 3D segment represented by the two input 3D weighted points.
+    template <class Dummy, class Kernel>
+    class Molecular_view<T_PyMOL_viewer<Dummy>, std::pair<CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel> > >
+    {
+      
+    public:
+
+      inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const std::pair<CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel> >& p)
+      {
+	Molecular_view<T_PyMOL_viewer<Dummy>, std::pair<typename Kernel::Point_3, typename Kernel::Point_3> >(viewer, std::make_pair(p.first.point(), p.second.point()));
+      }
+    };
+
+    //! Views in VMD format a 3D triangle represented by the three input 3D weighted points.
+    template <class Dummy, class Kernel>
+    class Molecular_view<T_VMD_viewer<Dummy>, CGAL::Triple<CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel> > >
+    {
+
+    public:
+
+      inline Molecular_view(T_VMD_viewer<Dummy>& viewer, const CGAL::Triple<CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel> >& p)
+      {
+	Molecular_view<T_VMD_viewer<Dummy>, CGAL::Triple<typename Kernel::Point_3, typename Kernel::Point_3, typename Kernel::Point_3> >(viewer, CGAL::make_triple(p.first.point(), p.second.point(), p.third.point()));
+      }
+    };
+
+    //! Views in PyMOL format a 3D triangle represented by the three input 3D weighted points.
+    template <class Dummy, class Kernel>
+    class Molecular_view<T_PyMOL_viewer<Dummy>, CGAL::Triple<CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel> > >
+    {
+
+    public:
+
+      inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const CGAL::Triple<CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel> >& p)
+      {
+	Molecular_view<T_PyMOL_viewer<Dummy>, CGAL::Triple<typename Kernel::Point_3, typename Kernel::Point_3, typename Kernel::Point_3> >(viewer, CGAL::make_triple(p.first.point(), p.second.point(), p.third.point()));
+      }
+    }; 
+
+  }//end namespace IO
+
+}//end namespace SBL
+
+#else
 namespace SBL
 {
 
@@ -162,5 +274,7 @@ namespace SBL
   }//end namespace IO
 
 }//end namespace SBL
+
+#endif
 
 #endif

@@ -45,12 +45,15 @@
 #include <fstream>
 #endif
 
-#ifndef _CSB_LEAST_RMSD_CARTESIAN_HPP_
+#ifndef _SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
+#endif
+
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_POINT_D_HPP_
+#include <SBL/Models/Conformation_traits_point_d.hpp>
+#endif
 
 #include<iostream>
-#include<fstream>
-#endif
 
 typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>  Matrix;
 
@@ -190,7 +193,7 @@ void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, 
 	  std::cerr << message << std::endl;
 	  exit(EXIT_FAILURE);
 	}  
-      if(!threshold < 0)
+      if(threshold < 0)
 	{
 	  std::cerr << "Error: epsilon has to be non-negative" << std::endl;
 	  exit(EXIT_FAILURE);

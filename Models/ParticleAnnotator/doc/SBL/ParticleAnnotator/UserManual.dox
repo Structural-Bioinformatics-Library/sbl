@@ -66,7 +66,7 @@ at the post-processing stage and is optional.
 \sbl_end{example}
 
 
-\section sec-ParticleAnnotator-user Using existing SBL models in Existing Applications
+\section sec-ParticleAnnotator-user Using existing models in existing Applications : I/O
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection subsec-particle-annotator-compulsory Compulsory Annotations
@@ -225,7 +225,7 @@ value taken
 different optional annotations to add to the atoms.
 
 
-\section sec-ParticleAnnotator-developer Using existing SBL Models to Develop New Applications
+\section sec-ParticleAnnotator-developer Using existing models to develop novel applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, we show how to use and compose existing
@@ -423,7 +423,7 @@ the default annotator available from the used particle traits class.
 
 This ends the example by handling the SSE annotations (case (ii)).
 
-\section sec-ParticleAnnotator-contributor Developing new SBL Models
+\section sec-ParticleAnnotator-contributor Developing new models of ParticleAnnotator concept
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-particle-annotator-requirements Requirements

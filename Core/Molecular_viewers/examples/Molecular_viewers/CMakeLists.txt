@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 2.6)
 
-set(SBL_USE_LIBS CGAL)
+set(SBL_USE_LIBS CGAL Boost MPFR GMP)
 find_package(SBL)
 
 if ( SBL_FOUND )

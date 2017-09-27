@@ -1,9 +1,5 @@
 
 #include "BLN69_traits.hpp"
-
-#include "BLN69_potential_energy_gradient.hpp"
-#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
-
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <SBL/CSB/Real_value_function_minimizer.hpp>
 
@@ -15,6 +11,7 @@
 
 
 BLN69_traits::Covalent_structure* BLN69_traits::Energy_evaluator::s_S = new BLN69_traits::Covalent_structure();
+BLN69_traits::Covalent_structure* BLN69_traits::Gradient_evaluator::s_S = new BLN69_traits::Covalent_structure();
 typedef BLN69_traits::K                                           K;
 typedef BLN69_traits::Conformation                                Sample_type;
 
@@ -33,14 +30,11 @@ public:
 
 typedef K::FT                                                     FT;
 
-
-typedef SBL::CSB::T_Molecular_potential_energy_gradient<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Gradient_evaluator;
-
 //Quench a conformation of BLN69
 typedef SBL::CSB::T_Real_value_function_minimizer
 <Sample_type,
  BLN69_traits::Energy_evaluator,
- Gradient_evaluator>                                   Quencher;
+ BLN69_traits::Gradient_evaluator>                               Quencher;
 
 
 struct Is_lower_sample
@@ -128,6 +122,7 @@ OutputIterator load_conformations(const std::string& file_name, OutputIterator o
 int main(int argv, char** argc){
 
   BLN69_traits::Covalent_structure_builder()(*BLN69_traits::Energy_evaluator::s_S);
+  BLN69_traits::Gradient_evaluator::s_S = BLN69_traits::Energy_evaluator::s_S;
   
   BLN69_traits::Potential_energy_parameters pep;
   Options options;

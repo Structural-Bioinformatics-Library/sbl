@@ -310,7 +310,7 @@ namespace SBL
     {
       this->m_structures.push_back(MolecularCovalentStructure());
       std::ifstream in(mol_file_name.c_str());
-      unsigned mode = 0;//0 header, 1 passed the counts
+      //unsigned mode = 0;//0 header, 1 passed the counts
       unsigned nb_atoms = 0;
       unsigned nb_bonds = 0;
       boost::regex counts("^\\s*(\\d+)\\s+(\\d+).*", boost::regbase::normal | boost::regbase::icase);

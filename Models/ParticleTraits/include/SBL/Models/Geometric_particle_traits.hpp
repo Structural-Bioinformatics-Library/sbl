@@ -50,6 +50,22 @@
 #include <SBL/IO/Weighted_point_serialize.hpp>
 #endif
 
+#ifdef CGAL_VERSION_GEQ_4_10
+
+#ifndef _CGAL_WEIGHTED_POINT_3_H_
+#define _CGAL_WEIGHTED_POINT_3_H_
+#include <CGAL/Weighted_point_3.h>
+#endif
+
+#else
+
+#ifndef _CGAL_WEIGHTED_POINT_H_
+#define _CGAL_WEIGHTED_POINT_H_
+#include <CGAL/Weighted_point.h>
+#endif
+
+#endif
+
 #ifndef _SBL_MODELS_NO_PARTICLE_ANNOTATOR_HPP_
 #include <SBL/Models/No_particle_annotator.hpp>
 #endif
@@ -74,7 +90,11 @@ namespace SBL
     */
     /**[concept-particle-traits]*/
     template <class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel,
+#ifdef CGAL_VERSION_GEQ_4_10
+	      class GeometricRepresentation = typename GeometricKernel::Weighted_point_3 >
+#else
 	      class GeometricRepresentation = CGAL::Weighted_point<typename GeometricKernel::Point_3, typename GeometricKernel::FT> >
+#endif
     class T_Geometric_particle_traits 
     {
     public:

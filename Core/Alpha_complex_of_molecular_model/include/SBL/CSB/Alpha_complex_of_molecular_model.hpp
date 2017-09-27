@@ -43,15 +43,28 @@
    \li CGAL
 */
 
+
+#ifndef CGAL_VERSION_GEQ_4_10
+
 #ifndef _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
 #define _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
+#endif
+
+#else
+
+#ifndef _CGAL_REGULAR_TRIANGULATION_VERTEX_BASE_3_H_
+#define _CGAL_REGULAR_TRIANGULATION_VERTEX_BASE_3_H_
+#include <CGAL/Regular_triangulation_vertex_base_3.h>
+#endif
+
 #endif
 
 #ifndef _CGAL_TRIANGULATION_VERTEX_BASE_WITH_INFO_3_H_
 #define _CGAL_TRIANGULATION_VERTEX_BASE_WITH_INFO_3_H_
 #include <CGAL/Triangulation_vertex_base_with_info_3.h>
 #endif
+
 
 #ifndef _CGAL_REGULAR_TRIANGULATION_3_H_
 #define _CGAL_REGULAR_TRIANGULATION_3_H_
@@ -92,7 +105,10 @@
 #include <SBL/GT/Triangulation_extension_3.hpp>
 #endif
 
+#ifndef _CGAL_TRIANGULATION_VERTEX_BASE_WITH_INFO_3_H_
+#define _CGAL_TRIANGULATION_VERTEX_BASE_WITH_INFO_3_H_
 #include <CGAL/Triangulation_vertex_base_with_info_3.h>
+#endif
 
 namespace SBL
 {
@@ -142,7 +158,12 @@ namespace SBL
        }
     */
     template <class ParticleTraits, class GT, class Vb = CGAL::Triangulation_vertex_base_3<GT> >
+    #ifdef CGAL_VERSION_GEQ_4_10
+    class T_Particle_vertex_base : public CGAL::Regular_triangulation_vertex_base_3<GT, CGAL::Triangulation_vertex_base_with_info_3<typename ParticleTraits::Particle_type*, GT, Vb> >
+    #else
     class T_Particle_vertex_base : public CGAL::Triangulation_vertex_base_with_info_3<typename ParticleTraits::Particle_type*, GT, Vb>
+
+    #endif
     {
 
       //Types      
@@ -151,7 +172,13 @@ namespace SBL
 
       typedef T_Particle_vertex_base<ParticleTraits, GT, Vb>                                               Self;
 
+#ifdef CGAL_VERSION_GEQ_4_10
+      typedef CGAL::Triangulation_vertex_base_with_info_3<typename ParticleTraits::Particle_type*, GT, Vb> Base_base;
+      typedef CGAL::Regular_triangulation_vertex_base_3<GT, Base_base>                                     Base;
+#else
       typedef CGAL::Triangulation_vertex_base_with_info_3<typename ParticleTraits::Particle_type*, GT, Vb> Base;
+#endif
+
 
       //! Rebind data structure for inheriting from a vertex data structure as specified in the CGAL library.
       template < class TDS2 >
@@ -396,14 +423,26 @@ namespace SBL
       //! Functor constructing the 3D weighted point representing a particle.
       typedef typename ParticleTraits::Get_geometric_representation                   Get_geometric_representation;
 
+#ifdef CGAL_VERSION_GEQ_4_10
+      //! \brief Traits class for predicates and constructions of a 3D Regular triangulation.
+      typedef Geometric_kernel        Triangulation_traits;
+      
+      //! \brief Instantiation of the base vertex specialized into a particle.                                                             
+      typedef T_Particle_vertex_base
+      <ParticleTraits, Triangulation_traits,
+       CGAL::Regular_triangulation_vertex_base_3<Geometric_kernel,
+						 CGAL::Triangulation_vertex_base_3<Triangulation_traits> > > Particle_vertex_base;
+
+#else
       //! \brief Traits class for predicates and constructions of a 3D Regular triangulation.
       typedef CGAL::Regular_triangulation_euclidean_traits_3<Geometric_kernel>        Triangulation_traits;
-
+      
       //! \brief Instantiation of the base vertex specialized into a particle.
       typedef T_Particle_vertex_base
       <ParticleTraits, Triangulation_traits, 
        CGAL::Triangulation_vertex_base_3<Triangulation_traits> >                      Particle_vertex_base;
-
+#endif
+      
       //! \brief Base class for the representation of a vertex in the \f$\alpha\f$-complex
       typedef TAlphaComplexVertexBase
       <Triangulation_traits, Particle_vertex_base, CGAL::Tag_false, CGAL::Tag_true>   Vertex_base;
