@@ -155,13 +155,13 @@ namespace SBL
 
 	inline typename TempInputKernel::Point_3 operator()(Cell_handle c)const
 	{
-	  typename TempInputKernel::Point_3 p_1
+	  typename TempInputKernel::Point p_1
 	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(0)->point()));
-	  typename TempInputKernel::Point_3 p_2
+	  typename TempInputKernel::Point p_2
 	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(1)->point()));
-	  typename TempInputKernel::Point_3 p_3
+	  typename TempInputKernel::Point p_3
 	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(2)->point()));
-	  typename TempInputKernel::Point_3 p_4
+	  typename TempInputKernel::Point p_4
 	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(3)->point()));
 	
 	  return typename TempInputKernel::Construct_weighted_circumcenter_3()(p_1, p_2, p_3, p_4);
@@ -174,17 +174,17 @@ namespace SBL
 
 	  typename TempSphericalKernel::Sphere_3 S_1
 	    (CGAL::Cartesian_converter<Input_kernel, TempSphericalKernel>()
-	     (f.first->vertex((f.second + 1) % 4)->point()),
+	     (f.first->vertex((f.second + 1) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 1) % 4)->point().weight() + A.get_alpha()));
 	  typename TempSphericalKernel::Sphere_3 S_2
 	    (CGAL::Cartesian_converter<Input_kernel, TempSphericalKernel>()
-	     (f.first->vertex((f.second + 2) % 4)->point()),
+	     (f.first->vertex((f.second + 2) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 2) % 4)->point().weight() + A.get_alpha()));
 	  typename TempSphericalKernel::Sphere_3 S_3
 	    (CGAL::Cartesian_converter<Input_kernel, TempSphericalKernel>()
-	     (f.first->vertex((f.second + 3) % 4)->point()),
+	     (f.first->vertex((f.second + 3) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 3) % 4)->point().weight() + A.get_alpha()));
 
@@ -239,17 +239,17 @@ namespace SBL
 
 	  typename TempSphericalKernel::Sphere_3 S_1
 	    (CGAL::Cartesian_converter<Input_kernel, TempSphericalKernel>()
-	     (f.first->vertex((f.second + 1) % 4)->point()),
+	     (f.first->vertex((f.second + 1) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 1) % 4)->point().weight() + A.get_alpha()));
 	  typename TempSphericalKernel::Sphere_3 S_2
 	    (CGAL::Cartesian_converter<Input_kernel, TempSphericalKernel>()
-	     (f.first->vertex((f.second + 2) % 4)->point()),
+	     (f.first->vertex((f.second + 2) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 2) % 4)->point().weight() + A.get_alpha()));
 	  typename TempSphericalKernel::Sphere_3 S_3
 	    (CGAL::Cartesian_converter<Input_kernel, TempSphericalKernel>()
-	     (f.first->vertex((f.second + 3) % 4)->point()),
+	     (f.first->vertex((f.second + 3) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 3) % 4)->point().weight() + A.get_alpha()));
 
@@ -670,7 +670,7 @@ namespace SBL
 	  (*this->m_alpha_complex).get_alpha()));
       typename SphericalKernel3::Sphere_3 S_2
       (CGAL::Cartesian_converter<Input_kernel, SphericalKernel3>()
-       (this->m_edge.first->vertex(this->m_edge.third)->point()),
+       (this->m_edge.first->vertex(this->m_edge.third)->point().point()),
        CGAL::NT_converter<typename Input_kernel::FT, typename SphericalKernel3::FT>()
        (this->m_edge.first->vertex(this->m_edge.third)->point().weight() + 
 	(*this->m_alpha_complex).get_alpha()));
