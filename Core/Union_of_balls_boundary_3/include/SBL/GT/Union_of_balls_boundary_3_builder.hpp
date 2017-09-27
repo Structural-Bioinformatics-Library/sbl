@@ -53,7 +53,7 @@
 #include <CGAL/Gmpq.h>
 #endif
 
-#ifdef CGAL_VERSION_GEQ_4_10
+#ifndef CGAL_VERSION_GEQ_4_10
 #ifndef _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
 #define _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
