@@ -180,7 +180,7 @@ namespace SBL
       typedef CGAL::Simple_cartesian<ExactNT>                               Exact_kernel;
 
 #ifdef CGAL_VERSION_GEQ_4_10
-      typedef typename Exact_kernel          Exact_geom_traits;
+      typedef Exact_kernel          Exact_geom_traits;
 #else
       typedef typename 
       CGAL::Regular_triangulation_euclidean_traits_3<Exact_kernel>          Exact_geom_traits;

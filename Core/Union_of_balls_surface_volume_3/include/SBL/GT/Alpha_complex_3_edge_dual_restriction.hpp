@@ -112,7 +112,7 @@ namespace SBL
       typedef typename CGAL::Simple_cartesian<CGAL::Gmpq>      Exact_input_kernel;
 
 #ifdef CGAL_VERSION_GEQ_4_10
-      typedef typename Exact_input_kernel Exact_geom_traits;
+      typedef Exact_input_kernel Exact_geom_traits;
 #else
       typedef typename 
       CGAL::Regular_triangulation_euclidean_traits_3
