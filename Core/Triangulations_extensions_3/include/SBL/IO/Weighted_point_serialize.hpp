@@ -70,7 +70,7 @@ namespace boost
     template <class Archive, class Kernel>
     void load(Archive& ar, CGAL::Weighted_point_3<Kernel>& wp, const unsigned BOOST_PFTO int version)
     {
-      Point p;
+      typename Kernel::Point_3 p;
       double w;
       boost::serialization::load(ar, p, version);
       ar & boost::serialization::make_nvp("weight", w);

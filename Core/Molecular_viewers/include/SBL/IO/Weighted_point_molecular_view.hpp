@@ -128,7 +128,7 @@ namespace SBL
 
       inline Molecular_view(T_VMD_viewer<Dummy>& viewer, const std::pair<CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel> >& p)
       {
-	Molecular_view<T_VMD_viewer<Dummy>, std::pair<Point, Point> >(viewer, std::make_pair(p.first.point(), p.second.point()));
+	Molecular_view<T_VMD_viewer<Dummy>, std::pair<typename Kernel::Point_3, typename Kernel::Point_3> >(viewer, std::make_pair(p.first.point(), p.second.point()));
       }
     };
 
@@ -141,7 +141,7 @@ namespace SBL
 
       inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const std::pair<CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel> >& p)
       {
-	Molecular_view<T_PyMOL_viewer<Dummy>, std::pair<Point, Point> >(viewer, std::make_pair(p.first.point(), p.second.point()));
+	Molecular_view<T_PyMOL_viewer<Dummy>, std::pair<typename Kernel::Point_3, typename Kernel::Point_3> >(viewer, std::make_pair(p.first.point(), p.second.point()));
       }
     };
 
@@ -154,7 +154,7 @@ namespace SBL
 
       inline Molecular_view(T_VMD_viewer<Dummy>& viewer, const CGAL::Triple<CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel> >& p)
       {
-	Molecular_view<T_VMD_viewer<Dummy>, CGAL::Triple<Point, Point, Point> >(viewer, CGAL::make_triple(p.first.point(), p.second.point(), p.third.point()));
+	Molecular_view<T_VMD_viewer<Dummy>, CGAL::Triple<typename Kernel::Point_3, typename Kernel::Point_3, typename Kernel::Point_3> >(viewer, CGAL::make_triple(p.first.point(), p.second.point(), p.third.point()));
       }
     };
 
@@ -167,7 +167,7 @@ namespace SBL
 
       inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const CGAL::Triple<CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel>, CGAL::Weighted_point_3<Kernel> >& p)
       {
-	Molecular_view<T_PyMOL_viewer<Dummy>, CGAL::Triple<Point, Point, Point> >(viewer, CGAL::make_triple(p.first.point(), p.second.point(), p.third.point()));
+	Molecular_view<T_PyMOL_viewer<Dummy>, CGAL::Triple<typename Kernel::Point_3, typename Kernel::Point_3, typename Kernel::Point_3> >(viewer, CGAL::make_triple(p.first.point(), p.second.point(), p.third.point()));
       }
     }; 
 
