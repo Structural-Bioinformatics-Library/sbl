@@ -257,6 +257,10 @@ original point clouds.
 \section sec-DFM-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+This example loads two input clusterings and computes their 3-Family matching using random
+spanning trees or a minimum spanning tree.
+
+\include "D_family_matching/rst_mst_example.cpp"
 
 \section sec-DFM-application Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
