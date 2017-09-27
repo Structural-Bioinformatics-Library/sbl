@@ -43,9 +43,12 @@
    \li CGAL
 */
 
+
+#ifndef CGAL_VERSION_GEQ_4_10
 #ifndef _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
 #define _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
+#endif
 #endif
 
 #ifndef _CGAL_TRIANGULATION_VERTEX_BASE_WITH_INFO_3_H_
@@ -396,9 +399,14 @@ namespace SBL
       //! Functor constructing the 3D weighted point representing a particle.
       typedef typename ParticleTraits::Get_geometric_representation                   Get_geometric_representation;
 
+#ifdef CGAL_VERSION_GEQ_4_10
+      //! \brief Traits class for predicates and constructions of a 3D Regular triangulation.
+      typedef Geometric_kernel        Triangulation_traits;
+#else
       //! \brief Traits class for predicates and constructions of a 3D Regular triangulation.
       typedef CGAL::Regular_triangulation_euclidean_traits_3<Geometric_kernel>        Triangulation_traits;
-
+#endif
+      
       //! \brief Instantiation of the base vertex specialized into a particle.
       typedef T_Particle_vertex_base
       <ParticleTraits, Triangulation_traits, 
