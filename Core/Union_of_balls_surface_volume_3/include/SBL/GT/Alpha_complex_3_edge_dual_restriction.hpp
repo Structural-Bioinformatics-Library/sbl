@@ -155,14 +155,25 @@ namespace SBL
 
 	inline typename TempInputKernel::Point_3 operator()(Cell_handle c)const
 	{
-	  typename TempInputKernel::Point p_1
+#ifdef CGAL_VERSION_GEQ_4_10
+	  typename TempInputKernel::Weighted_point_3 p_1
 	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(0)->point()));
-	  typename TempInputKernel::Point p_2
+	  typename TempInputKernel::Weighted_point_3 p_2
 	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(1)->point()));
-	  typename TempInputKernel::Point p_3
+	  typename TempInputKernel::Weighted_point_3 p_3
 	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(2)->point()));
-	  typename TempInputKernel::Point p_4
+	  typename TempInputKernel::Weighted_point_3 p_4
 	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(3)->point()));
+#else
+	  typename TempInputKernel::Point_3 p_1
+	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(0)->point()));
+	  typename TempInputKernel::Point_3 p_2
+	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(1)->point()));
+	  typename TempInputKernel::Point_3 p_3
+	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(2)->point()));
+	  typename TempInputKernel::Point_3 p_4
+	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(3)->point()));
+#endif
 	
 	  return typename TempInputKernel::Construct_weighted_circumcenter_3()(p_1, p_2, p_3, p_4);
 	}
