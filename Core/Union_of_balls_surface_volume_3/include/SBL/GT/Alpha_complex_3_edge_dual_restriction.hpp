@@ -664,7 +664,7 @@ namespace SBL
     {
       typename SphericalKernel3::Sphere_3 S_1
 	(CGAL::Cartesian_converter<Input_kernel, SphericalKernel3>()
-	 (this->m_edge.first->vertex(this->m_edge.second)->point()),
+	 (this->m_edge.first->vertex(this->m_edge.second)->point().point()),
 	 CGAL::NT_converter<typename Input_kernel::FT, typename SphericalKernel3::FT>()
 	 (this->m_edge.first->vertex(this->m_edge.second)->point().weight() + 
 	  (*this->m_alpha_complex).get_alpha()));
