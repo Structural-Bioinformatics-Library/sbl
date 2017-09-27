@@ -101,6 +101,7 @@ namespace boost
 #ifndef _CGAL_WEIGHTED_POINT_H_
 #define _CGAL_WEIGHTED_POINT_H_
 #include <CGAL/Weighted_point.h>
+#endif
 
 namespace boost
 {
