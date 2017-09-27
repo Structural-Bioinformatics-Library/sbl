@@ -68,6 +68,13 @@
 #include <SBL/GT/Spherical_kernel_extension_3.hpp>
 #endif
 
+#ifndef CGAL_VERSION_GEQ_4_10
+#ifndef _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
+#define _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
+#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
+#endif
+#endif
+
 namespace SBL
 {
 
@@ -104,10 +111,14 @@ namespace SBL
 
       typedef typename CGAL::Simple_cartesian<CGAL::Gmpq>      Exact_input_kernel;
 
+#ifdef CGAL_VERSION_GEQ_4_10
+      typedef typename Exact_input_kernel Exact_geom_traits;
+#else
       typedef typename 
       CGAL::Regular_triangulation_euclidean_traits_3
       <Exact_input_kernel>                                     Exact_geom_traits;
-
+#endif
+      
       typedef typename CGAL::Exact_spherical_kernel_3          Exact_spherical_kernel;
 
       typedef typename LinearIntervalKernel3::Point_3          Point_3_output; 
