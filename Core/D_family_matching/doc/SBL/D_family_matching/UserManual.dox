@@ -227,12 +227,14 @@ provide: SBL::CADS::T_MST_Solution_computer\<\sbl_tparam{Graph}\> computes a
 unique solution on a maximum spanning tree,
 SBL::CADS::T_RST_Solution_computer\<\sbl_tparam{Graph}\> computes a user inputed
 number of solutions on random spanning trees and returns the best one.
-\li We provide two module classes:
+
+\li We provide two module classes (for modules, see \sbl_ref_package{Module_base} ):
 SBL::Modules::T_RST_MST_D_Family_matching_module\<\sbl_tparam{ModuleTraits}\> is
 the \eql{\stsGD} algorithm packaged in a module,
 SBL::Modules::T_D_Family_matching_module\<\sbl_tparam{Graph},
 \sbl_tparam{TSolutionComputer}\> lets the user decide which solution computer to
 use (can be a custom one or any of the ones provided). 
+
 \li The class SBL::CADS::T_VI_computer<\sbl_tparam{Clustering}> provides a functor
 for computing the so called variation of information. 
 
@@ -421,6 +423,10 @@ sbl-d-family-matching.exe -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mod
 </center>
 
 Our comparison scheme rapidly converges to 0 as most smaller clusters of the second clustering can be aggregated into one of bigger clusters of the first clustering when \eql{D \geq 2}. 
+
+The reader is referred to \cite cazals2017comparing for a detailed comparison of VI against the scores
+yielded by our comparison strategy.
+
 
 \sbl_end_package_user_manual{D_family_matching}
 */
