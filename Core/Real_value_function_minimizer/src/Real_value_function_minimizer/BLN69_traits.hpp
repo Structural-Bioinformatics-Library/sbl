@@ -157,6 +157,14 @@ public:
       SBL::Models::T_Conformation_traits<Conformation>::build(coords.size(), coords.begin(), coords.end(), s);
       Gradient_evaluator::operator()(s, G);
     }
+
+    template <class ConformationType>
+    inline void operator()(const ConformationType& C, ConformationType& G)const
+    {
+      Gradient_evaluator::operator()(C, G);
+    }
+
+
     
   };//end class Gradient_evaluator
   

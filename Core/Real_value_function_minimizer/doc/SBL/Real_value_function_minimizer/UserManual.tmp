@@ -16,5 +16,7 @@ Under Construction.
 Ipopt : it has to be configured manually with hsl. Mumps is too slow
 for using it through the landscape explorer.
 
+LBFGS++ : https://github.com/yixuan/LBFGSpp
+
 \sbl_end_package_user_manual{Real_value_function_minimizer}
 */

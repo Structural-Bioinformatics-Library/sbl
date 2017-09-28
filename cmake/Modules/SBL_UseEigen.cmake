@@ -28,12 +28,13 @@ if(NOT Eigen_FOUND)
   endif()
 
 else()
-  set(EIGEN_INCLUDE_DIRS ${EIGEN3_INCLUDE_DIR})
+  #set(EIGEN_INCLUDE_DIRS ${EIGEN3_INCLUDE_DIR})
+  set(EIGEN_INCLUDE_DIRS ${Eigen_INCLUDE_DIRS})
 endif()
 
 
 if(Eigen_FOUND)
-  message(STATUS "Eigen library found: ${EIGEN_INCLUDE_DIRS}")
+    message(STATUS "Eigen library found : ${EIGEN_INCLUDE_DIRS}")
   include_directories(${EIGEN_INCLUDE_DIRS} ${EIGEN_INCLUDE_DIRS}/..)
 else()
   set(SBL_WITH_EIGEN OFF)
