@@ -1,6 +1,6 @@
 message(STATUS "Looking for Eigen library...")
 
-find_package(Eigen3)
+#find_package(Eigen3)
 
 if(NOT Eigen_FOUND)
   if(NOT WIN32 AND NOT WIN34)
