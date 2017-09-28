@@ -170,7 +170,7 @@ from the class SBL::CSB::T_Potential_energy_parameters
 \li \seqan : used in \sbl_ref_package{Alignment_engines},
 from the class SBL::CSB::T_Alignment_engine_sequences_seqan
 
-\li \Gromacs : used in \sbl_ref_package{MolecularGeometryLoader_engines},
+\li \Gromacs : used in \sbl_ref_package{MolecularGeometryLoader},
 from the class SBL::Models::T_XTC_file_loader
 
 Note that most packages can be used even if the library is missing,
@@ -199,7 +199,7 @@ variable needs to point to the root directory of the library.
 
 \Ipopt (Interior Point OPTimizer) is a library for non-linear
 optimization. It is used in the package
-\sbl_ref_package{Real_value_fonction_minmizer} for finding local
+\sbl_ref_package{Real_value_function_minimizer} for finding local
 minima of real value functions. If the library is installed in a
 non-standard location, the IPOPT_ROOT environment variable needs to
 point to the root directory of the library.
@@ -208,7 +208,7 @@ point to the root directory of the library.
 
 \LBFGSpp (Limited-memory BFGS) is a header-only C++ library that
 implements the eponym algorithm. t is used in the package
-\sbl_ref_package{Real_value_fonction_minmizer} for finding local
+\sbl_ref_package{Real_value_function_minimizer} for finding local
 minima of real value functions. Since it is header-only, it is easy to
 install and to use, making an easy alternative to the \Ipopt
 library. If the library is installed in a non-standard location, the
@@ -219,7 +219,7 @@ directory of the library.
 
 \libxml2 is a XML C parser used in the \SBL for loading force field
 parameters from XML files in the package
-\sbl_ref_package{Molecular_potential_energy}.If the library is
+\sbl_ref_package{Molecular_potential_energy} . If the library is
 installed in a non-standard location, the LIBXML2_DIR environment
 variable needs to point to the root directory of the library.
 
@@ -227,8 +227,7 @@ variable needs to point to the root directory of the library.
 
 \seqan is a C++ header-only library providing a collection of sequence
 alignment algorithms. It is used in the package
-\sbl_ref_package{Alignment_engines}. tion_minmizer} for finding local
-minima of real value functions. If the library is installed in a
+\sbl_ref_package{Alignment_engines}. If the library is installed in a
 non-standard location, the SEQAN_DIR environment variable needs to
 point to the include directory of the library.
 
@@ -527,12 +526,25 @@ setting to ON the cmake variable BUILD_STATIC_SBL:
 \endverbatim
 
 
+\sbl_begin{blue}
+\sbl_begin{remark}
+Note that in order to have purely
+static programs, all the dependencies must also be available in static
+mode :
+<ul>
+<li><b>mandatory dependencies</b> : \ESBTL and \Eigen (and \CGAL from the version
+4.10) are header-only libraries; \GMP and \BOOST are generally provided by Unix
+systems with static versions; \MPFR  (and \CGAL before the version
+4.10) require a local static compilation if not provided by the OS.</li>
+<li><b>specific dependencies</b> : \seqan and \LBFGSpp are header-only libraries; \FLANN and \libxml2 are generally provided by Unix
+systems with a static version; \Ipopt and \Gromacs require a local static compilation if not provided by the OS.</li>
+</ul>
+\sbl_end{remark}
+\sbl_end{blue}
 
-Note that in order to have purely static programs, all the libraries
-must also be available in static mode. Note also that only the
-programs are compiled in static mode since the examples and tests are
-not installed. If one wants to compile static examples or static
-tests, such compilations should be done locally.
+Note also that only the programs are compiled in static mode since the
+examples and tests are not installed. If one wants to compile static
+examples or static tests, such compilations should be done locally.
 
 \subsection install-advanced-vmd Installing VMD plugins
 
