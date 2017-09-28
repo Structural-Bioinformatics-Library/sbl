@@ -5,7 +5,7 @@ find_package(CGAL COMPONENTS Core)
 
 if(CGAL_FOUND)
 
-  if(${CGAL_HEADER_ONLY} STREQUAL "TRUE")
+  if(CGAL_HEADER_ONLY)
     include_directories("${CGAL_INCLUDE_DIRS}")
     add_definitions(-DCGAL_HEADER_ONLY)
   else()
