@@ -178,7 +178,7 @@ The implemented algorithms follows the generic design presented in  \cite cazals
 \REQUIRE{An intersection graph $G = (V,E,w)$, an integer $D \geq 1$,
   a property $\Pi$, a spanning tree generator $\mathcal{R}$, and an
   algorithm~$\mathcal{A}$.}
-\STATE $\mathcal{M} := \emptyset$, $t := 0$
+\STATE $\mathcal{M} := \emptyset$, $\lambda := 0$
 \WHILE{$\neg~\Pi(\mathcal{M})$}
 \STATE $\lambda : = \lambda + 1$;  Compute the spanning tree $T^{\lambda} := \mathcal{R}(G,\lambda)$
 \STATE Compute $\mathcal{S}^{\lambda}$ by using
