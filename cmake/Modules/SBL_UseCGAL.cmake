@@ -5,7 +5,7 @@ find_package(CGAL COMPONENTS Core)
 
 if(CGAL_FOUND)
 
-  if(${CGAL_HEADER_ONLY} STREQUAL "TRUE")
+  if(CGAL_HEADER_ONLY)
     include_directories("${CGAL_INCLUDE_DIRS}")
     add_definitions(-DCGAL_HEADER_ONLY)
   else()
@@ -72,7 +72,7 @@ if(CGAL_FOUND)
     endif()
 
     #From CGAL 4.10, a number of classes are deprecated
-    if(${CGAL_MAJOR_VERSION} GREATER_EQUAL "4" AND ${CGAL_MINOR_VERSION} GREATER_EQUAL "10")
+    if(CGAL_MAJOR_VERSION GREATER "3" AND CGAL_MINOR_VERSION GREATER "9")
       add_definitions(-DCGAL_VERSION_GEQ_4_10)
     endif()
   else()

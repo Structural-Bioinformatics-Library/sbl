@@ -14,7 +14,6 @@
 #include <SBL/GT/ANN_meta.hpp>
 
 //Explorer
-#include <SBL/CSB/Real_value_function_minimizer.hpp>
 #include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
 #include "Exploration_algorithm_TRRT_with_quench.hpp"
 #include "Exploration_parameters.hpp"
@@ -40,7 +39,6 @@ typedef SBL::Models::T_Conformation_traits
 typedef T_Euclidean_distance<EL_sample_type, FT>                      Distance;
 
 //Quench a conformation of BLN69
-// typedef SBL::CSB::T_Real_value_function_minimizer
 typedef SBL::CSB::T_Real_value_function_minimizer_LBFGS
 <EL_sample_type,
  BLN69_traits::Energy_evaluator,
