@@ -351,6 +351,11 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "Apurva=\sbl_ref_package{Apurva}"\
                          "OpenMM=<a HREF=\"http://simtk.org/projects/openmm\">OpenMM</a>"\
                          "Gromacs=<a HREF=\"http://www.gromacs.org/\">Gromacs</a>"\
+                         "FLANN=<a HREF=\"http://www.cs.ubc.ca/research/flann/\">FLANN</a>"\
+                         "Ipopt=<a HREF=\"https://projects.coin-or.org/Ipopt\">Ipopt</a>"\
+                         "LBFGSpp=<a HREF=\"http://yixuan.cos.name/LBFGSpp/doc/index.html\">LBFGS++</a>"\
+                         "libxml2=<a HREF=\"http://www.xmlsoft.org/\">LibXml2</a>"\
+                         "OpenMP=<a HREF=\"http://www.openmp.org/\">OpenMP</a>"\
                          "wwwAmber=<a HREF=\"http://ambermd.org/\">Amber</a>"\
 			 "wwwMartini=<a HREF=\"http://cgmartini.nl/\">Martini</a>"\
                          "wwwCHARMM=<a HREF=\"http://www.charmm.org/\">CHARMM</a>"\
