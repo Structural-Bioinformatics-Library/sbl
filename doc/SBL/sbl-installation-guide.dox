@@ -72,10 +72,10 @@ specific arithmetic requirements:
 \li \MPFR is a library for
 multiple-precision floating-point computations with correct rounding,
 
-Note that \GMP and \MPFR are mandatory for using \CGAL . For each
+Note that \GMP and \MPFR are mandatory to use  \CGAL . For each
 library, if one of them is installed in a non standard location, the
 \<LIBRARY_NAME\>_DIR environment variable needs to point to the root
-directory of the corresponding library.
+directory of that library.
 
 \subsubsection install-dependencies-prerequisites-mandatory-Boost Boost
 
@@ -84,7 +84,7 @@ throughout the library --- see \BOOST{Boost home page} for more
 details.
 
 While the generic components of Boost are directly integrated in
-\SBLC, the following not generic Boost packages are used in the
+\SBLC, the following non generic Boost packages are used in the
 applications:
 
 \li \BOOST_serialization : provides tools for serializing  data
@@ -116,7 +116,7 @@ environment variable needs to point to the root directory of \BOOST .
 \subsubsection install-dependencies-prerequisites-mandatory-CGAL CGAL
 
 The \CGAL{Computational Geometry Algorithms Library (CGAL)} provides
-various central geometric constructions.  In particular, CGAL is used in
+various core geometric constructions.  In particular, CGAL is used in
 large number of packages in \SBLC. A number of libraries are provided
 with the \CGAL library, as the \GMP and \MPFR libraries. A detailed
 explanation on how to install the \CGAL library is provided on the <a
@@ -134,11 +134,10 @@ library is a generic C++ library (header-only) for parsing and
 managing data in a PDB file. It also provides geometric
 representations of molecules using \CGAL.
 
-The \ESBTL library is provided with the \SBL library as third party,
-and no installation nor setting is necessary. However, if you want to
-use your own version of the \ESBTL library, you can set the
-environment variable ESBTL_DIR to the root directory of your own
-version.
+The \ESBTL library is provided with the \SBL library as third
+party--no installation required. To use one's version of \ESBTL, just
+set the environment variable ESBTL_DIR to the root directory of the
+custom \ESBTL.
 
 \subsubsection install-dependencies-prerequisites-mandatory-EIGEN Eigen
 
@@ -250,7 +249,7 @@ the corresponding library :
 
 \subsubsection install-dependencies-prerequisites-optional-openmp OpenMP
 
-\OpenMP is used for parallelizing for loops in the \SBL. It is
+\OpenMP is used to  parallelize  loops in the \SBL. It is
 particularly used for parallelizing the run of collections of modules
 within workflows -- see \ref sbl-core-modules when using
 workflows. When \OpenMP is used for the compilation of a program, the
@@ -471,7 +470,7 @@ environment variables as follows:
 \endverbatim
 \sbl_end{remark}
 
-\subsection install-advanced-examples-tests Examples and tests compilation
+\subsection install-advanced-examples-tests Examples and test compilation
 
 Within a package from \SBLC, examples are short programs  showing the basic functionality
 provided in that package.
@@ -525,22 +524,27 @@ setting to ON the cmake variable BUILD_STATIC_SBL:
 > make 
 \endverbatim
 
-
-\sbl_begin{blue}
 \sbl_begin{remark}
-Note that in order to have purely
-static programs, all the dependencies must also be available in static
-mode :
+In order to enjoy  purely static programs, all the dependencies must also
+be available in static mode :
 <ul>
-<li><b>mandatory dependencies</b> : \ESBTL and \Eigen (and \CGAL from the version
-4.10) are header-only libraries; \GMP and \BOOST are generally provided by Unix
-systems with static versions; \MPFR  (and \CGAL before the version
-4.10) require a local static compilation if not provided by the OS.</li>
-<li><b>specific dependencies</b> : \seqan and \LBFGSpp are header-only libraries; \FLANN and \libxml2 are generally provided by Unix
-systems with a static version; \Ipopt and \Gromacs require a local static compilation if not provided by the OS.</li>
+<li><b>mandatory dependencies</b> :
+<ul>
+<li>\ESBTL and \Eigen  are header-only libraries; so is  \CGAL from the version 4.10 onward.</li>
+<li> \GMP and \BOOST are generally provided by Unix systems with static versions. </li>
+<li>\MPFR  (and \CGAL before the version 4.10) require a local static compilation if not provided by the OS.</li>
+</ul>
+</li>
+<li><b>specific dependencies</b> :
+<ul>
+<li>\seqan and \LBFGSpp are header-only libraries. </li>
+<li> \FLANN and \libxml2 are generally provided by Unix systems with a static version. </li>
+<li> \Ipopt and \Gromacs require a local static compilation if not provided by the OS.</li>
+</ul>
+</li>
 </ul>
 \sbl_end{remark}
-\sbl_end{blue}
+
 
 Note also that only the programs are compiled in static mode since the
 examples and tests are not installed. If one wants to compile static
