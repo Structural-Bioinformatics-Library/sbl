@@ -16,14 +16,14 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 While clustering is ubiquitous in data science, with selected methods
-provided in the package \sbl_ref_package{Cluster_engines} , picking a
+provided in the package \sbl_ref_package{Cluster_engines}, picking a
 particular clustering algorithm and tuning its parameters is in
 general a non trivial task.
 
 In order to alleviate this task, this package provides methods to
 compare two clusterings, by computing a <em>mapping</em> between the
 clusters of these clusterings.  In doing so, groups of clusters called
-<em>meta-clusters</em>are formed within each clustering, and a 1-to-1
+<em>meta-clusters</em> are formed within each clustering, and a 1-to-1
 correspondence between these meta-clusters is provided.  (We note in
 passing that our mapping goes beyond a 1-to-1 matching between the
 clusters \cite larsen1999fast, \cite dongen2000performance .)
@@ -60,7 +60,7 @@ variation of information (VI)
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \sbl_begin{definition}
-Consider a dataset \eql{P} consisting of \eql{n} observations (data points or points for short).
+Consider a dataset \eql{P} consisting of \eql{t} observations (data points or points for short).
 A <em>clustering</em> is a partition of the input dataset into disjoint
 subsets called <em>clusters</em>.
 \sbl_end{definition}
@@ -180,12 +180,11 @@ The implemented algorithms follows the generic design presented in  \cite cazals
   algorithm~$\mathcal{A}$.}
 \STATE $\mathcal{M} := \emptyset$, $t := 0$
 \WHILE{$\neg~\Pi(\mathcal{M})$}
-\STATE $t : = t + 1$;  Compute the spanning tree $T^{t} := \mathcal{R}(G,t)$
-\STATE Compute $\mathcal{S}^{t}$ by using
-Algorithm~$\mathcal{A}(G,T^{t},D)$;  $\mathcal{M} := \mathcal{M} \cup \mathcal{S}^{t}$
+\STATE $\lambda : = \lambda + 1$;  Compute the spanning tree $T^{\lambda} := \mathcal{R}(G,\lambda)$
+\STATE Compute $\mathcal{S}^{\lambda}$ by using
+Algorithm~$\mathcal{A}(G,T^{\lambda},D)$;  $\mathcal{M} := \mathcal{M} \cup \mathcal{S}^{\lambda}$
 \ENDWHILE
 \RETURN $\mathcal{S} \in \mathcal{M}$ of maximum score
-
 \end{algorithmic}
 \caption{Generic algorithm for the $D$-\FM~problem.}
 \f}
@@ -223,7 +222,7 @@ generation of spanning trees (maximum or random) on an input graph.
 \li The class SBL::CADS::T_Tree_solver\<\sbl_tparam{Graph}\> contains the
 polynomial time algorithm to compute a solution on a tree. 
 \li Two pre-instantiated versions of the SBL::CADS::T_Spanning_tree_solver are
-provide: SBL::CADS::T_MST_Solution_computer\<\sbl_tparam{Graph}\> computes a
+provided: SBL::CADS::T_MST_Solution_computer\<\sbl_tparam{Graph}\> computes a
 unique solution on a maximum spanning tree,
 SBL::CADS::T_RST_Solution_computer\<\sbl_tparam{Graph}\> computes a user inputed
 number of solutions on random spanning trees and returns the best one.
@@ -259,7 +258,7 @@ original point clouds.
 \section sec-DFM-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This example loads two input clusterings and computes their 3-Family matching using random
+This example loads two input clusterings and computes their 3-family matching using random
 spanning trees or a minimum spanning tree.
 
 \include "D_family_matching/example_rst_mst.cpp"
@@ -268,7 +267,7 @@ spanning trees or a minimum spanning tree.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This package provides an executable to compute the meta-clusters from two input
-clusterings. It is a direct implementation of the \eql{stsGD} algorithm.
+clusterings. It is a direct implementation of the \eql{\stsGD} algorithm.
 
 
 <b>Example 1:</b> Computing the \eql{D-\FM} from two clusterings obtained by
