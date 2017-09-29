@@ -131,7 +131,6 @@ typedef typename Molecular_system::Model                                        
 //XRT: Their probably is a more elegant way of doing this...
 bool all_to_all = false;
   
-
 // --------------------------- Alignment residue (for Apurva) -------------------------------//
   
 class Alignment_residue
@@ -253,7 +252,7 @@ typedef T_Specialized_structure_accessor<Structure>                             
 //The alignment engine! Builds structural alignments using Apurva
 typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>                             Alignment_engine;
 
-typedef T_Subdomain_comparator<Structure, BC_score,
+typedef T_Subdomain_comparator<Structure, Least_RMSD,
                                Partner_label_traits,
                                Alignment_engine>                                              Subdomain_comparator;
 
@@ -271,9 +270,9 @@ void parse_command_line(int argc, char*argv[], File_loader& fl, Labels_loader* l
     {
       boost::program_options::options_description desc("Options");
       desc.add_options()
-	("help,h","Print this help message.")
-	("all", "Compare all structures independent of their labeling");
-
+        ("help,h","Print this help message.")
+        ("all", "Compare all structures independent of their labeling");
+      
       desc.add(fl.add_options());
       desc.add(ll->add_options());
       boost::program_options::variables_map vm;        
@@ -284,29 +283,29 @@ void parse_command_line(int argc, char*argv[], File_loader& fl, Labels_loader* l
       boost::program_options::notify(vm); // recognized options
       
       if(vm.count("help"))
-	{
-	  std::cerr << "Compute the distance (Binet-Cauchy or lRMSD) between the subdomains of the two chains passed as parameter." << std::endl;
-	  std::cerr << desc << std::endl;
-	  exit(EXIT_SUCCESS);
-	}
+        {
+          std::cerr << "Compute the distance (Binet-Cauchy or lRMSD) between the subdomains of the two chains passed as parameter." << std::endl;
+          std::cerr << desc << std::endl;
+          exit(EXIT_SUCCESS);
+        }
       
       if(vm.count("all"))
-	{
-	  std::cout << "Launching an all to all subdomain comparison..." << std::endl;
-	  all_to_all = true;
-	}  
+        {
+          std::cout << "Launching an all to all subdomain comparison..." << std::endl;
+          all_to_all = true;
+        }  
       
       std::string message;
       if(!fl.check_options(message))
-	{
-	  std::cerr << message << std::endl;
-	  exit(EXIT_FAILURE);
-	}
+        {
+          std::cerr << message << std::endl;
+          exit(EXIT_FAILURE);
+        }
       if(!ll->check_options(message))
-	{
-	  std::cerr << message << std::endl;
-	  exit(EXIT_FAILURE);
-	}
+        {
+          std::cerr << message << std::endl;
+          exit(EXIT_FAILURE);
+        }
       
     }
   catch(std::exception& e) 
@@ -314,7 +313,7 @@ void parse_command_line(int argc, char*argv[], File_loader& fl, Labels_loader* l
       std::cerr << "Program options error: " << e.what() << std::endl;
       std::exit(1);
     }
-
+  
 }
 
 
@@ -323,7 +322,7 @@ int main(int argc, char *argv[])
   File_loader fl;
   Subdomain_comparator* comp;
   Labels_loader* ll = new Labels_loader();
- 
+  
   parse_command_line(argc, argv, fl, ll);
   fl.load(true, std::cout);
   ll->load(true, std::cout);
