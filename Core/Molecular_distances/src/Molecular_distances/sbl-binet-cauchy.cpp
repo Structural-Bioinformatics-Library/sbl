@@ -254,8 +254,8 @@ typedef T_Specialized_structure_accessor<Structure>                             
 typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>                             Alignment_engine;
 
 typedef T_Subdomain_comparator<Structure, BC_score,
-			       Partner_label_traits,
-			       Alignment_engine>                                              Subdomain_comparator;
+                               Partner_label_traits,
+                               Alignment_engine>                                              Subdomain_comparator;
 
 typedef SBL::Models::T_PDB_file_loader<Molecular_system>                                      File_loader;
 
@@ -332,14 +332,14 @@ int main(int argc, char *argv[])
   if(fl.get_number_of_loaded_geometric_models() >= 2)
     for(unsigned i = 0; i < fl.get_number_of_loaded_geometric_models(); i++)
       {
-	models.push_back(&fl.get_geometric_model(i));
-	boost::filesystem::path p(fl.get_input_file_name(i));
-	partner_names.push_back(p.stem().string());
+        models.push_back(&fl.get_geometric_model(i));
+        boost::filesystem::path p(fl.get_input_file_name(i));
+        partner_names.push_back(p.stem().string());
       }
   comp = new Subdomain_comparator(boost::make_indirect_iterator(models.begin()), boost::make_indirect_iterator(models.end()), &ll->get_partner_classifier());
   comp->set_partner_names(partner_names.begin(), partner_names.end());
   comp->run(all_to_all);
-    
+  
 }
 
 
