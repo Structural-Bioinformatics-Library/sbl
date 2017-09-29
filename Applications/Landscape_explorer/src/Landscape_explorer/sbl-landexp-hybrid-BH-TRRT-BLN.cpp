@@ -14,7 +14,8 @@
 #include <SBL/GT/ANN_meta.hpp>
 
 //Explorer
-#include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
+//#include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
+#include <SBL/CSB/Real_value_function_minimizer_Ipopt.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_algorithm_basins_hopping_hybridized.hpp"
 #include "Exploration_algorithm_TRRT.hpp"
@@ -41,7 +42,8 @@ typedef SBL::Models::T_Conformation_traits
 typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 
 //Quench a conformation of BLN69
-typedef SBL::CSB::T_Real_value_function_minimizer_LBFGS
+//typedef SBL::CSB::T_Real_value_function_minimizer_LBFGS
+typedef SBL::CSB::T_Real_value_function_minimizer_Ipopt
 <EL_sample_type, 
  BLN69_traits::Energy_evaluator,
  BLN69_traits::Gradient_evaluator>                                   Quencher;
@@ -109,6 +111,7 @@ int main(int argc, char *argv[])
   builder(*S, *S_optim);
   BLN69_traits::Energy_evaluator::s_S = S_optim;
   BLN69_traits::Gradient_evaluator::s_S = S_optim;
+  SBL::T_Conformation_to_PDB<EL_sample_type>::s_S = S_optim;
   
   for(std::size_t i = 0; i+1 < workflow.m_workflow.get_number_of_loaders(); i++)
     workflow.m_workflow.load(i);

@@ -12,7 +12,8 @@
 
 
 //Explorer
-#include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
+// #include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
+#include <SBL/CSB/Real_value_function_minimizer_Ipopt.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_algorithm_basins_hopping_hybridized.hpp"
 #include "Exploration_algorithm_TRRT.hpp"
@@ -54,7 +55,8 @@ typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;
 //typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 
 //Quench a conformation of Amber
-typedef SBL::CSB::T_Real_value_function_minimizer_LBFGS
+// typedef SBL::CSB::T_Real_value_function_minimizer_LBFGS
+typedef SBL::CSB::T_Real_value_function_minimizer_Ipopt
 <EL_sample_type,
  Energy_evaluator,
  Gradient_evaluator>                                             Quencher;
@@ -121,7 +123,8 @@ int main(int argc, char *argv[])
   Energy_evaluator::s_SE = S_optim;
   Gradient_evaluator::s_SG = S_optim;
   Sample_random_generator::s_S = S_optim;
-
+  SBL::T_Conformation_to_PDB<EL_sample_type>::s_S = S_optim;
+  
   for(std::size_t i = 0; i+2 < workflow.m_workflow.get_number_of_loaders(); i++)
     workflow.m_workflow.load(i);
   

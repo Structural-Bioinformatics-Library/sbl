@@ -382,7 +382,7 @@ namespace SBL
     SBL::IO::VMD_viewer viewer(out_vmd);
     viewer.make_add_molecule((prefix + "_minima.pdb").c_str());
     viewer.set_representation("vdw");
-    viewer << "mol modcolor 0 top \"ResType\"\n";
+    viewer << "mol modcolor 0 top \"ResName\"\n";
   }
     out_vmd.close();
     std::ofstream out_pdb((prefix + "_minima.pdb").c_str());

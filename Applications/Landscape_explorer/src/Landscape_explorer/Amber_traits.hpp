@@ -21,6 +21,7 @@
 
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
+#include "Conformation_to_PDB.hpp"
 
 
 class Amber_traits
@@ -412,3 +413,47 @@ public:
 
 template<class ELSampleType>
 Amber_traits::Covalent_structure* Amber_traits::T_Conformation_random_generator<ELSampleType>::s_S = NULL;
+
+
+namespace SBL
+{
+  template <class Conf, class E>
+  class T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<Conf, E> >
+  {
+  public:
+    typedef SBL::Models::T_Conformation_with_implicit_height<Conf, E> Conformation;
+    typedef SBL::Models::T_Conformation_traits<Conformation>      Conformation_traits;
+    static Amber_traits::Covalent_structure* s_S;
+    std::ostream& operator()(const Conformation& C, std::ostream& out)const
+    {
+      for(std::size_t n = 1; n <= Conformation_traits::dimension(C)/3; n++)
+	{
+	  int N = s_S->get_particles()[n-1].res_id;
+	  if(N < 10)
+	    out << "ATOM      ";
+	  else if(N < 100)
+	    out << "ATOM     ";
+	  else if(N < 1000)
+	    out << "ATOM    ";
+	  else if(N < 10000)
+	    out << "ATOM   ";
+	  out << N << "  " << s_S->get_particles()[n-1].atom_name[0] << "   " <<  s_S->get_particles()[n-1].res_name << " " << s_S->get_particles()[n-1].chain_id << "          ";
+	  out << std::setprecision(3);
+	  if(Conformation_traits::at(C, (n-1)*3) > 0)
+	    out << " ";
+	  out << Conformation_traits::at(C, (n-1)*3) << "  ";
+	  if(Conformation_traits::at(C, (n-1)*3+1) > 0)
+	    out << " ";
+	  out << Conformation_traits::at(C, (n-1)*3+1) << "  ";
+	  if(Conformation_traits::at(C, (n-1)*3+2) > 0)
+	    out << " ";
+	  out << Conformation_traits::at(C, (n-1)*3+2) << "  1.00  0.00";
+	  out << std::endl;
+	}
+      out << "END" << std::endl;
+      return out;
+    }      
+  };
+  template <class Conf, class E>
+  typename Amber_traits::Covalent_structure* T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<Conf, E> >::s_S = NULL;
+}//end namespace SBL
