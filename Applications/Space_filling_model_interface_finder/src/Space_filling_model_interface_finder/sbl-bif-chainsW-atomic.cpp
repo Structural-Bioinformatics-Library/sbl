@@ -2,8 +2,8 @@
 
 #include "Space_filling_model_interface_finder_traits.hpp"
 #include "Space_filling_model_interface_finder_workflow.hpp"
-#include <SBL/Models/Chain_label_traits.hpp>
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
+#include <SBL/Models/Chain_label_traits.hpp>
 
 #include <SBL/Models/Particle_annotator_collector.hpp>
 #include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>

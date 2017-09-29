@@ -1038,6 +1038,11 @@ dl.section dd {
     text-align: center;
 }
 
+.dotgraph iframe
+{
+    height: 500px;
+}
+
 .mscgraph
 {
         text-align: center;

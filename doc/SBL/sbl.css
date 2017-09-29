@@ -126,6 +126,18 @@ h3 {
 	content: "Remark " counter(remark) ".";
 }
 
+.underdev {
+	font-weight: italic;
+	background-color: silver;
+}
+
+.underdev:before {
+	font-weight: bold;
+	text-decoration: underline;
+	content: "Under development";
+}
+
+
 
 .problem {
         counter-increment: problem;

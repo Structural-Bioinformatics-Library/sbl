@@ -394,7 +394,7 @@ namespace SBL
 	("percentage-length-type", 
 	 boost::program_options::value<Sequence_length_type>(&Self::s_length_type), 
 	 "Length type used for computing identity and similarity scores : alignment (default), smallest, largest or mean");
-
+      Aligner_algorithm::add_options(options);
       return options;
     }
 

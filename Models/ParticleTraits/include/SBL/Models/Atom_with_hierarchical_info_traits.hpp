@@ -64,7 +64,13 @@
 #include <CGAL/Cartesian.h>
 #endif 
 
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
 #ifndef _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
+#define _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
 #include <boost/serialization/split_free.hpp>
 #endif
 
@@ -283,6 +289,20 @@ namespace SBL
     };    
 
   }//end namespace IO
+
+  namespace CSB
+  {
+    template <class System, class Point>
+    inline bool is_fake_particle(const ESBTL::Molecular_atom<System, Point>& p)
+    {
+      return false;
+    }
+    template <class System, class Point>
+    inline bool is_atom_particle(const ESBTL::Molecular_atom<System, Point>& p)
+    {
+      return true;
+    }
+  }//end namespace CSB
 
 }//end namespace SBL
 

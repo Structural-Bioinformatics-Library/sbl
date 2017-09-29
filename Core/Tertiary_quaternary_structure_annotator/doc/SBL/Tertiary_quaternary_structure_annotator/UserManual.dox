@@ -1,0 +1,259 @@
+/**
+\sbl_new_CSB_package{Tertiary_quaternary_structure_annotator, F. Cazals and and T. Dreyfus and R. Tetley, A package to annotate contacts within tertiary and quaternary structures}
+*/
+
+/**
+\sbl_start_package_user_manual{Tertiary_quaternary_structure_annotator}
+
+\sbl_add_logo_legend{Tertiary_quaternary_structure_annotator}
+
+\sbl_add_authors{F. Cazals and and T. Dreyfus and R. Tetley}
+
+\tableofcontents
+
+
+\section sec-TQann-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+This package provides annotations of tertiary and quaternary structures.
+
+In a nutshell:
+
+\li Consider a structure (molecule, complex) decomposed into <em>units</em>.
+ A unit may be a polypeptide chain, a domain, a set of
+residues, etc.  
+
+\li We seek interactions between these units, which may be: covalent
+bonds (disulfide bonds), salt bridges, etc.
+
+
+\section sec-TQann-background Pre-requisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\sbl_begin{definition} A <em>decomposition</em> for a polypeptide
+chain is a set of intervals such that (i) each interval specifies a
+set of consecutive a.a., and (ii) any two intervals are disjoint.
+Additionally, if the union of intervals does not cover the whole
+a.a. sequence of a polypeptide chain, a <em>gap</em> refers to the set
+of a.a.  squeezed in-between two consecutive intervals.
+\sbl_end{definition}
+
+
+Two comments are in order:
+
+\li Practically,  one <em>label </em> is attached to each 
+unit of the decomposition, as specified
+from the package \sbl_ref_package{MolecularSystemLabelsTraits}.
+
+\li Gaps are of special interest when a region of a molecule
+could not be reconstructed--e.g. a flexible loop in a crystal
+structure.
+
+\sbl_begin{definition} A <em>unit</em> in a structure refers either to
+(i) a polypeptide chain, an interval in a decomposition, or a gap in a
+decomposition.
+\sbl_end{definition}
+
+
+We are interested in building graphs connecting units. Edges between 
+units encode, in particular, features of biochemical interest:
+
+
+<b>Vertices.</b> A  vertex corresponds to one unit. There are 2 cases:
+
+<ol> 
+
+<li>A vertex represents a polypeptide chain or an interval in a
+decomposition. </li>
+
+<li>A vertex represents a gap in a decomposition if an annotation
+(salt-bridge, disulfide bond) involves the amino acids defined by this
+gap.  </li>
+
+</ol>
+
+In addition, each vertex is decorated with two numbers \eql{a/b}, with
+\eql{a} the number of residues found in the structure, and \eql{b} the
+number of residues specifying the interval.
+
+<b>Edges coding the primary sequence.</b> Two units which are
+consecutive along the sequence are linked by a dashed line. 
+In addition, if the two units are separated by a gap,
+the corresponding interval (in terms of residue ids) is displayed
+with the edge. (Corollary: a dashed edge with no interval connects
+two units linked by a peptide bond.)
+
+
+<b>Edges coding biophysical features.</b>
+
+
+The following edges, represented by bold lines, are sought between two
+units:
+
+<ol>
+<li> edge S-B: edge counting the number of only salt-bridges between the two units.
+See the package \sbl_ref_package{Pointwise_interactions} .
+</li>
+
+<li>edge  S-S: edge counting the number of disulfide  bonds between the two units.
+See the package \sbl_ref_package{Pointwise_interactions} .
+</li>
+</ol>
+
+A particular case is that of a disulfide bond or salt-bridge involving
+a region corresponding to a gap (see Definition above), yet present in
+the structure.  Since by definition, such a region does not have a
+label, we proceed as follows:
+
+\li a new label is created by concatenating those of the units before
+and after, and a node \eql{v} is created.
+
+\li node \eql{v} is linked to those before and after by dashed lines
+(indicating the sequentiality along the sequence).
+
+\li node \eql{v} is endowed with edges reporting the S-S and/or S-B. Note
+ that these edges may be loops if the disulfide bond or salt bridge
+ is internal to the region.
+
+
+<p> <b>Illustration.</b> As a simple illustration where the units are
+polypeptide chains, package
+\sbl_ref_package{Space_filling_model_interface_finder} provides an
+example of an antibody whose disulfide bonds are sought.
+
+<p> <b>Illustration.</b> Fig. \ref TQ_structure_annotator_graph
+illustrates the annotation functionalities for the so-called domain II
+of a class II fusion protein \cite perez2014structural .
+
+Note that the nodes of the graph correspond on the structure to beta
+sheets and the loops connecting them.  The solid lines illustrate salt
+bridges and disulfide bonds between these elements.
+
+\anchor TQ_structure_annotator_graph
+\dotfile "interfaces_EFF1_domainII.dot"
+
+\sbl_begin_fig{
+EFF1-domainII-graph.png,
+Annotating the domain II of a class II fusion protein--structure and graph, TQ_structure_annotator}
+\sbl_end_fig
+
+The specification file used for representing the domain is :
+
+\include data/EFF1.spec
+
+The \Graphviz command used for generating the graph is :
+
+\verbatim
+dot -Tsvg interface.dot -o interfaces.svg
+\endverbatim
+
+\section sec-TQann-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Annotating a structure requires 
+finding salt bridges and disulfides bonds, see the package \sbl_ref_package{Pointwise_interactions} .
+
+\section sec-TQann-funct Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-TQann-funct-functor Computing the graph
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The graph is computed trough the functor
+SBL::CSB::T_Tertiary_quaternary_structure_annotator
+\<\sbl_tparam{ParticleTraits},
+\sbl_tparam{MolecularSystemLabelsTraits}\> . The template parameter
+\sbl_ref_package{ParticleTraits} defines the representation of a
+particle and the base molecular system used for representing a PDB
+file, as defined in the \ESBTL library. In particular, the complete
+hierarchy defined by such a system alows to easily navigate through
+polypeptidic chains, residues and atoms. See
+\sbl_ref_package{ParticleTraits} for more details. The template
+parameter \sbl_ref_package{MolecularSystemLabelsTraits} defines labels
+attached to the particles. In particular, it allows to dissect the
+input molecule in terms of chains (SBL::Models::T_Chain_label_traits)
+or domains (SBL::Models::T_Domain_label_traits). See
+\sbl_ref_package{MolecularSystemLabelsTraits} for more details.
+
+The class SBL::CSB::T_Tertiary_quaternary_structure_annotator is a
+functor taking as input a molecular model (see \ESBTL) and returns a
+graph of type
+SBL::CSB::T_Tertiary_quaternary_structure_annotator::Interfaces_graph
+. It takes also an optional tag specifying if salt bridges and
+disulfide bonds should be search inside a unit : this may lead to
+edges forming a loop in the output graph. The tag is false by default.
+
+\section sec-TQann-funct-output Visualizing the graph
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+For visualizing the graph, the static method
+SBL::CSB::T_Tertiary_quaternary_structure_annotator::print dumps the
+graph into a .dot file, a file format used by the \Graphviz
+software. The following command allows to generate a pdf image file
+representing an output graph :
+
+\verbatim
+dot -Tpdf interface.dot -o interfaces.pdf 
+\endverbatim
+
+\section sec-TQann-funct-module Module
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The package provides a module (see \sbl_ref_package{Module_base})
+SBL::Modules::T_Tertiary_quaternary_structure_annotator_module
+allowing to easily tune different parameters related to the different
+bonds and bridges -- see package
+\sbl_ref_package{Pointwise_interactions}, dump statistics, and report
+the output graph in .dot format or for molecular visualisation
+software such as \VMD or \PyMOL .
+
+\section sec-TQann-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following examples show how to use the class
+T_Tertiary_quaternary_structure_annotator in different contexts : when
+looking at interfaces between polypeptidic chains or between domains.
+
+\subsection sec-TQann-examples-chains Interfaces between chains
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following example loads an input PDB file and prints a \Graphviz
+file representing the interfaces graph between the polypeptidic
+chains. A \Graphviz file can be processed using the dot software to
+produce an image of the graph.
+
+\include example_tertiary_quaternary_structure_annotator_chains.cpp
+
+\subsection sec-TQann-examples-domains Interfaces between domains
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following example loads an input PDB file and prints a \Graphviz
+file representing the interfaces graph between the domains defined in
+an input specification file. A \Graphviz file can be processed using
+the dot software to produce an image of the graph.
+
+\include example_tertiary_quaternary_structure_annotator_domains.cpp
+
+\subsection sec-TQann-examples-module Using the module
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following example instantiates the module
+SBL::Modules::T_Tertiary_quaternary_structure_annotator_module for
+loading an input PDB file and printing a \Graphviz file representing
+the interfaces graph between the polypeptidic
+chain .
+
+\include example_tertiary_quaternary_structure_annotator_module.cpp
+
+\section sec-TQann-apps Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Functionalities of this package are made available via the package
+\sbl_ref_package{Space_filling_model_interface_finder} . 
+
+
+
+\sbl_end_package_user_manual{Tertiary_quaternary_structure_annotator}
+*/

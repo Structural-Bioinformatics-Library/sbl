@@ -110,21 +110,10 @@ namespace SBL
        \li In case of alternates\, the first occurrence is the one selected. 
 
        \li if several models of the structure coexist\, which one do we consider.
-
-
-
-       \toblue{the following should be move in PDB loader ???}
-
-       \sbl_begin{blue}
        Important Note about hetero atoms: When dealing with hetero
        atoms\, these ones may be associated to a chain. If the chain is
        associated to a partner\, these hetero atoms will be also associated to
        this partner.
-       \sbl_end{blue}
-
-
-       \sbl_begin{red}fc: this is misplaced: loaders??? also mention
-       loading/no loading for H and W atoms/ molecules\sbl_end{red}
 
        \li The classification of atoms used is such that hydrogen atoms are discarded\, see
        \sbl_ref{def-atomic-radii\, atomic group radii} above.
@@ -357,6 +346,9 @@ namespace SBL
 
       //! Checks that water molecules are loaded.
       static inline void set_loaded_water(bool b);
+
+      //! Checks that water molecules are loaded.
+      static inline void set_loaded_hetatoms(bool b);
 
       //! @}
       //! \name Mandatory Requirements
@@ -694,6 +686,15 @@ namespace SBL
       Self::s_no_load_water = !b;
     }
 
+
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
+    set_loaded_hetatoms(bool b)
+    {
+      Self::s_load_hetatms = b;
+    }
+
     template <class ESBTLMolecularSystem, class PDBLineFormat>
     boost::program_options::options_description
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
@@ -1016,6 +1017,7 @@ namespace SBL
 	    (this->get_geometric_model(i).atoms_begin(),
 	     this->get_geometric_model(i).atoms_end())
 	      << std::endl;
+      	  out << "-- -- Number of loaded SS bonds: " << (*this->m_systems[i])[0].number_of_ss_bonds() << std::endl;
 
 	  //stats on discarded atoms / hetatoms / hydrogens
 	  out << "-- -- Number of discarded waters: " << this->m_hoh_discarded[i] << std::endl;

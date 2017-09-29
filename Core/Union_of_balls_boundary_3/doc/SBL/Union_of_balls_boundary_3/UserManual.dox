@@ -10,7 +10,288 @@
 
 \tableofcontents
 
-Under Construction.
+\section sec-union-balls-boundary-intro Introduction
+
+ This package provides a generic geometric data structure and the
+accompanying algorithm to compute the boundary of an union of a family
+of 3D balls. The boundary is represented using a combinatorial data
+structure that is warranted to be exact. Two options are provided to
+handle the construction intersection points (found at the intersection
+of three spheres); their coordinates can indeed be represented exactly
+(using degree two algebraic numbers), or using interval arithmetics.
+
+\section sec-union-balls-boundary-algo Algorithms
+
+\subsection sec-union-balls-boundary-algo-rep Representation
+
+The boundary of an union of 3D balls is  represented with a
+data structure composed of three items :
+
+\li the <em>vertices</em> representing the intersection points of
+three balls,
+
+\li the <em>arcs</em> representing circle arc at the intersection
+between two balls,
+
+\li the <em>spherical caps</em> representing spherical polygons
+defining the boundary of the union.
+
+The specification of the boundary involves two types of information:
+
+\li the combinatorial information : how vertices, arcs and spherical
+are connected; this information can be  computed exactly.
+
+\li the geometric information : the embedding i.e. the coordinates of
+the vertices. These coordinates involve the roots of degree two
+polynomials defined from the specification (centers, radii) of the
+input balls (center, radii).
+
+Hence, our representation of the boundary decouples these two aspects,
+based on the <a
+href="http://doc.cgal.org/latest/HalfedgeDS/index.html">half-edge data
+structure</a> from the \CGAL library . This structure is composed of :
+
+\li <em>faces</em> : they represent the spherical caps;
+
+\li <em>half-edges</em> : they represent the oriented arcs bounding the
+spherical caps; more precisely, for two adjacent faces sharing an arc,
+the arc is represented by two half-edges with opposite directions;
+
+\li <em>vertices</em> : they represent the intersection points.
+
+
+We now describe the different steps to build the boundary with
+this data structure.
+
+\subsection sec-union-balls-boundary-algo-steps Steps
+
+ Consider the \eql{\alpha}-complex of an input family of 3D balls : it
+ is a filtration of the simplices (vertices, edges ,triangles and
+ tetrahedra) of an underlying Delaunay/regular triangulation. Each
+ simplex has a status :
+
+ \li singular when the simplex has no coface in the
+ \eql{\alpha}-complex,
+
+ \li interior when all its cofaces are in the \eql{\alpha}-complex,
+
+ \li regular otherwise.
+
+ Also, by construction, it is possible to create an artificial vertex
+ located at the infinite, so that it is easy to find the simplices
+ corresponding to the boundary of the union of balls. In particular, a
+ tetrahedron containing an infinite vertex is called <em>exterior</em>
+ and allows to define which part of the boundaries are exterior or
+ bound cavities.
+
+The overall algorithm computing the boundary of the union uses
+the  \eql{\alpha}-complex \cite ae-tsm-96, and goes through six steps:
+
+<ol>
+
+<li> <b>building the vertices</b>: this is done by visiting the
+triangles in the \eql{\alpha}-complex. When the triangle is interior,
+none of the two intersection points of the three 3D balls represented
+by the triangle are at the boundary. When regular, there is exactly
+one intersection point at the boundary, and when singular, there are
+exactly two intersection points. Hence, we can totally determine the
+set of vertices.</li>
+
+<li><b>building the half-edges</b>: this is done by visiting the edges
+in the \eql{\alpha}-complex. When the edge is interior, there is no
+intersection arc on the boundary. When singular, the intersection arc
+is a full circle and we just add a pair of opposite half-edges. When
+regular, there are possibly multiple intersection arcs, and we need to
+visit each vertex bounding the arcs to reconstruct a pair of opposite
+half-edges for each arc. To know which pair of vertices are the
+end-points of the same arc, we simply visit the incident pairs of
+triangles in the \eql{\alpha}-complex bounding a same tetrahedron that
+is not in the \eql{\alpha}-complex.</li>
+
+<li><b>linking the half-edges</b>: this is done by grouping all
+half-edges corresponding to intersection arcs at the surface of a
+ball, then by linking pairs of half-edges for which the end-point of
+the first one is the start-point of the second one. Since half-edges
+are paired and are oriented, we can always associate to half-edges the
+bounding ball on their left, allowing to easily group them. Then, a
+Union-Find algorithm over the vertices bounding the half-edges in the
+same group allows to link those half-edges.</li>
+ 
+<li><b>building the faces</b>: this is done by visiting the vertices
+in the \eql{\alpha}-complex. An interior vertex has no associated
+spherical cap on the boundary. A singular vertex corresponds to a full
+sphere, represented by a unique face with no bounding half-edge. When
+regular, we need to know how many not connected spherical caps are
+bounding the corresponding 3D ball : this is done by grouping adjacent
+tetrahedra of the underlaying triangulation that are not in the
+\eql{\alpha}-complex. A simple Union-Find algorithm allows to group
+those adjacent tetrahedra, defining one face per independent set; For
+each face, we also need to determine the boundaries of this face. To
+do so, we use again a Union-Find algorithm for grouping the connected
+half-edges around a face. Each connected component of half-edges is
+called a <em>CCB</em>. We arbitrarily set the first CCB of each face
+as its <em>face boundary</em>, all other ones defining its <em>face
+holes</em>.</li>
+
+<li><b>linking the faces</b>: this is done by simply running an
+Union-Find algorithm over the half-edges for linking all the adjacent
+faces. At the end of the process, the resulting connected components
+are the different connected components of the boundary of the union of
+input 3D balls.</li>
+
+<li><b>finding the exterior and cavity boundaries</b>: this is done by
+simply running an Union-Find algorithm over all tetrahedra of the
+underlaying triangulation that are not in the \eql{\alpha}-complex :
+the connected component having infinite tetrahedra correspond to
+exterior connected components of the boundary, while all other ones
+correspond to cavities' boundary connected components.</li>
+
+</ol>
+
+\section sec-union-balls-boundary-implementation Implementation
+
+\subsection sec-union-balls-boundary-implementation-ds Data Structure
+
+The boundary is represented by the class
+SBL::GT::T_Union_of_balls_boundary_3_data_structure\<\sbl_tparam{WeightedAlphaComplex3},
+\sbl_tparam{IS_CCW}, \sbl_tparam{HalfedgeDSBase}\>. This data
+structure needs a builder providing an algorithm to build it, either
+from a family of 3D balls, either directly from an input
+\eql{\alpha}-complex. The underlying data structure is an <a
+href="http://doc.cgal.org/latest/HalfedgeDS/index.html">half-edge data
+structure</a>. Such a structure is made of vertices, oriented edges
+and faces : each adjacent faces are connected through a pair of
+opposite oriented edges, hence the name half-edges. In this case, the
+half-edges represent the intersection arcs / circles between the
+surface of the 3D balls, thus defining the faces as the connected
+pieces of surfaces for each sphere, and the vertices as the
+intersection points between the arvs. The orientation of all
+half-edges around their bounding face is set to be the same for all
+faces, that is either clockwise(CW) or counter-clockwise (CCW). (As detailed below this
+is set by a tag.)
+
+
+The three template parameters are :
+
+<ul>
+
+<li>\sbl_tparam{WeightedAlphaComplex3} : representation of the 3D
+alpha-complex to be used to  build the boundary, as detailed in
+the <a href="http://doc.cgal.org/latest/Alpha_shapes_3/index.html">CGAL
+3D alpha-complex user manual</a>;</li>
+
+<li>\sbl_tparam{IS_CCW} : boolean tag indicating in which sense are
+oriented the arcs in the boundary data structure (default is true, i.e
+CCW);</li>
+
+<li>\sbl_tparam{HalfedgeDSBase} : base data structure used for
+representing the boundary, as detailed in the <a
+href="http://doc.cgal.org/latest/HalfedgeDS/index.html">CGAL half-edge
+data structure user manual</a> (default is <a
+href="http://doc.cgal.org/latest/HalfedgeDS/classCGAL_1_1HalfedgeDS__vector.html">CGAL::HalfedgeDS_vector</a>).</li>
+
+</ul>
+
+The main functionality provided by this data structure are :
+
+<ul>
+
+<li>traversing : in addition of the base way to explore the data
+structure (iterating over vertices, half-edges, and faces, or
+iterating on successive half-edges), it is possible to iterate over
+the set of holes of a face,
+(SBL::GT::T_Union_of_balls_boundary_3_data_structure::holes_begin,
+SBL::GT::T_Union_of_balls_boundary_3_data_structure::holes_end) and
+over the connected components of faces of the boundary
+(SBL::GT::T_Union_of_balls_boundary_3_data_structure::connected_components_of_faces_begin,
+SBL::GT::T_Union_of_balls_boundary_3_data_structure::connected_components_of_faces_end)
+</li>
+
+<li>accessing : it is possible to access geometric information such as
+the geometric point corresponding to a vertex
+(SBL::GT::T_Union_of_balls_boundary_3_data_structure::get_point), the
+geometric arc
+(SBL::GT::T_Union_of_balls_boundary_3_data_structure::get_circular_arc)
+or supporting circle
+(SBL::GT::T_Union_of_balls_boundary_3_data_structure::get_supporting_circle)
+corresponding to half-edge, and the geometric supporting sphere
+(SBL::GT::T_Union_of_balls_boundary_3_data_structure::get_supporting_sphere)
+corresponding to a face; note that the boundary data structure is
+combinatorial, meaning that these geometric constructions require an
+appropriate geometric kernel to be built; thus, the corresponding
+methods are templated by a spherical kernel as defined in the <a
+href="http://doc.cgal.org/latest/Circular_kernel_3/index.html">CGAL 3D
+Spherical Kernel user manual</a></li>
+
+</ul>
+
+
+\subsection sec-union-balls-boundary-implementation-builder Builder
+
+
+The algorithm described in section \ref
+sec-union-balls-boundary-algo is implemented in the builder class
+
+SBL::GT::T_Union_of_balls_boundary_3_builder\<\sbl_tparam{UnionOfBallsBoundaryDS},
+\sbl_tparam{ExactNT}\>. It takes as input a range of 3D balls, or an
+already computed \eql{\alpha}-complex, and computes the associated
+boundary. Note that the algorithm is parametrized by a dimension
+parameter specifying if only vertices should be built, or vertices and
+half-edges, or vertices, half-edges and facets.
+
+The two template parameters are :
+
+<ul>
+
+<li>\sbl_tparam{UnionOfBallsBoundaryDS} : representation of the boundary of the union of 3D balls, such as SBL::GT::T_Union_of_balls_boundary_3_data_structure;</li>
+
+<li>\sbl_tparam{ExactNT} : representation of an exact number type,
+like rational numbers; it is by default the rational number
+representation from \CGAL : <a src="http://doc.cgal.org/latest/Number_types/classCGAL_1_1Gmpq.html">Gmpq</a></li>
+
+</ul>
+
+\subsection sec-union-balls-boundary-implementation-module Module
+
+This package also provides  the module
+SBL::Modules::T_Union_of_balls_boundary_3_module\<\sbl_tparam{ModuleTraits},
+\sbl_tparam{ExactNT}\> that computes the boundary of the union of a
+family of 3D balls that are represented by  a \eql{\alpha}-complex data structure :
+
+The two template parameters are:
+
+\li \sbl_tparam{ModuleTraits} : traits class of the module defining
+the type Weighted_alpha_complex_3 and Union_of_balls_boundary_3,
+
+\li \sbl_tparam{ExactFT} : the exact number type used within the
+builder SBL::CSB::T_Union_of_balls_boundary_3_builder, as specified in
+section \ref sec-union-balls-boundary-implementation-builder .
+
+An example of usage of this module is shown in section \ref
+sec-union-balls-boundary-examples-module .
+
+\section sec-union-balls-boundary-examples Examples
+
+\subsection sec-union-balls-boundary-examples-build Building the boundary of an union of balls
+
+This example shows how to simply compute the boundary of an input union of 3D balls and print some statistics about this boundary.
+
+\include "Union_of_balls_boundary_3/example_union_of_balls_boundary_3_builder.cpp"
+
+\subsection sec-union-balls-boundary-examples-module Using the boundary module
+
+This example shows how to instantiate the provided module
+SBL::Modules::T_Union_of_balls_boundary_3 in a biological context by
+computing the boundary of a molecule loaded from a PDB file:
+
+\include "Union_of_balls_boundary_3/example_union_of_balls_boundary_3_module.cpp"
+
+\subsection sec-union-balls-boundary-examples-vmd Printing a VMD output
+
+This example shows how to print a VMD output representing the boundary
+of an input family of 3D balls :
+
+\include "Union_of_balls_boundary_3/example_union_of_balls_boundary_3_VMD_view.cpp"
 
 \sbl_end_package_user_manual{Union_of_balls_boundary_3}
 */

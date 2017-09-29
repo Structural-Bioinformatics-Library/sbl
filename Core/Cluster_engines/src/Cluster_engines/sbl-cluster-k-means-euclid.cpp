@@ -3,6 +3,7 @@
 #include "Cluster_engine_workflow.hpp"
 #include <CGAL/Cartesian_d.h>
 #include <SBL/GT/Cluster_engine_k_means.hpp>
+#include <SBL/Models/Conformation_traits_point_d.hpp>
 
 struct Traits
 {  
@@ -16,7 +17,7 @@ typedef T_Cluster_engine_workflow<Traits>       Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-cluster-k-means-euclid", "This application is designed for Euclidean distance using k-means.");
+  Workflow workflow("sbl-cluster-k-means-euclid", "This application implements k-means for Point_d data and the Euclidean distance.");
   workflow.start(argc, argv);  
   return 0;
 }

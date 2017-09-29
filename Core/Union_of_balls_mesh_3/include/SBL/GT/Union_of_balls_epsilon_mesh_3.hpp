@@ -344,7 +344,7 @@ namespace SBL
 	{
 	  n++;
 	  Point_3 p(v->point().point().x() + it->x()*r, v->point().point().y() + it->y()*r, v->point().point().z() + it->z()*r);
-	  if(v == alpha_complex.nearest_power_vertex(typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Weighted_point(p, 0), v->cell()))
+	  if(v == alpha_complex.nearest_power_vertex(p, v->cell()))
 	    {
 	      *out = typename OutputIterator::container_type::value_type
 		(CGAL::to_double(p.x()), CGAL::to_double(p.y()), CGAL::to_double(p.z()));

@@ -15,8 +15,7 @@
 #include <SBL/GT/ANN_meta.hpp>
 
 //Explorer
-#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
-#include <SBL/CSB/Real_value_function_minimizer.hpp>
+#include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
 #include "Exploration_algorithm_TRRT_with_quench.hpp"
 #include "Exploration_algorithm_stratified.hpp"
 #include "Exploration_parameters.hpp"
@@ -27,20 +26,22 @@
 #include "Landscape_explorer_traits.hpp"
 
 
+BLN69_traits::Covalent_structure* BLN69_traits::Energy_evaluator::s_S = new BLN69_traits::Covalent_structure();
 typedef BLN69_traits::K                                           K;
 typedef K::FT                                                     FT;
 typedef BLN69_traits::Conformation                                Sample_type;
 
 typedef SBL::CSB::T_Molecular_potential_energy_gradient<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Gradient_evaluator;
 
-typedef SBL::Models::T_Conformation_with_implicit_height_traits
-<BLN69_traits::Energy_evaluator, BLN69_traits::Conformation_traits>             EL_sample_traits;
-typedef EL_sample_traits::Conformation                            EL_sample_type;
+typedef SBL::Models::T_Conformation_with_implicit_height
+<BLN69_traits::Conformation, BLN69_traits::Energy_evaluator> EL_sample_type;
+typedef SBL::Models::T_Conformation_traits
+<EL_sample_type>                                             EL_sample_traits;
 
 typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;
 
 //Quench a conformation of BLN69
-typedef SBL::CSB::T_Real_value_function_minimizer
+typedef SBL::CSB::T_Real_value_function_minimizer_LBFGS
 <EL_sample_type,
  BLN69_traits::Energy_evaluator,
  Gradient_evaluator>                                   Quencher;
@@ -82,8 +83,9 @@ typedef T_Landscape_explorer_workflow<Traits>                             Workfl
 
 int main(int argc, char *argv[])
 {
-  BLN69_traits::Potential_energy_parameters::make_default();
+  BLN69_traits::Covalent_structure_builder()(*BLN69_traits::Energy_evaluator::s_S);
   Workflow workflow("sbl-landexp-stratified-TRRT-BLN", "This explorer is designed for BLN69 using stratified TRRT algorithm with the lRMSD.");
+  workflow.m_workflow.add_loader<BLN69_traits::Potential_energy_parameters>("Force Field Parameters");
   workflow.start(argc, argv);
   return 0;
 }

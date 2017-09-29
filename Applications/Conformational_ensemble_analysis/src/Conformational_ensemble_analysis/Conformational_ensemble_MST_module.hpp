@@ -255,7 +255,7 @@ namespace SBL
     T_Conformational_ensemble_MST_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      if(this->m_spanning_tree == NULL)
+      if(this->m_spanning_tree == NULL || this->m_spanning_tree->size() == 0)
 	return;
       
       out << "Statistics over the MST of NNG" << std::endl;
@@ -272,7 +272,7 @@ namespace SBL
     inline void 
     T_Conformational_ensemble_MST_module<ModuleTraits>:: serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
-      if(this->m_spanning_tree == NULL)
+      if(this->m_spanning_tree == NULL || this->m_spanning_tree->size() == 0)
 	return;
       typename Spanning_tree::const_iterator it = this->m_spanning_tree->begin();
       std::advance(it, this->m_spanning_tree->size()/2);

@@ -1,0 +1,22 @@
+/**
+\sbl_new_CSB_package{Real_value_function_minimizer, A. Roth and F. Cazals and T. Dreyfus, Under Construction}
+*/
+
+/**
+\sbl_start_package_user_manual{Real_value_function_minimizer}
+
+\sbl_add_logo_legend{Real_value_function_minimizer}
+
+\sbl_add_authors{A. Roth and F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+Under Construction.
+
+Ipopt : it has to be configured manually with hsl. Mumps is too slow
+for using it through the landscape explorer.
+
+LBFGS++ : https://github.com/yixuan/LBFGSpp
+
+\sbl_end_package_user_manual{Real_value_function_minimizer}
+*/

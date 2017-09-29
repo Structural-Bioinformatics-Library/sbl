@@ -1,4 +1,4 @@
-Running:  sbl-bif-chainsW-atomic.exe -f data/1vfb.pdb -v -o -l -d results
+Running:  ../src/Space_filling_model_interface_finder/build/sbl-bif-chainsW-atomic.exe -f data/1vfb.pdb -v -o -l -d results
 
 Particle Annotator
 Statistics:
@@ -10,6 +10,7 @@ Details for each file:
 -- file 1:
 -- -- Number of models: 1
 -- -- Number of loaded atoms: 2779
+-- -- Number of loaded SS bonds: 6
 -- -- Number of discarded waters: 0
 -- -- Number of discarded hetatoms: 0
 -- -- Number of discarded hydrogens: 677
@@ -20,6 +21,15 @@ Details for each file:
 
 Labels Loader
 Statistics:
+
+BBIF
+Statistics:
+Found 0 biochemical interfaces : 
+-- 0 / 349 covalent bonds (pairs of residues)
+-- 0 / 6 ss bonds
+-- 0 / 3 salt bridges
+
+Report...
 
 BIF
 Statistics:
@@ -34,7 +44,9 @@ Report...
 End Run
 
 General Statistics:
+
 Times elapsed for computations (in seconds):
--- BIF: 0.206000
-Total: 0.206000
+-- BIF: 2.947768
+-- BBIF: 0.020109
+Total: 2.967877
 

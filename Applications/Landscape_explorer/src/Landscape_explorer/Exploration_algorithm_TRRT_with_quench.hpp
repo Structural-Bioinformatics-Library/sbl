@@ -104,7 +104,6 @@ private:
     std::pair<bool, typename Base::EL_sample_type*> p = this->m_quencher(s);
     if(p.first)
       {
-	p.second->set_height();
 	return p.second;
       }
     else
@@ -127,7 +126,6 @@ public:
 	this->m_last_minimum = NULL;
 	return;
       }
-    q->set_height();
     
     std::pair<typename EL_sample_type_set::const_iterator, typename EL_sample_type_set::const_iterator>
       equal_range = this->m_minima.equal_range(q);

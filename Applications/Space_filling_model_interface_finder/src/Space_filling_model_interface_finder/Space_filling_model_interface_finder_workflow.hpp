@@ -50,6 +50,10 @@
 #include <SBL/Modules/Buried_surface_area_without_label_module.hpp>
 #endif
 
+#ifndef _SBL_MODULES_TERTIARY_QUATERNARY_STRUCTURE_ANNOTATOR_MODULE_HPP_
+#include <SBL/Modules/Tertiary_quaternary_structure_annotator_module.hpp>
+#endif
+
 #ifndef _SPACE_FILLING_MODEL_INTERFACE_FINDER_MODULE_HPP_
 #include "Space_filling_model_interface_finder_module.hpp"
 #endif
@@ -69,6 +73,8 @@ class T_Space_filling_model_interface_finder_workflow;
    \li T_Space_filling_model_interface_finder_workflow::Labels_loader: sets the partners'\, mediators' and extras labels.
 
     \li T_Space_filling_model_interface_finder_workflow::BIF_module: computes the Interfaces Graph of the input molecule\, w.r.t the input labels.
+
+    \li T_Space_filling_model_interface_finder_workflow::TQSA_module: computes the Biochemical Interfaces Graph of the input molecule\, w.r.t the input labels.
 
     \li T_Space_filling_model_interface_finder_workflow::BSA_module (optional): computes the Buried Surface Area of each input partner.
    
@@ -95,6 +101,9 @@ public:
 
   //! \copydoc T_Space_filling_model_interface_finder_module 
   typedef T_Space_filling_model_interface_finder_module<Traits>            BIF_module;
+
+  //! \copydoc SBL::Modules::T_Tertiary_quaternary_structure_annotator_module
+  typedef SBL::Modules::T_Tertiary_quaternary_structure_annotator_module<Traits> TQSA_module;
 
   //! \copydoc SBL::Modules::T_Buried_surface_area_without_label_module
   typedef SBL::Modules::T_Buried_surface_area_without_label_module<Traits> BSA_module;
@@ -124,11 +133,13 @@ private:
 
   Particle_annotator*                         m_annotator;
 
-  Molecular_geometry_loader*           m_molecule_loader;
+  Molecular_geometry_loader*                  m_molecule_loader;
 
   Labels_loader*                              m_labels_loader;
 
   Workflow_vertex                             m_bif_vertex;
+
+  Workflow_vertex                             m_tqsa_vertex;
 
   //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -198,7 +209,7 @@ void
 T_Space_filling_model_interface_finder_workflow<Traits>::
 start(int argc, char *argv[])
 {
-  this->m_workflow.parse_command_line(argc, argv);  
+  this->m_workflow.parse_command_line(argc, argv);
   this->m_workflow.load(); 
   this->initialize();
   this->m_workflow.start();   
@@ -224,6 +235,7 @@ initialize(void)
   BIF_module&  bif_module  = (BIF_module&)this->m_workflow.get_module(this->m_bif_vertex);
 
   bif_module.get_particles() = new typename BIF_module::Particles_container();
+  
   Particles_builder()(this->m_molecule_loader->get_geometric_model(),
 		      std::back_inserter(*bif_module.get_particles()));
 
@@ -231,6 +243,9 @@ initialize(void)
     (*this->m_annotator)((*bif_module.get_particles())[i]);
 
   bif_module.get_label_identifier().set_label_classifier(this->m_labels_loader->get_partner_classifier());
+  
+  TQSA_module&  tqsa_module  = (TQSA_module&)this->m_workflow.get_module(this->m_tqsa_vertex);
+  tqsa_module.get_molecular_model() = &this->m_molecule_loader->get_geometric_model(); 
 }
 
 template <class Traits>
@@ -244,53 +259,17 @@ build(void)
 
   this->m_bif_vertex = this->m_workflow.template register_module<BIF_module>("BIF");
   this->m_workflow.set_start_module(this->m_bif_vertex);
+  
+  this->m_tqsa_vertex = this->m_workflow.template register_module<TQSA_module>("Ternary / Quaternary Structure Annotator");
+  this->m_workflow.set_start_module(this->m_tqsa_vertex);
 
   Workflow_vertex bsas = this->m_workflow.template register_module<BSA_modules_collection>("BSA modules (loop over root partner labels)");
   this->m_workflow.make_optional_module(bsas, "bsa", "Run BSA calculations");
   this->m_workflow.make_module_flow(this->m_bif_vertex, bsas, &set_label_identifier_for_BSA, "alpha-complex and partner's labels");
 
   this->m_workflow.set_end_module(this->m_bif_vertex);
+  this->m_workflow.set_end_module(this->m_tqsa_vertex);
   this->m_workflow.set_end_module(bsas);
 }
-
-
-
-  // /**
-  //  \brief Step 1: Loads the particles from the input file. 
-
-  //  \details This step is accomplished by the <a
-  //  HREF="http://esbtl.sourceforge.net/"> ESBTL library</a>, see also
-  //  \cite lcb-estbl-10 . Note that this library allows defining highly
-  //  parameterized PDB parsers, more or less stringent on the PDB
-  //  format.  In particular, it is possible to load all the particles
-  //  sharing a label into a C++ container. This step is taken care of by
-  //  the class SBL::Models::T_PDB_file_loader.*/
-  // inline void step_1_load_particles_from_PDB_file(void);
-
-
-  // /**
-  //  \brief Step 2: Finds the mediated interfaces defined by the primitive labels.
-
-  //  \details This step is accomplished by the class
-  //  T_Space_filling_model_interface_finder. For all possible pairs of
-  //  different primitive labels, it looks for an existing mediated
-  //  interface, counts the number of particles at the interface if any,
-  //  and report the interface as an edge in the Interface graph. At the
-  //  end of this step, the edges of the Interface graph are sorted in
-  //  decreasing number of particles, and the existing mediated
-  //  interfaces are reported.*/
-  // inline void step_2_find_interfaces(void);
-
-  // /**
-  //  \brief Step 3 (optional): Computes the Buried Surface Area for each reported mediated interface. 
-
-  //  \details This step is accomplished using the package
-  //  \sbl_ref_package{Buried_surface_area}. Since the particles has not
-  //  necessarily a predefined primitive label, the class
-  //  SBL::CSB::T_Buried_surface_area_without_label is used: it takes as
-  //  input a predicate checking that a particle has a given primitive
-  //  label.*/
-  // inline void step_3_compute_buried_surface_areas(void);
-    
 
 #endif

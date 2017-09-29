@@ -1,0 +1,267 @@
+/**
+\page sbl-data-models Data Models
+
+\brief We present various data types used within the \SBL.
+
+\details
+
+\tableofcontents
+
+
+\section data-SFM-PDB PDB models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The PDB format is widely used. The following molecular systems are used in several places, for
+testing / illustration purposes:
+
+\li <a href="http://sbl.inria.fr/data-models/ala5.pdb">Pentalanine</a>
+\li <a href="http://sbl.inria.fr/data-models/1vfb.pdb">1VFB (variable domain of IG - antigen complex)</a>
+\li <a href="http://sbl.inria.fr/data-models/1igt.pdb">1IGT (whole IG)</a>
+
+
+\section data-CA-force-fields Force fields and potential energies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The potential energy of a molecular system is defined from a force
+field. In the \SBL, all force fields are handled in a coherent way --
+see package \sbl_ref_package{Molecular_potential_energy} .
+
+
+<p> Force field parameters are specified in a XML file -- see the <a
+href="http://sbl.inria.fr/doc/Molecular_potential_energy-user-manual.html#energy-instantiations-ffxml">FFXML
+format</a> from the 
+<a HREF="https://simtk.org/projects/openmm"> OpenMM library</a>. 
+We provide XML files for the force fields used within the SBL :
+
+\li <a href="http://sbl.inria.fr/data-models/amber-ff14sb.xml">Amber ff14sb</a> (atomic)
+
+\li <a href="http://sbl.inria.fr/data-models/charmm36.xml">CHARMM 36</a> (atomic)
+
+\li <a href="http://sbl.inria.fr/data-models/martini.xml">Martini</a> (coarse grain)
+
+\li <a href="http://sbl.inria.fr/data-models/bln69.xml">BLN 69</a> (residue based)
+
+
+
+\section data-SFM Space Filling Models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Space filling models are defined from union of balls, see \sbl_ref{sbl-terminology} 
+and the corresponding applications
+<a HREF="http://sbl.inria.fr/applications/"> Space Filling Models</a> -- \ref sec-SFM .
+
+The following are used to define / illustrate such data.
+
+\subsection data-SFM-radii Radii for space filling models
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The atomic group radii define different sets of radii for the
+atoms. They are used as annotations of atoms from the pacakge
+\sbl_ref_package{ParticleAnnotator} and are particularly important
+when particles (atoms or residues) are represented by 3D balls. The
+SBL provides three particular groups radii borrowed from <a
+HREF="http://esbtl.sourceforge.net/faq.html">ESBTL</a>:
+
+\li <a href="http://sbl.inria.fr/data-models/default_atom_radii.txt">Default atomic group radii from Chotia 1976 </a>
+\li <a href="http://sbl.inria.fr/data-models/Tsai_1999_atomic_group_radii.txt"> atomic group radii from Tsai et al 1999</a>
+\li <a href="http://sbl.inria.fr/data-models/Richards_1977_amino_acids_group_radii.txt">residue based radii from Richards 1977</a>
+
+
+\subsection data-SFM-balls 3D Balls
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A number of algorithms are purely geometric and can be used without
+any biophysical semantic.  For these  cases, the following family of balls
+has been used for testing purposes:
+
+\li <a href="http://sbl.inria.fr/data-models/spheres.txt">718 3D balls</a>
+
+
+\section data-CA Conformational Analysis
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Conformational analysis focus on the space describing molecular conformations,
+and the associated energy landscapes  -- see \sbl_ref{sbl-terminology} .
+
+In the following, we provide landscapes defined by mathematical functions, and also data
+related to specific molecular systems. The interested user is also
+referred to the comprehensive 
+<a HREF="http://www-wales.ch.cam.ac.uk/CCD.html"> Cambridge Energy Landscape Database </a>
+
+
+\subsection data-CA-example-landscapes Example Landscapes defined from mathematical  functions
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This section briefly presents selected landscapes used to test our
+sampling algorithms.
+
+\subsubsection data-CA-example-landscapes-himm Himmelblau
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As a simple illustration, we use the Himmelblau function, see Fig. \ref fig-himmelblau and also
+<a href="https://en.wikipedia.org/wiki/Himmelblau's_function">Himmelblau's function on Wikipedia</a>.
+
+\sbl_begin_fig{himmelblau.jpg, The Himmeblau function, fig-himmelblau}
+\sbl_end_fig
+
+<b>Function value.</b> The function value is a degree
+two bivariate polynomial:
+
+\sbl_eqlc{f(x,y) = (x^2 + y - 11)^2 + (x+y^2-7)^2.}
+
+<b>Gradient.</b> Easily computed by hand.
+
+<b>Movet set to generate a new sample.</b>
+To generate a new conformation, one picks a random conformations at a 
+predefined distance \eql{\delta} from the current sample.
+
+\subsubsection data-CA-example-landscapes-rastrigin Rastrigin
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The 
+<a HREF="https://en.wikipedia.org/wiki/Rastrigin_function"> Rastrigin function </a>
+is a classical non convex function used in optimization benchmarks.
+
+
+<b>Function value.</b> Denoting \eql{X} the d-dimensional vector of coordinates, 
+the function value is defined as follows:
+
+\sbl_eqlc{f(X) = A d + \sum_{i=1,\dots,d} (x_i^2 - A \cos(2\pi x_i))}.
+
+<b>Gradient.</b> Easily computed by hand.
+
+<b>Movet set to generate a new sample.</b>
+To generate a new conformation, one picks a random conformations at a 
+predefined distance \eql{\delta} from the current sample.
+
+
+
+
+\subsubsection data-CA-example-landscapes-trig The trigonometric terrain
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The trigonometric terrain is a more complex function \cite robert2013monte, challenging exploration algorithms in the 2D case,
+see Fig. \ref fig-termino-trigo-terrain .
+
+\sbl_begin_fig{trigonometric-terrain.png, The Trigonometric terrain function, fig-termino-trigo-terrain}
+\sbl_end_fig
+
+<b>Function value.</b> The function value is :
+
+\sbl_eqlc{f(x,y) = (x\sin(20y)+y\sin(20x))^2\cosh(\sin(10x)x)+(x\cos(10y)-y\sin(10x))^2\cosh(\cos(20y)y)}
+
+<b>Gradient.</b> Computed by hand.
+
+<b>Movet set to generate a new sample.</b> To generate a new
+conformation, one picks a random conformation at a predefined distance
+\eql{\delta} from the current sample.
+
+
+\subsection  data-CA-example-landscapes-molecules Specific molecular systems
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection  data-CA-example-landscapes-bln BLN69
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p> <b>Model.</b>
+To illustrate our sampling algorithms, we use a 69 residue BLN model
+protein \cite Brown2003 , whose landscape has been extensively sampled
+\cite wales2003energy, \cite oakley2011energy .
+
+The BLN model represents each protein residue as one of 3 types
+of beads, namely hydrophobic(B), hydrophilic(L) and neutral(N). 
+
+<p> <b>Potential energy.</b>
+The potential energy of the BLN69 model is given by:
+
+\anchor eq-bln-potential
+\f{align}{
+V = \frac{1}{2} K_r \sum_{i}^{N-1} (R_{i,i+1} - R_\text{e})^2 
++ \frac{1}{2} K_\theta \sum_{i}^{N-2} (\theta_{i} - \theta_\text{e})^2
+\\ + \epsilon \sum_{i}^{N-3} [A_i (1 + \cos \phi_{i}) + B_i(1 + \cos 3\phi_{i})]
+\\ + 4 \epsilon \sum_{i}^{N-2} \sum_{j=i+2}^{N} C_{i,j} [ (\frac{\sigma}{R_{i,j}})^{12} - D_{i,j} (\frac{\sigma}{R_{i,j}})^6 ].
+\f}
+
+Note that the first three terms are bonded terms, while the fourth is
+the non bonded term (Lennard-Jones potential). Parameter definitions and values
+are as specified in \cite wales2003energy .
+
+<b>Gradient.</b> To compute the gradient of expression \ref eq-bln-potential ,
+we use the automatic differentiation tool
+\sbl_latex{\tapenade} \cite hascoet2013tapenade .
+
+\anchor bln-movesets
+<b>Move sets to generate new conformations.</b>
+A <em>move set</em> is a
+unitary operation thanks to which a new conformation is generated from
+a given conformation, typically at a predefined distance called
+the <em> step size</em> denoted \eql{\delta}.
+Designing move sets for condensed matter in general and proteins
+in particular is a topic in itself, as one wishes to avoid useless
+conformations (e.g., steric clashes). 
+
+
+Three classical movesets, illustrated here for BLN69, are the
+following ones:
+
+<ul>
+<li> <em>global moveset</em>: the new conformation is chosen 
+uniformly at random on the sphere of radius \eql{\delta} centered
+on the current conformation. </li>
+
+<li> <em>interpolation moveset</em>: the new conformation is chosen (uniformly at random)
+on the   line-segment joining two conformations.</li>
+
+<li> <em>atomic moveset</em>: each atom is moved to a sphere centered on its
+  current location in parameter space,</li>
+</ul>
+
+For the sake of clarity, let us detail the atomic move set.  Denoting
+\eql{N} the number of pseudo-atoms of the BLN model.  and let
+\eql{\eps=\delta/\sqrt{N}}, with \eql{N} the number of pseudo-atoms.
+Denoting \eql{(x_i,y_i,z_i)} the coordinates of the \eql{i}th atom,
+the new coordinates are generated uniformly at random on the unit
+sphere of radius \eql{\eps} centered \eql{(x_i,y_i,z_i)}. That is, with \eql{u}
+and \eql{z} uniform random numbers in \eql{[0,1]} and \eql{[-1,1]}:
+
+\anchor eq-move-set-BH
+\f{equation}{
+\begin{cases}
+x^{'}_i &= x_i + \eps \sqrt{1-z^2} \cos 2\pi u,\\
+y^{'}_i &= y_i + \eps \sqrt{1-z^2} \sin 2\pi u,\\
+z^{'}_i  &= z_i + \eps z_i.
+\end{cases}
+\f}
+
+Note that in applying such a move set, the RMSD between the old and
+the new conformations is equal to \eql{\delta}.
+
+
+\sbl_begin_fig{bln69-visu7305.jpg,  Example conformation of the BLN69 model, fig-bln69-exple}
+The three types of beads are represented as follows: hydrophobic (B)
+in red, hydrophylic (L) in blue, and neutral (N) in green.
+Note the formation of a hydrophobic core clubbing the hydrophobic
+\sbl_end_fig
+
+
+<p><b> Transition graph connecting minima and saddles.</b>
+
+Conformations are central in applications from the <a
+HREF="http://sbl.inria.fr/applications/"> Conformational Analysis
+group</a>. Knowing minima and saddles in the conformational space
+elevated by the potential energy is important for testing the
+algorithms. A set of 458082 minima linked by 378913 saddles of BLN69
+is available <a
+href="http://sbl.inria.fr/data-models/Wales_transition_graph.zip">here</a>. They
+were originally generated by Wales using a Basin Hopping
+algorithm. The archive is composed of 5 files :
+
+
+\li <b>Wales_minima_conformations.txt</b> : the conformations of the minima in the <a href="http://sbl.inria.fr/doc/sbl-terminology.html#def-loading-d-points">Point_d format</a>;
+\li <b>Wales_minima_energies.txt</b> : the energy of each minimum, in the same order than the conformations;
+\li <b>Wales_transitions_conformations.txt</b> : the conformations of the saddles in the <a href="http://sbl.inria.fr/doc/sbl-terminology.html#def-loading-d-points">Point_d format</a>;
+\li <b>Wales_transitions_energies.txt</b> : the energy of each saddle, in the same order than the conformations;
+\li <b>Wales_graph.txt</b> : the pairs of indices of minima (starting at 0) that are linked by the saddles, in the same order than the conformations;
+
+
+*/

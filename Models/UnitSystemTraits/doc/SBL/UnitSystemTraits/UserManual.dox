@@ -1,0 +1,347 @@
+/**
+\sbl_new_Models_package{UnitSystemTraits, F. Cazals and T. Dreyfus, Concept defining types and constants for physical unit systems}
+*/
+
+/**
+\sbl_start_package_user_manual{UnitSystemTraits}
+
+\sbl_add_logo_legend{UnitSystemTraits}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+The UnitSystemTraits package provides two things, namely a concept to
+represent a  units system, together with accompanying models.  It is in
+particular meant to ensure the compile time coherence of the
+dimensions of the manipulated quantities.
+
+
+\section sec-UnitSystemTraits-introduction  Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<p> The <a
+HREF="https://en.wikipedia.org/wiki/International_System_of_Units#Base_units">
+International System of Units</a> is a coherent system of units based
+on seven base units--represented on the package logo. This kind of
+system ensures the coherence of calculations relying on different data
+types.
+
+<p> For example, in biomolecular modeling, computing the potential
+energy of a protein uses input files describing atomic positions
+expressed in Angstroms, while force fields may express distances in
+nanometers.
+
+<p> To foster the coherence of such calculations, this package
+provides models to represent unit systems with easy inter-conversions
+based on the <a
+href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
+Units Library</a>
+
+\section sec-UnitSystemTraits-user Using existing models in existing Applications : I/O
+
+The main unit systems used in bio-physics are summarized in the
+following table (see also <a
+href="https://parmed.github.io/ParmEd/html/dimensional_analysis.html">Parmed
+documentation</a> for an overview of these unit systems) :
+
+<table>
+<tr>
+<th>Unit system</th>
+<th>Length unit</th>
+<th>Mass unit</th>
+<th>Time unit</th>
+<th>Charge unit</th>
+<th>Temperature unit</th>
+<th>Amount unit</th>
+<th>Energy unit</th>
+</tr>
+<tr>
+<td>SI</td>
+<td>meters</td>
+<td>kilograms</td>
+<td>second</td>
+<td>Ampere</td>
+<td>kelvin</td>
+<td>mole</td>
+<td>joule</td>
+</tr>
+<tr>
+<td>CGS</td>
+<td>centimeters</td>
+<td>gram</td>
+<td>second</td>
+<td>Ampere</td>
+<td>kelvin</td>
+<td>mole</td>
+<td>1e-7 joule</td>
+</tr>
+<tr>
+<td>MD</td>
+<td>nanometers</td>
+<td>gram</td>
+<td>second</td>
+<td>q electron</td>
+<td>kelvin</td>
+<td>mole</td>
+<td>kilojoule</td>
+</tr>
+<tr>
+<td>Planck</td>
+<td>Planck length</td>
+<td>Planck mass</td>
+<td>Planck time</td>
+<td>Planck charge</td>
+<td>Planck temperature</td>
+<td>item</td>
+<td>Planck energy</td>
+</tr>
+<tr>
+<td>AKMA</td>
+<td>angstroms</td>
+<td>daltons</td>
+<td>AKMA time</td>
+<td>q electron</td>
+<td>kelvin</td>
+<td>mole</td>
+<td>kilocalorie</td>
+</tr>
+</table>
+
+The \SBL provides the two unit systems classically used in molecular
+dynamics : AKMA and MD.
+
+When the data used do not comply with the units required
+for the calculations undertaken, a conversion is in order.
+For example, if the distance between two atoms expressed in MD is
+printed, the expression <em>1 nm</em> is printed, even if the
+atomic coordinates are specified in  Angstrom.
+
+\section sec-UnitSystemTraits-developer Using existing models to develop novel applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We first introduce the <a
+href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
+Units Library</a> and discuss its usage in this package. Then we describe
+the different models provided in this package.
+
+\subsection sec-UnitSystemTraits-developer-pre Pre-requisites : Boost units
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The <a
+href="http://www.boost.org/doc/libs/1_37_0/doc/html/boost_units.html">Boost
+Units Library</a> offers a full mechanism to  represent existing
+and custom unit systems in C++. There are five important notions :
+
+\li a <em> dimension </em> is the representation of a physical
+dimension (e.g length, mass, time, etc.) and is the base for the
+dimensional analysis of the library;
+
+\li a <em> base unit </em> is a combination of one or more dimensions;
+
+\li a <em> unit system </em> is a free ensemble of base units; by
+free, we mean that any combination of base units cannot be used to
+represent another base unit;
+
+\li a <em> unit </em> is a combination of one or more dimensions in a
+given unit system;
+
+\li a <em> quantity </em> is a value in a specified ensemble
+(integers, real values, etc.) associated to a specified unit.
+
+This framework allows  defining  the traits class for the unit system,
+which  contains :
+
+\li the types for the units used in the \SBL (e.g Length_unit, Mass_unit,
+Time_unit, etc.),
+
+\li the types for the quantities used in the \SBL (e.g
+Length_quantity, Mass_quantity, Time_quantity, etc.).
+
+\li the unit constants used in the \SBL (e.g 1 angstrom, 1 nanometer,
+1 second, etc.).
+
+\sbl_begin{remark}
+The previous enumeration does not mention base units. Those
+types are internal and defined in the file SBL/Models/Unit_system_traits_base_units.hpp
+\sbl_end{remark}
+
+\sbl_begin{remark} The type of a constant depends on the unit system
+: if a  constant refers to a base unit of the system, then it is a
+unit type; otherwise, t is a quantity type.  Constants of both types
+can be used indifferently since they can be freely converted / cast to
+the corresponding quantity type.\sbl_end{remark}
+
+\subsection sec-UnitSystemTraits-main-models Main models
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+The primary goal of this package is to ensure compile time coherence
+of calculations involving units. To this end, the following two classes are offered:
+
+\li SBL::Models::T_Unit_system_traits_AKMA for AKMA,
+
+\li SBL::Models::T_Unit_system_traits_MD for MD.
+
+The simplest way to use these models is to replace number types by the
+quantities these models define. For example, a classical dimensionless
+calculation of the Euclidean squared distance between two 2D points is
+done as follows :
+
+\verbatim
+double x1 = 0;
+double y1 = 0;
+double x2 = 1;
+double y2 = 0;
+double d = (x2 - x1)*(x2 - x1) + (y2 - y1)*(y2 - y1);
+\endverbatim
+
+If we know that the coordinates are in angstroms, we can replace the
+double type by the Length_quantity type :
+
+\verbatim
+UnitSystemTraits::Length_quantity x1 = 0*UnitSystemTraits::angstrom;
+UnitSystemTraits::Length_quantity y1 = 0*UnitSystemTraits::angstrom;
+UnitSystemTraits::Length_quantity x2 = 1*UnitSystemTraits::angstrom;
+UnitSystemTraits::Length_quantity y2 = 0*UnitSystemTraits::angstrom;
+UnitSystemTraits::Length_quantity d = (x2 - x1)*(x2 - x1) + (y2 - y1)*(y2 - y1);
+\endverbatim
+
+Note that the type \sbl_ref_package{UnitSystemTraits} can be replaced
+by any model of the concept, even if the Angstrom is not a base unit
+of the unit system : the unit constant <em>angstrom</em> is defined in
+all models of \sbl_ref_package{UnitSystemTraits}
+
+Note also that it is possible to use nameless units when values are
+independent from the unit system to be used. For exemple, a molar
+energy value that has to be initialized to 1 whatever the underlying
+system cannot explicitly use AKMA or MD units, and will use these
+system-independent units :
+
+\verbatim
+UnitSystemTraits::Molar_energy_quantity E = 1*UnitSystemTraits::energy_unit/UnitSystemTraits::amount_unit;
+\endverbatim
+
+The value of E will be always 1, whatever the underlaying unit system.
+
+
+\subsection sec-UnitSystemTraits-developer-dimless Dimensionless models
+
+There are two limitations of this approach when using a third
+party library :
+
+\li if the library is not generic w.r.t the number type, quantities
+cannot be used as a replacement of the number type;
+
+\li even if the library is generic w.r.t the number type, only basic
+arithmetic operations are possible with quantities (+, -, /, *) :
+hence, if the library is using special functions (sqrt, cos, sin,
+etc.), it will not work.
+
+To overcome these difficulties, one can use the static method value()
+of the concept \sbl_ref_package{UnitSystemTraits} that returns the
+dimensionless value of the quantity. This package also provides
+dimensionless versions of AKMA and MD :
+
+\li SBL::Models::T_Unit_system_traits_none_AKMA for AKMA,
+
+\li SBL::Models::T_Unit_system_traits_none_MD for MD.
+
+The main difference is that units and quantities are represented by a
+simple number type (double for example). This means also that there is
+no compile time check for the coherence of the dimensions. For
+example, one can check the coherence of dimensions of examples within
+\sbl_ref_package{Molecular_potential_energy} using
+SBL::Models::T_Unit_system_traits_AKMA . However, 
+the  energy minimization
+provided in the  package \sbl_ref_package{Real_value_function_minimizer}
+may use libraries which are not generic w.r.t the number type .
+
+\subsection sec-UnitSystemTraits-developer-others Other models
+
+Finally, the class
+SBL::Models::T_Unit_system_traits_for_potential_energy\<\sbl_tparam{UnitSystemTraitsBase}\>
+specializes the parameter \sbl_tparam{UnitSystemTraitsBase} and
+defines supplemental units and quantities used in the package
+\sbl_ref_package{Molecular_potential_energy}
+
+\section sec-UnitSystemTraits-contributor Developing new SBL models for the UnitSystemTraits concept
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+A model of UnitSystemTraits has to define the following types :
+
+\verbatim
+Length_unit
+Mass_unit
+Time_unit
+Temperature_unit
+Angle_unit
+Amount_unit
+Charge_unit
+Energy_unit
+Molar_energy_unit
+
+Length_quantity
+Mass_quantity
+Time_quantity
+Temperature_quantity
+Angle_quantity
+Amount_quantity
+Charge_quantity
+Energy_quantity
+Molar_energy_quantity
+\endverbatim
+
+It also has to define the following static constants :
+
+\verbatim
+length_unit;
+angstrom;
+angstroms;
+nanometer;
+nanometers;
+
+mass_unit;
+dalton;
+daltons;
+
+time_unit;
+T;
+picosecond;
+picoseconds;
+
+temperature_unit;
+kelvin;
+kelvins;
+
+angle_unit;
+radian;
+radians;
+degree;
+degrees;
+
+amount_unit;
+mole;
+moles;
+
+charge_unit;
+q_electron;
+coulomb;
+coulombs;
+
+energy_unit;
+kilocalorie;
+kilocalories;
+kilojoule;
+kilojoules;
+\endverbatim
+
+Note that these constants can be either of a unit type either of a
+quantity type indifferenty.
+
+Finally, a model of UnitSystemTraits has to define the static method
+<em>value(const Quantity& q)</em> that returns the dimensionless value
+of the input quantity.
+
+\sbl_end_package_user_manual{UnitSystemTraits}
+*/

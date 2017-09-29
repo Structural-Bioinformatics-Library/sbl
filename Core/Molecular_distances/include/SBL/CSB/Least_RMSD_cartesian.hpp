@@ -50,6 +50,10 @@
 #include <SBL/CSB/Get_particle_default.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -85,9 +89,11 @@ namespace SBL
 
       typedef Conformation                                                              Point;
 
-      typedef typename GetParticle::Particle_rep                                        Particle_rep;
+      typedef SBL::Models::T_Conformation_traits<Point>                                 Conformation_traits;
 
-      typedef typename GetParticle::FT                                                  FT;
+      typedef typename Conformation_traits::FT                                          FT;
+
+      typedef typename GetParticle::Particle_rep                                        Particle_rep;
 
     private:
 
@@ -149,6 +155,8 @@ namespace SBL
       typedef T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>                    Base;
 
       typedef typename Base::Point                                                                     Point;
+
+      typedef typename Base::Conformation_traits                                                       Conformation_traits;
 
       typedef typename Base::FT                                                                        FT;
 
@@ -222,35 +230,29 @@ namespace SBL
     T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::
     operator()(const Conformation& p, const Conformation& q)const
     {
-      assert(p.dimension() == q.dimension());
-      assert(p.dimension() % 3 == 0);
+      assert(Conformation_traits::dimension(p) == Conformation_traits::dimension(q));
+      assert(Conformation_traits::dimension(p) % 3 == 0);
     
-      unsigned n = p.dimension() / 3;
+      std::size_t n = Conformation_traits::dimension(p) / 3;
 
       std::vector<Particle_rep> points_1(n);
-      for(unsigned i = 0; i < n; i++)
+      for(std::size_t i = 0; i < n; i++)
       	points_1[i] = (*this->m_get_particle)(p, i);
     
       std::vector<Particle_rep> points_2(n);
-      for(unsigned i = 0; i < n; i++)
+      for(std::size_t i = 0; i < n; i++)
       	points_2[(*this->m_alignment)(i)] = (*this->m_get_particle)(q, i);
 
       std::vector<FT> points_2_mapped;
       this->m_registration(points_1, points_2, std::back_inserter(points_2_mapped));
     
       FT d = 0;
-      for(int i = 0; i < p.dimension() / 3; i++)
+      for(std::size_t i = 0; i < n; i++)
       	{
-      	  int dim = points_1[i].dimension();
-      	  for(int j = 0; j < dim; j++)
+      	  for(std::size_t j = 0; j < 3; j++)
       	    d += (points_1[i][j] - points_2_mapped[3*i + j])*(points_1[i][j] - points_2_mapped[3*i + j]);
       	}
       
-      // std::vector<FT> points_2_mapped;
-      // this->m_registration(p.dimension(), p.cartesian_begin(), p.cartesian_end(), q.dimension(), q.cartesian_begin(), q.cartesian_end(), std::back_inserter(points_2_mapped));
-      // FT d = 0;
-      // for(unsigned i = 0; i < p.dimension(); i++)
-      // 	d += (p[i] - points_2_mapped[i])*(p[i] - points_2_mapped[i]);
       return CGAL::sqrt(d/n);
 	
     }
@@ -263,9 +265,10 @@ namespace SBL
       FT d = Base::operator()(p, q);
 
       std::vector<FT> coordinates;
-      for(int i = 0; i < q.dimension(); i++)
-	coordinates.push_back(-q[i]);
-      Conformation q_mirror(coordinates.size(), coordinates.begin(), coordinates.end());
+      for(std::size_t i = 0; i < Conformation_traits::dimension(q); i++)
+	coordinates.push_back(-Conformation_traits::at(q, i));
+      Conformation q_mirror;
+      Conformation_traits::build(coordinates.size(), coordinates.begin(), coordinates.end(), q_mirror);
 
       FT d_mirror = Base::operator()(p, q_mirror);
 

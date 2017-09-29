@@ -57,19 +57,25 @@ Practically, our main focus is on landscapes encoding the potential
 energy of a molecular system. Yet, our algorithms also handle the case
 of a multivariate real-valued function void of biophysical
 meaning. The  ability to handle such diverse cases owes to a generic
-framework. We illustrate it by providing explorer in two settings:
+framework. We illustrate it by providing explorer in three settings:
+
 
 <ul>
 <li> For a protein model known as BLN69, defined
  over a configuration space of dimension 3x69=207,
-see section \ref sec-CA-example-landscapes-bln,
+see section \ref data-CA-example-landscapes-bln,
+</li>
+
+<li> For small peptides such as pentalanine using the \wwwAmber force field, defined
+ over a configuration space of variable dimension (3x53=159 for pentalanine),
 </li> 
 
 <li> For real valued function of several variables, namely the 2D
 Rastrigin function and the trigonometric terrain presented in section
-\ref sec-CA-example-landscapes.
+\ref data-CA-example-landscapes.
 </li>
 </ul>
+
 
 Needless to stress that these are simple examples, and that
 instantiations of our exploration algorithms are easily derived by
@@ -480,7 +486,7 @@ the negative gradient of the energy, yielding a local minimum \eql{m_{i+1}}.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \verbatim
-> sbl-landexp-BH-Rastrigin.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --moveset-mode global --adaptive-displace-delta 5 --temperature-tuning-mode probability --nb-samples 100 --directory results
+> sbl-landexp-BH-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --moveset-mode global --adaptive-displace-delta 5 --temperature-tuning-mode probability --nb-samples 100 --directory results
 \endverbatim
 
 \sbl_begin{options}
@@ -639,7 +645,7 @@ variation of the present conformational ensemble, as in
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \verbatim
-> sbl-landexp-TRRT-Rastrigin.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --moveset-mode global --nb-samples 100 --directory results
+> sbl-landexp-TRRT-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --moveset-mode global --nb-samples 100 --directory results
 \endverbatim
 
 \sbl_begin{options}
@@ -772,18 +778,22 @@ the metric used for nearest neighbor queries is the RMSD.</li>
 \subsection sec-landexp-using-hybrid-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We illustrate \sbl_latex{\algoHY} using the three landscapes mentioned in Introduction:
+We illustrate \sbl_latex{\algoHY} using the four landscapes mentioned in Introduction:
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --nb-main-selector 10 --moveset-mode global --nb-samples 100 --directory results
+> sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --nb-main-selector 10 --moveset-mode global --nb-samples 100 --directory results
 \endverbatim
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --nb-main-selector 100 --moveset-mode global --nb-samples 1000 --directory results
+> sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe -v1 -r -o -l --init-sample data/origin-2D.txt --nb-main-selector 100 --moveset-mode global --nb-samples 1000 --directory results
 \endverbatim
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-BLN69.exe --verbose 1 --output-prefix --log  --init-sample data/bln69_global_minimum.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results
+> sbl-landexp-hybrid-BH-TRRT-BLN.exe -v1 -r -o -l --init-sample data/bln69_global_minimum.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results --ff-parameters-filename data/bln69.xml
+\endverbatim
+
+\verbatim
+> sbl-landexp-hybrid-BH-TRRT-amber.exe -v1 -r -o -l --init-sample data/ala5.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results --cs-pdb-files data/ala5.pdb --ff-parameters-filename data/amber.xml --ff-length-in-nanometer --ff-energy-in-kilojoule --ff-charge-in-coulomb
 \endverbatim
 
 \sbl_begin{options}
@@ -793,7 +803,13 @@ We illustrate \sbl_latex{\algoHY} using the three landscapes mentioned in Introd
 \sbl_program_option_int{--nb-main-selector, number of consecutive steps using the main selector before switching to the hybrid selector}
 \sbl_program_option_int{--nb-hybrid-selector = 1, number of consecutive steps using the hybrid selector before switching to the main selector}
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
+\sbl_program_option_string{--cs-pdb-files, for amber : pdb file for loading the covalent structure of the peptide}
+\sbl_program_option_string{--ff-parameters, for amber : force fields parameters file name}
+\sbl_program_option_bool{--ff-length-in-nanometer, input parameters are in nanometers rather than angstroms}
+\sbl_program_option_string{--ff-length-in-kilojoule, input parameters are in kilojoules rather than kilocalories}
+\sbl_program_option_string{--ff-length-in-coulomb, input parameters are in coulomb rather than elementary charge}
 \sbl_end{options}
+
 
 \anchor table-landexp-hybrid-input-files
 <center>
@@ -802,6 +818,9 @@ We illustrate \sbl_latex{\algoHY} using the three landscapes mentioned in Introd
 <tr><td>File Name </td> <td> Description </td> </tr>
 <tr><td><a HREF="../demos/data/origin-2d.txt"> 2d points text file </a></td> <td> List of 2D points for initializing the engine </td></tr>
 <tr><td><a HREF="../demos/data/bln69_global_minimum.txt"> D-dimensional points text file </a></td> <td> Global minimum of the potential energy function of the BLN69 energy landscape </td></tr>
+<tr><td><a HREF="../demos/data/ala5.txt"> D-dimensional points text file </a></td> <td> A conformation of pentalanine </td></tr>
+<tr><td><a HREF="../demos/data/ala5.pdb"> PDB file </a></td> <td> Pentalanine PDB file for covalent structure building </td></tr>
+<tr><td><a HREF="../demos/data/amber.xml"> Force Field XML file </a></td> <td> Amber 99SB force field parameters stored in the ffxml format. </td></tr>
 </table>
 <b> Input files for the runs described in section \ref sec-landexp-using-hybrid-input .</b>
 </center>

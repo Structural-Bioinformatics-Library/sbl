@@ -862,23 +862,23 @@ namespace SBL
       if(Self::s_selector_mode.compare("random") == 0)
 	{
 	  if(Self::s_seed < 0)
-	    Selector_random()(Self::s_k, begin, end, std::back_inserter(centers));
+	    {Selector_random select; select(Self::s_k, begin, end, std::back_inserter(centers));}
 	  else
-	    Selector_random(Self::s_seed)(Self::s_k, begin, end, std::back_inserter(centers));
+	    {Selector_random select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(centers));}
 	}
       else if(Self::s_selector_mode.compare("plusplus") == 0)
 	{
 	  if(Self::s_seed < 0)
-	    Selector_plus_plus()(Self::s_k, begin, end, std::back_inserter(centers));
+	    {Selector_plus_plus select; select(Self::s_k, begin, end, std::back_inserter(centers));}
 	  else
-	    Selector_plus_plus(Self::s_seed)(Self::s_k, begin, end, std::back_inserter(centers));
+	    {Selector_plus_plus select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(centers));}
 	}
       else if(Self::s_selector_mode.compare("minimax") == 0)
 	{
 	  if(Self::s_seed < 0)
-	    Selector_minimax()(Self::s_k, begin, end, std::back_inserter(centers));
+	    {Selector_minimax select; select(Self::s_k, begin, end, std::back_inserter(centers));}
 	  else
-	    Selector_minimax(Self::s_seed)(Self::s_k, begin, end, std::back_inserter(centers));
+	    {Selector_minimax select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(centers));}
 	}
 
       std::vector<std::size_t> p2c_map(n, 0);// index of the center (in centers) grabbing each point

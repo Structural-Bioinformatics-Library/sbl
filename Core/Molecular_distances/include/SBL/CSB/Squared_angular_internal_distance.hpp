@@ -62,6 +62,11 @@
 #include <cassert>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
+
 namespace SBL
 {
 
@@ -94,6 +99,8 @@ namespace SBL
       typedef T_Squared_angular_internal_distance<Conformation, NT, MolecularAlignment>            Self;
 
       typedef Conformation                                                                 Point;
+
+      typedef SBL::Models::T_Conformation_traits<Point>                               Conformation_traits;
 
       typedef NT                                                                           FT;
 
@@ -181,12 +188,12 @@ namespace SBL
     T_Squared_angular_internal_distance<Conformation, NT, MolecularAlignment>::
     operator()(const Conformation& p, const Conformation& q)const
     {
-      assert(p.dimension() == q.dimension());
+      assert(Conformation_traits::dimension(p) == Conformation_traits::dimension(q));
     
       FT dist_cumul = 0;
-      for(unsigned i = 0; i < p.dimension(); i++)
+      for(std::size_t i = 0; i < Conformation_traits::dimension(p); i++)
 	{
-	  FT dist = p[i] - q[(*this->m_alignment)(i)];
+	  FT dist =  Conformation_traits::at(p,i) -  Conformation_traits::at(q, (*this->m_alignment)(i));
 
 	  //use modulo 2PI for setting the distance right in between -PI and PI
 	  while(dist < -CGAL_PI)

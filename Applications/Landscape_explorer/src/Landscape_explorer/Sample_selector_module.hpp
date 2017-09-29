@@ -66,6 +66,11 @@
 #include <limits>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
+
 namespace SBL
 {
 
@@ -109,6 +114,8 @@ namespace SBL
       typedef typename Exploration_algorithm::EL_sample_rep            EL_sample_rep;
       
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
+
+      typedef SBL::Models::T_Conformation_traits<EL_sample_type>         Conformation_traits;
 
       //Attributes
 
@@ -256,7 +263,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      out << "Height of selected sample: " << this->m_explorer->get_sample(this->m_selected_sample)->get_height() << std::endl;
+      out << "Height of selected sample: " << Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_selected_sample)) << std::endl;
     }
 
     template <class ModuleTraits>

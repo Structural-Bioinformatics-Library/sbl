@@ -90,6 +90,16 @@
 #include <boost/date_time/posix_time/posix_time.hpp>
 #endif
 
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
 #ifndef _CGAL_TIMER_H_
 #define _CGAL_TIMER_H_
 #include <CGAL/Timer.h>
@@ -367,6 +377,12 @@ namespace SBL
 
       bool                                                              m_report_at_end;
 
+      bool                                                              m_report_options;
+
+      bool                                                              m_is_module_uid_prefix;
+      
+      int                                                              m_module_uid_prefix;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -628,6 +644,9 @@ namespace SBL
 
       //! Parses the command line options and store the values of the options: the check_options method is called for all loaders and all modules.
       inline void parse_command_line(int argc, char *argv[]);
+
+      //! Load the data using the loaders.
+      inline void load(std::size_t i);
 
       //! Load the data using the loaders.
       inline void load(void);
@@ -924,7 +943,10 @@ namespace SBL
 	m_uid_prefix(""),
 	m_output_directory("."),
 	m_is_colored_log(false),
-	m_report_at_end(false)
+	m_report_at_end(false),
+	m_report_options(false),
+	m_is_module_uid_prefix(false),
+	m_module_uid_prefix(1)
 
     {
       this->make_start_vertex();
@@ -1016,7 +1038,16 @@ namespace SBL
 		  out << "\x1b[0m" << "\x1b[0m";
 		out << "..."  << std::endl << std::endl;
 	      }
-	    this->get_module(u).report(this->get_output_prefix());
+	    
+	    std::string prefix = this->get_output_prefix();
+	    if(this->m_is_module_uid_prefix)
+	      {
+		std::ostringstream oss;
+		oss << "_" << this->m_module_uid_prefix << "_";
+		prefix += oss.str();
+		this->m_module_uid_prefix++;
+	      }
+	    this->get_module(u).report(prefix);
 	  }
     }
 
@@ -1087,7 +1118,15 @@ namespace SBL
 		    out << "\x1b[0m" << "\x1b[0m";
 		  out << "..."  << std::endl << std::endl;
 		}
-	      this->get_module(*it).report(this->get_output_prefix());
+	      std::string prefix = this->get_output_prefix();
+	      if(this->m_is_module_uid_prefix)
+		{
+		  std::ostringstream oss;
+		  oss << "_" << this->m_module_uid_prefix << "_";
+		  prefix += oss.str();
+		  this->m_module_uid_prefix++;
+		}
+	      this->get_module(*it).report(prefix);
 	    }
 	}
     }
@@ -1214,6 +1253,7 @@ namespace SBL
 	}
       if(this->m_is_uid_prefix)
 	prefix += "_" + this->m_uid_prefix + "_";
+      
       return prefix;
     }
 
@@ -1367,12 +1407,18 @@ namespace SBL
 	("uid,u",
 	 boost::program_options::bool_switch(&this->m_is_uid_prefix)->default_value(false), 
 	 "Add a unique identifier to file prefixes based on local time.")
+	("module-uid",
+	 boost::program_options::bool_switch(&this->m_is_module_uid_prefix)->default_value(false), 
+	 "Add a unique identifier to file prefixes for each reported module.")
 	// ("indices-from-1,i",
 	//  boost::program_options::bool_switch(&SBL::IO::T_Index_wrapper<>::is_starting_at_1())->default_value(false), 
 	//  "Printed indices start from 1 rather than 0.")
 	("report-at-end,r",
 	 boost::program_options::bool_switch(&this->m_report_at_end)->default_value(false), 
-	 "Make all reports at the end rather than at each step.");
+	 "Make all reports at the end rather than at each step.")
+	("report-options",
+	 boost::program_options::bool_switch(&this->m_report_options)->default_value(false), 
+	 "Creates a XML file listing the value of all options used for this run.");
       
     }
 
@@ -2032,26 +2078,49 @@ namespace SBL
 	    this->log() << " " << argv[i];
 	  this->log() << std::endl << std::endl;
 	}
+      
+      if(this->m_report_options)
+	{
+	  std::ofstream out((this->get_output_prefix() + "_options.xml").c_str());
+	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+	  for(typename boost::program_options::variables_map::const_iterator it = vm.begin(); it != vm.end(); it++)
+	    {
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<bool>());}catch(std::exception e){}
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<int>());}catch(std::exception e){}
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<unsigned>());}catch(std::exception e){}
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<double>());}catch(std::exception e){}
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<std::string>());}catch(std::exception e){}
+	    }
+
+	  delete xml;
+	  out.close();
+	}
+      
     }
+    
+    template <class Dummy>
+    void T_Module_based_workflow<Dummy>::load(std::size_t i)
+    {
+      if(this->verbose() > 1)
+	{
+	  if(this->m_is_colored_log)
+	    this->log() << "\x1b[31;1m";
+	  this->log() << boost::get<1>(this->m_loaders[i]);
+	  if(this->m_is_colored_log)
+	    this->log() << "\x1b[0m";
+	  this->log() << std::endl;
+	}
+      this->run_loader(this->get_loader(i), this->verbose(), this->log());
+    }
+
     
     template <class Dummy>
     void T_Module_based_workflow<Dummy>::load(void)
     {
 
       //First, load the data
-      for(unsigned i = 0; i < this->get_number_of_loaders(); i++)
-	{
-	  if(this->verbose() > 1)
-	    {
-	      if(this->m_is_colored_log)
-		this->log() << "\x1b[31;1m";
-	      this->log() << boost::get<1>(this->m_loaders[i]);
-	      if(this->m_is_colored_log)
-		this->log() << "\x1b[0m";
-	      this->log() << std::endl;
-	    }
-	  this->run_loader(this->get_loader(i), this->verbose(), this->log());
-	}
+      for(std::size_t i = 0; i < this->get_number_of_loaders(); i++)
+	this->load(i);
 
     }
 

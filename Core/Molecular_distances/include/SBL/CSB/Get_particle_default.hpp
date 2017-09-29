@@ -43,6 +43,10 @@
 #include <assert.h>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -73,11 +77,13 @@ namespace SBL
       //a Point_3 from CGAL
       typedef ParticleRep                                         Particle_rep;
 
-      typedef typename Particle_rep::Rep::R::FT                   FT;
+      typedef SBL::Models::T_Conformation_traits<Conformation>    Conformation_traits;
 
+      typedef typename Conformation_traits::FT                    FT;
+      
     public: 
 
-      inline ParticleRep operator()(const Conformation& p, unsigned i)const;
+      inline ParticleRep operator()(const Conformation& p, std::size_t i)const;
   
     };//end class T_Get_particle_default
 
@@ -86,13 +92,15 @@ namespace SBL
     template <class Conformation, class ParticleRep>
     ParticleRep
     T_Get_particle_default<Conformation, ParticleRep>::
-    operator()(const Conformation& p, unsigned i)const
+    operator()(const Conformation& p, std::size_t i)const
     {
-      unsigned dim = p.dimension();
+      std::size_t dim = Conformation_traits::dimension(p);
       assert(dim % 3 == 0);
       assert(i < dim / 3);
     
-      return ParticleRep(p[i*3], p[i*3 + 1], p[i*3 + 2]);
+      return ParticleRep(Conformation_traits::at(p, i*3),
+			 Conformation_traits::at(p, i*3+1),
+			 Conformation_traits::at(p, i*3+2));
     }
     
   }//end namespace CSB

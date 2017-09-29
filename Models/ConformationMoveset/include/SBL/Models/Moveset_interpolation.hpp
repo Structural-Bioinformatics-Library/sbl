@@ -48,6 +48,10 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -72,7 +76,8 @@ namespace SBL
 
       typedef T_Moveset_interpolation<ConformationType, Distance> Self;
 
-      typedef typename ConformationType::FT                       FT;
+      typedef SBL::Models::T_Conformation_traits<ConformationType>                                     Conformation_traits;
+      typedef typename Conformation_traits::FT                                                     FT;
 
       typedef T_Moveset_global<ConformationType>                  Moveset_global;
       
@@ -107,10 +112,12 @@ namespace SBL
 
 	FT distance = this->m_distance(C, *this->m_ref);
 	assert(distance > 0);
-	typename CGAL::Cartesian_d<FT>::Vector_d v = (this->m_ref->get_point() - C.get_point())/ (distance / delta);
-	typename CGAL::Cartesian_d<FT>::Point_d  interpolated = C.get_point() + v;
-
-	return new ConformationType(interpolated.dimension(), interpolated.cartesian_begin(), interpolated.cartesian_end());
+	std::vector<FT> coords;
+	for(std::size_t i = 0; i < Conformation_traits::dimension(C); i++)
+	  coords.push_back(Conformation_traits::at(C, i) + (Conformation_traits::at(*this->m_ref, i) - Conformation_traits::at(C, i)) / (distance / delta));
+	ConformationType* interp = new ConformationType();
+	Conformation_traits::build(coords.size(), coords.begin(), coords.end(), *interp);
+	return interp;
       }
     };
     /**[concept-conformation-moveset]*/

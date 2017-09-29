@@ -1,37 +1,82 @@
 #include <iostream>
+#include <sstream>
+#include <iterator>
+#include <algorithm>
 
+#include <SBL/CSB/Particle_info_for_force_field.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/Models/Atom_with_flat_info_traits.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 
-//Load a PDB file
-#include <SBL/Models/PDB_file_loader.hpp>
-
-typedef SBL::Models::T_Atom_with_flat_info_traits<>                            Particle_traits;
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_traits::Particle_type> Covalent_structure;
+typedef SBL::CSB::Particle_info_for_force_field                              Particle_info;
+typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>              Covalent_structure;
+typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
+typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
+<Covalent_structure, Covalent_structure_builder>                             Covalent_structure_loader;
 
 int main(int argc, char *argv[])
 {
   if(argc < 2)
     return -1;
   
-  //Loads a PDB file.
-  Molecular_geometry_loader loader;
+  //Loads the covalent structure from a PDB file.
+  Covalent_structure_loader loader;
   loader.add_input_file_name(argv[1]);
+  if(argc > 2)
+    loader.set_coarse_level(atoi(argv[2]));
+  loader.set_loaded_water(true);
   loader.load(true, std::cout);
 
-  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().atoms_begin(),
-						    loader.get_geometric_model().atoms_end());
+  Covalent_structure S = loader.get_covalent_structure(0);
+  std::ofstream out("structure.dot");
+  S.print(out);
+  out.close();
 
-  Covalent_structure C;
-  unsigned nb_particles = 0;
-  for(unsigned i = 0; i < atoms.size(); i++)
-    if(atoms[i].atom_name() == "Ca")
-      {
-	Covalent_structure::Particle_rep p = C.add_particle(atoms[i]);
-	if(p > 0)
-	  C.add_bond(p-1, p);
-      }
+  std::cout << "Number of bonds (theoretical vs traversal) : " << boost::num_edges(S.get_graph()) << " " << std::distance(S.bonds_begin(true), S.bonds_end(true)) << "/" << std::distance(S.bonds_begin(false), S.bonds_end(false)) << std::endl;
+  
+  //Compute the theoretical number of bond angles.
+  unsigned nb = 0;
+  for(Covalent_structure::Particles_iterator it = S.particles_begin(false); it != S.particles_end(false); it++)
+    {
+      unsigned n = boost::degree(*it, S.get_graph());
+      if(n > 1)
+	nb += n*(n-1)/2;   
+    }
 
+  std::cout << "Number of bond angles (theoretical vs traversal) : " << nb << " " << std::distance(S.bond_angles_begin(true), S.bond_angles_end(true)) << "/" << std::distance(S.bond_angles_begin(false), S.bond_angles_end(false)) << std::endl;
+  
+  //Compute the theoretical number of proper dihedrals.
+  nb = 0;
+  for(Covalent_structure::Bonds_iterator it = S.bonds_begin(false); it != S.bonds_end(false); it++)
+    {
+      unsigned n1 = boost::degree(boost::source(*it, S.get_graph()), S.get_graph()) - 1;
+      unsigned n2 = boost::degree(boost::target(*it, S.get_graph()), S.get_graph()) - 1;
+      if(n1 > 0 && n2 > 0)
+	nb += n1*n2;   
+    }
+
+  std::cout << "Number of proper dihedrals (theoretical vs traversal) : " << nb << " " << std::distance(S.dihedral_angles_begin(true), S.dihedral_angles_end(true)) << "/" << std::distance(S.dihedral_angles_begin(false), S.dihedral_angles_end(false)) << std::endl;
+  
+  //Compute the theoretical number of improper angles.
+  nb = 0;
+  for(Covalent_structure::Particles_iterator it = S.particles_begin(false); it != S.particles_end(false); it++)
+    {
+      unsigned n = boost::degree(*it, S.get_graph());
+      if(n > 2)
+	nb += n*(n-1)*(n-2)/6;   
+    }
+
+  std::cout << "Number of improper angles (theoretical vs traversal) : " << nb << " " << std::distance(S.improper_angles_begin(true), S.improper_angles_end(true))  << "/" << std::distance(S.improper_angles_begin(false), S.improper_angles_end(false)) << std::endl;
+
+
+  std::vector<Covalent_structure::Particle_rep> ccs;
+  S.get_molecules(std::back_inserter(ccs));
+  std::cout << "Number of molecules : " << ccs.size() << std::endl;
+  for(unsigned i = 0; i < ccs.size(); i++)
+    {
+      Covalent_structure mol = S.get_molecule(ccs[i]);
+      std::cout << "Molecule " << i << " (particles / bonds) : " << std::distance(mol.particles_begin(true), mol.particles_end(true)) << "/" << std::distance(mol.particles_begin(false), mol.particles_end(false)) << " / " << std::distance(mol.bonds_begin(true), mol.bonds_end(true)) << "/" << std::distance(mol.bonds_begin(false), mol.bonds_end(false))  << std::endl;
+    }
+  
   return 0;
 }

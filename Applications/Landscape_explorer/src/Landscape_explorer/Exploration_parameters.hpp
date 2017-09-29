@@ -56,6 +56,10 @@
 #include <boost/serialization/list.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 //List of classes
 template <class FT, class Distance>
 class T_Exploration_parameters_default;
@@ -108,6 +112,9 @@ public:
 
   typedef SBL::IO::Loader_base                                  Base;
 
+      
+  typedef SBL::Models::T_Conformation_traits<typename std::remove_pointer<typename Distance::Point>::type>                                     Conformation_traits;
+  
   class Is_lower_sample
   {
   public:
@@ -232,12 +239,12 @@ public:
 
   static inline bool is_lower(const typename Distance::Point& p, const typename Distance::Point& q)
   {
-    return p->get_height() + Self::s_height_epsilon < q->get_height();
+    return Conformation_traits::get_height(*p) + Self::s_height_epsilon < Conformation_traits::get_height(*q);
   }        
 
   static inline bool are_identical(const typename Distance::Point& p, const typename Distance::Point& q)
   {
-    if(CGAL::abs(q->get_height() - p->get_height()) >= Self::s_height_epsilon)
+    if(CGAL::abs(Conformation_traits::get_height(*q) - Conformation_traits::get_height(*p)) >= Self::s_height_epsilon)
       return false;
 
     if(Self::s_distance_epsilon <= 0)
@@ -363,6 +370,8 @@ public:
   typedef T_Exploration_parameters_with_layers<FT, Distance> Self;
 
   typedef SBL::IO::Loader_base                                  Base;
+      
+  typedef SBL::Models::T_Conformation_traits<typename Distance::Point>                                     Conformation_traits;
 
     class Is_lower_sample
     {
@@ -519,11 +528,11 @@ public:
   }
   static inline bool is_lower(const typename Distance::Point& p, const typename Distance::Point& q)
   {
-    return p->get_height() + Self::s_height_epsilons[0] < q->get_height();
+    return Conformation_traits::get_height(*p) + Self::s_height_epsilons[0] < Conformation_traits::get_height(*q);
   }
   static inline bool are_identical(const typename Distance::Point& p, const typename Distance::Point& q)
   {    
-    if(CGAL::abs(q->get_height() - p->get_height()) >= Self::s_height_epsilons[0])
+    if(CGAL::abs(Conformation_traits::get_height(*q) - Conformation_traits::get_height(*p)) >= Self::s_height_epsilons[0])
       return false;
 
     if(Self::s_distance_epsilons[0] <= 0)

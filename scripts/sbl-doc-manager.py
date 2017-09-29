@@ -42,6 +42,10 @@ class SBL_package_doc_manager:
 
 #i################################################################################
 
+    def add_css(self):
+        os.chdir("%s/share/doc/SBL" % self.output_directory)
+        os.system("mv Doxygen.css html/doxygen.css")
+
     def add_packages_logo(self):
         output_html = "html"
         output_fig = "fig"
@@ -91,7 +95,7 @@ class SBL_package_doc_manager:
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
-            os.system("cp %s/administration/doc/* ." % self.sbl)
+            os.system("cp -r %s/doc/SBL/* ." % self.sbl)
             doxyfile = open("Doxyfile", "a")
             doxy_internal = open("DoxyfileInternalSwitch", "r")
             for line in doxy_internal:
@@ -102,6 +106,7 @@ class SBL_package_doc_manager:
         os.system("doxygen Doxyfile > doxy.log")
 
         self.add_packages_logo()
+        self.add_css()
 
         if not (self.browser in "NULL"):
             os.system("%s html/index.html" % self.browser)        
@@ -121,7 +126,7 @@ class SBL_package_doc_manager:
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
-            os.system("cp %s/administration/doc/* ." % self.sbl)
+            os.system("cp -r %s/doc/SBL/* ." % self.sbl)
             doxyfile = open("Doxyfile", "a")
             doxy_internal = open("DoxyfileInternalSwitch", "r")
             for line in doxy_internal:
@@ -147,6 +152,7 @@ class SBL_package_doc_manager:
         fp.close()
 
         self.add_packages_logo()
+        self.add_css()
         
         if not (self.browser in "NULL"):
             os.system("%s html/index.html" % self.browser)

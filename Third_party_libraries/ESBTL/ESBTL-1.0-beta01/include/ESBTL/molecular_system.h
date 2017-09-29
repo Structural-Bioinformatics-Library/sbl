@@ -68,7 +68,9 @@ public:
   typedef typename Items::template   Secondary_structure_element_wrapper<Molecular_system,Point>::Type  Secondary_structure_element;
   typedef typename Items::template    Atom_wrapper<Molecular_system,Point>::Type         Atom;
   typedef typename Items::template Residue_wrapper<Molecular_system,Point>::Type      Residue;
-  typedef std::map<int,Model>                                                   Model_container;   
+  typedef std::map<int,Model>                                                   Model_container;
+  
+  typedef typename Items::template   SS_bond_wrapper<Molecular_system,Point>::Type  SS_bond;
 
   //iterators
   //---------
@@ -168,6 +170,12 @@ public:
 
     return *added_sse;
   }
+  
+  template <class Line_format>
+    SS_bond& add_ss_bond(const Line_format& line_format,const std::string& line){
+    ss_bonds_.push_back(SS_bond(line_format, line, this));
+    return ss_bonds_.back();
+  }
 
   //Model_container& model_container(){return model_container_;}
 private:
@@ -175,6 +183,13 @@ private:
   std::list<Secondary_structure_element> helix_container_;
   std::multimap<std::string, std::list<Secondary_structure_element> > sheet_container_;
   std::set<std::string> sheet_id_container_;
+  std::list<SS_bond> ss_bonds_;
+  
+ public:
+  unsigned number_of_ss_bonds(void)const
+  {
+    return ss_bonds_.size();
+  }
 
   //iterators
   //---------
@@ -194,6 +209,11 @@ public:
   typedef typename std::list<Secondary_structure_element>::iterator       Sheet_iterator;
   /** \ingroup grp_iters*/
   typedef typename std::list<Secondary_structure_element>::const_iterator Sheet_const_iterator;
+  
+  /** \ingroup grp_iters*/
+  typedef typename std::list<SS_bond>::iterator       SS_bonds_iterator;
+  /** \ingroup grp_iters*/
+  typedef typename std::list<SS_bond>::const_iterator SS_bonds_const_iterator;
 
   Chain& get_chain_from_sheet_identifier(const std::string& id)
   {
@@ -281,6 +301,31 @@ public:
     assert(sheet_container_.find(id) != sheet_container_.end());
     return sheet_container_.find(id)->second.end();
   }
+
+  /** \ingroup grp_iters*/
+  SS_bonds_const_iterator ss_bonds_begin(void)const
+  {
+    return ss_bonds_.begin();
+  }
+
+  /** \ingroup grp_iters*/
+  SS_bonds_const_iterator ss_bonds_end(void)const
+  {
+    return ss_bonds_.end();
+  }
+
+  /** \ingroup grp_iters*/
+  SS_bonds_iterator ss_bonds_begin(void)
+  {
+    return ss_bonds_.begin();
+  }
+
+  /** \ingroup grp_iters*/
+  SS_bonds_iterator ss_bonds_end(void)
+  {
+    return ss_bonds_.end();
+  }
+
 };
 
 
@@ -575,6 +620,106 @@ public:
     assert(system != NULL);
     return Atoms_const_iterator(Has_residue_or_atom(this), system->get_model(model).atoms_end(), system->get_model(model).atoms_end());
   }
+
+};
+
+
+/** A class representing a SS bond between two residues.
+  * \tparam System is a system (like ESBTL::Molecular_system for example).
+  */
+template<class System>
+class Molecular_SS_bond{
+public:
+  typedef typename System::Model                    Model;
+  typedef typename Model::Chain                     Chain;
+  typedef typename System::Residue                  Residue;
+  typedef typename Residue::Atom                    Atom;
+
+  //Attributes
+
+private:
+
+  System* system;
+
+public:
+
+  //common
+  DECLARE_AND_ACCESS(index,int)
+    DECLARE_AND_ACCESS(first_residue_name,std::string)
+    DECLARE_AND_ACCESS(first_residue_chain,char)
+    DECLARE_AND_ACCESS(first_residue_id,int)
+    DECLARE_AND_ACCESS(second_residue_name,std::string)
+    DECLARE_AND_ACCESS(second_residue_chain,char)
+    DECLARE_AND_ACCESS(second_residue_id,int)
+    
+  //Construction
+
+public:
+  
+  template<class Line_format>  
+    Molecular_SS_bond(const Line_format& line_format,const std::string& line, System* sys)
+    : system(sys)
+  {
+    if(line_format.get_record_name(line).compare("SSBOND") == 0)
+      {
+	index_ = line_format.get_ssbond_index(line);
+	first_residue_name_ = line_format.get_ssbond_first_residue_name(line);
+	first_residue_chain_ = line_format.get_ssbond_first_residue_chain(line);
+	first_residue_id_ = line_format.get_ssbond_first_residue_id(line);
+	second_residue_name_ = line_format.get_ssbond_second_residue_name(line);
+	second_residue_chain_ = line_format.get_ssbond_second_residue_chain(line);
+	second_residue_id_ = line_format.get_ssbond_second_residue_id(line);
+      }
+    else
+      assert(false);
+  }
+  
+  //take informations from another data structure and complete with knowledge of the system
+ Molecular_SS_bond(const Molecular_SS_bond<System>& other, System* sys)
+    : system(sys),
+    index_(other.index_),
+    first_residue_name_(other.first_residue_name_),
+    first_residue_chain_(other.first_residue_chain_),
+    first_residue_id_(other.first_residue_id_),
+    second_residue_name_(other.second_residue_name_),
+    second_residue_chain_(other.second_residue_chain_),
+    second_residue_id_(other.second_residue_id_)
+      {
+      }
+
+  //queries
+  //-------
+
+public:
+
+  //! Returns the chain of the first residue of the bond in the given
+  //! model :
+  Chain& get_first_chain(int model = 1)
+    {
+      assert(this->system != NULL);
+      return this->system->get_model(model).get_or_create_chain(this->first_residue_chain());
+    }
+
+  //! Returns the chain of the second residue of the bond in the given
+  //! model :
+  Chain& get_second_chain(int model = 1)
+    {
+      assert(this->system != NULL);
+      return this->system->get_model(model).get_or_create_chain(this->second_residue_chain());
+    }
+
+
+  //! Returns the first residue of the bond in the given model :
+  Residue& get_first_residue(int model = 1, char insertion_code = ' ')
+    {
+      return this->get_first_chain(model).get_or_create_residue(this->first_residue_name(),this->first_residue_id(), insertion_code);      
+    }
+
+  //! Returns the second residue of the bond in the given model :
+  Residue& get_second_residue(int model = 1, char insertion_code = ' ')
+    {
+      return this->get_second_chain(model).get_or_create_residue(this->second_residue_name(),this->second_residue_id(), insertion_code);          
+    }
 
 };
 
@@ -1166,6 +1311,11 @@ struct Default_system_items{
   template <class System,class Point>
   struct Secondary_structure_element_wrapper{
     typedef Molecular_secondary_structure_element<System>         Type;
+  };
+  
+  template <class System,class Point>
+  struct SS_bond_wrapper{
+    typedef Molecular_SS_bond<System>         Type;
   };
   
   template <class System,class Point>

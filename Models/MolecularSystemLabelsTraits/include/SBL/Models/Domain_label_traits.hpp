@@ -549,7 +549,7 @@ namespace SBL
 	inline bool load(unsigned verbose, std::ostream& out)
 	{
 	  for(unsigned i = 0; i < Primitive_label_classifier::s_labels_file_name.size(); i++)
-	    {
+	    {	      
 	      this->load_labels_from_file(Primitive_label_classifier::s_labels_file_name[i]);
 	      Self::s_current_set_of_labels_index = i;
 	      if(verbose)

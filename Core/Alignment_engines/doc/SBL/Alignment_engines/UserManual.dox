@@ -186,7 +186,10 @@ There are three sets of functionality :
 <ul>
 
 <li>the generic alignment analysis : all engines provide at least the
-score of the aligner, the percentage of identity and similarity of an
+score of the aligner (depending on the aligner algorithm), the
+percentage of similarity (that is the score obtained by summing the
+substitution score of paired entities) and identity (that is the
+percentage of similarity for the identity substitution matrix) of an
 alignment given an input substitution matrix, and the possibility to
 view the alignment using \Graphviz .</li>
 

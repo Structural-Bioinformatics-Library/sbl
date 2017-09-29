@@ -3,7 +3,7 @@
 Space_filling_model_interface is a package proposing algorithms to
    automatically identify all the interfaces present in a molecular
    structure. Interfaces may be sought between different chains or
-   between domains of different chains. The interface identified by
+   between regions of different chains. The interface identified by
    Space_filling_model_interface_finder may be further analyzed with
    applications of the package Space_filling_model_interface.}
 */
@@ -19,13 +19,21 @@ Space_filling_model_interface is a package proposing algorithms to
 
 
 
-\section sec-bif-goals  Goals: Finding Interfaces in Macro-Molecular complexes
+\section sec-bif-goals  Goals:  Interfaces and interactions within macro-molecular complexes
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Given a structure consisting of several molecules (polypeptide chains,
-nucleic acids, metabolites, etc), an important task consists of
-identifying the contacts between pairs of molecules, or between
-domains of these molecules. Typical examples are:
+
+We consider a structure (molecule, complex) decomposed into <em></em>
+units.  A unit may be a polypeptide chain, a domain, a set of
+residues, etc.  Our focus is on interactions between these units, and
+we ascribe such interactions to two categories, referred to as
+geometric interactions/interfaces and biochemical
+interactions/interfaces.
+
+
+<b> Geometric interactions/interfaces.</b> Such interfaces typically
+correspond to non-covalent interactions between atoms ascribed to
+units. Typical cases where such interfaces are of interest are:
 
 \li Given the asymmetric unit of a crystal structure, report the
 pairwise interfaces observed.
@@ -33,32 +41,38 @@ pairwise interfaces observed.
 \li Given a protein complex, be it a homomer or a multimer, report the
 contact between the domains of the proteins involved. 
 
-The applications \b \latex{\bifEC} and \b \latex{\bifED}, for Binary Interfaces Finder,
-automate this task. The information returned is twofold, namely:
+For each geometric interface between two units, high level information
+is provided, including (i) the number of particles involved at each
+interface, (ii) tThe number of connected components i.e. patches of
+each interface.  These pieces of information provide a first
+indication on the various contacts between the molecules in presence,
+e.g. to select interfaces to further investigate using the
+applications of \sfmintervor from
+\sbl_ref_package{Space_filling_model_interface} .
 
-\li The number of particles involved at each interface.
-
-\li The number of connected components of each interface.
-
-These pieces of information provide a first indication on the various
-contacts between the molecules in presence, e.g. to select interfaces
-to further investigate using the applications of \sfmintervor.
-
-\sbl_comment{
-Recall in particular
-that for protein - protein interfaces, the number of interface atoms
-contributed by a sub-unit strongly correlates with the interface area
-(measured by the buried surface area), each atom contributing on
-average 10 squared Angstroms \cite jbc-ppiqs-08.}
+\sbl_begin{remark} For protein - protein interfaces, the number of
+interface atoms contributed by a sub-unit strongly correlates with the
+interface area (measured by the buried surface area), each atom
+contributing on average 10 squared Angstroms \cite jbc-ppiqs-08.
+\sbl_end{remark}
 
 
+<b> Biochemical interactions/interfaces.</b> The focus here is on more
+local interactions between units, such as disulfide bonds and ionic
+interactions--see the package  \sbl_ref_package{Pointwise_interactions}.
 
-\section sec-bif-using-chains Using BIF: Finding Binary Interfaces Between Chains of a Molecule
+<b> Applications provided.</b> The applications \b \latex{\bifEC} and
+\b \latex{\bifED}, for Binary Interfaces Finder.
+
+
+
+\section sec-bif-using-chains Using BIF: analysis between chains of a molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section presents the program \latex{\bifEC}.
+This section presents the program \latex{\bifEC},
+which deals with the case where one unit refers to one polypeptide chain.
 
-\subsection sec-bif-using-chains-prereqs Pre-requisites
+\subsection sec-bif-using-chains-prereqs Pre-requisites for geometric interfaces
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <b> Contacts.</b> Consider a model in a PDB file,
@@ -109,7 +123,10 @@ contact; the water molecule \eql{w_1} makes two mediated contacts.
 \sbl_end_fig
 
 
-\subsection sec-bif-using-chains-input Input: Specifications and File Types
+
+
+
+\subsection sec-bif-using-chains-input Input: Specifications and file types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Running \latex{\bifEC} requires only one input file, that is the input PDB
@@ -143,7 +160,7 @@ to define the \sbl_ref{def-SAS-model} of the input molecule.
 </center>
 
 
-\subsection sec-bif-using-chains-output Output: Binary Interfaces Graph
+\subsection sec-bif-using-chains-output Output: geometric interfaces
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \anchor table-bif-chains-output-files
@@ -179,12 +196,51 @@ graph where interfaces with less than 15 atoms were removed.
 
 \sbl_end_fig
 
-\section sec-bif-using-domains Using BIF: Finding Binary Interfaces Between Domains of a Molecule
+
+\subsection sec-bif-using-chains-output-biochem Output: biochemical annotations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The command  \latex{\bifEC} also calls the functionalities
+from the package
+ \sbl_ref_package{Tertiary_quaternary_structure_annotator},
+so as to report a number of specific interactions between regions
+in a structure or complex, such as:
+
+\li salt bridges,
+\li disulfide bonds,
+\li other covalent interactions.
+
+
+Figure \ref fig-1igt-example illustrates the result of the following calculation
+on a complete antibody, so as to illustrate the disulfide bonds found
+between the four chains.
+For a more complex example involving the decomposition of a chain into 
+regions called units, the user is referred to  the package \sbl_ref_package{Tertiary_quaternary_structure_annotator} .
+
+\verbatim
+sbl-bif-chainsW-atomic.exe -f data/1igt.pdb --directory results --verbose -p 1 --internal 
+\endverbatim
+
+
+\sbl_begin_fig{
+1igt-biochem-annotations--montage.png,
+Biochemical annotations for a complete immunoglobulin (PDB:1igt)., fig-1igt-example}
+
+(left) The structure involves four chains. Note in particular the 3 disulfides bonds connecting
+the two heavy chains (right) The graph produced, with edges counting disulfide bonds and salt bridges.
+Note that there is a total of  17 / 17 S-S bonds and 18 salt bridges.
+
+\sbl_end_fig
+
+
+
+\section sec-bif-using-domains Using BIF: analysis between units of a molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section presents the program \latex{\bifED}.
+This section presents the program \latex{\bifED}, which deals with the
+case where one unit refers to a set of residues in a protein.
 
-\subsection sec-bif-using-domains-prereqs Pre-requisites
+\subsection sec-bif-using-domains-prereqs pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -214,7 +270,7 @@ defined.
 \sbl_end{remark}
 
 
-\subsection sec-bif-using-domains-input Input: Specifications and File Types
+\subsection sec-bif-using-domains-input Input: Specifications and file types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Running \latex{\bifED} requires two input files: the input PDB file, and the
@@ -247,7 +303,7 @@ sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels d
 </center>
 
 
-\subsection sec-bif-using-domains-output Output: Binary Interfaces Graph
+\subsection sec-bif-using-domains-output Output: binary interfaces graph
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \anchor table-bif-output-files
@@ -270,7 +326,17 @@ sbl-bif-domainsW-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels d
 <b> Output files for the runs described in section \ref sec-bif-using-domains-output .</b>
 </center>
 
-\section sec-bif-plugins Visualization, Plugins, GUIs
+
+
+\subsection sec-bif-using-domains-output-biochem Output: biochemical annotations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Annotations are identical to those reported in the case of chains, see
+\ref sec-bif-using-chains-output-biochem , except that the nodes of the graph
+reported correspond to domains, as specified by the user.
+
+
+\section sec-bif-plugins Visualization, plugins, GUIs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_applications_plugins_section_header{\sfmbif}
@@ -288,8 +354,10 @@ components of the corresponding interface.</li>
 
 </ul>
 
-\section sec-bif-algos Algorithms and Methods
+\section sec-bif-algos Algorithms and methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-bif-algo-interfaces Interfaces
 
 Using the notions of bicolor and mediated contacts recalled in the section \ref sec-bif-using-chains-prereqs, 
 assume that
@@ -310,7 +378,11 @@ the three types.
 so as to identify the connected components between the previous
 interfaces.
 
-\section sec-bif-code Programmer's Workflow
+\subsection sec-bif-algo-interfaces-ionic Ionic interactions
+
+See algorithms in the package \sbl_ref_package{Pointwise_interactions}.
+
+\section sec-bif-code Programmer's workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The programs of \sfmbif described above are based upon generic C++
@@ -319,13 +391,13 @@ protein or nucleic acids, both at atomic or coarse-grain resolution.
 
 In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
 
-\subsection sec-bif-code-workflow-traits The Traits Class
+\subsection sec-bif-code-workflow-traits The traits class
 
 T_Space_filling_model_interface_finder_traits:
 
 \copydetails T_Space_filling_model_interface_finder_traits
 
-\subsection sec-bif-code-workflow-class The Workflow Class
+\subsection sec-bif-code-workflow-class The workflow class
 
 T_Space_filling_model_interface_finder_workflow:
 

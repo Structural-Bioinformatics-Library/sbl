@@ -70,7 +70,7 @@ x_2 y_2 z_2 r_2
 ...
 \endverbatim
 
-\section sec-MolecularGeometryLoader-user Using existing SBL models in Existing Applications
+\section sec-MolecularGeometryLoader-user Using existing models in existing Applications : I/O
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 As exposed in section \ref sec-MolecularGeometryLoader-introduction,
@@ -119,7 +119,7 @@ multiple specification files. For more details about annotations, the
 reader is reffered to the package \sbl_ref_package{ParticleAnnotator}.
 \sbl_end{remark}
 
-\section sec-MolecularGeometryLoader-developer Using existing SBL Models to Develop New Applications
+\section sec-MolecularGeometryLoader-developer Using existing models to develop novel applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -133,7 +133,7 @@ reader is reffered to the package \sbl_ref_package{ParticleAnnotator}.
   the type of the 3D ball represented by its bounding sphere, while
   \sbl_tparam{Point3} determines the type of the center ofthe 3D
   ball. \sbl_tparam{Sphere3} can be a geometric object from the \CGAL
-  library (CGAL::Weighted_point or CGAL::Sphere_3), or the particle
+  library (CGAL::Weighted_point_3 or CGAL::Sphere_3), or the particle
   type of the class SBL::Models::T_Geometric_particle_traits . By
   default, \sbl_tparam{Point3} is inferred from the center type of
   \sbl_tparam{Sphere3}.	    
@@ -185,7 +185,7 @@ possibility to save the loaded \ref sec-CA "Conformations" in a file as
 a simple list of dD points.
 
 
-\section sec-MolecularGeometryLoader-contributor Developing new SBL Models
+\section sec-MolecularGeometryLoader-contributor Developing new models of MolecularGeometryLoader concept
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 

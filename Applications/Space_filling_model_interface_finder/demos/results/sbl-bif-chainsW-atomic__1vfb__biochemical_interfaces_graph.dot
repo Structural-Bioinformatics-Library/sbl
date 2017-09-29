@@ -1,0 +1,6 @@
+graph G {
+0[label=A];
+1[label=HOH];
+2[label=B];
+3[label=C];
+}

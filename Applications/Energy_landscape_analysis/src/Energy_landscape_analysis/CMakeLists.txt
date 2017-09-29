@@ -6,7 +6,9 @@ find_package(SBL)
 if(SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
-  create_sbl_application(sbl-energy-landscape-analysis-lrmsd)
-  create_sbl_application(sbl-energy-landscape-analysis-euclid)
+  if(NOT SBL_MISSING_DEPENDENCIES)
+    create_sbl_application(sbl-energy-landscape-analysis-lrmsd)
+    create_sbl_application(sbl-energy-landscape-analysis-euclid)
+  endif()
 endif()
 

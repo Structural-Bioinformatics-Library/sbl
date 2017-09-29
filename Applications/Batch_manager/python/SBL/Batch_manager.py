@@ -558,9 +558,13 @@ class BM_Dataset_association_rules:
 
                         if self.association_mode_list[i] in ('combinatorial'):
                                 if len(IFO_regexs) != 1:
-                                        print "Error at BM_Dataset_association_rules::build_input_files_tuples combinatorial rule, arity is given by the rule, only one IFO is expected" % len(IFO_regexs)
+                                        print "Error at BM_Dataset_association_rules::build_input_files_tuples combinatorial rule, arity is given by the rule, only one IFO is expected but have %d IFO" % len(IFO_regexs)
                                         exit(1)
-                                tuples.extend(self._build_input_files_tuples_from_combinatorial_rule(int(self.arity[i])*(len(IFO_regexs[0])-1), dataset, IFO_regexs))
+                                if len(IFO_regexs[0]) == 1:
+                                        ar = int(self.arity[i])
+                                else:
+                                        ar = int(self.arity[i])*(len(IFO_regexs[0]) - 1) 
+                                tuples.extend(self._build_input_files_tuples_from_combinatorial_rule(ar, dataset, IFO_regexs))
 
                         elif self.association_mode_list[i] in ('cartesian-product'):
                                 n = 0
@@ -1012,7 +1016,6 @@ class BM_IFO_set:
                 
                 self.options_list = []
                 files_tuples = association_rules.build_input_files_tuples(self.option_regexs, self.general_regex, dataset)
-                
                 if len(files_tuples) == 0 or len(files_tuples[0]) == 0:
                         return
 
