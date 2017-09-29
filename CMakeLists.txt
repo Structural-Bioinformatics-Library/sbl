@@ -176,12 +176,12 @@ endif()
   
 if(SBL_DOWNLOAD_PROGRAMS_LINUX)
   
-  set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-bp-linux-64.tgz" "sbl-compatch-linux-64.tgz" "sbl-conf-ensemble-analysis-linux-64.tgz" "sbl-conf-ensemble-comparison-linux-64.tgz" "sbl-tg-builder-linux-64.tgz" "sbl-energy-landscape-analysis-linux-64.tgz" "sbl-energy-landscape-comparison-linux-64.tgz" "sbl-landexp-linux-64.tgz sbl-apurva-linux-64.tgz sbl-cluster-linux-64.tgz sbl-emd-linux-64.tgz sbl-lrmsd-linux-64.tgz sbl-Morse-theory-based-analyzer-linux-64.tgz sbl-align-point-clouds-3.tgz sbl-d-family-matching-linux-64.tgz sbl-energy-linux-64.tgz")
+  set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-bp-linux-64.tgz" "sbl-compatch-linux-64.tgz" "sbl-conf-ensemble-analysis-linux-64.tgz" "sbl-conf-ensemble-comparison-linux-64.tgz" "sbl-tg-builder-linux-64.tgz" "sbl-energy-landscape-analysis-linux-64.tgz" "sbl-energy-landscape-comparison-linux-64.tgz" "sbl-landexp-linux-64.tgz" "sbl-apurva-linux-64.tgz" "sbl-cluster-linux-64.tgz" "sbl-emd-linux-64.tgz" "sbl-lrmsd-linux-64.tgz" "sbl-Morse-theory-based-analyzer-linux-64.tgz" "sbl-align-point-clouds-3.tgz" "sbl-d-family-matching-linux-64.tgz" "sbl-energy-linux-64.tgz")
 
   
 elseif(SBL_DOWNLOAD_PROGRAMS_MACOS)
   
-  set(DOWNLOAD_LIST "sbl-intervor-macos.tgz" "sbl-bif-macos.tgz" "sbl-ballcovor-macos.tgz" "sbl-vorlume-macos.tgz" "sbl-vorshell-bp-macos.tgz" "sbl-compatch-macos.tgz" "sbl-conf-ensemble-analysis-macos.tgz" "sbl-conf-ensemble-comparison-macos.tgz" "sbl-tg-builder-macos.tgz" "sbl-energy-landscape-analysis-macos.tgz" "sbl-energy-landscape-comparison-macos.tgz" "sbl-landexp-macos.tgz sbl-apurva-macos.tgz sbl-cluster-macos.tgz sbl-emd-macos.tgz sbl-lrmsd-macos.tgz sbl-Morse-theory-based-analyzer-macos.tgz sbl-align-point-clouds-3.tgz sbl-d-family-matching-macos.tgz sbl-energy-macos.tgz")
+  set(DOWNLOAD_LIST "sbl-intervor-macos.tgz" "sbl-bif-macos.tgz" "sbl-ballcovor-macos.tgz" "sbl-vorlume-macos.tgz" "sbl-vorshell-bp-macos.tgz" "sbl-compatch-macos.tgz" "sbl-conf-ensemble-analysis-macos.tgz" "sbl-conf-ensemble-comparison-macos.tgz" "sbl-tg-builder-macos.tgz" "sbl-energy-landscape-analysis-macos.tgz" "sbl-energy-landscape-comparison-macos.tgz" "sbl-landexp-macos.tgz" "sbl-apurva-macos.tgz" "sbl-cluster-macos.tgz" "sbl-emd-macos.tgz" "sbl-lrmsd-macos.tgz" "sbl-Morse-theory-based-analyzer-macos.tgz" "sbl-align-point-clouds-3.tgz" "sbl-d-family-matching-macos.tgz" "sbl-energy-macos.tgz")
 
 endif()
 
