@@ -245,9 +245,9 @@ public:
     {
       Conformation s;
       Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
-				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
-				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
-				 s);
+    				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
+    				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
+    				 s);
       Conformation_traits::set_covalent_structure(s, *s_S);
       return Energy_evaluator::operator()(s);
     }
@@ -256,11 +256,8 @@ public:
     //sample and compute the energy from the sample.
     inline FT operator()(double* const C)const
     {
-      std::vector<FT> coords;
-      for(unsigned i = 0; i < 207; i++)
-	coords.push_back(C[i]);
       Conformation s;
-      Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
+      Conformation_traits::build(Self::s_S->get_number_of_modeled_particles()*3, C, C+(Self::s_S->get_number_of_modeled_particles()*3), s);
       Conformation_traits::set_covalent_structure(s, *s_S);
       return Energy_evaluator::operator()(s);
     }
@@ -314,18 +311,18 @@ public:
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), G);
     }
     
-    template <class ConformationWithCovalentStructure>
-    inline void operator()(const ConformationWithCovalentStructure& C, ConformationWithCovalentStructure& G)const
-    {
-      Conformation s;
-      Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
-				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
-				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
-				 s);
-      std::vector<K::FT> coords;
-      gradient(s, *s_S, coords);
-      SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
-    }
+    // template <class ConformationWithCovalentStructure>
+    // inline void operator()(const ConformationWithCovalentStructure& C, ConformationWithCovalentStructure& G)const
+    // {
+    //   Conformation s;
+    //   Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
+    // 				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
+    // 				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
+    // 				 s);
+    //   std::vector<K::FT> coords;
+    //   gradient(s, *s_S, coords);
+    //   SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
+    // }
       
     template <class ConformationWithCovalentStructure>
     inline void operator()(const ConformationWithCovalentStructure& C, K::FT* G)const
@@ -380,7 +377,7 @@ namespace SBL
 	    out << n << "  L     L X          ";
 	  else if(s_S->get_particles()[n-1][0] == 'N')
 	    out << n << "  N     N X          ";
-	  out << std::setprecision(3);
+	  out<< std::fixed << std::setprecision(3);
 	  if(Conformation_traits::at(C, (n-1)*3) > 0)
 	    out << " ";
 	  out << Conformation_traits::at(C, (n-1)*3) << "  ";

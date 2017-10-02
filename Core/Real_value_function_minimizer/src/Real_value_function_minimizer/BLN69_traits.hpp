@@ -96,7 +96,9 @@ public:
     //sample and compute the energy from the sample.
     inline FT operator()(double* const C)const
     {
-      return Energy_evaluator::operator()(C);
+      Conformation c;
+      SBL::Models::T_Conformation_traits<Conformation>::build(Self::s_S->get_number_of_modeled_particles()*3, C, C+(Self::s_S->get_number_of_modeled_particles()*3), c);
+      return Energy_evaluator::operator()(c);
     }
     
   };//end class Energy_evaluator
@@ -138,6 +140,14 @@ public:
     static Covalent_structure*          s_S;
 
     template <class ConformationWithCovalentStructure>
+    inline void operator()(const ConformationWithCovalentStructure& C, ConformationWithCovalentStructure& G)
+    {
+      std::vector<typename K::FT> coords;
+      gradient(C, *s_S, coords);
+      SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
+    }
+
+    template <class ConformationWithCovalentStructure>
     inline void operator()(const ConformationWithCovalentStructure& C, typename K::FT* G)const
     {
       std::vector<typename K::FT> coords;
@@ -157,14 +167,6 @@ public:
       SBL::Models::T_Conformation_traits<Conformation>::build(coords.size(), coords.begin(), coords.end(), s);
       Gradient_evaluator::operator()(s, G);
     }
-
-    template <class ConformationType>
-    inline void operator()(const ConformationType& C, ConformationType& G)const
-    {
-      Gradient_evaluator::operator()(C, G);
-    }
-
-
     
   };//end class Gradient_evaluator
   

@@ -2,6 +2,7 @@
 #include "BLN69_traits.hpp"
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
+#include <SBL/CSB/Real_value_function_minimizer_Ipopt.hpp>
 
 
 #include <map>
@@ -32,6 +33,7 @@ typedef K::FT                                                     FT;
 
 //Quench a conformation of BLN69
 typedef SBL::CSB::T_Real_value_function_minimizer_LBFGS
+//typedef SBL::CSB::T_Real_value_function_minimizer_Ipopt
 <Sample_type,
  BLN69_traits::Energy_evaluator,
  BLN69_traits::Gradient_evaluator>                               Quencher;

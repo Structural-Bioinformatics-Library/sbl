@@ -120,8 +120,10 @@ namespace std
   template <class FT>
   std::istream& operator>>(std::istream& in, std::vector<FT>& C)
   {
-    std::size_t dim;
+    int dim;
     in >> dim;
+    if(dim <= 0)
+      return in;
     C.reserve(dim);
     C.resize(dim);
     std::size_t i = 0;
