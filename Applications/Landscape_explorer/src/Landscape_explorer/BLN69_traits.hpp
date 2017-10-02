@@ -311,18 +311,18 @@ public:
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), G);
     }
     
-    // template <class ConformationWithCovalentStructure>
-    // inline void operator()(const ConformationWithCovalentStructure& C, ConformationWithCovalentStructure& G)const
-    // {
-    //   Conformation s;
-    //   Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
-    // 				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
-    // 				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
-    // 				 s);
-    //   std::vector<K::FT> coords;
-    //   gradient(s, *s_S, coords);
-    //   SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
-    // }
+    template <class ConformationWithCovalentStructure>
+    inline void operator()(const ConformationWithCovalentStructure& C, ConformationWithCovalentStructure& G)const
+    {
+      Conformation s;
+      Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
+				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
+				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
+				 s);
+      std::vector<K::FT> coords;
+      gradient(s, *s_S, coords);
+      SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
+    }
       
     template <class ConformationWithCovalentStructure>
     inline void operator()(const ConformationWithCovalentStructure& C, K::FT* G)const
