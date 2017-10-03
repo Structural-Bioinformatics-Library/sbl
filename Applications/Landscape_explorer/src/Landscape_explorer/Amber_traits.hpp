@@ -433,7 +433,6 @@ namespace SBL
       for(std::size_t n = 1; n <= Conformation_traits::dimension(C)/3; n++)
 	{
 	  int N = s_S->get_particles()[n-1].res_id;
-	  //int N = s_S->get_graph()[n-1].res_id;
 	  if(N < 10)
 	    out << "ATOM      ";
 	  else if(N < 100)
@@ -442,16 +441,32 @@ namespace SBL
 	    out << "ATOM    ";
 	  else if(N < 10000)
 	    out << "ATOM   ";
-	  out << N << "  " << s_S->get_particles()[n-1].atom_name[0] << "   " <<  s_S->get_particles()[n-1].res_name << " " << s_S->get_particles()[n-1].chain_id << "          ";
-	  //out << N << "  " << s_S->get_graph()[n-1].atom_name[0] << "   " <<  s_S->get_graph()[n-1].res_name << " " << s_S->get_graph()[n-1].chain_id << "          ";
+	  out << N << "  " << s_S->get_particles()[n-1].atom_name[0] << "   ";
+	  //Some amino acids are written with a four letter code
+	  //(starting with N or C for temrinals), so we put only the
+	  //three last caracters
+	  out << s_S->get_particles()[n-1].res_name.substr(s_S->get_particles()[n-1].res_name.length()-3, 3);
+	  out << " " << s_S->get_particles()[n-1].chain_id << "        ";
 	  out<< std::fixed << std::setprecision(3);
 	  if(Conformation_traits::at(C, (n-1)*3) > 0)
 	    out << " ";
-	  out << Conformation_traits::at(C, (n-1)*3) << "  ";
+	  if(CGAL::abs(Conformation_traits::at(C, (n-1)*3)) < 10)
+	    out << "  ";
+	  else if(CGAL::abs(Conformation_traits::at(C, (n-1)*3)) < 100)
+	    out << " ";
+	  out << Conformation_traits::at(C, (n-1)*3);
 	  if(Conformation_traits::at(C, (n-1)*3+1) > 0)
 	    out << " ";
-	  out << Conformation_traits::at(C, (n-1)*3+1) << "  ";
+	  if(CGAL::abs(Conformation_traits::at(C, (n-1)*3+1)) < 10)
+	    out << "  ";
+	  else if(CGAL::abs(Conformation_traits::at(C, (n-1)*3+1)) < 100)
+	    out << " ";
+	  out << Conformation_traits::at(C, (n-1)*3+1);
 	  if(Conformation_traits::at(C, (n-1)*3+2) > 0)
+	    out << " ";
+	  if(CGAL::abs(Conformation_traits::at(C, (n-1)*3+2)) < 10)
+	    out << "  ";
+	  else if(CGAL::abs(Conformation_traits::at(C, (n-1)*3+2)) < 100)
 	    out << " ";
 	  out << Conformation_traits::at(C, (n-1)*3+2) << "  1.00  0.00";
 	  out << std::endl;
