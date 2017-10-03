@@ -369,7 +369,9 @@ private:
 
     if(this->m_last_generated_sample != NULL)
       delete this->m_last_generated_sample;
+
     this->m_last_generated_sample = new EL_sample_type(this->m_generator());
+
     typename ExplorationAlgorithm::EL_sample_rep s = parameters.get_sample_rep(this->find_nearest_sample(this->get_last_generated_sample()));
     explorer.set_selection(s);
     return s;

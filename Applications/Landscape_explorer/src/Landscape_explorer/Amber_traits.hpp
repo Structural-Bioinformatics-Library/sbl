@@ -307,6 +307,7 @@ public:
 	  
 	  Covalent_structure::Particle_rep q = s_S->get_particle_rep(*jt, 1);
 	  int pq = s_S->get_model_position(q);
+	  Covalent_structure::Bond_rep  bpq = s_S->get_bond_rep(p, q).second;
 	  FT d = Potential_energy_parameters::get_equilibrium_bond_length(*s_S, *jt);
 	  
 	  //if the second particle, set the x coordinate to the
@@ -331,9 +332,12 @@ public:
 	    }
 	  
 	  Covalent_structure::Particle_rep r = s_S->get_particle_rep(*jt,1);
-	  Covalent_structure::Bond_rep  bpq = s_S->get_bond_rep(p, q).second;
 	  Covalent_structure::Bond_rep  bqr = s_S->get_bond_rep(q, r).second;
-	  Covalent_structure::Bond_angle_rep a_rep = s_S->get_bond_angle_rep(bpq, bqr).second;
+	  Covalent_structure::Bond_angle_rep a_rep;
+	  if(s_S->get_bond_angle_rep(bpq, bqr).first)
+	    a_rep = s_S->get_bond_angle_rep(bpq, bqr).second;
+	  else
+	    continue;
 	  int pr = s_S->get_model_position(r);
 	  FT theta = Potential_energy_parameters::get_equilibrium_bond_angle(*s_S, a_rep);
 	  
@@ -429,6 +433,7 @@ namespace SBL
       for(std::size_t n = 1; n <= Conformation_traits::dimension(C)/3; n++)
 	{
 	  int N = s_S->get_particles()[n-1].res_id;
+	  //int N = s_S->get_graph()[n-1].res_id;
 	  if(N < 10)
 	    out << "ATOM      ";
 	  else if(N < 100)
@@ -438,6 +443,7 @@ namespace SBL
 	  else if(N < 10000)
 	    out << "ATOM   ";
 	  out << N << "  " << s_S->get_particles()[n-1].atom_name[0] << "   " <<  s_S->get_particles()[n-1].res_name << " " << s_S->get_particles()[n-1].chain_id << "          ";
+	  //out << N << "  " << s_S->get_graph()[n-1].atom_name[0] << "   " <<  s_S->get_graph()[n-1].res_name << " " << s_S->get_graph()[n-1].chain_id << "          ";
 	  out<< std::fixed << std::setprecision(3);
 	  if(Conformation_traits::at(C, (n-1)*3) > 0)
 	    out << " ";

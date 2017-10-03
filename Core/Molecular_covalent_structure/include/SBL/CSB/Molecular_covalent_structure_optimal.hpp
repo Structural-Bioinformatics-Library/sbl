@@ -469,7 +469,8 @@ namespace SBL
       std::size_t n = p*get_number_of_modeled_particles() + q;
       typename std::unordered_map<std::size_t, Bond_rep>::const_iterator
 	find = this->m_particles_to_bond.find(n);
-      return std::make_pair(find != this->m_particles_to_bond.end(), find->second);
+      bool found = (find != this->m_particles_to_bond.end());	
+      return std::make_pair(found, find->second);
     }
 
     template <class ParticleInfo>
@@ -486,19 +487,17 @@ namespace SBL
     std::pair<bool, typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_angle_rep>
     T_Molecular_covalent_structure_optimal<ParticleInfo>::get_bond_angle_rep(Bond_rep b_1, Bond_rep b_2)const
     {
-      if(b_1.atom_2 != b_2.atom_1 || b_1.atom_1 != b_2.atom_2)
-	return std::make_pair(false, Bond_angle_rep());
+      if(b_1.atom_2 != b_2.atom_1)
+      	return std::make_pair(false, Bond_angle_rep());
 
-      if(b_1.atom_1 == b_2.atom_2)
-	std::swap(b_1, b_2);
-	  
       std::size_t n =
 	b_1.atom_1*get_number_of_modeled_particles()*get_number_of_modeled_particles() +
 	b_2.atom_1*get_number_of_modeled_particles() +
 	b_2.atom_2;
       typename std::unordered_map<std::size_t, Bond_angle_rep>::const_iterator
 	find = this->m_bonds_to_bond_angle.find(n);
-      return std::make_pair(find != this->m_bonds_to_bond_angle.end(), find->second);
+      bool found = (find != this->m_bonds_to_bond_angle.end());
+      return std::make_pair(found, find->second);
     }
 
     /*

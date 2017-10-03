@@ -129,6 +129,8 @@ namespace SBL
 	      {
 		int i1 = C.get_model_position(*it);
 		int i2 = C.get_model_position(*it2);
+		if(i2 < i1)
+		  std::swap(i1, i2);
 		int pos = i1 * C_opti.get_particles().size() + i2;
 		C_opti.get_are_12()[pos] = C.are_1_2(*it,*it2);
 		C_opti.get_are_13()[pos] = C.are_1_3(*it,*it2);
@@ -146,7 +148,12 @@ namespace SBL
 	    typename Covalent_structure::Bond_rep bond_rep;
 	    bond_rep.atom_1 = C.get_model_position(C.get_particle_rep(b,0));
 	    bond_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
-
+	    if(bond_rep.atom_2 < bond_rep.atom_1)
+	      std::swap(bond_rep.atom_1, bond_rep.atom_2);
+	    
+	    typename Covalent_structure::Bond_rep bond_mirror_rep = bond_rep;	    
+	    std::swap(bond_mirror_rep.atom_1, bond_mirror_rep.atom_2);
+	      
 	    std::ostringstream oss1;
 	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
 	    std::string name_p1 = oss1.str();
@@ -170,10 +177,11 @@ namespace SBL
 	    }
 
 	    bond_rep.parameter_index = bond_parameters_map[b_rep];
+	    bond_mirror_rep.parameter_index = bond_parameters_map[b_rep_];
 
 	    C_opti.get_bonds().push_back(bond_rep);
-	    C_opti.get_particles_to_bond_map().insert(std::make_pair(i1*C.get_number_of_modeled_particles() + i2, bond_rep));
-	    C_opti.get_particles_to_bond_map().insert(std::make_pair(i2*C.get_number_of_modeled_particles() + i1, bond_rep));
+	    C_opti.get_particles_to_bond_map().insert(std::make_pair(bond_rep.atom_1*C.get_number_of_modeled_particles() +  bond_rep.atom_2, bond_rep));
+	    C_opti.get_particles_to_bond_map().insert(std::make_pair(bond_rep.atom_2*C.get_number_of_modeled_particles() + bond_rep.atom_1, bond_mirror_rep));
 	  }
 
 	  //incident bonds:
@@ -197,7 +205,10 @@ namespace SBL
 	    bond_rep.atom_1 = C.get_model_position(C.get_particle_rep(b,0));
 	    bond_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
 	    bond_rep.atom_3 = C.get_model_position(C.get_particle_rep(b,2));
-
+	    typename Covalent_structure::Bond_angle_rep bond_mirror_rep;
+	    bond_mirror_rep.atom_1 = C.get_model_position(C.get_particle_rep(b,2));
+	    bond_mirror_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
+	    bond_mirror_rep.atom_3 = C.get_model_position(C.get_particle_rep(b,0));
 	    std::ostringstream oss1;
 	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
 	    std::string name_p1 = oss1.str();
@@ -217,6 +228,7 @@ namespace SBL
 	    //std::pair<unsigned,unsigned> b_rep_ = {i2,i1};
 
 	    std::tuple<unsigned,unsigned,unsigned> b_rep = std::tuple<unsigned,unsigned,unsigned>{i1,i2,i3};
+	    std::tuple<unsigned,unsigned,unsigned> b_rep_ = std::tuple<unsigned,unsigned,unsigned>{i3,i2,i1};
 
 	    if(bond_angle_parameters_map.find(b_rep) == bond_angle_parameters_map.end()){
 
@@ -224,13 +236,15 @@ namespace SBL
 	      Potential_energy_parameters::s_equilibrium_bond_angles.push_back(PotentialEnergyParametersBase::get_equilibrium_bond_angle(C,b));
 	      Potential_energy_parameters::s_bond_angle_force_constants.push_back(PotentialEnergyParametersBase::get_bond_angle_force_constant(C,b));
 	      bond_angle_parameters_map[b_rep] = Potential_energy_parameters::s_equilibrium_bond_angles.size()-1;
+	      bond_angle_parameters_map[b_rep_] = Potential_energy_parameters::s_equilibrium_bond_angles.size()-1;
 	    }
 
 	    bond_rep.parameter_index = bond_angle_parameters_map[b_rep];
+	    bond_mirror_rep.parameter_index = bond_angle_parameters_map[b_rep_];
 
 	    C_opti.get_bond_angles().push_back(bond_rep);
 	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(i1*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + i2*C.get_number_of_modeled_particles() + i3, bond_rep));
-	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(i3*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + i2*C.get_number_of_modeled_particles() + i1, bond_rep));
+	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(i3*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + i2*C.get_number_of_modeled_particles() + i1, bond_mirror_rep));
 	  }
 
 	  //torsion angles
