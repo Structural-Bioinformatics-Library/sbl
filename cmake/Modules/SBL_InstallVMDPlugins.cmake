@@ -21,7 +21,7 @@ else()
 endif()
 
 if(EXISTS ${VMD_INIT_FILE})
-  file(APPEND "${VMD_INIT_FILE}" "##automatically appended by the cmake script of the SBL\n")
+  file(APPEND "${VMD_INIT_FILE}" "\n##automatically appended by the cmake script of the SBL\n")
 else()
   file(APPEND "${VMD_INIT_FILE}" "##automatically appended by the cmake script of the SBL\n")
   file(APPEND "${VMD_INIT_FILE}" "light 0 on\n")
