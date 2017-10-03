@@ -190,7 +190,12 @@ namespace SBL
     public:
 
       inline double operator()(double angle)const
-      {     
+      {
+	//Possible imprecision, we set it.
+	if(angle < -1)
+	  angle = -1;
+	if(angle > 1)
+	  angle = 1;
 	assert(angle >= -1 && angle <= 1);
       
 	return std::acos(angle);

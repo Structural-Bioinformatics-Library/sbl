@@ -438,7 +438,7 @@ namespace SBL
 	  else if(N < 10000)
 	    out << "ATOM   ";
 	  out << N << "  " << s_S->get_particles()[n-1].atom_name[0] << "   " <<  s_S->get_particles()[n-1].res_name << " " << s_S->get_particles()[n-1].chain_id << "          ";
-	  out << std::setprecision(3);
+	  out<< std::fixed << std::setprecision(3);
 	  if(Conformation_traits::at(C, (n-1)*3) > 0)
 	    out << " ";
 	  out << Conformation_traits::at(C, (n-1)*3) << "  ";

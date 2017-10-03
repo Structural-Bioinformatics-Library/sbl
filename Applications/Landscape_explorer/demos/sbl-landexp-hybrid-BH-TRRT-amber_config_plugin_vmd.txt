@@ -1,5 +1,6 @@
 init-sample = /path/ #File listing one initial sample
 ff-parameters-filename = /path/ #FFXML file listing BLN69 force field parameters
+cs-pdb-files = /path/ #PDB file for the covalent structure of the peptide.
 temperature = 2 #Initial temperature
 lambda-T = 0.95 #Temperature multiplicative factor
 displace-delta = 0.2 #Initial exploration radius
