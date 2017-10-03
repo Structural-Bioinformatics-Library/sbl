@@ -212,17 +212,13 @@ public:
     if(this->get_number_of_samples() > 0 && this->get_selector().is_existing(parameters, s))
       return;
 
-    std::cout << "adding a vertex" << std::endl;
     EL_sample_rep u = boost::add_vertex(s, this->m_tree);
-    std::cout << "make union find" << std::endl;
     this->m_ufe.make_set();
 
     if(this->m_has_selection)
       {
-	std::cout << "add an edge" << std::endl;
 	boost::add_edge(this->get_selection(), u, this->m_tree);
 	this->m_tree[this->get_selection()];
-	std::cout << "union sets" << std::endl;
 	this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[this->get_selection()]);
 	
 	EL_sample_rep v = parameters.get_sample_rep(this->get_selector().find_nearest_sample(s));
@@ -411,7 +407,6 @@ private:
     std::ifstream in(Self::s_init_filename.c_str());
     bool is_corrupted = false;
     std::size_t dim = 0;
-    std::cout << "LOADING" << std::endl;
     // while(!in.eof() && !is_corrupted)
     //   {
 	EL_sample_type* s = new EL_sample_type();
@@ -430,7 +425,6 @@ private:
 	    explorer.insert(parameters, s);
 	  }
       // }
-	std::cout << "END LOADING" << std::endl;
     in.close();
   }
 };
