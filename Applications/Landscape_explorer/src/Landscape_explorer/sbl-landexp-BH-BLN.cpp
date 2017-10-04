@@ -13,7 +13,7 @@
 
 //Explorer
 #include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
-#include <SBL/CSB/Real_value_function_minimizer_Ipopt.hpp>
+//#include <SBL/CSB/Real_value_function_minimizer_Ipopt.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_parameters.hpp"
 #include "Distance_functions.hpp"
