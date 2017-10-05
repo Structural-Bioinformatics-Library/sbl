@@ -35,34 +35,34 @@ class T_Subdomain_comparator
 public:
 
   //! The molecular distance used to compare the structures
-  typedef MolecularDistance                                                                       Molecular_distance;
+  typedef MolecularDistance                                                              Molecular_distance;
 
   //! The labels to load the SSEs we wish to compare
-  typedef PartnerLabelTraits                                                                      Label_traits;
+  typedef PartnerLabelTraits                                                             Label_traits;
 
   //! The structures aren't always the same size: they require a molecular aligner to compute an alignment
-  typedef MolecularAligner                                                                        Molecular_aligner;
+  typedef MolecularAligner                                                               Molecular_aligner;
 
   //! The comparator itself
   typedef T_Subdomain_comparator<Structure, Molecular_distance, Label_traits, Molecular_aligner>  Self;
 
   //! An alignment residue (used for the particle aligner and as our primitive residue type)
-  typedef typename Structure::value_type                                                          Alignment_residue;
-  
+  typedef typename Structure::value_type                                                 Alignment_residue;
+
   //! A label classifier, to determine the SSE a particular atom belongs to
-  typedef typename Label_traits::Primitive_label_classifier                                       Label_classifier;
+  typedef typename Label_traits::Primitive_label_classifier                              Label_classifier;
 
   //! The label defining a SSE
-  typedef typename Label_traits::Label                                                            Label;
+  typedef typename Label_traits::Label                                                   Label;
 
   //! A Conformation (used for computing the molecular distance)
-  typedef typename Molecular_distance::Point                                                      Conformation;
+  typedef typename Molecular_distance::Point                                             Conformation;
 
   //! The alignment type (usually just a vector of pairings)
-  typedef typename Molecular_aligner::Alignment_type                                              Alignment_type;
+  typedef typename Molecular_aligner::Alignment_type                                     Alignment_type;
 
   //! A multimap which associates to a SSE label all the residues it contains
-  typedef std::multimap<string, Alignment_residue>                                                Subdomains_map;
+  typedef std::multimap<string, Alignment_residue>                                       Subdomains_map;
 
   //XRT: Probably won't need this
   //struct Get_label_identifier;
@@ -80,6 +80,9 @@ private:
 
   //! The filenames in which the results are printed
   std::map<string, string>            m_label_filenames;
+
+  //! The lRMSD value for each label and structure
+  std::map<string, std::vector<double> > m_label_lrmsd_map;
 
   //! The label classifier (described above)
   Label_classifier*                   m_label_classifier;
@@ -104,7 +107,7 @@ public:
         Structure new_partner;
         Subdomains_map new_map;
         Label_traits::set_current_set_of_labels_index(classifier_index);
-        
+	
         // For each partner, load the residues and get the corresponding subdomain map
         load_partner(begin->residues_begin(), begin->residues_end(), new_partner, new_map);
         m_partners.push_back(new_partner);
@@ -122,10 +125,10 @@ public:
     if (m_label_classifier != NULL)
       delete m_label_classifier;
   };
-  
+
   //! Compare one partner to another (only compares the same labels)
   void one_to_one_comparison(unsigned i, unsigned j);
-  
+
   void run(bool all_to_all);
 
   template <class InputIterator>
@@ -142,19 +145,19 @@ private:
   //! Copies the coordinates of a structure (given by in iterator range) in the output iterator
   template <class InputIterator, class OutputIterator>
   OutputIterator copy_coordinates(InputIterator begin, 
-                                  InputIterator end, 
-                                  OutputIterator out);
+				  InputIterator end, 
+				  OutputIterator out);
 
   //! Copies the residues of the structure (given by an iterator range) in the output iterator 
  template <class InputIterator, class OutputIterator>
  OutputIterator copy_structure(InputIterator begin, 
-                               InputIterator end, 
-                               OutputIterator out);
+			       InputIterator end, 
+			       OutputIterator out);
 
   //! Get the structure corresponding to the given label
   void get_corresponding_structure(const string& label,
-                                   const Subdomains_map& structures,
-                                   Structure& structure);
+				   const Subdomains_map& structures,
+				   Structure& structure);
 
   //! Compares the structures passed as parameters (if they are of the same size)
   double compare_structures(const Structure& struct_one, const Structure& struct_two);
@@ -170,6 +173,10 @@ private:
   void add_partner_labels(unsigned partner_index, Subdomains_map& new_map);
 
   void all_to_all_structures_comparison();
+
+  void write_all_pymol_scripts();
+
+  void  write_pymol_script(unsigned i);
 
 
 
@@ -191,10 +198,11 @@ run(bool all_to_all)
   else
     {
       for(unsigned i = 0; i < m_partner_maps.size(); i++)
-	for(unsigned j = 0; j <= i ; j++)
-	  {
-	    one_to_one_comparison(i, j);
-	  }
+        for(unsigned j = 0; j <= i ; j++)
+          {
+            one_to_one_comparison(i, j);
+          }
+      write_all_pymol_scripts();
     }
 };
 
@@ -211,19 +219,19 @@ one_to_one_comparison(unsigned i, unsigned j)
     {
       if(it_one->first.compare("A") == 0) continue;
 
-      // We use a multimap from labels to atoms. Therefore we must check the current label hasnt already been processed
+      // We use a multimap from labels to atoms. Therefore we must check the current label hasn't already been processed
       if(processed_labels.find(it_one->first) != processed_labels.end()) continue;
       bool shared_structure = false;  
       if(i == j) {this->record_distance_in_file(1, it_one->first, j, this->m_partner_names[i]); processed_labels.insert(it_one->first); continue;}
       for(typename Subdomains_map::const_iterator it_two = second_structures.begin(); it_two != second_structures.end(); it_two++)
         {
           if(processed_labels.find(it_one->first) != processed_labels.end()) continue;
-          
+	  
           if(it_one->first.compare(it_two->first) == 0)
             {
               Structure struct_one, struct_two;
               double distance;
-              
+
               shared_structure = true;
               
               this->get_corresponding_structure(it_one->first, first_structures, struct_one);
@@ -238,15 +246,24 @@ one_to_one_comparison(unsigned i, unsigned j)
               
               // If there are only two partners we just print the results to the standard output
               if(this->m_partner_maps.size() == 2) {std::cout << it_one->first << ": " << distance << std::endl; continue; }
-              
+	      
               this->record_distance_in_file(distance, it_one->first, j, this->m_partner_names[i]);
+
+              if(this->m_label_lrmsd_map.find(it_one->first) == this->m_label_lrmsd_map.end())
+                {
+                  std::vector<double> lrmsds;
+                  lrmsds.push_back(distance);
+                  this->m_label_lrmsd_map[it_one->first] = lrmsds;
+                }
+              else
+                this->m_label_lrmsd_map[it_one->first].push_back(distance);
             }
         }
       if(!shared_structure && this->m_partner_maps.size() > 2)
-	{
-	  this->record_distance_in_file(0, it_one->first, j, this->m_partner_names[i]);
-	  processed_labels.insert(it_one->first);
-	}
+        {
+          this->record_distance_in_file(0, it_one->first, j, this->m_partner_names[i]);
+          processed_labels.insert(it_one->first);
+        }
     }
 };
 
@@ -276,16 +293,16 @@ add_partner_labels(unsigned partner_index, Subdomains_map& new_map)
       if(it->first.compare("A") == 0) continue;
       std::stringstream ss;
       ss << m_partner_names[partner_index] << "_" << it->first;
-      
+
       // We use a multimap from labels to atoms. Therefore we must check the current label hasnt already been processed
       if(processed_labels.find(it->first) != processed_labels.end()) continue;
       
       r_it = partner.equal_range(it->first);
       for(; r_it.first != r_it.second; r_it.first++)
-        {
-          new_map.insert(std::make_pair(ss.str(), (r_it.first)->second) );
-        }
-      
+	{
+	  new_map.insert(std::make_pair(ss.str(), (r_it.first)->second) );
+	}
+
       
     }
 };
@@ -300,7 +317,7 @@ all_to_all_structures_comparison()
   std::ofstream out("distance_matrix.txt");
   create_all_to_all_subdomains_map(all_structures_map); //Create the subdomain map (containing all the structures)
   std::cout << "Created map, launching comparisons..." << std::endl;
-  
+
   // Initialize the output file
   for(typename Subdomains_map::const_iterator it_one = all_structures_map.begin(); it_one != all_structures_map.end(); it_one++)
     {
@@ -308,9 +325,9 @@ all_to_all_structures_comparison()
       out << "\t" << it_one->first;
       processed_names.insert(it_one->first);
     }
-  
+
   out << std::endl;
-  
+
   //Iterate over all structures and do a one to one comparison
   for(typename Subdomains_map::const_iterator it_one = all_structures_map.begin(); it_one != all_structures_map.end(); it_one++)
     {
@@ -319,35 +336,35 @@ all_to_all_structures_comparison()
       Structure struct_one;
       
       this->get_corresponding_structure(it_one->first, all_structures_map, struct_one);
-      
+
       out << it_one->first;
       
       for(typename Subdomains_map::const_iterator it_two = all_structures_map.begin(); it_two != all_structures_map.end(); it_two++)
-        {
-          
-          if(second_processed_structures.find(it_two->first) != second_processed_structures.end()) continue;
-          
-          if(it_one == it_two) {out << "\t"; second_processed_structures.insert(it_two->first); continue; }
-          
-          Structure struct_two;
-          double distance;
-          
-          this->get_corresponding_structure(it_two->first, all_structures_map, struct_two);
+	{
+	 				 
+	  if(second_processed_structures.find(it_two->first) != second_processed_structures.end()) continue;
+
+	  if(it_one == it_two) {out << "\t"; second_processed_structures.insert(it_two->first); continue; }
+
+	  Structure struct_two;
+	  double distance;
+
+	  this->get_corresponding_structure(it_two->first, all_structures_map, struct_two);
 	      
-          if (struct_one.size() == struct_two.size())
-            distance = this->compare_structures(struct_one, struct_two);
-          else
-            distance = this->align_and_compare_structures(struct_one, struct_two);
-          
-          out << "\t" << distance;
-          
-          second_processed_structures.insert(it_two->first);
-          
-        }
+	  if (struct_one.size() == struct_two.size())
+	    distance = this->compare_structures(struct_one, struct_two);
+	  else
+	    distance = this->align_and_compare_structures(struct_one, struct_two);
+
+	  out << "\t" << distance;
+	  
+	  second_processed_structures.insert(it_two->first);
+	  
+	}
       first_processed_structures.insert(it_one->first);
       out << std::endl;
     }
-  
+
   out.close();
 };
 
@@ -404,7 +421,7 @@ load_partner(InputIterator begin, InputIterator end, Structure& partner, Subdoma
       partner.push_back(*begin);
       std::pair<bool, Label> pair = (*m_label_classifier)(*begin);
       if (pair.first)
-        map.insert(std::make_pair(Label_traits::to_string(pair.second), partner.back()));
+	map.insert(std::make_pair(Label_traits::to_string(pair.second), partner.back()));
       
       begin++;
 
@@ -426,6 +443,8 @@ compare_structures(const Structure& struct_one, const Structure& struct_two)
       conformations.push_back(Conformation(coord_one.size(), coord_one.begin(), coord_one.end()));
       conformations.push_back(Conformation(coord_two.size(), coord_two.begin(), coord_two.end()));
       return m_distance_computer(conformations[0], conformations[1]);
+
+
 };
 
 template <class Structure, class MolecularDistance, class PartnerLabelTraits, class MolecularAligner>
@@ -445,20 +464,20 @@ align_and_compare_structures(const Structure& struct_one, const Structure& struc
       alignment = m_aligner->get_alignment();
 
       for(unsigned i = 0; i < alignment.size(); i++)
-        {
-          coord_one.push_back(struct_one[alignment[i].first].x());
-          coord_one.push_back(struct_one[alignment[i].first].y());
-          coord_one.push_back(struct_one[alignment[i].first].z());
-          
-          coord_two.push_back(struct_two[alignment[i].second].x());
-          coord_two.push_back(struct_two[alignment[i].second].y());
-          coord_two.push_back(struct_two[alignment[i].second].z());
-        }
+	{
+	  coord_one.push_back(struct_one[alignment[i].first].x());
+	  coord_one.push_back(struct_one[alignment[i].first].y());
+	  coord_one.push_back(struct_one[alignment[i].first].z());
+	  
+	  coord_two.push_back(struct_two[alignment[i].second].x());
+	  coord_two.push_back(struct_two[alignment[i].second].y());
+	  coord_two.push_back(struct_two[alignment[i].second].z());
+	}
       
       conformations.push_back(Conformation(coord_one.size(), coord_one.begin(), coord_one.end()));
       conformations.push_back(Conformation(coord_two.size(), coord_two.begin(), coord_two.end()));
       return m_distance_computer(conformations[0], conformations[1]);
-      
+  
 };
 
 template <class Structure, class MolecularDistance, class PartnerLabelTraits, class MolecularAligner>
@@ -477,8 +496,8 @@ template <class InputIterator, class OutputIterator>
 OutputIterator 
 T_Subdomain_comparator<Structure, MolecularDistance, PartnerLabelTraits, MolecularAligner>::
 copy_structure(InputIterator begin, 
-               InputIterator end, 
-               OutputIterator out)
+	       InputIterator end, 
+	       OutputIterator out)
 {
   for(InputIterator it = begin; it != end; it++)
     {
@@ -502,6 +521,58 @@ copy_coordinates(InputIterator begin,
       *out = it->z();
     }
   return out;
+};
+
+
+template <class Structure, class MolecularDistance, class PartnerLabelTraits, class MolecularAligner>
+void
+T_Subdomain_comparator<Structure, MolecularDistance, PartnerLabelTraits, MolecularAligner>::
+write_all_pymol_scripts()
+{
+  for(unsigned i = 0; i < this->m_partner_maps.size(); i++)
+    write_pymol_script(i);
+}
+
+template <class Structure, class MolecularDistance, class PartnerLabelTraits, class MolecularAligner>
+void
+T_Subdomain_comparator<Structure, MolecularDistance, PartnerLabelTraits, MolecularAligner>::
+write_pymol_script(unsigned i)
+{
+  //SBL::IO::PyMOL_viewer* pymol_viewer;
+  std::ofstream out; 
+  std::stringstream ss_name;
+  const Subdomains_map& structures = this->m_partner_maps[i]; 
+  ss_name << this->m_partner_names[i] << "_script.pml";  
+  out.open(ss_name.str().c_str());
+  //pymol_viewer = new SBL::IO::PyMOL_viewer(out);
+
+  for(typename Subdomains_map::const_iterator it = structures.begin(); it != structures.end(); it++)
+    {
+      if(it->first.compare("A") == 0) continue;
+      std::stringstream ss_script;
+      Structure structure;
+      this->get_corresponding_structure(it->first, structures, structure);
+
+      typename Structure::iterator s_it = structure.begin();
+      ss_script << "select " << it->first << ", resi " << s_it->residue_sequence_number();
+      s_it++;
+
+      for(;s_it != structure.end(); s_it++)
+        ss_script << "+" << s_it->residue_sequence_number();
+
+      ss_script << std::endl;
+
+      std::vector<double> lrmsds = this->m_label_lrmsd_map[it->first];
+      std::nth_element(lrmsds.begin(), lrmsds.begin() + lrmsds.size() / 2, lrmsds.end());
+      double median = lrmsds[lrmsds.size()/2];
+
+      ss_script << "alter " << it->first << ", b=" << median << std::endl;
+
+      out << ss_script.str() << std::endl;
+    }
+
+  out.close();
+
 };
 
 
