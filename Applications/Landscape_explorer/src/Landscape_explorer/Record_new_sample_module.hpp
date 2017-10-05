@@ -471,13 +471,6 @@ namespace SBL
 	{
 	  viewer.set_representation("vdw");
 	  viewer << "mol modcolor 0 top \"Name\"\n";
-	  viewer << "#samples: " << this->m_explorer->get_number_of_samples();
-	      if(this->m_explorer->get_number_of_samples() > 0)
-		out << ", last energy: " << Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_explorer->get_last_sample()));
-	      out << ", temperature: " << this->m_parameters->get_temperature(this->m_explorer)
-		  << ", displace delta: " << this->m_parameters->get_displace_delta(this->m_explorer)
-		  << ", " << oss.str()
-		  << std::endl;
 	}
     }
     out_vmd.close();
