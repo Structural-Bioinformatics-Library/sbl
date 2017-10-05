@@ -1,7 +1,7 @@
 #include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 
-template <class CovalentStructure, class Conformation, class PotentialEnergyParameters>
+template <class CovalentStructure, class Conformation, class PotentialEnergyParameters, class PotentialEnergyParametersLoader>
 class T_Force_field_charmm_traits
 {
 

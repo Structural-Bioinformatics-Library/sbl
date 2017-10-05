@@ -2,24 +2,14 @@
 #include "Force_field_charmm_traits.hpp"
 #include <boost/program_options.hpp>
 
-template <class CovalentStructure, class Conformation, class PotentialEnergyParameters>
+template <class CovalentStructure, class Conformation, class PotentialEnergyParameters, class PotentialEnergyParametersLoader>
 class T_Force_field_switch_traits
 {
 
 public:
 
-  typedef T_Force_field_amber_traits<CovalentStructure, Conformation, PotentialEnergyParameters> Force_field_amber_traits;
-  typedef T_Force_field_charmm_traits<CovalentStructure, Conformation, PotentialEnergyParameters> Force_field_charmm_traits;
-
-  static std::string s_force_field;
-
-  static void add_options(boost::program_options::options_description& options)
-  {
-    options.add_options()
-      ("ff-type",
-       boost::program_options::value<std::string>(&s_force_field)->default_value("amber"), 
-       "Force Field Type (charmm or amber).");
-  }
+  typedef T_Force_field_amber_traits<CovalentStructure, Conformation, PotentialEnergyParameters, PotentialEnergyParametersLoader> Force_field_amber_traits;
+  typedef T_Force_field_charmm_traits<CovalentStructure, Conformation, PotentialEnergyParameters, PotentialEnergyParametersLoader> Force_field_charmm_traits;
 
   class Molecular_potential_energy
   {
@@ -32,9 +22,9 @@ public:
 
     inline FT operator()(const Conformation& C, const CovalentStructure& CS)const
     {
-      if(s_force_field.compare("amber") == 0)
+      if(PotentialEnergyParametersLoader::s_force_field.compare("amber") == 0)
 	return amber(C, CS);
-      else if(s_force_field.compare("charmm") == 0)
+      else if(PotentialEnergyParametersLoader::s_force_field.compare("charmm") == 0)
 	return charmm(C, CS);
       else
 	{
@@ -56,9 +46,9 @@ public:
 
     inline void operator()(const Conformation& C, const CovalentStructure& CS, std::vector<FT>& G)const
     {
-      if(s_force_field.compare("amber") == 0)
+      if(PotentialEnergyParametersLoader::s_force_field.compare("amber") == 0)
 	return amber(C, CS, G);
-      else if(s_force_field.compare("charmm") == 0)
+      else if(PotentialEnergyParametersLoader::s_force_field.compare("charmm") == 0)
 	return charmm(C, CS, G);
     }
 

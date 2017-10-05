@@ -25,14 +25,6 @@
 #include "Landscape_explorer_traits.hpp"
 
 //!\cond INTERNAL_PUBLIC_METHODS
-template < template <typename CS, typename C, typename PEP> typename TForceFieldFunctionTraits>
-typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
-T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Energy_evaluator::s_SE = NULL;
-template < template <typename CS, typename C, typename PEP> typename TForceFieldFunctionTraits>
-typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
-T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Gradient_evaluator::s_SG = NULL;
-template <typename CS, typename C, typename PEP>
-std::string T_Force_field_switch_traits<CS, C, PEP>::s_force_field = "amber";
 //!\endcond
 
 
@@ -110,9 +102,7 @@ int main(int argc, char *argv[])
     
   FF_traits::Covalent_structure_loader* cs_loader = workflow.m_workflow.add_loader<FF_traits::Covalent_structure_loader>("Covalent Structure");
 
-  workflow.m_workflow.init_options();
-  FF_traits::Force_field_function_traits::add_options(*workflow.m_workflow.get_options());
-  workflow.m_workflow.parse_command_line_with_no_init(argc, argv);
+  workflow.m_workflow.parse_command_line(argc, argv);
 
   //First load covalent structures, since they are used in other
   //loaders for computing initial energy (in the selector in

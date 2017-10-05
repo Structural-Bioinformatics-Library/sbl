@@ -1,3 +1,4 @@
+ff-type = amber #Force Field Type (amber or charmm)
 init-sample = /path/ #File listing one initial sample
 ff-parameters-filename = /path/ #FFXML file listing BLN69 force field parameters
 cs-pdb-files = /path/ #PDB file for the covalent structure of the peptide.
@@ -11,8 +12,3 @@ nb-main-selector = 10 #Select the number of consecutive steps of TRRT
 moveset-mode = atomic #Mode for extension
 nb-samples = 100 #Number of minima to discover
 #hidden sampling-viewer = vmd #Viewer for the sampling
-#hidden ff-type = amber #Force Field Type (amber or charmm)
-#hidden ff-length-in-nanometer = #Distance is in nanometer
-#hidden ff-energy-in-kilojoule = #Energy is in kilojoule
-#hidden ff-charge-in-coulomb = #Charge is in coulomb
-#hidden ff-nonbonded-ignore_angles = #1-3 interactions are ignored

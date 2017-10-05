@@ -21,7 +21,7 @@
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
 #include "Conformation_to_PDB.hpp"
 
-template < template <typename CS, typename C, typename PEP> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
 class T_Force_field_atomic_traits
 {
 
@@ -45,7 +45,66 @@ public:
   
   typedef SBL::IO::T_Potential_energy_parameters
   <Covalent_structure_base, Unit_system_traits,
-   SBL::IO::T_Get_particle_name_default<Covalent_structure_base>, FT>   Potential_energy_parameters_loader;
+   SBL::IO::T_Get_particle_name_default<Covalent_structure_base>, FT>   Potential_energy_parameters_loader_base;
+
+  class Potential_energy_parameters_loader : public Potential_energy_parameters_loader_base
+  {
+  public:
+    typedef Potential_energy_parameters_loader_base Base;
+    typedef Potential_energy_parameters_loader      Self;
+    
+    static std::string s_force_field;
+
+    boost::program_options::options_description add_options(void)const
+    {
+      boost::program_options::options_description options("Force Fields Parameters loader");
+      options.add_options()
+	("ff-type",
+	 boost::program_options::value<std::string>(&Self::s_force_field)->default_value("amber"), 
+	 "Force Field type (amber by default, or charmm).")
+	("ff-parameters-filename",
+	 boost::program_options::value<std::string>(&Base::s_file_name), 
+	 "Force Field parameters file name.");
+      return options;
+    }
+    
+    bool check_options(std::string& message)const
+    {
+      bool b = Base::check_options(message);
+      if(b)
+	{
+	  if(s_force_field.compare("amber") != 0 && s_force_field.compare("charmm") != 0)
+	    {
+	      message = "Force field type should be amber or charmm.";
+	      return false;
+	    }	    
+	}
+
+      return b;
+    }
+    
+    bool load(unsigned verbose, std::ostream& out)
+    {
+      if(s_force_field.compare("amber") == 0)
+	{
+	  Base::set_is_nanometer(true);
+	  Base::set_is_kilojoule(true);
+	  Base::set_is_coulomb(true);
+	  Base::set_is_degree(false);
+	  Base::set_ignore_1_3_interactions(true);
+	}
+      else if (s_force_field.compare("charmm") == 0)
+	{
+	  Base::set_is_nanometer(false);
+	  Base::set_is_kilojoule(false);
+	  Base::set_is_coulomb(true);
+	  Base::set_is_degree(true);
+	  Base::set_ignore_1_3_interactions(false);
+	}
+
+      return Base::load(verbose, out);
+    }
+  };
   
   //typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default
   typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal
@@ -63,7 +122,7 @@ public:
   typedef SBL::Models::T_Conformations_file_loader<Conformation>        Conformations_loader;
   
   typedef TForceFieldFunctionTraits
-  <Covalent_structure, Conformation, Potential_energy_parameters>       Force_field_function_traits;
+  <Covalent_structure, Conformation, Potential_energy_parameters, Potential_energy_parameters_loader>       Force_field_function_traits;
 
   typedef typename Force_field_function_traits::
   Molecular_potential_energy                                            Molecular_potential_energy;
@@ -189,12 +248,12 @@ public:
   public:
     inline ELSampleType operator()(void)
     {
-      std::vector<K::FT> cc(s_S->get_number_of_modeled_particles()*3, 0);
-      std::vector<Covalent_structure::Particle_rep> molecules;
+      std::vector<typename K::FT> cc(s_S->get_number_of_modeled_particles()*3, 0);
+      std::vector<typename Covalent_structure::Particle_rep> molecules;
       s_S->get_molecules(std::back_inserter(molecules));
       for(std::size_t i = 0; i < molecules.size(); i++)
 	{
-	  std::vector<Covalent_structure::Particle_rep> molecule;
+	  std::vector<typename Covalent_structure::Particle_rep> molecule;
 	  s_S->get_particles_in_molecule(molecules[i], std::back_inserter(molecule));
 	  coordinates_of_molecule(molecule.begin(), molecule.end(), cc);
 	}
@@ -215,7 +274,7 @@ public:
       InputIterator third = second;third++;
       for(InputIterator it = first; it != end; it++)
 	{
-	  Covalent_structure::Particle_rep p = *it;
+	  typename Covalent_structure::Particle_rep p = *it;
 	  int pp = s_S->get_model_position(p);
 	  
 	  //if the first particle, do nothing
@@ -226,7 +285,7 @@ public:
 
 	  //Find a second particle that is ensured to be already
 	  //modeled. Assert that one is found.
-	  Covalent_structure::Incident_bonds_iterator jt = s_S->incident_bonds_begin(p);
+	  typename Covalent_structure::Incident_bonds_iterator jt = s_S->incident_bonds_begin(p);
 	  while(jt != s_S->incident_bonds_end(p) &&
 		p < s_S->get_particle_rep(*jt, 1))
 	    jt++;
@@ -237,9 +296,9 @@ public:
 	      continue;
 	    }
 	  
-	  Covalent_structure::Particle_rep q = s_S->get_particle_rep(*jt, 1);
+	  typename Covalent_structure::Particle_rep q = s_S->get_particle_rep(*jt, 1);
 	  int pq = s_S->get_model_position(q);
-	  Covalent_structure::Bond_rep  bpq = s_S->get_bond_rep(p, q).second;
+	  typename Covalent_structure::Bond_rep  bpq = s_S->get_bond_rep(p, q).second;
 	  FT d = Potential_energy_parameters::get_equilibrium_bond_length(*s_S, *jt);
 	  
 	  //if the second particle, set the x coordinate to the
@@ -263,9 +322,9 @@ public:
 	      continue;
 	    }
 	  
-	  Covalent_structure::Particle_rep r = s_S->get_particle_rep(*jt,1);
-	  Covalent_structure::Bond_rep  bqr = s_S->get_bond_rep(q, r).second;
-	  Covalent_structure::Bond_angle_rep a_rep;
+	  typename Covalent_structure::Particle_rep r = s_S->get_particle_rep(*jt,1);
+	  typename Covalent_structure::Bond_rep  bqr = s_S->get_bond_rep(q, r).second;
+	  typename Covalent_structure::Bond_angle_rep a_rep;
 	  if(s_S->get_bond_angle_rep(bpq, bqr).first)
 	    a_rep = s_S->get_bond_angle_rep(bpq, bqr).second;
 	  else
@@ -297,7 +356,7 @@ public:
 	      continue;
 	    }
 	  
-	  Covalent_structure::Particle_rep s = s_S->get_particle_rep(*jt,1);
+	  typename Covalent_structure::Particle_rep s = s_S->get_particle_rep(*jt,1);
 	  int ps = s_S->get_model_position(s);
 	  
 	  //Otherwise, computes x, y and z as a function of
@@ -306,35 +365,35 @@ public:
 	  FT psi = dice();
 	  FT dqr = Potential_energy_parameters::get_equilibrium_bond_length(*s_S,  bqr);
 	  FT drs = Potential_energy_parameters::get_equilibrium_bond_length(*s_S, bpq);
-	  K::FT D21 = -d*std::cos(theta);
-	  K::FT D22 = d*std::sin(theta)*std::cos(psi);
-	  K::FT D23 = d*std::sin(theta)*std::sin(psi);
-	  K::FT AB1 = (cc[3*pr  ]-cc[3*ps  ])/drs;
-	  K::FT AB2 = (cc[3*pr+1]-cc[3*ps+1])/drs;
-	  K::FT AB3 = (cc[3*pr+2]-cc[3*ps+2])/drs;
-	  K::FT BC1 = (cc[3*pq  ]-cc[3*pr  ])/dqr;
-	  K::FT BC2 = (cc[3*pq+1]-cc[3*pr+1])/dqr;
-	  K::FT BC3 = (cc[3*pq+2]-cc[3*pr+2])/dqr;
-	  K::FT N1 = AB2*BC3 - BC2*AB3;
-	  K::FT N2 = BC1*AB3 - AB1*BC3;
-	  K::FT N3 = AB1*BC2 - BC1*AB2;
-	  K::FT DN = std::sqrt(N1*N1 + N2*N2 + N3*N3);
+	  FT D21 = -d*std::cos(theta);
+	  FT D22 = d*std::sin(theta)*std::cos(psi);
+	  FT D23 = d*std::sin(theta)*std::sin(psi);
+	  FT AB1 = (cc[3*pr  ]-cc[3*ps  ])/drs;
+	  FT AB2 = (cc[3*pr+1]-cc[3*ps+1])/drs;
+	  FT AB3 = (cc[3*pr+2]-cc[3*ps+2])/drs;
+	  FT BC1 = (cc[3*pq  ]-cc[3*pr  ])/dqr;
+	  FT BC2 = (cc[3*pq+1]-cc[3*pr+1])/dqr;
+	  FT BC3 = (cc[3*pq+2]-cc[3*pr+2])/dqr;
+	  FT N1 = AB2*BC3 - BC2*AB3;
+	  FT N2 = BC1*AB3 - AB1*BC3;
+	  FT N3 = AB1*BC2 - BC1*AB2;
+	  FT DN = std::sqrt(N1*N1 + N2*N2 + N3*N3);
 	  N1 /= DN; N2 /= DN; N3 /= DN;
-	  K::FT Y1 = N2*BC3 - BC2*N3;
-	  K::FT Y2 = BC1*N3 - N1*BC3;
-	  K::FT Y3 = N1*BC2 - BC1*N2;
-	  K::FT M11 = BC1;
-	  K::FT M21 = BC2;
-	  K::FT M31 = BC3;
-	  K::FT M12 = Y1;
-	  K::FT M22 = Y2;
-	  K::FT M32 = Y3;
-	  K::FT M13 = N1;
-	  K::FT M23 = N2;
-	  K::FT M33 = N3;
-	  K::FT D1 = M11*D21 + M12*D22 + M13*D23;
-	  K::FT D2 = M21*D21 + M22*D22 + M23*D23;
-	  K::FT D3 = M31*D21 + M32*D22 + M33*D23;
+	  FT Y1 = N2*BC3 - BC2*N3;
+	  FT Y2 = BC1*N3 - N1*BC3;
+	  FT Y3 = N1*BC2 - BC1*N2;
+	  FT M11 = BC1;
+	  FT M21 = BC2;
+	  FT M31 = BC3;
+	  FT M12 = Y1;
+	  FT M22 = Y2;
+	  FT M32 = Y3;
+	  FT M13 = N1;
+	  FT M23 = N2;
+	  FT M33 = N3;
+	  FT D1 = M11*D21 + M12*D22 + M13*D23;
+	  FT D2 = M21*D21 + M22*D22 + M23*D23;
+	  FT D3 = M31*D21 + M32*D22 + M33*D23;
 	  
 
 	  cc[3*pp  ] = cc[3*pq  ] + D1;
@@ -347,10 +406,19 @@ public:
 
 };
 
-template < template <typename CS, typename C, typename PEP> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
 template<class ELSampleType>
 typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::T_Conformation_random_generator<ELSampleType>::s_S = NULL;
+template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
+T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Energy_evaluator::s_SE = NULL;
+template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
+T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Gradient_evaluator::s_SG = NULL;
+template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+std::string
+T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Potential_energy_parameters_loader::s_force_field = "amber";
 
 namespace SBL
 {
