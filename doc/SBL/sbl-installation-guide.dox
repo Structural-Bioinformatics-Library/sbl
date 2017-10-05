@@ -567,8 +567,8 @@ In the sequel, we assume that these have been installed in a directory
 referenced in one's PATH, as explained above.
 
 \li A folder containing the tcl code for the plugins. For the \SBL,
-this folder is called sblvmdplugins, and we assume that it is located
-in one's home directory.
+this folder is called sblvmdplugins, and we create/update it in 
+one's home directory.
 
 \li The so-called .vmdrc file, located in one's home directory, which
  parameterizes one's VMD.  For \SBL plugins, it indicates where the
