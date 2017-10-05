@@ -368,7 +368,7 @@ class SBL_VMD_plugin_maker:
 
     def __make_command_line__(self, fp):
 
-        fp.write("  set commandline \"%s.exe -v3 -l -d /tmp $::%s::otheroptions\"\n" % (self.program_name, self.short_application_name))
+        fp.write("  set commandline \"%s.exe -v1 -l -d /tmp $::%s::otheroptions\"\n" % (self.program_name, self.short_application_name))
         for option_name in self.options.keys():
             for i in range(len(self.options[option_name])):
                 if self.options[option_name][i][2] not in "bool":
@@ -422,6 +422,21 @@ class SBL_VMD_plugin_maker:
         fp.write(" 	               gets $dataFile curLine\n")
         fp.write(" 	               eval $curLine\n")
         fp.write(" 	           }\n")
+        fp.write(" 	       }\n")
+        fp.write(" 	   }\n")
+        fp.write("     }\n")
+        fp.write("     if {[catch {set log_files [glob -directory /tmp %s*log.txt]}]} {\n" % self.program_name)
+        fp.write("     } else {\n")
+        fp.write("         foreach log_file $log_files {\n")
+        fp.write("             catch {\n")
+        fp.write(" 	           set logFile [open $log_file r]\n")
+        fp.write(" 	           set lastLine \"None\"\n")
+        fp.write(" 	           set beforeLastLine \"None\"\n")
+        fp.write(" 	           while {! [eof $logFile] } {\n")
+        fp.write(" 	               set beforeLastLine $lastLine\n")
+        fp.write(" 	               gets $logFile lastLine\n")
+        fp.write(" 	           }\n")
+        fp.write(" 	        puts $beforeLastLine\n")
         fp.write(" 	       }\n")
         fp.write(" 	   }\n")
         fp.write("     }\n")
