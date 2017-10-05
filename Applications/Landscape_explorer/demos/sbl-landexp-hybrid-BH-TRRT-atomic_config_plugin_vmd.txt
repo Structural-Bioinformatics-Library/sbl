@@ -1,6 +1,6 @@
 ff-type = amber #Force Field Type (amber or charmm)
-init-sample = /path/ #File listing one initial sample
 ff-parameters-filename = /path/ #FFXML file listing BLN69 force field parameters
+init-sample = /path/ #File listing one initial sample
 cs-pdb-files = /path/ #PDB file for the covalent structure of the peptide.
 temperature = 2 #Initial temperature
 lambda-T = 0.95 #Temperature multiplicative factor
