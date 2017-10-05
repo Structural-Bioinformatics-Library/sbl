@@ -362,7 +362,7 @@ namespace SBL
 	("salt-use-center-of-mass",
 	 boost::program_options::bool_switch(&TQS_annotator::Salt_bridges_finder::s_use_center_of_mass),
 	 "Use the center of mass for distance calculations.")
-	("internal",
+	("internal-biochem-annotations",
 	 boost::program_options::bool_switch(&Self::s_internal)->implicit_value(true)->default_value(false), "Add also SS bonds and salt bridges within a vertex")
 	("bbif-viewer",
 	 boost::program_options::value<std::string>(&Self::s_bif_viewer_name)->default_value("none"), "Viewer for the binary interfaces graph (vmd or pymol or none)");
