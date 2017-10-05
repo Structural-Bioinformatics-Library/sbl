@@ -205,8 +205,12 @@ point to the root directory of the library.
 
 \subsubsection install-dependencies-prerequisites-specific-lbfgs LBFGS++
 
+
+
+
 \LBFGSpp (Limited-memory BFGS) is a header-only C++ library that
-implements the eponym algorithm. t is used in the package
+implements the eponym algorithm--see the <a HREF="https://github.com/yixuan/LBFGSpp/"> Download or clone</a>  page.
+It is used in the package
 \sbl_ref_package{Real_value_function_minimizer} for finding local
 minima of real value functions. Since it is header-only, it is easy to
 install and to use, making an easy alternative to the \Ipopt
