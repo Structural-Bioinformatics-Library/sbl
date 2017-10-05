@@ -11,6 +11,7 @@ nb-main-selector = 10 #Select the number of consecutive steps of TRRT
 moveset-mode = atomic #Mode for extension
 nb-samples = 100 #Number of minima to discover
 #hidden sampling-viewer = vmd #Viewer for the sampling
+#hidden ff-type = amber #Force Field Type (amber or charmm)
 #hidden ff-length-in-nanometer = #Distance is in nanometer
 #hidden ff-energy-in-kilojoule = #Energy is in kilojoule
 #hidden ff-charge-in-coulomb = #Charge is in coulomb

@@ -645,6 +645,12 @@ namespace SBL
       //! Parses the command line options and store the values of the options: the check_options method is called for all loaders and all modules.
       inline void parse_command_line(int argc, char *argv[]);
 
+      //! Initialize the options.
+      inline void init_options(void);
+
+      //! Does as previously defined but does not initialize the options.
+      inline void parse_command_line_with_no_init(int argc, char *argv[]);
+
       //! Load the data using the loaders.
       inline void load(std::size_t i);
 
@@ -2008,6 +2014,21 @@ namespace SBL
       this->make_default_options();
       this->make_options();
 
+      this->parse_command_line_with_no_init(argc, argv);      
+    }
+
+    template <class Dummy>    
+    void
+    T_Module_based_workflow<Dummy>::init_options(void)
+    {   
+      this->make_default_options();
+      this->make_options();
+    }
+
+    template <class Dummy>    
+    void
+    T_Module_based_workflow<Dummy>::parse_command_line_with_no_init(int argc, char *argv[])
+    {   
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(*Self::get_options());
       boost::program_options::parsed_options parsed = parser.run();

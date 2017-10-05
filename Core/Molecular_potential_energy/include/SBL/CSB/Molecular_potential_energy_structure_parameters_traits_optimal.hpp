@@ -235,6 +235,8 @@ namespace SBL
 	      //parameters do not exist yet
 	      Potential_energy_parameters::s_equilibrium_bond_angles.push_back(PotentialEnergyParametersBase::get_equilibrium_bond_angle(C,b));
 	      Potential_energy_parameters::s_bond_angle_force_constants.push_back(PotentialEnergyParametersBase::get_bond_angle_force_constant(C,b));
+	      Potential_energy_parameters::s_Urey_Bradley_equilibrium_constants.push_back(PotentialEnergyParametersBase::get_equilibrium_Urey_Bradley(C,b));
+	      Potential_energy_parameters::s_Urey_Bradley_force_constants.push_back(PotentialEnergyParametersBase::get_Urey_Bradley_force_constant(C,b));
 	      bond_angle_parameters_map[b_rep] = Potential_energy_parameters::s_equilibrium_bond_angles.size()-1;
 	      bond_angle_parameters_map[b_rep_] = Potential_energy_parameters::s_equilibrium_bond_angles.size()-1;
 	    }

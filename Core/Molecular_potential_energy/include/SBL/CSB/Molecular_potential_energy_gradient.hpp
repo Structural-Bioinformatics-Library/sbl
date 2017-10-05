@@ -1075,16 +1075,8 @@ namespace SBL
       T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure> bond_length_gradient;
       std::array<FT,6> g = bond_length_gradient(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2));
       auto d = Internal_coordinates().get_distance(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2))*Unit_system_traits::angstroms;
-      auto k = PotentialEnergyParameters::get_Urey_Bradley_force_constant
-	(S,
-	 S.get_particle_rep(angle, 0),
-	 S.get_particle_rep(angle, 1),
-	 S.get_particle_rep(angle, 2));
-      auto d0 = PotentialEnergyParameters::get_equilibrium_Urey_Bradley
-	(S,
-	 S.get_particle_rep(angle, 0),
-	 S.get_particle_rep(angle, 1),
-	 S.get_particle_rep(angle, 2));
+      auto k = PotentialEnergyParameters::get_Urey_Bradley_force_constant(S, angle);
+      auto d0 = PotentialEnergyParameters::get_equilibrium_Urey_Bradley(S, angle);
       
       gradient[3*S.get_model_position(S.get_particle_rep(angle, 0))+0] += g[0]*2*k*(d - d0);
       gradient[3*S.get_model_position(S.get_particle_rep(angle, 0))+1] += g[1]*2*k*(d - d0);

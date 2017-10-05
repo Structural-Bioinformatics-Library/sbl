@@ -81,14 +81,16 @@ namespace SBL
       //bond angle constants
       static std::vector<typename UnitSystemTraits::Angle_quantity>                 s_equilibrium_bond_angles;
       static std::vector<typename UnitSystemTraits::Angle_force_constant_quantity>  s_bond_angle_force_constants;
+      //Urey Bradley
+      static std::vector<typename UnitSystemTraits::Length_quantity>                s_Urey_Bradley_equilibrium_constants;
+      static std::vector<typename UnitSystemTraits::Bond_force_constant_quantity>   s_Urey_Bradley_force_constants;
+
       
       static std::vector<unsigned> s_secondary_structure;
       static std::vector<typename UnitSystemTraits::Molar_energy_quantity> s_dihedral_coefficients;
       
       static std::vector<typename UnitSystemTraits::LJ_6_quantity>         s_Lennard_Jones_attractive_constants;
       static std::vector<typename UnitSystemTraits::LJ_12_quantity>         s_Lennard_Jones_repulsive_constants;
-
-      //TODO: Urey Bradley
 
       //torsion angles constants
       //static std::vector<typename UnitSystemTraits::Angle_quantity>                 s_equilibrium_torsion_angles;
@@ -139,10 +141,16 @@ namespace SBL
       }
 
       //For bond angle potential energy calculations
-      /*static inline typename UnitSystemTraits::Length_quantity get_equilibrium_Urey_Bradley(const CovalentStructure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);
+      static inline typename UnitSystemTraits::Length_quantity get_equilibrium_Urey_Bradley(const CovalentStructure& C, const Bond_angle_rep& b)
+      {
+        return s_Urey_Bradley_equilibrium_constants[b.parameter_index];	
+      }
 
-      //
-      static inline typename UnitSystemTraits::Bond_force_constant_quantity get_Urey_Bradley_force_constant(const CovalentStructure& C, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r);*/
+      ///For bond angle potential energy calculations
+      static inline typename UnitSystemTraits::Bond_force_constant_quantity get_Urey_Bradley_force_constant(const CovalentStructure& C, const Bond_angle_rep& b)
+      {
+	return s_Urey_Bradley_force_constants[b.parameter_index];
+      }
 
       //For torsion angle potential energy calculations
       /*static inline const std::map<unsigned, typename UnitSystemTraits::Angle_quantity>* get_equilibrium_torsion_angles(const CovalentStructure& C, const Torsion_angle_rep&  ta){
@@ -269,6 +277,11 @@ namespace SBL
     template <class CovalentStructure, class UnitSystemTraits>
     std::vector<typename UnitSystemTraits::Angle_force_constant_quantity>  T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_bond_angle_force_constants;
 
+    template <class CovalentStructure, class UnitSystemTraits>
+    std::vector<typename UnitSystemTraits::Length_quantity>                T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_Urey_Bradley_equilibrium_constants;
+    template <class CovalentStructure, class UnitSystemTraits>
+    std::vector<typename UnitSystemTraits::Bond_force_constant_quantity>   T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_Urey_Bradley_force_constants;
+    
     template <class CovalentStructure, class UnitSystemTraits>
     std::vector<unsigned>
     T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_secondary_structure;
