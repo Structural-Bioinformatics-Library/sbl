@@ -266,6 +266,8 @@ namespace SBL
 
       inline void set_loaded_chains(const std::string& loaded_chains);
 
+      inline void save_ensembles(void);
+
       //! @}
       //! \name Access
       //! @{
@@ -327,8 +329,6 @@ namespace SBL
 #endif
       
       inline void statistics(std::ostream& out);
-
-      inline void save_ensembles(void);
 
       //! @}
 

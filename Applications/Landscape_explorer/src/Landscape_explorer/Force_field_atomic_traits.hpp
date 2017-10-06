@@ -99,7 +99,7 @@ public:
 	  Base::set_is_kilojoule(false);
 	  Base::set_is_coulomb(true);
 	  Base::set_is_degree(true);
-	  Base::set_ignore_1_3_interactions(true);
+	  Base::set_ignore_1_3_interactions(false);
 	}
 
       return Base::load(verbose, out);

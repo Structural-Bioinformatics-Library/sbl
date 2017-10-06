@@ -4,6 +4,6 @@ no-water = false #Do not load water molecules
 hetatoms = false #Load hetero-atoms
 bif-threshold = "" #Threshold on the number of atoms at an interface
 interchains-contacts-only = false #Inspect only  interfaces involving different chains
+internal-biochem-annotations = true # Report S-S bonds and salt bridges within labels
 #hidden bif-viewer = vmd #Viewer for the binary interfaces graph
 #hidden bbif-viewer = vmd #Viewer for the biochemical interfaces graph
-internal-biochem-annotations = true # Report S-S bonds and salt bridges within labels

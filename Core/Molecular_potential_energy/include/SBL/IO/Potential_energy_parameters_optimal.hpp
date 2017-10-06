@@ -289,8 +289,6 @@ namespace SBL
     template <class CovalentStructure, class UnitSystemTraits>
     std::vector<typename UnitSystemTraits::Molar_energy_quantity>
     T_Potential_energy_parameters_optimal<CovalentStructure, UnitSystemTraits>::s_dihedral_coefficients;
-    
-    //TODO: Urey Bradley
 
     //torsion angles constants
     template <class CovalentStructure, class UnitSystemTraits>

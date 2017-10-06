@@ -25,6 +25,8 @@ public:
   <Conformation, CovalentStructure, PotentialEnergyParameters>  Lennard_Jones_term;
   typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
   <Conformation, CovalentStructure, PotentialEnergyParameters>  Electrostatic_term;
+typedef SBL::CSB::T_Molecular_potential_energy_bond_angle_term_Urey_Bradley
+<Conformation, CovalentStructure, PotentialEnergyParameters>    UB_term;
 
 
   //Energy Contributions
@@ -37,7 +39,9 @@ public:
   typedef SBL::CSB::T_Molecular_potential_energy_contribution
   <Non_bonded_visitor, Lennard_Jones_term>                         Lennard_Jones_contribution;         
   typedef SBL::CSB::T_Molecular_potential_energy_contribution
-  <Non_bonded_visitor, Electrostatic_term>                         Electrostatic_contribution;
+  <Non_bonded_visitor, Electrostatic_term>                         Electrostatic_contribution;     
+  typedef SBL::CSB::T_Molecular_potential_energy_contribution
+  <Bond_angles_visitor, UB_term>                                   UB_contribution;
 
   //Energy Function
   typedef SBL::CSB::T_Molecular_potential_energy
@@ -45,6 +49,7 @@ public:
    Bond_angle_contribution,
    Torsion_angle_contribution,
    Lennard_Jones_contribution,
+   UB_contribution,
    Electrostatic_contribution>                                     Molecular_potential_energy;
   
   //Gradient Terms
@@ -58,6 +63,8 @@ public:
   <Conformation, CovalentStructure, PotentialEnergyParameters>  Lennard_Jones_gradient_term;
   typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_gradient
   <Conformation, CovalentStructure, PotentialEnergyParameters>  Electrostatic_gradient_term;
+  typedef SBL::CSB::T_Molecular_potential_energy_bond_angle_gradient_Urey_Bradley
+  <Conformation, CovalentStructure, PotentialEnergyParameters>  UB_gradient_term;
 
 
   //Gradient Contributions
@@ -71,6 +78,8 @@ public:
   <Non_bonded_visitor, Lennard_Jones_gradient_term>                Lennard_Jones_gradient_contribution;
   typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution
   <Non_bonded_visitor, Electrostatic_gradient_term>                Electrostatic_gradient_contribution;
+  typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution
+  <Bond_angles_visitor, UB_gradient_term>                          UB_gradient_contribution;
 
 
   //Gradient Function
@@ -79,6 +88,7 @@ public:
    Bond_angle_gradient_contribution,
    Torsion_angle_gradient_contribution,
    Lennard_Jones_gradient_contribution,
+   UB_gradient_contribution,
    Electrostatic_gradient_contribution>                            Molecular_potential_energy_gradient;
 
   
