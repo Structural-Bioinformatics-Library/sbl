@@ -845,6 +845,23 @@ report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer&
   viewer.set_graphics_color("blue");
   viewer << std::make_pair("Interfaces Info", std::make_pair(interfaces_info.begin(), interfaces_info.end()));
   viewer.finalize_molecule();
+
+
+  //For each identifier, create a selection for this identifier
+  for(typename std::map<Identifier_type, std::pair<typename CGAL::Cartesian<FT>::Point_3, unsigned> >::iterator
+	it = identifier_to_centroid.begin(); it != identifier_to_centroid.end(); it++)
+    {
+      std::vector<typename Particle_traits::Particle_type> particles;
+      for(InputIterator jt = begin; jt != end; jt++)
+	if(this->m_identifier(*jt) == it->first)
+	  particles.push_back(*jt);
+      std::string id = "Selection : " + it->first;
+      viewer.set_graphics_color("blue");
+      viewer << std::make_pair(id.c_str(), std::make_pair(particles.begin(), particles.end()));
+      viewer.finalize_molecule();
+    }
+  
+  
 }
 
 template <class ModuleTraits>
