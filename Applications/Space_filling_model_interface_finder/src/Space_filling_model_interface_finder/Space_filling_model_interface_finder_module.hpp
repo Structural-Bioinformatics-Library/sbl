@@ -857,7 +857,7 @@ report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer&
 	if(this->m_identifier(*jt) == it->first)
 	  particles.push_back(*jt);
       std::string id = "Selection : " + it->first;
-      viewer.set_color_id(i);
+      viewer.set_color(i);
       viewer.set_representation("NewCartoon");
       viewer << std::make_pair(id.c_str(), std::make_pair(particles.begin(), particles.end()));
       viewer.finalize_molecule();

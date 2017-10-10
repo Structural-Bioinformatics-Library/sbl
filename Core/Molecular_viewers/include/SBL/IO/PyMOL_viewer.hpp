@@ -213,8 +213,8 @@ namespace SBL
       inline void set_color(const std::string& color);
       
       //! Sets the color of the current representation of the current molecule in PyMOL.
-      inline void set_color_id(std::size_t color_id);
-      
+      inline void set_color(std::size_t color_id);
+            
       //! Gets the color of the current representation of the current molecule in PyMOL.
       inline const boost::tuple<double, double, double>& get_default_color(void)const;
       
@@ -580,7 +580,7 @@ namespace SBL
       
     template <class Dummy> 
     void T_PyMOL_viewer<Dummy>::
-    set_color_id(std::size_t color_id)
+    set_color(std::size_t color_id)
     {
       std::string color = "";
       switch(color_id % 33)
