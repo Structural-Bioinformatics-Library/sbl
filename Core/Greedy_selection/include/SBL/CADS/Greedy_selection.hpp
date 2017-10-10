@@ -341,27 +341,37 @@ namespace SBL
 
       inline void update_weight(void)
       {
+	std::cout << "begin update weight" << std::endl;
 	if(!this->m_has_new_neighbors)
 	  return;
 
 	if(this->m_get_weight == NULL)
 	  return;
 
+	std::cout << "eventually compute the weight" << std::endl;
 	this->m_has_new_neighbors = false;
 
 	this->m_selected_neighbors.push_back(this->m_A);
 	FT all = (*this->m_get_weight)(this->m_selected_neighbors.begin(), 
 				       this->m_selected_neighbors.end());
+	std::cout << "all : " << all << std::endl;
 	this->m_selected_neighbors.pop_back();
 	FT all_minus_this = (*this->m_get_weight)(this->m_selected_neighbors.begin(), 
 						  this->m_selected_neighbors.end());
+	std::cout << "all_minus_this : " << all_minus_this << std::endl;
 
+	FT diff = all - all_minus_this;
+
+	std::cout << "diff : " << diff << std::endl;
+	
 	CGAL::Uncertain<bool> b(all > all_minus_this);
 
+	std::cout << "compare : " << b.is_certain() << " " << b << std::endl;
 	if(b.is_certain() && b)
 	  this->m_weight = all - all_minus_this;
 	else
 	  this->m_weight = 0;
+	std::cout << "end update weight" << std::endl;
       }
 
     public:
@@ -443,11 +453,8 @@ namespace SBL
     {
       assert(!this->m_priority_queue.empty());
 
-      std::cout << "before selection" << std::endl;
       Vertex v = this->find_selection();
-      std::cout << "after selection" << std::endl;
       this->update_selection(v);
-      std::cout << "after update" << std::endl;
 
       return this->m_graph[v].get_arrangement();
     }
