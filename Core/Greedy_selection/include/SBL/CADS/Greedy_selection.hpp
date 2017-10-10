@@ -341,37 +341,29 @@ namespace SBL
 
       inline void update_weight(void)
       {
-	std::cout << "begin update weight" << std::endl;
 	if(!this->m_has_new_neighbors)
 	  return;
 
 	if(this->m_get_weight == NULL)
 	  return;
 
-	std::cout << "eventually compute the weight" << std::endl;
 	this->m_has_new_neighbors = false;
 
 	this->m_selected_neighbors.push_back(this->m_A);
 	FT all = (*this->m_get_weight)(this->m_selected_neighbors.begin(), 
 				       this->m_selected_neighbors.end());
-	std::cout << "all : " << all << std::endl;
 	this->m_selected_neighbors.pop_back();
 	FT all_minus_this = (*this->m_get_weight)(this->m_selected_neighbors.begin(), 
 						  this->m_selected_neighbors.end());
-	std::cout << "all_minus_this : " << all_minus_this << std::endl;
 
 	FT diff = all - all_minus_this;
 
-	std::cout << "diff : " << diff << std::endl;
-	
-	CGAL::Uncertain<bool> b(all > all_minus_this);
+	CGAL::Uncertain<bool> b(diff > 0);
 
-	std::cout << "compare : " << b.is_certain() << " " << b << std::endl;
-	if(b.is_certain() && b)
-	  this->m_weight = all - all_minus_this;
+	if(b.inf() == b.sup() && b)
+	  this->m_weight = diff;
 	else
 	  this->m_weight = 0;
-	std::cout << "end update weight" << std::endl;
       }
 
     public:
@@ -379,7 +371,7 @@ namespace SBL
       friend inline bool operator<(const Arrangement_property& Ap_1, const Arrangement_property& Ap_2)
       {
 	CGAL::Uncertain<bool> b(Ap_1.m_weight < Ap_2.m_weight);
-	if(b.is_certain())
+	if(b.inf() == b.sup())
 	  return b;
 	else
 	  return false;

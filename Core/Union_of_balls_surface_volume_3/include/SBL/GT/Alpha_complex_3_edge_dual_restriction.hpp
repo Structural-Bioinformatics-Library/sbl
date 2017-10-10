@@ -734,9 +734,13 @@ namespace SBL
 				const typename SphericalKernel3::FT& squared_radius)
     {
       if(this->is_boundary_Voronoi_segment(edge))
-	return this->get_area_from_Voronoi_segment(edge);
+	{
+	  return this->get_area_from_Voronoi_segment(edge);
+	}
       else
-	return this->get_area_from_circular_arc(edge, squared_radius);
+	{
+	  return this->get_area_from_circular_arc(edge, squared_radius);
+	}
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
@@ -757,7 +761,9 @@ namespace SBL
 	return this->multiply_by_pi(squared_radius);
       else
 	for(unsigned i = 0; i < this->m_boundary_edges.size(); i++)
-	  area += this->get_area_from_boundary_edge(this->m_boundary_edges[i], squared_radius);
+	  {
+	    area += this->get_area_from_boundary_edge(this->m_boundary_edges[i], squared_radius);
+	  }
       return area;
     }
 
@@ -775,7 +781,7 @@ namespace SBL
 	{
 	  CGAL::Uncertain<CGAL::Sign> s = this->is_last_edge_positively_oriented
 	    <Exact_geom_traits, Exact_spherical_kernel>(source, target);
-	  return CGAL::is_certain(s) ? CGAL::get_certain(s) : CGAL::ZERO;
+	  return s.inf() == s.sup() ? CGAL::get_certain(s) : CGAL::ZERO;
 	}
     }
 
