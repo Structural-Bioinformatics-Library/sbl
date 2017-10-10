@@ -443,8 +443,11 @@ namespace SBL
     {
       assert(!this->m_priority_queue.empty());
 
+      std::cout << "before selection" << std::endl;
       Vertex v = this->find_selection();
+      std::cout << "after selection" << std::endl;
       this->update_selection(v);
+      std::cout << "after update" << std::endl;
 
       return this->m_graph[v].get_arrangement();
     }
