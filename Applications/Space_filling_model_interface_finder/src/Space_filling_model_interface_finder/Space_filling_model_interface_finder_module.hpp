@@ -848,15 +848,17 @@ report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer&
 
 
   //For each identifier, create a selection for this identifier
+  std::size_t i = 0;
   for(typename std::map<Identifier_type, std::pair<typename CGAL::Cartesian<FT>::Point_3, unsigned> >::iterator
-	it = identifier_to_centroid.begin(); it != identifier_to_centroid.end(); it++)
+	it = identifier_to_centroid.begin(); it != identifier_to_centroid.end(); it++, i++)
     {
       std::vector<typename Particle_traits::Particle_type> particles;
       for(InputIterator jt = begin; jt != end; jt++)
 	if(this->m_identifier(*jt) == it->first)
 	  particles.push_back(*jt);
       std::string id = "Selection : " + it->first;
-      viewer.set_graphics_color("blue");
+      viewer.set_color_id(i);
+      viewer.set_representation("NewCartoon");
       viewer << std::make_pair(id.c_str(), std::make_pair(particles.begin(), particles.end()));
       viewer.finalize_molecule();
     }

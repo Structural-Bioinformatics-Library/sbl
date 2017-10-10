@@ -212,6 +212,9 @@ namespace SBL
       //! Sets the color of the current representation of the current molecule in PyMOL.
       inline void set_color(const std::string& color);
       
+      //! Sets the color of the current representation of the current molecule in PyMOL.
+      inline void set_color_id(std::size_t color_id);
+      
       //! Gets the color of the current representation of the current molecule in PyMOL.
       inline const boost::tuple<double, double, double>& get_default_color(void)const;
       
@@ -571,6 +574,51 @@ namespace SBL
     void T_PyMOL_viewer<Dummy>::
     set_color(const std::string& color)
     {
+      this->m_out << "pymol.cmd.color(\"" << color << "\", '" << this->m_molecule_name << "')\n";
+      this->m_default_color = this->get_color_rgb(color);
+    }
+      
+    template <class Dummy> 
+    void T_PyMOL_viewer<Dummy>::
+    set_color_id(std::size_t color_id)
+    {
+      std::string color = "";
+      switch(color_id % 33)
+	{
+	case 0 : color = "blue"; break;
+	case 1 : color = "red"; break;
+	case 2 : color = "gray"; break;
+	case 3 : color = "orange"; break;
+	case 4 : color = "yellow"; break;
+	case 5 : color = "tan"; break;
+	case 6 : color = "silver"; break;
+	case 7 : color = "green"; break;
+	case 8 : color = "white"; break;
+	case 9 : color = "pink"; break;
+	case 10 : color = "cyan"; break;
+	case 11 : color = "purple"; break;
+	case 12 : color = "lime"; break;
+	case 13 : color = "mauve"; break;
+	case 14 : color = "ochre"; break;
+	case 15 : color = "iceblue"; break;
+	case 16 : color = "black"; break;
+	case 17 : color = "yellow2"; break;
+	case 18 : color = "yellow3"; break;
+	case 19 : color = "green2"; break;
+	case 20 : color = "green3"; break;
+	case 21 : color = "cyan2"; break;
+	case 22 : color = "cyan3"; break;
+	case 23 : color = "blue2"; break;
+	case 24 : color = "blue3"; break;
+	case 25 : color = "violet"; break;
+	case 26 : color = "violet2"; break;
+	case 27 : color = "magenta"; break;
+	case 28 : color = "magenta2"; break;
+	case 29 : color = "red2"; break;
+	case 30 : color = "red3"; break;
+	case 31 : color = "orange2"; break;
+	case 32 : color = "orange3"; break;
+	}
       this->m_out << "pymol.cmd.color(\"" << color << "\", '" << this->m_molecule_name << "')\n";
       this->m_default_color = this->get_color_rgb(color);
     }
