@@ -5,7 +5,7 @@ if(NOT BUILD_STATIC_SBL)
   
 
 set(CMAKE_CXX_FLAGS "-std=c++1y")
-set(SBL_USE_LIBS LibXml2 ESBTL CGAL MPFR GMP Boost)
+set(SBL_USE_LIBS RapidXML ESBTL CGAL MPFR GMP Boost)
 find_package(SBL)
 
 if(SBL_FOUND)
