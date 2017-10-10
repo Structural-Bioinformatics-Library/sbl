@@ -12,10 +12,10 @@ if(SBL_FOUND)
   
   include(${SBL_USE_FILE})  
   
-  create_sbl_application(sbl-energy-BLN) 
-  create_sbl_application(sbl-energy-charmm) 
-  create_sbl_application(sbl-energy-amber) 
-    
+  if(NOT SBL_MISSING_DEPENDENCIES)
+    create_sbl_application(sbl-energy-BLN) 
+    create_sbl_application(sbl-energy-charmm) 
+    create_sbl_application(sbl-energy-amber) 
+  endif()
 endif()
 
-endif()
