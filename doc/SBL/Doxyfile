@@ -354,7 +354,7 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "FLANN=<a HREF=\"http://www.cs.ubc.ca/research/flann/\">FLANN</a>"\
                          "Ipopt=<a HREF=\"https://projects.coin-or.org/Ipopt\">Ipopt</a>"\
                          "LBFGSpp=<a HREF=\"http://yixuan.cos.name/LBFGSpp/doc/index.html\">LBFGS++</a>"\
-                         "libxml2=<a HREF=\"http://www.xmlsoft.org/\">LibXml2</a>"\
+                         "rapidxml=<a HREF=\"http://rapidxml.sourceforge.net/manual.html\">rapidxml</a>"\
                          "OpenMP=<a HREF=\"http://www.openmp.org/\">OpenMP</a>"\
                          "wwwAmber=<a HREF=\"http://ambermd.org/\">Amber</a>"\
 			 "wwwMartini=<a HREF=\"http://cgmartini.nl/\">Martini</a>"\
