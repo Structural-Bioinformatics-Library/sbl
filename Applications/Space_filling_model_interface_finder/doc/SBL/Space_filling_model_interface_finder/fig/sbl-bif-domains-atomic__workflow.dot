@@ -44,7 +44,7 @@ subgraph cluster_Workflow
 0[fontsize=10, label=< <font color="black"><b>Start</b></font><br/><font color="black">--bsa<br align="left"/></font> >, shape=diamond, fillcolor=gray, style=filled];
 1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
 2[fontsize=10, label=< <font color="black"><b>BIF</b></font><br/><font color="black">--interchains-contacts-only<br align="left"/>--bif-threshold<br align="left"/>--bif-viewer<br align="left"/></font> >, URL="group__Space__filling__model__interface__finder-package.html"];
-3[fontsize=10, label=< <font color="black"><b>Ternary / Quaternary Structure Annotator</b></font><br/><font color="black">--salt-distance<br align="left"/>--salt-use-center-of-mass<br align="left"/>--internal<br align="left"/>--bbif-viewer<br align="left"/></font> >, URL="group__Tertiary__quaternary__structure__annotator-package.html"];
+3[fontsize=10, label=< <font color="black"><b>Ternary / Quaternary Structure Annotator</b></font><br/><font color="black">--salt-distance<br align="left"/>--salt-use-center-of-mass<br align="left"/>--internal-biochem-annotations<br align="left"/>--bbif-viewer<br align="left"/></font> >, URL="group__Tertiary__quaternary__structure__annotator-package.html"];
 4[fontsize=10, label=< <font color="black"><b>BSA modules (loop over root partner labels)</b></font><br/><font color="black">--bsa-intervals<br align="left"/></font> >, style="dashed"shape="tripleoctagon", URL="group__Buried__surface__area-package.html"];
 0->2 ;
 0->3 ;
