@@ -132,6 +132,8 @@ namespace SBL
 
       typedef typename Nearest_neighbors_distance::Point        Point;
 
+      typedef typename Nearest_neighbors_distance::FT           FT;
+
       typedef typename std::vector<Point>                       Points_vector;
 
       class Distance;
@@ -162,7 +164,7 @@ namespace SBL
       //! Number of nearest neighbors to search for building the neaerst neighbors graph.
       static unsigned                s_number_of_neighbors;
 
-      static typename ModuleTraits::FT s_range_of_neighbors;
+      static FT                      s_range_of_neighbors;
 
       static unsigned                s_is_connected;
 
@@ -258,7 +260,7 @@ namespace SBL
     unsigned T_Nearest_neighbors_graph_builder_module<ModuleTraits>::s_number_of_neighbors = 0;
 
     template <class ModuleTraits>
-    typename ModuleTraits::FT
+    typename  T_Nearest_neighbors_graph_builder_module<ModuleTraits>::FT
     T_Nearest_neighbors_graph_builder_module<ModuleTraits>::s_range_of_neighbors = 0;
 
     template <class ModuleTraits>
@@ -276,7 +278,7 @@ namespace SBL
 
       typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
 
-      typedef typename ModuleTraits::FT                                                FT;
+      typedef typename Nearest_neighbors_distance::FT                                   FT;
 
     private:
 
@@ -341,8 +343,8 @@ namespace SBL
     {
       boost::program_options::options_description options("Nearest Neighbors Graph");
       options.add_options()
-	("num-neighbors", boost::program_options::value<unsigned>(&Self::s_number_of_neighbors),"Target number  of neighbors for each vertex.")
-	("distance-range", boost::program_options::value<typename ModuleTraits::FT>(&Self::s_range_of_neighbors),"Distance range specification.")
+	("num-neighbors", boost::program_options::value<unsigned>(&Self::s_number_of_neighbors),"Target number of neighbors for each vertex.")
+	("distance-range", boost::program_options::value<FT>(&Self::s_range_of_neighbors),"Distance range specification.")
 	("nng-connected", boost::program_options::value<unsigned>(&Self::s_is_connected),"Attempt connecting the NNG by iteratively increasing the number of neighbors; halt if NNG is connected, or if the prescribed num of neighbors is reached.")
 	("nng-file", boost::program_options::value<std::string>(&Self::s_graph_file_name),"Skip calculations by loading the NNG from a file.");
       return options;
@@ -484,7 +486,7 @@ namespace SBL
 		}
 	      else
 		{
-		  for(typename boost::graph_traits<typename ModuleTraits::Nearest_neighbors_graph>::vertex_iterator 
+		  for(typename boost::graph_traits<Nearest_neighbors_graph>::vertex_iterator 
 			it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
 		    this->m_builder(*it, this->m_nn_query, this->m_graph);
 		}
@@ -525,8 +527,8 @@ namespace SBL
       out << "Nearest Neighbors Graph statistics..." << std::endl;
       out << "#vertices, #edges: " << boost::num_vertices(this->m_graph) << " " << boost::num_edges(this->m_graph) << std::endl;
 
-      std::vector<typename ModuleTraits::FT> distances;
-      for(typename boost::graph_traits<typename ModuleTraits::Nearest_neighbors_graph>::edge_iterator 
+      std::vector<FT> distances;
+      for(typename boost::graph_traits<Nearest_neighbors_graph>::edge_iterator 
 	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
 	distances.push_back(boost::get(boost::edge_weight, this->m_graph, *it));
       std::sort(distances.begin(), distances.end());
@@ -537,7 +539,7 @@ namespace SBL
 	  << distances.back() << std::endl;
 
       std::vector<unsigned> degrees;
-      for(typename boost::graph_traits<typename ModuleTraits::Nearest_neighbors_graph>::vertex_iterator 
+      for(typename boost::graph_traits<Nearest_neighbors_graph>::vertex_iterator 
 	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
 	degrees.push_back(boost::degree(*it, this->m_graph));
       std::sort(degrees.begin(), degrees.end());
@@ -677,7 +679,7 @@ namespace SBL
 	}
       else
 	{
-	  for(typename boost::graph_traits<typename ModuleTraits::Nearest_neighbors_graph>::vertex_iterator 
+	  for(typename boost::graph_traits<Nearest_neighbors_graph>::vertex_iterator 
 		it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
 	    this->m_builder(*it, this->m_nn_query, this->m_graph);
 	}

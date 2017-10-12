@@ -10,7 +10,114 @@
 
 \tableofcontents
 
-Under Construction.
+\section sec-nng-builder-intro Introduction
+
+This package provides operations to build a nearest neighbors graph
+(NN graph for short), basically a \BOOST_graph from the BGL library
+with weights on the edges represented by distances.  In a BGL graph,
+vertices and edges do not carry information a priori. To add pieces of
+information, one uses so-called property maps.
+
+The NN graph may be defined by linking all vertices to a subset of its
+neighbors, k closest or in a given range r. All proimity queries rely
+on an underlying spatial search engine, as explained in the package
+\sbl_ref_package{Spatial_search} .
+
+\section sec-nng-builder-impl Implementation
+
+\subsection sec-nng-builder-impl-builders Builders
+
+The package provides a concept of
+\sbl_tparam{NearestNeighborsGraphBuilder}, that is a functor defining
+three operations :
+
+\li inserting a range of vertices [begin, end) into a graph G ;
+
+\verbatim
+NearestNeighborsGraphBuilder(begin, end, G);
+\endverbatim
+
+Note that [begin, end) is a range of properties representing the
+vertices to be stored in G.
+
+\li connecting a vertex u in G to its neighbors, using a search engine :
+
+\verbatim
+NearestNeighborsGraphBuilder(u, search_engine, G);
+\endverbatim
+
+\li repeating the last operation for every vertices of G :
+
+\verbatim
+NearestNeighborsGraphBuilder(search_engine, G);
+\endverbatim
+
+The package provides two models of builders :
+
+\li SBL::GT::Nearest_neighbors_graph_builder , a simple builder with
+no prior knowledge on the NNG.
+
+\li SBL::GT::Nearest_neighbors_graph_builder_with_edge_weight , a
+builder assuming that the type of NNG handles weights over the edges,
+so that distances between vertices bounding an edge can be
+stored. This is particularly useful when the distance function is
+heavy to compute, so that it is only computed during the build
+operation of the NNG.
+
+\subsection sec-nng-builder-impl-module Module
+
+This package provides the module
+SBL::Modules::T_Nearest_neighbors_graph_builder_module<\sbl_tparam{ModuleTraits}>
+for building a NNG from an input set of points. The template parameter
+\sbl_tparam{ModuleTraits} has to define three types :
+
+\li Nearest_neighbors_graph : the type representing the NNG, derived
+from the \BOOST_graph library;
+
+\li Nearest_neighbors_distance : the distance functor between two
+points (it has to define itself the types Point representing a point,
+and FT representing the coordinates type;
+
+\li Nearest_neighbors_query\<\sbl_tparam{Distance}\> : a template
+class for the spatial search engine, parametrized by a distance
+functor between vertices of the NNG;
+
+\sbl_begin{remark}
+
+When dealing with points in a high dimensional space, storing and
+duplicating the input points may be expansive. To overcome this limit,
+we always use the vertex representation of the points in the NNG, so
+that only vertices may be copied and duplicated. This results on a
+search engine defined over the vertices of the NNG rather than the
+points them-selves : this is why the search engine is templated by a
+distance functor between vertices. This distance functor between
+vertices is defined internally to the module based on the input
+distance functor between points.
+
+\sbl_end{remark}
+
+\sbl_module_options_header{T_Nearest_neighbors_graph_builder_module}
+\sbl_program_option_int{--num-neighbors, Target number of neighbors for each vertex.}
+\sbl_program_option_int{--distance-range, Distance range specification.}
+\sbl_program_option_int{--nng-connected, Attempt connecting the NNG by iteratively increasing the number of neighbors; halt if NNG is connected\, or if the prescribed num of neighbors is reached.}
+\sbl_program_option_int{--nng-file, Skip calculations by loading the NNG from a file.}
+
+\section sec-nng-builder-examples Examples
+
+\subsection sec-nng-builder-examples-simple-builder Simple builder
+
+This example shows how to build the NNG of 2D points built on 100x100
+grid, setting four neighbors per point.
+
+\include example_nearest_neighbors_graph_builder.cpp
+
+\subsection sec-nng-builder-examples-edge-weight Builder with edge weights
+
+This example performs the same task as previous but with a NNG able to
+store the distances between pairs of points linked bya nedge in he
+NNG.
+
+\include example_nearest_neighbors_graph_builder_with_edge_weight.cpp
 
 \sbl_end_package_user_manual{Nearest_neighbors_graph_builder}
 */

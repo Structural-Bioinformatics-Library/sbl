@@ -64,6 +64,11 @@
 #include <algorithm>
 #endif
 
+#ifndef _STL_ITERATOR_
+#define _STL_ITERATOR_
+#include <iterator>
+#endif
+
 #ifndef _CGAL_UNCERTAIN_H_
 #define _CGAL_UNCERTAIN_H_
 #include <CGAL/Uncertain.h>
@@ -81,7 +86,7 @@ namespace SBL
   {
 
     //List of classes
-    template<class DistanceFunction, template <class D, class S> typename TNNEngine> class T_Splitter_default;
+    template<class DistanceFunction, template <class D, class S> class TNNEngine> class T_Splitter_default;
     template<class DistanceFunction, class SplitterFunction> class T_NN_metric_tree;
 
 
@@ -93,7 +98,7 @@ namespace SBL
        ...
        }
     */
-    template<class DistanceFunction, template <class D, class S> typename TNNEngine = T_NN_metric_tree>
+    template<class DistanceFunction, template <class D, class S> class TNNEngine = T_NN_metric_tree>
     class T_Splitter_default
     {
 
@@ -399,7 +404,7 @@ namespace SBL
 
     //Implementation
 
-    template<class DistanceFunction, template <class D, class S> typename TNNEngine>
+    template<class DistanceFunction, template <class D, class S> class TNNEngine>
     T_Splitter_default<DistanceFunction, TNNEngine>::
     T_Splitter_default(const NN_metric_tree* pt) 
       : m_pt(pt),
@@ -407,14 +412,14 @@ namespace SBL
     {
     }
 
-    template<class DistanceFunction, template <class D, class S> typename TNNEngine>
+    template<class DistanceFunction, template <class D, class S> class TNNEngine>
     T_Splitter_default<DistanceFunction, TNNEngine>::
     ~T_Splitter_default(void) 
     {
       this->m_pt = NULL;
     }
 
-    template<class DistanceFunction, template <class D, class S> typename TNNEngine>
+    template<class DistanceFunction, template <class D, class S> class TNNEngine>
     int
     T_Splitter_default<DistanceFunction, TNNEngine>::
     get_pivot(void)const
@@ -422,7 +427,7 @@ namespace SBL
       return this->m_pivot;
     }
 
-    template<class DistanceFunction, template <class D, class S> typename TNNEngine>
+    template<class DistanceFunction, template <class D, class S> class TNNEngine>
     void
     T_Splitter_default<DistanceFunction, TNNEngine>::
     set_random_seed(unsigned i)
@@ -431,7 +436,7 @@ namespace SBL
     }
 
     //For the incremental version, no need to shuffle since only sets of size tau  are provided
-    template<class DistanceFunction, template <class D, class S> typename TNNEngine>
+    template<class DistanceFunction, template <class D, class S> class TNNEngine>
     template <class InputIterator>
     void
     T_Splitter_default<DistanceFunction, TNNEngine>::
@@ -457,7 +462,7 @@ namespace SBL
 	     CGAL::Uncertain<bool>(this->m_median > 0));
     }
 
-    template<class DistanceFunction, template <class D, class S> typename TNNEngine>
+    template<class DistanceFunction, template <class D, class S> class TNNEngine>
     typename T_Splitter_default<DistanceFunction, TNNEngine>::Side
     T_Splitter_default<DistanceFunction, TNNEngine>::
     operator()(const Point& p) const
