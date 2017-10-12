@@ -197,7 +197,7 @@ public:
   inline double x(void)const{return this->m_x;}
   inline double y(void)const{return this->m_y;}
   inline double z(void)const{return this->m_z;}
-  inline unsigned residue_sequence_number(void){return this->m_res->residue_sequence_number();}
+  inline unsigned residue_sequence_number(void)const{return this->m_res->residue_sequence_number();}
 
   template <class Viewer>
   inline static void Molecular_view(Viewer& viewer, Alignment_residue& other)

@@ -107,7 +107,7 @@ public:
         Structure new_partner;
         Subdomains_map new_map;
         Label_traits::set_current_set_of_labels_index(classifier_index);
-	
+        
         // For each partner, load the residues and get the corresponding subdomain map
         load_partner(begin->residues_begin(), begin->residues_end(), new_partner, new_map);
         m_partners.push_back(new_partner);
@@ -193,16 +193,18 @@ run(bool all_to_all)
 {
   if(all_to_all)
     this->all_to_all_structures_comparison();
-  else if(m_partner_maps.size() == 2)
-    one_to_one_comparison(0, 1);
   else
     {
-      for(unsigned i = 0; i < m_partner_maps.size(); i++)
-        for(unsigned j = 0; j <= i ; j++)
-          {
-            one_to_one_comparison(i, j);
-          }
-      write_all_pymol_scripts();
+      if(m_partner_maps.size() == 2)
+        one_to_one_comparison(0, 1);
+      else
+        {
+          for(unsigned i = 0; i < m_partner_maps.size(); i++)
+            for(unsigned j = 0; j <= i ; j++)
+              one_to_one_comparison(i, j);
+          
+          write_all_pymol_scripts();
+        }
     }
 };
 
@@ -222,7 +224,7 @@ one_to_one_comparison(unsigned i, unsigned j)
       // We use a multimap from labels to atoms. Therefore we must check the current label hasn't already been processed
       if(processed_labels.find(it_one->first) != processed_labels.end()) continue;
       bool shared_structure = false;  
-      if(i == j) {this->record_distance_in_file(1, it_one->first, j, this->m_partner_names[i]); processed_labels.insert(it_one->first); continue;}
+      if(i == j) {this->record_distance_in_file(0, it_one->first, j, this->m_partner_names[i]); processed_labels.insert(it_one->first); continue;}
       for(typename Subdomains_map::const_iterator it_two = second_structures.begin(); it_two != second_structures.end(); it_two++)
         {
           if(processed_labels.find(it_one->first) != processed_labels.end()) continue;
@@ -246,7 +248,7 @@ one_to_one_comparison(unsigned i, unsigned j)
               
               // If there are only two partners we just print the results to the standard output
               if(this->m_partner_maps.size() == 2) {std::cout << it_one->first << ": " << distance << std::endl; continue; }
-	      
+              
               this->record_distance_in_file(distance, it_one->first, j, this->m_partner_names[i]);
 
               if(this->m_label_lrmsd_map.find(it_one->first) == this->m_label_lrmsd_map.end())
@@ -261,7 +263,7 @@ one_to_one_comparison(unsigned i, unsigned j)
         }
       if(!shared_structure && this->m_partner_maps.size() > 2)
         {
-          this->record_distance_in_file(0, it_one->first, j, this->m_partner_names[i]);
+          this->record_distance_in_file(-1, it_one->first, j, this->m_partner_names[i]);
           processed_labels.insert(it_one->first);
         }
     }
@@ -385,7 +387,7 @@ record_distance_in_file(double distance, string label, unsigned index, string pa
       //Its a new file so we must write the preamble
       out << "Names";
       for(unsigned i = 0; i < this->m_partner_names.size(); i++)
-	out << "\t" << this->m_partner_names[i];
+        out << "\t" << this->m_partner_names[i];
     }
   else
     {
@@ -420,13 +422,11 @@ load_partner(InputIterator begin, InputIterator end, Structure& partner, Subdoma
     {
       partner.push_back(*begin);
       std::pair<bool, Label> pair = (*m_label_classifier)(*begin);
-      if (pair.first)
-	map.insert(std::make_pair(Label_traits::to_string(pair.second), partner.back()));
-      
+      //XRT: CHANGE THE COMPARE "A" FOR THE FINAL VERSION
+      if (pair.first and (Label_traits::to_string(pair.second).compare("A") != 0))
+        map.insert(std::make_pair(Label_traits::to_string(pair.second), partner.back()));
       begin++;
-
     }
-
 };
 
 template <class Structure, class MolecularDistance, class PartnerLabelTraits, class MolecularAligner>
@@ -452,32 +452,34 @@ double
 T_Subdomain_comparator<Structure, MolecularDistance, PartnerLabelTraits, MolecularAligner>::
 align_and_compare_structures(const Structure& struct_one, const Structure& struct_two)
 {
-      double distance;
-      std::vector<double> coord_one, coord_two;
-      std::vector<Conformation> conformations;
-      Alignment_type alignment;
-      Structure aligned_struct_one, aligned_struct_two;
-
-      m_aligner = new Molecular_aligner(struct_one, struct_two);
-      m_aligner->align();
-
-      alignment = m_aligner->get_alignment();
-
-      for(unsigned i = 0; i < alignment.size(); i++)
-	{
-	  coord_one.push_back(struct_one[alignment[i].first].x());
-	  coord_one.push_back(struct_one[alignment[i].first].y());
-	  coord_one.push_back(struct_one[alignment[i].first].z());
-	  
-	  coord_two.push_back(struct_two[alignment[i].second].x());
-	  coord_two.push_back(struct_two[alignment[i].second].y());
-	  coord_two.push_back(struct_two[alignment[i].second].z());
-	}
-      
-      conformations.push_back(Conformation(coord_one.size(), coord_one.begin(), coord_one.end()));
-      conformations.push_back(Conformation(coord_two.size(), coord_two.begin(), coord_two.end()));
-      return m_distance_computer(conformations[0], conformations[1]);
+  double distance;
+  std::vector<double> coord_one, coord_two;
+  std::vector<Conformation> conformations;
+  Alignment_type alignment;
+  Structure aligned_struct_one, aligned_struct_two;
   
+  m_aligner = new Molecular_aligner(struct_one, struct_two);
+  m_aligner->align();
+  
+  alignment = m_aligner->get_alignment();
+
+  if(alignment.size() == 0)
+    return std::numeric_limits<double>::max();
+
+  for(unsigned i = 0; i < alignment.size(); i++)
+    {
+      coord_one.push_back(struct_one[alignment[i].first].x());
+      coord_one.push_back(struct_one[alignment[i].first].y());
+      coord_one.push_back(struct_one[alignment[i].first].z());
+      
+      coord_two.push_back(struct_two[alignment[i].second].x());
+      coord_two.push_back(struct_two[alignment[i].second].y());
+      coord_two.push_back(struct_two[alignment[i].second].z());
+    }
+  
+  conformations.push_back(Conformation(coord_one.size(), coord_one.begin(), coord_one.end()));
+  conformations.push_back(Conformation(coord_two.size(), coord_two.begin(), coord_two.end()));
+  return m_distance_computer(conformations[0], conformations[1]);  
 };
 
 template <class Structure, class MolecularDistance, class PartnerLabelTraits, class MolecularAligner>
@@ -538,39 +540,72 @@ void
 T_Subdomain_comparator<Structure, MolecularDistance, PartnerLabelTraits, MolecularAligner>::
 write_pymol_script(unsigned i)
 {
-  //SBL::IO::PyMOL_viewer* pymol_viewer;
   std::ofstream out; 
   std::stringstream ss_name;
-  const Subdomains_map& structures = this->m_partner_maps[i]; 
-  ss_name << this->m_partner_names[i] << "_script.pml";  
+  std::stringstream ss_all_selection;
+
+  //We write the script for structure i
+  const Subdomains_map& structures = this->m_partner_maps[i];
+  ss_name << this->m_partner_names[i] << "_script.pml";
   out.open(ss_name.str().c_str());
-  //pymol_viewer = new SBL::IO::PyMOL_viewer(out);
+
+  //We must keep the medians (for the color map range)
+  std::vector<double> medians;
+
+  //We must keep a global selection to restrict the color map to the SSE
+  ss_all_selection << "select all_sse, resi ";
+  std::string previous_sse = ""; 
 
   for(typename Subdomains_map::const_iterator it = structures.begin(); it != structures.end(); it++)
     {
-      if(it->first.compare("A") == 0) continue;
+      if(it->first.compare(previous_sse) == 0) continue;
+      previous_sse = it->first;
+
+      //We get the SSE element
       std::stringstream ss_script;
       Structure structure;
       this->get_corresponding_structure(it->first, structures, structure);
 
+      //We write the pymol selection
       typename Structure::iterator s_it = structure.begin();
       ss_script << "select " << it->first << ", resi " << s_it->residue_sequence_number();
+      if(it == structures.begin())
+        ss_all_selection << s_it->residue_sequence_number();
+      else
+        ss_all_selection << "+" << s_it->residue_sequence_number();
       s_it++;
 
       for(;s_it != structure.end(); s_it++)
-        ss_script << "+" << s_it->residue_sequence_number();
+        {
+          ss_script << "+" << s_it->residue_sequence_number();
+          ss_all_selection << "+"  << s_it->residue_sequence_number();
+        }
 
       ss_script << std::endl;
 
+      //We get the median of distances XRT: RENAME THIS TO MOLECULAR DISTANCE IN FINAL VERSION
       std::vector<double> lrmsds = this->m_label_lrmsd_map[it->first];
+      if(lrmsds.size() < 3) continue; 
       std::nth_element(lrmsds.begin(), lrmsds.begin() + lrmsds.size() / 2, lrmsds.end());
       double median = lrmsds[lrmsds.size()/2];
+      
+      //We record the median
+      medians.push_back(median);
+      std::cout << it->first << " " << median << std::endl;
 
+      //We alter the b_factor (which is what we use for the color map)
       ss_script << "alter " << it->first << ", b=" << median << std::endl;
 
       out << ss_script.str() << std::endl;
     }
 
+  //Instantiate the color map min and max
+  std::vector<double>::iterator min_it, max_it;
+  min_it = std::min_element(medians.begin(), medians.end());
+  max_it = std::max_element(medians.begin(), medians.end());
+  out << ss_all_selection.str() << std::endl;
+  out << "color gray70" << std::endl;
+  out << "spectrum b, red_blue, all_sse, minimum="<< *min_it << ", maximum=" << *max_it << std::endl;
   out.close();
 
 };
