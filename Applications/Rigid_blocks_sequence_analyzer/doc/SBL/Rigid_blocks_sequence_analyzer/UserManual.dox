@@ -138,13 +138,14 @@ The user should take the time to fine tune these options.
 A computation is launched as follows:
 
 \verbatim
-> sbl-FunChaT-step-one.py -p data/pdb -f -o data/rigid_block_results 
+> sbl-FunChaT-step-one.py -p data/pdb -o data/rigid_block_results --parallel 4 
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{sbl-FunChaT-step-one.py}
 \sbl_program_option_string{-p, PDB files directory}
 \sbl_program_option_string{-o, Output directory}
+\sbl_program_option_string{--parallel (Optional), Create specified number of parallel batches}
 \sbl_end{options}
 
 \anchor table-hybrid-hmm-input-files

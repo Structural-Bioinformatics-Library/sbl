@@ -64,42 +64,52 @@ class Structure_map:
         
     def add_residue(self, resid, resname, domain, r_threshold):
 
+        #The residue has already been added
         if resid in self.__motif_residues__:
             name, domain, threshold = self.__motif_residues__[resid]
+
+            #Check if the new threshold is better, and update 
             if r_threshold < threshold:
                 self.__motif_residues__[resid] = (name, domain, r_threshold)
+
+        #The residue has not yet been added
         else:
             self.__motif_residues__[resid] = (to_one_letter_code[resname], domain, r_threshold)
 
     def __get_resids_below_threshold__(self, threshold, domain):
+
         recorded_resids = []
+
         for resid in self.__motif_residues__:
             r_name, r_domain, r_threshold = self.__motif_residues__[resid]
+            #if the residue is below the given treshold and in the given domain, recover it
             if (r_threshold <= threshold and (r_domain == domain or domain == "ALL")):
                 recorded_resids.append(resid)
         return sorted(recorded_resids)
 
+    #Build the string for the alignments
     def create_formatted_string(self, threshold, domain):        
 
         partner_string = ""
+        #First get all the resids below the given threshold and in the given domain
         resids = self.__get_resids_below_threshold__(threshold, domain)
 
+        #If there aren't any, return the empty string
         if not resids:
             return ""
 
+        #The full chain represented as resids
         full_chain = range(self.__range__[0], self.__range__[1]) 
 
         for resid in full_chain:
+            #if the resid is in the recovered set, add it to the string 
             if resid in resids:
                 name, domain, threshold = self.__motif_residues__[resid]
                 partner_string += name
+            #otherwise add a gap
             else:
                 partner_string += "-"
         return partner_string
-
-    # def create_hmm_alignment_string(self, threshold, domain):
-    #     return self.__create_formatted_string__(threshold, domain)
-
 
 class Sequence_analyzer:
 
@@ -109,16 +119,35 @@ class Sequence_analyzer:
     __fasta_line_re__ = re.compile("^[A-Za-z]+")
 
     def __init__(self, res_directory = "", fasta_file_path = "", output_directory = ""):
-        self.__structures__ = dict()
-        self.__fasta__ = dict()
-        self.__hmms__ = dict()
-        self.__ranges__ = dict()
-        self.__output_directory__ = output_directory
-        self.__res_directory__ = res_directory
-        self.__partner_names__ = set()
-        self.__parse_fasta_file__(fasta_file_path)
-        self.__get_data__()
+
+        #Uniprot fasta dir must exist as an env variable
         self.__uniprot_fasta_dir__ = self.__getenv_or_die__("UNIPROT_FASTA_DIR")
+
+        # the structures (indexed by their names)
+        self.__structures__ = dict()
+
+        # the fasta sequences (indexed by their names)
+        self.__fasta__ = dict()
+
+        # the resid ranges (not all start from 1)
+        self.__ranges__ = dict()
+
+        #output directory
+        self.__output_directory__ = output_directory
+
+        #directory containing rigid blocks resutls
+        self.__res_directory__ = res_directory
+
+        #the names of the structures
+        self.__partner_names__ = set()
+
+        #parse the fasta file
+        self.__parse_fasta_file__(fasta_file_path)
+
+        #get the rigid blocks data
+        self.__get_data__()
+
+        #initialize hits
         self.__all_hits__ = set()
         self.__ccII_hits__ = set()
         self.__cII_hits__ = set()
@@ -129,7 +158,6 @@ class Sequence_analyzer:
         else:
             return os.environ.get(name)    
 
-
     def __parse_fasta_file__(self, fasta_file_path):
         fasta_file = open(fasta_file_path)
         name = ""
@@ -137,6 +165,7 @@ class Sequence_analyzer:
             name_line = self.__name_line_re__.search(line)
             fasta_line = self.__fasta_line_re__.search(line)
 
+            #read the current name
             if name_line:
                 name = name_line.group(1)
                 print name
@@ -144,14 +173,17 @@ class Sequence_analyzer:
 
             if fasta_line:
 
+                #The current sequence doesnt have a name!
                 if not name:
                     print "Fasta formatting error: please provide a name for each sequence..."
                     exit(0)
 
+                #Duplicate name!
                 if name in self.__partner_names__:
                     print "Fasta formatting error: multiple occurences for %s..." % name
                     exit(0)
 
+                #add the fasta sequence (with the corresponding name as index)
                 self.__partner_names__.add(name)
                 self.__structures__[name] = Structure_map(name, self.__ranges__[name], line)
                 self.__fasta__[name] = line
@@ -166,7 +198,8 @@ class Sequence_analyzer:
             if(d):
                 partner_one = d.group(1)
                 partner_two = d.group(3)
-                if partner_one in self.__partner_names__ and partner_two in self.__partner_names__: 
+                #For each comparison, update the structures (with the residue thresholds, etc...)
+                if partner_one in self.__partner_names__ and partner_two in self.__partner_names__:
                     self.__update_structures__(d.group(1), d.group(3))
 
     def __add_residues_to_structure__(self, data_base, residues, structure, threshold):
@@ -178,11 +211,13 @@ class Sequence_analyzer:
 
     def __update_structures__(self, struct_one, struct_two):
 
+        #Check that the partners have an associated structure, if not, create one
         if struct_one not in self.__structures__:
             self.__structures__[struct_one] = Structure_map(struct_one)
         if struct_two not in self.__structures__:
             self.__structures__[struct_two] = Structure_map(struct_two)
 
+        #The directory to parse the results
         res_dir =  "%s/sbl-rigid-blocks-pdb-f%s-f%s" % (self.__res_directory__, struct_one, struct_two)
         data_base = PALSE_xml_DB()
         data_base.load_from_directory(res_dir, "sbl-rigid-blocks__persistent_motifs.xml")
@@ -220,7 +255,10 @@ class Sequence_analyzer:
             sequences[partner] = self.__fasta__[partner]
             involved_partners.append(partner)
 
+        #Create a signature
         signature = "_".join(involved_partners)
+
+        #Run the HMM
         hmm = HMM("%s_plain_HMM" % (signature), sequences, self.__uniprot_fasta_dir__, self.__output_directory__)
         hmm.run()
 
@@ -280,32 +318,6 @@ class Sequence_analyzer:
             hits_manager = Hits_manager(accession_codes)
             class_II_hits = hits_manager.get_filtered_hits(cIIf)
             self.__save_hits__(bootstrap_hmm.get_results(10), "%s_bootstrap_%s" % (added_suffix, i+1))
-
-
-    #XRT: OLD VERSION. KEPT HERE UNTIL TESTING
-    # def __bootstrap__(self, hmm, sequences, bootstrap_iterations, added_suffix=""):
-
-    #     self.__save_hits__(hmm.get_results(10))
-
-    #     cIIf = Class_II_hit_filter()
-    #     accession_codes = hmm.get_results(0.01)
-    #     hits_manager = Hits_manager(accession_codes)
-    #     class_II_hits = hits_manager.get_filtered_hits(cIIf)
-
-    #     for i in range(0, bootstrap_iterations):
-
-    #         for hit in class_II_hits:
-    #             name = hit.accession
-    #             if name not in sequences:
-    #                 seq = hit.annotated_sequence
-    #                 sequences[name] = seq.fasta_seq
-    #         bootstrap_hmm = HMM("%s_bootstrap_%s" % (hmm.signature, i+1), sequences, self.__uniprot_fasta_dir__, self.__output_directory__)
-    #         bootstrap_hmm.run()
-    #         accession_codes = bootstrap_hmm.get_results(0.01)
-    #         hits_manager = Hits_manager(accession_codes)
-    #         class_II_hits = hits_manager.get_filtered_hits(cIIf)
-    #         self.__save_hits__(bootstrap_hmm.get_results(10), "%s_bootstrap_%s" % (added_suffix, i+1))
-
 
     def __save_hits__(self, accession_codes, suffix = ""):
 
