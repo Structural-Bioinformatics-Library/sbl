@@ -198,47 +198,47 @@ namespace SBL
       typedef T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT> Self;
 
       //! Type for representing the sequences or the structures to align.      
-      typedef SequenceOrStructure                                            Sequence_or_structure;
+      typedef SequenceOrStructure                                           Sequence_or_structure;
 
       //! Core algorithm performing the alignment.
-      typedef AlignerAlgorithm                                               Aligner_algorithm;
+      typedef AlignerAlgorithm                                              Aligner_algorithm;
 
       //! Type for a unit (e.g residue or nucleotid)
-      typedef typename SequenceOrStructure::Alignment_unit                   Alignment_unit;
+      typedef typename SequenceOrStructure::Alignment_unit                  Alignment_unit;
 
       //! Representation of the name of a unit.
-      typedef typename SequenceOrStructure::Alignment_unit_name                    Alignment_unit_name;
+      typedef typename SequenceOrStructure::Alignment_unit_name             Alignment_unit_name;
 
       //! Representation of a unit for index purposes.
-      typedef typename SequenceOrStructure::Alignment_unit_rep                    Alignment_unit_rep;
+      typedef typename SequenceOrStructure::Alignment_unit_rep              Alignment_unit_rep;
 
       //! Representation of the score of the algorithm.
-      typedef typename AlignerAlgorithm::Score_type                  Score_type;
+      typedef typename AlignerAlgorithm::Score_type                         Score_type;
 
       //! Representation of two aligned units.
-      typedef std::pair<Alignment_unit_rep, Alignment_unit_rep>                  Aligned_pair;
+      typedef std::pair<Alignment_unit_rep, Alignment_unit_rep>             Aligned_pair;
 
       //! Representation of an alignment as a sequence of aligned units.
-      typedef std::vector<Aligned_pair>                              Alignment_type;
+      typedef std::vector<Aligned_pair>                                     Alignment_type;
 
       //! Representation of two unit names.
-      typedef std::pair<Alignment_unit_name, Alignment_unit_name>                Name_pair;
+      typedef std::pair<Alignment_unit_name, Alignment_unit_name>           Name_pair;
 
       //! Predicate for comparing two pairs whatever the order of Alignment_unit_rep in each pair.
       class Is_lower_name_pair
       {
       public:
-	inline bool operator()(const Name_pair& p1, const Name_pair& p2)const
-	{
-	  Name_pair q1 = p1;
-	  Name_pair q2 = p2;
-	  if(q1.first > q1.second)
-	    q1 = std::make_pair(q1.second, q1.first);
-	  if(q2.first > q2.second)
-	    q2 = std::make_pair(q2.second, q2.first);
-
-	  return q1.first < q2.first || (q1.first == q2.first && q1.second < q2.second);
-	}
+        inline bool operator()(const Name_pair& p1, const Name_pair& p2)const
+        {
+          Name_pair q1 = p1;
+          Name_pair q2 = p2;
+          if(q1.first > q1.second)
+            q1 = std::make_pair(q1.second, q1.first);
+          if(q2.first > q2.second)
+            q2 = std::make_pair(q2.second, q2.first);
+          
+          return q1.first < q2.first || (q1.first == q2.first && q1.second < q2.second);
+        }
       };
       
       //! Representation of the storage of values of the subtitution matrix.
@@ -248,57 +248,57 @@ namespace SBL
       class Matrix_function
       {
       public:
-	Substitution_matrix* m_matrix;
-	inline Matrix_function(Substitution_matrix& matrix) : m_matrix(&matrix) {}
-	FT operator()(const Alignment_unit_name& p, const Alignment_unit_name& q)const
-	{
-	  if(this->m_matrix->empty())
-	    return (p == q) ? 1 : 0;
-	  else
-	    {
-	      typename Substitution_matrix::const_iterator f = this->m_matrix->find(std::make_pair(p, q));
-	      return (f == this->m_matrix->end()) ? 0 : f->second;
-	    }
-	}
+        Substitution_matrix* m_matrix;
+        inline Matrix_function(Substitution_matrix& matrix) : m_matrix(&matrix) {}
+        FT operator()(const Alignment_unit_name& p, const Alignment_unit_name& q)const
+        {
+          if(this->m_matrix->empty())
+            return (p == q) ? 1 : 0;
+          else
+            {
+              typename Substitution_matrix::const_iterator f = this->m_matrix->find(std::make_pair(p, q));
+              return (f == this->m_matrix->end()) ? 0 : f->second;
+            }
+        }
       };
-
+      
       //! Enum for selecting the length of the sequence to consider when computing the similarity / identity percentages.
       enum Sequence_length_type
-	{
-	  ALIGNMENT_SEQUENCE_LENGTH,
-	  SMALLEST_SEQUENCE_LENGTH,
-	  LARGEST_SEQUENCE_LENGTH,
-	  MEAN_SEQUENCE_LENGTH
-	};
-
+        {
+          ALIGNMENT_SEQUENCE_LENGTH,
+          SMALLEST_SEQUENCE_LENGTH,
+          LARGEST_SEQUENCE_LENGTH,
+          MEAN_SEQUENCE_LENGTH
+        };
+      
       friend std::istream& operator>>(std::istream& in, Sequence_length_type& length_type)
       {
-	std::string s;
-	in >> s;
-	if(s.compare("alignment") == 0)
-	  length_type = ALIGNMENT_SEQUENCE_LENGTH;
-	else if(s.compare("smallest") == 0)
-	  length_type = SMALLEST_SEQUENCE_LENGTH;
-	else if(s.compare("largest") == 0)
-	  length_type = LARGEST_SEQUENCE_LENGTH;
-	else if(s.compare("mean") == 0)
-	  length_type = MEAN_SEQUENCE_LENGTH;
-	return in;
+        std::string s;
+        in >> s;
+        if(s.compare("alignment") == 0)
+          length_type = ALIGNMENT_SEQUENCE_LENGTH;
+        else if(s.compare("smallest") == 0)
+          length_type = SMALLEST_SEQUENCE_LENGTH;
+        else if(s.compare("largest") == 0)
+          length_type = LARGEST_SEQUENCE_LENGTH;
+        else if(s.compare("mean") == 0)
+          length_type = MEAN_SEQUENCE_LENGTH;
+        return in;
       }
       
       friend std::ostream& operator<<(std::ostream& out, const Sequence_length_type& length_type)
       {
-	switch(length_type)
-	  {
-	  case ALIGNMENT_SEQUENCE_LENGTH : out << "alignment";break;
-	  case SMALLEST_SEQUENCE_LENGTH : out << "smallest";break;
-	  case LARGEST_SEQUENCE_LENGTH : out << "largest";break;
-	  case MEAN_SEQUENCE_LENGTH : out << "mean";break;
-	  }
-	return out;
+        switch(length_type)
+          {
+          case ALIGNMENT_SEQUENCE_LENGTH : out << "alignment";break;
+          case SMALLEST_SEQUENCE_LENGTH : out << "smallest";break;
+          case LARGEST_SEQUENCE_LENGTH : out << "largest";break;
+          case MEAN_SEQUENCE_LENGTH : out << "mean";break;
+          }
+        return out;
       }
       
-            
+      
       //! @}
       //! \name Attributes
       //! @{
@@ -362,9 +362,9 @@ namespace SBL
       //! @{
 
     public:
-
+      
       inline void align(void);
-    
+      
       //! @}
       //! \name Outputs
       //! @{

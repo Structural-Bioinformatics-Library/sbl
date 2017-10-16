@@ -56,6 +56,10 @@
 #include <SBL/Modules/Pairwise_structural_alignment_module.hpp>
 #endif
 
+#ifndef _SBL_MODULES_IDENTITY_ALIGNMENT_MODULE_HPP_
+#include <SBL/Modules/Identity_alignment_module.hpp>
+#endif
+
 #ifndef _SBL_MODULES_INCREMENTAL_RESIDUE_CONTACT_MAP_MODULE_HPP_
 #include <SBL/Modules/Incremental_residue_contact_map_module.hpp>
 #endif
@@ -172,10 +176,11 @@ public:
   typedef typename Traits::Alignment_residue                                                     Alignment_residue;
   //--------------------- Modules -----------------------------//
 
-  
 
   //! Structural alignment
-  typedef SBL::Modules::T_Pairwise_structural_alignment_module<Traits>                           Pairwise_structural_alignment_module;
+  // typedef SBL::Modules::T_Pairwise_structural_alignment_module<Traits>                           Pairwise_structural_alignment_module;
+  //! Structural alignment
+  typedef SBL::Modules::T_Identity_alignment_module<Traits>                                         Pairwise_structural_alignment_module;
 
   //! A functor to set the multiple so called rigid blocks which need to be aligned
   class Set_blocks_for_PSAM;
