@@ -13,19 +13,33 @@
 \section sec-nng-builder-intro Introduction
 
 This package provides operations to build a nearest neighbors graph
-(NN graph for short), basically a \BOOST_graph from the BGL library
-with weights on the edges represented by distances.  In a BGL graph,
-vertices and edges do not carry information a priori. To add pieces of
-information, one uses so-called property maps.
+(NN graph for short), basically a \BOOST_graph from the BGL library,
+with weights on the edges representing  distances.
 
 The NN graph may be defined by linking all vertices to a subset of its
 neighbors, k closest or in a given range r. All proimity queries rely
 on an underlying spatial search engine, as explained in the package
 \sbl_ref_package{Spatial_search} .
 
+\sbl_begin{remark}
+In a BGL graph,
+vertices and edges do not carry information a priori. To add pieces of
+information, one uses so-called property maps.
+\sbl_end{remark}
+
+
 \section sec-nng-builder-impl Implementation
 
 \subsection sec-nng-builder-impl-builders Builders
+
+
+\tored{todo: what is G? what are the vertices: vertices or points? comment
+on the connexion between vertices and the points in the search engine. 
+add a rmk for the conformations of the sbl}
+
+
+\tored{add option: symmetric NNG: edge iff u and v are mutually NN}
+
 
 The package provides a concept of
 \sbl_tparam{NearestNeighborsGraphBuilder}, that is a functor defining
@@ -68,8 +82,8 @@ operation of the NNG.
 
 This package provides the module
 SBL::Modules::T_Nearest_neighbors_graph_builder_module<\sbl_tparam{ModuleTraits}>
-for building a NNG from an input set of points. The template parameter
-\sbl_tparam{ModuleTraits} has to define three types :
+to build a NNG from an input set of points. The template parameter
+\sbl_tparam{ModuleTraits} must  define three types :
 
 \li Nearest_neighbors_graph : the type representing the NNG, derived
 from the \BOOST_graph library;
@@ -82,18 +96,19 @@ and FT representing the coordinates type;
 class for the spatial search engine, parametrized by a distance
 functor between vertices of the NNG;
 
-\sbl_begin{remark}
 
+\tored{rmk in line with my comment above; move the remark above}
+
+\sbl_begin{remark}
 When dealing with points in a high dimensional space, storing and
-duplicating the input points may be expansive. To overcome this limit,
+duplicating the input points may be expensive. To overcome this limit,
 we always use the vertex representation of the points in the NNG, so
 that only vertices may be copied and duplicated. This results on a
 search engine defined over the vertices of the NNG rather than the
-points them-selves : this is why the search engine is templated by a
+points themselves. This also explains why the search engine is templated by a
 distance functor between vertices. This distance functor between
 vertices is defined internally to the module based on the input
 distance functor between points.
-
 \sbl_end{remark}
 
 \sbl_module_options_header{T_Nearest_neighbors_graph_builder_module}
