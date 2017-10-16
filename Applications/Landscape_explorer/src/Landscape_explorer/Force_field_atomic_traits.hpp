@@ -9,8 +9,6 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 
-#include <SBL/CSB/Molecular_potential_energy.hpp>
-#include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 #include <SBL/IO/Potential_energy_parameters.hpp>
 
 #include <CGAL/Cartesian_d.h>
@@ -21,15 +19,16 @@
 
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
+#include "Conformation_to_PDB.hpp"
 
-
-class Amber_traits
+template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+class T_Force_field_atomic_traits
 {
 
 public:
   
-  typedef double                                                   FT;
-  typedef CGAL::Cartesian_d<FT>                                    K;
+  typedef double                                                        FT;
+  typedef CGAL::Cartesian_d<FT>                                         K;
 
   //Covalent Structure definition
   typedef SBL::CSB::Particle_info_for_force_field                       Particle_info;
@@ -46,61 +45,90 @@ public:
   
   typedef SBL::IO::T_Potential_energy_parameters
   <Covalent_structure_base, Unit_system_traits,
-   SBL::IO::T_Get_particle_name_default<Covalent_structure_base>, FT>   Potential_energy_parameters_loader;
+   SBL::IO::T_Get_particle_name_default<Covalent_structure_base>, FT>   Potential_energy_parameters_loader_base;
+
+  class Potential_energy_parameters_loader : public Potential_energy_parameters_loader_base
+  {
+  public:
+    typedef Potential_energy_parameters_loader_base Base;
+    typedef Potential_energy_parameters_loader      Self;
+    
+    static std::string s_force_field;
+
+    boost::program_options::options_description add_options(void)const
+    {
+      boost::program_options::options_description options("Force Fields Parameters loader");
+      options.add_options()
+	("ff-type",
+	 boost::program_options::value<std::string>(&Self::s_force_field)->default_value("amber"), 
+	 "Force Field type (amber by default, or charmm).")
+	("ff-parameters-filename",
+	 boost::program_options::value<std::string>(&Base::s_file_name), 
+	 "Force Field parameters file name.");
+      return options;
+    }
+    
+    bool check_options(std::string& message)const
+    {
+      bool b = Base::check_options(message);
+      if(b)
+	{
+	  if(s_force_field.compare("amber") != 0 && s_force_field.compare("charmm") != 0)
+	    {
+	      message = "Force field type should be amber or charmm.";
+	      return false;
+	    }	    
+	}
+
+      return b;
+    }
+    
+    bool load(unsigned verbose, std::ostream& out)
+    {
+      if(s_force_field.compare("amber") == 0)
+	{
+	  Base::set_is_nanometer(true);
+	  Base::set_is_kilojoule(true);
+	  Base::set_is_coulomb(true);
+	  Base::set_is_degree(false);
+	  Base::set_ignore_1_3_interactions(true);
+	}
+      else if (s_force_field.compare("charmm") == 0)
+	{
+	  Base::set_is_nanometer(false);
+	  Base::set_is_kilojoule(false);
+	  Base::set_is_coulomb(true);
+	  Base::set_is_degree(true);
+	  Base::set_ignore_1_3_interactions(false);
+	}
+
+      return Base::load(verbose, out);
+    }
+  };
   
   //typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default
   typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal
-  <Covalent_structure_base, Potential_energy_parameters_loader>                          Structure_parameters_traits;
+  <Covalent_structure_base, Potential_energy_parameters_loader>         Structure_parameters_traits;
 
-  typedef Structure_parameters_traits::Covalent_structure          Covalent_structure;
-  typedef Structure_parameters_traits::Potential_energy_parameters Potential_energy_parameters;
-  typedef Structure_parameters_traits::Build_structure_parameters  Build_structure_parameters;
+  typedef typename Structure_parameters_traits::Covalent_structure               Covalent_structure;
+  typedef typename Structure_parameters_traits::Potential_energy_parameters      Potential_energy_parameters;
+  typedef typename Structure_parameters_traits::Build_structure_parameters       Build_structure_parameters;
   
   //Conformation definition
   typedef std::vector<K::FT> Conformation_base;
-  typedef SBL::Models::T_Conformation_with_covalent_structure<Conformation_base, Covalent_structure> Conformation; 
-  typedef SBL::Models::T_Conformation_traits<Conformation> Conformation_traits;
-  typedef SBL::Models::T_Conformations_file_loader<Conformation>   Conformations_loader;
+  typedef SBL::Models::T_Conformation_with_covalent_structure
+  <Conformation_base, Covalent_structure>                               Conformation; 
+  typedef SBL::Models::T_Conformation_traits<Conformation>              Conformation_traits;
+  typedef SBL::Models::T_Conformations_file_loader<Conformation>        Conformations_loader;
+  
+  typedef TForceFieldFunctionTraits
+  <Covalent_structure, Conformation, Potential_energy_parameters, Potential_energy_parameters_loader>       Force_field_function_traits;
 
-  //Visitors
-  typedef SBL::CSB::T_Bonded_particles_visitor<Covalent_structure> Bonds_visitor;
-  typedef SBL::CSB::T_Bond_angles_visitor<Covalent_structure>      Bond_angles_visitor;
-  typedef SBL::CSB::T_Dihedral_angles_visitor<Covalent_structure>  Proper_angles_visitor;
-  typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor
-  <Covalent_structure, Conformation>                               Non_bonded_visitor;
+  typedef typename Force_field_function_traits::
+  Molecular_potential_energy                                            Molecular_potential_energy;
 
-  //Energy Terms
-  typedef SBL::CSB::T_Molecular_potential_energy_bond_length_term_harmonic
-  <Conformation, Covalent_structure, Potential_energy_parameters>  Bond_length_term;
-  typedef SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic
-  <Conformation, Covalent_structure, Potential_energy_parameters>  Bond_angle_term;
-  typedef SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_periodic
-  <Conformation, Covalent_structure, Potential_energy_parameters>  Torsion_angle_term;
-  typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-  <Conformation, Covalent_structure, Potential_energy_parameters>  Lennard_Jones_term;
-  typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
-  <Conformation, Covalent_structure, Potential_energy_parameters>  Electrostatic_term;
-
-
-  //Energy Contributions
-  typedef SBL::CSB::T_Molecular_potential_energy_contribution
-  <Bonds_visitor, Bond_length_term>                                Bond_length_contribution;
-  typedef SBL::CSB::T_Molecular_potential_energy_contribution
-  <Bond_angles_visitor, Bond_angle_term>                           Bond_angle_contribution;
-  typedef SBL::CSB::T_Molecular_potential_energy_contribution
-  <Proper_angles_visitor, Torsion_angle_term>                      Torsion_angle_contribution;
-  typedef SBL::CSB::T_Molecular_potential_energy_contribution
-  <Non_bonded_visitor, Lennard_Jones_term>                         Lennard_Jones_contribution;         
-  typedef SBL::CSB::T_Molecular_potential_energy_contribution
-  <Non_bonded_visitor, Electrostatic_term>                         Electrostatic_contribution;
-
-  //Energy Function
-  typedef SBL::CSB::T_Molecular_potential_energy
-  <Bond_length_contribution,
-   Bond_angle_contribution,
-   Torsion_angle_contribution,
-   Lennard_Jones_contribution,
-   Electrostatic_contribution>                                     Molecular_potential_energy;
+  typedef typename Force_field_function_traits::
+  Molecular_potential_energy_gradient                                   Molecular_potential_energy_gradient;
   
   class Energy_evaluator
   {
@@ -146,42 +174,6 @@ public:
     }
     
   };//end class Energy_evaluator
-
-
-  //Gradient Terms
-  typedef SBL::CSB::T_Molecular_potential_energy_bond_length_gradient_harmonic
-  <Conformation, Covalent_structure, Potential_energy_parameters>  Bond_length_gradient_term;
-  typedef SBL::CSB::T_Molecular_potential_energy_bond_angle_gradient_harmonic
-  <Conformation, Covalent_structure, Potential_energy_parameters>  Bond_angle_gradient_term;
-  typedef SBL::CSB::T_Molecular_potential_energy_torsion_angle_gradient_periodic
-  <Conformation, Covalent_structure, Potential_energy_parameters>  Torsion_angle_gradient_term;
-  typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_gradient
-  <Conformation, Covalent_structure, Potential_energy_parameters>  Lennard_Jones_gradient_term;
-  typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_gradient
-  <Conformation, Covalent_structure, Potential_energy_parameters>  Electrostatic_gradient_term;
-
-
-  //Gradient Contributions
-  typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution
-  <Bonds_visitor, Bond_length_gradient_term>                       Bond_length_gradient_contribution;
-  typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution
-  <Bond_angles_visitor, Bond_angle_gradient_term>                  Bond_angle_gradient_contribution;
-  typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution
-  <Proper_angles_visitor, Torsion_angle_gradient_term>             Torsion_angle_gradient_contribution;
-  typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution
-  <Non_bonded_visitor, Lennard_Jones_gradient_term>                Lennard_Jones_gradient_contribution;
-  typedef SBL::CSB::T_Molecular_potential_energy_gradient_contribution
-  <Non_bonded_visitor, Electrostatic_gradient_term>                Electrostatic_gradient_contribution;
-
-
-  //Gradient Function
-  typedef SBL::CSB::T_Molecular_potential_energy_gradient
-  <Bond_length_gradient_contribution,
-   Bond_angle_gradient_contribution,
-   Torsion_angle_gradient_contribution,
-   Lennard_Jones_gradient_contribution,
-   Electrostatic_gradient_contribution>                            Molecular_potential_energy_gradient;
-
   
   class Gradient_evaluator
   {
@@ -256,12 +248,12 @@ public:
   public:
     inline ELSampleType operator()(void)
     {
-      std::vector<K::FT> cc(s_S->get_number_of_modeled_particles()*3, 0);
-      std::vector<Covalent_structure::Particle_rep> molecules;
+      std::vector<typename K::FT> cc(s_S->get_number_of_modeled_particles()*3, 0);
+      std::vector<typename Covalent_structure::Particle_rep> molecules;
       s_S->get_molecules(std::back_inserter(molecules));
       for(std::size_t i = 0; i < molecules.size(); i++)
 	{
-	  std::vector<Covalent_structure::Particle_rep> molecule;
+	  std::vector<typename Covalent_structure::Particle_rep> molecule;
 	  s_S->get_particles_in_molecule(molecules[i], std::back_inserter(molecule));
 	  coordinates_of_molecule(molecule.begin(), molecule.end(), cc);
 	}
@@ -282,7 +274,7 @@ public:
       InputIterator third = second;third++;
       for(InputIterator it = first; it != end; it++)
 	{
-	  Covalent_structure::Particle_rep p = *it;
+	  typename Covalent_structure::Particle_rep p = *it;
 	  int pp = s_S->get_model_position(p);
 	  
 	  //if the first particle, do nothing
@@ -293,7 +285,7 @@ public:
 
 	  //Find a second particle that is ensured to be already
 	  //modeled. Assert that one is found.
-	  Covalent_structure::Incident_bonds_iterator jt = s_S->incident_bonds_begin(p);
+	  typename Covalent_structure::Incident_bonds_iterator jt = s_S->incident_bonds_begin(p);
 	  while(jt != s_S->incident_bonds_end(p) &&
 		p < s_S->get_particle_rep(*jt, 1))
 	    jt++;
@@ -304,8 +296,9 @@ public:
 	      continue;
 	    }
 	  
-	  Covalent_structure::Particle_rep q = s_S->get_particle_rep(*jt, 1);
+	  typename Covalent_structure::Particle_rep q = s_S->get_particle_rep(*jt, 1);
 	  int pq = s_S->get_model_position(q);
+	  typename Covalent_structure::Bond_rep  bpq = s_S->get_bond_rep(p, q).second;
 	  FT d = Potential_energy_parameters::get_equilibrium_bond_length(*s_S, *jt);
 	  
 	  //if the second particle, set the x coordinate to the
@@ -329,10 +322,13 @@ public:
 	      continue;
 	    }
 	  
-	  Covalent_structure::Particle_rep r = s_S->get_particle_rep(*jt,1);
-	  Covalent_structure::Bond_rep  bpq = s_S->get_bond_rep(p, q).second;
-	  Covalent_structure::Bond_rep  bqr = s_S->get_bond_rep(q, r).second;
-	  Covalent_structure::Bond_angle_rep a_rep = s_S->get_bond_angle_rep(bpq, bqr).second;
+	  typename Covalent_structure::Particle_rep r = s_S->get_particle_rep(*jt,1);
+	  typename Covalent_structure::Bond_rep  bqr = s_S->get_bond_rep(q, r).second;
+	  typename Covalent_structure::Bond_angle_rep a_rep;
+	  if(s_S->get_bond_angle_rep(bpq, bqr).first)
+	    a_rep = s_S->get_bond_angle_rep(bpq, bqr).second;
+	  else
+	    continue;
 	  int pr = s_S->get_model_position(r);
 	  FT theta = Potential_energy_parameters::get_equilibrium_bond_angle(*s_S, a_rep);
 	  
@@ -360,7 +356,7 @@ public:
 	      continue;
 	    }
 	  
-	  Covalent_structure::Particle_rep s = s_S->get_particle_rep(*jt,1);
+	  typename Covalent_structure::Particle_rep s = s_S->get_particle_rep(*jt,1);
 	  int ps = s_S->get_model_position(s);
 	  
 	  //Otherwise, computes x, y and z as a function of
@@ -369,35 +365,35 @@ public:
 	  FT psi = dice();
 	  FT dqr = Potential_energy_parameters::get_equilibrium_bond_length(*s_S,  bqr);
 	  FT drs = Potential_energy_parameters::get_equilibrium_bond_length(*s_S, bpq);
-	  K::FT D21 = -d*std::cos(theta);
-	  K::FT D22 = d*std::sin(theta)*std::cos(psi);
-	  K::FT D23 = d*std::sin(theta)*std::sin(psi);
-	  K::FT AB1 = (cc[3*pr  ]-cc[3*ps  ])/drs;
-	  K::FT AB2 = (cc[3*pr+1]-cc[3*ps+1])/drs;
-	  K::FT AB3 = (cc[3*pr+2]-cc[3*ps+2])/drs;
-	  K::FT BC1 = (cc[3*pq  ]-cc[3*pr  ])/dqr;
-	  K::FT BC2 = (cc[3*pq+1]-cc[3*pr+1])/dqr;
-	  K::FT BC3 = (cc[3*pq+2]-cc[3*pr+2])/dqr;
-	  K::FT N1 = AB2*BC3 - BC2*AB3;
-	  K::FT N2 = BC1*AB3 - AB1*BC3;
-	  K::FT N3 = AB1*BC2 - BC1*AB2;
-	  K::FT DN = std::sqrt(N1*N1 + N2*N2 + N3*N3);
+	  FT D21 = -d*std::cos(theta);
+	  FT D22 = d*std::sin(theta)*std::cos(psi);
+	  FT D23 = d*std::sin(theta)*std::sin(psi);
+	  FT AB1 = (cc[3*pr  ]-cc[3*ps  ])/drs;
+	  FT AB2 = (cc[3*pr+1]-cc[3*ps+1])/drs;
+	  FT AB3 = (cc[3*pr+2]-cc[3*ps+2])/drs;
+	  FT BC1 = (cc[3*pq  ]-cc[3*pr  ])/dqr;
+	  FT BC2 = (cc[3*pq+1]-cc[3*pr+1])/dqr;
+	  FT BC3 = (cc[3*pq+2]-cc[3*pr+2])/dqr;
+	  FT N1 = AB2*BC3 - BC2*AB3;
+	  FT N2 = BC1*AB3 - AB1*BC3;
+	  FT N3 = AB1*BC2 - BC1*AB2;
+	  FT DN = std::sqrt(N1*N1 + N2*N2 + N3*N3);
 	  N1 /= DN; N2 /= DN; N3 /= DN;
-	  K::FT Y1 = N2*BC3 - BC2*N3;
-	  K::FT Y2 = BC1*N3 - N1*BC3;
-	  K::FT Y3 = N1*BC2 - BC1*N2;
-	  K::FT M11 = BC1;
-	  K::FT M21 = BC2;
-	  K::FT M31 = BC3;
-	  K::FT M12 = Y1;
-	  K::FT M22 = Y2;
-	  K::FT M32 = Y3;
-	  K::FT M13 = N1;
-	  K::FT M23 = N2;
-	  K::FT M33 = N3;
-	  K::FT D1 = M11*D21 + M12*D22 + M13*D23;
-	  K::FT D2 = M21*D21 + M22*D22 + M23*D23;
-	  K::FT D3 = M31*D21 + M32*D22 + M33*D23;
+	  FT Y1 = N2*BC3 - BC2*N3;
+	  FT Y2 = BC1*N3 - N1*BC3;
+	  FT Y3 = N1*BC2 - BC1*N2;
+	  FT M11 = BC1;
+	  FT M21 = BC2;
+	  FT M31 = BC3;
+	  FT M12 = Y1;
+	  FT M22 = Y2;
+	  FT M32 = Y3;
+	  FT M13 = N1;
+	  FT M23 = N2;
+	  FT M33 = N3;
+	  FT D1 = M11*D21 + M12*D22 + M13*D23;
+	  FT D2 = M21*D21 + M22*D22 + M23*D23;
+	  FT D3 = M31*D21 + M32*D22 + M33*D23;
 	  
 
 	  cc[3*pp  ] = cc[3*pq  ] + D1;
@@ -410,5 +406,76 @@ public:
 
 };
 
+template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
 template<class ELSampleType>
-Amber_traits::Covalent_structure* Amber_traits::T_Conformation_random_generator<ELSampleType>::s_S = NULL;
+typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
+T_Force_field_atomic_traits<TForceFieldFunctionTraits>::T_Conformation_random_generator<ELSampleType>::s_S = NULL;
+template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
+T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Energy_evaluator::s_SE = NULL;
+template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
+T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Gradient_evaluator::s_SG = NULL;
+template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+std::string
+T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Potential_energy_parameters_loader::s_force_field = "amber";
+
+namespace SBL
+{
+  template <class CS, class Conf, class E>
+  class T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<SBL::Models::T_Conformation_with_covalent_structure<Conf, CS>, E> >
+  {
+  public:
+    typedef SBL::Models::T_Conformation_with_implicit_height<SBL::Models::T_Conformation_with_covalent_structure<Conf, CS>, E> Conformation;
+    typedef SBL::Models::T_Conformation_traits<Conformation>      Conformation_traits;
+    static CS* s_S;
+    std::ostream& operator()(const Conformation& C, std::ostream& out)const
+    {
+      for(std::size_t n = 1; n <= Conformation_traits::dimension(C)/3; n++)
+	{
+	  int N = s_S->get_particles()[n-1].res_id;
+	  if(N < 10)
+	    out << "ATOM      ";
+	  else if(N < 100)
+	    out << "ATOM     ";
+	  else if(N < 1000)
+	    out << "ATOM    ";
+	  else if(N < 10000)
+	    out << "ATOM   ";
+	  out << N << "  " << s_S->get_particles()[n-1].atom_name[0] << "   ";
+	  //Some amino acids are written with a four letter code
+	  //(starting with N or C for temrinals), so we put only the
+	  //three last caracters
+	  out << s_S->get_particles()[n-1].res_name.substr(s_S->get_particles()[n-1].res_name.length()-3, 3);
+	  out << " " << s_S->get_particles()[n-1].chain_id << "        ";
+	  out<< std::fixed << std::setprecision(3);
+	  if(Conformation_traits::at(C, (n-1)*3) > 0)
+	    out << " ";
+	  if(CGAL::abs(Conformation_traits::at(C, (n-1)*3)) < 10)
+	    out << "  ";
+	  else if(CGAL::abs(Conformation_traits::at(C, (n-1)*3)) < 100)
+	    out << " ";
+	  out << Conformation_traits::at(C, (n-1)*3);
+	  if(Conformation_traits::at(C, (n-1)*3+1) > 0)
+	    out << " ";
+	  if(CGAL::abs(Conformation_traits::at(C, (n-1)*3+1)) < 10)
+	    out << "  ";
+	  else if(CGAL::abs(Conformation_traits::at(C, (n-1)*3+1)) < 100)
+	    out << " ";
+	  out << Conformation_traits::at(C, (n-1)*3+1);
+	  if(Conformation_traits::at(C, (n-1)*3+2) > 0)
+	    out << " ";
+	  if(CGAL::abs(Conformation_traits::at(C, (n-1)*3+2)) < 10)
+	    out << "  ";
+	  else if(CGAL::abs(Conformation_traits::at(C, (n-1)*3+2)) < 100)
+	    out << " ";
+	  out << Conformation_traits::at(C, (n-1)*3+2) << "  1.00  0.00";
+	  out << std::endl;
+	}
+      out << "END" << std::endl;
+      return out;
+    }      
+  };
+  template <class CS, class Conf, class E>
+  CS* T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<SBL::Models::T_Conformation_with_covalent_structure<Conf, CS>, E> >::s_S = NULL;
+}//end namespace SBL

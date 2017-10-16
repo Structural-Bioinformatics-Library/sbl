@@ -73,10 +73,24 @@ int main(int argc, char *argv[])
       tg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       ljg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
       eg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
+      std::vector<FT> Cp;
       out << C.size();
       for(std::size_t j = 0; j < C.size(); j++)
-	out << " " << Unit_system_traits::value(C[j]);
+	{
+	  Cp.push_back(Unit_system_traits::value(C[j]));
+	  out << " " << Unit_system_traits::value(C[j]);
+	}
       std::cout << energy(conformation_loader.get_geometric_model_ensemble()[i], S) << std::endl;
+      std::cout << energy(Cp, S) << std::endl;
+      Molecular_potential_energy_numerical_gradient numeric;
+      C.clear();
+      numeric(conformation_loader.get_geometric_model_ensemble()[i], S, C);
+      Cp.clear();
+      for(std::size_t j = 0; j < C.size(); j++)
+	{
+	  Cp.push_back(Unit_system_traits::value(C[j]));
+	}
+      std::cout << energy(Cp, S) << std::endl;
     }
   out.close();
   //! [Computing gradient of potential energy]

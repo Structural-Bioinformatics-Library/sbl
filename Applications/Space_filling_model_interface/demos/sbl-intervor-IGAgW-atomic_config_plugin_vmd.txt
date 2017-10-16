@@ -1,6 +1,6 @@
 filename = /path/ #PDB entry
-igL = "" #Specifying light chains
-igH = "" #Specifying heavy chains
+igL = "" # Specification for light chains
+igH = "" # Specification for heavy chains
 ag = "" #Specifying antigen chains
 interface-shelling = false #Do the shelling of each non empty tricolor interface
 no-water = false #Do not load water molecules

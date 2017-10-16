@@ -1,6 +1,6 @@
 #include<iostream>
 #include<math.h>
-#include <SBL/GT/NN_naive.hpp>
+#include <SBL/GT/NN_linear_scan.hpp>
 
 class Point_type
 {
@@ -36,7 +36,7 @@ public:
 
 
 
-typedef SBL::GT::T_NN_naive<Distance>              NN;
+typedef SBL::GT::T_NN_linear_scan<Distance>              NN;
 
 int main( int argc, char **argv ){
 

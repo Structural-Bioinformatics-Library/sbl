@@ -6,12 +6,12 @@
 //Geometry
 #include <SBL/GT/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/GT/ANN_meta.hpp>
-#include <SBL/GT/NN_naive.hpp>
+#include <SBL/GT/NN_linear_scan.hpp>
 
 //Explorer
 #include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
-#include <SBL/CSB/Real_value_function_minimizer.hpp>
+#include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
 #include "Exploration_algorithm_TRRT_with_quench.hpp"
 #include "Exploration_parameters.hpp"
 #include "Distance_functions.hpp"
@@ -36,7 +36,7 @@ typedef SBL::Models::T_Conformation_traits<EL_sample_type>       EL_sample_trait
 typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 
 //Quench a 2D point
-typedef SBL::CSB::T_Real_value_function_minimizer
+typedef SBL::CSB::T_Real_value_function_minimizer_LBFGS
 <EL_sample_type, Get_height, Get_gradient>                        Quencher;
 
 //Generation of a random 2D point
@@ -71,7 +71,7 @@ typedef T_Exploration_parameters_default<FT, Distance>             Exploration_p
 // typedef SBL::GT::T_ANN_metric_space_proximity_tree<Distance>            ANN_proximity_tree;
 // typedef SBL::GT::T_ANN_meta
 // <ANN_proximity_tree, Exploration_parameters_base::Is_lower_sample> Search_engine;
-typedef SBL::GT::T_NN_naive<Distance> Search_engine;
+typedef SBL::GT::T_NN_linear_scan<Distance> Search_engine;
 
 typedef T_Sample_selector_for_TRRT<EL_sample_type,
 				   Sample_random_generator,

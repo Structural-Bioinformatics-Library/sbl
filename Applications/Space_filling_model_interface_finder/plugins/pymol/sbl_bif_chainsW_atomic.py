@@ -24,6 +24,7 @@ def run(app):
    bif_threshold_1 = tkSimpleDialog.askstring('bif-threshold_1', 'Threshold on the number of atoms at an interface:', parent=app.root)
    hetatoms_1 = tkSimpleDialog.askstring('hetatoms_1', 'Load hetero-atoms:', parent=app.root)
    no_water_1 = tkSimpleDialog.askstring('no-water_1', 'Do not load water molecules:', parent=app.root)
+   internal_biochem_annotations_1 = tkSimpleDialog.askstring('internal-biochem-annotations_1', ' Report S-S bonds and salt bridges within labels:', parent=app.root)
    filename_1 = tkFileDialog.askopenfilename()
    otheroptions = tkSimpleDialog.askstring('Other Options', 'Other command-line options:', parent=app.root)
    cmd = "sbl-bif-chainsW-atomic.exe -v 3 -d . %s" % otheroptions
@@ -33,6 +34,8 @@ def run(app):
       cmd += " --hetatoms %s" % hetatoms_1
    if no_water_1 not in "":
       cmd += " --no-water %s" % no_water_1
+   if internal_biochem_annotations_1 not in "":
+      cmd += " --internal-biochem-annotations %s" % internal_biochem_annotations_1
    if filename_1 not in "":
       cmd += " --filename %s" % filename_1
    cmd += " --bif-viewer pymol "

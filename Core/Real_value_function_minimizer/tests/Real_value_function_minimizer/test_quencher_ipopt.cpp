@@ -1,4 +1,4 @@
-#include <SBL/CSB/Real_value_function_minimizer.hpp>
+#include <SBL/CSB/Real_value_function_minimizer_Ipopt.hpp>
 #include <SBL/Models/Conformation_traits_vector.hpp>
 
 #include <map>
@@ -30,7 +30,7 @@ public:
   }
 };
 
-typedef SBL::CSB::T_Real_value_function_minimizer
+typedef SBL::CSB::T_Real_value_function_minimizer_Ipopt
 <Point, Energy_evaluator, Gradient_evaluator>                Quencher;
 
 int main(int argv, char** argc){

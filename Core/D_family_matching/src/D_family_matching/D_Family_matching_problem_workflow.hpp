@@ -144,7 +144,7 @@ public:
   inline T_D_Family_matching_problem_workflow(const std::string& application_name, const std::string& specific_help);
 
   
-  //! \cond INTERNAL_PUBLIC_METHODS
+  
 
   //! @}
   //! \name Public methods
@@ -191,8 +191,6 @@ T_D_Family_matching_problem_workflow(const std::string& application_name, const 
   
   this->build();
 }
-
-//! \cond INTERNAL_PUBLIC_METHODS
 
 template <class Traits>
 void

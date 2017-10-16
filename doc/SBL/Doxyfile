@@ -273,6 +273,8 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "palse=\sbl_ref_package{PALSE}" \
                          "sbl_program_options_header{1}= The main options of the program \1 are:<br/>" \
                          "sbl_program_option_header{1}= The main option of the program \1 is:<br/>" \
+                         "sbl_module_options_header{1}= The main options of the module \1 are:<br/>" \
+                         "sbl_module_option_header{1}= The main option of the module \1 is:<br/>" \
                          "sbl_program_option{2}=<b><tt>\1</tt></b>: \2<br/>" \
                          "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em></b>: \2<br/>" \
                          "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int(=\2)</em></b>: \3<br/>" \
@@ -349,6 +351,11 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "Apurva=\sbl_ref_package{Apurva}"\
                          "OpenMM=<a HREF=\"http://simtk.org/projects/openmm\">OpenMM</a>"\
                          "Gromacs=<a HREF=\"http://www.gromacs.org/\">Gromacs</a>"\
+                         "FLANN=<a HREF=\"http://www.cs.ubc.ca/research/flann/\">FLANN</a>"\
+                         "Ipopt=<a HREF=\"https://projects.coin-or.org/Ipopt\">Ipopt</a>"\
+                         "LBFGSpp=<a HREF=\"http://yixuan.cos.name/LBFGSpp/doc/index.html\">LBFGS++</a>"\
+                         "rapidxml=<a HREF=\"http://rapidxml.sourceforge.net/manual.html\">rapidxml</a>"\
+                         "OpenMP=<a HREF=\"http://www.openmp.org/\">OpenMP</a>"\
                          "wwwAmber=<a HREF=\"http://ambermd.org/\">Amber</a>"\
 			 "wwwMartini=<a HREF=\"http://cgmartini.nl/\">Martini</a>"\
                          "wwwCHARMM=<a HREF=\"http://www.charmm.org/\">CHARMM</a>"\
@@ -1787,6 +1794,7 @@ EXTRA_PACKAGES         = comment \
                          algorithmic \
                          amssymb \
                          amsmath \
+                         calligra \
                          xspace \
                          xparse \
                          nicefrac \

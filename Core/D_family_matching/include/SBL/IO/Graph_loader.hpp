@@ -29,7 +29,7 @@
 
 
 /**
-   \file Graph_loader.hpp
+   \file SBL/IO/Graph_loader.hpp
 
    \brief A loader for graphs. Loads the so called weighted graph of intersections for two clusterings.
 

@@ -212,8 +212,6 @@ namespace SBL
     template <class ModuleTraits>
     unsigned T_RST_MST_D_Family_matching_module<ModuleTraits>::s_D = 1;
 
-    //! \cond INTERNAL_PUBLIC_METHODS
-
     template <class ModuleTraits>
     T_RST_MST_D_Family_matching_module<ModuleTraits>::
     T_RST_MST_D_Family_matching_module(void)

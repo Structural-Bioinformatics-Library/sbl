@@ -1,5 +1,5 @@
 filename = /path/ #PDB entry
-domain-labels = /path/ #Specification file name for domain labels
+domain-labels = /path/ #Specification file for domain labels
 interface-shelling = false #Do the shelling of each non empty tricolor interface
 no-water = false #Do not load water molecules
 hetatoms = false #Load hetero-atoms

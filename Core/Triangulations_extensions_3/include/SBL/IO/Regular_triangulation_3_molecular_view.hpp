@@ -226,8 +226,8 @@ namespace SBL
 	      
 	  }
 
-	Molecular_view<Viewer, std::pair<typename Gt::Bare_point, typename Gt::Bare_point> >(viewer, 
-											     std::make_pair(typename Gt::Bare_point(x1, y1, z1), typename Gt::Bare_point(x2, y2, z2)));
+	Molecular_view<Viewer, std::pair<typename Gt::Point_3, typename Gt::Point_3> >(viewer, 
+											     std::make_pair(typename Gt::Point_3(x1, y1, z1), typename Gt::Point_3(x2, y2, z2)));
       }
       
       template <class InputIterator>

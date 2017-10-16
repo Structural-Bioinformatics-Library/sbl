@@ -26,6 +26,11 @@
 #ifndef _SBL_CADS_ALGORITHMS_HPP_
 #define _SBL_CADS_ALGORITHMS_HPP_
 
+#ifndef _BOOST_PROGRAM_OPTIONS_OPTIONS_DESCRIPTION_HPP_
+#define _BOOST_PROGRAM_OPTIONS_OPTIONS_DESCRIPTION_HPP_
+#include <boost/program_options/options_description.hpp>
+#endif
+
 
 /**
    \file Algorithms.hpp

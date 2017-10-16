@@ -382,7 +382,7 @@ namespace SBL
     SBL::IO::VMD_viewer viewer(out_vmd);
     viewer.make_add_molecule((prefix + "_minima.pdb").c_str());
     viewer.set_representation("vdw");
-    viewer << "mol modcolor 0 top \"ResType\"\n";
+    viewer << "mol modcolor 0 top \"Name\"\n";
   }
     out_vmd.close();
     std::ofstream out_pdb((prefix + "_minima.pdb").c_str());
@@ -434,24 +434,17 @@ namespace SBL
 #ifdef IS_SAMPLE_MOLECULE
               if(Self::s_molecular_viewer_name.compare("vmd") == 0)
                 {
-    SBL::T_Conformation_to_PDB<EL_sample_type> to_pdb;
-    std::ostringstream oss_pdb;
-    oss_pdb << prefix << "_minima" << (this->m_explorer->get_last_sample() + 1) << ".pdb";
-    std::ofstream out_vmd((prefix + "_minima.vmd").c_str());
-    {
-      SBL::IO::VMD_viewer viewer(out_vmd);
-      viewer.make_add_molecules_with_index((prefix + "_minima").c_str(), ".pdb", this->m_explorer->get_last_sample() + 1);
-    }
-    out_vmd.close();
     EL_sample_type* r = this->m_explorer->get_sample(0);
+    EL_sample_type a;
+    SBL::T_Conformation_to_PDB<EL_sample_type> to_pdb;
     if(this->m_nb_reports == 0)
       {
 	std::ofstream out_pdb_1((prefix + "_minima1.pdb").c_str());  
 	to_pdb(*r, out_pdb_1);
 	out_pdb_1.close();
+	Conformation_traits::build(Conformation_traits::dimension(*r), Conformation_traits::begin(*r), Conformation_traits::end(*r), a);
       }
-
-    std::ofstream out_pdb(oss_pdb.str().c_str());  
+    
     EL_sample_type* s = this->m_explorer->get_sample(this->m_explorer->get_last_sample());
     std::vector<typename CGAL::Cartesian<FT>::Point_3> C1;
     for(unsigned i = 0; i < Conformation_traits::dimension(*s)/3; i++)
@@ -462,11 +455,28 @@ namespace SBL
     Rigid_registration rigid_registration;
     std::vector<FT> aligned;
     rigid_registration(C2, C1, std::back_inserter(aligned));
-    EL_sample_type a;
     Conformation_traits::build(aligned.size(), aligned.begin(), aligned.end(), a);
+	
+    std::ostringstream oss_pdb;
+    oss_pdb << prefix << "_minima" << this->m_explorer->get_number_of_samples() << ".pdb";
+    std::ofstream out_pdb(oss_pdb.str().c_str());  
     to_pdb(a, out_pdb);
     out_pdb.close();
-		}    
+
+    std::ofstream out_vmd((prefix + "_minima.vmd").c_str());
+    {
+      SBL::IO::VMD_viewer viewer(out_vmd);
+      viewer.make_add_molecules_with_index((prefix + "_minima").c_str(), ".pdb", this->m_explorer->get_number_of_samples());
+      // if(this->m_nb_reports == 0)
+	{
+	  viewer.set_representation("vdw");
+	  viewer << "mol modcolor 0 top \"Name\"\n";
+	}
+    }
+    out_vmd.close();
+		}
+
+	      
     this->m_nb_reports++;          
 #endif
   

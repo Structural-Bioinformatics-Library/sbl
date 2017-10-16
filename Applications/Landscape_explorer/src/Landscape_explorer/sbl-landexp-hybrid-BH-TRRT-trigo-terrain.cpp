@@ -13,7 +13,7 @@
 //Explorer
 #include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
-#include <SBL/CSB/Real_value_function_minimizer.hpp>
+#include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_algorithm_basins_hopping_hybridized.hpp"
 #include "Exploration_algorithm_TRRT.hpp"
@@ -40,7 +40,7 @@ typedef SBL::Models::T_Conformation_traits<EL_sample_type>       EL_sample_trait
 typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 
 //Quench a 2D point
-typedef SBL::CSB::T_Real_value_function_minimizer
+typedef SBL::CSB::T_Real_value_function_minimizer_LBFGS
 <EL_sample_type, Get_height, Get_gradient>                        Quencher;
 
 //Generation of a random 2D point

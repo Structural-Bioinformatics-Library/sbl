@@ -68,6 +68,13 @@
 #include <SBL/GT/Spherical_kernel_extension_3.hpp>
 #endif
 
+#ifndef CGAL_VERSION_GEQ_4_10
+#ifndef _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
+#define _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
+#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
+#endif
+#endif
+
 namespace SBL
 {
 
@@ -104,10 +111,14 @@ namespace SBL
 
       typedef typename CGAL::Simple_cartesian<CGAL::Gmpq>      Exact_input_kernel;
 
+#ifdef CGAL_VERSION_GEQ_4_10
+      typedef Exact_input_kernel Exact_geom_traits;
+#else
       typedef typename 
       CGAL::Regular_triangulation_euclidean_traits_3
       <Exact_input_kernel>                                     Exact_geom_traits;
-
+#endif
+      
       typedef typename CGAL::Exact_spherical_kernel_3          Exact_spherical_kernel;
 
       typedef typename LinearIntervalKernel3::Point_3          Point_3_output; 
@@ -144,6 +155,16 @@ namespace SBL
 
 	inline typename TempInputKernel::Point_3 operator()(Cell_handle c)const
 	{
+#ifdef CGAL_VERSION_GEQ_4_10
+	  typename TempInputKernel::Weighted_point_3 p_1
+	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(0)->point()));
+	  typename TempInputKernel::Weighted_point_3 p_2
+	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(1)->point()));
+	  typename TempInputKernel::Weighted_point_3 p_3
+	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(2)->point()));
+	  typename TempInputKernel::Weighted_point_3 p_4
+	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(3)->point()));
+#else
 	  typename TempInputKernel::Point_3 p_1
 	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(0)->point()));
 	  typename TempInputKernel::Point_3 p_2
@@ -152,6 +173,7 @@ namespace SBL
 	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(2)->point()));
 	  typename TempInputKernel::Point_3 p_4
 	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(3)->point()));
+#endif
 	
 	  return typename TempInputKernel::Construct_weighted_circumcenter_3()(p_1, p_2, p_3, p_4);
 	}
@@ -163,17 +185,17 @@ namespace SBL
 
 	  typename TempSphericalKernel::Sphere_3 S_1
 	    (CGAL::Cartesian_converter<Input_kernel, TempSphericalKernel>()
-	     (f.first->vertex((f.second + 1) % 4)->point()),
+	     (f.first->vertex((f.second + 1) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 1) % 4)->point().weight() + A.get_alpha()));
 	  typename TempSphericalKernel::Sphere_3 S_2
 	    (CGAL::Cartesian_converter<Input_kernel, TempSphericalKernel>()
-	     (f.first->vertex((f.second + 2) % 4)->point()),
+	     (f.first->vertex((f.second + 2) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 2) % 4)->point().weight() + A.get_alpha()));
 	  typename TempSphericalKernel::Sphere_3 S_3
 	    (CGAL::Cartesian_converter<Input_kernel, TempSphericalKernel>()
-	     (f.first->vertex((f.second + 3) % 4)->point()),
+	     (f.first->vertex((f.second + 3) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 3) % 4)->point().weight() + A.get_alpha()));
 
@@ -228,17 +250,17 @@ namespace SBL
 
 	  typename TempSphericalKernel::Sphere_3 S_1
 	    (CGAL::Cartesian_converter<Input_kernel, TempSphericalKernel>()
-	     (f.first->vertex((f.second + 1) % 4)->point()),
+	     (f.first->vertex((f.second + 1) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 1) % 4)->point().weight() + A.get_alpha()));
 	  typename TempSphericalKernel::Sphere_3 S_2
 	    (CGAL::Cartesian_converter<Input_kernel, TempSphericalKernel>()
-	     (f.first->vertex((f.second + 2) % 4)->point()),
+	     (f.first->vertex((f.second + 2) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 2) % 4)->point().weight() + A.get_alpha()));
 	  typename TempSphericalKernel::Sphere_3 S_3
 	    (CGAL::Cartesian_converter<Input_kernel, TempSphericalKernel>()
-	     (f.first->vertex((f.second + 3) % 4)->point()),
+	     (f.first->vertex((f.second + 3) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 3) % 4)->point().weight() + A.get_alpha()));
 
@@ -653,13 +675,13 @@ namespace SBL
     {
       typename SphericalKernel3::Sphere_3 S_1
 	(CGAL::Cartesian_converter<Input_kernel, SphericalKernel3>()
-	 (this->m_edge.first->vertex(this->m_edge.second)->point()),
+	 (this->m_edge.first->vertex(this->m_edge.second)->point().point()),
 	 CGAL::NT_converter<typename Input_kernel::FT, typename SphericalKernel3::FT>()
 	 (this->m_edge.first->vertex(this->m_edge.second)->point().weight() + 
 	  (*this->m_alpha_complex).get_alpha()));
       typename SphericalKernel3::Sphere_3 S_2
       (CGAL::Cartesian_converter<Input_kernel, SphericalKernel3>()
-       (this->m_edge.first->vertex(this->m_edge.third)->point()),
+       (this->m_edge.first->vertex(this->m_edge.third)->point().point()),
        CGAL::NT_converter<typename Input_kernel::FT, typename SphericalKernel3::FT>()
        (this->m_edge.first->vertex(this->m_edge.third)->point().weight() + 
 	(*this->m_alpha_complex).get_alpha()));
@@ -712,9 +734,13 @@ namespace SBL
 				const typename SphericalKernel3::FT& squared_radius)
     {
       if(this->is_boundary_Voronoi_segment(edge))
-	return this->get_area_from_Voronoi_segment(edge);
+	{
+	  return this->get_area_from_Voronoi_segment(edge);
+	}
       else
-	return this->get_area_from_circular_arc(edge, squared_radius);
+	{
+	  return this->get_area_from_circular_arc(edge, squared_radius);
+	}
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
@@ -735,7 +761,9 @@ namespace SBL
 	return this->multiply_by_pi(squared_radius);
       else
 	for(unsigned i = 0; i < this->m_boundary_edges.size(); i++)
-	  area += this->get_area_from_boundary_edge(this->m_boundary_edges[i], squared_radius);
+	  {
+	    area += this->get_area_from_boundary_edge(this->m_boundary_edges[i], squared_radius);
+	  }
       return area;
     }
 
@@ -753,7 +781,7 @@ namespace SBL
 	{
 	  CGAL::Uncertain<CGAL::Sign> s = this->is_last_edge_positively_oriented
 	    <Exact_geom_traits, Exact_spherical_kernel>(source, target);
-	  return CGAL::is_certain(s) ? CGAL::get_certain(s) : CGAL::ZERO;
+	  return s.inf() == s.sup() ? CGAL::get_certain(s) : CGAL::ZERO;
 	}
     }
 

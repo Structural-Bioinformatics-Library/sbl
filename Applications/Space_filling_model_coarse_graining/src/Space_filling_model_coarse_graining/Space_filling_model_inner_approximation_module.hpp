@@ -110,6 +110,12 @@
 #include <SBL/IO/Sphere_3_molecular_view.hpp>
 #endif
 
+#ifndef CGAL_VERSION_GEQ_4_10
+#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
+#else
+#include <CGAL/Regular_triangulation_vertex_base_3.h>
+#endif
+
 namespace SBL
 {
 
@@ -204,17 +210,28 @@ namespace SBL
       //! 3D geometric kernel used for representing the objects in the medial-axis (see \sbl_ref_package{Union_of_balls_medial_axis_3}).
       typedef typename Medial_axis::Delaunay_triangulation_3::Geom_traits::Kernel        Medial_axis_kernel;
 
+#ifdef CGAL_VERSION_GEQ_4_10
       //! Traits class for the 3D triangulation of the arrangements (i.e 3D balls) used in the inner cover.
-      typedef CGAL::Regular_triangulation_euclidean_traits_3<AC_kernel>                  Triangulation_of_arrangements_traits;
-
-      //! Compare the radius of the smallest orthogonal sphere of input spheres to a given  radius.
-      typedef typename Triangulation_of_arrangements_traits::
-      Compare_weighted_squared_radius_3                                                  Compare_weighted_squared_radius_3;
+      typedef AC_kernel                                                                  Triangulation_of_arrangements_traits;
 
       //! Base representation of a vertex in the triangulation of arrangements.
+      typedef CGAL::Regular_triangulation_vertex_base_3<AC_kernel, CGAL::Triangulation_vertex_base_with_info_3
+      <Info_for_triangulation_of_arrangements,
+       Triangulation_of_arrangements_traits> >                                           Triangulation_vertex_base_3;
+
+#else
+      //! Traits class for the 3D triangulation of the arrangements (i.e 3D balls) used in the inner cover.
+      typedef CGAL::Regular_triangulation_euclidean_traits_3<AC_kernel>                  Triangulation_of_arrangements_traits;
+            //! Base representation of a vertex in the triangulation of arrangements.                                                             
       typedef CGAL::Triangulation_vertex_base_with_info_3
       <Info_for_triangulation_of_arrangements,
        Triangulation_of_arrangements_traits>                                             Triangulation_vertex_base_3;
+
+#endif
+      
+      //! Compare the radius of the smallest orthogonal sphere of input spheres to a given  radius.
+      typedef typename Triangulation_of_arrangements_traits::
+      Compare_weighted_squared_radius_3                                                  Compare_weighted_squared_radius_3;
 
       //! Base representation of a cell in the triangulation of arrangements.
       typedef CGAL::Regular_triangulation_cell_base_3

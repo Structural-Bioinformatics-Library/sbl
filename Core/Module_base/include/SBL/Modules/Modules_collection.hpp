@@ -165,10 +165,11 @@ namespace SBL
 	  }
       }
 
-      void set_report_mode(std::ios_base::open_mode report_mode)
+      /*void set_report_mode(std::ios_base::openmode report_mode)
       {
 	Base::set_report_mode(report_mode);
-      }
+	}*/
+                                                                                   
 
       //! @}
       //! \name Mandatory Requirements

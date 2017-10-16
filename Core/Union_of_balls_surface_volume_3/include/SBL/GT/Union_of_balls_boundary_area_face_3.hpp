@@ -451,7 +451,7 @@ namespace SBL
       catch(CGAL::Uncertain_conversion_exception e)
 	{
 	  CGAL::Uncertain<CGAL::Sign> s = this->template is_largest_part_of_circle<CGAL::Exact_spherical_kernel_3>(h);
-	  return CGAL::is_certain(s) ? CGAL::get_certain(s) : CGAL::ZERO;
+	  return s.inf() == s.sup() ? CGAL::get_certain(s) : CGAL::ZERO;
 	}
     }
 
@@ -486,7 +486,7 @@ namespace SBL
       catch(CGAL::Uncertain_conversion_exception e)
 	{	
 	  CGAL::Uncertain<bool> b = this->template is_incident_to_face_of_smallest_part_of_sphere<CGAL::Exact_spherical_kernel_3>(h);
-	  return CGAL::is_certain(b) ? CGAL::get_certain(b) : false;
+	  return b.inf() == b.sup() ? CGAL::get_certain(b) : false;
 	}	
     }
 
@@ -602,7 +602,7 @@ namespace SBL
 	(this->m_boundary.template get_supporting_sphere<SphericalKernel3>(face).squared_radius());
 
       CGAL::Uncertain<bool> b = (this->multiply_by_pi(2) >= sum_of_angles + sum_of_geodesic_curvatures);
-      assert(!b.is_certain() || b);
+      assert((b.inf() != b.sup()) || b);
       return squared_radius_of_sphere * 
 	(this->multiply_by_pi(2) - sum_of_angles - sum_of_geodesic_curvatures);
     }

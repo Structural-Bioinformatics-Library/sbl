@@ -133,7 +133,7 @@ reader is reffered to the package \sbl_ref_package{ParticleAnnotator}.
   the type of the 3D ball represented by its bounding sphere, while
   \sbl_tparam{Point3} determines the type of the center ofthe 3D
   ball. \sbl_tparam{Sphere3} can be a geometric object from the \CGAL
-  library (CGAL::Weighted_point or CGAL::Sphere_3), or the particle
+  library (CGAL::Weighted_point_3 or CGAL::Sphere_3), or the particle
   type of the class SBL::Models::T_Geometric_particle_traits . By
   default, \sbl_tparam{Point3} is inferred from the center type of
   \sbl_tparam{Sphere3}.	    

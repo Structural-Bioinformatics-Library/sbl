@@ -58,6 +58,7 @@ namespace SBL
       enum Comparison_type
 	{
 	  CONSTRUCTION,
+	  K_NEAREST_QUERY,
 	  NEAREST_QUERY,
 	  DYNAMICAL
 	};
@@ -94,6 +95,9 @@ namespace SBL
       inline void compare_nearest_query(Algorithm1& algo_1, Algorithm2& algo_2, std::ostream& out = std::cout);
 
       template <class Algorithm1, class Algorithm2>
+      inline void compare_k_nearest_query(Algorithm1& algo_1, Algorithm2& algo_2, unsigned k, std::ostream& out = std::cout);
+
+      template <class Algorithm1, class Algorithm2>
       inline void compare_dynamical(Algorithm1& algo_1, Algorithm2& algo_2, std::ostream& out = std::cout);
 
     };
@@ -126,6 +130,9 @@ namespace SBL
       std::advance(it, n - d);
       std::copy(begin, it, std::back_inserter(this->m_points));
       std::copy(it, end, std::back_inserter(this->m_queries));
+      //std::copy(begin, end, std::back_inserter(this->m_points));
+      //std::copy(begin, end, std::back_inserter(this->m_queries));
+      
     }
 
     template <class GeometricKernelD>
@@ -149,6 +156,9 @@ namespace SBL
 	  break;
 	case NEAREST_QUERY : 
 	  this->compare_nearest_query(algo_1, algo_2, out);
+	  break;
+	case K_NEAREST_QUERY : 
+	  this->compare_k_nearest_query(algo_1, algo_2, 3, out);
 	  break;
 	case DYNAMICAL :
 	  this->compare_dynamical(algo_1, algo_2, out); 
@@ -183,9 +193,40 @@ namespace SBL
     T_ANN_compare_algorithms<GeometricKernelD>::
     compare_nearest_query(Algorithm1& algo_1, Algorithm2& algo_2, std::ostream& out)
     {
-      out << "3 Nearest neighbors query in dimension " << this->m_points.front().dimension() << " over " << this->m_points.size() << " points." << std::endl;
-      algo_1.set_number_of_neighbors(3);
-      algo_2.set_number_of_neighbors(3);
+      out << "Nearest neighbor query in dimension " << this->m_points.front().dimension() << " over " << this->m_points.size() << " points." << std::endl;
+ 
+      CGAL::Timer timer_1;
+      CGAL::Timer timer_2;
+      unsigned score = 0;
+      unsigned count = this->m_queries.size();
+      for(unsigned i = 0; i < count; i++)
+	{
+	  timer_1.start();
+	  Point res1 = algo_1(this->m_queries[i], true);
+	  timer_1.stop();
+	  timer_2.start();
+	  Point res2 = algo_2(this->m_queries[i], true);
+	  timer_2.stop();
+	  
+	  if(algo_1.get_distance(res1, res2) == 0)
+	    score++;
+	}
+
+      out << "First algorithm took " << timer_1.time() << " seconds for " << this->m_queries.size() << " queries." << std::endl;
+      out << "Second algorithm took " << timer_2.time() << " seconds for " << this->m_queries.size() << " queries." << std::endl;
+      out << "Algorithms accuracy of first against second is " << 100*(double)score / (double)(count) << " % of " << count << " queries" << std::endl << std::endl;
+    
+    }
+
+    template <class GeometricKernelD>
+    template <class Algorithm1, class Algorithm2>
+    void 
+    T_ANN_compare_algorithms<GeometricKernelD>::
+    compare_k_nearest_query(Algorithm1& algo_1, Algorithm2& algo_2, unsigned k, std::ostream& out)
+    {
+      out << k << " nearest neighbors query in dimension " << this->m_points.front().dimension() << " over " << this->m_points.size() << " points." << std::endl;
+      algo_1.set_number_of_neighbors(k);
+      algo_2.set_number_of_neighbors(k);
  
       CGAL::Timer timer_1;
       CGAL::Timer timer_2;
@@ -231,8 +272,6 @@ namespace SBL
       out << "Dynamical queries in dimension " << this->m_points.front().dimension() << " over " << n << " points." << std::endl;
       algo_1.clear();
       algo_2.clear();
-      algo_1.set_number_of_neighbors(3);
-      algo_2.set_number_of_neighbors(3);
       int diff_index = -1;
       CGAL::Timer timer_1;
       CGAL::Timer timer_2;
@@ -240,28 +279,18 @@ namespace SBL
       unsigned count = 0;
       for(unsigned i = 0; i < n; i++)
 	{
-	  std::vector<Point> res1;
 	  timer_1.start();
 	  algo_1.insert(this->m_points[i]);
-	  algo_1(this->m_queries[i], true, std::back_inserter(res1));
+	  Point res1 = algo_1(this->m_queries[i], true);
 	  timer_1.stop();
-	  std::vector<Point> res2;
 	  timer_2.start();
 	  algo_2.insert(this->m_points[i]);
-	  algo_2(this->m_queries[i], true, std::back_inserter(res2));
+	  Point res2 = algo_2(this->m_queries[i], true);
 	  timer_2.stop();
 
-	  for(unsigned j = 0; j < res1.size(); j++)
-	    {
-	      count++;
-	      bool found = false;
-	      for(unsigned k = 0; !found && k < res2.size(); k++)
-		if(algo_1.get_distance(res1[j], res2[k]) == 0)
-		  found = true;
-	      if(found)
-		score++;
-	    }//end compare distances
-
+	  count++;
+	  if(algo_1.get_distance(res1, res2) == 0)
+	    score++;
 	}
 
       out << "First algorithm took " << timer_1.time() << " seconds for " << n << " insertions and queries." << std::endl;

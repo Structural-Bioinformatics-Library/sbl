@@ -55,23 +55,6 @@
 #include <boost/graph/visitors.hpp>
 #endif
 
-//XRT: MIGHT NOT NEED THOSES HERE. COMMENTED OUT TO CHECK
-// #ifndef _BOOST_GRAPH_BREADTH_FIRST_SEARCH_HPP_
-// #define _BOOST_GRAPH_BREADTH_FIRST_SEARCH_HPP_
-// #include <boost/graph/breadth_first_search.hpp>
-// #endif
-
-// #ifndef _BOOST_GRAPH_CONNECTED_COMPONENTS_HPP_
-// #define _BOOST_GRAPH_CONNECTED_COMPONENTS_HPP_
-// #include <boost/graph/connected_components.hpp>
-// #endif
-
-// #ifndef _BOOST_GRAPH_KRUSKAL_MIN_SPANNING_TREE_HPP_
-// #define _BOOST_GRAPH_KRUSKAL_MIN_SPANNING_TREE_HPP_
-// #include <boost/graph/kruskal_min_spanning_tree.hpp>
-// #endif
-
-
 namespace SBL
 {
   namespace CADS
@@ -106,6 +89,7 @@ namespace SBL
       struct Tree_vertex
       {
     
+<<<<<<< HEAD
 	Graph_vertex father;
     
 	std::vector<Graph_vertex> children;
@@ -119,6 +103,21 @@ namespace SBL
 	  this->father = other.father;
 	  std::copy(other.children.begin(), other.children.end(), std::back_inserter(this->children));
 	};
+=======
+        Graph_vertex father;
+        
+        std::vector<Graph_vertex> children;
+        
+        Tree_vertex() {};
+        
+        Tree_vertex(Graph_vertex f) : father(f) {}; 
+        
+        Tree_vertex(const Tree_vertex& other)
+        {
+          this->father = other.father;
+          std::copy(other.children.begin(), other.children.end(), std::back_inserter(this->children));
+        };
+>>>>>>> origin/develop
         
         void set_father(Graph_vertex father){this->father = father; }
       };
@@ -126,19 +125,19 @@ namespace SBL
       typedef typename std::map<Graph_vertex, Tree_vertex>                        Tree_map;
       
     public:
-
+      
       Graph_vertex root;
-
+      
       std::vector<Graph_vertex> vertices;
-
+      
       Tree_map t;
-
+      
     public:
-  
+      
       Tree_vertex& operator[](Graph_vertex u) {return t[u]; };
-  
+      
       void insert(Graph_vertex v) {vertices.push_back(v); t.insert(std::make_pair(v, Tree_vertex(v))); };   
-
+      
     }; //end class T_Tree
 
     
@@ -282,7 +281,19 @@ namespace SBL
             out++;
           }
       };
-
+      
+      //! Add a connected component (given as a vector of vertices)
+      void add_connected_component(const std::vector<Graph_vertex>& cc)
+      {
+        typename std::vector<Graph_vertex>::const_iterator vi_one, vi_two;
+        for(vi_one = cc.begin(); vi_one != cc.end(); vi_one++)
+          for(vi_two = cc.begin(); vi_two != cc.end(); vi_two++)
+            {
+              //For all edges, if they are in the parent graph, add them in the sub-graph.
+              if(boost::edge(*vi_one, *vi_two, *this->m_graph).second)
+                this->add_edge(boost::edge(*vi_one, *vi_two, *this->m_graph).first);
+            }
+      };
 
       //! Returns the vertices of the sub-graph
       template <class OutputIterator>
