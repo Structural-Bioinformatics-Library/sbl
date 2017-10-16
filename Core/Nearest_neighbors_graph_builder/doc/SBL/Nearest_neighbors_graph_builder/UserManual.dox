@@ -33,26 +33,18 @@ information, one uses so-called property maps.
 \subsection sec-nng-builder-impl-builders Builders
 
 
-\tored{todo: what is G? what are the vertices: vertices or points? comment
-on the connexion between vertices and the points in the search engine. 
-add a rmk for the conformations of the sbl}
+Consider a \BOOST_graph G from the BGL library such that each vertex
+is associated to a point (more precisely, the bundle property of the
+vertex is a point). The package provides a concept of
+\sbl_tparam{NearestNeighborsGraphBuilder} for building such a graph
+from a range of points [begin,end) and a spatial search engine
+(search_engine). It defines three operations :
 
-
-\tored{add option: symmetric NNG: edge iff u and v are mutually NN}
-
-
-The package provides a concept of
-\sbl_tparam{NearestNeighborsGraphBuilder}, that is a functor defining
-three operations :
-
-\li inserting a range of vertices [begin, end) into a graph G ;
+\li inserting a range of point [begin, end) into a graph G ;
 
 \verbatim
 NearestNeighborsGraphBuilder(begin, end, G);
 \endverbatim
-
-Note that [begin, end) is a range of properties representing the
-vertices to be stored in G.
 
 \li connecting a vertex u in G to its neighbors, using a search engine :
 
@@ -65,6 +57,8 @@ NearestNeighborsGraphBuilder(u, search_engine, G);
 \verbatim
 NearestNeighborsGraphBuilder(search_engine, G);
 \endverbatim
+
+\sbl_end{blue}
 
 The package provides two models of builders :
 
@@ -114,6 +108,7 @@ distance functor between points.
 \sbl_module_options_header{T_Nearest_neighbors_graph_builder_module}
 \sbl_program_option_int{--num-neighbors, Target number of neighbors for each vertex.}
 \sbl_program_option_int{--distance-range, Distance range specification.}
+\sbl_program_option_bool{--nng-sym, Connects two vertices iff they are nearest neighbors of each other.}
 \sbl_program_option_int{--nng-connected, Attempt connecting the NNG by iteratively increasing the number of neighbors; halt if NNG is connected\, or if the prescribed num of neighbors is reached.}
 \sbl_program_option_int{--nng-file, Skip calculations by loading the NNG from a file.}
 
