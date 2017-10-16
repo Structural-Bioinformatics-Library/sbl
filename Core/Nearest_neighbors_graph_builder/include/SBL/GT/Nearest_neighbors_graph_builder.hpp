@@ -68,6 +68,17 @@ namespace SBL
 
       typedef Nearest_neighbors_graph_builder                                Self;  
 
+      //Attributes
+
+    private:
+
+      std::vector<std::vector<bool> > m_edges;
+
+    public:
+      
+      bool                            compute_sym;
+      
+
       //Functor
 
     public:
@@ -77,10 +88,10 @@ namespace SBL
       //-- G is a boost graph such that: 
       //-- -- VertexProperty can be initialized with the input data, 
       template<class InputIterator, class Graph>
-      inline void operator()(InputIterator begin, InputIterator end, Graph& G)const;
+      inline void operator()(InputIterator begin, InputIterator end, Graph& G);
 
       template<class Vertex, class NearestNeighborsQuery, class Graph>
-      inline void operator()(Vertex u, NearestNeighborsQuery& query, Graph& G)const;
+      inline void operator()(Vertex u, NearestNeighborsQuery& query, Graph& G);
 
       //Clear edges of G and build the edges of G based on the input query and vertices of G
       //requierments:
@@ -89,14 +100,14 @@ namespace SBL
       //-- -- there is an operator taking a point and returning the nearest neighbors in an output iterator
       //-- -- there is a get_distance method computing the distance between two points 
       template<class NearestNeighborsQuery, class Graph>
-      inline void operator()(NearestNeighborsQuery& query, Graph& G)const;
+      inline void operator()(NearestNeighborsQuery& query, Graph& G);
 
       //Building
 
     private:
 
       template <class Vertex, class InputIterator, class NearestNeighborsQuery, class Graph>
-      inline void build_edges(Vertex u, InputIterator begin, InputIterator end, NearestNeighborsQuery& query, Graph& G)const;
+      inline void build_edges(Vertex u, InputIterator begin, InputIterator end, NearestNeighborsQuery& query, Graph& G);
   
     };//end class Nearest_neighbors_graph_builder
 
@@ -114,6 +125,16 @@ namespace SBL
 
       typedef Nearest_neighbors_graph_builder_with_edge_weight                                Self;  
 
+      //Attributes
+
+    private:
+
+      std::vector<std::vector<bool> > m_edges;
+
+    public :
+      
+      bool                            compute_sym;
+
       //Functor
 
     public:
@@ -123,10 +144,10 @@ namespace SBL
       //-- G is a boost graph such that: 
       //-- -- VertexProperty can be initialized with the input data, 
       template<class InputIterator, class Graph>
-      inline void operator()(InputIterator begin, InputIterator end, Graph& G)const;
+      inline void operator()(InputIterator begin, InputIterator end, Graph& G);
 
       template<class Vertex, class NearestNeighborsQuery, class Graph>
-      inline void operator()(Vertex u, NearestNeighborsQuery& query, Graph& G)const;
+      inline void operator()(Vertex u, NearestNeighborsQuery& query, Graph& G);
 
       //Clear edges of G and build the edges of G based on the input query and vertices of G
       //requierments:
@@ -137,14 +158,14 @@ namespace SBL
       //-- -- there is an operator taking a point and returning the nearest neighbors in an output iterator
       //-- -- there is a get_distance method computing the distance between two points 
       template<class NearestNeighborsQuery, class Graph>
-      inline void operator()(NearestNeighborsQuery& query, Graph& G)const;
+      inline void operator()(NearestNeighborsQuery& query, Graph& G);
 
       //Building
 
     private:
 
       template <class Vertex, class InputIterator, class NearestNeighborsQuery, class Graph>
-      inline void build_edges(Vertex u, InputIterator begin, InputIterator end, NearestNeighborsQuery& query, Graph& G)const;
+      inline void build_edges(Vertex u, InputIterator begin, InputIterator end, NearestNeighborsQuery& query, Graph& G);
   
     };//end class Nearest_neighbors_graph_builder_with_edge_weight
 
@@ -152,16 +173,21 @@ namespace SBL
 
     template<class InputIterator, class Graph>
     void Nearest_neighbors_graph_builder::
-    operator()(InputIterator begin, InputIterator end, Graph& G)const
+    operator()(InputIterator begin, InputIterator end, Graph& G)
     {
       G.clear();
+      this->m_edges.clear();      
       for(InputIterator it = begin; it != end; it++)
 	boost::add_vertex(*it, G);
+
+      if(this->compute_sym)
+	this->m_edges.resize(boost::num_vertices(G),std::vector<bool>(boost::num_vertices(G), false));
+	
     }
 
     template<class Vertex, class NearestNeighborsQuery, class Graph>
     void Nearest_neighbors_graph_builder::
-    operator()(Vertex u, NearestNeighborsQuery& query, Graph& G)const
+    operator()(Vertex u, NearestNeighborsQuery& query, Graph& G)
     {
       std::list<typename boost::graph_traits<Graph>::vertex_descriptor> vertices;
       query(u, false, std::back_inserter(vertices));
@@ -170,11 +196,14 @@ namespace SBL
 
     template<class NearestNeighborsQuery, class Graph>
     void Nearest_neighbors_graph_builder::
-    operator()(NearestNeighborsQuery& query, Graph& G)const
+    operator()(NearestNeighborsQuery& query, Graph& G)
     {
       for(typename boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
 	boost::clear_vertex(*it, G);
 
+      this->m_edges.clear();
+      if(this->compute_sym)
+	this->m_edges.resize(boost::num_vertices(G),std::vector<bool>(boost::num_vertices(G), false));
       query.clear();
       query.insert(boost::vertices(G).first, boost::vertices(G).second);
 
@@ -184,26 +213,41 @@ namespace SBL
 
     template<class Vertex, class InputIterator, class NearestNeighborsQuery, class Graph>
     void Nearest_neighbors_graph_builder::
-    build_edges(Vertex u, InputIterator begin, InputIterator end, NearestNeighborsQuery& query, Graph& G)const
+    build_edges(Vertex u, InputIterator begin, InputIterator end, NearestNeighborsQuery& query, Graph& G)
     {
       for(InputIterator it = begin; it != end; it++)
 	if(u != *it && !boost::edge(u, *it, G).second && !boost::edge(*it, u, G).second)
-	  boost::add_edge(u, *it, G);
+	  {
+	    if(this->compute_sym)
+	      {
+		this->m_edges[boost::get(boost::vertex_index, G, u)][boost::get(boost::vertex_index, G, *it)] = true;
+		if(this->m_edges[boost::get(boost::vertex_index, G, *it)][boost::get(boost::vertex_index, G, u)])
+		  boost::add_edge(u, *it, G).first;
+	      }
+	    else
+	      {
+		boost::add_edge(u, *it, G).first;
+	      }
+	  }
     }
 
     template<class InputIterator, class Graph>
     void Nearest_neighbors_graph_builder_with_edge_weight::
-    operator()(InputIterator begin, InputIterator end, Graph& G)const
+    operator()(InputIterator begin, InputIterator end, Graph& G)
     {
       G.clear();
+      this->m_edges.clear();
       for(InputIterator it = begin; it != end; it++)
 	boost::add_vertex(*it, G);
+
+      if(this->compute_sym)
+	this->m_edges.resize(boost::num_vertices(G),std::vector<bool>(boost::num_vertices(G), false));
 	
     }
 
     template<class Vertex, class NearestNeighborsQuery, class Graph>
     void Nearest_neighbors_graph_builder_with_edge_weight::
-    operator()(Vertex u, NearestNeighborsQuery& query, Graph& G)const
+    operator()(Vertex u, NearestNeighborsQuery& query, Graph& G)
     {
       std::list<typename boost::graph_traits<Graph>::vertex_descriptor> vertices;
       query(u, false, std::back_inserter(vertices));
@@ -212,11 +256,14 @@ namespace SBL
 
     template<class NearestNeighborsQuery, class Graph>
     void Nearest_neighbors_graph_builder_with_edge_weight::
-    operator()(NearestNeighborsQuery& query, Graph& G)const
+    operator()(NearestNeighborsQuery& query, Graph& G)
     {
       for(typename boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
 	boost::clear_vertex(*it, G);
 
+      this->m_edges.clear();
+      if(this->compute_sym)
+	this->m_edges.resize(boost::num_vertices(G),std::vector<bool>(boost::num_vertices(G), false));
       query.clear();
       query.insert(boost::vertices(G).first, boost::vertices(G).second);
 
@@ -226,13 +273,25 @@ namespace SBL
 
     template<class Vertex, class InputIterator, class NearestNeighborsQuery, class Graph>
     void Nearest_neighbors_graph_builder_with_edge_weight::
-    build_edges(Vertex u, InputIterator begin, InputIterator end, NearestNeighborsQuery& query, Graph& G)const
+    build_edges(Vertex u, InputIterator begin, InputIterator end, NearestNeighborsQuery& query, Graph& G)
     {
       for(InputIterator it = begin; it != end; it++)
 	if(u != *it && !boost::edge(u, *it, G).second && !boost::edge(*it, u, G).second)
 	  {
-	    typename boost::graph_traits<Graph>::edge_descriptor e = boost::add_edge(u, *it, G).first;
-	    boost::put(boost::edge_weight, G, e, query.get_distance(u, *it));
+	    if(this->compute_sym)
+	      {
+		this->m_edges[boost::get(boost::vertex_index, G, u)][boost::get(boost::vertex_index, G, *it)] = true;
+		if(this->m_edges[boost::get(boost::vertex_index, G, *it)][boost::get(boost::vertex_index, G, u)])
+		  {
+		    typename boost::graph_traits<Graph>::edge_descriptor e = boost::add_edge(u, *it, G).first;
+		    boost::put(boost::edge_weight, G, e, query.get_distance(u, *it));
+		  }
+	      }
+	    else
+	      {
+		typename boost::graph_traits<Graph>::edge_descriptor e = boost::add_edge(u, *it, G).first;
+		boost::put(boost::edge_weight, G, e, query.get_distance(u, *it));
+	      }
 	  }
     }
     
