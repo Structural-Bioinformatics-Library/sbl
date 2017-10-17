@@ -32,6 +32,8 @@ information, one uses so-called property maps.
 
 \subsection sec-nng-builder-impl-builders Builders
 
+\tored{clarify the following (i) in your examples: NNG built by range, or using k NN? (ii) symmetric graph or not}
+
 
 Consider a \BOOST_graph G from the BGL library such that each vertex
 is associated to a point. To be precise, it is assumed that the bundle
