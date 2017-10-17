@@ -34,8 +34,8 @@ information, one uses so-called property maps.
 
 
 Consider a \BOOST_graph G from the BGL library such that each vertex
-is associated to a point (more precisely, the bundle property of the
-vertex is a point). The package provides a concept of
+is associated to a point. To be precise, it is assumed that the bundle
+property of the vertex is a point. The package provides a concept of
 \sbl_tparam{NearestNeighborsGraphBuilder} for building such a graph
 from a range of points [begin,end) and a spatial search engine
 (search_engine). It defines three operations :
@@ -91,8 +91,6 @@ class for the spatial search engine, parametrized by a distance
 functor between vertices of the NNG;
 
 
-\tored{rmk in line with my comment above; move the remark above}
-
 \sbl_begin{remark}
 When dealing with points in a high dimensional space, storing and
 duplicating the input points may be expensive. To overcome this limit,
@@ -108,7 +106,7 @@ distance functor between points.
 \sbl_module_options_header{T_Nearest_neighbors_graph_builder_module}
 \sbl_program_option_int{--num-neighbors, Target number of neighbors for each vertex.}
 \sbl_program_option_int{--distance-range, Distance range specification.}
-\sbl_program_option_bool{--nng-sym, Connects two vertices iff they are nearest neighbors of each other.}
+\sbl_program_option_bool{--nng-sym, Symmetric NNG ie connects two vertices iff they are mutual nearest neighbors.}
 \sbl_program_option_int{--nng-connected, Attempt connecting the NNG by iteratively increasing the number of neighbors; halt if NNG is connected\, or if the prescribed num of neighbors is reached.}
 \sbl_program_option_int{--nng-file, Skip calculations by loading the NNG from a file.}
 
