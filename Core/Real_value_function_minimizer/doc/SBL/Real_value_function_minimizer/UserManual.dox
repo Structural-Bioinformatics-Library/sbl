@@ -11,7 +11,216 @@
 
 \tableofcontents
 
-Under Construction.
+
+This package provides wrappers for libraries minimizing real value
+functions at a given point. The two main libraries that are
+wrapped are :
+
+\li \Ipopt : the Interior Point Optimizer library, a compelte toolbox
+for minimization with or without constraints;
+
+\li \LBFGSpp : a header-only C++ library using the LBFGS method method
+for minimizing.
+
+\section sec-minimization-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_begin{definition}
+Given a function \sbl_eql{f : A \rightarrow \mathbb{R} }, a <em>global
+minimum</em> of \sbl_eql{f} is a point \sbl_eql{\bar{x} \in A} such
+that \sbl_eql{\forall x \in A, f(\bar{x}) \leq f(x)}.
+\sbl_end{definition}
+
+\sbl_begin{definition}
+Given a function \sbl_eql{f : A \rightarrow \mathbb{R} }, a
+<em>local minimum</em> of \sbl_eql{f} is a point
+\sbl_eql{\bar{x} \in A} with a neighborhood \sbl_eql{V \subset A} such
+that \sbl_eql{\forall x \in V, f(\bar{x}) \leq f(x)}
+\sbl_end{definition}
+
+When \sbl_eql{f} is convex, any local minimum that is in the interior
+of \sbl_eql{A} is also a global minimum.However, if \sbl_eql{f} is
+nonconvex, \sbl_eql{f} may have multiple local minima while only one
+global minimum. A large number of algorithms are not able to make the
+distinction between local and global minima in finite time : this
+package provides methods for finding local minima. This is
+particularly used for sampling the image of functions in the package
+\sbl_ref_package{Landscape_explorer}, where the domain if a
+conformational space and the function is the potential energy of a
+target molecule.
+
+We now explain the main algorithms used for minimizing a function.
+
+\subsection sec-minimization-intro-methods Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+A large number of methods exist for looking for global or local
+extrema, and can be classified as follows :
+
+\li <em>optimization algorithms</em> (e.g simplex algorithm,
+combinatorial algorithms)
+
+\li <em>iterative methods</em> evaluating or approximating Hessians
+(e.g Newton's method, Interior point), gradients (e.g quasi-Newton
+methods, LBFGS) or function values (e.g interpolation methods)
+
+\li <em>global convergence methods</em> used in non-diffentiable
+optimization (e.g line searches, trust regions)
+
+\li <em>heuristic methods</em> that do not guaranty to find a solution
+(e.g genetic algorithms, simulated annealing)
+
+In this package, we focus on iterative methods that are guaranteed to
+solve problems of nonlinear programming. In particular, we focus on
+the interior point method, that is a derivative of Newton's method,
+and LBFGS, that in a derivate of quasi-Newton method.
+
+\subsection sec-minimization-intro-lbfgs Interior Point method
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the one-dimensional problem, Newton's method to find the roots
+attempts to construct a sequence \sbl_eql{x_n} from an initial guess
+\sbl_eql{x_0} that converges towards some value \sbl_eql{\bar{x}}
+satisfying \sbl_eql{f'(\bar{x})=0}. This \sbl_eql{\bar{x}} is a
+stationary point of \sbl_eql{f}. The sequence is constructed using the
+second order Taylor expansion of \sbl_eql{f}.
+
+The geometric interpretation of Newton's method is that at each
+iteration one approximates \sbl_eql{f} by a quadratic function around
+\sbl_eql{x_n}, and then takes a step towards a saddle point of that
+quadratic function. Note that if \sbl_eql{f} happens to be a quadratic
+function, then the exact extremum is found in one step.
+
+This iterative method can be generalized to higher dimensions by
+replacing the derivative with the gradient.
+
+Interior point methods (aka barrier methods) are a large class of
+methods for constrained optimization.
+
+See <a href="https://en.wikipedia.org/wiki/Interior_point_method">Interior point
+method -- Wikipedia</a> for a description of interior point method.
+
+\subsection sec-minimization-intro-ipopt Limited-memory BFGS
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Newton's methods require the exact Jacobian of a function. Any method
+that approximates the Jacobian is said quasi-Newton.
+
+The BFGS (Broyden, Fletcher, Goldfarb, Shanno) method and its
+Low-memory extension LBFGS are quasi-Newton methods.
+
+<a href="https://en.wikipedia.org/wiki/Broyden%E2%80%93Fletcher%E2%80%93Goldfarb%E2%80%93Shanno_algorithm">BFGS</a>
+
+
+<a href="https://en.wikipedia.org/wiki/Limited-memory_BFGS">LBFGS</a>
+
+
+\section sec-minimization-impl Implementation
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides a C++ concept
+\sbl_tparam{RealValueFunctionMinimizer} defining a functor
+parametrized by the function to optimize : it takes an initial point
+as input, and returns a pair (bool, point) such that that boolean
+value is true iff a local minimum has been found, and the point is the
+local minimum if the local minimum has been found. The requirements of
+the concept \sbl_tparam{RealValueFunctionMinimizer} are :
+
+\li the type Point representing a D-dimensional point;
+
+\li the type FT representing the number type of the
+coordinates and of the function values;
+
+\li the functor performing the calculations :
+
+\verbatim
+std::pair<bool, Point*> operator()(const Point* p)const;
+\endverbatim
+
+The package provides two models of this concept :
+
+\li SBL::CSB::T_Real_value_function_minimizer_LBFGS\<\sbl_tparam{PointType}, \sbl_tparam{RealValueFunction}, \sbl_tparam{GradientFunction}\> using the \LBFGSpp library
+
+\li SBL::CSB::T_Real_value_function_minimizer_Ipopt\<\sbl_tparam{PointType}, \sbl_tparam{RealValueFunction}, \sbl_tparam{GradientFunction}, \sbl_tparam{MinimizerConstraints}\> using the \Ipopt library
+
+In both cases, the template parameters are :
+
+\li \sbl_tparam{PointType} : represents the type of the point,
+
+\li \sbl_tparam{RealValueFunction} : functor that computes the function value from an input point
+
+\verbatim
+IFT operator()(const InternalPoint* p)const;
+\endverbatim
+
+\li \sbl_tparam{GradientFunction} : functor that computes the gradient q of the input function from an input point p :
+
+\verbatim
+void operator()(const InternalPoint* p, InternalPoint* q)const;
+\endverbatim
+
+Note that both for the function and the gradient functors, the types
+for numbers and points refer to the internal types to the
+libraries(\Ipopt or \LBFGSpp), not the types used outside of these
+libraries. This is important in particular when a particular data
+structure is required in a program that is not the one used in one of
+these libraries : in such a case, one has to count the cost of
+converting its own data structures toward and backward these internal
+data structures.
+
+In the case of SBL::CSB::T_Real_value_function_minimizer_Ipopt, the
+supplemental template parameter \sbl_tparam{MinimizerConstraints} is
+the optimization algorithm from the \Ipopt library. It has to extends
+the type Ipopt::TNLP as explained in the \Ipopt documentation. The
+default class for this parameter is
+\SBL::CSB::T_Minimizer_Ipopt_parameters_without_constraint that
+implements the \Ipopt solver without any constraint.
+
+
+Both models share identical tuning parameters :
+
+\li set_tolerance(double) : tunes the tolerance of the algorithm, i.e
+the epsilon value under which a point is considered a minimum;
+
+\li set_maximum_number_of_iterations(unsigned) : tunes the maximal
+number of iterations before the algorithm quits with no optimized
+solution;
+
+\li set_verbose_mode(unsigned) : tunes the verbosity level within the
+different libraries;
+
+\section sec-minimization-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-minimization-examples-ipopt Using Ipopt
+
+The following example instantiates the Ipopt algorithm without any
+constraint for the norm function, and minimizes an input D-dimensional
+point. It repeats the operation one thousand times for computing an
+average time of computation.
+
+\include Real_value_function_minimizer/example_quencher_ipopt.cpp
+
+\subsection sec-minimization-examples-lbfgs Using LBFGS++
+
+The following example instantiates the LBFGS algorithm, and minimizes
+an input D-dimensional point. It repeats the operation one thousand
+times for computing an average time of computation.
+
+\include Real_value_function_minimizer/example_quencher_lbfgs.cpp
+
+\section sec-minimization-src Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package offers base applications for quenching molecular
+conformations, i.e finding local minima in the vicinity of the given
+conformations :
+
+\li sbl-bln-quencher.exe : quenches conformations of BLN69
+
+\li sbl-amber-quencher.exe : quenches conformations of proteins using Amber force field
+
+\li sbl-charmm-quencher.exe : quenches conformations of proteins using CHARMM force field
 
 \sbl_end_package_user_manual{Real_value_function_minimizer}
 */

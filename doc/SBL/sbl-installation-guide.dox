@@ -177,7 +177,7 @@ since the specific dependency is restrained to a file. For instance,
 \sbl_ref_package{Spatial_search} and
 \sbl_ref_package{MolecularGeometryLoader} can be used without
 the dependencies. The package \sbl_ref_package{Alignment_engines} will
-rely on \seqan only if using sequence aglinments. The package
+rely on \seqan only if using sequence alignments. The package
 \sbl_ref_package{Real_value_function_minimizer} requires at least one
 of the two libraries \Ipopt or \LBFGSpp . The package
 \sbl_ref_package{Molecular_potential_energy} relies heavily on
