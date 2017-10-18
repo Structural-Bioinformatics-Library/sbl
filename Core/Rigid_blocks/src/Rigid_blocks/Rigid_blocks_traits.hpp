@@ -139,91 +139,78 @@ template <class FileLoader, class AnnotationsLoader, class ParticleTraitsBase, c
 struct T_Rigid_blocks_traits
 {
 
-  typedef double                                                                FT;
+  typedef double                                                                         FT;
 
   //------------------------ Template parameter definitions ----------------------------------//
   
   //! Loader for the input particles.
-  typedef FileLoader                                                            File_loader;
+  typedef FileLoader                                                                     File_loader;
      
   //! Loader of annotations for the input particles.
-  typedef AnnotationsLoader                                                     Annotations_loader;
+  typedef AnnotationsLoader                                                              Annotations_loader;
 
   //! Same loader used as an annotator 
-  typedef AnnotationsLoader                                                     Annotator;
+  typedef AnnotationsLoader                                                              Annotator;
 
-
-  // //XRT: Discuss this with Tom. Probably deprecated or useless
-  // typedef AnnotationsType                                                       Annotations;
-
-  typedef ParticleTraitsBase                                                    Particle_traits;
+  typedef ParticleTraitsBase                                                             Particle_traits;
 
   
   //------------------ System definition -----------------------------------------------------//
 
   //XRT: ADD DOC
-  typedef typename Particle_traits::Molecular_system                            Molecular_system;    
+  typedef typename Particle_traits::Molecular_system                                     Molecular_system;    
 
   //! Secondary structure element type.
-  typedef typename Molecular_system::Secondary_structure_element                SSE;
+  typedef typename Molecular_system::Secondary_structure_element                         SSE;
   
   //!XRT: ADD DOC
-  typedef typename Molecular_system::Model                                      Molecular_model;
+  typedef typename Molecular_system::Model                                               Molecular_model;
 
   //--------------------------Particle definitions -------------------------------------------//
 
   
   //! Representation of a residue 
-  typedef typename Molecular_system::Residue                                    Residue;
+  typedef typename Molecular_system::Residue                                             Residue;
 
   //! Representation of an atom
-  typedef typename Particle_traits::Particle_type                               Atom;
+  typedef typename Particle_traits::Particle_type                                        Atom;
 
 
   //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module::Particles_container
-  typedef std::vector<Residue*>                                                 Residues_container;
+  typedef std::vector<Residue*>                                                          Residues_container;
 
 
 
   //XRT: PROBABLY DON'T NEED THIS ANYMORE!
   //! A CGAL Point_d, used for molecular distances
-  typedef CGAL::Cartesian_d<double>::Point_d                                    Point_d;
+  typedef CGAL::Cartesian_d<double>::Point_d                                             Point_d;
 
   //! We call a Point_d a conformation, used for computing the lRMSD.
-  typedef Point_d                                                               Conformation;
+  typedef Point_d                                                                        Conformation;
 
   //! We use the lRMSD as our Molecular distance
-  typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                        Molecular_distance;
+  typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                 Molecular_distance;
 
   //! We use this to remove disulfide bonds from the analysis
-  typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>                   Disulfide_bonds_finder;
+  typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>                            Disulfide_bonds_finder;
   
-  typedef T_Alignment_residue<Residue>                                          Alignment_residue;
+  typedef T_Alignment_residue<Residue>                                                   Alignment_residue;
 
-  typedef T_Structure<Residue>                                                  Structure;
+  typedef T_Structure<Residue>                                                           Structure;
 
   //The alignment engine! Builds structural alignments using Apurva
-  typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>             Alignment_engine;
+  typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>                      Alignment_engine;
   
   //--------------------- Alpha complex (for ICM) --------------------------------------------//
   
   //! The so called Alpha complex
-  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>         Alpha_complex;
-  typedef typename Alpha_complex::Geom_traits                                   Gt;
-  typedef typename Gt::Bare_point                                               Point_3;
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                  Alpha_complex;
+  typedef typename Alpha_complex::Geom_traits                                            Gt;
+  typedef typename Gt::Point_3                                                           Point_3;
 
   typedef typename SBL::CSB::T_Incremental_residue_contact_map<Structure, Alpha_complex> Incremental_residue_contact_map;
   
-  typedef typename Incremental_residue_contact_map::Contact_history_map         Graph; 
-  // // Vertex property for the graph used to represent the contact history map
-  // typedef boost::property<boost::vertex_name_t, double, Alignment_residue>      Vertex_property;
-
-  // //! Graph used to represent the contact history map
-  // typedef boost::adjacency_list<boost::vecS, 
-  //                               boost::vecS, 
-  //                               boost::undirectedS, 
-  //                               Vertex_property>                                Graph;
-
+  typedef typename Incremental_residue_contact_map::Contact_history_map                  Graph; 
 
   //! Get_weight functor used for the Morse theory based analyzer
   class Get_weight
@@ -231,15 +218,15 @@ struct T_Rigid_blocks_traits
     
     //Types
     
-    typedef boost::graph_traits<Graph>                                          Graph_traits;
+    typedef boost::graph_traits<Graph>                                                   Graph_traits;
     
-    typedef typename Graph_traits::vertex_descriptor                            Vertex;
+    typedef typename Graph_traits::vertex_descriptor                                     Vertex;
     
   public:
 
-    typedef Vertex                                                              value_type;
+    typedef Vertex                                                                       value_type;
 
-    typedef double                                                              FT;
+    typedef double                                                                       FT;
 
     inline FT get_vertex_weight(Vertex u, const Graph& G)const
     {

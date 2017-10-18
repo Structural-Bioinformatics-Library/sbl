@@ -152,8 +152,6 @@ public:
   typedef typename Traits::Alignment_residue                                                     Alignment_residue;
   //--------------------- Modules -----------------------------//
 
-  
-
   //! Structural alignment
   typedef SBL::Modules::T_Pairwise_structural_alignment_module<Traits>                           Pairwise_structural_alignment_module;
 
@@ -162,7 +160,6 @@ public:
 
   //! A predicate for filter iterators
   class Is_disulfide_bond;
-
 
   //! A filter iterator to remove disulfide bonds from the comparison
   typedef boost::filter_iterator<Is_disulfide_bond, Residues_iterator>                           No_disulfide_bonds_iterator; 

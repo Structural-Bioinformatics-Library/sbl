@@ -481,10 +481,10 @@ namespace SBL
        }
     */
     template <class ParticleTraits, 
-	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> 
-	      class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base_3,
-	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag>
-	      class TAlphaComplexCellBase = T_Alpha_complex_cell_base_3>  
+              template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> 
+              class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base_3,
+              template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag>
+              class TAlphaComplexCellBase = T_Alpha_complex_cell_base_3>  
     class T_Triangulation_of_molecular_model : 
       public T_Alpha_complex_of_molecular_model_traits<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Triangulation_3_base
     {
