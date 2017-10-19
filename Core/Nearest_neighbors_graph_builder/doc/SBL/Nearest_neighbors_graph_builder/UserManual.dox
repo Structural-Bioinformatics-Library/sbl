@@ -32,8 +32,6 @@ information, one uses so-called property maps.
 
 \subsection sec-nng-builder-impl-builders Builders
 
-\tored{clarify the following (i) in your examples: NNG built by range, or using k NN? (ii) symmetric graph or not}
-
 
 Consider a \BOOST_graph G from the BGL library such that each vertex
 is associated to a point. To be precise, it is assumed that the bundle
@@ -42,23 +40,43 @@ property of the vertex is a point. The package provides a concept of
 from a range of points [begin,end) and a spatial search engine
 (search_engine). It defines three operations :
 
-\li inserting a range of point [begin, end) into a graph G ;
+\li 1) inserting a range of point [begin, end) into a graph G ;
 
 \verbatim
 NearestNeighborsGraphBuilder(begin, end, G);
 \endverbatim
 
-\li connecting a vertex u in G to its neighbors, using a search engine :
+\li 2) connecting a vertex u in G to its neighbors, using a search engine :
 
 \verbatim
 NearestNeighborsGraphBuilder(u, search_engine, G);
 \endverbatim
 
-\li repeating the last operation for every vertices of G :
+\li 3) repeating the last operation for every vertices of G :
 
 \verbatim
 NearestNeighborsGraphBuilder(search_engine, G);
 \endverbatim
+
+\sbl_begin{blue}
+
+\sbl_begin{remark} Note that it is possible to optionally enforces
+that an edge between two vertices u and v is added iff both vertices
+are nearest neighbors of the other. This is achieved by turning the
+functor's attribute tag <em>compute_sym</em> to true. In such a case,
+one has to call the second operation twice for possibly connecting two
+vertices u and v : one for u and one for v. The third operation needs to be called only once since all vertices are visited.
+\sbl_end{remark}
+
+\sbl_begin{remark} 
+Note that the search engine data structure is a model
+provided by the package \sbl_ref_package{Spatial_search}. The base
+parameters for finding the nearest neighbors of a point are provided
+by the search engine. In particular, selecting the k nearest neighbors
+(default) or all the neighbors within a range is an option of the
+search engine. Note that there is no default value for the number of
+neighbors in the first case.
+\sbl_end{remark}
 
 \sbl_end{blue}
 
