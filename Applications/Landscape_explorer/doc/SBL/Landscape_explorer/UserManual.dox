@@ -419,22 +419,48 @@ Considering a molecule, the simplest way to explore its landscape is
 to use the executable sbl-landexp-hybrid-BH-TRRT-atomic.exe as follows :
 
 \verbatim
-./sbl-landexp-hybrid-BH-TRRT-atomic.exe -v1 -C --ff-parameters-filename amber.xml --cs-pdb-files <path/to/pdb/file>
+./sbl-landexp-hybrid-BH-TRRT-atomic.exe -v1 --ff-parameters-filename amber.xml --cs-pdb-files <path/to/pdb/file>
 \endverbatim
 
 Basically, this will use the hybrid algorithm for exploring the
-landscape of the input molecule, using Amber force field. This command
-will print out one an updating line the statistics of the on-going
-exploration :
+landscape of the input molecule, using \wwwAmber force field. This
+command will print out one an updating line the statistics of the
+on-going exploration :
 
 \verbatim
-#1 | E: -nan | T: 1.714750 | D: 0.200000 | 99 remaining samples
+#2 | E: -83.168395 | T: 1.900000 | D: 0.200000 | 98 remaining samples
 \endverbatim
 
 In order, we can see the number of recorded minima, the potential
 energy of the last recorded minimum, the current temperature and the
 current displace delta used for exploring the landscape, and the
-condition for the exploration to stop.
+condition for the exploration algorithm to stop.
+
+The input options are in order :
+
+\li <em>v1</em> : the verbose mode set to show only on-going run
+statistics, allowing in particular to display the updating status of
+the exploration.
+
+\li <em>ff-parameters-filename</em> : the FFXML file representing the
+force field parameters to load; by default, this program is using the
+\wwwAmber force field, and a ffxml file for \wwwAmber is provided <a
+href="demos/data/amber.xml">here</a>.
+
+\li <em>cs-pdb-files</em> : a PDB file of the input molecule for
+loading its covalent structure; it can be any valid PDB file.
+
+The program produces during the run one important file named
+sbl-landexp-hybrid-BH-TRRT-atomic__minima.txt : this file is updated
+each time a new minimum is recorded and lists all the conformations of
+these minima in the Point_d format, i.e with the number of coordinates
+followed by the coordinates themselves.
+
+It is also possible to install a \VMD plugin for running the exploration from VMD and visualizing the
+produced minima in live -- see \ref install-advanced-vmd for more details
+
+Numerous options are available for tuning the algorithms, that are
+best described in the following sections.
 
 \section sec-landexp-using-bh Using Basin Hopping (BH)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
