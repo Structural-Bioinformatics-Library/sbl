@@ -407,6 +407,35 @@ The main options are:
 
 
 
+\section sec-landexp-minimal-example Minimal Example
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This section focuses on a minimal example for running the explorer
+executables and understanding the main output from these
+explorers. The next sections provide more details about the
+algorithms, the input and the output for each executable.
+
+Considering a molecule, the simplest way to explore its landscape is
+to use the executable sbl-landexp-hybrid-BH-TRRT-atomic.exe as follows :
+
+\verbatim
+./sbl-landexp-hybrid-BH-TRRT-atomic.exe -v1 -C --ff-parameters-filename amber.xml --cs-pdb-files <path/to/pdb/file>
+\endverbatim
+
+Basically, this will use the hybrid algorithm for exploring the
+landscape of the input molecule, using Amber force field. This command
+will print out one an updating line the statistics of the on-going
+exploration :
+
+\verbatim
+#1 | E: -nan | T: 1.714750 | D: 0.200000 | 99 remaining samples
+\endverbatim
+
+In order, we can see the number of recorded minima, the potential
+energy of the last recorded minimum, the current temperature and the
+current displace delta used for exploring the landscape, and the
+condition for the exploration to stop.
+
 \section sec-landexp-using-bh Using Basin Hopping (BH)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 

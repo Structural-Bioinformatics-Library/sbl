@@ -264,142 +264,175 @@ public:
     }
 
   private:
-
+    
     template<class InputIterator>
     inline void coordinates_of_molecule(InputIterator begin, InputIterator end, std::vector<K::FT>& cc)
     {
       //We iterate over all the particles of the covalent structure :
-      InputIterator first = begin;
-      InputIterator second = first;second++;
-      InputIterator third = second;third++;
-      for(InputIterator it = first; it != end; it++)
-	{
-	  typename Covalent_structure::Particle_rep p = *it;
-	  int pp = s_S->get_model_position(p);
-	  
-	  //if the first particle, do nothing
-	  if(it == first)
-	    {
-	      continue;
-	    }
-
-	  //Find a second particle that is ensured to be already
-	  //modeled. Assert that one is found.
-	  typename Covalent_structure::Incident_bonds_iterator jt = s_S->incident_bonds_begin(p);
-	  while(jt != s_S->incident_bonds_end(p) &&
-		p < s_S->get_particle_rep(*jt, 1))
-	    jt++;
+      std::vector<typename Covalent_structure::Particle_rep> unvisited(begin, end);
+      std::set<typename Covalent_structure::Particle_rep> visited;
+      bool first = true;
+      while(!unvisited.empty()){
+	int nb_unvisited = unvisited.size();
+	std::vector<typename Covalent_structure::Particle_rep> particles(unvisited.begin(), unvisited.end());
+	unvisited.clear();
+	
+	for(std::size_t i = 0; i < particles.size(); i++)
+	  {
+	    typename Covalent_structure::Particle_rep p = particles[i];
+	    int pp = s_S->get_model_position(p);
 	    
-	  assert(jt != s_S->incident_bonds_end(p));
-	  if(jt == s_S->incident_bonds_end(p))
-	    {
-	      continue;
-	    }
+	    //if the first iteration takes only N, C and CA to go through the backbone as a linear path
+	    if(first && !(s_S->get_particle_info(p).atom_name.compare("N") == 0 ||
+			  s_S->get_particle_info(p).atom_name.compare("C") == 0 ||
+			  s_S->get_particle_info(p).atom_name.compare("CA") == 0))
+	      {
+		unvisited.push_back(p);
+		continue;
+	      }
 	  
-	  typename Covalent_structure::Particle_rep q = s_S->get_particle_rep(*jt, 1);
-	  int pq = s_S->get_model_position(q);
-	  typename Covalent_structure::Bond_rep  bpq = s_S->get_bond_rep(p, q).second;
-	  FT d = Potential_energy_parameters::get_equilibrium_bond_length(*s_S, *jt);
-	  
-	  //if the second particle, set the x coordinate to the
-	  //equilibrium bond distance
-	  if(it == second)
-	    {
-	      cc[3*pp+2] = d;
-	      continue;
-	    }
+	    //if the first particle, do nothing
+	    if(visited.size() == 0)
+	      {
+		visited.insert(p);
+		continue;
+	      }
 
-	  //Find a third particle that is ensured to be already
-	  //modeled. Assert that one is found.
-	  jt = s_S->incident_bonds_begin(q);
-	  while(jt != s_S->incident_bonds_end(q) &&
-		p <= s_S->get_particle_rep(*jt,1))
-	    jt++;
+	    //Find a second particle that is ensured to be already
+	    //modeled. Assert that one is found.
+	    typename Covalent_structure::Incident_bonds_iterator jt = s_S->incident_bonds_begin(p);
+	    while(jt != s_S->incident_bonds_end(p) &&
+		  (visited.find(s_S->get_particle_rep(*jt, 1)) == visited.end()))
+	      {
+		jt++;
+	      }
 	    
-	  assert(jt != s_S->incident_bonds_end(q));
-	  if(jt == s_S->incident_bonds_end(q))
-	    {
-	      continue;
-	    }
+	    if(jt == s_S->incident_bonds_end(p))
+	      {
+		unvisited.push_back(p);
+		continue;
+	      }
 	  
-	  typename Covalent_structure::Particle_rep r = s_S->get_particle_rep(*jt,1);
-	  typename Covalent_structure::Bond_rep  bqr = s_S->get_bond_rep(q, r).second;
-	  typename Covalent_structure::Bond_angle_rep a_rep;
-	  if(s_S->get_bond_angle_rep(bpq, bqr).first)
-	    a_rep = s_S->get_bond_angle_rep(bpq, bqr).second;
-	  else
-	    continue;
-	  int pr = s_S->get_model_position(r);
-	  FT theta = Potential_energy_parameters::get_equilibrium_bond_angle(*s_S, a_rep);
+	    typename Covalent_structure::Particle_rep q = s_S->get_particle_rep(*jt, 1);
+	    int pq = s_S->get_model_position(q);
+	    typename Covalent_structure::Bond_rep  bpq = s_S->get_bond_rep(p, q).second;
+	    FT d = Potential_energy_parameters::get_equilibrium_bond_length(*s_S, *jt);
 	  
-	  //if the third particle, computes x and y coordinates as a
- //function of equilibrium bond distance and angle
-	  if(it == third)
-	    {
-	      cc[3*pp+1] = std::sin(theta)*d;
-	      cc[3*pp+2] = cc[3*pq+2] - std::cos(theta)*d;
-	      continue;
-	    }
+	    //if the second particle, set the x coordinate to the
+	    //equilibrium bond distance
+	    if(visited.size() == 1)
+	      {
+		visited.insert(p);
+		cc[3*pp+2] = d;
+		continue;
+	      }
 
-
-	  //Find a fourth particle that is ensured to be already
-	  //modeled. Assert that one is found.
-	  jt = s_S->incident_bonds_begin(r);
-	  while(jt != s_S->incident_bonds_end(r) &&
-		(p <= s_S->get_particle_rep(*jt,1)  ||
-		 q == s_S->get_particle_rep(*jt,1)))
-	    jt++;
+	    //Find a third particle that is ensured to be already
+	    //modeled. Assert that one is found.
+	    jt = s_S->incident_bonds_begin(q);
+	    while(jt != s_S->incident_bonds_end(q) &&
+		  (visited.find(s_S->get_particle_rep(*jt, 1)) == visited.end() ||
+		   s_S->get_particle_rep(*jt,1) == p))
+	      jt++;
 	    
-	  assert(jt != s_S->incident_bonds_end(r));
-	  if(jt == s_S->incident_bonds_end(r))
-	    {
-	      continue;
-	    }
+	    if(jt == s_S->incident_bonds_end(q))
+	      {
+		unvisited.push_back(p);
+		continue;
+	      }
 	  
-	  typename Covalent_structure::Particle_rep s = s_S->get_particle_rep(*jt,1);
-	  int ps = s_S->get_model_position(s);
+	    typename Covalent_structure::Particle_rep r = s_S->get_particle_rep(*jt,1);
+	    typename Covalent_structure::Bond_rep  bqr = s_S->get_bond_rep(q, r).second;
+	    typename Covalent_structure::Bond_angle_rep a_rep;
+	    if(s_S->get_bond_angle_rep(bpq, bqr).first)
+	      a_rep = s_S->get_bond_angle_rep(bpq, bqr).second;
+	    else
+	      {
+		unvisited.push_back(p);
+		continue;
+	      }
+	    int pr = s_S->get_model_position(r);
+	    FT theta = Potential_energy_parameters::get_equilibrium_bond_angle(*s_S, a_rep);
 	  
-	  //Otherwise, computes x, y and z as a function of
-	  //equilibrium bond distance and angle, and random torsion
-	  //angle
-	  FT psi = dice();
-	  FT dqr = Potential_energy_parameters::get_equilibrium_bond_length(*s_S,  bqr);
-	  FT drs = Potential_energy_parameters::get_equilibrium_bond_length(*s_S, bpq);
-	  FT D21 = -d*std::cos(theta);
-	  FT D22 = d*std::sin(theta)*std::cos(psi);
-	  FT D23 = d*std::sin(theta)*std::sin(psi);
-	  FT AB1 = (cc[3*pr  ]-cc[3*ps  ])/drs;
-	  FT AB2 = (cc[3*pr+1]-cc[3*ps+1])/drs;
-	  FT AB3 = (cc[3*pr+2]-cc[3*ps+2])/drs;
-	  FT BC1 = (cc[3*pq  ]-cc[3*pr  ])/dqr;
-	  FT BC2 = (cc[3*pq+1]-cc[3*pr+1])/dqr;
-	  FT BC3 = (cc[3*pq+2]-cc[3*pr+2])/dqr;
-	  FT N1 = AB2*BC3 - BC2*AB3;
-	  FT N2 = BC1*AB3 - AB1*BC3;
-	  FT N3 = AB1*BC2 - BC1*AB2;
-	  FT DN = std::sqrt(N1*N1 + N2*N2 + N3*N3);
-	  N1 /= DN; N2 /= DN; N3 /= DN;
-	  FT Y1 = N2*BC3 - BC2*N3;
-	  FT Y2 = BC1*N3 - N1*BC3;
-	  FT Y3 = N1*BC2 - BC1*N2;
-	  FT M11 = BC1;
-	  FT M21 = BC2;
-	  FT M31 = BC3;
-	  FT M12 = Y1;
-	  FT M22 = Y2;
-	  FT M32 = Y3;
-	  FT M13 = N1;
-	  FT M23 = N2;
-	  FT M33 = N3;
-	  FT D1 = M11*D21 + M12*D22 + M13*D23;
-	  FT D2 = M21*D21 + M22*D22 + M23*D23;
-	  FT D3 = M31*D21 + M32*D22 + M33*D23;
-	  
+	    //if the third particle, computes x and y coordinates as a
+	    //function of equilibrium bond distance and angle
+	    if(visited.size() == 2)
+	      {
+		visited.insert(p);
+		cc[3*pp+1] = std::sin(theta)*d;
+		cc[3*pp+2] = cc[3*pq+2] - std::cos(theta)*d;
+		continue;
+	      }
 
-	  cc[3*pp  ] = cc[3*pq  ] + D1;
-	  cc[3*pp+1] = cc[3*pq+1] + D2;
-	  cc[3*pp+2] = cc[3*pq+2] + D3;
-	}
+
+	    //Find a fourth particle that is ensured to be already
+	    //modeled. Assert that one is found.
+	    jt = s_S->incident_bonds_begin(r);
+	    while(jt != s_S->incident_bonds_end(r) &&
+		  (visited.find(s_S->get_particle_rep(*jt, 1)) == visited.end() ||
+		   q == s_S->get_particle_rep(*jt,1)))
+	      {
+		jt++;
+	      }
+	    
+	    if(jt == s_S->incident_bonds_end(r))
+	      {
+		unvisited.push_back(p);
+		continue;
+	      }
+	  
+	    typename Covalent_structure::Particle_rep s = s_S->get_particle_rep(*jt,1);
+	    int ps = s_S->get_model_position(s);
+	    typename Covalent_structure::Bond_rep  brs = s_S->get_bond_rep(r, s).second;
+	  
+	    //Otherwise, computes x, y and z as a function of
+	    //equilibrium bond distance and angle, and random torsion
+	    //angle
+	    FT psi = dice();
+	    FT dqr = Potential_energy_parameters::get_equilibrium_bond_length(*s_S,  bqr);
+	    FT drs = Potential_energy_parameters::get_equilibrium_bond_length(*s_S, brs);
+	    FT D21 = -d*std::cos(theta);
+	    FT D22 = d*std::sin(theta)*std::cos(psi);
+	    FT D23 = d*std::sin(theta)*std::sin(psi);
+	    FT AB1 = (cc[3*pr  ]-cc[3*ps  ])/drs;
+	    FT AB2 = (cc[3*pr+1]-cc[3*ps+1])/drs;
+	    FT AB3 = (cc[3*pr+2]-cc[3*ps+2])/drs;
+	    FT BC1 = (cc[3*pq  ]-cc[3*pr  ])/dqr;
+	    FT BC2 = (cc[3*pq+1]-cc[3*pr+1])/dqr;
+	    FT BC3 = (cc[3*pq+2]-cc[3*pr+2])/dqr;
+	    FT N1 = AB2*BC3 - BC2*AB3;
+	    FT N2 = BC1*AB3 - AB1*BC3;
+	    FT N3 = AB1*BC2 - BC1*AB2;
+	    FT DN = std::sqrt(N1*N1 + N2*N2 + N3*N3);
+	    N1 /= DN; N2 /= DN; N3 /= DN;
+	    FT Y1 = N2*BC3 - BC2*N3;
+	    FT Y2 = BC1*N3 - N1*BC3;
+	    FT Y3 = N1*BC2 - BC1*N2;
+	    FT M11 = BC1;
+	    FT M21 = BC2;
+	    FT M31 = BC3;
+	    FT M12 = Y1;
+	    FT M22 = Y2;
+	    FT M32 = Y3;
+	    FT M13 = N1;
+	    FT M23 = N2;
+	    FT M33 = N3;
+	    FT D1 = M11*D21 + M12*D22 + M13*D23;
+	    FT D2 = M21*D21 + M22*D22 + M23*D23;
+	    FT D3 = M31*D21 + M32*D22 + M33*D23;
+	  
+	    cc[3*pp  ] = cc[3*pq  ] + D1;
+	    cc[3*pp+1] = cc[3*pq+1] + D2;
+	    cc[3*pp+2] = cc[3*pq+2] + D3;
+
+	    visited.insert(p);
+	  }
+
+	first = false;
+	if(nb_unvisited == unvisited.size())
+	  exit(EXIT_FAILURE);
+      }
+
     }
     
   };//end class T_Conformation_random_generator
