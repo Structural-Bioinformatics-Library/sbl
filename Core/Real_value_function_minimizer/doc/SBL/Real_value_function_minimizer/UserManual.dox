@@ -12,7 +12,7 @@
 \tableofcontents
 
 
-This package provides wrappers for libraries minimizing real value
+This package provides wrappers for libraries minimizing real valued
 functions at a given point. The two main libraries that are
 wrapped are :
 
@@ -23,6 +23,9 @@ for minimization with or without constraints;
 for minimizing.
 
 \section sec-minimization-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-minimization-goals Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_begin{definition}
@@ -40,83 +43,62 @@ that \sbl_eql{\forall x \in V, f(\bar{x}) \leq f(x)}
 
 When \sbl_eql{f} is convex, any local minimum that is in the interior
 of \sbl_eql{A} is also a global minimum.However, if \sbl_eql{f} is
-nonconvex, \sbl_eql{f} may have multiple local minima while only one
-global minimum. A large number of algorithms are not able to make the
-distinction between local and global minima in finite time : this
-package provides methods for finding local minima. This is
-particularly used for sampling the image of functions in the package
-\sbl_ref_package{Landscape_explorer}, where the domain if a
-conformational space and the function is the potential energy of a
-target molecule.
+nonconvex, \sbl_eql{f} may have multiple local minima, with (generically)
+a single global minimum. 
 
-We now explain the main algorithms used for minimizing a function.
+<p> In biophysics, the enumeration of local minima with
+sufficiently<em>low</em> potential energy is a critical endeavor, as
+macroscopic properties emerge from ensemble properties of
+conformations located in the catchment basins of such local
+minima. This enumeration task is precisely that tackled by functions
+from the package \sbl_ref_package{Landscape_explorer}, where the
+domain if a conformational space and the function is the potential
+energy of a target molecule.
+
+We now explain the main algorithms used to  minimize  a function.
 
 \subsection sec-minimization-intro-methods Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-A large number of methods exist for looking for global or local
-extrema, and can be classified as follows :
+<p> A large number of methods exist for looking for global or local
+extrema. Some of them are dedicated to specific functionals
+(e.g. linear functionals), while some are more general.  In this
+package, our focus is on the latter, and more specifically on
+<em>iterative methods</em> exploiting 1st and 2nd derivatives .
 
-\li <em>optimization algorithms</em> (e.g simplex algorithm,
-combinatorial algorithms)
+<p> Following classical terminology, a method requiring the exact Jacobian
+of a function is termed Newton, while any method approximating the
+Jacobian is termed quasi-Newton.
+For example, the 
+<a HREF="https://en.wikipedia.org/wiki/Broyden%E2%80%93Fletcher%E2%80%93Goldfarb%E2%80%93Shanno_algorithm"> Broyden–Fletcher–Goldfarb–Shanno</a> method is a quasi-Newton method.
 
-\li <em>iterative methods</em> evaluating or approximating Hessians
-(e.g Newton's method, Interior point), gradients (e.g quasi-Newton
-methods, LBFGS) or function values (e.g interpolation methods)
-
-\li <em>global convergence methods</em> used in non-diffentiable
-optimization (e.g line searches, trust regions)
-
-\li <em>heuristic methods</em> that do not guaranty to find a solution
-(e.g genetic algorithms, simulated annealing)
-
-In this package, we focus on iterative methods that are guaranteed to
-solve problems of nonlinear programming. In particular, we focus on
-the interior point method, that is a derivative of Newton's method,
-and LBFGS, that in a derivate of quasi-Newton method.
-
-\subsection sec-minimization-intro-lbfgs Interior Point method
+\subsection sec-minimization-methods Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In the one-dimensional problem, Newton's method to find the roots
-attempts to construct a sequence \sbl_eql{x_n} from an initial guess
-\sbl_eql{x_0} that converges towards some value \sbl_eql{\bar{x}}
-satisfying \sbl_eql{f'(\bar{x})=0}. This \sbl_eql{\bar{x}} is a
-stationary point of \sbl_eql{f}. The sequence is constructed using the
-second order Taylor expansion of \sbl_eql{f}.
 
-The geometric interpretation of Newton's method is that at each
-iteration one approximates \sbl_eql{f} by a quadratic function around
-\sbl_eql{x_n}, and then takes a step towards a saddle point of that
-quadratic function. Note that if \sbl_eql{f} happens to be a quadratic
-function, then the exact extremum is found in one step.
+Two methods are wrapped:
 
-This iterative method can be generalized to higher dimensions by
-replacing the derivative with the gradient.
+\li <a HREF="https://en.wikipedia.org/wiki/IPOPT"> IPOPT</a> :
+implements a primal-dual interior point method.  First and second
+order derivatives may be exact (computed using symbolic
+differentiation or via automatic differentiation) or may be
+approximated numerically.
 
-Interior point methods (aka barrier methods) are a large class of
-methods for constrained optimization.
+\tored{Tom, above: we should allow the user to plug his partial derivatives if he has them.
+and if fact, you have them for the PE. how do you manage?}
 
-See <a href="https://en.wikipedia.org/wiki/Interior_point_method">Interior point
-method -- Wikipedia</a> for a description of interior point method.
-
-\subsection sec-minimization-intro-ipopt Limited-memory BFGS
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-Newton's methods require the exact Jacobian of a function. Any method
-that approximates the Jacobian is said quasi-Newton.
-
-The BFGS (Broyden, Fletcher, Goldfarb, Shanno) method and its
-Low-memory extension LBFGS are quasi-Newton methods.
-
-<a href="https://en.wikipedia.org/wiki/Broyden%E2%80%93Fletcher%E2%80%93Goldfarb%E2%80%93Shanno_algorithm">BFGS</a>
-
-
-<a href="https://en.wikipedia.org/wiki/Limited-memory_BFGS">LBFGS</a>
+\li <a HREF="https://en.wikipedia.org/wiki/Limited-memory_BFGS">
+L-BFGS</a> : a quasi-Newton optimization algorithm well suited to
+handle cases with a large number of variables. Indeed, as opposed to
+BFGS, which stores a fully dimensional inverse Hessian matrix, L-BFGS
+uses an estimate of this matrix based on a sparse set of vectors.
 
 
 \section sec-minimization-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{Same question as above: if we have computed the exact gradient and/or hessian, using
+algorithmic differentiation: how can we use them?}
 
 This package provides a C++ concept
 \sbl_tparam{RealValueFunctionMinimizer} defining a functor
