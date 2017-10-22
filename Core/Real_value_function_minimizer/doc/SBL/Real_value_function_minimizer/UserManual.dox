@@ -98,7 +98,7 @@ uses an estimate of this matrix based on a sparse set of vectors.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \tored{Same question as above: if we have computed the exact gradient and/or hessian, using
-algorithmic differentiation: how can we use them?}
+algorithmic differentiation, how do we pass them to the minimizer?}
 
 This package provides a C++ concept
 \sbl_tparam{RealValueFunctionMinimizer} defining a functor
@@ -152,7 +152,7 @@ data structures.
 
 In the case of SBL::CSB::T_Real_value_function_minimizer_Ipopt, the
 supplemental template parameter \sbl_tparam{MinimizerConstraints} is
-the optimization algorithm from the \Ipopt library. It has to extends
+the optimization algorithm from the \Ipopt library. It  extends
 the type Ipopt::TNLP as explained in the \Ipopt documentation. The
 default class for this parameter is
 \SBL::CSB::T_Minimizer_Ipopt_parameters_without_constraint that
