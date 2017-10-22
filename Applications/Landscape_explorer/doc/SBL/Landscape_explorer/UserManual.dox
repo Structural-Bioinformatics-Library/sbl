@@ -18,7 +18,11 @@
 
 In this package, we consider the problem of sampling a landscape, that
 is a height function defined as the real valued multivariate function.
-The algorithms presented fall in the realm of Monte Carlo based
+In biophysics, we notice, though, that this function typically codes
+the potential energy of a molecular system, so that the landscape is
+the potential energy landscape (PEL).
+
+<p> The algorithms presented fall in the realm of Monte Carlo based
 methods, in a broad sense.  The precise meaning of <em>sampling</em>
 shall depend on the specific algorithms presented, as one may want in
 particular to:
@@ -407,34 +411,39 @@ The main options are:
 
 
 
-\section sec-landexp-minimal-example Minimal Example
+\section sec-landexp-minimal-example Minimalistic example
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section focuses on a minimal example for running the explorer
-executables and understanding the main output from these
-explorers. The next sections provide more details about the
-algorithms, the input and the output for each executable.
+This section provides a minimalistic example, showing how to run the
+explorer and exploit its results. Details to go beyond this simple example
+are provided in the subsequent sections.
 
-Considering a molecule, the simplest way to explore its landscape is
-to use the executable sbl-landexp-hybrid-BH-TRRT-atomic.exe as follows :
+Given a molecule and a force field defining its PEL, the simplest way
+to explore this PEL is to use the executable
+sbl-landexp-hybrid-BH-TRRT-atomic.exe which implements the so-called
+hybrid algorithm detailed below.  To launch the exploration of the PEL
+defined by the \wwwAmber force field, one runs:
 
 \verbatim
 ./sbl-landexp-hybrid-BH-TRRT-atomic.exe -v1 --ff-parameters-filename amber.xml --cs-pdb-files <path/to/pdb/file>
 \endverbatim
 
-Basically, this will use the hybrid algorithm for exploring the
-landscape of the input molecule, using \wwwAmber force field. This
-command will print out one an updating line the statistics of the
-on-going exploration :
+This command will iteratively provides information on the local minima
+discovered. For each local minimum, 
+the five pieces of information provided read as follows:
+\li the number of recorded minima, 
+\li the potential energy of the last recorded minimum, 
+\li the current temperature,
+\li the current displace delta used for exploring the landscape,  and
+\li  the stop condition.
 
 \verbatim
+...
 #2 | E: -83.168395 | T: 1.900000 | D: 0.200000 | 98 remaining samples
+...
 \endverbatim
 
-In order, we can see the number of recorded minima, the potential
-energy of the last recorded minimum, the current temperature and the
-current displace delta used for exploring the landscape, and the
-condition for the exploration algorithm to stop.
+
 
 The input options are in order :
 
@@ -456,11 +465,11 @@ each time a new minimum is recorded and lists all the conformations of
 these minima in the Point_d format, i.e with the number of coordinates
 followed by the coordinates themselves.
 
-It is also possible to install a \VMD plugin for running the exploration from VMD and visualizing the
-produced minima in live -- see \ref install-advanced-vmd for more details
+It is also possible to install a \VMD plugin to run exploration from
+VMD and visualizing the produced minima in live -- see \ref
+install-advanced-vmd for more details
 
-Numerous options are available for tuning the algorithms, that are
-best described in the following sections.
+Numerous options are available to tune  the algorithms, as detailed below.
 
 \section sec-landexp-using-bh Using Basin Hopping (BH)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
