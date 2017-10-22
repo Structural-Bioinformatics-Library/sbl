@@ -38,9 +38,16 @@ is associated to a point. To be precise, it is assumed that the bundle
 property of the vertex is a point. The package provides a concept of
 \sbl_tparam{NearestNeighborsGraphBuilder} for building such a graph
 from a range of points [begin,end) and a spatial search engine
-(search_engine). It defines three operations :
+(search_engine).
+
+In the following, we assume that one is given a <em>search engine</em>
+either returning the neighbors of a sample within a distance range, or
+returning the k nearest neighbors of a sample.  Three operations are
+defined:
 
 \li 1) inserting a range of point [begin, end) into a graph G ;
+
+\tored{vertices created, but not edges !???}
 
 \verbatim
 NearestNeighborsGraphBuilder(begin, end, G);
@@ -58,18 +65,17 @@ NearestNeighborsGraphBuilder(u, search_engine, G);
 NearestNeighborsGraphBuilder(search_engine, G);
 \endverbatim
 
-\sbl_begin{blue}
 
-\sbl_begin{remark} Note that it is possible to optionally enforces
-that an edge between two vertices u and v is added iff both vertices
-are nearest neighbors of the other. This is achieved by turning the
-functor's attribute tag <em>compute_sym</em> to true. In such a case,
-one has to call the second operation twice for possibly connecting two
-vertices u and v : one for u and one for v. The third operation needs to be called only once since all vertices are visited.
+\sbl_begin{remark} It is possible to enforce symmetry, i.e. the
+presence of an edge between two vertices u and v iff both vertices are
+mutually nearest neighbors.  This is achieved by turning the functor's
+attribute tag <em>compute_sym</em> to true. In that case, the second
+operation is called once for u and once for v.  The third operation
+needs to be called only once since all vertices are visited.
 \sbl_end{remark}
 
 \sbl_begin{remark} 
-Note that the search engine data structure is a model
+It should be stressed that the search engine data structure is a model
 provided by the package \sbl_ref_package{Spatial_search}. The base
 parameters for finding the nearest neighbors of a point are provided
 by the search engine. In particular, selecting the k nearest neighbors
@@ -77,8 +83,6 @@ by the search engine. In particular, selecting the k nearest neighbors
 search engine. Note that there is no default value for the number of
 neighbors in the first case.
 \sbl_end{remark}
-
-\sbl_end{blue}
 
 The package provides two models of builders :
 
