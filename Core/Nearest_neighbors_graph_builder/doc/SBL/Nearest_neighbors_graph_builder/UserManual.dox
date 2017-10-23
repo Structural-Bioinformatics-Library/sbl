@@ -45,9 +45,8 @@ either returning the neighbors of a sample within a distance range, or
 returning the k nearest neighbors of a sample.  Three operations are
 defined:
 
-\li 1) inserting a range of point [begin, end) into a graph G ;
-
-\tored{vertices created, but not edges !???}
+\li 1) inserting a range of point [begin, end) into a graph G --
+one vertex is created for each point;
 
 \verbatim
 NearestNeighborsGraphBuilder(begin, end, G);
