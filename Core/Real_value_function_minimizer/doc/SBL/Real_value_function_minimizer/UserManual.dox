@@ -41,7 +41,29 @@ Given a function \sbl_eql{f : A \rightarrow \mathbb{R} }, a
 that \sbl_eql{\forall x \in V, f(\bar{x}) \leq f(x)}
 \sbl_end{definition}
 
-When \sbl_eql{f} is convex, any local minimum that is in the interior
+
+<p> Mathematically, we note that a local minimum is a particular case
+of a so-called critical point, that is a point where the gradient of
+the function vanishes.  Furthermore, following the Morse lemma, the
+so-called index of the critical point i.e.  the number of negative
+eigenvalues of the Hessian qualifies its status, from local minimum,
+to local maximum.
+
+Thus, in all generality, methods tracking critical points need to
+access exact values both for the gradient and the Hessian.
+
+
+<p> Following classical terminology, a method 
+method approximating the Jacobian or the Hessian is termed quasi-Newton.
+For example, the 
+<a HREF="https://en.wikipedia.org/wiki/Broyden%E2%80%93Fletcher%E2%80%93Goldfarb%E2%80%93Shanno_algorithm"> Broyden–Fletcher–Goldfarb–Shanno</a> method is a quasi-Newton method.
+
+
+todo fc: check that in BFGS the inverse hessian is approximated + exact gradient needed
+
+
+
+<p> When \sbl_eql{f} is convex, any local minimum that is in the interior
 of \sbl_eql{A} is also a global minimum.However, if \sbl_eql{f} is
 nonconvex, \sbl_eql{f} may have multiple local minima, with (generically)
 a single global minimum. 
@@ -57,7 +79,8 @@ energy of a target molecule.
 
 We now explain the main algorithms used to  minimize  a function.
 
-\subsection sec-minimization-intro-methods Methods
+
+\subsection sec-minimization-methods Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 <p> A large number of methods exist for looking for global or local
@@ -65,15 +88,6 @@ extrema. Some of them are dedicated to specific functionals
 (e.g. linear functionals), while some are more general.  In this
 package, our focus is on the latter, and more specifically on
 <em>iterative methods</em> exploiting 1st and 2nd derivatives .
-
-<p> Following classical terminology, a method requiring the exact Jacobian
-of a function is termed Newton, while any method approximating the
-Jacobian is termed quasi-Newton.
-For example, the 
-<a HREF="https://en.wikipedia.org/wiki/Broyden%E2%80%93Fletcher%E2%80%93Goldfarb%E2%80%93Shanno_algorithm"> Broyden–Fletcher–Goldfarb–Shanno</a> method is a quasi-Newton method.
-
-\subsection sec-minimization-methods Methods
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 Two methods are wrapped:
