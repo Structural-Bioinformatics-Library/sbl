@@ -70,12 +70,12 @@ Optimization and biophysics differ on one fundamental point.
 In optimization, one is often satisfied with a (good enough) local minimum (or maximum).
 
 In biophysics, the enumeration of local minima with
-sufficiently<em>low</em> potential energy is a critical endeavor, as
+sufficiently <em>low</em> potential energy is a critical endeavor, as
 from statistical physics, macroscopic properties emerge from ensemble
 properties of conformations located in the catchment basins of such
 local minima. This enumeration task is precisely that tackled by
 functions from the package \sbl_ref_package{Landscape_explorer}, where
-the domain if a conformational space and the function is the potential
+the domain is a conformational space and the function is the potential
 energy of a target molecule.
 
 We now explain the main algorithms used to  minimize  a function.
@@ -99,9 +99,6 @@ order derivatives may be exact (computed using symbolic
 differentiation or via automatic differentiation) or may be
 approximated numerically.
 
-\tored{Tom, above: we should allow the user to plug his partial derivatives if he has them.
-and if fact, you have them for the PE. how do you manage?}
-
 \li <a HREF="https://en.wikipedia.org/wiki/Limited-memory_BFGS">
 L-BFGS</a> : a quasi-Newton optimization algorithm well suited to
 handle cases with a large number of variables. Indeed, as opposed to
@@ -111,9 +108,6 @@ uses an estimate of this matrix based on a sparse set of vectors.
 
 \section sec-minimization-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\tored{Same question as above: if we have computed the exact gradient and/or hessian, using
-algorithmic differentiation, how do we pass them to the minimizer?}
 
 This package provides a C++ concept
 \sbl_tparam{RealValueFunctionMinimizer} defining a functor
@@ -167,12 +161,19 @@ data structures.
 
 In the case of SBL::CSB::T_Real_value_function_minimizer_Ipopt, the
 supplemental template parameter \sbl_tparam{MinimizerConstraints} is
-the optimization algorithm from the \Ipopt library. It  extends
-the type Ipopt::TNLP as explained in the \Ipopt documentation. The
-default class for this parameter is
-\SBL::CSB::T_Minimizer_Ipopt_parameters_without_constraint that
-implements the \Ipopt solver without any constraint.
+the optimization algorithm from the \Ipopt library. It extends the
+type Ipopt::TNLP as explained in the \Ipopt documentation.
 
+\sbl_begin{blue}
+The default class for this parameter is
+\SBL::CSB::T_Minimizer_Ipopt_parameters_without_constraint that
+implements the \Ipopt solver with a quasi-Newton algorithm and without
+any constraint. If one wants to use \Ipopt with a Newton algorithm, or
+with some constraints, it is possible to provide a model of
+\sbl_tparam{MinimizerConstraints} that is using the Hessian matrix or
+that implements some constraints, as explained in the documentation of
+\Ipopt.
+\sbl_end{blue}
 
 Both models share identical tuning parameters :
 
