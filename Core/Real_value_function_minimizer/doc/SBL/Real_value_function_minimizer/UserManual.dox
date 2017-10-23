@@ -93,17 +93,32 @@ package, our focus is on the latter, and more specifically on
 
 Two methods are wrapped:
 
-\li <a HREF="https://en.wikipedia.org/wiki/IPOPT"> IPOPT</a> :
-implements a primal-dual interior point method.  First and second
-order derivatives may be exact (computed using symbolic
-differentiation or via automatic differentiation) or may be
-approximated numerically.
+<ol>
 
-\li <a HREF="https://en.wikipedia.org/wiki/Limited-memory_BFGS">
+<li>
+<a HREF="https://en.wikipedia.org/wiki/IPOPT"> IPOPT</a> :
+implements a primal-dual interior point method.
+<ol>
+<li>First order derivatives must be exact;</li>
+<li>Second order derivatives may be exact (computed using symbolic
+differentiation or via automatic differentiation) or may be
+approximated numerically (whence the quasi-Newton status).</li>
+</ol>
+</li>
+
+
+<li><a HREF="https://en.wikipedia.org/wiki/Limited-memory_BFGS">
 L-BFGS</a> : a quasi-Newton optimization algorithm well suited to
 handle cases with a large number of variables. Indeed, as opposed to
 BFGS, which stores a fully dimensional inverse Hessian matrix, L-BFGS
 uses an estimate of this matrix based on a sparse set of vectors.
+<ol>
+<li>First order derivatives must be exact;</li>
+<li>Second order derivatives are approximated.</li>
+</ol>
+</li>
+
+</ol>
 
 
 \section sec-minimization-impl Implementation
@@ -159,21 +174,8 @@ these libraries : in such a case, one has to count the cost of
 converting its own data structures toward and backward these internal
 data structures.
 
-In the case of SBL::CSB::T_Real_value_function_minimizer_Ipopt, the
-supplemental template parameter \sbl_tparam{MinimizerConstraints} is
-the optimization algorithm from the \Ipopt library. It extends the
-type Ipopt::TNLP as explained in the \Ipopt documentation.
 
-\sbl_begin{blue}
-The default class for this parameter is
-\SBL::CSB::T_Minimizer_Ipopt_parameters_without_constraint that
-implements the \Ipopt solver with a quasi-Newton algorithm and without
-any constraint. If one wants to use \Ipopt with a Newton algorithm, or
-with some constraints, it is possible to provide a model of
-\sbl_tparam{MinimizerConstraints} that is using the Hessian matrix or
-that implements some constraints, as explained in the documentation of
-\Ipopt.
-\sbl_end{blue}
+
 
 Both models share identical tuning parameters :
 
@@ -186,6 +188,21 @@ solution;
 
 \li set_verbose_mode(unsigned) : tunes the verbosity level within the
 different libraries;
+
+\sbl_begin{remark}
+In the case of SBL::CSB::T_Real_value_function_minimizer_Ipopt, the
+supplemental template parameter \sbl_tparam{MinimizerConstraints} is
+the optimization algorithm from the \Ipopt library. It extends the
+type Ipopt::TNLP as explained in the \Ipopt documentation.
+The default class for this parameter is
+\SBL::CSB::T_Minimizer_Ipopt_parameters_without_constraint , which
+implements the \Ipopt solver with a quasi-Newton algorithm and without
+any constraint. In order to use \Ipopt with a Newton algorithm, or
+with some constraints, it suffices to provide a model of
+\sbl_tparam{MinimizerConstraints}  using the Hessian matrix and / or
+implementing some constraints, as explained in the documentation of
+\Ipopt.
+\sbl_end{remark}
 
 \section sec-minimization-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
