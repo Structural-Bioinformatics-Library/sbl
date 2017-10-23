@@ -41,6 +41,10 @@ Given a function \sbl_eql{f : A \rightarrow \mathbb{R} }, a
 that \sbl_eql{\forall x \in V, f(\bar{x}) \leq f(x)}
 \sbl_end{definition}
 
+<p> When \sbl_eql{f} is convex, any local minimum that is in the interior
+of \sbl_eql{A} is also a global minimum.However, if \sbl_eql{f} is
+nonconvex, \sbl_eql{f} may have multiple local minima, with (generically)
+a single global minimum. 
 
 <p> Mathematically, we note that a local minimum is a particular case
 of a so-called critical point, that is a point where the gradient of
@@ -51,18 +55,12 @@ to local maximum.  Thus, in all generality, methods tracking critical
 points need to access exact values both for the gradient and the
 Hessian.
 
-
 <p> Following classical terminology, a  method approximating the
 Hessian from exact gradients is termed quasi-Newton.  For example, the
 <a
 HREF="https://en.wikipedia.org/wiki/Broyden%E2%80%93Fletcher%E2%80%93Goldfarb%E2%80%93Shanno_algorithm">
 Broyden–Fletcher–Goldfarb–Shanno</a> method is a quasi-Newton method.
 
-
-<p> When \sbl_eql{f} is convex, any local minimum that is in the interior
-of \sbl_eql{A} is also a global minimum.However, if \sbl_eql{f} is
-nonconvex, \sbl_eql{f} may have multiple local minima, with (generically)
-a single global minimum. 
 
 \subsection sec-minimization-biophysics Optimization versus biophysics
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
