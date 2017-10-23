@@ -25,7 +25,7 @@ for minimizing.
 \section sec-minimization-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-minimization-goals Goals
+\subsection sec-minimization-goals Goals: minima, maxima, and critical points
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_begin{definition}
@@ -52,14 +52,11 @@ points need to access exact values both for the gradient and the
 Hessian.
 
 
-<p> Following classical terminology, a method 
-method approximating the Jacobian or the Hessian is termed quasi-Newton.
-For example, the 
-<a HREF="https://en.wikipedia.org/wiki/Broyden%E2%80%93Fletcher%E2%80%93Goldfarb%E2%80%93Shanno_algorithm"> Broyden–Fletcher–Goldfarb–Shanno</a> method is a quasi-Newton method.
-
-
-todo fc: check that in BFGS the inverse hessian is approximated + exact gradient needed
-
+<p> Following classical terminology, a  method approximating the
+Hessian from exact gradients is termed quasi-Newton.  For example, the
+<a
+HREF="https://en.wikipedia.org/wiki/Broyden%E2%80%93Fletcher%E2%80%93Goldfarb%E2%80%93Shanno_algorithm">
+Broyden–Fletcher–Goldfarb–Shanno</a> method is a quasi-Newton method.
 
 
 <p> When \sbl_eql{f} is convex, any local minimum that is in the interior
