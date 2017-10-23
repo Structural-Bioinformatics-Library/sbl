@@ -459,6 +459,14 @@ href="demos/data/amber.xml">here</a>.
 \li <em>cs-pdb-files</em> : a PDB file of the input molecule for
 loading its covalent structure; it can be any valid PDB file.
 
+\sbl_begin{remark}
+The algorithm starts the exploration from a random conformation. To
+enforce the algorithm to start from a given conformation, one can use
+the option <em>--init-sample</em> \</path/to/point_d/file\> . The given file
+has to list one conformation on the Point_d format (that is the number of
+coordinates followed by each coordinate). See the detailed descriptions for examples of such files.
+\sbl_end{remark}
+
 The program produces during the run one important file named
 sbl-landexp-hybrid-BH-TRRT-atomic__minima.txt : this file is updated
 each time a new minimum is recorded and lists all the conformations of
@@ -469,7 +477,7 @@ It is also possible to install a \VMD plugin to run exploration from
 VMD and visualizing the produced minima in live -- see \ref
 install-advanced-vmd for more details
 
-Numerous options are available to tune  the algorithms, as detailed below.
+Numerous options are available to tune the algorithms, as detailed below.
 
 \section sec-landexp-using-bh Using Basin Hopping (BH)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
