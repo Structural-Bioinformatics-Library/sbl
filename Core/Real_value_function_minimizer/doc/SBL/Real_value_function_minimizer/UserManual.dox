@@ -47,10 +47,9 @@ of a so-called critical point, that is a point where the gradient of
 the function vanishes.  Furthermore, following the Morse lemma, the
 so-called index of the critical point i.e.  the number of negative
 eigenvalues of the Hessian qualifies its status, from local minimum,
-to local maximum.
-
-Thus, in all generality, methods tracking critical points need to
-access exact values both for the gradient and the Hessian.
+to local maximum.  Thus, in all generality, methods tracking critical
+points need to access exact values both for the gradient and the
+Hessian.
 
 
 <p> Following classical terminology, a method 
@@ -68,13 +67,20 @@ of \sbl_eql{A} is also a global minimum.However, if \sbl_eql{f} is
 nonconvex, \sbl_eql{f} may have multiple local minima, with (generically)
 a single global minimum. 
 
-<p> In biophysics, the enumeration of local minima with
+\subsection sec-minimization-biophysics Optimization versus biophysics
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Optimization and biophysics differ on one fundamental point.
+
+In optimization, one is often satisfied with a (good enough) local minimum (or maximum).
+
+In biophysics, the enumeration of local minima with
 sufficiently<em>low</em> potential energy is a critical endeavor, as
-macroscopic properties emerge from ensemble properties of
-conformations located in the catchment basins of such local
-minima. This enumeration task is precisely that tackled by functions
-from the package \sbl_ref_package{Landscape_explorer}, where the
-domain if a conformational space and the function is the potential
+from statistical physics, macroscopic properties emerge from ensemble
+properties of conformations located in the catchment basins of such
+local minima. This enumeration task is precisely that tackled by
+functions from the package \sbl_ref_package{Landscape_explorer}, where
+the domain if a conformational space and the function is the potential
 energy of a target molecule.
 
 We now explain the main algorithms used to  minimize  a function.
