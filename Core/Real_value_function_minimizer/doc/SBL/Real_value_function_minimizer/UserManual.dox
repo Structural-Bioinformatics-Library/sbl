@@ -61,6 +61,10 @@ Hessian from exact gradients is termed quasi-Newton.  For example, the
 HREF="https://en.wikipedia.org/wiki/Broyden%E2%80%93Fletcher%E2%80%93Goldfarb%E2%80%93Shanno_algorithm">
 Broyden–Fletcher–Goldfarb–Shanno</a> method is a quasi-Newton method.
 
+<p> In the sequel, when describing methods, by <em> exact partial
+derivatives</em>, we refer to partial derivatives computed using
+symbolic differentiation or via automatic differentiation.
+
 
 \subsection sec-minimization-biophysics Optimization versus biophysics
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -93,17 +97,16 @@ package, our focus is on the latter, and more specifically on
 
 Two methods are wrapped:
 
-<ol>
+<ul>
 
 <li>
 <a HREF="https://en.wikipedia.org/wiki/IPOPT"> IPOPT</a> :
 implements a primal-dual interior point method.
-<ol>
-<li>First order derivatives must be exact;</li>
-<li>Second order derivatives may be exact (computed using symbolic
-differentiation or via automatic differentiation) or may be
+<ul>
+<li>First order derivatives must be exact (as defined in Introduction);</li>
+<li>Second order derivatives may be exact  or may be
 approximated numerically (whence the quasi-Newton status).</li>
-</ol>
+</ul>
 </li>
 
 
@@ -112,13 +115,13 @@ L-BFGS</a> : a quasi-Newton optimization algorithm well suited to
 handle cases with a large number of variables. Indeed, as opposed to
 BFGS, which stores a fully dimensional inverse Hessian matrix, L-BFGS
 uses an estimate of this matrix based on a sparse set of vectors.
-<ol>
+<ul>
 <li>First order derivatives must be exact;</li>
 <li>Second order derivatives are approximated.</li>
 </ol>
 </li>
 
-</ol>
+</ul>
 
 
 \section sec-minimization-impl Implementation
