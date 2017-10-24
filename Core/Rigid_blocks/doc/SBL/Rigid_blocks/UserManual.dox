@@ -69,9 +69,10 @@ of the score involving this \sbl_eql{\Calpha}.
 
 We use the solvent accessible model (SAM, as defined in \ref def-molecular-structure) as a space filling model for both structures.
 
-Upon inserting residues (in both structures) in the order of their \sbl_eql{\Calpha} ranks, we create nested sets of residues which inevitably merge into a unique connected component.
-
-Of interest to us is the evolution of these connected components.
+Upon inserting residues (in both structures) in the order of their
+\sbl_eql{\Calpha} ranks, we create nested sets of residues which
+inevitably merge into a unique connected component.  Of interest to us
+is the evolution of these connected components.
 
 More precisely, consider chain \sbl_eql{A} -- we proceed mutatis mutandis for
 chain \sbl_eql{B}.  Using the ordering of a.a. defined by \sbl_eql{\Calpha} ranks, let \sbl_eql{\calA_i} be the set of a.a. whose rank is at most \sbl_eql{i}, that is \sbl_eql{\calA_i = \cup_{j=1,\dots,i}\aaAi{i}}.
@@ -121,12 +122,17 @@ appropriate thresholds \sbl_eql{s_0} and \sbl_eql{r_0}.
 \sbl_end{definition}
 
 \sbl_begin{remark}
-Note that for a given structure, a structural motif is not necessarily connected--it may e.g.
-span several domain in the structures.
+As  typical  values, one may use \sbl_eql{s_0 = 20} and \sbl_eql{r_0 = 0.7}.
 \sbl_end{remark}
 
-\sbl_begin{remark}
-As  typical  values, one may use \sbl_eql{s_0 = 20} and \sbl_eql{r_0 = 0.7}.
+\sbl_begin{remark} 
+Note that for a given structure, a structural motif
+is not necessarily connected, neither on the structure, nor on the
+sequence. This stems from the fact that a motif is defined upon
+performing a structural alignment on two connected components–from
+the topological standpoint. In practice, though, nuggets are
+generally connected on the structure, but not on the sequence. See
+details in the companion paper
 \sbl_end{remark}
 
 \subsection sec-motifs-assessment Step 4: Filtering structural motifs
@@ -157,6 +163,7 @@ small p-value and a negative effect size -- as the smaller the ratio
 
 When the null hypothesis is not rejected,  structural motifs for the pair of
 interest are  discarded. 
+
 
 
 
@@ -265,8 +272,6 @@ From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \include sbl-rigid-blocks.cpp
-
-\tored{Romain, proceed as for CSB / Buried surface area: see \sbl_ref_package{Buried_surface_area} }
 
 \section sec-Rigid_blocks-usage Using Rigid_blocks
 

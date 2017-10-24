@@ -15,6 +15,15 @@
 \section sec-DB_manipulator-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{one section  per DB: construction (with the fields embarked)
+}
+
+\tored{DB is a bit confusing: DB of what? sequences, structures, something else?
+we need to focus / narrow down}
+
+\tored{also: what is the goal / which information do we want to access: focus on taxonomy AND sequences .. whence UniProtKB and NCBI taxo? 
+define here: accession code etc}
+
 When working with protein data bases such as \latex{\uniprot}, it is useful to
 link a given protein to its corresponding species in a taxonomic tree.
 For queries that yield several thousands of hits, this can be a
@@ -69,7 +78,7 @@ The script provides three options. The creation of all databases is launched as 
 \section sec-DB_manipulator-uniprot Uniprot
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{fc: how come we do not get a link?}
+\tored{fc: add web link}
 
 The class Uniprot_wrapper is provided in the DB_manipulators.py
 package.  Initializing a Uniprot_wrapper object with the path to
@@ -91,6 +100,8 @@ the NCBI Taxonomy database is a built as a tree, so each entry has a
 parent field which is also an NCBI taxid.
 
 \section sec-DB_manipulator-hits Hit manager
+
+\tored{hit: undefined}
 
 The class Hits_manager is provided in the DB_hit_manager.py package.
 It takes a set of accession codes as argument and instantiates the following
