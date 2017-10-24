@@ -6,6 +6,7 @@ if(NOT SBL_DIR)
   set(SBL_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 endif()
 
+
 #--------------------------------------------------------------------#
 #               Checking if there is something specific to install   #
 #--------------------------------------------------------------------#

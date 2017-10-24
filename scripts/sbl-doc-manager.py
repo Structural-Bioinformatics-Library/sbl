@@ -161,10 +161,11 @@ class SBL_package_doc_manager:
             print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
 
         #If an external search engine, create the database and move it in html directory using doxyindexer
-        """if self.server_based_search != None:
+        if self.server_based_search != None:
+            os.system("rm -rf html/doxysearch.db")
             os.system("doxyindexer searchdata.xml")
             os.system("mv doxysearch.db html")
-        """
+        
 #i################################################################################
     def __create_ackrc_sbl_file__(self):
 
