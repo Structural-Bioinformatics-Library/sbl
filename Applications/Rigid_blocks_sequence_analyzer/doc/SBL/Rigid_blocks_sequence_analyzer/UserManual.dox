@@ -16,10 +16,13 @@ A package to build biased HMMs by exploiting the results of Rigid blocks.}
 \section sec-Rigid_blocks_sequence_analyzer-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{illustrations critically missing}
+
 In this package, we consider the problem of protein function
 annotation and prediction from structural and sequence information. In
 a nutshell: given a set of polypeptide chains involved in the same
 function, we wish to:
+
 
 \li extract sub-sequences accounting for this function,
 
@@ -231,10 +234,10 @@ UniprotKB with the HMM. </td></tr>
 <b> Output files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>
 </center>
 
-\section sec-Rigid_blocks_sequence_analyzer-plugins  Visualization, Plugins, GUIs
+\sbl_comment{\section sec-Rigid_blocks_sequence_analyzer-plugins  Visualization, Plugins, GUIs}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Rigid_blocks_sequence_analyzer-algos   Algorithms and Methods
+\sbl_comment{\section sec-Rigid_blocks_sequence_analyzer-algos   Algorithms and Methods}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-Rigid_blocks_sequence_analyzer-code  Programmer's Workflow
