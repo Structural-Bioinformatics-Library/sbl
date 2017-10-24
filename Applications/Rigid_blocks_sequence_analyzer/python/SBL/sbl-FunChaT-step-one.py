@@ -14,21 +14,19 @@ def run_batch(batch):
 parser = OptionParser()
 
 parser.add_option("-p", "--pdb", dest="pdb", type="string", help="Input the directory containing the PDB files for the structures you wish to process")
-parser.add_option("-o", "--output-dir", dest="output_dir", type ="string", help="Input an output directory (by default, the results are stored in the current directory)" )
-parser.add_option("--parallel", dest="parallel", default=0, help="Launch in parallel. Provide number of cores to use.")
+parser.add_option("-o", "--output-dir", dest="output_dir", type="string", help="Input an output directory (by default, the results are stored in the current directory)" )
+parser.add_option("--parallel", dest="parallel", default=0, type=int, help="Launch in parallel. Provide number of cores to use.")
 (options, args) = parser.parse_args()
 
 if not options.pdb:
     sys.exit("You must provide a valid PDB directory.")
 else:
 
-    #Compute the volume of molecular structures.
     batch = BM_Batch()
     #Load a dataset from a directory: take all the files, even in subdirectories.
     batch.load_dataset(options.pdb, ".*\.pdb$", False)
     #Load the run specification from a file.
     batch.load_run_specification("FunChaT-default.spec")
-    # batch.load_run_specification("Random-blocks.spec")
     
     if options.output_dir:
         batch.set_output_directory_prefix(options.output_dir)
@@ -45,7 +43,6 @@ else:
     else:
         #Split the batch such that each batch is invariant with the NFO options.
         batches = batch.split_per_IFO()
-        # Parallel(n_jobs=3)(delayed(run_batch) for batch in batches)
         for b in batches:
             #Run.
             b.run()
