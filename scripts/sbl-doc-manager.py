@@ -137,7 +137,7 @@ class SBL_package_doc_manager:
         doxyfile = open("Doxyfile", "a")
         if self.server_based_search != None:
             doxyfile.write("\nSERVER_BASED_SEARCH    = YES\n")
-            doxyfile.write("SEARCHENGINE_URL        = %s/doxysearch.cgi\n" % self.server_based_search)
+            doxyfile.write("SEARCHENGINE_URL        = %s/cgi-bin/doxysearch.cgi\n" % self.server_based_search)
             doxyfile.write("EXTERNAL_SEARCH         = YES\n")
         else:
             doxyfile.write("\nSERVER_BASED_SEARCH    = NO\n")
