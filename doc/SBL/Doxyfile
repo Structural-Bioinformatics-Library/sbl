@@ -300,6 +300,8 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "BOOST_regex=\BOOST_regex{Boost Regex}" \
                          "BOOST_filesystem{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/libs/filesystem/doc/index.htm\">\1</a>" \
                          "BOOST_filesystem=\BOOST_filesystem{Boost FileSystem}" \
+                         "BOOST_graph{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/libs/graph/doc/index.html\">\1</a>" \
+                         "BOOST_graph=\BOOST_graph{Boost Graph}" \
                          "BOOST_system{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/libs/system/doc/index.html\">\1</a>" \
                          "BOOST_system=\BOOST_system{Boost System}" \
                          "BOOST_thread{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/doc/html/thread.html\">\1</a>" \
