@@ -118,7 +118,7 @@ uses an estimate of this matrix based on a sparse set of vectors.
 <ul>
 <li>First order derivatives must be exact;</li>
 <li>Second order derivatives are approximated.</li>
-</ol>
+</ul>
 </li>
 
 </ul>
