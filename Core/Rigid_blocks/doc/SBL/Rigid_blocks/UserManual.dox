@@ -160,13 +160,14 @@ When the null hypothesis is not rejected,  structural motifs for the pair of
 interest are  discarded. 
 
 
-\sbl_begin{remark} Note that for a given structure, a structural motif
- is not necessarily connected, neither on the structure, nor on the
- sequence. This stems from the fact that a motif is defined upon
- performing a structural alignment on two connected components–from
- the topological standpoint. In practice, though, nuggets are
- generally connected on the structure, but not on the sequence. See
- details in the companion paper
+\sbl_begin{remark} 
+Note that for a given structure, a structural motif
+is not necessarily connected, neither on the structure, nor on the
+sequence. This stems from the fact that a motif is defined upon
+performing a structural alignment on two connected components–from
+the topological standpoint. In practice, though, nuggets are
+generally connected on the structure, but not on the sequence. See
+details in the companion paper
 \sbl_end{remark}
 
 \section sec-Rigid_blocks-algos Algorithms
