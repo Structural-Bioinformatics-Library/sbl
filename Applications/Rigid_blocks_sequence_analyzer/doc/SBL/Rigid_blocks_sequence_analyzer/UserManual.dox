@@ -111,7 +111,7 @@ This step is performed by using the \sbl_ref_package{HMMER_Wrapper} package.
 
 \subsection sec-Rigid_blocks_sequence_analyzer-postprocessing Step 3: Database queries and filtering
 
-Querying \uniprot with a HMM yields a list of accession codes. \tored{accession code: of what? in which DB?}
+Querying \uniprot with a HMM yields a list of accession codes. \tored{accession code: of what? in which DB? make sure the defs are coherent across packages}
 
 For a given hit, We use the \sbl_ref_package{DB_manipulator} package and its DB_hits_manager.py
 module to recover the taxonomic information from the NCBI Taxonomy database and its fasta sequence.
@@ -119,8 +119,8 @@ Each hit can be filtered by an e-value which assesses its significance.
 
 \tored{add web for ncbi taxo}
 
-\tored{why and when?}
-We annotate the sequence through the \sbl_ref_package{Sequence_annotators} package.
+To filter results, we  annotate the sequence through the
+\sbl_ref_package{Sequence_annotators} package.
 
 We are now able to filter the results through a selection of taxonomic or
 sequence criterions (see \sbl_ref_package{Sequence_annotators} for more details).
