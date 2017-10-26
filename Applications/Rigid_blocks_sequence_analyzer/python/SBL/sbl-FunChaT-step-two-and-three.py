@@ -9,7 +9,7 @@ parser = OptionParser()
 # fetch the results in the given directory
 parser.add_option("-r", "--results", dest="res_directory", type="string", help="Input the directory containing the rigid blocks results, must also contain a spec_file directory")
 parser.add_option("-f", "--fasta", dest="fasta_file", type="string", help="Input a file containing the fasta sequences of all the structures which will be analyzed")
-parser.add_option("-d", "--domain", dest="domain", type="string", help="Input the domain you which to scan (D1, D2, D3, ALL)")
+parser.add_option("-d", "--domain", dest="domains", action="append" type="string", help="Input the domain you which to scan (D1, D2, D3, ALL)")
 parser.add_option("-t", "--threshold", dest="threshold", type="float", help="Input the threshold to start the analysis from.")
 parser.add_option("-o", "--output", dest="output_directory", type="string", help="Input the directory to output the HMM files. (Optional)")
 parser.add_option("--no-step-3", dest="step_three", action="store_false", default=True, help="Do not perform the post-processing step. " )
@@ -35,8 +35,8 @@ elif(not options.output_directory):
     if options.test:
         seq_ana.run_plain_HMM(options.bootstrap_iterations)
 
-    if(options.domain):
-        seq_ana.run_step_two(options.threshold, options.step_three, options.domain, options.bootstrap_iterations)
+    if(options.domains):
+        seq_ana.run_step_two(options.threshold, options.step_three, options.domains, options.bootstrap_iterations)
     else:
         seq_ana.run_step_two(options.threshold, options.step_three, bootstrap_iterations=options.bootstrap_iterations)
             
@@ -47,7 +47,7 @@ else:
     if options.test:
         seq_ana.run_plain_HMM(options.bootstrap_iterations)
 
-    if(options.domain):
-        seq_ana.run_step_two(options.threshold, options.step_three, options.domain, options.bootstrap_iterations)
+    if(options.domains):
+        seq_ana.run_step_two(options.threshold, options.step_three, options.domains, options.bootstrap_iterations)
     else:
         seq_ana.run_step_two(options.threshold, options.step_three, bootstrap_iterations=options.bootstrap_iterations)
