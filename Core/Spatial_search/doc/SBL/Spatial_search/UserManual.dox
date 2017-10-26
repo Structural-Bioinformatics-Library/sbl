@@ -10,7 +10,404 @@
 
 \tableofcontents
 
-Under Construction.
+
+\section sec-spatial-search-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+Spatial search engines are data structures used to  locate points amongst
+a dataset  of points. In the \SBL, such engines are particularly used
+for querying the existence of a molecular conformation amongst a
+database of conformations, or for building a nearest neighbor
+graph connecting conformations. 
+
+In general, a molecular conformation is represented by a point in a d-dimensional
+space, with d equal to 3 times the number of atoms, see \ref sec-ca-conformations .
+
+Hence, spatial search engines must be efficient to handle 
+large collection of points in high dimensional spaces. 
+
+
+This package is designed to handle a large variety of spatial search
+algorithms, with the ability to switch from one implementation to
+another one depending on the context / the needs.
+
+The focus has been place on data structures working in general metric
+spaces, as opposed e.g. to kd-trees, in order to accommodate general
+molecular distance measures.
+
+
+\section sec-spatial-search-prereqs Pre-requisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+A huge litterature exists for such data structures and algorithms, see
+\cite samet2006foundations, \cite sariel2011geometric or \cite nearest2005indyk .
+
+The following concepts are of prime importance:
+
+\li Exact or approximate queries: the exact nearest neighbor(s)
+is (are) returned, or only approximations thereof.
+
+\li Static or dynamic searches: the dataset to be searched is fixed or
+evolves over time.
+
+\li KNN versus range mode: in the KNN mode, the (approximate) k-nearest neighbors
+of a query point are returned; in the range mode, point located within a distance range
+are returned.
+
+\li Euclidean versus metric spaces: the space accommodating the points
+has the structure of a Euclidean space, or only that of a metric
+space. In the former case, hyper-planes can be used to split
+the ambient space. In the latter, only the triangle inequality can be
+used to speed up searches.
+
+
+<p> One option to design exact or approximate searches based upon  spatial data structure which
+either split the ambient space of the dataset are the notions of <em> exact search</em> 
+and of  <em> defeatist style  </em> search, see \cite dasgupta2013randomized .
+
+<p> In short,  in a defeatist style search, one travels down a binary partition and collect
+the best candidate neighbor(s) at each level. This strategy is doomed to fail to report
+exact NN, as the NN may be located on the side of the partition not visited. Nevertheless,
+this flow can be partially fixed, as explained below.
+
+
+<p> As a final general comment, it is worth mentioning  that  high dimensional spaces
+are prone to measure concentration phenomea 
+\cite francois2007concentration , which basically stipulate that all distances from  a given point
+tend to concentrate (Gaussian distribution) around a value. For molecular structures, one may 
+consult  \cite tribello2012using .
+
+<p> Because of this phenomenom, exact nearest neighbors are often
+irrelevant, which in turns justifies the use of approximate schemes.
+
+
+\section sec-spatial-search-algorithms Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We provide three particular algorithms :
+
+  \li a naive algorithm performing a linear scan on the database,
+
+  \li the LAESA algorithm \cite moreno2003modification , 
+
+  \li the proximity forest algorithm from \cite yianilos1993data and \cite o2013you .
+
+  For each algorithm, we describe the algorithm, the time complexity
+  for building the points database, and the time complexity for
+  searching the nearest point to a query. The time complexity for
+  computing the distance between two points is denoted \sbl_eql{O(D)}.
+  
+\subsection sec-spatial-search-algorithms-naive Naive algorithm
+
+ We implemented the naive algorithm, consisting simply on a database
+ stored in a vector. Building a database of \sbl_eql{N} points is done
+ linearly in \sbl_eql{O(N)}, and searching a point in the database is
+ done linearly in \sbl_eql{O(DN)}.
+
+\subsection sec-spatial-search-algorithms-laesa LAESA algorithm
+
+ LAESA is an approximated spatial search algorithm based on the
+ triangular inequality \cite moreno2003modification . The algorithm
+ for building the database consists on randomly picking pivots and
+ computing only distances from any point of the database to the
+ pivots. Hence, for a database of \sbl_eql{N} points and \sbl_eql{P}
+ pivots, the time complexity of building the database is
+ \sbl_eql{O(DPN)}.
+
+ When a point is searched in the database, distances to the pivots are
+ computed instead of distances to the points of the database, reducing
+ the number of distance computation. Let \sbl_eql{x} be the query
+ point, \sbl_eql{p} the pivot and \sbl_eql{q} a point in the
+ database. Using the triangular inequality, the distance \sbl_eql{d(x,
+ q)} has a lower bound \sbl_eql{g(x, q)}:
+
+\sbl_eqlc{d(x, q) > \mid d(x, p) - d(p, q)\mid}
+
+Hence, the lower bound \sbl_eql{g(x, q)} can be generalized for any
+pivots by taking the maximum :
+
+\sbl_eqlc{g(x, q) = \max_{p}\mid d(x, p) - d(p, q)\mid}
+
+This lower bound is used to find a nearest neighbor candidate
+\sbl_eql{x} that minimizes \sbl_eql{g(x, q)}. The time
+complexity is then in \sbl_eql{O(DP + N)}.
+
+Note that this algorithm is particularly useful when the distance
+computation takes time since it reduces largely the number of times
+the distance is computed. Note also that the accuracy of this
+algorithm largely depends on how the pivots are selected.The base
+strategy consists on selecting a first point as pivot, then selecting
+the next pivot as far as possible from all previously selected pivots.
+
+
+
+\subsection sec-spatial-search-algorithms-prox Proximity trees and forests
+
+<p><b>Proximity tree: data structure and construction.</b>
+In short, a <em>metric tree</em> is a binary tree recursively splitting the 
+dataset as follows \cite yianilos1993data and \cite o2013you :
+
+\li pick a pivot in the dataset and estimate the median distance \eql{\mu} from 
+points of the dataset to this pivot.
+
+\li build a binary tree assigning samples whose distance is smaller
+(resp. larger) than \eql{\mu} to the left (resp. right) subtree.
+
+
+<p> The data structure supporting this construction is as follows:
+
+\li Points from the dataset are stored as pivots within internal nodes of
+the tree, or within leaves.  
+
+\li Each leaf is equipped with a bucket that
+can contain up to \sbl_eql{b} points, including the pivot.
+
+The following points are of prime importance  \cite yianilos1993data
+
+\li A proximity tree can subject to exact or approximate searches.
+Approximate searches use the defeatist style.  Exact searches use a
+pruning strategy forcing the algorithm to visit one or two subtrees
+only when such visit(s) stand a chance to improve the \eql{k} nearest
+neighbors reported.
+
+\li A proximity tree is best built using randomization, in particular
+to choose the pivot which conditions the binary partitioning at each
+level.
+
+<p> An incremental construction is also provided, for the cases where
+the samples are not provided at once.  Assuming that a metric tree is
+provided, the insertion of a new sample \eql{x} goes as follows:
+
+
+\li if the current node is not a leaf, compute the distance between
+\sbl_eql{x} and the current pivot \sbl_eql{p} : if the distance is
+larger (resp. smaller) than the value \eql{\mu}, descend into the left
+(resp. right) subtree.
+
+\li if the current node is a leaf , add \sbl_eql{x} to the bucket.
+If  the bucket has \sbl_eql{> b} points, split it 
+with the  construction  sketched above.
+
+
+<p> The complexities are as follows:
+<ul>
+<li> Construction cost for  \sbl_eql{N} points: \sbl_eql{O(Nlog(N))}. 
+</li>
+
+<li> Defeatist style search:  \sbl_eql{O(Dlog(N))}
+</li>
+
+<li> Exact search: linear in the worst case -- since all nodes may be visited.
+</li>
+</ul>
+
+
+
+<p><b>Proximity forest.</b> When used for defeatist style searches, 
+the intrinsic difficulty mentioned in section \ref sec-spatial-search-prereqs
+can be reduced by working with several proximity trees, yielding a proximity forest. 
+
+
+In a first step, each proximity tree is searched ad yields an  approximate nearest neighbor;
+in a second step, the best candidate is retained.
+
+
+
+
+
+
+
+\section sec-spatial-search-impl Implementation
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-spatial-search-impl-general Engine concept
+
+All algorithms are implemented as a spatial search engine, i.e an
+object following a C++ concept. This concept helps to implement new
+algorithms and to switch easily between the different algorithms. The
+concept requires a number of methods that can be divided in 3
+functionnalities :
+
+\li Database manipulation
+
+\verbatim
+void insert(const Point& p);//Insert a point p in the engine database.
+void insert(InputIterator begin, InputIterator end);//Insert a range of points in the engine database.
+void clear();//Clear the database.
+void reset();//Clear the database and re-insert all the points in the database.
+OutputIterator get_database(OutputIterator out)const;//Collects the database;
+unsigned get_number_of_points()const;//Returns the database size;
+const Point& get_point(unsigned i)const;//Returns the ith inserted point
+\endverbatim
+
+\li Parametrization
+
+\verbatim
+void set_query_type(NN_query_type query_type);//Set the query type (KNN or by range).
+void set_number_of_neighbors(unsigned k);//Set k when the mode is KNN.
+unsigned get_number_of_neighbors();//Returns k when the mode is KNN.
+void set_range(const FT& range);//Set the range when the mode is by range.
+const FT& get_range()const;//Returns the range when the mode is by range.
+\endverbatim
+
+\li Queries
+
+\verbatim
+FT get_distance(const Point& p, const Point& q)const;//Returns the distance between p and q.
+int get_nearest_neighbor(const Point& p, bool self_allowed)const;//Returns the index of the nearest neighbor of p,
+                                                                 //possibly excluding p itself from the database.
+std::pair<OutputIterator, unsigned> k_nearest_neighbors(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const;//Returns the KNN of p.
+OutputIterator range_nearest_neighbors(const Point& p, bool self_allowed, OutputIterator out)const;//Returns all the neighbors of p under a predefined range.
+const Point& operator()(const Point& p, bool self_allowed)const;//Alias for get_nearest_neighbor.
+OutputIterator operator()(const Point& p, bool self_allowed, OutputIterator out)const;//Perform KNN or by range following the predefined mode.
+\endverbatim
+
+The different models of the concept implemented in the \SBL are :
+    
+\li SBL::GT::T_NN_linear_scan\<\sbl_tparam{DistanceFunction}\> : the naive
+algorithm for spatial search engine; the parameter
+\sbl_tparam{DistanceFunction} is the distance functor that takes as
+input two points and returns their distance.
+    
+\li SBL::GT::T_NN_metric_tree\<\sbl_tparam{DistanceFunction},
+\sbl_tparam{SplitterFunction}\> : an implementation of an exact metric
+tree; the parameter \sbl_tparam{SplitterFunction} is the functor
+deciding how points are splitted when building the tree, see
+SBL::GT::T_Splitter_default\<\sbl_tparam{DistanceFunction}\>).
+
+\li SBL::GT::T_ANN_metric_space_LAESA<\sbl_tparam{DistanceFunction},
+\sbl_tparam{ExcludedPivots}\> : the LAESA algorithm; the additional
+parameter \sbl_tparam{ExcludedPivots} is a boolean tag indicating if
+pivots should be excluded from nearest neighbor candidates (default is
+false).
+
+\li
+SBL::GT::T_ANN_metric_space_proximity_tree\<\sbl_tparam{DistanceFunction},
+\sbl_tparam{SplitterFunction}\> : representation of a single tree of
+the proximity forest; the parameter \sbl_tparam{SplitterFunction} has
+the same function as previously described, but is also used for
+selecting in which subtree (left or right) the tree should be visited
+when making a query, see
+SBL::GT::T_Splitter_default\<\sbl_tparam{DistanceFunction}\>).
+
+\li SBL::GT::T_ANN_meta\<\sbl_tparam{RandomizedANN},
+\sbl_tparam{IsLowerPoint}\> : representation of a collection of
+randomized algorithms,such as proximity trees; the parameter
+\sbl_tparam{RandomizedANN} is a randomized spatial search engine, such
+as a proximity tree, and the parameter \sbl_tparam{IsLowerPoint} is
+the less comparator for points (it uses the natural comparator if it
+exists by default).
+
+\subsection sec-spatial-search-impl-wrapper FLANN Wrapper
+
+The FLANN library is a collection of spatial search engines and is
+very helpful for comparing different algorithms \cite muja2009fast .
+
+We provide an additional search engine model to wrap the FLANN
+library.  This model is implemented with the class
+SBL::GT::T_ANN_FLANN_wrapper\<\sbl_tparam{DistanceFunction},
+\sbl_tparam{GetPoint}, \sbl_tparam{IndexParams},
+\sbl_tparam{SearchParams}\>.
+
+The parameter \sbl_tparam{GetPoint} is a functor transforming an input
+point with the format used in the distance calculations, into a point
+data structure inthe FLANN library, i.e a matrix.
+
+The parameters \sbl_tparam{IndexParams} and \sbl_tparam{SearchParams}
+are classes defining the FLANN algorithms used for building and
+querying the database. They are set by default to the classes
+flann::LinearIndexParams and flann::SearchParams performing a linear
+building and a linear search, defining the naive search engine.
+
+\subsection sec-spatial-search-impl-compare Comparing Algorithms
+
+This package provides also a class for comparing any pair of
+algorithms implemented following the spatial search engine concept :
+SBL::GT::T_ANN_compare_algorithms\<\sbl_tparam{GeometricKernelD}\>
+. It is initialized with a database of points of a given dimension
+uniformly generated in a box of a given size. Then, three methods are
+provided for comparing the algorithms :
+
+\li comparing the time of construction of the database :
+
+\verbatim
+void compare_construction(Algorithm1& algo_1, Algorithm2& algo_2, std::ostream& out = std::cout);
+\endverbatim
+
+\li comparing the time for finding the nearest neighbor of a given
+number of points :
+
+\verbatim
+void compare_nearest_query(Algorithm1& algo_1, Algorithm2& algo_2, std::ostream& out = std::cout);
+\endverbatim
+
+\li comparing the time for querying while building the database :
+
+\verbatim
+void compare_dynamical(Algorithm1& algo_1, Algorithm2& algo_2, std::ostream& out = std::cout);
+\endverbatim
+
+\subsection sec-spatial-search-impl-module Module
+
+Finally, this package provides a \SBL module
+    SBL::Modules::T_Spatial_search_module\<\sbl_tparam{ModuleTraits},
+    \sbl_tparam{ApproximatedSpatialSearchEngine}\> . It takes as input
+    a container of points and build a spatial search engine. The
+    parameter \sbl_tparam{ModuleTraits} has to define the classes :
+
+\li Distance : the distance functor
+
+\li Points_container : a stl container of points (e.g a vector)
+
+The parameter \sbl_tparam{ApproximatedSpatialSearchEngine} is one of
+the approximated spatial search engine and is set by default to the
+proximity forest data structure. An exact spatial search engine is also used and is set to the exact metric tree algorithm.
+
+\sbl_module_option_header{T_Spatial_search_module}
+\sbl_program_option_bool{exact-search, false, Uses the naive search rather than the ANN.}
+
+\section sec-spatial-search-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-spatial-search-examples-naive Naive
+
+This example shows how to use the naive search using a custom Point
+type. It creates a grid of 2D points and builds the database, then
+query the nearest neighbors of the point (50,50).
+
+\include "Spatial_search/example_NN_linear_scan.cpp"
+
+
+\subsection sec-spatial-search-examples-laesa LAESA
+
+This example shows how to use the LAESA algorithm with a custom Point
+type. It creates a grid of 2D points and builds the database, then
+query the nearest neighbors of the point (50,50), using KNN and using
+the search by range.
+
+\include "Spatial_search/example_ANN_metric_space_LAESA.cpp"
+
+\subsection sec-spatial-search-examples-prox Proximity forest
+
+This example shows how to use the proximity forest algorithm using a
+custom Point type. It creates a grid of 2D points and builds the
+database, then query the nearest neighbors of the point (50,50), using
+KNN and using the search by range.
+
+\include "Spatial_search/example_ANN_metric_space_proximity_forest.cpp"
+
+\subsection sec-spatial-search-examples-compare Comparing naive to proximity forest
+
+
+This example shows how to use the algorithm comparator for comparing
+the naive algorithm with the proximity forest algorithm. In
+particular, it loads an input file listing 3D points in the xyz
+formatand uses them for building the comparator database. It then
+compares the construction time, the query time and the dynamical
+construction time of the two algorithms.
+
+\include "Spatial_search/example_compare_naive_to_proximity_forest.cpp"
 
 \sbl_end_package_user_manual{Spatial_search}
 */

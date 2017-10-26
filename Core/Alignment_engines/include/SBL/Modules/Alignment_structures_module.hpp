@@ -89,10 +89,10 @@ namespace SBL
 
 
     template <class ModuleTraits,
-	      class AlignmentEngineStructures = SBL::CSB::T_Alignment_engine_structures_apurva
-	      <typename ModuleTraits::Structure,
-	       typename ModuleTraits::FT,
-	       typename ModuleTraits::Molecular_distance> >
+              class AlignmentEngineStructures = SBL::CSB::T_Alignment_engine_structures_apurva
+              <typename ModuleTraits::Structure,
+               typename ModuleTraits::FT,
+               typename ModuleTraits::Molecular_distance> >
     class T_Alignment_structures_module : public SBL::Modules::Module_base
     {
   
@@ -266,24 +266,24 @@ namespace SBL
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     T_Alignment_structures_module(void)
       : Base(),
-	m_struct_1(NULL),
-	m_struct_2(NULL),
-	m_algorithm(),
-	m_engine(NULL)
+        m_struct_1(NULL),
+        m_struct_2(NULL),
+        m_algorithm(),
+        m_engine(NULL)
     {
     }
-
+    
     template <class ModuleTraits, class AlignmentEngineStructures>
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     T_Alignment_structures_module(const Self& other)
       : Base(),
-	m_struct_1(NULL),
-	m_struct_2(NULL),
-	m_algorithm(),
-	m_engine(NULL)
+        m_struct_1(NULL),
+        m_struct_2(NULL),
+        m_algorithm(),
+        m_engine(NULL)
     {
     }
-
+    
     //! \endcond
 
     template <class ModuleTraits, class AlignmentEngineStructures>
@@ -348,12 +348,12 @@ namespace SBL
     run(unsigned verbose, std::ostream& out)
     {
       if(this->m_engine != NULL)
-	delete this->m_engine;
+        delete this->m_engine;
       this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, this->m_algorithm);
       this->m_engine->set_standard_substitution_matrix(Self::s_matrix_type);
       this->m_engine->align();
     }
-
+    
     template <class ModuleTraits, class AlignmentEngineStructures>
     bool
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
@@ -385,19 +385,19 @@ namespace SBL
     {
       boost::program_options::options_description options("Alignment Engine");
       options.add_options()
-	("substitution-matrix", 
-	 boost::program_options::value<SBL::CSB::Alignment_substitution_matrix_type>(&Self::s_matrix_type), 
-	 "One of the standard substitution matrix:\n-- blosum30\n-- blosum45\n-- blosum62 (default)\n-- blosum80\n-- pam40\n-- pam120\n-- pam200\n-- pam250\n-- vtml200")
-	("alignment-viewer", 
-	 boost::program_options::value<string>(&Self::s_molecular_viewer_name), 
-	 "Which program should be used to show the results (vmd, pymol or none)")
-	("percentage-length-type", 
-	 boost::program_options::value<Sequence_length_type>(&Self::s_length_type), 
-	 "Length type used for computing identity and similarity scores : alignment (default), smallest, largest or mean");
+        ("substitution-matrix", 
+         boost::program_options::value<SBL::CSB::Alignment_substitution_matrix_type>(&Self::s_matrix_type), 
+         "One of the standard substitution matrix:\n-- blosum30\n-- blosum45\n-- blosum62 (default)\n-- blosum80\n-- pam40\n-- pam120\n-- pam200\n-- pam250\n-- vtml200")
+        ("alignment-viewer", 
+         boost::program_options::value<string>(&Self::s_molecular_viewer_name), 
+         "Which program should be used to show the results (vmd, pymol or none)")
+        ("percentage-length-type", 
+         boost::program_options::value<Sequence_length_type>(&Self::s_length_type), 
+         "Length type used for computing identity and similarity scores : alignment (default), smallest, largest or mean");
       Aligner_algorithm::add_options(options);
       return options;
     }
-
+    
     template <class ModuleTraits, class AlignmentEngineStructures>
     bool
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
@@ -405,7 +405,7 @@ namespace SBL
     {
       return Base::check_options(message);
     }
-
+    
     template <class ModuleTraits, class AlignmentEngineStructures>
     void
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
@@ -415,10 +415,10 @@ namespace SBL
       std::ofstream dot_out((prefix + "_alignment.dot").c_str());
       this->m_engine->print_alignment(dot_out);
       dot_out.close();
-
+      
       
       //Molecular viewers
-
+      
       
       std::string f_name_vmd_1 = prefix + "_alignment_1.vmd";
       std::string f_name_vmd_2 = prefix + "_alignment_2.vmd";
@@ -431,37 +431,37 @@ namespace SBL
       SBL::IO::PyMOL_viewer* pymol_viewer = NULL;
       
       if(Self::s_molecular_viewer_name.compare("vmd") == 0)
-	{
-    	  vmd_out = new std::ofstream(f_name_vmd_1.c_str());
-	  vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
-	  vmd_viewer->set_cloning(true);
-	  *vmd_viewer << std::make_pair("Structure_1", std::make_pair(this->m_struct_1->begin(), this->m_struct_1->end()));
-	  delete vmd_viewer;
-	  delete vmd_out;
-	  
-    	  vmd_out = new std::ofstream(f_name_vmd_2.c_str());
-	  vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
-	  vmd_viewer->set_cloning(true);
-	  *vmd_viewer << std::make_pair("Structure_2", std::make_pair(this->m_struct_2->begin(), this->m_struct_2->end()));
-	  delete vmd_viewer;
-	  delete vmd_out;	  
-	}
+        {
+          vmd_out = new std::ofstream(f_name_vmd_1.c_str());
+          vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
+          vmd_viewer->set_cloning(true);
+          *vmd_viewer << std::make_pair("Structure_1", std::make_pair(this->m_struct_1->begin(), this->m_struct_1->end()));
+          delete vmd_viewer;
+          delete vmd_out;
+          
+          vmd_out = new std::ofstream(f_name_vmd_2.c_str());
+          vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
+          vmd_viewer->set_cloning(true);
+          *vmd_viewer << std::make_pair("Structure_2", std::make_pair(this->m_struct_2->begin(), this->m_struct_2->end()));
+          delete vmd_viewer;
+          delete vmd_out;	  
+        }
       else if(Self::s_molecular_viewer_name.compare("pymol") == 0)
-	{
-    	  pymol_out = new std::ofstream(f_name_pymol_1.c_str());
-	  pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
-	  pymol_viewer->set_cloning(true);
-	  *pymol_viewer << std::make_pair("Structure_1", std::make_pair(this->m_struct_1->begin(), this->m_struct_1->end()));
-	  delete pymol_viewer;
-	  delete pymol_out;
-	  
-    	  pymol_out = new std::ofstream(f_name_pymol_2.c_str());
-	  pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
-	  pymol_viewer->set_cloning(true);
-	  *pymol_viewer << std::make_pair("Structure_2", std::make_pair(this->m_struct_2->begin(), this->m_struct_2->end()));
-	  delete pymol_viewer;
-	  delete pymol_out;
-	}      
+        {
+          pymol_out = new std::ofstream(f_name_pymol_1.c_str());
+          pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
+          pymol_viewer->set_cloning(true);
+          *pymol_viewer << std::make_pair("Structure_1", std::make_pair(this->m_struct_1->begin(), this->m_struct_1->end()));
+          delete pymol_viewer;
+          delete pymol_out;
+          
+          pymol_out = new std::ofstream(f_name_pymol_2.c_str());
+          pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
+          pymol_viewer->set_cloning(true);
+          *pymol_viewer << std::make_pair("Structure_2", std::make_pair(this->m_struct_2->begin(), this->m_struct_2->end()));
+          delete pymol_viewer;
+          delete pymol_out;
+        }      
     }
     
   }//end namespace Modules

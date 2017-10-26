@@ -12,15 +12,17 @@ A package to build biased HMMs by exploiting the results of Rigid blocks.}
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
 
 \section sec-Rigid_blocks_sequence_analyzer-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{illustrations critically missing}
+
 In this package, we consider the problem of protein function
 annotation and prediction from structural and sequence information. In
-a nutshell: given a set of protein structures involved in the same
-function, we wish to
+a nutshell: given a set of polypeptide chains involved in the same
+function, we wish to:
+
 
 \li extract sub-sequences accounting for this function,
 
@@ -63,9 +65,9 @@ In the following, we detail the three steps just sketched.
 
 Structural motif are defined in the package \sbl_ref_package{Rigid_blocks}.
 
-Given a set \eql{\calS} of \eql{N} structures, this package
-requires that the user runs all \eql{\dbinom{N}{2}} pairwise
-comparisons on the \eql{N} structures with the
+Given a set \eql{\calS} of \eql{N} structures i.e. polypeptide chains,
+this package requires that the user runs all \eql{\dbinom{N}{2}}
+pairwise comparisons on the \eql{N} structures with the
 \sbl_ref_package{Rigid_blocks} package.
 
 
@@ -95,23 +97,30 @@ build \eql{PCS_{\leq r}^i}. We then instantiate the multiple sequence alignment
 with the previously built \eql{PCS} as well as the full sequence of each structure. 
 
 The multiple sequence alignment is performed using the Clustal Omega algorithm
-(add ref).
+\tored{(add ref)}.
 
-From the hybrid multiple sequence alignment, we build hidden Markov models which
-we can use to query databases (notably the \uniprot DB). We use the HMMER
-implementation (add ref). 
+From the hybrid multiple sequence alignment, we build 
+<a HREF="https://en.wikipedia.org/wiki/Hidden_Markov_model"> hidden Markov models</a>.
+These models are used
+to query databases (notably the \uniprot DB). We use 
+<a HREF="http://hmmer.org/"> HMMER</a> -- see also
+<a HREF="https://en.wikipedia.org/wiki/HMMER"> HMMER </a>.
+
 
 This step is performed by using the \sbl_ref_package{HMMER_Wrapper} package.
 
 \subsection sec-Rigid_blocks_sequence_analyzer-postprocessing Step 3: Database queries and filtering
 
-Querying \uniprot with a HMM yields a list of accession codes. 
+Querying \uniprot with a HMM yields a list of accession codes. \tored{accession code: of what? in which DB? make sure the defs are coherent across packages}
 
 For a given hit, We use the \sbl_ref_package{DB_manipulator} package and its DB_hits_manager.py
 module to recover the taxonomic information from the NCBI Taxonomy database and its fasta sequence.
 Each hit can be filtered by an e-value which assesses its significance.
 
-We annotate the sequence through the \sbl_ref_package{Sequence_annotators} package.
+\tored{add web for ncbi taxo}
+
+To filter results, we  annotate the sequence through the
+\sbl_ref_package{Sequence_annotators} package.
 
 We are now able to filter the results through a selection of taxonomic or
 sequence criterions (see \sbl_ref_package{Sequence_annotators} for more details).
@@ -138,13 +147,14 @@ The user should take the time to fine tune these options.
 A computation is launched as follows:
 
 \verbatim
-> sbl-FunChaT-step-one.py -p data/pdb -f -o data/rigid_block_results 
+> sbl-FunChaT-step-one.py -p data/pdb -o data/rigid_block_results --parallel 4 
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{sbl-FunChaT-step-one.py}
 \sbl_program_option_string{-p, PDB files directory}
 \sbl_program_option_string{-o, Output directory}
+\sbl_program_option_string{--parallel (Optional), Create specified number of parallel batches}
 \sbl_end{options}
 
 \anchor table-hybrid-hmm-input-files
@@ -224,10 +234,10 @@ UniprotKB with the HMM. </td></tr>
 <b> Output files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>
 </center>
 
-\section sec-Rigid_blocks_sequence_analyzer-plugins  Visualization, Plugins, GUIs
+\sbl_comment{\section sec-Rigid_blocks_sequence_analyzer-plugins  Visualization, Plugins, GUIs}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Rigid_blocks_sequence_analyzer-algos   Algorithms and Methods
+\sbl_comment{\section sec-Rigid_blocks_sequence_analyzer-algos   Algorithms and Methods}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-Rigid_blocks_sequence_analyzer-code  Programmer's Workflow

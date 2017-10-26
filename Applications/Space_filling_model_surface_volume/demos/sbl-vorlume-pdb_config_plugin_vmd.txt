@@ -1,7 +1,7 @@
 filename = /path/ #PDB entry
 no-water = false #Do not load water molecules
 hetatoms = false #Load hetero-atoms
-sampler = false #Do the sampling
-sampling-epsilon = 1#Epsilon value of the sampling
+sampler = false #Mesh the boundary--points only are displayed
+sampling-epsilon = 1#Distance upper bound for meshing
 #hidden boundary-viewer = vmd#Viewer for the boundary
 #hidden sampling-viewer = vmd#Viewer for sampling

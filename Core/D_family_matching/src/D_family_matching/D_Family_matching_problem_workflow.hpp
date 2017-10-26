@@ -144,7 +144,7 @@ public:
   inline T_D_Family_matching_problem_workflow(const std::string& application_name, const std::string& specific_help);
 
   
-  //! \cond INTERNAL_PUBLIC_METHODS
+  
 
   //! @}
   //! \name Public methods
@@ -191,8 +191,6 @@ T_D_Family_matching_problem_workflow(const std::string& application_name, const 
   
   this->build();
 }
-
-//! \cond INTERNAL_PUBLIC_METHODS
 
 template <class Traits>
 void
@@ -263,7 +261,7 @@ serialize_solution()
   { //To make sure the archive closes
     
   boost::archive::xml_oarchive ar(out);
-  ar & boost::serialization::make_nvp("k_family_matching", kd_matching);
+  ar & boost::serialization::make_nvp("d_family_matching", kd_matching);
   
   } //To make sure the archive closes
 

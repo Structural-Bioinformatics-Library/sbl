@@ -24,11 +24,11 @@
 // Contact       : sbl-contact@inria.fr
 //
 
-#ifndef _SBL_GT_NN_NAIVE_HPP_
-#define _SBL_GT_NN_NAIVE_HPP_
+#ifndef _SBL_GT_NN_LINEAR_SCAN_HPP_
+#define _SBL_GT_NN_LINEAR_SCAN_HPP_
 
 /**
-   \file NN_naive.hpp
+   \file NN_linear_scan.hpp
    \brief Nearest neighbor engine.
    \author Tom Dreyfus
    \details
@@ -84,16 +84,16 @@ namespace SBL
   {
 
     //List of classes
-    template<class DistanceFunction> class T_NN_naive;
+    template<class DistanceFunction> class T_NN_linear_scan;
 
     /**
-       \sbl_add_package_main_class{Spatial_search, T_NN_naive,
+       \sbl_add_package_main_class{Spatial_search, T_NN_linear_scan,
        Naive algorithm looking for the nearest neighbors of a point in a database w.r.t a metric space,
        Naive algorithm looking for the nearest neighbors of a point in a database w.r.t a metric space
        }
     */
     template<class DistanceFunction>
-    class T_NN_naive
+    class T_NN_linear_scan
     {
       //for nearest neighbor, do I keep all nodes in a leaf, or I take the nearest one ?
 
@@ -108,7 +108,7 @@ namespace SBL
 
     public:
 
-      typedef T_NN_naive<DistanceFunction> Self;
+      typedef T_NN_linear_scan<DistanceFunction> Self;
 
       typedef DistanceFunction                       Distance;
 
@@ -162,14 +162,14 @@ namespace SBL
 
     public:
 
-      inline T_NN_naive(void);
+      inline T_NN_linear_scan(void);
 
-      inline T_NN_naive(Distance& distance);
+      inline T_NN_linear_scan(Distance& distance);
 
       //create an empty copy of the other algo
-      inline T_NN_naive(const Self& other);
+      inline T_NN_linear_scan(const Self& other);
 
-      inline ~T_NN_naive(void);
+      inline ~T_NN_linear_scan(void);
 
       //Building 
 
@@ -231,13 +231,13 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator operator()(const Point& p, bool self_allowed, OutputIterator out)const;
 
-    };//end class T_NN_naive
+    };//end class T_NN_linear_scan
 
     //Implementation
 
     template<class DistanceFunction>
-    T_NN_naive<DistanceFunction>::
-    T_NN_naive(void) 
+    T_NN_linear_scan<DistanceFunction>::
+    T_NN_linear_scan(void) 
       : m_distance(new Distance()),
 	m_query_type(ANN_BY_K),
 	m_number_of_neighbors(1),
@@ -246,8 +246,8 @@ namespace SBL
     }
 
     template<class DistanceFunction>
-    T_NN_naive<DistanceFunction>::
-    T_NN_naive(Distance& distance) 
+    T_NN_linear_scan<DistanceFunction>::
+    T_NN_linear_scan(Distance& distance) 
       : m_distance(&distance),
 	m_query_type(ANN_BY_K),
 	m_number_of_neighbors(1),
@@ -256,8 +256,8 @@ namespace SBL
     }
 
     template<class DistanceFunction>
-    T_NN_naive<DistanceFunction>::
-    T_NN_naive(const Self& other) 
+    T_NN_linear_scan<DistanceFunction>::
+    T_NN_linear_scan(const Self& other) 
       : m_distance(new Distance(*other.m_distance)),
 	m_query_type(ANN_BY_K),
 	m_number_of_neighbors(1),
@@ -266,8 +266,8 @@ namespace SBL
     }
 
     template<class DistanceFunction>
-    T_NN_naive<DistanceFunction>::
-    ~T_NN_naive(void) 
+    T_NN_linear_scan<DistanceFunction>::
+    ~T_NN_linear_scan(void) 
     {
       if(this->m_is_internal_distance)
 	delete this->m_distance;
@@ -277,7 +277,7 @@ namespace SBL
   
     template<class DistanceFunction>
     void
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     insert(const Point& p)
     {
       //there is no point, or p is not already in the database.
@@ -301,7 +301,7 @@ namespace SBL
     template<class DistanceFunction>
     template <class InputIterator>
     void
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     insert(InputIterator begin, InputIterator end)
     {
       std::vector<Point> points;
@@ -314,7 +314,7 @@ namespace SBL
   
     template<class DistanceFunction>
     void
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     clear(void)
     {
       this->m_database.clear();
@@ -322,14 +322,14 @@ namespace SBL
   
     template<class DistanceFunction>
     void
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     reset(void)
     {
     }
   
     template<class DistanceFunction>
     void
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     set_query_type(NN_query_type query_type)
     {
       this->m_query_type = query_type;
@@ -337,7 +337,7 @@ namespace SBL
   
     template<class DistanceFunction>
     void
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     set_number_of_neighbors(unsigned k)
     {
       assert(k > 0);
@@ -346,7 +346,7 @@ namespace SBL
   
     template<class DistanceFunction>
     void
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     set_range(const FT& range)
     {
       assert(CGAL::Uncertain<bool>(range > 0).is_certain() && CGAL::Uncertain<bool>(range > 0));
@@ -356,7 +356,7 @@ namespace SBL
     template<class DistanceFunction>
     template <class OutputIterator>
     OutputIterator
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     get_database(OutputIterator out)const
     {
       for(unsigned i = 0; i < this->m_database.size(); i++)
@@ -368,8 +368,8 @@ namespace SBL
     }
   
     template<class DistanceFunction>
-    const typename T_NN_naive<DistanceFunction>::Point&
-    T_NN_naive<DistanceFunction>::
+    const typename T_NN_linear_scan<DistanceFunction>::Point&
+    T_NN_linear_scan<DistanceFunction>::
     get_point(unsigned int i)const
     {
       assert(i < this->get_number_of_points());
@@ -377,8 +377,8 @@ namespace SBL
     }
   
     template<class DistanceFunction>
-    typename T_NN_naive<DistanceFunction>::Point&
-    T_NN_naive<DistanceFunction>::
+    typename T_NN_linear_scan<DistanceFunction>::Point&
+    T_NN_linear_scan<DistanceFunction>::
     get_point(unsigned int i)
     {
       assert(i < this->get_number_of_points());
@@ -387,7 +387,7 @@ namespace SBL
 
     template<class DistanceFunction>
     unsigned
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     get_number_of_points(void)const
     {
       return this->m_database.size();
@@ -395,7 +395,7 @@ namespace SBL
   
     template<class DistanceFunction>
     unsigned
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     get_number_of_neighbors(void)const
     {
       return this->m_number_of_neighbors;
@@ -403,7 +403,7 @@ namespace SBL
   
     template<class DistanceFunction>
     const typename DistanceFunction::FT&
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     get_range(void)
     {
       return this->m_range;
@@ -411,7 +411,7 @@ namespace SBL
     
     template<class DistanceFunction>
     typename DistanceFunction::FT
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     get_distance(const Point& p, const Point& q)const
     {
       assert(this->m_distance != NULL);
@@ -421,7 +421,7 @@ namespace SBL
     template<class DistanceFunction>
     template <class OutputIterator>
     std::pair<OutputIterator, unsigned>
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     k_nearest_neighbors(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const
     {
       if(this->get_number_of_points() <= k)
@@ -453,7 +453,7 @@ namespace SBL
     template<class DistanceFunction>
     template <class OutputIterator>
     OutputIterator
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     range_nearest_neighbors(const Point& p, bool self_allowed, OutputIterator out)const
     {
       for(typename Point_container::const_iterator 
@@ -479,7 +479,7 @@ namespace SBL
 
     template<class DistanceFunction>
     int
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     get_nearest_neighbor(const Point& p, bool self_allowed)const
     {
       if(this->m_database.empty())
@@ -519,7 +519,7 @@ namespace SBL
     
     template<class DistanceFunction>
     const typename DistanceFunction::Point&
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     operator()(const Point& p, bool self_allowed)const
     {
       int nn = this->get_nearest_neighbor(p, self_allowed);
@@ -532,7 +532,7 @@ namespace SBL
     template<class DistanceFunction>
     template <class OutputIterator>
     OutputIterator
-    T_NN_naive<DistanceFunction>::
+    T_NN_linear_scan<DistanceFunction>::
     operator()(const Point& p, bool self_allowed, OutputIterator out)const
     {
       switch(this->m_query_type)

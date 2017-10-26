@@ -119,8 +119,9 @@ public:
     
     //Quench the inserted sample and record the minimum if successfuly
     //quenched and not already existing.
-    
+
     typename Base::EL_sample_type* q = this->get_quenched_sample(s);
+    
     if(q == NULL)
       {
 	this->m_last_minimum = NULL;

@@ -492,7 +492,7 @@ class SBL_package_creator:
             elif self.application_group in "Integrated Analysis":
                 f.write("\\sbl_new_Integrated_package{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             else:
-                print "Not an existing group !"
+                print "Not an existing group ! Possible groups are \"Data Management\" \"Data Analysis\" \"Space Filling Model\" \"Conformational Analysis\" \"Assemblies\" \"Integrated Analysis\""
                 exit(1)
         else:
             f.write("\\sbl_new_%s_package{%s, %s, Here you should put an abstract of your package}\n" % (typeP, self.authors, self.package_name))

@@ -60,14 +60,14 @@
 #include <boost/regex.hpp>
 #endif
 
-#ifndef _LIBXML_PARSER_H_
-#define _LIBXML_PARSER_H_
-#include <libxml/parser.h>
+#ifndef _RAPIDXML_H_
+#define _RAPIDXML_H_
+#include <rapidxml.h>
 #endif
 
-#ifndef _LIBXML_TREE_H_
-#define _LIBXML_TREE_H_
-#include <libxml/tree.h>
+#ifndef _RAPIDXML_UTILS_H_
+#define _RAPIDXML_UTILS_H_
+#include <rapidxml_utils.h>
 #endif
 
 //Used for reading rational numbers from file
@@ -461,17 +461,17 @@ namespace SBL
       
     private:  
 
-      static inline bool has_key(xmlNode* node, const std::string& key);
+      static inline bool has_key(rapidxml::xml_node<>* node, const std::string& key);
 
-      static inline std::string get_value(xmlNode* node, const std::string& key);
+      static inline std::string get_value(rapidxml::xml_node<>* node, const std::string& key);
 
-      static inline std::string get_value(xmlNode* node, const std::string& key, std::string);
+      static inline std::string get_value(rapidxml::xml_node<>* node, const std::string& key, std::string);
 
-      static inline int get_value(xmlNode* node, const std::string& key, int);
+      static inline int get_value(rapidxml::xml_node<>* node, const std::string& key, int);
 
-      static inline FT get_value(xmlNode* node, const std::string& key, FT);
+      static inline FT get_value(rapidxml::xml_node<>* node, const std::string& key, FT);
 
-      static inline FT get_rational_value(xmlNode* node, const std::string& key, FT);
+      static inline FT get_rational_value(rapidxml::xml_node<>* node, const std::string& key, FT);
 
       template <class Unit, class UnaryMap>
       static inline
@@ -497,29 +497,29 @@ namespace SBL
 
       static inline void parse_force_field(unsigned verbose, std::ostream& out);
       
-      static inline void parse_force_field_parameter_type(xmlNode* a_node, unsigned verbose, std::ostream& out);
+      static inline void parse_force_field_parameter_type(rapidxml::xml_node<>* a_node, unsigned verbose, std::ostream& out);
       
-      static inline void parse_force_field_atom_types(xmlNode* a_node);
+      static inline void parse_force_field_atom_types(rapidxml::xml_node<>* a_node);
       
-      static inline void parse_force_field_residues(xmlNode* a_node);
+      static inline void parse_force_field_residues(rapidxml::xml_node<>* a_node);
       
-      static inline void parse_force_field_residue(const std::string& res_name, xmlNode* a_node);
+      static inline void parse_force_field_residue(const std::string& res_name, rapidxml::xml_node<>* a_node);
       
-      static inline void parse_force_field_ss_types(xmlNode* a_node);
+      static inline void parse_force_field_ss_types(rapidxml::xml_node<>* a_node);
       
-      static inline void parse_force_field_ss(xmlNode* a_node);
+      static inline void parse_force_field_ss(rapidxml::xml_node<>* a_node);
       
-      static inline void parse_force_field_harmonic_bond_force(xmlNode* a_node);
+      static inline void parse_force_field_harmonic_bond_force(rapidxml::xml_node<>* a_node);
       
-      static inline void parse_force_field_Urey_Bradley_force(xmlNode* a_node);
+      static inline void parse_force_field_Urey_Bradley_force(rapidxml::xml_node<>* a_node);
       
-      static inline void parse_force_field_harmonic_angle_force(xmlNode* a_node);
+      static inline void parse_force_field_harmonic_angle_force(rapidxml::xml_node<>* a_node);
       
-      static inline void parse_force_field_periodic_torsion_force(xmlNode* a_node);
+      static inline void parse_force_field_periodic_torsion_force(rapidxml::xml_node<>* a_node);
       
-      static inline void parse_force_field_cmap_force(xmlNode* a_node);
+      static inline void parse_force_field_cmap_force(rapidxml::xml_node<>* a_node);
       
-      static inline void parse_force_field_non_bonded_force(xmlNode* a_node);
+      static inline void parse_force_field_non_bonded_force(rapidxml::xml_node<>* a_node);
       
       //! @}
       //! \name Accessors
@@ -1255,55 +1255,33 @@ namespace SBL
       Self::s_dag.increment_maximal_height(3);
       Self::s_dag.add_vertex("*", 2);
       
-      xmlDoc *doc = NULL;
-      xmlNode *root_element = NULL;
+     rapidxml::file<> xmlFile(Self::s_file_name.c_str());
+     rapidxml::xml_document<> doc;
+     doc.parse<0>(xmlFile.data());
 
-      /*
-       * this initialize the library and check potential ABI mismatches
-       * between the version it was compiled for and the actual shared
-       * library used.
-       */
-      LIBXML_TEST_VERSION
-
-	/*parse the file and get the DOM */
-	doc = xmlReadFile(Self::s_file_name.c_str(), NULL, 0);
-
-      if (doc == NULL) {
-        printf("error: could not parse file %s\n", Self::s_file_name.c_str());
-      }
 
       /*Get the root element node */
-      root_element = xmlDocGetRootElement(doc);
+     rapidxml::xml_node<> *root_element = doc.first_node();
 
-      if(root_element->type == XML_ELEMENT_NODE)
+     if(root_element->type() == rapidxml::node_element)
 	{
-	  std::string name((const char*)root_element->name);
+	  std::string name((const char*)root_element->name());
 	  if(name.compare("ForceField") == 0)
-	    Self::parse_force_field_parameter_type(root_element->children, verbose, out);
+	    Self::parse_force_field_parameter_type(root_element->first_node(), verbose, out);
 	}
-    
-      
-      /*free the document */
-      xmlFreeDoc(doc);
-
-      /*
-       *Free the global variables that may
-       *have been allocated by the parser.
-       */
-      xmlCleanupParser();
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_parameter_type(xmlNode* a_node, unsigned verbose, std::ostream& out)
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_parameter_type(rapidxml::xml_node<>* a_node, unsigned verbose, std::ostream& out)
     {
-      xmlNode *cur_node = NULL;
+      rapidxml::xml_node<>* cur_node = NULL;
 
-      for (cur_node = a_node; cur_node; cur_node = cur_node->next)
+      for (cur_node = a_node; cur_node; cur_node = cur_node->next_sibling())
 	{
-	  if (cur_node->type == XML_ELEMENT_NODE)
+	  if (cur_node->type() == rapidxml::node_element)
 	    {
-	      std::string name((const char*)cur_node->name);
+	      std::string name((const char*)cur_node->name());
 	      if(verbose > 0)
 		out << "-- Loading " << name << std::endl;
 	      if(name.compare("AtomTypes") == 0)
@@ -1335,25 +1313,24 @@ namespace SBL
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     bool
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
-    has_key(xmlNode* node, const std::string& key)
+    has_key(rapidxml::xml_node<>* node, const std::string& key)
     {
-      xmlChar* val = xmlGetProp(node, (const xmlChar*)key.c_str());
-      return val != NULL;
+      return node->first_attribute(key.c_str()) != NULL;
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     std::string
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
-    get_value(xmlNode* node, const std::string& key)
+    get_value(rapidxml::xml_node<>* node, const std::string& key)
     {
-      xmlChar* val = xmlGetProp(node, (const xmlChar*)key.c_str());
-      return std::string((const char*)val);
+      const char* val = node->first_attribute(key.c_str())->value();
+      return std::string(val);
     }
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     std::string
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
-    get_value(xmlNode* node, const std::string& key, std::string)
+    get_value(rapidxml::xml_node<>* node, const std::string& key, std::string)
     {
       return Self::get_value(node, key);
     }
@@ -1361,7 +1338,7 @@ namespace SBL
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     int
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
-    get_value(xmlNode* node, const std::string& key, int)
+    get_value(rapidxml::xml_node<>* node, const std::string& key, int)
     {
       return atoi(Self::get_value(node, key).c_str());
     }
@@ -1369,7 +1346,7 @@ namespace SBL
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     FT
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
-    get_value(xmlNode* node, const std::string& key, FT)
+    get_value(rapidxml::xml_node<>* node, const std::string& key, FT)
     {
       return atof(Self::get_value(node, key).c_str());
     }
@@ -1377,7 +1354,7 @@ namespace SBL
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     FT
     T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::
-    get_rational_value(xmlNode* node, const std::string& key, FT)
+    get_rational_value(rapidxml::xml_node<>* node, const std::string& key, FT)
     {
       std::istringstream iss(Self::get_value(node, key));
       CGAL::Gmpq q;
@@ -1387,16 +1364,16 @@ namespace SBL
     
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_atom_types(xmlNode* a_node)
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_atom_types(rapidxml::xml_node<>* a_node)
     {
       typename Wildcards_DAG::Vertex wildcard = *Self::s_dag.layer_begin(2);
 
-      xmlNode *cur_node = NULL;
-      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+      rapidxml::xml_node<> *cur_node = NULL;
+      for (cur_node = a_node->first_node(); cur_node; cur_node = cur_node->next_sibling())
 	{
-	  if (cur_node->type == XML_ELEMENT_NODE)
+	  if (cur_node->type() == rapidxml::node_element)
 	    {
-	      std::string node_name((const char*)cur_node->name);
+	      std::string node_name((const char*)cur_node->name());
 	      if(node_name.compare("Type") == 0)
 		{
 		  int index = Self::get_value(cur_node, "name", int());
@@ -1437,14 +1414,14 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_residues(xmlNode* a_node)
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_residues(rapidxml::xml_node<>* a_node)
     {
-      xmlNode *cur_node = NULL;
-      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+      rapidxml::xml_node<> *cur_node = NULL;
+      for (cur_node = a_node->first_node(); cur_node; cur_node = cur_node->next_sibling())
 	{
-	  if (cur_node->type == XML_ELEMENT_NODE)
+	  if (cur_node->type() == rapidxml::node_element)
 	    {
-	      std::string node_name((const char*)cur_node->name);
+	      std::string node_name((const char*)cur_node->name());
 	      if(node_name.compare("Residue") == 0)
 		{
 		  std::string res_name = Self::get_value(cur_node, "name");
@@ -1458,14 +1435,14 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_ss_types(xmlNode* a_node)
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_ss_types(rapidxml::xml_node<>* a_node)
     {
-      xmlNode *cur_node = NULL;
-      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+      rapidxml::xml_node<> *cur_node = NULL;
+      for (cur_node = a_node->first_node(); cur_node; cur_node = cur_node->next_sibling())
 	{
-	  if (cur_node->type == XML_ELEMENT_NODE)
+	  if (cur_node->type() == rapidxml::node_element)
 	    {
-	      std::string node_name((const char*)cur_node->name);
+	      std::string node_name((const char*)cur_node->name());
 	      if(node_name.compare("Type") == 0)
 		{
 		  int index = Self::get_value(cur_node, "name", 0);
@@ -1486,14 +1463,14 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_ss(xmlNode* a_node)
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_ss(rapidxml::xml_node<>* a_node)
     {
-      xmlNode *cur_node = NULL;
-      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+      rapidxml::xml_node<> *cur_node = NULL;
+      for (cur_node = a_node->first_node(); cur_node; cur_node = cur_node->next_sibling())
 	{
-	  if (cur_node->type == XML_ELEMENT_NODE)
+	  if (cur_node->type() == rapidxml::node_element)
 	    {
-	      std::string node_name((const char*)cur_node->name);
+	      std::string node_name((const char*)cur_node->name());
 	      if(node_name.compare("Atom") == 0)
 		{
 		  unsigned pos = Self::get_value(cur_node, "position", 0) - 1;
@@ -1509,14 +1486,14 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_residue(const std::string& res_name, xmlNode* a_node)
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_residue(const std::string& res_name, rapidxml::xml_node<>* a_node)
     {
-      xmlNode *cur_node = NULL;
-      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+      rapidxml::xml_node<> *cur_node = NULL;
+      for (cur_node = a_node->first_node(); cur_node; cur_node = cur_node->next_sibling())
 	{
-	  if (cur_node->type == XML_ELEMENT_NODE)
+	  if (cur_node->type() == rapidxml::node_element)
 	    {
-	      std::string node_name((const char*)cur_node->name);
+	      std::string node_name((const char*)cur_node->name());
 	      if(node_name.compare("Atom") == 0)
 		{
 		  std::string atom_name = Self::get_value(cur_node, "name");
@@ -1530,14 +1507,14 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_harmonic_bond_force(xmlNode* a_node)
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_harmonic_bond_force(rapidxml::xml_node<>* a_node)
     {
-      xmlNode *cur_node = NULL;
-      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+      rapidxml::xml_node<> *cur_node = NULL;
+      for (cur_node = a_node->first_node(); cur_node; cur_node = cur_node->next_sibling())
 	{
-	  if (cur_node->type == XML_ELEMENT_NODE)
+	  if (cur_node->type() == rapidxml::node_element)
 	    {
-	      std::string node_name((const char*)cur_node->name);
+	      std::string node_name((const char*)cur_node->name());
 	      if(node_name.compare("Bond") == 0)
 		{
 		  std::string p1 = Self::get_value(cur_node, "class1", std::string());
@@ -1563,14 +1540,14 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_Urey_Bradley_force(xmlNode* a_node)
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_Urey_Bradley_force(rapidxml::xml_node<>* a_node)
     {
-      xmlNode *cur_node = NULL;
-      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+      rapidxml::xml_node<> *cur_node = NULL;
+      for (cur_node = a_node->first_node(); cur_node; cur_node = cur_node->next_sibling())
 	{
-	  if (cur_node->type == XML_ELEMENT_NODE)
+	  if (cur_node->type() == rapidxml::node_element)
 	    {
-	      std::string node_name((const char*)cur_node->name);
+	      std::string node_name((const char*)cur_node->name());
 	      if(node_name.compare("Angle") == 0)
 		{
 		  std::string p1 = Self::get_value(cur_node, "class1", std::string());
@@ -1601,14 +1578,14 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_harmonic_angle_force(xmlNode* a_node)
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_harmonic_angle_force(rapidxml::xml_node<>* a_node)
     {
-      xmlNode *cur_node = NULL;
-      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+      rapidxml::xml_node<> *cur_node = NULL;
+      for (cur_node = a_node->first_node(); cur_node; cur_node = cur_node->next_sibling())
 	{
-	  if (cur_node->type == XML_ELEMENT_NODE)
+	  if (cur_node->type() == rapidxml::node_element)
 	    {
-	      std::string node_name((const char*)cur_node->name);
+	      std::string node_name((const char*)cur_node->name());
 	      if(node_name.compare("Angle") == 0)
 		{
 		  std::string p1 = Self::get_value(cur_node, "class1", std::string());
@@ -1639,14 +1616,14 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_periodic_torsion_force(xmlNode* a_node)
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_periodic_torsion_force(rapidxml::xml_node<>* a_node)
     {
-      xmlNode *cur_node = NULL;
-      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+      rapidxml::xml_node<> *cur_node = NULL;
+      for (cur_node = a_node->first_node(); cur_node; cur_node = cur_node->next_sibling())
 	{
-	  if (cur_node->type == XML_ELEMENT_NODE)
+	  if (cur_node->type() == rapidxml::node_element)
 	    {
-	      std::string node_name((const char*)cur_node->name);
+	      std::string node_name((const char*)cur_node->name());
 	      if(node_name.compare("Proper") == 0 || node_name.compare("Improper") == 0)
 		{
 		  std::string p1 = Self::get_value(cur_node, "class1", std::string());
@@ -1668,7 +1645,7 @@ namespace SBL
 		  int n = 1;
 		  std::ostringstream oss;
 		  oss << "periodicity" << n;
-		  xmlChar* val = xmlGetProp(cur_node, (const xmlChar*)oss.str().c_str());
+		  bool b = Self::has_key(cur_node, oss.str());
 		  do
 		    {
 		      std::ostringstream oss_periodicity;
@@ -1697,9 +1674,9 @@ namespace SBL
 		      n++;
 		      std::ostringstream oss2;
 		      oss2 << "periodicity" << n;
-		      val = xmlGetProp(cur_node, (const xmlChar*)oss2.str().c_str());
+		      b = Self::has_key(cur_node, oss2.str());
 		    }
-		  while(val != NULL);
+		  while(b);
 		}
 	    }
 	}
@@ -1707,14 +1684,14 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits, class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits, GetParticleName, FT>::parse_force_field_cmap_force(xmlNode* a_node)
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits, GetParticleName, FT>::parse_force_field_cmap_force(rapidxml::xml_node<>* a_node)
     {
-      xmlNode *cur_node = NULL;
-      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+      rapidxml::xml_node<> *cur_node = NULL;
+      for (cur_node = a_node->first_node(); cur_node; cur_node = cur_node->next_sibling())
 	{
-	  if (cur_node->type == XML_ELEMENT_NODE)
+	  if (cur_node->type() == rapidxml::node_element)
 	    {
-	      std::string node_name((const char*)cur_node->name);
+	      std::string node_name((const char*)cur_node->name());
 	      if(node_name.compare("Dihedrals") == 0)
 		{
 		  std::string p1 = Self::get_value(cur_node, "class1", std::string());
@@ -1776,7 +1753,7 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits,  class GetParticleName, class FT>
     void
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_non_bonded_force(xmlNode* a_node)
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits,  GetParticleName, FT>::parse_force_field_non_bonded_force(rapidxml::xml_node<>* a_node)
     {
       if(Self::has_key(a_node, "coulombscale"))
 	{
@@ -1799,12 +1776,12 @@ namespace SBL
 	  Self::set_fudge_LJ14_constant(lj14);
 	}
 
-      xmlNode *cur_node = NULL;
-      for (cur_node = a_node->children; cur_node; cur_node = cur_node->next)
+      rapidxml::xml_node<> *cur_node = NULL;
+      for (cur_node = a_node->first_node(); cur_node; cur_node = cur_node->next_sibling())
 	{
-	  if (cur_node->type == XML_ELEMENT_NODE)
+	  if (cur_node->type() == rapidxml::node_element)
 	    {
-	      std::string node_name((const char*)cur_node->name);
+	      std::string node_name((const char*)cur_node->name());
 	      if(node_name.compare("Atom") == 0)
 		{
 		  int index = Self::get_value(cur_node, "type", int());

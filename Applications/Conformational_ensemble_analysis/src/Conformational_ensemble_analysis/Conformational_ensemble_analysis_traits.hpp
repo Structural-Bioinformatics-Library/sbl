@@ -104,10 +104,10 @@ public:
 				Conformation, Edge_property>                  Nearest_neighbors_graph;
 
   // template <class DistanceType>
-  // class Nearest_neighbors_query : public SBL::GT::T_NN_naive<DistanceType>
+  // class Nearest_neighbors_query : public SBL::GT::T_NN_linear_scan<DistanceType>
   // {
   // public:
-  //   inline Nearest_neighbors_query(DistanceType& dist) : SBL::GT::T_NN_naive<DistanceType>(dist){}
+  //   inline Nearest_neighbors_query(DistanceType& dist) : SBL::GT::T_NN_linear_scan<DistanceType>(dist){}
   // };//end class Nearest_neighbors_query     
 
   template <class DistanceType>

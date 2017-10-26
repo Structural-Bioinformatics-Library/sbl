@@ -172,7 +172,6 @@ public:
   typedef typename Traits::Alignment_residue                                                     Alignment_residue;
   //--------------------- Modules -----------------------------//
 
-  
 
   //! Structural alignment
   typedef SBL::Modules::T_Pairwise_structural_alignment_module<Traits>                           Pairwise_structural_alignment_module;

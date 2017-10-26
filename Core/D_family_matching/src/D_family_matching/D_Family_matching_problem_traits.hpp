@@ -28,7 +28,7 @@
 #define _D_FAMILY_MATCHING_PROBLEM_HPP_
 
 /**
-\file D_Family_matching_traits.hpp
+\file D_Family_matching_problem_traits.hpp
 
    \brief  Traits class for instantiating the workflow.
 
@@ -150,29 +150,14 @@ struct D_Family_matching_problem_traits
     template <class Vertex>
     void operator()(std::ostream& out, const Vertex& v) const
     {
-      Cluster* c = m_g[v].cluster;
       int meta_index = m_g[v].meta_index;
       unsigned rank =  m_g[v].part;
       unsigned cluster_index = m_g[v].cluster_index;
       //typename Cluster::const_iterator it = c->begin();
       if(meta_index != -1) 
-	out << "[color=\"red\", label=\"" << cluster_index + 1  << "\", rank= " << rank << "]";
+        out << "[color=\"red\", label=\"" << cluster_index + 1  << "\", rank= " << rank << "]";
       else
-	out << "[label=\"" << cluster_index << "\"]";
-
-      //old stuff
-      
-      // if(meta_index != -1) 
-      // 	out << "[color=\"red\", label=\" C: " << cluster_index  << " MC: " << meta_index << "\", rank= " << rank << "]";
-      // else
-      // 	out << "[label=\" C: " << cluster_index << " MC: Unassigned \"]";
-      
-      //out << "C: {" << it->element_number();
-      // it++;
-      // for(; it != c->end(); it++)
-      // 	out << ", " << it->element_number();
-      // out << "}\"]";
-	
+        out << "[label=\"" << cluster_index << "\"]";	
     }
     
   };

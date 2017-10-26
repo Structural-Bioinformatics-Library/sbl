@@ -1,10 +1,10 @@
 filename = /path/ #PDB entry
-constrain-residues = "" #List of residues to constrained (name or serial number)
 no-water = false #Do not load water molecules
-n-inner-balls = "" #Select balls for inner selection until the input number of balls are selected
-r-inner-balls = "" #Select balls for inner selection until the input ratio of number of balls is reached
-v-inner-balls = "" #Select balls for inner selection until the input ratio of volumes is reached
-constraint-n-inner-balls = "" #Select balls for inner selection until the input number of balls are selected for the constraints
-outer = false #Run the outer approximation
-interpolated = false #Run the interpolated approximation
+n-inner-balls = "" # Inner balls selection policy: by cardinal
+r-inner-balls = "" # Inner balls selection policy: by ratio (in 0..1) w.r.t. the number of atoms
+v-inner-balls = "" # Inner balls selection policy: by volume ratio (in 0..1) w.r.t. volume of the molecule
+outer = false # Compute the outer approximation
+interpolated = false # Compute the interpolated approximation
 #hidden boundary-viewer = vmd #Viewer for the boundary
+constrain-residues = "" #List of residues to constrain (name or serial number)
+constraint-n-inner-balls = "" # Inner balls selection policy by cardinal for each constraint
