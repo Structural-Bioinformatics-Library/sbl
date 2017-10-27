@@ -17,12 +17,14 @@
 
 \tored{one section  per DB: construction (with the fields embarked)
 }
+\toblue{Added this in the script section}
 
 \tored{DB is a bit confusing: DB of what? sequences, structures, something else?
 we need to focus / narrow down}
 
 \tored{also: what is the goal / which information do we want to access: focus on taxonomy AND sequences .. whence UniProtKB and NCBI taxo? 
 define here: accession code etc}
+\toblue{The goal is in fact described in the introduction, see paragraph just below}
 
 When working with protein data bases such as \latex{\uniprot}, it is useful to
 link a given protein to its corresponding species in a taxonomic tree.
@@ -45,6 +47,8 @@ users with  a script to
 scripts.
 
 
+\section
+
 \section sec-DB_manipulator-scripts Script
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -54,11 +58,23 @@ We provide a script to build the data bases locally.
 
 The script assumes the user has downloaded the dump of the database they wish to create.
 
-\li \latex{\uniprot}: download the .xml dump (http://www.uniprot.org/downloads)
+\subsubsection sec-DB_manipulator-scripts-pre-requisites-uniprot UniprotKB
 
-\li \latex{\ncbitaxo}: provides a custom dump
-(ftp://ftp.ncbi.nlm.nih.gov/pub/taxonomy/). Download the
-taxdump.tar.gz archive.
+Download the .xml dump (http://www.uniprot.org/downloads)
+The script instantiates the following fields in a sqlite table:
+\li \latex{\uniprot} Accession code: this characterizes a protein sequence in the \latex{\uniprot} data base.  
+\li The fasta sequence associated to the given accesion code.
+\li The \latex{\ncbitaxo} taxid: this characterizes an organism in the \latex{\ncbitaxo} database.
+
+\subsubsection sec-DB_manipulator-scripts-pre-requisites-ncbi NCBI Taxonomy
+
+\latex{\ncbitaxo}: provides a custom dump (ftp://ftp.ncbi.nlm.nih.gov/pub/taxonomy/).
+Download the taxdump.tar.gz archive.
+The database is designed as a tree. For each node, the script instnantiates:
+\li The \latex{\ncbitaxo} taxid: this characterizes an organism in the \latex{\ncbitaxo} database.
+\li The nodes name: can be an organism or any node in the tree of life (i.e. Vertebrates, Bacteria, etc...).
+\li the \latex{\ncbitaxo} taxid of its parent node. If the current node is a root this is the same as its own taxid.
+\li The name of the nodes rank (i.e. Superkingdom, Kingdom, Phylum, etc..)
 
 \subsection sec-DB_manipulator-script-usage Usage
 
@@ -77,8 +93,6 @@ The script provides three options. The creation of all databases is launched as 
 
 \section sec-DB_manipulator-uniprot Uniprot
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\tored{fc: add web link}
 
 The class Uniprot_wrapper is provided in the DB_manipulators.py
 package.  Initializing a Uniprot_wrapper object with the path to
@@ -101,7 +115,8 @@ parent field which is also an NCBI taxid.
 
 \section sec-DB_manipulator-hits Hit manager
 
-\tored{hit: undefined}
+We additionaly provide a class to handle the result of query in the \latex{\uniprot} database. 
+In this context, we define a hit as the result of a query in the \latex{\uniprot} database.
 
 The class Hits_manager is provided in the DB_hit_manager.py package.
 It takes a set of accession codes as argument and instantiates the following
@@ -110,13 +125,12 @@ fields for each hit:
 \sbl_ref_package{Sequence_annotators}
 \li The taxonomic information from NCBI
 
-It provides a function which returns all the hits, as well as a function takes
+It provides a function which returns all the hits, as well as a function that takes
 as argument a Sequence_filter (see \sbl_ref_package{Sequence_annotators}) and
 returns filtered hits. 
 
 \section sec-DB_manipulator-exple Example
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
 
 In the following example, we parse a file containing a list of
 \latex{\uniprot} accesion codes. For each code, we display its taxonomic rank,

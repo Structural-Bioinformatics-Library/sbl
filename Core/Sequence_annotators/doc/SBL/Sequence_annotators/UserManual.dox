@@ -31,6 +31,7 @@ annotations.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \tored{fc: types of the fields}
+\toblue{I'd say this is probably covered by the list of standard features (linked at the bottom of this section)}
 
 \sbl_begin{definition}
 An annotation on a protein sequence is a triplet composed of a feature
@@ -57,7 +58,7 @@ The python module Sequence_annotators provides the Annotated_sequence class.
 Such an object should be initialized with a name as well as a fasta sequence.
 An annotator should then be used to add sequence annotations.
 
-\subsection sec-Sequence_annotators-phobius Annotations using \latex{\phoebius}
+\subsection sec-Sequence_annotators-phobius Annotations using Phoebius
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 

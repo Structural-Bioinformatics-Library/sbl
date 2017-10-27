@@ -23,7 +23,6 @@ annotation and prediction from structural and sequence information. In
 a nutshell: given a set of polypeptide chains involved in the same
 function, we wish to:
 
-
 \li extract sub-sequences accounting for this function,
 
 \li use these sequences to query a database se of sequences, to
@@ -96,8 +95,7 @@ To do so, for a given ratio \eql{r} and \eql{\forall i \in \calS}, we
 build \eql{PCS_{\leq r}^i}. We then instantiate the multiple sequence alignment
 with the previously built \eql{PCS} as well as the full sequence of each structure. 
 
-The multiple sequence alignment is performed using the Clustal Omega algorithm
-\tored{(add ref)}.
+The multiple sequence alignment is performed using the Clustal Omega algorithm (\cite sievers2011multiple).
 
 From the hybrid multiple sequence alignment, we build 
 <a HREF="https://en.wikipedia.org/wiki/Hidden_Markov_model"> hidden Markov models</a>.
@@ -111,13 +109,11 @@ This step is performed by using the \sbl_ref_package{HMMER_Wrapper} package.
 
 \subsection sec-Rigid_blocks_sequence_analyzer-postprocessing Step 3: Database queries and filtering
 
-Querying \uniprot with a HMM yields a list of accession codes. \tored{accession code: of what? in which DB? make sure the defs are coherent across packages}
+Querying \uniprot with a HMM yields a list of accession codes. 
 
 For a given hit, We use the \sbl_ref_package{DB_manipulator} package and its DB_hits_manager.py
-module to recover the taxonomic information from the NCBI Taxonomy database and its fasta sequence.
+module to recover the taxonomic information from the NCBI Taxonomy <a HREF="https://www.ncbi.nlm.nih.gov/taxonomy"> database </a> and its fasta sequence.
 Each hit can be filtered by an e-value which assesses its significance.
-
-\tored{add web for ncbi taxo}
 
 To filter results, we  annotate the sequence through the
 \sbl_ref_package{Sequence_annotators} package.
