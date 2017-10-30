@@ -36,7 +36,9 @@ annotations.
 \sbl_begin{definition}
 An annotation on a protein sequence is a triplet composed of a feature
 key, a residue sequence number range (or list) and a description.
+\latex{\uniprot} provides a list of standard features: http://www.uniprot.org/help/sequence_annotation
 \sbl_end{definition}
+
 \li The feature key defines the type of feature 
 \li The range locates the feature on the sequence
 \li The description (optional) gives additional information on the feature 
@@ -45,8 +47,6 @@ As an example, the EFF1 protein (http://www.uniprot.org/uniprot/G5ECA1) contains
 \li A Transmembrane region (feature key)
 \li Between residues 556 and 576 (residue range)
 \li Which is Helical (optional description)
-
-\Uniprot provides a list of standard features: http://www.uniprot.org/help/sequence_annotation
 
 \section sec-Sequence_annotators-code Python modules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
