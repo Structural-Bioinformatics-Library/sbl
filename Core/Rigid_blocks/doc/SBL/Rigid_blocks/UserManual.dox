@@ -228,7 +228,7 @@ We identify relevant pairs \sbl_eql{(a,b)} of
  for the a.a. associated with these points: the
   result of this alignment defines a <em>structural motif</em> on each
   structure. Motifs can be filtered based on their length, and on the
-  following \lrmsd ratio:
+  following \sbl_eql{\lrmsd} ratio:
 \anchor eq-lrmsdratio
 \sbl_begin{equation}
 \sbl_eql{\lRMSDRatio}  
@@ -250,22 +250,22 @@ The implementation is straight-forward: each step described in the previous sect
 
 The package \sbl_ref_package{Rigid_blocks} uses a novel data structure, the so-called residue contact history map.
 This was implemented in the class:
-\li SBL::CSB::T_Incremental_residue_contact_map<\sbl_tparam{Structure}, \sbl_tparam{AlphaComplex}>. Given an input structure, it builds a weighted graph which we call the residue contact history map. This graph corresponds to the history of contacts between residues upon inserting them in a given order. The order is associated with a filtration function, in our case the \Calpha ranks. The first template parameter is the representation of a proteic structure. It should contain residues which provide access to their \Calpha ranks as well as to their usual information. The second parameter is an alpha complex. Practically, we use the class defined in \sbl_ref_package{Alpha_complex_of_a_molecular_model}.
+\li SBL::CSB::T_Incremental_residue_contact_map<\sbl_tparam{Structure}, \sbl_tparam{AlphaComplex}>. Given an input structure, it builds a weighted graph which we call the residue contact history map. This graph corresponds to the history of contacts between residues upon inserting them in a given order. The order is associated with a filtration function, in our case the \sbl_eql{\Calpha} ranks. The first template parameter is the representation of a proteic structure. It should contain residues which provide access to their \sbl_eql{\Calpha} ranks as well as to their usual information. The second parameter is an alpha complex. Practically, we use the class defined in \sbl_ref_package{Alpha_complex_of_molecular_model}.
 
 \subsection sec-Rigid_blocks-impl-mod Modules
 
 The package \sbl_ref_package{Rigid_blocks} is centered around to main new modules:
 
 \li SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}> inherits from SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}>.
-This module has two run modes. In the first mode, it computes a structural alignment between the two input structures and the \Calpha ranks of their residues.
+This module has two run modes. In the first mode, it computes a structural alignment between the two input structures and the \sbl_eql{\Calpha} ranks of their residues.
 This corresponds to the pre-processing step and step 1.
-In the second mode, it simply computes an alignment and a \lRMSD. This is necessary for step 4.
+In the second mode, it simply computes an alignment and a \sbl_eql{\lrmsd}. This is necessary for step 4.
 
 \li SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> is the module associated with the previously defined class. It is used for step 2 of the computation. 
 
 From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}.
 
-\sbl_begin_fig{Rigid_blocks_workflow.pdf, Rigid blocks: programmer's workflow, fig-workflow, 300}
+\sbl_begin_fig{Rigid_blocks_workflow.pdf, Rigid blocks: programmer's workflow, fig-rb-workflow, 300}
 \sbl_end_fig
 
 \section sec-Rigid_blocks-exples Examples

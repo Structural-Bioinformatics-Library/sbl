@@ -36,7 +36,7 @@ structurally conserved motifs \cite cazals2017bootstrap :
 
 \li (Step 1) The first step collects statistically significant <em> structural
   motifs</em> defined from pairwise structural alignments.  A motif
-harbors a \eql{\lrmsd} significantly smaller than that associated with a
+harbors a \sbl_eql{\lrmsd} significantly smaller than that associated with a
 structural alignment between its two defining structures.
 
 See also the package \sbl_ref_package{Rigid_blocks}.
@@ -76,15 +76,15 @@ pairwise comparisons on the \eql{N} structures with the
 \subsubsection sec-Rigid_blocks_sequence_analyzer-pcs Parameterized Consensus sequences
 
 Suppose the previous step yields a set \eql{\calM} of \eql{n} motifs. 
-To each structural motif \eql{m}, we asspociate its \eql{\lrmsd} ratio \eql{m}.
-We build \eql{\calR}, the set of all \eql{\lrmsd} ratios. 
+To each structural motif \eql{m}, we asspociate its \sbl_eql{\lrmsd} ratio \eql{m}.
+We build \eql{\calR}, the set of all \sbl_eql{\lrmsd} ratios. 
 
 \sbl_begin{definition}
-Consider a structure \eql{i \in S} together with a \lrmsd ratio \eql{r \in
+Consider a structure \eql{i \in S} together with a \sbl_eql{\lrmsd} ratio \eql{r \in
 \calR}. The parameterized consensus sequence \eql{\pconsSeq{i}{r}} with
 the structure is defined as the sequence
 of this structure, into which every amino-acid position not involved
-in any motif with \lrmsd ratio less then \eql{r} is replaced by a gap.
+in any motif with \sbl_eql{\lrmsd} ratio less then \eql{r} is replaced by a gap.
 The set of all parameterized consensus sequences is denoted \eql{\pconsSeq}.
 \sbl_end{definition}
 
@@ -102,7 +102,7 @@ The multiple sequence alignment is performed using the Clustal Omega algorithm
 From the hybrid multiple sequence alignment, we build 
 <a HREF="https://en.wikipedia.org/wiki/Hidden_Markov_model"> hidden Markov models</a>.
 These models are used
-to query databases (notably the \uniprot DB). We use 
+to query databases (notably the \latex{\uniprot} DB). We use 
 <a HREF="http://hmmer.org/"> HMMER</a> -- see also
 <a HREF="https://en.wikipedia.org/wiki/HMMER"> HMMER </a>.
 
@@ -111,7 +111,7 @@ This step is performed by using the \sbl_ref_package{HMMER_Wrapper} package.
 
 \subsection sec-Rigid_blocks_sequence_analyzer-postprocessing Step 3: Database queries and filtering
 
-Querying \uniprot with a HMM yields a list of accession codes. \tored{accession code: of what? in which DB? make sure the defs are coherent across packages}
+Querying \latex{\uniprot} with a HMM yields a list of accession codes. \tored{accession code: of what? in which DB? make sure the defs are coherent across packages}
 
 For a given hit, We use the \sbl_ref_package{DB_manipulator} package and its DB_hits_manager.py
 module to recover the taxonomic information from the NCBI Taxonomy database and its fasta sequence.
@@ -157,7 +157,8 @@ A computation is launched as follows:
 \sbl_program_option_string{--parallel (Optional), Create specified number of parallel batches}
 \sbl_end{options}
 
-\anchor table-hybrid-hmm-input-files
+\anchor table-funchat-one-input-files
+
 <center>
 <table  border="1" class="image">
 
@@ -195,7 +196,8 @@ per domain}
 \sbl_program_option_string{-o, The directory in which the output should be dumped}
 \sbl_end{options}
 
-\anchor table-hybrid-hmm-input-files
+\anchor table-funchat-two-input-files
+
 <center>
 <table  border="1" class="image">
 
@@ -215,12 +217,12 @@ fasta file containing all the sequences in fasta format </td></tr>
 \subsection sec-Rigid_blocks_sequence_analyzer-using-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor table-hybrid-hmm-input-files
+\anchor table-funchat-output-files
+
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td> </tr>
-
 <tr><td><a
 HREF="../demos/output_dir/results.txt">
 txt file </a></td> <td> An .txt dump containing the list of accession codes
@@ -234,7 +236,7 @@ UniprotKB with the HMM. </td></tr>
 <b> Output files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>
 </center>
 
-\sbl_comment{\section sec-Rigid_blocks_sequence_analyzer-plugins  Visualization, Plugins, GUIs}
+\sbl_comment{\section sec-Rigid_blocks_sequence_analyzer-plugins  Visualization\, Plugins\, GUIs}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_comment{\section sec-Rigid_blocks_sequence_analyzer-algos   Algorithms and Methods}
@@ -243,15 +245,17 @@ UniprotKB with the HMM. </td></tr>
 \section sec-Rigid_blocks_sequence_analyzer-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_begin_fig{method-pipeline.png, FunChaT: programmer's workflow, fig-workflow, 1200}
+\sbl_begin_fig{method-pipeline.png, FunChaT: programmer's workflow, fig-rbsa-workflow, 1200}
 
 \section sec-Rigid_blocks_sequence_analyzer-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This package has the following dependencies:
-\li <a HREF="http://www.clustal.org/omega/"> Clustal Omega </a>
-\li <a HREF="http://www.hmmer.org/"> HMMER </a>
-\li <a HREF="http://phobius.sbc.su.se/"> Phobius </a>
+<ul>
+<li> <a HREF="http://www.clustal.org/omega/"> Clustal Omega </a> </li>
+<li> <a HREF="http://www.hmmer.org/"> HMMER </a> </li>
+<li> <a HREF="http://phobius.sbc.su.se/"> Phobius </a> </li>
+</ul>
 
 \sbl_end_package_user_manual{Rigid_blocks_sequence_analyzer}
 */

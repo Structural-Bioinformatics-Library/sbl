@@ -69,7 +69,7 @@ namespace SBL
 
        \details It is designed such that the input must be a
        collection of particles with the type derived from
-       \refPackage{ModuleTraits}\, depending on the type of the
+       \sbl_ref_package{ModuleTraits}\, depending on the type of the
        output \eql{\alpha}-complex:
 
        \li <a
@@ -84,9 +84,9 @@ namespace SBL
        3D sphere).
 
        \li
-       SBL::CSB::T_Alpha_complex_of_molecular_model<\refPackage{ParticleTraits}>:
+       SBL::CSB::T_Alpha_complex_of_molecular_model<\sbl_ref_package{ParticleTraits}>:
        the input is a collection of particles represented by the class
-       Particle_base defined in \refPackage{ParticleTraits}.
+       Particle_base defined in \sbl_ref_package{ParticleTraits}.
 
        The input collection of particles can be set using the method
        T_Alpha_complex_of_molecular_model_module::get_particles\, that
@@ -97,7 +97,7 @@ namespace SBL
        is particularly useful when an additional radius has to be set
        to all the particles when using the class
        SBL::CSB::T_Alpha_complex_of_molecular_model\, for example in
-       the case of the \refdef{def-SAS-model\,solvent accessible model}.
+       the case of the \ref{def-SAS-model,solvent accessible model}.
       
 
        \tparam ModuleTraits Traits class defining the types

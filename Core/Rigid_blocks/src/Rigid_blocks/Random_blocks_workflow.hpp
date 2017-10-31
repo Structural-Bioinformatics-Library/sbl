@@ -30,7 +30,7 @@
 /**
    \file Rigid_blocks_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Rigid_blocks} for reading the command line options of the applications and running the calculations. 
+   \brief Generic workflow of \sbl_ref_package{Rigid_blocks} for reading the command line options of the applications and running the calculations. 
  */
 
 #ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
@@ -83,7 +83,7 @@ class T_Random_blocks_workflow;
 
 /**
    \addPackageComponent{Random_blocks, T_Random_blocks_workflow,
-   Generic workflow of \refPackage{Random_blocks} for reading the command line options of the applications and running the calculations.,
+   Generic workflow of \sbl_ref_package{Random_blocks} for reading the command line options of the applications and running the calculations.,
 
   
    \details This workflow instantiates one loader and three types of modules:
@@ -97,7 +97,7 @@ class T_Random_blocks_workflow;
    \li Random_residue_contact_map_module: Upon inserting residues following the pre-computed order in an Alpha-complex, builds a structure 
    (the so called Incremental residue contact map) which records the apparition and fusion of connected components. 
   
-   \tparam Traits Traits class defining the types used in the applications of \refPackage{Random_blocks} (see T_Random_blocks_traits).   
+   \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Random_blocks} (see T_Random_blocks_traits).   
    
    }
 */

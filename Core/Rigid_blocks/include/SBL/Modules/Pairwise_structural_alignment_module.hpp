@@ -94,7 +94,7 @@ namespace SBL
        \details It is designed such that the input can be either a
        collection of 3D spheres representing the particles\, or a
        collection of particles with the type derived from
-       \refPackage{ParticleTraits}\, depending on the type of the
+       \sbl_ref_package{ParticleTraits}\, depending on the type of the
        output \eql{\alpha}-complex:
       
 
