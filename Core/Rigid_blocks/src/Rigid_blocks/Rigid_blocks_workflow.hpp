@@ -134,11 +134,14 @@ public:
   //! \copydoc T_Space_filling_model_surface_volume_traits::File_loader  
   typedef typename Traits::File_loader                                                           File_loader;
 
-  //XRT: Useless or depreciated?
+  //! Residue type 
   typedef typename Traits::Residue                                                               Residue;
 
   //! A container for residues (usually a vector)
   typedef typename Traits::Structure                                                             Structure;
+
+  //! An iterator over the structure (to build a filter iterator)
+  typedef typename Traits::Structure                                                             Structure_iterator;
 
   //! An ESBTL Molecular model
   typedef typename Traits::Molecular_model                                                       Molecular_model;
@@ -180,11 +183,18 @@ public:
   class Set_blocks_for_PSAM;
 
   //! A predicate for filter iterators
-  class Is_disulfide_bond;
+  class Filter_residues;
 
+  //! A filter iterator. Filters can be turned on and off. First filters on domains. Also filters on disulfide bonds.
+  typedef boost::filter_iterator<Filter_residues, Residues_iterator>                             Residue_filter_iterator; 
 
-  //! A filter iterator to remove disulfide bonds from the comparison
-  typedef boost::filter_iterator<Is_disulfide_bond, Residues_iterator>                           No_disulfide_bonds_iterator; 
+  //XRT: KEEP THIS IN CASE
+  // //! A filter iterator to remove disulfide bonds from the comparison
+  // typedef boost::filter_iterator<Is_disulfide_bond, Residues_iterator>                           No_disulfide_bonds_iterator; 
+
+  // //! A filter iterator to keep only specified domains in the comparison
+  // typedef boost::filter_iterator<Is_in_domain, Residues_iterator>                                Is_in_domain_iterator; 
+
 
   //! A collection of modules to compute several pairwise structural alignments
   typedef SBL::Modules::T_Modules_collection<Pairwise_structural_alignment_module, 
@@ -282,6 +292,9 @@ private:
 
   //! The option to filter disulfide bonds out
   static bool                                  s_disul_filter;
+
+  //! The domains
+  static std::vector<string>                   s_domains;
 
   //! @}
   // \name Constructor
@@ -423,6 +436,10 @@ template <class Traits>
 unsigned
 T_Rigid_blocks_workflow<Traits>::s_size_diff = 10;
 
+template <class Traits>
+std::vector<string>
+T_Rigid_blocks_workflow<Traits>::s_domains;
+
 
 template <class Traits>
 class T_Rigid_blocks_workflow<Traits>::
@@ -457,38 +474,179 @@ public:
 
 template <class Traits>
 class T_Rigid_blocks_workflow<Traits>::
-  Is_disulfide_bond
+  Filter_residues
 {
 
 public:
 
-  std::vector<unsigned> filtered_residues;
+  std::vector<string> m_domains;
+
+  std::vector<unsigned> m_filtered_residues;
+
+  bool m_filter_disulfides;
+
+  bool m_filter_domains; 
 
 public:
 
-  Is_disulfide_bond(){};
-
-  Is_disulfide_bond(Is_disulfide_bond& other)
+  Filter_residues()
   {
-    std::copy(other.filtered_residues_begin(), other.filtered_residues_end(), std::back_inserter(this->filtered_residues));
+    this->m_filter_disulfides = false;
+    this->m_filter_domains = false;
   };
 
-  void add_residue(unsigned resid){this->filtered_residues.push_back(resid); };
+  Filter_residues(std::vector<string> domains)
+  {
+    this->set_domains(domains);
+    this->m_filter_disulfides = false;
+    this->m_filter_domains = !(domains[0] == "ALL");
+  };
+  
+  Filter_residues(Filter_residues& other)
+  {
+    std::copy(other.domains_begin(), other.domains_end(), std::back_inserter(this->m_domains));
+    std::copy(other.filtered_residues_begin(), other.filtered_residues_end(), std::back_inserter(this->m_filtered_residues));
+    this->m_filter_disulfides = other.m_filter_disulfides;
+    this->m_filter_domains = other.m_filter_domains;
+  };
 
-  typename std::vector<unsigned>::iterator filtered_residues_begin() {return this->filtered_residues.begin(); };
+  void set_domains(std::vector<string> domains)
+  {
+    std::copy(domains.begin(), domains.end(), std::back_inserter(this->m_domains));
+  };
+  
+  void add_residue(unsigned resid){this->m_filtered_residues.push_back(resid); };
 
-  typename std::vector<unsigned>::iterator filtered_residues_end() {return this->filtered_residues.end(); };
+  void filter_disulfides(){ this->m_filter_disulfides = true; };
+
+  void filter_domains(){this->m_filter_domains = true; };
+
+  typename std::vector<string>::iterator domains_begin() {return this->m_domains.begin(); };
+
+  typename std::vector<string>::iterator domains_end() {return this->m_domains.end(); };
+  
+  typename std::vector<unsigned>::iterator filtered_residues_begin() {return this->m_filtered_residues.begin(); };
+
+  typename std::vector<unsigned>::iterator filtered_residues_end() {return this->m_filtered_residues.end(); };
 
   bool operator()(Residue& res) const
   {
-    for(typename std::vector<unsigned>::const_iterator it = this->filtered_residues.begin();
-        it != this->filtered_residues.end();
-        it++)
-      if (res.residue_sequence_number() == *it) return false;
+    // This functor can filter residues in two manners:
+    //1) keep only residues in certain domains
+    //2) keep residues do not form a disulfide bond
+    //By default we do not filter
+    bool keep_residue = true;
 
-    return true;
+    //1)domain filter
+    if(this->m_filter_domains)
+      {
+        // We have to check if the residue is in the correct domain. We assume it is not
+        keep_residue = false;
+        for(typename std::vector<string>::const_iterator it = this->m_domains.begin();
+            it != this->m_domains.end();
+            it++)
+          if(res.atoms_begin()->get_annotations().domain == *it) keep_residue = true;
+
+        //If the residue is not kept, then return now
+        if(!keep_residue)
+          return false;
+      }
+
+    //2) disulfide bond filter
+    if(this->m_filter_disulfides)
+      {
+        //We assume the residue is not a disulfide bond (in which case we keep it)
+        keep_residue = true;
+        for(typename std::vector<unsigned>::const_iterator it = this->m_filtered_residues.begin();
+            it != this->m_filtered_residues.end();
+            it++)
+          if (res.residue_sequence_number() == *it) keep_residue = false;
+      }
+
+    //We have gone through all stages of filtering. 
+    return keep_residue; 
   }
+
 };
+
+// template <class Traits>
+// class T_Rigid_blocks_workflow<Traits>::
+//   Is_in_domain
+// {
+
+// public:
+
+//   std::vector<string> domains;
+
+// public:
+
+//   Is_in_domain(){};
+
+//   Is_in_domain(std::vector<string> domains)
+//   {
+//     this->set_domains(domains);
+//   };
+
+//   Is_in_domain(Is_in_domain& other)
+//   {
+//     std::copy(other.domains_begin(), other.domains_end(), std::back_inserter(this->domains));
+//   };
+
+//   void set_domains(std::vector<string> domains)
+//   {
+//     std::copy(domains.begin(), domains.end(), std::back_inserter(this->domains));
+//   };
+
+//   typename std::vector<string>::iterator domains_begin() {return this->domains.begin(); };
+
+//   typename std::vector<string>::iterator domains_end() {return this->domains.end(); };
+
+//   bool operator()(Residue& res) const
+//   {
+//     for(typename std::vector<string>::const_iterator it = this->domains.begin();
+//         it != this->domains.end();
+//         it++)
+//       if(res.get_annotations().domain == *it) return true;
+    
+//     return false;
+//   }
+
+// };
+
+// template <class Traits>
+// class T_Rigid_blocks_workflow<Traits>::
+//   Is_disulfide_bond
+// {
+
+// public:
+
+//   std::vector<unsigned> filtered_residues;
+
+// public:
+
+//   Is_disulfide_bond(){};
+
+//   Is_disulfide_bond(Is_disulfide_bond& other)
+//   {
+//     std::copy(other.filtered_residues_begin(), other.filtered_residues_end(), std::back_inserter(this->filtered_residues));
+//   };
+
+//   void add_residue(unsigned resid){this->filtered_residues.push_back(resid); };
+
+//   typename std::vector<unsigned>::iterator filtered_residues_begin() {return this->filtered_residues.begin(); };
+
+//   typename std::vector<unsigned>::iterator filtered_residues_end() {return this->filtered_residues.end(); };
+
+//   bool operator()(Residue& res) const
+//   {
+//     for(typename std::vector<unsigned>::const_iterator it = this->filtered_residues.begin();
+//         it != this->filtered_residues.end();
+//         it++)
+//       if (res.residue_sequence_number() == *it) return false;
+
+//     return true;
+//   }
+// };
 
 
 //Constructors
@@ -522,9 +680,13 @@ add_workflow_options()
      )
     ("filter-disulfides",
      boost::program_options::bool_switch(&this->s_disul_filter)->default_value(false),
-     "Filter the disulfides out. ");
+     "Filter the disulfides out. ")
+    ("domains",
+     boost::program_options::value<std::vector<string> >(&this->s_domains)->multitoken()->default_value(std::vector<string>{"ALL"}, "ALL"),
+     "Keep only the specified domains for the comparison. By default takes all.")
+    ;
   this->m_workflow.add_options(this->m_options, false);
-
+  
 }
 
 template <class Traits>
@@ -672,7 +834,8 @@ T_Rigid_blocks_workflow<Traits>::
   double ref_lrmsd = ref_alignment->get_alignment_lRMSD();
   Graph* g_one = MSW_one->get_weighted_graph();
   Graph* g_two = MSW_two->get_weighted_graph();
-  
+
+  //Explore both persistence diagrams
   it_one = MSW_one->get_Morse_theory_based_analyzer().get_persistence_diagram().begin();
   for(;it_one != MSW_one->get_Morse_theory_based_analyzer().get_persistence_diagram().end(); it_one++)
     {
@@ -682,28 +845,28 @@ T_Rigid_blocks_workflow<Traits>::
       it_two  = MSW_two->get_Morse_theory_based_analyzer().get_persistence_diagram().begin();
 
       for(;it_two != MSW_two->get_Morse_theory_based_analyzer().get_persistence_diagram().end(); it_two++)
-	{
-	  double birth_two = MSW_two->get_Morse_theory_based_analyzer().get_Morse_function_value(it_two->first);
-	  double death_two = MSW_two->get_Morse_theory_based_analyzer().get_Morse_function_value(it_two->second);
-
-	  //If the points are within threshold distance of one another, instantiate the modules
-	  if((death_one - birth_one > 1) && (death_two - birth_two > 1) &&
-	     ((birth_one - birth_two) * (birth_one - birth_two) +
-	      (death_one - death_two) * (death_one - death_two) <= s_threshold * s_threshold)) 
-	    {
-	      std::vector<Connected_component> v_one, v_two;
-
-	      //Get all the connected components before the merge event
-	      MSW_one->get_Morse_theory_based_analyzer().
-		get_sublevelsets_connected_components(death_one, std::back_inserter(v_one));
-	      MSW_two->get_Morse_theory_based_analyzer().
-		get_sublevelsets_connected_components(death_two, std::back_inserter(v_two));
-
-	      compare_sublevelsets(std::make_pair(birth_one, death_one), std::make_pair(birth_two, death_two),
-				   v_one, v_two, g_one, g_two, inputs, ref_lrmsd);
-	      
-	    }
-	}
+        {
+          double birth_two = MSW_two->get_Morse_theory_based_analyzer().get_Morse_function_value(it_two->first);
+          double death_two = MSW_two->get_Morse_theory_based_analyzer().get_Morse_function_value(it_two->second);
+          
+          //If the points are within threshold distance of one another, instantiate the modules
+          if((death_one - birth_one > 1) && (death_two - birth_two > 1) &&
+             ((birth_one - birth_two) * (birth_one - birth_two) +
+              (death_one - death_two) * (death_one - death_two) <= s_threshold * s_threshold)) 
+            {
+              std::vector<Connected_component> v_one, v_two;
+              
+              //Get all the connected components before the merge event
+              MSW_one->get_Morse_theory_based_analyzer().
+                get_sublevelsets_connected_components(death_one, std::back_inserter(v_one));
+              MSW_two->get_Morse_theory_based_analyzer().
+                get_sublevelsets_connected_components(death_two, std::back_inserter(v_two));
+              
+              compare_sublevelsets(std::make_pair(birth_one, death_one), std::make_pair(birth_two, death_two),
+                                   v_one, v_two, g_one, g_two, inputs, ref_lrmsd);
+              
+            }
+        }
     }
   if(!inputs.empty())
     psam_modules->set_individual_inputs(inputs.begin(), inputs.end());
@@ -770,18 +933,31 @@ T_Rigid_blocks_workflow<Traits>::
 load_particles(Structure& pc, InputIterator begin, InputIterator end)
 {
   if(!s_disul_filter)
-    pc.initialize(begin, end);
+    {
+      //Initialize the structures. Filter by domain
+      Filter_residues predicate(this->s_domains);
+      Residue_filter_iterator f_it_begin(predicate, begin, end);
+      Residue_filter_iterator f_it_end(predicate, end, end);
+      pc.initialize(f_it_begin, f_it_end);
+    }
   else
     {
+      Filter_residues predicate(this->s_domains);
+      //We also wish to filter disulfide bonds in this case
+      predicate.filter_disulfides();
+
+      //Locate all disulfide bonds
       Disulfide_bonds_finder dbf;
-      Is_disulfide_bond predicate;
       typename Disulfide_bonds_finder::Disulfide_bonds::const_iterator it;
       dbf.add_residues(begin, end);
       dbf.find_disulfide_bonds();
-      
-      No_disulfide_bonds_iterator ndb_it_begin(predicate, begin, end);
-      No_disulfide_bonds_iterator ndb_it_end(predicate, end, end);
-      pc.initialize(ndb_it_begin, ndb_it_end);
+
+      //XRT: NEED TO ADD THE DISULFIDE BOND RESIDUES IN THE PREDICATE HERE
+
+
+      Residue_filter_iterator f_it_begin(predicate, begin, end);
+      Residue_filter_iterator f_it_end(predicate, end, end);
+      pc.initialize(f_it_begin, f_it_end);          
     }
 }
 
@@ -793,7 +969,7 @@ annotate_particles(InputIterator begin, InputIterator end)
 {
   while(begin != end)
     {
-      this->annotate_atoms(begin->residue()->atoms_begin(), begin->residue()->atoms_end());
+      this->annotate_atoms(begin->atoms_begin(), begin->atoms_end());
       begin++;
     }
 };
@@ -824,15 +1000,7 @@ initialize(void)
   //The module in question
   Pairwise_structural_alignment_module& alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
 
-  //Load the particles
-  load_particles(m_chain_one, 
-		 this->s_file_loader->get_geometric_model(0).residues_begin(),
-		 this->s_file_loader->get_geometric_model(0).residues_end());
-  load_particles(m_chain_two, 
-		 this->s_file_loader->get_geometric_model(1).residues_begin(),
-		 this->s_file_loader->get_geometric_model(1).residues_end());
-
-  //Annotate the particles
+  //Prepare the domain annotator
   boost::filesystem::path p1(s_file_loader->get_input_file_name(0));
   p1.replace_extension("dom");
   boost::filesystem::path p2(s_file_loader->get_input_file_name(1));
@@ -846,10 +1014,23 @@ initialize(void)
   if(boost::filesystem::exists(p1.string()) && boost::filesystem::exists(p2.string()))
     s_annotations_loader->load(this->m_workflow.verbose(), this->m_workflow.log());
 
+  //First annotate the particles!
   s_annotations_loader->get_second_annotator().set_current_molecule(0);
-  this->annotate_particles(this->m_chain_one.begin(), this->m_chain_one.end());
+  this->annotate_particles(this->s_file_loader->get_geometric_model(0).residues_begin(),
+                           this->s_file_loader->get_geometric_model(0).residues_end());
+
   s_annotations_loader->get_second_annotator().set_current_molecule(1);
-  this->annotate_particles(this->m_chain_two.begin(), this->m_chain_two.end());
+  this->annotate_particles(this->s_file_loader->get_geometric_model(1).residues_begin(),
+                           this->s_file_loader->get_geometric_model(1).residues_end());
+
+
+  //Load the particles
+  load_particles(m_chain_one, 
+                 this->s_file_loader->get_geometric_model(0).residues_begin(),
+                 this->s_file_loader->get_geometric_model(0).residues_end());
+  load_particles(m_chain_two, 
+                 this->s_file_loader->get_geometric_model(1).residues_begin(),
+                 this->s_file_loader->get_geometric_model(1).residues_end());
 
   //Initialize the module
   alignment.get_first_structure() = &m_chain_one;

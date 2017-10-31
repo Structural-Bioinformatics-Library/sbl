@@ -265,8 +265,12 @@ In the second mode, it simply computes an alignment and a \lRMSD. This is necess
 
 From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}.
 
-\sbl_begin_fig{Rigid_blocks_workflow.pdf, Rigid blocks: programmer's workflow, fig-workflow, 300}
-\sbl_end_fig
+
+T_Rigid_blocks_workflow:
+
+\anchor fig-rb-workflow 
+
+\dotfile "sbl-rigid-blocks__workflow.dot" 
 
 \section sec-Rigid_blocks-exples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
