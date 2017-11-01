@@ -88,11 +88,7 @@ namespace SBL
     struct T_Domain_annotator_for_particles;
     /**
        \addPackageComponent{ParticleAnnotator, Domain_annotator_for_particles,
-       Model of ParticleAnnotator for attributing a radius to an atom.,
-
-       \tparam SetRadius Functor taking a particle and a radius and setting the radius to the particle.
-
-       \tparam NT Number type used for representing the radius.
+       Model of ParticleAnnotator for attributing a radius to an atom.
        }
     */
     template <class Annotations>
@@ -131,7 +127,7 @@ namespace SBL
       inline bool set_options(boost::program_options::options_description& options)const
       {
         options.add_options()
-          ("domain",boost::program_options::value<std::vector<std::string> >(&Self::s_domain_file_names),"Domain information file name");
+          ("load-domains",boost::program_options::value<std::vector<std::string> >(&Self::s_domain_file_names),"Domain information file name");
         return true;
       }
 

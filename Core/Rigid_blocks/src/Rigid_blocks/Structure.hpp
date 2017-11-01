@@ -131,9 +131,11 @@ public:
   inline double y(void)const{return this->m_y;}
   inline double z(void)const{return this->m_z;}
   inline unsigned residue_sequence_number(void)const{return this->m_res->residue_sequence_number(); }
-  inline int get_calpha_rank() const { return m_calpha_rank; };
-  inline double get_score() const {return m_score; };
+  inline int get_calpha_rank() const { return m_calpha_rank; }
+  inline double get_score() const {return m_score; }
   inline double get_filtration() const {if(this->s_use_score) return this->m_score; return this->m_calpha_rank; }
+  inline string get_domain() const {return this->m_res->get_annotations().domain; }
+
 
   //Modifiers
   inline void set_rank(int new_rank){m_calpha_rank = new_rank; };

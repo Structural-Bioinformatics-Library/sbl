@@ -23,7 +23,6 @@ annotation and prediction from structural and sequence information. In
 a nutshell: given a set of polypeptide chains involved in the same
 function, we wish to:
 
-
 \li extract sub-sequences accounting for this function,
 
 \li use these sequences to query a database se of sequences, to
@@ -63,13 +62,16 @@ In the following, we detail the three steps just sketched.
 
 \subsection sec-Rigid_blocks_sequence_analyzer-structural-motifs Step 1: Structural motifs
 
-Structural motif are defined in the package \sbl_ref_package{Rigid_blocks}.
+Structural motifs are defined in the package \sbl_ref_package{Rigid_blocks}.
 
 Given a set \eql{\calS} of \eql{N} structures i.e. polypeptide chains,
 this package requires that the user runs all \eql{\dbinom{N}{2}}
 pairwise comparisons on the \eql{N} structures with the
 \sbl_ref_package{Rigid_blocks} package.
 
+\sbl_begin_fig{motif_mosaic.png, A selection of motifs found when running the \eql{\dbinom{N}{2}} pairwise comparisons on the set of class II viral fusion proteins., fig-mosaic, 600}
+ The structural information contained in these motifs is exploited by building a HMM over a hybrid multiple sequences alignment. Details below. 
+\sbl_end_fig
 
 \subsection sec-Rigid_blocks_sequence_analyzer-step2 Step 2: Multiple sequence alignments, profile HMM
 
@@ -80,13 +82,27 @@ To each structural motif \eql{m}, we asspociate its \sbl_eql{\lrmsd} ratio \eql{
 We build \eql{\calR}, the set of all \sbl_eql{\lrmsd} ratios. 
 
 \sbl_begin{definition}
-Consider a structure \eql{i \in S} together with a \sbl_eql{\lrmsd} ratio \eql{r \in
-\calR}. The parameterized consensus sequence \eql{\pconsSeq{i}{r}} with
-the structure is defined as the sequence
+Consider a structure \eql{i \in S} together with a \eql{\lrmsd} ratio \eql{r \in
+\calR}. The parameterized consensus sequence \eql{\pconsSeq{i}{r}} is defined as the sequence
 of this structure, into which every amino-acid position not involved
 in any motif with \sbl_eql{\lrmsd} ratio less then \eql{r} is replaced by a gap.
 The set of all parameterized consensus sequences is denoted \eql{\pconsSeq}.
 \sbl_end{definition}
+
+\sbl_begin_fig{pcs_explained.png, Motifs and PCS for the Rift Valley Fever virus class II fusion protein, fig-pcs, 600}
+
+<b>a)</b>
+The structure of the Rift Valley Fever virus class II fusion protein. Residues that belong to a motif which have a \eql{\lrmsd}} ratio \eql{r \leq 0.8} are displayed as red spheres.
+
+<b>b)</b>
+The sequence associated to the structure on the left. Residues that belong to a motif which have a \eql{\lrmsd} ratio \eql{r \leq 0.8} are highlighted in red.
+
+<b>c)</b>
+The previously defined \eql{\pconsSeq{i}{r}} with \eql{i} being the class II fusion protein of RVFV and \eql{r = 0.8}.
+
+
+\sbl_end_fig
+
 
 \subsubsection sec-Rigid_blocks_sequence_analyzer-hybrid-msa Hybrid Multiple Sequence alignments and hidden Markov models
 
@@ -96,8 +112,7 @@ To do so, for a given ratio \eql{r} and \eql{\forall i \in \calS}, we
 build \eql{PCS_{\leq r}^i}. We then instantiate the multiple sequence alignment
 with the previously built \eql{PCS} as well as the full sequence of each structure. 
 
-The multiple sequence alignment is performed using the Clustal Omega algorithm
-\tored{(add ref)}.
+The multiple sequence alignment is performed using the Clustal Omega algorithm (\cite sievers2011multiple).
 
 From the hybrid multiple sequence alignment, we build 
 <a HREF="https://en.wikipedia.org/wiki/Hidden_Markov_model"> hidden Markov models</a>.
@@ -111,13 +126,11 @@ This step is performed by using the \sbl_ref_package{HMMER_Wrapper} package.
 
 \subsection sec-Rigid_blocks_sequence_analyzer-postprocessing Step 3: Database queries and filtering
 
-Querying \latex{\uniprot} with a HMM yields a list of accession codes. \tored{accession code: of what? in which DB? make sure the defs are coherent across packages}
+Querying \latex{\uniprot} with a HMM yields a list of accession codes. 
 
 For a given hit, We use the \sbl_ref_package{DB_manipulator} package and its DB_hits_manager.py
-module to recover the taxonomic information from the NCBI Taxonomy database and its fasta sequence.
+module to recover the taxonomic information from the NCBI Taxonomy <a HREF="https://www.ncbi.nlm.nih.gov/taxonomy"> database </a> and its fasta sequence.
 Each hit can be filtered by an e-value which assesses its significance.
-
-\tored{add web for ncbi taxo}
 
 To filter results, we  annotate the sequence through the
 \sbl_ref_package{Sequence_annotators} package.
@@ -165,8 +178,8 @@ A computation is launched as follows:
 <tr><td>File Name </td> <td> Description </td> </tr>
 
 <tr><td><a
-HREF="../demos/data/pdb/TBEV.pdb">
-PDB File </a></td> <td> An .pdb file containing one of the processed structures </td></tr>
+HREF="../demos/data/pdb/TBEV-1URZ.pdb">
+PDB File </a></td> <td> An .pdb file containing one of the processed structures. The script should be directed to a folder containing all PDB files of analyzed structures. </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>
@@ -204,8 +217,8 @@ per domain}
 <tr><td>File Name </td> <td> Description </td> </tr>
 
 <tr><td><a
-HREF="../demos/data/sbl-rigid-blocks-fTBEV-fDFV-A/sbl-rigid-blocks__persistent_motifs.xml">
-XML file </a></td> <td> An .xml file containing the results of a rigid blocks run </td></tr>
+HREF="../demos/data/rigid_block_results/sbl-rigid-blocks-pdb-fSFV-1RER-fTBEV-1URZ/sbl-rigid-blocks__persistent_motifs.xml">
+XML file </a></td> <td> An .xml file containing the results of a rigid blocks run between two structures (PDB accession codes: 1RER and 1URZ). The script should be directed to a folder containing all such comparisons. </td></tr>
 
 <tr><td><a HREF="../demos/data/sequences.fasta"> FASTA file </a></td> <td> A
 fasta file containing all the sequences in fasta format </td></tr>
@@ -224,13 +237,19 @@ fasta file containing all the sequences in fasta format </td></tr>
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 <tr><td><a
-HREF="../demos/output_dir/results.txt">
+HREF="../demos/hmm_results/sbl-FunChaT-all_hits.txt">
 txt file </a></td> <td> An .txt dump containing the list of accession codes
 obtained upon querying UniprotKB with the HMM. </td></tr>
 
-<tr><td><a HREF="../demos/output_dir/filtered_results.txt"> txt file </a></td> <td> A
+<tr><td><a HREF="../demos/hmm_results/sbl-FunChaT-filtered_hits.txt"> txt file </a></td> <td> A
 .txt dump containing the list of FILTERED accession codes upon querying
 UniprotKB with the HMM. </td></tr>
+
+<tr><td><a HREF="../demos/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.fasta"> Fasta file </a></td> <td> A .fasta file containing the sequences used to perform the MSA. </td></tr>
+
+<tr><td><a HREF="../demos/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.aln"> Alignment </a></td> <td> A .aln file containing the Clustal alignment used to build the HMM. </td></tr>
+
+<tr><td><a HREF="../demos/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.hmm"> HMM </a></td> <td> A file containing the built HMM. </td></tr>
 
 </table>
 <b> Output files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>
@@ -245,7 +264,8 @@ UniprotKB with the HMM. </td></tr>
 \section sec-Rigid_blocks_sequence_analyzer-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_begin_fig{method-pipeline.png, FunChaT: programmer's workflow, fig-rbsa-workflow, 1200}
+\sbl_begin_fig{method-pipeline.png, FunChaT: programmer's workflow, fig-workflow, 1200}
+\sbl_end_fig
 
 \section sec-Rigid_blocks_sequence_analyzer-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

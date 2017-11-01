@@ -88,11 +88,13 @@ class Structure_map:
         return sorted(recorded_resids)
 
     #Build the string for the alignments
-    def create_formatted_string(self, threshold, domain):        
+    def create_formatted_string(self, threshold, domains):        
 
         partner_string = ""
-        #First get all the resids below the given threshold and in the given domain
-        resids = self.__get_resids_below_threshold__(threshold, domain)
+        resids = []
+        #First get all the resids below the given threshold and in the given domains
+        for domain in domains:
+            resids += self.__get_resids_below_threshold__(threshold, domain)
 
         #If there aren't any, return the empty string
         if not resids:
@@ -264,13 +266,13 @@ class Sequence_analyzer:
 
         self.__post_processing__(hmm, sequences, bootstrap_iterations, "_plain_HMM")
 
-    def run_step_two(self, threshold, post_processing=True, domain="ALL", bootstrap_iterations=0): 
+    def run_step_two(self, threshold, post_processing=True, domains=["ALL"], bootstrap_iterations=0): 
 
         #first get the involved partners
         sequences = dict()
         involved_partners = []
         for partner in self.__structures__:
-            partner_string =  self.__structures__[partner].create_formatted_string(threshold, domain)
+            partner_string =  self.__structures__[partner].create_formatted_string(threshold, domains)
             if not partner_string: continue
             sequences[partner] = self.__fasta__[partner]
             sequences["%s_motifs" % partner] = partner_string

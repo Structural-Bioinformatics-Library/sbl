@@ -77,9 +77,7 @@ scoring method and statistical properties thereof, see
 
 \section sec-HMMER_Wrapper-impl Implementation and functionalities
 
-\tored{name should be (hmmer_wrapper.py, right?}
-
-This package provides a single python module (hmmer.py).  The HMM
+This package provides a single python module (HMMER_Wrapper.py).  The HMM
 class expects as input a signature (the name of the HMM, generally
 built by combining the names of the proteins used to build it), a
 dictionnary with protein names as keys and their FASTA sequences as
