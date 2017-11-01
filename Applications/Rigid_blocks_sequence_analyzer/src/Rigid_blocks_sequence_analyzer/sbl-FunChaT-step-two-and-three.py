@@ -2,7 +2,7 @@
 #Building hybrid HMMs from the motifs returned by the Rigid blocks algo
 
 from optparse import OptionParser
-from Rigid_blocks_sequence_analyzer import *
+from SBL.Rigid_blocks_sequence_analyzer import *
 
 parser = OptionParser()
 

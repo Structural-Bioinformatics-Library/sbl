@@ -9,6 +9,7 @@ from PALSE import *
 from SBL import DB_hit_manager
 from DB_hit_manager import *
 from SBL import HMMER_Wrapper
+import SBL
 from HMMER_Wrapper import *
 from hit_filters import *
 #from progressbar import ProgressBar
@@ -117,13 +118,14 @@ class Sequence_analyzer:
 
     __dir_line_re__ = re.compile(".*sbl-rigid-blocks-pdb-f(\w+(-\w+)?)-f(\w+(-\w+)?)$")
     __hmm_re__ = re.compile("([A-Z0-9]+)_([A-Z0-9]+)\.res")
+    __name_wrange_line_re__ = re.compile(">([\w\.-]+)")
     __name_line_re__ = re.compile(">([\w\.-]+)\s+(-?\d+)\s+(\d+)")
     __fasta_line_re__ = re.compile("^[A-Za-z]+")
 
     def __init__(self, res_directory = "", fasta_file_path = "", output_directory = ""):
 
         #Uniprot fasta dir must exist as an env variable
-        self.__uniprot_fasta_dir__ = self.__getenv_or_die__("UNIPROT_FASTA_DIR")
+        self.__uniprot_fasta_dir__ = SBL.get_env_or_die("UNIPROT_FASTA_DIR")
 
         # the structures (indexed by their names)
         self.__structures__ = dict()
@@ -152,28 +154,24 @@ class Sequence_analyzer:
         #initialize hits
         self.__all_hits__ = set()
         self.__ccII_hits__ = set()
-        self.__cII_hits__ = set()
-        
-    def __getenv_or_die__(self, name):
-        if not(name in os.environ.keys()):
-            sys.exit(("The env. %s must be defined. exiting." % name))
-        else:
-            return os.environ.get(name)    
+        self.__cII_hits__ = set()  
 
     def __parse_fasta_file__(self, fasta_file_path):
         fasta_file = open(fasta_file_path)
         name = ""
         for line in fasta_file:
+            name_wrange_line = self.__name_wrange_line_re__.search(line)
             name_line = self.__name_line_re__.search(line)
             fasta_line = self.__fasta_line_re__.search(line)
-
-            #read the current name
-            if name_line:
+            #read the current name with no range
+            if name_wrange_line:
+                name = name_wrange_line.group(1)
+                self.__ranges__[name] = [int(1), int(0)]
+            #read the current name with a range
+            elif name_line:
                 name = name_line.group(1)
-                print name
                 self.__ranges__[name] = [int(name_line.group(2)), int(name_line.group(3))]
-
-            if fasta_line:
+            elif fasta_line:
 
                 #The current sequence doesnt have a name!
                 if not name:
@@ -187,8 +185,12 @@ class Sequence_analyzer:
 
                 #add the fasta sequence (with the corresponding name as index)
                 self.__partner_names__.add(name)
+                
+                if self.__ranges__[name][1] < self.__ranges__[name][0]:
+                    self.__ranges__[name] = [0, len(line)-1]
                 self.__structures__[name] = Structure_map(name, self.__ranges__[name], line)
                 self.__fasta__[name] = line
+                    
                 name = ""
 
         fasta_file.close()

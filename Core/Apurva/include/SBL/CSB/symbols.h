@@ -29,8 +29,7 @@
 using namespace std;
 
 //Real special values
-#warning "The following INFINITY macro has been removed, check stability of the code. Infinite tags have been replaced by maximal and lowest possible values"
-#define INFINITY 1000000
+#define SBL_APURVA_INFINITY 1000000
 
 //Stats of an object
 #define NOT_INITIALIZED 0

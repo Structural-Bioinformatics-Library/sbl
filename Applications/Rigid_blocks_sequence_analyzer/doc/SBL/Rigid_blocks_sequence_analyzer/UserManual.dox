@@ -133,10 +133,10 @@ module to recover the taxonomic information from the NCBI Taxonomy <a HREF="http
 Each hit can be filtered by an e-value which assesses its significance.
 
 To filter results, we  annotate the sequence through the
-\sbl_ref_package{Sequence_annotators} package.
+\sbl_ref_package{Protein_sequence_annotator} package.
 
 We are now able to filter the results through a selection of taxonomic or
-sequence criterions (see \sbl_ref_package{Sequence_annotators} for more details).
+sequence criterions (see \sbl_ref_package{Protein_sequence_annotator} for more details).
 
 \section sec-Rigid_blocks_sequence_analyzer-using  Using Rigid_blocks_sequence_analyzer
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -160,12 +160,13 @@ The user should take the time to fine tune these options.
 A computation is launched as follows:
 
 \verbatim
-> sbl-FunChaT-step-one.py -p data/pdb -o data/rigid_block_results --parallel 4 
+> sbl-FunChaT-step-one.py -p data/pdb -s data/FunChaT-default.spec -o results --parallel 4 
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{sbl-FunChaT-step-one.py}
 \sbl_program_option_string{-p, PDB files directory}
+\sbl_program_option_string{-s, Specification file for \sbl_ref_package{Rigid_blocks} options}
 \sbl_program_option_string{-o, Output directory}
 \sbl_program_option_string{--parallel (Optional), Create specified number of parallel batches}
 \sbl_end{options}
@@ -196,7 +197,7 @@ fasta file.
 A computation is launched as follows:
 
 \verbatim
-> sbl-FunChaT-step-two-and-three.py -r data/rigid_blocks_results -f data/sequences.fasta -d D2 -t 0.7 -o hmm_results 
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results 
 \endverbatim
 
 \sbl_begin{options}
@@ -217,7 +218,7 @@ per domain}
 <tr><td>File Name </td> <td> Description </td> </tr>
 
 <tr><td><a
-HREF="../demos/data/rigid_block_results/sbl-rigid-blocks-pdb-fSFV-1RER-fTBEV-1URZ/sbl-rigid-blocks__persistent_motifs.xml">
+HREF="../demos/results/sbl-rigid-blocks-pdb-fSFV-1RER-fTBEV-1URZ/sbl-rigid-blocks__persistent_motifs.xml">
 XML file </a></td> <td> An .xml file containing the results of a rigid blocks run between two structures (PDB accession codes: 1RER and 1URZ). The script should be directed to a folder containing all such comparisons. </td></tr>
 
 <tr><td><a HREF="../demos/data/sequences.fasta"> FASTA file </a></td> <td> A
@@ -237,19 +238,19 @@ fasta file containing all the sequences in fasta format </td></tr>
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 <tr><td><a
-HREF="../demos/hmm_results/sbl-FunChaT-all_hits.txt">
+HREF="../demos/results/hmm_results/sbl-FunChaT-all_hits.txt">
 txt file </a></td> <td> An .txt dump containing the list of accession codes
 obtained upon querying UniprotKB with the HMM. </td></tr>
 
-<tr><td><a HREF="../demos/hmm_results/sbl-FunChaT-filtered_hits.txt"> txt file </a></td> <td> A
+<tr><td><a HREF="../demos/results/hmm_results/sbl-FunChaT-filtered_hits.txt"> txt file </a></td> <td> A
 .txt dump containing the list of FILTERED accession codes upon querying
 UniprotKB with the HMM. </td></tr>
 
-<tr><td><a HREF="../demos/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.fasta"> Fasta file </a></td> <td> A .fasta file containing the sequences used to perform the MSA. </td></tr>
+<tr><td><a HREF="../demos/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.fasta"> Fasta file </a></td> <td> A .fasta file containing the sequences used to perform the MSA. </td></tr>
 
-<tr><td><a HREF="../demos/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.aln"> Alignment </a></td> <td> A .aln file containing the Clustal alignment used to build the HMM. </td></tr>
+<tr><td><a HREF="../demos/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.aln"> Alignment </a></td> <td> A .aln file containing the Clustal alignment used to build the HMM. </td></tr>
 
-<tr><td><a HREF="../demos/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.hmm"> HMM </a></td> <td> A file containing the built HMM. </td></tr>
+<tr><td><a HREF="../demos/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.hmm"> HMM </a></td> <td> A file containing the built HMM. </td></tr>
 
 </table>
 <b> Output files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>

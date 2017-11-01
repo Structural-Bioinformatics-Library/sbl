@@ -130,13 +130,13 @@ The class Hits_manager is provided in the DB_hit_manager.py package.
 It takes a set of accession codes as argument and instantiates the following
 fields for each hit:
 \li An annotated sequence (using the Phobius annotator by default), see
-\sbl_ref_package{Sequence_annotators}
+\sbl_ref_package{Protein_sequence_annotator}
 \li The taxonomic information from NCBI. Since some taxonomic ranks are unique
 to a given branch in the tree of life, we only instantiate taxon names for the
 cannonical group of taxonomic ranks (i.e. superkingdom, kingdom, phylum, class, order, family, genus, species). 
 
 It provides a function which returns all the hits, as well as a function that takes
-as argument a Sequence_filter (see \sbl_ref_package{Sequence_annotators}) and
+as argument a Sequence_filter (see \sbl_ref_package{Protein_sequence_annotator}) and
 returns filtered hits. 
 
 \section sec-DB_manipulator-exple Example
