@@ -208,10 +208,10 @@ namespace SBL
   
     public:
   
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
+      //! \copydoc SBL::Modules::Module_base::get_options
       inline const boost::program_options::options_description* get_options(void)const;
   
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
+      //! \copydoc SBL::Modules::Module_base::get_options
       inline boost::program_options::options_description*& get_options(void);
 
   

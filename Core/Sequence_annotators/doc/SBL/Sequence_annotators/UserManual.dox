@@ -67,12 +67,12 @@ is a  combined transmembrane topology and signal peptide prediction method
 \cite kall2004combined , based upon profile Hidden Markov models.
 
 In this  module, we provide a standard annotator which uses the
-\phobius executable to annotate a sequence.
+\latex{phoebius} executable to annotate a sequence.
 
 An annotator has a single function, annotate, which takes an annotated
 sequence object in argument, and produces annotations by exploiting its fasta sequence
 
-For example, the phobius annotator, when given an annotated sequence object, will write its fasta sequence to a file, run the phobius exectuable, and parse the results.
+For example, the phobius annotator, when given an annotated sequence object, will write its fasta sequence to a file, run the \latex{phoebius} exectuable, and parse the results.
 These results will be used to annotate the sequence. 
 
 \include Phobius_annotator.py

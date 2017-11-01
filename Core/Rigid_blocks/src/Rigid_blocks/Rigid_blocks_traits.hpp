@@ -112,28 +112,25 @@ struct T_Rigid_blocks_traits;
 
 
 /**
-   \addPackageComponent{Rigid_blocks, T_Rigid_blocks_traits ,
-   Traits class for instantiating the workflow T_Rigid_blocks_workflow.,
-
+   \class T_Rigid_blocks_traits
+   \brief Traits class for instantiating the workflow T_Rigid_blocks_workflow.,
    \details It is designed such that the workflow works when the input
    are two molecular structures loaded from PDB files\, that is an
    ensemble of particles that can be atoms or pseudo-atoms\, as
    defined in \sbl_ref_package{ParticleTraits}\. In order to do so\,
    we need to define:
 
-   \li how to load the input data (\TParam{FileLoader})
+   \li how to load the input data (\sbl_tparam{FileLoader})
 
-   \li how to represent the input data (\TParam{ParticleTraitsBase})
+   \li how to represent the input data (\sbl_tparam{ParticleTraitsBase})
 
-   \li how to load annotations (atom radius and so forth) (\TParam{AnnotationsLoader})
+   \li how to load annotations (atom radius and so forth) (\sbl_tparam{AnnotationsLoader})
 
-   \li how to represent annotations (\TParam{AnnotationsType})
+   \li how to represent annotations (\sbl_tparam{AnnotationsType})
 
-   \tparam FileLoader It follows the concept \sbl_ref_package{FileLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+   \tparam FileLoader It follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
-
-   }
 */
 template <class FileLoader, class AnnotationsLoader, class ParticleTraitsBase, class AnnotationsType>
 struct T_Rigid_blocks_traits
