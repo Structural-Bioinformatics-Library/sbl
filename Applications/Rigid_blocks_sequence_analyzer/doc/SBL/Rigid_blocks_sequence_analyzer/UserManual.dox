@@ -16,7 +16,6 @@ A package to build biased HMMs by exploiting the results of Rigid blocks.}
 \section sec-Rigid_blocks_sequence_analyzer-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{illustrations critically missing}
 
 In this package, we consider the problem of protein function
 annotation and prediction from structural and sequence information. In
@@ -146,8 +145,6 @@ The second one packages both steps two and three.
 
 \subsection sec-Rigid_blocks_sequence_analyzer-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\tored{I will add the files corresponding to a full run on a set of three viruses.}
 
 The main input of sbl-FunChaT-step-one.py is a folder containing the pdb files
 for each of the scrutinized structures.

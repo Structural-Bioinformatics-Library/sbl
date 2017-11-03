@@ -15,25 +15,34 @@
 \section sec-DB_manipulator-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{one section  per DB: construction (with the fields embarked)
-}
-\toblue{Added this in the script section}
 
-\tored{DB is a bit confusing: DB of what? sequences, structures, something else?
-we need to focus / narrow down}
 
-\tored{also: what is the goal / which information do we want to access: focus on taxonomy AND sequences .. whence UniProtKB and NCBI taxo? 
-define here: accession code etc}
-\toblue{The goal is in fact described in the introduction, see paragraph just below}
+When working with protein databases such as \latex{\uniprot}, it is
+useful to link a given protein to its corresponding species in a
+taxonomic tree, e.g. that from \latex{\ncbitaxo}. We define:
 
-When working with protein data bases such as \latex{\uniprot}, it is useful to
-link a given protein to its corresponding species in a taxonomic tree.
-For queries that yield several thousands of hits, this can be a
-daunting task. A key difficulty is to use non ambiguous information,
-avoiding redundancies and determining species. Taxonomy information
-from \latex{\uniprot} fails both features. For example, different common names
-(say the Belterra virus and the Icoaraci virus) are used for the same
-species (both Rift valley fever phleboviruses).
+
+\sbl_begin{definition}
+In \latex{\uniprot},  the <em>accesion code</em> of  a protein is the
+alpha-numeric  string of  characters uniquely identifying this protein.
+\sbl_end{definition}
+
+\sbl_begin{definition}
+In \latex{\ncbitaxo},  the <em>taxid</em> of  a taxon is 
+the positive integer uniquely identifying this taxon.
+\sbl_end{definition}
+
+\tored{todo: mention taxids}
+
+As an example,the EFF1 fusogen protein has accession code  G5ECA1, and  bla bla
+
+
+To map proteins (accession codes) to taxa, a key difficulty is to use
+non ambiguous information, avoiding redundancies and determining
+species. Taxonomy information from \latex{\uniprot} fails both
+features. For example, different common names (say the Belterra virus
+and the Icoaraci virus) are used for the same species (both Rift
+valley fever phleboviruses).
 
 Fortunately, \latex{\uniprot} hits usually contain a NCBI identifier which
 links to the \latex{\ncbitaxo} database.  This package provides
@@ -47,35 +56,56 @@ users with  a script to
 scripts.
 
 
-\section sec-DB_manipulator-scripts Script
+\section sec-DB-UniprotKB-prerequisites UniprotKB
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We provide a script to build the data bases locally. 
+\subsection sec-UniprotKB-DB Database
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-DB_manipulator-scripts-pre-requisites Pre-requisites
+The UniProt Knowledge base (\latex{\uniprot}) is a database which
+aims at collecting data on proteins and their functional annotation.
+In this context, each protein sequence is associated with its
+co-called accession code, as defined above.
 
-The script assumes the user has downloaded the dump of the database they wish to create.
+Assume that the xml dump of <a
+HREF="http://www.uniprot.org/downloads"> Uniprot</a> has been
+obtained. The script instantiates the following fields in a sqlite
+table:
 
-\subsubsection sec-DB_manipulator-scripts-pre-requisites-uniprot UniprotKB
-
-The UniProt Knowledge base (\latex{\uniprot}) is a data base which aims at collecting data on proteins and their functional annotation.
-In this context, each protein sequence is associated with a unique accesion code -- for example, the accession code of the EFF1 fusogen is G5ECA1 --
-that consists of a string of alpha-numeric characters.
-
-Here we aim at recovering the accesion code, the fasta sequence and the NCBI identifier (described in the next sub-section).
-
-Download the .xml dump (http://www.uniprot.org/downloads)
-The script instantiates the following fields in a sqlite table:
-\li \latex{\uniprot} Accession code: this characterizes a protein sequence in the \latex{\uniprot} data base.  
+\li \latex{\uniprot} accession code.
 \li The fasta sequence associated to the given accesion code.
 \li The \latex{\ncbitaxo} taxid: this characterizes an organism in the \latex{\ncbitaxo} database.
 
-\subsubsection sec-DB_manipulator-scripts-pre-requisites-ncbi NCBI Taxonomy
+\subsection sec-UniprotKB-wrapper Wrapper
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The class Uniprot_wrapper is provided in the DB_manipulators.py
+package.  Initializing a Uniprot_wrapper object with the path to
+<a HREF="https://www.sqlite.org/"> Sqlite</a>
+ database opens a connection to the database, which is closed
+when the destructor is called.  From this wrapper, a user can access
+the fasta sequence as well as the NCBI identifier of a protein from
+its \latex{\uniprot} accession code.
+
+
+\section sec-DB-NCBI-prerequisites NCBI taxonomy
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-NCBI-taxo-DB Database
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The \latex{\ncbitaxo} is a nomenclature of all the organisms in the public sequence databases.
-In the field of taxonomy, a taxon is a conceptual entity which regroups all organisms that share common traits.
-A taxon is associated to a taxonomic rank.
-The cannonical group of taxonomic ranks, in descending order, are: superkingdom, kingdom, phylum, class, order, family, genus, species.
+
+In the field of taxonomy, a taxon is a conceptual entity which
+regroups all organisms that share common traits.  A taxon is
+associated to a <em>taxonomic rank</em>.  In this documentation, we
+use the following non exhaustive list of ranks used in this package,
+sorted by ancestry:
+
+
+\sbl_begin{definition}(Canonical set of ranks)
+superkingdom,  kingdom,  phylum, class, order, family, genus, species.
+\sbl_end{definition}
 
 \latex{\ncbitaxo}: provides a custom dump (ftp://ftp.ncbi.nlm.nih.gov/pub/taxonomy/).
 Download the taxdump.tar.gz archive.
@@ -85,9 +115,23 @@ The database is designed as a tree. For each node, the script instnantiates:
 \li the \latex{\ncbitaxo} taxid of its parent rank. If the current node is a root this is the same as its own taxid.
 \li The name of the taxonomic rank (i.e. Superkingdom, Kingdom, Phylum, etc..)
 
-\subsection sec-DB_manipulator-script-usage Usage
+\subsection sec-NCBI-taxo Wrapper
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The script provides three options. The creation of all databases is launched as follows:
+The class NCBI_wrapper is provided in the DB_manipulators.py package.
+Initializing a NCBI_wrapper object with the path to sqlite database
+opens a connection to the database, which is closed when the
+destructor is called.  From this wrapper, a user can access the
+taxonomic information of a protein through an NCBI taxid. Note that
+the NCBI Taxonomy database is a built as a tree, so each entry has a
+parent field which is also an NCBI taxid.
+
+\section sec-DB_manipulator-scripts Script
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We provide a script to build the databases locally.  This script
+assumes the user has downloaded the dump of the database they wish to
+create.  The creation of all databases is launched as follows:
 
 \verbatim
 > sbl-database-creator.py -d Database -n NCBI_dmp -u Uniprot_dmp
@@ -100,31 +144,17 @@ The script provides three options. The creation of all databases is launched as 
 \sbl_program_option_string{-u, Location of the .xml Uniprot dump}
 \sbl_end{options}
 
-\section sec-DB_manipulator-uniprot Uniprot
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-The class Uniprot_wrapper is provided in the DB_manipulators.py
-package.  Initializing a Uniprot_wrapper object with the path to
-<a HREF="https://www.sqlite.org/"> Sqlite</a>
- database opens a connection to the data base, which is closed
-when the destructor is called.  From this wrapper, a user can access
-the fasta sequence as well as the NCBI identifier of a protein from
-its \latex{\uniprot} accession code.
-
-\section sec-DB_manipulator-ncbi NCBI taxonomy
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-The class NCBI_wrapper is provided in the DB_manipulators.py package.
-Initializing a NCBI_wrapper object with the path to sqlite database
-opens a connection to the data base, which is closed when the
-destructor is called.  From this wrapper, a user can access the
-taxonomic information of a protein through an NCBI taxid. Note that
-the NCBI Taxonomy database is a built as a tree, so each entry has a
-parent field which is also an NCBI taxid.
 
 \section sec-DB_manipulator-hits Hit manager
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We additionaly provide a class to handle the result of a query (also called hit) in the \latex{\uniprot} database.
+We additionaly provide a class to handle the result of a query:
+
+\sbl_begin{definition} When querying Uniprot, we recover a list of
+protein sequences in the form of accession codes. Each protein
+sequence is called a <em>hit</em>.  
+\sbl_end{definition}
+
 
 The class Hits_manager is provided in the DB_hit_manager.py package.
 It takes a set of accession codes as argument and instantiates the following
@@ -133,7 +163,7 @@ fields for each hit:
 \sbl_ref_package{Protein_sequence_annotator}
 \li The taxonomic information from NCBI. Since some taxonomic ranks are unique
 to a given branch in the tree of life, we only instantiate taxon names for the
-cannonical group of taxonomic ranks (i.e. superkingdom, kingdom, phylum, class, order, family, genus, species). 
+aforementioned canonical group.
 
 It provides a function which returns all the hits, as well as a function that takes
 as argument a Sequence_filter (see \sbl_ref_package{Protein_sequence_annotator}) and

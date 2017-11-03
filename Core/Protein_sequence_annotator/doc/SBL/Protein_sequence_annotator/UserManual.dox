@@ -28,9 +28,6 @@ annotations.
 \section sec-Protein_sequence_annotator-pre Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{fc: types of the fields}
-\toblue{I'd say this is probably covered by the list of standard features (linked at the bottom of this section)}
-
 \sbl_begin{definition}
 An annotation on a protein sequence is a triplet composed of a feature
 key, a residue sequence number range (or list) and a description.
