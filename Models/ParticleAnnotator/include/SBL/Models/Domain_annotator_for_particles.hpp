@@ -88,8 +88,8 @@ namespace SBL
     struct T_Domain_annotator_for_particles;
     /**
        \sbl_add_package_main_class{ParticleAnnotator, T_Domain_annotator_for_particles,
-       Model of ParticleAnnotator for attributing a radius to an atom.,
-       Model of ParticleAnnotator for attributing a radius to an atom.
+       Model of ParticleAnnotator for attributing a domain to atoms.,
+       Model of ParticleAnnotator for attributing a domain to atoms.
        }
     */
     template <class Annotations>
