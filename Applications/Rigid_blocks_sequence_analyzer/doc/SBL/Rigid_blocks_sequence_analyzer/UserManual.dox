@@ -143,6 +143,8 @@ sequence criterions (see \sbl_ref_package{Protein_sequence_annotator} for more d
 We provide two executables. The first one corresponds to the first step (described above).
 The second one packages both steps two and three. 
 
+\tored{2 subsections: Input for each step + specific caveats}
+
 \subsection sec-Rigid_blocks_sequence_analyzer-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -256,8 +258,6 @@ UniprotKB with the HMM. </td></tr>
 \sbl_comment{\section sec-Rigid_blocks_sequence_analyzer-plugins  Visualization\, Plugins\, GUIs}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_comment{\section sec-Rigid_blocks_sequence_analyzer-algos   Algorithms and Methods}
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-Rigid_blocks_sequence_analyzer-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
