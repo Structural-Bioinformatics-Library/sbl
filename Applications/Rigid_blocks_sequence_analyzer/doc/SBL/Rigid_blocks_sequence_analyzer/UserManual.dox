@@ -143,9 +143,7 @@ sequence criterions (see \sbl_ref_package{Protein_sequence_annotator} for more d
 We provide two executables. The first one corresponds to the first step (described above).
 The second one packages both steps two and three. 
 
-\tored{2 subsections: Input for each step + specific caveats}
-
-\subsection sec-Rigid_blocks_sequence_analyzer-using-input Input: Specifications and File Types
+\subsection sec-Rigid_blocks_sequence_analyzer-using-input-step-one Step One Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main input of sbl-FunChaT-step-one.py is a folder containing the pdb files
@@ -181,22 +179,56 @@ A computation is launched as follows:
 HREF="../demos/data/pdb/TBEV-1URZ.pdb">
 PDB File </a></td> <td> An .pdb file containing one of the processed structures. The script should be directed to a folder containing all PDB files of analyzed structures. </td></tr>
 
+<tr><td><a
+HREF="../demos/data/FunChaT-default.spec">
+Spec File </a></td> <td> An .spec file containing the specification of the run. </td></tr>
+
 </table>
 <b> Input files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>
 </center>
 
-The main input of sbl-FunChaT-step-two.py is a folder containing the results of
+
+\subsection sec-Rigid_blocks_sequence_analyzer-using-output-step-one Step One Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The output consists of a list of folders each containing the output files of the \sbl_ref_package{Rigid_blocks} package. 
+
+\subsection sec-Rigid_blocks_sequence_analyzer-using-input-step-two-and-three Step Two and Three Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The main input of sbl-FunChaT-step-two-and-three.py is a folder containing the results of
 \sbl_ref_package{Rigid_blocks}. The results of each pairwise comparison are
 bundled in a .xml file. The file for each of these comparisons should be
 contained in an independent folder with the standard name
 sbl-rigid-blocks-fStructure1-fStructure2 (as per the
 \sbl_ref_package{Batch_manager} default nomenclature).
-Additionally, the full fasta sequences of each structure should be provided in a
-fasta file. 
+
+\tored{todo: explain this better}
+Additionally, the user should provide a file containing, for each structure: its full fasta sequence,
+its name, a residue sequence number range corresponding to the residues contained in the sequence. 
+
 A computation is launched as follows:
 
 \verbatim
 > sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results 
+\endverbatim
+
+Or if a user would prefer to only perform step two:
+
+\verbatim
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results --no-step-3 
+\endverbatim
+
+And later step three: 
+
+\verbatim
+> sbl-FunChaT-step-two-and-three.py --hmm_res_file data/sequences.hmm 
+\endverbatim
+
+Note that the process can be bootstrapped: 
+
+\verbatim
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results --bootstrap 1  
 \endverbatim
 
 \sbl_begin{options}
@@ -207,6 +239,9 @@ A computation is launched as follows:
 per domain}
 \sbl_program_option_float{-t, The lRMSD threshold for the PCS}
 \sbl_program_option_string{-o, The directory in which the output should be dumped}
+\sbl_program_options_string{--no-step-3, (Optionnal) Do not perform step three of FunChaT}
+\sbl_program_options_string{--hmm_res_file, (Optionnal) Parse a previously computed HMM and perform step three of FunChaT}
+\sbl_program_options_string{--bootstrap, Perform the specified number of bootstrap steps}
 \sbl_end{options}
 
 \anchor table-funchat-two-input-files
@@ -223,12 +258,17 @@ XML file </a></td> <td> An .xml file containing the results of a rigid blocks ru
 <tr><td><a HREF="../demos/data/sequences.fasta"> FASTA file </a></td> <td> A
 fasta file containing all the sequences in fasta format </td></tr>
 
+<tr><td><a HREF="../demos/data/sequences.hmm"> HMM file </a></td> <td> A
+previously computed HMM </td></tr>
+
 </table>
-<b> Input files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>
+<b> Input files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input-step-two-and-three.</b>
 </center>
 
-\subsection sec-Rigid_blocks_sequence_analyzer-using-output Output: Specifications and File Types
+\subsection sec-Rigid_blocks_sequence_analyzer-using-output Step Two and Three Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{todo: perform a new test run and show files here}
 
 \anchor table-funchat-output-files
 

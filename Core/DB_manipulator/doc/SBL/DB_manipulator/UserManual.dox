@@ -32,10 +32,7 @@ In \latex{\ncbitaxo},  the <em>taxid</em> of  a taxon is
 the positive integer uniquely identifying this taxon.
 \sbl_end{definition}
 
-\tored{todo: mention taxids}
-
-As an example,the EFF1 fusogen protein has accession code  G5ECA1, and  bla bla
-
+As an example, the EFF1 fusogen protein has accession code  G5ECA1, and taxid 6239 which corresponds to Caenorhabditis elegans. 
 
 To map proteins (accession codes) to taxa, a key difficulty is to use
 non ambiguous information, avoiding redundancies and determining
@@ -75,6 +72,10 @@ table:
 \li \latex{\uniprot} accession code.
 \li The fasta sequence associated to the given accesion code.
 \li The \latex{\ncbitaxo} taxid: this characterizes an organism in the \latex{\ncbitaxo} database.
+
+\sbl_begin{remark}
+The \latex{\uniprot} dump is quite large, weighing approximatively 65Gb. 
+\sbl_end{remark}
 
 \subsection sec-UniprotKB-wrapper Wrapper
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
