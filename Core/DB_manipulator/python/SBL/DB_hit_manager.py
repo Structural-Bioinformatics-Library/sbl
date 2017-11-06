@@ -55,24 +55,13 @@ class Hit_info:
 
 class Hits_manager:
     
-    def __init__(self, accession_codes):
+    def __init__(self, accession_codes, uniprot_dir, ncbi_dir):
 
-        uniprot_dir = self.__getenv_or_die__("UNIPROT_DIR")
-        ncbi_dir = self.__getenv_or_die__("NCBI_DIR")
         self.__uniprot__ = Uniprot_wrapper("%s/uniprot.db" % uniprot_dir)
         self.__ncbi__ = NCBI_wrapper("%s/ncbi.db" % ncbi_dir)
         self.__annotator__ = Phobius_annotator()
         self.__hits__ = []
         self.__initialize_hits__(accession_codes)
-
-    
-        ## Accessing environment variable
-        ##--------------------------------------------------------------------------------
-    def __getenv_or_die__(self, name):
-        if not(name in os.environ.keys()):
-            sys.exit(("The env. %s must be defined. exiting." % name))
-        else:
-            return os.environ.get(name)    
 
     def __initialize_hits__(self, accession_codes):
 
@@ -141,23 +130,12 @@ class Hits_manager:
 
 class Hits_manager_no_annotations:
     
-    def __init__(self, accession_codes):
+    def __init__(self, accession_codes, uniprot_dir, ncbi_dir):
 
-        uniprot_dir = self.__getenv_or_die__("UNIPROT_DIR")
-        ncbi_dir = self.__getenv_or_die__("NCBI_DIR")
         self.__uniprot__ = Uniprot_wrapper("%s/uniprot.db" % uniprot_dir)
         self.__ncbi__ = NCBI_wrapper("%s/ncbi.db" % ncbi_dir)
         self.__hits__ = []
         self.__initialize_hits__(accession_codes)
-
-    
-        ## Accessing environment variable
-        ##--------------------------------------------------------------------------------
-    def __getenv_or_die__(self, name):
-        if not(name in os.environ.keys()):
-            sys.exit(("The env. %s must be defined. exiting." % name))
-        else:
-            return os.environ.get(name)    
 
     def __initialize_hits__(self, accession_codes):
 

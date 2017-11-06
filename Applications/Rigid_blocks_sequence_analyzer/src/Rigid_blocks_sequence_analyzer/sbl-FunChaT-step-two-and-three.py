@@ -11,6 +11,9 @@ parser.add_option("-r", "--results", dest="res_directory", type="string", help="
 parser.add_option("-f", "--fasta", dest="fasta_file", type="string", help="Input a file containing the fasta sequences of all the structures which will be analyzed")
 parser.add_option("-d", "--domain", dest="domains", action="append", type="string", help="Input the domain you which to scan (D1, D2, D3, ALL)")
 parser.add_option("-t", "--threshold", dest="threshold", type="float", help="Input the threshold to start the analysis from.")
+parser.add_option("-u", "--uniprot", dest="uniprot_dir", type="string", help="Input the directory containing the Sqlite Uniprot DB.")
+parser.add_option("-a", "--uniprot_fasta", dest="uniprot_fasta_dir", type="string", help="Input the directory containing the Uniprot fasta dump.")
+parser.add_option("-n", "--ncbi", dest="ncbi_dir", type="string", help="Input the directory containing the Sqlite NCBI Taxonomy DB.")
 parser.add_option("-o", "--output", dest="output_directory", type="string", help="Input the directory to output the HMM files. (Optional)")
 parser.add_option("--no-step-3", dest="step_three", action="store_false", default=True, help="Do not perform the post-processing step. " )
 parser.add_option("--hmm_res_file", dest="hmm_res_file", type="string", help="Parse the results of an already processed HMM and perform the post-processing step." )
@@ -28,6 +31,12 @@ elif (not options.threshold):
     sys.exit("You must provide a valid threshold.")
 elif(not options.fasta_file):
     sys.exit("You must provide a fasta file.")
+elif(not options.uniprot_fasta_dir):
+    sys.exit("You must provide a folder containing the Uniprot fasta dump.")
+elif(not options.uniprot_dir):
+    sys.exit("You must provide a folder containing the Uniprot Sqlite DB.")
+elif(not options.ncbi_dir):
+    sys.exit("You must provide a folder containing the NCBI Sqlite DB.")
 elif(not options.output_directory):
 
     seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file)

@@ -122,10 +122,16 @@ class Sequence_analyzer:
     __name_line_re__ = re.compile(">([\w\.-]+)\s+(-?\d+)\s+(\d+)")
     __fasta_line_re__ = re.compile("^[A-Za-z]+")
 
-    def __init__(self, res_directory = "", fasta_file_path = "", output_directory = ""):
+    def __init__(self, uniprot_fasta_dir, uniprot_dir, ncbi_dir, res_directory = "", fasta_file_path = "", output_directory = ""):
 
-        #Uniprot fasta dir must exist as an env variable
-        self.__uniprot_fasta_dir__ = SBL.get_env_or_die("UNIPROT_FASTA_DIR")
+        #The directory in which the fasta Uniprot DB is stored
+        self.__uniprot_fasta_dir__ = uniprot_fasta_dir
+
+        #The directory in which the sqlite uniprot DB is stored
+        self.__uniprot_dir__ = uniprot_dir
+
+        #The directory in which the NCBI taxonomy DB is stored
+        self.__ncbi_dir__ = ncbi_dir
 
         # the structures (indexed by their names)
         self.__structures__ = dict()
@@ -150,6 +156,8 @@ class Sequence_analyzer:
 
         #get the rigid blocks data
         self.__get_data__()
+
+
 
         #initialize hits
         self.__all_hits__ = set()
@@ -297,7 +305,7 @@ class Sequence_analyzer:
 
         cIIf = Class_II_hit_filter()
         accession_codes = hmm.get_results_with_e_value(0.01)
-        hits_manager = Hits_manager(accession_codes)
+        hits_manager = Hits_manager(accession_codes, self.__uniprot_dir__, self.__ncbi_dir__)
         class_II_hits = hits_manager.get_filtered_hits(cIIf)
 
         e_values = dict()
@@ -319,7 +327,7 @@ class Sequence_analyzer:
             bootstrap_hmm = HMM("%s_bootstrap_%s" % (hmm.signature, i+1), sequences, self.__uniprot_fasta_dir__, self.__output_directory__)
             bootstrap_hmm.run()
             accession_codes = bootstrap_hmm.get_results_with_e_value(0.01)
-            hits_manager = Hits_manager(accession_codes)
+            hits_manager = Hits_manager(accession_codes, self.__uniprot_dir__, self.__ncbi_dir__)
             class_II_hits = hits_manager.get_filtered_hits(cIIf)
             self.__save_hits__(bootstrap_hmm.get_results(10), "%s_bootstrap_%s" % (added_suffix, i+1))
 
@@ -329,7 +337,7 @@ class Sequence_analyzer:
         self.__ccII_hits__ = set()
         self.__cII_hits__ = set()
 
-        hits_manager = Hits_manager(accession_codes)
+        hits_manager = Hits_manager(accession_codes, self.__uniprot_dir__, self.__ncbi_dir__)
         chordata_cIIf = Chordata_Class_II_hit_filter()
         cIIf = Class_II_hit_filter()
         
