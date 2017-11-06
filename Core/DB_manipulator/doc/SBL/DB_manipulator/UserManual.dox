@@ -73,8 +73,9 @@ table:
 \li The fasta sequence associated to the given accesion code.
 \li The \latex{\ncbitaxo} taxid: this characterizes an organism in the \latex{\ncbitaxo} database.
 
-\sbl_begin{remark}
-The \latex{\uniprot} dump is quite large, weighing approximatively 65Gb. 
+\sbl_begin{remark} 
+As of November 2017, the \latex{\uniprot} dump is
+quite large, weighing approximatively 65Gb.  
 \sbl_end{remark}
 
 \subsection sec-UniprotKB-wrapper Wrapper

@@ -45,6 +45,7 @@ alignments (MSA).  Note that combining sub-sequences and whole
 sequences is meant to bias the MSA towards the important regions,
 while yet retaining information on linkers connecting these regions.
 The MSA are then used to build profile HMM.
+Note that step 2 can be <em> bootstrapped</em>, as explained below.
 
 See also the package  \sbl_ref_package{HMMER_Wrapper}.
 
@@ -137,11 +138,16 @@ To filter results, we  annotate the sequence through the
 We are now able to filter the results through a selection of taxonomic or
 sequence criterions (see \sbl_ref_package{Protein_sequence_annotator} for more details).
 
+\subsection sec-Rigid_blocks_sequence_analyzer-bootstrap Bootstrapping
+
+\tored{a toi Romain}
+
 \section sec-Rigid_blocks_sequence_analyzer-using  Using Rigid_blocks_sequence_analyzer
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We provide two executables. The first one corresponds to the first step (described above).
-The second one packages both steps two and three. 
+We provide two executables. The first one corresponds to the first
+step (described above).  The second one packages both steps two and
+three.
 
 \subsection sec-Rigid_blocks_sequence_analyzer-using-input-step-one Step One Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -154,11 +160,19 @@ package. Default options are instantiated for \sbl_ref_package{Rigid_blocks} in
 the FunChaT-default.spec file.
 The user should take the time to fine tune these options. 
 
-A computation is launched as follows:
+A computation  is launched as follows:
 
 \verbatim
 > sbl-FunChaT-step-one.py -p data/pdb -s data/FunChaT-default.spec -o results --parallel 4 
 \endverbatim
+
+
+\sbl_begin{remark}
+Regardless of the size of the input molecules,
+due to the \Apurva computation time, see  \sbl_ref_package{Apurva} ,
+the example run takes of the order of two hours on a laptop computer.
+\sbl_end{remark}
+
 
 \sbl_begin{options}
 \sbl_program_options_header{sbl-FunChaT-step-one.py}
@@ -203,11 +217,13 @@ contained in an independent folder with the standard name
 sbl-rigid-blocks-fStructure1-fStructure2 (as per the
 \sbl_ref_package{Batch_manager} default nomenclature).
 
-\tored{todo: explain this better}
-Additionally, the user should provide a file containing, for each structure: its full fasta sequence,
-its name, a residue sequence number range corresponding to the residues contained in the sequence. 
 
-A computation is launched as follows:
+Additionally, the user should provide a file containing, for each
+structure: its full fasta sequence, its name, a residue sequence
+number range corresponding to the residues contained in the sequence.
+(See example provided in the second line of the table below.)
+
+A computation involving steps 2 and 3 is launched as follows:
 
 \verbatim
 > sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results 
