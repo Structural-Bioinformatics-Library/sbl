@@ -23,7 +23,7 @@ parser.add_option("--test", dest="test", action="store_true", default=False, hel
 (options, args) = parser.parse_args()
 
 if options.hmm_res_file:
-    seq_ana = Sequence_analyzer()
+    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir)
     seq_ana.run_step_three(options.hmm_res_file)
 elif (not options.res_directory):
     sys.exit("You must provide a valid results directory.")
@@ -39,7 +39,7 @@ elif(not options.ncbi_dir):
     sys.exit("You must provide a folder containing the NCBI Sqlite DB.")
 elif(not options.output_directory):
 
-    seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file)
+    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir, options.res_directory, options.fasta_file)
 
     if options.test:
         seq_ana.run_plain_HMM(options.bootstrap_iterations)
@@ -51,7 +51,7 @@ elif(not options.output_directory):
             
 else:
     
-    seq_ana = Sequence_analyzer(options.res_directory, options.fasta_file, options.output_directory)
+    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir, options.res_directory, options.fasta_file, options.output_directory)
 
     if options.test:
         seq_ana.run_plain_HMM(options.bootstrap_iterations)
