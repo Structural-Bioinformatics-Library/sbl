@@ -88,13 +88,13 @@ namespace SBL
     template <class ModuleTraits> class T_Pairwise_structural_alignment_module;
 
     /**
-       \addModule{Pairwise_structural_alignment_module, T_Pairwise_structural_alignment_module,
+       \sbl_add_module{Pairwise_structural_alignment_module, T_Pairwise_structural_alignment_module,
        Module which computes a pairwise structural alignment of two protein structures,
 
        \details It is designed such that the input can be either a
        collection of 3D spheres representing the particles\, or a
        collection of particles with the type derived from
-       \refPackage{ParticleTraits}\, depending on the type of the
+       \sbl_ref_package{ParticleTraits}\, depending on the type of the
        output \eql{\alpha}-complex:
       
 
@@ -295,10 +295,10 @@ namespace SBL
   
     public:
   
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
+      //! \copydoc SBL::Modules::Module_base::get_options
       inline const boost::program_options::options_description* get_options(void)const;
   
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
+      //! \copydoc SBL::Modules::Module_base::get_options
       inline boost::program_options::options_description*& get_options(void);
 
   

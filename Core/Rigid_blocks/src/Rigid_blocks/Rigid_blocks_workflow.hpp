@@ -30,7 +30,7 @@
 /**
    \file Rigid_blocks_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Rigid_blocks} for reading the command line options of the applications and running the calculations. 
+   \brief Generic workflow of \sbl_ref_package{Rigid_blocks} for reading the command line options of the applications and running the calculations. 
  */
 
 #ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
@@ -90,9 +90,8 @@ template <class Traits>
 class T_Rigid_blocks_workflow;
 
 /**
-   \addPackageComponent{Rigid_blocks, T_Rigid_blocks_workflow,
-   Generic workflow of \refPackage{Rigid_blocks} for reading the command line options of the applications and running the calculations.,
-
+   \class T_Rigid_blocks_workflow
+   \brief Generic workflow of \sbl_ref_package{Rigid_blocks} for reading the command line options of the applications and running the calculations.,
   
    \details This workflow instantiates one loader and three types of modules:
   
@@ -108,9 +107,7 @@ class T_Rigid_blocks_workflow;
    \li Morse_theory_based_analyzer: Builds a persistence diagram and a disconnectivity forest from the previously computed 
    incremental residue contact map. XRT: Is there a copydoc somewhere?
    
-   \tparam Traits Traits class defining the types used in the applications of \refPackage{Rigid_blocks} (see T_Rigid_blocks_traits).   
-   
-   }
+   \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Rigid_blocks} (see T_Rigid_blocks_traits).   
 */
 template <class Traits>
 class T_Rigid_blocks_workflow
@@ -128,10 +125,10 @@ public:
 
   
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::Annotations_loader  
+  //! \copydoc T_Rigid_blocks_traits::Annotations_loader  
   typedef typename Traits::Annotations_loader                                                    Annotations_loader;
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::File_loader  
+  //! \copydoc T_Rigid_blocks_traits::File_loader  
   typedef typename Traits::File_loader                                                           File_loader;
 
   //! Residue type 

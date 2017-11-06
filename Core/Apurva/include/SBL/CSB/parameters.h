@@ -94,7 +94,7 @@ class parameters
                    max_node(1000000),
                    time_limit(1800.0),
                    epsilon(0.0),
-		     limit_lb(INFINITY),
+		     limit_lb(SBL_APURVA_INFINITY),
                    gamma(1.),
                    theta(0.9) /*0.5*/
                    {};
@@ -102,7 +102,7 @@ class parameters
         /**
         * Constructor not used anymore, should be removed...
         */
-        parameters(int iter, int node, double time, double eps, float ub=INFINITY) :
+        parameters(int iter, int node, double time, double eps, float ub=SBL_APURVA_INFINITY) :
                 max_iteration(iter),
                 max_node(node),
                 time_limit(time),

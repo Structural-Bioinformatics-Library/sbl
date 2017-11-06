@@ -1,19 +1,17 @@
 /**
-\sbl_new_CSB_package{Sequence_annotators,  R. Tetley and F. Cazals,  A package providing methods to annotate protein sequences}
+\sbl_new_CSB_package{Protein_sequence_annotator,  R. Tetley and F. Cazals,  A package providing methods to annotate protein sequences}
 */
 
 /**
-\sbl_start_package_user_manual{Sequence_annotators}
+\sbl_start_package_user_manual{Protein_sequence_annotator}
 
-\sbl_add_logo_legend{Sequence_annotators}
+\sbl_add_logo_legend{Protein_sequence_annotator}
 
 \sbl_add_authors{R. Tetley and F. Cazals}
 
 \tableofcontents
 
-\tored{Rename package as Protein_sequence_annotator}
-
-\section sec-Sequence_annotators-intro Introduction
+\section sec-Protein_sequence_annotator-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 When processing large amounts of protein sequences, having indicators
@@ -27,11 +25,8 @@ annotated sequences and profides some standard annotators and one to
 filter a set of protein sequences using properties on these
 annotations.
 
-\section sec-Sequence_annotators-pre Pre-requisites
+\section sec-Protein_sequence_annotator-pre Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\tored{fc: types of the fields}
-\toblue{I'd say this is probably covered by the list of standard features (linked at the bottom of this section)}
 
 \sbl_begin{definition}
 An annotation on a protein sequence is a triplet composed of a feature
@@ -48,17 +43,17 @@ As an example, the EFF1 protein (http://www.uniprot.org/uniprot/G5ECA1) contains
 \li Between residues 556 and 576 (residue range)
 \li Which is Helical (optional description)
 
-\section sec-Sequence_annotators-code Python modules
+\section sec-Protein_sequence_annotator-code Python modules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Sequence_annotators-annotations Sequence annotations
+\subsection sec-Protein_sequence_annotator-annotations Sequence annotations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The python module Sequence_annotators provides the Annotated_sequence class.
+The python module Protein_sequence_annotator provides the Annotated_sequence class.
 Such an object should be initialized with a name as well as a fasta sequence.
 An annotator should then be used to add sequence annotations.
 
-\subsection sec-Sequence_annotators-phobius Annotations using Phoebius
+\subsection sec-Protein_sequence_annotator-phobius Annotations using Phoebius
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -67,12 +62,12 @@ is a  combined transmembrane topology and signal peptide prediction method
 \cite kall2004combined , based upon profile Hidden Markov models.
 
 In this  module, we provide a standard annotator which uses the
-\phobius executable to annotate a sequence.
+\latex{phoebius} executable to annotate a sequence.
 
 An annotator has a single function, annotate, which takes an annotated
 sequence object in argument, and produces annotations by exploiting its fasta sequence
 
-For example, the phobius annotator, when given an annotated sequence object, will write its fasta sequence to a file, run the phobius exectuable, and parse the results.
+For example, the phobius annotator, when given an annotated sequence object, will write its fasta sequence to a file, run the \latex{phoebius} exectuable, and parse the results.
 These results will be used to annotate the sequence. 
 
 \include Phobius_annotator.py
@@ -81,7 +76,7 @@ These results will be used to annotate the sequence.
 functor object which has a member function annotate which fills the
 features field of the annotated sequence.  \sbl_end{remark}
 
-\subsection sec-Sequence_annotators-filters Sequence filters
+\subsection sec-Protein_sequence_annotator-filters Sequence filters
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Through the Sequence_filters module, we provide a set of filters which
@@ -100,7 +95,7 @@ For example, the Transmembrane filter will simply look for a "Transmembrane" fea
 Users can define their own filters. 
 \sbl_end{remark}
 
-\subsection sec-Sequence_annotators-expl Example
+\subsection sec-Protein_sequence_annotator-expl Example
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In this example, we parse a fasta file and annotate each listed fasta
@@ -113,6 +108,6 @@ a viable class II fusion protein candidate.
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_end_package_user_manual{Sequence_annotators}
+\sbl_end_package_user_manual{Protein_sequence_annotator}
 */
 

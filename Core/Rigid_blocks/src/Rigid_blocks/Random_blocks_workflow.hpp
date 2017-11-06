@@ -30,7 +30,7 @@
 /**
    \file Rigid_blocks_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Rigid_blocks} for reading the command line options of the applications and running the calculations. 
+   \brief Generic workflow of \sbl_ref_package{Rigid_blocks} for reading the command line options of the applications and running the calculations. 
  */
 
 #ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
@@ -82,10 +82,8 @@ template <class Traits>
 class T_Random_blocks_workflow;
 
 /**
-   \addPackageComponent{Random_blocks, T_Random_blocks_workflow,
-   Generic workflow of \refPackage{Random_blocks} for reading the command line options of the applications and running the calculations.,
-
-  
+   \class T_Random_blocks_workflow,
+   \brief Generic workflow of \sbl_ref_package{Rigid_blocks} for reading the command line options of the applications and running the calculations. 
    \details This workflow instantiates one loader and three types of modules:
   
    \li T_Space_filling_model_surface_volume_workflow::File_loader : loads the input particles from a given file.
@@ -97,7 +95,7 @@ class T_Random_blocks_workflow;
    \li Random_residue_contact_map_module: Upon inserting residues following the pre-computed order in an Alpha-complex, builds a structure 
    (the so called Incremental residue contact map) which records the apparition and fusion of connected components. 
   
-   \tparam Traits Traits class defining the types used in the applications of \refPackage{Random_blocks} (see T_Random_blocks_traits).   
+   \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Rigid_blocks} (see T_Random_blocks_traits).   
    
    }
 */
@@ -117,10 +115,10 @@ public:
 
   
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::Annotations_loader  
+  //! \copydoc T_Rigid_blocks_traits::Annotations_loader  
   typedef typename Traits::Annotations_loader                                                    Annotations_loader;
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::File_loader  
+  //! \copydoc T_Rigid_blocks_traits::File_loader  
   typedef typename Traits::File_loader                                                           File_loader;
 
   //! A molecular residue
@@ -159,10 +157,17 @@ public:
   class Set_blocks_for_PSAM;
 
   //! A predicate for filter iterators
-  class Is_disulfide_bond;
+  class Filter_residues;
 
-  //! A filter iterator to remove disulfide bonds from the comparison
-  typedef boost::filter_iterator<Is_disulfide_bond, Residues_iterator>                           No_disulfide_bonds_iterator; 
+  //! A filter iterator. Filters can be turned on and off. First filters on domains. Also filters on disulfide bonds.
+  typedef boost::filter_iterator<Filter_residues, Residues_iterator>                             Residue_filter_iterator; 
+
+  //XRT: KEEP THIS IN CASE!
+  // //! A predicate for filter iterators
+  // class Is_disulfide_bond;
+
+  // //! A filter iterator to remove disulfide bonds from the comparison
+  // typedef boost::filter_iterator<Is_disulfide_bond, Residues_iterator>                           No_disulfide_bonds_iterator; 
 
   //! A collection of modules to compute several pairwise structural alignments
   typedef SBL::Modules::T_Modules_collection<Pairwise_structural_alignment_module, 
@@ -235,6 +240,10 @@ private:
 
   //! The option to filter disulfide bonds out
   static bool                                  s_disul_filter;
+
+  //! The domains
+  static std::vector<string>                   s_domains;
+
 
   //! @}
   // \name Constructor
@@ -338,6 +347,10 @@ template <class Traits>
 bool
 T_Random_blocks_workflow<Traits>::s_disul_filter = false;
 
+template <class Traits>
+std::vector<string>
+T_Random_blocks_workflow<Traits>::s_domains;
+
 
 template <class Traits>
 class T_Random_blocks_workflow<Traits>::
@@ -360,38 +373,135 @@ public:
 
 template <class Traits>
 class T_Random_blocks_workflow<Traits>::
-  Is_disulfide_bond
+  Filter_residues
 {
 
 public:
 
-  std::vector<unsigned> filtered_residues;
+  std::vector<string> m_domains;
+
+  std::vector<unsigned> m_filtered_residues;
+
+  bool m_filter_disulfides;
+
+  bool m_filter_domains; 
 
 public:
 
-  Is_disulfide_bond(){};
-
-  Is_disulfide_bond(Is_disulfide_bond& other)
+  Filter_residues()
   {
-    std::copy(other.filtered_residues_begin(), other.filtered_residues_end(), std::back_inserter(this->filtered_residues));
+    this->m_filter_disulfides = false;
+    this->m_filter_domains = false;
   };
 
-  void add_residue(unsigned resid){this->filtered_residues.push_back(resid); };
+  Filter_residues(std::vector<string> domains)
+  {
+    this->set_domains(domains);
+    this->m_filter_disulfides = false;
+    this->m_filter_domains = !(domains[0] == "ALL");
+  };
+  
+  Filter_residues(Filter_residues& other)
+  {
+    std::copy(other.domains_begin(), other.domains_end(), std::back_inserter(this->m_domains));
+    std::copy(other.filtered_residues_begin(), other.filtered_residues_end(), std::back_inserter(this->m_filtered_residues));
+    this->m_filter_disulfides = other.m_filter_disulfides;
+    this->m_filter_domains = other.m_filter_domains;
+  };
 
-  typename std::vector<unsigned>::iterator filtered_residues_begin() {return this->filtered_residues.begin(); };
+  void set_domains(std::vector<string> domains)
+  {
+    std::copy(domains.begin(), domains.end(), std::back_inserter(this->m_domains));
+  };
+  
+  void add_residue(unsigned resid){this->m_filtered_residues.push_back(resid); };
 
-  typename std::vector<unsigned>::iterator filtered_residues_end() {return this->filtered_residues.end(); };
+  void filter_disulfides(){ this->m_filter_disulfides = true; };
+
+  void filter_domains(){this->m_filter_domains = true; };
+
+  typename std::vector<string>::iterator domains_begin() {return this->m_domains.begin(); };
+
+  typename std::vector<string>::iterator domains_end() {return this->m_domains.end(); };
+  
+  typename std::vector<unsigned>::iterator filtered_residues_begin() {return this->m_filtered_residues.begin(); };
+
+  typename std::vector<unsigned>::iterator filtered_residues_end() {return this->m_filtered_residues.end(); };
 
   bool operator()(Residue& res) const
   {
-    for(typename std::vector<unsigned>::const_iterator it = this->filtered_residues.begin();
-        it != this->filtered_residues.end();
-        it++)
-      if (res.residue_sequence_number() == *it) return false;
+    // This functor can filter residues in two manners:
+    //1) keep only residues in certain domains
+    //2) keep residues do not form a disulfide bond
+    //By default we do not filter
+    bool keep_residue = true;
 
-    return true;
+    //1)domain filter
+    if(this->m_filter_domains)
+      {
+        // We have to check if the residue is in the correct domain. We assume it is not
+        keep_residue = false;
+        for(typename std::vector<string>::const_iterator it = this->m_domains.begin();
+            it != this->m_domains.end();
+            it++)
+          if(res.atoms_begin()->get_annotations().domain == *it) keep_residue = true;
+
+        //If the residue is not kept, then return now
+        if(!keep_residue)
+          return false;
+      }
+
+    //2) disulfide bond filter
+    if(this->m_filter_disulfides)
+      {
+        //We assume the residue is not a disulfide bond (in which case we keep it)
+        keep_residue = true;
+        for(typename std::vector<unsigned>::const_iterator it = this->m_filtered_residues.begin();
+            it != this->m_filtered_residues.end();
+            it++)
+          if (res.residue_sequence_number() == *it) keep_residue = false;
+      }
+
+    //We have gone through all stages of filtering. 
+    return keep_residue; 
   }
+
 };
+
+// template <class Traits>
+// class T_Random_blocks_workflow<Traits>::
+//   Is_disulfide_bond
+// {
+
+// public:
+
+//   std::vector<unsigned> filtered_residues;
+
+// public:
+
+//   Is_disulfide_bond(){};
+
+//   Is_disulfide_bond(Is_disulfide_bond& other)
+//   {
+//     std::copy(other.filtered_residues_begin(), other.filtered_residues_end(), std::back_inserter(this->filtered_residues));
+//   };
+
+//   void add_residue(unsigned resid){this->filtered_residues.push_back(resid); };
+
+//   typename std::vector<unsigned>::iterator filtered_residues_begin() {return this->filtered_residues.begin(); };
+
+//   typename std::vector<unsigned>::iterator filtered_residues_end() {return this->filtered_residues.end(); };
+
+//   bool operator()(Residue& res) const
+//   {
+//     for(typename std::vector<unsigned>::const_iterator it = this->filtered_residues.begin();
+//         it != this->filtered_residues.end();
+//         it++)
+//       if (res.residue_sequence_number() == *it) return false;
+
+//     return true;
+//   }
+// };
 
 
 //Constructors
@@ -418,7 +528,10 @@ add_workflow_options()
   this->m_options->add_options()
     ("filter-disulfides",
      boost::program_options::bool_switch(&this->s_disul_filter)->default_value(false),
-     "Filter the disulfides out. ");
+     "Filter the disulfides out. ")
+    ("domains",
+     boost::program_options::value<std::vector<string> >(&this->s_domains)->multitoken()->default_value(std::vector<string>{"ALL"}, "ALL"),
+     "Keep only the specified domains for the comparison. By default takes all.");
   this->m_workflow.add_options(this->m_options, false);
 
 }
@@ -518,18 +631,31 @@ T_Random_blocks_workflow<Traits>::
 load_particles(Structure& pc, InputIterator begin, InputIterator end)
 {
   if(!s_disul_filter)
-    pc.initialize(begin, end);
+    {
+      //Initialize the structures. Filter by domain
+      Filter_residues predicate(this->s_domains);
+      Residue_filter_iterator f_it_begin(predicate, begin, end);
+      Residue_filter_iterator f_it_end(predicate, end, end);
+      pc.initialize(f_it_begin, f_it_end);
+    }
   else
     {
+      Filter_residues predicate(this->s_domains);
+      //We also wish to filter disulfide bonds in this case
+      predicate.filter_disulfides();
+      
+      //Locate all disulfide bonds
       Disulfide_bonds_finder dbf;
-      Is_disulfide_bond predicate;
       typename Disulfide_bonds_finder::Disulfide_bonds::const_iterator it;
       dbf.add_residues(begin, end);
       dbf.find_disulfide_bonds();
-      
-      No_disulfide_bonds_iterator ndb_it_begin(predicate, begin, end);
-      No_disulfide_bonds_iterator ndb_it_end(predicate, end, end);
-      pc.initialize(ndb_it_begin, ndb_it_end);
+
+      //XRT: NEED TO ADD THE DISULFIDE BOND RESIDUES IN THE PREDICATE HERE
+
+
+      Residue_filter_iterator f_it_begin(predicate, begin, end);
+      Residue_filter_iterator f_it_end(predicate, end, end);
+      pc.initialize(f_it_begin, f_it_end);          
     }
 }
 
@@ -541,7 +667,7 @@ annotate_particles(InputIterator begin, InputIterator end)
 {
   while(begin != end)
     {
-      this->annotate_atoms(begin->residue()->atoms_begin(), begin->residue()->atoms_end());
+      this->annotate_atoms(begin->atoms_begin(), begin->atoms_end());
       begin++;
     }
 };
@@ -561,7 +687,6 @@ annotate_atoms(InputIterator begin, InputIterator end)
     }
 };
 
-
 template <class Traits>
 void
 T_Random_blocks_workflow<Traits>::
@@ -572,15 +697,7 @@ initialize(void)
   //The module in question
   Pairwise_structural_alignment_module& alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
 
-  //Load the particles
-  load_particles(m_chain_one, 
-		 this->s_file_loader->get_geometric_model(0).residues_begin(),
-		 this->s_file_loader->get_geometric_model(0).residues_end());
-  load_particles(m_chain_two, 
-		 this->s_file_loader->get_geometric_model(1).residues_begin(),
-		 this->s_file_loader->get_geometric_model(1).residues_end());
-
-  //Annotate the particles
+  //Prepare the domain annotator
   boost::filesystem::path p1(s_file_loader->get_input_file_name(0));
   p1.replace_extension("dom");
   boost::filesystem::path p2(s_file_loader->get_input_file_name(1));
@@ -594,10 +711,23 @@ initialize(void)
   if(boost::filesystem::exists(p1.string()) && boost::filesystem::exists(p2.string()))
     s_annotations_loader->load(this->m_workflow.verbose(), this->m_workflow.log());
 
+  //First annotate the particles!
   s_annotations_loader->get_second_annotator().set_current_molecule(0);
-  this->annotate_particles(this->m_chain_one.begin(), this->m_chain_one.end());
+  this->annotate_particles(this->s_file_loader->get_geometric_model(0).residues_begin(),
+                           this->s_file_loader->get_geometric_model(0).residues_end());
+
   s_annotations_loader->get_second_annotator().set_current_molecule(1);
-  this->annotate_particles(this->m_chain_two.begin(), this->m_chain_two.end());
+  this->annotate_particles(this->s_file_loader->get_geometric_model(1).residues_begin(),
+                           this->s_file_loader->get_geometric_model(1).residues_end());
+
+
+  //Load the particles
+  load_particles(m_chain_one, 
+                 this->s_file_loader->get_geometric_model(0).residues_begin(),
+                 this->s_file_loader->get_geometric_model(0).residues_end());
+  load_particles(m_chain_two, 
+                 this->s_file_loader->get_geometric_model(1).residues_begin(),
+                 this->s_file_loader->get_geometric_model(1).residues_end());
 
   //Initialize the module
   alignment.get_first_structure() = &m_chain_one;

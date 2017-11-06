@@ -212,8 +212,8 @@ public:
             solve_time = 0.;
             max_visited_depth = 0;
             visited_nodes = 0;
-            ub =  INFINITY;
-            lb = -INFINITY;
+            ub =  SBL_APURVA_INFINITY;
+            lb = -SBL_APURVA_INFINITY;
             best_solution.clear();
         };
 

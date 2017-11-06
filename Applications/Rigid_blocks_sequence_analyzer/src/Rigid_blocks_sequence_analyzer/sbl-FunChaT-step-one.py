@@ -15,6 +15,7 @@ parser = OptionParser()
 
 parser.add_option("-p", "--pdb", dest="pdb", type="string", help="Input the directory containing the PDB files for the structures you wish to process")
 parser.add_option("-o", "--output-dir", dest="output_dir", type="string", help="Input an output directory (by default, the results are stored in the current directory)" )
+parser.add_option("-s", "--spec-file", dest="spec_file", type="string", default="demos/data/FunChaT-default.spec", help="FunChaT specification file" )
 parser.add_option("--parallel", dest="parallel", default=0, type=int, help="Launch in parallel. Provide number of cores to use.")
 (options, args) = parser.parse_args()
 
@@ -26,7 +27,7 @@ else:
     #Load a dataset from a directory: take all the files, even in subdirectories.
     batch.load_dataset(options.pdb, ".*\.pdb$", False)
     #Load the run specification from a file.
-    batch.load_run_specification("FunChaT-default.spec")
+    batch.load_run_specification(options.spec_file)
     
     if options.output_dir:
         batch.set_output_directory_prefix(options.output_dir)

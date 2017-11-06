@@ -64,45 +64,11 @@ namespace SBL
     template <class ModuleTraits> class T_Incremental_residue_contact_map_module;
 
     /**
-       \addModule{Incremental_residue_contact_map_module, T_Incremental_residue_contact_map_module,
+       \sbl_add_module{Incremental_residue_contact_map_module, T_Incremental_residue_contact_map_module,
        Module building the so called incremental residue contact map of a set of particles.,
+       \details
 
-       \details It is designed such that the input must be a
-       collection of particles with the type derived from
-       \refPackage{ModuleTraits}\, depending on the type of the
-       output \eql{\alpha}-complex:
-
-       \li <a
-       href="http://doc.cgal.org/latest/Alpha_shapes_3/classCGAL_1_1Alpha__shape__3.html">Alpha_shape_3</a>
-       or <a
-       href="http://doc.cgal.org/latest/Alpha_shapes_3/classCGAL_1_1Fixed__alpha__shape__3.html">Fixed_alpha_shape_3</a>
-       : the input is a collection of particles represented by
-       weighted points (<a
-       href="http://doc.cgal.org/latest/Triangulation_2/classCGAL_1_1Weighted__point.html">Weighted_point</a>)\,
-       that is a 3D point (the center of a particle represented as a
-       3D sphere) with an associated weight (the squared radius of the
-       3D sphere).
-
-       \li
-       SBL::CSB::T_Alpha_complex_of_molecular_model<\refPackage{ParticleTraits}>:
-       the input is a collection of particles represented by the class
-       Particle_base defined in \refPackage{ParticleTraits}.
-
-       The input collection of particles can be set using the method
-       T_Alpha_complex_of_molecular_model_module::get_particles\, that
-       return a reference over the container of particles. Note also
-       that the 3D triangulation underlying the output
-       \eql{\alpha}-complex can be parametrized using the method
-       T_Alpha_complex_of_molecular_model_module::get_triangulation. This
-       is particularly useful when an additional radius has to be set
-       to all the particles when using the class
-       SBL::CSB::T_Alpha_complex_of_molecular_model\, for example in
-       the case of the \refdef{def-SAS-model\,solvent accessible model}.
-      
-
-       \tparam ModuleTraits Traits class defining the types
-       T_Alpha_complex_of_molecular_model_module::Alpha_complex and
-       T_Alpha_complex_of_molecular_model_module::Particles_container.
+       \tparam ModuleTraits Traits class defining the types T_Alpha_complex_of_molecular_model_module::Alpha_complex and T_Alpha_complex_of_molecular_model_module::Particles_container.
        }
     */
 
@@ -218,10 +184,10 @@ namespace SBL
   
     public:
   
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
+      //! \copydoc SBL::Modules::Module_base::get_options
       inline const boost::program_options::options_description* get_options(void)const;
   
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
+      //! \copydoc SBL::Modules::Module_base::get_options
       inline boost::program_options::options_description*& get_options(void);
 
   

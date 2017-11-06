@@ -2,6 +2,7 @@ import re  #regular expressions
 import string 
 import sys #misc system
 import os
+import SBL
 
 class HMM:
 
@@ -14,6 +15,7 @@ class HMM:
         self.__db_path__ = db_path
         self.__output_path__ = output_path
         self.__results__ = dict()
+        SBL.get_env_or_die("CLUSTAL_PATH")
 
     def run(self):
         self.__build_hmm__()
