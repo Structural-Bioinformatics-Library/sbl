@@ -100,7 +100,7 @@ class Structure_map:
         #If there aren't any, return the empty string
         if not resids:
             return ""
-
+        
         #The full chain represented as resids
         full_chain = range(self.__range__[0], self.__range__[1]) 
 
@@ -112,6 +112,7 @@ class Structure_map:
             #otherwise add a gap
             else:
                 partner_string += "-"
+           
         return partner_string
 
 class Sequence_analyzer:
@@ -233,6 +234,12 @@ class Sequence_analyzer:
         res_dir =  "%s/sbl-rigid-blocks-pdb-f%s-f%s" % (self.__res_directory__, struct_one, struct_two)
         data_base = PALSE_xml_DB()
         data_base.load_from_directory(res_dir, "sbl-rigid-blocks__persistent_motifs.xml")
+
+        #XRT: TEMPORARY WORKAROUND TO THE CASE WHEN THERE ARE NO MOTIFS
+        elements = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_elements_from_database("*"))
+        if len(elements) == 3:
+            return
+
 
         # Get the full alignment lRMSD
         reference_lrmsd = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_database("reference_lrmsd", float))
