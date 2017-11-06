@@ -295,6 +295,12 @@ class Sequence_analyzer:
             sequences["%s_motifs" % partner] = partner_string
             involved_partners.append(partner)
 
+        #if there aren't any exit
+        if not involved_partners:
+            print "Couldn't find a set of motifs with the corresponding criterion (%s, %s)" % (threshold, ",".join(domains))
+            sys.exit(0)
+
+        #otherwise create a signature for the HMM and run it 
         signature = "_".join(involved_partners)
         hmm = HMM("%s" % (signature), sequences, self.__uniprot_fasta_dir__, self.__output_directory__)
         hmm.run()
