@@ -126,9 +126,9 @@ This step is performed by using the \sbl_ref_package{HMMER_Wrapper} package.
 
 \subsection sec-Rigid_blocks_sequence_analyzer-postprocessing Step 3: Database queries and filtering
 
-Querying \latex{\uniprot} with a HMM yields a list of accession codes. 
+Querying \latex{\uniprot} with a HMM yields a list of <em>hits</em> identified by their <em>accession codes</em> (as defined in \sbl_ref_package{DB_manipulator}). 
 
-For a given hit, We use the \sbl_ref_package{DB_manipulator} package and its DB_hits_manager.py
+For a given hit, we use the \sbl_ref_package{DB_manipulator} package and its DB_hits_manager.py
 module to recover the taxonomic information from the NCBI Taxonomy <a HREF="https://www.ncbi.nlm.nih.gov/taxonomy"> database </a> and its fasta sequence.
 Each hit can be filtered by an e-value which assesses its significance.
 
@@ -140,7 +140,11 @@ sequence criterions (see \sbl_ref_package{Protein_sequence_annotator} for more d
 
 \subsection sec-Rigid_blocks_sequence_analyzer-bootstrap Bootstrapping
 
-\tored{a toi Romain}
+After performing Step 3, and filtering the hits, we obtain a set of protein sequences.
+This set can be used to bootstrap the process:
+we add these new sequences to the initial set and build a new HMM.
+We use this new HMM to perform a new query.
+
 
 \section sec-Rigid_blocks_sequence_analyzer-using  Using Rigid_blocks_sequence_analyzer
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
