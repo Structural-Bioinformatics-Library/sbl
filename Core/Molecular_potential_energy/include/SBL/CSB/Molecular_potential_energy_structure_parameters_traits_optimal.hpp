@@ -245,8 +245,8 @@ namespace SBL
 	    bond_mirror_rep.parameter_index = bond_angle_parameters_map[b_rep_];
 
 	    C_opti.get_bond_angles().push_back(bond_rep);
-	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(i1*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + i2*C.get_number_of_modeled_particles() + i3, bond_rep));
-	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(i3*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + i2*C.get_number_of_modeled_particles() + i1, bond_mirror_rep));
+	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(bond_rep.atom_1*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + bond_rep.atom_2*C.get_number_of_modeled_particles() + bond_rep.atom_3, bond_rep));
+	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(bond_mirror_rep.atom_1*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + bond_mirror_rep.atom_2*C.get_number_of_modeled_particles() + bond_mirror_rep.atom_3, bond_mirror_rep));
 	  }
 
 	  //torsion angles

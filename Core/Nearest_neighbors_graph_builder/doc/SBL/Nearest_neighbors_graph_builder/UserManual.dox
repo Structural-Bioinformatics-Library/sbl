@@ -10,7 +10,145 @@
 
 \tableofcontents
 
-Under Construction.
+\section sec-nng-builder-intro Introduction
+
+This package provides operations to build a nearest neighbors graph
+(NN graph for short), basically a \BOOST_graph from the BGL library,
+with weights on the edges representing  distances.
+
+The NN graph may be defined by linking all vertices to a subset of its
+neighbors, k closest or in a given range r. All proimity queries rely
+on an underlying spatial search engine, as explained in the package
+\sbl_ref_package{Spatial_search} .
+
+\sbl_begin{remark}
+In a BGL graph,
+vertices and edges do not carry information a priori. To add pieces of
+information, one uses so-called property maps.
+\sbl_end{remark}
+
+
+\section sec-nng-builder-impl Implementation
+
+\subsection sec-nng-builder-impl-builders Builders
+
+
+Consider a \BOOST_graph G from the BGL library such that each vertex
+is associated to a point. To be precise, it is assumed that the bundle
+property of the vertex is a point. The package provides a concept of
+\sbl_tparam{NearestNeighborsGraphBuilder} for building such a graph
+from a range of points [begin,end) and a spatial search engine
+(search_engine).
+
+In the following, we assume that one is given a <em>search engine</em>
+either returning the neighbors of a sample within a distance range, or
+returning the k nearest neighbors of a sample.  Three operations are
+defined:
+
+\li 1) inserting a range of point [begin, end) into a graph G --
+one vertex is created for each point;
+
+\verbatim
+NearestNeighborsGraphBuilder(begin, end, G);
+\endverbatim
+
+\li 2) connecting a vertex u in G to its neighbors, using a search engine :
+
+\verbatim
+NearestNeighborsGraphBuilder(u, search_engine, G);
+\endverbatim
+
+\li 3) repeating the last operation for every vertices of G :
+
+\verbatim
+NearestNeighborsGraphBuilder(search_engine, G);
+\endverbatim
+
+
+\sbl_begin{remark} It is possible to enforce symmetry, i.e. the
+presence of an edge between two vertices u and v iff both vertices are
+mutually nearest neighbors.  This is achieved by turning the functor's
+attribute tag <em>compute_sym</em> to true. In that case, the second
+operation is called once for u and once for v.  The third operation
+needs to be called only once since all vertices are visited.
+\sbl_end{remark}
+
+\sbl_begin{remark} 
+It should be stressed that the search engine data structure is a model
+provided by the package \sbl_ref_package{Spatial_search}. The base
+parameters for finding the nearest neighbors of a point are provided
+by the search engine. In particular, selecting the k nearest neighbors
+(default) or all the neighbors within a range is an option of the
+search engine. Note that there is no default value for the number of
+neighbors in the first case.
+\sbl_end{remark}
+
+The package provides two models of builders :
+
+\li SBL::GT::Nearest_neighbors_graph_builder , a simple builder with
+no prior knowledge on the NNG.
+
+\li SBL::GT::Nearest_neighbors_graph_builder_with_edge_weight , a
+builder assuming that the type of NNG handles weights over the edges,
+so that distances between vertices bounding an edge can be
+stored. This is particularly useful when the distance function is
+heavy to compute, so that it is only computed during the build
+operation of the NNG.
+
+\subsection sec-nng-builder-impl-module Module
+
+This package provides the module
+SBL::Modules::T_Nearest_neighbors_graph_builder_module<\sbl_tparam{ModuleTraits}>
+to build a NNG from an input set of points. The template parameter
+\sbl_tparam{ModuleTraits} must  define three types :
+
+\li Nearest_neighbors_graph : the type representing the NNG, derived
+from the \BOOST_graph library;
+
+\li Nearest_neighbors_distance : the distance functor between two
+points (it has to define itself the types Point representing a point,
+and FT representing the coordinates type;
+
+\li Nearest_neighbors_query\<\sbl_tparam{Distance}\> : a template
+class for the spatial search engine, parametrized by a distance
+functor between vertices of the NNG;
+
+
+\sbl_begin{remark}
+When dealing with points in a high dimensional space, storing and
+duplicating the input points may be expensive. To overcome this limit,
+we always use the vertex representation of the points in the NNG, so
+that only vertices may be copied and duplicated. This results on a
+search engine defined over the vertices of the NNG rather than the
+points themselves. This also explains why the search engine is templated by a
+distance functor between vertices. This distance functor between
+vertices is defined internally to the module based on the input
+distance functor between points.
+\sbl_end{remark}
+
+\sbl_module_options_header{T_Nearest_neighbors_graph_builder_module}
+\sbl_program_option_int{--num-neighbors, Target number of neighbors for each vertex.}
+\sbl_program_option_int{--distance-range, Distance range specification.}
+\sbl_program_option_bool{--nng-sym, Symmetric NNG ie connects two vertices iff they are mutual nearest neighbors.}
+\sbl_program_option_int{--nng-connected, Attempt connecting the NNG by iteratively increasing the number of neighbors; halt if NNG is connected\, or if the prescribed num of neighbors is reached.}
+\sbl_program_option_int{--nng-file, Skip calculations by loading the NNG from a file.}
+
+\section sec-nng-builder-examples Examples
+
+\subsection sec-nng-builder-examples-simple-builder Simple builder
+
+This example shows how to build the NNG of 2D points built on 100x100
+grid, setting four neighbors per point.
+
+\include example_nearest_neighbors_graph_builder.cpp
+
+\subsection sec-nng-builder-examples-edge-weight Builder with edge weights
+
+This example performs the same task as previous but with a NNG able to
+store the distances between pairs of points linked bya nedge in he
+NNG.
+
+\include example_nearest_neighbors_graph_builder_with_edge_weight.cpp
 
 \sbl_end_package_user_manual{Nearest_neighbors_graph_builder}
 */
