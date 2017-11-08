@@ -136,7 +136,7 @@ To filter results, we  annotate the sequence through the
 \sbl_ref_package{Protein_sequence_annotator} package.
 
 We are now able to filter the results through a selection of taxonomic or
-sequence criterions (see \sbl_ref_package{Protein_sequence_annotator} for more details).
+sequence criterions (see \sbl_ref_package{Protein_sequence_annotator} and \sbl_ref_package{DB_manipulator} for more details).
 
 \subsection sec-Rigid_blocks_sequence_analyzer-bootstrap Bootstrapping
 

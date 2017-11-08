@@ -167,9 +167,24 @@ fields for each hit:
 to a given branch in the tree of life, we only instantiate taxon names for the
 aforementioned canonical group.
 
-It provides a function which returns all the hits, as well as a function that takes
-as argument a Sequence_filter (see \sbl_ref_package{Protein_sequence_annotator}) and
-returns filtered hits. 
+We have previously defined filters for annotated sequences (see \sbl_ref_package{Protein_sequence_annotator}).
+We extend this principle: a <em>hit filter</em> allows the user to filter a list of hits
+by using criterions on their annotated sequence as well as on their taxonomic
+information.
+A <em>hit filter</em> is a functor containing a member function, which takes as argument a hit and returns true if the
+hit follows the defined restrictions.
+
+For example, the following filter will look for a protein sequence, from an organism which belongs to the "Chordata" taxon, which contains a "Transmembrane" feature:
+
+\include Chordata_transmembrane_filter.py
+
+\sbl_begin{remark}
+As for sequence filters (see \sbl_ref_package{Protein_sequence_annotator}),
+users can define their own filters. 
+\sbl_end{remark}
+
+The class Hits_manager provides a function which returns all the hits, as well as a function that takes
+as argument a <em>hit filter</em> and returns filtered hits. 
 
 \section sec-DB_manipulator-exple Example
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
