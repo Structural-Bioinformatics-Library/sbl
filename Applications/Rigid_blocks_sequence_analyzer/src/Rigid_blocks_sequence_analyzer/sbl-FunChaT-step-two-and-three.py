@@ -14,6 +14,7 @@ parser.add_option("-t", "--threshold", dest="threshold", type="float", help="Inp
 parser.add_option("-u", "--uniprot", dest="uniprot_dir", type="string", help="Input the directory containing the Sqlite Uniprot DB.")
 parser.add_option("-a", "--uniprot_fasta", dest="uniprot_fasta_dir", type="string", help="Input the directory containing the Uniprot fasta dump.")
 parser.add_option("-n", "--ncbi", dest="ncbi_dir", type="string", help="Input the directory containing the Sqlite NCBI Taxonomy DB.")
+parser.add_option("-t", "--threads", dest="num_cores", type="int", default=4, help="Amount of cores on which parallel computations will take place.")
 parser.add_option("-o", "--output", dest="output_directory", type="string", help="Input the directory to output the HMM files. (Optional)")
 parser.add_option("--no-step-3", dest="step_three", action="store_false", default=True, help="Do not perform the post-processing step. " )
 parser.add_option("--hmm_res_file", dest="hmm_res_file", type="string", help="Parse the results of an already processed HMM and perform the post-processing step." )
@@ -23,7 +24,7 @@ parser.add_option("--test", dest="test", action="store_true", default=False, hel
 (options, args) = parser.parse_args()
 
 if options.hmm_res_file:
-    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir)
+    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir, options.num_cores)
     seq_ana.run_step_three(options.hmm_res_file)
 elif (not options.res_directory):
     sys.exit("You must provide a valid results directory.")
@@ -39,7 +40,7 @@ elif(not options.ncbi_dir):
     sys.exit("You must provide a folder containing the NCBI Sqlite DB.")
 elif(not options.output_directory):
 
-    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir, options.res_directory, options.fasta_file)
+    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir, options.num_cores, options.res_directory, options.fasta_file)
 
     if options.test:
         seq_ana.run_plain_HMM(options.bootstrap_iterations)
@@ -51,7 +52,7 @@ elif(not options.output_directory):
             
 else:
     
-    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir, options.res_directory, options.fasta_file, options.output_directory)
+    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir, options.num_cores, options.res_directory, options.fasta_file, options.output_directory)
 
     if options.test:
         seq_ana.run_plain_HMM(options.bootstrap_iterations)
