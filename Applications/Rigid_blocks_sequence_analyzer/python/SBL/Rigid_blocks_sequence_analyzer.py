@@ -119,7 +119,6 @@ class Sequence_analyzer:
 
     __dir_line_re__ = re.compile(".*sbl-rigid-blocks-pdb-f(\w+(-\w+)?)-f(\w+(-\w+)?)$")
     __hmm_re__ = re.compile("([A-Z0-9]+)_([A-Z0-9]+)\.res")
-    __name_wrange_line_re__ = re.compile(">([\w\.-]+)")
     __name_line_re__ = re.compile(">([\w\.-]+)\s+(-?\d+)\s+(\d+)")
     __fasta_line_re__ = re.compile("^[A-Za-z]+")
 
@@ -170,22 +169,19 @@ class Sequence_analyzer:
         fasta_file = open(fasta_file_path)
         name = ""
         for line in fasta_file:
-            name_wrange_line = self.__name_wrange_line_re__.search(line)
             name_line = self.__name_line_re__.search(line)
             fasta_line = self.__fasta_line_re__.search(line)
-            #read the current name with no range
-            if name_wrange_line:
-                name = name_wrange_line.group(1)
-                self.__ranges__[name] = [int(1), int(0)]
+
             #read the current name with a range
-            elif name_line:
+            if name_line:
                 name = name_line.group(1)
                 self.__ranges__[name] = [int(name_line.group(2)), int(name_line.group(3))]
+
             elif fasta_line:
 
-                #The current sequence doesnt have a name!
+                #The current sequence doesn't have a name!
                 if not name:
-                    print "Fasta formatting error: please provide a name for each sequence..."
+                    print "Fasta formatting error: please provide a name and a resid range for each sequence..."
                     exit(0)
 
                 #Duplicate name!
@@ -195,9 +191,6 @@ class Sequence_analyzer:
 
                 #add the fasta sequence (with the corresponding name as index)
                 self.__partner_names__.add(name)
-                
-                if self.__ranges__[name][1] < self.__ranges__[name][0]:
-                    self.__ranges__[name] = [0, len(line)-1]
                 self.__structures__[name] = Structure_map(name, self.__ranges__[name], line)
                 self.__fasta__[name] = line
                     
