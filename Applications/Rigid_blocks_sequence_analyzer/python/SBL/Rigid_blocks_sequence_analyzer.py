@@ -112,7 +112,7 @@ class Structure_map:
             #otherwise add a gap
             else:
                 partner_string += "-"
-           
+
         return partner_string
 
 class Sequence_analyzer:
