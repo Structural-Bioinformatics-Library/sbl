@@ -112,7 +112,7 @@ class Structure_map:
             #otherwise add a gap
             else:
                 partner_string += "-"
-           
+
         return partner_string
 
 class Sequence_analyzer:
@@ -156,7 +156,7 @@ class Sequence_analyzer:
 
         #parse the fasta file
         self.__parse_fasta_file__(fasta_file_path)
-
+        
         #get the rigid blocks data
         self.__get_data__()
 
