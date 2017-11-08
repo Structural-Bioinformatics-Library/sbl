@@ -8,13 +8,14 @@ class HMM:
 
     __result_line_re__ = re.compile("(\d+(\.\d+)?(e(-|\+)\d+)?)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+(\.\d+)?(e(-|\+)\d+)?)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d)\s+tr\|(\w+)\|\w+")
 
-    def __init__(self, signature = "", sequences = dict(), db_path = "", output_path = ""):
+    def __init__(self, signature = "", sequences = dict(), db_path = "", output_path = "", num_cores=4):
 
         self.signature = signature
         self.__sequences__ = sequences
         self.__db_path__ = db_path
         self.__output_path__ = output_path
         self.__results__ = dict()
+        self.__num_cores__ = num_cores
         SBL.get_env_or_die("CLUSTAL_PATH")
 
     def run(self):
@@ -35,10 +36,8 @@ class HMM:
         # WE NOW USE CLUSTAL OMEGA
         # clustal_command = "clustalw2 tmp_%s.fasta  &> /dev/null" % (self.signature)
 
-        #XRT: ADD OPTION FOR NUM CORES (AND REVERT)
-        clustal_command = "clustalo -i tmp_%s.fasta -o tmp_%s.aln &> /dev/null" % (self.signature, self.signature)
-        #RESTRICT TO 4 CORES
-        # clustal_command = "clustalo --threads 4 -i tmp_%s.fasta -o tmp_%s.aln &> /dev/null" % (self.signature, self.signature)
+        #launch clustal omega with on the specified amount of threads 
+        clustal_command = "clustalo --threads %s -i tmp_%s.fasta -o tmp_%s.aln &> /dev/null" % (self.__num_cores__, self.signature, self.signature)
         hmm_command = "hmmbuild tmp_%s.hmm tmp_%s.aln &> /dev/null"  % (self.signature, self.signature)
 
         #STORAGE COMMANDS
@@ -65,10 +64,8 @@ class HMM:
 
     def __query_db__(self):
 
-        #XRT: REVERT BACK TO 4 CORES AFTERWARDS.
-        hmmsearch_cmd = "hmmsearch -E 10 --domE 10 --incE 10 --incdomE 10 -o tmp_%s.res tmp_%s.hmm %s/uniprot_trembl.fasta" % (self.signature, self.signature, self.__db_path__)
-        # RESTRICTING TO 4 CORES. NEEDS AN OPTION TO DECODE HOW MANY CORES!!!
-        # hmmsearch_cmd = "hmmsearch -E 10 --domE 10 --incE 10 --incdomE 10 -o tmp_%s.res --cpu 4 tmp_%s.hmm %s/uniprot_trembl.fasta" % (self.signature, self.signature, self.__db_path__)
+        # Launching the search using the specified amount of cores
+        hmmsearch_cmd = "hmmsearch -E 10 --domE 10 --incE 10 --incdomE 10 -o tmp_%s.res --cpu %s tmp_%s.hmm %s/uniprot_trembl.fasta" % (self.__num_cores__, self.signature, self.signature, self.__db_path__)
         res_cp_cmd = "cp tmp_%s.res %s/%s.res" % (self.signature, self.__output_path__, self.signature)
 
         #query the data base

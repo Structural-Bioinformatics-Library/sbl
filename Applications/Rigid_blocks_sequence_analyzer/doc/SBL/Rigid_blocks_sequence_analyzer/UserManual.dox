@@ -136,7 +136,7 @@ To filter results, we  annotate the sequence through the
 \sbl_ref_package{Protein_sequence_annotator} package.
 
 We are now able to filter the results through a selection of taxonomic or
-sequence criterions (see \sbl_ref_package{Protein_sequence_annotator} for more details).
+sequence criterions (see \sbl_ref_package{Protein_sequence_annotator} and \sbl_ref_package{DB_manipulator} for more details).
 
 \subsection sec-Rigid_blocks_sequence_analyzer-bootstrap Bootstrapping
 
@@ -230,25 +230,25 @@ number range corresponding to the residues contained in the sequence.
 A computation involving steps 2 and 3 is launched as follows:
 
 \verbatim
-> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results 
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR  
 \endverbatim
 
 Or if a user would prefer to only perform step two:
 
 \verbatim
-> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results --no-step-3 
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR --no-step-3 
 \endverbatim
 
 And later step three: 
 
 \verbatim
-> sbl-FunChaT-step-two-and-three.py --hmm_res_file data/sequences.hmm 
+> sbl-FunChaT-step-two-and-three.py --hmm_res_file data/sequences.hmm  -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR
 \endverbatim
 
 Note that the process can be bootstrapped: 
 
 \verbatim
-> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results --bootstrap 1  
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR --bootstrap 1  
 \endverbatim
 
 \sbl_begin{options}
@@ -259,9 +259,12 @@ Note that the process can be bootstrapped:
 per domain}
 \sbl_program_option_float{-t, The lRMSD threshold for the PCS}
 \sbl_program_option_string{-o, The directory in which the output should be dumped}
-\sbl_program_options_string{--no-step-3, (Optionnal) Do not perform step three of FunChaT}
-\sbl_program_options_string{--hmm_res_file, (Optionnal) Parse a previously computed HMM and perform step three of FunChaT}
-\sbl_program_options_string{--bootstrap, Perform the specified number of bootstrap steps}
+\sbl_program_option_string{-a, The directory containing the fasta dump of the Uniprot DB}
+\sbl_program_option_string{-u, The directory containing the Sqlite Uniprot DB}
+\sbl_program_option_string{-n, The directory containing the Sqlite NCBI Taxonomy DB}
+\sbl_program_option_string{--no-step-3, (Optionnal) Do not perform step three of FunChaT}
+\sbl_program_option_string{--hmm_res_file, (Optionnal) Parse a previously computed HMM and perform step three of FunChaT}
+\sbl_program_option_int{--bootstrap, Perform the specified number of bootstrap steps}
 \sbl_end{options}
 
 \anchor table-funchat-two-input-files
