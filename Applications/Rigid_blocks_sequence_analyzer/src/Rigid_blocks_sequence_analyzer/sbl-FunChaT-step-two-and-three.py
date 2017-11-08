@@ -14,7 +14,7 @@ parser.add_option("-t", "--threshold", dest="threshold", type="float", help="Inp
 parser.add_option("-u", "--uniprot", dest="uniprot_dir", type="string", help="Input the directory containing the Sqlite Uniprot DB.")
 parser.add_option("-a", "--uniprot_fasta", dest="uniprot_fasta_dir", type="string", help="Input the directory containing the Uniprot fasta dump.")
 parser.add_option("-n", "--ncbi", dest="ncbi_dir", type="string", help="Input the directory containing the Sqlite NCBI Taxonomy DB.")
-parser.add_option("-t", "--threads", dest="num_cores", type="int", default=4, help="Amount of cores on which parallel computations will take place.")
+parser.add_option("-c", "--cores", dest="num_cores", type="int", default=4, help="Amount of cores on which parallel computations will take place.")
 parser.add_option("-o", "--output", dest="output_directory", type="string", help="Input the directory to output the HMM files. (Optional)")
 parser.add_option("--no-step-3", dest="step_three", action="store_false", default=True, help="Do not perform the post-processing step. " )
 parser.add_option("--hmm_res_file", dest="hmm_res_file", type="string", help="Parse the results of an already processed HMM and perform the post-processing step." )
