@@ -65,7 +65,7 @@ class HMM:
     def __query_db__(self):
 
         # Launching the search using the specified amount of cores
-        hmmsearch_cmd = "hmmsearch -E 10 --domE 10 --incE 10 --incdomE 10 -o tmp_%s.res --cpu %s tmp_%s.hmm %s/uniprot_trembl.fasta" % (self.__num_cores__, self.signature, self.signature, self.__db_path__)
+        hmmsearch_cmd = "hmmsearch -E 10 --domE 10 --incE 10 --incdomE 10 -o tmp_%s.res --cpu %s tmp_%s.hmm %s/uniprot_trembl.fasta" % (self.signature, self.__num_cores__, self.signature, self.__db_path__)
         res_cp_cmd = "cp tmp_%s.res %s/%s.res" % (self.signature, self.__output_path__, self.signature)
 
         #query the data base
