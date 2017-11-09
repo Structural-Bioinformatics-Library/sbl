@@ -11,7 +11,7 @@ from DB_manipulators import *
 from SBL import Sequence_annotators
 from Sequence_annotators import *
 from joblib import Parallel, delayed
-import Queue
+import multiprocessing as mp
 
 
 # ALL TAX RANKS FROM NCBI, MAYBE CHANGE DESIGN
@@ -48,9 +48,9 @@ import Queue
 
 class Hit_info:
 
-    def __init__(self, accession, superkingdom, kingdom, phylum, tax_class, order, family, genus, species, annotated_sequence):
+    def __init__(self, accession, taxonomy, annotated_sequence):
         self.accession = accession
-        self.taxonomy = {"superkingdom" : superkingdom, "kingdom" : kingdom, "phylum" : phylum, "class" : tax_class, "order" : order, "family" : family, "genus" : genus, "species" : species}
+        self.taxonomy = taxonomy
         self.annotated_sequence = annotated_sequence
 
     def is_equal(self, other_hit):
@@ -58,9 +58,12 @@ class Hit_info:
 
 class Hits_manager:
 
+    global queue
     global __annotate__
 
-    def __annotate__(annotator, sequence, index, queue):
+    queue = mp.Queue()
+    
+    def __annotate__(annotator, sequence, index):
         annotator.annotate(sequence)
         queue.put([index, sequence], timeout=1)
 
@@ -70,10 +73,11 @@ class Hits_manager:
         self.__ncbi__ = NCBI_wrapper("%s/ncbi.db" % ncbi_dir)
         self.__annotator__ = Phobius_annotator()
         self.__hits__ = []
-        self.__initialize_hits__(accession_codes)
         self.__cannonical_group_policy__ = policy
         self.__num_cores__ = num_cores
-
+        self.__initialize_hits__(accession_codes)
+    
+        
     def __initialize_hits__(self, accession_codes):
 
         for accession in accession_codes:
@@ -82,16 +86,17 @@ class Hits_manager:
             if not taxid:
                 continue
 
-            ranks = self.__get_all_ascending_ranks__(taxid)
-            if self.__cannonical_group_policy__:
-                if not self.__check_canonical_group__(ranks):
+            taxonomy = self.__get_all_ascending_ranks__(taxid)
+            if (self.__cannonical_group_policy__):
+                if not self.__check_canonical_group__(taxonomy):
                     continue
 
+            species = taxonomy['species']
             annotated_seq = Annotated_sequence("%s_%s" % (species, accession), fasta)
             if(self.__num_cores__ == 1):
                 self.__annotator__.annotate(annotated_seq)
 
-            hit = Hit_info(accession, superkingdom, kingdom, phylum, tax_class, order, family, genus, species, annotated_seq)
+            hit = Hit_info(accession, taxonomy, annotated_seq)
             self.__hits__.append(hit)
 
         if self.__num_cores__ > 1:
@@ -99,10 +104,9 @@ class Hits_manager:
 
     def __parallel_annotate__(self):
 
-        annotated_sequence_queue = PriorityQueue()
         sequences = [hit.annotated_sequence for hit in self.__hits__]
 
-        Parallel(n_jobs=self.__num_cores__)(delayed(__annotate__)(self.__annotator__, self.__hits__[i].annotated_sequence, i, annotated_sequence_queue) for i in range(0, len(self.__hits__))):
+        Parallel(n_jobs=self.__num_cores__)(delayed(__annotate__)(self.__annotator__, self.__hits__[i].annotated_sequence, i) for i in range(0, len(self.__hits__)))
 
 
     def __check_canonical_group__(self, ranks):

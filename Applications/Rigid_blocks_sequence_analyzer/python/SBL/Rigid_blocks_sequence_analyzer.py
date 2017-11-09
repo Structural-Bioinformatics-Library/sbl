@@ -155,7 +155,8 @@ class Sequence_analyzer:
         self.__partner_names__ = set()
 
         #parse the fasta file
-        self.__parse_fasta_file__(fasta_file_path)
+        if fasta_file_path:
+            self.__parse_fasta_file__(fasta_file_path)
         
         #get the rigid blocks data
         self.__get_data__()
