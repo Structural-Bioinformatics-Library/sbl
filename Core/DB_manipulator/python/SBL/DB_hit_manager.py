@@ -10,6 +10,9 @@ from SBL import DB_manipulators
 from DB_manipulators import *
 from SBL import Sequence_annotators
 from Sequence_annotators import *
+from joblib import Parallel, delayed
+import Queue
+
 
 # ALL TAX RANKS FROM NCBI, MAYBE CHANGE DESIGN
 # no rank
@@ -54,14 +57,22 @@ class Hit_info:
         return self.taxonomy["species"] == other.taxonomy["species"]
 
 class Hits_manager:
-    
-    def __init__(self, accession_codes, uniprot_dir, ncbi_dir):
+
+    global __annotate__
+
+    def __annotate__(annotator, sequence, index, queue):
+        annotator.annotate(sequence)
+        queue.put([index, sequence], timeout=1)
+
+    def __init__(self, accession_codes, uniprot_dir, ncbi_dir, num_cores=1, policy = True):
 
         self.__uniprot__ = Uniprot_wrapper("%s/uniprot.db" % uniprot_dir)
         self.__ncbi__ = NCBI_wrapper("%s/ncbi.db" % ncbi_dir)
         self.__annotator__ = Phobius_annotator()
         self.__hits__ = []
         self.__initialize_hits__(accession_codes)
+        self.__cannonical_group_policy__ = policy
+        self.__num_cores__ = num_cores
 
     def __initialize_hits__(self, accession_codes):
 
@@ -71,28 +82,53 @@ class Hits_manager:
             if not taxid:
                 continue
 
-            species = self.__get_rank_name__('species', taxid)
-
-            if not(species):
-                print "Problem: %s" % accession
-                continue
-            
-            superkingdom = self.__get_rank_name__('superkingdom', taxid)
-            kingdom = self.__get_rank_name__('kingdom', taxid)
-            phylum = self.__get_rank_name__('phylum', taxid)
-            tax_class = self.__get_rank_name__('class', taxid)
-            order = self.__get_rank_name__('order', taxid)
-            family = self.__get_rank_name__('family', taxid)
-            genus = self.__get_rank_name__('genus', taxid)
-
-            if not (species and kingdom and phylum and tax_class and order and family and genus):
-                continue
+            ranks = self.__get_all_ascending_ranks__(taxid)
+            if self.__cannonical_group_policy__:
+                if not self.__check_canonical_group__(ranks):
+                    continue
 
             annotated_seq = Annotated_sequence("%s_%s" % (species, accession), fasta)
-            self.__annotator__.annotate(annotated_seq)
+            if(self.__num_cores__ == 1):
+                self.__annotator__.annotate(annotated_seq)
 
             hit = Hit_info(accession, superkingdom, kingdom, phylum, tax_class, order, family, genus, species, annotated_seq)
             self.__hits__.append(hit)
+
+        if self.__num_cores__ > 1:
+            self.__parallel_annotate__()
+
+    def __parallel_annotate__(self):
+
+        annotated_sequence_queue = PriorityQueue()
+        sequences = [hit.annotated_sequence for hit in self.__hits__]
+
+        Parallel(n_jobs=self.__num_cores__)(delayed(__annotate__)(self.__annotator__, self.__hits__[i].annotated_sequence, i, annotated_sequence_queue) for i in range(0, len(self.__hits__))):
+
+
+    def __check_canonical_group__(self, ranks):
+
+        return ('superkingdom' in ranks and 'kingdom' in ranks and 'phylum' in ranks and 'class' in ranks and 'order' in ranks and 'family' in ranks and 'genus' in ranks)
+            
+
+    def __get_all_ascending_ranks__(self, taxid): 
+        current_taxid = taxid
+        all_ranks = dict()
+
+        #From the current rank, we wish to trace back all its ancestor taxons, up to the root of the tree of life
+        while(True):
+            #The current rank
+            current_rank = self.__ncbi__.get_rank(current_taxid)
+            #its name
+            current_rank_name = self.__ncbi__.get_name(current_taxid)
+            #add it to the dictionary of ranks
+            if current_rank not in all_ranks:
+                all_ranks[current_rank] = current_rank_name
+            #Once we reach the root, return
+            if current_rank == 'superkingdom' or current_taxid == self.__ncbi__.get_parent(current_taxid):
+                return all_ranks
+            #Get the current taxons father
+            current_taxid = self.__ncbi__.get_parent(current_taxid)
+        
 
     def __get_rank_name__(self, rank, taxid):
 

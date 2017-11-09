@@ -3,30 +3,21 @@
 # Example code for the DB_manipulators package.
 # Parses an input file and returns the species to the corresponding accession codes
 
+import SBL
 from SBL import DB_manipulators
 from DB_manipulators import *
 from optparse import OptionParser
+import os
 
-
-
-          
-## Accessing environment variable
-##--------------------------------------------------------------------------------
-def getenv_or_die(name):
-    if not(name in os.environ.keys()):
-        sys.exit(("The env. %s must be defined. exiting." % name))
-    else:
-        return os.environ.get(name)    
-  
 parser = OptionParser()
 
 # fetch the accession codes in a file
-parser.add_option("f", "--file", dest="file_name", type="string", help="Input a file containing a list of Uniprot accession codes.")
+parser.add_option("-f", "--file", dest="file_name", type="string", help="Input a file containing a list of Uniprot accession codes.")
 
 #this script assumes the databases have been created and environment variables
 #which link to them have been instantiated
-uniprot_dir = getenv_or_die("UNIPROT_DIR")
-ncbi_dir = getenv_or_die("NCBI_DIR")
+uniprot_dir = SBL.get_env_or_die("UNIPROT_DIR")
+ncbi_dir = SBL.get_env_or_die("NCBI_DIR")
 
 
 (options, args) = parser.parse_args()

@@ -7,6 +7,8 @@ import string
 import sys #misc system
 import os
 import random
+from tempfile import NamedTemporaryFile
+import SBL
 
 class Feature:
 
@@ -53,30 +55,34 @@ class Phobius_annotator:
 
     __result_line_re__ = re.compile("(FT)\s+(DOMAIN|TRANSMEM|SIGNAL|TOPO_DOM|REGION)\s+(\d+)\s+(\d+)\s+(CYTOPLASMIC|NON\sCYTOPLASMIC|N-REGION|H-REGION|C-REGION)?")
     __standard_feature_keys__ = {"DOMAIN" : "Domain", "TOPO_DOM" : "TDomain", "SIGNAL" : "Signal", "REGION" : "Region", "TRANSMEM" : "Transmembrane"}
-
     __standard_descriptions__ = {"CYTOPLASMIC" : "Cyto", "NON CYTOPLASMIC" : "Non-cyto", "N-REGION" : "N", "H-REGION" : "H", "C-REGION" : "C", "" : ""}
 
+    def __init__(self):
+        
+        #Check that Phobius is installed
+        SBL.get_env_or_die("PHOBIUS_PATH")
+
+    #Annotate an individual sequence
     def annotate(self, annotated_sequence):
 
-        random.seed()
-        bound = len(annotated_sequence.fasta_seq) - 7
-        seq_index = random.randint(0, bound)
-        random_index = random.randint(0, 100)
-        unique_id = "%s%s" % (annotated_sequence.fasta_seq[seq_index:(seq_index+6)], random_index)
+        #Create two temporary files (one fasta one phobius)
+        fasta_file = NamedTemporaryFile(suffix='.fasta', delete=False)
+        phobius_file = NamedTemporaryFile(suffix='.phobius')#delete=False)
 
-        phobius_cmd = "phobius.pl tmp_%s.fasta &> tmp_%s.phobius" % (unique_id, unique_id) 
-        rm_cmd = "rm tmp_%s.fasta tmp_%s.phobius" % (unique_id, unique_id)
+        #The phobius command
+        phobius_cmd = "phobius.pl %s &> %s" % (fasta_file.name, phobius_file.name) 
 
-        tmp_fasta = open("tmp_%s.fasta" % unique_id, "w")
-        tmp_fasta.write(">%s\n%s\n" % (annotated_sequence.name, annotated_sequence.fasta_seq))
-        tmp_fasta.close()
+        #Write the temporary fasta file
+        fasta_file.write(">%s\n%s\n" % (annotated_sequence.name, annotated_sequence.fasta_seq))
+        fasta_file.close()
 
+        #Launch phobius
         os.popen(phobius_cmd).read()
 
-        phobius_file = open("tmp_%s.phobius" % unique_id)
-
+        #Parse the results
         for line in phobius_file:
             result = self.__result_line_re__.search(line)
+            #Parse a feature and add it to the annotated sequence
             if result:
                 feature_key = result.group(2)
                 range_begin = int(result.group(3))
@@ -87,7 +93,7 @@ class Phobius_annotator:
                 feature = Feature(self.__standard_feature_keys__[feature_key], (range_begin, range_end), self.__standard_descriptions__[feature_description])
                 annotated_sequence.add_feature(feature)
 
+        #The phobius temp file is remove on closure
         phobius_file.close()
-        os.popen(rm_cmd).read()
-
-
+        #Don't forget to remove the fasta tmp file 
+        os.remove(fasta_file.name)

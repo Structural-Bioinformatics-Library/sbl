@@ -5,8 +5,11 @@ import string
 import sys #misc system
 import os
 from optparse import OptionParser
+import SBL
 from SBL import Sequence_annotators
 from SBL import Sequence_filters
+from Sequence_annotators import *
+from Sequence_filters import *
 
 name_line_re = re.compile(">([A-Za-z0-9\.]+)")
 fasta_line_re = re.compile("^[A-Za-z]+")
@@ -38,13 +41,15 @@ else:
 
     fasta_file.close()
 
+    #create annotator and filter
+    phobius = Phobius_annotator()
+    class_II = Class_II_filter()
+
+    ann_seq_list = []
     #analyse each sequence contained in the file
     for name, fasta in fasta_sequences:
         ann_seq = Annotated_sequence(name, fasta)
-        phobius = Phobius_annotator()
-        class_II = Class_II_filter()
-
-        phobius.run_phobius(ann_seq)
+        phobius.annotate(ann_seq)
         if class_II.filter(ann_seq):
             print "Probable class II candidate: %s" % (ann_seq.name)
-        
+
