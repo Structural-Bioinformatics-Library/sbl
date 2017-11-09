@@ -312,7 +312,7 @@ class Sequence_analyzer:
 
         cIIf = Class_II_hit_filter()
         accession_codes = hmm.get_results_with_e_value(0.01)
-        hits_manager = Hits_manager(accession_codes, self.__uniprot_dir__, self.__ncbi_dir__)
+        hits_manager = Hits_manager(accession_codes, self.__uniprot_dir__, self.__ncbi_dir__, self.__num_cores__)
         class_II_hits = hits_manager.get_filtered_hits(cIIf)
 
         e_values = dict()
@@ -334,7 +334,7 @@ class Sequence_analyzer:
             bootstrap_hmm = HMM("%s_bootstrap_%s" % (hmm.signature, i+1), sequences, self.__uniprot_fasta_dir__, self.__output_directory__, self.__num_cores__)
             bootstrap_hmm.run()
             accession_codes = bootstrap_hmm.get_results_with_e_value(0.01)
-            hits_manager = Hits_manager(accession_codes, self.__uniprot_dir__, self.__ncbi_dir__)
+            hits_manager = Hits_manager(accession_codes, self.__uniprot_dir__, self.__ncbi_dir__, self.__num_cores__)
             class_II_hits = hits_manager.get_filtered_hits(cIIf)
             self.__save_hits__(bootstrap_hmm.get_results(10), "%s_bootstrap_%s" % (added_suffix, i+1))
 
@@ -344,7 +344,7 @@ class Sequence_analyzer:
         self.__ccII_hits__ = set()
         self.__cII_hits__ = set()
 
-        hits_manager = Hits_manager(accession_codes, self.__uniprot_dir__, self.__ncbi_dir__)
+        hits_manager = Hits_manager(accession_codes, self.__uniprot_dir__, self.__ncbi_dir__, self.__num_cores__)
         chordata_cIIf = Chordata_Class_II_hit_filter()
         cIIf = Class_II_hit_filter()
         
