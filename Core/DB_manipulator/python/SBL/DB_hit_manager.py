@@ -108,6 +108,9 @@ class Hits_manager:
 
         Parallel(n_jobs=self.__num_cores__)(delayed(__annotate__)(self.__annotator__, self.__hits__[i].annotated_sequence, i) for i in range(0, len(self.__hits__)))
 
+        while(not queue.empty()):
+            index, sequence = queue.get()
+            self.__hits__[index].annotated_sequence = sequence
 
     def __check_canonical_group__(self, ranks):
 
