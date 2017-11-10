@@ -12,7 +12,9 @@ from SBL import Sequence_annotators
 from Sequence_annotators import *
 from joblib import Parallel, delayed
 import multiprocessing as mp
-
+from multiprocessing.queues import SimpleQueue
+from multiprocessing import Manager
+from time import sleep
 
 # ALL TAX RANKS FROM NCBI, MAYBE CHANGE DESIGN
 # no rank
@@ -48,26 +50,43 @@ import multiprocessing as mp
 
 class Hit_info:
 
-    def __init__(self, accession, taxonomy, annotated_sequence):
+    def __init__(self, accession, taxonomy, annotated_sequence, e_value='None'):
         self.accession = accession
         self.taxonomy = taxonomy
         self.annotated_sequence = annotated_sequence
+        self.e_value = e_value
+        
+    def get_taxon_name(self, taxon):
 
+        if taxon not in self.taxonomy:
+            return "Unassigned"
+        else:
+            return self.taxonomy[taxon]
+
+    def modify_sequence(self, annotated_sequence):
+        self.annotated_sequence = annotated_sequence
+        
     def is_equal(self, other_hit):
-        return self.taxonomy["species"] == other.taxonomy["species"]
+
+        for taxon in self.taxonomy:
+            if not (taxon in other_hit.taxonomy):
+                return False
+            if not (self.taxonomy[taxon] == other_hit.taxonomy[taxon]):
+                return False
+        return True
+        # return self.taxonomy["species"] == other.taxonomy["species"]
 
 class Hits_manager:
 
-    global queue
+    global __parallel_annotations_queue__
     global __annotate__
 
-    queue = mp.Queue()
-    
     def __annotate__(annotator, sequence, index):
+        global __parallel_annotations_queue__
         annotator.annotate(sequence)
-        queue.put([index, sequence], timeout=1)
-
-    def __init__(self, accession_codes, uniprot_dir, ncbi_dir, num_cores=1, policy = True):
+        __parallel_annotations_queue__.put([index, sequence])#, False)
+                
+    def __init__(self, accession_codes, uniprot_dir, ncbi_dir, num_cores=1, policy = False):
 
         self.__uniprot__ = Uniprot_wrapper("%s/uniprot.db" % uniprot_dir)
         self.__ncbi__ = NCBI_wrapper("%s/ncbi.db" % ncbi_dir)
@@ -80,6 +99,7 @@ class Hits_manager:
         
     def __initialize_hits__(self, accession_codes):
 
+        
         for accession in accession_codes:
             taxid = self.__uniprot__.get_ncbi_taxid(accession)
             fasta = self.__uniprot__.get_fasta_sequence(accession)
@@ -87,10 +107,17 @@ class Hits_manager:
                 continue
 
             taxonomy = self.__get_all_ascending_ranks__(taxid)
+
+            if taxonomy == None:
+                print "Taxonomy error: Uniprot %s, NCBI %s" % (accesion, taxid)
+            
             if (self.__cannonical_group_policy__):
                 if not self.__check_canonical_group__(taxonomy):
                     continue
 
+            if not(self.__has_species__(taxonomy)):
+                continue
+                
             species = taxonomy['species']
             annotated_seq = Annotated_sequence("%s_%s" % (species, accession), fasta)
             if(self.__num_cores__ == 1):
@@ -98,23 +125,37 @@ class Hits_manager:
 
             hit = Hit_info(accession, taxonomy, annotated_seq)
             self.__hits__.append(hit)
-
+            
         if self.__num_cores__ > 1:
             self.__parallel_annotate__()
 
     def __parallel_annotate__(self):
 
-        sequences = [hit.annotated_sequence for hit in self.__hits__]
+        #get the queue in which annotations will be added
+        global __parallel_annotations_queue__
 
-        Parallel(n_jobs=self.__num_cores__)(delayed(__annotate__)(self.__annotator__, self.__hits__[i].annotated_sequence, i) for i in range(0, len(self.__hits__)))
+        #use a queue manager to avoid dead locks
+        __parallel_annotations_queue__ = Manager().Queue()
 
-        while(not queue.empty()):
-            index, sequence = queue.get()
-            self.__hits__[index].annotated_sequence = sequence
+        #launch all anotation jobs in parallel
+        Parallel(n_jobs=self.__num_cores__, verbose=5)(delayed(__annotate__)(self.__annotator__, self.__hits__[i].annotated_sequence, i) for i in range(0, len(self.__hits__)))
+        __parallel_annotations_queue__.put([-1, 'STOP'])#, False)
 
+        while(True):
+            index, sequence = __parallel_annotations_queue__.get()
+            if(sequence == 'STOP'):
+                break
+            self.__hits__[index].modify_sequence(sequence)
+            # self.__hits__[index].annotated_sequence = sequence
+            
+
+    def __has_species__(self, ranks):
+
+        return 'species' in ranks
+            
     def __check_canonical_group__(self, ranks):
 
-        return ('superkingdom' in ranks and 'kingdom' in ranks and 'phylum' in ranks and 'class' in ranks and 'order' in ranks and 'family' in ranks and 'genus' in ranks)
+        return ('superkingdom' in ranks and 'kingdom' in ranks and 'phylum' in ranks and 'class' in ranks and 'order' in ranks and 'family' in ranks and 'genus' in ranks and 'species' in ranks)
             
 
     def __get_all_ascending_ranks__(self, taxid): 
@@ -125,8 +166,12 @@ class Hits_manager:
         while(True):
             #The current rank
             current_rank = self.__ncbi__.get_rank(current_taxid)
+            if not current_rank:
+                return None
             #its name
             current_rank_name = self.__ncbi__.get_name(current_taxid)
+            if not current_rank_name:
+                return None
             #add it to the dictionary of ranks
             if current_rank not in all_ranks:
                 all_ranks[current_rank] = current_rank_name
@@ -135,8 +180,9 @@ class Hits_manager:
                 return all_ranks
             #Get the current taxons father
             current_taxid = self.__ncbi__.get_parent(current_taxid)
-        
-
+            if not current_taxid:
+                return None
+            
     def __get_rank_name__(self, rank, taxid):
 
         current_taxid = taxid
@@ -152,6 +198,9 @@ class Hits_manager:
                 return 'Unassigned'
             current_taxid = self.__ncbi__.get_parent(current_taxid)
 
+    def add_hit(self, hit):
+        self.__hits__.append(hit)
+            
     def get_hits(self):
         return self.__hits__
 

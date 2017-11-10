@@ -164,7 +164,10 @@ class Sequence_analyzer:
         #initialize hits
         self.__all_hits__ = set()
         self.__ccII_hits__ = set()
-        self.__cII_hits__ = set()  
+        self.__cII_hits__ = set()
+
+        #instance variable to keep track of processed hits (to optimize computation times)
+        self.__processed_hits__ = dict()
 
     def __parse_fasta_file__(self, fasta_file_path):
         fasta_file = open(fasta_file_path)
@@ -307,45 +310,79 @@ class Sequence_analyzer:
         hmm = self.__parse_pre_processed_hmms__(hmm_filename)
         self.__post_processing__(hmm, [], 0)
 
-    def __bootstrap__(self, hmm, sequences, bootstrap_iterations, added_suffix=""):
+    def __bootstrap__(self, hits_manager, sequences, bootstrap_iterations, added_suffix=""):
 
-        self.__save_hits__(hmm.get_results(10))
-
-        cIIf = Class_II_hit_filter()
-        accession_codes = hmm.get_results_with_e_value(0.01)
-        hits_manager = Hits_manager(accession_codes, self.__uniprot_dir__, self.__ncbi_dir__, self.__num_cores__)
+        #Get class II candidates which have an e value below 0.01
+        cIIf = Class_II_E_value_filter(0.01)
         class_II_hits = hits_manager.get_filtered_hits(cIIf)
 
-        e_values = dict()
-
+        #we need a dictionary of e_values
+        e_values_dict = dict()
+        
+        #Do the specified amount of iterations
         for i in range(0, bootstrap_iterations):
 
             for hit in class_II_hits:
+
+                #hit information
                 name = hit.taxonomy["species"]
                 accession = hit.accession
-                if name not in sequences:
-                    seq = hit.annotated_sequence
-                    sequences[name] = seq.fasta_seq
-                    e_values[name] = accession_codes[accession]
-                elif accession_codes[accession] < e_values[name]:
-                    seq = hit.annotated_sequence
-                    sequences[name] = seq.fasta_seq
-                    e_values[name] = accession_codes[accession]
+                e_value = hit.e_value
+                seq = hit.annotated_sequence
 
+                #if this is a new accession code:
+                if accession not in self.__processed_hits__:
+
+                    #store the current hit
+                    self.__processed_hits__[accession] = hit
+                    
+                    #if the current species is unrepresented, add its sequence for the bootstrap procedure    
+                    if name not in sequences:
+                        sequences[name] = seq.fasta_seq
+                        e_values_dict[name] = e_value
+                        
+                    #if we have a better candidate for the current species (better e-value)
+                    #change its current sequence
+                    elif e_value < e_value_dict[name]:
+                        sequences[name] = seq.fasta_seq
+                        e_values_dict[name] = e_value
+
+
+            #create and a new HMM
             bootstrap_hmm = HMM("%s_bootstrap_%s" % (hmm.signature, i+1), sequences, self.__uniprot_fasta_dir__, self.__output_directory__, self.__num_cores__)
             bootstrap_hmm.run()
-            accession_codes = bootstrap_hmm.get_results_with_e_value(0.01)
-            hits_manager = Hits_manager(accession_codes, self.__uniprot_dir__, self.__ncbi_dir__, self.__num_cores__)
-            class_II_hits = hits_manager.get_filtered_hits(cIIf)
-            self.__save_hits__(bootstrap_hmm.get_results(10), "%s_bootstrap_%s" % (added_suffix, i+1))
+            accession_codes = bootstrap_hmm.get_results_with_e_value(10)
 
-    def __save_hits__(self, accession_codes, suffix = ""):
+            #some hits have already been annotated, no need to re-compute
+            unprocessed = []
+            processed = []
+            for accession in accession_codes:
+                #if the accession code is new, add it to the list for which we need to compute annotations
+                if accession not in self.__processed_hits__:
+                    unprocessed.append(accession)
+                #otherwise recover the already annotated hit in a different list
+                else:
+                    processed.append(self.__processed_hits__[accession])
+
+            #initializing the hits manager annotates the hits
+            hits_manager = Hits_manager(unprocessed, self.__uniprot_dir__, self.__ncbi_dir__, self.__num_cores__)
+
+            #recover new class II hits which have e-value < 0.01 (see filters)
+            class_II_hits = hits_manager.get_filtered_hits(cIIf)
+
+            #add the already processed hits
+            for hit in processed:
+                hits_manager.add_hit(hit)
+
+            #save all the found hits for this HMM
+            self.__save_hits__(hits_manager, "%s_bootstrap_%s" % (added_suffix, i+1))
+
+    def __save_hits__(self, hits_manager, suffix = ""):
 
         self.__all_hits__ = set()
         self.__ccII_hits__ = set()
         self.__cII_hits__ = set()
 
-        hits_manager = Hits_manager(accession_codes, self.__uniprot_dir__, self.__ncbi_dir__, self.__num_cores__)
         chordata_cIIf = Chordata_Class_II_hit_filter()
         cIIf = Class_II_hit_filter()
         
@@ -354,8 +391,10 @@ class Sequence_analyzer:
         class_II_hits = hits_manager.get_filtered_hits(cIIf) 
 
         for hit in all_hits:
+            if hit.accession not in self.__processed_hits__: 
+                self.__processed_hits__[accession] = hit
             self.__all_hits__.add(hit)
-
+            
         for hit in chordata_class_II_hits:
             self.__ccII_hits__.add(hit)
 
@@ -374,8 +413,10 @@ class Sequence_analyzer:
 
 
     def __post_processing__(self, hmm, sequences, bootstrap_iterations, added_suffix=""):
-
-        self.__save_hits__(hmm.get_results(10), added_suffix)
-  
+            
+        hits_manager = Hits_manager(hmm.get_results(10), self.__uniprot_dir__, self.__ncbi_dir__, self.__num_cores__)
+        self.__save_hits__(hits_manager, added_suffix)
+        
         if bootstrap_iterations:
-            self.__bootstrap__(hmm, sequences, bootstrap_iterations, added_suffix)
+            self.__bootstrap__(hits_manager, sequences, bootstrap_iterations, added_suffix)
+        

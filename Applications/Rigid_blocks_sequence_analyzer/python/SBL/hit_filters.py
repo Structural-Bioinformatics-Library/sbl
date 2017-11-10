@@ -12,7 +12,7 @@ class Chordata_Class_II_hit_filter:
         self.seq_filter = Class_II_filter()
 
     def filter(self, hit):
-        return self.seq_filter.filter(hit.annotated_sequence) and hit.taxonomy["phylum"] == "Chordata"
+        return self.seq_filter.filter(hit.annotated_sequence) and hit.get_taxon_name("phylum") == "Chordata"
     
 class Class_II_hit_filter: 
 
@@ -21,4 +21,20 @@ class Class_II_hit_filter:
 
     def filter(self, hit):
         return self.seq_filter.filter(hit.annotated_sequence)
+
+class E_value_filter:
+
+    def __init__(self, e_value):
+        self.e_value = e_value
+
+    def filter(self, hit):
+        return hit.e_value <= self.e_value
+
+class Class_II_E_value_filter:
     
+    def __init__(self, e_value):
+        self.e_value = e_value
+        self.seq_filter = Class_II_filter()
+        
+    def filter(self, hit):
+        return self.seq_filter.filter(hit.annotated_sequence) and hit.e_value <= self.e_value
