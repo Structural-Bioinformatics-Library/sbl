@@ -85,47 +85,86 @@ class Hits_manager:
         global __parallel_annotations_queue__
         annotator.annotate(sequence)
         __parallel_annotations_queue__.put([index, sequence])#, False)
-                
-    def __init__(self, accession_codes, uniprot_dir, ncbi_dir, num_cores=1, policy = False):
 
+    def __init__(self, accession_codes, uniprot_dir, ncbi_dir, num_cores=1, e_value_policy = True, cannonical_group_policy = False):
+
+        #Access to the Uniprot sqlite DB
         self.__uniprot__ = Uniprot_wrapper("%s/uniprot.db" % uniprot_dir)
+
+        #Access to the NCBI Taxonomy sqlite DB
         self.__ncbi__ = NCBI_wrapper("%s/ncbi.db" % ncbi_dir)
+
+        #Annotator
         self.__annotator__ = Phobius_annotator()
+
+        #Hits
         self.__hits__ = []
-        self.__cannonical_group_policy__ = policy
+
+        #Should we keep only hits that contain the full cannonical taxonomy group in their lineage?
+        self.__cannonical_group_policy__ = cannonical_group_policy
+
+        #Do the bundled hits come with e-values? If so, accession_codes should be a dict
+        self.__e_value_policy__ = e_value_policy
+
+        #The number of cores (for parallel computing)
         self.__num_cores__ = num_cores
+
+        #Initialize the hits
         self.__initialize_hits__(accession_codes)
     
         
     def __initialize_hits__(self, accession_codes):
 
-        
         for accession in accession_codes:
+
+            #Get the information from the uniprot DB (namely taxid and fasta sequence)
             taxid = self.__uniprot__.get_ncbi_taxid(accession)
             fasta = self.__uniprot__.get_fasta_sequence(accession)
+
+            #if there are no taxids associated to it, skip this hit
             if not taxid:
                 continue
 
+            #Get the full lineage of the current organism (starting with the taxon associated
+            #to its current taxid)
             taxonomy = self.__get_all_ascending_ranks__(taxid)
 
+            #Couldn't find a lineage, report and skip 
             if taxonomy == None:
-                print "Taxonomy error: Uniprot %s, NCBI %s" % (accesion, taxid)
-            
+                print "Taxonomy error: Uniprot %s, NCBI %s" % (accession, taxid)
+                continue
+
+            #If the cannonical group policy is set to true,
+            #Look for the cannonical group in the lineage
+            #if not found, skip
             if (self.__cannonical_group_policy__):
                 if not self.__check_canonical_group__(taxonomy):
                     continue
 
+            #There has to be a species associated with a hit
             if not(self.__has_species__(taxonomy)):
                 continue
-                
+
+            # initialize annotated sequence
             species = taxonomy['species']
             annotated_seq = Annotated_sequence("%s_%s" % (species, accession), fasta)
+
+            #No parallel computation, annotate now
             if(self.__num_cores__ == 1):
                 self.__annotator__.annotate(annotated_seq)
 
+            #Initialize the hit
             hit = Hit_info(accession, taxonomy, annotated_seq)
+
+            #Is there an e value associated to it? If so accesion_codes should be a dict
+            #with key=accession and value=e-value
+            if(self.__e_value_policy__):
+                hit.e_value = accession_codes[accession]
+
+            #append the hit
             self.__hits__.append(hit)
-            
+
+        #Parallel computing
         if self.__num_cores__ > 1:
             self.__parallel_annotate__()
 
@@ -138,7 +177,10 @@ class Hits_manager:
         __parallel_annotations_queue__ = Manager().Queue()
 
         #launch all anotation jobs in parallel
+        print "Launching parallel annotation of %s hits..." % len(self.__hits__)
         Parallel(n_jobs=self.__num_cores__, verbose=5)(delayed(__annotate__)(self.__annotator__, self.__hits__[i].annotated_sequence, i) for i in range(0, len(self.__hits__)))
+
+        #Add a stop oracle (safer for queues)
         __parallel_annotations_queue__.put([-1, 'STOP'])#, False)
 
         while(True):

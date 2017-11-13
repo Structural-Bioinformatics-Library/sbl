@@ -37,4 +37,10 @@ class Class_II_E_value_filter:
         self.seq_filter = Class_II_filter()
         
     def filter(self, hit):
+        print hit.accession
+        print self.seq_filter.filter(hit.annotated_sequence)
+        print hit.e_value <= self.e_value
+        print hit.e_value
+        print self.e_value
+        print '\n'
         return self.seq_filter.filter(hit.annotated_sequence) and hit.e_value <= self.e_value

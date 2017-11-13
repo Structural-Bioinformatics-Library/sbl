@@ -310,12 +310,13 @@ class Sequence_analyzer:
         hmm = self.__parse_pre_processed_hmms__(hmm_filename)
         self.__post_processing__(hmm, [], 0)
 
-    def __bootstrap__(self, hits_manager, sequences, bootstrap_iterations, added_suffix=""):
+    def __bootstrap__(self, signature, hits_manager, sequences, bootstrap_iterations, added_suffix=""):
 
         #Get class II candidates which have an e value below 0.01
         cIIf = Class_II_E_value_filter(0.01)
         class_II_hits = hits_manager.get_filtered_hits(cIIf)
-
+        print len(class_II_hits)
+        
         #we need a dictionary of e_values
         e_values_dict = dict()
         
@@ -332,34 +333,34 @@ class Sequence_analyzer:
 
                 #if this is a new accession code:
                 if accession not in self.__processed_hits__:
-
                     #store the current hit
                     self.__processed_hits__[accession] = hit
                     
-                    #if the current species is unrepresented, add its sequence for the bootstrap procedure    
-                    if name not in sequences:
-                        sequences[name] = seq.fasta_seq
-                        e_values_dict[name] = e_value
+                #if the current species is unrepresented, add its sequence for the bootstrap procedure    
+                if name not in sequences:
+                    sequences[name] = seq.fasta_seq
+                    e_values_dict[name] = e_value
                         
-                    #if we have a better candidate for the current species (better e-value)
-                    #change its current sequence
-                    elif e_value < e_value_dict[name]:
-                        sequences[name] = seq.fasta_seq
-                        e_values_dict[name] = e_value
+                #if we have a better candidate for the current species (better e-value)
+                #change its current sequence
+                elif e_value < e_values_dict[name]:
+                    sequences[name] = seq.fasta_seq
+                    e_values_dict[name] = e_value
 
 
             #create and a new HMM
-            bootstrap_hmm = HMM("%s_bootstrap_%s" % (hmm.signature, i+1), sequences, self.__uniprot_fasta_dir__, self.__output_directory__, self.__num_cores__)
+            bootstrap_hmm = HMM("%s_bootstrap_%s" % (signature, i+1), sequences, self.__uniprot_fasta_dir__, self.__output_directory__, self.__num_cores__)
             bootstrap_hmm.run()
             accession_codes = bootstrap_hmm.get_results_with_e_value(10)
 
             #some hits have already been annotated, no need to re-compute
-            unprocessed = []
+            unprocessed = dict()
             processed = []
             for accession in accession_codes:
                 #if the accession code is new, add it to the list for which we need to compute annotations
                 if accession not in self.__processed_hits__:
-                    unprocessed.append(accession)
+                    # we want to save the e value (accesion codes is a dict)
+                    unprocessed[accession] = accession_codes[accession]
                 #otherwise recover the already annotated hit in a different list
                 else:
                     processed.append(self.__processed_hits__[accession])
@@ -392,7 +393,7 @@ class Sequence_analyzer:
 
         for hit in all_hits:
             if hit.accession not in self.__processed_hits__: 
-                self.__processed_hits__[accession] = hit
+                self.__processed_hits__[hit.accession] = hit
             self.__all_hits__.add(hit)
             
         for hit in chordata_class_II_hits:
@@ -413,10 +414,11 @@ class Sequence_analyzer:
 
 
     def __post_processing__(self, hmm, sequences, bootstrap_iterations, added_suffix=""):
-            
-        hits_manager = Hits_manager(hmm.get_results(10), self.__uniprot_dir__, self.__ncbi_dir__, self.__num_cores__)
+
+        
+        hits_manager = Hits_manager(hmm.get_results_with_e_value(10), self.__uniprot_dir__, self.__ncbi_dir__, self.__num_cores__)
         self.__save_hits__(hits_manager, added_suffix)
         
         if bootstrap_iterations:
-            self.__bootstrap__(hits_manager, sequences, bootstrap_iterations, added_suffix)
+            self.__bootstrap__(hmm.signature, hits_manager, sequences, bootstrap_iterations, added_suffix)
         
