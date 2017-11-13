@@ -315,8 +315,7 @@ class Sequence_analyzer:
         #Get class II candidates which have an e value below 0.01
         cIIf = Class_II_E_value_filter(0.01)
         class_II_hits = hits_manager.get_filtered_hits(cIIf)
-        print len(class_II_hits)
-        
+            
         #we need a dictionary of e_values
         e_values_dict = dict()
         
