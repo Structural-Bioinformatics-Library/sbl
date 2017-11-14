@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-landexp-graph-star.exe, Returns the set of vertices in the star of an input vertex in an input graph\, and sorts this output by increasing edge weight, Landscape_explorer}
+//! \sbl_add_program_to_Applications{sbl-landexp-graph-star.exe, This executable allows one to select/extract/perform statistics on the star of a vertex in a weighted graph., Landscape_explorer}
 
 #include "Graph_loader.hpp"
 #include <boost/program_options.hpp>
