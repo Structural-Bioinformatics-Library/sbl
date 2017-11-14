@@ -11,6 +11,7 @@ if (SBL_FOUND)
   include( ${SBL_USE_FILE} )
 
   if(NOT SBL_MISSING_DEPENDENCIES)
+    create_sbl_application(sbl-landexp-graph-star)
     create_sbl_application(sbl-landexp-BH-BLN)
     create_sbl_application(sbl-landexp-TRRT-BLN)
     create_sbl_application(sbl-landexp-hybrid-BH-TRRT-BLN)
