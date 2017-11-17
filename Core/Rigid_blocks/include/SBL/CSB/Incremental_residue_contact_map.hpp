@@ -69,7 +69,6 @@ namespace SBL
 
     public:
   
-
       //! \brief Representation of a molecular residue.
       //! \details Must provide access to all residue information, notably an iterator over its atoms
       //! and all the usual information (i.e. residue name, sequence number...)
@@ -125,8 +124,6 @@ namespace SBL
   
       //! \endcond
 
-      void statistics(std::ostream& out);
-
       //! @}
       //! \name Input Accessors
       //! @{
@@ -152,6 +149,8 @@ namespace SBL
       //! @{
 
     public:
+
+      void statistics(std::ostream& out);
 
       //! Build the so caleld residue contact history map. Upon inserting
       // the particles in the order of their calpha ranks, we record each contact

@@ -81,6 +81,11 @@
 #include <SBL/CSB/Incremental_residue_contact_map.hpp>
 #endif
 
+#ifndef SBL_CSB_MOTIF_DISTANCE_COMPUTER_HPP_
+#define SBL_CSB_MOTIF_DISTANCE_COMPUTER_HPP_
+#include <SBL/CSB/Motif_distance_computer.hpp>
+#endif
+
 #ifndef SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
 #define SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
 #include <SBL/IO/ESBTL_residue_view.hpp>
@@ -176,8 +181,6 @@ struct T_Rigid_blocks_traits
   //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module::Particles_container
   typedef std::vector<Residue*>                                                          Residues_container;
 
-
-
   //XRT: PROBABLY DON'T NEED THIS ANYMORE!
   //! A CGAL Point_d, used for molecular distances
   typedef CGAL::Cartesian_d<double>::Point_d                                             Point_d;
@@ -197,7 +200,10 @@ struct T_Rigid_blocks_traits
 
   //The alignment engine! Builds structural alignments using Apurva
   typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>                      Alignment_engine;
-  
+
+
+  typedef SBL::CSB::T_Motif_distance_computer<Structure, Molecular_distance>             Motif_distance_computer;
+
   //--------------------- Alpha complex (for ICM) --------------------------------------------//
   
   //! The so called Alpha complex

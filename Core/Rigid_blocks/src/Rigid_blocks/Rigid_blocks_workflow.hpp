@@ -60,6 +60,10 @@
 #include <SBL/Modules/Incremental_residue_contact_map_module.hpp>
 #endif
 
+#ifndef _SBL_MODULES_MOTIF_DISTANCE_COMPUTER_MODULE_HPP_
+#include <SBL/Modules/Motif_distance_computer_module.hpp>
+#endif
+
 #ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_OARCHIVE_HPP_
 #include <SBL/IO/Multiple_archives_serialization_xml_oarchive.hpp>
 #endif
@@ -193,6 +197,8 @@ public:
   // typedef boost::filter_iterator<Is_in_domain, Residues_iterator>                                Is_in_domain_iterator; 
 
 
+  typedef SBL::Modules::T_Motif_distance_computer_module<Traits>                                 Motif_distance_computer_module;
+
   //! A collection of modules to compute several pairwise structural alignments
   typedef SBL::Modules::T_Modules_collection<Pairwise_structural_alignment_module, 
                                              Set_blocks_for_PSAM>                                PSAM_module_collection;
@@ -267,7 +273,10 @@ private:
   Workflow_vertex                              m_alignment;
 
   //! Alignment module collection. To compute the final results
-  Workflow_vertex                              m_psams; 
+  Workflow_vertex                              m_psams;
+
+  //! The distance computer. To report the distance in the same .xml file as other informations.
+  Workflow_vertex                              m_distance_computer;
 
   //! The first structure to be compared.
   Structure                                    m_chain_one;
@@ -370,6 +379,10 @@ private :
   static inline void instantiate_power_set_from_connected_components(std::vector<Connected_component> connected_components,
                                                                      Graph* g,
                                                                      std::vector<Structure>& power_set);
+
+
+  static inline void prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
+                                                             Motif_distance_computer_module* md_module);
 
   //! @}
   //! \name Initialization functions
@@ -714,22 +727,25 @@ report_persistent_motifs()
 
   //Residue sets for the Hasse diagrams
   list<std::pair<unsigned, Residue_set> > motifs_one, motifs_two;
-  
+
   { // To make sure the archive closes
     Archive ar(out);    
     PSAM_module_collection& psams = (PSAM_module_collection&) this->m_workflow.get_module(m_psams);
     Pairwise_structural_alignment_module& ref_alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
+    Motif_distance_computer_module& distance = (Motif_distance_computer_module&) this->m_workflow.get_module(m_distance_computer);
     double ref_lRMSD = ref_alignment.get_alignment_lRMSD();
     double ref_sim = ref_alignment.get_similarity_percentage();
     double ref_id = ref_alignment.get_identity_percentage();
+    double motif_distance = distance.get_motif_distance();
 
     ar & boost::serialization::make_nvp("reference_lrmsd", ref_lRMSD);
     ar & boost::serialization::make_nvp("reference_similarity", ref_sim);
     ar & boost::serialization::make_nvp("reference_identity", ref_id);
+    ar & boost::serialization::make_nvp("motif_distance", motif_distance);
 
     for(unsigned i = 0; i < psams.get_number_of_modules(); i++)
       {
-  
+
         if(psams.get_module(i)->is_structural_motif()) // If these conditions are met, we consider this motif interesting
           { 
             Residue_set r1, r2;
@@ -769,18 +785,18 @@ erase_twin_motifs(std::list<std::pair<unsigned, Residue_set> >& motifs)
       jt = it;
       jt++;
       while(jt != motifs.end())
-	{
-	  if(it->first == jt->first)
-	    {
-	      if(includes(it->second, jt->second))
-		{
-		  it->second.push_back_indices(jt->second.indices);
-		  jt = motifs.erase(jt);
-		}
-	      else jt++;
-	    }
-	  else jt++;
-	}
+        {
+          if(it->first == jt->first)
+            {
+              if(includes(it->second, jt->second))
+                {
+                  it->second.push_back_indices(jt->second.indices);
+                  jt = motifs.erase(jt);
+                }
+              else jt++;
+            }
+          else jt++;
+        }
       it++;
     }
 };
@@ -791,7 +807,7 @@ template <class Traits>
 void
 T_Rigid_blocks_workflow<Traits>::
 initialize_contact_map_one(Pairwise_structural_alignment_module* alignment_module, 
-			   Residue_contact_map_module* contact_map_module)
+                           Residue_contact_map_module* contact_map_module)
 {
   contact_map_module->get_structure() = alignment_module->get_aligned_structure_1();
   contact_map_module->set_file_name(s_file_loader->get_input_file_name(0));
@@ -801,7 +817,7 @@ template <class Traits>
 void
 T_Rigid_blocks_workflow<Traits>::
 initialize_contact_map_two(Pairwise_structural_alignment_module* alignment_module, 
-			   Residue_contact_map_module* contact_map_module)
+                           Residue_contact_map_module* contact_map_module)
 {
   contact_map_module->get_structure() = alignment_module->get_aligned_structure_2();
   contact_map_module->set_file_name(s_file_loader->get_input_file_name(1));
@@ -811,7 +827,7 @@ template <class Traits>
 void 
 T_Rigid_blocks_workflow<Traits>::
 initialize_MSW(Residue_contact_map_module* contact_map_module,
-	       MTB_analyzer_module* morse_smale_module)
+               MTB_analyzer_module* morse_smale_module)
 {
   morse_smale_module->get_weighted_graph() = &contact_map_module->get_residue_contact_map();
   morse_smale_module->get_Morse_function() = new typename MTB_analyzer_module::Morse_function();
@@ -821,7 +837,7 @@ template <class Traits>
 void 
 T_Rigid_blocks_workflow<Traits>::
  set_particles_for_psam(Ref_PSAM_and_MTB_analyzer_modules* morse_smale_modules, 
- 			PSAM_module_collection* psam_modules)
+                        PSAM_module_collection* psam_modules)
 {
   std::vector<Individual_PSAM_input> inputs;
   PD_iterator it_one, it_two;
@@ -921,6 +937,26 @@ fill_particles_container_from_graph(Graph* g, std::vector<Graph_vertex>& vertice
   typename std::vector<Graph_vertex>::iterator it;
   for(it = vertices.begin(); it != vertices.end(); it++)
     pc.push_back((*g)[*it]); //The particles are now residues
+}
+
+template <class Traits>
+void 
+T_Rigid_blocks_workflow<Traits>::
+prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
+                                        Motif_distance_computer_module* md_module)
+{
+
+  for(unsigned i = 0; i < psam_modules->get_number_of_modules(); i++)
+    {
+      if(psam_modules->get_module(i)->is_structural_motif()) // If these conditions are met, we consider this motif interesting
+        {
+          Structure* r1;
+          Structure* r2;
+          r1 = psam_modules->get_module(i)->get_aligned_structure_1();
+          r2 = psam_modules->get_module(i)->get_aligned_structure_2();
+          md_module->add_motif_pair(std::make_pair(r1, r2));
+        }
+    }
 }
 
 template <class Traits>
@@ -1057,6 +1093,7 @@ build(void)
   this->s_file_loader = this->m_workflow.template add_loader<File_loader>("Molecule File Loader");
   this->m_alignment = this->m_workflow.template register_module<Pairwise_structural_alignment_module>("Alignment");
   this->m_psams = this->m_workflow. template register_module<PSAM_module_collection>("Alignment");
+  this->m_distance_computer =  this->m_workflow.template register_module<Motif_distance_computer_module>("Motif distance computer");
 
   // Module declaration
   Workflow_vertex contact_map_one = this->m_workflow.template register_module<Residue_contact_map_module>("Residue contact history map");
@@ -1065,7 +1102,7 @@ build(void)
   Workflow_vertex MSW_two = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
   Workflow_vertex MSWs = this->m_workflow.template make_conjunction<MTB_analyzer_module, MTB_analyzer_module>(MSW_one, MSW_two);
   Workflow_vertex PSAM_and_MSWs = this->m_workflow.template make_conjunction<Pairwise_structural_alignment_module, MTB_analyzer_modules>(m_alignment, MSWs);
-  
+
   // Module set up and flow
   this->m_workflow.get_module(m_psams).set_report_mode(std::ios_base::app);
   this->m_workflow.make_module_flow(m_alignment, contact_map_one, &initialize_contact_map_one, "Ordered set of particles");
@@ -1073,6 +1110,7 @@ build(void)
   this->m_workflow.make_module_flow(contact_map_one, MSW_one, &initialize_MSW, "Graph induced from the Residue contact history map");
   this->m_workflow.make_module_flow(contact_map_two, MSW_two, &initialize_MSW, "Graph induced from the Residue contact history map");
   this->m_workflow.make_module_flow(PSAM_and_MSWs, m_psams, &set_particles_for_psam, "Interesting block from the Persistence Diagram");
+  this->m_workflow.make_module_flow(this->m_psams, this->m_distance_computer, &prepare_motifs_for_distance_computation, "Structural motifs.");
 
   // End modules
   this->m_workflow.set_end_module(m_alignment); 
