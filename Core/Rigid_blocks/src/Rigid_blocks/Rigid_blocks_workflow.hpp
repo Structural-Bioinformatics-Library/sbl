@@ -1093,7 +1093,7 @@ build(void)
   this->s_file_loader = this->m_workflow.template add_loader<File_loader>("Molecule File Loader");
   this->m_alignment = this->m_workflow.template register_module<Pairwise_structural_alignment_module>("Alignment");
   this->m_psams = this->m_workflow. template register_module<PSAM_module_collection>("Alignment");
-  this->m_distance_computer =  this->m_workflow.template register_module<Motif_distance_computer_module>("Motif distance computer");
+  this->m_distance_computer = this->m_workflow.template register_module<Motif_distance_computer_module>("Motif distance computer");
 
   // Module declaration
   Workflow_vertex contact_map_one = this->m_workflow.template register_module<Residue_contact_map_module>("Residue contact history map");

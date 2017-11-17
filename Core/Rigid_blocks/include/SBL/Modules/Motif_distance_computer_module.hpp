@@ -159,18 +159,6 @@ namespace SBL
 
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options
-      inline boost::program_options::options_description*& get_options(void) ;
-
-      //! \copydoc SBL::Modules::Module_base::add_options
-      inline boost::program_options::options_description add_options() const;
-
-      //! \copydoc SBL::Modules::Module_base::check_options
-      inline bool check_options(std::string& message)const;
-
       // //! \copydoc SBL::Modules::Module_base::get_output_prefix
       // inline std::string get_output_prefix(void)const;
 
@@ -245,29 +233,6 @@ namespace SBL
     get_name(void)const
     {
       return "SBL::Modules::T_Motif_distance_computer_module";
-    };
-
-    template <class ModuleTraits>
-    const boost::program_options::options_description*
-    T_Motif_distance_computer_module<ModuleTraits>::
-    get_options(void)const
-    {
-      return Base::get_options();
-    };
-
-    template <class ModuleTraits>
-    boost::program_options::options_description
-    T_Motif_distance_computer_module<ModuleTraits>::
-    add_options(void)const
-    {
-    };
-
-    template <class ModuleTraits>
-    bool
-    T_Motif_distance_computer_module<ModuleTraits>::
-    check_options(std::string& message)const
-    {
-      return Base::check_options(message);
     };
 
     template <class ModuleTraits>
