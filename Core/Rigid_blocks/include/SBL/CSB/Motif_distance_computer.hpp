@@ -273,7 +273,7 @@ namespace SBL
       std::vector<unsigned> components(num_vertices);
       unsigned num_components = boost::connected_components(this->m_motif_graph, &components[0]);
       //The amount of residue pairs corresponds to the number of edges in the "flow" graph
-      unsigned num_edges = 0;
+      unsigned total_num_edges = 0;
       //initialize the distance
       double distance;
       //The molecular distance computer (typically lRMSD)
@@ -296,6 +296,9 @@ namespace SBL
           // in the comparison
           this->get_component(components, component, i, 1);
 
+          //we need the local amount of edges
+          //(to reverse a part of the lRMSD computation)
+          unsigned num_edges = 0;
           for(typename std::vector<Motif_graph_vertex>::iterator v_it = component.begin();
               v_it != component.end();
               v_it++)
@@ -311,14 +314,19 @@ namespace SBL
               //update number of edges
               num_edges += (this->m_motif_graph[u].structural_motif)->size();
             }
+          total_num_edges += num_edges;
+
+          //ready the conformations
           conformations.push_back(Conformation(coord_one.size(), coord_one.begin(), coord_one.end()));
           conformations.push_back(Conformation(coord_two.size(), coord_two.begin(), coord_two.end()));
 
-          //update the distance and 
-          distance += distance_computer(conformations[0], conformations[1]);
+          //compute the part of the distance 
+          double lrmsd = distance_computer(conformations[0], conformations[1]);
+          distance += (lrmsd * lrmsd * num_edges);
         }
 
-      return distance / num_components;
+      //return the final distance
+      return std::sqrt(distance / total_num_edges);
     }
 
     template <class Structure, class MolecularDistance>
