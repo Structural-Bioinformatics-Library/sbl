@@ -384,6 +384,10 @@ private :
   static inline void prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
                                                              Motif_distance_computer_module* md_module);
 
+  static inline bool check_block_domain_homogeneity(const Structure& s1, const Structure& s2);
+
+  static inline string get_main_domain(const Structure& s);
+
   //! @}
   //! \name Initialization functions
   //! @{
@@ -911,6 +915,7 @@ compare_sublevelsets(std::pair<unsigned, unsigned> persistence_one,
           Structure pc_one, pc_two;
           fill_particles_container_from_graph(g_one, *cc_it_one, pc_one);
           fill_particles_container_from_graph(g_two, *cc_it_two, pc_two); 
+          if(!check_block_domain_homogeneity(pc_one, pc_two)) continue;
           inputs.push_back(Individual_PSAM_input());
           inputs.back().particles_one = pc_one; 
           inputs.back().particles_two = pc_two;
@@ -954,10 +959,52 @@ prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
           Structure* r2;
           r1 = psam_modules->get_module(i)->get_aligned_structure_1();
           r2 = psam_modules->get_module(i)->get_aligned_structure_2();
+          if(!check_block_domain_homogeneity(*r1, *r2)) continue;
           md_module->add_motif_pair(std::make_pair(r1, r2));
         }
     }
 }
+
+template <class Traits>
+bool
+T_Rigid_blocks_workflow<Traits>::
+check_block_domain_homogeneity(const Structure& s1, const Structure& s2)
+{
+  string domain_one = get_main_domain(s1);
+  string domain_two = get_main_domain(s2);
+  return (domain_one.compare(domain_two) == 0);
+}
+
+template <class Traits>
+string
+T_Rigid_blocks_workflow<Traits>::
+get_main_domain(const Structure& s)
+{
+  std::map<string, unsigned> domain_map;
+  unsigned max_domain = 0;
+  string largest_domain = "";
+
+  //For each domain create a key: domain, value: num residues map
+  for(typename Structure::const_iterator it = s.begin(); it != s.end(); it++)
+    {
+      string domain = it->get_domain();
+      if(domain_map.find(domain) != domain_map.end())
+        domain_map[domain]++;
+      else
+        domain_map[domain] = 1;
+    }
+
+  //find the largest represented domain
+  for(typename std::map<string, unsigned>::iterator it = domain_map.begin(); it != domain_map.end(); it++)
+    if(it->second > max_domain)
+      {
+        max_domain = it->second;
+        largest_domain = it->first;
+      }
+  return largest_domain;
+  
+}
+
 
 template <class Traits>
 template <class InputIterator>
