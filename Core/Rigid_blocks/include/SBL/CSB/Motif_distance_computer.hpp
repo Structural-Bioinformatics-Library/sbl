@@ -318,7 +318,7 @@ namespace SBL
           distance += distance_computer(conformations[0], conformations[1]);
         }
 
-      return distance / num_edges;
+      return distance / num_components;
     }
 
     template <class Structure, class MolecularDistance>
