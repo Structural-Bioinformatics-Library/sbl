@@ -1,0 +1,46 @@
+#include <iostream>
+#include <fstream>
+
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
+#include "Canonize_conformation.hpp"
+#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
+
+typedef std::vector<double> Conformation;
+typedef SBL::CSB::T_Molecular_covalent_structure<> Covalent_structure;
+typedef SBL::CSB::T_Canonize_conformation<Covalent_structure, Conformation> Canonize_conformation;
+
+typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
+typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
+typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
+
+
+int main(int argc, char *argv[])
+{
+  if(argc < 3)
+    return -1;
+
+
+  Covalent_structure_loader structure_loader;
+  structure_loader.add_input_file_name(argv[1]);
+  structure_loader.set_coarse_level(0);
+  structure_loader.load(true, std::cout);
+  
+  Conformations_loader conformation_loader;
+  conformation_loader.set_loaded_hydrogen(true);
+  conformation_loader.add_input_pdb_file_name(argv[2]);
+  conformation_loader.load(true, std::cout);
+  
+  const Covalent_structure& S = structure_loader.get_covalent_structure(0);
+  const Conformation& C = conformation_loader.get_geometric_model_ensemble()[0];
+  
+  int pos = atoi(argv[3]);
+  Covalent_structure::Particle_rep p = atoi(argv[3]);
+  
+  Canonize_conformation op;
+  Conformation T = op(S, C, p);
+  std::cout << C << std::endl;
+  std::cout << T << std::endl;
+  return 0;
+}
