@@ -3,7 +3,7 @@
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/Models/Conformation_traits_vector.hpp>
-#include "Canonize_conformation.hpp"
+#include <SBL/CSB/Canonize_conformation.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 #include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 
