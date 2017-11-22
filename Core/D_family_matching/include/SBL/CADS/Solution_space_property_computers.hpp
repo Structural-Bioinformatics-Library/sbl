@@ -104,9 +104,10 @@ namespace SBL
       
     public:
       
-      bool operator<(const D_Solution& sol){return this->score < sol.score; } 
+      inline bool operator<(const D_Solution& sol){return this->score < sol.score; } 
       
-      
+      inline unsigned get_num_meta_clusters() {return this->K; }
+
       //! @}
       //! \name Internal functions
       //! @{
@@ -212,7 +213,11 @@ namespace SBL
         
         // It is useful to have the divergences at each time (for statistics)
         std::vector<unsigned> epsilon_divergences;
-        
+
+
+        inline unsigned get_num_meta_clusters() {return this->best_solution.get_num_meta_clusters(); }
+
+
         // Serialization
         template <class Archive>
         inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)

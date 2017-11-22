@@ -112,7 +112,7 @@ private:
   //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex                  Workflow_vertex;
 
-  typedef typename Traits::Graph                                                Graph;
+  typedef typename Traits::Intersection_graph                                   Intersection_graph;
 
   // typedef T_MST_Solution_computer<typename Traits::Graph>                       MST_Solution_computer;
 
