@@ -69,6 +69,7 @@ namespace SBL
        }
     */
     template <class CovalentStructure, class ConformationType>
+    //class T_Canonize_conformation_using_chiral_atom
     class T_Canonize_conformation
     {
 
@@ -89,7 +90,7 @@ namespace SBL
 				   Conformation_traits::begin(C),
 				   Conformation_traits::end(C),
 				   T);
-    
+
 	//Collect the atoms C and N
 	typename CovalentStructure::Particle_rep c, n;
 	bool found_C = false;
