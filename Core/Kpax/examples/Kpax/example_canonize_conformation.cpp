@@ -40,7 +40,11 @@ int main(int argc, char *argv[])
   
   Canonize_conformation op;
   Conformation T = op(S, C, p);
-  std::cout << C << std::endl;
-  std::cout << T << std::endl;
+  std::cout << C.size()/3 << std::endl;
+  for(std::size_t i = 0; i < C.size()/3; i++)
+    std::cout << " " << C[3*i] << " " << C[3*i+1] << " " << C[3*i+2] << std::endl;
+  std::cout << T.size()/3 << std::endl;
+  for(std::size_t i = 0; i < T.size()/3; i++)
+    std::cout << " " << T[3*i] << " " << T[3*i+1] << " " << T[3*i+2] << std::endl;
   return 0;
 }

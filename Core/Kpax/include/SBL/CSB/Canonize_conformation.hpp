@@ -237,29 +237,27 @@ namespace SBL
       //Based on : https://en.wikipedia.org/wiki/Rotation_matrix
       inline std::vector<std::vector<FT> > get_rot_xz(const ConformationType& C, int pos_n)const
       {	
-	//Vector CA-N
+	//Vector CA-N projected on the plane xy
 	std::vector<FT> can(3, 0);
 	can[0] = Conformation_traits::at(C, 3*pos_n);
 	can[1] = Conformation_traits::at(C, 3*pos_n+1);
-	can[2] = Conformation_traits::at(C, 3*pos_n+2);
+	can[2] = 0;
 	
 	//Normalized CA-N
 	FT N = CGAL::sqrt(can[0]*can[0] + can[1]*can[1] + can[2]*can[2]);
 	can[0] /= N;
 	can[1] /= N;
-	can[2] /= N;
-
-	//We need to make a rotation around z-axis to preserve the
-	//position of CA-C on the z-axis.
-
-	//Vector Oy, normal to the plane xz
-	std::vector<FT> oy(3, 0);
-	oy[1] = 1;
 	
+	// //We need to make a rotation around z-axis to preserve the
+	// //position of CA-C on the z-axis.
 	std::vector<FT> axis(3, 0);
 	axis[2] = 1;	
-	FT sin = this->get_cos(can, oy);
-	FT cos = this->get_sin(can, oy);
+
+	//cos and sin between ox and the projection :
+	std::vector<FT> ox(3, 0);
+	ox[0] = 1;
+	FT cos = this->get_cos(can, ox);
+	FT sin = this->get_sin(can, ox);
 	return this->get_rotation_matrix(axis, cos, sin);
       } 
 
