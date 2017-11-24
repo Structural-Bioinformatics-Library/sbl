@@ -85,5 +85,16 @@ int main(int argc, char *argv[])
   for(std::size_t i = 0; i < T.size()/3; i++)
     std::cout << " " << T[3*i] << " " << T[3*i+1] << " " << T[3*i+2] << std::endl;
   make_vmd_output(T);
+
+  //windows size.
+  int n = 2;
+  Canonize_conformation::Canonized_segment segment = op(S, C, p, n);
+  std::cout << "Canonized segment of radius 2" << std::endl;
+  for(Canonize_conformation::Canonized_segment::const_iterator it = segment.begin(); it != segment.end(); it++)
+    {
+      std::cout << "Pos : " << it->first << std::endl;
+      std::cout << "  " << it->second << std::endl;
+    }
+  
   return 0;
 }
