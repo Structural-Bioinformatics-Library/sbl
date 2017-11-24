@@ -500,7 +500,6 @@ namespace SBL
       for(typename CovalentStructure::Incident_bonds_iterator it = S.incident_bonds_begin(p); it != S.incident_bonds_end(p); it++)
 	{
 	  Particle_rep q = S.get_particle_rep(*it, 1);
-	  std::cout << S.get_graph()[p] << " " << S.get_graph()[q]<< std::endl;
 	    
 	  if(this->is_N(S, p) && ((!reverse && this->is_Ca(S, q)) || (reverse && this->is_C(S, q))))
 	    return std::make_pair(true, q);
