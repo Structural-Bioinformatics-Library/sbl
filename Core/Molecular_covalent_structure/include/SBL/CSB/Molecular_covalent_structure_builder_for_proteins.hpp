@@ -1186,7 +1186,7 @@ namespace SBL
 	  Particle_rep c = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C"));
 	  Particle_rep o = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "O"));
 	  S.add_bond(ch3, c);
-	  S.add_bond(c, o);
+	  S.add_bond(c, o, CovalentStructure::DOUBLE_BOND);
 
 	  if(this->m_coarse_level == 0)
 	    {
