@@ -66,7 +66,7 @@ namespace SBL
 
       typedef T_Kpax<Structure_type>                 Self;
 
-      typedef Structure_type::value_type             Cannonized_Calpha_path;
+      typedef Structure_type::value_type             Canonized_residue;
 
       typedef std::pair<unsigned, unsigned>          Aligned_pair;
 
@@ -154,13 +154,13 @@ namespace SBL
 
       inline void work(const Structure_type& structure_one, const Structure_type& structure_two);
 
-      inline double compute_local_score(const Cannonized_Calpha_path& CA_i, const Cannonized_Calpha_path& CA_j);
+      inline double compute_local_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
-      inline double compute_spatial_score(const Cannonized_Calpha_path& CA_i, const Cannonized_Calpha_path& CA_j);
+      inline double compute_spatial_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
-      inline double compute_blosum_score(const Cannonized_Calpha_path& CA_i, const Cannonized_Calpha_path& CA_j);
+      inline double compute_blosum_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
-      inline double get_gap_penalty(const Cannonized_Calpha_path& CA_i, const Cannonized_Calpha_path& CA_i_minus_one);
+      inline double get_gap_penalty(const Canonized_residue& CA_i, const Canonized_residue& CA_i_minus_one);
 
       //! @}
 
@@ -323,7 +323,7 @@ namespace SBL
     template <class StructureType>
     double
     T_Kpax<StructureType>::
-    compute_local_score(const Cannonized_Calpha_path& CA_i, const Cannonized_Calpha_path& CA_j)
+    compute_local_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       double exponent = 0;
       for(int k = -this->m_n; k <= this->m_n; k++)
@@ -337,7 +337,7 @@ namespace SBL
     template <class StructureType>
     double
     T_Kpax<StructureType>::
-    compute_spatial_score(const Cannonized_Calpha_path& CA_i, const Cannonized_Calpha_path& CA_j)
+    compute_spatial_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       double exponent = 0;
       for(int k = -this->m_n; k <= this->m_n; k++)
@@ -351,7 +351,7 @@ namespace SBL
     template <class StructureType>
     double
     T_Kpax<StructureType>::
-    compute_blossum_score(const Cannonized_Calpha_path& CA_i, const Cannonized_Calpha_path& CA_j)
+    compute_blossum_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       //XRT:: TO BE IMPLEMENTED (IN HIS PAPER DAVE RITCHIE USES W_B = 0 AS DEFAULT)
       return 0;
@@ -361,7 +361,7 @@ namespace SBL
     template <class StructureType>
     double
     T_Kpax<StructureType>::
-    compute_Kpax_score(const Cannonized_Calpha_path& CA_i, const Cannonized_Calpha_path& CA_j)
+    compute_Kpax_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       double K_ij_local = this->compute_local_score(CA_i, CA_j);
       double K_ij_spatial = this->compute_spatial_score(CA_i, CA_j);
@@ -373,7 +373,7 @@ namespace SBL
     template <class StructureType>
     double
     T_Kpax<StructureType>::
-    get_gap_penalty(const Cannonized_Calpha_path& CA_i, const Cannonized_Calpha_path& CA_i_minus_one)
+    get_gap_penalty(const Canonized_residue& CA_i, const Canonized_residue& CA_i_minus_one)
     {
       //gap penalty policy explained in dave ritchie's paper
       if(CA_i[0].sse_type == CA_i_minus_one[0].sse_type)
