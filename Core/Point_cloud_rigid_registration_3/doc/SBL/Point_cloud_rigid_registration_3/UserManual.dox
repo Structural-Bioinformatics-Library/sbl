@@ -59,10 +59,10 @@ coordinates of the points (by default, the double type).
 
 \sbl_begin{blue} The class can be used in two modes :
 
-\li using two point clouds and computing directly the associated rigid
+\li 1) using two point clouds and computing directly the associated rigid
 registration;
 
-\li using two point clouds to initialize a transformation that can be
+\li 2) using two point clouds to initialize a transformation that can be
 reused anytime.
 
 Note that the second one is suited to cases where the same
@@ -71,27 +71,24 @@ transformation has to be applied to a family of point clouds.
 The constructor of   SBL::GT::T_Point_cloud_rigid_registration_3 
 takes two containers of points and computes 
 the associated rigid  transformation. Then the class provides
-functors:
+functors for both modes :
 
-\li Functor taking one point cloud as argument: uses the internal
+\li 1) Functor taking two point clouds as argument: computes and
+stores internally the transformation defined by these two point
+clouds.
+
+\li 2) Functor taking one point cloud as argument: uses the internal
 transformation to transform this point cloud.
 
-\li Functor taking two point clouds as argument: computes and stores
-the  transformation defined by these two point clouds.
+For both modes, the input points clouds can be represented in three different ways :
 \sbl_end{blue}
 
+\li random-access containers of points (e.g arrays or vectors),
 
-\fc{are these valid for the 2 modes???}
-There are three way to call the functors :
+\li pairs of (begin, end) iterators over the containers of points,
 
-\li by providing random-access containers of points (e.g arrays or
-vectors),
-
-\li by providing pairs of (begin, end) iterators over the containers
-of points,
-
-\li by providing triples (size, begin, end), corresponding to the size
-and iterators over containers of the coordinates of the input points.
+\li triples (size, begin, end), corresponding to the size and
+iterators over containers of the coordinates of the input points.
 
 The last one is useful when the input sets of points are represented
 by D-dimensional points, for exemple when computing the distance
