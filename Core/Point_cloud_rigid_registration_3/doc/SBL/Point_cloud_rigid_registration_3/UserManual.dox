@@ -57,7 +57,7 @@ SBL::GT::T_Point_cloud_rigid_registration_3\<\sbl_tparam{FT}\>, where
 \sbl_tparam{FT} is the number type used for representing the
 coordinates of the points (by default, the double type).
 
-\sbl_begin{blue} The class can be used in two modes :
+The class can be used in two modes :
 
 \li 1) using two point clouds and computing directly the associated rigid
 registration;
@@ -71,7 +71,7 @@ transformation has to be applied to a family of point clouds.
 The constructor of   SBL::GT::T_Point_cloud_rigid_registration_3 
 takes two containers of points and computes 
 the associated rigid  transformation. Then the class provides
-functors for both modes :
+functors for the aforementioned two  modes :
 
 \li 1) Functor taking two point clouds as argument: computes and
 stores internally the transformation defined by these two point
@@ -81,7 +81,6 @@ clouds.
 transformation to transform this point cloud.
 
 For both modes, the input points clouds can be represented in three different ways :
-\sbl_end{blue}
 
 \li random-access containers of points (e.g arrays or vectors),
 
