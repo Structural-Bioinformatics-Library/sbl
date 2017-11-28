@@ -347,7 +347,8 @@ This feature is available by
 default but can be turned off using the method
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds . </li>
 
-<li> Some atom names may have different conventions. However, it is
+
+<li>\sbl_begin{blue} Some atom names may have different conventions. However, it is
 important for further calculations (e.g potential energy calculation)
 to have a unique convention for each atom name. When required, we
 fixed the convention for the naming to be the one used within force
@@ -355,7 +356,7 @@ field parameters. For example, hydrogen atoms bonded to the first
 carbon in the N-terminal cap called ACE, or the C-terminal cap called
 NME can be names XHH3 or HH3X, where X is replaced by 1, 2 or 3. In
 Amber force fields, it is named HH3X, so we fixed our convention on
-HH3X and add a converter within the covalent structure loader.</li>
+HH3X and add a converter within the covalent structure loader.\sbl_end{blue}</li>
 
 </ul>
 
