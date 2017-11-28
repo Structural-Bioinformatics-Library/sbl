@@ -149,13 +149,30 @@ the chain identifier, the residue sequence number, and the atom
 name. In doing so, it is possible to find particles in the
 covalent structure from  biochemical information.
 
-In the twin package \sbl_ref_package{Molecular_potential_energy}, the
-concept is used to store biochemical information of a particle, including
-its chain identifier, its residue name and sequence number, and its
-atom name. This allows  retrieving its associated force field
-parameters. Therefore, the comparable and streamable data structure
-SBL::CSB::Particle_info_for_force_field is used. 
+\sbl_begin{blue} A more complete data structure is provided as
+SBL::CSB::Particle_info_for_proteins and defines three features :
 
+\li it stores separatly all the information required for identifying
+the particle; this allows to use the covalent structure in the twin
+package \sbl_ref_package{Molecular_potential_energy} where access to
+the biochemical information is required for associating the force
+field parameters;
+
+\li it provides geometric helper functions for accessing the
+coordinates of the associated particle; it wraps the methods
+SBL::CSB::T_Molecular_covalent_structure::get_x,
+SBL::CSB::T_Molecular_covalent_structure::get_y and
+SBL::CSB::T_Molecular_covalent_structure::get_z into the methods
+SBL::CSB::Particle_info_for_proteins::x,
+SBL::CSB::Particle_info_for_proteins::y,
+SBL::CSB::Particle_info_for_proteins::z .
+
+\li it provides a static helper for finding a particle from its
+biochemical information; it wraps the method
+SBL::CSB::T_Molecular_covalent_structure::find_particle into the
+method SBL::CSB::Particle_info_for_proteins::find
+
+\sbl_end{blue}
 
 \subsection covalent-impl-covstruct Representing covalent structures: main data structure
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
