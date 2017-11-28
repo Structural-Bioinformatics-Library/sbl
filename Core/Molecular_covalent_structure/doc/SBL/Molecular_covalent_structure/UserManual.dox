@@ -346,18 +346,26 @@ them into the built covalent structure, see the package
 This feature is available by
 default but can be turned off using the method
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds . </li>
+</ul>
 
 
-<li>\sbl_begin{blue} Some atom names may have different conventions. However, it is
+<p> <b> Specific atomic naming conventions. </b>
+
+<ul>
+<li>
+Some atom names may have different conventions. However, it is
 important for further calculations (e.g potential energy calculation)
 to have a unique convention for each atom name. When required, we
 fixed the convention for the naming to be the one used within force
 field parameters. For example, hydrogen atoms bonded to the first
 carbon in the N-terminal cap called ACE, or the C-terminal cap called
 NME can be names XHH3 or HH3X, where X is replaced by 1, 2 or 3. In
-Amber force fields, it is named HH3X, so we fixed our convention on
-HH3X and add a converter within the covalent structure loader.\sbl_end{blue}</li>
+Amber force fields, it is named HH3X.
+To handle such cases, we we fixed our convention on
+HH3X. This label is set by a 
+converter called by the covalent structure loader.
 
+</li>
 </ul>
 
 
