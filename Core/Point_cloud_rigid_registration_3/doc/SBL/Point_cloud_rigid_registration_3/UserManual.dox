@@ -59,25 +59,30 @@ coordinates of the points (by default, the double type).
 
 \sbl_begin{blue} The class can be used in two modes :
 
-\li using two point clouds and computing directly the rigid
-registration between the two point clouds;
+\li using two point clouds and computing directly the associated rigid
+registration;
 
 \li using two point clouds to initialize a transformation that can be
-latter used on other points clouds.
+reused anytime.
 
-The first mode is used when the transformation needs to be computed
-each time a registration is computed, while the second mode is used
-when the same transformation has to be applied to a family of point
-clouds.
+Note that the second one is suited to cases where the same
+transformation has to be applied to a family of point clouds.
 
-Ab object SBL::GT::T_Point_cloud_rigid_registration_3 can be
-constructed with two containers of points, in which case there is an
-initial transformation that is computed. Then the class provides
-functors taking one or two point clouds as input : when only one point
-cloud is specified, the internal transformation is used, while a new
-transformation is computed and internally stored when two point clouds
-are specified. There are three way to call the functors :
+The constructor of   SBL::GT::T_Point_cloud_rigid_registration_3 
+takes two containers of points and computes 
+the associated rigid  transformation. Then the class provides
+functors:
+
+\li Functor taking one point cloud as argument: uses the internal
+transformation to transform this point cloud.
+
+\li Functor taking two point clouds as argument: computes and stores
+the  transformation defined by these two point clouds.
 \sbl_end{blue}
+
+
+\fc{are these valid for the 2 modes???}
+There are three way to call the functors :
 
 \li by providing random-access containers of points (e.g arrays or
 vectors),
