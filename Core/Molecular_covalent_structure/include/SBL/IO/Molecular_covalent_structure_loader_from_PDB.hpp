@@ -435,7 +435,7 @@ namespace SBL
 	  if(atom_name.compare("3HH3") == 0)
 	    atom_name = "HH33";
 	  
-	  Particle_info info = this->m_info_builder(it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().residue_name(), atom_name);
+	  Particle_info info = this->m_info_builder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().residue_name(), atom_name);
 	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = structure.find_particle(info);
 	  //Set its index.
 	  if(p.first)
@@ -455,9 +455,9 @@ namespace SBL
       for(unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++)
 	{
 	  const  typename Disulfide_bonds_finder::Disulfide_bond& bond = finder.get_disulfide_bonds()[i];
-	  Particle_info info1 = this->m_info_builder(bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.resname, "SG");
+	  Particle_info info1 = this->m_info_builder(structure, bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.resname, "SG");
 	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p1 = structure.find_particle(info1);
-	  Particle_info info2 = this->m_info_builder(bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.resname, "SG");
+	  Particle_info info2 = this->m_info_builder(structure, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.resname, "SG");
 	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p2 = structure.find_particle(info2);
 	  if(p1.first && p2.first)
 	    {

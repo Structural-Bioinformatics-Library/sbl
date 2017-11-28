@@ -104,7 +104,8 @@ namespace SBL
     class T_Particle_info_builder<Particle_info_for_force_field>
     {
     public:
-      Particle_info_for_force_field operator()(char chain_id, int res_id, const std::string& res_name, const std::string& atom_name)const
+      template <class CovalentStructure> 
+      Particle_info_for_force_field operator()(const CovalentStructure& S, char chain_id, int res_id, const std::string& res_name, const std::string& atom_name)const
       {
 	Particle_info_for_force_field info;
 	info.chain_id = chain_id;

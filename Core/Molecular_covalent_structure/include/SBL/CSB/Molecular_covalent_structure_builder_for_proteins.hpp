@@ -59,7 +59,8 @@ namespace SBL
     class T_Particle_info_builder<std::string>
     {
     public:
-      std::string operator()(char chain_id, int res_id, const std::string& res_name, const std::string& atom_name)const
+      template <class CovalentStructure> 
+      std::string operator()(const CovalentStructure& S, char chain_id, int res_id, const std::string& res_name, const std::string& atom_name)const
       {
 	std::ostringstream oss;
 	oss << chain_id << "-" << res_id << "-" << atom_name;
@@ -222,8 +223,8 @@ namespace SBL
       if(this->m_coarse_level > 0)
 	return;
       
-      Particle_rep ha1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA1"));
-      Particle_rep ha2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA2"));
+      Particle_rep ha1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA1"));
+      Particle_rep ha2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA2"));
       S.add_bond(c_alpha, ha1);
       S.add_bond(c_alpha, ha2);
     }
@@ -237,16 +238,16 @@ namespace SBL
       if(this->m_coarse_level == 3)
 	return;
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
       S.add_bond(c_alpha, c_beta);
       
       if(this->m_coarse_level > 0)
 	return;
       
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hb3 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB3"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hb3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB3"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -261,22 +262,22 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "P1-SER-1"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "P1-SER-1"));
 	  S.add_bond(c_alpha, p1);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep o_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "OG"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep o_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "OG"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, o_gamma);
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hg = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hg = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -291,26 +292,26 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "P1-THR-1"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "P1-THR-1"));
 	  S.add_bond(c_alpha, p1);
 	  return;
 	}
 
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG2"));
-      Particle_rep o_gamma_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "OG1"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG2"));
+      Particle_rep o_gamma_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "OG1"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma_2);
       S.add_bond(c_beta, o_gamma_1);
       if(this->m_coarse_level > 0)
 	return;
       
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB"));
-      Particle_rep hg21 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG21"));
-      Particle_rep hg22 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG22"));
-      Particle_rep hg23 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG23"));
-      Particle_rep hg1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG1"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB"));
+      Particle_rep hg21 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG21"));
+      Particle_rep hg22 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG22"));
+      Particle_rep hg23 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG23"));
+      Particle_rep hg1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG1"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb);
       S.add_bond(c_gamma_2, hg21);
@@ -327,22 +328,22 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "C5-CYS-1"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "C5-CYS-1"));
 	  S.add_bond(c_alpha, p1);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep s_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SG"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep s_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SG"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, s_gamma);
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hg = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hg = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -357,28 +358,28 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "C2-VAL-1"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "C2-VAL-1"));
 	  S.add_bond(c_alpha, p1);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG1"));
-      Particle_rep c_gamma_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG2"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG1"));
+      Particle_rep c_gamma_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG2"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma_1);
       S.add_bond(c_beta, c_gamma_2);
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB"));
-      Particle_rep hg11 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG11"));
-      Particle_rep hg12 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG12"));
-      Particle_rep hg13 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG13"));
-      Particle_rep hg21 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG21"));
-      Particle_rep hg22 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG22"));
-      Particle_rep hg23 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG23"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB"));
+      Particle_rep hg11 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG11"));
+      Particle_rep hg12 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG12"));
+      Particle_rep hg13 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG13"));
+      Particle_rep hg21 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG21"));
+      Particle_rep hg22 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG22"));
+      Particle_rep hg23 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG23"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb);
       S.add_bond(c_gamma_1, hg11);
@@ -396,15 +397,15 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "C1-LEU-1"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "C1-LEU-1"));
 	  S.add_bond(c_alpha, p1);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep c_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD1"));
-      Particle_rep c_delta_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD2"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep c_delta_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD1"));
+      Particle_rep c_delta_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD2"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, c_delta_1);
@@ -412,16 +413,16 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hg = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG"));
-      Particle_rep hd11 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD11"));
-      Particle_rep hd12 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD12"));
-      Particle_rep hd13 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD13"));
-      Particle_rep hd21 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD21"));
-      Particle_rep hd22 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD22"));
-      Particle_rep hd23 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD23"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hg = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG"));
+      Particle_rep hd11 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD11"));
+      Particle_rep hd12 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD12"));
+      Particle_rep hd13 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD13"));
+      Particle_rep hd21 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD21"));
+      Particle_rep hd22 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD22"));
+      Particle_rep hd23 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD23"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -442,15 +443,15 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "C1-ISO-1"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "C1-ISO-1"));
 	  S.add_bond(c_alpha, p1);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG2"));
-      Particle_rep c_gamma_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG1"));
-      Particle_rep c_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD1"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG2"));
+      Particle_rep c_gamma_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG1"));
+      Particle_rep c_delta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD1"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma_1);
       S.add_bond(c_gamma_1, c_delta);
@@ -458,16 +459,16 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB"));
-      Particle_rep hg21 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG21"));
-      Particle_rep hg22 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG22"));
-      Particle_rep hg23 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG23"));
-      Particle_rep hg11 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG11"));
-      Particle_rep hg12 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG12"));
-      Particle_rep hd1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD1"));
-      Particle_rep hd2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD2"));
-      Particle_rep hd3 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD3"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB"));
+      Particle_rep hg21 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG21"));
+      Particle_rep hg22 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG22"));
+      Particle_rep hg23 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG23"));
+      Particle_rep hg11 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG11"));
+      Particle_rep hg12 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG12"));
+      Particle_rep hd1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD1"));
+      Particle_rep hd2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD2"));
+      Particle_rep hd3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD3"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb);
       S.add_bond(c_gamma_1, hg11);
@@ -488,15 +489,15 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "C5-MET-1"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "C5-MET-1"));
 	  S.add_bond(c_alpha, p1);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep s_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SD"));
-      Particle_rep c_epsilon = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CE"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep s_delta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SD"));
+      Particle_rep c_epsilon = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CE"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, s_delta);
@@ -504,14 +505,14 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hg1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG1"));
-      Particle_rep hg2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG2"));
-      Particle_rep he1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE1"));
-      Particle_rep he2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE2"));
-      Particle_rep he3 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE3"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hg1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG1"));
+      Particle_rep hg2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG2"));
+      Particle_rep he1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE1"));
+      Particle_rep he2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE2"));
+      Particle_rep he3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE3"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -530,16 +531,16 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "C2-PRO-1"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "C2-PRO-1"));
 	  S.add_bond(c_alpha, p1);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep c_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD"));
-      Particle_rep c_epsilon = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CE"));
-      Particle_rep n_zeta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "NZ"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep c_delta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD"));
+      Particle_rep c_epsilon = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CE"));
+      Particle_rep n_zeta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "NZ"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, c_delta);
@@ -549,15 +550,15 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB"));
-      Particle_rep hg1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG1"));
-      Particle_rep hg2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG2"));
-      Particle_rep hd1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD1"));
-      Particle_rep hd2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD2"));
-      Particle_rep he1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE1"));
-      Particle_rep he2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE2"));
-      Particle_rep hz = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HZ"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB"));
+      Particle_rep hg1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG1"));
+      Particle_rep hg2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG2"));
+      Particle_rep hd1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD1"));
+      Particle_rep hd2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD2"));
+      Particle_rep he1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE1"));
+      Particle_rep he2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE2"));
+      Particle_rep hz = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HZ"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb);
       S.add_bond(c_gamma, hg1);
@@ -577,9 +578,9 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SC4-PHE-1"));
-	  Particle_rep p2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SC4-PHE-2"));
-	  Particle_rep p3 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SC4-PHE-3"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SC4-PHE-1"));
+	  Particle_rep p2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SC4-PHE-2"));
+	  Particle_rep p3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SC4-PHE-3"));
 	  S.add_bond(c_alpha, p1);
 	  S.add_bond(p1, p2);
 	  S.add_bond(p1, p3);
@@ -587,13 +588,13 @@ namespace SBL
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep c_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD1"));
-      Particle_rep c_delta_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD2"));
-      Particle_rep c_epsilon_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CE1"));
-      Particle_rep c_epsilon_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CE2"));
-      Particle_rep c_zeta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CZ"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep c_delta_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD1"));
+      Particle_rep c_delta_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD2"));
+      Particle_rep c_epsilon_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CE1"));
+      Particle_rep c_epsilon_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CE2"));
+      Particle_rep c_zeta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CZ"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, c_delta_1, CovalentStructure::DOUBLE_BOND);
@@ -605,14 +606,14 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hd1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD1"));
-      Particle_rep hd2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD2"));
-      Particle_rep he1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE1"));
-      Particle_rep he2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE2"));
-      Particle_rep hz = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HZ"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hd1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD1"));
+      Particle_rep hd2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD2"));
+      Particle_rep he1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE1"));
+      Particle_rep he2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE2"));
+      Particle_rep hz = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HZ"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -630,9 +631,9 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SC4-TYR-1"));
-	  Particle_rep p2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SC4-TYR-2"));
-	  Particle_rep p3 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SP1-TYR-3"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SC4-TYR-1"));
+	  Particle_rep p2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SC4-TYR-2"));
+	  Particle_rep p3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SP1-TYR-3"));
 	  S.add_bond(c_alpha, p1);
 	  S.add_bond(p1, p2);
 	  S.add_bond(p1, p3);
@@ -640,14 +641,14 @@ namespace SBL
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep c_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD1"));
-      Particle_rep c_delta_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD2"));
-      Particle_rep c_epsilon_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CE1"));
-      Particle_rep c_epsilon_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CE2"));
-      Particle_rep o_heta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "OH"));
-      Particle_rep c_zeta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CZ"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep c_delta_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD1"));
+      Particle_rep c_delta_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD2"));
+      Particle_rep c_epsilon_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CE1"));
+      Particle_rep c_epsilon_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CE2"));
+      Particle_rep o_heta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "OH"));
+      Particle_rep c_zeta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CZ"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, c_delta_1, CovalentStructure::DOUBLE_BOND);
@@ -660,15 +661,15 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hd1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD1"));
-      Particle_rep hd2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD2"));
-      Particle_rep hh = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HH"));
-      Particle_rep he1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE1"));
-      Particle_rep he2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE2"));
-      Particle_rep hz = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HZ"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hd1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD1"));
+      Particle_rep hd2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD2"));
+      Particle_rep hh = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HH"));
+      Particle_rep he1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE1"));
+      Particle_rep he2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE2"));
+      Particle_rep hz = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HZ"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -688,10 +689,10 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SC4-TRP-1"));
-	  Particle_rep p2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SP1-TRP-2"));
-	  Particle_rep p3 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SC4-TRP-3"));
-	  Particle_rep p4 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SC4-TRP-4"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SC4-TRP-1"));
+	  Particle_rep p2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SP1-TRP-2"));
+	  Particle_rep p3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SC4-TRP-3"));
+	  Particle_rep p4 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SC4-TRP-4"));
 	  S.add_bond(c_alpha, p1);
 	  S.add_bond(p1, p2);
 	  S.add_bond(p1, p3);
@@ -701,16 +702,16 @@ namespace SBL
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep c_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD1"));
-      Particle_rep n_epsilon_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "NE1"));
-      Particle_rep c_delta_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD2"));
-      Particle_rep c_epsilon_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CE2"));
-      Particle_rep c_epsilon_3 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CE3"));
-      Particle_rep c_zeta_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CZ2"));
-      Particle_rep c_zeta_3 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CZ3"));
-      Particle_rep c_heta_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CH2"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep c_delta_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD1"));
+      Particle_rep n_epsilon_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "NE1"));
+      Particle_rep c_delta_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD2"));
+      Particle_rep c_epsilon_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CE2"));
+      Particle_rep c_epsilon_3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CE3"));
+      Particle_rep c_zeta_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CZ2"));
+      Particle_rep c_zeta_3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CZ3"));
+      Particle_rep c_heta_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CH2"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, c_delta_1, CovalentStructure::DOUBLE_BOND);
@@ -726,15 +727,15 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep he1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE1")); 
-      Particle_rep hd2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD2"));
-      Particle_rep he2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE2"));
-      Particle_rep he3 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE3"));    
-      Particle_rep hz2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HZ2"));  
-      Particle_rep hh2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HH2"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep he1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE1")); 
+      Particle_rep hd2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD2"));
+      Particle_rep he2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE2"));
+      Particle_rep he3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE3"));    
+      Particle_rep hz2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HZ2"));  
+      Particle_rep hh2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HH2"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -754,15 +755,15 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "Qa-ASP-1"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "Qa-ASP-1"));
 	  S.add_bond(c_alpha, p1);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep o_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "OD1"));
-      Particle_rep o_delta_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "OD2"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep o_delta_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "OD1"));
+      Particle_rep o_delta_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "OD2"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, o_delta_1, CovalentStructure::DOUBLE_BOND);
@@ -770,10 +771,10 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hd2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD2"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hd2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD2"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -788,16 +789,16 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "Qa-GLU-1"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "Qa-GLU-1"));
 	  S.add_bond(c_alpha, p1);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep c_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD"));
-      Particle_rep o_epsilon_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "OE1"));
-      Particle_rep o_epsilon_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "OE2"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep c_delta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD"));
+      Particle_rep o_epsilon_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "OE1"));
+      Particle_rep o_epsilon_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "OE2"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, c_delta);
@@ -806,12 +807,12 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hg1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG1"));
-      Particle_rep hg2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG2"));
-      Particle_rep he2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE2"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hg1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG1"));
+      Particle_rep hg2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG2"));
+      Particle_rep he2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE2"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -828,15 +829,15 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "P5-ASP-1"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "P5-ASP-1"));
 	  S.add_bond(c_alpha, p1);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep o_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "OD1"));
-      Particle_rep n_delta_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "ND2"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep o_delta_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "OD1"));
+      Particle_rep n_delta_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "ND2"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, o_delta_1, CovalentStructure::DOUBLE_BOND);
@@ -844,11 +845,11 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hd21 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD21"));
-      Particle_rep hd22 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD22"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hd21 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD21"));
+      Particle_rep hd22 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD22"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -863,16 +864,16 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "P4-GLN-1"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "P4-GLN-1"));
 	  S.add_bond(c_alpha, p1);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep c_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD"));
-      Particle_rep o_epsilon_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "OE1"));
-      Particle_rep n_epsilon_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "NE2"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep c_delta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD"));
+      Particle_rep o_epsilon_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "OE1"));
+      Particle_rep n_epsilon_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "NE2"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, c_delta);
@@ -881,13 +882,13 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hg1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG1"));
-      Particle_rep hg2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG2"));
-      Particle_rep he21 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE21"));
-      Particle_rep he22 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE22"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hg1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG1"));
+      Particle_rep hg2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG2"));
+      Particle_rep he21 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE21"));
+      Particle_rep he22 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE22"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -904,9 +905,9 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SC4-HIS-1"));
-	  Particle_rep p2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SP1-HIS-2"));
-	  Particle_rep p3 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "SP1-HIS-3"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SC4-HIS-1"));
+	  Particle_rep p2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SP1-HIS-2"));
+	  Particle_rep p3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "SP1-HIS-3"));
 	  S.add_bond(c_alpha, p1);
 	  S.add_bond(p1, p2);
 	  S.add_bond(p1, p3);
@@ -914,12 +915,12 @@ namespace SBL
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep n_delta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "ND1"));
-      Particle_rep c_delta_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD2"));
-      Particle_rep c_epsilon_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CE1"));
-      Particle_rep n_epsilon_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "NE2"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep n_delta_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "ND1"));
+      Particle_rep c_delta_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD2"));
+      Particle_rep c_epsilon_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CE1"));
+      Particle_rep n_epsilon_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "NE2"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, n_delta_1);
@@ -929,13 +930,13 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hd1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD1"));
-      Particle_rep hd2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD2"));
-      Particle_rep he1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE1"));
-      Particle_rep he2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE2"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hd1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD1"));
+      Particle_rep hd2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD2"));
+      Particle_rep he1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE1"));
+      Particle_rep he2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE2"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -953,18 +954,18 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "C3-LYS-1"));
-	  Particle_rep p2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "Qd-LYS-2"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "C3-LYS-1"));
+	  Particle_rep p2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "Qd-LYS-2"));
 	  S.add_bond(c_alpha, p1);
 	  S.add_bond(p1, p2);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep c_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD"));
-      Particle_rep c_epsilon = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CE"));
-      Particle_rep n_zeta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "NZ"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep c_delta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD"));
+      Particle_rep c_epsilon = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CE"));
+      Particle_rep n_zeta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "NZ"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, c_delta);
@@ -973,18 +974,18 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hg1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG1"));
-      Particle_rep hg2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG2"));
-      Particle_rep hd1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD1"));
-      Particle_rep hd2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD2"));
-      Particle_rep he1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE1"));
-      Particle_rep he2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE2"));
-      Particle_rep hz1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HZ1"));
-      Particle_rep hz2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HZ2"));
-      Particle_rep hz3 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HZ3"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hg1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG1"));
+      Particle_rep hg2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG2"));
+      Particle_rep hd1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD1"));
+      Particle_rep hd2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD2"));
+      Particle_rep he1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE1"));
+      Particle_rep he2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE2"));
+      Particle_rep hz1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HZ1"));
+      Particle_rep hz2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HZ2"));
+      Particle_rep hz3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HZ3"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -1007,20 +1008,20 @@ namespace SBL
     {
       if(this->m_coarse_level == 3)
 	{
-	  Particle_rep p1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "P5-ARG-1"));
-	  Particle_rep p2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "N0-ARG-2"));
+	  Particle_rep p1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "P5-ARG-1"));
+	  Particle_rep p2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "N0-ARG-2"));
 	  S.add_bond(c_alpha, p1);
 	  S.add_bond(p1, p2);
 	  return;
 	}
       
-      Particle_rep c_beta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CB"));
-      Particle_rep c_gamma = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CG"));
-      Particle_rep c_delta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CD"));
-      Particle_rep n_epsilon = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "NE"));
-      Particle_rep c_zeta = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "CZ"));
-      Particle_rep n_heta_1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "NH1"));
-      Particle_rep n_heta_2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "NH2"));
+      Particle_rep c_beta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CB"));
+      Particle_rep c_gamma = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CG"));
+      Particle_rep c_delta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CD"));
+      Particle_rep n_epsilon = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "NE"));
+      Particle_rep c_zeta = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "CZ"));
+      Particle_rep n_heta_1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "NH1"));
+      Particle_rep n_heta_2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "NH2"));
       S.add_bond(c_alpha, c_beta);
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, c_delta);
@@ -1031,18 +1032,18 @@ namespace SBL
       
       if(this->m_coarse_level > 0)
 	return;
-      Particle_rep ha = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HA"));
-      Particle_rep hb1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB1"));
-      Particle_rep hb2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HB2"));
-      Particle_rep hg1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG1"));
-      Particle_rep hg2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HG2"));
-      Particle_rep hd1 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD1"));
-      Particle_rep hd2 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HD2"));
-      Particle_rep he = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HE"));
-      Particle_rep hh11 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HH11"));
-      Particle_rep hh12 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HH12"));
-      Particle_rep hh21 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HH21"));
-      Particle_rep hh22 = S.add_particle(this->m_info_builder(chain_id, residue.first, ter + residue.second, "HH22"));
+      Particle_rep ha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HA"));
+      Particle_rep hb1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB1"));
+      Particle_rep hb2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HB2"));
+      Particle_rep hg1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG1"));
+      Particle_rep hg2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HG2"));
+      Particle_rep hd1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD1"));
+      Particle_rep hd2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HD2"));
+      Particle_rep he = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HE"));
+      Particle_rep hh11 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HH11"));
+      Particle_rep hh12 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HH12"));
+      Particle_rep hh21 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HH21"));
+      Particle_rep hh22 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, ter + residue.second, "HH22"));
       S.add_bond(c_alpha, ha);
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
@@ -1134,7 +1135,7 @@ namespace SBL
       
       if(this->m_coarse_level > 1)
 	{
-	  c_alpha = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CA"));
+	  c_alpha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "CA"));
 	  return std::make_pair(c_alpha, c_alpha);
 	}
 
@@ -1143,9 +1144,9 @@ namespace SBL
 	resname = "N" + resname;
       if(is_last)
 	resname = "C" + resname;
-      Particle_rep nitrogen = S.add_particle(this->m_info_builder(chain_id, residue.first, resname, "N"));
-      c_alpha = S.add_particle(this->m_info_builder(chain_id, residue.first, resname, "CA"));
-      Particle_rep carbon = S.add_particle(this->m_info_builder(chain_id, residue.first, resname, "C"));
+      Particle_rep nitrogen = S.add_particle(this->m_info_builder(S, chain_id, residue.first, resname, "N"));
+      c_alpha = S.add_particle(this->m_info_builder(S, chain_id, residue.first, resname, "CA"));
+      Particle_rep carbon = S.add_particle(this->m_info_builder(S, chain_id, residue.first, resname, "C"));
       
       S.add_bond(nitrogen, c_alpha);
       S.add_bond(c_alpha, carbon);
@@ -1165,7 +1166,7 @@ namespace SBL
 	atom_name = "P4-ALA-0";
       else
 	atom_name = "P5-" + residue.second + "-0";
-      Particle_rep bb = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, atom_name));
+      Particle_rep bb = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, atom_name));
 
       this->make_sidechain(chain_id, residue, S, bb);
       return std::make_pair(bb, bb);
@@ -1182,17 +1183,17 @@ namespace SBL
       //Special case when the first residue is ACE in atomic representation (with or without hydrogens)
       if(this->m_coarse_level < 2 && residue.second.compare("ACE") == 0)
 	{
-	  Particle_rep ch3 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CH3"));
-	  Particle_rep c = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C"));
-	  Particle_rep o = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "O"));
+	  Particle_rep ch3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "CH3"));
+	  Particle_rep c = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "C"));
+	  Particle_rep o = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "O"));
 	  S.add_bond(ch3, c);
 	  S.add_bond(c, o, CovalentStructure::DOUBLE_BOND);
 
 	  if(this->m_coarse_level == 0)
 	    {
-	      Particle_rep hh1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "HH31"));
-	      Particle_rep hh2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "HH32"));
-	      Particle_rep hh3 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "HH33"));
+	      Particle_rep hh1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "HH31"));
+	      Particle_rep hh2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "HH32"));
+	      Particle_rep hh3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "HH33"));
 	      S.add_bond(ch3, hh1);
 	      S.add_bond(ch3, hh2);
 	      S.add_bond(ch3, hh3);
@@ -1203,13 +1204,13 @@ namespace SBL
       
       Particle_rep c_alpha;
       std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha, true, false);
-      Particle_rep oxygen = S.add_particle(this->m_info_builder(chain_id, residue.first, "N" + residue.second, "O"));
+      Particle_rep oxygen = S.add_particle(this->m_info_builder(S, chain_id, residue.first, "N" + residue.second, "O"));
       S.add_bond(p.second, oxygen, CovalentStructure::DOUBLE_BOND);
       if(this->m_coarse_level < 1)
 	{
-	  Particle_rep h1 = S.add_particle(this->m_info_builder(chain_id, residue.first, "N" + residue.second, "H1"));
-	  Particle_rep h2 = S.add_particle(this->m_info_builder(chain_id, residue.first, "N" + residue.second, "H2"));
-	  Particle_rep h3 = S.add_particle(this->m_info_builder(chain_id, residue.first, "N" + residue.second, "H3"));
+	  Particle_rep h1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, "N" + residue.second, "H1"));
+	  Particle_rep h2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, "N" + residue.second, "H2"));
+	  Particle_rep h3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, "N" + residue.second, "H3"));
 	  S.add_bond(p.first, h1);
 	  S.add_bond(p.first, h2);
 	  S.add_bond(p.first, h3);
@@ -1232,12 +1233,12 @@ namespace SBL
       
       Particle_rep c_alpha;
       std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha, false, false);
-      Particle_rep oxygen = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "O"));
+      Particle_rep oxygen = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "O"));
       S.add_bond(p.second, oxygen, CovalentStructure::DOUBLE_BOND);
             
       if(this->m_coarse_level < 1)
 	{
-	  Particle_rep h = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "H"));
+	  Particle_rep h = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "H"));
 	  S.add_bond(p.first, h);
 	}
       if(this->m_coarse_level < 2)
@@ -1256,16 +1257,16 @@ namespace SBL
       //Special case when the last residue is NME in atomic representation (with or without hydrogens)
       if(this->m_coarse_level < 2 && residue.second.compare("NME") == 0)
 	{
-	  Particle_rep n = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C"));
-	  Particle_rep ch3 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CH3"));
+	  Particle_rep n = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "C"));
+	  Particle_rep ch3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "CH3"));
 	  S.add_bond(n, ch3);
 
 	  if(this->m_coarse_level == 0)
 	    {
-	      Particle_rep h = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "H"));
-	      Particle_rep hh1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "1HH3"));
-	      Particle_rep hh2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "2HH3"));
-	      Particle_rep hh3 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "3HH3"));
+	      Particle_rep h = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "H"));
+	      Particle_rep hh1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "1HH3"));
+	      Particle_rep hh2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "2HH3"));
+	      Particle_rep hh3 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, residue.second, "3HH3"));
 	      S.add_bond(n, h);
 	      S.add_bond(ch3, hh1);
 	      S.add_bond(ch3, hh2);
@@ -1279,13 +1280,13 @@ namespace SBL
       std::pair<Particle_rep, Particle_rep> p = this->make_backbone(chain_id, residue, S, c_alpha, false, true);
       if(this->m_coarse_level < 2)
 	{
-	  Particle_rep ot1 = S.add_particle(this->m_info_builder(chain_id, residue.first, "C" + residue.second, "O"));
-	  Particle_rep ot2 = S.add_particle(this->m_info_builder(chain_id, residue.first, "C" + residue.second, "OXT"));
+	  Particle_rep ot1 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, "C" + residue.second, "O"));
+	  Particle_rep ot2 = S.add_particle(this->m_info_builder(S, chain_id, residue.first, "C" + residue.second, "OXT"));
 	  S.add_bond(p.second, ot1, CovalentStructure::DOUBLE_BOND);
 	  S.add_bond(p.second, ot2);
 	  if(this->m_coarse_level < 1)
 	    {
-	      Particle_rep h = S.add_particle(this->m_info_builder(chain_id, residue.first, "C" + residue.second, "H"));
+	      Particle_rep h = S.add_particle(this->m_info_builder(S, chain_id, residue.first, "C" + residue.second, "H"));
 	      S.add_bond(p.first, h);
 	    }
 	  this->make_sidechain(chain_id, residue, S, c_alpha, "C");   
@@ -1342,11 +1343,11 @@ namespace SBL
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     add_water(char chain_id, int res_id, CovalentStructure& S)const
     {
-      Particle_rep o = S.add_particle(this->m_info_builder(chain_id, res_id, "HOH", "O"));
+      Particle_rep o = S.add_particle(this->m_info_builder(S, chain_id, res_id, "HOH", "O"));
       if(this->m_coarse_level < 1)
 	{
-	  Particle_rep h1 = S.add_particle(this->m_info_builder(chain_id, res_id, "HOH", "H"));
-	  Particle_rep h2 = S.add_particle(this->m_info_builder(chain_id, res_id, "HOH", "H"));
+	  Particle_rep h1 = S.add_particle(this->m_info_builder(S, chain_id, res_id, "HOH", "H"));
+	  Particle_rep h2 = S.add_particle(this->m_info_builder(S, chain_id, res_id, "HOH", "H"));
 	  S.add_bond(o, h1);
 	  S.add_bond(o, h2);
 	}
