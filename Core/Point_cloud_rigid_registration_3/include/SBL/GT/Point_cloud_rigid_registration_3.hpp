@@ -185,7 +185,7 @@ namespace SBL
       //! Same as before, but input is coordinates
       template <class InputIterator1, class InputIterator2, class OutputIterator>
       inline OutputIterator operator()(unsigned size_1, InputIterator1 begin_1, InputIterator1 end_1,
-				       unsigned size_2, InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)const;
+				       unsigned size_2, InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out);
   
       //! Same as before, but points are represented by input iterators.
       template <class InputIterator1, class InputIterator2, class OutputIterator>
@@ -442,7 +442,7 @@ namespace SBL
     OutputIterator
     T_Point_cloud_rigid_registration_3<FT>::operator()(unsigned size_1, InputIterator1 begin_1, InputIterator1 end_1,
 						       unsigned size_2, InputIterator2 begin_2, InputIterator2 end_2,
-						       OutputIterator out)const
+						       OutputIterator out)
     {
       std::vector<Point_3> points_1;
       std::vector<Point_3> points_2;
