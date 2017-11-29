@@ -326,7 +326,9 @@ namespace SBL
     typename T_Point_cloud_rigid_registration_3<FT>::Point_3
     T_Point_cloud_rigid_registration_3<FT>::compute_centroid(const PointContainer& x)const
     {
-      return CGAL::centroid(x.begin(), x.end());
+      CGAL::NT_converter<typename PointContainer::value_type::R::FT, FT> converter;
+      typename PointContainer::value_type c = CGAL::centroid(x.begin(), x.end());
+      return Point_3(converter(c[0]),converter(c[1]),converter(c[2]));
     }
     
     template <class FT>
