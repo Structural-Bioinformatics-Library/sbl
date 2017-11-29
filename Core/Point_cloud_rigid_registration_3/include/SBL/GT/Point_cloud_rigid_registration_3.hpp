@@ -166,15 +166,15 @@ namespace SBL
     
       //! Make the rigid registration of the container wrt the internal transformation.
       template <class PointContainer, class OutputIterator>
-      inline OutputIterator operator()(const PointContainer& points, OutputIterator out)const; 
+      inline OutputIterator transform(const PointContainer& points, OutputIterator out)const; 
   
       //! Same as before, but input is coordinates
       template <class InputIterator, class OutputIterator>
-      inline OutputIterator operator()(unsigned size, InputIterator begin, InputIterator end, OutputIterator out)const;
+      inline OutputIterator transform(unsigned size, InputIterator begin, InputIterator end, OutputIterator out)const;
   
       //! Same as before, but points are represented by input iterators.
       template <class InputIterator, class OutputIterator>
-      inline OutputIterator operator()(InputIterator begin, InputIterator end, OutputIterator out)const;  
+      inline OutputIterator transform(InputIterator begin, InputIterator end, OutputIterator out)const;  
 
     public: 
     
@@ -182,12 +182,12 @@ namespace SBL
       template <class PointContainer1, class PointContainer2, class OutputIterator>
       inline OutputIterator operator()(const PointContainer1& points_1, const PointContainer2& points_2, OutputIterator out); 
   
-      //! Same as before, but points are represented by input iterators.
+      //! Same as before, but input is coordinates
       template <class InputIterator1, class InputIterator2, class OutputIterator>
       inline OutputIterator operator()(unsigned size_1, InputIterator1 begin_1, InputIterator1 end_1,
 				       unsigned size_2, InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)const;
   
-      //! Same as before, but input is coordinates
+      //! Same as before, but points are represented by input iterators.
       template <class InputIterator1, class InputIterator2, class OutputIterator>
       inline OutputIterator operator()(InputIterator1 begin_1, InputIterator1 end_1,
 				       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out);
@@ -360,7 +360,7 @@ namespace SBL
     template <class FT>
     template <class PointContainer, class OutputIterator>
     OutputIterator 
-    T_Point_cloud_rigid_registration_3<FT>::operator()(const PointContainer& x, OutputIterator out)const
+    T_Point_cloud_rigid_registration_3<FT>::transform(const PointContainer& x, OutputIterator out)const
     {
       if(!this->m_has_transformation)
 	return this->points_to_coordinates(x, out);
@@ -380,24 +380,14 @@ namespace SBL
     template <class FT>
     template <class InputIterator, class OutputIterator>
     OutputIterator 
-    T_Point_cloud_rigid_registration_3<FT>::operator()(unsigned size, InputIterator begin, InputIterator end, OutputIterator out)const
-    {
-      std::vector<Point_3> points(begin, end);
-      return (*this)(points, out);
-    }
-    
-    template <class FT>
-    template <class InputIterator, class OutputIterator>
-    OutputIterator 
-    T_Point_cloud_rigid_registration_3<FT>::operator()(InputIterator begin, InputIterator end, OutputIterator out)const
+    T_Point_cloud_rigid_registration_3<FT>::transform(unsigned size, InputIterator begin, InputIterator end, OutputIterator out)const
     {
       if(!this->m_has_transformation)
 	return std::copy(begin, end, out);
 
       std::vector<Point_3> points;
       InputIterator it = begin;
-      int dim = std::distance(begin, end);
-      for(std::size_t i = 0; i < dim/3; i++)
+      for(std::size_t i = 0; i < size/3; i++)
 	{
 	  FT x = *it;
 	  it++;
@@ -408,7 +398,16 @@ namespace SBL
 	  points.push_back(Point_3(x, y, z));
 	}
 
-      return (*this)(points, out);
+      return this->transform(points, out);
+    }
+    
+    template <class FT>
+    template <class InputIterator, class OutputIterator>
+    OutputIterator 
+    T_Point_cloud_rigid_registration_3<FT>::transform(InputIterator begin, InputIterator end, OutputIterator out)const
+    {
+      std::vector<Point_3> points(begin, end);
+      return this->transform(points, out);
     }
     
     template <class FT>
