@@ -71,13 +71,13 @@ transformation has to be applied to a family of point clouds.
 The constructor of   SBL::GT::T_Point_cloud_rigid_registration_3 
 takes two containers of points and computes 
 the associated rigid  transformation. Then the class provides
-functors for the aforementioned two  modes :
+functors and methods for the aforementioned two  modes :
 
 \li 1) Functor taking two point clouds as argument: computes and
 stores internally the transformation defined by these two point
 clouds.
 
-\li 2) Functor taking one point cloud as argument: uses the internal
+\li 2) Method <em>transform</em> taking one point cloud as argument: uses the internal
 transformation to transform this point cloud.
 
 For both modes, the input points clouds can be represented in three different ways :
