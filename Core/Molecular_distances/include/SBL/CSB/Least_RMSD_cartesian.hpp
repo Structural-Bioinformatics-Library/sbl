@@ -127,7 +127,7 @@ namespace SBL
 
     public: 
 
-      inline FT operator()(const Conformation& p, const Conformation& q)const;
+      inline FT operator()(const Conformation& p, const Conformation& q);
   
     };//end class T_Least_RMSD_cartesian
 
@@ -160,7 +160,7 @@ namespace SBL
 
       typedef typename Base::FT                                                                        FT;
 
-      inline FT operator()(const Conformation& p, const Conformation& q)const;
+      inline FT operator()(const Conformation& p, const Conformation& q);
   
     };//end class T_Least_RMSD_cartesian_with_chirality
 
@@ -228,7 +228,7 @@ namespace SBL
     template <class Conformation, class GetParticle, class MolecularAlignment>
     typename T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::FT
     T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::
-    operator()(const Conformation& p, const Conformation& q)const
+    operator()(const Conformation& p, const Conformation& q)
     {
       assert(Conformation_traits::dimension(p) == Conformation_traits::dimension(q));
       assert(Conformation_traits::dimension(p) % 3 == 0);
@@ -260,7 +260,7 @@ namespace SBL
     template <class Conformation, class GetParticle, class MolecularAlignment>
     typename T_Least_RMSD_cartesian_with_chirality<Conformation, GetParticle, MolecularAlignment>::FT
     T_Least_RMSD_cartesian_with_chirality<Conformation, GetParticle, MolecularAlignment>::
-    operator()(const Conformation& p, const Conformation& q)const
+    operator()(const Conformation& p, const Conformation& q)
     {
       FT d = Base::operator()(p, q);
 

@@ -11,7 +11,7 @@
 #include <boost/generator_iterator.hpp>
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-
+#include <SBL/CSB/Particle_info_string.hpp>
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 
@@ -22,7 +22,7 @@ public:
   typedef SBL::Models::T_Geometric_particle_traits<>            Particle_traits_base;
   typedef Particle_traits_base::Geometric_kernel                K;
   
-  typedef SBL::CSB::T_Molecular_covalent_structure<>            Covalent_structure;
+  typedef SBL::CSB::T_Molecular_covalent_structure<std::string> Covalent_structure;
 
   typedef SBL::Models::T_Unit_system_traits_none_AKMA<K::FT>    UST_base;
   typedef SBL::Models::T_Unit_system_traits_for_potential_energy

@@ -356,8 +356,8 @@ void run_first_against_others(const Conformation& ref, InputIterator begin, Inpu
 	if(out == NULL)
 	  out = new std::ofstream("registered_conformations.txt");
 	std::vector<FT> points_registered;
-	Registration_3()(ref.cartesian_begin(), ref.cartesian_end(),
-			 (*it).cartesian_begin(), (*it).cartesian_end(), std::back_inserter(points_registered));
+	Registration_3()(ref.dimension(), ref.cartesian_begin(), ref.cartesian_end(),
+			 (*it).dimension(), (*it).cartesian_begin(), (*it).cartesian_end(), std::back_inserter(points_registered));
 	*out << points_registered.size();
 	for(unsigned j = 0; j < points_registered.size(); j++)
 	  *out << " " << points_registered[j];
