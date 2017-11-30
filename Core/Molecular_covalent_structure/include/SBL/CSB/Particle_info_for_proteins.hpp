@@ -86,11 +86,12 @@ namespace SBL
       typedef SystemItems                                      System_items;
       typedef Point3                                           Point_3;
       typedef SBL::CSB::T_Molecular_covalent_structure<Self>   Covalent_structure;      
-      ESBTL::Molecular_atom<SystemItems, Point3>* atom;
+      const typename ESBTL::Molecular_system<SystemItems, Point3>::Atom* atom;
       int                                         res_id;
       std::string                                 res_name;
       std::string                                 atom_name;
-      char                                        chain_id;      
+      char                                        chain_id;
+
     };//end struct T_Particle_info_for_proteins
 
     template<class SystemItems, class Point3>
@@ -107,7 +108,7 @@ namespace SBL
 
       typedef typename Covalent_structure::Particle_rep                                 Particle_rep;
 
-      typedef ESBTL::Molecular_atom<SystemItems, Point3>                                Atom_type;
+      typedef typename ESBTL::Molecular_system<SystemItems, Point3>::Atom               Atom_type;
 
     public :
 
@@ -130,9 +131,9 @@ namespace SBL
       public:
 	bool operator()(const Particle_info& p, const Particle_info& q)const
 	{
-	  if(Self::chain_identifier(p) < Self::chain_identifier(p))
+	  if(Self::chain_identifier(p) < Self::chain_identifier(q))
 	    return true;
-	  if(Self::chain_identifier(p) > Self::chain_identifier(p))
+	  if(Self::chain_identifier(p) > Self::chain_identifier(q))
 	    return false;
 	  if(Self::residue_sequence_number(p) < Self::residue_sequence_number(q))
 	    return true;
@@ -146,32 +147,40 @@ namespace SBL
       class Builder
       {
       public:
-	Particle_info operator()(const Covalent_structure& S, char chain_id, int res_id, const std::string& res_name, const std::string& atom_name)const
+	Particle_info operator()(const Covalent_structure& S, char chain_id, int res_id, const std::string& res_name, const std::string& atom_name, int ter = 0)const
 	{
 	  Particle_info info;
 	  info.chain_id = chain_id;
 	  info.res_id = res_id;
 	  info.atom_name = atom_name;
 	  info.res_name = res_name;
+	  if(ter > 0)
+	    info.res_name = "N" + info.res_name;
+	  else if(ter < 0)
+	    info.res_name = "C" + info.res_name;
 	  return info;
 	}
-	Particle_info operator()(const Covalent_structure& S, const Atom_type& a)const
+	Particle_info operator()(const Covalent_structure& S, const Atom_type& a, const std::string& atom_name, int ter = 0)const
 	{
 	  Particle_info info;
 	  info.atom = &a;
 	  info.chain_id = a.residue().chain().chain_identifier();
 	  info.res_id = a.residue().residue_sequence_number();
+	  auto it = a.residue().chain().residues_begin();
+	  int nb = std::distance(a.residue().chain().residues_begin(),
+				 a.residue().chain().residues_end());
+	  std::advance(it, nb-1);
 	  //If residue is the first, set "N" + res_name.
-	  if(info.res_id == a.residue().chain().residues_begin()->residue_sequence_number())
+	  if(ter > 0)
 	    info.res_name = "N" + a.residue().residue_name();
 	  //If residue is the last, set "C" + res_name.
-	  else if(info.res_id == (--a.residue().chain().residues_end())->residue_sequence_number())
+	  else if(ter < 0)
 	    info.res_name = "C" + a.residue().residue_name();
 	  //Otherwise set res_name.
 	  else
 	    info.res_name = a.residue().residue_name();
 
-	  info.atom_name = a.atom_name();
+	  info.atom_name = atom_name;
 	  return info;
 	}
       };//end class Builder
@@ -195,14 +204,36 @@ namespace SBL
 	{
 	  Particle_info info;
 	  info.res_id = res_id;
+	  //If atom is XHH3, then converts it to HH3X :
 	  info.atom_name = atom_name;
+	  info.atom_name = Aliases()(info.atom_name);
 	  info.chain_id = chain_id;
 	  return S.find_particle(info);
 	}
 	
       };//end class Finder
+    
+      class Aliases
+      {
+      private:
+	static std::unordered_map<std::string, std::string>   aliases;
+      public :
+	
+	inline const std::string& operator()(const std::string& name)const
+	{
+	  if(Aliases::aliases.find(name) == Aliases::aliases.end())
+	    return name;
+	  else
+	    return aliases.find(name)->second;
+	}
+	
+      };//end class Aliases
       
     };//end class T_Particle_info_traits
+
+    template<class SystemItems, class Point3>
+    std::unordered_map<std::string, std::string>
+    T_Particle_info_traits<T_Particle_info_for_proteins<SystemItems, Point3> >::Aliases::aliases = {{"1HH3", "HH31"}, {"2HH3", "HH32"}, {"3HH3", "HH33"}, {"1HB", "HB1"}, {"2HB", "HB2"}, {"3HB", "HB3"}};
 
   }//end namespace CSB
 
