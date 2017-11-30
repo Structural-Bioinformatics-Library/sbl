@@ -4,13 +4,12 @@
 #include <algorithm>
 
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
-#include <SBL/CSB/Particle_info_for_force_field.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 
-//typedef SBL::CSB::Particle_info_for_force_field                              Particle_info;
-typedef SBL::CSB::Particle_info_for_proteins                                 Particle_info;
+typedef SBL::CSB::T_Particle_info_for_proteins<>                             Particle_info;
+typedef SBL::CSB::T_Particle_info_traits<Particle_info>                      Particle_info_traits;
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>              Covalent_structure;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
@@ -81,6 +80,6 @@ int main(int argc, char *argv[])
     }
 
   //Special feature : look for a particle from info :
-  std::pair<bool, Covalent_structure::Particle_rep> pp = Particle_info::find(S, 'A', 1);
+  std::pair<bool, Covalent_structure::Particle_rep> pp = Particle_info_traits::Finder()(S, 'A', 1);
   return 0;
 }

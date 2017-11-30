@@ -24,12 +24,12 @@
 //                
 //
 
-#ifndef _SBL_CSB_PARTICLE_INFO_FOR_FORCE_PROTEINS_HPP_
-#define _SBL_CSB_PARTICLE_INFO_FOR_FORCE_PROTEINS_HPP_
+#ifndef _SBL_CSB_PARTICLE_INFO_FOR_PROTEINS_HPP_
+#define _SBL_CSB_PARTICLE_INFO_FOR_PROTEINS_HPP_
 
 /**
    \file Particle_info_for_proteins.hpp
-   \brief Information on the particle to attach to the vertices of the covalent structure when using it with force fields
+   \brief Particle Info specialized for the covalent structure of proteins
    \author Frederic Cazals and Tom Dreyfus
    \details
    <b>Namespace</b>: CSB\n
@@ -46,17 +46,18 @@
    \li Boost
 */
 
-//Definition of the particle info builder, for template specialization
-#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_FOR_PROTEINS_HPP_
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#endif
-
 #ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #endif
 
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#ifndef _ESBTL_DEFAULT_H_
+#define _ESBTL_DEFAULT_H_
+#include <ESBTL/default.h>
+#endif
+
+#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
+#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
+#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
 #endif
 
 namespace SBL
@@ -65,120 +66,143 @@ namespace SBL
   namespace CSB
   {
     //List of classes
-    class Particle_info_for_proteins;
-
+    template <class SystemItems, class Point3> struct T_Particle_info_for_proteins;
+    
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Particle_info_for_proteins,
        Information on the particle to attach to the vertices of the covalent structure when using it with force fields.,
 
        \details Information on the particle to attach to the vertices of the covalent structure when using it with force fields.
+
+       \tparam SystemItems Traits class defining items used for representing ESBTL atoms
+
+       \tparam Point3 Geometric representation of an atom
        }
     */
-    class Particle_info_for_proteins
+    template<class SystemItems = ESBTL::Default_system_items, class Point3 = ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>
+    struct T_Particle_info_for_proteins
+    {
+      typedef T_Particle_info_for_proteins<SystemItems, Point3> Self;
+      typedef SystemItems                                      System_items;
+      typedef Point3                                           Point_3;
+      typedef SBL::CSB::T_Molecular_covalent_structure<Self>   Covalent_structure;      
+      ESBTL::Molecular_atom<SystemItems, Point3>* atom;
+      int                                         res_id;
+      std::string                                 res_name;
+      std::string                                 atom_name;
+      char                                        chain_id;      
+    };//end struct T_Particle_info_for_proteins
+
+    template<class SystemItems, class Point3>
+    class T_Particle_info_traits<T_Particle_info_for_proteins<SystemItems, Point3> >
     {
       
     public:
       
-      typedef Particle_info_for_proteins Self;
+      typedef T_Particle_info_traits<T_Particle_info_for_proteins<SystemItems, Point3> > Self;
+      
+      typedef T_Particle_info_for_proteins<SystemItems, Point3>                          Particle_info;
 
-      typedef SBL::CSB::T_Molecular_covalent_structure<Self> Covalent_structure;
+      typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                   Covalent_structure;
 
-      typedef Covalent_structure::Particle_rep               Particle_rep;
+      typedef typename Covalent_structure::Particle_rep                                 Particle_rep;
 
-    public:
-      
-      //! Sequence number of the residue containing the particle
-      int         res_id;
-      
-      //! Residue name (3 letters code)
-      std::string res_name;
-      
-      //! Atom name (not the element)
-      std::string atom_name;
-      
-      //! Chain identifier containing the particle
-      char        chain_id;
+      typedef ESBTL::Molecular_atom<SystemItems, Point3>                                Atom_type;
 
-    private:
-      
-      const Covalent_structure* m_S;
-      
-      Particle_rep              m_p;
+    public :
 
+      inline static int residue_sequence_number(const Particle_info& p){return p.res_id;}
+
+      inline static std::string residue_name(const Particle_info& p){return p.res_name;}
+
+      inline static std::string atom_name(const Particle_info& p){return p.atom_name;}
+      
+      inline static char chain_identifier(const Particle_info& p){return p.chain_id;}
+
+      //Functors
+      
     public:
 
-      inline void set_covalent_structure(const Covalent_structure& S)
+      //Less operator for the map from info to vertices
+      class Less
       {
-	this->m_S = &S;
-	this->m_p = S.find_particle(*this).second;
-      }
 
-      static inline std::pair<bool, Particle_rep> find(const Covalent_structure& S, char chain_id, int res_id, std::string atom_name = "CA")
-      {
-	Self info;
-	info.res_id = res_id;
-	info.atom_name = atom_name;
-	info.chain_id = chain_id;
-	return S.find_particle(info);
-      }
+      public:
+	bool operator()(const Particle_info& p, const Particle_info& q)const
+	{
+	  if(Self::chain_identifier(p) < Self::chain_identifier(p))
+	    return true;
+	  if(Self::chain_identifier(p) > Self::chain_identifier(p))
+	    return false;
+	  if(Self::residue_sequence_number(p) < Self::residue_sequence_number(q))
+	    return true;
+	  if(Self::residue_sequence_number(p) > Self::residue_sequence_number(q))
+	    return false;
+	  return Self::atom_name(p) < Self::atom_name(q);
+	}
 
-      template <class Conformation>
-      inline const typename SBL::Models::T_Conformation_traits<Conformation>::FT& x(const Conformation& C)const
-      {
-	return this->m_S->get_x(C, this->m_p);
-      }
-
-      template <class Conformation>
-      inline const typename SBL::Models::T_Conformation_traits<Conformation>::FT& y(const Conformation& C)const
-      {
-	return this->m_S->get_y(C, this->m_p);
-      }
-
-      template <class Conformation>
-      inline const typename SBL::Models::T_Conformation_traits<Conformation>::FT& z(const Conformation& C)const
-      {
-	return this->m_S->get_z(C, this->m_p);
-      }
-
-    public:
-      
-      friend bool operator<(const Particle_info_for_proteins& p, const Particle_info_for_proteins& q)
-      {
-	if(p.chain_id < q.chain_id)
-	  return true;
-	if(p.chain_id > q.chain_id)
-	  return false;
-	if(p.res_id < q.res_id)
-	  return true;
-	if(p.res_id > q.res_id)
-	  return false;
-	return p.atom_name < q.atom_name;
-      }
-
-    public:
-      
-      friend std::ostream& operator<<(std::ostream& out, const Particle_info_for_proteins& info)
-      {
-	out << info.atom_name + "-" + info.res_name;
-	return out;
-      }
-    };//end class Particle_info_for_proteins
+      };//end class Less
     
-    template <>
-    class T_Particle_info_builder<Particle_info_for_proteins>
-    {
-    public:
-      Particle_info_for_proteins operator()(const typename Particle_info_for_proteins::Covalent_structure& S, char chain_id, int res_id, const std::string& res_name, const std::string& atom_name)const
+      class Builder
       {
-	Particle_info_for_proteins info;
-	info.chain_id = chain_id;
-	info.res_id = res_id;
-	info.res_name = res_name;
-	info.atom_name = atom_name;
-	info.set_covalent_structure(S);
-	return info;
-      }
-    };//end class T_Particle_info_builder
+      public:
+	Particle_info operator()(const Covalent_structure& S, char chain_id, int res_id, const std::string& res_name, const std::string& atom_name)const
+	{
+	  Particle_info info;
+	  info.chain_id = chain_id;
+	  info.res_id = res_id;
+	  info.atom_name = atom_name;
+	  info.res_name = res_name;
+	  return info;
+	}
+	Particle_info operator()(const Covalent_structure& S, const Atom_type& a)const
+	{
+	  Particle_info info;
+	  info.atom = &a;
+	  info.chain_id = a.residue().chain().chain_identifier();
+	  info.res_id = a.residue().residue_sequence_number();
+	  //If residue is the first, set "N" + res_name.
+	  if(info.res_id == a.residue().chain().residues_begin()->residue_sequence_number())
+	    info.res_name = "N" + a.residue().residue_name();
+	  //If residue is the last, set "C" + res_name.
+	  else if(info.res_id == (--a.residue().chain().residues_end())->residue_sequence_number())
+	    info.res_name = "C" + a.residue().residue_name();
+	  //Otherwise set res_name.
+	  else
+	    info.res_name = a.residue().residue_name();
+
+	  info.atom_name = a.atom_name();
+	  return info;
+	}
+      };//end class Builder
+      
+    
+      class Printer
+      {
+      public :
+	inline std::ostream& operator()(std::ostream& out, const Particle_info& info)const
+	{
+	  out << info.atom_name + "-" + info.res_name;
+	  return out;
+	}      
+      };//end class Printer
+    
+      class Finder
+      {
+      public :
+	
+	inline std::pair<bool, Particle_rep> operator()(const Covalent_structure& S, char chain_id, int res_id, std::string atom_name = "CA")
+	{
+	  Particle_info info;
+	  info.res_id = res_id;
+	  info.atom_name = atom_name;
+	  info.chain_id = chain_id;
+	  return S.find_particle(info);
+	}
+	
+      };//end class Finder
+      
+    };//end class T_Particle_info_traits
 
   }//end namespace CSB
 

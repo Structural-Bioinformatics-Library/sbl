@@ -101,8 +101,24 @@ namespace SBL
   namespace CSB
   {
 
+    template <class ParticleInfo> class T_Particle_info_traits;
     template <class ParticleInfo> class T_Molecular_covalent_structure;
 
+    
+    /**
+       \sbl_add_package_main_class{Molecular_covalent_structure, T_Particle_info_traits,
+       Concept for manipulating particle info attached to a covalent structure.,
+
+       \details Concept for manipulating particle info attached to a covalent structure.
+
+       \tparam ParticleInfo Information to attached to the particle (default is a simple string). It should be comparable (less operator) and streamable.
+
+       }
+    */
+    template <class ParticleInfo>
+    class T_Particle_info_traits
+    {
+    };
     
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure,
@@ -188,10 +204,14 @@ namespace SBL
       typedef boost::filter_iterator<Is_valid, Improper_angles_iterator_base>                             Improper_angles_iterator;
 
     private:
+
+      typedef T_Particle_info_traits<ParticleInfo>                                                        Particle_info_traits;
+
+      typedef typename Particle_info_traits::Less                                                      Particle_info_less;
+      
+      typedef std::map<ParticleInfo, Particle_rep, Particle_info_less>                                 Info_map;
       
       class Label_writer;
-      
-      typedef std::map<ParticleInfo, Particle_rep>                                                        Info_map;
       
       //! \name Attributes
       //! @{
@@ -385,7 +405,9 @@ namespace SBL
     
       inline void operator()(std::ostream& out, Particle_rep p)const 
       {
-	out << "[label=\"" << (*this->m_graph)[p]  << "\"]";
+	out << "[label=\"";
+	typename Particle_info_traits::Printer()(out, (*this->m_graph)[p]);
+	out << "\"]";
       }
     
       inline void operator()(std::ostream& out, Bond_rep b)const 
