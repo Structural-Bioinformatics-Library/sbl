@@ -423,7 +423,7 @@ default but can be turned off using the method
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds . </li>
 </ul>
 
-\a atom-naming-convention
+\anchor atom-naming-convention
 <p> <b> Specific atomic naming conventions. </b>
 
 <ul> <li> Some atom names may have different conventions. However, it
