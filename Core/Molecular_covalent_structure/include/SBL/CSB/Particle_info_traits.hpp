@@ -24,12 +24,12 @@
 //                
 //
 
-#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_FOR_MOLECULES_HPP_
-#define _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_FOR_MOLECULES_HPP_
+#ifndef _SBL_CSB_PARTICLE_INFO_TRAITS_HPP_
+#define _SBL_CSB_PARTICLE_INFO_TRAITS_HPP_
 
 /**
-   \file Molecular_covalent_structure_builder_for_molecules.hpp
-   \brief Builds a covalent structure from a given molecular structure.
+   \file Particle_info_traits.hpp
+   \brief Base traits class for accessing operations on a ParticleInfo model
    \author Frederic Cazals and Tom Dreyfus
    \details
    <b>Namespace</b>: CSB\n
@@ -38,12 +38,13 @@
  
    <b>Dependency list</b> : 
 
+
    <b>External Dependency list</b> : 
 
-*/
+   \li CGAL
 
-#include <list>
-#include <map>
+   \li Boost
+*/
 
 namespace SBL
 {
@@ -51,19 +52,21 @@ namespace SBL
   namespace CSB
   {
 
-    //List of classes
-    template <class ParticleInfo> class T_Particle_info_builder;
+    template <class ParticleInfo> class T_Particle_info_traits;
+    
+    /**
+       \sbl_add_package_main_class{Molecular_covalent_structure, T_Particle_info_traits,
+       Concept for manipulating particle info attached to a covalent structure.,
 
-    template <>
-    class T_Particle_info_builder<std::string>
+       \details Concept for manipulating particle info attached to a covalent structure.
+
+       \tparam ParticleInfo Information to attached to the particle (default is a simple string). It should be comparable (less operator) and streamable.
+
+       }
+    */
+    template <class ParticleInfo>
+    class T_Particle_info_traits
     {
-    public:
-      std::string operator()(const std::string& atom_name, unsigned index)const
-      {
-	std::ostringstream oss;
-	oss << atom_name << "-" << index;
-	return oss.str();
-      }
     };
     
   }//end namespace CSB
