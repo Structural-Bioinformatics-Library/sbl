@@ -131,12 +131,23 @@ Three important data structures are provided by this package :
 This concept is used to represent a particle in the covalent structure
 and to attach information to it.
 
-\sbl_begin{blue} Following the context, the relevant information and
-the necessary operations on a particle vary. For example, the particle
-could be a small molecule or in a polypeptidic chain. In this latter
-case, one may want to find easily a given atom in a given residue, an
-operation that is not possible when dealing with molecules that are
-not polypeptidic chains.
+
+
+Depending on the context,  the relevant information and
+the necessary operations on a particle vary. 
+
+\tored{I do not get this: the particle cannot be a molecule, right !???
+do you want to say: the particle could belong to  a small molecule,
+or to a protein?
+}
+
+\sbl_begin{blue} 
+For example, the particle
+could be a small molecule or in a polypeptidic chain. 
+
+In this latter case, one may want to retrieve a particular atom
+(e.g. the Calpha carbon) -- an irrelevant request if the molecule is
+not a polypeptide chain.
 
 For this reason, the class
 SBL::CSB::T_Particle_info_traits\<\sbl_tparam{ParticleInfo}\> provides
@@ -145,43 +156,69 @@ all the necessary types and operations depending on the model of
 Specialization : any structure can be used as a model of the concept
 \sbl_tparam{ParticleInfo} provided that the class
 SBL::CSB::T_Particle_info_traits is redefined for this particular
-model. The required operations depend on the context where it is used
-:
+model. The required operations depend on the context where it is used :
 
-\li for any covalent structure, the requirements are given by the
+<ul>
+<li>
+For any covalent structure, the requirements are given by the
 class SBL::CSB::T_Molecular_covalent_structure :
-SBL::CSB::T_Particle_info_traits has to define two operators;
-\sbl_tparam{Less} that compares two particle infos for retrieving a
-vertex in the covalent structure from its info; \sbl_tparam{Printer}
-that takes as input an output stream and an info and prints the info
-into the stream;
+SBL::CSB::T_Particle_info_traits , which must  define two operators:
+ 
+<ul>
+<li>
+\sbl_tparam{Less} :  comparator used to retrieve a 
+vertex in the covalent structure from its info; </li>
 
-\li for proteins, the requirements are given by the classes
+<li>\sbl_tparam{Printer} : prints the information of the partical 
+into a stream passed as argument.</li>
+</ul>
+</li>
+
+<li>
+For proteins, the requirements are given by the classes
 SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins and
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB : 
-SBL::CSB::T_Particle_info_traits has to define three operators;
-\sbl_tparam{Finder} that uses the covalent structure and biochemical
-data identifying a particle for retrieving the corresponding vertex in
-the covalent structure; \sbl_tparam{Builder} that builds an info from
-the relevant biochemical data; \sbl_tparam{Aliases} that implements a
-dictionnary of aliases for the atom names in a protein to have a
-unique atomic naming convention -- see \ref atom-naming-convention;
+SBL::CSB::T_Particle_info_traits must  define three operators:
 
-\li for other molecules, the requirements are given by the class
+<ul>
+<li>
+\sbl_tparam{Finder} :  uses the covalent structure and biochemical
+data 
+identifying a particle \tored{specify/give an example}  to 
+retrieve the corresponding vertex in
+the covalent structure; </li>
+
+<li>
+\sbl_tparam{Builder} : builds an info from
+the relevant biochemical data; </li>
+
+<li>
+\sbl_tparam{Aliases} implements a dictionnary of aliases for the atom
+names in a protein, in order to have a unique atomic naming convention
+-- see \ref atom-naming-convention; </li>
+
+</ul>
+</li>
+
+<li>
+For other molecules, the requirements are given by the class
 SBL::IO::T_Molecular_covalent_structure_loader_from_MOL :
-SBL::CSB::T_Particle_info_traits has to define the operator
+SBL::CSB::T_Particle_info_traits must define the operator
 \sbl_tparam{Builder};
+</li>
+</ul>
+
 
 Two models of \sbl_tparam{ParticleInfo} are provided :
 
-\li as a simple structure, a std::string can be used for representing
+\li As a simple structure, a std::string can be used for representing
 the information of a particle; this can be done by simply including
 the file "SBL/CSB/Particle_info_string.hpp"
 
-\li for proteins, the structure SBL::CSB::T_Particle_info_for_proteins
+\li For proteins, the structure SBL::CSB::T_Particle_info_for_proteins
 can be used; this can be done by simply including the file
 "SBL/CSB/Particle_info_for_proteins.hpp"
-
+\tored{specify the link with ESBTL???}
 \sbl_end{blue}
 
 \sbl_begin{comment}
