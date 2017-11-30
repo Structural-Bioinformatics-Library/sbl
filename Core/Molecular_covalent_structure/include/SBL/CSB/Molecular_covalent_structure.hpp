@@ -1361,7 +1361,7 @@ namespace SBL
     {
       //Debug to do, the example does not run well to get the sub
       //structure of a second polypeptid chain
-      assert(false);
+      //assert(false);
       Self S;
       S.m_graph = this->m_graph.create_subgraph();
       std::vector<Particle_rep> this_to_mol_map(std::distance(begin, end));
