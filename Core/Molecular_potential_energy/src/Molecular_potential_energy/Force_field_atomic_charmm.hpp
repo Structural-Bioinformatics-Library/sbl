@@ -4,7 +4,7 @@
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
 #include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
 
-#include <SBL/CSB/Particle_info_for_force_field.hpp>
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 
@@ -30,7 +30,7 @@ typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_trai
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 
 //Covalent Structure definition
-typedef SBL::CSB::Particle_info_for_force_field                                                                 Particle_info;
+typedef SBL::CSB::T_Particle_info_for_proteins<>                                                                 Particle_info;
 
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                 Covalent_structure_base;
 

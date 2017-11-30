@@ -1,0 +1,241 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
+//
+
+#ifndef _SBL_CSB_PARTICLE_INFO_FOR_PROTEINS_HPP_
+#define _SBL_CSB_PARTICLE_INFO_FOR_PROTEINS_HPP_
+
+/**
+   \file Particle_info_for_proteins.hpp
+   \brief Particle Info specialized for the covalent structure of proteins
+   \author Frederic Cazals and Tom Dreyfus
+   \details
+   <b>Namespace</b>: CSB\n
+
+   <b>Dependency level</b>: 1\n
+ 
+   <b>Dependency list</b> : 
+
+
+   <b>External Dependency list</b> : 
+
+   \li CGAL
+
+   \li Boost
+*/
+
+#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+#endif
+
+#ifndef _ESBTL_DEFAULT_H_
+#define _ESBTL_DEFAULT_H_
+#include <ESBTL/default.h>
+#endif
+
+#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
+#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
+#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
+#endif
+
+namespace SBL
+{
+
+  namespace CSB
+  {
+    //List of classes
+    template <class SystemItems, class Point3> struct T_Particle_info_for_proteins;
+    
+    /**
+       \sbl_add_package_main_class{Molecular_covalent_structure, T_Particle_info_for_proteins,
+       Information on the particle to attach to the vertices of the covalent structure when using it with force fields.,
+
+       \details Information on the particle to attach to the vertices of the covalent structure when using it with force fields.
+
+       \tparam SystemItems Traits class defining items used for representing ESBTL atoms
+
+       \tparam Point3 Geometric representation of an atom
+       }
+    */
+    template<class SystemItems = ESBTL::Default_system_items, class Point3 = ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>
+    struct T_Particle_info_for_proteins
+    {
+      typedef T_Particle_info_for_proteins<SystemItems, Point3> Self;
+      typedef SystemItems                                      System_items;
+      typedef Point3                                           Point_3;
+      typedef SBL::CSB::T_Molecular_covalent_structure<Self>   Covalent_structure;      
+      const typename ESBTL::Molecular_system<SystemItems, Point3>::Atom* atom;
+      int                                         res_id;
+      std::string                                 res_name;
+      std::string                                 atom_name;
+      char                                        chain_id;
+
+    };//end struct T_Particle_info_for_proteins
+
+    template<class SystemItems, class Point3>
+    class T_Particle_info_traits<T_Particle_info_for_proteins<SystemItems, Point3> >
+    {
+      
+    public:
+      
+      typedef T_Particle_info_traits<T_Particle_info_for_proteins<SystemItems, Point3> > Self;
+      
+      typedef T_Particle_info_for_proteins<SystemItems, Point3>                          Particle_info;
+
+      typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                   Covalent_structure;
+
+      typedef typename Covalent_structure::Particle_rep                                 Particle_rep;
+
+      typedef typename ESBTL::Molecular_system<SystemItems, Point3>::Atom               Atom_type;
+
+    public :
+
+      inline static int residue_sequence_number(const Particle_info& p){return p.res_id;}
+
+      inline static std::string residue_name(const Particle_info& p){return p.res_name;}
+
+      inline static std::string atom_name(const Particle_info& p){return p.atom_name;}
+      
+      inline static char chain_identifier(const Particle_info& p){return p.chain_id;}
+
+      //Functors
+      
+    public:
+
+      //Less operator for the map from info to vertices
+      class Less
+      {
+
+      public:
+	bool operator()(const Particle_info& p, const Particle_info& q)const
+	{
+	  if(Self::chain_identifier(p) < Self::chain_identifier(q))
+	    return true;
+	  if(Self::chain_identifier(p) > Self::chain_identifier(q))
+	    return false;
+	  if(Self::residue_sequence_number(p) < Self::residue_sequence_number(q))
+	    return true;
+	  if(Self::residue_sequence_number(p) > Self::residue_sequence_number(q))
+	    return false;
+	  return Self::atom_name(p) < Self::atom_name(q);
+	}
+
+      };//end class Less
+    
+      class Builder
+      {
+      public:
+	Particle_info operator()(const Covalent_structure& S, char chain_id, int res_id, const std::string& res_name, const std::string& atom_name, int ter = 0)const
+	{
+	  Particle_info info;
+	  info.chain_id = chain_id;
+	  info.res_id = res_id;
+	  info.atom_name = atom_name;
+	  info.res_name = res_name;
+	  if(ter > 0)
+	    info.res_name = "N" + info.res_name;
+	  else if(ter < 0)
+	    info.res_name = "C" + info.res_name;
+	  return info;
+	}
+	Particle_info operator()(const Covalent_structure& S, const Atom_type& a, const std::string& atom_name, int ter = 0)const
+	{
+	  Particle_info info;
+	  info.atom = &a;
+	  info.chain_id = a.residue().chain().chain_identifier();
+	  info.res_id = a.residue().residue_sequence_number();
+	  auto it = a.residue().chain().residues_begin();
+	  int nb = std::distance(a.residue().chain().residues_begin(),
+				 a.residue().chain().residues_end());
+	  std::advance(it, nb-1);
+	  //If residue is the first, set "N" + res_name.
+	  if(ter > 0)
+	    info.res_name = "N" + a.residue().residue_name();
+	  //If residue is the last, set "C" + res_name.
+	  else if(ter < 0)
+	    info.res_name = "C" + a.residue().residue_name();
+	  //Otherwise set res_name.
+	  else
+	    info.res_name = a.residue().residue_name();
+
+	  info.atom_name = atom_name;
+	  return info;
+	}
+      };//end class Builder
+      
+    
+      class Printer
+      {
+      public :
+	inline void operator()(std::ostream& out, const Particle_info& info)const
+	{
+	  out << info.atom_name + "-" + info.res_name;
+	}      
+      };//end class Printer
+    
+      class Finder
+      {
+      public :
+	
+	inline std::pair<bool, Particle_rep> operator()(const Covalent_structure& S, char chain_id, int res_id, std::string atom_name = "CA")
+	{
+	  Particle_info info;
+	  info.res_id = res_id;
+	  //If atom is XHH3, then converts it to HH3X :
+	  info.atom_name = atom_name;
+	  info.atom_name = Aliases()(info.atom_name);
+	  info.chain_id = chain_id;
+	  return S.find_particle(info);
+	}
+	
+      };//end class Finder
+    
+      class Aliases
+      {
+      private:
+	static std::unordered_map<std::string, std::string>   aliases;
+      public :
+	
+	inline const std::string& operator()(const std::string& name)const
+	{
+	  if(Aliases::aliases.find(name) == Aliases::aliases.end())
+	    return name;
+	  else
+	    return aliases.find(name)->second;
+	}
+	
+      };//end class Aliases
+      
+    };//end class T_Particle_info_traits
+
+    template<class SystemItems, class Point3>
+    std::unordered_map<std::string, std::string>
+    T_Particle_info_traits<T_Particle_info_for_proteins<SystemItems, Point3> >::Aliases::aliases = {{"1HH3", "HH31"}, {"2HH3", "HH32"}, {"3HH3", "HH33"}, {"1HB", "HB1"}, {"2HB", "HB2"}, {"3HB", "HB3"}};
+
+  }//end namespace CSB
+
+}//end namespace SBL
+
+#endif

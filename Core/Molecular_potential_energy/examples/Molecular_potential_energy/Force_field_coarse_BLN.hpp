@@ -10,6 +10,7 @@
 #include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 #include <SBL/IO/Potential_energy_parameters.hpp>
+#include <SBL/CSB/Particle_info_string.hpp>
 #include <CGAL/Interval_nt.h>
 #include "Covalent_structure_builder_for_BLN69.hpp"
 
@@ -17,7 +18,7 @@ typedef double                                                 FT;
 //typedef CGAL::Interval_nt<>                                    FT;
 
 //Covalent Structure definition
-typedef SBL::CSB::T_Molecular_covalent_structure<>                 Covalent_structure;
+typedef SBL::CSB::T_Molecular_covalent_structure<std::string>                 Covalent_structure;
 typedef T_Covalent_structure_builder_for_BLN69<Covalent_structure> Covalent_structure_builder;
 
 //Conformation definition

@@ -129,7 +129,63 @@ Three important data structures are provided by this package :
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This concept is used to represent a particle in the covalent structure
-and to attach information to it. The properties required for the
+and to attach information to it.
+
+\sbl_begin{blue} Following the context, the relevant information and
+the necessary operations on a particle vary. For example, the particle
+could be a small molecule or in a polypeptidic chain. In this latter
+case, one may want to find easily a given atom in a given residue, an
+operation that is not possible when dealing with molecules that are
+not polypeptidic chains.
+
+For this reason, the class
+SBL::CSB::T_Particle_info_traits\<\sbl_tparam{ParticleInfo}\> provides
+all the necessary types and operations depending on the model of
+\sbl_tparam{ParticleInfo}. Such a mechanism uses the Partial Template
+Specialization : any structure can be used as a model of the concept
+\sbl_tparam{ParticleInfo} provided that the class
+SBL::CSB::T_Particle_info_traits is redefined for this particular
+model. The required operations depend on the context where it is used
+:
+
+\li for any covalent structure, the requirements are given by the
+class SBL::CSB::T_Molecular_covalent_structure :
+SBL::CSB::T_Particle_info_traits has to define two operators;
+\sbl_tparam{Less} that compares two particle infos for retrieving a
+vertex in the covalent structure from its info; \sbl_tparam{Printer}
+that takes as input an output stream and an info and prints the info
+into the stream;
+
+\li for proteins, the requirements are given by the classes
+SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins and
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB : 
+SBL::CSB::T_Particle_info_traits has to define three operators;
+\sbl_tparam{Finder} that uses the covalent structure and biochemical
+data identifying a particle for retrieving the corresponding vertex in
+the covalent structure; \sbl_tparam{Builder} that builds an info from
+the relevant biochemical data; \sbl_tparam{Aliases} that implements a
+dictionnary of aliases for the atom names in a protein to have a
+unique atomic naming convention -- see \ref atom-naming-convention;
+
+\li for other molecules, the requirements are given by the class
+SBL::IO::T_Molecular_covalent_structure_loader_from_MOL :
+SBL::CSB::T_Particle_info_traits has to define the operator
+\sbl_tparam{Builder};
+
+Two models of \sbl_tparam{ParticleInfo} are provided :
+
+\li as a simple structure, a std::string can be used for representing
+the information of a particle; this can be done by simply including
+the file "SBL/CSB/Particle_info_string.hpp"
+
+\li for proteins, the structure SBL::CSB::T_Particle_info_for_proteins
+can be used; this can be done by simply including the file
+"SBL/CSB/Particle_info_for_proteins.hpp"
+
+\sbl_end{blue}
+
+\sbl_begin{comment}
+The properties required for the
 class used are twofold:
 
 <ul>
@@ -149,12 +205,31 @@ the chain identifier, the residue sequence number, and the atom
 name. In doing so, it is possible to find particles in the
 covalent structure from  biochemical information.
 
-In the twin package \sbl_ref_package{Molecular_potential_energy}, the
-concept is used to store biochemical information of a particle, including
-its chain identifier, its residue name and sequence number, and its
-atom name. This allows  retrieving its associated force field
-parameters. Therefore, the comparable and streamable data structure
-SBL::CSB::Particle_info_for_force_field is used. 
+\sbl_begin{blue} A more complete data structure is provided as
+SBL::CSB::Particle_info_for_proteins and defines three features :
+
+\li it stores separatly all the information required for identifying
+the particle; this allows to use the covalent structure in the twin
+package \sbl_ref_package{Molecular_potential_energy} where access to
+the biochemical information is required for associating the force
+field parameters;
+
+\li it provides geometric helper functions for accessing the
+coordinates of the associated particle; it wraps the methods
+SBL::CSB::T_Molecular_covalent_structure::get_x,
+SBL::CSB::T_Molecular_covalent_structure::get_y and
+SBL::CSB::T_Molecular_covalent_structure::get_z into the methods
+SBL::CSB::Particle_info_for_proteins::x,
+SBL::CSB::Particle_info_for_proteins::y,
+SBL::CSB::Particle_info_for_proteins::z .
+
+\li it provides a static helper for finding a particle from its
+biochemical information; it wraps the method
+SBL::CSB::T_Molecular_covalent_structure::find_particle into the
+method SBL::CSB::Particle_info_for_proteins::find
+
+\sbl_end{blue}
+\sbl_end{comment}
 
 
 \subsection covalent-impl-covstruct Representing covalent structures: main data structure
@@ -346,7 +421,23 @@ them into the built covalent structure, see the package
 This feature is available by
 default but can be turned off using the method
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds . </li>
+</ul>
 
+\anchor atom-naming-convention
+<p> <b> Specific atomic naming conventions. </b>
+
+<ul> <li> Some atom names may have different conventions. However, it
+is important for further calculations (e.g potential energy
+calculation) to have a unique convention for each atom name. When
+required, we fixed the convention for the naming to be the one used
+within force field parameters. For example, hydrogen atoms bonded to
+the first carbon in the N-terminal cap called ACE, or the C-terminal
+cap called NME can be names XHH3 or HH3X, where X is replaced by 1, 2
+or 3. In Amber force fields, it is named HH3X.  To handle such cases,
+we we fixed our convention on HH3X. This label is set by
+\sbl_begin{blue} the operator \sbl_tparam{Aliases} defined in a
+specialization of the class SBL::CSB::T_Particle_info_traits\sbl_end{blue} .
+</li>
 </ul>
 
 
