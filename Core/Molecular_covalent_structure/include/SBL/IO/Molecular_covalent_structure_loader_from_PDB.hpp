@@ -169,6 +169,8 @@ template <class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_stru
       static unsigned                                    s_coarse_level;
       
       static bool                                        s_without_disulfide_bonds;
+
+      std::vector<ESBTLMolecularSystem>                  m_systems;
       
       //! Collection of loaded structures.
       std::vector<MolecularCovalentStructure>            m_structures;
@@ -568,14 +570,15 @@ template <class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_stru
 
       if(reading_ok)
 	{
-	  this->m_number_of_loaded_atoms.push_back(systems[0].get_model(1).number_of_atoms());
+	  this->m_systems.push_back(systems[0]);
+	  this->m_number_of_loaded_atoms.push_back(this->m_systems.back().get_model(1).number_of_atoms());
 	  this->m_structures.push_back(MolecularCovalentStructure());
 	  MolecularCovalentStructureBuilder builder(Self::s_coarse_level);
-	  builder(systems[0].get_model(1), this->m_structures.back());
+	  builder(this->m_systems.back().get_model(1), this->m_structures.back());
 
-	  int index = this->make_covalent_structure_conformation_mapping(systems[0].get_model(1), this->m_structures.back());
+	  int index = this->make_covalent_structure_conformation_mapping(this->m_systems.back().get_model(1), this->m_structures.back());
 
-	  this->add_water(systems[0].get_model(1), this->m_structures.back(), builder, index);
+	  this->add_water(this->m_systems.back().get_model(1), this->m_structures.back(), builder, index);
 	}
       return reading_ok;
     }
