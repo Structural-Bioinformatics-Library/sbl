@@ -189,10 +189,9 @@ namespace SBL
       class Printer
       {
       public :
-	inline std::ostream& operator()(std::ostream& out, const Particle_info& info)const
+	inline void operator()(std::ostream& out, const Particle_info& info)const
 	{
 	  out << info.atom_name + "-" + info.res_name;
-	  return out;
 	}      
       };//end class Printer
     

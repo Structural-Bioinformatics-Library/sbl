@@ -4,10 +4,10 @@
 #include <algorithm>
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_molecules.hpp>
+#include <SBL/CSB/Particle_info_string.hpp>
 #include <SBL/IO/Molecular_covalent_structure_loader_from_MOL.hpp>
 
-typedef SBL::CSB::T_Molecular_covalent_structure<>                                         Covalent_structure;
+typedef SBL::CSB::T_Molecular_covalent_structure<std::string>                             Covalent_structure;
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_MOL
 <Covalent_structure>                                                                       Covalent_structure_loader;
 

@@ -1372,7 +1372,8 @@ namespace SBL
     T_Molecular_covalent_structure<ParticleInfo>
     T_Molecular_covalent_structure<ParticleInfo>::get_sub_structure(InputIterator begin, InputIterator end)
     {
-      //Debug to do, the example does not run well
+      //Debug to do, the example does not run well to get the sub
+      //structure of a second polypeptid chain
       assert(false);
       Self S;
       S.m_graph = this->m_graph.create_subgraph();
