@@ -238,15 +238,16 @@ wraps a ESBTL::Molecular_atom data structure from the \ESBTL for
 storing the biochemical data. This can be done by including the file
 "SBL/CSB/Particle_info_for_proteins.hpp". 
 
-\sbl_begin{remark}
-Note that some atoms in the
-covalent structure may have no equivalent in the \ESBTL data structure,
-e.g.  because there is no representation of this atom in the loaded
-file representing the protein. This happens typically for missing hydrogen atoms, or portions of long side chains unresolved in  a crystal structure.
-\tored{I do not get the following}
- the biochemical data identifying the
-atom (chain identifier, residue sequence number and atom name) is also
-stored into SBL::CSB::T_Particle_info_for_proteins.
+\sbl_begin{remark} Note that some atoms in the covalent structure may
+have no equivalent in the \ESBTL data structure, e.g.  because there
+is no representation of this atom in the loaded file representing the
+protein. This happens typically for missing hydrogen atoms, or
+portions of long side chains unresolved in a crystal
+structure. \toblue{To be able to identify an atom from the particle
+info data structure even without the \ESBTL data structure, the chain
+identifier, residue sequence number and atom name are also directly
+stored within the SBL::CSB::T_Particle_info_for_proteins}
+structure.
 \sbl_end{remark}
 
 
