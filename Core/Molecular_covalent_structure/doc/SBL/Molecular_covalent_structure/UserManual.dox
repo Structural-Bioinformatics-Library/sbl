@@ -136,7 +136,6 @@ and to attach information to it.
 Depending on the context,  the relevant information and
 the necessary operations on a particle vary. 
 
-\sbl_begin{blue} 
 For example, the particle
 could belong to a small molecule or to a polypeptidic chain. 
 
@@ -147,7 +146,7 @@ not a polypeptide chain.
 For this reason, the class
 SBL::CSB::T_Particle_info_traits\<\sbl_tparam{ParticleInfo}\> provides
 all the necessary types and operations depending on the model of
-\sbl_tparam{ParticleInfo}. Such a mechanism uses the Partial Template
+\sbl_tparam{ParticleInfo}. Such a mechanism uses the C++ Partial Template
 Specialization : any structure can be used as a model of the concept
 \sbl_tparam{ParticleInfo} provided that the class
 SBL::CSB::T_Particle_info_traits is redefined for this particular
@@ -162,7 +161,7 @@ SBL::CSB::T_Particle_info_traits , which must  define two operators:
 <ul>
 <li>
 \sbl_tparam{Less} :  comparator used to retrieve a 
-vertex in the covalent structure from its info; </li>
+vertex in the covalent structure from its info. </li>
 
 \code
 bool operator()(const Particle_info& p, const Particle_info& q)const;
@@ -236,15 +235,25 @@ the information of a particle; this can be done by including the file
 
 \li For proteins, the structure SBL::CSB::T_Particle_info_for_proteins
 wraps a ESBTL::Molecular_atom data structure from the \ESBTL for
-storing the biochemical data; this can be done by including the file
-"SBL/CSB/Particle_info_for_proteins.hpp"; note that some atoms in the
-covalent structure may have no equivalent in the \ESBTL data structure
-(e.g because there is no representation of this atom in the loaded
-file representing the protein) : the biochemical data identifying the
+storing the biochemical data. This can be done by including the file
+"SBL/CSB/Particle_info_for_proteins.hpp". 
+
+\sbl_begin{remark}
+Note that some atoms in the
+covalent structure may have no equivalent in the \ESBTL data structure,
+e.g.  because there is no representation of this atom in the loaded
+file representing the protein. This happens typically for missing hydrogen atoms, or portions of long side chains unresolved in  a crystal structure.
+\tored{I do not get the following}
+ the biochemical data identifying the
 atom (chain identifier, residue sequence number and atom name) is also
 stored into SBL::CSB::T_Particle_info_for_proteins.
+\sbl_end{remark}
 
-\sbl_end{blue}
+
+\sbl_begin{remark}
+Todo: comment on the following case: a system containing a protein and
+a drug is loaded. which ParticleInfo should we use?
+\sbl_end{remark}
 
 \sbl_begin{comment}
 The properties required for the
