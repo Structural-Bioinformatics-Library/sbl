@@ -243,10 +243,10 @@ have no equivalent in the \ESBTL data structure, e.g.  because there
 is no representation of this atom in the loaded file representing the
 protein. This happens typically for missing hydrogen atoms, or
 portions of long side chains unresolved in a crystal
-structure. \toblue{To be able to identify an atom from the particle
+structure. To be able to identify an atom from the particle
 info data structure even without the \ESBTL data structure, the chain
 identifier, residue sequence number and atom name are also directly
-stored within the SBL::CSB::T_Particle_info_for_proteins}
+stored within the SBL::CSB::T_Particle_info_for_proteins .
 structure.
 \sbl_end{remark}
 
@@ -254,6 +254,7 @@ structure.
 \sbl_begin{remark}
 Todo: comment on the following case: a system containing a protein and
 a drug is loaded. which ParticleInfo should we use?
+That case is not covered by remark 1.
 \sbl_end{remark}
 
 \sbl_begin{comment}
@@ -277,7 +278,7 @@ the chain identifier, the residue sequence number, and the atom
 name. In doing so, it is possible to find particles in the
 covalent structure from  biochemical information.
 
-\sbl_begin{blue} A more complete data structure is provided as
+A more complete data structure is provided as
 SBL::CSB::Particle_info_for_proteins and defines three features :
 
 \li it stores separatly all the information required for identifying
@@ -300,7 +301,6 @@ biochemical information; it wraps the method
 SBL::CSB::T_Molecular_covalent_structure::find_particle into the
 method SBL::CSB::Particle_info_for_proteins::find
 
-\sbl_end{blue}
 \sbl_end{comment}
 
 
@@ -506,9 +506,9 @@ within force field parameters. For example, hydrogen atoms bonded to
 the first carbon in the N-terminal cap called ACE, or the C-terminal
 cap called NME can be names XHH3 or HH3X, where X is replaced by 1, 2
 or 3. In Amber force fields, it is named HH3X.  To handle such cases,
-we we fixed our convention on HH3X. This label is set by
-\sbl_begin{blue} the operator \sbl_tparam{Aliases} defined in a
-specialization of the class SBL::CSB::T_Particle_info_traits\sbl_end{blue} .
+we fixed our convention on HH3X. This label is set by
+the operator \sbl_tparam{Aliases} defined in a
+specialization of the class SBL::CSB::T_Particle_info_traits .
 </li>
 </ul>
 
