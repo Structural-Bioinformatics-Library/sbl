@@ -1,0 +1,262 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+//                 Romain Tetley
+// Contact       : sbl-contact@inria.fr
+//
+//
+#ifndef _STRUCTURE_FOR_KPAX_HPP_
+#define _STRUCTURE_FOR_KPAX_HPP_
+
+/**
+   \file Structure_for_kpax.hpp
+
+   \brief  Contains the definitions for residues and their containers in the context of the Kpax algorithm.
+
+*/
+
+#include <boost/serialization/base_object.hpp>
+
+//List of classes
+template <class Residue, class CanonizedSegment>
+class T_Alignment_residue;
+
+template <class Alignment_residue>
+class T_Structure_from_alignment_residue;
+
+template <class Residue, class CanonizedSegment>
+class T_Structure;
+
+  // --------------------------- Alignment residue (for Kpax) -------------------------------//
+
+template <class Residue, class CanonizedSegment>
+class T_Alignment_residue
+{
+
+public:
+
+  typedef CanonizedSegment                                  Canonized_segment;
+
+  typedef T_Alignment_residue<Residue, Canonized_segment>   Self;
+
+  typedef char                                              Residue_name;
+
+  typedef typename Residue::Atoms_iterator                  Atoms_iterator;
+
+  //! Coordinates of a particle in a canonized segment
+  typedef typename Canonized_segment::mapped_type           Particle_coordinates;
+
+private:
+
+  //A pointer to the original residue
+  Residue* m_res;
+
+  // The coordinates of its CA carbon
+  double   m_x;
+  double   m_y;
+  double   m_z;
+
+  // A canonized segment and the window size
+  Canonized_segment m_segment;
+  unsigned m_n;
+
+
+public:
+
+  inline T_Alignment_residue(const Self& other)
+    : m_res(other.m_res),
+      m_x(other.m_x),
+      m_y(other.m_y),
+      m_z(other.m_z),
+      m_segment(other.m_segment),
+      m_n(other.m_n)
+  {
+  }
+
+  inline T_Alignment_residue()
+    : m_res(NULL),
+      m_x(0),
+      m_y(0),
+      m_z(0),
+      m_n(3)
+  {
+  }
+
+  inline T_Alignment_residue(Residue& res)
+    : m_res(&res),
+      m_x(0),
+      m_y(0),
+      m_z(0),
+      m_n(3)
+  {
+    this->set_coordinates(this->m_res->atoms_begin(), this->m_res->atoms_end());
+  }
+
+private:
+
+  template <class InputIterator>
+  inline void set_coordinates(InputIterator begin, InputIterator end)
+  {
+    for(InputIterator it = begin; it != end; it++)
+      if((*it).atom_name().compare("CA") == 0)
+        {
+          this->m_x = (*it).x();
+          this->m_y = (*it).y();
+          this->m_z = (*it).z();
+          break;
+        }
+  }
+
+public:
+
+  //Modifiers
+  inline void set_segment(Canonized_segment segment) {this->m_segment = segment; }
+
+  //Accessors
+  inline Residue_name get_name(void)const{return residue_to_one_letter_code(*this->m_res);}
+  inline double x(void)const{return this->m_x;}
+  inline double y(void)const{return this->m_y;}
+  inline double z(void)const{return this->m_z;}
+  inline unsigned residue_sequence_number(void)const{return this->m_res->residue_sequence_number(); }
+  inline Residue* residue(void){return this->m_res; }
+  inline const Residue* residue(void)const{return this->m_res; }
+
+  inline Atoms_iterator atoms_begin(){return this->m_res->atoms_begin(); };
+  inline Atoms_iterator atoms_end(){return this->m_res->atoms_end(); };
+
+  inline Particle_coordinates operator[](int k)
+  {
+    assert(k <= this->m_n & k >= -this->m_n & !this->m_segment.empty());
+    if(k < 0 & this->m_segment.find(k) == this->m_segment.end())
+      return this->m_segment[-k];
+    return this->m_segment[k];
+  }
+
+  template <class Viewer>
+  inline static void Molecular_view(Viewer& viewer, Self& other)
+  {
+    SBL::IO::Molecular_view<Viewer, Residue>(viewer, *other.residue());
+  }
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    typename Residue::Atoms_iterator a_it;
+
+    for(a_it = m_res->atoms_begin(); a_it != m_res->atoms_end(); a_it++)
+      ar & boost::serialization::make_nvp("atom", *a_it);
+  }
+
+};
+
+
+  //------------------------ Structure (for Kpax) -----------------------------------------//
+
+template <class Alignment_residue>
+class T_Structure_from_alignment_residue : public std::vector<Alignment_residue>
+{
+
+public:
+
+  typedef std::vector<Alignment_residue>               Base;
+
+  typedef Alignment_residue                            Alignment_unit;
+  typedef typename Alignment_residue::Residue_name     Alignment_unit_name;
+  typedef int                                          Alignment_unit_rep;
+
+  inline T_Structure_from_alignment_residue(){};
+
+  template <class InputIterator>
+  inline T_Structure_from_alignment_residue(InputIterator begin, InputIterator end)
+  {
+    for(InputIterator it = begin; it != end; it++)
+      if(has_CA(it->atoms_begin(), it->atoms_end()) )
+        Base::push_back(*it);
+
+  }
+
+  template <class InputIterator>
+  inline bool has_CA(InputIterator begin, InputIterator end)
+  {
+    for(InputIterator it = begin; it != end; it++)
+      if(it->atom_name().compare("CA") == 0)
+        return true;
+    return false;
+  }
+
+  template <class InputIterator>
+  inline void initialize(InputIterator begin, InputIterator end)
+  {
+    for(InputIterator it = begin; it != end; it++)
+      {
+        if(has_CA(it->atoms_begin(), it->atoms_end()) )
+          Base::push_back(*it);
+      }
+  }
+
+  template <class Residue>
+  void push_back(const Residue& r)
+  {
+    Base::push_back(Alignment_residue(r));
+  }
+
+  template <class Archive>
+  void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    boost::serialization::serialize(ar, boost::serialization::base_object<Base>(*this), version);
+  }
+};//end class T_Structure_from_aligment_residue
+
+template <class Residue, class CanonizedSegment>
+class T_Structure : public T_Structure_from_alignment_residue<T_Alignment_residue<Residue, CanonizedSegment> >
+{
+
+public:
+
+  typedef CanonizedSegment                                                                     Canonized_segment;
+
+  typedef T_Structure<Residue, Canonized_segment>                                              Self;
+ 
+  typedef T_Structure_from_alignment_residue<T_Alignment_residue<Residue, Canonized_segment> > Base;
+
+public:
+
+  T_Structure() : Base() {};
+
+  template <class InputIterator> 
+  T_Structure(InputIterator begin, InputIterator end) : Base(begin, end) {};
+
+  template <class Archive>
+  void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    boost::serialization::serialize(ar, boost::serialization::base_object<Base>(*this), version);
+  }
+
+  void push_back(const Residue& r)
+  {
+    Base::push_back(r);
+  }
+
+};//end class T_Structure
+
+
+#endif

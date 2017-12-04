@@ -198,7 +198,9 @@ namespace SBL
 
     public:
 
-      typedef T_Atom_with_hierarchical_info_traits<GeometricKernel, SystemItems>  Self;
+      typedef SystemItems                                                          System_items;
+
+      typedef T_Atom_with_hierarchical_info_traits<GeometricKernel, System_items>  Self;
 
       //! \brief Geometric primitives for representing atoms with exact coordinates, from the CGAL library.
       typedef GeometricKernel                                      Geometric_kernel;

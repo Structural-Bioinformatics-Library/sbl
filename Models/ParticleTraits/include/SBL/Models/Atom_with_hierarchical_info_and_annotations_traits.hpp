@@ -205,8 +205,8 @@ namespace SBL
        }
     */
     template <class Annotations = void,
-	      class GeometricKernel = CGAL::Epick, 
-	      class SystemItems = ESBTL::Default_system_items>
+              class GeometricKernel = CGAL::Epick, 
+              class SystemItems = ESBTL::Default_system_items>
     class T_Atom_with_hierarchical_info_and_annotations_traits : 
       public T_Atom_with_hierarchical_info_traits<GeometricKernel, 
 				 T_System_items_with_annotations<T_Name_and_radius_annotations<typename GeometricKernel::FT, 
@@ -218,8 +218,8 @@ namespace SBL
       typedef T_Atom_with_hierarchical_info_and_annotations_traits<Annotations, GeometricKernel, SystemItems>               Self;
 
       typedef T_Atom_with_hierarchical_info_traits<GeometricKernel, 
-						   T_System_items_with_annotations
-						   <T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations>, SystemItems> > Base;
+                                                   T_System_items_with_annotations
+                                                   <T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations>, SystemItems> > Base;
 
       typedef SBL::Models::T_Name_annotator_for_atoms<>                                                            Name_annotator;
 
