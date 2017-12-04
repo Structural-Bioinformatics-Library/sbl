@@ -1,6 +1,7 @@
 #include <iostream>
 #include <fstream>
 
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/CSB/Canonize_conformation.hpp>
@@ -28,7 +29,8 @@
 // };//end class T_Conformation_to_PDB
 
 typedef std::vector<double> Conformation;
-typedef SBL::CSB::T_Molecular_covalent_structure<> Covalent_structure;
+typedef SBL::CSB::T_Particle_info_for_proteins<> Particle_info;
+typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info> Covalent_structure;
 typedef SBL::CSB::T_Canonize_conformation<Covalent_structure, Conformation> Canonize_conformation;
 
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
