@@ -95,6 +95,10 @@
 #include <SBL/Models/Conformation_traits.hpp>
 #endif
 
+#ifndef _SBL_CSB_PARTICLE_INFO_TRAITS_HPP_
+#include <SBL/CSB/Particle_info_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -102,7 +106,6 @@ namespace SBL
   {
 
     template <class ParticleInfo> class T_Molecular_covalent_structure;
-
     
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure,
@@ -188,10 +191,14 @@ namespace SBL
       typedef boost::filter_iterator<Is_valid, Improper_angles_iterator_base>                             Improper_angles_iterator;
 
     private:
+
+      typedef T_Particle_info_traits<ParticleInfo>                                                        Particle_info_traits;
+
+      typedef typename Particle_info_traits::Less                                                      Particle_info_less;
+      
+      typedef std::map<ParticleInfo, Particle_rep, Particle_info_less>                                 Info_map;
       
       class Label_writer;
-      
-      typedef std::map<ParticleInfo, Particle_rep>                                                        Info_map;
       
       //! \name Attributes
       //! @{
@@ -385,7 +392,9 @@ namespace SBL
     
       inline void operator()(std::ostream& out, Particle_rep p)const 
       {
-	out << "[label=\"" << (*this->m_graph)[p]  << "\"]";
+	out << "[label=\"";
+	typename Particle_info_traits::Printer()(out, (*this->m_graph)[p]);
+	out << "\"]";
       }
     
       inline void operator()(std::ostream& out, Bond_rep b)const 
@@ -1350,6 +1359,9 @@ namespace SBL
     T_Molecular_covalent_structure<ParticleInfo>
     T_Molecular_covalent_structure<ParticleInfo>::get_sub_structure(InputIterator begin, InputIterator end)
     {
+      //Debug to do, the example does not run well to get the sub
+      //structure of a second polypeptid chain
+      //assert(false);
       Self S;
       S.m_graph = this->m_graph.create_subgraph();
       std::vector<Particle_rep> this_to_mol_map(std::distance(begin, end));

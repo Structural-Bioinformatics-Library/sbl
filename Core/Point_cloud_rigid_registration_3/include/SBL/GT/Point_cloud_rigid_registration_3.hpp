@@ -116,209 +116,100 @@ namespace SBL
 
     private:
 
-      typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>         Matrix;
+      typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
+
+      typedef CGAL::Cartesian<FT>                                   K;
+      
+      typedef typename K::Point_3                                   Point_3;
+
+    private:
+
+      bool    m_has_transformation;
+
+      Matrix  m_U;
+      
+      Point_3 m_centroid; 
+
+    public:
+
+      //! Initialize with no transformation;
+      inline T_Point_cloud_rigid_registration_3(void);
+
+      //! Initialize the transformation from 1 to 2;
+      template <class InputIterator1, class InputIterator2>
+      inline T_Point_cloud_rigid_registration_3(InputIterator1 begin_1, InputIterator1 end_1,
+						InputIterator2 begin_2, InputIterator2 end_2);
+
+    private:
+      
+      //! Make the rigid registration of the second container wrt the first container.
+      template <class PointContainer1, class PointContainer2>
+      inline void compute_transformation(const PointContainer1& y, const PointContainer2& x); 
+      
+      //! Make the rigid registration of the second matrix wrt the first matrix.
+      inline void compute_transformation(const Matrix& Y, const Matrix& X, unsigned dimension); 
+      
+      //! Make the rigid registration of the second container wrt the first container.
+      template <class OutputIterator>
+      inline OutputIterator make_transformation(const Matrix& X, unsigned size, unsigned dimension, OutputIterator out)const; 
+      
+      template <class PointContainer>
+      inline Point_3 compute_centroid(const PointContainer& x)const; 
+      
+      template <class PointContainer>
+      inline Matrix compute_centered_matrix(const PointContainer& x, const Point_3& centroid)const; 
+      
+      template <class PointContainer, class OutputIterator>
+      inline OutputIterator points_to_coordinates(const PointContainer& x, OutputIterator out)const; 
 
     public: 
+    
+      //! Make the rigid registration of the container wrt the internal transformation.
+      template <class PointContainer, class OutputIterator>
+      inline OutputIterator transform(const PointContainer& points, OutputIterator out)const; 
   
-  
-      //! Make the rigid registration of the second container wrt the first container, and return it in the output iterator.
-      template <class PointContainer1, class PointContainer2, class OutputIterator>
-      inline OutputIterator operator()(const PointContainer1& points_1, const PointContainer2& points_2, OutputIterator out)const; 
+      //! Same as before, but input is coordinates
+      template <class InputIterator, class OutputIterator>
+      inline OutputIterator transform(unsigned size, InputIterator begin, InputIterator end, OutputIterator out)const;
   
       //! Same as before, but points are represented by input iterators.
+      template <class InputIterator, class OutputIterator>
+      inline OutputIterator transform(InputIterator begin, InputIterator end, OutputIterator out)const;  
+
+    public: 
+    
+      //! Make the rigid registration of the second container wrt the first container, and return it in the output iterator.
+      template <class PointContainer1, class PointContainer2, class OutputIterator>
+      inline OutputIterator operator()(const PointContainer1& points_1, const PointContainer2& points_2, OutputIterator out); 
+  
+      //! Same as before, but input is coordinates
       template <class InputIterator1, class InputIterator2, class OutputIterator>
       inline OutputIterator operator()(unsigned size_1, InputIterator1 begin_1, InputIterator1 end_1,
-				       unsigned size_2, InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)const;
+				       unsigned size_2, InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out);
   
       //! Same as before, but points are represented by input iterators.
       template <class InputIterator1, class InputIterator2, class OutputIterator>
       inline OutputIterator operator()(InputIterator1 begin_1, InputIterator1 end_1,
-				       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)const;
+				       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out);
   
     };//end class T_Point_cloud_rigid_registration_3
 
     //Implementation
-
+  
     template <class FT>
-    template <class PointContainer1, class PointContainer2, class OutputIterator>
-    OutputIterator 
-    T_Point_cloud_rigid_registration_3<FT>::operator()(const PointContainer1& y,const PointContainer2& x, OutputIterator out)const
+    T_Point_cloud_rigid_registration_3<FT>::
+    T_Point_cloud_rigid_registration_3(void)
     {
-      CGAL::NT_converter<typename PointContainer1::value_type::R::FT, FT> converter_1;
-      CGAL::NT_converter<FT, typename PointContainer1::value_type::R::FT> reverse_converter_1;
-      CGAL::NT_converter<typename PointContainer2::value_type::R::FT, FT> converter_2;
-      
-      assert(!x.empty());
-      assert(!y.empty());
-      assert(x.front().dimension() == y.front().dimension());
-      assert(x.front().dimension() == 3);
-      assert(x.size() == y.size());
-
-      unsigned dimension = x.front().dimension();
-
-      Matrix X(dimension, x.size());
-      Matrix Y(dimension, y.size());
-    
-      // 1a. compute the centroids, and use them to fill the matrices
-      // 1b. fill the two 3xn matrices, and translate wrt to respective centroids    
-      typename PointContainer1::value_type centroid_x = CGAL::centroid(x.begin(), x.end());
-      typename PointContainer1::const_iterator it_x = x.begin(); 
-      for(unsigned i = 0; it_x != x.end() && i < x.size(); it_x++, i++)
-	for(unsigned j = 0; j < dimension; j++)
-	  X(j, i) = converter_1((*it_x)[j] - centroid_x[j]); 
-
-      typename PointContainer2::value_type centroid_y = CGAL::centroid(y.begin(), y.end());
-      typename PointContainer2::const_iterator it_y = y.begin(); 
-      for(unsigned i = 0; it_y != y.end() && i < y.size(); it_y++, i++)
-	for(unsigned j = 0; j < dimension; j++)
-	  Y(j, i) = converter_2((*it_y)[j] - centroid_y[j]); 
-    
-      // 2. opt translation
-      // 2a. Computes covariance matrix C = X * Y^t; then, decompose C as C = V S W^t
-      Matrix C  = X * Y.transpose();
-
-      // 3 Computes SVD decomposition C = V S W^t
-      Eigen::JacobiSVD<Matrix> svd(C, Eigen::ComputeFullU | Eigen::ComputeFullV);
-      Matrix V = svd.matrixU();
-      Matrix W = svd.matrixV();
-
-      //4 Computes sign of determinant of covariance matrix
-      //assert failed : not exact calculations...
-      // assert(V.determinant() == 1);
-      // assert(W.determinant() == 1);
-      assert(CGAL::sign(C.determinant()) == CGAL::ZERO || CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
-
-
-      //5 Computes the optimal rotation as U = W * E * V^t
-      Matrix E(dimension,dimension);
-      for(unsigned i = 0; i < dimension; i++)
-	for(unsigned j = 0; j < dimension; j++)
-	  if(i == j && i + 1 < dimension)
-	    E(i, j) = 1;
-	  else if(i == j && i + 1 == dimension)
-	    E(i, j) = CGAL::sign(C.determinant());
-	  else
-	    E(i, j) = 0;
-      Matrix U = W * E * V.transpose();
-
-      //6. rotates X to Y, and translates it back from the centroid of Y
-      Matrix U_X = U*X; // 2nd struct transformed 
-      for(unsigned i = 0; i < x.size(); i++)
-	for(unsigned j = 0; j < dimension; j++)
-	  *out = reverse_converter_1(U_X(j, i)) + centroid_y[j];
-
-      return out;
+      this->m_has_transformation = false;
     }
   
     template <class FT>
-    template <class InputIterator1, class InputIterator2, class OutputIterator>
-    OutputIterator
-    T_Point_cloud_rigid_registration_3<FT>::operator()(unsigned size_1, InputIterator1 begin_1, InputIterator1 end_1,
-						       unsigned size_2, InputIterator2 begin_2, InputIterator2 end_2,
-						       OutputIterator out)const
+    template <class InputIterator1, class InputIterator2>
+    T_Point_cloud_rigid_registration_3<FT>::
+    T_Point_cloud_rigid_registration_3(InputIterator1 begin_1, InputIterator1 end_1,
+				       InputIterator2 begin_2, InputIterator2 end_2)
     {
-      CGAL::NT_converter<FT, FT> converter_1;
-      CGAL::NT_converter<FT, FT> reverse_converter_1;
-      CGAL::NT_converter<FT, FT> converter_2;
-      
-      unsigned dimension = 3;
-      unsigned nb_points_1 = size_1 / dimension;
-      unsigned nb_points_2 = size_2 / dimension;
-      Matrix X(dimension, nb_points_1);
-      Matrix Y(dimension, nb_points_2);
-    
-      // 1a. compute the centroids, and use them to fill the matrices
-      // 1b. fill the two 3xn matrices, and translate wrt to respective centroids
-      unsigned i = 0;
-      unsigned j = 0;
-      FT x = 0; FT y = 0; FT z = 0;
-      for(InputIterator1 it_1 = begin_1; it_1 != end_1; it_1++, i++)
-	{
-	  X(i, j) = converter_1(*it_1);
-	  switch(i % 3)
-	    {
-	    case 0 : x += X(i, j); break;
-	    case 1 : y += X(i, j); break;
-	    case 2 : z += X(i, j); j++; break;
-	    }
-	}
-      x /= nb_points_1; y /= nb_points_1; z /= nb_points_1;
-      for(unsigned j = 0; j < nb_points_1; j++)
-	{
-	  X(0, j) -= x;
-	  X(1, j) -= y;
-	  X(2, j) -= z;
-	}
-      
-      i = 0;
-      j = 0;
-      x = 0; y = 0; z = 0;
-      for(InputIterator2 it_2 = begin_2; it_2 != end_2; it_2++, i++)
-	{
-	  Y(i, j) = converter_2(*it_2);
-	  switch(i % 3)
-	    {
-	    case 0 : x += Y(i, j); break;
-	    case 1 : y += Y(i, j); break;
-	    case 2 : z += Y(i, j); j++; break;
-	    }
-	}
-      x /= nb_points_2; y /= nb_points_2; z /= nb_points_2;
-      for(unsigned j = 0; j < nb_points_2; j++)
-	{
-	  Y(0, j) -= x;
-	  Y(1, j) -= y;
-	  Y(2, j) -= z;
-	}
-	 
-    
-      // 2. opt translation
-      // 2a. Computes covariance matrix C = X * Y^t; then, decompose C as C = V S W^t
-      Matrix C  = X * Y.transpose();
-
-      // 3 Computes SVD decomposition C = V S W^t
-      Eigen::JacobiSVD<Matrix> svd(C, Eigen::ComputeFullU | Eigen::ComputeFullV);
-      Matrix V = svd.matrixU();
-      Matrix W = svd.matrixV();
-
-      //4 Computes sign of determinant of covariance matrix
-      //assert failed : not exact calculations...
-      // assert(V.determinant() == 1);
-      // assert(W.determinant() == 1);
-      assert(CGAL::sign(C.determinant()) == CGAL::ZERO || CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
-
-
-      //5 Computes the optimal rotation as U = W * E * V^t
-      Matrix E(dimension,dimension);
-      for(unsigned i = 0; i < dimension; i++)
-	for(unsigned j = 0; j < dimension; j++)
-	  if(i == j && i + 1 < dimension)
-	    E(i, j) = 1;
-	  else if(i == j && i + 1 == dimension)
-	    E(i, j) = CGAL::sign(C.determinant());
-	  else
-	    E(i, j) = 0;
-      Matrix U = W * E * V.transpose();
-
-      //6. rotates X to Y, and translates it back from the centroid of Y
-      Matrix U_X = U*X; // 2nd struct transformed 
-      for(unsigned i = 0; i < nb_points_1; i++)
-	{
-	  *out = reverse_converter_1(U_X(0, i)) + x;
-	  *out = reverse_converter_1(U_X(1, i)) + y;
-	  *out = reverse_converter_1(U_X(2, i)) + z;
-	}
-
-      return out;
-    }
-  
-    template <class FT>
-    template <class InputIterator1, class InputIterator2, class OutputIterator>
-    OutputIterator
-    T_Point_cloud_rigid_registration_3<FT>::operator()(InputIterator1 begin_1, InputIterator1 end_1,
-						       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)const
-    {
-      typedef typename CGAL::Cartesian<FT>::Point_3 Point_3;
+      this->m_has_transformation = true;
 
       assert(begin_1 != end_1);
       assert(begin_2 != end_2);
@@ -353,6 +244,238 @@ namespace SBL
 	  points_2.push_back(Point_3(x, y, z));
 	}
 
+      this->compute_transformation(points_1, points_2);
+    }
+
+    
+    template <class FT>
+    template <class PointContainer1, class PointContainer2>
+    void
+    T_Point_cloud_rigid_registration_3<FT>::compute_transformation(const PointContainer1& y, const PointContainer2& x)
+    {
+      CGAL::NT_converter<typename PointContainer2::value_type::R::FT, FT> converter_2;
+      
+      assert(!x.empty());
+      assert(!y.empty());
+      assert(x.front().dimension() == y.front().dimension());
+      assert(x.front().dimension() == 3);
+      assert(x.size() == y.size());
+
+      unsigned dimension = x.front().dimension();
+
+      // 1a. compute the centroids, and use them to fill the matrices
+      // 1b. fill the two 3xn matrices, and translate wrt to respective centroids  
+      Point_3 centroid_x = this->compute_centroid(x);
+      Matrix X = this->compute_centered_matrix(x, centroid_x);
+      
+      this->m_centroid = this->compute_centroid(y);
+      Matrix Y = this->compute_centered_matrix(y, this->m_centroid);
+
+      this->compute_transformation(Y, X, dimension);
+    }
+    
+    template <class FT>
+    void
+    T_Point_cloud_rigid_registration_3<FT>::compute_transformation(const Matrix& Y, const Matrix& X, unsigned dimension)
+    {
+      // 2. opt translation
+      // 2a. Computes covariance matrix C = X * Y^t; then, decompose C as C = V S W^t
+      Matrix C  = X * Y.transpose();
+
+      // 3 Computes SVD decomposition C = V S W^t
+      Eigen::JacobiSVD<Matrix> svd(C, Eigen::ComputeFullU | Eigen::ComputeFullV);
+      Matrix V = svd.matrixU();
+      Matrix W = svd.matrixV();
+
+      //4 Computes sign of determinant of covariance matrix
+      //assert failed : not exact calculations...
+      // assert(V.determinant() == 1);
+      // assert(W.determinant() == 1);
+      assert(CGAL::sign(C.determinant()) == CGAL::ZERO || CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
+
+
+      //5 Computes the optimal rotation as U = W * E * V^t
+      Matrix E(dimension,dimension);
+      for(unsigned i = 0; i < dimension; i++)
+	for(unsigned j = 0; j < dimension; j++)
+	  if(i == j && i + 1 < dimension)
+	    E(i, j) = 1;
+	  else if(i == j && i + 1 == dimension)
+	    E(i, j) = CGAL::sign(C.determinant());
+	  else
+	    E(i, j) = 0;
+
+      
+      this->m_U = W * E * V.transpose();
+    }
+    
+    template <class FT>
+    template <class OutputIterator>
+    OutputIterator
+    T_Point_cloud_rigid_registration_3<FT>::make_transformation(const Matrix& X, unsigned size, unsigned dimension, OutputIterator out)const
+    {      
+      Matrix U_X = this->m_U*X; // 2nd struct transformed 
+      for(unsigned i = 0; i < size; i++)
+	for(unsigned j = 0; j < dimension; j++)
+	  *out = U_X(j, i) + this->m_centroid[j];
+      return out;
+    }
+    
+    template <class FT>
+    template <class PointContainer>
+    typename T_Point_cloud_rigid_registration_3<FT>::Point_3
+    T_Point_cloud_rigid_registration_3<FT>::compute_centroid(const PointContainer& x)const
+    {
+      CGAL::NT_converter<typename PointContainer::value_type::R::FT, FT> converter;
+      typename PointContainer::value_type c = CGAL::centroid(x.begin(), x.end());
+      return Point_3(converter(c[0]),converter(c[1]),converter(c[2]));
+    }
+    
+    template <class FT>
+    template <class PointContainer>
+    typename T_Point_cloud_rigid_registration_3<FT>::Matrix
+    T_Point_cloud_rigid_registration_3<FT>::compute_centered_matrix(const PointContainer& x, const Point_3& centroid)const
+    {
+      CGAL::NT_converter<typename PointContainer::value_type::R::FT, FT> converter;
+      unsigned dimension = x.front().dimension();
+      Matrix X(dimension, x.size());
+      typename PointContainer::const_iterator it_x = x.begin(); 
+      for(unsigned i = 0; it_x != x.end() && i < x.size(); it_x++, i++)
+	for(unsigned j = 0; j < dimension; j++)
+	  X(j, i) = converter((*it_x)[j] - centroid[j]);
+      
+      return X;
+    }
+      
+    template <class FT>
+    template <class PointContainer, class OutputIterator>
+    OutputIterator
+    T_Point_cloud_rigid_registration_3<FT>::points_to_coordinates(const PointContainer& x, OutputIterator out)const
+    {
+      typename PointContainer::const_iterator it_x = x.begin(); 
+      for(unsigned i = 0; it_x != x.end() && i < x.size(); it_x++, i++)
+	for(unsigned j = 0; j < it_x->dimension(); j++)
+	  *out = (*it_x)[j];
+      return out;
+    }
+    
+    template <class FT>
+    template <class PointContainer, class OutputIterator>
+    OutputIterator 
+    T_Point_cloud_rigid_registration_3<FT>::transform(const PointContainer& x, OutputIterator out)const
+    {
+      if(!this->m_has_transformation)
+	return this->points_to_coordinates(x, out);
+	      
+      assert(!x.empty());
+      assert(x.front().dimension() == 3);
+
+      // 1a. compute the centroids, and use them to fill the matrices
+      // 1b. fill the two 3xn matrices, and translate wrt to respective centroids  
+      Point_3 centroid_x = this->compute_centroid(x);
+      Matrix X = this->compute_centered_matrix(x, centroid_x);
+
+      //6. rotates X to Y, and translates it back from the centroid of Y
+      return this->make_transformation(X, x.size(), x.front().dimension(), out);
+    }
+    
+    template <class FT>
+    template <class InputIterator, class OutputIterator>
+    OutputIterator 
+    T_Point_cloud_rigid_registration_3<FT>::transform(unsigned size, InputIterator begin, InputIterator end, OutputIterator out)const
+    {
+      if(!this->m_has_transformation)
+	return std::copy(begin, end, out);
+
+      std::vector<Point_3> points;
+      InputIterator it = begin;
+      for(std::size_t i = 0; i < size/3; i++)
+	{
+	  FT x = *it;
+	  it++;
+	  FT y = *it;
+	  it++;
+	  FT z = *it;
+	  it++;
+	  points.push_back(Point_3(x, y, z));
+	}
+
+      return this->transform(points, out);
+    }
+    
+    template <class FT>
+    template <class InputIterator, class OutputIterator>
+    OutputIterator 
+    T_Point_cloud_rigid_registration_3<FT>::transform(InputIterator begin, InputIterator end, OutputIterator out)const
+    {
+      std::vector<Point_3> points(begin, end);
+      return this->transform(points, out);
+    }
+    
+    template <class FT>
+    template <class PointContainer1, class PointContainer2, class OutputIterator>
+    OutputIterator 
+    T_Point_cloud_rigid_registration_3<FT>::operator()(const PointContainer1& y,const PointContainer2& x, OutputIterator out)
+    {
+      this->m_has_transformation = true;
+      
+      assert(!x.empty());
+      assert(!y.empty());
+      assert(x.front().dimension() == y.front().dimension());
+      assert(x.front().dimension() == 3);
+      assert(x.size() == y.size());
+
+      unsigned dimension = x.front().dimension();
+      Point_3 centroid_x = this->compute_centroid(x);
+      Matrix X = this->compute_centered_matrix(x, centroid_x);
+      
+      this->m_centroid = this->compute_centroid(y);
+      Matrix Y = this->compute_centered_matrix(y, this->m_centroid);
+
+      this->compute_transformation(Y, X, dimension);
+
+      return this->make_transformation(X, x.size(), dimension, out);
+    }
+  
+    template <class FT>
+    template <class InputIterator1, class InputIterator2, class OutputIterator>
+    OutputIterator
+    T_Point_cloud_rigid_registration_3<FT>::operator()(unsigned size_1, InputIterator1 begin_1, InputIterator1 end_1,
+						       unsigned size_2, InputIterator2 begin_2, InputIterator2 end_2,
+						       OutputIterator out)
+    {
+      std::vector<Point_3> points_1;
+      std::vector<Point_3> points_2;
+      InputIterator1 it_1 = begin_1;
+      InputIterator2 it_2 = begin_2;
+      for(std::size_t i = 0; i < size_1/3; i++)
+	{
+	  FT x = *it_1;
+	  it_1++;
+	  FT y = *it_1;
+	  it_1++;
+	  FT z = *it_1;
+	  it_1++;
+	  points_1.push_back(Point_3(x, y, z));
+	  x = *it_2;
+	  it_2++;
+	  y = *it_2;
+	  it_2++;
+	  z = *it_2;
+	  it_2++;
+	  points_2.push_back(Point_3(x, y, z));
+	}
+      return (*this)(points_1, points_2, out);
+    }
+  
+    template <class FT>
+    template <class InputIterator1, class InputIterator2, class OutputIterator>
+    OutputIterator
+    T_Point_cloud_rigid_registration_3<FT>::operator()(InputIterator1 begin_1, InputIterator1 end_1,
+						       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)
+    {
+      std::vector<Point_3> points_1(begin_1, end_1);
+      std::vector<Point_3> points_2(begin_2, end_2);
       return (*this)(points_1, points_2, out);
     }
   
