@@ -66,7 +66,7 @@ namespace SBL
   namespace CSB
   {
     //List of classes
-    template <class SystemItems, class Point3> struct T_Particle_info_for_proteins;
+    template <class ParticleTraits> struct T_Particle_info_for_proteins;
     
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Particle_info_for_proteins,
@@ -74,41 +74,38 @@ namespace SBL
 
        \details Information on the particle to attach to the vertices of the covalent structure when using it with force fields.
 
-       \tparam SystemItems Traits class defining items used for representing ESBTL atoms
-
-       \tparam Point3 Geometric representation of an atom
+       \tparam ParticleTraits  Traits class defining particles (Atoms)
        }
     */
-    template<class SystemItems = ESBTL::Default_system_items, class Point3 = ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>
+    template<class ParticleTraits = T_Atom_with_hierarchical_info_traits<> >
     struct T_Particle_info_for_proteins
     {
-      typedef T_Particle_info_for_proteins<SystemItems, Point3> Self;
-      typedef SystemItems                                      System_items;
-      typedef Point3                                           Point_3;
-      typedef SBL::CSB::T_Molecular_covalent_structure<Self>   Covalent_structure;      
-      const typename ESBTL::Molecular_system<SystemItems, Point3>::Atom* atom;
-      int                                         res_id;
-      std::string                                 res_name;
-      std::string                                 atom_name;
-      char                                        chain_id;
+      typedef T_Particle_info_for_proteins<ParticleTraits>     Self;
+      typedef SBL::CSB::T_Molecular_covalent_structure<Self>   Covalent_structure;
+
+      const typename ParticleTraits::Particle_type*            atom;
+      int                                                      res_id;
+      std::string                                              res_name;
+      std::string                                              atom_name;
+      char                                                     chain_id;
 
     };//end struct T_Particle_info_for_proteins
 
-    template<class SystemItems, class Point3>
-    class T_Particle_info_traits<T_Particle_info_for_proteins<SystemItems, Point3> >
+    template<class ParticleTraits>
+    class T_Particle_info_traits<T_Particle_info_for_proteins<ParticleTraits> >
     {
       
     public:
       
-      typedef T_Particle_info_traits<T_Particle_info_for_proteins<SystemItems, Point3> > Self;
+      typedef T_Particle_info_traits<T_Particle_info_for_proteins<ParticleTraits> >     Self;
       
-      typedef T_Particle_info_for_proteins<SystemItems, Point3>                          Particle_info;
+      typedef T_Particle_info_for_proteins<ParticleTraits>                              Particle_info;
 
       typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                   Covalent_structure;
 
       typedef typename Covalent_structure::Particle_rep                                 Particle_rep;
 
-      typedef typename ESBTL::Molecular_system<SystemItems, Point3>::Atom               Atom_type;
+      typedef typename ParticleTraits::Particle_type                                    Atom_type;
 
     public :
 
