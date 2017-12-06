@@ -209,6 +209,9 @@ namespace SBL
 
       //Get the bond angle designed by particles (i, i+1, i+2).
       inline FT get_bond_angle(const Conformation& C, const CovalentStructure& S, const Bond_angle_rep& b)const;
+      
+      //Alias of get_bond_angle
+      inline FT get_valence_angle(const Conformation& C, const CovalentStructure& S, const Bond_angle_rep& b)const;
 
       //Get the squared sine of the torsion angle designed by
       //particles (i, i+1, i+2, i+3). Since the square remove the
@@ -221,6 +224,9 @@ namespace SBL
       
       //Get the torsion angle designed by particles (i, i+1, i+2, i+3).
       inline FT get_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const;
+      
+      //Alias of get_torsion_angle
+      inline FT get_dihedral_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const;
         
       //! @}
       //! \name Approximate internal coordinates
@@ -233,6 +239,9 @@ namespace SBL
 
       template <class OutputIterator>
       inline OutputIterator get_bond_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const;
+
+      template <class OutputIterator>
+      inline OutputIterator get_valence_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const;
 
       template <class OutputIterator>
       inline OutputIterator get_dihedral_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const;
@@ -307,6 +316,13 @@ namespace SBL
 	*out = this->get_bond_angle(C, S, *it);
 	    	
       return out;
+    }
+
+    template <class ConformationType, class CovalentStructure>
+    template <class OutputIterator>
+    OutputIterator T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_valence_angles(const Conformation& C, const CovalentStructure& S, OutputIterator out)const
+    {
+      return this->get_bond_angles(C, S, out);
     }
 
     template <class ConformationType, class CovalentStructure>
@@ -538,6 +554,13 @@ namespace SBL
 
     template <class ConformationType, class CovalentStructure>
     typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>:: get_valence_angle(const Conformation& C, const CovalentStructure& S, const Bond_angle_rep& b)const
+    {
+      return this->get_bond_angle(C, S, b);
+    }
+
+    template <class ConformationType, class CovalentStructure>
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
     T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::get_signed_squared_cosine_of_torsion_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
     {  
       //I denote u(i, i+1), v(i+1, i+2) and w(i+2, i+3) for dihedrals and u(i, i+1), v(i, i+2) and w(i, i+3) for impropers.
@@ -631,6 +654,13 @@ namespace SBL
       angle = this->get_sign_of_torsion_angle(C, S, b) * angle;
       
       return angle;
+    }
+
+    template <class ConformationType, class CovalentStructure>
+    typename T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>::FT
+    T_Molecular_primitive_internal_coordinates<ConformationType, CovalentStructure>:: get_dihedral_angle(const Conformation& C, const CovalentStructure& S, const Torsion_angle_rep& b)const
+    {
+      return this->get_torsion_angle(C, S, b);
     }
 
   }//end namespace CSB

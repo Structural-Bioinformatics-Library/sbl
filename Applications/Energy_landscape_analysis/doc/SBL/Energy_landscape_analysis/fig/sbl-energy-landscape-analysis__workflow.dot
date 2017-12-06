@@ -12,13 +12,13 @@ l1In[style=invis];
 {rank=same l1 l1In};
 l1In -> l1 [fontsize=10, label=< <font color="black"><i>report module</i></font> >];
 l0 -> l1 [style=invis];
-l3Out[style=invis];
-l3[fontsize=10, label=< <font color="black"><b>Optional module</b><br/><i>options of the module</i></font> >, shape=ellipse, style=dashed];
-l3In[style=invis];
-{rank=same l3 l3In l3Out};
-l3In -> l3[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
-l3 -> l3Out[fontsize=10, label=< <font color="black"><i>Output</i></font> >];
-l1 -> l3[style=invis];
+l2Out[style=invis];
+l2[fontsize=10, label=< <font color="black"><b>Compulsory module</b><br/><i>options of the module</i></font> >, shape=ellipse];
+l2In[style=invis];
+{rank=same l2 l2In l2Out};
+l2In -> l2[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
+l2 -> l2Out[fontsize=10, label=< <font color="black"><i>Output</i></font> >];
+l1 -> l2[style=invis];
 }
 subgraph cluster_Workflow
 {
@@ -27,16 +27,10 @@ graph[color=white, label=""]
 0 -> l0[weight=0.001, ltail=cluster_Workflow, lhead=cluster_Legend, style=invis]
 subgraph cluster_Workflow
 {
-0[fontsize=10, label=< <font color="black"><b>Start</b></font><br/><font color="black">--topology<br align="left"/>--landmarks<br align="left"/>--Morse<br align="left"/></font> >, shape=diamond, fillcolor=gray, style=filled];
+0[fontsize=10, label=< <font color="black"><b>Start</b></font>>, shape=diamond, fillcolor=gray, style=filled];
 1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
-2[fontsize=10, label=< <font color="black"><b>Topological Analysis</b></font>>, style="dashed", URL="group__Energy__landscape__analysis-package.html"];
-3[fontsize=10, label=< <font color="black"><b>Landmark Paths Analysis</b></font><br/><font color="black">--landmarks-filename<br align="left"/></font> >, style="dashed", URL="group__Energy__landscape__analysis-package.html"];
-4[fontsize=10, label=< <font color="black"><b>Persistence Based Topographical Analysis</b></font><br/><font color="black">--persistence-threshold<br align="left"/>--sublevelset-threshold<br align="left"/>--no-popup<br align="left"/>--keep-largest-ccs<br align="left"/>--club-saddles<br align="left"/>--view-labels<br align="left"/>--split-basins<br align="left"/>--MSW-filename<br align="left"/>--normalize-gradient<br align="left"/>--report-MSW-as-txt<br align="left"/></font> >, style="dashed", URL="group__Morse__theory__based__analyzer-package.html"];
+2[fontsize=10, label=< <font color="black"><b>EMD Comparison</b></font><br/><font color="black">--with-connectivity-constraints<br align="left"/>--with-cc-checker<br align="left"/>--algorithm<br align="left"/>--edge-selection<br align="left"/>--recursion-mode<br align="left"/>--max-cost<br align="left"/>--symmetric-mode<br align="left"/>--dot-flow-threshold<br align="left"/></font> >, URL="group__SBL::Modules::T__Earth__mover__distance__module-package.html"];
 0->2 ;
-0->3 ;
-0->4 ;
 2->1 ;
-3->1 ;
-4->1 ;
 }
 }

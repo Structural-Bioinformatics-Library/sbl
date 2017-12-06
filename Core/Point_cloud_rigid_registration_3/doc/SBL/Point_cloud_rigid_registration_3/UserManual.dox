@@ -55,22 +55,39 @@ translates the resulting points using the centroid of \sbl_eql{Y};
 The algorithm is coded in the class
 SBL::GT::T_Point_cloud_rigid_registration_3\<\sbl_tparam{FT}\>, where
 \sbl_tparam{FT} is the number type used for representing the
-coordinates of the points (by default, the double type). The class is
-a functor that takes as input the two set of points and fills an
-output container of 3D points. The type of the output 3D points has to
-be constructible from the type of the input 3D points. In other words,
-if the input and output points have the same type, it should be copy
-constructible. There are three way to call the functor :
+coordinates of the points (by default, the double type).
 
-\li by providing two random-access containers of points (e.g arrays or
-vectors), 
+The class can be used in two modes :
 
-\li by providing two pairs of (begin, end) iterators over the
-containers of points,
+\li 1) using two point clouds and computing directly the associated rigid
+registration;
 
-\li by providing two triples (size, begin, end), corresponding to the
-size and iterators over containers of the coordinates of the input
-points.
+\li 2) using two point clouds to initialize a transformation that can be
+reused anytime.
+
+Note that the second one is suited to cases where the same
+transformation has to be applied to a family of point clouds.
+
+The constructor of   SBL::GT::T_Point_cloud_rigid_registration_3 
+takes two containers of points and computes 
+the associated rigid  transformation. Then the class provides
+functors and methods for the aforementioned two  modes :
+
+\li 1) Functor taking two point clouds as argument: computes and
+stores internally the transformation defined by these two point
+clouds.
+
+\li 2) Method <em>transform</em> taking one point cloud as argument: uses the internal
+transformation to transform this point cloud.
+
+For both modes, the input points clouds can be represented in three different ways :
+
+\li random-access containers of points (e.g arrays or vectors),
+
+\li pairs of (begin, end) iterators over the containers of points,
+
+\li triples (size, begin, end), corresponding to the size and
+iterators over containers of the coordinates of the input points.
 
 The last one is useful when the input sets of points are represented
 by D-dimensional points, for exemple when computing the distance

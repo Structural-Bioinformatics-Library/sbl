@@ -424,7 +424,18 @@ namespace SBL
       for(typename std::map<int, const typename ESBTLMolecularSystem::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++)
 	{
 	  //Find the atom in the structure.
-	  Particle_info info = this->m_info_builder(it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().residue_name(), it->second->atom_name());
+	  
+	  //Special case for the atom name : convention for HH3X could
+	  //be XHH3, so we switch the name if necessary to HH3X
+	  std::string atom_name = it->second->atom_name();
+	  if(atom_name.compare("1HH3") == 0)
+	    atom_name = "HH31";
+	  if(atom_name.compare("2HH3") == 0)
+	    atom_name = "HH32";
+	  if(atom_name.compare("3HH3") == 0)
+	    atom_name = "HH33";
+	  
+	  Particle_info info = this->m_info_builder(it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().residue_name(), atom_name);
 	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = structure.find_particle(info);
 	  //Set its index.
 	  if(p.first)

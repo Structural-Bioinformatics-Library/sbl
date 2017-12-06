@@ -433,5 +433,13 @@ T_Transition_graph_builder_from_sampled_energy_landscape_workflow:
 
 \dotfile "sbl-tg-builder-lrmsd__workflow.dot"
 
+\section sec-Transition_graph_of_energy_landscape_builders-others Other Utilities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+For an analysis on the star of a vertex in a weighted graph, we
+recommand the use of the program
+sbl-energy-landscape-analysis-graph-star.exe, defined in the package
+\sbl_ref_package{Energy_landscape_analysis} .
+
 \sbl_end_package_user_manual{Transition_graph_of_energy_landscape_builders}
 */
