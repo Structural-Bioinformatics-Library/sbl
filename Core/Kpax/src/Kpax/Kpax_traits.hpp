@@ -73,11 +73,6 @@ struct T_Kpax_traits
 
   typedef ParticleTraits                                                                                             Particle_traits;
 
-  // typedef typename Particle_traits::Default_system_items                                                             Default_system_items;
-
-  // typedef typename Particle_traits::Point_3                                                                          Point_3;
-
-
   //------------------ System definition -----------------------------------------------------//
 
 
@@ -100,18 +95,13 @@ struct T_Kpax_traits
   //! Representation of an atom
   typedef typename Particle_traits::Particle_type                                                                    Atom;
 
-  typedef typename Atom::Point_3                                                                                     Point_3;
-
-  typedef typename Particle_traits::System_items                                                                     System_items;
-
   //------------------------- Covalent structure, etc... -------------------------------------//
-
 
   //Conformation to compute distances (lRMSD, etc...)
   typedef std::vector<double>                                                                                        Conformation;
 
   //Particle info with ESBTL (builds the hierchical information from the PDB)
-  typedef SBL::CSB::T_Particle_info_for_proteins<System_items, Point_3>                                              Particle_info;
+  typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                    Particle_info;
 
   //Covalent structure with pointers to ESBTL atoms on each graph vertex
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                    Covalent_structure;

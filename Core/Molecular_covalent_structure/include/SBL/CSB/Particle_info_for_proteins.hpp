@@ -50,14 +50,18 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #endif
 
-#ifndef _ESBTL_DEFAULT_H_
-#define _ESBTL_DEFAULT_H_
-#include <ESBTL/default.h>
-#endif
+// #ifndef _ESBTL_DEFAULT_H_
+// #define _ESBTL_DEFAULT_H_
+// #include <ESBTL/default.h>
+// #endif
 
-#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
+// #ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
+// #define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
+// #include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
+// #endif
+
+#ifndef _SBL_MODELS_ATOM_WITH_HIERARCHICAL_INFO_TRAITS_HPP_
+#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #endif
 
 namespace SBL
@@ -77,7 +81,7 @@ namespace SBL
        \tparam ParticleTraits  Traits class defining particles (Atoms)
        }
     */
-    template<class ParticleTraits = T_Atom_with_hierarchical_info_traits<> >
+    template<class ParticleTraits = SBL::Models::T_Atom_with_hierarchical_info_traits<> >
     struct T_Particle_info_for_proteins
     {
       typedef T_Particle_info_for_proteins<ParticleTraits>     Self;
@@ -227,9 +231,9 @@ namespace SBL
       
     };//end class T_Particle_info_traits
 
-    template<class SystemItems, class Point3>
+    template<class ParticleTraits>
     std::unordered_map<std::string, std::string>
-    T_Particle_info_traits<T_Particle_info_for_proteins<SystemItems, Point3> >::Aliases::aliases = {{"1HH3", "HH31"}, {"2HH3", "HH32"}, {"3HH3", "HH33"}, {"1HB", "HB1"}, {"2HB", "HB2"}, {"3HB", "HB3"}};
+    T_Particle_info_traits<T_Particle_info_for_proteins<ParticleTraits> >::Aliases::aliases = {{"1HH3", "HH31"}, {"2HH3", "HH32"}, {"3HH3", "HH33"}, {"1HB", "HB1"}, {"2HB", "HB2"}, {"3HB", "HB3"}};
 
   }//end namespace CSB
 

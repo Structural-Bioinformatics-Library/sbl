@@ -68,7 +68,7 @@ public:
 private:
 
   //A pointer to the original residue
-  Residue* m_res;
+  const Residue* m_res;
 
   // The coordinates of its CA carbon
   double   m_x;
@@ -101,7 +101,7 @@ public:
   {
   }
 
-  inline T_Alignment_residue(Residue& res)
+  inline T_Alignment_residue(const Residue& res)
     : m_res(&res),
       m_x(0),
       m_y(0),

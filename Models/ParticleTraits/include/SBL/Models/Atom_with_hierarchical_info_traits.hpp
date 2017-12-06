@@ -192,7 +192,7 @@ namespace SBL
        }
     */
     template <class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel, 
-	      class SystemItems = ESBTL::Default_system_items>
+              class SystemItems = ESBTL::Default_system_items>
     class T_Atom_with_hierarchical_info_traits
     {
 

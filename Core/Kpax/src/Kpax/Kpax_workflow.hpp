@@ -129,7 +129,7 @@ private:
 
   template<class InputIterator>
   inline void load_chain(Structure& chain, InputIterator begin, InputIterator end,
-                         Covalent_structure& S, Conformation& C);
+                         const Covalent_structure& S, const Conformation& C);
 
   inline void load_chain_one(void);
 
@@ -174,7 +174,7 @@ template <class Traits>
 template <class InputIterator>
 void
 T_Kpax_workflow<Traits>::
-load_chain(Structure& chain, InputIterator begin, InputIterator end, Covalent_structure& S, Conformation& C)
+load_chain(Structure& chain, InputIterator begin, InputIterator end, const Covalent_structure& S, const Conformation& C)
 {
   //Functor to compute the canonized segment
   Canonize_conformation op;
