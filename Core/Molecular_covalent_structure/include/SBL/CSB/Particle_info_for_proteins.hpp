@@ -129,7 +129,7 @@ namespace SBL
       {
 
       public:
-	bool operator()(const Particle_info& p, const Particle_info& q)const
+	inline bool operator()(const Particle_info& p, const Particle_info& q)const
 	{
 	  if(Self::chain_identifier(p) < Self::chain_identifier(q))
 	    return true;
@@ -147,7 +147,7 @@ namespace SBL
       class Builder
       {
       public:
-	Particle_info operator()(const Covalent_structure& S, char chain_id, int res_id, const std::string& res_name, const std::string& atom_name, int ter = 0)const
+	inline Particle_info operator()(const Covalent_structure& S, char chain_id, int res_id, const std::string& res_name, const std::string& atom_name, int ter = 0)const
 	{
 	  Particle_info info;
 	  info.chain_id = chain_id;
@@ -160,7 +160,7 @@ namespace SBL
 	    info.res_name = "C" + info.res_name;
 	  return info;
 	}
-	Particle_info operator()(const Covalent_structure& S, const Atom_type& a, const std::string& atom_name, int ter = 0)const
+	inline Particle_info operator()(const Covalent_structure& S, const Atom_type& a, const std::string& atom_name, int ter = 0)const
 	{
 	  Particle_info info;
 	  info.atom = &a;
@@ -199,7 +199,7 @@ namespace SBL
       {
       public :
 	
-	inline std::pair<bool, Particle_rep> operator()(const Covalent_structure& S, char chain_id, int res_id, std::string atom_name = "CA")
+	inline std::pair<bool, Particle_rep> operator()(const Covalent_structure& S, char chain_id, int res_id, std::string atom_name = "CA")const
 	{
 	  Particle_info info;
 	  info.res_id = res_id;
