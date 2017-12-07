@@ -68,7 +68,6 @@ int main(int argc, char *argv[])
 	nb += n*(n-1)*(n-2)/6;   
     }
 
-  std::cout << "Number of improper angles (theoretical vs traversal) : " << nb << " " << std::distance(S.improper_angles_begin(true), S.improper_angles_end(true))  << "/" << std::distance(S.improper_angles_begin(false), S.improper_angles_end(false)) << std::endl;
 
 
   std::vector<Covalent_structure::Particle_rep> ccs;

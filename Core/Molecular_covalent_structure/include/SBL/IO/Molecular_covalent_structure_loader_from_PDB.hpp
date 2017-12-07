@@ -174,7 +174,7 @@ namespace SBL
       
       static bool                                        s_without_disulfide_bonds;
 
-      std::vector<Molecular_system>                  m_systems;
+      std::vector<std::vector<Molecular_system> >        m_systems;
       
       //! Collection of loaded structures.
       std::vector<MolecularCovalentStructure>            m_structures;
@@ -566,23 +566,22 @@ namespace SBL
     T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
     load_covalent_structure_from_pdb(const std::string& pdb_file_name)
     {
-      std::vector<Molecular_system> systems;
+      this->m_systems.push_back(std::vector<Molecular_system>());
       PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, true, false, ""));
-      All_atom_system_builder system_builder(systems, selector.max_nb_systems());
+      All_atom_system_builder system_builder(this->m_systems.back(), selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name, No_occupancy_policy(), ' ');
 
       if(reading_ok)
 	{
-	  this->m_systems.push_back(systems[0]);
-	  this->m_number_of_loaded_atoms.push_back(this->m_systems.back().get_model(1).number_of_atoms());
+	  this->m_number_of_loaded_atoms.push_back(this->m_systems.back()[0].get_model(1).number_of_atoms());
 	  this->m_structures.push_back(MolecularCovalentStructure());
 	  MolecularCovalentStructureBuilder builder(Self::s_coarse_level);
-	  builder(this->m_systems.back().get_model(1), this->m_structures.back());
+	  builder(this->m_systems.back()[0].get_model(1), this->m_structures.back());
 
-	  int index = this->make_covalent_structure_conformation_mapping(this->m_systems.back().get_model(1), this->m_structures.back());
+	  int index = this->make_covalent_structure_conformation_mapping(this->m_systems.back()[0].get_model(1), this->m_structures.back());
 
-	  this->add_water(this->m_systems.back().get_model(1), this->m_structures.back(), builder, index);
+	  this->add_water(this->m_systems.back()[0].get_model(1), this->m_structures.back(), builder, index);
 	}
       return reading_ok;
     }
