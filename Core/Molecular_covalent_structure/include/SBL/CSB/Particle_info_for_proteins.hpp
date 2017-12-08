@@ -50,20 +50,6 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #endif
 
-// #ifndef _ESBTL_DEFAULT_H_
-// #define _ESBTL_DEFAULT_H_
-// #include <ESBTL/default.h>
-// #endif
-
-// #ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-// #define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-// #include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
-// #endif
-
-#ifndef _SBL_MODELS_ATOM_WITH_HIERARCHICAL_INFO_TRAITS_HPP_
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#endif
-
 namespace SBL
 {
 
@@ -78,39 +64,34 @@ namespace SBL
 
        \details Information on the particle to attach to the vertices of the covalent structure when using it with force fields.
 
-       \tparam ParticleTraits  Traits class defining particles (Atoms)
+       \tparam ParticleTraits Traits class defining the particle type, as defined in \sbl_ref_package{ParticleTraits}
        }
     */
-    template<class ParticleTraits = SBL::Models::T_Atom_with_hierarchical_info_traits<> >
+    template<class ParticleTraits>
     struct T_Particle_info_for_proteins
-    {
-      typedef ParticleTraits                                   Particle_traits;
-      typedef T_Particle_info_for_proteins<Particle_traits>    Self;
-      typedef SBL::CSB::T_Molecular_covalent_structure<Self>   Covalent_structure;
-
-      const typename ParticleTraits::Particle_type*            atom;
-      int                                                      res_id;
-      std::string                                              res_name;
-      std::string                                              atom_name;
-      char                                                     chain_id;
-
+    {    
+      const typename ParticleTraits::Particle_type* atom;
+      int                                           res_id;
+      std::string                                   res_name;
+      std::string                                   atom_name;
+      char                                          chain_id;
     };//end struct T_Particle_info_for_proteins
 
     template<class ParticleTraits>
     class T_Particle_info_traits<T_Particle_info_for_proteins<ParticleTraits> >
     {
-      
+
     public:
-      
-      typedef T_Particle_info_traits<T_Particle_info_for_proteins<ParticleTraits> >     Self;
-      
-      typedef T_Particle_info_for_proteins<ParticleTraits>                              Particle_info;
 
-      typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                   Covalent_structure;
+      typedef T_Particle_info_traits<T_Particle_info_for_proteins<ParticleTraits> > Self;
 
-      typedef typename Covalent_structure::Particle_rep                                 Particle_rep;
+      typedef T_Particle_info_for_proteins<ParticleTraits>                          Particle_info;
 
-      typedef typename ParticleTraits::Particle_type                                    Atom_type;
+      typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>               Covalent_structure;
+
+      typedef typename Covalent_structure::Particle_rep                             Particle_rep;
+
+      typedef typename ParticleTraits::Particle_type                                Atom_type;
 
     public :
 

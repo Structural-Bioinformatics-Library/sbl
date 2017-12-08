@@ -28,7 +28,7 @@
 #define _SBL_CSB_PARTICLE_INFO_STRING_HPP_
 
 /**
-   \file Particle_info_for_proteins.hpp
+   \file Particle_info_string.hpp
    \brief Particle Info specialized for the covalent structure of proteins
    \author Frederic Cazals and Tom Dreyfus
    \details
