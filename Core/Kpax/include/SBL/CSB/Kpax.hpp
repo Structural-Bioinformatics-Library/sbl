@@ -154,6 +154,9 @@ namespace SBL
 
       inline void work(const Structure_type& structure_one, const Structure_type& structure_two);
 
+      template <class ParticleCoordinates>
+      inline double compute_squared_distance(ParticleCoordinates pc1, ParticleCoordinates pc2);
+
       inline double compute_local_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
       inline double compute_spatial_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
@@ -173,35 +176,35 @@ namespace SBL
     {
       //default sigmas
       this->m_sigmas = {
-        {-3 : 5.74},
-        {-2 : 3.54},
-        {-1 : 1.03},
-        {0 : 0},
-        {1 : 1.46},
-        {2 : 3.72},
-        {3 : 5.52}
+        {-3 , 5.74},
+        {-2 , 3.54},
+        {-1 , 1.03},
+        {0 , 0},
+        {1 , 1.46},
+        {2 , 3.72},
+        {3 , 5.52}
       };
 
       //default taus
       this->m_taus = {
-        {-3 : 5.58},
-        {-2 : 9.93},
-        {-1 : 2.17},
-        {0 : 0},
-        {1 : 2.43},
-        {2 : 4.13},
-        {3 : 5.74}
+        {-3 , 5.58},
+        {-2 , 9.93},
+        {-1 , 2.17},
+        {0 , 0},
+        {1 , 2.43},
+        {2 , 4.13},
+        {3 , 5.74}
       };
 
       //default betas
       this->m_betas = {
-        {-3 : 1},
-        {-2 : 1},
-        {-1 : 1},
-        {0 : 1},
-        {1 : 1},
-        {2 : 1},
-        {3 : 1}
+        {-3 , 1},
+        {-2 , 1},
+        {-1 , 1},
+        {0 , 1},
+        {1 , 1},
+        {2 , 1},
+        {3 , 1}
       };
 
       //local ponderation
@@ -226,35 +229,35 @@ namespace SBL
     {
       //default sigmas
       this->m_sigmas = {
-        {-3 : 5.74},
-        {-2 : 3.54},
-        {-1 : 1.03},
-        {0 : 0},
-        {1 : 1.46},
-        {2 : 3.72},
-        {3 : 5.52}
+        {-3 , 5.74},
+        {-2 , 3.54},
+        {-1 , 1.03},
+        {0 , 0},
+        {1 , 1.46},
+        {2 , 3.72},
+        {3 , 5.52}
       };
 
       //default taus
       this->m_taus = {
-        {-3 : 5.58},
-        {-2 : 9.93},
-        {-1 : 2.17},
-        {0 : 0},
-        {1 : 2.43},
-        {2 : 4.13},
-        {3 : 5.74}
+        {-3 , 5.58},
+        {-2 , 9.93},
+        {-1 , 2.17},
+        {0 , 0},
+        {1 , 2.43},
+        {2 , 4.13},
+        {3 , 5.74}
       };
 
       //default betas
       this->m_betas = {
-        {-3 : 1},
-        {-2 : 1},
-        {-1 : 1},
-        {0 : 1},
-        {1 : 1},
-        {2 : 1},
-        {3 : 1}
+        {-3 , 1},
+        {-2 , 1},
+        {-1 , 1},
+        {0 , 1},
+        {1 , 1},
+        {2 , 1},
+        {3 , 1}
       };
 
       //approximate rho, could get more precise version
@@ -271,13 +274,13 @@ namespace SBL
 
       //default betas
       this->m_betas = {
-        {-3 : 1},
-        {-2 : 1},
-        {-1 : 1},
-        {0 : 1},
-        {1 : 1},
-        {2 : 1},
-        {3 : 1}
+        {-3 , 1},
+        {-2 , 1},
+        {-1 , 1},
+        {0 , 1},
+        {1 , 1},
+        {2 , 1},
+        {3 , 1}
       };
 
       //local ponderation
@@ -303,13 +306,13 @@ namespace SBL
 
       //default betas
       this->m_betas = {
-        {-3 : 1},
-        {-2 : 1},
-        {-1 : 1},
-        {0 : 1},
-        {1 : 1},
-        {2 : 1},
-        {3 : 1}
+        {-3 , 1},
+        {-2 , 1},
+        {-1 , 1},
+        {0 , 1},
+        {1 , 1},
+        {2 , 1},
+        {3 , 1}
       };
 
       //approximate rho, could get more precise version
@@ -319,6 +322,15 @@ namespace SBL
       this->m_n = 3;
     };
 
+
+    template <class StructureType>
+    template <class ParticleCoordinates>
+    double
+    T_Kpax<StructureType>::
+    compute_squared_distance(ParticleCoordinates pc1, ParticleCoordinates pc2)
+    {
+      return (pc1[0] - pc2[0]) * (pc1[0] - pc2[0]) + (pc1[1] - pc2[1]) * (pc1[1] - pc2[1]) + (pc1[2] - pc2[2]) * (pc1[2] - pc2[2]);
+    };
 
     template <class StructureType>
     double

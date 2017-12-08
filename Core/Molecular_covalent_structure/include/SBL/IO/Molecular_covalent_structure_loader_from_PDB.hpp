@@ -144,13 +144,17 @@ template <class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_stru
 
       typedef typename MolecularCovalentStructure::Particle_info      Particle_info;
 
+      //XRT: To replace the particle traits from below, see this with Tom
+      typedef typename Particle_info::Particle_traits                 Particle_traits;
+
       typedef SBL::CSB::T_Particle_info_traits<Particle_info>         Particle_info_traits;
       
       typedef typename Particle_info_traits::Finder                   Particle_info_finder;
-      
-      typedef SBL::Models::T_Atom_with_hierarchical_info_traits
-      <ESBTL::CGAL::EPIC_kernel_with_atom,
-       ESBTL::Default_system_items>                                   Particle_traits;
+
+      //XRT: WILL NEED TO MODIFY THIS AT SOME POINT
+      // typedef SBL::Models::T_Atom_with_hierarchical_info_traits
+      // <ESBTL::CGAL::EPIC_kernel_with_atom,
+      //  ESBTL::Default_system_items>                                   Particle_traits;
       
       typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>     Disulfide_bonds_finder;
 
@@ -342,6 +346,24 @@ template <class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_stru
       return options;
     }
 
+    //XRT: discuss this with Tom
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    const std::string&
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    get_input_file_name(void)const
+    {
+      return this->s_pdb_file_names[0]; 
+    }
+
+    //XRT: discuss this with Tom
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    const std::string& 
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    get_input_file_name(unsigned i)const
+    {
+      assert(i < this->s_pdb_file_names.size());
+      return this->s_pdb_file_names[i];
+    }
 
     template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     void

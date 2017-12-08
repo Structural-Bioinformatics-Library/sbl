@@ -84,7 +84,8 @@ namespace SBL
     template<class ParticleTraits = SBL::Models::T_Atom_with_hierarchical_info_traits<> >
     struct T_Particle_info_for_proteins
     {
-      typedef T_Particle_info_for_proteins<ParticleTraits>     Self;
+      typedef ParticleTraits                                   Particle_traits;
+      typedef T_Particle_info_for_proteins<Particle_traits>    Self;
       typedef SBL::CSB::T_Molecular_covalent_structure<Self>   Covalent_structure;
 
       const typename ParticleTraits::Particle_type*            atom;

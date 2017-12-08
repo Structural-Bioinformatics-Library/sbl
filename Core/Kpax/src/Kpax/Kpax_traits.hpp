@@ -96,7 +96,6 @@ struct T_Kpax_traits
   typedef typename Particle_traits::Particle_type                                                                    Atom;
 
   //------------------------- Covalent structure, etc... -------------------------------------//
-
   //Conformation to compute distances (lRMSD, etc...)
   typedef std::vector<double>                                                                                        Conformation;
 
@@ -116,7 +115,9 @@ struct T_Kpax_traits
   typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                          Covalent_structure_builder;
 
   //Covalent structure loader
-  typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder>    Covalent_structure_loader;
+  typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure,
+                                                                  Covalent_structure_builder,
+                                                                  Molecular_system>                                  Covalent_structure_loader;
 
   typedef typename Canonize_conformation::Canonized_segment                                                          Canonized_segment;
 

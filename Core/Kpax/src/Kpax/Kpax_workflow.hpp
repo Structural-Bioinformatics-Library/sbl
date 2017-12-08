@@ -127,9 +127,9 @@ public:
 
 private:
 
-  template<class InputIterator>
-  inline void load_chain(Structure& chain, InputIterator begin, InputIterator end,
-                         const Covalent_structure& S, const Conformation& C);
+  inline void load_chain(Structure& chain, const Covalent_structure& S, const Conformation& C);
+
+  inline void get_conformation(Conformation& C, const Covalent_structure& S);
 
   inline void load_chain_one(void);
 
@@ -171,26 +171,44 @@ start(int argc, char *argv[])
 
 
 template <class Traits>
-template <class InputIterator>
 void
 T_Kpax_workflow<Traits>::
-load_chain(Structure& chain, InputIterator begin, InputIterator end, const Covalent_structure& S, const Conformation& C)
+load_chain(Structure& chain, const Covalent_structure& S, const Conformation& C)
 {
   //Functor to compute the canonized segment
   Canonize_conformation op;
-
-  for(; begin != end; begin++)
+  
+  for(typename Covalent_structure::Particles_iterator it = S.particles_begin();
+      it != S.particles_end();
+      it++)
     {
-      std::string atom_name = (S.get_graph())[*begin].atom_name; 
+      std::string atom_name = (S.get_graph())[*it].atom_name; 
       //Search for the Calpha carbons
       if(strcmp(atom_name.c_str(), "CA") != 0)
         continue;
 
       //Add the residue and compute the canonized segment
       //At the moment n = 3 everywhere. We might change that later
-      chain.push_back(((S.get_graph())[*begin].atom)->residue());
-      typename Structure::Canonized_segment cs = op(S, C, *begin, 3);
+      const typename Traits::Atom* a = (S.get_graph())[*it].atom;
+
+      chain.push_back(((S.get_graph())[*it].atom)->residue());
+      typename Structure::Canonized_segment cs = op(S, C, *it, 3);
       chain.back().set_segment(cs);
+    }
+}
+
+template <class Traits>
+void
+T_Kpax_workflow<Traits>::
+get_conformation(Conformation& C, const Covalent_structure& S)
+{
+  for(typename Covalent_structure::Particles_iterator it = S.particles_begin();
+      it != S.particles_end();
+      it++)
+    {
+      C.push_back(((S.get_graph())[*it].atom)->x());
+      C.push_back(((S.get_graph())[*it].atom)->y());
+      C.push_back(((S.get_graph())[*it].atom)->z());
     }
 }
 
@@ -199,18 +217,15 @@ void
 T_Kpax_workflow<Traits>::
 load_chain_one(void)
 {
-  //We load the first chain as a conformation
-  Conformations_loader conformation_loader;
-  conformation_loader.set_loaded_hydrogen(true);
-  conformation_loader.add_input_pdb_file_name(s_file_loader->get_input_file_name(0));
-  conformation_loader.load(true, std::cout);
+  Conformation C;
 
   //We get the covalent structure and the conformation
-  Covalent_structure& S = s_file_loader->get_covalent_structure(0);
-  Conformation& C = conformation_loader.get_geometric_model_ensemble()[0];
+  const Covalent_structure& S = s_file_loader->get_covalent_structure(0);
+  this->get_conformation(C, S);
+  
 
   //We load the chain
-  load_chain(this->m_chain_one, S.particles_begin(), S.particles_end(), S, C);
+  load_chain(this->m_chain_one, S, C);
 }
 
 template <class Traits>
@@ -218,18 +233,14 @@ void
 T_Kpax_workflow<Traits>::
 load_chain_two(void)
 {
-  //We load the first chain as a conformation
-  Conformations_loader conformation_loader;
-  conformation_loader.set_loaded_hydrogen(true);
-  conformation_loader.add_input_pdb_file_name(s_file_loader->get_input_file_name(1));
-  conformation_loader.load(true, std::cout);
+  Conformation C;
 
   //We get the covalent structure and the conformation
-  Covalent_structure& S = s_file_loader->get_covalent_structure(1);
-  Conformation& C = conformation_loader.get_geometric_model_ensemble()[1];
+  const Covalent_structure& S = s_file_loader->get_covalent_structure(1);
+  this->get_conformation(C, S);
 
   //We load the chain
-  load_chain(this->m_chain_two, S.particles_begin(), S.particles_end(), S, C);
+  load_chain(this->m_chain_two, S, C);
 }
 
 template <class Traits>
@@ -241,8 +252,13 @@ initialize(void)
 
   //load the chains
   this->load_chain_one();
+
+  std::cout << "loaded chain 1" << std::endl;
+ 
   this->load_chain_two();
 
+  std::cout << "loaded chains" << std::endl;
+ 
   for(typename Structure::iterator it = this->m_chain_one.begin();
       it != this->m_chain_one.end();
       it++)
