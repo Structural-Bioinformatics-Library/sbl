@@ -134,10 +134,7 @@ namespace SBL
     private:
       
       typedef typename ParticleTraits::Molecular_system                  Molecular_system;
-  
-      //! Occupancy policy: there is no occupancy.
-      typedef ESBTL::No_occupancy_policy<PDBLineFormat>                  No_occupancy_policy;
-  
+    
       //! Builder of ESBTL molecular systems including all atoms that are read.
       typedef ESBTL::All_atom_system_builder<Molecular_system>       All_atom_system_builder;
 
@@ -158,6 +155,32 @@ namespace SBL
       
       typedef SBL::CSB::T_Disulfide_bonds_finder<ParticleTraits>      Disulfide_bonds_finder;
 
+      //! Enumeration of the different policies for the occupancy of an atom.
+      enum Occ_pol 
+	{
+	  OP_ALL = 1,
+	  OP_FORBIDDEN = 2,
+	  OP_NONE = 3,
+	  OP_MAX = 4,
+	  OP_MIN = 5,
+	  OP_LIST = 6
+	}; //enum to select the occupancy policy
+  
+      //! Occupancy policy: there is no occupancy.
+      typedef ESBTL::No_occupancy_policy<PDBLineFormat>                  No_occupancy_policy;
+  
+      //! Occupancy policy: all kind of occupancy is accepted.
+      typedef ESBTL::Accept_all_occupancy_policy<PDBLineFormat>          Accept_all_occupancy_policy;
+  
+      //! Occupancy policy: accept only if there is no occupancy.
+      typedef ESBTL::Accept_none_occupancy_policy<PDBLineFormat>         Accept_none_occupancy_policy;
+  
+      //! Occupancy policy: accept only atoms with their maximal occupancy.
+      typedef ESBTL::Max_occupancy_policy<PDBLineFormat>                 Max_occupancy_policy;
+  
+      //! Occupancy policy: accept only atoms with their minimal occupancy.
+      typedef ESBTL::Min_occupancy_policy<PDBLineFormat>                 Min_occupancy_policy;
+
       //! \name Attributes
       //! @{
 
@@ -173,6 +196,12 @@ namespace SBL
       static unsigned                                    s_coarse_level;
       
       static bool                                        s_without_disulfide_bonds;
+
+      //! Occupancy policy mode.
+      static unsigned                                    s_occupancy_mode;
+
+      //! List of chains to be loaded (if empty, all of them are loaded).
+      static std::vector<std::string>                    s_loaded_chains;
 
       std::vector<std::vector<Molecular_system> >        m_systems;
       
@@ -215,6 +244,15 @@ namespace SBL
       
       //! Set the without disulfide bonds tag.
       static inline void set_without_disulfide_bonds(bool without_ss);
+
+      //! Set the occupancy factor for all input PDB
+      static inline void set_occupancy_factor(unsigned i);
+
+      //! Set the loaded chains (if only one or none were given)
+      static inline void set_loaded_chains(const std::string& chains);
+
+      //! Set the loaded chains (if as many as loaded PDB files)
+      static inline void set_loaded_chains(unsigned i, const std::string& chains);
 
       //! @}
       //! \name Access
@@ -321,6 +359,12 @@ namespace SBL
     bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_without_disulfide_bonds = false;
     
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    unsigned T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_occupancy_mode = 2;
+    
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    std::vector<std::string> T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_loaded_chains;
+    
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     boost::program_options::options_description
     T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
     add_options(void)const
@@ -341,7 +385,13 @@ namespace SBL
 	 "coarse level (0 : none, 1 : heavy atoms, 2 : residues)")
 	("no-ss-bonds",
 	 boost::program_options::value<bool>(&Self::s_without_disulfide_bonds)->default_value(false)->implicit_value(true),
-	 "does not perform disulfide bonds calculations");
+	 "does not perform disulfide bonds calculations")
+	("occupancy-policy,p", 
+	 boost::program_options::value<unsigned>(&Self::s_occupancy_mode)->default_value(2), 
+	 "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbbiden, default)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
+	("load-chains", 
+	 boost::program_options::value<std::vector<std::string> >(&Self::s_loaded_chains), 
+	 "Subset of chains to be loaded.");
 
       return options;
     }
@@ -388,6 +438,39 @@ namespace SBL
     {
       Self::s_without_disulfide_bonds = without_ss;
     }
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    void
+    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    set_occupancy_factor(unsigned i)
+    {
+      Self::s_occupancy_mode = i;
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    void
+    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    set_loaded_chains(const std::string& chains)
+    {
+      if(Self::s_loaded_chains.empty())
+	Self::s_loaded_chains.push_back(chains);
+      else
+	Self::s_loaded_chains[0] = chains;
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    void
+    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    set_loaded_chains(unsigned i, const std::string& chains)
+    {
+      while(Self::s_loaded_chains.size() < i)
+	Self::s_loaded_chains.push_back("");
+
+      if(Self::s_loaded_chains.size() == i)
+	Self::s_loaded_chains.push_back(chains);
+      else
+	Self::s_loaded_chains[i] = chains;
+    }
+
 
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     unsigned
@@ -506,6 +589,8 @@ namespace SBL
       std::ostringstream prefix_oss;
       for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++)
 	prefix_oss << this->get_output_prefix_from_pdb(Self::s_pdb_file_names[i]);
+      if(Self::s_occupancy_mode != 2)
+	prefix_oss << "_p_" << Self::s_occupancy_mode << "_";
 
       return prefix_oss.str();
     }
@@ -543,6 +628,13 @@ namespace SBL
 	  in.close();
 	}
 
+      if(Self::s_occupancy_mode > 5)
+	{
+	  oss << " You have to specify a valid occupancy mode.";
+	  message = oss.str();
+	  return false;
+	}
+
       return true;
     }
 
@@ -567,11 +659,41 @@ namespace SBL
     load_covalent_structure_from_pdb(const std::string& pdb_file_name)
     {
       this->m_systems.push_back(std::vector<Molecular_system>());
-      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, true, false, ""));
+      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, true, false, (Self::s_loaded_chains.size() >= this->m_systems.size()) ? Self::s_loaded_chains[this->m_systems.size() - 1] : " "));
       All_atom_system_builder system_builder(this->m_systems.back(), selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
-      bool reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name, No_occupancy_policy(), ' ');
-
+      bool reading_ok = false;
+      switch((Occ_pol)Self::s_occupancy_mode)
+	{
+	case OP_FORBIDDEN: 
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+							  No_occupancy_policy(),
+							  ' ');
+	  break;
+	case OP_ALL:
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+							  Accept_all_occupancy_policy(),
+							  ' ');
+	  break;      
+	case OP_NONE:
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+							  Accept_none_occupancy_policy(),
+							  ' ');
+	  break;
+	case OP_MAX:
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+							  Max_occupancy_policy(),
+							  ' ');
+	  break;
+	case OP_MIN:
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+							  Min_occupancy_policy(),
+							  ' ');
+	  break;
+	case OP_LIST:
+	  reading_ok = false;
+	  break;
+	}
       if(reading_ok)
 	{
 	  this->m_number_of_loaded_atoms.push_back(this->m_systems.back()[0].get_model(1).number_of_atoms());
