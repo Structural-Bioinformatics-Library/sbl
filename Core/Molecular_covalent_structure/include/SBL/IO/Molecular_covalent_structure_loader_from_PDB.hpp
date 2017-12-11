@@ -193,7 +193,7 @@ namespace SBL
 
       static bool                                        s_is_loaded_hetatoms;
 
-      static bool                                        s_load_incomplete_residues;
+      static bool                                        s_allow_incomplete_chains;
       
       static unsigned                                    s_coarse_level;
       
@@ -245,7 +245,7 @@ namespace SBL
       static inline void set_loaded_hetatoms(bool with_hetatoms);
 
       //! Set the load incomplete residues tag.
-      static inline void set_load_incomplete_residues(bool with_incomplete_residues);
+      static inline void set_allow_incomplete_chains(bool with_incomplete_chains);
       
       //! Set the without disulfide bonds tag.
       static inline void set_without_disulfide_bonds(bool without_ss);
@@ -364,7 +364,7 @@ namespace SBL
     bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_is_loaded_hetatoms = false;
     
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_load_incomplete_residues = false;
+    bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_allow_incomplete_chains = false;
     
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_without_disulfide_bonds = false;
@@ -404,7 +404,7 @@ namespace SBL
 	 boost::program_options::value<std::vector<std::string> >(&Self::s_loaded_chains), 
 	 "Subset of chains to be loaded.")
 	("allow-incomplete-chains", 
- boost::program_options::value<bool>(&Self::s_load_incomplete_residues)->default_value(false)->implicit_value(true),
+ boost::program_options::value<bool>(&Self::s_allow_incomplete_chains)->default_value(false)->implicit_value(true),
 	 "Allows to load residues even if there are missing ones");
 
       return options;
@@ -448,9 +448,9 @@ namespace SBL
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
     T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
-    set_load_incomplete_residues(bool with_incomplete_residues)
+    set_allow_incomplete_chains(bool with_incomplete_chains)
     {
-      Self::s_load_incomplete_residues = with_incomplete_residues;
+      Self::s_allow_incomplete_chains = with_incomplete_chains;
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
@@ -727,7 +727,7 @@ namespace SBL
 		std::cerr << " (" << missing_residues[i].first << ", " << missing_residues[i].second << ")";
 	      std::cerr << std::endl;
 	    }
-	  if(!Self::s_load_incomplete_residues && !missing_residues.empty())
+	  if(!Self::s_allow_incomplete_chains && !missing_residues.empty())
 	    {
 	      return false;
 	    }
