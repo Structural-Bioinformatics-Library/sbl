@@ -993,13 +993,15 @@ namespace SBL
 	    out << "\x1b[0m" << "\x1b[32m";
 	  out << ":"  << std::endl;
 	}
-      loader.load(verbose, out);
+      bool b = loader.load(verbose, out);
       if(verbose > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m";
 	  out << std::endl;
 	}
+      if(!b)
+	exit(EXIT_FAILURE);	
     }
 
     template <class Dummy>
