@@ -192,6 +192,8 @@ namespace SBL
       static bool                                        s_is_loaded_water;
 
       static bool                                        s_is_loaded_hetatoms;
+
+      static bool                                        s_load_incomplete_residues;
       
       static unsigned                                    s_coarse_level;
       
@@ -241,6 +243,9 @@ namespace SBL
       
       //! Set the loaded hetatoms tag.
       static inline void set_loaded_hetatoms(bool with_hetatoms);
+
+      //! Set the load incomplete residues tag.
+      static inline void set_load_incomplete_residues(bool with_incomplete_residues);
       
       //! Set the without disulfide bonds tag.
       static inline void set_without_disulfide_bonds(bool without_ss);
@@ -301,6 +306,9 @@ namespace SBL
       
       inline void statistics(std::ostream& out);
 
+      template <class OutputIterator>
+      inline OutputIterator gather_missing_residues(const typename Molecular_system::Model& model, OutputIterator out)const;
+
       //! @}
 
     };//end class T_Molecular_covalent_structure_loader_from_PDB
@@ -356,6 +364,9 @@ namespace SBL
     bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_is_loaded_hetatoms = false;
     
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_load_incomplete_residues = false;
+    
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_without_disulfide_bonds = false;
     
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
@@ -391,7 +402,10 @@ namespace SBL
 	 "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbbiden, default)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
 	("load-chains", 
 	 boost::program_options::value<std::vector<std::string> >(&Self::s_loaded_chains), 
-	 "Subset of chains to be loaded.");
+	 "Subset of chains to be loaded.")
+	("allow-incomplete-chains", 
+ boost::program_options::value<bool>(&Self::s_load_incomplete_residues)->default_value(false)->implicit_value(true),
+	 "Allows to load residues even if there are missing ones");
 
       return options;
     }
@@ -429,6 +443,14 @@ namespace SBL
     set_loaded_hetatoms(bool with_hetatoms)
     {
       Self::s_is_loaded_hetatoms = with_hetatoms;
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    void
+    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    set_load_incomplete_residues(bool with_incomplete_residues)
+    {
+      Self::s_load_incomplete_residues = with_incomplete_residues;
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
@@ -696,6 +718,19 @@ namespace SBL
 	}
       if(reading_ok)
 	{
+	  std::vector<std::pair<char, int> > missing_residues;
+	  this->gather_missing_residues(this->m_systems.back()[0].get_model(1), std::back_inserter(missing_residues));
+	  if(!missing_residues.empty())
+	    {
+	      std::cerr << "There are " << missing_residues.size() << " missing residues (chain id, res id):";
+	      for(std::size_t i = 0; i < missing_residues.size(); i++)
+		std::cerr << " (" << missing_residues[i].first << ", " << missing_residues[i].second << ")";
+	      std::cerr << std::endl;
+	    }
+	  if(!Self::s_load_incomplete_residues && !missing_residues.empty())
+	    {
+	      return false;
+	    }
 	  this->m_number_of_loaded_atoms.push_back(this->m_systems.back()[0].get_model(1).number_of_atoms());
 	  this->m_structures.push_back(MolecularCovalentStructure());
 	  MolecularCovalentStructureBuilder builder(Self::s_coarse_level);
@@ -759,6 +794,31 @@ namespace SBL
 
     }
 
+
+  template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+  template <class OutputIterator>
+  OutputIterator
+  T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+  gather_missing_residues(const typename Molecular_system::Model& model, OutputIterator out)const
+  {
+    for(typename Molecular_system::Model::Chains_const_iterator it = model.chains_begin(); it != model.chains_end(); it++)
+      {
+	int last_resid = -1;
+	for(typename Molecular_system::Model::Chain::Residues_const_iterator jt = it->residues_begin(); jt != it->residues_end(); jt++)
+	  {
+	    int resid = jt->residue_sequence_number();
+	    if(last_resid >= 0)
+	      for(int id = last_resid + 1; id < jt->residue_sequence_number(); id++)
+		{
+		  *out = std::make_pair(it->chain_identifier(), id);
+		}
+	    last_resid = resid;
+	  }
+      }
+
+    return out;
+  }
+  
   }//end namespace IO
 
 }//end namespace SBL
