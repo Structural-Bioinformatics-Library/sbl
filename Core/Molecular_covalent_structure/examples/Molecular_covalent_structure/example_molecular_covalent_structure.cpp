@@ -27,8 +27,10 @@ int main(int argc, char *argv[])
   if(argc > 2)
     loader.set_coarse_level(atoi(argv[2]));
   loader.set_loaded_water(true);
-  loader.load(true, std::cout);
-
+  bool b = loader.load(true, std::cout);
+  if(!b)
+    return -1;
+  
   Covalent_structure S = loader.get_covalent_structure(0);
   std::ofstream out("structure.dot");
   S.print(out);
