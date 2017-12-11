@@ -32,9 +32,9 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 #endif
 
-// #ifndef _SBL_MODULES_ALIGNMENT_STRUCTURES_MODULE_HPP_
-// #include <SBL/Modules/Alignment_structures_module.hpp>
-// #endif
+#ifndef _SBL_MODULES_ALIGNMENT_STRUCTURES_MODULE_HPP_
+#include <SBL/Modules/Alignment_structures_module.hpp>
+#endif
 
 
 //Standard libraries
@@ -74,11 +74,11 @@ private:
 
   typedef typename Traits::Conformation                                         Conformation;
 
-  // typedef typename Traits::Alignment_engine                                     Alignment_engine;
+  typedef typename Traits::Alignment_engine                                     Alignment_engine;
 
   typedef typename Traits::Canonize_conformation                                Canonize_conformation;
 
-  // typedef SBL::Modules::Alignment_structures_module<Traits, Alignment_engine>   Alignment_module;
+  typedef SBL::Modules::T_Alignment_structures_module<Traits, Alignment_engine> Alignment_module;
 
   //! \name Attributes
   //! @{
@@ -88,7 +88,7 @@ private:
   //! Instance of the workflow representing this generic application.
   SBL::Modules::Module_based_workflow         m_workflow;
 
-  //Workflow_vertex                             m_alignment_module;
+  Workflow_vertex                             m_alignment_module;
 
   static File_loader*                         s_file_loader;
 
@@ -177,7 +177,8 @@ load_chain(Structure& chain, const Covalent_structure& S, const Conformation& C)
 {
   //Functor to compute the canonized segment
   Canonize_conformation op;
-  
+
+  //XRT: AT SOME POINT REPLACE THIS WITH FILTER ITERATORS!
   for(typename Covalent_structure::Particles_iterator it = S.particles_begin();
       it != S.particles_end();
       it++)
@@ -194,6 +195,7 @@ load_chain(Structure& chain, const Covalent_structure& S, const Conformation& C)
       chain.push_back(((S.get_graph())[*it].atom)->residue());
       typename Structure::Canonized_segment cs = op(S, C, *it, 3);
       chain.back().set_segment(cs);
+      //XRT::STILL NEED TO IMPLEMENT THE CODE THAT CHECKS FOR A BREAK...
     }
 }
 
@@ -222,7 +224,6 @@ load_chain_one(void)
   //We get the covalent structure and the conformation
   const Covalent_structure& S = s_file_loader->get_covalent_structure(0);
   this->get_conformation(C, S);
-  
 
   //We load the chain
   load_chain(this->m_chain_one, S, C);
@@ -248,32 +249,20 @@ void
 T_Kpax_workflow<Traits>::
 initialize(void)
 {
-  //Alignment_module& alignment = (Alignment_module&) this->m_workflow.get_module(m_alignment_module);
+  Alignment_module& alignment = (Alignment_module&) this->m_workflow.get_module(m_alignment_module);
 
   //load the chains
   this->load_chain_one();
 
   std::cout << "loaded chain 1" << std::endl;
- 
+
   this->load_chain_two();
 
   std::cout << "loaded chains" << std::endl;
- 
-  for(typename Structure::iterator it = this->m_chain_one.begin();
-      it != this->m_chain_one.end();
-      it++)
-    {
-      std::cout << it->residue_sequence_number() << std::endl;
-      for(int k = -3; k <= 3; k++)
-        std::cout << (*it)[k] << " ";
-      std::cout << std::endl;
-    }
-
-  std::exit(0);
 
   //add it to the alignment engine module
-  //alignment.get_struct_1() = &this->m_chain_one;
-  //alignment.get_struct_2() = &this->m_chain_two;
+  alignment.get_first_structure() = &this->m_chain_one;
+  alignment.get_second_structure() = &this->m_chain_two;
 }
 
 template <class Traits>
@@ -293,10 +282,10 @@ void
 T_Kpax_workflow<Traits>::
 build(void)
 {
-  //this->m_alignment_module = this->m_workflow.template register_module<D_Family_matching_module>("KPAX");
+  this->m_alignment_module = this->m_workflow.template register_module<Alignment_module>("KPAX");
   this->s_file_loader = this->m_workflow.template add_loader<File_loader>("Covalent structure loader");
-  //this->m_workflow.set_end_module(m_alignment_module);
-  //this->m_workflow.set_start_module(m_alignment_module);
+  this->m_workflow.set_end_module(m_alignment_module);
+  this->m_workflow.set_start_module(m_alignment_module);
 }
 
 #endif

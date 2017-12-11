@@ -235,12 +235,8 @@ namespace SBL
     T_Canonize_conformation <CovalentStructure, ConformationType>::
     is_named_particle(const CovalentStructure& S, Particle_rep p, const std::string& name)const
     {
-      typename SBL::CSB::T_Particle_info_traits<typename CovalentStructure::Particle_info>::Printer printer;
-      std::ostringstream oss;
-      printer(oss, S.get_graph()[p]);
-      std::string str1 =  oss.str();
-      std::string str2 = "-" + name;
-      return str1.compare(str1.length() - str2.length(), str2.length(), str2) == 0;
+      std::string atom_name = (S.get_graph())[p].atom_name; 
+      return atom_name.compare(name) == 0;
     }
 
     template <class CovalentStructure, class ConformationType>
