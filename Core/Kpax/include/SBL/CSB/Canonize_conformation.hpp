@@ -471,7 +471,8 @@ namespace SBL
 	      coords[1] = S.get_y(C, q.second);
 	      coords[2] = S.get_z(C, q.second);
 	      segment.insert(std::make_pair(i, coords));
-      }
+	      p = q.first;
+	    }
 	  else
 	    break;
 	}
@@ -485,6 +486,7 @@ namespace SBL
 	      coords[1] = S.get_y(C, q.second);
 	      coords[2] = S.get_z(C, q.second);
 	      segment.insert(std::make_pair(i, coords));
+	      p = q.first;
 	    }
 	  else
 	    break;
