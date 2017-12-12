@@ -341,14 +341,16 @@ namespace SBL
       template <class Atom>
       inline  bool operator()(const Atom& atom)const
       {
+	if(!this->m_loaded_chains.empty())
+	  if(this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) == std::string::npos)
+	    return false;
+	
 	if(ESBTL::is_hydrogen(atom))
 	  return this->m_load_hydrogen;
 	else if(ESBTL::is_water(atom))
 	  return this->m_load_water;
 	else if(atom.first.is_hetatm())
 	  return this->m_load_heteroatom;
-	else if(!this->m_loaded_chains.empty())
-	  return this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) != std::string::npos;
 
 	return true;
       }
