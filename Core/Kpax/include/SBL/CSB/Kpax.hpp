@@ -66,7 +66,9 @@ namespace SBL
 
       typedef T_Kpax<Structure_type>                 Self;
 
-      typedef Structure_type::value_type             Canonized_residue;
+      typedef typename Structure_type::value_type    Canonized_residue;
+
+      typedef typename Canonized_residue::SSE_Type   SSE_Type;
 
       typedef std::pair<unsigned, unsigned>          Aligned_pair;
 
@@ -80,8 +82,6 @@ namespace SBL
 
       typedef std::map<int, double>                  Parameter_map;
 
-      enum SSE_Type {Alpha, Beta, Gamma};
-
       typedef std::vector<SSE_Type>                  SSE_map;
 
     private:
@@ -90,13 +90,13 @@ namespace SBL
       DP_matrix m_D;
 
       //! Contains the sigma parameters with respect to the cannonized Calpha path index
-      Paramter_map m_sigmas;
+      Parameter_map m_sigmas;
 
       //! Contains the tau parameters with respect to the cannonized Calpha path index
-      Paramter_map m_taus;
+      Parameter_map m_taus;
 
       //! Contains the beta parameters with respect to the cannonized Calpha path index
-      Paramter_map m_betas;
+      Parameter_map m_betas;
 
       //! Ponderation for the local score
       double m_w_l;
@@ -105,7 +105,7 @@ namespace SBL
       double m_w_s;
 
       //! Ponderation for the blosum score
-      double w_m_b;
+      double m_w_b;
 
       //! Gap penalty parameter
       double m_rho;
@@ -146,6 +146,9 @@ namespace SBL
       template <class OutputIterator>
       inline Score_type operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out);
 
+      static inline void add_options(boost::program_options::options_description& options) {};
+    
+
       //! @}
       //! \name Internal private methods
       //! @{
@@ -155,13 +158,15 @@ namespace SBL
       inline void work(const Structure_type& structure_one, const Structure_type& structure_two);
 
       template <class ParticleCoordinates>
-      inline double compute_squared_distance(ParticleCoordinates pc1, ParticleCoordinates pc2);
+      inline double compute_squared_distance(const ParticleCoordinates& pc1, const ParticleCoordinates& pc2)const;
 
       inline double compute_local_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
       inline double compute_spatial_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
       inline double compute_blosum_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
+
+      inline double compute_Kpax_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
       inline double get_gap_penalty(const Canonized_residue& CA_i, const Canonized_residue& CA_i_minus_one);
 
@@ -327,7 +332,7 @@ namespace SBL
     template <class ParticleCoordinates>
     double
     T_Kpax<StructureType>::
-    compute_squared_distance(ParticleCoordinates pc1, ParticleCoordinates pc2)
+    compute_squared_distance(const ParticleCoordinates& pc1, const ParticleCoordinates& pc2)const 
     {
       return (pc1[0] - pc2[0]) * (pc1[0] - pc2[0]) + (pc1[1] - pc2[1]) * (pc1[1] - pc2[1]) + (pc1[2] - pc2[2]) * (pc1[2] - pc2[2]);
     };
@@ -338,9 +343,20 @@ namespace SBL
     compute_local_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       double exponent = 0;
-      for(int k = -this->m_n; k <= this->m_n; k++)
+      for(int i = -this->m_n; i <= this->m_n; i++)
         {
-          exponent += (this->m_betas[k] * compute_squared_distance(CA_i[k], CA_j[k])) / (4 * this->m_sigmas[k] * this->m_sigmas[k]); 
+          if (i == 0) continue;
+          int k = i;
+
+          //if the chain has a break we instead double the contribution of the other side
+          //(example if resi = 1 than no residue with index 0 si we double the contribution
+          // of the other residues. See D. Ritchie paper for full details)
+          if(CA_i[i].first != i)
+            k = CA_i[i].first;
+          if(CA_j[i].first != i)
+            k = CA_j[i].first;
+
+          exponent += (this->m_betas[k] * compute_squared_distance(CA_i[k].second, CA_j[k].second)) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
         }
       return std::exp(-exponent);
     };
@@ -352,9 +368,20 @@ namespace SBL
     compute_spatial_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       double exponent = 0;
-      for(int k = -this->m_n; k <= this->m_n; k++)
+      for(int i = -this->m_n; i <= this->m_n; i++)
         {
-          exponent += (this->m_betas[k] * compute_squared_distance(CA_i[k], CA_j[k])) / (4 * this->m_taus[k] * this->m_taus[k]); 
+          if(i == 0) continue;
+          int k = i;
+
+          //if the chain has a break we instead double the contribution of the other side
+          //(example if resi = 1 than no residue with index 0 si we double the contribution
+          // of the other residues. See D. Ritchie paper for full details)
+          if(CA_i[i].first != i)
+            k = CA_i[i].first;
+          if(CA_j[i].first != i)
+            k = CA_j[i].first;
+
+          exponent += (this->m_betas[k] * this->compute_squared_distance(CA_i[k].second, CA_j[k].second)) / (4 * this->m_taus[k] * this->m_taus[k]); 
         }
       return std::exp(-exponent);
     };
@@ -363,7 +390,7 @@ namespace SBL
     template <class StructureType>
     double
     T_Kpax<StructureType>::
-    compute_blossum_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
+    compute_blosum_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       //XRT:: TO BE IMPLEMENTED (IN HIS PAPER DAVE RITCHIE USES W_B = 0 AS DEFAULT)
       return 0;
@@ -377,7 +404,7 @@ namespace SBL
     {
       double K_ij_local = this->compute_local_score(CA_i, CA_j);
       double K_ij_spatial = this->compute_spatial_score(CA_i, CA_j);
-      double K_ij_blossum = this->compute_blossum_score(CA_i, CA_j);
+      double K_ij_blossum = this->compute_blosum_score(CA_i, CA_j);
 
       return this->m_w_l * K_ij_local + this->m_w_s * K_ij_spatial + this->m_w_b * K_ij_blossum;
     };
@@ -388,10 +415,10 @@ namespace SBL
     get_gap_penalty(const Canonized_residue& CA_i, const Canonized_residue& CA_i_minus_one)
     {
       //gap penalty policy explained in dave ritchie's paper
-      if(CA_i[0].sse_type == CA_i_minus_one[0].sse_type)
-        if(CA_i[0].sse_type == Alpha)
+      if(CA_i.get_SSE_type() == CA_i_minus_one.get_SSE_type())
+        if(CA_i.get_SSE_type() == SSE_Type::HELIX_TYPE)
           return 2 * this->m_rho;
-        else if(CA_i[0].sse_type == Beta)
+        else if(CA_i.get_SSE_type() == SSE_Type::SHEET_TYPE)
           return this->m_rho;
         else
           return this->m_rho / 2;
@@ -405,11 +432,11 @@ namespace SBL
     work(const Structure_type& struct_1, const Structure_type& struct_2)
     {
       //Index 0 represents the case where no residue is taken from the corresponding chain
-      this->m_D.assign((struct_1.size() + 1) * (struct_2.size() + 1), std::make_pair(0, []));
+      this->m_D.assign((struct_1.size() + 1) * (struct_2.size() + 1), std::make_pair(0, Alignment_type()));
 
       for(unsigned i = 1; i < struct_1.size() + 1; i++)
         {
-          for(unsigned j = 1; i < struct_2.size() + 1; j++)
+          for(unsigned j = 1; j < struct_2.size() + 1; j++)
             {
               //gap extension for residue i of chain A
               double P_A_i = 0;
@@ -435,9 +462,9 @@ namespace SBL
               double K_ij = this->compute_Kpax_score(struct_1[i-1], struct_2[j-1]);
 
               //In the scenario where i and j are matched, the score will be D[i-1, j-1] + Kij
-              // Note that we linearize the matrix so that D[i-1, j-1] = D[i * (chain B size) + j]
+              // Note that we linearize the matrix so that D[i, j] = D[i * (chain B size) + j]
               double ij_match = this->m_D[(struct_2.size() + 1) * (i - 1) + j - 1].first + K_ij;
-
+              
               //We add a gap instead of the i-th residue of chain A. The score is then: D[i, j-1] - PAi
               double i_gap = this->m_D[(struct_2.size() + 1) * i + j - 1].first - P_A_i;
 
@@ -450,7 +477,7 @@ namespace SBL
                   //update the score
                   this->m_D[(struct_2.size() + 1) * i + j].first = ij_match;
                   //get the alignment as it stands
-                  this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[struct_1.size() * (i - 1) + (j - 1)].second;
+                  this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * (i - 1) + (j - 1)].second;
                   //update the alignment
                   (this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(i-1, j-1));
                 }
@@ -486,14 +513,19 @@ namespace SBL
       this->work(struct_1, struct_2);
 
       //get optimal alignment
-      Alignment_type alignment = this->m_D[(struct_2.size() + 1) * struct_1.size() + struct_2.size()].second;
-      Score_type score = this->m_D[(struct_2.size() + 1) * struct_1.size() + struct_2.size()].first;
+      int optimal_index = 0;
+      for(int i = 1; i < this->m_D.size(); i++)
+        if(this->m_D[i].first > this->m_D[optimal_index].first)
+            optimal_index = i;
 
+      Alignment_type alignment = this->m_D[optimal_index].second;
+      Score_type score = this->m_D[optimal_index].first;
+      
       //put in output iterator
       for(typename Alignment_type::iterator it = alignment.begin();
           it != alignment.end();
           it++)
-        *out = std::make_pair(alignment[i].first, alignment[i].second);
+        *out = std::make_pair(it->first, it->second);
 
       //return the score
       return score; 

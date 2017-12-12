@@ -414,23 +414,23 @@ namespace SBL
     }
 
     //XRT: discuss this with Tom
-    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    const std::string&
-    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    get_input_file_name(void)const
-    {
-      return this->s_pdb_file_names[0]; 
-    }
+    // template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    // const std::string&
+    // T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    // get_input_file_name(void)const
+    // {
+    //   return this->s_pdb_file_names[0]; 
+    // }
 
     //XRT: discuss this with Tom
-    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    const std::string& 
-    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    get_input_file_name(unsigned i)const
-    {
-      assert(i < this->s_pdb_file_names.size());
-      return this->s_pdb_file_names[i];
-    }
+    // template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    // const std::string& 
+    // T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    // get_input_file_name(unsigned i)const
+    // {
+    //   assert(i < this->s_pdb_file_names.size());
+    //   return this->s_pdb_file_names[i];
+    // }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void

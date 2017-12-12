@@ -240,7 +240,6 @@ namespace SBL
       printer(oss, S.get_graph()[p]);
       std::string str1 =  oss.str();
       std::string str2 = "-" + name;
-      std::cout << str1 << " " << str2 << " " << str1.substr(str1.length() - str2.length(), str2.length()) << " " <<  str1.compare(str1.length() - str2.length(), str2.length(), str2) << std::endl;
       return str1.compare(str1.length() - str2.length(), str2.length(), str2) == 0;
     }
 
@@ -479,7 +478,7 @@ namespace SBL
 	      coords[1] = S.get_y(C, q.second);
 	      coords[2] = S.get_z(C, q.second);
 	      segment.insert(std::make_pair(i, coords));
-	      p = q.first;
+	      p = q.second;
 	    }
 	  else
 	    break;
@@ -494,7 +493,7 @@ namespace SBL
 	      coords[1] = S.get_y(C, q.second);
 	      coords[2] = S.get_z(C, q.second);
 	      segment.insert(std::make_pair(i, coords));
-	      p = q.first;
+	      p = q.second;
 	    }
 	  else
 	    break;
@@ -528,11 +527,11 @@ namespace SBL
     {
       std::pair<bool, Particle_rep> Ca = std::make_pair(true, p);
       do
-	{
-	  Ca = this->get_next_particle_in_backbone(S, Ca.second, reverse);
-	}
+        {
+          Ca = this->get_next_particle_in_backbone(S, Ca.second, reverse);
+        }
       while(Ca.first && !this->is_Ca(S, Ca.second));
-	
+      
       return Ca;
     }
     

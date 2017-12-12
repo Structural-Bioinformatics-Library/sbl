@@ -56,7 +56,22 @@
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATIONS_TRAITS_VECTOR_HPP_
 #include <SBL/Models/Conformation_traits_vector.hpp>
+#endif
+
+
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
+#include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
+#endif
+
+#ifndef _CGAL_CARTESIAN_D_H
+#include <CGAL/Cartesian_d.h>
+#endif
+
+#ifndef SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
+#endif
 
 // #ifndef _SBL_CSB_KPAX_HPP_
 // #include <SBL/CSB/Kpax.hpp>
@@ -115,18 +130,21 @@ struct T_Kpax_traits
   typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                          Covalent_structure_builder;
 
   //Covalent structure loader
-  typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure,
-                                                                  Covalent_structure_builder,
-                                                                  Molecular_system>                                  Covalent_structure_loader;
+  typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Particle_traits, Covalent_structure>               Covalent_structure_loader;
 
   typedef typename Canonize_conformation::Canonized_segment                                                          Canonized_segment;
 
   typedef T_Structure<Residue, Canonized_segment>                                                                    Structure;
 
+  typedef typename Covalent_structure::Particles_iterator                                                            Particles_iterator;
 
 //------------------------------------------ KPAX ------------------------------------------//
 
-  // typedef SBL::CSB::T_Alignment_engine_structures_kpax<Structure>                                                    Alignment_engine;
+  typedef SBL::CSB::T_Alignment_engine_structures_kpax<Structure>                                                    Alignment_engine;
+
+  typedef double FT;
+
+  typedef SBL::CSB::T_Least_RMSD_cartesian<CGAL::Cartesian_d<double>::Point_d> Molecular_distance;
 
 
 };//end Traits class

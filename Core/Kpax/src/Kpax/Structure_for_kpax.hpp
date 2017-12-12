@@ -35,6 +35,8 @@
 */
 
 #include <boost/serialization/base_object.hpp>
+#include "residue_to_one_letter_code.hpp"
+
 
 //List of classes
 template <class Residue, class CanonizedSegment>
@@ -62,6 +64,8 @@ public:
 
   typedef typename Residue::Atoms_iterator                  Atoms_iterator;
 
+  typedef typename Residue::Chain::Model::System::Secondary_structure_element::SSE_type            SSE_Type;
+
   //! Coordinates of a particle in a canonized segment
   typedef typename Canonized_segment::mapped_type           Particle_coordinates;
 
@@ -79,6 +83,9 @@ private:
   Canonized_segment m_segment;
   unsigned m_n;
 
+  //To determine if this residue is on the border of a chain break
+  bool m_border;
+
 
 public:
 
@@ -88,7 +95,8 @@ public:
       m_y(other.m_y),
       m_z(other.m_z),
       m_segment(other.m_segment),
-      m_n(other.m_n)
+      m_n(other.m_n),
+      m_border(false)
   {
   }
 
@@ -97,7 +105,8 @@ public:
       m_x(0),
       m_y(0),
       m_z(0),
-      m_n(3)
+      m_n(3),
+      m_border(false)
   {
   }
 
@@ -106,7 +115,8 @@ public:
       m_x(0),
       m_y(0),
       m_z(0),
-      m_n(3)
+      m_n(3),
+      m_border(false)
   {
     this->set_coordinates(this->m_res->atoms_begin(), this->m_res->atoms_end());
   }
@@ -130,6 +140,7 @@ public:
 
   //Modifiers
   inline void set_segment(Canonized_segment segment) {this->m_segment = segment; }
+  inline void set_break_flag(void) {this->m_border = true; }
 
   //Accessors
   inline Residue_name get_name(void)const{return residue_to_one_letter_code(*this->m_res);}
@@ -137,24 +148,36 @@ public:
   inline double y(void)const{return this->m_y;}
   inline double z(void)const{return this->m_z;}
   inline unsigned residue_sequence_number(void)const{return this->m_res->residue_sequence_number(); }
-  inline Residue* residue(void){return this->m_res; }
+  //inline Residue* residue(void){return this->m_res; }
   inline const Residue* residue(void)const{return this->m_res; }
+  inline bool is_break_border(void) const {return this->m_border; }
+
+  inline SSE_Type get_SSE_type(void)const{
+    //    return SSE_Type::NONE_SSE_TYPE;
+    if (this->m_res->chain().get_secondary_structure_element_of(*this->m_res) == NULL)
+      return SSE_Type::NONE_SSE_TYPE;
+    return this->m_res->chain().get_secondary_structure_element_of(*this->m_res)->type();
+  };
 
   inline Atoms_iterator atoms_begin(){return this->m_res->atoms_begin(); };
   inline Atoms_iterator atoms_end(){return this->m_res->atoms_end(); };
 
-  inline Particle_coordinates operator[](int k)
+  inline std::pair<int, Particle_coordinates> operator[](int k)const
   {
-    assert(k <= this->m_n & k >= -this->m_n & !this->m_segment.empty());
-    if(k < 0 & this->m_segment.find(k) == this->m_segment.end())
-      return this->m_segment[-k];
-    return this->m_segment[k];
+
+    assert(std::abs(k) <= this->m_n);
+    assert(!this->m_segment.empty());
+
+    //at() is c++11 and allows const access
+    if(this->m_segment.find(k) == this->m_segment.end())
+      return std::make_pair(-k, this->m_segment.at(-k));
+    return std::make_pair(k, this->m_segment.at(k));
   }
 
   template <class Viewer>
   inline static void Molecular_view(Viewer& viewer, Self& other)
   {
-    SBL::IO::Molecular_view<Viewer, Residue>(viewer, *other.residue());
+    //SBL::IO::Molecular_view<Viewer, Residue>(viewer, *other.residue());
   }
 
   template <class Archive>
