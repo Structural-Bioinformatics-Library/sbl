@@ -72,11 +72,26 @@ private:
 
   typedef typename Traits::Covalent_structure                                   Covalent_structure;
 
+  typedef typename Covalent_structure::Covalent_structure_graph                 Covalent_structure_graph;
+
+  typedef typename Covalent_structure::Particle_rep                             Covalent_structure_graph_vertex;
+
   typedef typename Traits::Conformation                                         Conformation;
 
   typedef typename Traits::Alignment_engine                                     Alignment_engine;
 
   typedef typename Traits::Canonize_conformation                                Canonize_conformation;
+
+  typedef typename Traits::Particles_iterator                                   Particles_iterator;
+
+  // A predicate for filter iterators
+  class Is_Calpha;
+
+  typedef boost::filter_iterator<Is_Calpha, Particles_iterator>                 Calpha_iterator;
+
+  //Modules
+
+  private:
 
   typedef SBL::Modules::T_Alignment_structures_module<Traits, Alignment_engine> Alignment_module;
 
@@ -139,7 +154,7 @@ private:
   //! @}
   //
 
-};//end class T_D_Family_matching_problem
+};//end class T_Kpax_workflow
 
 //Implementation
 
@@ -157,6 +172,33 @@ T_Kpax_workflow(const std::string& application_name, const std::string& specific
   this->m_workflow.add_helper("KPAX is a structural alignment algorithm introduced by Dave Ritchie (2012).\n" + specific_help);
   this->build();
 }
+
+//Classes
+
+template <class Traits>
+class T_Kpax_workflow<Traits>::
+  Is_Calpha
+{
+
+private:
+
+  const Covalent_structure_graph& m_graph;
+
+public:
+
+  Is_Calpha(const Covalent_structure_graph& graph) : m_graph(graph) {};
+
+public:
+
+  //The operator just checks if the current particle is a Calpha carbon
+  bool operator()(Covalent_structure_graph_vertex v) const
+  {
+    return (strcmp((this->m_graph[v].atom_name).c_str(), "CA") == 0);
+  }
+
+};
+
+//Methods
 
 template <class Traits>
 void
@@ -178,10 +220,13 @@ load_chain(Structure& chain, const Covalent_structure& S, const Conformation& C)
   //Functor to compute the canonized segment
   Canonize_conformation op;
 
-  //XRT: AT SOME POINT REPLACE THIS WITH FILTER ITERATORS!
-  for(typename Covalent_structure::Particles_iterator it = S.particles_begin();
-      it != S.particles_end();
-      it++)
+  Is_Calpha predicate(S.get_graph());
+
+  Calpha_iterator it(predicate, S.particles_begin(), S.particles_end());
+  Calpha_iterator begin(predicate, S.particles_begin(), S.particles_end());
+  Calpha_iterator end(predicate, S.particles_end(), S.particles_end());
+
+  for(; it != end; it++)
     {
       std::string atom_name = (S.get_graph())[*it].atom_name; 
       //Search for the Calpha carbons
@@ -195,7 +240,15 @@ load_chain(Structure& chain, const Covalent_structure& S, const Conformation& C)
       chain.push_back(((S.get_graph())[*it].atom)->residue());
       typename Structure::Canonized_segment cs = op(S, C, *it, 3);
       chain.back().set_segment(cs);
-      //XRT::STILL NEED TO IMPLEMENT THE CODE THAT CHECKS FOR A BREAK...
+
+      //To check for breaks
+      if(it == begin) continue;
+      unsigned resid = (S.get_graph())[*it].res_id;
+      it--;
+
+      if((S.get_graph())[*it].res_id != (resid - 1))
+        chain.back().set_break_flag();
+      it++;
     }
 }
 

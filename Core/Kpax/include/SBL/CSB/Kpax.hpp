@@ -343,10 +343,20 @@ namespace SBL
     compute_local_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       double exponent = 0;
-      for(int k = -this->m_n; k <= this->m_n; k++)
+      for(int i = -this->m_n; i <= this->m_n; i++)
         {
-          if (k == 0) continue;
-          exponent += (this->m_betas[k] * compute_squared_distance(CA_i[k], CA_j[k])) / (4 * this->m_sigmas[k] * this->m_sigmas[k]); 
+          if (i == 0) continue;
+          int k = i;
+
+          //if the chain has a break we instead double the contribution of the other side
+          //(example if resi = 1 than no residue with index 0 si we double the contribution
+          // of the other residues. See D. Ritchie paper for full details)
+          if(CA_i[i].first != i)
+            k = CA_i[i].first;
+          if(CA_j[i].first != i)
+            k = CA_j[i].first;
+
+          exponent += (this->m_betas[k] * compute_squared_distance(CA_i[k].second, CA_j[k].second)) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
         }
       return std::exp(-exponent);
     };
@@ -358,10 +368,20 @@ namespace SBL
     compute_spatial_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       double exponent = 0;
-      for(int k = -this->m_n; k <= this->m_n; k++)
+      for(int i = -this->m_n; i <= this->m_n; i++)
         {
-          if(k == 0) continue;
-          exponent += (this->m_betas[k] * this->compute_squared_distance(CA_i[k], CA_j[k])) / (4 * this->m_taus[k] * this->m_taus[k]); 
+          if(i == 0) continue;
+          int k = i;
+
+          //if the chain has a break we instead double the contribution of the other side
+          //(example if resi = 1 than no residue with index 0 si we double the contribution
+          // of the other residues. See D. Ritchie paper for full details)
+          if(CA_i[i].first != i)
+            k = CA_i[i].first;
+          if(CA_j[i].first != i)
+            k = CA_j[i].first;
+
+          exponent += (this->m_betas[k] * this->compute_squared_distance(CA_i[k].second, CA_j[k].second)) / (4 * this->m_taus[k] * this->m_taus[k]); 
         }
       return std::exp(-exponent);
     };
@@ -442,7 +462,7 @@ namespace SBL
               double K_ij = this->compute_Kpax_score(struct_1[i-1], struct_2[j-1]);
 
               //In the scenario where i and j are matched, the score will be D[i-1, j-1] + Kij
-              // Note that we linearize the matrix so that D[i-1, j-1] = D[i * (chain B size) + j]
+              // Note that we linearize the matrix so that D[i, j] = D[i * (chain B size) + j]
               double ij_match = this->m_D[(struct_2.size() + 1) * (i - 1) + j - 1].first + K_ij;
               
               //We add a gap instead of the i-th residue of chain A. The score is then: D[i, j-1] - PAi
@@ -457,7 +477,7 @@ namespace SBL
                   //update the score
                   this->m_D[(struct_2.size() + 1) * i + j].first = ij_match;
                   //get the alignment as it stands
-                  this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[struct_1.size() * (i - 1) + (j - 1)].second;
+                  this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * (i - 1) + (j - 1)].second;
                   //update the alignment
                   (this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(i-1, j-1));
                 }
@@ -493,9 +513,14 @@ namespace SBL
       this->work(struct_1, struct_2);
 
       //get optimal alignment
-      Alignment_type alignment = this->m_D[(struct_2.size() + 1) * struct_1.size() + struct_2.size()].second;
-      Score_type score = this->m_D[(struct_2.size() + 1) * struct_1.size() + struct_2.size()].first;
+      int optimal_index = 0;
+      for(int i = 1; i < this->m_D.size(); i++)
+        if(this->m_D[i].first > this->m_D[optimal_index].first)
+            optimal_index = i;
 
+      Alignment_type alignment = this->m_D[optimal_index].second;
+      Score_type score = this->m_D[optimal_index].first;
+      
       //put in output iterator
       for(typename Alignment_type::iterator it = alignment.begin();
           it != alignment.end();

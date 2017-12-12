@@ -136,6 +136,7 @@ struct T_Kpax_traits
 
   typedef T_Structure<Residue, Canonized_segment>                                                                    Structure;
 
+  typedef typename Covalent_structure::Particles_iterator                                                            Particles_iterator;
 
 //------------------------------------------ KPAX ------------------------------------------//
 

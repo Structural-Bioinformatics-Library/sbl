@@ -471,7 +471,7 @@ namespace SBL
 	      coords[1] = S.get_y(C, q.second);
 	      coords[2] = S.get_z(C, q.second);
 	      segment.insert(std::make_pair(i, coords));
-	      p = q.first;
+	      p = q.second;
 	    }
 	  else
 	    break;
@@ -486,7 +486,7 @@ namespace SBL
 	      coords[1] = S.get_y(C, q.second);
 	      coords[2] = S.get_z(C, q.second);
 	      segment.insert(std::make_pair(i, coords));
-	      p = q.first;
+	      p = q.second;
 	    }
 	  else
 	    break;
@@ -520,11 +520,11 @@ namespace SBL
     {
       std::pair<bool, Particle_rep> Ca = std::make_pair(true, p);
       do
-	{
-	  Ca = this->get_next_particle_in_backbone(S, Ca.second, reverse);
-	}
+        {
+          Ca = this->get_next_particle_in_backbone(S, Ca.second, reverse);
+        }
       while(Ca.first && !this->is_Ca(S, Ca.second));
-	
+      
       return Ca;
     }
     
