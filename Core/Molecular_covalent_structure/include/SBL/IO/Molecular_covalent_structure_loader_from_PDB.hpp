@@ -556,14 +556,15 @@ namespace SBL
       //atomic_serial_number :
       std::map<int, const typename Molecular_system::Atom*> index_to_atom;
       for(typename Molecular_system::Model::Atoms_const_iterator it = model.atoms_begin();  it != model.atoms_end(); it++)
-	index_to_atom.insert(std::make_pair(it->atom_serial_number(), &*it));
+	{
+	  index_to_atom.insert(std::make_pair(it->atom_serial_number(), &*it));
+	}
 
       int i = 0;
       for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++)
 	{
 	  //Find the atom in the structure.	  
 	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = this->m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->atom_name());
-	  
 	  //Set its index.
 	  if(p.first)
 	    {
@@ -702,7 +703,7 @@ namespace SBL
     load_covalent_structure_from_pdb(const std::string& pdb_file_name)
     {
       this->m_systems.push_back(std::vector<Molecular_system>());
-      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, true, false, (Self::s_loaded_chains.size() >= this->m_systems.size()) ? Self::s_loaded_chains[this->m_systems.size() - 1] : " "));
+      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, true, false, (Self::s_loaded_chains.size() >= this->m_systems.size()) ? Self::s_loaded_chains[this->m_systems.size() - 1] : ""));
       All_atom_system_builder system_builder(this->m_systems.back(), selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok = false;

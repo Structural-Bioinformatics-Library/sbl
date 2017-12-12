@@ -56,7 +56,7 @@ int main(int argc, char *argv[])
   conformation_loader.set_loaded_hydrogen(true);
   conformation_loader.add_input_pdb_file_name(argv[2]);
   conformation_loader.load(true, std::cout);
-  
+
   const Covalent_structure& S = structure_loader.get_covalent_structure(0);
   const Conformation& C = conformation_loader.get_geometric_model_ensemble()[0];
   
