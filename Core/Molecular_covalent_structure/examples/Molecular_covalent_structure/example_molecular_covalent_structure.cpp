@@ -27,6 +27,7 @@ int main(int argc, char *argv[])
   if(argc > 2)
     loader.set_coarse_level(atoi(argv[2]));
   loader.set_loaded_water(true);
+  loader.set_allow_incomplete_chains(true);
   bool b = loader.load(true, std::cout);
   if(!b)
     return -1;

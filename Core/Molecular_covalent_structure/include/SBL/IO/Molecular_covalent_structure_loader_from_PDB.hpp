@@ -145,10 +145,10 @@ namespace SBL
 
       typedef typename MolecularCovalentStructure::Particle_info      Particle_info;
 
-      //XRT: To replace the particle traits from below, see this with Tom
-      typedef typename Particle_info::Particle_traits                 Particle_traits;
-
       typedef SBL::CSB::T_Particle_info_traits<Particle_info>         Particle_info_traits;
+
+      //XRT: To replace the particle traits from below, see this with Tom
+      typedef typename Particle_info_traits::Particle_traits          Particle_traits;
       
       typedef typename Particle_info_traits::Finder                   Particle_info_finder;
 

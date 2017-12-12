@@ -85,6 +85,8 @@ namespace SBL
 
       typedef T_Particle_info_traits<T_Particle_info_for_proteins<ParticleTraits> > Self;
 
+      typedef ParticleTraits                                                        Particle_traits;
+      
       typedef T_Particle_info_for_proteins<ParticleTraits>                          Particle_info;
 
       typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>               Covalent_structure;
@@ -174,7 +176,7 @@ namespace SBL
       public :
 	inline void operator()(std::ostream& out, const Particle_info& info)const
 	{
-	  out << info.atom_name + "-" + info.res_name;
+	  out << info.res_name + "-" + info.atom_name;
 	}      
       };//end class Printer
     

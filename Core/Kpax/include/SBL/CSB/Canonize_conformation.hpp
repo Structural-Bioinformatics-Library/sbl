@@ -240,6 +240,7 @@ namespace SBL
       printer(oss, S.get_graph()[p]);
       std::string str1 =  oss.str();
       std::string str2 = "-" + name;
+      std::cout << str1 << " " << str2 << " " << str1.substr(str1.length() - str2.length(), str2.length()) << " " <<  str1.compare(str1.length() - str2.length(), str2.length(), str2) << std::endl;
       return str1.compare(str1.length() - str2.length(), str2.length(), str2) == 0;
     }
 
@@ -279,6 +280,7 @@ namespace SBL
       Particle_rep c, n;
       bool found_C = false;
       bool found_N = false;
+      std::cout << "poulpe : " << std::distance(S.incident_bonds_begin(Ca), S.incident_bonds_end(Ca)) << std::endl;
       for(typename CovalentStructure::Incident_bonds_iterator it = S.incident_bonds_begin(Ca); it != S.incident_bonds_end(Ca) && !(found_C && found_N); it++)
 	{
 	  Particle_rep p = S.get_particle_rep(*it, 1);
@@ -459,6 +461,7 @@ namespace SBL
     T_Canonize_conformation <CovalentStructure, ConformationType>::
     build_segment_from_covalent_structure(const CovalentStructure& S, const ConformationType& C, Particle_rep Ca, int n, Canonized_segment& segment)const
     {	
+      std::cout << n << std::endl;
       std::vector<FT> coords(3, 0);
       coords[0] = S.get_x(C, Ca);
       coords[1] = S.get_y(C, Ca);
@@ -469,13 +472,14 @@ namespace SBL
       for(int i = 1; i <= n; i++)
 	{
 	  std::pair<bool, Particle_rep> q = this->get_next_Ca_in_backbone(S, p, false);
+	  std::cout << q.first << std::endl;
 	  if(q.first)
 	    {
 	      coords[0] = S.get_x(C, q.second);
 	      coords[1] = S.get_y(C, q.second);
 	      coords[2] = S.get_z(C, q.second);
 	      segment.insert(std::make_pair(i, coords));
-	      p = q.first
+	      p = q.first;
 	    }
 	  else
 	    break;
@@ -490,7 +494,7 @@ namespace SBL
 	      coords[1] = S.get_y(C, q.second);
 	      coords[2] = S.get_z(C, q.second);
 	      segment.insert(std::make_pair(i, coords));
-	      p = q.first
+	      p = q.first;
 	    }
 	  else
 	    break;

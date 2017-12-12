@@ -27,8 +27,11 @@ int main(int argc, char *argv[])
   if(argc > 2)
     loader.set_coarse_level(atoi(argv[2]));
   loader.set_loaded_water(true);
-  loader.load(true, std::cout);
-
+  loader.set_allow_incomplete_chains(true);
+  bool b = loader.load(true, std::cout);
+  if(!b)
+    return -1;
+  
   Covalent_structure S = loader.get_covalent_structure(0);
   std::ofstream out("structure.dot");
   S.print(out);
@@ -68,7 +71,6 @@ int main(int argc, char *argv[])
 	nb += n*(n-1)*(n-2)/6;   
     }
 
-  std::cout << "Number of improper angles (theoretical vs traversal) : " << nb << " " << std::distance(S.improper_angles_begin(true), S.improper_angles_end(true))  << "/" << std::distance(S.improper_angles_begin(false), S.improper_angles_end(false)) << std::endl;
 
 
   std::vector<Covalent_structure::Particle_rep> ccs;
