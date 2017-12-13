@@ -189,10 +189,10 @@ namespace SBL
       //Translation to put Ca at the origin
       this->make_translation(T, S.get_model_position(Ca));
     
-      //Rotation to put C on the z axis, with a negative z-coordinate
+      // //Rotation to put C on the z axis, with a negative z-coordinate
       this->make_rotation(T, this->get_rot_z(T, S.get_model_position(cn.second.first)));
     
-      //Rotation to put N on the xz plane, with a positive x-coordinate
+      // //Rotation to put N on the xz plane, with a positive x-coordinate
       this->make_rotation(T, this->get_rot_xz(T, S.get_model_position(cn.second.second)));
 
       this->build_segment_from_covalent_structure(S, T, Ca, n, segment);
@@ -220,10 +220,10 @@ namespace SBL
       //Translation to put Ca at the origin
       this->make_translation(T, S.get_model_position(Ca));
     
-      //Rotation to put C on the z axis, with a negative z-coordinate
+      // //Rotation to put C on the z axis, with a negative z-coordinate
       this->make_rotation(T, this->get_rot_z(T, S.get_model_position(cn.second.first)));
     
-      //Rotation to put N on the xz plane, with a positive x-coordinate
+      // //Rotation to put N on the xz plane, with a positive x-coordinate
       this->make_rotation(T, this->get_rot_xz(T, S.get_model_position(cn.second.second)));
 
       return T;
@@ -306,16 +306,14 @@ namespace SBL
       for(std::size_t i = 0; i < Conformation_traits::dimension(C)/3; i++)
 	if(i != pos)
 	  {
-	    Conformation_traits::at(C, 3*i) -= Conformation_traits::at(C, 3*pos);
+	    Conformation_traits::at(C, 3*i)   -= Conformation_traits::at(C, 3*pos);
 	    Conformation_traits::at(C, 3*i+1) -= Conformation_traits::at(C, 3*pos+1);
 	    Conformation_traits::at(C, 3*i+2) -= Conformation_traits::at(C, 3*pos+2);
 	  }
-	else
-	  {
-	    Conformation_traits::at(C, 3*i)   = 0;
-	    Conformation_traits::at(C, 3*i+1) = 0;
-	    Conformation_traits::at(C, 3*i+2) = 0;
-	  }
+
+      Conformation_traits::at(C, 3*pos)   = 0;
+      Conformation_traits::at(C, 3*pos+1) = 0;
+      Conformation_traits::at(C, 3*pos+2) = 0;
     }
 
     template <class CovalentStructure, class ConformationType>
