@@ -67,20 +67,17 @@ int main(int argc, char *argv[])
   Conformation T = op(S, C, p);
   
   std::cout << C.size()/3 << std::endl;
-  for(std::size_t i = 0; i < C.size()/3; i++)
-    std::cout << " " << C[3*i] << " " << C[3*i+1] << " " << C[3*i+2] << std::endl;
-  std::cout << T.size()/3 << std::endl;
-  for(std::size_t i = 0; i < T.size()/3; i++)
-    std::cout << " " << T[3*i] << " " << T[3*i+1] << " " << T[3*i+2] << std::endl;
+  for(Covalent_structure::Particles_iterator it = S.particles_begin();  it != S.particles_end(); it++)
+    std::cout << S.get_graph()[*it].atom_name << "-" << S.get_graph()[*it].res_id << "-" << S.get_graph()[*it].chain_id << " (" << *it << ", " << S.get_model_position(*it) << ") : " << S.get_x(C, *it) << " " << S.get_y(C, *it) << " " << S.get_z(C, *it) << " -> " << S.get_x(T, *it) << " " << S.get_y(T, *it) << " " << S.get_z(T, *it) << std::endl;
   make_vmd_output(T);
 
   //windows size.
-  int n = 2;
-  std::cout << "Canonized segment of radius 2" << std::endl;
+  int n = 3;
+  std::cout << "Canonized segment of radius " << n << std::endl;
   Canonize_conformation::Canonized_segment segment = op(S, C, p, n);
   for(Canonize_conformation::Canonized_segment::const_iterator it = segment.begin(); it != segment.end(); it++)
     {
-      std::cout << "Pos : " << it->first << std::endl;
+      std::cout << "Pos : " << p << ", " << S.get_model_position(p) + it->first << std::endl;
       std::cout << "  " << it->second << std::endl;
     }
   
