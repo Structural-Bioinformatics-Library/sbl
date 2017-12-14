@@ -220,10 +220,10 @@ namespace SBL
       //Translation to put Ca at the origin
       this->make_translation(T, S.get_model_position(Ca));
     
-      // //Rotation to put C on the z axis, with a negative z-coordinate
+      //Rotation to put C on the z axis, with a negative z-coordinate
       this->make_rotation(T, this->get_rot_z(T, S.get_model_position(cn.second.first)));
     
-      // //Rotation to put N on the xz plane, with a positive x-coordinate
+      //Rotation to put N on the xz plane, with a positive x-coordinate
       this->make_rotation(T, this->get_rot_xz(T, S.get_model_position(cn.second.second)));
 
       return T;
@@ -446,15 +446,20 @@ namespace SBL
       // //We need to make a rotation around z-axis to preserve the
       // //position of CA-C on the z-axis.
       std::vector<FT> axis(3, 0);
-      axis[2] = -1;	
+      axis[2] = 1;	
 
       //cos and sin between ox and the projection :
       std::vector<FT> ox(3, 0);
       ox[0] = 1;
       FT cos = this->get_cos(can, ox);
-      // FT sin = this->get_sin(can, ox);
-      FT sin = std::sqrt(1 - cos * cos);
-      return this->get_rotation_matrix(axis, cos, sin);
+      FT sin = this->get_sin(can, ox);
+      std::vector<std::vector<FT> > rot = this->get_rotation_matrix(axis, cos, sin);
+      FT x = can[0]*rot[0][0] + can[1]*rot[0][1] + can[2]*rot[0][2];
+      if(x < 0)
+	rot = this->get_rotation_matrix(axis, -cos, -sin);
+	
+      return rot;
+>>>>>>> 7a1c15cb536ce716f3cc8d59fe882a08106e8714
     } 
 	
     template <class CovalentStructure, class ConformationType>
