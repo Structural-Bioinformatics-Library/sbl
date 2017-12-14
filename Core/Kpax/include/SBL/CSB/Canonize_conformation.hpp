@@ -456,10 +456,9 @@ namespace SBL
       std::vector<std::vector<FT> > rot = this->get_rotation_matrix(axis, cos, sin);
       FT x = can[0]*rot[0][0] + can[1]*rot[0][1] + can[2]*rot[0][2];
       if(x < 0)
-	rot = this->get_rotation_matrix(axis, -cos, -sin);
+        rot = this->get_rotation_matrix(axis, -cos, -sin);
 	
       return rot;
->>>>>>> 7a1c15cb536ce716f3cc8d59fe882a08106e8714
     } 
 	
     template <class CovalentStructure, class ConformationType>
