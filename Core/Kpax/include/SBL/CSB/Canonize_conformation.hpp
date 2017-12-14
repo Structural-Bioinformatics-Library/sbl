@@ -420,11 +420,15 @@ namespace SBL
       oz[2] = -1;
 
       FT cos = this->get_cos(cac, oz);
-      // FT sin = this->get_sin(cac, oz);
-      //DEBUG
-      FT sin = std::sqrt(1 - cos * cos);
-      std::vector<FT> axis = this->get_normalized_cross_product(cac, oz); 
-     return this->get_rotation_matrix(axis, cos, sin);
+      FT sin = this->get_sin(cac, oz);
+      std::vector<FT> axis = this->get_normalized_cross_product(cac, oz);
+      
+      std::vector<std::vector<FT> > rot = this->get_rotation_matrix(axis, cos, sin);
+      FT z = cac[0]*rot[0][0] + cac[1]*rot[0][1] + cac[2]*rot[0][2];
+      if(z > 0)
+        rot = this->get_rotation_matrix(axis, cos, -sin);
+      
+      return rot;
     }
       
     template <class CovalentStructure, class ConformationType>
@@ -457,6 +461,9 @@ namespace SBL
       FT x = can[0]*rot[0][0] + can[1]*rot[0][1] + can[2]*rot[0][2];
       if(x < 0)
         rot = this->get_rotation_matrix(axis, -cos, -sin);
+=======
+	rot = this->get_rotation_matrix(axis, cos, -sin);
+>>>>>>> c9bd860b1aa2d52eec41e17f725ee2d924b5d7c8
 	
       return rot;
     } 
