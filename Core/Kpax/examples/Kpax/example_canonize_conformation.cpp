@@ -44,7 +44,7 @@ void make_vmd_output(const Conformation& C, int pos, int n)
 {
   std::vector<Sphere_3> atoms(C.size()/3);
   int d = C.size();
-  for(int i = std::max(pos-10*n, 0); i != std::min(pos+10*n, d-1); i++)
+  for(int i = std::max(pos-20*n, 0); i != std::min(pos+20*n, d-1); i++)
     atoms[i] = Sphere_3(Point_3(C[3*i], C[3*i+1], C[3*i+2]), 1);
 
   std::ofstream out("canonized.vmd");

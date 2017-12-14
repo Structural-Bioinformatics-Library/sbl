@@ -122,6 +122,8 @@ namespace SBL
   
     private:
 
+      inline std::vector<FT> get_center_of_mass(const std::vector<FT>& C)const;
+
       //Based on : https://en.wikipedia.org/wiki/Cross_product
       inline std::vector<FT> get_cross_product(const std::vector<FT>& u, const std::vector<FT>& v)const;
 
@@ -158,7 +160,7 @@ namespace SBL
   
     private:
 	
-      inline void build_segment_from_covalent_structure(const CovalentStructure& S, const ConformationType& C, Particle_rep Ca, int n, Canonized_segment& segment)const;
+      inline void build_segment_from_covalent_structure(const CovalentStructure& S, const ConformationType& C, const std::vector<FT>& com, Particle_rep Ca, int n, Canonized_segment& segment)const;
       
       //! @}
 
@@ -195,7 +197,8 @@ namespace SBL
       // //Rotation to put N on the xz plane, with a positive x-coordinate
       this->make_rotation(T, this->get_rot_xz(T, S.get_model_position(cn.second.second)));
 
-      this->build_segment_from_covalent_structure(S, T, Ca, n, segment);
+      std::vector<FT> com = this->get_center_of_mass(C);
+      this->build_segment_from_covalent_structure(S, T, com, Ca, n, segment);
       return segment;
     }
 
@@ -386,6 +389,25 @@ namespace SBL
     template <class CovalentStructure, class ConformationType>
     std::vector<typename T_Canonize_conformation <CovalentStructure, ConformationType>::FT> 
     T_Canonize_conformation <CovalentStructure, ConformationType>::
+    get_center_of_mass(const std::vector<FT>& C)const
+    {
+      std::vector<FT> com(3, 0);
+      for(std::size_t i = 0; i < Conformation_traits::dimension(C)/3; i++)
+	{
+	  com[0] += Conformation_traits::at(C, 3*i);
+	  com[1] += Conformation_traits::at(C, 3*i+1);
+	  com[2] += Conformation_traits::at(C, 3*i+2);
+	}
+
+      com[0] /= (Conformation_traits::dimension(C)/3);
+      com[1] /= (Conformation_traits::dimension(C)/3);
+      com[2] /= (Conformation_traits::dimension(C)/3);
+      return com;
+    }
+
+    template <class CovalentStructure, class ConformationType>
+    std::vector<typename T_Canonize_conformation <CovalentStructure, ConformationType>::FT> 
+    T_Canonize_conformation <CovalentStructure, ConformationType>::
     get_normalized_cross_product(const std::vector<FT>& u, const std::vector<FT>& v)const
     {
       std::vector<FT> w = this->get_cross_product(u, v);
@@ -466,12 +488,21 @@ namespace SBL
     template <class CovalentStructure, class ConformationType>
     void
     T_Canonize_conformation <CovalentStructure, ConformationType>::
-    build_segment_from_covalent_structure(const CovalentStructure& S, const ConformationType& C, Particle_rep Ca, int n, Canonized_segment& segment)const
-    {	
+    build_segment_from_covalent_structure(const CovalentStructure& S, const ConformationType& C, const std::vector<FT>& com, Particle_rep Ca, int n, Canonized_segment& segment)const
+    {      
+      std::vector<FT> dir(3, 0);
+      dir[0] = com[0] - S.get_x(C, Ca);
+      dir[1] = com[1] - S.get_y(C, Ca);
+      dir[2] = com[2] - S.get_z(C, Ca);
+      FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
+      dir[0] *= 2/d;
+      dir[1] *= 2/d;
+      dir[2] *= 2/d;
+      
       std::vector<FT> coords(3, 0);
-      coords[0] = S.get_x(C, Ca);
-      coords[1] = S.get_y(C, Ca);
-      coords[2] = S.get_z(C, Ca);
+      coords[0] = S.get_x(C, Ca) + dir[0];
+      coords[1] = S.get_y(C, Ca) + dir[0];
+      coords[2] = S.get_z(C, Ca) + dir[0];
       segment.insert(std::make_pair(0, coords));
 	
       Particle_rep p = Ca;
@@ -480,9 +511,16 @@ namespace SBL
 	  std::pair<bool, Particle_rep> q = this->get_next_Ca_in_backbone(S, p, false);
 	  if(q.first)
 	    {
-	      coords[0] = S.get_x(C, q.second);
-	      coords[1] = S.get_y(C, q.second);
-	      coords[2] = S.get_z(C, q.second);
+	      dir[0] = com[0] - S.get_x(C, q.second);
+	      dir[1] = com[1] - S.get_y(C, q.second);
+	      dir[2] = com[2] - S.get_z(C, q.second);
+	      FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
+	      dir[0] *= 2/d;
+	      dir[1] *= 2/d;
+	      dir[2] *= 2/d;
+	      coords[0] = S.get_x(C, q.second) + dir[0];
+	      coords[1] = S.get_y(C, q.second) + dir[1];
+	      coords[2] = S.get_z(C, q.second) + dir[2];
 	      segment.insert(std::make_pair(i, coords));
 	      p = q.second;
 	    }
@@ -495,9 +533,16 @@ namespace SBL
 	  std::pair<bool, Particle_rep> q = this->get_next_Ca_in_backbone(S, p, true);
 	  if(q.first)
 	    {
-	      coords[0] = S.get_x(C, q.second);
-	      coords[1] = S.get_y(C, q.second);
-	      coords[2] = S.get_z(C, q.second);
+	      dir[0] = com[0] - S.get_x(C, q.second);
+	      dir[1] = com[1] - S.get_y(C, q.second);
+	      dir[2] = com[2] - S.get_z(C, q.second);
+	      FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
+	      dir[0] *= 2/d;
+	      dir[1] *= 2/d;
+	      dir[2] *= 2/d;
+	      coords[0] = S.get_x(C, q.second) + dir[0];
+	      coords[1] = S.get_y(C, q.second) + dir[1];
+	      coords[2] = S.get_z(C, q.second) + dir[2];
 	      segment.insert(std::make_pair(i, coords));
 	      p = q.second;
 	    }
