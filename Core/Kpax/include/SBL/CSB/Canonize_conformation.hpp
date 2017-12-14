@@ -357,7 +357,9 @@ namespace SBL
       FT x = axis[0];
       FT y = axis[1];
       FT z = axis[2];
+
       std::vector<std::vector<FT> > R(3, std::vector<FT>(3, 0));
+
       R[0][0] = cos + x*x*(1 - cos);
       R[0][1] = x*y*(1 - cos) - z*sin;
       R[0][2] = x*z*(1-cos) + y*sin;
@@ -418,16 +420,18 @@ namespace SBL
       oz[2] = -1;
 
       FT cos = this->get_cos(cac, oz);
-      FT sin = this->get_sin(cac, oz);
-      std::vector<FT> axis = this->get_normalized_cross_product(cac, oz);
-      return this->get_rotation_matrix(axis, cos, sin);
+      // FT sin = this->get_sin(cac, oz);
+      //DEBUG
+      FT sin = std::sqrt(1 - cos * cos);
+      std::vector<FT> axis = this->get_normalized_cross_product(cac, oz); 
+     return this->get_rotation_matrix(axis, cos, sin);
     }
       
     template <class CovalentStructure, class ConformationType>
     std::vector<std::vector<typename T_Canonize_conformation <CovalentStructure, ConformationType>::FT> >
     T_Canonize_conformation <CovalentStructure, ConformationType>::
     get_rot_xz(const ConformationType& C, int pos_n)const
-    {	
+    {
       //Vector CA-N projected on the plane xy
       std::vector<FT> can(3, 0);
       can[0] = Conformation_traits::at(C, 3*pos_n);
@@ -448,7 +452,8 @@ namespace SBL
       std::vector<FT> ox(3, 0);
       ox[0] = 1;
       FT cos = this->get_cos(can, ox);
-      FT sin = this->get_sin(can, ox);
+      // FT sin = this->get_sin(can, ox);
+      FT sin = std::sqrt(1 - cos * cos);
       return this->get_rotation_matrix(axis, cos, sin);
     } 
 	
