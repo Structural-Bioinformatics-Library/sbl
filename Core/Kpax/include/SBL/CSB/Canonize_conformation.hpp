@@ -442,7 +442,7 @@ namespace SBL
       // //We need to make a rotation around z-axis to preserve the
       // //position of CA-C on the z-axis.
       std::vector<FT> axis(3, 0);
-      axis[2] = 1;	
+      axis[2] = -1;	
 
       //cos and sin between ox and the projection :
       std::vector<FT> ox(3, 0);
