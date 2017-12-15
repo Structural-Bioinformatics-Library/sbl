@@ -356,7 +356,8 @@ namespace SBL
           if(CA_j[i].first != i)
             k = CA_j[i].first;
 
-          exponent += (this->m_betas[k] * compute_squared_distance(CA_i[k].second, CA_j[k].second)) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
+          double distance = compute_squared_distance(CA_i[k].second, CA_j[k].second);
+          exponent += (this->m_betas[k] * this->compute_squared_distance(CA_i[k].second, CA_j[k].second)) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
         }
       return std::exp(-exponent);
     };
@@ -381,6 +382,7 @@ namespace SBL
           if(CA_j[i].first != i)
             k = CA_j[i].first;
 
+          double distance = compute_squared_distance(CA_i[k].second, CA_j[k].second);
           exponent += (this->m_betas[k] * this->compute_squared_distance(CA_i[k].second, CA_j[k].second)) / (4 * this->m_taus[k] * this->m_taus[k]); 
         }
       return std::exp(-exponent);
@@ -458,13 +460,13 @@ namespace SBL
                   else
                     P_B_j = this->get_gap_penalty(struct_2[j-1], struct_2[j-2]);
                 }
-
+              
               double K_ij = this->compute_Kpax_score(struct_1[i-1], struct_2[j-1]);
 
               //In the scenario where i and j are matched, the score will be D[i-1, j-1] + Kij
               // Note that we linearize the matrix so that D[i, j] = D[i * (chain B size) + j]
               double ij_match = this->m_D[(struct_2.size() + 1) * (i - 1) + j - 1].first + K_ij;
-              
+
               //We add a gap instead of the i-th residue of chain A. The score is then: D[i, j-1] - PAi
               double i_gap = this->m_D[(struct_2.size() + 1) * i + j - 1].first - P_A_i;
 
@@ -525,7 +527,11 @@ namespace SBL
       for(typename Alignment_type::iterator it = alignment.begin();
           it != alignment.end();
           it++)
-        *out = std::make_pair(it->first, it->second);
+        {
+          *out = std::make_pair(it->first, it->second);
+          std::cout << struct_1[it->first].residue_sequence_number() << " " << struct_2[it->second].residue_sequence_number() << std::endl;
+        }
+        
 
       //return the score
       return score; 

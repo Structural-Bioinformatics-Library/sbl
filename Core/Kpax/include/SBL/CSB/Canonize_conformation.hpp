@@ -460,11 +460,7 @@ namespace SBL
       std::vector<std::vector<FT> > rot = this->get_rotation_matrix(axis, cos, sin);
       FT x = can[0]*rot[0][0] + can[1]*rot[0][1] + can[2]*rot[0][2];
       if(x < 0)
-        rot = this->get_rotation_matrix(axis, -cos, -sin);
-=======
-	rot = this->get_rotation_matrix(axis, cos, -sin);
->>>>>>> c9bd860b1aa2d52eec41e17f725ee2d924b5d7c8
-	
+       	rot = this->get_rotation_matrix(axis, cos, -sin);
       return rot;
     } 
 	
