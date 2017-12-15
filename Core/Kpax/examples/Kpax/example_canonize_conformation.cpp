@@ -72,7 +72,7 @@ int main(int argc, char *argv[])
   
   //windows size.
   int n = 3;
-  make_vmd_output(T, S.get_model_position(p));
+  make_vmd_output(T);
 
   std::cout << "Canonized segment of radius " << n << std::endl;
   Canonize_conformation::Canonized_segment segment = op(S, C, p, n, false);
