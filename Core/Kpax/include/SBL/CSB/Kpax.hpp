@@ -356,8 +356,8 @@ namespace SBL
           if(CA_j[i].first != i)
             k = CA_j[i].first;
 
-          double distance = compute_squared_distance(CA_i[k].second, CA_j[k].second);
-          exponent += (this->m_betas[k] * this->compute_squared_distance(CA_i[k].second, CA_j[k].second)) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
+          double distance = compute_squared_distance(CA_i.get_virtual_atom(k), CA_j.get_virtual_atom(k));
+          exponent += (this->m_betas[k] * distance) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
         }
       return std::exp(-exponent);
     };
@@ -383,7 +383,7 @@ namespace SBL
             k = CA_j[i].first;
 
           double distance = compute_squared_distance(CA_i[k].second, CA_j[k].second);
-          exponent += (this->m_betas[k] * this->compute_squared_distance(CA_i[k].second, CA_j[k].second)) / (4 * this->m_taus[k] * this->m_taus[k]); 
+          exponent += (this->m_betas[k] * distance) / (4 * this->m_taus[k] * this->m_taus[k]); 
         }
       return std::exp(-exponent);
     };

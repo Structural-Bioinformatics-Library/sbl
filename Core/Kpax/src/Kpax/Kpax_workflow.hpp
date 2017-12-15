@@ -238,8 +238,10 @@ load_chain(Structure& chain, const Covalent_structure& S, const Conformation& C)
       const typename Traits::Atom* a = (S.get_graph())[*it].atom;
 
       chain.push_back(((S.get_graph())[*it].atom)->residue());
-      typename Structure::Canonized_segment cs = op(S, C, *it, 3);
+      typename Structure::Canonized_segment cs = op(S, C, *it, 3, false);
+      typename Structure::Canonized_segment va = op(S, C, *it, 3, true);
       chain.back().set_segment(cs);
+      chain.back().set_virtual_atoms(va);
 
       //To check for breaks
       if(it == begin) continue;

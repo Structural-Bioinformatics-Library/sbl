@@ -79,8 +79,9 @@ private:
   double   m_y;
   double   m_z;
 
-  // A canonized segment and the window size
+  // A canonized segment, the virtual atoms and the window size
   Canonized_segment m_segment;
+  Canonized_segment m_virtual_atoms;
   unsigned m_n;
 
   //To determine if this residue is on the border of a chain break
@@ -95,6 +96,7 @@ public:
       m_y(other.m_y),
       m_z(other.m_z),
       m_segment(other.m_segment),
+      m_virtual_atoms(other.m_virtual_atoms),
       m_n(other.m_n),
       m_border(false)
   {
@@ -140,6 +142,7 @@ public:
 
   //Modifiers
   inline void set_segment(Canonized_segment segment) {this->m_segment = segment; }
+  inline void set_virtual_atoms(Canonized_segment virtual_atoms) {this->m_virtual_atoms = virtual_atoms; }
   inline void set_break_flag(void) {this->m_border = true; }
 
   //Accessors
@@ -161,6 +164,19 @@ public:
 
   inline Atoms_iterator atoms_begin(){return this->m_res->atoms_begin(); };
   inline Atoms_iterator atoms_end(){return this->m_res->atoms_end(); };
+
+  inline Particle_coordinates get_virtual_atom(int k)const
+  {
+    assert(std::abs(k) <= this->m_n);
+    assert(!this->m_virtual_atoms.empty());
+
+    //at() is c++11 and allows const access
+    //The user should use the operator[] to get the correct k
+    //but here we check anyways
+    if(this->m_virtual_atoms.find(k) == this->m_virtual_atoms.end())
+      return this->m_virtual_atoms.at(-k);
+    this->m_virtual_atoms.at(k);
+  }
 
   inline std::pair<int, Particle_coordinates> operator[](int k)const
   {
