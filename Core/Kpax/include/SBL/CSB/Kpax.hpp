@@ -40,6 +40,7 @@
 
 */
 
+
 namespace SBL
 {
   namespace CSB
@@ -70,7 +71,7 @@ namespace SBL
 
       typedef typename Canonized_residue::SSE_Type   SSE_Type;
 
-      typedef std::pair<unsigned, unsigned>          Aligned_pair;
+      typedef std::pair<int, int>                    Aligned_pair;
 
       typedef std::vector<Aligned_pair>              Alignment_type;
 
@@ -169,6 +170,8 @@ namespace SBL
       inline double compute_Kpax_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
       inline double get_gap_penalty(const Canonized_residue& CA_i, const Canonized_residue& CA_i_minus_one);
+
+      inline double get_multiplicity(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
       //! @}
 
@@ -340,28 +343,37 @@ namespace SBL
     template <class StructureType>
     double
     T_Kpax<StructureType>::
+    get_multiplicity(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
+    {
+      std::set<int> range_i = CA_i.get_segment_range();
+      std::set<int> range_j = CA_j.get_segment_range();
+      std::vector<int> intersection;
+      std::set_intersection(range_i.begin(), range_i.end(),
+                            range_j.begin(), range_j.end(),
+                            std::back_inserter(intersection));
+      return 6.0 / intersection.size();
+    };
+
+    template <class StructureType>
+    double
+    T_Kpax<StructureType>::
     compute_local_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       double exponent = 0;
-      for(int i = -this->m_n; i <= this->m_n; i++)
+      double multiplicity = this->get_multiplicity(CA_i, CA_j);
+      for(int k = -this->m_n; k <= this->m_n; k++)
         {
-          if (i == 0) continue;
-          int k = i;
+          if (k == 0) continue;
 
-          //if the chain has a break we instead double the contribution of the other side
-          //(example if resi = 1 than no residue with index 0 si we double the contribution
-          // of the other residues. See D. Ritchie paper for full details)
-          if(CA_i[i].first != i)
-            k = CA_i[i].first;
-          if(CA_j[i].first != i)
-            k = CA_j[i].first;
+          //To handle borders:
+          if (!CA_i.is_in_segment(k) | !CA_j.is_in_segment(k))
+            continue;
 
-          double distance = compute_squared_distance(CA_i.get_virtual_atom(k), CA_j.get_virtual_atom(k));
-          exponent += (this->m_betas[k] * distance) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
+          double distance = compute_squared_distance(CA_i[k], CA_j[k]);
+          exponent += multiplicity * (this->m_betas[k] * distance) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
         }
       return std::exp(-exponent);
     };
-
 
     template <class StructureType>
     double
@@ -369,21 +381,17 @@ namespace SBL
     compute_spatial_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       double exponent = 0;
-      for(int i = -this->m_n; i <= this->m_n; i++)
+      double multiplicity = this->get_multiplicity(CA_i, CA_j);
+      for(int k = -this->m_n; k <= this->m_n; k++)
         {
-          if(i == 0) continue;
-          int k = i;
+          if(k == 0) continue;
 
-          //if the chain has a break we instead double the contribution of the other side
-          //(example if resi = 1 than no residue with index 0 si we double the contribution
-          // of the other residues. See D. Ritchie paper for full details)
-          if(CA_i[i].first != i)
-            k = CA_i[i].first;
-          if(CA_j[i].first != i)
-            k = CA_j[i].first;
+          //To handle borders:
+          if (!CA_i.is_in_segment(k) | !CA_j.is_in_segment(k))
+            continue;
 
-          double distance = compute_squared_distance(CA_i[k].second, CA_j[k].second);
-          exponent += (this->m_betas[k] * distance) / (4 * this->m_taus[k] * this->m_taus[k]); 
+          double distance = compute_squared_distance(CA_i.get_virtual_atom(k), CA_j.get_virtual_atom(k));
+          exponent += multiplicity * (this->m_betas[k] * distance) / (4 * this->m_taus[k] * this->m_taus[k]); 
         }
       return std::exp(-exponent);
     };
@@ -433,8 +441,11 @@ namespace SBL
     T_Kpax<StructureType>::
     work(const Structure_type& struct_1, const Structure_type& struct_2)
     {
+      unsigned memory_size = std::max(struct_1.size(), struct_2.size());
       //Index 0 represents the case where no residue is taken from the corresponding chain
-      this->m_D.assign((struct_1.size() + 1) * (struct_2.size() + 1), std::make_pair(0, Alignment_type()));
+      std::vector<Aligned_pair> template_vector;
+      template_vector.reserve(memory_size);
+      this->m_D.assign((struct_1.size() + 1) * (struct_2.size() + 1), std::make_pair(0, template_vector));
 
       for(unsigned i = 1; i < struct_1.size() + 1; i++)
         {
@@ -460,7 +471,7 @@ namespace SBL
                   else
                     P_B_j = this->get_gap_penalty(struct_2[j-1], struct_2[j-2]);
                 }
-              
+
               double K_ij = this->compute_Kpax_score(struct_1[i-1], struct_2[j-1]);
 
               //In the scenario where i and j are matched, the score will be D[i-1, j-1] + Kij
@@ -490,6 +501,8 @@ namespace SBL
                   this->m_D[(struct_2.size() + 1) * i + j].first = i_gap;
                   //get the alignment as it stands
                   this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * i + (j - 1)].second;
+                  //update the alignment (with the gap)
+                  (this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(-1, j-1));
                 }
               //third scenario, adding a gap on chain B is the best solution
               else
@@ -498,6 +511,8 @@ namespace SBL
                   this->m_D[(struct_2.size() + 1) * i + j].first = j_gap;
                   //get the alignment as it stands
                   this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * (i - 1) + j].second;
+                  //update the alignment (with the gap)
+                  (this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(i-1, -1));
                 }
             }
         }
@@ -522,16 +537,12 @@ namespace SBL
 
       Alignment_type alignment = this->m_D[optimal_index].second;
       Score_type score = this->m_D[optimal_index].first;
-      
+
       //put in output iterator
       for(typename Alignment_type::iterator it = alignment.begin();
           it != alignment.end();
           it++)
-        {
-          *out = std::make_pair(it->first, it->second);
-          std::cout << struct_1[it->first].residue_sequence_number() << " " << struct_2[it->second].residue_sequence_number() << std::endl;
-        }
-        
+        *out = std::make_pair(it->first, it->second);
 
       //return the score
       return score; 

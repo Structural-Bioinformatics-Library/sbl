@@ -309,11 +309,7 @@ initialize(void)
   //load the chains
   this->load_chain_one();
 
-  std::cout << "loaded chain 1" << std::endl;
-
   this->load_chain_two();
-
-  std::cout << "loaded chains" << std::endl;
 
   //add it to the alignment engine module
   alignment.get_first_structure() = &this->m_chain_one;

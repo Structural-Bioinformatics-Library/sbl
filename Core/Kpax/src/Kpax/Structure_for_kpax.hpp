@@ -108,6 +108,8 @@ public:
       m_y(0),
       m_z(0),
       m_n(3),
+      m_segment(),
+      m_virtual_atoms(),
       m_border(false)
   {
   }
@@ -118,6 +120,8 @@ public:
       m_y(0),
       m_z(0),
       m_n(3),
+      m_segment(),
+      m_virtual_atoms(),
       m_border(false)
   {
     this->set_coordinates(this->m_res->atoms_begin(), this->m_res->atoms_end());
@@ -154,6 +158,8 @@ public:
   //inline Residue* residue(void){return this->m_res; }
   inline const Residue* residue(void)const{return this->m_res; }
   inline bool is_break_border(void) const {return this->m_border; }
+  inline bool is_in_segment(int k) const {return (this->m_segment.find(k) != this->m_segment.end()); }
+  
 
   inline SSE_Type get_SSE_type(void)const{
     //    return SSE_Type::NONE_SSE_TYPE;
@@ -165,35 +171,41 @@ public:
   inline Atoms_iterator atoms_begin(){return this->m_res->atoms_begin(); };
   inline Atoms_iterator atoms_end(){return this->m_res->atoms_end(); };
 
-  inline Particle_coordinates get_virtual_atom(int k)const
+  inline std::set<int> get_segment_range()const
   {
-    assert(std::abs(k) <= this->m_n);
-    assert(!this->m_virtual_atoms.empty());
-
-    //at() is c++11 and allows const access
-    //The user should use the operator[] to get the correct k
-    //but here we check anyways
-    if(this->m_virtual_atoms.find(k) == this->m_virtual_atoms.end())
-      return this->m_virtual_atoms.at(-k);
-    this->m_virtual_atoms.at(k);
+    std::set<int> range;
+    for(typename Canonized_segment::const_iterator it = this->m_segment.begin();
+        it != this->m_segment.end();
+        it++)
+      range.insert(it->first);
+    return range;
   }
 
-  inline std::pair<int, Particle_coordinates> operator[](int k)const
+  inline Particle_coordinates operator[](int k)const
   {
 
     assert(std::abs(k) <= this->m_n);
     assert(!this->m_segment.empty());
+    assert(this->m_segment.find(k) != this->m_segment.end());
+    
+    //at() is c++11 and allows const access
+    return this->m_segment.at(k);
+  }
+
+  inline Particle_coordinates get_virtual_atom(int k)const
+  {
+    assert(std::abs(k) <= this->m_n);
+    assert(!this->m_virtual_atoms.empty());
+    assert(this->m_virtual_atoms.find(k) != this->m_virtual_atoms.end());
 
     //at() is c++11 and allows const access
-    if(this->m_segment.find(k) == this->m_segment.end())
-      return std::make_pair(-k, this->m_segment.at(-k));
-    return std::make_pair(k, this->m_segment.at(k));
+    return this->m_virtual_atoms.at(k);
   }
 
   template <class Viewer>
   inline static void Molecular_view(Viewer& viewer, Self& other)
   {
-    //SBL::IO::Molecular_view<Viewer, Residue>(viewer, *other.residue());
+    //SBL::IO::Molecular_view<Viewer, Residue>(viewer, *(other.residue()));
   }
 
   template <class Archive>

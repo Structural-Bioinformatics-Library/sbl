@@ -348,7 +348,7 @@ namespace SBL
     run(unsigned verbose, std::ostream& out)
     {
       if(this->m_engine != NULL)
-	delete this->m_engine;
+        delete this->m_engine;
       this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, this->m_algorithm);
       this->m_engine->set_standard_substitution_matrix(Self::s_matrix_type);
       this->m_engine->align();
@@ -419,7 +419,7 @@ namespace SBL
       
       //Molecular viewers
 
-      
+
       std::string f_name_vmd_1 = prefix + "_alignment_1.vmd";
       std::string f_name_vmd_2 = prefix + "_alignment_2.vmd";
       std::ofstream* vmd_out = NULL;
