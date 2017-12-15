@@ -40,22 +40,6 @@ void make_vmd_output(const Conformation& C)
   out.close();
 }
 
-void make_vmd_output(const Conformation& C, int pos, int n)
-{
-  std::vector<Sphere_3> atoms(C.size()/3);
-  int d = C.size();
-  for(int i = std::max(pos-20*n, 0); i != std::min(pos+20*n, d-1); i++)
-    atoms[i] = Sphere_3(Point_3(C[3*i], C[3*i+1], C[3*i+2]), 1);
-
-  std::ofstream out("canonized.vmd");
-  {
-    SBL::IO::VMD_viewer viewer(out);
-    viewer << std::make_pair("Canonized", std::make_pair(atoms.begin(), atoms.end()));
-    viewer << "mol modcolor 0 top \"Name\"\n";
-  }
-  out.close();
-}
-
 int main(int argc, char *argv[])
 {
   if(argc < 3)
@@ -65,13 +49,11 @@ int main(int argc, char *argv[])
   Covalent_structure_loader structure_loader;
   structure_loader.add_input_file_name(argv[1]);
   structure_loader.set_coarse_level(0);
-  structure_loader.set_loaded_chains("A");
   structure_loader.set_allow_incomplete_chains(true);
   structure_loader.load(true, std::cout);
   
   Conformations_loader conformation_loader;
   conformation_loader.set_loaded_hydrogen(true);
-  conformation_loader.set_loaded_chains("A");
   conformation_loader.add_input_pdb_file_name(argv[2]);
   conformation_loader.load(true, std::cout);
 
@@ -90,10 +72,10 @@ int main(int argc, char *argv[])
   
   //windows size.
   int n = 3;
-  make_vmd_output(T, S.get_model_position(p), n);
+  make_vmd_output(T, S.get_model_position(p));
 
   std::cout << "Canonized segment of radius " << n << std::endl;
-  Canonize_conformation::Canonized_segment segment = op(S, C, p, n);
+  Canonize_conformation::Canonized_segment segment = op(S, C, p, n, false);
   for(Canonize_conformation::Canonized_segment::const_iterator it = segment.begin(); it != segment.end(); it++)
     {
       std::cout << "Pos : " << p << ", " << S.get_model_position(p) + it->first << std::endl;

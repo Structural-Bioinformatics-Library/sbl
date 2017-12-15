@@ -197,7 +197,9 @@ namespace SBL
       // //Rotation to put N on the xz plane, with a positive x-coordinate
       this->make_rotation(T, this->get_rot_xz(T, S.get_model_position(cn.second.second)));
 
-      std::vector<FT> com = this->get_center_of_mass(C);
+      std::vector<FT> com;
+      if(use_virtual_atom)
+	com = this->get_center_of_mass(C);
       this->build_segment_from_covalent_structure(S, T, com, Ca, n, segment, use_virtual_atom);
       return segment;
     }
@@ -492,18 +494,27 @@ namespace SBL
     build_segment_from_covalent_structure(const CovalentStructure& S, const ConformationType& C, const std::vector<FT>& com, Particle_rep Ca, int n, Canonized_segment& segment, bool use_virtual_atom)const
     {      
       std::vector<FT> dir(3, 0);
-      dir[0] = com[0] - S.get_x(C, Ca);
-      dir[1] = com[1] - S.get_y(C, Ca);
-      dir[2] = com[2] - S.get_z(C, Ca);
-      FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
-      dir[0] *= 2/d;
-      dir[1] *= 2/d;
-      dir[2] *= 2/d;
-      
       std::vector<FT> coords(3, 0);
-      coords[0] = S.get_x(C, Ca) + dir[0];
-      coords[1] = S.get_y(C, Ca) + dir[0];
-      coords[2] = S.get_z(C, Ca) + dir[0];
+
+      if(use_virtual_atom)
+	{
+	  dir[0] = com[0] - S.get_x(C, Ca);
+	  dir[1] = com[1] - S.get_y(C, Ca);
+	  dir[2] = com[2] - S.get_z(C, Ca);
+	  FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
+	  dir[0] *= 2/d;
+	  dir[1] *= 2/d;
+	  dir[2] *= 2/d;      
+	  coords[0] = S.get_x(C, Ca) + dir[0];
+	  coords[1] = S.get_y(C, Ca) + dir[0];
+	  coords[2] = S.get_z(C, Ca) + dir[0];
+	}
+      else
+	{
+	  coords[0] = S.get_x(C, Ca);
+	  coords[1] = S.get_y(C, Ca);
+	  coords[2] = S.get_z(C, Ca);
+	}
       segment.insert(std::make_pair(0, coords));
 	
       Particle_rep p = Ca;
@@ -512,22 +523,25 @@ namespace SBL
 	  std::pair<bool, Particle_rep> q = this->get_next_Ca_in_backbone(S, p, false);
 	  if(q.first)
 	    {
-        coords[0] = S.get_x(C, q.second);
-        coords[1] = S.get_y(C, q.second);
-        coords[2] = S.get_z(C, q.second);
-        if(use_virtual_atom)
-          {
-            dir[0] = com[0] - S.get_x(C, q.second);
-            dir[1] = com[1] - S.get_y(C, q.second);
-            dir[2] = com[2] - S.get_z(C, q.second);
-            FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
-            dir[0] *= 2/d;
-            dir[1] *= 2/d;
-            dir[2] *= 2/d;
-            coords[0] += dir[0];
-            coords[1] += dir[1];
-            coords[2] += dir[2];
-          }
+	      if(use_virtual_atom)
+		{
+		  dir[0] = com[0] - S.get_x(C, q.second);
+		  dir[1] = com[1] - S.get_y(C, q.second);
+		  dir[2] = com[2] - S.get_z(C, q.second);
+		  FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
+		  dir[0] *= 2/d;
+		  dir[1] *= 2/d;
+		  dir[2] *= 2/d;
+		  coords[0] += dir[0];
+		  coords[1] += dir[1];
+		  coords[2] += dir[2];
+		}
+	      else
+		{
+		  coords[0] = S.get_x(C, q.second);
+		  coords[1] = S.get_y(C, q.second);
+		  coords[2] = S.get_z(C, q.second);
+		}
 	      segment.insert(std::make_pair(i, coords));
 	      p = q.second;
 	    }
@@ -540,22 +554,25 @@ namespace SBL
 	  std::pair<bool, Particle_rep> q = this->get_next_Ca_in_backbone(S, p, true);
 	  if(q.first)
 	    {
-        coords[0] = S.get_x(C, q.second);
-        coords[1] = S.get_y(C, q.second);
-        coords[2] = S.get_z(C, q.second);
-        if(use_virtual_atom)
-          {
-            dir[0] = com[0] - S.get_x(C, q.second);
-            dir[1] = com[1] - S.get_y(C, q.second);
-            dir[2] = com[2] - S.get_z(C, q.second);
-            FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
-            dir[0] *= 2/d;
-            dir[1] *= 2/d;
-            dir[2] *= 2/d;
-            coords[0] += dir[0];
-            coords[1] += dir[1];
-            coords[2] += dir[2];
-          }
+	      if(use_virtual_atom)
+		{
+		  dir[0] = com[0] - S.get_x(C, q.second);
+		  dir[1] = com[1] - S.get_y(C, q.second);
+		  dir[2] = com[2] - S.get_z(C, q.second);
+		  FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
+		  dir[0] *= 2/d;
+		  dir[1] *= 2/d;
+		  dir[2] *= 2/d;
+		  coords[0] += dir[0];
+		  coords[1] += dir[1];
+		  coords[2] += dir[2];
+		}
+	      else
+		{
+		  coords[0] = S.get_x(C, q.second);
+		  coords[1] = S.get_y(C, q.second);
+		  coords[2] = S.get_z(C, q.second);
+		}
 	      segment.insert(std::make_pair(i, coords));
 	      p = q.second;
 	    }
