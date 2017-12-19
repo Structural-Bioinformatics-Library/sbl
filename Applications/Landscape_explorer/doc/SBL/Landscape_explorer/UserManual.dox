@@ -414,14 +414,21 @@ The main options are:
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This section provides a minimalistic example, showing how to run the
-explorer and exploit its results. Details to go beyond this simple example
-are provided in the subsequent sections.
+explorer and exploit its results. Details to go beyond this simple
+example are provided in the subsequent sections.
 
-Given a molecule and a force field defining its PEL, the simplest way
-to explore this PEL is to use the executable
-sbl-landexp-hybrid-BH-TRRT-atomic.exe which implements the so-called
-hybrid algorithm detailed below.  To launch the exploration of the PEL
-defined by the \wwwAmber force field, one runs:
+
+<p><b> Goals.</b>
+Given a molecule and a force field defining its PEL (eg \charm or
+\amber), the explorer identifies non redundant local minima and their
+energies.  
+
+
+<p><b> Example.</b>
+The simplest way to explore this PEL is to use the
+executable sbl-landexp-hybrid-BH-TRRT-atomic.exe which implements the
+so-called hybrid algorithm detailed below.  To launch the exploration
+of the PEL defined by the \wwwAmber force field, one runs:
 
 \verbatim
 ./sbl-landexp-hybrid-BH-TRRT-atomic.exe -v1 --ff-parameters-filename amber.xml --cs-pdb-files <path/to/pdb/file>
@@ -442,6 +449,9 @@ the five pieces of information provided read as follows:
 ...
 \endverbatim
 
+
+
+<p><b> Input.</b>
 
 
 The input options are in order :
@@ -466,11 +476,22 @@ has to list one conformation on the Point_d format (that is the number of
 coordinates followed by each coordinate). See the detailed descriptions for examples of such files.
 \sbl_end{remark}
 
+<p><b> Output.</b>
+
 The program produces during the run one important file named
 sbl-landexp-hybrid-BH-TRRT-atomic__minima.txt : this file is updated
 each time a new minimum is recorded and lists all the conformations of
 these minima in the Point_d format, i.e with the number of coordinates
 followed by the coordinates themselves.
+
+<p><b> Main options and parameters.</b>
+
+\tored{Tom: comment on the main params ie : T, stepsize, -boltzman}
+
+
+
+<p><b> Other parameters.</b>
+
 
 It is also possible to install a \VMD plugin to run exploration from
 VMD and visualizing the produced minima in live -- see \ref
@@ -673,10 +694,8 @@ Voronoi diagram implicitly, via nearest neighbor searches.
   In \cite devaurs2013multi, \cite devaurs2013enhancing , the range of energies associated
   with samples discovered is maintained. This range is used to tune
   the temperature as follows (algorithm \ref alg-adaptTd-algoTRRT):
-
 <ul>
 <li> If we transition to a point at a lower energy, the temperature is not changed;</li>
-
 <li> Otherwise, the transition is subject to the Metropolis criterion:
  \f{align}{
  T \text{ decreased upon acceptance: } & T /= 2^{(E(p_n)-E(p_e))/energyRange*0.1}\\
