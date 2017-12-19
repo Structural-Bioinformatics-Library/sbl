@@ -332,8 +332,16 @@ private:
       {
 	try
 	  {
-	    std::ifstream in(Self::s_init_filename.c_str());
-	    in.close();
+	    std::ifstream in(Self::s_init_filename.c_str(), std::ios_base::in);
+	    if(in.is_open() == 0)
+	      {
+		std::ostringstream oss;
+		oss << "Error: cannot open this init file with a sample: " << Self::s_init_filename;
+		message = oss.str();
+		return false;
+	      }
+	    else
+	      in.close();
 	  }
 	catch(std::exception e)
 	  {
