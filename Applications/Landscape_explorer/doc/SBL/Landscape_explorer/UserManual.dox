@@ -953,6 +953,18 @@ particular, the user should provide its own implementation of the
 gradient of the energy function, whatever is the source. An option is to use an automatic differentiation tool such as <a href="http://www-sop.inria.fr/tropics/tapenade.html">
 Tapenade </a> to generate this gradient.
 
+
+\section sec-landexp-dependencies External Dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In addition to the usual external libraries used in the \SBL (\CGAL,
+\BOOST, \Eigen), this package is using three other external
+libraries :
+
+\li \ref install-dependencies-prerequisites-specific-lbfgs (mandatory)
+\li \ref install-dependencies-prerequisites-specific-rapidxml (mandatory)
+\li \ref install-dependencies-prerequisites-specific-gromacs (optional)
+
 \section sec-landexp-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
