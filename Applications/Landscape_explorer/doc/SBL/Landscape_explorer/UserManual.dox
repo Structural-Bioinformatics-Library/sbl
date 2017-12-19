@@ -957,12 +957,10 @@ Tapenade </a> to generate this gradient.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In addition to the usual external libraries used in the \SBL (\CGAL,
-\BOOST, \Eigen), this package is using three other external
-libraries :
+\BOOST, \Eigen), this package is using two other external libraries :
 
-\li \ref install-dependencies-prerequisites-specific-lbfgs (mandatory)
-\li \ref install-dependencies-prerequisites-specific-rapidxml (mandatory)
-\li \ref install-dependencies-prerequisites-specific-gromacs (optional)
+\li \ref install-dependencies-prerequisites-specific-lbfgs (mandatory) : used for the gradient calculation during the minimization step.
+\li \ref install-dependencies-prerequisites-specific-rapidxml (mandatory) : used for loading force field parameters stored in FFXML files.
 
 \section sec-landexp-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
