@@ -306,14 +306,13 @@ reaches that target number.}
 acceptance test is the Metropolis criterion, which merely requires a
 temperature \eql{T} \cite landau2014guide .
 
-
+\sbl_begin{blue}
 \sbl_begin{options}
 The main options are:
 \sbl_program_option_string{--temperature,  setting the initial temperature used in the Metropolis test}
-\sbl_program_option_string{--Boltzmann-constant,  changing  the value
-of the constant if one wishes to go beyond the Boltzmann value}
+\sbl_program_option_float{--Boltzmann-constant,  multiplicative constant used in the exponant of the metropolis criterion (default is 1, i.e no multiplicative factor)}
 \sbl_end{options}
-
+\sbl_end{blue}
 
 <b>Details for \sbl_latex{\updateAcceptParams}.</b>
 After the acceptance test is performed, the temperature can be updated
