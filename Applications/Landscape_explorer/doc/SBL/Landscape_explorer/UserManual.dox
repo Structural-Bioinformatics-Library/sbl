@@ -409,7 +409,6 @@ The main options are:
 \sbl_end{options}
 
 
-
 \section sec-landexp-minimal-example Minimalistic example
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -419,10 +418,9 @@ example are provided in the subsequent sections.
 
 
 <p><b> Goals.</b>
-Given a molecule and a force field defining its PEL (eg \charm or
-\amber), the explorer identifies non redundant local minima and their
+Given a molecule and a force field defining its PEL (e.g \wwwCHARMM or
+\wwwAmber), the explorer identifies non redundant local minima and their
 energies.  
-
 
 <p><b> Example.</b>
 The simplest way to explore this PEL is to use the
@@ -441,7 +439,7 @@ the five pieces of information provided read as follows:
 \li the potential energy of the last recorded minimum, 
 \li the current temperature,
 \li the current displace delta used for exploring the landscape,  and
-\li  the stop condition.
+\li the stop condition.
 
 \verbatim
 ...
@@ -468,34 +466,73 @@ href="demos/data/amber.xml">here</a>.
 \li <em>cs-pdb-files</em> : a PDB file of the input molecule for
 loading its covalent structure; it can be any valid PDB file.
 
-\sbl_begin{remark}
-The algorithm starts the exploration from a random conformation. To
-enforce the algorithm to start from a given conformation, one can use
-the option <em>--init-sample</em> \</path/to/point_d/file\> . The given file
-has to list one conformation on the Point_d format (that is the number of
-coordinates followed by each coordinate). See the detailed descriptions for examples of such files.
-\sbl_end{remark}
-
+\sbl_begin{blue}
+\sbl_begin{remark} The algorithm starts the exploration from a random
+conformation. To enforce the algorithm to start from a given
+conformation, one can use the option <em>--init-sample</em>
+\</path/to/point_d/file\> . The given file has to list one
+conformation on the Point_d format (that is the number of coordinates
+followed by each coordinate). Note that the executable
+sbl-coordinates-file-converter.exe from the package
+\sbl_ref_package{Molecular_coordinates} can be used for converting PDB
+files or XTC files into the Point_d format. See the detailed
+descriptions for examples of such files.  \sbl_end{remark}
+\sbl_end{blue}
 <p><b> Output.</b>
 
-The program produces during the run one important file named
-sbl-landexp-hybrid-BH-TRRT-atomic__minima.txt : this file is updated
-each time a new minimum is recorded and lists all the conformations of
-these minima in the Point_d format, i.e with the number of coordinates
-followed by the coordinates themselves.
+\sbl_begin{blue}
+The program produces during the run two important files named
+sbl-landexp-hybrid-BH-TRRT-atomic__minima.txt and
+sbl-landexp-hybrid-BH-TRRT-atomic__minima_energies.txt : these files
+are updated each time a new minimum is recorded and list (i) all the
+conformations of these minima in the Point_d format, i.e with the
+number of coordinates followed by the coordinates themselves; (ii) all
+the energies of these conformations in the same order.
+\sbl_end{blue}
 
 <p><b> Main options and parameters.</b>
 
-\tored{Tom: comment on the main params ie : T, stepsize, -boltzman}
+\sbl_begin{blue} The main parameters are the temperature and the delta
+parameters, also called the exploration parameters. One can directly
+tuned them as follows :
 
+\li <em>temperature</em> : the initial temperature to start with
+(default is 2K); a higher temperature increases the chances of
+accepting high energy minima.
 
+\li <em>lambda-T</em> : multiplicative factor between 0 and 1 for
+adjusting the temperature during the exploration (default is 0.95); a
+lower factor makes higher variations of the temperatures.
+
+\li <em>displace-delta</em> : radius if the sphere from which a sample
+is extended (default is 2 distance units); a higher delta generates
+farther samples from the original sample;
+
+\li <em>height-epsilon</em> : threshold on the potential energy under
+which two samples are considered identical (default is 0.0001); if a
+newly generated sample is identical to a recorded one, it is
+discarded; a higher threshold results on more discarded samples;
+
+\li <em>distance-epsilon</em> : threshold on the distance in the
+conformational space under which two samples are considered identical
+(default is 0, i.e no threshold); if a newly generated sample has no
+recorded identical sample from the height threshold, the distance
+threshold is used to find a possible identical sample; a higher
+threshold results on more discarded samples;
+
+\li <em>reinit-number</em> : reinitialize the temperature and the
+delta values to their initial values every N recorded minimum (N = 0
+by default, i.e no reinitialization); reinitializing those parameters
+ensure not to have absurd parameter values during the exploration.
+
+It is also possible to tune directly each step of the algorithm, as
+seen in section \ref sec-landexp-goals-template .
+\sbl_end{blue}
 
 <p><b> Other parameters.</b>
 
-
 It is also possible to install a \VMD plugin to run exploration from
-VMD and visualizing the produced minima in live -- see \ref
-install-advanced-vmd for more details
+VMD and visualizing the produced minima in live -- see \ref install-advanced-vmd for more details
 
 Numerous options are available to tune the algorithms, as detailed below.
 
