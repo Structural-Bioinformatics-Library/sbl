@@ -115,7 +115,7 @@ public:
   template <class ExplorationParameters>
   inline bool insert(ExplorationParameters& parameters, typename Base::EL_sample_type* s)
   {
-    book b = Base::insert(parameters, s);
+    bool b = Base::insert(parameters, s);
     
     //Quench the inserted sample and record the minimum if successfuly
     //quenched and not already existing.
@@ -125,7 +125,7 @@ public:
     if(q == NULL)
       {
 	this->m_last_minimum = NULL;
-	return;
+	return b;
       }
     
     std::pair<typename EL_sample_type_set::const_iterator, typename EL_sample_type_set::const_iterator>

@@ -348,7 +348,7 @@ The main options are:
 
 <b>Details for \sbl_latex{\recordConf}.</b>
 Recording  a  conformation may  be  trivial,  if the  conformation  is
-plainly added to a container.  In  some cases, though, the question of
+plainly added to a container \sbl_begin{blue}such as \sbl_latex{\algoBH}\sbl_end{blue}.  In  some cases, though, the question of
 monitoring the redundancy of  the conformations generated arises.  For
 example,  if  an exploration  algorithm  generates  local minima,  one
 should identify local minima discovered several times.  This is indeed
