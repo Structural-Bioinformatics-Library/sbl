@@ -36,6 +36,7 @@
 
 #include <boost/serialization/base_object.hpp>
 #include "residue_to_one_letter_code.hpp"
+#include <SBL/IO/ESBTL_residue_view.hpp>
 
 
 //List of classes
@@ -56,18 +57,18 @@ class T_Alignment_residue
 
 public:
 
-  typedef CanonizedSegment                                  Canonized_segment;
+  typedef CanonizedSegment                                                                         Canonized_segment;
 
-  typedef T_Alignment_residue<Residue, Canonized_segment>   Self;
+  typedef T_Alignment_residue<Residue, Canonized_segment>                                          Self;
 
-  typedef char                                              Residue_name;
+  typedef char                                                                                     Residue_name;
 
-  typedef typename Residue::Atoms_iterator                  Atoms_iterator;
+  typedef typename Residue::Atoms_iterator                                                         Atoms_iterator;
 
   typedef typename Residue::Chain::Model::System::Secondary_structure_element::SSE_type            SSE_Type;
 
   //! Coordinates of a particle in a canonized segment
-  typedef typename Canonized_segment::mapped_type           Particle_coordinates;
+  typedef typename Canonized_segment::mapped_type                                                  Particle_coordinates;
 
 private:
 
@@ -177,7 +178,8 @@ public:
     for(typename Canonized_segment::const_iterator it = this->m_segment.begin();
         it != this->m_segment.end();
         it++)
-      range.insert(it->first);
+      if(it->first != 0)
+        range.insert(it->first);
     return range;
   }
 
@@ -205,7 +207,7 @@ public:
   template <class Viewer>
   inline static void Molecular_view(Viewer& viewer, Self& other)
   {
-    //SBL::IO::Molecular_view<Viewer, Residue>(viewer, *(other.residue()));
+    SBL::IO::Molecular_view<Viewer, Residue>(viewer, *(other.residue()));
   }
 
   template <class Archive>

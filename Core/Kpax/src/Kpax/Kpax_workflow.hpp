@@ -211,7 +211,6 @@ start(int argc, char *argv[])
   this->m_workflow.start();
 }
 
-
 template <class Traits>
 void
 T_Kpax_workflow<Traits>::

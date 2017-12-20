@@ -196,7 +196,7 @@ namespace SBL
       //default taus
       this->m_taus = {
         {-3 , 5.58},
-        {-2 , 9.93},
+        {-2 , 3.93},
         {-1 , 2.17},
         {0 , 0},
         {1 , 2.43},
@@ -249,7 +249,7 @@ namespace SBL
       //default taus
       this->m_taus = {
         {-3 , 5.58},
-        {-2 , 9.93},
+        {-2 , 3.93},
         {-1 , 2.17},
         {0 , 0},
         {1 , 2.43},
@@ -369,8 +369,8 @@ namespace SBL
           if (!CA_i.is_in_segment(k) | !CA_j.is_in_segment(k))
             continue;
 
-          double distance = compute_squared_distance(CA_i[k], CA_j[k]);
-          exponent += multiplicity * (this->m_betas[k] * distance) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
+          double squared_distance = compute_squared_distance(CA_i[k], CA_j[k]);
+          exponent += multiplicity * (this->m_betas[k] * squared_distance) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
         }
       return std::exp(-exponent);
     };
@@ -390,8 +390,8 @@ namespace SBL
           if (!CA_i.is_in_segment(k) | !CA_j.is_in_segment(k))
             continue;
 
-          double distance = compute_squared_distance(CA_i.get_virtual_atom(k), CA_j.get_virtual_atom(k));
-          exponent += multiplicity * (this->m_betas[k] * distance) / (4 * this->m_taus[k] * this->m_taus[k]); 
+          double squared_distance = compute_squared_distance(CA_i.get_virtual_atom(k), CA_j.get_virtual_atom(k));
+          exponent += multiplicity * (this->m_betas[k] * squared_distance) / (4 * this->m_taus[k] * this->m_taus[k]); 
         }
       return std::exp(-exponent);
     };
@@ -424,6 +424,7 @@ namespace SBL
     T_Kpax<StructureType>::
     get_gap_penalty(const Canonized_residue& CA_i, const Canonized_residue& CA_i_minus_one)
     {
+      return this->m_rho;
       //gap penalty policy explained in dave ritchie's paper
       if(CA_i.get_SSE_type() == CA_i_minus_one.get_SSE_type())
         if(CA_i.get_SSE_type() == SSE_Type::HELIX_TYPE)
@@ -502,7 +503,7 @@ namespace SBL
                   //get the alignment as it stands
                   this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * i + (j - 1)].second;
                   //update the alignment (with the gap)
-                  (this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(-1, j-1));
+                  //(this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(-1, j-1));
                 }
               //third scenario, adding a gap on chain B is the best solution
               else
@@ -512,7 +513,7 @@ namespace SBL
                   //get the alignment as it stands
                   this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * (i - 1) + j].second;
                   //update the alignment (with the gap)
-                  (this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(i-1, -1));
+                  //(this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(i-1, -1));
                 }
             }
         }
@@ -529,12 +530,7 @@ namespace SBL
       //do the dynamic programing
       this->work(struct_1, struct_2);
 
-      //get optimal alignment
-      int optimal_index = 0;
-      for(int i = 1; i < this->m_D.size(); i++)
-        if(this->m_D[i].first > this->m_D[optimal_index].first)
-            optimal_index = i;
-
+      unsigned optimal_index = this->m_D.size() - 1;
       Alignment_type alignment = this->m_D[optimal_index].second;
       Score_type score = this->m_D[optimal_index].first;
 

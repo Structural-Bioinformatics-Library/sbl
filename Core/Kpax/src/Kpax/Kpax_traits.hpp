@@ -142,9 +142,9 @@ struct T_Kpax_traits
 
   typedef SBL::CSB::T_Alignment_engine_structures_kpax<Structure>                                                    Alignment_engine;
 
-  typedef double FT;
+  typedef double                                                                                                     FT;
 
-  typedef SBL::CSB::T_Least_RMSD_cartesian<CGAL::Cartesian_d<double>::Point_d> Molecular_distance;
+  typedef SBL::CSB::T_Least_RMSD_cartesian<CGAL::Cartesian_d<double>::Point_d>                                       Molecular_distance;
 
 
 };//end Traits class
