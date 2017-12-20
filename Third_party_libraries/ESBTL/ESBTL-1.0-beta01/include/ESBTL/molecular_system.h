@@ -169,8 +169,8 @@ public:
       assert(false);
 
     for(typename Model_container::const_iterator it = model_container_.begin(); it != model_container_.end(); it++)
-      for(typename Secondary_structure_element::Residues_const_iterator jt = sse.residues_begin(it->first);  jt != sse.residues_end(it->first); it++)
-	((Residue&)*jt).set_sse(sse);
+      for(typename Secondary_structure_element::Residues_iterator jt = added_sse->residues_begin(it->first);  jt != added_sse->residues_end(it->first); jt++)
+	jt->set_sse(*added_sse);
 
     return *added_sse;
   }

@@ -448,7 +448,7 @@ namespace SBL
       std::vector<FT> axis = this->get_normalized_cross_product(cac, oz);
       
       std::vector<std::vector<FT> > rot = this->get_rotation_matrix(axis, cos, sin);
-      FT z = cac[0]*rot[0][0] + cac[1]*rot[1][0] + cac[2]*rot[2][0];
+      FT z = cac[0]*rot[2][0] + cac[1]*rot[2][1] + cac[2]*rot[2][2];
       if(z > 0)
 	rot = this->get_rotation_matrix(axis, cos, -sin);
       
@@ -474,7 +474,7 @@ namespace SBL
       // //We need to make a rotation around z-axis to preserve the
       // //position of CA-C on the z-axis.
       std::vector<FT> axis(3, 0);
-      axis[2] = 1;	
+      axis[2] = -1;	
 
       //cos and sin between ox and the projection :
       std::vector<FT> ox(3, 0);
@@ -482,8 +482,10 @@ namespace SBL
       FT cos = this->get_cos(can, ox);
       FT sin = this->get_sin(can, ox);
       std::vector<std::vector<FT> > rot = this->get_rotation_matrix(axis, cos, sin);
-      FT x = can[0]*rot[0][0] + can[1]*rot[1][0] + can[2]*rot[2][0];
-      if(x < 0)
+      
+      FT x = Conformation_traits::at(C, 3*pos_n)*rot[0][0] + Conformation_traits::at(C, 3*pos_n+1)*rot[0][1] + Conformation_traits::at(C, 3*pos_n+2)*rot[0][2];
+      FT y = Conformation_traits::at(C, 3*pos_n)*rot[1][0] + Conformation_traits::at(C, 3*pos_n+1)*rot[1][1] + Conformation_traits::at(C, 3*pos_n+2)*rot[1][2];
+      if(y != 0 || x < 0)
        	rot = this->get_rotation_matrix(axis, cos, -sin);
       return rot;
     } 
