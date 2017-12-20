@@ -69,6 +69,10 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #endif
 
+#ifndef _SBL_CSB_PARTICLE_INFO_FOR_PROTEINS_HPP_
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#endif
+
 #ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_FOR_PROTEINS_HPP_
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #endif
@@ -106,7 +110,7 @@ namespace SBL
        \tparam PDBLineFormat Format of a line in a PDB file\, determining wether a field of a line is mandatory or not (default is  ESBTL::Line_format<>)
        }
     */
-    template <class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<>,
+template <class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_proteins<> >,
 	      class MolecularCovalentStructureBuilder = SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<MolecularCovalentStructure>,
 	      class ESBTLMolecularSystem = ESBTL::Molecular_system<ESBTL::Default_system_items, ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>, 
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
@@ -139,8 +143,10 @@ namespace SBL
       typedef ESBTL::Generic_line_selector<Is_loaded_atom>            PDB_line_selector_one_system;
 
       typedef typename MolecularCovalentStructure::Particle_info      Particle_info;
+
+      typedef SBL::CSB::T_Particle_info_traits<Particle_info>         Particle_info_traits;
       
-      typedef SBL::CSB::T_Particle_info_builder<Particle_info>        Info_builder;
+      typedef typename Particle_info_traits::Finder                   Particle_info_finder;
       
       typedef SBL::Models::T_Atom_with_hierarchical_info_traits
       <ESBTL::CGAL::EPIC_kernel_with_atom,
@@ -163,6 +169,8 @@ namespace SBL
       static unsigned                                    s_coarse_level;
       
       static bool                                        s_without_disulfide_bonds;
+
+      std::vector<ESBTLMolecularSystem>                  m_systems;
       
       //! Collection of loaded structures.
       std::vector<MolecularCovalentStructure>            m_structures;
@@ -173,7 +181,7 @@ namespace SBL
       
       std::vector<unsigned>                              m_tot_number_of_ss_bonds;
 
-      Info_builder                                       m_info_builder;
+      Particle_info_finder                               m_info_finder;
       
       //! @}
       //! \name Parameters
@@ -423,25 +431,15 @@ namespace SBL
       int i = 0;
       for(typename std::map<int, const typename ESBTLMolecularSystem::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++)
 	{
-	  //Find the atom in the structure.
+	  //Find the atom in the structure.	  
+	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = this->m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->atom_name());
 	  
-	  //Special case for the atom name : convention for HH3X could
-	  //be XHH3, so we switch the name if necessary to HH3X
-	  std::string atom_name = it->second->atom_name();
-	  if(atom_name.compare("1HH3") == 0)
-	    atom_name = "HH31";
-	  if(atom_name.compare("2HH3") == 0)
-	    atom_name = "HH32";
-	  if(atom_name.compare("3HH3") == 0)
-	    atom_name = "HH33";
-	  
-	  Particle_info info = this->m_info_builder(it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().residue_name(), atom_name);
-	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = structure.find_particle(info);
 	  //Set its index.
 	  if(p.first)
-	    structure.set_particle_position(p.second, i);
+	    {
+	      structure.set_particle_position(p.second, i);
+	    }
 	}
-
       if(Self::s_without_disulfide_bonds)
 	return i;
       
@@ -455,10 +453,9 @@ namespace SBL
       for(unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++)
 	{
 	  const  typename Disulfide_bonds_finder::Disulfide_bond& bond = finder.get_disulfide_bonds()[i];
-	  Particle_info info1 = this->m_info_builder(bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.resname, "SG");
-	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p1 = structure.find_particle(info1);
-	  Particle_info info2 = this->m_info_builder(bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.resname, "SG");
-	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p2 = structure.find_particle(info2);
+	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p1 = this->m_info_finder(structure, bond.cys_one.chain, bond.cys_one.resid, "SG");
+	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p2 = this->m_info_finder(structure, bond.cys_one.chain, bond.cys_one.resid, "SG");
+	  
 	  if(p1.first && p2.first)
 	    {
 	      structure.add_bond(p1.second, p2.second);
@@ -478,7 +475,7 @@ namespace SBL
 	{
 	  if(it->residue_name().compare("HOH") == 0)
 	    {
-	      typename MolecularCovalentStructure::Particle_rep o = builder.add_water(it->chain().chain_identifier(), it->residue_sequence_number(), structure);
+	      typename MolecularCovalentStructure::Particle_rep o = builder.add_water(*it, structure);
 	      structure.set_particle_position(o, index);
 	      index++;
 	    }
@@ -573,23 +570,15 @@ namespace SBL
 
       if(reading_ok)
 	{
-	  this->m_number_of_loaded_atoms.push_back(systems[0].get_model(1).number_of_atoms());
+	  this->m_systems.push_back(systems[0]);
+	  this->m_number_of_loaded_atoms.push_back(this->m_systems.back().get_model(1).number_of_atoms());
 	  this->m_structures.push_back(MolecularCovalentStructure());
-	  typename MolecularCovalentStructureBuilder::Structure S;
-	  for(typename ESBTLMolecularSystem::Model::Chains_iterator it = systems[0].get_model(1).chains_begin(); it != systems[0].get_model(1).chains_end(); it++)
-	    {
-	      typename MolecularCovalentStructureBuilder::Chain C;
-	      for(typename ESBTLMolecularSystem::Chain::Residues_iterator jt = it->residues_begin(); jt != it->residues_end(); jt++)
-		C.push_back(std::make_pair(jt->residue_sequence_number(), jt->residue_name()));
-	      char id = it->chain_identifier();
-	      S.insert(std::make_pair(id, C));
-	    }
 	  MolecularCovalentStructureBuilder builder(Self::s_coarse_level);
-	  builder(S, this->m_structures.back());
+	  builder(this->m_systems.back().get_model(1), this->m_structures.back());
 
-	  int index = this->make_covalent_structure_conformation_mapping(systems[0].get_model(1), this->m_structures.back());
+	  int index = this->make_covalent_structure_conformation_mapping(this->m_systems.back().get_model(1), this->m_structures.back());
 
-	  this->add_water(systems[0].get_model(1), this->m_structures.back(), builder, index);
+	  this->add_water(this->m_systems.back().get_model(1), this->m_structures.back(), builder, index);
 	}
       return reading_ok;
     }

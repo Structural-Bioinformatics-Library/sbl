@@ -48,6 +48,7 @@
 
 #include <SBL/CSB/Molecular_covalent_structure_optimal.hpp>
 #include <SBL/IO/Potential_energy_parameters_optimal.hpp>
+#include <SBL/CSB/Particle_info_traits.hpp>
 
 namespace SBL
 {
@@ -91,7 +92,7 @@ namespace SBL
 	    //auto LJ6 = PotentialEnergyParametersBase::get_Lennard_Jones_attractive_constant(C,*it);
 
 	    std::ostringstream oss;
-	    oss << C.get_graph()[*it];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss, C.get_graph()[*it]);
 	    std::string name_p = oss.str();
 	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p];
 	    int index = -1;
@@ -155,12 +156,12 @@ namespace SBL
 	    std::swap(bond_mirror_rep.atom_1, bond_mirror_rep.atom_2);
 	      
 	    std::ostringstream oss1;
-	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss1, C.get_graph()[C.get_particle_rep(b,0)]);
 	    std::string name_p1 = oss1.str();
 	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p1];
 
 	    std::ostringstream oss2;
-	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss2, C.get_graph()[C.get_particle_rep(b,1)]);
 	    std::string name_p2 = oss2.str();
 	    unsigned i2 = PotentialEnergyParametersBase::s_name_to_index[name_p2];
 
@@ -210,17 +211,17 @@ namespace SBL
 	    bond_mirror_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
 	    bond_mirror_rep.atom_3 = C.get_model_position(C.get_particle_rep(b,0));
 	    std::ostringstream oss1;
-	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss1, C.get_graph()[C.get_particle_rep(b,0)]);
 	    std::string name_p1 = oss1.str();
 	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p1];
 
 	    std::ostringstream oss2;
-	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss2, C.get_graph()[C.get_particle_rep(b,1)]);
 	    std::string name_p2 = oss2.str();
 	    unsigned i2 = PotentialEnergyParametersBase::s_name_to_index[name_p2];
 
 	    std::ostringstream oss3;
-	    oss3 << C.get_graph()[C.get_particle_rep(b,2)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss3, C.get_graph()[C.get_particle_rep(b,2)]);
 	    std::string name_p3 = oss3.str();
 	    unsigned i3 = PotentialEnergyParametersBase::s_name_to_index[name_p3];
 
@@ -261,22 +262,22 @@ namespace SBL
 	    torsion_rep.atom_4 = C.get_model_position(C.get_particle_rep(b,3));
 
 	    std::ostringstream oss1;
-	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss1, C.get_graph()[C.get_particle_rep(b,0)]);
 	    std::string name_p1 = oss1.str();
 	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p1];
 
 	    std::ostringstream oss2;
-	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss2, C.get_graph()[C.get_particle_rep(b,1)]);
 	    std::string name_p2 = oss2.str();
 	    unsigned i2 = PotentialEnergyParametersBase::s_name_to_index[name_p2];
 
 	    std::ostringstream oss3;
-	    oss3 << C.get_graph()[C.get_particle_rep(b,2)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss3, C.get_graph()[C.get_particle_rep(b,2)]);
 	    std::string name_p3 = oss3.str();
 	    unsigned i3 = PotentialEnergyParametersBase::s_name_to_index[name_p3];
 
 	    std::ostringstream oss4;
-	    oss4 << C.get_graph()[C.get_particle_rep(b,3)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss4, C.get_graph()[C.get_particle_rep(b,3)]);
 	    std::string name_p4 = oss4.str();
 	    unsigned i4 = PotentialEnergyParametersBase::s_name_to_index[name_p4];
 
@@ -318,22 +319,22 @@ namespace SBL
 	    torsion_rep.atom_4 = C.get_model_position(C.get_particle_rep(b,3));
 
 	    std::ostringstream oss1;
-	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss1, C.get_graph()[C.get_particle_rep(b,0)]);
 	    std::string name_p1 = oss1.str();
 	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p1];
 
 	    std::ostringstream oss2;
-	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss2, C.get_graph()[C.get_particle_rep(b,1)]);
 	    std::string name_p2 = oss2.str();
 	    unsigned i2 = PotentialEnergyParametersBase::s_name_to_index[name_p2];
 
 	    std::ostringstream oss3;
-	    oss3 << C.get_graph()[C.get_particle_rep(b,2)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss3, C.get_graph()[C.get_particle_rep(b,2)]);
 	    std::string name_p3 = oss3.str();
 	    unsigned i3 = PotentialEnergyParametersBase::s_name_to_index[name_p3];
 
 	    std::ostringstream oss4;
-	    oss4 << C.get_graph()[C.get_particle_rep(b,3)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss4, C.get_graph()[C.get_particle_rep(b,3)]);
 	    std::string name_p4 = oss4.str();
 	    unsigned i4 = PotentialEnergyParametersBase::s_name_to_index[name_p4];
 
