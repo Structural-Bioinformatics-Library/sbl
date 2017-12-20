@@ -89,21 +89,6 @@ namespace SBL
       struct Tree_vertex
       {
     
-<<<<<<< HEAD
-	Graph_vertex father;
-    
-	std::vector<Graph_vertex> children;
-    
-	Tree_vertex() {};
-    
-	Tree_vertex(Graph_vertex f) : father(f) {}; 
-    
-	Tree_vertex(const Tree_vertex& other)
-	{
-	  this->father = other.father;
-	  std::copy(other.children.begin(), other.children.end(), std::back_inserter(this->children));
-	};
-=======
         Graph_vertex father;
         
         std::vector<Graph_vertex> children;
@@ -117,8 +102,7 @@ namespace SBL
           this->father = other.father;
           std::copy(other.children.begin(), other.children.end(), std::back_inserter(this->children));
         };
->>>>>>> origin/develop
-        
+
         void set_father(Graph_vertex father){this->father = father; }
       };
       

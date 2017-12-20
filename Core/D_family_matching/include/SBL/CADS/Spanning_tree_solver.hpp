@@ -320,7 +320,11 @@ namespace SBL
           Tree t;
           
           //Get the connected component and build a spanning tree
-          this->get_component(components, component, i);    
+          this->get_component(components, component, i);
+
+          //Lone vertex. Do not consider it
+          if(component.size() == 1) continue;
+
           this->create_rooted_spanning_tree(component, t);
           
           //Solve the instance formed by the spanning tree

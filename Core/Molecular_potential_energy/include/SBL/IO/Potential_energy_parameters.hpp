@@ -55,6 +55,10 @@
 #include <SBL/CADS/Directed_acyclic_graph_with_layers.hpp>
 #endif
 
+#ifndef _SBL_CSB_PARTICLE_INFO_TRAITS_HPP_
+#include <SBL/CSB/Particle_info_traits.hpp>
+#endif
+
 #ifndef _BOOST_REGEX_HPP_
 #define _BOOST_REGEX_HPP_
 #include <boost/regex.hpp>
@@ -103,7 +107,7 @@ namespace SBL
       std::string operator()(const CovalentStructure& C, typename CovalentStructure::Particle_rep p)const
       {
 	std::ostringstream oss;
-	oss << C.get_graph()[p];
+        typename SBL::CSB::T_Particle_info_traits<typename CovalentStructure::Particle_info>::Printer()(oss, C.get_graph()[p]);
 	return oss.str();
       }
     };

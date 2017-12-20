@@ -24,12 +24,12 @@
 //                
 //
 
-#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_FOR_MOLECULES_HPP_
-#define _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_FOR_MOLECULES_HPP_
+#ifndef _SBL_CSB_PARTICLE_INFO_STRING_HPP_
+#define _SBL_CSB_PARTICLE_INFO_STRING_HPP_
 
 /**
-   \file Molecular_covalent_structure_builder_for_molecules.hpp
-   \brief Builds a covalent structure from a given molecular structure.
+   \file Particle_info_for_proteins.hpp
+   \brief Particle Info specialized for the covalent structure of proteins
    \author Frederic Cazals and Tom Dreyfus
    \details
    <b>Namespace</b>: CSB\n
@@ -38,34 +38,71 @@
  
    <b>Dependency list</b> : 
 
+
    <b>External Dependency list</b> : 
 
+   \li CGAL
+
+   \li Boost
 */
 
-#include <list>
-#include <map>
+#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+#endif
 
 namespace SBL
 {
 
   namespace CSB
   {
-
-    //List of classes
-    template <class ParticleInfo> class T_Particle_info_builder;
-
-    template <>
-    class T_Particle_info_builder<std::string>
+    template<>
+    class T_Particle_info_traits<std::string>
     {
+      
     public:
-      std::string operator()(const std::string& atom_name, unsigned index)const
+      
+      typedef T_Particle_info_traits<std::string>     Self;
+
+      typedef std::string                             Particle_info;
+
+      //Functors
+      
+    public:
+
+      //Less operator for the map from info to vertices
+      class Less
       {
-	std::ostringstream oss;
-	oss << atom_name << "-" << index;
-	return oss.str();
-      }
-    };
+
+      public:
+	bool operator()(const Particle_info& p, const Particle_info& q)const
+	{
+	  return p < q;
+	}
+
+      };//end class Less
     
+      class Builder
+      {
+      public:
+	Particle_info operator()(const std::string& atom_name, unsigned index)const
+	{
+	  std::ostringstream oss;
+	  oss << atom_name << "-" << index;
+	  return oss.str();
+	}
+      };//end class Builder
+    
+      class Printer
+      {
+      public :
+	inline void operator()(std::ostream& out, const Particle_info& info)const
+	{
+	  out << info;
+	}      
+      };//end class Printer
+      
+    };//end class T_Particle_info_traits
+
   }//end namespace CSB
 
 }//end namespace SBL
