@@ -155,6 +155,8 @@ namespace SBL
 
       unsigned                    m_last_nb_samples;
 
+      bool                        m_has_been_recorded;
+
     public:
 
       inline T_Record_new_sample_module(void);
@@ -242,7 +244,8 @@ namespace SBL
 	  m_extended_sample(NULL),
 	  m_nb_reports(0),
 	  m_report_at_end(false),
-	  m_last_nb_samples(0)
+	  m_last_nb_samples(0),
+	  m_has_been_recorded(false)
       {
       }
 
@@ -254,7 +257,8 @@ namespace SBL
 	m_selected_sample(other.m_selected_sample),
 	m_extended_sample(other.m_extended_sample),
 	m_nb_reports(0),
-	m_last_nb_samples(0)
+	m_last_nb_samples(0),
+	m_has_been_recorded(false)
     {
     }
 
@@ -303,7 +307,7 @@ namespace SBL
     T_Record_new_sample_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      this->m_explorer->insert(*this->m_parameters, this->m_extended_sample);
+      this->m_has_been_recorded = this->m_explorer->insert(*this->m_parameters, this->m_extended_sample);
     }
 
     template <class ModuleTraits>
@@ -412,7 +416,7 @@ namespace SBL
 	}
       else
 	{
-          if(this->m_explorer->get_number_of_samples() == 2)
+          if(this->m_explorer->get_number_of_samples() == 2 && this->m_has_been_recorded)
             {
               std::ofstream out_minima((prefix + "_minima.txt").c_str());
               std::ofstream out_menergies((prefix + "_minima_energies.txt").c_str());
@@ -430,7 +434,7 @@ namespace SBL
               out_samples.close();  
               out_senergies.close();              
             }
-          else if(this->m_explorer->get_number_of_samples() > 2)
+          else if(this->m_explorer->get_number_of_samples() > 2 && this->m_has_been_recorded)
             {
               std::ofstream out_minima((prefix + "_minima.txt").c_str(), std::ios_base::app);
               std::ofstream out_menergies((prefix + "_minima_energies.txt").c_str(), std::ios_base::app);
@@ -447,7 +451,7 @@ namespace SBL
             }
 
 #ifdef IS_SAMPLE_MOLECULE
-              if(Self::s_molecular_viewer_name.compare("vmd") == 0)
+              if(Self::s_molecular_viewer_name.compare("vmd") == 0 && this->m_has_been_recorded)
                 {
     EL_sample_type* r = this->m_explorer->get_sample(0);
     EL_sample_type a;

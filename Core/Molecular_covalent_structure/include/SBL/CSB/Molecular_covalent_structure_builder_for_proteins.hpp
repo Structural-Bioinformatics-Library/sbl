@@ -1256,16 +1256,16 @@ namespace SBL
       //Special case when the last residue is NME in atomic representation (with or without hydrogens)
       if(this->m_coarse_level < 2 && residue.second.compare("NME") == 0)
 	{
-	  Particle_rep n = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "C"));
+	  Particle_rep n = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "N"));
 	  Particle_rep ch3 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "CH3"));
 	  S.add_bond(n, ch3);
 
 	  if(this->m_coarse_level == 0)
 	    {
 	      Particle_rep h = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "H"));
-	      Particle_rep hh1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "1HH3"));
-	      Particle_rep hh2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "2HH3"));
-	      Particle_rep hh3 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "3HH3"));
+	      Particle_rep hh1 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "HH31"));
+	      Particle_rep hh2 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "HH32"));
+	      Particle_rep hh3 = S.add_particle(this->m_info_builder(chain_id, residue.first, residue.second, "HH33"));
 	      S.add_bond(n, h);
 	      S.add_bond(ch3, hh1);
 	      S.add_bond(ch3, hh2);

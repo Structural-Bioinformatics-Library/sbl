@@ -171,10 +171,10 @@ public:
   }
 
   template <class ExplorationParameters>
-  inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
+  inline bool insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
     if(this->m_sample_selector.is_existing(parameters, s))
-      return;
+      return false;
 
     // if(!this->m_samples.empty())
     //   {
@@ -183,6 +183,7 @@ public:
     //   }
     this->m_samples.push_back(s);
     parameters.update_after_insertion(*this, this->get_last_sample());
+    return true;
   }
 
   template <class OutputIterator>

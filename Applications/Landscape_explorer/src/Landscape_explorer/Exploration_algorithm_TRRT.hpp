@@ -207,10 +207,10 @@ public:
   }
   
   template <class ExplorationParameters>
-  inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
+  inline bool  insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
     if(this->get_number_of_samples() > 0 && this->get_selector().is_existing(parameters, s))
-      return;
+      return false;
 
     EL_sample_rep u = boost::add_vertex(s, this->m_tree);
     this->m_ufe.make_set();
@@ -231,7 +231,7 @@ public:
 
 
     parameters.update_after_insertion(*this, this->get_last_sample());
-     
+    return true;
   }
 
   template <class OutputIterator>
@@ -406,7 +406,9 @@ private:
     if(t == s)
       return true;
     else
-      return parameters.are_identical(s, t);
+      {
+	return parameters.are_identical(s, t);
+      }
   }
 
 private:

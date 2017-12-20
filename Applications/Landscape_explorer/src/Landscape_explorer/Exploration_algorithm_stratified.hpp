@@ -336,7 +336,7 @@ public:
     return cc;
   }
   template <class ExplorationParameters>
-  inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
+  inline bool insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
     while(parameters.get_number_of_layers() > this->m_explorers.size())
       this->m_explorers.push_back(new ExplorationAlgorithmBase());
@@ -353,6 +353,7 @@ public:
       }
 
     this->change_layer(parameters);
+    return q.first;
   }
 
   template <class OutputIterator>
