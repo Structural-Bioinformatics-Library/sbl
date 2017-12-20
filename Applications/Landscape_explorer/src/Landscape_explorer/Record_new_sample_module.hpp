@@ -430,7 +430,7 @@ namespace SBL
               std::ofstream out_samples((prefix + "_samples.txt").c_str());
               std::ofstream out_senergies((prefix + "_samples_energies.txt").c_str());
 	      out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
-	      out_samples << Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_explorer->get_last_sample())) << std::endl;
+	      out_senergies << Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_explorer->get_last_sample())) << std::endl;
               out_samples.close();  
               out_senergies.close();              
             }
@@ -439,7 +439,11 @@ namespace SBL
               std::ofstream out_minima((prefix + "_minima.txt").c_str(), std::ios_base::app);
               std::ofstream out_menergies((prefix + "_minima_energies.txt").c_str(), std::ios_base::app);
               if(this->m_explorer->get_last_minimum() != NULL)
-                out_minima << *this->m_explorer->get_last_minimum() << std::endl;
+		{
+		  out_minima << *this->m_explorer->get_last_minimum() << std::endl;
+		  out_menergies << Conformation_traits::get_height(*this->m_explorer->get_last_minimum()) << std::endl;
+		  std::cout << "adding energy" << std::endl;
+		}
               out_minima.close();
 	      out_menergies.close();
               std::ofstream out_samples((prefix + "_samples.txt").c_str(), std::ios_base::app);

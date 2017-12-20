@@ -357,6 +357,27 @@ points may end up in the neighborhood of the same local minimum.
 Tracking redundancies is generally done using filters on energies
 and/or distances.
 
+\sbl_begin{blue}
+ \sbl_begin{remark}
+ If one wants to avoid redundancy while using \sbl_latex{\algoBH}, it can be easily done through a bash script, as follows :
+ \verbatim
+rm -f $1_uniq.txt; touch $1_uniq.txt;
+rm -f $1_energies_uniq.txt; touch $1_energies_uniq.txt;
+zero=0
+i=1
+while read p; do
+    count=$(grep -c "$p" "$1_uniq.txt")   
+    if [ "$count" -eq "$zero" ]; then
+	echo "$p" >> "$1_uniq.txt"
+	sed "${i}q;d" "$1_energies.txt" >> "$1_energies_uniq.txt"
+    fi
+    ((i++))
+done < $1.txt
+\endverbatim
+Indeed, this does not guarantee anymore the number of different minima / samples that have been visited.
+ \sbl_end{remark}
+\sbl_end{blue}
+
 Filtering on energy commonly consists of checking that the energy of a
 newly found conformation differs by an amount \eql{\boundEner} from those
 collected so far. Filtering on energies is in general not sufficient
