@@ -65,12 +65,9 @@ class Molecular_system{
 public:
   typedef typename Items::template   Model_wrapper<Molecular_system,Point>::Type        Model;
   typedef typename Items::template   Chain_wrapper<Molecular_system,Point>::Type        Chain;
-  typedef typename Items::template   Secondary_structure_element_wrapper<Molecular_system,Point>::Type  Secondary_structure_element;
   typedef typename Items::template    Atom_wrapper<Molecular_system,Point>::Type         Atom;
   typedef typename Items::template Residue_wrapper<Molecular_system,Point>::Type      Residue;
   typedef std::map<int,Model>                                                   Model_container;
-  
-  typedef typename Items::template   SS_bond_wrapper<Molecular_system,Point>::Type  SS_bond;
 
   //iterators
   //---------
@@ -1298,6 +1295,38 @@ public:
   * from the types Molecular_model, Molecular_chain, Molecular_residue and Molecular_atom respectively.
   */
 struct Default_system_items{
+  template <class System,class Point>
+  struct Model_wrapper{
+    typedef Molecular_model<System>         Type;
+  };
+  
+  template <class System,class Point>
+  struct Chain_wrapper{
+    typedef Molecular_chain<System>         Type;
+  };
+    
+  template <class System,class Point>
+  struct SS_bond_wrapper{
+    typedef Molecular_SS_bond<System>         Type;
+  };
+  
+  template <class System,class Point>
+  struct Residue_wrapper{
+    typedef Molecular_residue<System>       Type;
+  };
+  
+  template <class System,class Point>
+  struct Atom_wrapper{
+    typedef Molecular_atom<System,Point>  Type;
+  };  
+};
+
+/** An all-atom system items gathering wrappers including secondary structure elements
+  * (needed to break the cyclic dependency) 
+  * that allow to define a model, chain, residue and atom type
+  * from the types Molecular_model, Molecular_chain, Molecular_residue and Molecular_atom respectively.
+  */
+struct System_items_with_SSE{
   template <class System,class Point>
   struct Model_wrapper{
     typedef Molecular_model<System>         Type;
